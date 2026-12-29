@@ -1,0 +1,3 @@
+# Coach as Blaine — round 174
+
+A lower joint loss on one exposed night is not an edge. Shrinking each cumulative marginal toward 50% also shrinks its cross-threshold gap, so the cap can look better mechanically while the side forecasts become worse. Original claim: a calibration transform that respects the zero- and infinite-threshold limits may preserve a more credible gap than uniform shrink to 50%. Test both transforms with coefficients frozen on earlier independent games, then score later joint settlements and native combo asks with costs; do not assume either wins. This is a lead, not a rule or promotion.

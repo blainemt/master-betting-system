@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college freeze final, subject to independent game identity, actual start, native contract, settlement, and applicable seal checks; available exposed cap/shrink and coefficient proxy scores already reported.

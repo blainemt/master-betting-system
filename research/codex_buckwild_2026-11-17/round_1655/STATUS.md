@@ -1,0 +1,1 @@
+WAITING: fwd_dec3_altcoef or fwd_dec3_quant requires 150 eligible binary-settled observations per test; the Dec 5 16:18 PT gate-only check found zero for each, subject to capture and settlement-cache coverage. NHL v2 is sealed until Dec 6 noon PT.

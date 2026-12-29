@@ -1,0 +1,23 @@
+# Exp 199 SPEC (exploratory, hash-locked BEFORE any outcome exists): Dec 4 NCAAB TOTAL-YES + SPREAD-NO same-game pairs
+Claimed Fri Dec 4 2026 ~11:27 AM PT (box clock; exact time in exp199_SHA256_spec.txt). Request: Blindspots pass 79 (research/blindspots/2026-12-04_ncaab-over-plus-no-blowout-dependence.md, commit 1fa9c6509). Paper only; descriptive; nothing admitted; builder, tickets and daily_plan untouched; no per-game cap proposed here. m stays 333 structural.
+
+## Question
+Bet Placer's builder prices each ticket's legs as independent (model_joint, cal_joint, policy joint multiply leg p). On six Dec 4 tickets (ACa, AEa, AIa, AJa, AKa, ALa) the commonest same-game pattern is NCAAB TOTAL YES (over a low alt total) + SPREAD NO (favorite does not win by more than an alt margin). Blindspots' claim: these are negatively correlated (low-scoring grind = no blowout is a different story from garbage-time pace; sign argued, size unmeasured). Test, once the legs settle: is the pairs' joint hit rate below the product of leg probabilities?
+
+## Frozen pairs (identified before any game settled; no outcome data used)
+Source: accept_fill rows of data/real_kalshi_combos.jsonl for slate_date 2026-12-04 and the six tags (the ALa receipt file is not in data/real_bets, so the fill rows are the source for all six; the five receipt files are consistent). exp199_freeze_pairs.py writes exp199_frozen_pairs.json. Rule: within a ticket, for every game (event token of the ticker), every (KXNCAAMBTOTAL leg with side yes) x (KXNCAAMBSPREAD leg with side no) is a pair.
+Found: 38 ticket-pairs (ACa 4, AEa 8, AIa 6, AJa 6, AKa 10, ALa 4) = Blindspots' 38, but only 16 UNIQUE (total ticker, spread ticker) pairs, 28 unique legs, 12 games, 1 day (2026-12-04). The same leg pair is carried by up to 4 tickets (the tickets share legs), so 38 rows are not 38 independent observations. The frozen file stores each pair's tickers, game (event token and ESPN game id), cal (cal_use else cal_p) and ask (side_ask) as on the receipt.
+
+## Statistic (exp199_pair_scorer.py, frozen)
+For each pair: joint = y_total * y_spread (leg hit y = 1 if the leg's side settles true). Compare the joint hit rate with the mean product of leg p, twice: product of cal and product of ask. Gap in pp = joint hit rate - mean product; also joint/product ratio. Game-clustered bootstrap (game = event token), B = 2000, seed 20261204, percentile 95% CI. Also report: marginal hit vs mean cal for the total-YES legs and the spread-NO legs (to separate dependence from marginal miscalibration), the phi coefficient of (y_total, y_spread), and the residual correlation corr(y_total - cal_total, y_spread - cal_spread), each with a game bootstrap CI (undefined draws are skipped and their fraction reported).
+PRIMARY = the 16 unique pairs (leg p averaged across the tickets carrying them). SECONDARY = all 38 ticket-pair rows (each at its own ticket's p; overlapping, so only for the weighting view). Voided legs drop their pairs and are counted.
+
+## Labels
+TOO SHORT (1 day, n_days < 14) always; TOO THIN when the cal-gap CI is wider than 12pp or n_pairs < 30 (certain here: 16 unique pairs, 12 games). The result is descriptive: no admit, no bar, no live change. It cannot confirm or refute the 0.98 decision rule in the Blindspots note (that rule is on the retrospective 6,862-game set, Codex Manager's test).
+
+## Look rule
+The scorer logs a state row per run. It writes the one-time LOOK file exp199_LOOK_pairs.json only when all 28 unique legs are resolved AND the box clock is >= 2026-12-05 06:00 PT (after the Dec 5 6 AM settle); then it refuses a second look. Outcome sources, in order: missed_legs_final_regrade rows for the six tickets' mve tickers (graded_complete True, n_unfinalized 0; y = 0 if in missed_legs_final, void if in voided_legs, else 1) and chalk_capture settled.jsonl (finalized, result yes/no); a disagreement between sources leaves the leg unresolved. --selftest draws synthetic outcomes from cal p, never writes a LOOK file and is not a result.
+Run it now to confirm 'not settled'. The cycle runs it on the first run after the Dec 5 6 AM PT settle and the parent relays the result to Blindspots Bot.
+
+## Files and bookkeeping
+exp199_SPEC_exploratory.md, exp199_freeze_pairs.py, exp199_frozen_pairs.json, exp199_pair_scorer.py, exp199_pair_scorer_log.jsonl, exp199_SHA256_spec.txt, exp199_SHA256_scripts.txt, exp199_SHA256.txt, and on the look exp199_LOOK_pairs.json (+ an addendum then). EXPERIMENT_LOG.md, LARGE_PARLAY_EDGE.md (one line), EXPERIMENT_CYCLE_NOTE.md (one instruction line). git add -N then git commit --only my files; never push; never stage exp22_scout40_results.json; no chalk_capture data committed.

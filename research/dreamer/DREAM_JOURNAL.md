@@ -1,0 +1,138 @@
+# DREAM JOURNAL — Nightly Dreaming Synthesizer
+
+Append-only. One section per nightly dream pass. Zero-Grok local synthesis from research outputs.
+Scope: read-only derived files; no SQLite; evaluation slate dates capped at 2026-12-26.
+
+## Dream Pass 2026-12-27 (PT)
+
+- Pass time: 2026-12-27T23:56:08-0800 | recent window: last 72h | cross-week horizon: 14 days | as_of 2026-12-27 (evaluation slate max_date <= 2026-12-26)
+- Inputs scanned: 800 recent research files (800 in last 72h), 15 alpha-digest items, 23391 experiment-log rows (228 studies), 207 settled real tickets in window, 0 exploration-log lines, 5 loss-autopsy feature-queue rows.
+
+### 1. What changed (last 24-72h)
+- Recent files: 800. Verdict mix in cross-week outputs: NO EDGE=237, EDGE-or-other=46, OTHER=40, KILL=13
+  - `research/freebuff_runs/00_FBQ-HIDDEN_SHARP_AND_TOOL_CRAWLER_summary.md` (2026-12-27 23:46 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md` (2026-12-27 23:25 PT) — Final result:** **0 certified EDGE winners across E1–E6. Nothing staged to PAPER_TEST_READY.**
+  - `research/freebuff_runs/gc006_f3_coverage_audit.json` (2026-12-27 23:23 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/gc006_e4_live_cashout_sim.json` (2026-12-27 23:22 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/gc006_e5_sharp_velocity_stale_sniper.json` (2026-12-27 23:22 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/gc006_e6_five_ticket_ladder_optimizer.json` (2026-12-27 23:22 PT) — (no explicit verdict line)
+- Experiment log: 23391 rows / 228 studies since 2026-12-13; discard=11797, invalid_fee=1798, keep=1117, paper_candidate=7. Top logged families: GB-165=10459, FBQ=5836, FBQ-150=371, audit_dec16=348, XRES=317
+- `EXPLORATION_LOG.md` is present but empty (no new entries).
+
+### 2. Recurring failure modes (7-14 day cross-week)
+| Failure mode | Cross-week hits | 24-72h hits | Example evidence |
+|---|---:|---:|---|
+| multiplicity_failure | 377 | 377 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/gc006_e4_live_cashout_sim.json` |
+| fee_drag | 331 | 331 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/gc006_e4_live_cashout_sim.json` |
+| maker_adverse_selection | 299 | 299 | `research/freebuff_runs/00_FBQ-HIDDEN_SHARP_AND_TOOL_CRAWLER_summary.md`, `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md` |
+| rfq_premium_haircut | 130 | 130 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/gc006_e6_five_ticket_ladder_optimizer.json` |
+| historical_to_realized_decay | 93 | 93 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/ALL_TIME_IDEAS_INVENTORY.md` |
+| coverage_join_gap | 46 | 46 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/gc006_e2_blowout_minute_tail.json` |
+| leakage_finding | 36 | 36 | `research/freebuff_runs/fbq871_nhl_goalie_role_locked_tail_totals_report.md`, `research/freebuff_runs/fbqx871_nhl_goalie_role_locked_report.md` |
+| low_power_small_n | 21 | 21 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/ma03_period_corr_stacks.json` |
+
+### 3. Cross-sport blind spots
+- Alpha concepts with no certified cross-sport family: `calibration`, `market microstructure`, `arbitrage`, `copula`, `joint distribution`, `player props`
+- Sports mentioned in recent reports: NBA=486, NHL=373, NCAAB=327, NFL=310, NCAAF=69, MLB=50, WNBA=2
+- Coverage/join gaps flagged in 46 recent files (examples: research/freebuff_runs/gc006_game_changing_ideas_v2_report.md, research/freebuff_runs/gc006_e2_blowout_minute_tail.json).
+- Retired dead-end families (compute migrated away): 1q_1h_mispricing, calibration_probability_models, matchup_dominant_side, microstructure_rfq_timing.
+
+### 4. Real-ticket post-mortems (read-only `data/real_kalshi_combos.jsonl`)
+- Window 2026-12-13..2026-12-26: tickets=207, wins=9, losses=195, win_rate=4.3%, stake=$655.8359, net_pnl=$-5.3032, ROI=-0.81% (dates 2026-12-15..2026-12-26).
+- Latest loss autopsy root causes (Kalshi missed occurrences): projection_error=0, injury=0, blowout_benching=0, ref_goalie_pace=5, model_market_disagreement=12, variance=28
+- Top flagged slice: kalshi/PROT n=733 hit_rate=0.82264666 flags=['hit_rate_significantly_below_price', 'cumulative_surplus_leakage']
+
+### 5. High-conviction next hypotheses
+1. **PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)** (score 3.70, source: loss_autopsy feature_improvement_queue)
+   - Hypothesis: The PROT-protected leg slice is overpriced: over the last 7d n=733 legs hit 0.8226 vs ask-implied price ~0.881 while flags show hit_rate_significantly_below_price, cumulative_surplus_leakage. Hypothesis: a pre-registered veto or probability haircut on this slice improves fee-adjusted EV vs taking all legs, out-of-sample.
+   - Evidence: research/loss_autopsy/feature_improvement_queue.jsonl slice kalshi/PROT (id 0731a3db8fef8315, severity high); research/loss_autopsy/postmortems/postmortem_latest.md; master audit: 0 certified forward real-fee winners.
+2. **Copula joint-tail pricing for same-game pairs under the real RFQ envelope** (score 3.45, source: ALPHA_DIGEST + GC-006 E1)
+   - Hypothesis: A frozen empirical copula (tail dependence) beats the product of marginals for same-game pair legs, and keeps positive net EV after exact Kalshi fee + empirical RFQ premium/haircut on Dec-2026 F3 real asks.
+   - Evidence: ALPHA_DIGEST top item 'Modeling the Joint Distribution of Box Score Statistics: A Gaussian Copula Approach' (score 8.49, concepts: copula, joint distribution); GC-006 E1 historical same-player lifts 1.05-1.62 vs realized F3 1.017-1.106, product-of-asks +0.96% but RFQ/haircut -10.2% to -15.0%; ledger positive_correlation_stacks dead-end 0.97, best forward t=2.14.
+3. **Late-scratch usage-redistribution lag on secondary starters** (score 2.50, source: hypothesis_families ledger gap + runpod batch19)
+   - Hypothesis: When a >=25% usage starter is ruled OUT within 2 hours of tip-off, teammate alt-line unders/overs and 1H totals remain priced from pre-news quotes for a measurable lag window; a pre-registered post-news test captures positive fee-adjusted EV on real asks.
+   - Evidence: ledger environment_injury_schedule: versions=542, dead-end=0.4354, seed untested=306; research/runpod_gpu/batch19_injury_latency_report.md; quote_time_log carries post-news snapshots.
+
+### 6. Mandatory architectural questions (task tunnel-vision cure)
+1. **Root-cause pattern (what one flaw explains 3+ dead ends/losses?):** cells are tested without a pre-registered budget, so the best-of-N fails BH. Window keyword hits: `multiplicity_failure`=377, `fee_drag`=331, `maker_adverse_selection`=299 (`multiplicity_failure` (377 files)); experiment-log invalid_fee rows=1798; repeated RFQ/fee-dead combo and period studies (GC-006 E1/E3/E6, MA-01/02/03, FBQ-870) die on the same class of cost/multiplicity gap.
+2. **Symptom vs. architecture:** we keep adding thresholds/filters (blowout margins, spread gates, price bands) instead of one shared real-fill cost envelope + canonical ET-date quote panel + joint game-script simulator; see RFCs RFC-DREAM-20261227-01, RFC-DREAM-20261227-02.
+3. **What haven't we built yet?:** (a) a fill-conditional maker digital twin wired into the evaluator; (b) a unified empirical-Bayes calibration layer with frozen walk-forward priors; (c) a lineup-graph / foul-trouble hazard simulator. The contrarian backlog below ranks the top 3 non-consensus inventions from adjacent fields.
+
+### 7. Tonight's outputs
+- RFC: `RFC-DREAM-20261227-01` — Unified Real-Fill Cost Envelope (exact fee + RFQ premium + maker adverse selection) in the shared evaluator (prototype spec auto-queued)
+- RFC: `RFC-DREAM-20261227-02` — Single ET Slate-Date Quote Panel + Coverage Manifest + Pre-Registered Cell Budget (owners Devon + Maya; spec available for next pass)
+- Contrarian rank 1 (Financial / options math, score 3.647): **RFQ market-maker inventory/skew exploitation** [FIN-03] — We currently model RFQ only as a fixed haircut on product-of-asks. The quote sequence itself carries a directional inventory signal that is ignored by every prior study.
+- Contrarian rank 2 (Game theory & micro-incentives, score 2.938): **Contract and award milestone incentive drift** [GT-02] — Micro-incentives are invisible in box-score models and sportsbooks rarely reprice them near thresholds.
+- Contrarian rank 3 (Survival & stochastic process modeling, score 2.774): **Blowout-benching survival model for starter props** [SUR-02] — GC-006 E2 showed blowout explains only ~9.2% of misses yet filters lose post-fee; the fix is a survival curve over margin paths, not a tighter threshold.
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261227-T1-prot-slice-veto-reprice.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261227-T2-copula-joint-tail-pricing.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261227-RFC1-execution-cost-envelope.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261227-C1-rfq-inventory-skew.md`
+
+---
+
+## Dream Pass 2026-12-28 (PT)
+
+- Pass time: 2026-12-28T02:35:56-0800 | recent window: last 72h | cross-week horizon: 14 days | as_of 2026-12-28 (evaluation slate max_date <= 2026-12-26)
+- Inputs scanned: 800 recent research files (800 in last 72h), 15 alpha-digest items, 23395 experiment-log rows (229 studies), 207 settled real tickets in window, 0 exploration-log lines, 5 loss-autopsy feature-queue rows.
+
+### 1. What changed (last 24-72h)
+- Recent files: 800. Verdict mix in cross-week outputs: NO EDGE=233, EDGE-or-other=46, OTHER=39, KILL=14
+  - `research/freebuff_runs/fbq_pe_target1_alt_extrapolation.md` (2026-12-28 02:34 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/fbq_pe_target1_alt_extrapolation.json` (2026-12-28 02:34 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/fbq_pe_target2_rfq_haircut.md` (2026-12-28 02:33 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/fbq_pe_target2_rfq_haircut.json` (2026-12-28 02:33 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/00_FBQ-VIDEO_PODCAST_LEARNING_PIPELINE_summary.md` (2026-12-28 02:23 PT) — (no explicit verdict line)
+  - `research/freebuff_runs/MASTER_FINDINGS_fbq_ee2_early_resolution_yes_no_append.md` (2026-12-28 01:47 PT) — Verdict: NO EDGE / INCONCLUSIVE_DATA_GATE** (EDGE=False, DEPLOYABLE_FIX=False; certified t>=3.0 real-fee templates=0). Strongest c
+- Experiment log: 23395 rows / 229 studies since 2026-12-14; discard=11801, invalid_fee=1798, keep=1117, paper_candidate=7. Top logged families: GB-165=10459, FBQ=5836, FBQ-150=371, audit_dec16=348, XRES=317
+- `EXPLORATION_LOG.md` is present but empty (no new entries).
+
+### 2. Recurring failure modes (7-14 day cross-week)
+| Failure mode | Cross-week hits | 24-72h hits | Example evidence |
+|---|---:|---:|---|
+| multiplicity_failure | 377 | 377 | `research/freebuff_runs/MASTER_FINDINGS_fbq_ee2_early_resolution_yes_no_append.md`, `research/freebuff_runs/fbq_ee2_early_resolution_yes_no_floors_ceilings.md` |
+| fee_drag | 333 | 333 | `research/freebuff_runs/MASTER_FINDINGS_fbq_ee2_early_resolution_yes_no_append.md`, `research/freebuff_runs/fbq_ee2_early_resolution_yes_no_floors_ceilings.md` |
+| maker_adverse_selection | 298 | 298 | `research/freebuff_runs/dream_h1_prot_slice_veto_reprice_prereg.json`, `research/freebuff_runs/clone_prot-always-on-1000x-floor-engine.md` |
+| rfq_premium_haircut | 139 | 139 | `research/freebuff_runs/fbq_pe_target2_rfq_haircut.md`, `research/freebuff_runs/fbq_pe_target2_rfq_haircut.json` |
+| historical_to_realized_decay | 93 | 93 | `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md`, `research/freebuff_runs/ALL_TIME_IDEAS_INVENTORY.md` |
+| coverage_join_gap | 48 | 48 | `research/freebuff_runs/fbq_ee2_early_resolution_yes_no_floors_ceilings.md`, `research/freebuff_runs/dream_rfc_prototype_report.md` |
+| leakage_finding | 36 | 36 | `research/freebuff_runs/fbq871_nhl_goalie_role_locked_tail_totals_report.md`, `research/freebuff_runs/fbqx871_nhl_goalie_role_locked_report.md` |
+| low_power_small_n | 22 | 22 | `research/freebuff_runs/fbq_ee2_early_resolution_yes_no_floors_ceilings.md`, `research/freebuff_runs/gc006_game_changing_ideas_v2_report.md` |
+
+### 3. Cross-sport blind spots
+- Alpha concepts with no certified cross-sport family: `calibration`, `market microstructure`, `arbitrage`, `copula`, `joint distribution`, `player props`
+- Sports mentioned in recent reports: NBA=481, NHL=367, NCAAB=317, NFL=303, NCAAF=71, MLB=52, WNBA=2
+- Coverage/join gaps flagged in 48 recent files (examples: research/freebuff_runs/fbq_ee2_early_resolution_yes_no_floors_ceilings.md, research/freebuff_runs/dream_rfc_prototype_report.md).
+- Retired dead-end families (compute migrated away): 1q_1h_mispricing, calibration_probability_models, matchup_dominant_side, microstructure_rfq_timing.
+
+### 4. Real-ticket post-mortems (read-only `data/real_kalshi_combos.jsonl`)
+- Window 2026-12-14..2026-12-26: tickets=207, wins=9, losses=195, win_rate=4.3%, stake=$655.8359, net_pnl=$-5.3032, ROI=-0.81% (dates 2026-12-15..2026-12-26).
+- Latest loss autopsy root causes (Kalshi missed occurrences): projection_error=0, injury=0, blowout_benching=0, ref_goalie_pace=5, model_market_disagreement=12, variance=28
+- Top flagged slice: kalshi/PROT n=733 hit_rate=0.82264666 flags=['hit_rate_significantly_below_price', 'cumulative_surplus_leakage']
+
+### 5. High-conviction next hypotheses
+1. **PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)** (score 3.70, source: loss_autopsy feature_improvement_queue)
+   - Hypothesis: The PROT-protected leg slice is overpriced: over the last 7d n=733 legs hit 0.8226 vs ask-implied price ~0.881 while flags show hit_rate_significantly_below_price, cumulative_surplus_leakage. Hypothesis: a pre-registered veto or probability haircut on this slice improves fee-adjusted EV vs taking all legs, out-of-sample.
+   - Evidence: research/loss_autopsy/feature_improvement_queue.jsonl slice kalshi/PROT (id 0731a3db8fef8315, severity high); research/loss_autopsy/postmortems/postmortem_latest.md; master audit: 0 certified forward real-fee winners.
+2. **Copula joint-tail pricing for same-game pairs under the real RFQ envelope** (score 3.45, source: ALPHA_DIGEST + GC-006 E1)
+   - Hypothesis: A frozen empirical copula (tail dependence) beats the product of marginals for same-game pair legs, and keeps positive net EV after exact Kalshi fee + empirical RFQ premium/haircut on Dec-2026 F3 real asks.
+   - Evidence: ALPHA_DIGEST top item 'Modeling the Joint Distribution of Box Score Statistics: A Gaussian Copula Approach' (score 8.49, concepts: copula, joint distribution); GC-006 E1 historical same-player lifts 1.05-1.62 vs realized F3 1.017-1.106, product-of-asks +0.96% but RFQ/haircut -10.2% to -15.0%; ledger positive_correlation_stacks dead-end 0.97, best forward t=2.14.
+3. **Late-scratch usage-redistribution lag on secondary starters** (score 2.50, source: hypothesis_families ledger gap + runpod batch19)
+   - Hypothesis: When a >=25% usage starter is ruled OUT within 2 hours of tip-off, teammate alt-line unders/overs and 1H totals remain priced from pre-news quotes for a measurable lag window; a pre-registered post-news test captures positive fee-adjusted EV on real asks.
+   - Evidence: ledger environment_injury_schedule: versions=616, dead-end=0.4675, seed untested=306; research/runpod_gpu/batch19_injury_latency_report.md; quote_time_log carries post-news snapshots.
+
+### 6. Mandatory architectural questions (task tunnel-vision cure)
+1. **Root-cause pattern (what one flaw explains 3+ dead ends/losses?):** cells are tested without a pre-registered budget, so the best-of-N fails BH. Window keyword hits: `multiplicity_failure`=377, `fee_drag`=333, `maker_adverse_selection`=298 (`multiplicity_failure` (377 files)); experiment-log invalid_fee rows=1798; repeated RFQ/fee-dead combo and period studies (GC-006 E1/E3/E6, MA-01/02/03, FBQ-870) die on the same class of cost/multiplicity gap.
+2. **Symptom vs. architecture:** we keep adding thresholds/filters (blowout margins, spread gates, price bands) instead of one shared real-fill cost envelope + canonical ET-date quote panel + joint game-script simulator; see RFCs RFC-DREAM-20261228-01, RFC-DREAM-20261228-02.
+3. **What haven't we built yet?:** (a) a fill-conditional maker digital twin wired into the evaluator; (b) a unified empirical-Bayes calibration layer with frozen walk-forward priors; (c) a lineup-graph / foul-trouble hazard simulator. The contrarian backlog below ranks the top 3 non-consensus inventions from adjacent fields.
+
+### 7. Tonight's outputs
+- RFC: `RFC-DREAM-20261228-01` — Maker-Fill Digital Twin: adverse-selection-priced shadow fills as first-class evaluator output (prototype spec auto-queued)
+- RFC: `RFC-DREAM-20261228-02` — Unified Shrunk Calibration Layer (empirical-Bayes by sport x market x price band) (owners Devon + Maya; spec available for next pass)
+- Contrarian rank 1 (Financial / options math, score 3.596): **Empirical copula tail-dependence pricing for same-game pairs** [FIN-01] — Books and our prior stacks price pairs as independent legs although realized same-player lifts are 1.02-1.12 in Dec-2026 F3 (and 1.05-1.62 historically). The mispricing lives in the tails, not the mean.
+- Contrarian rank 2 (Survival & stochastic process modeling, score 2.867): **Goalie workload / rebound fatigue after 40+ save starts** [SUR-04] — NHL totals price only confirmed starter status; heavy-workload rebound fatigue after 40+ save nights is not priced.
+- Contrarian rank 3 (Game theory & micro-incentives, score 2.752): **Back-to-back + altitude + timezone circadian decay** [GT-04] — Rest effects are treated as a flat B2B dummy; the circadian x altitude interaction is a structural spot the market underweights.
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261228-T1-prot-slice-veto-reprice.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261228-RFC1-maker-fill-digital-twin.md`
+- Auto-queued spec: `research/freebuff_runs/queue/00_FBQ-DREAM-20261228-C1-copula-tail-dependence.md`

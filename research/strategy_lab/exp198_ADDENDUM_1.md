@@ -1,0 +1,14 @@
+# Exp 198 ADDENDUM 1 (Fri Dec 4 2026, after the analysis run)
+Spec `exp198_SPEC_exploratory.md` SHA c1a9bc8541a8fd66dfb3cc4610f8a43f4dff1c20e36a60a839ceb156cb9c4da6 (hashed 11:09 AM PT) is unedited; `exp198_analysis.py` was hashed before its single run.
+
+Disclosures (none change a number):
+1. **No `exp198_lib.py`.** The spec's output list names one; the work fit in `exp198_analysis.py` (reusing `exp197_lib.load()` and `exp194_lib.load_legs()` read-only), so no lib exists.
+2. **Standing-order conflict.** The cap what-if contradicts BLAINE_STANDING_ORDERS Rule 7 (no per-game cap). It is a test only; the builder, tickets and daily_plan were not touched, nothing was placed.
+3. **Secondary chalk set is NOT cal p.** Chalk rows carry no cal p, so q = 1 - market mid on legs with ask >= .90 (binary only, Dec 2-3 settled-complete dates). It is descriptive and never counts toward the bar. Its R values mix miscalibration of mid and clustering (compare R with R_centered), and the props are nested ladders (several strikes of one player), which are dependent by construction. It is the only set with >= 100 games (119), but only 2 game dates.
+4. **Props vs lines is confounded with sport** in the PRIMARY set (NBA and NHL legs are all props, CBB legs all lines), so the two splits are the same cut. Only the chalk set separates them.
+5. **Nested ladders.** PRIMARY unique legs include several thresholds of one player (e.g. 1+, 2+, 3+ threes); those are dependent legs inside a game, so R measures "game plus ladder" dependence together. I did not separate player from game (not in the spec); NBA props (the most ladder-heavy, ~21 legs/game) came out at R 0.91, so ladders alone do not manufacture R > 1.5 here.
+6. **cal varies across tickets for 54 unique legs**; I used the mean cal. No hit conflicts across tickets.
+7. **Multiplier proxy.** Multiplier = product of 1/ask over legs as on the receipt; the RFQ price was not re-quoted for a capped ticket, so the capped payout is an approximation. The mean modelled EV per dollar is a skewed mean of a product of ~20 ratios (dominated by a few tickets); do not read it as a forecast.
+8. **Realized wins.** Capping can only add wins where the dropped legs were the only misses. Realized wins stay 1 of 54 at cap 3 and cap 2 (no new winner), and 0 of 30 on floor tiers. The 1 win is a non-floor ticket (regrade won flag). Expected wins at independence 3.02 (original); with a Poisson approximation P(<=1) is about 0.20 (back-of-envelope, not in the results json).
+9. **No forward ledger.** A ledger needs >= 100 test games; Dec 4 onward adds about 28 ticket-games a day, so about 4 more settled days, and nothing frozen could be tuned on these 84 games. If the Ideas Bot wants it, freeze a one-look ledger on unique legs with legdate >= Dec 4 and >= 100 test games.
+10. **Time.** All times PT (box clock).

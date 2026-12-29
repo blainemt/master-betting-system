@@ -1,0 +1,45 @@
+# Product philosophy completeness — 2026-10-28, wave 3
+
+Scope: every philosophy item in `docs/PRODUCT_BRIEF.md`. Implemented means a usable analytics capability, not a profitable strategy. Partial means a working subset with the remaining gate stated. Deferred means blocked on the evidence or integration named below. Paths are repository-relative. Paper simulations and UI/tests do not demonstrate an edge.
+
+| Philosophy item | Status | Evidence paths | Remaining gate / blocked on |
+| --- | --- | --- | --- |
+| Understand results → edges → bets → record → learn | Partial | `models/iterate.py`, `models/lab/README.md`, `README.md` | Prospective evidence of useful edges and later realized outcomes. |
+| Opportunity → distribution → exact quote → ticket → record → grade | Partial | `models/v2/runtime.py`, `picks_view.py`, `daily_top50.py`, `README.md` | Incomplete opportunity inputs and executable combination prices. |
+| ML, spreads, totals, props and alternates | Implemented (paper, supported inputs) | `top_lists.py`, `alt50.py`, `picks_view.py` | Coverage and calibration vary; unavailable inputs remain missing. |
+| Game periods: halves, quarters, NHL periods, F5 | Partial | `period_markets.py`, `ui_games.py`, `tests/test_period_markets.py` | Quote scaffolding only; period feeds, settlement validation and calibrated forecasts deferred. F5 modeling deferred. |
+| NFL snaps/routes/targets/carries, scheme, trench and script context | Partial | `models/v2/nfl/`, `models/lab/snapshots.py` | Complete verified participation, matchup and scheme coverage. |
+| NBA minutes/usage/rotations/injuries/pace/fatigue | Partial | `models/v2/nba/`, `models/lab/snapshots.py` | Confirmed timely rotation/absence evidence and prospective incremental value. |
+| NHL ice time/lines/PP/shots/goalies | Partial | `models/v2/nhl/`, `models/nhl_r2/`, `models/lab/snapshots.py` | Reliable line/PP and confirmed goalie coverage; later evaluation. |
+| MLB pitchers/lineups/PAs/bullpen, F5 vs full game next season | Deferred | `docs/PRODUCT_BRIEF.md`, `period_markets.py` | Next-season feeds, training and prospective evaluation. Existing grading is not this capability. |
+| Distinguish opportunity, efficiency and luck; opportunity-backed near misses | Partial | `models/lab/vacated.py`, `models/lab/projection.py`, `models/lab/README.md` | Broader opportunity provenance and causal/holdout tests; misses alone are insufficient. |
+| Specific matchups, changes now, rest/travel/timezone/weather/venue/pace/state | Partial | `models/v2/`, `models/lab/snapshots.py`, `ui_games.py` | Complete timestamped matchup/context inputs and independent incremental tests. |
+| Incentives and psychology as testable hypotheses | Deferred | `docs/PRODUCT_BRIEF.md`, `models/lab/README.md` | Preregistered measurable features and later outcomes; no production inference established. |
+| Test plausible ideas, promote successful tests, retain negatives | Partial | `models/lab/promote.py`, `models/iterate.py`, `research/MODEL_SCOREBOARD.md` | Automated search is bounded; later confirmation and sufficient N remain gates. |
+| Separate hit-likelihood and offered-value rankings, overlap | Partial | `top_lists.py`, `alt50.py`, `ui_top50.py`, `picks_view.py` | Available rankings depend on eligible quotes; comprehensive cross-market overlap not established. |
+| Candidate market/line/book/time/model/probability/price/EV/reasons/failure/uncertainty | Partial | `picks_view.py`, `ui_top50.py`, `ui_evidence.py` | Missing distributions and context prevent complete supported explanations/probabilities. |
+| No-vig benchmark and EV at actual payout | Partial | `app.py`, `dabble_payouts.py`, `hc_scanner.py` | Exact executable combination/SGP prices and complete settlement equivalence. |
+| Outside models: originals, agreement/gaps, source accuracy, shared-input caveat, distributions | Partial | `outside_models/`, `ui_outside.py`, `tests/test_ui_outside.py` | Source coverage/provenance and comparable distributions; margin alone is not cover probability. NO-GO evidence remains visible. |
+| Open/current/close, moves and tests of move information | Partial | `picks_view.py`, `recorder/`, `models/lab/snapshots.py`, `README.md` | Same-line close coverage and sufficient prospective move samples. |
+| Research official/stat/analyst/paper/X claims with sources and misses | Partial | `research/library/`, `research/outside_models/`, `recorder/` | Comprehensive licensed/reliable collection and traceable evaluation of each claim. |
+| Equivalent period/OT/push/void/settlement comparisons | Partial | `period_markets.py`, `dabble_payouts.py`, `README.md` | Full source-specific settlement metadata and validation; quote presence is insufficient. |
+| Large 10/12/16-leg parlays, small combos and singles | Implemented (paper) | `picks_view.py`, `hc_scanner.py`, `ui_hc_scanner.py` | Eligibility can yield no ticket; payout estimates are not executable offers. |
+| Alternate vs main lines by effect on whole ticket | Partial | `picks_view.py`, `joint_dependence.py` | Validated joint probabilities and executable alternate combo pricing. |
+| Dependencies, weak legs, shared risks, replacements, win/failure scenarios | Partial | `joint_dependence.py`, `picks_view.py`, `tests/test_joint_dependence.py` | Assumed factors and scenarios are UNVALIDATED; complete contextual coverage deferred. |
+| Repeated exposure across tickets, player/game/script concentration | Partial | `joint_dependence.py`, `picks_view.py` | Displayed-build exposure implemented; complete saved-ledger exposure and missing identities remain gates. |
+| Validated joint modeling or explicit sensitivity; actual platform payout | Partial — UNVALIDATED | `joint_dependence.py`, `dabble_payouts.py`, `tests/test_joint_dependence.py` | Exact-ticket prospective dependence validation and live combination prices. Scenario ranges are not confidence intervals. |
+| Continuous research and ML vs simple baselines on later predictions | Partial | `models/iterate.py`, `models/v2/`, `research/MODEL_SCOREBOARD.md` | Continuous operation requires supervision; sufficient later confirmation and broader challengers remain gates. |
+| Immutable versioned forecasts and captured inputs | Implemented (supported capture paths) | `recorder/storage.py`, `daily_top50.py`, `README.md` | Legacy/reconstructed provenance remains distinct; not all historical inputs are recoverable. |
+| Error/calibration/sport/market/CLV/actual returns; separate forecast/selection/ticket/placed quality; concentration | Partial | `models/iterate.py`, `ui_evidence.py`, `ui_paper_bankroll.py`, `README.md` | Selected-sample bias, missing prices/closes and limited placed evidence; comprehensive concentration evaluation incomplete. |
+| Explicit real data/running/evaluated/uncertain states | Implemented | `ui_status.py`, `ui_evidence.py`, `scripts/freeze_status.py`, `docs/RUNBOOK.md` | Health is observation, not a guarantee; tests/UI/data are not edge evidence. |
+| Research ahead, near-event refresh, purposeful spend, reconstruction/pre-event/synthetic labels | Partial | `recorder/run.py`, `scripts/kalshi_refresh_loop.sh`, `docs/RUNBOOK.md` | Source uptime, later outcomes and external recurring launcher; broad schedule readiness not guaranteed. |
+| Compact clear rankings, explanations, filters, strongest first, uncertainty/alternatives | Partial | `ui_top50.py`, `picks_view.py`, `app.py`, `scripts/smoke_app.sh` | Full end-to-end responsive/navigation validation and all missing-input explanations remain incomplete. Smoke is HTTP availability only. |
+| Build on existing work, minimal setup/prompting and process churn | Partial | `scripts/ensure_running.sh`, `docs/RUNBOOK.md`, `README.md` | External recurring supervisor/startup hook must be configured; one-shot launcher is not a daemon. |
+| PAPER bankroll banking/reinvestment experiments | Implemented (paper) | `paper_bankroll.py`, `ui_paper_bankroll.py`, `tests/test_paper_bankroll.py` | Synthetic probabilities/dependence unvalidated; no real bankroll or historical wins assumed. |
+| HC high-confidence combo scanner | Implemented (paper) | `hc_scanner.py`, `ui_hc_scanner.py`, `tests/test_hc_scanner.py` | Frozen eligible inputs required; joint hit chance and execution remain unvalidated. |
+
+## Ops and navigation verification boundary
+
+`scripts/smoke_app.sh` includes `/bankroll`, `/hc`, `/outside`, `/status` plus existing primary routes. `app.py` has these routes; Bankroll is in desktop/More navigation and Outside in More. HC direct-route smoke coverage does not establish a desktop/More link; app navigation edits are outside Worker 5 scope.
+
+`ensure_running.sh` starts `kalshi_refresh_loop.sh` independently of app-watchdog success. The loop holds `data/kalshi_refresh_loop.lock`, retries bounded refresh/rebuild passes and sleeps 900 seconds. Recurring external invocation is required to recover loop exits or reboot. Do not equate launcher code or a lock-file's existence with a running process, fresh captures, or verified board-specific quotes. No live supervisor installation or successful live capture is claimed by this checklist.

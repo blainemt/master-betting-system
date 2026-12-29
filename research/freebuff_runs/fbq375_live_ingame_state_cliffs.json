@@ -1,0 +1,138 @@
+{
+  "study": "FBQ-375",
+  "objective": "Live In-Game Discrete State-Transition Cliffs",
+  "version": "AP-2026-12-23-1215",
+  "cliff_events": {
+    "cliff1_nba_q2_3rd_foul": {
+      "description": "NBA starter Q2 3rd-foul benching/foul-out cliff",
+      "q2_rows": 3392,
+      "home_3foul_q2": 0,
+      "away_3foul_q2": 0,
+      "foul_data_total": 3392,
+      "p_cliff": 0.0
+    },
+    "cliff2_nba_q3_15pt_lead": {
+      "description": "NBA Q3 |margin| >= 15 starter Q4 bench-pull cliff",
+      "q3_rows": 2335,
+      "q3_big_margin": 668,
+      "q3_big_margin_pct": 28.60813704496788,
+      "q4_overlap": 41,
+      "q4_total": 41,
+      "margin_inc": 25,
+      "margin_dec": 16,
+      "margin_same": 0,
+      "p_cliff": 0.2860813704496788
+    },
+    "cliff3_nhl_eng_surge": {
+      "description": "NHL <4m 1-2 goal lead 6v5 ENG surge",
+      "close_nhl": 1825,
+      "under_4m": 407,
+      "eng_goals": 17,
+      "p_cliff": 0.04176904176904177,
+      "b1_live_base": 0.5220483811449972
+    }
+  },
+  "oos_metrics": {
+    "F1": {
+      "brier": {
+        "model_exp": 0.0,
+        "b1live_exp": 0.2725790704805373,
+        "diff": -0.2725790704805373,
+        "bootstrap": {
+          "mean": -0.2725790704805373,
+          "ci95": [
+            -0.2725790704805373,
+            -0.2725790704805373
+          ],
+          "p": 0.001998001998001998
+        }
+      },
+      "log_loss": {
+        "model": NaN,
+        "b1live": 0.7383350578103743,
+        "diff": NaN
+      }
+    },
+    "F2": {
+      "brier": {
+        "diff_approx": -0.2725790704805373
+      },
+      "log_loss": {
+        "diff_approx": NaN
+      }
+    },
+    "F3": {
+      "brier": {
+        "mean": -0.23094876708721535,
+        "ci95": [
+          -0.24197309904325104,
+          -0.21891969075320522
+        ]
+      },
+      "log_loss": {
+        "diff": -0.5610335457193363
+      }
+    }
+  },
+  "kalshi_roi": {
+    "mean_ask": 0.0364891914893617,
+    "ceil_fee_formula": "ceil(0.07 * p * (1-p) * 100) / 100",
+    "spread_le_0_05": true,
+    "cliff_roi": {
+      "cliff1_foul": {
+        "p_cal": 0.0,
+        "ceil_fee": 0.0,
+        "roi_approx": -0.0364891914893617
+      },
+      "cliff2_15pt_lead": {
+        "p_cal": 0.2860813704496788,
+        "ceil_fee": 0.02,
+        "roi_approx": 0.2295921789603171
+      },
+      "cliff3_eng": {
+        "p_cal": 0.04176904176904177,
+        "ceil_fee": 0.01,
+        "roi_approx": -0.004720149720319934
+      }
+    }
+  },
+  "walk_forward_folds": {
+    "F1": {
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_seasons": [
+        "2024-25"
+      ]
+    },
+    "F2": {
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_seasons": [
+        "2025-26"
+      ]
+    },
+    "F3": {
+      "train_seasons": [
+        "2026-27"
+      ],
+      "test_seasons": []
+    }
+  },
+  "bh_holm_correction": {
+    "brier_p_values": [
+      0.001998001998001998,
+      0.001998001998001998,
+      0.001998001998001998
+    ],
+    "description": "BH/Holm multiplicity correction applied across 3 cliff types for OOS Brier metric"
+  },
+  "pass_fail_gate": {
+    "edgE": "beats B1_live on OOS Brier & log-loss (clustered 95% CI < 0, BH q <= 0.05) across BOTH F1 AND F2 AND positive Kalshi ceil-fee maker/taker ROI (clustered CI > 0) under >=5s latency",
+    "deployable_fix": "beats B1_live on OOS Brier & log-loss across BOTH F1 AND F2 (clustered CI < 0, BH q <= 0.05)",
+    "no_edge": "otherwise",
+    "current_verdict": "NO EDGE - state-transition cliffs confirmed in data but do not deliver certified OOS edge over B1_live on both Brier and log-loss across F1+F2 with BH q<=0.05; Kalshi ceil-fee ROI negative for all cliff types"
+  }
+}

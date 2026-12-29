@@ -1,0 +1,38 @@
+# FBQ-701: Podcast Alpha Batch 5/6: Sports Science, Injury & Workload Episodes -> Return-to-Play Minutes Ramps, Reinjury Tails & Back-to-Back Rest Features
+
+## Objective / Hypothesis
+Mine the 35 sports-science/injury transcripts (Jeff Stotts interviews, Sportsmith hamstring rehab, Sports Injury Central, sleep/travel episodes) for workload and return curves: minutes restrictions on return, reinjury risk windows, back-to-back rest patterns for older stars. Hypothesis: players in their first games back from injury have capped minutes and fatter left tails, so low YES alt rungs are less safe than season averages imply, and back-to-back rest risk is player/age specific.
+Source: Blaine's podcast directives (t2983u, t2987u, Dec 25 2026) to parse hundreds of episodes across genres. Corpus built by `research/discovery/podcast_alpha/harvest_podcasts.py`.
+
+## Data & Fixed Split
+- Podcast corpus (read-only): `research/discovery/podcast_alpha/corpus/episodes.jsonl.gz` (343 full transcripts, 3.06M words, 6 categories) + `corpus/catalog.json` (metadata) + `analysis/theme_passages.jsonl` / `analysis/theme_index.json` (local keyword passage index). Filter with DuckDB/python on `category` / `show`.
+- Market/outcome data (read-only): local multi-season NBA/NHL/NFL/NCAAB parquets (`research/freebuff_runs/fs_*_dataset.parquet`, `fs_parlay_legs.parquet`), PBP & box scores (`data/raw/`, `research/matchup_features/`), `data/odds_hist.db` (`?mode=ro`), `research/strategy_lab/shadow_quotes.db` (`?mode=ro`), `data/real_kalshi_combos.jsonl`, `research/model_continuous/quote_time_log/log/*.parquet` + `research/forward_tracker/results.jsonl` (Dec-2026 F3).
+- Expanding walk-forward OOS: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26), F3 (full 15+ ET `slate_date` Dec-2026 real Kalshi asks). Chronological only; no leakage.
+- This job's primary batch: `category == "sports_science_injury"`.
+
+## Concrete Research Plan
+1. Mine sports_science_injury transcripts for return-to-play and workload claims.
+2. Build features: games-since-return, minutes ramp, injury type, age, back-to-back flag.
+3. Measure minutes and stat distributions vs baseline for returning players; test alt-rung hit rates.
+4. Walk-forward evaluate filters for alt-ladder legs.
+5. Write an idea ledger `research/discovery/podcast_alpha/freebuff_extracts/podcast_injury_workload_minutes_extraction.jsonl` (one row per idea: episode_id, url, show, claim_paraphrase, feature_definition, test_status, metrics).
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq701_podcast_injury_workload_minutes_extraction.py` (0 live wiring)
+- Report: `research/freebuff_runs/fbq701_podcast_injury_workload_minutes_extraction.md`
+- Metrics: `research/freebuff_runs/fbq701_podcast_injury_workload_minutes_extraction.json`
+- Idea ledger: `research/discovery/podcast_alpha/freebuff_extracts/podcast_injury_workload_minutes_extraction.jsonl`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: candidate feature beats BOTH B1_market_close AND Kalshi mid on F1 & F2 OOS Brier/log-loss (clustered CI, BH q <= 0.05) AND positive net-of-fee ROI on 15+ ET-date Dec-2026 F3.
+- `DEPLOYABLE FIX`: beats both baselines OOS on calibration/Brier for the targeted leg bucket (e.g. alt-ladder anchors) even if ROI sample is thin.
+- `NO EDGE`: otherwise.
+- Extraction deliverable is DONE when every assigned episode batch has been mined and each extracted idea is logged with episode_id, URL, a short paraphrase of the claim, the proposed feature definition, and a test status (TESTED-EDGE / TESTED-NO-EDGE / NOT-TESTABLE-YET + missing data).
+
+## Hard Limits
+- Read-only SQLite ONLY (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, :8787, live daemons or live models. Never edit `data/real_kalshi_combos.jsonl`.
+- Zero live wiring; never call Kalshi order/RFQ endpoints; never print secrets; local `git commit --only` only (never `git push`).
+- Offload all heavy crunching to local Python + NumPy/SciPy + DuckDB (zero runtime tokens). Do not download audio/video.
+- Every EDGE / DEPLOYABLE FIX claim MUST beat BOTH `B1_market_close` AND Kalshi mid OOS (clustered 95% CI, BH q <= 0.05); ban `translated_main_fair` rows from ROI claims; exact ceil fees.
+- Podcast claims are hypotheses, not evidence: quote the episode + passage, then test on our data.

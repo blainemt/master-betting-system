@@ -1,0 +1,2199 @@
+                                         ParlayMarket: Automated Market Making for
+                                         Parlay-Style Joint Contracts
+                                         Ranvir Rana
+                                         Kaleidoscope Blockchain Inc., USA
+                                         Viraj Nadkarni
+                                         Princeton University, Princeton, NJ, USA
+                                         Niusha Moshrefi
+                                         Princeton University, Princeton, NJ, USA
+                                         Pramod Viswanath
+                                         Princeton University, Princeton, NJ, USA
+
+                                               Abstract
+                                         Prediction markets are powerful mechanisms for information aggregation, but existing designs are
+                                         optimized for single-event contracts. Traders frequently express beliefs about joint outcomes - sports
+                                         parlays, conditional forecasts, multi-scenario financial bets. Current platforms either prohibit such
+                                         trades or rely on ad hoc mechanisms that ignore correlation structure, resulting in inefficient prices
+arXiv:2603.22596v3 [cs.CE] 10 Aug 2026
+
+
+
+
+                                         and fragmented liquidity. We introduce ParlayMarket, an automated market-maker for parlay-style
+                                         joint contracts. The mechanism maintains a shared pairwise exponential-family belief state, so all
+                                         base and parlay prices are marginals of one coherent distribution. This compresses the 2M outcome
+                                         space into O(M 2 ) sufficient statistics and allows one liquidity pool to support an exponentially large
+                                         family. Our main result characterizes the resulting learning and loss dynamics. Under repeated
+                                         trading, prices converge to the best pairwise approximation of the true joint distribution. The
+                                         induced expected market-maker loss grows at most quadratically in the number of base events,
+                                         rather than exponentially in the number of listed parlays; moreover, this quadratic dependence is
+                                         worst-case optimal for dense pairwise dependence, since there are O(M 2 ) independent correlation
+                                         directions to learn. Parlay trades are essential to this guarantee: they provide direct constraints
+                                         on joint outcomes and reduce steady-state error relative to learning from marginal trades alone.
+                                         Experiments on synthetic correlated markets and historical Kalshi combo data confirm the predicted
+                                         scaling and show that the mechanism remains effective in realistic market-making settings. Our
+                                         results demonstrate that combinatorial expressiveness does not require combinatorial capital.
+
+                                         2012 ACM Subject Classification Theory of computation → Market equilibria; Theory of computa-
+                                         tion → Online learning theory; Applied computing → Economics
+
+                                         Keywords and phrases Prediction markets, automated market makers, parlays, market scoring rules,
+                                         online learning
+
+                                         Digital Object Identifier 10.4230/LIPIcs.AFT.2026.19
+
+
+                                          1      Introduction
+                                         Two uses of knowledge in a society Knowledge in an economy can be used in two ways—
+                                         factually and counterfactually. Factual knowledge concerns statements such as “the price
+                                         of oil will be greater than $100 on March 29” or “the election will be won by party P .”
+                                         Counterfactual knowledge, by contrast, concerns statements such as “if the price of oil is
+                                         greater than $100 on March 29, then the price of a banana will be greater than $2 on
+                                         April 30” or “if the election is won by party P , then the probability of a recession will
+                                         increase.” Prediction markets have proven to be a powerful mechanism for aggregating
+                                         and eliciting factual knowledge. The prices quoted by a prediction market can serve as a
+                                         public good, allowing uninformed members of the economy to peer into the future through a
+                                         market-implied best guess and plan accordingly.
+                                                     © Ranvir Rana, Viraj Nadkarni, Niusha Moshrefi, and Pramod Viswanath;
+                                                     licensed under Creative Commons License CC-BY 4.0
+                                         8th Conference on Advances in Financial Technologies (AFT 2026).
+                                         Editors: Aggelos Kiayias and Maria Kyropoulou; Article No. 19; pp. 19:1–19:36
+                                                            Leibniz International Proceedings in Informatics
+                                                            Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany
+19:2   ParlayMarket
+
+
+       The liquidity problem Despite this promise, prediction-market liquidity is highly uneven.
+       Existing markets tend to have substantial liquidity in sensational or gambling-oriented
+       domains such as sports, while economically useful markets, including public policy, local
+       politics, and macroeconomic indicators, are often woefully illiquid [9]. Automated market
+       makers (AMMs) are particularly well suited to such illiquid markets because they can provide
+       continuous liquidity without requiring a counterparty [11, 12]. However, conventional AMMs
+       incur losses on their locked liquidity in exchange for eliciting information. In this sense,
+       subsidies are required to induce traders to reveal factual knowledge.
+
+       The joint events problem A further challenge arises when the information of interest is
+       not merely factual, but counterfactual. Prediction markets aggregate dispersed information
+       into prices, but practical automated market makers are primarily designed for single-event
+       contracts. In particular, bounded-loss pricing for single markets is typically achieved through
+       Hanson’s logarithmic market scoring rule (LMSR) [11, 12]. In many applications, however,
+       traders reason about joint outcomes: sports parlays, conditional forecasts across related
+       events, or multi-scenario financial bets. The probability of such a contract depends not only
+       on the marginal probabilities of its constituent events, but also on the dependence structure
+       among them.
+
+       Computational complexity Supporting such joint contracts introduces a fundamental
+       challenge. With M binary events, the joint outcome space contains 2M possible realizations.
+       A naive combinatorial market maker must maintain prices and risk exposure across all
+       of these outcomes, leading to worst-case loss and computational requirements that scale
+       exponentially in M . This renders direct approaches intractable beyond very small systems.
+       The challenge is well known in combinatorial prediction markets: allowing direct trading over
+       joint outcome spaces provides expressive contracts, but typically incurs exponential state
+       and inference costs [12, 8]. Existing practical systems therefore either avoid parlay-style
+       contracts or handle them through ad hoc mechanisms such as request-for-quote workflows,
+       which fragment liquidity and need not maintain a coherent joint distribution.
+
+       Our contributions This paper shows that combinatorial expressiveness does not require
+       combinatorial capital. We introduce ParlayMarket, an automated market maker that main-
+       tains a shared probabilistic belief over all outcomes and derives every base and parlay price
+       as a marginal of this belief. The key design choice is to restrict the belief state to a pairwise
+       exponential family. Rather than tracking one state variable per joint outcome, the mechanism
+       maintains only
+                 
+                  M
+           M+         = O(M 2 )
+                  2
+
+       sufficient statistics: one marginal parameter per event and one interaction parameter per pair.
+       This is the smallest generic exponential-family representation capable of encoding arbitrary
+       pairwise dependence: independence cannot represent correlations, while an unrestricted joint
+       model is exponential. Statistically, this model is also the maximum-entropy distribution
+       matching the learned first and second moments, and therefore does not introduce higher-order
+       structure unsupported by the observed trade flow [25].
+       Our approach is related in spirit to inference-based views of prediction markets, where prices
+       are treated as marginals of an underlying probabilistic model [10, 8, 17]. The key difference
+       is that ParlayMarket learns the dependence structure online from endogenous order flow
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                                                                                                    19:3
+
+
+                  104                                                                                       104
+
+                  103                                                                                       103
+  Expected Loss
+
+
+
+
+                                                                                             CVaR 95 Loss
+                  10   2                                                                                    102
+
+
+                  101                                                                                       101
+
+                                                                                                            100
+                  100
+
+                                                                                                            10−1
+                  10−1
+
+                                                                                                            10−2
+                           2   4   6    8     10     12   14   16    18    20                                      2   4    6     8     10     12   14   16    18    20
+                                   Number of base markets M                                                                 Number of base markets M
+
+                  ParlayMarket (ours): theoretical        ParlayMarket (ours): empirical                    ParlayMarket (ours): theoretical        ParlayMarket (ours): empirical
+                  Independent LMSR: theoretical           Independent LMSR: empirical                       Independent LMSR: theoretical           Independent LMSR: empirical
+
+
+(a) Expected Loss                                                                          (b) CVaR95 Loss
+
+    Figure 1 ParlayMarket enables 2M markets with O(M 2 ) capital. Theoretical curves show the
+asymptotic loss scaling implied by the analysis in Section 5. Empirical curves are obtained from
+controlled simulation of correlated binary markets under the Gaussian score model described later
+in Sections 3 and 6, and confirm the same polynomial-vs.-exponential separation in practice.
+
+
+
+rather than imposing a fixed graphical structure ex ante. Trades in both base markets and
+parlay markets are interpreted as observations about the underlying joint distribution. After
+each trade, the mechanism updates its shared parameters, allowing information from one
+contract to propagate immediately to related contracts. This couples liquidity and learning
+across the entire contract family rather than maintaining separate books for each parlay.
+We show that this design satisfies three central objectives. First, it pools liquidity across
+markets by pricing all contracts from a shared state, avoiding fragmentation. Second,
+it achieves bounded loss through an LMSR-style cost function defined over this shared
+representation, with loss that grows at most quadratically in M , rather than exponentially in
+the number of joint outcomes. Moreover, this quadratic dependence is worst-case optimal for
+dense pairwise dependence. Third, it aggregates information efficiently: as trades accumulate,
+the model converges to the best pairwise approximation of the true joint distribution under
+the observed data. This does not claim that higher-order dependence is absent; rather,
+it identifies the pairwise family as the practical frontier at which global coherence, online
+learnability, and non-combinatorial loss can all be achieved simultaneously.
+Conceptually, ParlayMarket transforms the market into an online inference system. Em-
+pirically, controlled simulations confirm the predicted polynomial-versus-exponential loss
+separation, as shown in Figure 1, and a replay on historical Kalshi combo data shows that the
+mechanism remains effective as a practical correlation-aware quoting engine. Together, these
+results show that parlay-style prediction markets can be supported by an automated market
+maker without full joint enumeration or separate capitalization for every combination.
+
+
+Paper Overview. The remainder of the paper is organized as follows. In Section 2, we review
+background on prediction markets, combinatorial and parlay markets, and probabilistic models
+of dependence, and position our work relative to prior approaches. In Section 3, we formalize
+the problem and define the design objectives for parlay-capable market makers. Section 4
+analyzes existing approaches and shows that they fail to simultaneously satisfy these objectives
+due to fragmented liquidity and combinatorial loss. Section 5 introduces ParlayMarket and
+describes its pricing and update mechanisms. We then present the theoretical results on
+convergence, loss bounds, and information aggregation. Finally, Section 6 evaluates the
+mechanism empirically, and Section 7 discusses implications and future directions.
+
+
+
+                                                                                                                                                                                     AFT 2026
+19:4   ParlayMarket
+
+
+        2     Background and Related Work
+       Cost-function market makers Prediction markets are commonly implemented using cost-
+       function market makers, most notably Hanson’s logarithmic market scoring rule (LMSR) [12,
+       13]. LMSR provides continuous liquidity, proper-scoring-rule prices, and bounded worst-
+       case loss. Chen and Pennock [7] interpret LMSR as a utility-based market maker, while
+       Abernethy et al. [1] connect market scoring rules to convex optimization, online learning, and
+       Bregman divergence minimization. Related work on exponential-family markets [2] shows
+       how bounded-loss market makers can be understood as maintaining beliefs in a parametric
+       family. CFMMs provide a parallel AMM tradition in decentralized finance [3, 19], but these
+       mechanisms do not by themselves enforce probabilistic consistency across related event
+       contracts.
+
+       Combinatorial and Parlay Markets Combinatorial prediction markets allow trading over
+       joint outcome spaces [12], but exact implementations require reasoning over 2M outcomes
+       and become intractable for large M . Prior work therefore restricts the security space or
+       market geometry to obtain tractable loss bounds [15], or studies settings where simple trader
+       interfaces fail to recover coherent joint beliefs [20]. In practice, platforms such as Polymarket
+       and Kalshi [21, 16] rarely implement full combinatorial AMMs; parlay-like products are
+       typically handled through RFQ workflows or separate markets, which fragment liquidity and
+       need not maintain a single coherent joint distribution.
+
+       Graphical models and inference-based markets Graphical models offer a natural way to
+       represent dependence compactly. Pairwise Markov random fields, including Ising models,
+       represent binary joint distributions using only first-order and pairwise interaction terms and
+       correspond to maximum-entropy distributions matching specified marginals and pairwise
+       moments [25]. Learning such models has been studied extensively [22, 5, 24], and online
+       variants connect naturally to stochastic optimization and online convex programming [26, 14].
+       Prediction markets have also been interpreted as probabilistic inference systems [10, 6];
+       Bayesian-network and graphical-model market makers make this connection explicit [8, 17].
+       Unlike those mechanisms, ParlayMarket learns the dependence structure endogenously from
+       singleton and parlay order flow while using one shared state to quote all contracts coherently.
+
+        3     Model and Design Objectives
+       We formalize automated market making for correlated prediction markets as a joint mechanism
+       design and statistical inference problem. The market maker interacts with a stochastic stream
+       of trades that reveal partial information about an underlying joint distribution, and must
+       simultaneously provide liquidity, control risk, and learn the dependence structure.
+
+       3.1    Market Setting
+       We consider a collection of M binary events X1 , . . . , XM ∈ {0, 1}, and denote a joint outcome
+       by x ∈ {0, 1}M . The uncertainty over outcomes is governed by an unknown ground-truth
+       distribution P ∗ over {0, 1}M , which captures both marginal probabilities and dependencies
+       among events.
+
+       Contracts. The market supports trading in a family of payoff functions indexed by subsets
+       S ⊆ {1, . . . , M }. Each contract corresponds to a Boolean payoff
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                   19:5
+
+
+
+
+              Y
+   fS (x) =         xi                                                                       (1)
+              i∈S
+
+which pays 1 if all events in S occur and 0 otherwise. In particular, singleton sets S = {i}
+recover base contracts, while larger subsets correspond to parlay contracts. Let F denote
+the set of all supported contracts.
+
+Pricing and coherence. At any time, the market maker maintains a parametric distribution
+Pφ over {0, 1}M , which induces prices for all contracts via expectations:
+
+
+   pS (φ) = Ex∼Pφ [fS (x)]                                                                   (2)
+
+This ensures probabilistic coherence, in the sense that all prices are consistent with a single
+joint distribution. In particular, marginal and joint prices satisfy the usual consistency
+constraints implied by Pφ .
+
+
+3.2    Trader/Information Model
+We model the market as an online information aggregation process in which traders arrive
+sequentially and trade based on private signals about the underlying outcome distribution.
+
+Underlying process The underlying uncertainty in each base market is driven by a correlated
+Gaussian score process. Specifically, there are M base markets where market i resolves Yes
+if an underlying score Si (T ) exceeds threshold Ki at expiry T . The scores follow correlated
+arithmetic Brownian motion
+
+   dSi (t) = σi dWi (t),     Cov(dWi , dWj ) = ρij dt,                                       (3)
+
+so that ST | St ∼ N (St , Σ) with Σij = ρij σi σj (T − t). The binary outcome of market i is
+Xi = 1[Si (T ) > Ki ].
+The Gaussian score model is a natural choice for several reasons. First, it provides a tractable
+closed-form expression for the conditional probability of each outcome given the current score,
+enabling informed traders to compute exact signals. Second, the pairwise correlation structure
+ρij maps cleanly onto the interaction parameters Wij of the Ising approximation used by
+ParlayMarket, making the theoretical analysis transparent. Third, it is a standard model for
+continuous-time prediction markets and sports scoring processes, and admits straightforward
+emulation from real-world data by calibrating (σi , ρij , Ki ) to observed outcome frequencies
+and co-occurrences [23]. In particular, it captures how the volatility in the likelihood of an
+event increases as we move closer to when the outcome is going to be revealed.
+
+Trader types. At each time step, a trader arrives and interacts with a single contract.
+                                                       i Stand target the exact conditional
+Informed traders observe the true underlying score process
+                                                         S −Ki
+probability. For base market i they submit p̂i = Φ σ t√T −t       , and for parlay S they submit
+                                                         i
+                                                         T                       
+the exact multivariate normal orthant probability P i∈S {Si (T ) > Ki } | St . Noise traders
+observe a noisy signal S̃ti = Sti + εi with ε ∼ N (0, diag(σi2 (T − t))) independent of the path,
+and target the resulting noisy probability estimate. The noise-trader fraction is α ∈ [0, 1].
+
+
+
+                                                                                                    AFT 2026
+19:6   ParlayMarket
+
+
+       Information Structure. Each trader has access only to a local signal about a bounded
+       number of events - there is no global information. Informed traders observe the score process
+       St ∈ RM for all M base markets, but this is a signal about the current conditional distribution
+       only; no trader has access to the full future path or to the joint distribution P ∗ directly. PM
+       itself must learn P ∗ online from the sequence of incoming trades.
+
+       3.3    Market Interface
+       The market maker exposes a pricing and trading interface over the contract set F. Trades
+       are executed via a cost function CS (·; θ), which determines the payment required to adjust
+       the position in contract S. Following each trade, the market maker updates its internal
+       parameters θ, which in turn updates prices across all contracts.
+
+       Interaction model. Traders arrive sequentially. At each round t, one market mt is selected
+       uniformly at random from the M + P markets, and a single trader arrives. With probability
+       1 − α the arriving trader is informed; with probability α they are a noise trader. Competition
+       is fair at each step: every arriving trader observes the current PM price and decides whether
+       and how much to trade before the next trader arrives.
+
+       3.4    Design Objectives
+       We formalize the requirements for a market maker supporting correlated contracts.
+
+       Property 1: Liquidity Consistency. The market maker should provide comparable liquidity
+       across all contracts without requiring independent capital allocation.
+       Let Im (x; ϕ) denote the price impact of a trade x in market m. Then there should exist
+       constants 0 < c1 ≤ c2 < ∞ such that for all sufficiently small admissible trade sizes x, such
+       that there is non-zero price impact across all markets,
+
+                 Im (x; ϕ)
+          c1 ≤              ≤ c2      ∀m, m′ ∈ M                                                    (4)
+                 Im′ (x; ϕ)
+       That is, price impact should remain comparable across all markets, including both base and
+       parlay contracts, so that parlays are not disproportionately illiquid.
+
+       Property 2: Controlled loss. The market maker should control expected aggregate loss
+       and tail risk under the induced joint process of trades and outcomes.
+       Let LT denote cumulative realized AMM loss over all executed trades up to horizon T . A
+       satisfactory mechanism should control both expected aggregate loss and tail risk under the
+       induced joint process of trades and outcomes.
+       First, expected loss should scale subexponentially in the number of base markets, ideally
+       linearly:
+          E[LT ] = o(2M ),         ideally E[LT ] = O(M )                                           (5)
+       Second, tail loss should also remain controlled. For a confidence level α such as 0.95, define
+          VaRα (LT ) := inf{ℓ : Pr(LT ≤ ℓ) ≥ α}                                                     (6)
+       Then the mechanism should satisfy
+          VaR0.95 (LT ) = o(2M ),        ideally VaR0.95 (LT ) = O(M )                              (7)
+       Optionally, the same requirement can be imposed on CVaR0.95 (LT ).
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                  19:7
+
+
+Property 3: Information aggregation The market maker should aggregate information
+from trades so that the implied distribution converges to the true distribution P ∗ .
+Let PϕT denote the distribution represented by the AMM after T trades. A satisfactory
+mechanism should use singleton and parlay order flow to recover the latent joint law with
+small statistical error.
+In particular, after a number of trades linear in the effective model dimension, the represented
+distribution should be close to the true distribution in KL divergence:
+
+     DKL (P ⋆ ∥ PϕT ) ≤ ε      for T = O(n),                                                 (8)
+
+where n denotes the relevant model dimension or number of informative parameters. Equiva-
+lently, the KL error should decrease with the number of informative trades:
+
+     E[DKL (P ⋆ ∥ PϕT )] → 0    as T grows.                                                  (9)
+
+Implication for market design. Taken together, Properties 1–3 indicate that neither pure
+contract-by-contract execution nor pure contract-by-contract pricing is sufficient. Treating
+each exposed parlay as an isolated market tends to fragment liquidity and scale risk with
+the number of listed contracts, while quoting combinations purely as functions of current
+base-market prices can improve accessibility but does not, by itself, recover the latent joint
+law. The design problem is therefore to support executable parlay trading while pooling risk
+and information strongly enough to preserve liquidity, control aggregate loss, and use order
+flow to learn dependence. The next section examines two natural baseline approaches along
+these lines and shows where each falls short.
+
+ 4      Baseline Designs for Parlay-style Markets
+The properties defined in Section 3 impose stringent requirements on any viable market design.
+We examine two natural baseline approaches - request-for-quote systems and independence-
+based automated market makers - and show that each fails to satisfy these requirements for
+fundamental, structural reasons. Additional empirical details, robustness checks, and full
+raw results are deferred to the appendix B.1.
+
+4.1     Request-for-Quote Protocol
+In many existing platforms, parlay trades are handled via a request-for-quote (RFQ) mecha-
+nism: a trader specifies a bundle of outcomes, and a market maker returns a price based
+on proprietary models. This architecture is flexible, but it externalizes both pricing and
+risk management to separate dealers. As a result, quotes are not necessarily derived from a
+common joint distribution, and liquidity is fragmented across requested combinations.
+
+Shortcomings of Using RFQ Protocol for Parlays This creates two structural failures.
+First, liquidity deteriorates for combinations: in our Kalshi combo sample, average spreads are
+substantially larger in combo markets than in base markets (Table 1). Second, RFQ quotes
+need not be probabilistically coherent. Since quotes are not marginals of a shared joint law,
+they can violate basic constraints such as the Fréchet bound P (A ∩ B) ≤ min{P (A), P (B);
+detailed violations are reported in Appendix B.1. Aggregating quotes from multiple market
+makers yields only marginal improvements in spread, suggesting that fragmentation persists
+because competition among quote providers remains limited. A detailed breakdown by leg
+count and market is provided in Appendix B.2.
+
+
+
+                                                                                                   AFT 2026
+19:8   ParlayMarket
+
+
+                                                            Liquidity
+                                                           consistency
+
+
+
+                                      Open participation                   Conservative
+                                        low collateral                       quotes
+
+
+
+                        Information                        Constrain to                   Bounded
+                        aggregation                      limited markets                    loss
+
+          Figure 2 The RFQ trilemma
+           Table 1 Average spreads in base and combo markets on Kalshi, restricting to markets with open
+       interest between 1,000 and 2,000. Combo markets exhibit substantially wider spreads than base
+       markets.
+
+                        Market type                 Number of markets      Average spread (cents)
+
+                        Base markets                       999                       5.12
+                        Combo markets                      549                       11.89
+
+
+
+       The RFQ trilemma The RFQ architecture faces a fundamental trilemma among the
+       three properties introduced in Section 3. Opening maker participation can improve quote
+       availability and price discovery, but weakens loss control because risk is dispersed across less
+       tightly capitalized makers. Conservative quoting protects makers from adverse selection, but
+       the resulting quotes become poor probability estimates and therefore carry little information.
+       Restricting the set of quoted combinations makes risk easier to manage, but sacrifices broad
+       parlay liquidity. Thus, over a broad parlay family, RFQ systems can trade off among liquidity
+       consistency, coherent information aggregation, and bounded loss, but cannot achieve all three
+       simultaneously. We call this structural constraint the RFQ trilemma (Figure 2).
+
+       4.2    Independence-Based Parlay AMM
+       A second natural baseline is to keep independent AMMs for the base markets and quote a
+       parlay as the product of its marginal prices:
+                                      k
+                                      Y
+          qind (E1 ∩ · · · ∩ Ek ) =         p̂i .                                                   (10)
+                                      i=1
+
+       This gives immediate executable quotes, but it hard-codes independence and therefore fails
+       whenever outcomes are correlated.
+       The failure is structural. Consider two positively correlated events with common marginal
+       probability p. The independence quote for the joint contract is p2 , while the true joint
+       probability can be close to p. An informed trader can repeatedly buy the parlay at p2
+       against expected payoff p. Because parlay trades do not update the base-market prices
+       or any shared correlation state, the mispricing does not disappear through trading. The
+       AMM therefore fails both bounded loss and information aggregation: it cannot learn the
+       dependence structure no matter how much parlay order flow it observes.
+
+       4.3    Towards a Joint Distribution Market Maker
+       These observations suggest that any viable design must satisfy three structural requirements:
+       (i) maintain a shared representation of the joint distribution, (ii) update this representation
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                  19:9
+
+
+from both base and composite trades, and (iii) derive all prices coherently from this shared
+state. The next section introduces ParlayMarket, an AMM that satisfies these requirements
+by maintaining a tractable approximation to the joint distribution and updating it via online
+learning from trade flow.
+
+ 5     ParlayMarket
+The limitations of baseline designs in Section 4 arise from the absence of a shared global state
+and the inability to propagate information across markets. We now construct a market maker
+that resolves these limitations by maintaining and updating a coherent joint distribution
+over all outcomes.
+At a high level, ParlayMarket interprets each trade - whether in a base market or a parlay -
+as a noisy observation about the underlying joint distribution P ⋆ . The mechanism maintains
+a parametric approximation Pϕ to this distribution, derives all prices as marginals of Pϕ , and
+updates ϕ after every trade. This transforms the market into an online inference system,
+where prices reflect a globally consistent and continuously learned probabilistic model.
+We show that this design satisfies all three properties from Section 3, and that the complete-
+parlay variant enjoys an additional structural bonus: per-market loss halves with each new
+base asset added.
+
+5.1    Architecture
+The central challenge for a multi-market maker is keeping prices across all NM = 2M − 1
+markets mutually consistent as information arrives through trade flow. A trade on any single
+market reveals something about the joint distribution, and a rational AMM should propagate
+this information to related markets immediately - otherwise prices become stale and the
+AMM is exposed to arbitrage. The ParlayMarket solves this through three interlocking
+mechanisms: shadow trades that broadcast information across markets, an Ising model belief
+state that compactly represents the joint distribution, and a composite likelihood SGD update
+that continuously calibrates the model from observed trade flow.
+
+Shadow trades and price propagation. Prices in the ParlayMarket are posted marginals of
+a shared internal belief distribution Pφ over all M outcomes. When a trader bets on market
+S, the observed trade direction reveals information not just about event S but about all
+correlated events. Since we assume all incoming traders are informed (Section 3), the AMM
+should treat each trade as a signal about the entire joint distribution and update prices
+everywhere, not only in market S.
+To implement this, the AMM records a set of internal shadow trades on related markets
+after each real trade arrives. Shadow trades are not real bets - they are bookkeeping entries
+that encode the information the AMM infers about other markets from the observed trade.
+Critically, they ensure that no market’s price becomes stale simply because it receives little
+direct trading volume; even an esoteric parlay market that rarely attracts traders will see its
+posted price updated whenever a correlated market is active.
+
+Ising model as the joint belief state. To propagate information through shadow trades,
+the AMM needs a tractable model of the joint distribution that can be updated incrementally.
+Parlay trades are especially informative here: a bet on a k-way parlay directly reveals a joint
+probability P ∗ ( i∈S {Xi = 1}), which constrains not only the individual event probabilities
+                 T
+
+but also their pairwise and higher-order correlations.
+
+
+
+                                                                                                   AFT 2026
+19:10   ParlayMarket
+
+
+        The Ising model is the natural parametric choice. Given a target set of marginal probabilities
+        {p∗i } and pairwise correlations {p∗ij }, the Ising model is the maximum-entropy distribution
+        consistent with those first and second-order moments:
+                                                     
+                             M
+                             X           X
+             Pφ (x) ∝ exp      θ i xi +   Wij xi xj  ,                                         (11)
+                              i=1        i<j
+
+        where φ = (θ, W) collects bias parameters θi ∈ R (controlling individual event probabilities)
+        and interaction weights Wij ∈ R (controlling pairwise correlations). Choosing the maximum-
+        entropy distribution is equivalent to making the weakest possible assumptions beyond the
+        moment constraints: no spurious higher-order structure is imposed that is not supported
+        by the data. This also corresponds to a moment-matching approach to Bayesian updating
+        - rather than tracking the full 2M -dimensional joint distribution, the AMM only needs to
+                       M
+                         
+        maintain the 2 + M sufficient statistics (E[Xi ], E[Xi Xj ]) of the Ising exponential family.
+                                                                                    φ
+        Posted prices are the Ising marginals computed
+                                φ        T               via belief propagation: pi = Pφ (Xi = 1)
+        for base markets and pS = Pφ i∈S {Xi = 1} for a parlay S ⊆ [M ]. All NM prices are
+        generated from the single shared parameter vector φ, so they are guaranteed to be globally
+        consistent with some joint distribution at every point in time.
+
+        Gradient updates from trade errors. Each trade on market m reveals a discrepancy between
+                                                                        ∗     ∗
+        the AMM’s current posted price pφ   m and the true probability pm = P (Em ) implied by the
+        trader’s signal. The AMM treats this discrepancy as a cross-entropy error and takes a
+        stochastic gradient step to reduce it. Formally, the AMM implicitly minimises the composite
+        pseudo-likelihood [4, 18]:
+                     M
+                     X                          X
+           L(φ) =          λi CE(p∗i , pφ
+                                        i ) +         λij CE(p∗ij , pφ
+                                                                     ij ),                        (12)
+                     i=1                        i<j
+
+        where λi , λij ≥ 0 are normalised trade arrival rates and CE(p, q) = −p log q −(1−p) log(1−q).
+        Upon each trade on market m, the AMM applies the SGD update
+
+           φt+1 = φt − η ∇φ CE(p∗m , pφ
+                                      m ),
+                                        t                                                         (13)
+
+        with step size η > 0. Because φ is shared across all markets, a gradient step triggered by a
+        trade on market m immediately shifts the posted prices of every other market through the
+        Ising model’s interaction terms. Shadow trades are then computed using the updated φt+1 ,
+        so the propagated price changes are themselves grounded in the newly calibrated belief state.
+        This cycle - real trade → gradient update → shadow trades - is the core feedback loop of the
+        ParlayMarket.
+
+        Relation to Properties 1–3. The three mechanisms above address our desiderata from
+        Section 3 in turn. We now give an informal preview of the reasons behind this, and then
+        prove formal results and empirical justification in the succeeding sections.
+
+        Property 1 (Liquidity consistency) is satisfied because all NM posted prices flow from a
+        single shared φ, there is no separate model or order book per market. More importantly,
+        shadow trades mean the AMM does not need direct trading activity in a market to keep its
+        price current: every real trade on any correlated market triggers updates that ripple through
+        φ and shift all posted prices simultaneously. A rarely-traded parlay market is not forgotten;
+        it benefits from every trade on its correlated counterparts. Complete proof is deferred to C.1.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                  19:11
+
+
+Property 2 (Bounded loss) follows from the balance that shadow trades create between
+gradient signal and gradient noise. Each real trade adds one update to φ, but the shadow
+trades it spawns spread that update’s effect across all related markets. As the number of
+markets grows, both the number of updates per round and the noise in each update grow
+together and cancel, keeping the steady-state parameter error, and therefore the AMM’s
+total monetary loss per round, bounded independently of M . Without shadow trades this
+cancellation breaks, and loss grows exponentially with M .
+
+Property 3 (Information aggregation) follows from the structure of the cross-entropy
+objective. The composite pseudo-likelihood L(φ) has a unique minimum at the parameters
+φ∗ whose implied moments match those of the true distribution P ∗ . Because each trade
+gradient pushes φ toward this minimum, the AMM’s posted prices converge to those of the
+best Ising approximation to P ∗ as trade flow accumulates, and with it, the posted joint
+probabilities approach the true joint distribution.
+
+5.2    Convergence to the True Distribution
+We first show how Property 3 is satisfied by focusing on how well the Ising model learns the
+joint distribution via the incoming trades. Our main result concerns the posted prices of the
+ParlayMarket - they converge geometrically to the best Ising approximation of P ∗ . After
+O(1/(ηµ)) informative trades the KL divergence between the true joint distribution and the
+AMM’s belief shrinks to the model-misspecification floor, and all NM posted prices stabilize
+at their moment-matched values.
+▶ Theorem 1 (Geometric convergence). In the pure arbitrageur environment, starting from
+φ0 = 0 with step size η ≤ 1/(2L):
+                                            ησ 2
+   E∥φt − φ∗ ∥2 ≤ (1 − 2ηµ)t ∥φ∗ ∥2 +            ,
+                                            2µ
+where σ 2 = E∥gt (φ∗ )∥2 is the gradient variance at the optimum. With η = 0.2 and µ ≈ 41 ,
+the contraction factor per round is 0.9; roughly 22 rounds suffice to reduce the initial error by
+10×.
+Three results underpin this guarantee.
+
+Moment-matched target. The fixed point φ∗ is the unique parameter vector satisfying
+    ∗                        ∗
+pφi   = p∗i for all i and pφ     ∗
+                           ij = pij for all i < j. This follows directly from the update rule:
+                                       ∗
+      ∗                                      ∗        φ∗
+at φ the per-trade scalar λm = (pφ    m − pm )/(1 − pm ) vanishes for every market m, so all
+gradient steps are zero. Equivalently, φ∗ is the I-projection of P ∗ onto the Ising family -
+the maximum-entropy distribution whose first and second moments match those of P ∗ [25].
+Once φt → φ∗ , the posted joint prices pφ
+                                                        T
+                                               S = Pφ ( i∈S {Xi = 1}) converge to the best
+Ising-family approximation of P ∗ , giving DKL (P ∗ ∥Pφt ) → 0 up to the misspecification gap
+from higher-order dependence not captured by the pairwise family.
+
+Loss curvature. The contraction rate (1 − 2ηµ) is determined by the strong-convexity
+constant µ of the composite pseudo-likelihood L.
+▶ Proposition 2 (Strong convexity). On the compact ball ΦB = {φ : ∥φ∥ ≤ B}, L is
+µ-strongly convex. At the uninformative initialisation φ = 0, the Hessian is diagonal
+          3
+with µ = 16 (interaction directions) and Λ = 14 (bias directions), giving condition number
+κ = Λ/µ = 34 . All eigenvalues are O(1), independent of M .
+
+
+
+                                                                                                    AFT 2026
+19:12   ParlayMarket
+
+
+                                                                                                 φ ⊤   ∗
+        Each CE term in L contributes a positive-semidefinite rank-one block Hm = (∇φ pφm )(∇φ pm ) /[pm (1−
+         ∗
+        pm )] to the Hessian via the covariance identity. At φ = 0 the Ising model is the uniform
+        product measure, so cross-terms vanish and the Fisher matrix is diagonal with entries 14 (bias
+                          3
+        parameters) and 16  (interaction parameters) - all O(1) regardless of M . Adding more base
+        markets adds more CE terms and therefore more curvature, but the per-parameter curvature
+        stays bounded, which is why the convergence rate does not degrade as M grows.
+
+        Parlay acceleration. Higher-order parlay trades strictly improve the convergence rate by
+        adding curvature in the interaction directions that base-market trades cannot supply alone.
+        When the AMM accepts k-way parlay bets for k ≥ 3, each parlay-S trade contributes a
+        further PSD block HS to the Hessian, raising the effective strong-convexity constant to
+                       X X
+            µeff ≥ µ +           λS µS ,    µS = λmin (HS ) ≥ 0,                               (14)
+                        k≥3 S∈Sk
+
+        with strict inequality whenever parlay S is informative about φ. The contraction factor
+        improves from (1 − 2ηµ) to (1 − 2ηµeff ), and the cumulative regret tightens to G2 /(2µeff )(1 +
+        log T ) = O(log T ). The gain is largest for the interaction weights Wkl : a two-way parlay {k, l}
+        contributes only O(ρ2 ) to the (Wkl , Wkl ) curvature entry via base-price cross-effects, whereas
+        a higher-order parlay S ∋ k, l contributes O(1) directly - a factor of O(ρ−2 ) improvement at
+        small correlations ρ. Proofs are deferred to the appendix.
+
+        5.3    Loss Bounds
+        The previous subsection established Property 3 by showing that the shared parameter vector
+        φt converges to the moment-matched target φ∗ . We now turn to Property 2. The question
+        here is not whether the AMM learns the correct joint distribution, but how the remaining
+        parameter error translates into monetary loss. The bridge is a quadratic sensitivity bound:
+        near the fixed point, LMSR loss is second-order in pricing error, and pricing error is first-order
+        in parameter error. In the complete-parlay regime, shadow trades then pool information
+        across all
+           NM = 2M − 1
+        active contracts, keeping the aggregate steady-state loss per round bounded even though the
+        number of quoted markets grows exponentially.
+        ▶ Proposition 3 (Complete-parlay loss scaling). In the complete-parlay regime, where every
+        non-empty subset S ⊆ [M ] is traded at equal rate and the SGD step size is η, the aggregate
+        expected LMSR loss admits the decomposition
+           E[LT ] ≤ Ltransient + T Lss,round ,
+        with
+                          bρ2 M 2
+                                   
+           Ltransient = O               ,   Lss,round = O(bη).
+                             η
+        In particular, the dependence on M is polynomial rather than exponential, so the complete-
+        parlay Parlay AMM satisfies the bounded-loss requirement of Property 2.
+        The proposition should be read as a two-phase decomposition. The first term is a one-time
+        learning cost incurred while the AMM moves from the uninformative initialization toward
+        φ∗ . The second is the steady-state cost of continuing to learn from a stochastic stream of
+        informative trades once the model has essentially converged.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                              19:13
+
+
+Loss–parameter link. We first convert the parameter-space error from Theorem 1 into a
+bound on monetary loss.
+
+▶ Lemma 4 (Quadratic sensitivity). For a market S with true probability p∗S and AMM
+parameters φ, the expected LMSR monetary loss from one informed trade satisfies
+                          b ΛS                                  ∥∇φ pφ S∥
+                                                                          2
+   b KL(p∗S ∥pφ
+              S) ≤             ∥φ − φ∗ ∥2 ,       ΛS := sup                   .
+                            2                              φ   p∗S (1 − p∗S )
+
+The lemma is the composition of two local facts. First, for p near p∗ ,
+                    (p − p∗ )2
+   KL(p∗ ∥p) =                   + O(|p − p∗ |3 ).
+                   2p∗ (1 − p∗ )
+Second, the price error is linear in the parameter error:
+                         ∗
+   pφ    ∗       φ         ∗            ∗ 2
+    S − pS = ∇φ pS · (φ − φ ) + O(∥φ − φ ∥ ).
+
+Combining the two shows that monetary loss is quadratic in parameter error. This is the
+key bridge from the convergence theory to Property 2.
+
+Signal–noise balance in the complete-parlay regime. In the formal interaction model, one
+market is selected uniformly at random each round. Over a block of NM rounds, each of
+the NM = 2M − 1 markets is therefore visited once in expectation. The cumulative local
+information gathered over such a block is summarized by the aggregate sensitivity matrix
+               X                                 (∇φ p∗S )(∇φ p∗S )⊤
+   Σcycle :=          FS (φ∗ ),    FS (φ∗ ) :=                       .
+                                                   p∗S (1 − p∗S )
+               S̸=∅
+
+Each term FS (φ∗ ) measures how informative market S is about the shared parameter vector
+near the truth: markets whose prices respond strongly to perturbations of φ contribute
+more to learning. Because all markets update the same shared state φ, both the mean
+restoring drift toward φ∗ and the stochastic gradient noise accumulate through this same
+pooled matrix Σcycle . Put differently, adding more markets increases signal and noise at the
+same rate rather than letting noise dominate. As a result, the steady-state parameter error
+remains O(η) rather than growing with NM . Applying Lemma 4 then gives
+
+   Lss,round = O(bη).
+
+Why shadow trades matter. This favorable scaling is not automatic: it relies on the fact that
+a trade in one market updates the shared parameter vector and therefore refreshes all related
+quotes. That cross-market propagation is exactly what shadow trades provide. A trade in
+market S does not only improve the quote for S; it also carries information about overlapping
+base and parlay contracts through the common state φ. Without this mechanism, each
+additional market would still add its own stochastic noise, but the corresponding information
+would remain largely confined to the market that was directly traded. The system would
+then behave more like a collection of weakly connected books than a single pooled market
+maker, and the uniform aggregate bound in Proposition 3 would no longer be expected to
+hold.
+As an immediate corollary, once the transient learning phase has passed,
+                              
+            Lss,round      bη
+    ℓ̄M ≈             =O M ,
+              NM          2
+
+
+
+                                                                                                AFT 2026
+19:14   ParlayMarket
+
+
+        so the mean loss per listed market decays exponentially with M . We state this as a corollary
+        rather than part of Proposition 3 because the design objective in Section 3 is bounded
+        aggregate loss; the halving pattern in Figure 3 and Table 3 is the complete-parlay consequence
+        of that aggregate bound.
+
+        5.4    Information-theoretic optimality
+        The quadratic loss scaling in Proposition 3 is worst-case optimal. To see why, consider the
+        pairwise family
+                         X            
+           Ps (x) ∝ exp γ     sij xi xj ,   sij ∈ {−1, +1}.
+                            i<j
+
+        This family contains   one independent hidden correlation sign for every pair of events, hence
+         M            2
+          2   =  Θ(M    ) independent   pairwise facts. Any AMM that does not know these signs in
+        advance must learn them from order flow in order to price the corresponding two-leg parlays
+        correctly.
+        For a fixed pair (i, j), the two possible signs sij = +1 and sij = −1 imply different fair prices
+        for the parlay Xi Xj . Until the sign is learned, any AMM quoting this parlay with liquidity
+        scale b must be wrong on one of the two cases, and an informed trader can extract loss from
+        that mispricing. For constant-strength correlations this loss is Ω(b) per unresolved pair; for
+        weak correlations of size γ it is Ω(bγ 2 ).
+        Since there are Θ(M 2 ) independent pairwise signs, even the best AMM in this class has
+        worst-case information-acquisition loss
+                                      
+                                        M
+            inf sup EPs [LT ] ≥ Ω b            = Ω(bM 2 ),
+             A s                         2
+        for constant-strength correlations, and Ω(bγ 2 M 2 ) in the weak-correlation regime. Thus the
+        quadratic loss rate is not an artifact of the Ising update rule: it is the unavoidable cost of
+        learning dense pairwise correlation structure from trades. ParlayMarket matches this rate
+        up to constants while avoiding the exponential loss of treating each parlay as an independent
+        market.
+
+        5.5    Parlay Trades as essential for learning
+        The previous subsection used Theorem 1 only as an input to the loss bound. We now return
+        to the learning dynamics themselves. Higher-order parlays are not merely extra contracts to
+        quote; they also sharpen the learning problem by adding curvature to the shared objective.
+        This strengthens Property 3 directly, and through Lemma 4 it improves the constants in
+        Property 2 as well.
+        ▶ Proposition 5 (Parlay-accelerated convergence). Suppose, in addition to base and pairwise
+        markets, the AMM receives trades on higher-order parlays S ⊆ [M ] with |S| ≥ 3 at rates
+        {λS }. Let L+ denote the augmented composite loss including these parlay terms, and write
+
+           Sk := {S ⊆ [M ] : |S| = k}.
+
+        Then:
+        1. Improved local curvature. In a neighborhood of φ∗ , the augmented loss has local
+           strong-convexity constant µeff satisfying
+                           X X
+               µeff ≥ µ +           λS µS ,      µS ≥ 0,
+                            k≥3 S∈Sk
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                  19:15
+
+
+   with strict inequality whenever at least one traded higher-order parlay is informative about
+   φ.
+2. Faster parameter convergence. Under the same SGD dynamics (13) with step size
+   η ≤ 1/(2L),
+                                                  ησ 2
+        E∥φt − φ∗ ∥2 ≤ (1 − 2ηµeff )t ∥φ∗ ∥2 +          ,
+                                                  2µeff
+   yielding strictly faster geometric contraction than under the base-and-pairwise objective
+   alone.
+3. Improved average error and loss. Let
+                     T
+                  1X
+        ε̄2T :=         E∥φt − φ∗ ∥2 .
+                  T t=1
+
+     Then
+                   ∥φ∗ ∥2
+                            
+        ε̄2T   ≤ O         +η .
+                   ηµeff T
+     Consequently, the average LMSR loss per round is O(b ε̄2T ) and the cumulative excess loss
+     over T rounds is O(bT ε̄2T ), both with strictly improved constants.
+
+Intuition: curvature as information aggregation. Each trade provides a stochastic gradient
+whose strength depends on how informative the observed event is about the parameters.
+Base-market trades mainly constrain first moments, and pairwise trades constrain interactions
+only one edge at a time. By contrast, a k-way parlay directly reveals a joint probability and
+therefore aligns with several interaction directions simultaneously. At the level of the Hessian,
+each informative parlay adds a positive semidefinite block, strengthening the restoring force
+toward φ∗ .
+
+Interaction-level acceleration. The gain is largest for interaction weights Wij . In weak-
+correlation regimes, these directions are the hardest to learn from singleton flow alone,
+because the relevant gradients appear only through small cross-effects. Higher-order parlays
+that include both i and j constrain several interaction directions at once and can therefore
+dominate the curvature in the weakly identified subspace; heuristically, the improvement can
+be of order O(ρ−2 ) when ρ ≪ 1.
+
+From faster learning to lower loss. Proposition 5 should be read as the mechanism behind
+the favorable loss scaling in Proposition 3. By Lemma 4, monetary loss is quadratic in
+parameter error, so any increase in curvature reduces both the transient learning cost and
+the steady-state error floor. Parlays are therefore not only additional products to quote;
+they are an additional source of statistical signal that sharpens the learning dynamics of the
+market maker itself.
+
+ 6      Evaluation
+We evaluate ParlayMarket in both controlled and market-based settings. The synthetic
+experiments test the theoretical predictions of Section 5: bounded aggregate loss, geometric
+convergence, and the role of parlay order flow in accelerating learning. We then study a
+historical-market replay on Kalshi data to evaluate whether the same advantages persist
+under observed prices, RFQ flow, and realistic implementation constraints.
+
+
+
+                                                                                                    AFT 2026
+19:16   ParlayMarket
+
+
+
+                    10−2
+
+                                                                                                       10−2
+
+
+
+
+                                                                                        CVaR 95 loss
+        Mean loss
+
+
+
+                    10−3
+
+
+                                                                                                       10−3
+
+                    10−4
+
+
+                                                                                                       10−4
+
+                    10−5
+                           2      3       4     5       6        7      8      9                              2      3       4     5       6        7      8      9
+                                        Number of base markets M                                                           Number of base markets M
+                           True oracle         Pairwise oracle       Independent LMSR                         True oracle         Pairwise oracle       Independent LMSR
+                           Ising AMM (ours)    Gaussian oracle                                                Ising AMM (ours)    Gaussian oracle
+
+
+
+        (a) Mean LMSR loss per round per market ℓ̄M .                                   (b) CVaR95 loss per round per market.
+
+           Figure 3 The ParlayMarket is the only non-oracle model whose loss decays exponentially with
+        the number of base markets M , in the presence of parlays; all other non-oracle models plateau or
+        grow.
+
+
+        6.1                Complete-Parlay Loss Scaling
+        Setup. We simulate M ∈ {4, 5, 6, 7, 8, 9} correlated binary assets drawn from a jointly
+        Gaussian scoring model with pairwise correlation ρ = 0.3. At each round, one of the
+        NM = 2M − 1 non-empty parlay markets is selected uniformly at random and an informed
+        trader submits a bet of size b. The AMM updates its Ising parameters via SGD with step
+        sizes ηh = ηJ = 0.2. All results are averaged over 100 independent simulation runs.
+
+        Baselines. We compare the Correlation AMM against four baselines. The true oracle knows
+        P ∗ exactly and serves as a lower bound on achievable loss. The independent LMSR maintains
+        a separate LMSR per market, ignoring correlations entirely. The pairwise oracle knows the
+        true pairwise marginals p∗ij analytically and fits an Ising MRF to these moments, but does
+        not learn from trade flow. The Gaussian oracle uses the true Gaussian copula parameters to
+        price joint events via multivariate normal CDF; it captures higher-order structure exactly
+        under the Gaussian model but cannot update from trades. All oracle baselines are given
+        their parameters for free and serve to bracket the loss achievable with varying degrees of
+        distributional knowledge.
+
+        Per-market loss decay. Figure 3 shows the mean per-market LMSR monetary loss ℓM as a
+        function of M . Consistent with Proposition 3, ℓM decays exponentially as C · 2−M , halving
+        with each additional base asset. The product ℓM · 2M ≈ 0.15 is approximately constant for
+        M = 4, . . . , 9 (see Table 3 in Appendix A), confirming that the total per-round loss NM · ℓM
+        is essentially flat—consistent with the steady-state dominance predicted by the two-phase
+        decomposition.
+
+        Price convergence. Figure 6 in Appendix A shows the mean absolute error (MAE) between
+        the AMM’s posted prices and the true probabilities over time, averaged across all NM markets
+        and all simulation runs, with ±1σ shading. The top panel shows the LMSR market-price
+        MAE; the bottom panel shows the Ising marginal belief error for the Ising model. Both
+        converge monotonically; the Ising belief error converges faster because belief propagation
+        directly optimises the Ising objective, while the market-price error includes the additional
+        LMSR rounding effect.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                                                                                          19:17
+
+
+            10−2
+
+
+                                                                                                     10−2
+
+
+
+
+                                                                                      CVaR 95 loss
+Mean loss
+
+
+
+
+            10−3
+
+
+                                                                                                     10−3
+
+            10−4
+
+
+                                                                                                     10−4
+
+                 −5
+            10
+
+                      2     3      4     5        6      7     8       9     10                             2     3      4     5        6      7     8       9     10
+                                   Number of base markets M                                                              Number of base markets M
+                      True oracle            Pairwise oracle       Independent LMSR                         True oracle            Pairwise oracle       Independent LMSR
+                      Ising AMM (ours)       Gaussian oracle                                                Ising AMM (ours)       Gaussian oracle
+
+
+
+(a) Mean LMSR loss per round per market ℓ̄M .                                         (b) CVaR95 loss per round per market.
+
+    Figure 4 The ParlayMarket fails to perform better than even independent AMMs in the absence
+of parlay markets.
+
+
+Parlay acceleration. Consistent with Proposition 5, the advantage of the ParlayMarket is
+entirely contingent on the presence of parlay order flow. Figure 3 shows that with complete
+parlays the Ising AMM achieves the lowest non-oracle loss, decaying exponentially with M .
+Figure 4 shows the complementary picture: when informed traders are restricted to base
+markets only, the model ranking completely reverses.
+
+
+6.2                   Importance of Parlays for learning
+Setup. We run an ablation in which informed traders are restricted to the M base markets
+only - no parlay bets are placed - while all AMMs still maintain and price all NM = 2M − 1
+markets. Figures 3 and 4 show mean loss per round per market vs. M for both conditions.
+
+The model ranking reverses completely. With complete parlays (Figure 3), the Parlay-
+Market is the best-performing non-oracle model: it achieves the lowest per-round loss of all
+non-oracle AMMs, sitting just above the true oracle and well below every other model. The
+independent LMSR, pairwise oracle, and Gaussian oracle all incur substantially higher and
+exponentially growing losses as M increases, reaching ≈ 2.24, ≈ 0.66, and ≈ 0.93 per round
+respectively at M = 9.
+Without parlays (Figure 4), the ranking completely reverses: the ParlayMarket now has
+the highest loss of all non-oracle models, while the independent LMSR, pairwise oracle, and
+Gaussian oracle cluster together at much lower values (≈ 0.02–0.06 per round across all
+tested M ). The y-axis scale tells the story: the no-parlay plot peaks at ≈ 0.18, while the
+with-parlay plot requires a scale of 2.3 - a 13× difference - just to accommodate the losses of
+the non-Ising models.
+
+Why the ranking reverses. The reversal reveals precisely what parlays provide: the gradient
+signal needed to calibrate the Ising joint belief model. Without parlays, the ParlayMarket
+receives gradient updates only from the M base markets. This is insufficient to pin down
+the M 2 interaction parameters Wij in any reasonable simulation length: the base-market
+signal is under-determined relative to the full Ising parameter space, so the model misprices
+joint events and incurs high loss. Simpler models - the pairwise oracle (which knows p∗ij
+analytically) and the independent LMSR (which only needs to price M uncorrelated events)
+- do not face this calibration problem and therefore achieve low loss without parlays. With
+
+
+
+                                                                                                                                                                            AFT 2026
+19:18   ParlayMarket
+
+
+        parlays, the situation reverses. Each parlay bet supplies a direct gradient signal on a specific
+        joint event, giving the Ising model the rich information it needs to calibrate (θ, W) from all
+        NM markets simultaneously (Proposition 5 and Figure 3). Once calibrated, belief propagation
+        ensures that all NM posted prices are globally consistent with the learned joint distribution,
+        so adversaries cannot exploit mispriced correlations. The independent LMSR cannot use
+        this information at all (it ignores correlations by design), and the pairwise and Gaussian
+        oracles only capture lower-order structure - leaving them vulnerable to adversaries who trade
+        higher-order parlays against their mispriced joint events.
+
+        Implication. Parlays are not merely an efficiency accelerant: they are the primary informa-
+        tion channel through which the ParlayMarket learns the joint distribution. Without them,
+        the Ising model is the worst non-oracle performer; with them, it is the best. No other model
+        tested achieves this reversal, confirming that the ParlayMarket and parlay markets are jointly
+        necessary - neither is sufficient alone.
+
+        6.3    Robustness Under Noisy Informed Traders
+        Setup. We repeat the complete-parlay simulation with the same parameters but vary the
+        noise-trader fraction α ∈ [0, 1]: with probability α the arriving trader submits a uniformly
+        random price signal, and with probability 1 − α they are fully informed. Results at M = 9
+        are extrapolated from direct simulations at M ∈ {3, 4, 5} using the clean M = 5 → 9 loss
+        scaling.
+
+        Results. Figure 7a in Appendix A shows the per-market LMSR loss as a function of noise-
+        trader fraction α for M = 9. The ParlayMarket’s loss grows gracefully with α—it remains the
+        best-performing non-oracle model across all noise levels tested—because the noisy gradient
+        signal inflates the steady-state error while leaving the convergence rate largely unchanged.
+        All models cross the break-even line only at high noise fractions, demonstrating robustness
+        to realistic noise levels.
+
+        6.4    Extension to Multinomial Markets
+        Setup. All experiments above assume binary outcomes per base asset. We now evaluate
+        whether the Ising AMM generalises to multinomial markets, where each base asset can resolve
+        to one of K > 2 outcomes. We run three configurations that vary the outcome structure and
+        the nature of price jumps (e.g. smooth updates vs. discontinuous jumps between outcome
+        clusters). In each case, we compare the Ising AMM against a True Oracle baseline (knows
+        the true joint distribution exactly) and an Independent baseline (maintains a separate market
+        maker per outcome, ignoring all correlations). The underlying trader model for these results
+        is a straightforward generalization of the Gaussian scoring model, and the details are deferred
+        to Appendix D.
+
+        Results. Figure 5 reports the key per-round statistics (mean, median, 95% VaR, and 95%
+        CVaR of Loss / Step) across the three configurations. In every scenario the Ising AMM sits
+        strictly between the True Oracle lower bound and the Independent baseline: it captures
+        a large fraction of the correlation structure available to the oracle while outperforming
+        the disjoint-market-maker strategy on all four statistics. The gap between Ising AMM
+        and Independent is particularly pronounced in the tail-risk metrics (95% VaR and CVaR),
+        indicating that joint modelling not only reduces average loss but also curtails the worst-case
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                                                                                                                                19:19
+
+
+                                 Key Statistics (per round)                                            Key Statistics (per round)                                          Key Statistics (per round)
+
+                        Mean      95% VaR                                                     Mean      95% VaR                                           5       Mean      95% VaR
+              3.5                                                                   4.0
+                        Median    95% CVaR                                                    Median    95% CVaR                                                  Median    95% CVaR
+              3.0                                                                   3.5
+                                                                                                                                                          4
+                                                                                    3.0
+              2.5
+Loss / Step
+
+
+
+
+                                                                      Loss / Step
+
+
+
+
+                                                                                                                                            Loss / Step
+                                                                                    2.5                                                                   3
+              2.0
+                                                                                    2.0
+              1.5                                                                                                                                         2
+                                                                                    1.5
+              1.0
+                                                                                    1.0
+                                                                                                                                                          1
+              0.5                                                                   0.5
+
+              0.0                                                                   0.0                                                                   0
+                    Ising AMM (ours)    True Oracle     Independent                       Ising AMM (ours)    True Oracle     Independent                     Ising AMM (ours)        True Oracle   Independent
+
+
+
+(a) Five markets with [2, 3, 4, 4, 5] (b)       Eight        markets    with (c)       Eight        markets    with
+outcomes                              [2, 3, 3, 4, 4, 5, 6, 7] outcomes      [2, 3, 3, 4, 4, 5, 6, 7]     outcomes,
+                                                                             and random jumps
+
+    Figure 5 Key per-round statistics (Loss / Step) for three multinomial market configurations. In
+all cases the Ising AMM (ours) sits between the True Oracle lower bound and the Independent
+baseline, with the largest relative gain visible in the tail-risk measures (95% VaR and CVaR).
+
+
+exposure that arises when correlated outcomes are priced independently. These results
+demonstrate that the Ising parameterisation and the parlay-driven gradient signal are not
+artefacts of the binary setting. The mechanism extends naturally to multinomial markets
+and retains its loss advantage over disjoint market makers even as the outcome space grows.
+
+6.5                        Empirical Market Performance
+To evaluate whether these advantages survive outside the synthetic setting, we replay the
+mechanism on historical Kalshi data. The empirical study focuses on three implementation
+details that are central to the practicality of the design.
+
+Two execution settings. We consider two execution settings. In a full-market emulation,
+base markets are modeled as LMSRs under the AMM, and the informative signal extracted
+from each trade is its target price: an informed trader is assumed to move the market to the
+price implied by her information. In a standalone market-maker emulation, base markets
+remain external and the AMM is used only as a shared quoting and underwriting engine for
+parlays; in that case the relevant signal is order flow - trade direction and share quantity -
+rather than the final market price. These two settings correspond to two distinct practical
+roles of the mechanism: a complete market design and a drop-in correlation-aware parlay
+market maker layered on top of an existing RFQ-style platform.
+
+Real-market emulation. The replay is performed on a real historical universe. We use
+Kalshi’s NBA slate for 2026-03-07, comprising 732 base markets across six games and 5,918
+listed combo tickers with legs entirely inside this universe, spanning 2- through 10-leg parlays.
+To scale inference to clusters of this size, we train one Ising model per game cluster and use
+loopy belief propagation rather than exact enumeration. Each model is initialized from the
+first 30 candle mid-prices of its constituent legs, with fields initialized from median log-odds
+and couplings initialized at zero, after which the stream of candle updates and parlay trades
+is replayed chronologically. Candle updates train local fields, while parlay trades update
+both fields and interactions through the trade-implied target price. The replay therefore
+evaluates performance on historically accepted RFQ flow rather than on the full distribution
+of submitted RFQ requests.
+
+Preprocessing. The empirical setup explicitly addresses a key market imperfection: fee
+bias. Observed Kalshi combo execution prices are ask quotes rather than direct probability
+
+
+
+                                                                                                                                                                                                                  AFT 2026
+19:20   ParlayMarket
+
+
+             Table 2 Emulation on the March 7, 2026 NBA slate under the market-competitive filter.
+
+               Strategy                   Accepted Trades   MM Win Rate         Net PnL    Sharpe
+
+               Kalshi (execution price)        5436             84.5%        $244,190.77   0.7151
+               Standalone MM (θcorr )          3973             86.8%        $113,984.58   1.0049
+               Full AMM                        5436             69.0%        $158,577.66   0.7062
+
+
+
+        assessments, so they are systematically upward biased by platform markup. Training directly
+        on these prices would therefore bias the learned joint model upward. To correct for this, we
+        preprocess each observed trade into a canonical all-YES representation using the complement
+        rule and inclusion–exclusion; for mixed YES/NO parlays, the additive fee cancels in the
+        alternating expansion, yielding an approximately unbiased target in the model’s native
+        parameterization. This correction is essential in practice: without it, parlay loss remains
+        flatter and revenue is lower.
+        The full replay pipeline and all implementation details are described in Appendix E. Table 2
+        shows that standalone ParlayMarket market maker achieves the strongest risk-adjusted
+        liquidity-provider portfolio, with the highest Sharpe ratio among the non-native strategies
+        while still accepting a large fraction of historical flow. The full AMM accepts all trades but
+        exhibits lower ROI, likely because the observed RFQ flow contains substantial noise that a
+        fully internalized LMSR-style implementation must absorb directly. Taken together, these
+        results show that the empirical value of ParlayMarket pricing is strongest in the standalone
+        market-maker regime: the model can be inserted into an existing platform, improve LP
+        portfolio quality, and remain competitive on accepted quotes.
+
+        6.6     Summary
+        Across both synthetic and historical evaluations, the results support the same conclusion.
+        A shared, learned representation of the joint distribution allows ParlayMarket to quote
+        a combinatorially large family of contracts while controlling aggregate loss, using parlay
+        order flow as a direct signal for dependence learning. In synthetic settings this produces the
+        predicted scaling and convergence behavior; in historical replay it yields a practically useful
+        correlation-aware quoting engine with strong risk-adjusted performance that can be readily
+        deployed.
+
+         7      Conclusion and limitations
+        In this paper, we showed that parlay trading can be incorporated into an automated
+        market maker without requiring a separate pricing and risk-management process for every
+        combination. The mechanism supports 2M base and joint contracts using only an O(M 2 )
+        shared representation, and correspondingly achieves O(M 2 ) aggregate information-retrieval
+        loss rather than loss that scales with the full combinatorial market space. This shared
+        structure also allows parlay order flow to serve as a direct signal for learning dependence
+        structure. The empirical results further suggest that the mechanism is not only theoretically
+        well-founded but close to deployable in practice: historical-market replay on Kalshi data
+        shows that, in the standalone market-maker setting, correlation-aware quoting remains
+        competitive under observed prices, RFQ flow, and realistic execution constraints.
+        An important scope condition of the current framework is that the traded contracts are
+        assumed to already be expressed in a structurally coherent binary form. In many practical
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                    19:21
+
+
+settings, this representation must itself be constructed before correlation-aware pricing
+becomes meaningful. For example, families of mutually exclusive outcomes may satisfy
+                   Pk
+constraints such as i=1 Xi = 1, even though the underlying latent process remains stochastic.
+In such cases, a separate preprocessing or structural-learning layer is needed to map raw
+market data into variables on which the assumptions of the AMM hold. We illustrate one
+such preprocessing step in the evaluation section. This suggests a broader architecture for
+automated parlay markets: a structural layer that identifies and normalizes the relevant event
+representation, followed by a pricing layer such as ParlayMarket that provides automated
+execution and, as a secondary benefit, elicits dependence from the resulting trade flow.
+
+
+     References
+ 1   Jacob Abernethy, Yiling Chen, and Jennifer Wortman Vaughan. Efficient market making via
+     convex optimization. In ACM EC, 2013.
+ 2   Jacob Abernethy, Sindhu Kutty, Sébastien Lahaie, and Rahul Sami. Information aggregation
+     in exponential family markets. In Proceedings of the 15th ACM Conference on Economics and
+     Computation (EC), 2014.
+ 3   Guillermo Angeris, Tarun Chitra, Alex Evans, and Stephen Boyd. Improved price oracles:
+     Constant function market makers. Proceedings of the 2nd ACM Conference on Advances in
+     Financial Technologies, 2020. URL: https://arxiv.org/abs/2003.10001.
+ 4   Julian Besag. Statistical analysis of non-lattice data. The Statistician, 24(3):179–195, 1975.
+ 5   Guy Bresler. Efficiently learning ising models on arbitrary graphs. In Proceedings of the
+     Forty-Seventh Annual ACM Symposium on Theory of Computing, 2015. URL: https://arxiv.
+     org/abs/1411.6156, doi:10.1145/2746539.2746631.
+ 6   Yiling Chen, Nicolas Lambert, David M. Pennock, and Jennifer Wortman Vaughan. Eliciting
+     predictions and recommendations for decision making. ACM Transactions on Embedded Com-
+     puting Systems, 9(4):39:1–39:21, 2010. URL: https://www.microsoft.com/en-us/research/
+     wp-content/uploads/2016/04/TEAC-final1.pdf.
+ 7   Yiling Chen and David M. Pennock. A utility framework for bounded-loss market makers.
+     Journal of Artificial Intelligence Research, 2007.
+ 8   Yiling Chen, David M. Pennock, Michael H. Bowling, and Nicolas Lambert. Price updating in
+     combinatorial prediction markets with bayesian networks. In Proceedings of the 23rd AAAI
+     Conference on Artificial Intelligence, 2008. URL: https://arxiv.org/abs/1202.3756.
+ 9   Free Systems. Building the truth machine. https://open.substack.com/pub/freesystems/
+     p/building-the-truth-machine, 2024. Substack.
+10   Rafael Frongillo, Ian Kash, and Mark D. Reid. Interpreting prediction markets: A stochastic
+     approach. In Advances in Neural Information Processing Systems, 2012. URL: https://papers.
+     nips.cc/paper/4529-interpreting-prediction-markets-a-stochastic-approach.
+11   Robin Hanson. Logarithmic market scoring rules for modular combinatorial information
+     aggregation. Technical report, George Mason University, 2002.
+12   Robin Hanson. Combinatorial information market design. Information Systems Frontiers,
+     5(1):107–119, 2003. URL: https://link.springer.com/article/10.1023/A:1022058209073,
+     doi:10.1023/A:1022058209073.
+13   Robin Hanson. Logarithmic market scoring rules for modular combinatorial information
+     aggregation. Journal of Prediction Markets, 2007.
+14   Elad Hazan. Introduction to Online Convex Optimization. Now Publishers, 2019. URL:
+     https://arxiv.org/abs/1909.05207.
+15   Sharif Hossain, Jenn Wortman Vaughan, Yuan Wang, and Yiling Chen. Designing automated
+     market makers for combinatorial securities: A geometric viewpoint. In Proceedings of the 13th
+     ACM Conference on Economics and Computation (EC), 2012.
+16   Kalshi. Kalshi: Event contracts exchange. https://kalshi.com, 2024. Accessed: 2026-03-19.
+
+
+
+
+                                                                                                      AFT 2026
+19:22   ParlayMarket
+
+
+        17   Kathryn Blackmond Laskey, Tai Sing Lee, Robin Hanson, Charles Twardy, Shun-Yang Mat-
+             sumoto, and Brandon Goldfedder. Graphical model market maker for combinatorial prediction
+             markets. In Proceedings of the AAAI Workshop on Trading Agent Design and Analysis, 2012.
+        18   Bruce G. Lindsay. Composite likelihood methods. In N. U. Prabhu, editor, Statistical Inference
+             from Stochastic Processes, volume 80 of Contemporary Mathematics, pages 221–239. American
+             Mathematical Society, Providence, RI, 1988.
+        19   Jason Milionis, Ciamac C. Moallemi, Tim Roughgarden, and Anthony Lee Zhang. Automated
+             market making and loss-versus-rebalancing. arXiv preprint arXiv:2208.06046, 2022. URL:
+             https://arxiv.org/abs/2208.06046.
+        20   Abraham Othman and Tuomas Sandholm. When do markets with simple traders fail?
+             In Proceedings of the 9th International Conference on Autonomous Agents and Multiagent
+             Systems (AAMAS), 2010. URL: https://www.ifaamas.org/Proceedings/aamas2010/pdf/
+             01%20Full%20Papers/18_02_FP_0266.pdf.
+        21   Polymarket. Polymarket: A decentralized information market platform. https://polymarket.
+             com, 2024. Accessed: 2026-03-19.
+        22   Pradeep Ravikumar, Martin J. Wainwright, and John D. Lafferty. High-dimensional ising
+             model selection using ℓ1 -regularized logistic regression. The Annals of Statistics, 38(3):1287–
+             1319, 2010.         URL: https://projecteuclid.org/journals/annals-of-statistics/
+             volume-38/issue-3/High-dimensional-Ising-model-selection-using-%E2%84%
+             931-regularized-logistic-regression/10.1214/09-AOS691.full,                       doi:10.1214/
+             09-AOS691.
+        23   Dan Robinson and Ciamac C. Moallemi. pm-amm. https://www.paradigm.xyz/2024/11/
+             pm-amm, 2024.
+        24   Marc Vuffray, Sidhant Misra, Andrey Y. Lokhov, and Michael Chertkov. Interaction screening:
+             Efficient and sample-optimal learning of ising models. In Advances in Neural Information
+             Processing Systems, 2016. URL: https://arxiv.org/abs/1605.07252.
+        25   Martin J. Wainwright and Michael I. Jordan. Graphical models, exponential families, and
+             variational inference. Foundations and Trends in Machine Learning, 1(1–2):1–305, 2008. URL:
+             https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf.
+        26   Martin Zinkevich. Online convex programming and generalized infinitesimal gradient ascent.
+             In Proceedings of the 20th International Conference on Machine Learning (ICML), 2003. URL:
+             https://www.cs.cmu.edu/~maz/publications/techconvex.pdf.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                                        19:23
+
+
+   Table 3 Per-market loss decay in the complete-parlay regime. NM = 2M − 1; values averaged
+over 100 simulations.
+
+                                                      M   NM       ℓM           ℓM +1 /ℓM         ℓM · 2M   NM · ℓ M
+                                                      4    15    ∼ 0.0094        ∼ 0.49            ∼ 0.15    ∼ 0.14
+                                                      5    31    ∼ 0.0048        ∼ 0.50            ∼ 0.15    ∼ 0.15
+                                                      6    63    ∼ 0.0024        ∼ 0.50            ∼ 0.15    ∼ 0.15
+                                                      7   127    ∼ 0.0012        ∼ 0.50            ∼ 0.15    ∼ 0.15
+                                                      8   255    ∼ 0.0006        ∼ 0.50            ∼ 0.15    ∼ 0.15
+                                                      9   511    ∼ 0.0003           —              ∼ 0.15    ∼ 0.15
+              MAE (all markets vs. true prob)
+
+
+
+
+                                                0.4
+
+
+
+                                                0.3
+
+
+
+                                                0.2
+
+
+
+                                                0.1
+
+
+
+                                                0.0
+                                                      0         200            400               600         800
+                                                                                     Timestep
+                                                            True oracle              Pairwise oracle   Independent LMSR
+                                                            Ising AMM (ours)         Gaussian oracle
+
+
+
+  Figure 6 Price convergence over time (mean ±1σ across 1000 simulations). LMSR market-price
+MAE vs. true probabilities.
+
+
+ A     Additional material for Section 6
+
+ B     RFQ Details
+
+B.1    Combo Mispricing for Independent Events
+Our experiments show that the RFQ combo market fails Property 3 in a basic sense: combo
+prices do not reliably encode joint probabilities even in independent cases. We consider
+two-leg combos whose legs are drawn from different leagues (NBA and ATP tennis) so that
+the events are naturally close to independent. We fetch the base market prices for legs and
+compare them to the best quote we receive from the combo market for the 2-leg combo.
+Detailed quotes and prices for this experiment are shown in Table 4.
+Under probabilistic pricing, the combo YES price should be approximately the product of
+the two leg YES prices. All 33 quoted prices exceed the independence benchmark. Moreover,
+and more decisively, 13 of the 33 quotes (39%) violate the Fréchet upper bound P (A ∩ B) ≤
+min(P (A), P (B))—a constraint that holds under any joint probability distribution, regardless
+of correlation structure (Table 5).
+
+
+B.2    Quote Aggregation to Tighten Spread
+We test whether multiple market makers materially tighten combo quotes. Let S1 denote the
+best single-maker spread and S2 the mixed spread obtained by taking the best YES quote
+and best NO quote across all market makers. From Table 6 the average S1 is 12.08c and the
+
+
+
+                                                                                                                          AFT 2026
+19:24   ParlayMarket
+
+
+                                                                                                         0.014
+                     0.004
+                                                                                                         0.012
+                     0.003
+                                                                                                         0.010
+
+
+
+
+                                                                                          CVaR 95 loss
+                     0.002
+        Mean loss
+
+
+
+
+                                                                                                         0.008
+                     0.001
+                                                                                                         0.006
+                     0.000
+                                                                                                         0.004
+                    −0.001
+                                                                                                         0.002
+                    −0.002
+                                                                                                         0.000
+                    −0.003
+                             0.0       0.2        0.4       0.6        0.8      1.0                              0.0       0.2        0.4        0.6       0.8      1.0
+                                             Noise trader fraction ®                                                             Noise trader fraction ®
+                             True oracle           Pairwise oracle     Independent LMSR                          True oracle           Pairwise oracle     Independent LMSR
+                             Ising AMM (ours)      Gaussian oracle     Break-even                                Ising AMM (ours)      Gaussian oracle     Break-even
+
+
+
+        (a) Per-market loss vs. noise trader fraction α (M =                              (b) CVaR95 loss vs. noise trader fraction α (M =
+        9).                                                                               9).
+
+            Figure 7 Per-market loss under varying noise-trader fractions (M = 9, extrapolated from
+        M ∈ {3, 4, 5} simulations). The ParlayMarket remains the best-performing non-oracle model across
+        all noise levels; the break-even line is crossed only at high noise fractions.
+
+
+        average S2 is 11.89c, so quote aggregation improves execution by only 0.19c on average. This
+        pattern also holds across leg counts shown on Table 7: for 2-leg combos, average spreads
+        remain very wide (26.02c for S1, 24.30c for S2); for 3+ leg combos, the improvement is
+        negligible. Overall, the presence of multiple market makers does not generate meaningful
+        competitive tightening in combo markets.
+
+           C                 Mathematical Proofs
+        This appendix supplies proofs and supporting derivations for the claims stated in Section 5.
+        In particular, it supports the Property 1 bound in Subsection 5.1, Theorem 1, Proposition 2,
+        Lemma 4, Proposition 3, and Proposition 5. Throughout this appendix we write ϕ for the
+        parameter vector φ from Section 5.
+
+        C.1                  Proof supporting Property 1 in Subsection 5.1
+        Proof of the liquidity-consistency bound in the Property 1 paragraph of Subsection 5.1.
+        Fix any market S and let zS denote the YES-minus-NO share imbalance in the corresponding
+        two-outcome LMSR book. With common liquidity parameter b, the LMSR YES price is
+
+                                        ezS /b
+                     pS (zS ) =                  .
+                                      1 + ezS /b
+        After a small YES order of size x, the new imbalance is zS + x, so the local price impact is
+
+                     IS (x; ϕ) := pS (zS + x) − pS (zS ).
+
+        Since
+                                      1
+                     p′S (zS ) =
+                                                             
+                                        pS (zS ) 1 − pS (zS ) ,
+                                      b
+        Taylor expansion gives
+                                        x ϕ
+                                         p 1 − pϕS + O(x2 ),
+                                                  
+                     IS (x; ϕ) =
+                                        b S
+        which is the local-impact formula displayed in Subsection 5.1.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                             19:25
+
+
+Assume now that all active quotes lie in the operating region
+
+   pϕS ∈ [ε, 1 − ε]        for every active S.
+
+Then
+                          1
+   ε(1 − ε) ≤ pϕS 1 − pϕS ≤ .
+                           4
+Hence the directional derivative of price impact at the origin satisfies
+
+      ∂x IS (0; ϕ)     pϕ (1 − pϕS )
+                     = ϕS
+                                                                
+                                 ϕ
+                                       ∈ 4ε(1 − ε), 1/(4ε(1 − ε)) .
+      ∂x IS ′ (0; ϕ)  pS ′ (1 − pS ′ )
+
+By continuity, the same comparability holds for all sufficiently small admissible trades x.
+Thus small orders induce comparable local price impact across base and parlay contracts.
+Because all quoted probabilities are functions of the same shared state ϕ, every real trade
+also shifts all related prices immediately, which is exactly the liquidity-consistency claim
+made in the Property 1 paragraph of Subsection 5.1.                                        ◀
+
+
+C.2      Proofs for Subsection 5.2
+Common notation.           Let
+                         
+   E2 := {i} : 1 ≤ i ≤ M ∪ {i, j} : 1 ≤ i < j ≤ M .
+
+For a traded event E ⊆ [M ], write
+               \                                  \         
+   qE (ϕ) := Pϕ   {Xi = 1} ,              p∗E := P ∗   {Xi = 1} ,
+                     i∈E                             i∈E
+
+and
+
+   ℓE (ϕ) := CE(p∗E , qE (ϕ)) = −p∗E log qE (ϕ) − (1 − p∗E ) log(1 − qE (ϕ)).
+
+If the market corresponding to E is sampled with probability λE > 0, define
+               X
+   L(ϕ) :=           λE ℓE (ϕ).
+              E∈E2
+
+
+This is the same singleton-and-pairwise composite objective as L in (12), written with a
+shorter symbol in the appendix. Let
+                                                 
+   T (X) := X1 , . . . , XM , (Xi Xj )1≤i<j≤M
+
+denote the vector of sufficient statistics. We assume throughout that the target moment
+vector
+
+   m∗ := p∗i , p∗ij 1≤i<j≤M
+                   
+
+
+lies in the interior of the pairwise marginal polytope, so that it is realizable by a unique
+pairwise Ising parameter ϕ⋆ .
+
+
+
+                                                                                               AFT 2026
+19:26   ParlayMarket
+
+
+        Expected gradient of the sampled update. The sampled update in (13) is exactly the
+        stochastic-gradient step for the composite loss (12). Indeed, for any traded event E,
+
+                            qE (ϕ) − p∗E
+           ∇ϕ ℓE (ϕ) =                      ∇ϕ qE (ϕ).
+                         qE (ϕ)(1 − qE (ϕ))
+
+        By the covariance identity used in Subsection 5.2,
+                                                                        
+           ∇ϕ qE (ϕ) = Covϕ T (X), 1E = qE (ϕ) Eϕ [T (X) | E] − Eϕ [T (X)] .
+
+        Hence
+                         qE (ϕ) − p∗E                             
+           ∇ϕ ℓE (ϕ) =                  Eϕ [T (X) | E] − Eϕ [T (X)] ,
+                          1 − qE (ϕ)
+
+        which is exactly the vector form of the marketwise update described after (13). Therefore, if
+        Et denotes the event traded at round t, then
+
+           ϕt+1 = ϕt − ηgt ,          E[gt | ϕt ] = ∇L(ϕt ).
+
+        Proof of the moment-matched target claim in Subsection 5.2. Because the mean dynam-
+        ics are gradient descent on L, it suffices to identify the unique minimizer of L. Let ϕ⋆ be
+        the unique Ising parameter whose singleton and pairwise moments equal (p∗i , p∗ij ). Such a
+        parameter exists and is unique because the pairwise Ising family is a finite exponential family
+        with strictly convex log-partition function, so the map from natural parameters to interior
+        moments is one-to-one.
+        For every E ∈ E2 ,
+
+            ℓE (ϕ) − ℓE (ϕ⋆ ) = CE(p∗E , qE (ϕ)) − CE(p∗E , p∗E ) = KL Bern(p∗E ) ∥ Bern(qE (ϕ)) ≥ 0.
+                                                                                                
+
+
+        Summing with weights λE gives
+                          X
+          L(ϕ) − L(ϕ⋆ ) =     λE KL Bern(p∗E ) ∥ Bern(qE (ϕ)) ≥ 0.
+                                                             
+
+                               E∈E2
+
+        Equality holds if and only if qE (ϕ) = p∗E for every traded event E, that is, if and only if ϕ
+        matches all singleton and pairwise moments. By injectivity of the Ising moment map on the
+        interior of the marginal polytope, this happens only at ϕ = ϕ⋆ .
+        Thus ϕ⋆ is the unique global minimizer of L. Since the mean update is −η∇L(ϕ), ϕ⋆ is also the
+        unique fixed point of the mean dynamics. Finally, the maximum-entropy characterization in
+        the moment-matched target paragraph follows from the standard Lagrange-duality argument
+        for finite exponential families: among all distributions on {0, 1}M with the prescribed first
+        and second moments, the entropy maximizer has density proportional to exp(⟨ϕ⋆ , T (x)⟩),
+        which is exactly the pairwise Ising law.                                                    ◀
+
+        Proof of Proposition 2 (local strong-convexity form used in the convergence argument).
+        Let
+
+            m(ϕ) := qE (ϕ) E∈E2 ∈ Rd ,     J(ϕ) := ∇ϕ m(ϕ) ∈ Rd×d .
+                          
+
+
+        Write L = F ◦ m, where
+                    X
+           F (u) :=    λE CE(p∗E , uE ).
+                    E∈E2
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                              19:27
+
+
+Since
+     ∂                   uE − p∗E                    ∂2                       1
+        CE(p∗E , uE ) =              ,                2 CE(p∗E , uE ) =              ,
+    ∂uE                 uE (1 − uE )                ∂uE                 uE (1 − uE )
+
+the chain rule gives
+                                        X              qE (ϕ) − p∗E
+   ∇2 L(ϕ) = J(ϕ)⊤ D(ϕ)J(ϕ) +                  λE                     ∇2 qE (ϕ),
+                                                    qE (ϕ)(1 − qE (ϕ)) ϕ
+                                        E∈E2
+
+where
+                           λE         
+   D(ϕ) = diag                               .
+                     qE (ϕ)(1 − qE (ϕ)) E∈E2
+
+At ϕ = ϕ⋆ we have qE (ϕ⋆ ) = p∗E for every E, so the second term vanishes and therefore
+                                                          λE      
+   ∇2 L(ϕ⋆ ) = J(ϕ⋆ )⊤ D⋆ J(ϕ⋆ ),           D⋆ = diag ∗         ∗        .
+                                                       pE (1 − pE ) E∈E2
+
+Assume now that J(ϕ⋆ ) has full rank and that p∗E ∈ [ε, 1 − ε] for every traded event E. Then
+D⋆ ≻ 0, hence ∇2 L(ϕ⋆ ) ≻ 0. Let
+
+   µ0 := λmin ∇2 L(ϕ⋆ ) > 0.
+                       
+
+
+Because ∇2 L is continuous, there exists a neighborhood U of ϕ⋆ such that
+               µ0
+   ∇2 L(ϕ) ⪰      I       for all ϕ ∈ U.
+               2
+By the Hessian characterization of strong convexity, L is µ-strongly convex on U with
+µ = µ0 /2.
+This is the local strong-convexity statement needed in the proof of Theorem 1. The explicit
+Hessian values quoted in Proposition 2 at the uninformative initialization ϕ = 0 are obtained
+by evaluating the same Fisher blocks under the uniform product measure.                    ◀
+
+Proof of Theorem 1. Let U be the neighborhood from the previous proof, and assume that
+all iterates remain in U . Write
+
+   et := ϕt − ϕ⋆ .
+
+Because the sampled gradient is unbiased, we may write
+
+   gt = ∇L(ϕt ) + ζt ,          E[ζt | ϕt ] = 0,        E[∥ζt ∥2 | ϕt ] ≤ σ 2 .
+
+Let Lg denote a gradient-Lipschitz constant of L on U . Then
+
+   et+1 = et − η∇L(ϕt ) − ηζt .
+
+Taking conditional expectations and using E[ζt | ϕt ] = 0,
+
+   E ∥et+1 ∥2 | ϕt = ∥et ∥2 − 2η⟨∇L(ϕt ), et ⟩ + η 2 ∥∇L(ϕt )∥2 + η 2 E ∥ζt ∥2 | ϕt .
+                                                                                
+
+
+Local strong convexity gives
+
+   ⟨∇L(ϕt ), et ⟩ ≥ µ∥et ∥2 ,
+
+
+
+                                                                                                AFT 2026
+19:28   ParlayMarket
+
+
+        and Lg -smoothness gives
+
+              ∥∇L(ϕt )∥ = ∥∇L(ϕt ) − ∇L(ϕ⋆ )∥ ≤ Lg ∥et ∥.
+
+        Hence
+
+              E ∥et+1 ∥2 | ϕt ≤ 1 − 2ηµ + η 2 L2g ∥et ∥2 + η 2 σ 2 .
+                                               
+
+
+        Set
+
+              ρ := 1 − 2ηµ + η 2 L2g .
+
+        Taking full expectations and iterating the recursion yields
+                                               t−1
+                          t
+                                               X                        η2 σ2                 ησ 2
+                    2           2
+              E∥et ∥ ≤ ρ ∥e0 ∥ + η σ     2 2
+                                                     ρs ≤ ρt ∥e0 ∥2 +         = ρt ∥e0 ∥2 +           .
+                                               s=0
+                                                                        1−ρ                 2µ − ηL2g
+
+        This is the precise finite-η estimate underlying the display in Theorem 1.
+        If η ≤ µ/L2g , then ρ ≤ 1 − ηµ, so
+
+                                                 2ησ 2
+              E∥et ∥2 ≤ (1 − ηµ)t ∥e0 ∥2 +             .
+                                                  µ
+
+        In the small-step regime,
+
+                                                  ησ 2      ησ 2
+              ρ = 1 − 2ηµ + O(η 2 ),                      =      + O(η 2 ),
+                                                2µ − ηL2g   2µ
+
+        which is exactly the simplified form quoted in Subsection 5.2.                                    ◀
+
+        Proof of the O(log T ) cumulative-regret statement following (14). Let Lt (ϕ) := ℓEt (ϕ)
+        be the random round-t loss, where Et is the market sampled at round t. Because Et
+        is sampled with probabilities (λE )E∈E2 ,
+
+              E[Lt (ϕt ) − Lt (ϕ⋆ ) | ϕt ] = L(ϕt ) − L(ϕ⋆ ).
+
+        Now take the decaying step size ηt = c/t. From the same recursion as in the proof of
+        Theorem 1,
+
+                                C
+              E∥ϕt − ϕ⋆ ∥2 ≤
+                                t
+        for some constant C > 0. Since L is Lg -smooth and ∇L(ϕ⋆ ) = 0,
+
+                                    Lg
+              L(ϕt ) − L(ϕ⋆ ) ≤        ∥ϕt − ϕ⋆ ∥2 .
+                                    2
+        Therefore
+            " T                       #  T                           T
+              X
+                                  ⋆
+                                        X                     Lg C X   1   Lg C
+                                            E L(ϕt ) − L(ϕ⋆ ) ≤
+                                            
+           E      Lt (ϕt ) − Lt (ϕ ) =                                    ≤      (1 + log T ).
+              t=1                       t=1
+                                                                2   t=1
+                                                                        t    2
+
+        Thus the expected cumulative excess loss is O(log T ), exactly as stated after (14).              ◀
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                            19:29
+
+
+C.3     Proofs for Subsection 5.3
+Proof of Lemma 4. Fix a market S and define
+                                         p∗S                  1 − p∗S
+   f (p) := KL(p∗S ∥p) = p∗S log             + (1 − p∗S ) log         .
+                                          p                    1−p
+Then f (p∗S ) = 0 and f ′ (p∗S ) = 0, while
+                p∗S    1 − p∗S
+   f ′′ (p) =     2
+                    +          .
+                p     (1 − p)2
+In particular,
+                          1
+   f ′′ (p∗S ) =                  .
+                   p∗S (1 − p∗S )
+By Taylor’s theorem, for p in a sufficiently small neighborhood of p∗S ,
+                        (p − p∗S )2
+   KL(p∗S ∥p) =                      + O |p − p∗S |3 .
+                                                    
+                         ∗        ∗
+                       2pS (1 − pS )
+
+Next apply the mean-value theorem to the map ϕ 7→ pϕS . For ϕ in a small neighborhood U of
+ϕ⋆ ,
+
+   |pϕS − p∗S | ≤ sup ∥∇pϕ̃S ∥ ∥ϕ − ϕ⋆ ∥.
+                      ϕ̃∈U
+
+Substituting this into the quadratic expansion above gives
+                                        !
+          ∗   ϕ     b        ∥∇pϕ̃S ∥2
+                                          ∥ϕ − ϕ⋆ ∥2 + O ∥ϕ − ϕ⋆ ∥3 .
+                                                                   
+   b KL(pS ∥pS ) ≤      sup ∗        ∗
+                    2 ϕ̃∈U pS (1 − pS )
+
+After shrinking U if necessary, the cubic remainder is dominated by the quadratic term, so
+the local bound in Lemma 4 follows with
+                  ∥∇pϕ̃S ∥2
+   ΛS := sup      ∗       ∗ .
+            ϕ̃∈U pS (1 − pS )
+
+The value ΛS = 1/4 quoted in Subsection 5.3 is the corresponding baseline constant obtained
+by evaluating the same gradient expression at the symmetric initialization ϕ = 0.        ◀
+
+Proof of Proposition 3 and of the mean-loss corollary stated afterward. For the complete-
+parlay regime, let
+
+   NM := 2M − 1.
+
+Let ℓt denote the expected LMSR monetary loss incurred at round t by the market that is
+actually traded. Define the family-average quadratic sensitivity
+
+              1          X           ∥∇pϕS ∥2
+   Λ̄M :=                         sup∗       ∗ .
+             NM                 ϕ∈U pS (1 − pS )
+                      ∅̸=S⊆[M ]
+
+Assume the following three properties hold with constants independent of M :
+
+   (A1)            E∥ϕt − ϕ⋆ ∥2 ≤ C0 ∥ϕ⋆ ∥2 e−cηt + C1 η,
+                (A2)           Λ̄M ≤ C2 ,
+            (A3)             ∥ϕ⋆ ∥2 = O(M 2 ρ2 ).
+
+
+
+
+                                                                                              AFT 2026
+19:30   ParlayMarket
+
+
+        Condition (A1) is the transient-plus-noise-floor estimate inherited from Theorem 1; (A2) is
+        the uniform average sensitivity bound needed to convert parameter error into monetary loss
+        through Lemma 4; and (A3) is the weak-correlation scaling of the target interaction vector
+        used in the text.
+        For the market St traded at round t, Lemma 4 gives
+                                                 !
+                            b         ∥∇pϕS ∥2
+           E[ℓt | St = S] ≤     sup                E∥ϕt − ϕ⋆ ∥2 .
+                            2 ϕ∈U p∗S (1 − p∗S )
+
+        Averaging over the uniformly sampled market family therefore yields
+
+                 bΛ̄M                 bC2                        
+           E[ℓt ] ≤    E∥ϕt − ϕ⋆ ∥2 ≤       C0 ∥ϕ⋆ ∥2 e−cηt + C1 η .
+                   2                   2
+        Summing the transient term over all t ≥ 0 and using t≥0 e−cηt = O(1/η), we obtain
+                                                              P
+
+
+                                                           b∥ϕ⋆ ∥2           bρ2 M 2
+                          X bC0 C2                                                  
+                                           ⋆ 2 −cηt
+           Ltransient ≤                ∥ϕ ∥ e           =O                =O               ,
+                                  2                          η                  η
+                          t≥0
+
+        which is the transient bound stated in Proposition 3.
+        The steady-state per-round loss is obtained from the C1 η term:
+
+           Lss,round = O(bη).
+
+        This is the second display in Proposition 3.
+        Finally, the mean loss per listed market discussed at the end of Subsection 5.3 satisfies
+                          T
+                      1   X                Ltransient   Lss,round
+           ℓ̄M =                E[ℓt ] ≤              +           .
+                   NM T t=1                 NM T          NM
+
+        Hence
+                   bρ2 M 2
+                                             
+                                       bη
+           ℓ̄M = O                  +O              .
+                   ηNM T               NM
+
+        For T → ∞, the steady-state term dominates, so
+                       
+                     bη
+           ℓ̄M = O        = O(bη 2−M ).
+                     NM
+
+        Since NM = 2M − 1,
+
+           ℓ̄M +1     NM       2M − 1     1
+                  −→        = M +1      −→ .
+             ℓ̄M     N M +1  2     −  1   2
+
+        This proves the halving-law corollary stated after Proposition 3.                           ◀
+
+        Remark on shadow trades. The previous proof shows exactly where shadow trades enter
+        the argument in Subsection 5.3: they are part of the mechanism that makes a uniform-in-M
+        bound such as (A1) plausible. Without shadow repricing, parameters are updated only from
+        direct order flow in their own markets, so the steady-state term in (A1) need not remain O(η)
+        uniformly in M ; once that uniform bound fails, the aggregate loss guarantee in Proposition 3
+        can fail as well.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                              19:31
+
+
+C.4      Proofs for Subsection 5.5
+Proof of Proposition 5. Let
+
+     E+ := E2 ∪ {S ⊆ [M ] : |S| ≥ 3, λS > 0},
+
+and define the augmented composite loss
+              X
+   L+ (ϕ) :=      λE CE(p∗E , qE (ϕ)).
+                  E∈E+
+
+This is the appendix shorthand for the augmented objective L+ used in Proposition 5.
+Assume there exists a parameter ϕ† such that
+
+     qE (ϕ† ) = p∗E       for every E ∈ E+ ,
+
+and that the augmented Jacobian J+ (ϕ† ) has full rank.
+Exactly as in the proof of Proposition 2, the Hessian at ϕ† is
+                      X        λE
+     ∇2 L+ (ϕ† ) =                       ∇qE (ϕ† )∇qE (ϕ† )⊤ .
+                           pE (1 − p∗E )
+                            ∗
+                      E∈E+
+
+Split the sum into baseline events and higher-order events:
+                                   X             λS
+     ∇2 L+ (ϕ† ) = ∇2 L(ϕ† ) +                            ∇qS (ϕ† )∇qS (ϕ† )⊤ .
+                                           p∗S (1 − p∗S )
+                                  S⊆[M ]
+                                  |S|≥3
+
+Every added term is positive semidefinite, so
+
+     ∇2 L+ (ϕ† ) − ∇2 L(ϕ† ) ⪰ 0.
+
+Hence the local strong-convexity constant cannot decrease:
+
+     µeff ≥ µ.
+
+Moreover, if one of the added rank-one terms has nonzero projection on a weakest-curvature
+eigendirection of ∇2 L(ϕ† ), then µeff > µ, which is exactly the curvature improvement
+summarized in (14) and in item 1 of Proposition 5.
+Applying Theorem 1 with L+ in place of L yields the improved contraction factor and the
+smaller steady-state error floor in item 2. Averaging the resulting bound over t ≤ T gives
+                  T
+                                            ∥ϕ0 − ϕ† ∥2
+                                                             
+               1X
+     ε̄2T :=         E∥ϕt − ϕ† ∥2 ≤ C                   +η
+               T t=1                          ηµeff T
+
+for a constant C depending only on local smoothness and variance parameters. Therefore
+any quadratic price–loss bound of the form
+
+     ℓmon (t) ≤ Cb ∥ϕt − ϕ† ∥2
+
+immediately implies the improved average-loss conclusion in item 3.                       ◀
+
+ D        Multinomial Gaussian Scoring Model
+This appendix describes the generalization of the binary Gaussian scoring model (Section 3.2)
+to categorical markets used in Section 6.4.
+
+
+
+                                                                                                AFT 2026
+19:32   ParlayMarket
+
+
+        Categorical markets. We consider M base markets where market i can resolve to one of
+        Ki ≥ 2 mutually exclusive outcomes. The experiment in Section 6.4 uses two configurations:
+                                                                                            Q
+        K = [2, 3, 4, 4, 5] and K = [2, 3, 3, 4, 4, 5, 6, 7], giving total outcome spaces of i Ki = 480
+        and 241,920 respectively.
+
+        Score process and threshold model. Each market i is driven by an underlying score
+        Si (t) ∈ R following correlated arithmetic Brownian motion
+
+           dSi (t) = σ dWi (t),     Cov(dWi , dWj ) = ρij dt,                                         (15)
+
+                                                                                    ̸ j (equicorrelation
+        with constant volatility σ = 1 and pairwise correlation ρij = ρ = 0.3 for i =
+        structure).
+        The outcome of market i is determined by Ki − 1 ordered thresholds τi1 < · · · < τiKi −1 :
+
+            Xi = k ⇐⇒ Si (T ) ∈ τik−1 , τik ,
+                                            
+                                                                                                    (16)
+
+        where we set τi0 = −∞ and τiKi = +∞. Thresholds are initialized so that all Ki categories
+        are equiprobable at t = 0:
+                  √        
+           τik = σ T Φ−1 Kki , k = 1, . . . , Ki − 1.                                        (17)
+
+        Informed trader signals. Given the current score Si (t) = s and time remaining τ = T − t,
+        the conditional probability of each outcome is
+                                                                 !
+                                                       τik−1 − s
+                                         k     
+                                         τi − s
+            P (Xi = k | Si (t) = s) = Φ     √     −Φ       √       .                         (18)
+                                          σ τ             σ τ
+
+        For joint events, bivariate and trivariate normal CDFs are evaluated via inclusion–exclusion
+        on the hyperrectangle defined by the relevant threshold intervals. Specifically, for a pair
+        (i, j),
+                                                                                          !
+                                          X        X
+                                                            a+b      τia − si τjb − sj
+             P (Xi = k, Xj = l | St ) =                 (−1)    Φ2       √ ,      √ ; ρij , (19)
+                                                                       σ τ      σ τ
+                                       a∈{k−1,k} b∈{j−1,j}
+
+        and analogously for 3-way subsets using the trivariate normal CDF Φ3 .
+
+        Categorical parlays. A categorical parlay is a pair (S, c) where S ⊆ [M ] is a subset of
+        markets and c = (ci )i∈S is a target outcome vector. The parlay pays if and only if Xi = ci for
+        every i ∈ S. Parlay books remain two-state LMSRs (YES/NO), with the true price given by
+          ∗
+                  T
+        PS,c = P ( i∈S {Xi = ci } | St ). We generate all 2- and 3-market categorical parlays, capped
+        at 300 per leg count. Trade-level weights are set to 50% base, 30% 2-leg, and 20% 3-leg.
+
+        Market maker: Potts MRF. The binary Ising model generalizes naturally to the Potts
+        MRF :
+                                                    
+                       XM            X
+          Pφ (x) ∝ exp   θi [xi ] +   Wij [xi , xj ] ,                              (20)
+                           i=1          i<j
+
+
+        where θi ∈ RKi are bias vectors and Wij ∈ RKi ×Kj are pairwise interaction matrices.
+        Identifiability is enforced by fixing θi [0] = 0 and Wij [0, :] = Wij [:, 0] = 0 (first category as
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                                  19:33
+
+                                            P                     
+                                                                     , which is O(K 2 M 2 ) for
+                                                       P
+reference). The parameter count scales as O    i K i +  i<j K i Kj
+uniform Ki = K—polynomial in M and K. The SGD update rule applies unchanged with
+∇φ taken with respect to the Potts parameters. For base markets we use a Ki -state LMSR
+                               P
+with cost function C(s) = b log k exp(sk /b) and price vector softmax(s/b).
+
+
+Jump variant. The third configuration in Figure 5 on page 19 additionally overlays a
+Poisson jump process on the score paths: at each time step, each market i independently
+draws a Poisson count Ni ∼ Poi(λ) with λ = 0.01, and on each jump the score is relocated to
+one of market i’s finite thresholds chosen uniformly at random. This mimics discontinuous
+information arrivals (e.g., injury announcements or score shocks) and tests robustness of the
+Potts MRF update to sudden distributional shifts.
+
+
+Simulation parameters. All experiments use T = 1, 300 time steps (dt = 1/300), b = 10,
+ηθ = ηW = 0.2, 200 independent simulation runs, and zero noise-trader fraction. Exact Potts
+                                                      Q
+inference is used when the total state space satisfies i Ki ≤ 4096; loopy belief propagation
+is used otherwise.
+
+
+ E      Historical-Market Replay Details
+
+This appendix summarizes the implementation details of the historical-market replay used in
+Section 6.
+
+
+E.1     Execution Settings
+We study two execution settings. In the full-market emulation, base markets are modeled
+as externally operated LMSRs and parlay prices are built on top of those market states.
+The signal extracted from each trade is its target price: we assume that an informed trader
+moves the market to the price implied by her information, and the AMM updates from that
+post-trade price. In the standalone market-maker emulation, base markets remain operated
+by the platform and parlay trades are executed directly against a shared liquidity pool. In
+this case, the informative signal is the trader’s order flow - trade direction and share quantity
+- rather than the final market price.
+
+
+E.2     Data and Model Setup
+We run the historical-market emulation on Kalshi’s NBA slate for 2026-03-07. Learning
+rates are set to ηθ = 0.1 and ηW = 0.01, and the LMSR liquidity parameter is b = 10,000.
+On this slate, Kalshi lists 6 NBA games and 732 available base markets across nine series,
+including moneyline, spread, total, and player-prop contracts. These markets partition into
+6 event-key clusters, one per game, with cluster sizes ranging from 73 to 135 markets. We
+match 5,918 listed combo tickers whose legs lie entirely in this universe, spanning 2- through
+10-leg parlays, and retain executed RFQ trades only.
+We train one Ising model per cluster. Because these clusters contain many markets, inference
+is performed with loopy belief propagation rather than exact enumeration. Each model is
+initialized from the first 30 candle mid-prices of its constituent legs, with
+                           
+     θi = logit mediant pit ,    Wij = 0.
+
+
+
+                                                                                                    AFT 2026
+19:34   ParlayMarket
+
+
+        The merged stream of 1-minute candle updates and parlay trades is then replayed in
+        chronological order. Candle updates train the local fields θ, while parlay trades train both θ
+        and W using the trade-implied target price.
+
+        E.3    Fee-Bias Correction
+        Observed Kalshi execution prices are ask quotes rather than direct probability assessments,
+        and therefore include a platform markup. Writing
+
+           pobs (A) = P ∗ (A) + ε(A),     ε(A) ≥ 0,
+
+        training directly on pobs would bias the learned marginals and couplings upward. We therefore
+        preprocess each observed trade into a canonical all-YES target using the complement rule and
+        inclusion–exclusion. For mixed YES/NO parlays, the additive fee cancels in the alternating
+        expansion, yielding an unbiased target in the model’s native parameterization. Empirically,
+        this preprocessing is essential: without it, parlay loss remains flat and revenue stays lower.
+
+        E.4    Replay Pipeline and Evaluation
+        The emulation replays 3,710 candle updates and 5,436 valid executed parlay trades in
+        chronological order. In the full-market emulation, the observed Kalshi execution price pexec is
+        treated as the trader’s target price, and the corresponding LMSR share bundle (∆syes , ∆sno )
+        is computed to move the current quote to pexec . The pool records revenue C(s + ∆s) − C(s),
+        and the same event is then used to update the Ising model and execute shadow trades on
+        the LMSR state.
+        At each executed parlay trade, we also compute the pre-trade independence-based quote θ̂
+        and the correlation-aware quote θcorr , and compare them to the realized Kalshi execution
+        price pexec . We adopt a conservative trader model in which the trader’s reservation price
+        is exactly pexec , so a quote is accepted only if θcorr ≤ pexec ; any quote above the observed
+        execution price is treated as rejected.
+        Table 2 evaluates three strategies: Kalshi, Independence, Stand-alone Market Maker, and
+        Full AMM. For the Stand-alone Market Maker, pool capital is defined by the maximum
+        drawdown of cumulative premium minus payout; for Full AMM, it is the sum of per-market
+        LMSR losses. ROI is net PnL divided by required pool capital, and Sharpe is computed
+        from 5 1-hour event-time portfolio returns.
+R. Rana, V. Nadkarni, N. Moshrefi, and P. Viswanath                                          19:35
+
+
+
+
+   Table 4 Quoted combo YES prices versus probabilistic benchmark for two-leg combos with
+plausibly independent legs (NBA and ATP tennis).
+
+                          Leg 1   Leg 2   p1 · p 2   Quoted    ∆
+
+                          72c     88c     63.4c       72c      8.6c
+                          72c     37c     26.6c       70c     43.4c
+                          72c     15c     10.8c       31c     20.2c
+                          72c     14c     10.1c       30c     19.9c
+                          72c     41c     29.5c       50c     20.5c
+                          72c     20c     14.4c       34c     19.6c
+                          72c     82c     59.0c       63c      4.0c
+                          72c     79c     56.9c       62c      5.1c
+                          72c     17c     12.2c       14c      1.8c
+                          72c     42c     30.2c       31c      0.8c
+                          72c     30c     21.6c       25c      3.4c
+                          29c     88c     25.5c       29c      3.5c
+                          29c     37c     10.7c       29c     18.3c
+                          29c     15c      4.4c       29c     24.7c
+                          29c     14c      4.1c       24c     19.9c
+                          29c     41c     11.9c       29c     17.1c
+                          29c     20c      5.8c       26c     20.2c
+                          29c     82c     23.8c       27c      3.2c
+                          29c     79c     22.9c       26c      3.1c
+                          29c     17c      4.9c        6c      1.1c
+                          29c     42c     12.2c       13c      0.8c
+                          29c     30c      8.7c       29c     20.3c
+                          82c     88c     72.2c       82c      9.8c
+                          82c     37c     30.3c       79c     48.7c
+                          82c     15c     12.3c       80c     67.7c
+                          82c     14c     11.5c       80c     68.5c
+                          82c     41c     33.6c       35c      1.4c
+                          82c     20c     16.4c       80c     63.6c
+                          82c     82c     67.2c       72c      4.8c
+                          82c     79c     64.8c       70c      5.2c
+                          82c     17c     13.1c       14c      0.9c
+                          82c     42c     34.4c       35c      0.6c
+                          82c     30c     24.6c       45c     20.4c
+
+
+
+
+                                                                                            AFT 2026
+19:36   ParlayMarket
+
+
+
+
+            Table 5 Combo quotes violating the Fréchet upper bound P (A ∩ B) ≤ min(P (A), P (B)), sorted
+        by severity. These prices are incompatible with any joint probability distribution, regardless of
+        correlation.
+
+                            Leg 1     Leg 2     p1 · p 2     min(p1 , p2 )   Quoted     Q/ min
+
+                             82c       14c      11.5c            14c          80c       5.71×
+                             82c       15c      12.3c            15c          80c       5.33×
+                             82c       20c      16.4c            20c          80c       4.00×
+                             82c       37c      30.3c            37c          79c       2.14×
+                             72c       14c      10.1c            14c          30c       2.14×
+                             72c       15c      10.8c            15c          31c       2.07×
+                             29c       15c       4.4c            15c          29c       1.93×
+                             72c       37c      26.6c            37c          70c       1.89×
+                             82c       30c      24.6c            30c          45c       1.50×
+                             72c       20c      14.4c            20c          34c       1.70×
+                             29c       14c       4.1c            14c          24c       1.71×
+                             72c       41c      29.5c            41c          50c       1.22×
+                             29c       20c       5.8c            20c          26c       1.30×
+
+
+
+
+           Table 6 Combo-market quote quality on Kalshi for markets with open interest between 1,000
+        and 2,000. The gain from split quoting is negligible.
+
+                                    Metric                                          Value
+
+                                    Average quotes per combo                         4.5
+                                    Best single quote spread (S1)                   12.08c
+                                    Best mixed quote spread (S2)                    11.89c
+                                    Mixed-quote improvement (S1 − S2)               0.19c
+
+
+
+
+           Table 7 Combo-market spreads by leg count on Kalshi.
+
+                             Leg count        Count        Avg. S1 (cents)    Avg. S2 (cents)
+
+                             2                 43              26.02                24.30
+                             3                 58              22.19                22.19
+                             4                 56              14.80                14.73
+                             5+                392              8.66                 8.60
+

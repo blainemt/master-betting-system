@@ -1,0 +1,1815 @@
+        Degree Project in Technology
+        First cycle, 15 credits
+
+
+
+
+        Beating the Odds
+        A Statistical Approach to Hockey Goals in the NHL
+
+        WILHELM STOOR
+        JAKOB NYBERG
+
+
+
+
+Stockholm, Sweden, 2024
+Beating the Odds
+
+A Statistical Approach to Hockey Goals in the NHL
+
+
+
+WILHELM STOOR
+JAKOB NYBERG
+
+
+
+
+Degree Programme in Industrial Engineering and Management
+Applied Mathematics
+
+Supervisor: Mykola Shykula
+Examiner: Celia Garcia Pareja
+Abstract
+This thesis explores the application of statistical models to predict goal outcomes
+in NHL hockey games and to identify advantageous betting opportunities. The
+study introduces two statistical models: a Poisson regression model and a Bayesian
+Poisson regression model, specifically designed to estimate the number of goals in
+NHL games based on historical team performance data. By examining discrepancies
+in bookmaker odds, the research aims to demonstrate that a data-driven approach
+can expose value bets that are typically overlooked. Both models are tested against
+historical betting odds, showing their potential to provide bettors with a statistical
+edge over traditional bookmaking methods. This study not only contributes to
+the sports analytics field by applying comprehensive statistical methods to betting
+strategies but also makes gamblers more aware and statistically informed by reducing
+the information asymmetry between bookmakers and bettors.
+
+
+
+
+                                          i
+Sammanfattning
+Denna avhandling undersöker användningen av statistiska modeller för att
+förutsäga antalet mål i NHL-hockeymatcher och därigenom identifiera fördelaktiga
+bettingmöjligheter. Studien introducerar två statistiska modeller: en Poisson regres-
+sionsmodell och en Bayesiansk Poisson regressionsmodell, specifikt utformade för
+att uppskatta antalet mål i NHL-matcher baserat på historisk data. Genom att
+granska avvikelser i bettingbolagens odds, syftar forskningen till att demonstrera
+att en datadriven metod kan upptäcka ”värdespel” som vanligtvis förbises. Båda
+modellerna testas mot historiska matchers odds, vilket visar deras potential att ge
+spelare en statistisk fördel över traditionella bettingmetoder. Denna studie bidrar
+inte bara till området för sportslig analys genom att tillämpa omfattande statistiska
+metoder på bettingstrategier, utan gör också spelare mer medvetna och statistiskt
+informerade genom att minska informationsasymmetrin mellan bettingbolagen och
+spelare.
+
+
+
+
+                                         ii
+Contents
+
+ 1   Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    1
+     1.1     Project Description . . . . . . . . . . . . . . . . . . . . . .     1
+     1.2     Research Question . . . . . . . . . . . . . . . . . . . . . .       1
+     1.3     Hypothesis . . . . . . . . . . . . . . . . . . . . . . . . . .      1
+     1.4     Impact . . . . . . . . . . . . . . . . . . . . . . . . . . . .      2
+     1.5     Industrial Engineering and Management Application . . . .           2
+ 2   Background . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+     2.1     Sports betting . . . . . . . . . . . . . . . . . . . . . . . . .    4
+             2.1.1      Betting Landscape . . . . . . . . . . . . . . . . .      4
+             2.1.2      Fundamentals of Betting . . . . . . . . . . . . . .      4
+             2.1.3      Bookmaker Margins . . . . . . . . . . . . . . . .        5
+             2.1.4      Book Balancing . . . . . . . . . . . . . . . . . .       5
+     2.2     Probability Theory and Statistics . . . . . . . . . . . . . . .     6
+             2.2.1      Probability Theory . . . . . . . . . . . . . . . . .     6
+             2.2.2      Expected Value and Variance . . . . . . . . . . .        8
+             2.2.3      Poisson Distribution . . . . . . . . . . . . . . . .     9
+             2.2.4      Hypothesis Test . . . . . . . . . . . . . . . . . .     10
+     2.3     Related work area . . . . . . . . . . . . . . . . . . . . . . .    11
+ 3   Methods . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    12
+     3.1     Data Collection and Cleaning . . . . . . . . . . . . . . . .       12
+             3.1.1      Data Preprocessing . . . . . . . . . . . . . . . .      12
+             3.1.2      Model Testing . . . . . . . . . . . . . . . . . . .     13
+     3.2     Evaluation of Distributions . . . . . . . . . . . . . . . . . .    13
+     3.3     Models . . . . . . . . . . . . . . . . . . . . . . . . . . . .     14
+             3.3.1      Model Selections . . . . . . . . . . . . . . . . .      14
+             3.3.2      Poisson Regression Model . . . . . . . . . . . . .      15
+             3.3.3      Bayesian Poisson Regression Model . . . . . . .         15
+     3.4     Construction of Models . . . . . . . . . . . . . . . . . . .       16
+             3.4.1      Poisson Regression Model . . . . . . . . . . . . .      17
+             3.4.2      Bayesian Poisson Regression Model . . . . . . .         18
+
+
+
+
+                                     iii
+      3.5    Odds . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      19
+             3.5.1      Odds Calculation . . . . . . . . . . . . . . . . .       19
+             3.5.2      Betting Strategy . . . . . . . . . . . . . . . . . .     20
+4    Results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   22
+     4.1     Poisson Framework . . . . . . . . . . . . . . . . . . . . . .       22
+     4.2     Final Models . . . . . . . . . . . . . . . . . . . . . . . . .      23
+             4.2.1      Poisson Regression Model . . . . . . . . . . . . .       23
+             4.2.2      Bayesian Poisson Regression Model . . . . . . .          24
+     4.3     Identifying Favourable Betting Opportunities . . . . . . . .        25
+             4.3.1      10 Game Sample . . . . . . . . . . . . . . . . . .       25
+             4.3.2      Full Scale . . . . . . . . . . . . . . . . . . . . .     26
+             4.3.3      Betting Strategy 1 . . . . . . . . . . . . . . . . .     27
+             4.3.4      Betting Strategy 2 . . . . . . . . . . . . . . . . .     28
+     4.4     Main Findings . . . . . . . . . . . . . . . . . . . . . . . .       30
+5    Discussion and Analysis . . . . . . . . . . . . . . . . . . . . . . .       31
+     5.1     Model Evaluation . . . . . . . . . . . . . . . . . . . . . . .      31
+             5.1.1      Poisson Distribution . . . . . . . . . . . . . . . .     31
+             5.1.2      Model Parameters . . . . . . . . . . . . . . . . .       31
+             5.1.3      Poisson Regression Model . . . . . . . . . . . . .       32
+             5.1.4      Bayesian Poisson Regression Model . . . . . . .          33
+             5.1.5      Potential Models . . . . . . . . . . . . . . . . . .     33
+     5.2     Favourable Opportunities . . . . . . . . . . . . . . . . . . .      34
+6    Conclusions and Future Work . . . . . . . . . . . . . . . . . . . . .       36
+     6.1     Conclusions . . . . . . . . . . . . . . . . . . . . . . . . . .     36
+     6.2     Future Work . . . . . . . . . . . . . . . . . . . . . . . . .       36
+References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   38
+
+
+
+
+                                      iv
+1 Introduction
+
+1.1    Project Description
+
+The goal of this thesis is to develop statistical models yielding an estimate of goals to
+be scored in a specific NHL hockey game. While the focus is solely on the NHL, the
+best league in hockey, the methodology and insights are transferable across different
+sports and leagues. We suggest that bookmakers, in their complex construction
+of odds, often rely on a mix of empirical probability along with factors such as
+book balancing and margins. Our objective is to exploit these subjective factors
+and hopefully discover opportunities in sports betting that favor the gambler.
+In pursuit of this goal, two distinct statistical models will be proposed. The
+first is a Poisson regression model while the second model is a similar one with
+slight adjustments called the Bayesian Poisson regression model. These models
+will include considerations that align closely with the complexities in professional
+hockey, thereby enhancing the predictive quality of the outcomes.
+The models will be developed through two main steps: to assess historical data for
+both home and away teams in the NHL, and to apply regression analysis to reveal
+patterns in goals scored. This historical insight will be essential in estimating the
+probabilities of future game outcomes. Given the NHL’s depth of data available,
+it represents an ideal context for this study. The data’s richness allows for refined
+model calibration, ensuring that the probabilities generated are a true reflection of
+potential outcomes.
+
+
+1.2    Research Question
+
+This thesis seeks to address the following question:
+”Is it possible to use probability theory and statistical models to predict goal
+outcomes in games and identify associated favorable betting opportunities?”
+
+
+1.3    Hypothesis
+
+The central hypothesis of our study is grounded in probability theory and statistical
+modeling. We believe that these scientific methods can be effectively utilized
+to forecast goal outcomes in NHL games, which in turn can be instrumental
+in identifying statistically advantageous betting opportunities. This hypothesis
+
+
+
+
+                                           1
+challenges the traditional odds set by bookmakers, aiming to demonstrate that a data-
+driven approach can uncover value bets overlooked in standard market analyses, or
+perhaps due to bookmakers not giving out odds true to their measured probability.
+
+
+1.4   Impact
+Apart from the hypothesis that we can ”beat” the bookmakers and create profitable
+models, the project also aims to make individual gamblers more statistically
+informed by reducing the information asymmetry between bookmakers and bettors.
+The project also aims to have broader implications across various sectors, we
+believe the research will be relevant for sports analysts, enthusiasts, and academic
+researchers, contributing to the growing field of sports analytics. By using well-
+known methodologies in the statistical sphere, our model hopefully enhances overall
+knowledge in betting, potentially leading to more responsible gambling practices.
+Lastly, the model may also provide new insights into the dynamics of the NHL, a
+league rapidly evolving. As the sport changes, previously overlooked statistics may
+emerge as more important than previously thought.
+
+
+1.5   Industrial Engineering and Management Application
+In the sports betting industry, the concept of information asymmetry is a pivotal
+factor shaping the dynamic between bookmakers and bettors. Derived from
+economics and finance, this asymmetry occurs when one party in a transaction has
+access to a more comprehensive or superior set of information compared to the
+other. Within the context of sports betting, bookmakers leverage advanced statistical
+analyses, extensive databases of historical game outcomes, and a deep understanding
+of market movements to set odds. Furthermore, these odds are dynamically adjusted
+in response to bettors’ reactions and the overall market sentiment towards those odds.
+This asymmetry will be discussed in the context of book balancing 2.1.4, which
+involves adjustments to odds to ensure profitability. The discussion will also extend
+to the results presented in the thesis, analyzing whether the gap between bookmakers
+and bettors can be narrowed.[1][2]
+Another aspect emerges when the model signals a ”buy” condition, prompting
+an examination of betting strategies designed to maximize profitability. Betting
+strategies that are supported by mathematical models stand as a parallel to decision-
+making processes in financial markets where investment strategies are crafted based
+on predictive analytics. In sports betting, as in portfolio management, the goal is to
+maximize return on investment while mitigating risk, thereby creating an optimal
+
+
+
+
+                                          2
+strategy that is favorable to the bettor This pursuit of an optimal strategy aligns
+with the goals of industrial management engineers to refine and optimize operational
+processes and outcomes.
+
+
+
+
+                                         3
+2 Background
+
+2.1    Sports betting
+
+Sports betting, a multifaceted industry rich in history and complexity, intertwines
+the passion for sports with the predictive challenges of gambling. Through a variety
+of betting forms and practices, it offers a dynamic avenue for fans to engage with
+sports events beyond mere spectation. The following sections delve into the evolving
+landscape of sports betting, the significance of bookmaker margins, and the potential
+for predictive models to identify profitable opportunities in the discrepancies of
+bookmaker odds.
+
+
+2.1.1 Betting Landscape
+
+The practice of betting on sporting outcomes can be traced back to the ancient
+Olympic Games almost 800 years B.C. [3]. This longstanding tradition enhances
+the excitement of sports by directly involving the spectators. Over the years, sports
+betting has evolved with rules and regulations ensuring fairness and integrity in
+the practice. Even to the extent that it was banned in the U.S. in 1992. 26 years
+later in 2018, the landscape of sports betting underwent a significant change when
+the U.S. Supreme Court decided to overrule the old ban and therefore allowed
+states to legalize it again. Since then, it has grown back into a multi-billion dollar
+industry in the U.S. adding to the already popular practice in the rest of the world.
+Also with smartphones being the powerful tool they are today, the possibilities for
+betting companies are endless when it comes to making an engaging and easy-to-use
+product. Thanks to this it has shifted the dynamics of wagers, with a notable rise in
+parlays, offering bettors high-reward bets. In-game betting is also gaining traction,
+creating a convergence of sports watching and betting, indicating an integrated future
+for media and betting industries [4]. With this substantial growth, we see even further
+reasons to why the betting landscape needs to increase its transparency.
+
+
+2.1.2 Fundamentals of Betting
+
+Betting on sports, such as wagering on the over/under for goals in a game, is a
+fundamental aspect of sports gambling. Bookmakers offer odds in different formats:
+fractional which is common in Great Britain, decimal commonly used in Europe,
+and money-line favored in the U.S. [5]. These odds represent the likelihood of an
+event’s outcome and dictate the potential return on a bet. Decimal odds, expressed
+
+
+
+
+                                          4
+as a number greater than 1, is the format used for analysis in this thesis. Decimal
+odds are intuitive: they represent the total payout per unit bet. For example, placing
+a winning bet of 100 SEK to the odds 2.50 yields 250 SEK, while the profit is 150
+SEK. To determine these odds from the probability of an event to occur, one simply
+calculates the following formula: odds = 1/p, where p represents the probability.
+Hence, with decimal odds of 2, the underlying probability for either outcome in
+an over/under bet is 50%, reflecting an even chance of occurring since only two
+outcomes are possible. [6]
+
+
+2.1.3 Bookmaker Margins
+
+As per 2.1.2, decimal odds are mathematically the inverse of an event’s likelihood,
+however, we see bookmakers modifying this calculation to safeguard their profit
+margins. In essence, if a bookmaker were solely to employ the direct inverse
+probability for odds, their profit over time would be close to zero. Hence, they
+introduce an overround - a margin ensuring that even if bets are evenly distributed
+across all possible outcomes, the bookmaker remains profitable. This method entails
+fine-tuning the odds to reflect not just the actual probabilities but also the betting
+patterns and psychological tendencies of gamblers. The ideal for bookmakers is
+achieving a balanced book when whatever the outcome of an event, it is directly
+profitable for the bookmaker, although this is not the case for most games. However,
+over time when enough games have been played the profits will even out and
+move towards the margin percentage. These margins are usually around 4-10% for
+over/under bets.
+
+
+2.1.4 Book Balancing
+
+Bookmakers often adjust their odds not solely based on the calculated probabilities
+of game outcomes but also to balance their books, aiming to ensure profitability
+regardless of the event outcome. According to a detailed analysis provided by Online
+Betting UK, bookmakers manipulate odds to attract bets on both sides of a market,
+thereby minimizing their risk exposure. [7] This strategy, while effective for the
+bookmakers financial stability, does not always align with the true probabilities
+inherent to the sporting events.
+This practice of book balancing opens significant opportunities for the predictive
+models. By leveraging advanced statistical analyses, the models can potentially
+identify instances where the bookmakers’ odds deviate favorably from the models’
+calculated probabilities. Therefore, when the models indicate higher probabilities
+
+
+
+
+                                          5
+for a certain outcome, it suggests a valuable betting opportunity. This approach
+allows us to exploit the gaps in the odds set by bookmakers, potentially yielding
+returns that overshadow the bookmaker margins, ending up with a profitable model.
+
+
+2.2     Probability Theory and Statistics
+
+2.2.1 Probability Theory
+
+Definition 1. A probability space is given by a triple (Ω, F, P), where: [8, p. 2-4]
+
+      • Ω is the sample space, encompassing all conceivable outcomes of a
+        probabilistic event.
+
+      • F is a σ-algebra on Ω, representing the collection of subsets of Ω.
+
+      • P is a probability measure that maps events in F to real numbers in the interval
+        [0, 1]. This function satisfies three (Kolmogorov) axioms:
+
+          1. For any A ∈ F, there exists a number P(A), the probability of A,
+             satisfying P(A) ≥ 0.
+          2. P(Ω) = 1.
+          3. Let {An , n ≥ 1} be a collection of pairwise disjoint events, and let A be
+             their union. Then                   ∞
+                                                !
+                                       P (A) =       P (An ).
+                                                 n=1
+
+Definition 2. A random variable is a function from the probability space to the real
+numbers: [8, p. 5-6]
+
+       X : Ω → R such that for every set A ∈ B, the Borel σ-algebra over R,
+
+                           X −1 (A) = {ω : X(ω) ∈ A} ∈ F
+
+Definition 3. The distribution function, denoted as FX , of the random variable X
+is defined by:
+                      FX (x) = P(X ≤ x), −∞ < x < ∞
+This function can characterize two main types of distributions: discrete and
+continuous distributions. In this thesis, the focus will be on discrete distributions.
+
+
+
+
+                                            6
+For discrete distributions the probability function is defined as: pX (x) = P(X = x)
+for all x and is connected to the distribution function as:
+                                  !
+                        FX (x) =      pX (y), −∞ < x < ∞
+                                   y≤x
+
+
+Definition 4. Two events A and B are independent if, and only if, the probability of
+their intersection equals the product of their probabilities: [8, p. 4]
+
+                             P (A ∩ B) = P (A) · P (B).
+
+Let X1 and X2 be random variables of the same kind with the joint distribution
+function:[8, p. 9]
+
+          FX1 ,X2 (x1 , x2 ) = P(X1 ≤ x1 , X2 ≤ x2 ),       −∞ < x1 , x2 < ∞
+
+X1 and X2 are said to be independent if and only if for all x1 , x2 the following holds:
+
+                         FX1 ,X2 (x1 , x2 ) = FX1 (x1 ) · FX2 (x2 )
+
+In the discrete case, this is equivalent to:
+
+                         pX1 ,X2 (x1 , x2 ) = pX1 (x1 ) · pX2 (x2 )
+
+Definition 5 (Bayes’ Theorem). Let A and B be two events with P (B) > 0. Then
+the conditional probability of A given B is given by the formula: [9, p. 30]
+
+                                            P (B|A)P (A)
+                              P (A|B) =                                             (1)
+                                                P (B)
+
+where:
+
+    • P (A|B) is the posterior probability of hypothesis A after observing B.
+
+    • P (B|A) is the likelihood, which is the probability of observing B given A is
+      true.
+
+    • P (A) is the prior probability of hypothesis A, which is the initial degree of
+      belief in A.
+
+    • P (B) is the probability of observing B, the evidence, under all possible
+      hypotheses.
+
+
+
+
+                                               7
+2.2.2 Expected Value and Variance
+
+Two of the most fundamental concepts in the study of probability and statistics are
+the expected value and variance of a random variable. The expected value, denoted
+E[X], provides a measure of the central tendency or location of the distribution,
+while the variance, denoted V ar[X], quantifies the spread or dispersion around the
+expected value.
+Definition 6 (Expected Value). Let X be a discrete random variable with a
+probability mass function pX (k). The expected value of X is defined as:
+                                              ∞
+                                              !
+                                  E[X] =            k · pX (k)
+                                              k=1
+
+where the sum extends over all possible values of X.
+Definition 7 (Variance). Let X be a discrete random variable with a probability
+mass function pX (k) and expected value E[X]. The variance of X is defined as:
+                                       ∞
+                                       !
+                           V ar[X] =          (k − E[X])2 · pX (k)
+                                        k=1
+
+which measures the expected squared deviation of X from its mean.
+
+It is often more convenient to compute the variance using the formula:
+
+                              V ar[X] = E[X 2 ] − (E[X])2
+
+which follows from the linearity of expectation and properties of variance.
+In this thesis, our attention is restricted to the discrete case, as we are analyzing the
+number of goals in hockey games, which inherently assumes a discrete distribution.
+Definition 8 (Point Estimate). A point estimate θobs     ∗
+                                                              = θ∗ (x1 , x2 , . . . , xn ) of a
+parameter θ is a statistic used to infer the value of θ, and is derived from data
+points x1 , x2 , . . . , xn . These data points can be considered as realizations of
+random variables X1 , X2 , . . . , Xn , whose distribution is parameterized by θ. The
+observed point estimate θobs   ∗
+                                  is thus a specific realization of the random variable
+ ∗
+θ (X1 , X2 , . . . , Xn ).
+Definition 9 (Unbiased Estimate). A point estimate θobs
+                                                    ∗
+                                                        is said to be unbiased if its
+corresponding random variable θ has an expected value of θ. That is, for every
+                                 ∗
+
+θ ∈ Ωθ , it holds that:
+                                   E[θ∗ ] = θ
+
+
+
+
+                                                8
+Let X1 , X2 , . . . , Xn be i.i.d. stochastic variables. The unbiased point estimate of the
+expected value µ is simply the sample mean, given by:
+                                                     n
+                                                1!
+                                  µ∗ = X =            Xi
+                                                n i=1
+
+or:                                                  n
+                                               1     !
+                                  µ∗obs = x̄ =           xi
+                                                n i=1
+Definition 10 (Likelihood Function). Let X1 , X2 , . . . , Xn be random variables that
+depend on the unknown parameter θ. Then the likelihood function for the discrete
+case is defined as:
+                          L(θ) = P (X1 , X2 , . . . , Xn ; θ)
+This function represents the probability of observing the given data as a function of
+θ.
+
+The likelihood function plays a pivotal role in statistical inference, providing a
+mechanism to estimate the parameter θ that most likely explains the observed data.
+Definition 11 (Maximum-Likelihood Estimation). The value, θobs
+                                                           ∗
+                                                               , which maximizes
+the likelihood function, L(θ), within the parameter space, Ωθ , is called the
+maximum-likelihood estimation of θ:
+                                   ∗
+                                  θobs = arg max L(θ)
+                                              θ∈Ωθ
+
+
+
+2.2.3 Poisson Distribution
+
+The Poisson distribution is a discrete probability distribution often used to model the
+number of events occurring within a fixed interval of time or space when these events
+happen independently at a constant rate. A key feature of the Poisson distribution is
+the independence of events; the occurrence of events in one interval does not affect
+the probability of events in another.
+Definition 12. Let X denote the discrete number of events occurring in a fixed
+interval of time. If X follows the probability function: [9, p. 180]
+
+                                          λk e−λ
+                               pX (k) =          ,       k≥0                           (2)
+                                            k!
+Then X is said to follow a Poisson distribution with rate parameter λ, denoted X ∼
+P o(λ).
+
+
+
+
+                                            9
+Theorem 1. If X ∼ P o(λ), then the expected value and variance are given by:[9,
+p. 182]
+                      E[X] = λ and Var[X] = λ.
+
+Furthermore, the sum of two independent Poisson-distributed random variables with
+different rate parameters is also Poisson-distributed, with a rate parameter equal to
+the sum of the two individual parameters.
+
+
+
+Theorem 2. Let X1 ∼ P o(λ1 ) and X2 ∼ P o(λ2 ), where X1 and X2 are
+independent random variables. Then: [9, p. 183]
+
+                                X1 + X2 ∼ P o(λ1 + λ2 )
+
+The maximum likelihood estimate for the rate parameter λ of the Poisson distribution
+can be obtained from the observed data:
+
+                                                 n
+                                                 !
+                                             1
+                                     λ∗obs =         xi
+                                             n i=1
+where λobs
+        ∗
+           is the maximum likelihood estimator for λ, and xi represents the observed
+data points.
+
+
+2.2.4 Hypothesis Test
+
+Hypothesis testing is a critical tool in statistics that facilitates decision-making based
+on sample data. Consider a set of data points, x1 , x2 , . . . , xn , which are samples from
+a larger population. Initially, a working hypothesis is assumed about the population
+distribution or a specific parameter that influences the data set. This preliminary
+hypothesis is termed the null hypothesis, represented by H0 . Conversely, an
+alternative hypothesis, denoted H1 , represents a different claim from H0 . The central
+goal of hypothesis testing is to determine whether there is suﬀicient evidence to
+reject H0 in favor of H1 [10].
+Before executing the hypothesis test, one must establish a significance level, α,
+signifying the threshold probability of rejecting H0 even if is later shown to be true.
+This thesis employs the p-value method for hypothesis testing, which measures the
+likelihood of obtaining the observed data assuming that the null hypothesis holds
+
+
+
+
+                                            10
+true. This likelihood is expressed as a p-value. Based on this p-value, the decision
+criteria are as follows:
+                            "
+                                p < α,   reject H0 ,
+                                p ≥ α,   fail to reject H0 .
+
+
+2.3    Related work area
+
+Many approaches have been developed to model the number of goals scored in
+hockey games. Due to the nature and randomness of goals in hockey, a common
+approach involves employing a Poisson distribution to model scoring events. This
+statistical method provides a foundational context for understanding goal prediction
+as a function of various game-related factors.[11]
+Building on this, the study ”A Bayesian Approach to Predict the Number of Goals
+in Hockey” by Sadeghkhani and Ahmed introduces Bayesian methodologies to
+enhance the prediction of game outcomes. By incorporating previous game results,
+home advantage, and expert opinions, the researchers use the Conway–Maxwell–
+Poisson distribution to address the over-dispersion typically seen in hockey goal data.
+This approach allows for more nuanced and accurate predictions and illustrates the
+practical application of Bayesian predictive densities in sports analytics. This study
+is particularly insightful for its depth in handling the complexities associated with
+predicting low-frequency events in dynamic systems [12].
+Further extending the discussion on statistical modeling in hockey, the article
+”Estimating NHL Scoring Rates” by Buttrey, Washburn, and Price evaluates NHL
+scoring rates by integrating factors such as team dynamics, home-ice advantage, and
+the influence of manpower variations like powerplays. The authors apply a Poisson
+process to model the stochastic nature of scoring, providing a robust framework for
+operational strategies, such as determining the optimal times to pull the goalie. [11]
+
+
+
+
+                                          11
+3 Methods
+
+3.1                   Data Collection and Cleaning
+
+The initial phase of the analytical process involves collecting and cleaning data. As
+outlined in the introduction section, this thesis will focus on the NHL, hence data
+from all games from the two last seasons, 2021-2022 and 2022-2023, are gathered as
+well as all the games during the current season, 2023-2024, until 2024-04-11. This
+dataset includes detailed statistics for each game, capturing essential parameters for
+both home and away teams, critical for the analyses performed in this study.
+
+
+3.1.1 Data Preprocessing
+
+To compile the desired dataset, the NHL’s API was utilized to systematically iterate
+through each game’s URL for the specified seasons. This process involved extracting
+the number of goals and other relevant statistics for both teams from each game and
+compiling this information into a CSV file. This iterative data-gathering approach
+ensured that no data were missing.
+
+
+            600
+                                                                                            600
+Frequency
+
+
+
+
+                                                                                Frequency
+
+
+
+
+            400
+                                                                                            400
+
+
+
+
+            200
+                                                                                            200
+
+
+
+
+              0                                                                               0
+                  0   1   2   3      4   5   6   7       8   9   10   11                          0   1   2   3   4    5    6    7   8   9   10
+                                  Number of Home Goals                                                        Number of Away Goals
+
+
+(a) Observed frequency of home                                                  (b) Observed frequency of away
+goals scored in regulation                                                      goals scored in regulation
+
+Figure 1: Illustrates histograms that depict the actual goal counts from the sample
+data.
+
+The histograms above illustrate how the number of goals are distributed from the
+dataset, for both home and away teams. The data notably indicates that the most
+frequent numbers of goals scored are two or three per team, suggesting that the most
+
+
+
+
+                                                                           12
+likely scores in a game hover around combinations such as 2-2, 2-3, 3-2, or 3-3. This
+pattern corresponds to an average of approximately five goals per game, pinpointing
+this as a pivotal figure to analyze further.
+To derive more nuanced insights, some additional manipulations were done. Given
+the hypothesis that a team’s form can influence the number of goals scored, three
+new parameters were introduced: a team’s form from the last 5 games, in terms of
+results, goals allowed and goals scored. The result parameter were calculated using
+Simple Exponential Smoothing with a weighting factor α = 0,2 [13], and the other
+parameters were computed using their mean values.
+Additionally, each team’s TrueSkill rating was integrated into the dataset. TrueSkill,
+a Bayesian skill rating system developed by Microsoft Research, offers a more
+dynamic and precise measurement than traditional models such as the Elo rating
+system. It starts each player or team with a Gaussian skill distribution (mean
+µ0 = 25, variance σ02 = (25/3)2 ), adjusting this rating based on game outcomes
+using Bayes’ rule. This method’s accuracy improves as more games are played, as
+evidenced by a decreasing variance in skill estimates.[14].
+The enhanced dataset will now be used to evaluate the distribution of goals scored
+by home and away teams during regulation time, followed by a selection and
+development of two models based on the evaluation.
+
+
+3.1.2 Model Testing
+
+To test our models, we retrieved historical betting odds and data for all the remaining
+games after 2024-04-11, for the 2023-24 season. We opted to examine Unibet and
+888sport’s over/under odds of 5.5 goals. This approach provided us with under odds
+for scenarios where the goal count was five or fewer, and over odds where the count
+exceeded five, by the end of regulation. These data points were collected from the
+website BetExplorer, using the Octoparse scraping tool.
+When scraping the website we collected each game’s date, home and away team,
+result, and odds, which we in turn could match with our own fabricated odds to see
+where potential profits could be made.
+
+
+3.2    Evaluation of Distributions
+The next step in the analysis involves estimating the distributions for the dataset,
+following the theory introduced in Section 2.2. An essential assumption made for
+these estimations is that the number of goals scored in different games by a certain
+
+
+
+
+                                          13
+team is independent and identically distributed random variables. This assumption
+is crucial for the analysis to adhere to the theory.
+To estimate and examine the distributions, a four-step approach is adopted.
+First, we construct empirical distributions of home and away goals through graphical
+representations as in figure 1 together with the corresponding Poisson distribution.
+These visualizations offer valuable insights into the underlying distribution of the
+random variables and how the frequency of the goals is spread out.
+Secondly, we conduct a dispersion test to examine whether there is overdispersion,
+which might indicate whether a Poisson model is the best fit or if another distribution
+would be more suitable. This test compares the mean and variance, with the
+dispersion estimate ideally approaching 1. The significance level for rejecting the
+null hypothesis, which assumes the dispersion equals 1, is set at α = 0.05.
+Following this, we calculate maximum likelihood estimations (MLE) for Poisson
+distributions, separately for home and away goals. These estimations provide
+parameter values characterizing the distribution and are performed using the
+fitdistr function from the MASS library in R.
+In the final stage, we employ goodness-of-fit tests to assess the appropriateness of
+the estimated distributions. Pearson’s chi-squared test serves as the measure of
+goodness-of-fit for both home and away goals. The significance level for rejecting
+the null hypothesis is set at α = 0.05.
+
+
+3.3    Models
+
+3.3.1 Model Selections
+
+Based on the analysis presented in Section 3.2, two models are selected to
+estimate the number of goals scored by the home and away teams during
+regulation. Traditional linear regression does not account for the specific distribution
+characteristics of the response variable in this case. This limitation is particularly
+critical when dealing with count data, where the assumption of constant variance
+across all levels of the predictor variables is often violated. To address these issues,
+Generalized Linear Models (GLMs) are employed, enhancing traditional linear
+regression by incorporating a link function that relates the response variable to the
+linear predictors in a non-linear manner. This flexibility makes GLMs particularly
+well-suited for modeling count data, such as the number of goals scored, which are
+naturally non-negative integers. Consequently, the models selected for this analysis
+are the Poisson regression and the Bayesian Poisson regression.[15]
+
+
+
+
+                                          14
+3.3.2 Poisson Regression Model
+
+Poisson regression is typically employed to analyze the frequency of events, such as
+the number of goals in a game. The appropriateness of the model depends upon the
+assumptions that: [16]
+
+    • The response variable is a count per unit of time or space, described by a
+      Poisson distribution.
+
+    • The observations must be independent of one another.
+
+    • By definition, the mean of a Poisson random variable must be equal to its
+      variance.
+
+    • The log of the mean rate, log(λ), must be a linear function of x.
+
+The methods outlined in 3.2 will demonstrate the distributions and assess their
+suitability for assuming them as Poisson distributions for both home and away goals.
+To address this, a logarithmic transformation is applied to linearize the distribution,
+thus adopting the logarithm as the link function. Consequently, the rate of goals
+scored by a team can be modeled as a linear function of a set of predictors. This
+model helps us identify factors that can predict the frequency of goals during a game,
+providing valuable insights for sports analytics.
+Moving forward, let the number of goals by the home or away team, outcome,
+in state i be (Yi ) where the expected rate of goals λi depends on the predictors
+Xi1 , Xi2 , . . . , Xik : [17]
+                                Yi |λi ∼ ind Po(λi ).
+                       log(λi ) = β0 + β1 Xi1 + . . . + βk Xik ,                   (3)
+The model assumes that the logarithm of the rate parameter λi changes linearly
+with the predictors. The coeﬀicients β0 , β1 , . . . , βp are estimated using Maximum
+Likelihood Estimation (MLE) Definition 11.
+
+
+3.3.3 Bayesian Poisson Regression Model
+
+Bayesian Poisson regression incorporates the principles of Bayesian statistics into
+the Poisson regression framework, with the additional assumption that the regression
+coeﬀicients have independent prior distributions. This allows for the inclusion of
+prior information in the modeling process, enhancing the robustness of the inference.
+
+
+
+
+                                          15
+A Bayesian Poisson model can be expressed as eq. 3 but where the coeﬀicients β
+now are treated as random variables with their own prior distributions.[17]
+
+                                    β0 ∼ N (µ0 , σ02 ),
+                                    β1 ∼ N (µ1 , σ12 ),
+                                    β2 ∼ N (µ2 , σ22 ),                            (4)
+                                       ...
+                                    βk ∼ N (µk , σk2 )
+
+The posterior distributions of the coeﬀicients are, according to Bayes’ Theorem, 5,
+estimated using Markov chain Monte Carlo (MCMC) methods and can be written
+as
+                          P (β|Y, X) ∝ P (Y |β, X)P (β),                       (5)
+where:
+
+      • P (β|Y, X) is the posterior distribution of the parameters given the data and
+        predictors.
+
+      • P (Y |β, X) is the likelihood of the data given the parameters and predictors.
+
+      • P (β) is the prior distribution of the parameters.
+
+
+3.4     Construction of Models
+
+The models are generated using R, using glm and rstanarm. Since goal
+performance is assumed dependent on whether the game is played at home or away,
+separate models are constructed for each scenario. This approach is also a side effect
+of the choice of leaving the data in a per-game format, making it diﬀicult to have
+home or away as a regressor. To start, two initial models for each model are assumed
+to contain all regression variables:
+After constructing and validating two accurate reduced models for predicting home
+goals, and another two for away goals, predictions for games featuring various teams
+and match-ups can be generated as detailed in Section 3.5.1. Specifically, we employ
+the cumulative distribution function, as defined in Definition 3, to calculate the
+probability of the number of goals in a game being above or below a given threshold.
+
+
+
+
+                                             16
+                    Home Model                Away Model
+                    Home Shots on Goal        Away Shots on Goal
+                    Home Faceoffs             Away Faceoffs
+                    Home Powerplay            Away Powerplay
+                    Home PIM                  Away PIM
+                    Home Hits                 Away Hits
+                    Home Blocked Shots        Away Blocked Shots
+                    Home Takeaways            Away Takeaways
+                    Home Giveaways            Away Giveaways
+                    Home Form Last 5          Away Form Last 5
+                    Home Form GF              Away Form GF
+                    Home Form GA              Away Form GA
+                    Home TrueSkill            Away TrueSkill
+
+                Table 1: Regression Variables for the Initial Models
+
+
+3.4.1 Poisson Regression Model
+
+After fitting the Poisson regression models using the glm function, we proceed with
+checking model adequacy and validation. The initial evaluation includes tests for
+overdispersion, as outlined in Section 3.2, and assessments for multicollinearity.
+Multicollinearity, which arises when two or more predictor variables are highly
+correlated, complicates the interpretation of individual predictors’ effects on the
+dependent variable. This issue is quantitatively assessed using the Variance Inflation
+Factor (VIF), which measures the extent of variance inflation in the estimated
+regression coeﬀicients due to linear dependencies among predictors. For a predictor
+variable Xi , the VIF is computed as follows: [18, p. 118].
+
+                                              1
+                                  VIFi =                                          (6)
+                                           1 − Ri2
+
+Here, Ri2 represents the coeﬀicient of determination from regressing Xi against
+all other predictors. A VIF value of 1 suggests no correlation among predictors,
+whereas values exceeding 5 indicate significant multicollinearity that may require
+model adjustments.
+In addition, a variable selection process is implemented to refine the model by
+incorporating only those regressors that are significant and effectively explain
+the data. This approach helps maintain simplicity and prevents overfitting and
+is conducted through stepwise regression, a modified form of forward selection.
+
+
+
+
+                                         17
+Initially, the model starts without any regressors, and each potential regressor is
+evaluated for the amount of information it contributes to the model. The most
+informative regressor is included, and as the process continues, previously added
+regressors are re-evaluated to ensure they remain relevant in the context of the
+new model configuration. The stepwise process leverages the Akaike Information
+Criterion (AIC) to evaluate and compare model performance, as implemented by the
+stepAIC function from the MASS package. AIC is calculated using the formula:
+[18, p. 348,336]
+
+
+                                AIC = 2k − 2 ln(L)                                (7)
+
+where k is the number of parameters and L is the maximum likelihood estimate of
+the model. The model with the lowest AIC is generally preferred for its balance of
+model fit and complexity.
+Finally, the performance of the refined models is compared to the initial models
+using the Root Mean Square Error (RMSE), which quantifies the differences between
+predicted values and those observed. RMSE is defined as:
+                                   #
+                                   $ n
+                                   $1 !
+                            RMSE = %       (ŷi − yi )2                           (8)
+                                     n i=1
+
+where ŷi are the predicted values, yi are the observed values, and n is the number of
+observations.
+
+
+3.4.2 Bayesian Poisson Regression Model
+
+For the Bayesian models, the Poisson regression framework was extended by
+treating the coeﬀicients β as random variables with specified prior distributions. In
+situations where prior knowledge is limited, such as estimating the number of goals,
+default weakly informative priors are often employed. Typically, these are Normal
+distributions with a standard deviation of 10, initially centered around zero. These
+priors can be adjusted based on the strength of evidence linking each coeﬀicient
+to its respective regressor, offering flexibility to accommodate varying levels of
+prior information. After these priors are refined, the simulation of the posterior
+distributions is conducted to finalize the Bayesian inference process.
+As for the Poisson regression, the initial Bayesian models were checked for
+overdispersion to ensure adequacy. Following this, a variable selection process was
+
+
+
+
+                                         18
+made, incorporating only those regressors that demonstrated significant predictive
+power, leveraging Expected Log Predictive Density (ELPD) and Root Mean Square
+Error (RMSE). ELPD is a criterion derived from cross-validation techniques and
+quantifies the log probability of new data under the model, averaged across the
+posterior distribution of the model parameters. A higher ELPD value signifies a
+model’s superior predictive accuracy, making it a valuable metric for comparing
+different models or configurations within the same modeling framework.
+                                 &
+             ELPD = u(M ) =                  pt (ypred ) log p(ypred | y, M ) dypred   (9)
+                                     ypred
+
+
+Here ypred represents the predicted data points, pt (ypred ) is the test density or
+distribution of these predicted points. The term log p(ypred | y, M1 ) is the logarithm
+of the predictive density of ypred given the observed data y and model M .[19,
+Chapter 16.1]
+RMSE complements ELPD by providing a straightforward measure of prediction
+error magnitude. Lower RMSE values indicate higher accuracy and a better fit of
+the model to the observed data, thus confirming the model’s eﬀicacy in capturing
+the underlying data structure.
+
+
+3.5    Odds
+
+The constructed models estimate the probability of scoring a specified number of
+goals in each game, which are subsequently converted into odds for over/under 5.5
+goals. Upon deriving odds that surpass those offered by betting companies, the
+immediate concern is to determine the appropriate wager size for each game. This
+aspect is critical for enhancing profitability through strategic betting, which will be
+elaborated upon in Section 3.5.2.
+
+
+3.5.1 Odds Calculation
+
+To compute the odds for a particular match-up, initial calculations involve
+determining λhome and λaway for the respective teams. These parameters represent
+the expected goals predicted by the model for each team. The sum of λhome and
+λaway yields the total expected goals for the game. Subsequently, the cumulative
+probability of scoring 5 or fewer goals is calculated from Definition 3, i.e. P (X ≤
+5). The odds is then formulated through this calculation, also known as decimal
+odds described in Section 2.1.2:
+
+
+
+
+                                                19
+Definition 13.
+                                                  1
+                             under odds =
+                                              P (X ≤ 5)
+Thus defining the odds for the under scenario. Conversely, the odds for exceeding 5
+goals are computed as
+                                                1
+                           over odds =
+                                         1 − P (X ≤ 5)
+
+
+3.5.2 Betting Strategy
+
+Choosing a betting strategy could be a whole thesis in itself. Nevertheless, for the
+scope of this research, we have elected to adopt two approaches, a basic method and
+a more sophisticated strategy. The fundamental method involves a consistent stake:
+for instance, a fixed wager of 100 SEK is placed whenever the model indicates a
+favorable betting scenario. This simple method, essentially lacking an underlying
+strategic framework, serves as a control to establish a benchmark to see if our more
+complex strategy is enhancing the potential returns.
+The other strategy we adopt is predicated on the Kelly Criterion, a method designed
+to optimize bet sizing to maximize the long-term growth of the starting capital [20].
+This technique determines the proportion of the current capital to wager, based on
+the discrepancy between the true odds and the odds offered by the bookmaker. The
+formula for the Kelly bet, f , is given by:
+
+                                    (odds + 1)p − 1
+                              f=                    ,
+                                         odds
+where p is the estimated probability of the event’s occurrence and odds is the
+fractional odds provided by the bookmaker. The product (odds + 1)p can be
+interpreted as the expected value of the bet, adjusted for the bookmaker’s odds.
+In applying the Kelly Criterion, we always keep track of the current capital and
+restrict the maximum bet size to one unit, meaning the strategy can never lose
+more than the starting capital. Additionally, we engage in a process we term
+’value betting’, wherein only those wagers where the expected value exceeds a
+predetermined threshold are placed, a threshold denoted t. For instance, should
+the expected value of a particular bet be greater than t, the wager is considered to
+possess suﬀicient merit to proceed. This threshold can later be optimized through
+analysis to balance risk and return. In the context of our model, this would mean we
+
+
+
+
+                                         20
+exclusively pursue bets that fulfill the condition:
+
+                         E[A] = P (A) × Odds(A) − 1 > t,
+
+where E[A] denotes the expected value of the event A, P (A) represents the model’s
+assessed probability, and Odds(A) are the odds provided by the bookmaker. While
+the optimal t remains to be examined.
+
+
+
+
+                                          21
+4 Results
+
+4.1                       Poisson Framework
+Following the methodology in 3.2 the empirical distributions of home and away
+goals in regulation are shown in figure 2 with the corresponding Poisson distribution.
+The graphical representations indicate that both sets of goal distributions are right-
+skewed, aligning well with the expected characteristics of a Poisson distribution.
+
+
+            600
+                                                                                                                     600
+Frequency
+
+
+
+
+                                                                                                         Frequency
+            400                                                             Observed                                                                                                Observed
+                                                                                                                     400
+                                                                            Poisson                                                                                                 Poisson
+
+
+
+
+            200                                                                                                      200
+
+
+
+
+              0                                                                                                        0
+                  0   1   2   3    4    5     6    7     8   9   10   11                                                   0    1   2   3      4     5     6       7   8   9   10
+                                  Number of Home Goals                                                                                      Number of Away Goals
+
+
+
+
+(a) Observed frequency with fitted                                                                       (b) Observed frequency with fitted
+Poisson distribution of home goals                                                                       Poisson distribution of away goals
+scored in regulation                                                                                     scored in regulation
+
+Figure 2: Illustrates histograms that depict the actual goal counts alongside
+the theoretical frequencies calculated from Poisson distributions with parameters
+estimated from the sample data.
+
+
+                                            Variable                            Overdispersion                             Chi-squared
+                                                                           Dispersion         p-value                          χ2           p-value
+                                            Home goals                                0.99        0.62                      8.43                   0.39
+                                            Away goals                                1.01        0.27                     12.34                   0.13
+
+                                              Table 2: Results of dispersion and Pearson’s χ2 -test
+
+Supporting this, the dispersion test results in Table 2 show dispersion values close
+to 1 with p-values above the significance level for both home and away goals. To
+address the low frequency of higher goal counts (above eight goals), these values
+were capped at eight, which helped maintain the integrity of the Poisson model
+without compromising significant information.
+Furthermore, the goodness-of-fit tests indicated that there’s no substantial evidence
+to reject the null hypothesis that goals follow a Poisson distribution. This suite of
+
+
+
+
+                                                                                             22
+tests confirms that the Poisson distribution is a suitable model for analyzing goals in
+NHL games, providing a robust basis for further predictive modeling and analysis.
+
+
+4.2    Final Models
+
+4.2.1 Poisson Regression Model
+
+Building upon the methodology outlined in Section 3.4.1, the final Poisson
+regression models were constructed and will be utilized to assess performance
+metrics. The significant coeﬀicients, with significance level α = 0,05, for both the
+home and away models are detailed in the following table, reflecting their impact on
+the predicted number of goals:
+
+            Variable            Home Model (βH )       Away Model (βA )
+            Intercept                 0.516014              0.537679
+            Shots on Goal             0.012777              0.012713
+            Powerplay                 0.669117              0.664420
+            PIM                       0.007186                  -
+            Hits                     -0.005224             -0.007652
+            BlockedShots              0.011689              0.011685
+            Takeaways                 0.010390              0.009984
+            Giveaways                -0.004689             -0.007003
+            Form last 5                   -                -0.037254
+            Form GF                       -                 0.044105
+            Home TrueSkill            0.010378             -0.015487
+            Away TrueSkill           -0.014347              0.008864
+
+   Table 3: Regression Variables and Coeﬀicients for Home and Away Models
+
+
+The models are expressed through the equations below and methodically account for
+various factors affecting home team performances, with each variable adjusted by a
+specific coeﬀicient (β).
+
+  log(λH ) = βH0 + βH1 · Home Shots on Goal + . . . + βH9 · Away TrueSkill (10)
+
+  log(λA ) = βA0 + βA1 · Away Shots on Goal + . . . + βA10 · Away TrueSkill (11)
+These factors reflect the distinct dynamics that affect home and away team
+performances. For instance, the home model highlights PIM as a significant
+
+
+
+
+                                          23
+predictor, while the away model places importance on Form last 5 and Form GF as
+critical variables. This variance illustrates tailored strategies and outcomes for home
+versus away games. Notably, neither model incorporates Faceoffs or Form GA,
+suggesting that these factors did not significantly influence the prediction outcomes
+in these models. Although Form Last 5 did not meet the criteria for statistical
+significance, it showed a noticeable impact on the model according to the Akaike
+Information Criterion (AIC) values. Therefore, it was retained in the model.
+
+
+4.2.2 Bayesian Poisson Regression Model
+
+The methodology detailed in Section 3.4.2 was followed to derive the reduced and
+final Bayesian Poisson regression models. This approach to model construction
+has led to the selection of the most statistically significant predictors, crucial for
+enhancing the robustness of the models. The significant coeﬀicients, based on 95%
+credible intervals, for both the home and away models are summarized in the table
+below:
+
+            Variable            Home Model (βH )       Away Model (βA )
+            Intercept                 0.515798              0.634166
+            Shots on Goal             0.012782              0.012819
+            Powerplay                 0.669223              0.664118
+            PIM                       0.007170                  -
+            Hits                     -0.005223             -0.007580
+            BlockedShots              0.011679              0.011482
+            Takeaways                 0.010380              0.009960
+            Giveaways                -0.004709             -0.006900
+            Form GF                       -                 0.033833
+            Home TrueSkill            0.010394             -0.015367
+            Away TrueSkill           -0.014363              0.006077
+
+   Table 4: Regression Variables and Coeﬀicients for Home and Away Models
+
+
+The equations for the models are aligned with the structures presented in Section
+4.2.1, methodically incorporating various factors that influence home and away team
+performances. Each variable is adjusted by a specific coeﬀicient (β):
+
+  log(λH ) = βH0 + βH1 · Home Shots on Goal + . . . + βH9 · Away TrueSkill (12)
+
+  log(λA ) = βA0 + βA1 · Away Shots on Goal + . . . + βA9 · Away TrueSkill        (13)
+
+
+
+
+                                          24
+The selective integration of specific parameters, such as PIM solely in the home
+model and Form GF exclusively in the away model, highlights the tailored strategies
+and outcomes optimized for home versus away games. This modeling approach
+not only enhances the predictive accuracy but identifies some different significant
+variables compared to those detailed in Section 4.2.1.
+The final models from both the traditional and Bayesian Poisson regression
+demonstrate that the Poisson parameter varies depending on the team match-ups,
+with predictors based on a team’s average performance over the season. Exceptions
+include TrueSkill and form variables, for which the most recent values are used.
+Once the Poisson parameters are estimated, it becomes possible to calculate the
+probabilities of the total number of goals being either above or below 5.5. The results
+of these calculations and the models performance are presented in the following
+Section 4.3.
+
+
+4.3    Identifying Favourable Betting Opportunities
+
+This section presents the main results of the thesis, focusing on the models’ ability
+to identify favorable betting opportunities. By comparing the calculated odds with
+those offered by bookmakers, we highlight instances where the models suggest
+potentially profitable bets. The following subsections showcase a sample of 10
+games and a broader analysis over 430 NHL games, demonstrating the models’
+performance.
+
+
+4.3.1 10 Game Sample
+
+The table below presents a sample of 10 games, comparing the odds calculated by
+the models with those offered by bookmakers Unibet and 888 Sport. The goal is to
+identify when the models detect favorable betting opportunities.
+
+
+
+
+                                          25
+ Home Team        Away Team        Poisson       Bayesian       Unibet            888
+                                   U      O      U      O      U      O       U         O
+ Vancouver        Arizona         2.08   1.93   2.08   1.92   2.30   1.63   2.25    1.65
+ Buffalo          Washington      2.02   1.98   2.02   1.98   2.05   1.79   2.00    1.80
+ Florida          Columbus        2.31   1.76   2.36   1.74   2.40   1.58   2.35    1.60
+ NY Rangers       Philadelphia    2.27   1.78   2.25   1.80   2.25   1.66   2.25    1.65
+ Pittsburgh       Detroit         2.11   1.90   2.11   1.90   2.23   1.67   2.35    1.60
+ Tampa Bay        Ottawa          2.16   1.86   2.10   1.83   2.70   1.47   2.55    1.50
+ Toronto          New Jersey      2.31   1.76   2.27   1.79   2.50   1.54   2.45    1.53
+ NY Islanders     Montréal        2.10   1.91   2.06   1.94   2.14   1.73   2.15    1.70
+ Dallas           Winnipeg        2.19   1.84   2.18   1.84   2.02   1.81   2.05    1.75
+ Seattle          San Jose        2.20   1.84   2.26   1.79   1.98   1.84   2.00    1.80
+
+Table 5: Extraction of 10 games with the corresponding Over(O)/Under(U) odds for
+5.5 goals
+
+
+As an example, the 8th row is highlighted to demonstrate how a favorable betting
+opportunity is found. The first step is to identify the best odds offered by the
+bookmakers. In this case, Unibet’s 1.73 for over and 888 Sport’s 2.15 for under,
+highlighted in bold. These odds are then compared to the models’ odds. Model
+odds that are lower than those offered by the bookmakers to indicates a favorable
+betting opportunity. In this instance, both models find it favorable for the under
+odds since 2.10 and 2.06 are less than 2.15, signaling that a bet should be placed.
+
+
+4.3.2 Full Scale
+
+With the example above in mind, the testing of the models are now expanded as the
+performance of the models is put to the test over 430 NHL games played between
+February 15, 2024, and April 11, 2024.
+The graph below presents a comparative bar chart of the two models: standard
+Poisson regression model and the Bayesian Poisson regression model. The models
+were tested across 20 different thresholds, ranging from 0.00 to 0.20. A threshold of
+0.00 indicates that the model odds can be the same as, or less than the best bookmaker
+odds. However, as the threshold increases to say 0.10, the model odds need to be at
+least 0.10 lower than the bookmaker odds, indicating a more selective approach.
+
+
+
+
+                                         26
+                           Number of Bets vs. Threshold
+                 300                              Poisson Regression
+                                        Bayesian Poisson Regression
+                 250
+                                              Bets Won     Bets Placed
+Number of Bets
+
+
+
+
+                 200
+
+                 150
+
+                 100
+
+                  50
+
+                   0
+                       0   0.05         0.1           0.15             0.2
+                                     Threshold
+
+                           Figure 3: Number of Bets vs. Threshold
+
+
+Initially, at a threshold of 0, both models aggressively place just over 300 bets out
+of a possible 430 games, with approximately 125 of those bets being successful. As
+the threshold increases, signifying a more selective approach, there is a noticeable
+decrease in the total number of ”Bets Placed”. Correspondingly, the success rate
+of the bets, as indicated by the ”Bets Won” proportion, shows a relative increase.
+This trend suggests that higher thresholds lead to more cautious betting but improve
+the accuracy of the models. However, for the Bayesian model, a slight drop-off in
+accuracy for thresholds larger than 0.15 can be seen.
+
+
+4.3.3 Betting Strategy 1
+
+The graph down below represents the constant wager strategy, i.e. the ”nonexisting
+strategy” by placing the same amount for every game where the model deems it
+favorable. The graph utilizes the same dual color scheme as above, with blue
+representing outcomes from the Poisson regression and red corresponding to the
+Bayesian Poisson regression. The profit in percent is calculated as follows:
+                          '                                   (
+                            Final Capital − Wagered Capital
+             Profit (%) =                                        × 100        (14)
+                                    Wagered Capital
+
+
+
+
+                                             27
+So, for example, if the model suggests placing bets on 300 games with a bet size of
+100 SEK per game, then our wagered capital would be 30,000 SEK.
+
+                                             Profit vs. Threshold
+                     60
+
+
+                     40
+       Profit (%)
+
+
+
+
+                     20
+
+
+                      0
+
+
+                    −20
+                          0           0.05            0.1           0.15      0.2
+                                                   Threshold
+                              Poisson Regression       Bayesian Poisson Regression
+
+                                Figure 4: Constant Wager Strategy
+
+
+The graph displays an upward trend in profits for both models as the threshold
+increases, suggesting higher profitability with more selective betting. The Poisson
+regression model shows a more consistent increase in profit, peaking at the highest
+threshold. In contrast, the Bayesian Poisson regression also follows an upward trend
+but with noticeable fluctuations at higher thresholds, which could be attributed to
+lower accuracy at these points. The primary observation is that both models tend
+to yield better performance when bets are placed more selectively based on higher
+threshold settings.
+
+
+4.3.4 Betting Strategy 2
+
+The second similar graph instead applies the Kelly Criterion betting strategy as
+described in Section 3.5.2. In contrast to the previous graph, the y-axis representing
+total returns has been extended to accommodate a range up to 6,500 %. This
+adjustment accommodates the higher returns observed at certain thresholds for both
+the Bayesian Poisson regression and Poisson regression model. The expansion of
+
+
+
+
+                                                 28
+the axis scale underscores the increased profitability that the Kelly Criterion strategy
+can potentially yield under optimal betting conditions. The profit in percent for this
+second strategy is similarly calculated as:
+                            '                                    (
+                              Final Capital − Starting Capital
+               Profit (%) =                                        × 100            (15)
+                                      Starting Capital
+
+
+                                                Profit vs. Threshold
+
+
+                   6 · 103
+      Profit (%)
+
+
+
+
+                   4 · 103
+
+
+
+                   2 · 103
+
+
+
+                   0 · 100
+                             0 · 100     5 · 10−2      1 · 10−1   1.5 · 10−1   2 · 10−1
+                                                      Threshold
+                                 Poisson Regression       Bayesian Poisson Regression
+
+                                Figure 5: Kelly Criterion Betting Strategy
+
+
+This strategy, which emphasizes adjusting bet sizes based on the perceived edge, is
+illustrated through the significant peaks observed in the graph, particularly between
+the thresholds of 0.10 and 0.15 for the Bayesian Poisson regression model. Notably,
+at the threshold of 0.12, where the model achieves an accuracy of 58%, the graph
+shows a dramatic rise in profit for the Bayesian model, reaching up to 6,260%. This
+peak indicates the high potential for return under optimal conditions. The Poisson
+regression model, while less volatile, also demonstrates improved profits as the
+thresholds increase, aligning with a more calculated and conservative approach to
+betting. The visual representation in the graph underscores the effectiveness of the
+Kelly Criterion in maximizing returns when betting conditions are favorable and the
+models predict with greater accuracy.
+
+
+
+
+                                                    29
+4.4    Main Findings
+
+Overall, the findings from Figure 3, 4 and 5 suggest that both models are effective
+at identifying favorable betting opportunities, particularly around thresholds of 0.10
+to 0.15, with the Bayesian Poisson regression model performing superiorly at these
+levels. While thresholds higher than 0.15 may yield even better results, the limited
+data range of 430 games results in fewer bets, making these outcomes more reliant
+on chance than on statistical reliability.
+The models reached accuracies above 50% from a threshold of around 0.1 and up.
+This accuracy level is crucial because it suggests that, with the right betting strategy,
+such as the Kelly Criterion, there is strong potential for profitability. The Kelly
+Criterion, which adjusts bet sizes based on the perceived edge, showed particularly
+high returns with higher accuracy levels. Implementing selective thresholds and
+sophisticated betting strategies can therefore significantly enhance the profitability
+of betting based on model predictions. These results underscore the potential of
+advanced statistical models in making informed betting decisions in sports gambling.
+
+
+
+
+                                           30
+5 Discussion and Analysis
+
+5.1   Model Evaluation
+
+5.1.1 Poisson Distribution
+
+In Section 3.1.1 and 3.2, the examination of the observed distributions of goals
+scored by home and away teams suggests that these distributions align closely with a
+Poisson distribution and the most likely scores in a game hover around combinations
+such as 2-2, 2-3, 3-2, or 3-3. The empirical validation of the Poisson distribution
+assumption for goal scoring is supported as well by statistical tests and evaluations
+presented in Section 3.2. The outcomes of these tests confirm the appropriateness of
+the Poisson model for this type of data, which in the context of NHL games, appears
+to be around five goals per game.
+
+
+5.1.2 Model Parameters
+
+In the development of the regression models for both home and away predictions,
+the initial comprehensive models were refined to include a core set of variables,
+indicating the complexity and multidimensionality of predicting NHL game
+outcomes.
+One of the more interesting findings was the decision to exclude faceoff statistics
+and the significance of hits. The exclusion of Faceoffs, often deemed critical in
+controlling game flow, suggests that other factors may be more directly linked to
+scoring outcomes. The importance attributed to hits highlights a style of play where
+physicality potentially leads to fewer goals being scored. This physical approach
+might not necessarily translate into poorer overall team performance but suggests a
+strategy that could effectively reduce both goals scored and conceded.
+Among the most critical predictors, powerplay effectiveness stood out across all
+models. Powerplay situations, where teams have a numerical advantage due to
+penalties, are pivotal moments in hockey games that often decide the outcome.
+Teams that excel on the powerplay tend to perform better overall, as successful
+powerplay execution is a hallmark of top-performing teams, emphasizing the
+importance of special teams in hockey.
+The models also highlighted the role of team skill ratings, reflecting overall team
+performance capabilities including both offensive and defensive aspects. Higher
+skill ratings were associated with increased scoring, particularly when highly
+
+
+
+
+                                         31
+skilled home teams faced less skilled away teams. This finding underscores the
+significant interplay between the comparative skills of opposing teams and the
+resulting game dynamics. Therefore, incorporating additional parameters could
+be instrumental. For instance, examining historical head-to-head match-up data
+would provide insights into how specific teams perform against each other, taking
+into account any psychological or strategic edges that might exist based on past
+encounters. Moreover, integrating individual player statistics could also refine the
+models significantly.
+
+
+5.1.3 Poisson Regression Model
+
+In Section 3.3.2, the four assumptions underlying the Poisson regression analysis are
+predominantly supported, as evidenced by the analyses conducted in Sections 5.1.1
+and 3.2. The response variables, representing the number of goals scored by home
+and away teams, suitably fit a Poisson distribution, highlighting the distribution’s
+suitability for modeling count data where the events (goals) are discrete and the
+count is non-negative.
+The characteristics of the Poisson distribution, where the mean equals the variance,
+are validated in the observed goal distributions. This is a critical alignment because,
+deviations from this equality often necessitate alternative modeling approaches, such
+as the Negative Binomial regression.
+Regarding the assumption of independence between response variables, the analysis
+primarily operates under the premise that goals scored by different teams are
+independent events. While there are no direct dependencies observed between
+scoring events, indirect dependencies could potentially influence the outcomes. For
+example, tactical changes such as pulling the goalie for an extra attacker in the
+closing minutes create a situation similar to a powerplay, significantly altering the
+probabilities of scoring. This strategy introduces an element of dependence based
+on game context, which can influence the modeling accuracy.
+Furthermore, this thesis limits its scope to regulation time, not considering overtime.
+Including overtime would likely affect the results, as game dynamics and strategies
+shift significantly in overtime, possibly necessitating adjustments in the modeling
+approach.
+The final assumption is not fulfilled in the initial large model for which not all
+regression parameters can be shown to be significant in predicting log(λ). However,
+the reduced model, which incorporates a refined selection of predictors, shows
+a significant relationship where log(λ) can indeed be predicted through a linear
+
+
+
+
+                                          32
+combination of selected regressors.
+
+
+5.1.4 Bayesian Poisson Regression Model
+
+The Bayesian approach enhances the traditional Poisson regression by incorporating
+an additional assumption, that the regression coeﬀicients are informed by
+independent prior distributions. Initially, as discussed in detail in Section 3.4.2, our
+understanding of the appropriate prior distributions for these coeﬀicients is quite
+basic. To address this, the model employs weakly informative default priors for the
+coeﬀicients. These priors are not overly restrictive but are suﬀicient to provide a
+baseline from which adjustments can be made. The choice of weakly informative
+priors is strategic, allowing the model flexibility in learning from the data while
+providing enough structure to guide the estimation process without being overly
+prescriptive. Once the model is exposed to data, these priors are adjusted. The
+adjustments aim to refine the priors so that they are centered around zero, with their
+variances reflecting how strongly each coeﬀicient is associated with its respective
+regressor.
+The results from both the traditional and Bayesian approaches demonstrate
+remarkably consistent coeﬀicient values across the models, though there is some
+variation in which variables are identified as significant and influential. The Root
+Mean Squared Error (RMSE) for the final models shows close values, with the Home
+model registering 1.585411 and the Away model at 1.552902 for the traditional
+Poisson regression. For the Bayesian models, the RMSEs are slightly higher, with
+the Home model at 1.752352 and the Away model at 1.714547. These results
+indicate that both the traditional and Bayesian models possess similar eﬀicacy in
+predicting outcomes.
+
+
+5.1.5 Potential Models
+
+Given the specific use case of predicting whether the number of goals in a hockey
+game will be over or under 5.5, the approach to modeling using Poisson distribution
+might shift slightly. This classifies a binary classification problem rather than a direct
+count prediction, which means the primary focus is on classifying each game into
+one of two categories (over or under 5.5 goals).
+For a binary outcome like this, logistic regression is typically more appropriate than
+Poisson regression. This model works by applying a logistic function to the linear
+combination of input variables, which ensures the output remains between 0 and 1.
+
+
+
+
+                                           33
+Thus, it can directly predict the probability of the game resulting in more than 5.5
+goals.
+
+
+5.2    Favourable Opportunities
+In the pursuit of favorable betting opportunities, our analysis in Section 4.3
+demonstrates the effectiveness of our two statistical models. The models are
+designed to pinpoint betting opportunities that among other factors, carry a statistical
+edge over the bookmakers’ odds.
+The first betting strategy, the ”constant wager model”, is a more straightforward
+approach that maintains a uniform bet size across all favorable opportunities
+identified by the model. This strategy’s strength lies in its simplicity and directness.
+However, it also presents a significant risk factor; the losses can stack up quickly if
+the accuracy of the model is poor. Signs of this are evident from Figure 4, where
+the profit percentages are below zero for most thresholds up to 0.05.
+Conversely, the second betting strategy, implemented using the Kelly Criterion as
+explained in Section 3.5.2, adapts the wager based on the size of the bettor’s current
+capital and the perceived edge over the market. The adaptive nature of this model
+means it inherently carries a mechanism to control the risk, as it prevents the bettor
+from staking more than what is proportional to the available capital. The graph in
+Figure 5 displays striking potential for profit, particularly between the thresholds of
+0.10 to 0.15. This is due to both models achieving their highest accuracies at these
+thresholds, combined with the majority of bets being placed on the ’under’ side,
+which generally has odds above 2, providing high returns. It should also be noted
+that the sample size diminishes significantly beyond a threshold of 0.2, which we’ve
+determined as the cutoff point for both strategies. This is simply to avoid reliance on
+what may be fortunate coincidences rather than statistically significant opportunities
+due to the low amount of games wagered on. Signs of these coincidental events can
+already be spotted from thresholds above 0.15, as the accuracy there starts to become
+highly variable.
+Upon examining the differences between the Bayesian Poisson regression and the
+Poisson regression models, we observe that the latter tends to yield slightly more
+stable results. Nonetheless, it is challenging to definitively assess the superiority of
+one model over the other given the relatively small sample size of 430 games. Each
+model has its nuances and may perform differently under varying circumstances or
+with different datasets. The Bayesian approach incorporates prior beliefs and can
+adjust more dynamically to new information, which can be a considerable advantage
+in the fluctuating environment of sports betting.
+
+
+
+
+                                          34
+Overall, both strategies demonstrate the potential to exploit favorable betting
+opportunities, with the Kelly Criterion-based strategy exhibiting remarkable spikes
+in profit for certain threshold values. However, it’s crucial to maintain a disciplined
+approach and a critical perspective, acknowledging that past performance is not
+always indicative of future results, particularly when dealing with a limited dataset.
+Future studies could benefit from a larger sample size to further substantiate the
+models’ reliability in identifying profitable betting scenarios.
+
+
+
+
+                                          35
+6 Conclusions and Future Work
+
+6.1     Conclusions
+The statistical models provided a quantitative basis for identifying favorable betting
+opportunities in NHL games. Both models demonstrated potential profitability,
+enhancing bettor’s strategies against traditional bookmaking methods. The project
+added value to the field of sports analytics by demonstrating the application of
+statistical methods in a practical, betting context.
+The reliance on historical data might not always capture real-time dynamics such as
+player injuries or other immediate game-day factors affecting game outcomes. The
+methods, while robust in a statistical sense, require substantial data pre-processing
+and model tuning, which might not be practical for every user.
+The project successfully met its objective to exploit bookmakers’ subjective odds
+setting by uncovering statistically favorable betting opportunities. Results from both
+models confirmed the hypothesis that statistical modeling could predict outcomes
+and identify profitable betting strategies effectively.
+
+
+6.2     Future Work
+This thesis lays a solid foundation for numerous potential research paths that could
+further refine the predictive models and broaden their applicability within the three
+following themes:
+
+      • While this research focuses on the NHL, the methodologies employed are not
+        limited to ice hockey alone. Extending the analysis to encompass additional
+        sports and leagues could not only enrich the dataset but also offer a more
+        comprehensive validation of the model’s effectiveness across diverse sporting
+        disciplines.
+
+      • Incorporating the dynamics of team lineups, such as player injuries or
+        suspensions, into the model could yield an improved understanding of game
+        outcomes. Accounting for the absence of key players may significantly alter a
+        team’s offensive and defensive capabilities, thereby influencing the predictive
+        accuracy concerning the number of goals scored or conceded.
+
+      • Exploring the impact of previous head-to-head encounters between teams,
+        could offer additional predictive value. Historical rivalry outcomes are often
+
+
+
+
+                                           36
+      indicative of future performances, especially in closely contested leagues like
+      the NHL, and could be an interesting statistical variable to include in model
+      enhancements.
+
+Each of these proposed expansions not only presents an opportunity for advancing
+the model’s precision but also contributes to the broader field of sports analytics by
+reinforcing the connection between statistical theory and practical application.
+
+
+
+
+                                         37
+Glossary
+
+bookmaker An organization that calculates odds and accepts bets on events, such
+    as hockey games. 1, 2, 4–6, 20, 21, 34, 36
+
+faceoff A method to start play where the puck is dropped between two opposing
+      players, if a team has a high faceoff percentages, it means they start with the
+      puck more often. 17, 24, 31
+
+GA Goals Against, the total number of goals conceded by a team. 17, 24
+
+GF Goals For, the total number of goals scored by a team. 17, 23–25
+
+giveaway An error where a player loses possession to the opposing team. 17, 23,
+      24
+
+odds A numerical expression of the probability of a specific outcome, used to
+     calculate potential payout. 1, 2, 4–6, 13, 19–21, 26, 34, 36
+
+parlay A compound bet involving multiple wagers that must all win for a payout. 4
+
+PIM Penalties in Minutes, a measure of the total penalty time a team has accrued.
+    17, 23–25
+
+powerplay A scenario where a team has more players on the ice due to an
+     opponent’s penalty. 11, 17, 23, 24, 31, 32
+
+regulation The initial 60 minutes of a hockey game, excluding overtime or
+      shootouts. 12–14, 22, 32
+
+takeaway The act of gaining possession of the puck from an opponent. 17, 23, 24
+
+wager A bet placed on a particular outcome of an event. 4, 19, 20, 27, 34
+
+
+
+
+                                         38
+References
+
+[1] Pinnacle, “The value of asymmetric information in sports betting,” https://ww
+    w.pinnacle.com/betting-resources/en/educational/the-value-of-asymmetri
+    c-information-in-sports-betting/j3t2578e83pxh3xf, 2024, accessed: 21 April
+    2024. [Page 2.]
+
+[2] Oddsbacking, “How bookmakers set odds,” 2024, accessed: 21 April 2024.
+    [Online]. Available: https://oddsbacking.com/how-bookmakers-set-odds/
+    [Page 2.]
+
+[3] V. Matheson, “The rise and fall (and rise and fall) of the summer olympics as
+    an economic driver,” pp. 52–66, 2019, accessed via Google Scholar. [Online].
+    Available: https://scholar.google.com/scholar?hl=en&as_sdt=0%2C5&q=Th
+    e+rise+and+fall+%28and+rise+and+fall%29+of+the+Olympic+Games+as+
+    an+economic+driver&btnG= [Page 4.]
+
+[4] Goldman Sachs, “Why us sports betting could become a $45 billion
+    market,” mar 2023, accessed: 2023-03-24. [Online]. Available: https:
+    //www.goldmansachs.com/intelligence/pages/why-us-sports-betting-could-b
+    ecome-a-45-billion.html [Page 4.]
+
+[5] V. Matheson, “An overview of the economics of sports gambling and an
+    introduction to the symposium,” pp. 1–8, Jan. 2021. doi: 10.1057/s41302-
+    020-00182-4. [Online]. Available: https://link.springer.com/article/10.1057/
+    s41302-020-00182-4 [Page 4.]
+
+[6] S. Sohail, “How do odds work in betting?” Investopedia, Jan. 2022. [Online].
+    Available: https://www.investopedia.com/articles/investing/042115/betting-b
+    asics-fractional-decimal-american-moneyline-odds.asp [Page 5.]
+
+[7] Online Betting UK, “How do bookmakers set odds and make money,” https:
+    //www.onlinebetting.org.uk/betting-guides/how-do-bookmakers-set-odds-a
+    nd-make-money.html, 2024, accessed: 22 April 2024. [Page 5.]
+
+
+
+
+                                      39
+ [8] A. Gutt, An Intermediate Course in Probability. Springer Texts in Statistics,
+     2nd ed., April 2009. [Pages 6 and 7.]
+
+ [9] G. Blom, J. Enger, G. Englund, J. Grandell, and L. Holst, Sannolikhetsteori
+     och statistikteori med tillämpningar, 5th ed. Studentlitteratur, January 2005.
+     [Pages 7, 9, and 10.]
+
+[10] D. R. Anderson, D. J. Sweeney, and T. A. Williams, “Sample survey methods,”
+     2024. [Online]. Available: https://www.britannica.com/science/statistics/Sa
+     mple-survey-methods [Page 10.]
+
+[11] M. Nikhil, “Estimating nhl scoring rates,” Journal of Quantitative Analysis in
+     Sports, 2011. [Online]. Available: https://faculty.nps.edu/awashburn/docs/Est
+     imatingNHLScoringRates.pdf [Page 11.]
+
+[12] e. E. A. Abdolnasser Sadeghkhani, “A bayesian approach to predict
+     the number of goals in hockey,” 2019. [Online]. Available: https:
+     //www.mdpi.com/2571-905X/2/2/17 [Page 11.]
+
+[13] M. Nikhil, “Exponential smoothing: A method for time series forecasting,”
+     Medium, 2023. [Online]. Available: https://medium.com/@nikhilmalkari18/
+     exponential-smoothing-a-method-for-time-series-forecasting-7ea35ca2c781
+     [Page 13.]
+
+[14] R. Herbrich, “Trueskill(tm): A bayesian skill rating system,” Advances
+     in Neural Information Processing Systems 20. MIT Press, 2007. [Online].
+     Available: https://www.microsoft.com/en-us/research/wp-content/uploads/2
+     007/01/NIPS2006_0688.pdf [Page 13.]
+
+[15] W. Wu and T. D. Little, “Quantitative research methods,” 2011. [Online].
+     Available: https://www.sciencedirect.com/science/article/pii/B97801237395
+     1300034X [Page 14.]
+
+[16] P. Roback and J. Legler, Beyond Multiple Linear Regression: Applied
+     Generalized Linear Models and Multilevel Models in R, January 2021.
+     [Page 15.]
+
+[17] A. A. Johnson, M. Q. Ott, and M. Dogucu, “Chapter 12 poisson negative
+     binomial regression,” 2021. [Online]. Available: https://www.bayesrulesbook
+     .com/chapter-12 [Pages 15 and 16.]
+
+[18] G. G. V. Douglas C. Montgomery, Elizabeth A. Peck, Introduction to Linear
+     Regression Analysis, 5th ed., April 2012. [Pages 17 and 18.]
+
+
+
+
+                                        40
+[19] S. V. Bruno Nicenboim, Daniel Schad, An Introduction to Bayesian Data
+     Analysis for Cognitive Science, 2024. [Page 19.]
+
+[20] J. L. Kelly, “A new interpretation of information rate,” Bell System Technical
+     Journal, vol. 35, no. 4, pp. 917–926, 1956. [Page 20.]
+
+
+
+
+                                        41
+TRITA-SCI–_GRU 2024-103
+Stockholm, Sverige 2024
+
+
+www.kth.se
+

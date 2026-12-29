@@ -1,0 +1,42 @@
+# FBQ-215 — Real-Ask Calibration Bridge: Exact Kalshi Ask-Gap Distribution & Executable Conformal Gate Re-Optimization
+
+## Pillar & Lineage
+- **Pillar:** `betting_strategies`
+- **Domain:** `real_ask_calibration_bridge_conformal_gate`
+- **Parent Studies:** FBQ-185, FBQ-188, GH-013
+- **Parent Diagnosis (Why we are branching here):** FBQ-185 showed +6.15% F2 / +5.96% F1 proxy-ask ROI on conformal-gated + prior-fit NBA legs, and FBQ-188 achieved -0.006745 dBrier, yet BOTH turned negative on forward real Kalshi asks (-2.31% in FBQ-185, -2.15% in FBQ-188) because book-implied proxy asks systematically understate real Kalshi single-market ask spreads.
+
+## Concrete Testable Hypothesis
+Modeling the empirical ask-gap `g = kalshi_real_ask - book_proxy_ask` as a function of (sport, stat_type, price_bucket, cross_book_dispersion, liquidity_proxy) and shifting the conformal gate to `p_low > p_market + fee + Q_alpha(g)` isolates a strictly executable sub-universe that stays positive after real Kalshi asks.
+
+## Verified Read-Only Data Sources & Fixed Split
+- **Sources:** `research/freebuff_runs/fs_parlay_forward_legs.parquet`, `research/freebuff_runs/fbq024_dec_legs.parquet`, `research/freebuff_runs/fbq030_rows_dec2026.parquet`, `research/freebuff_runs/threep_real_dec.parquet`, `research/freebuff_runs/fs_nba_base.parquet`, `data/real_kalshi_combos.jsonl` (read-only).
+- **Fixed Chronological Walk-Forward Folds:**
+  - **F1:** train 2023-24 -> test 2024-25
+  - **F2:** train 2023-24..2024-25 -> test 2025-26
+  - **F3 (secondary where real-ask data exists):** 2026-27 forward real-ask panel
+  - Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+
+## Concrete Research Plan
+1. Audit exact row counts and join keys across forward real-ask panels (`fs_parlay_forward_legs.parquet`, `fbq024_dec_legs.parquet`, `fbq030_rows_dec2026.parquet`, `threep_real_dec.parquet`); quantify empirical `ask_gap = real_ask - book_proxy` percentiles (p25/p50/p75/p90) by sport, stat, side (YES/NO), and price decile.
+2. Fit a walk-forward quantile model of `ask_gap` (chronological date split within forward panel + historical proxy stress injection across F1/F2) and re-evaluate GH-008 conformal gate + FBQ-188 prior-fit calibration under `ask_proxy + E[ask_gap]` and `ask_proxy + Q75[ask_gap]`.
+3. Identify which exact `(sport, stat, side, price_bucket)` cells retain positive date- and game-clustered 95% CI ROI after real-ask spread + exact Kalshi taker/maker fees.
+
+## Output Artifacts
+- Python script: `research/freebuff_runs/fbq215_real_ask_calibration_bridge.py`
+- Markdown report: `research/freebuff_runs/fbq215_real_ask_calibration_bridge.md`
+- JSON metrics: `research/freebuff_runs/fbq215_real_ask_calibration_bridge.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass / Fail Gate
+`EDGE` if at least one executable sub-cell achieves positive post-fee ROI with date-clustered 95% CI > 0 across F1, F2 (ask-gap-adjusted), AND forward real asks (BH q<=0.05); `DEPLOYABLE FIX` if ask-gap gating strictly improves forward real-ask ROI & Brier vs ungated FBQ-185; `NO EDGE` if ask-gap erases all cells.
+
+## Hard Limits (Non-Negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- Strict chronological / season-by-season walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus forward 2026-27 secondary check where real-ask data exists. Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+- Report game- and date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker `ceil(0.0175*p*(1-p)*100)/100`), and Benjamini-Hochberg + Holm multiplicity correction across ALL tested hypotheses/cells.
+- Run `frozen_evaluator.py` and `blind_recompute.py` where applicable; delete any huge intermediate raw prediction CSV dumps after evaluation so disk stays clean.
+- NEVER print, log, or write any secrets or API keys.
+- Append a concise 5-line verified summary (OOS metric, 95% CI/multiplicity, Mechanism, Verdict, Artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only (`git commit --only ...`), NEVER `git push`.

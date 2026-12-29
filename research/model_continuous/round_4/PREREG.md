@@ -1,0 +1,13 @@
+# Round 4 preregistration — P2 probability paths
+
+Written before any round-specific outcome scoring. Paper only. P1 and P3 are blocked; the completed game-line backfill is not repeated. Do not modify the live admission gates, registry, daemons or databases.
+
+## Fixed proposal
+
+Use the existing `engine.alt_ladder.cal_prob` and its existing parameters on the chosen contract side, with that side's actual native Kalshi ask. For NBA and NHL props, model weights are 0.13 and 0.35; NFL props and NBA/NHL/NFL game lines use ask only. At or above 0.95, or when the model is missing, use the ask; do not label that fallback an independent model forecast. Paper-builder eligibility and its optimization must both use the same transformed probability, retain the 0.75 floor and 0.08 gap guard, and leave the previous path available by explicit switch. NHL tail code consumes conditional-on-playing probabilities; avoid multiplying an already unconditional price by an estimated play probability without evidence that settlement and DNP semantics match. Preserve the old path and record provenance. No sportsbook midpoint or complementary opposite-side ask may stand in for a same-side native ask.
+
+## Comparisons and safeguards
+
+Pre-November-28 graded paper legs were used when selecting the rule; a historical backtest on them is an exposed diagnostic, not fresh OOS evidence. A fresh cohort must have been forecast and price captured before game start and outcomes, policy fixed before outcomes, correct contract side, native ask and settlement; count comparisons, games and dates. Score paired Brier and log loss for the old path, challenger and ask, by sport/market, reporting date-cluster intervals when feasible. For a selection change evaluate the actual selected population as well; scoring only previously selected legs does not validate a new policy. Missing or unverified cohorts yield zero eligible OOS comparisons. The historical diagnostic, if feasible, uses frozen recorded legs through November 27 and is labeled exposed; a source or schema failure is reported rather than guessed.
+
+Test invalid and missing asks, side-specific asks, probability at the 0.95 boundary, all configured sport/family weights, rollback, the probability floor and no-model fallback. Use only small local files and synthetic tests. A rewire stays isolated and disabled for operational use unless independently assessed under unchanged applicable promotion gates and shown not to worsen the specified scores; no loosened gate, bet, order, RFQ, spend, live DB write, or game-line replay. Do not claim market-only fallback is model edge.

@@ -1,0 +1,5 @@
+# Round 29 preregistration: frozen Nov 29 holdout
+
+CURRENT 4 is selected. The unchanged [holdout preregistration](../holdout_2026-11-29/PREREG.md) controls the rule, slices, exclusions, metrics and reporting. Its first-add commit is `e1e8852cba5257e32c036da88571e8c3ec0cd414`; its committer time is 12:25:44 a.m. Pacific on Nov 29, 2026 (08:25:44 UTC), the freeze T0.
+
+Before opening any eligible outcomes, check scheduled starts in the existing schedule feed for whether a post-T0 game could have settled. If one could have, examine existing records under the frozen protocol: start strictly after T0, model p and same-side Kalshi ask observed at or after T0 and strictly before start, settlement after T0, and unchanged rule. Count voids but exclude them from scores, and keep ticket-associated and other recorded asks separate. Untimed records are not held-out. Do not score earlier dates, refit, promote, place orders or change production. If no qualifying game has settled, report WAITING with zero comparisons scored and leave CURRENT 4 OPEN / WAITING. The schedule feed is not proof of complete coverage.

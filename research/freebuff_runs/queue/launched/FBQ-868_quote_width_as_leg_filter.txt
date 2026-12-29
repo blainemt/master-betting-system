@@ -1,0 +1,18 @@
+# FBQ-868: Is quote width at T-60 a usable filter for 85-95c legs at the ask?
+
+## Objective / Hypothesis
+- Memory note CLA-125: filter quotes under 5c. Re-test on the 50,022-leg file: hit - ask by width bucket (1c, 2c, 3-4c, 5c+), by sport and band.
+- If narrow quotes lose less at the ask, nominate a width cap for the forward paper test. Counterargument first: width may only proxy for sport and liquidity.
+
+## Data & Fixed Split
+- Read-only inputs (verify row counts and columns first): research/daex_cloud/exports/kalshi_legs_85_95_pregame_2025-11-03_2026-12-26.jsonl (50,022 Kalshi legs at 85-95c with bid, ask, quote_minutes_before_start, outcome_hit), research/runpod_gpu/batch19_build/data/kalshi_pregame_snapshots.parquet (pregame bid/ask path by minutes_to_tip), research/freebuff_runs/xres042_work/inputs/shadow_sim.parquet.
+- Split: train <= 2026-09-30, test 2026-10-01..2026-11-30, holdout 2026-12-01..2026-12-26. Choose rules on train only. Never read results for games on or after 2026-12-27.
+- Fee: taker 0.07*P*(1-P); maker fee stress 0.0175*P*(1-P). Cluster SE by game and by date, report the larger. Count every variant in a ledger table.
+- These dates were used before: results can only KILL or NOMINATE for a forward paper test. Say so in the first line.
+
+## Rules
+- Research only. No orders, no RFQs, no network, no protected DBs (master.db, pm.db, snapshots.db), no live code edits.
+- Deliverable: the report path below with the ledger and a KILL / NOMINATE verdict.
+
+## Report
+- Write research/freebuff_runs/fbqx868_quote_width_as_leg_filter_report.md

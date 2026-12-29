@@ -1,0 +1,7 @@
+# Round 227 preregistration
+
+2026-12-01 Pacific, before this round's scoring. CURRENT 10/10b asks for a future slate freeze, but the round instruction forbids preregistering a prospective capture that cannot be scored this round. Do not freeze a future cohort, model, or ask; leave the slate item open. Do not reopen blocked CURRENT 4 or the other blocked items. Check CURRENT 6's grades fingerprint against its prior value and check whether the named unioned historical-tier ledger exists without calling portfolio APIs. The December 1 printed Model % reliability refresh, if already present, is not rerun.
+
+For the explicitly assigned frozen clock paper test, recompute the already-saved round 158 corrected row-level replay, using each row exactly once and the saved p_clock, p_ignore and binary outcome. Compute mean clock-minus-ignore Brier and log loss; clip probabilities to [0.001, 0.999] only for log loss. Count distinct games and check these values against the saved round 158 aggregate. The replay lacks authenticated live observation times and synchronized asks; it is a reused unpriced historical diagnostic, not a qualifying prospective clock test, a new comparison, or held-out OOS. Do not imply that reproducing it meets the frozen live test's snapshot eligibility. No November 29 live-ticket settlements may be opened to fit or choose a rule.
+
+Report new exposed and held-out Kalshi comparisons and timed live-ask comparisons separately. No production changes, promotions, bets, orders, RFQs, spending, Firecrawl, or live database writes.

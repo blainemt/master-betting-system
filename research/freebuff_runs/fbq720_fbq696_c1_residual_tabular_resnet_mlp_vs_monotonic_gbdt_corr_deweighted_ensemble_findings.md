@@ -1,0 +1,5 @@
+1. OOS metric: F1 dBrier -0.000012 vs real-vig B1; F2 dBrier -0.000231; F3 dBrier 0.000010 vs Kalshi mid.
+2. Clustered 95% CI: F1 game/date [-0.00016545920624603378, 0.00014236261873730287] / [-0.00021199395431372098, 0.0001735150254020074]; F2 game/date [-0.0003503267839370909, -0.00011241292502223793] / [-0.00034205371510607775, -0.00012090182332434269].
+3. Mechanism: temporal validation error-rho inverse redundancy weights combine a residual ResNet MLP, monotonic GBDT, and spline-logit; no test outcomes determine weights.
+4. Verdict: NO EDGE; historical Kalshi-mid baseline unavailable, so strict F1/F2 dual-baseline certification fails closed.
+5. Artifacts: `fbq720_fbq696_c1_residual_tabular_resnet_mlp_vs_monotonic_gbdt_corr_deweighted_ensemble.py`, `fbq720_fbq696_c1_residual_tabular_resnet_mlp_vs_monotonic_gbdt_corr_deweighted_ensemble.json`, `fbq720_fbq696_c1_residual_tabular_resnet_mlp_vs_monotonic_gbdt_corr_deweighted_ensemble.md`, `fbq720_fbq696_c1_residual_tabular_resnet_mlp_vs_monotonic_gbdt_corr_deweighted_ensemble_preds.csv`; F3 joined coverage 30,952 finalized tickers/20 ET dates; real asks and exact ceil fees only.

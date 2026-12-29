@@ -1,0 +1,5 @@
+# Round 37 preregistration — frozen November 29 holdout
+
+Select CURRENT 4 and apply the unchanged [holdout preregistration](../holdout_2026-11-29/PREREG.md). Its first-add commit fixes T0 at November 29, 2026, 12:25:44 a.m. Pacific. Do not inspect earlier outcomes or refit the rule.
+
+First check scheduled starts without examining scores or statuses. If no post-T0 game has started, none can have settled; report WAITING, zero comparisons scored, and leave CURRENT 4 OPEN. Schedule coverage and changes may be incomplete. If eligible games have settled, use only the frozen slices, exact-side asks, timestamp requirements, void handling and scoring rules; save and verify the cohort. Separate ticket and other records, and report untimed legs separately. No promotions or production changes.

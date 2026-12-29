@@ -1,0 +1,42 @@
+{
+  "spec_version": "cla121-v1",
+  "fitted": "2026-12-26, inline jq Newton fits; see README.md and report sections 3 and 6",
+  "sample": "CLA-046_scripts/sbr_clean.jsonl: 10,453 regular-season games, 2021-04-01 to 2025-08-16, six-retail-book consensus close",
+  "p_cap": 0.98,
+  "p_lb_margin": {"total_ceiling": 0.010, "total_floor": 0.015},
+  "ceiling": {
+    "form": "logit P(final total > rung) = b0 + b_gap*(gap - 8.5) + b_total*(anchor_total - 8.5) + b_whole*[anchor is a whole number] + b_price*((over_novig - 0.5)*10)",
+    "b0": -2.911, "b_gap": -0.355, "b_total": 0.130, "b_whole": -0.166, "b_price": 1.091,
+    "price_clip": [0.47, 0.53]
+  },
+  "floor": {
+    "form": "logit P(final total < rung) = b0 + b_gap*(gap - 6.0) + b_total*(anchor_total - 8.5) + b_whole*[whole] + b_price*((over_novig - 0.5)*10), gap = anchor_total - rung",
+    "b0": -3.349, "b_gap": -0.910, "b_total": 0.377, "b_whole": 0.052, "b_price": -0.607,
+    "price_clip": [0.47, 0.53]
+  },
+  "tiers": {"A": {"p_cal": 0.96, "p_lb": 0.95}, "B": {"p_cal": 0.93, "p_lb": 0.92}},
+  "min_gap": {"total_ceiling": 7.5, "total_floor": 6.0},
+  "max_anchor_total": 10.0,
+  "flags": {
+    "coors_venue_id": 19,
+    "hot_offence_min": 0.64,
+    "wind_out_min_mph": 10,
+    "heat_min_f": 85,
+    "cool_max_f": 65,
+    "park_lf_hi": 0.02,
+    "ump_idx_hi": 0.10,
+    "high_total_min": 9.5
+  },
+  "demotions": {
+    "total_ceiling": {
+      "enforce": {"F1_COORS": 1.0, "F15_HIGH_TOTAL": 0.5},
+      "shadow": {"F2_HOT_OFFENCE": 1.0, "F3_WIND_OUT": 0.5}
+    },
+    "total_floor": {
+      "enforce": {},
+      "shadow": {"F7_HITTER_PARK": 0.25, "F4_WIND_IN": 0.25, "F10_SP_THIN": 0.25}
+    }
+  },
+  "umpire": {"m0_games": 480, "pre2026_weight": 0.5, "max_abs_logit": 0.10, "status": "log only; no officials history on disk"},
+  "freshness": {"anchor_max_age_min": 30, "anchor_max_move_runs": 0.5, "forecast_max_age_h": 6}
+}

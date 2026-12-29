@@ -1,0 +1,8 @@
+# Round 245 protocol
+
+Strongest counterargument: the first included game may still be in progress, and the frozen clock test has not found a synchronized player-prop ask. A finality check is not evidence of an edge.
+
+Before checking any new outcomes, verify the hashes and commit of the December 1 freeze. Apply its unchanged `../freeze_2026-12-01/FREEZE.md` eligibility and scoring rules to any included games that could have finished. Verify actual start after the freeze commit and terminal binary settlement; do not infer an exchange settlement solely from a game score. Report priced CBB shadow rows separately from unpriced rows, as CURRENT 13 directs. Do not impute NBA model probabilities. For any scores, report sample coverage, exact-side sources, buckets, paired Brier and log loss versus ask, and game-cluster intervals as prescribed; no promote or kill decision before approximately 400 priced games. Do not change or refreeze the cohort. If no eligible final is confirmed, do not score it.
+
+The November 29 production holdout is explicitly BLOCKED by the queue; do not reopen it. Today's printed reliability refresh already exists; do not repeat it. The independent clock paper test remains governed by `../live_clock_2026-11-29/PREREG.md`: score new player snapshots only if pre-end player state and prior-only distribution are authenticated and final outcomes can be matched; a market comparison additionally needs a synchronized exact-side live ask. Follow CURRENT 10d's stop on repeating earlier source checks absent new timed asks. Do not open November 29 live-ticket settlements.
+

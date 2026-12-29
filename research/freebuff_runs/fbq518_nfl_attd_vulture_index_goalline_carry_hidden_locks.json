@@ -1,0 +1,1417 @@
+{
+ "meta": {
+  "study": "FBQ-518",
+  "title": "NFL ATTD Hidden Locks: Red-Zone Vulture Index, Inside-5 Carry Share & Short-Yardage TD Concentration",
+  "generated_utc": "2026-12-25T08:33:09.017283+00:00",
+  "runtime_sec": 19.9,
+  "data_provenance": {
+   "pbp": "research/nfl_specialist/ns9_cos028/raw/play_by_play_{2023..2026}.csv.gz (REG; 2026 wk1-15)",
+   "weekly_stats": "data/raw/nfl_week_{2023..2026}.csv (REG; 2026 through wk15)",
+   "games": "data/raw/nfl_games.csv (2023-2026 REG; closing spread/total, roof)",
+   "snaps": "data/raw/nfl_v2/snap_counts_{2023..2026}.csv (REG; offense_pct lagged only)",
+   "kalshi_atttd": "KXNFLTD 1+ real asks from /workspace/nfl_td_1217/kalshi_td4.json (2026-12-17 capture)",
+   "odds_hist": "data/odds_hist.db?mode=ro (real-vig markets; no ATTD market present)",
+   "quote_time_log": "research/model_continuous/quote_time_log/log/*.parquet",
+   "results_jsonl": "research/forward_tracker/results.jsonl",
+   "shadow_sim": "research/freebuff_runs/fbq404_work/shadow_sim.parquet",
+   "label_rule": "anytime TD = rushing_tds + receiving_tds >= 1 (return/ST TDs excluded; matches KXNFLTD 1+ rules)"
+  },
+  "feature_blocks": {
+   "core": [
+    "car_pg",
+    "tgt_pg",
+    "touch_pg",
+    "td_pg",
+    "snap_pct",
+    "rz_car_pg",
+    "rz_tgt_pg",
+    "i10_touch_pg",
+    "i5_car_pg",
+    "i2_car_pg",
+    "gl_car_pg",
+    "short_car_pg",
+    "rz_carry_share",
+    "rz_tgt_share",
+    "rz_touch_share",
+    "i10_touch_share",
+    "td_share_prior",
+    "td_per_touch",
+    "n_prior_games_log",
+    "is_qb",
+    "is_rb",
+    "is_wr",
+    "is_te",
+    "team_implied_total",
+    "team_spread",
+    "total_line",
+    "home_flag",
+    "abs_spread",
+    "dome",
+    "off_td_pg",
+    "off_rz_td_rate",
+    "def_td_allowed_pg",
+    "def_rush_td_allowed_pg",
+    "def_rec_td_allowed_pg",
+    "def_rz_td_allowed_rate"
+   ],
+   "vulture": [
+    "i5_car_share",
+    "i5_touch_share",
+    "i2_carry_share",
+    "gl_carry_share",
+    "gl_touch_share",
+    "short_yard_share",
+    "i5_td_rate",
+    "qb_i5_rush_share",
+    "qb_i5_rush_td_share",
+    "qb_i2_rush_share",
+    "qb_sneak_share",
+    "rb2_i5_share",
+    "rb2_short_share",
+    "def_rz_rush_td_allowed_rate",
+    "def_i5_rush_td_allowed_rate",
+    "def_rz_rec_td_allowed_rate",
+    "is_qb_x_qb_i5_rush_share",
+    "is_qb_x_qb_sneak_share",
+    "is_rb_x_rb2_i5_share",
+    "is_rb_x_short_yard_share",
+    "is_rb_x_i5_car_share"
+   ],
+   "creative_t2735u": [
+    "c_team_i5_pass_rate",
+    "c_team_rz_pass_rate",
+    "c_off_rz_rush_td_rate",
+    "c_off_rz_rec_td_rate",
+    "c_opp_rz_pass_share",
+    "c_snap_x_i5_share",
+    "c_is_te_x_rz_tgt_share",
+    "c_is_wr_x_rz_tgt_share",
+    "c_i5_rec_td_pg",
+    "c_gl_touch_pg",
+    "c_short_car_pg"
+   ],
+   "primary_n": 56,
+   "creative_model_n": 67
+  },
+  "leakage_guard": {
+   "lag_rule": "all player/team/defense features use only (season<target) or (season==target and week<target_week); prior seasons weighted 0.5^season_gap",
+   "same_game_cols_used": [],
+   "forbidden_cols_not_used": [
+    "wopr",
+    "target_share (current week)",
+    "air_yards_share (current week)",
+    "snap_pct_current_week",
+    "same-game carries/targets/TDs"
+   ],
+   "current_game_inputs": [
+    "pregame spread_line",
+    "total_line",
+    "team_implied_total",
+    "home_flag",
+    "roof/dome"
+   ]
+  }
+ },
+ "data_coverage": {
+  "global_f3": {
+   "quote_time_log": {
+    "n_et_dates": 23,
+    "n_tickers": 65198,
+    "n_leg_sides": 130396,
+    "min_et": "2026-12-03 00:00:00",
+    "max_et": "2026-12-25 00:00:00",
+    "nfl_rows": 116534,
+    "nfl_tickers": 1725,
+    "kxnfltd_rows": 0,
+    "kxnfltd_tickers": 0,
+    "gate_15_dates_23k_legs": true
+   },
+   "results_jsonl": {
+    "n_rows": 30799,
+    "n_tickers": 30799,
+    "nfl_rows": 0,
+    "kxnfltd_rows": 0
+   },
+   "nfl_kxnfltd": {},
+   "global_f3_coverage_gate": true,
+   "nfl_kxnfltd_recorder_present": false
+  },
+  "nfl_kxnfltd_f3": {
+   "capture_files": 4,
+   "capture_date": "2026-12-17T09:44-09:59Z",
+   "price_changes_vs_td4": {
+    "kalshi_td.json": 77,
+    "kalshi_td2.json": 70,
+    "kalshi_td3.json": 52
+   },
+   "strike_1plus_markets": 329,
+   "player_1plus_markets": 297,
+   "dst_markets_excluded": 32,
+   "events": 16,
+   "slate_dates": [
+    "2026-12-17",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21"
+   ],
+   "n_slate_dates": 4,
+   "n_mapped": 284,
+   "n_stats_matched": 268,
+   "n_snap_only_played": 16,
+   "n_non_skill_excluded": 0,
+   "n_dnp_unresolvable_excluded": 13,
+   "n_spread_gt_005_excluded": 1,
+   "n_resolvable_spread_ok": 283,
+   "n_band_35_65": 53,
+   "n_band_20_35": 69,
+   "gate_15_et_dates": false,
+   "recorder_note": "KXNFLTD rows in quote_time_log=0 and results.jsonl=0; Dec-17 capture is supplementary only and cannot satisfy the 15+ ET slate_date F3 gate."
+  },
+  "realvig_atttd": {
+   "available": false,
+   "atttd_rows": 0,
+   "translated_main_fair_used": 0,
+   "nfl_markets": {
+    "player_reception_yds": 63984,
+    "player_receptions": 57351,
+    "player_rush_yds": 23357
+   },
+   "fs_parlay_legs_atttd_rows": 0,
+   "fs_parlay_legs_nfl_rows": 82076,
+   "b1_market_close_available": false
+  },
+  "col_legs_parquet_nfl_rows": 82076,
+  "translated_main_fair_used": 0,
+  "nov_28_29_excluded": true
+ },
+ "fold_results": {
+  "F1_test2024": {
+   "n": 5785,
+   "hit_rate": 0.19014693171996544,
+   "brier": 0.13770469061287627,
+   "log_loss": 0.43439630608856983,
+   "ece_10bin": 0.014812157407195305,
+   "mean_pred": 0.20387604040206764,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_base": 0.1540289535129044,
+   "log_loss_base": 0.4865610177625987,
+   "delta_brier_vs_base": 0.016324262900028107,
+   "delta_brier_vs_base_ci95": [
+    0.013003084966528928,
+    0.019544390584297834
+   ],
+   "p_delta_brier_vs_base_le0": 0.0004997501249375312,
+   "delta_logloss_vs_base": 0.05216471167402894,
+   "delta_logloss_vs_base_ci95": [
+    0.04370425311174878,
+    0.060486711611191527
+   ],
+   "p_delta_logloss_vs_base_le0": 0.0004997501249375312,
+   "delta_brier_vs_base_ci95_date": [
+    0.012885215395309724,
+    0.019659000510646094
+   ],
+   "p_delta_brier_vs_base_date": 0.0004997501249375312
+  },
+  "F2_test2025": {
+   "n": 5977,
+   "hit_rate": 0.18336958340304502,
+   "brier": 0.13640474336284222,
+   "log_loss": 0.43313881715659397,
+   "ece_10bin": 0.01624812548669795,
+   "mean_pred": 0.19742823878827304,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_base": 0.14975986242664344,
+   "log_loss_base": 0.47651317539436294,
+   "delta_brier_vs_base": 0.013355119063801197,
+   "delta_brier_vs_base_ci95": [
+    0.010305870629747926,
+    0.016385097467850274
+   ],
+   "p_delta_brier_vs_base_le0": 0.0004997501249375312,
+   "delta_logloss_vs_base": 0.04337435823776898,
+   "delta_logloss_vs_base_ci95": [
+    0.03526877068863958,
+    0.051621522746245985
+   ],
+   "p_delta_logloss_vs_base_le0": 0.0004997501249375312,
+   "delta_brier_vs_base_ci95_date": [
+    0.010305133704483667,
+    0.01619555801096243
+   ],
+   "p_delta_brier_vs_base_date": 0.0004997501249375312
+  },
+  "F3_kalshi_2026wk15_dec17": {
+   "market_vs_model": {
+    "n": 283,
+    "n_games": 16,
+    "hit_rate": 0.24734982332155478,
+    "brier_model": 0.17522656883342808,
+    "brier_market": 0.17001086572438162,
+    "log_loss_model": 0.5344151932136723,
+    "log_loss_market": 0.5177371049276639,
+    "ece_model": 0.055162227803949505,
+    "brier_skill_vs_market": -0.030678645666695425,
+    "delta_brier_vs_market": -0.00521570310904644,
+    "delta_brier_vs_market_ci95": [
+     -0.011552731573880584,
+     0.001486733238460217
+    ],
+    "p_delta_brier_vs_market_le0": 0.9440279860069966,
+    "delta_logloss_vs_market": -0.016678088286008287,
+    "delta_logloss_vs_market_ci95": [
+     -0.035276337083395636,
+     0.0035892933286331453
+    ],
+    "p_delta_logloss_vs_market_le0": 0.9535232383808095,
+    "delta_brier_vs_ask": -0.005729395688551737,
+    "delta_brier_vs_ask_ci95": [
+     -0.011677137096306687,
+     0.0005236861033009882
+    ],
+    "delta_brier_vs_ask_ci95_date": [
+     -0.008385402415532057,
+     0.0018134973068788223
+    ],
+    "p_delta_brier_vs_ask_le0": 0.9620189905047476,
+    "p_delta_brier_vs_ask_le0_date": 0.8885557221389305,
+    "delta_logloss_vs_ask": -0.018250737362499464,
+    "delta_logloss_vs_ask_ci95": [
+     -0.03576841608548809,
+     0.0010309162959308842
+    ],
+    "delta_logloss_vs_ask_ci95_date": [
+     -0.027740988929898618,
+     -0.008098212651191258
+    ],
+    "p_delta_logloss_vs_ask_le0": 0.9655172413793104,
+    "p_delta_logloss_vs_ask_le0_date": 1.0,
+    "n_dates": 4,
+    "base_rate": 0.18529791551374286,
+    "brier_base": 0.19001832748693961,
+    "delta_brier_vs_base": 0.014791758653511535,
+    "delta_brier_vs_base_ci95": [
+     -0.00012361892619460743,
+     0.028458343175747237
+    ],
+    "p_delta_brier_vs_base_le0": 0.025987006496751622,
+    "brier_market_ask": 0.16949717314487636,
+    "log_loss_market_ask": 0.5161644558511728,
+    "ece_10bin_ci95": [
+     0.03223067347254679,
+     0.0908782588428148
+    ],
+    "p_ece_gt_0.03": 0.9855072463768116
+   },
+   "yes_35_65": {
+    "band": "YES_35_65",
+    "n": 53,
+    "n_games": 16,
+    "n_dates": 4,
+    "hit_rate": 0.4716981132075472,
+    "mean_yes_ask": 0.4615094339622641,
+    "mean_ask_plus_fee": 0.4815094339622642,
+    "edge_hit_minus_cost": -0.009811320754716985,
+    "edge_ci95": [
+     -0.1106107634543179,
+     0.08373331447963796
+    ],
+    "edge_ci95_date": [
+     -0.07800000000000001,
+     0.054137931034482736
+    ],
+    "p_edge_le0": 0.5767116441779111,
+    "p_edge_le0_date": 0.6956521739130435,
+    "roi_post_fee": -0.015221788527186527,
+    "roi_post_fee_ci95": [
+     -0.23010248194942948,
+     0.19559561355454233
+    ],
+    "roi_post_fee_ci95_date": [
+     -0.27437641723356004,
+     0.13300624820064716
+    ],
+    "p_roi_le0": 0.5572213893053474,
+    "p_roi_le0_date": 0.729135432283858,
+    "fe_roi_post_fee": -0.013811806977294519,
+    "fe_roi_ci": [
+     -0.2209099214913516,
+     0.18190395944242752
+    ],
+    "model_selected_n": 11
+   },
+   "yes_20_35": {
+    "band": "YES_20_35",
+    "n": 69,
+    "n_games": 16,
+    "n_dates": 4,
+    "hit_rate": 0.2608695652173913,
+    "mean_yes_ask": 0.2589855072463768,
+    "mean_ask_plus_fee": 0.2789855072463769,
+    "edge_hit_minus_cost": -0.01811594202898553,
+    "edge_ci95": [
+     -0.0955714285714286,
+     0.05984176587301585
+    ],
+    "edge_ci95_date": [
+     -0.18250000000000005,
+     0.010821917808219157
+    ],
+    "p_edge_le0": 0.6711644177911045,
+    "p_edge_le0_date": 0.9290354822588706,
+    "roi_post_fee": -0.03090867420999198,
+    "roi_post_fee_ci95": [
+     -0.31891305983598717,
+     0.2785835743574647
+    ],
+    "roi_post_fee_ci95_date": [
+     -0.5370370370370371,
+     0.06628654821204882
+    ],
+    "p_roi_le0": 0.5797101449275363,
+    "p_roi_le0_date": 0.6846576711644178,
+    "fe_roi_post_fee": -0.00790835933893898,
+    "fe_roi_ci": [
+     -0.3106986795946033,
+     0.2990356574418958
+    ],
+    "model_selected_n": 19
+   },
+   "all_yes": {
+    "band": "ALL_YES",
+    "n": 283,
+    "n_games": 16,
+    "n_dates": 4,
+    "hit_rate": 0.24734982332155478,
+    "mean_yes_ask": 0.22625441696113074,
+    "mean_ask_plus_fee": 0.2412720848056537,
+    "edge_hit_minus_cost": 0.006077738515901056,
+    "edge_ci95": [
+     -0.02698726510327692,
+     0.03975441994069679
+    ],
+    "edge_ci95_date": [
+     -0.004901185770750978,
+     0.043103448275862044
+    ],
+    "p_edge_le0": 0.36281859070464767,
+    "p_edge_le0_date": 0.17391304347826086,
+    "roi_post_fee": 0.07924960905271966,
+    "roi_post_fee_ci95": [
+     -0.1502509728809811,
+     0.29888821820583167
+    ],
+    "roi_post_fee_ci95_date": [
+     0.015138285595793308,
+     0.4490401535691299
+    ],
+    "p_roi_le0": 0.2653673163418291,
+    "p_roi_le0_date": 0.0004997501249375312,
+    "fe_roi_post_fee": 0.10001598775183257,
+    "fe_roi_ci": [
+     -0.13141636029786696,
+     0.3369952142895609
+    ],
+    "model_selected_n": 125
+   },
+   "no_ceiling": {
+    "n": 178,
+    "n_games": 16,
+    "n_dates": 4,
+    "hit_rate_no": 0.8258426966292135,
+    "mean_no_ask": 0.8973595505617978,
+    "mean_ask_plus_fee": 0.9084269662921349,
+    "edge_hit_minus_cost": -0.08258426966292136,
+    "edge_ci95": [
+     -0.13376520321504398,
+     -0.035403161592505894
+    ],
+    "edge_ci95_date": [
+     -0.14454545454545456,
+     -0.06943925233644863
+    ],
+    "p_edge_le0": 0.9995002498750625,
+    "p_edge_le0_date": 1.0,
+    "roi_post_fee": -0.09255500231537475,
+    "roi_post_fee_ci95": [
+     -0.15236274613508988,
+     -0.03928948816830884
+    ],
+    "roi_post_fee_ci95_date": [
+     -0.15391803251378103,
+     -0.07802996796969168
+    ],
+    "p_roi_le0": 1.0,
+    "p_roi_le0_date": 1.0,
+    "fe_roi_post_fee": null,
+    "fe_roi_ci": null
+   }
+  },
+  "wf_2026_weekly_expanding": {
+   "n": 2631,
+   "n_games": 117,
+   "weeks": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "hit_rate": 0.18586088939566706,
+   "brier_model": 0.1320174027609722,
+   "brier_base": 0.15131988926716725,
+   "log_loss_model": 0.42109083580749973,
+   "log_loss_base": 0.48017605793938634,
+   "ece_model": 0.011424674427219703,
+   "delta_brier_vs_base": 0.019302486506195073,
+   "delta_brier_vs_base_ci95": [
+    0.014950116870539735,
+    0.02360469762364312
+   ],
+   "delta_brier_vs_base_ci95_date": [
+    0.01558785449305906,
+    0.02385722816996318
+   ],
+   "p_delta_brier_vs_base_le0": 0.0004997501249375312
+  }
+ },
+ "ablations": {
+  "vulture": {
+   "label": "no_vulture_vs_primary",
+   "n": 11762,
+   "brier_primary": 0.13704410697799674,
+   "brier_alt": 0.1367291636026281,
+   "delta_brier_benefit": -0.0003149433753686192,
+   "ci95": [
+    -0.0007652577007917824,
+    0.0001557506202515261
+   ],
+   "ci95_date": [
+    -0.0007082697878829828,
+    9.102103124521684e-05
+   ],
+   "p_le0": 0.9120439780109945,
+   "p_le0_date": 0.9405297351324338
+  },
+  "creative": {
+   "label": "primary_plus_creative_vs_primary",
+   "n": 11762,
+   "brier_primary": 0.13704410697799674,
+   "brier_alt": 0.13688344360197816,
+   "delta_brier_benefit": 0.0001606633760185324,
+   "ci95": [
+    -0.0001574170408136529,
+    0.00047733720509862004
+   ],
+   "ci95_date": [
+    -0.00010546761480096743,
+    0.00045766917844877926
+   ],
+   "p_le0": 0.14392803598200898,
+   "p_le0_date": 0.13393303348325838
+  }
+ },
+ "creative_candidates": [
+  {
+   "cell_id": "U_c_team_i5_pass_rate_F1",
+   "fold": "F1",
+   "feature": "c_team_i5_pass_rate",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15375941814617444,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.00026953536672992215,
+   "ci95": [
+    -3.849873445365441e-06,
+    0.0005324767361106037
+   ],
+   "p_value": 0.02798600699650175,
+   "coef": -0.10600490893241198,
+   "q_bh": 0.04397801099450275,
+   "q_bh_date": 0.04397801099450275,
+   "p_holm": 0.2518740629685158
+  },
+  {
+   "cell_id": "U_c_team_i5_pass_rate_F2",
+   "fold": "F2",
+   "feature": "c_team_i5_pass_rate",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.149718116196051,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 4.17462305924323e-05,
+   "ci95": [
+    -0.00021903000584399258,
+    0.0003043544608177585
+   ],
+   "p_value": 0.3663168415792104,
+   "coef": -0.10253006414079084,
+   "q_bh": 0.40294852573713147,
+   "q_bh_date": 0.40294852573713147,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_team_rz_pass_rate_F1",
+   "fold": "F1",
+   "feature": "c_team_rz_pass_rate",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15391033403208015,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.00011861948082423958,
+   "ci95": [
+    -9.074619032513216e-05,
+    0.00032471157467836787
+   ],
+   "p_value": 0.14392803598200898,
+   "coef": -0.08869418813144381,
+   "q_bh": 0.19790104947526235,
+   "q_bh_date": 0.19790104947526235,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_team_rz_pass_rate_F2",
+   "fold": "F2",
+   "feature": "c_team_rz_pass_rate",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14959692587067164,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.00016293655597179562,
+   "ci95": [
+    -4.1984242618202956e-05,
+    0.000358418749535212
+   ],
+   "p_value": 0.05747126436781609,
+   "coef": -0.0777016400401167,
+   "q_bh": 0.0842911877394636,
+   "q_bh_date": 0.0842911877394636,
+   "p_holm": 0.45977011494252873
+  },
+  {
+   "cell_id": "U_c_off_rz_rush_td_rate_F1",
+   "fold": "F1",
+   "feature": "c_off_rz_rush_td_rate",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15401451273018596,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 1.4440782718411013e-05,
+   "ci95": [
+    -3.7710139008709115e-05,
+    7.0453313708469e-05
+   ],
+   "p_value": 0.3028485757121439,
+   "coef": 0.03032270745810845,
+   "q_bh": 0.35066677187721923,
+   "q_bh_date": 0.35066677187721923,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_off_rz_rush_td_rate_F2",
+   "fold": "F2",
+   "feature": "c_off_rz_rush_td_rate",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.1496542107662795,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.00010565166036393395,
+   "ci95": [
+    4.358718629100042e-05,
+    0.00017052858616444527
+   ],
+   "p_value": 0.0014992503748125937,
+   "coef": 0.03221881161565664,
+   "q_bh": 0.002748625687156422,
+   "q_bh_date": 0.002748625687156422,
+   "p_holm": 0.01649175412293853
+  },
+  {
+   "cell_id": "U_c_off_rz_rec_td_rate_F1",
+   "fold": "F1",
+   "feature": "c_off_rz_rec_td_rate",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15402120237043046,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 7.751142473922794e-06,
+   "ci95": [
+    -9.491769046418416e-05,
+    0.00011446968067355428
+   ],
+   "p_value": 0.4492753623188406,
+   "coef": -0.046490185298076386,
+   "q_bh": 0.4706694271911663,
+   "q_bh_date": 0.4706694271911663,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_off_rz_rec_td_rate_F2",
+   "fold": "F2",
+   "feature": "c_off_rz_rec_td_rate",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.1497771463143733,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": -1.728388772986896e-05,
+   "ci95": [
+    -6.672818715689047e-05,
+    3.454985438367306e-05
+   ],
+   "p_value": 0.7536231884057971,
+   "coef": -0.029576554882730945,
+   "q_bh": 0.753623188405797,
+   "q_bh_date": 0.753623188405797,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_opp_rz_pass_share_F1",
+   "fold": "F1",
+   "feature": "c_opp_rz_pass_share",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15386751930281123,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.000161434210093132,
+   "ci95": [
+    3.2647730963714756e-05,
+    0.00028277290575257487
+   ],
+   "p_value": 0.009495252373813094,
+   "coef": 0.06878638097162343,
+   "q_bh": 0.016068888632606772,
+   "q_bh_date": 0.016068888632606772,
+   "p_holm": 0.09495252373813094
+  },
+  {
+   "cell_id": "U_c_opp_rz_pass_share_F2",
+   "fold": "F2",
+   "feature": "c_opp_rz_pass_share",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.1496899764171619,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 6.988600948158127e-05,
+   "ci95": [
+    -6.847094184546621e-05,
+    0.00021605746084728988
+   ],
+   "p_value": 0.1664167916041979,
+   "coef": 0.0790014820259407,
+   "q_bh": 0.21536290678190315,
+   "q_bh_date": 0.21536290678190315,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_snap_x_i5_share_F1",
+   "fold": "F1",
+   "feature": "c_snap_x_i5_share",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.14860291417372218,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.005426039339182204,
+   "ci95": [
+    0.004125872655449368,
+    0.006801271298685572
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.34695657671044444,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_snap_x_i5_share_F2",
+   "fold": "F2",
+   "feature": "c_snap_x_i5_share",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14451357805635173,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.005246284370291691,
+   "ci95": [
+    0.003907387826285729,
+    0.006662187301938967
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.37036461180584757,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_is_te_x_rz_tgt_share_F1",
+   "fold": "F1",
+   "feature": "c_is_te_x_rz_tgt_share",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15401020741336627,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 1.874609953812136e-05,
+   "ci95": [
+    -3.896387083212335e-05,
+    7.833748733770638e-05
+   ],
+   "p_value": 0.26936531734132935,
+   "coef": 0.02179050429350505,
+   "q_bh": 0.32922427675051363,
+   "q_bh_date": 0.32922427675051363,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "U_c_is_te_x_rz_tgt_share_F2",
+   "fold": "F2",
+   "feature": "c_is_te_x_rz_tgt_share",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14962473711573146,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.0001351253109119604,
+   "ci95": [
+    4.930564001020868e-05,
+    0.0002167840823905177
+   ],
+   "p_value": 0.0009995002498750624,
+   "coef": 0.024947648972056775,
+   "q_bh": 0.001999000499750125,
+   "q_bh_date": 0.001999000499750125,
+   "p_holm": 0.01199400299850075
+  },
+  {
+   "cell_id": "U_c_is_wr_x_rz_tgt_share_F1",
+   "fold": "F1",
+   "feature": "c_is_wr_x_rz_tgt_share",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.15191433584735892,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.002114617665545441,
+   "ci95": [
+    0.0013371710854453809,
+    0.002887073780960255
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.24829944859797773,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_is_wr_x_rz_tgt_share_F2",
+   "fold": "F2",
+   "feature": "c_is_wr_x_rz_tgt_share",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14782242998802597,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.0019374324386174405,
+   "ci95": [
+    0.0011410771290579248,
+    0.0027766980592850428
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.2580974773913875,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_i5_rec_td_pg_F1",
+   "fold": "F1",
+   "feature": "c_i5_rec_td_pg",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.1531269832459232,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.000901970266981198,
+   "ci95": [
+    0.0005856840856833894,
+    0.0012272633829785219
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.14442477742343826,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_i5_rec_td_pg_F2",
+   "fold": "F2",
+   "feature": "c_i5_rec_td_pg",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.1483776113226842,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.001382251103959245,
+   "ci95": [
+    0.0009653622565603454,
+    0.0017987720986992152
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.16996123661073304,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_gl_touch_pg_F1",
+   "fold": "F1",
+   "feature": "c_gl_touch_pg",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.1449365434565175,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.00909241005638687,
+   "ci95": [
+    0.007491718470786833,
+    0.010700723401295017
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.45386060953900875,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_gl_touch_pg_F2",
+   "fold": "F2",
+   "feature": "c_gl_touch_pg",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14000257656121926,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.009757285865424192,
+   "ci95": [
+    0.007989596592098011,
+    0.011684837544609483
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.5093986873353235,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_short_car_pg_F1",
+   "fold": "F1",
+   "feature": "c_short_car_pg",
+   "n": 5785,
+   "n_games": 272,
+   "base_rate": 0.1839924670433145,
+   "brier_model": 0.1488205088465541,
+   "brier_base": 0.1540289535129044,
+   "delta_brier_vs_base": 0.005208444666350286,
+   "ci95": [
+    0.003712670044074105,
+    0.006729800226871601
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.35066211078889903,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  },
+  {
+   "cell_id": "U_c_short_car_pg_F2",
+   "fold": "F2",
+   "feature": "c_short_car_pg",
+   "n": 5977,
+   "n_games": 272,
+   "base_rate": 0.18720144209103198,
+   "brier_model": 0.14532341910924107,
+   "brier_base": 0.14975986242664344,
+   "delta_brier_vs_base": 0.0044364433174023605,
+   "ci95": [
+    0.0028629314484917767,
+    0.0060491119007295355
+   ],
+   "p_value": 0.0004997501249375312,
+   "coef": 0.367830576580646,
+   "q_bh": 0.0010994502748625688,
+   "q_bh_date": 0.0010994502748625688,
+   "p_holm": 0.010994502748625687
+  }
+ ],
+ "formal_cells": [
+  {
+   "cell_id": "C01_F1_brier_vs_base",
+   "fold": "F1",
+   "metric": "delta_brier_vs_base",
+   "estimate": 0.016324262900028107,
+   "ci95": [
+    0.013003084966528928,
+    0.019544390584297834
+   ],
+   "ci95_date": [
+    0.012885215395309724,
+    0.019659000510646094
+   ],
+   "n": 5785,
+   "n_dates": null,
+   "p_value": 0.0004997501249375312,
+   "p_value_date": 0.0004997501249375312,
+   "p_value_gid": 0.0004997501249375312,
+   "direction": "model Brier < base-rate Brier (B1_market_close unavailable on F1)",
+   "q_bh": 0.0017491254372813594,
+   "q_bh_date": 0.0013993003498250875,
+   "p_holm": 0.0069965017491254375
+  },
+  {
+   "cell_id": "C02_F1_logloss_vs_base",
+   "fold": "F1",
+   "metric": "delta_logloss_vs_base",
+   "estimate": 0.05216471167402894,
+   "ci95": [
+    0.04308185849457215,
+    0.06044997210177183
+   ],
+   "ci95_date": [
+    0.04274769193877711,
+    0.06120662194818325
+   ],
+   "n": 5785,
+   "n_dates": null,
+   "p_value": 0.0004997501249375312,
+   "p_value_date": 0.0004997501249375312,
+   "p_value_gid": 0.0004997501249375312,
+   "direction": "model log-loss < base-rate log-loss",
+   "q_bh": 0.0017491254372813594,
+   "q_bh_date": 0.0013993003498250875,
+   "p_holm": 0.0069965017491254375
+  },
+  {
+   "cell_id": "C03_F2_brier_vs_base",
+   "fold": "F2",
+   "metric": "delta_brier_vs_base",
+   "estimate": 0.013355119063801197,
+   "ci95": [
+    0.010305870629747926,
+    0.016385097467850274
+   ],
+   "ci95_date": [
+    0.010305133704483667,
+    0.01619555801096243
+   ],
+   "n": 5977,
+   "n_dates": null,
+   "p_value": 0.0004997501249375312,
+   "p_value_date": 0.0004997501249375312,
+   "p_value_gid": 0.0004997501249375312,
+   "direction": "model Brier < base-rate Brier (B1_market_close unavailable on F2)",
+   "q_bh": 0.0017491254372813594,
+   "q_bh_date": 0.0013993003498250875,
+   "p_holm": 0.0069965017491254375
+  },
+  {
+   "cell_id": "C04_F2_logloss_vs_base",
+   "fold": "F2",
+   "metric": "delta_logloss_vs_base",
+   "estimate": 0.04337435823776898,
+   "ci95": [
+    0.035400604540574566,
+    0.051746606367136794
+   ],
+   "ci95_date": [
+    0.034570333401001525,
+    0.05185507992178881
+   ],
+   "n": 5977,
+   "n_dates": null,
+   "p_value": 0.0004997501249375312,
+   "p_value_date": 0.0004997501249375312,
+   "p_value_gid": 0.0004997501249375312,
+   "direction": "model log-loss < base-rate log-loss",
+   "q_bh": 0.0017491254372813594,
+   "q_bh_date": 0.0013993003498250875,
+   "p_holm": 0.0069965017491254375
+  },
+  {
+   "cell_id": "C05_F3_brier_vs_real_ask",
+   "fold": "F3",
+   "metric": "delta_brier_vs_ask",
+   "estimate": -0.005729395688551737,
+   "ci95": [
+    -0.011677137096306687,
+    0.0005236861033009882
+   ],
+   "ci95_date": [
+    -0.008385402415532057,
+    0.0018134973068788223
+   ],
+   "n": 283,
+   "n_dates": 4,
+   "p_value": 0.9620189905047476,
+   "p_value_date": 0.8885557221389305,
+   "p_value_gid": 0.9620189905047476,
+   "direction": "model Brier < real Kalshi ask Brier",
+   "q_bh": 1.0,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C06_F3_logloss_vs_real_ask",
+   "fold": "F3",
+   "metric": "delta_logloss_vs_ask",
+   "estimate": -0.018250737362499464,
+   "ci95": [
+    -0.03576841608548809,
+    0.0010309162959308842
+   ],
+   "ci95_date": [
+    -0.027740988929898618,
+    -0.008098212651191258
+   ],
+   "n": 283,
+   "n_dates": 4,
+   "p_value": 0.9655172413793104,
+   "p_value_date": 1.0,
+   "p_value_gid": 0.9655172413793104,
+   "direction": "model log-loss < real Kalshi ask log-loss",
+   "q_bh": 1.0,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C07_F3_yes35_65_edge",
+   "fold": "F3",
+   "metric": "hit_minus_ask_plus_fee",
+   "estimate": -0.009811320754716985,
+   "ci95": [
+    -0.1106107634543179,
+    0.08373331447963796
+   ],
+   "ci95_date": [
+    -0.07800000000000001,
+    0.054137931034482736
+   ],
+   "n": 53,
+   "n_dates": 4,
+   "p_value": 0.5767116441779111,
+   "p_value_date": 0.6956521739130435,
+   "p_value_gid": 0.5767116441779111,
+   "direction": "35-65c YES hit rate > ask + exact ceil fee",
+   "q_bh": 0.9017713365539453,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C08_F3_yes35_65_roi",
+   "fold": "F3",
+   "metric": "roi_post_fee",
+   "estimate": -0.015221788527186527,
+   "ci95": [
+    -0.23010248194942948,
+    0.19559561355454233
+   ],
+   "ci95_date": [
+    -0.27437641723356004,
+    0.13300624820064716
+   ],
+   "n": 53,
+   "n_dates": 4,
+   "p_value": 0.5572213893053474,
+   "p_value_date": 0.729135432283858,
+   "p_value_gid": 0.5572213893053474,
+   "direction": "35-65c YES taker post-fee ROI > 0",
+   "q_bh": 0.9017713365539453,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C09_F3_yes20_35_edge",
+   "fold": "F3",
+   "metric": "hit_minus_ask_plus_fee",
+   "estimate": -0.01811594202898553,
+   "ci95": [
+    -0.0955714285714286,
+    0.05984176587301585
+   ],
+   "ci95_date": [
+    -0.18250000000000005,
+    0.010821917808219157
+   ],
+   "n": 69,
+   "n_dates": 4,
+   "p_value": 0.6711644177911045,
+   "p_value_date": 0.9290354822588706,
+   "p_value_gid": 0.6711644177911045,
+   "direction": "20-35c YES hit rate > ask + exact ceil fee",
+   "q_bh": 0.9396301849075464,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C10_F3_yes20_35_roi",
+   "fold": "F3",
+   "metric": "roi_post_fee",
+   "estimate": -0.03090867420999198,
+   "ci95": [
+    -0.31891305983598717,
+    0.2785835743574647
+   ],
+   "ci95_date": [
+    -0.5370370370370371,
+    0.06628654821204882
+   ],
+   "n": 69,
+   "n_dates": 4,
+   "p_value": 0.5797101449275363,
+   "p_value_date": 0.6846576711644178,
+   "p_value_gid": 0.5797101449275363,
+   "direction": "20-35c YES taker post-fee ROI > 0",
+   "q_bh": 0.9017713365539453,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C11_F3_no_ceiling_roi",
+   "fold": "F3",
+   "metric": "no_roi_post_fee",
+   "estimate": -0.09255500231537475,
+   "ci95": [
+    -0.15236274613508988,
+    -0.03928948816830884
+   ],
+   "ci95_date": [
+    -0.15391803251378103,
+    -0.07802996796969168
+   ],
+   "n": 178,
+   "n_dates": 4,
+   "p_value": 1.0,
+   "p_value_date": 1.0,
+   "p_value_gid": 1.0,
+   "direction": "NO ask>=0.80 taker post-fee ROI > 0",
+   "q_bh": 1.0,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C12_vulture_ablation",
+   "fold": "F1+F2",
+   "metric": "delta_brier_full_minus_novulture",
+   "estimate": -0.0003149433753686192,
+   "ci95": [
+    -0.0007652577007917824,
+    0.0001557506202515261
+   ],
+   "ci95_date": [
+    -0.0007082697878829828,
+    9.102103124521684e-05
+   ],
+   "n": 11762,
+   "n_dates": null,
+   "p_value": 0.9120439780109945,
+   "p_value_date": 0.9405297351324338,
+   "p_value_gid": 0.9120439780109945,
+   "direction": "Vulture block improves F1+F2 Brier vs no-vulture",
+   "q_bh": 1.0,
+   "q_bh_date": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C13_creative_block_ablation",
+   "fold": "F1+F2",
+   "metric": "delta_brier_creative_minus_primary",
+   "estimate": 0.0001606633760185324,
+   "ci95": [
+    -0.0001574170408136529,
+    0.00047733720509862004
+   ],
+   "ci95_date": [
+    -0.00010546761480096743,
+    0.00045766917844877926
+   ],
+   "n": 11762,
+   "n_dates": null,
+   "p_value": 0.14392803598200898,
+   "p_value_date": 0.13393303348325838,
+   "p_value_gid": 0.14392803598200898,
+   "direction": "Creative block improves F1+F2 Brier vs primary",
+   "q_bh": 0.4029985007496252,
+   "q_bh_date": 0.3125104114609362,
+   "p_holm": 1.0
+  },
+  {
+   "cell_id": "C14_F3_all_yes_roi",
+   "fold": "F3",
+   "metric": "all_yes_roi_post_fee",
+   "estimate": 0.07924960905271966,
+   "ci95": [
+    -0.1502509728809811,
+    0.29888821820583167
+   ],
+   "ci95_date": [
+    0.015138285595793308,
+    0.4490401535691299
+   ],
+   "n": 283,
+   "n_dates": 4,
+   "p_value": 0.2653673163418291,
+   "p_value_date": 0.0004997501249375312,
+   "p_value_gid": 0.2653673163418291,
+   "direction": "all resolvable YES taker post-fee ROI > 0",
+   "q_bh": 0.6191904047976012,
+   "q_bh_date": 0.0013993003498250875,
+   "p_holm": 1.0
+  }
+ ],
+ "maker_sim": {
+  "available": false,
+  "source": "fbq404_work/shadow_sim.parquet",
+  "nfl_rows": 0,
+  "rows_total": 9989,
+  "n_dates": 10,
+  "dates": [
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-13",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-21"
+  ],
+  "sport_counts": {
+   "NBA": 5536,
+   "NCAAB": 3889,
+   "NHL": 564
+  },
+  "kxnfltd_rows": 0,
+  "note": "shadow_sim contains no NFL/KXNFLTD rows (NCAAB/NBA/NHL only); shadow_quotes.db was offloaded, so fill-conditional maker sim and |Delta_AS| are not estimable. No maker ROI claim is made."
+ },
+ "frozen_evaluator": {
+  "preds_rows": 283,
+  "variant": "FBQ518_F3_KXNFLTD_ALL_YES_TAKER",
+  "n_dates": 4,
+  "metrics": {
+   "n": 283,
+   "n_priced": 283,
+   "hit_rate": 0.24734982332155478,
+   "roi_pre_fee": 0.165628248788055,
+   "roi_post_fee": 0.10001598775183257,
+   "p_value_roi_post_fee_le0": 0.19740129935032483,
+   "brier_model": 0.17522656883342808,
+   "brier_market": 0.16949717314487636,
+   "brier_skill_vs_market": -0.033802308216990484,
+   "log_loss": 0.5344151932136723
+  }
+ },
+ "blind_recompute": {
+  "result": "PROMOTE_OK",
+  "tol": 0.01,
+  "n_recomputed": 283,
+  "split": {
+   "status": "CLEAN",
+   "checks": [
+    "dates parseable (2026-12-17 .. 2026-12-21)"
+   ]
+  },
+  "comparisons": [
+   {
+    "claim_path": "n",
+    "metric": "n",
+    "claimed_raw": 283,
+    "claimed": 283.0,
+    "units": "count",
+    "recomputed": 283,
+    "diff": 0.0,
+    "status": "MATCH"
+   },
+   {
+    "claim_path": "hit_rate",
+    "metric": "hit_rate",
+    "claimed_raw": 0.24734982332155478,
+    "claimed": 0.24734982332155478,
+    "units": "fraction",
+    "recomputed": 0.24734982332155478,
+    "diff": 0.0,
+    "status": "MATCH"
+   },
+   {
+    "claim_path": "roi_post_fee",
+    "metric": "roi_post_fee",
+    "claimed_raw": 0.10001598775183257,
+    "claimed": 0.10001598775183257,
+    "units": "fraction",
+    "recomputed": 0.10001598775183257,
+    "diff": 0.0,
+    "status": "MATCH"
+   },
+   {
+    "claim_path": "brier_model",
+    "metric": "brier_model",
+    "claimed_raw": 0.17522656883342808,
+    "claimed": 0.17522656883342808,
+    "units": "fraction",
+    "recomputed": 0.17522656883342808,
+    "diff": 0.0,
+    "status": "MATCH"
+   }
+  ],
+  "blocks": [],
+  "notes": [
+   "split column 'split' has no recognizable train/test labels (labels seen: f3_oos)"
+  ]
+ },
+ "gate": {
+  "verdict": "NO EDGE",
+  "EDGE": false,
+  "DEPLOYABLE_FIX": false,
+  "b1_market_close_available": false,
+  "hist_f1_b1_pass": false,
+  "hist_f2_b1_pass": false,
+  "hist_both_folds_b1_pass": false,
+  "f3_global_coverage_gate": true,
+  "f3_nfl_kxnfltd_15date_gate": false,
+  "f3_nfl_kxnfltd_dates": 4,
+  "f3_taker_roi_pass": false,
+  "f3_roi_hit_cells": [],
+  "maker_sim_available": false,
+  "maker_as_reduction_pass": false,
+  "requirements": {
+   "f1_beats_b1": false,
+   "f2_beats_b1": false,
+   "f3_15_et_dates": false,
+   "f3_positive_net_fee_roi_ci_bh": false
+  },
+  "diagnosis": "F1/F2 have zero historical real-vig ATTD market rows (odds_hist.db NFL markets are reception_yds/receptions/rush_yds only; fs_parlay_legs has zero touchdown rows), so B1_market_close is not computable and the mandatory F1/F2 B1 beat gate fails. KXNFLTD is absent from quote_time_log and results.jsonl; only a single Dec-17 capture exists (4 ET slate dates, <15-date F3 gate), and shadow_sim has 0 NFL rows (maker sim not estimable)."
+ },
+ "artifacts": {
+  "script": "research/freebuff_runs/fbq518_nfl_attd_vulture_index_goalline_carry_hidden_locks.py",
+  "report": "research/freebuff_runs/fbq518_nfl_attd_vulture_index_goalline_carry_hidden_locks.md",
+  "metrics": "research/freebuff_runs/fbq518_nfl_attd_vulture_index_goalline_carry_hidden_locks.json"
+ },
+ "disk_hygiene": {
+  "oos_predictions_kept": false,
+  "note": "No raw prediction dumps kept; temp frozen-eval files deleted in finally; not an EDGE winner."
+ }
+}

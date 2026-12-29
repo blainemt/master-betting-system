@@ -1,0 +1,3 @@
+# Prior prereg formal report
+
+R136 v1 is **OPEN / unscored**. Its own frozen Jan 5 2027 noon PT embargo, all-terminal-settlement and rules conditions remain. As published in R142 and R145, its maximum 14 daily captures cannot reach its 15-date directional discovery requirement; its independent 10-date / 30-game descriptive gate is not ruled out by the calendar. No membership, quotes or outcomes are inspected here. No retirement or alteration is implied. This is one formal report of a previously open prereg, not a score, and permits at most one new prereg this cycle under the close-as-many-as-you-open rule. R136 v2 and R141 remain retired with their existing embargoes intact.

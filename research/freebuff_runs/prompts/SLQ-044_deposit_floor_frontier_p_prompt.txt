@@ -1,0 +1,42 @@
+SLQ-044 — Minimum Viable Deposit-Floor Frontier ($10->$250), Periodic Top-Up Discipline & Phase-1 Bootstrap Escape Engine After SLQ-034 and SLQ-035
+
+CONTEXT & MOTIVATION:
+- SLQ-034 proved that even with strict per-slate throttling and a K=2->cluster bootstrap, starting bankroll B0=$10 fails strict ruin/growth gates for 15%-35% hit-rate shooting-coupled NO clusters (0 BH/Holm survivors; P(ruin) > 10%), suggesting a B0 >= $50 viability floor.
+- SLQ-035 proved that adding a $1 convex parlay sleeve (w_convex > 0) drags log-wealth vs pure core under H29 empirical RFQ cuts.
+- XRES-030 showed that real Dec-2026 F3 Kalshi taker asks on NBA singles carry negative net ROI (-4.0% to -5.9%), raising a sharp question: can a small bankroll bootstrap through high-hit-rate singles at all, or does waiting/accumulating to a minimum deposit floor B0* strictly dominate?
+
+STRONGEST COUNTERARGUMENT (TEST HEAD-ON FIRST):
+Because Kalshi's $1 minimum stake forces >=10% bankroll risk per bet at B0=$10 (and >=20% on 2-ticket slates), discrete integer-contract overbetting destroys geometric growth below a critical bankroll B0*. Furthermore, if Phase-1 singles have <=0% net ROI after real ask-gap + cent-rounded taker fees, running a Phase-1 singles bridge strictly bleeds bankroll compared to abstaining until B0 >= B0*. Compute the exact break-even per-bet edge e*(B0) and exact minimum viable bankroll B0* where P(ruin) < 5% and E[log W] > 0 survive BH+Holm across both walk-forward folds.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fs_nba_base.parquet
+- research/freebuff_runs/fs_parlay_legs.parquet (real-vig `consensus_main` / `book_contract` ONLY; exclude `translated_main_fair`)
+- research/freebuff_runs/fs_parlay_forward_legs.parquet (Dec 2026 real Kalshi asks, excl. Nov 28-29)
+- data/real_kalshi_combos.jsonl (read-only, for H29 empirical RFQ cut model)
+- research/freebuff_runs/slq034_slq024_b10_survival_throttling_bootstrap_quote_gate.json
+- research/freebuff_runs/slq035_barbell_multirung_portfolio_h29_cuts_10_to_1m_frontier.json
+- research/freebuff_runs/slq028_h29_empirical_posted_mult_no_share_rfq_cut_sub25x_decomposition.json
+
+CONCRETE RESEARCH STEPS:
+1. Reproduce SLQ-034's exact discrete $1 integer-contract ledger mechanics ($1 min stake, exact cent-rounded Kalshi taker fee, H29 empirical posted_mult & no_share cut model, paired circular 5-date block bootstrap N=5000 paths/fold) and verify F1/F2 baseline match within 0.5 pp.
+2. Sweep starting bankroll grid B0 in {$10, $15, $25, $35, $50, $75, $100, $150, $250} across F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24+2024-25 -> test 2025-26), and F3 (Dec 2026 real Kalshi asks, reporting exact n_days and flagging if <14) under:
+   - Policy A (Pure Core Sub-25x): SLQ-028 sub-25x correlated NO clusters, max-1/day flat $1 while W < W_switch, then fractional Kelly k in {0.10, 0.15, 0.25}.
+   - Policy B (Singles-to-Core Bridge): High-hit-rate real-vig singles (p >= 0.65) until W >= W_switch in {$50, $75, $100}, then Policy A; stress-test under real F3 ask-gap (-0c, +2c, +3.4c, +4.0c).
+   - Policy C (Wait-and-Accumulate / Periodic Top-Up DCA): Compare starting immediately at $10 + $10/month vs waiting 4 months to start at $50 (same $50 total capital committed, matched calendar horizon 12m and 24m) and $10 + $25/month vs starting at $100.
+   - Policy D (Dynamic Fractional-Kelly with Exact Discrete-Overbetting Guard): Abstain on any bet where $1 / W > f_max_kelly * c_cap (c_cap in {1.0, 1.5, 2.0}) so discrete rounding never forces >c_cap * Kelly risk.
+3. Map the exact break-even edge frontier e*(B0) and exact minimum viable bankroll B0* satisfying: P(ruin) <= 5%, median terminal wealth > B0, positive delta log10(W) vs cash, and both-fold BH+Holm q <= 0.05.
+4. Report exact P(ruin), P($100), P($1k), P($100k), P($1M), median terminal $, median log10(W), p95 max drawdown, and capital-efficiency (terminal $ per total $ deposited) for every policy x B0 cell.
+
+DELIVERABLES:
+- research/freebuff_runs/slq044_deposit_floor_frontier_phase1_bootstrap_escape_after_slq034_slq035.md
+- research/freebuff_runs/slq044_deposit_floor_frontier_phase1_bootstrap_escape_after_slq034_slq035.json (including explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n`, full multiplicity family counts, and verdict flags `EDGE`, `DEPLOYABLE_FIX`).
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`fs_parlay_forward_legs.parquet`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection — never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid.
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

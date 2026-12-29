@@ -1,0 +1,7 @@
+# Round 136 preregistration
+
+Before checking new outcomes, apply the unchanged November 29 holdout protocol to eligible included paper candidates in the returned final-game schedules, excluding every ticker-side already scored in prior rounds. Independently verify the original rule hashes, forecast seals, recorded model and native ask times, game starts, binary settlements, deduplication, source partition and scores. Report the frozen slices and exposed versus newly held-out counts separately. No live ticket settlement is opened. One date is insufficient for date-cluster intervals or certification; an ask is not a fill.
+
+The assigned printed Model % reliability report already exists today and will be cited, not rerun. For the frozen live-clock paper test, independently audit the already-scored round 125 historical replay: reproduce its pooled clock-minus-ignore Brier and clipped log loss from the saved rows and verify counts of observations, games and dates, without refitting, selecting subsets, changing rules, or scoring new outcomes. This tests arithmetic only; reconstructed rows lack authenticated wall-clock receipts and synchronized asks, so they are exposed calibration diagnostics and cannot establish an ask advantage. Record n_ask = 0 and no new live-ask comparisons. No November 29 live ticket settlements will be opened to fit, choose, or score the rule.
+
+Paper only. No bets, orders, RFQs, spending, Firecrawl, database writes, production changes or promotion. Keep CURRENT 4 OPEN for later qualifying settlements.

@@ -1,0 +1,3 @@
+# Round 137 capture-date amendment, before any target data
+
+The v1 initial Dec 2 capture cannot run now: it is still Nov 30 PT and v1 first allows Dec 1 PT. This independently committed amendment adds Dec 1 ET as an initial, one-shot capture on Nov 30 PT, after this amendment and code are committed; all selection, custody, scoring, exclusion, multiplicity, outcome embargo and promotion rules in v1 otherwise apply. Dec 1 is part of the same prospective 2026–27 cohort and has the same potential prior broad-response exposure. Any failed or empty first attempt is final; no retry. No target prices or outcomes were opened by this analyst before this amendment.

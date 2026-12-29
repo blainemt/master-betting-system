@@ -1,0 +1,9 @@
+DISC-011: Time-to-tip bucketed calibration of Kalshi sports legs against real asks, multi-season
+
+Source: research/discovery/2026-12-28_discovery.md. Source URLs: ['https://arxiv.org/abs/2607.14430']
+
+Hypothesis: Per arXiv:2607.14430, Kalshi sports-leg calibration departs from the mid-life reference near tip-off. Legs priced in the final 60 minutes before first tip are mis-calibrated by more than legs priced earlier, and this gap is larger for legs in multi-leg tickets.
+
+Test plan: Read-only. Use the timestamped Kalshi leg and RFQ logs (Dec 2026 onward) and any archived 2026-27 quotes. Bucket each leg by minutes-to-first-tip (for example >180, 60-180, <60) and by leg count. Fit a logit calibration slope per bucket on the outcome. Walk-forward: fit on each earlier date block, score the next block. Pass requires the late-bucket slope gap to exceed 0 with a date-clustered 95% CI excluding 0 after BH across buckets. Report fee-adjusted ROI per bucket with the same cluster CI. No live changes; the output is a verdict only.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc011_tte_bucket_real_ask_calibration_multisea.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

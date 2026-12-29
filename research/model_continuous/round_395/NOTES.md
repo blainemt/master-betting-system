@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final eligible priced game or a new eligible timed player-clock cohort. The previous saved freeze gate records the next remaining priced college tip at 3:00 PM Pacific December 2, 2026; that record alone does not establish actual game status or a final. No exchange or status poll was made in this round.

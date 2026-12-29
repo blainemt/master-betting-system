@@ -1,0 +1,5 @@
+# Round 454 — eligible settled factor test
+
+Before examining any new evaluation outcomes, select a genuine factor and a distinct settled real-Kalshi exact-side ask cohort with prior-only inputs and room for every planned look in all overlapping families. Fix the feature, training/test dates, probabilities, metrics and complete look batch here before fitting or scoring. Exposed historical comparisons are not held-out OOS. If no eligible cohort can be established, do not fit or score a closed or sealed sample, invent prices, or preregister an unscoreable prospective capture.
+
+The December 3 printed Model % reliability refresh exists. Skip the blocked November 29 holdout and P1. The frozen live-clock paper test is eligible only on a new synchronized player-state/pregame-distribution source; the queue forbids screening the old protocol again until one exists. Do not open the November 29 live-ticket settlements to choose a rule. Do not disturb live processes, protected files or sealed outcomes. Paper only; no orders, bets, RFQs, spending, promotion, production edits or live database writes.

@@ -1,0 +1,9 @@
+YOUR WAVE: H — NBA + NHL CALIBRATION / SELECTION TESTS on existing data, plus NBA/NHL pipeline bugs. You own the shared list files (see COMMON).
+Items, in order (pre-register each before testing):
+ H1. Calibration by Model % bucket for NBA (and NHL) ranked More and Less, focus on the 63-85% overconfidence seen Oct 29 (busts) vs 85%+ (50/52). Use all graded saved list rows / pick_scorecard / list_model_calibration with walk-forward recalibration (isotonic or beta/Platt fit on strictly earlier dates, shrink toward identity). Promote only if paired game-clustered Brier+LL CIs both pass. Also test a selection rule (e.g. exclude/size down 63-85% band for parlay legs) only if top-N hit rate not worse.
+ H2. Unify what "Model %" means across lists/routes (all100 tail_runtime vs unders cal_blend vs picks.true_prob vs Dabble slips vs Kalshi combos). Produce a provenance table; fix clear semantic bugs (e.g. integer-push in Under via 1-P(over)) behind flags with tests; add model_incumbent/provenance fields where missing. No probability changes without OOS pass.
+ H3. NHL traded/new-team player overconfidence (+5.3 pts noted in audit): test a team-change shrink (earlier-date fit) OOS.
+ H4. Re-test NHL 'Less 0.5 points at Model>=70%' gate on all available graded data incl Oct 29-30.
+ H5. NBA blowout/minutes and teammate-injury redistribution: only if time remains; previous waves found these cross zero — don't repeat the same spec; try a market-anchored variant (shrink toward book no-vig) since NBA lists use book consensus.
+ H6. Same-game correlation in NBA/NHL Less lists (e.g. multiple legs from one game in a Hedge) — measure realized within-game correlation of leg outcomes from graded slips/lists and report the effective hit distribution vs independence; this is diagnostic (feed numbers to wave I via your summary).
+Also check grades for Oct 30 slates if available (recorder results) and include them as most-recent OOS rows.

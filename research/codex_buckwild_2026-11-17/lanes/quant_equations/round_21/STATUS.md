@@ -1,0 +1,5 @@
+WAITING: next scoreable event is the Dec 4, 2026 noon PT first-look gate for the forward quant cohort.
+Checked Dec 3 at 05:04 PT; the frozen Family B specification prohibits earlier scoring.
+Each test also requires at least 150 eligible settled observations and its prespecified inputs.
+Register fwd_dec3_quant before reading eligible results; report Holm-adjusted results with family size 7.
+No outcomes inspected, look registered, prereg opened, model promoted, or commit made this round.

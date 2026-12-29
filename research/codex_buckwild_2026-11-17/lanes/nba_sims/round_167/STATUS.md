@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an eligible, newly final and settled December 2 frozen CBB game after the next recorded priced tip at 3:00 PM PT, or fresh settled forward data for the alt-line coefficients; prior Army score is already recorded and the Memphis forecast was excluded by the probability guard. Closed look-ledger samples remain closed.

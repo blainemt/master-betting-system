@@ -1,0 +1,13 @@
+# Round 377 — frozen CBB paper cohort
+
+The strongest counterargument is that **no new game was scored**. This check provides no evidence that the model beats Kalshi. **Verdict: WAITING for a new eligible final; confidence: high in the saved receipt arithmetic, limited by the external status feed.**
+
+The [preregistration](PREREG.md) and queue start were committed as `7b5536f95` before the status check. At 10:57:57 AM Pacific on December 2, the [gate](gate.json) checked the sealed December 2 CBB freeze. Of 71 included games, 54 had a recorded ask. Two priced games had passed their recorded tips: Army–UMBC was final but already scored in round 372, and game 401918989 remained in progress. The other 52 priced games had recorded tips later than the check; their actual schedules and statuses were not checked. The [gate verification](verify_gate.py) reconciles the freeze and receipt, while [selection verification](verify_selection.py) checks the prior December 2 score against the receipt. Neither independently authenticates the external status feed. No exchange scoring poll was made. A recorded ask does not establish a fill.
+
+There were **0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, and 0 unpriced scores**. **0 models or policies were promoted.**
+
+CURRENT 6's grade fingerprint `775acdefbae08f441f4881336d53e68d046c3afd7e11f3b5cb8a99a7240264ed` matches its last scored increment, so its stop rule applies. Today's [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-02_REFRESH.md) already exists and predates CURRENT 18's saturation exclusion. The [frozen live-clock test](../live_clock_2026-11-29/REPORT.md) remains stopped until new synchronized timed asks exist; none were established or scored here. The November 29 holdout and P1 remain blocked under the queue and were not re-audited. No November 29 live-ticket settlement was opened to fit or select a rule.
+
+Next, check for a newly final priced game before a scoring poll. Apply the existing paper guard, complete prior-score exclusion, full identity, timing and terminal-settlement checks; keep the policy paper-only until approximately 400 priced games support a decision. No bets, orders, RFQs, spending, Firecrawl calls, production changes or live-database writes were made.
+
+VERDICT_SUMMARY: WAITING with 0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced scores, and 0 models or policies promoted; confidence: high

@@ -1,0 +1,24 @@
+# FBQ-184: Empirical 99%+ "Actual Lock" Discovery (4-Season Walk-Forward)
+
+## Objective (Blaine Tanner, Dec 21 2026)
+Discover **genuine empirical 98.5–99.5%+ hit-rate ("actual lock") leg archetypes** across NBA, NHL, NFL, and NCAAB that can be safely repeated across multiple Kalshi parlays in the same round without tail-bust risk.
+
+Do NOT settle for "model predicts 95%". Measure **actual empirical out-of-sample hit rates** across full multi-season walk-forward folds (**2023-24, 2024-25, 2025-26, 2026-27 YTD**), with Dec 2026 only as a secondary sanity check.
+
+## Required Analyses
+1. **Tail-bust autopsy on >=90% predicted legs:** Across all 4 seasons of local play-by-play / boxscore / prediction data in `/workspace/master-betting`, find every leg where our model predicted >=92% and >=95% and **missed**. Classify the exact failure mechanisms:
+   - Early injury / zero-minute DNP (note: Kalshi Protected Picks `*PROT` voids 1Q injuries on YES player props — quantify exact hit-rate jump from Protected Picks!)
+   - Foul trouble (2+ fouls in Q1 / 3+ in 1H)
+   - Blowout benching (spread >= 10, Q4 garbage time)
+   - Star role volatility / outlier game (e.g., high-usage star exploding on NO assist/pts/3pt legs)
+   - Teammate-out usage shock
+2. **Candidate "Actual Lock" Archetypes (find buckets with n >= 500 OOS and empirical hit rate >= 98.5% AND >= 99.0% in EVERY season fold):**
+   - Extreme-floor Protected YES player props (e.g., 30+ min starter with low foul rate, low blowout risk, high floor/mean ratio on 10+ PTS, 4+ REB, 2+ AST, 1+ 3PT)
+   - Extreme-ceiling non-usage NO player props (strictly role players with low usage/minutes/variance, never stars)
+   - Heavy favorite game / alt-spread / alt-total legs with low variance profiles
+3. **Kalshi Pricing & Repeatability Edge:**
+   - Compare each qualifying 98.5%+ / 99%+ empirical bucket against actual Kalshi posted ask prices (from `data/real_kalshi_combos.jsonl` and captured quote logs) to find where `empirical_hit_rate > ask` AND `empirical_hit_rate >= 0.985`.
+   - Simulate repeating top-K actual locks across 5–6 parlays per slate vs strict zero-repeat across full seasons (mean ROI, hit rate, max drawdown, correlation of multi-ticket busts).
+4. **Deliverable:**
+   - Save report to `/workspace/master-betting/research/freebuff_runs/results/FBQ-184_actual_locks.md` with exact per-season tables (2023-24, 2024-25, 2025-26, 2026-27 YTD), sample sizes, 95% Wilson lower bounds, exact filter rules in Python, and clear PASS/FAIL verdict.
+   - Do NOT touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, or `:8787`, and do NOT `git push`.

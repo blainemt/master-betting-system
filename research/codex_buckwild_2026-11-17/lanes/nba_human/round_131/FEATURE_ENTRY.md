@@ -1,0 +1,3 @@
+### NBA human round 131 — canonicalization and missing sub-minute appearances
+
+**NOT_GO for promotion; NEEDS_FORWARD_DATA for matched economics.** Normalizing SAN/SAS resolves 326 historical feed mismatches. On 27,503 exposed 2024–26 appearances, 20+ rotation-variability LL gain +.000299 [+.000164,+.000432] game CI, local BY q=.0037; other five tests fail. One official 2022 NBA box reveals 14 source minutes truncated and one 00:56 appearance omitted, so source completeness and true clock remain unresolved. No independent matched asks or economic test. [Report](lanes/nba_human/round_131/REPORT.md); prereg `1faaa070e`.

@@ -1,0 +1,3 @@
+### Round 27802 — NFL kickoff-return count, exposed historical appearances
+
+1,171 player-games / 532 games: 1+ negative-binomial Brier .153163 and log loss .508293 versus Poisson .162251 / .534518; 2+ .107286 / .340637 versus .111742 / .352081. All four comparisons favor the candidate (Holm p=.000800). At 1+ the candidate's 70–90% band averaged 75.55% predicted versus 60.40% hits, n=101; 2+ n=2. Historical, conditional on observed participation; not independent or market-priced. Market log loss, ask-based ROI and fill-adjusted EV unavailable; no promotion. No priced 750x+ paper tickets built or settled this round. [Report](REPORT.md).

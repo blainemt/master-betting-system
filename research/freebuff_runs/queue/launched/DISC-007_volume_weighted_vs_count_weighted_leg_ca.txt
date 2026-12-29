@@ -1,0 +1,9 @@
+DISC-007: Volume-weighted vs count-weighted calibration of Kalshi leg prices: does the thin-market sign flip hold on our legs?
+
+Source: research/discovery/2026-12-26_discovery.md. Source URLs: ['https://arxiv.org/abs/2612.15568', 'https://arxiv.org/abs/2607.14430']
+
+Hypothesis: Following Kampakis et al. (arXiv 2612.15568), our per-price-bucket calibration findings (NBA/NCAAB 90%+ over-prediction, thin-market miscalibration in FBQ-022) are driven by low-volume contracts. Weighting by traded contract volume from the public trade tape will change the sign or size of bucket-level gaps, and the sign of any apparent edge will depend on weighting.
+
+Test plan: 1) From existing read-only derived files, build a leg-level panel with price, outcome, sport, series, and traded volume per market (no secrets, no live APIs). 2) On 2024-25 and 2025-26 only, compute calibration gap per price bucket under count weighting and under volume weighting, with game and date clustered bootstrap CIs. 3) Freeze the bucket gaps, then test whether they predict Dec 1-16 2026 realized hit rates better under count or volume weighting. 4) Pass only if a single weighting scheme beats the other on out-of-sample Brier with a CI excluding zero, after BH across buckets and sports. Report fee-adjusted ROI for any surviving bucket. No bets or order actions.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc007_volume_weighted_vs_count_weighted_leg_ca.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

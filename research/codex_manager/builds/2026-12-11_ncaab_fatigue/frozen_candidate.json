@@ -1,0 +1,75 @@
+{
+ "candidate_id": "ncaab_alt_rest_fatigue_v1_2026-12-11",
+ "family_id": "ncaab|alt_line|rest_fatigue",
+ "status": "FROZEN (paper only, not live, no promotion)",
+ "frozen_at_pt": "2026-12-11 ~00:25 PT (commit time is authoritative)",
+ "label": "coefficients are EXPLORATORY in-sample historical estimates; forward test is the only confirmatory step",
+ "data_cutoff": "games tipping before 2026-12-11 00:00 PT (max tip used 2026-12-10 19:00 PT)",
+ "fit_seasons": {
+  "2024": 5302,
+  "2025": 5617,
+  "2026": 5599,
+  "2027": 1567
+ },
+ "input_sha256": {
+  "data/cbb/games.parquet": "3a85a008fa676d8bd0364db5d4b98a4f3a10c2f5503e697453cb271fc152b069",
+  "data/cbb/closing_lines.parquet": "a1eb7510991d7421823317eeb48b3062a5c1c99e4b0dd30172d3819c9dc7cd8b"
+ },
+ "fit_rows_sha256": "605173d4682fcc80083ac3cb423665858af112297473c687cfa1663987df2869",
+ "fit_py_sha256": "8b3ef45379461060d1c90b944dbc02bac7e045e4d4c76505ec6290ae7ed8aede",
+ "features": {
+  "pt_date": "game start converted to America/Los_Angeles calendar date",
+  "days_rest": "PT calendar days since the team's previous scheduled game in the same season (schedule only; any state); season opener => ineligible",
+  "rest_c": "clip(days_rest, 1, 4)",
+  "short": "1 if days_rest <= 1 (back-to-back) else 0",
+  "rest_diff_X": "rest_c(team X) - rest_c(opponent)  [spread legs, X = team named by the leg]",
+  "short_count": "short(home) + short(away)  [total legs]",
+  "source": "data/cbb/games.parquet schedule fields only (game_id, start_utc, home_id, away_id, season); no scores of the target game"
+ },
+ "coefficients": {
+  "beta_margin_per_rest_day_diff": 0.0367,
+  "beta_margin_ci95_exploratory": [
+   -0.178,
+   0.2475
+  ],
+  "beta_total_per_short_rest_team": 0.0115,
+  "beta_total_ci95_exploratory": [
+   -0.5479,
+   0.5683
+  ],
+  "sigma_margin_vs_close": 11.218,
+  "sigma_total_vs_close": 16.547
+ },
+ "leg_probability_map": {
+  "p_yes_model": "model_p if side=='yes' else 1-model_p, clipped to [0.001, 0.999]",
+  "spread_leg": "YES = named team X wins by more than threshold; delta = beta_margin * rest_diff_X; p_yes_cand = Phi(Phi^-1(p_yes_model) + delta / sigma_margin)",
+  "total_leg": "YES = total > threshold; delta = beta_total * short_count; p_yes_cand = Phi(Phi^-1(p_yes_model) + delta / sigma_total)",
+  "p_cand": "p_yes_cand if side=='yes' else 1-p_yes_cand",
+  "p_iso": "p_yes_model mapped the same way with delta = 0 (i.e. model_p) \u2014 isolates the factor"
+ },
+ "not_frozen_secondary": {
+  "M3_margin_resid~b2b_diff": {
+   "estimate": -0.7213,
+   "ci95": [
+    -1.9825,
+    0.3803
+   ],
+   "boot_se": 0.604,
+   "boot_p_two_sided": 0.21,
+   "n_games": 18052,
+   "n_dates": 476
+  },
+  "M4_total_resid~g7_sum": {
+   "estimate": 0.054,
+   "ci95": [
+    -0.162,
+    0.2831
+   ],
+   "boot_se": 0.1136,
+   "boot_p_two_sided": 0.601,
+   "n_games": 18071,
+   "n_dates": 476
+  },
+  "note": "descriptive only; not part of the candidate (prespecified primaries are M1/M2)"
+ }
+}

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly eligible priced college final after the recorded 3:00 PM Pacific December 2 tip, subject to verified game status, exchange settlement, provenance, and CURRENT 16's polling gate. The saved tip is not independent evidence of a final.

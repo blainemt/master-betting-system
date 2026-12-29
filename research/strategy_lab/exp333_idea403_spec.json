@@ -1,0 +1,89 @@
+{
+  "exp_id": "exp333",
+  "idea_id": "IDEA-2026-12-25-403",
+  "variants": [
+    "V-403a",
+    "V-403b"
+  ],
+  "date_pt": "2026-12-26",
+  "mode": "exploratory_preregistered_paper_only",
+  "data_hygiene": {
+    "exclude_row_type_leg_grades": true,
+    "lowercase_sides": true,
+    "settlement_source": "research/forward_tracker/results.jsonl (status == 'finalized' and result in {'yes','no'})",
+    "exclude_scalar_void_unfinalized": true,
+    "pre_tip_filter": "logged_at <= tip and model_generated <= tip (when parseable)",
+    "fee_formula": "ceil(0.07 * ask * (1 - ask) * 100) / 100.0",
+    "dataset_b_independence": "Exclude any (ticker, side) appearing in non-leg_grades real_kalshi_combos.jsonl legs_files; report both full Dataset B and strictly disjoint B \\ A.",
+    "pick_log_cal_p_caveat_respected": true
+  },
+  "part1_wave_orthogonalization": {
+    "universe": "Dataset B STD-series legs on ET dates with >=2 sports and >=24 eligible legs in ask [0.80, 0.96], spread <= 0.10",
+    "wave_budget_usd": 12,
+    "bankroll_usd_for_log_wealth": 100,
+    "ticket_leg_counts": [
+      4,
+      8
+    ],
+    "policies": [
+      "W0_UNCONSTRAINED",
+      "W1_COS085B",
+      "W2_DISJOINT_GAME",
+      "W3_CROSS_SPORT_ORTHO"
+    ],
+    "v403a_sizing_arms": [
+      "S1_12x1",
+      "S2_4x3",
+      "S3_ROLLOVER_2STAGE"
+    ],
+    "bp64_gate": "net_fill_multiple >= 0.50 * fair_mid_multiple",
+    "rfq_haircut_sensitivity": [
+      0,
+      0.1,
+      0.2
+    ],
+    "bootstrap_B": 3000,
+    "seed": 20261226,
+    "success_bar": "P(>=1 hit) delta >= +0.03 vs W1_COS085B (or zero-win-night reduction >= 10%) at equal $12 budget without degrading BP-64 pass rate, and positive/non-degraded E[log(W)]."
+  },
+  "part2_dataset_b_replication": {
+    "target_cells": [
+      "nba|STD|no|0.85-0.90",
+      "nhl|STD|no|0.90-0.95"
+    ],
+    "control_cells": [
+      "nba|STD|no|0.90-0.95",
+      "nhl|STD|no|0.85-0.90",
+      "nba|STD|yes|0.85-0.90",
+      "nba|STD|yes|0.90-0.95",
+      "ncaab|STD|no|0.85-0.90",
+      "ncaab|STD|no|0.90-0.95"
+    ],
+    "bootstrap_B": 3000,
+    "seed": 20261226,
+    "promotion_bar": "Date-clustered & game-clustered 95% CI > 0%, BH q < 0.05, LODO >= 80%, spec-curve >= 75% same sign & >= 25% clear 0."
+  },
+  "n_cells_total": 20,
+  "cells": [
+    "P1_L4_W2_vs_W1_Pge1",
+    "P1_L4_W3_vs_W1_Pge1",
+    "P1_L4_W2_vs_W1_ROI",
+    "P1_L4_W3_vs_W1_ROI",
+    "P1_L4_W3_vs_W1_ElogW",
+    "P1_L8_W2_vs_W1_Pge1",
+    "P1_L8_W3_vs_W1_Pge1",
+    "P1_L8_W3_vs_W1_ROI",
+    "P1_V403a_4x3_vs_12x1_ROI",
+    "P1_V403a_4x3_vs_12x1_Pge1",
+    "P1_V403a_Rollover_vs_12x1_ROI",
+    "P1_V403a_Rollover_vs_12x1_ElogW",
+    "P2_nba_STD_no_0.85-0.90",
+    "P2_nhl_STD_no_0.90-0.95",
+    "P2_nba_STD_no_0.90-0.95",
+    "P2_nhl_STD_no_0.85-0.90",
+    "P2_nba_STD_yes_0.85-0.90",
+    "P2_nba_STD_yes_0.90-0.95",
+    "P2_ncaab_STD_no_0.85-0.90",
+    "P2_ncaab_STD_no_0.90-0.95"
+  ]
+}

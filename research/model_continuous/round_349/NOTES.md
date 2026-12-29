@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity- and settlement-verified priced game from the sealed frozen cohort. Do not poll before 8:08:09 AM Pacific December 2 or without a newly final priced game. No cumulative score was rewritten.

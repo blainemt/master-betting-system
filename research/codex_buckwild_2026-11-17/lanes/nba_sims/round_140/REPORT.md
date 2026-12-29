@@ -1,0 +1,27 @@
+# Head coach: R139 failed at the source, not the theory
+
+R139 enrolled no back-to-back players because its projected-minutes feed did not cover Houston. It established no fatigue effect and could not beat the market. This round stops depending on that one missing team, freezes an explicit asymmetric-minutes stress test and captures actual NBA point-prop books across the eligible slate. Next drill: secure current, independently timestamped injury/lineup and projected-minutes coverage across teams; extend this exact test to a separately preregistered multi-game, multi-date cohort and score settled outcomes, including voids. Stale inputs and an arbitrary shock can create a convincing-looking but false price gap.
+
+**Verdict: NEEDS_FORWARD_DATA.** No outcome test has run. Nothing is promoted. The hypothesis was committed as `ad152c03e` and capture code as `22358143b` before the capture. The mixture is a fixed, untrained sensitivity, not an estimated injury or early-pull rate. Both improvement and deterioration versus baseline and the market remain possible. Two two-sided tests were planned; **0 run**. Effect sizes in loss or ROI, game-clustered CIs, p-values and BY q-values are not yet estimable. The eight-game slate itself cannot satisfy the 30-game promotion threshold.
+
+At **3:07:33–3:07:38 AM PT Dec 1**, the public read-only schedule, event listings and orderbooks returned **27 NBA points YES contracts from three games**, selected one rung per matched player, with both sides' displayed size at least one. Eight scheduled eligible games matched events; five had no qualifying source-player matches. There were no captured per-game errors. All selected projected-minute rows were **32.93 hours old**, so they are not current injury or lineup confirmation. The Dec 1 slate and some contracts were already exposed in earlier work; this is a new timestamped, outcome-forward capture, not blind market selection. Displayed asks and size are indicative, not actual fills.
+
+The paired 100,000-draw simulations use the same latent pace, player rate and raw minutes; in the new variant an independent 15% downside state removes eight minutes before clipping. Average YES probability was **57.29% baseline** and **53.82% mixture**, compared with mean YES midpoint **55.32%** and ask **57.96%**. The 3.47 percentage-point forecast change is a sensitivity, not an accuracy improvement. The largest baseline Monte Carlo standard error was about **0.158 percentage points**; simulation precision does not include model uncertainty.
+
+The mixture flagged **7 YES and 10 NO** sides as exceeding their recorded asks plus the unrounded fee proxy; **15 of 17** still cleared that proxy after adding one cent and recomputing the fee. These are forecasts and hypothetical screens, not validated edges or trades. Neither the model assumptions, identity mapping, actual venue fees, future price persistence nor executability were independently authenticated. No paper ticket was built.
+
+[Receipt](receipt.json.gz), [capture summary](summary.json) and [verification](verification.json) preserve the selection, public responses, sizes, ages and hashes. Replay verified the saved source membership, book arithmetic, quote-time cutoff, historic aggregate arithmetic, all response hashes and deterministic simulations. It did not independently reconstruct the full selection, prior-year aggregate inputs, player/team identities, venue settlement rules, injury status, or fills. The [grader](grade.py) rejects outcome access before **Dec 2 at 10 AM PT**, requires committed unchanged evidence and final games and markets, and refuses inference below the preregistered game threshold. The embargo guard was exercised successfully without reading outcomes. A validation-fitted baseline blend in that scorer is descriptive only.
+
+## Scoreboard and parlay readiness
+
+| Sport / market | New priced / settled | Model / ask log loss, Brier, calibration | Hypothetical ROI at ask + fee / +1¢ |
+|---|---:|---|---|
+| NBA points | 27 / 0, three games | Pending settlement | Pending; 17 screened sides, no assumed fills |
+| NBA other props and game lines | Not assessed | Unknown | Unknown |
+| Other sports and markets | Not assessed | Unknown | Unknown |
+
+Newly settled 75–<85% / 85–<95% model legs: **0 / 0**; mixture YES forecasts include 2 / 1 unsettled rows respectively. Round-built 750x+ paper tickets / actual maker payouts / proven positive EV / settled / hits: **0 / 0 / 0 / 0 / 0**; day-wide totals are unknown. Calibrated joint and fill-implied chance are unknown. Gross break-even at 750x / 1000x is **0.133333% / 0.100000%**, before costs. Historical selected Nov 13–15 mixed-sport reference, n=473: model/ask log loss **0.375 / 0.313** and hit/model/ask **89.6% / 79.8% / 90.6%**; it does not validate this study.
+
+Original OPEN claim: one-sided projected-minutes uncertainty can reduce apparent prop value primarily by shifting simulated probabilities, but will only be useful if its paired loss improves in both directions of a properly powered forward study. Falsify with the frozen mixture versus baseline on independent future dated cohorts and compare game-clustered outcomes to actual asks.
+
+Paper only; no bets, orders, RFQs, tickets or push. Protected services and sealed holdouts were not opened or modified. The 725 prior main-loop report byte streams were read and fingerprinted (aggregate SHA-256 `d4831fb76d6190bfc6b8bd8378bce52b883d44a013730de9ffb4508394724acd`); that is not an individual substantive audit.

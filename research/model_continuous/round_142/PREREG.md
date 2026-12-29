@@ -1,0 +1,7 @@
+# Round 142 preregistration
+
+Before checking settlements: apply the unchanged November 29 holdout protocol to included paper-candidate ticker-sides from returned final-game schedules; exclude all previously scored ticker-side pairs including round 141. Verify T0, unchanged rule and forecast seals, observation times, binary settlement and overlaps, and independently recheck newly considered markets. Keep held-out and exposed counts separate. Recorded native asks are not verified fills. CURRENT 4 stays open for later eligible settlements.
+
+The printed Model % reliability report already exists; cite it without rerunning it. The frozen clock test was already scored in round 125 on reconstructed historical PBP, with no authenticated live receipt times and no synchronized asks. Audit its use of regulation time and final outcomes by classifying each already-scored game from its saved PBP as regulation-only or overtime, then compute existing row counts, games, hit counts and clock-minus-ignore Brier and clipped log loss by class, and independently verify the weighted pooled differences. The class is known only after the game: this is a post-outcome diagnostic of previously exposed replay rows, not a prospective rule or independent market test. Do not fit, change the rule, count replay rows as new, or open November 29 live ticket settlements.
+
+Paper only. No production changes, promotions, bets, orders, RFQs, spending, Firecrawl, or live database writes.

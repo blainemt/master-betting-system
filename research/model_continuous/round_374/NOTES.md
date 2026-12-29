@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final priced game from the December 2 frozen CBB cohort; the next scoring poll is no earlier than 10:53:11 AM Pacific December 2. No exchange poll was made at the 10:30:14 AM status gate.

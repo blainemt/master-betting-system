@@ -1,0 +1,7 @@
+# gap_scan integration notes (for the Top lists, R3 and news_lag workers)
+
+- Module: `gap_scan.py` (no network). `gap_scan.scan()` → rows biggest gap first; `gap_scan.tick(app)` runs from `app.tick` at most every 5 min, freezes the first >=5-pt sighting per (leg_key, venue) as `paper:gap_scan`, and writes `data/gap_scan_latest.json`.
+- **Top lists "Biggest gap" view:** `top_lists.py` owns its own model-based gap sort. To show sharp-vs-venue gaps there, call `gap_scan.top_gaps(league='nba', n=50, clean_only=True)` (reads the latest JSON, <=30 min old). Row keys: who, game, market, selection, line, venue, venue_price, venue_break_even, fair, gap, method, ref, cause, artifacts, age_min, ref_age_min, venue_unmoved_min, model_prob, leg_key. Not wired into top_lists.py to avoid editing that worker's uncommitted file.
+- **R3 `paper:pinnacle_vs_dabble`** (`pinnacle_dabble_paper.py`): gap_scan does not add that tag (keeps its cohort clean); Dabble rows meeting R3 §3 criteria carry the cross-ref flag `r3:pinnacle_vs_dabble`.
+- **news_lag**: news-caused rows carry `news_event:<id>`; paper:news_lag keeps its own trigger/cohort.
+- Parser fix in `feeds/parsers.py` (Underdog period / first-scorer / longest / fantasy / blocked contracts were mapped onto full-game markets). Historical Underdog rows in line_snapshot/quotes before 2026-10-21 ~19:55 UTC are affected; gap_scan re-validates them against raw_blob. Other consumers of Underdog rows (Top lists, R3 pick'em studies, odds history) should treat pre-fix Underdog rows with >1 line per player/market as suspect.

@@ -1,0 +1,16 @@
+# Round 27864 — remaining PRA allowance equation
+
+## Head coach and choice
+R27863 beat a loose necessary-condition cap, which is a weak comparator; that does not show the conditional estimate beats a competing joint model or a market. The repeated exposed, unpriced tests and status-only loops have not established a betting edge. Individual substantive reviews of every past round remain unfinished.
+
+Five ideas: remaining-stat allowance within a points interval; clock/possession interaction; verified goalie workload; lineup-news quote delay; coaching rotation by fatigue. Select only the first, from the open round-177 lead in BLAINE_IDEA_BACKLOG.md. It tests whether an explicit distribution for remaining rebounds plus assists improves or worsens R27863's pooled conditional forecast. The other ideas are not registered.
+
+## Fixed test
+Use only `data/nba_factors/player_features.pkl`, SHA-256 `d9ee10f73a9ca5bad466bce5736a772fb3855dcb8844ed084068811dcb8f9c53`, with R27863's identical validity, deduplication, 2023 warmup, 2024–25 evaluation, minimum 10 and last 20 appearances at least two UTC dates before the target. Earlier evaluation appearances may update later forecasts. Each prediction is conditional on participation; the archive and years were exposed previously, not a blind prospective holdout.
+
+For points >=10 and PRA <20, let n be the history size, m the count with 10<=points<20, j the count satisfying the joint, and n_x the count of exactly x points. Set I=(m+1)/(n+2). The R27863 comparator is I*(j+1)/(m+2). The fixed candidate is I times the sum over integer x=10..19 of [(n_x+1)/(m+10)]*[(1+number of all n histories with rebounds+assists <20-x)/(n+2)]. Thus it combines a smoothed conditional point distribution with an independently pooled remaining-stat distribution; it assumes points and remaining stats are independent, an assumption to be tested rather than asserted. The smoothing and event thresholds are fixed, not optimized.
+
+Evaluate the same rows, Brier and binary log loss (clip only the latter to [.001,.999]), candidate minus comparator; lower is better. Whole-game cluster bootstrap, 5,000 draws, seed 27864, percentile 95% CIs, centered two-sided plus-one bootstrap p-values, Holm over the two metrics. A local improvement flag requires negative difference and Holm p<.05. Report numbers of games, players and appearances, season counts, mean forecasts, outcomes and inclusive 70–90% candidate band. CI does not cover player/date dependence, estimated histories, source revisions or wider adaptive search. No matched Kalshi quotes, verified pregame receipt timestamps, settlement, fees or fills: no ROI, promotion or live wiring.
+
+## Custody
+Conservatively this is look 2 on R27863's same sample and broad conditional component family, not a reset via a different equation or window. Register before scoring, commit protocol and ledger first, commit scorer and synthetic tests before the single scoring run. Stop on input hash mismatch, duplicate scored look, fewer than two games or one outcome class. The previously open as-of A1/A3/A4 prereg is formally reported unfit and unscored under unchanged 30-slate and coverage gates; this does not waive or retire it. No sealed outcomes, fwd_dec3 gate check, live DB, placement code, real-bet data or protected process.

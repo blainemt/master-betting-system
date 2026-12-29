@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, terminally settled December 2 CBB frozen game that passes the existing identity, timing, probability and duplicate guards; Army was already scored in model_continuous round 372 and Memphis was excluded in round 380. All samples listed in the look ledger are closed.

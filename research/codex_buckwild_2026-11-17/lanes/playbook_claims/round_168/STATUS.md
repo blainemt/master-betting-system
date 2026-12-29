@@ -1,0 +1,1 @@
+WAITING: next scoreable settlement of an eligible Dec 2 frozen CBB game; earliest remaining priced game was recorded to tip at 3:00 PM PT. All samples currently listed in the look ledger are CLOSED; no new scoreable factor cohort was established.

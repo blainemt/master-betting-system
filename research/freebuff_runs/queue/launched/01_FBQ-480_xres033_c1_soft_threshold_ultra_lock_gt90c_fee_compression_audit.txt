@@ -1,0 +1,30 @@
+# FBQ-480 (XRES-033 Child #1) — Soft-Threshold vs Hard-Cascade `ask > 0.90` Ultra-Lock Fee-Compression & Tail-Bust Regime Audit
+
+## Hypothesis
+XRES-033 (DEPLOYABLE HARNESS FIX) revealed that the production lock filter cascade cuts 55,351 Dec-2026 F3 legs down to 1,905 admitted legs, with the hard `ask <= 0.90` cap as the single largest bottleneck. Yet in the `0.90 < ask <= 0.97` ultra-lock regime, Kalshi's quadratic taker fee `ceil(0.07*P*(1-P)*100)/100` compresses to `1c` (`~1.05%` drag at `P=0.95` vs `3.5%` at `P=0.50`). Test:
+1. **Regime mispricing audit:** In `ask in (0.90, 0.93]`, `(0.93, 0.96]`, and `(0.96, 0.98]` across NBA, NCAAB, and NHL (game lines vs player props, YES vs NO), is empirical tail-bust rate `1 - y` lower or higher than `1 - (ask + fee)`?
+2. **Soft-threshold vs hard-cascade:** Compare hard `ask <= 0.90` cascade (`B1`) against continuous net-EV ranking (`p_hat - ask - fee`) with tail-bust penalty and start-date stability check (XRES-033 noise-floor gate).
+3. Test creative `t2735u` blowout/garbage-time/injury-volatility vetoes specifically targeting the rare `1 - y` bust events in `ask > 0.90`.
+
+## Data & Fixed Split
+- Read-only inputs: `research/freebuff_runs/fs_parlay_legs.parquet` (real-vig `consensus_main` / `book_game_contract` only; ban `translated_main_fair`), `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_nhl_dataset.parquet`, `research/freebuff_runs/fs_ncaab_features.parquet`, full Dec-2026 `quote_time_log` + `results.jsonl` (15+ ET `slate_date`s), and `fbq404_work/shadow_sim.parquet` for maker comparison.
+- Strict walk-forward split: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (Dec-2026 real Kalshi asks, ET `slate_date`, exclude Nov 28-29).
+- Report game- and ET-date-clustered 95% bootstrap CIs, exact ceil fees, XRES-033 start-date noise floor, and BH/Holm q-values (`<=30` pre-registered tests).
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.py`
+- Report: `research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.md`
+- Metrics: `research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats `B1` on F1 & F2 OOS Brier/log-loss (BH `q <= 0.05`) AND achieves strictly positive net-of-fee real-ask ROI on Dec-2026 F3 (both game- and date-clustered 95% CI > 0, BH `q <= 0.05`, clearing XRES-033 start-date noise floor).
+- `DEPLOYABLE FIX`: Reduces `ask > 0.90` tail-bust rate `1 - y` or improves Brier/log-loss vs `B1` on F1 & F2 with BH `q <= 0.05`.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula/ML fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`; use `research/freebuff_runs/fbq404_work/shadow_sim.parquet` + `research/freebuff_runs/maker_fill_simulator.py` when available). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, recorder, `:8787`, `forever2.sh`, live daemons, or live models; never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (require real-vig `consensus_main`/`book_game_contract` or real Kalshi asks, exact ceil fees `ceil(0.07*P*(1-P)*100)/100` taker and `ceil(0.0175*P*(1-P)*100)/100` maker, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly fix ET `slate_date` vs UTC box-score date joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3 (exclude Nov 28-29; report `n_excluded`).
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]` via `maker_fill_simulator.py` / `fbq404_work/shadow_sim.parquet`), reporting adverse selection vs all and vs unfilled.

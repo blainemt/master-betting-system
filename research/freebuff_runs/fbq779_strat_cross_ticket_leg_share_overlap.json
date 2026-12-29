@@ -1,0 +1,3744 @@
+{
+  "study": "FBQ-779",
+  "idea": "IDEA-2026-12-26-409",
+  "generated_at_utc": "2026-12-27T05:38:56.564320Z",
+  "hypothesis": "When most of a day's tickets share most legs, the day's tickets win or lose together, so the chance of at least one winning ticket per day falls relative to a leg-share cap (0.5 / 0.33). Variance/survival question; not an EV claim.",
+  "counterargument_first": "IDEA-227 / Strategy Lab Exp 333 lost: disjoint tickets add zero EV; overlap control can only reshape variance and a cap may drop good legs. A cap on archived tickets can also mechanically reduce ticket count/stake, and for fixed marginal probabilities removing tickets cannot raise the union probability of at least one win. Tested EV and variance separately.",
+  "verdict": "NO EDGE",
+  "gate": {
+    "F1_F2_ticket_receipts_available": false,
+    "F1_F2_ticket_cap_status": "INCONCLUSIVE",
+    "F3_ticket_combo_kalshi_mid_available": false,
+    "dual_baseline_consensusmain_F1F2_satisfied": false,
+    "hist_B1_beat_pass_cells": [],
+    "F3_beats_kalshi_mid_pass_cells": [],
+    "F3_taker_roi_pass_cells": [],
+    "ticket_cap_chosen_rule_on_selection": "as_played",
+    "ticket_cap_risk_or_survival_pass_cells": [],
+    "ticket_cap_raw_dollar_variance_pass_cells_mechanical_only": [
+      "TICKET_CAP_0.33_daily_pnl_var_reduction"
+    ],
+    "ticket_cap_raw_var_note": "Raw daily dollar P/L variance falls when a cap accepts fewer tickets and less stake (e.g. cap 0.33 keeps ~46% of tickets); equal-budget variance is not reduced (ratio ~1.04, CI includes 1), survival P(any win/day) does not improve, and E[log wealth] CI includes 0. Raw dollar variance reduction alone is mechanical, not a deployable risk fix.",
+    "ticket_cap_meaningful_fix_requires": "chosen cap rule on selection AND significant equal-budget variance reduction or survival/log-wealth improvement AND dual-baseline + multiplicity pass; none holds.",
+    "blind_reproduction_ok": true,
+    "blind_tool_result": "PROMOTE_OK",
+    "blind_tool_promote_flag_note": "blind_recompute returns PROMOTE_OK on reproduction/mid-skill sanity only; it does not apply the FBQ-779 clustered-CI / BH-q / dual-baseline / taker-ROI gate. The study verdict remains NO EDGE.",
+    "EDGE": false,
+    "DEPLOYABLE_FIX": false,
+    "verdict": "NO EDGE"
+  },
+  "coverage_guardrails": {
+    "ticket_receipts_file": "data/real_kalshi_combos.jsonl (read-only)",
+    "receipt_tickets_total": 571,
+    "receipt_tickets_primary_excl_nov2829": 528,
+    "receipt_flagged_nov2829_tickets_excluded": 43,
+    "receipt_dates_total": 69,
+    "receipt_dates_primary": 67,
+    "receipt_dates_ge2_primary": 55,
+    "receipt_wins_total": 11,
+    "receipt_wins_primary": 11,
+    "receipt_date_sources": {
+      "legmin_ticker_date": 269,
+      "timestamp": 28,
+      "meta_slate": 60,
+      "sett_slate": 214
+    },
+    "receipt_tickets_with_p_imp": 500,
+    "receipt_wins_dates": [
+      "2026-10-21",
+      "2026-10-29",
+      "2026-11-14",
+      "2026-11-22",
+      "2026-11-23",
+      "2026-12-01",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "meta_receipts_real_bets_files_read": 244,
+    "Nov28_29_excluded_from_fitting_and_scoring": true,
+    "translated_main_fair_rows_banned_excluded": 631421,
+    "translated_main_fair_used_anywhere": 0,
+    "real_vig_consensus_main_rows_used": 142250,
+    "F3_quote_log_coverage": {
+      "quote_time_log_rows_pregame_valid_joined_results": 61892,
+      "tickers": 30946,
+      "et_dates": 20,
+      "dmin": "2026-12-03 00:00:00",
+      "dmax": "2026-12-25 00:00:00",
+      "coverage_gate_15_et_dates": true,
+      "rows_after_spread_le_0.06_and_features_nonnull": 52331,
+      "et_dates_after_filters": 20,
+      "dates": [
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-25"
+      ],
+      "price_source": "real Kalshi ask/mid (quote_time_log), spread<=0.06, DNP/unsettled excluded; translated_main_fair used=0",
+      "translated_main_fair_rows_used": 0
+    },
+    "ET_slate_date_rule": "ticket receipt slate_date where present; fallback timestamp local calendar date (UTC converted to America/New_York); fallback earliest leg ticker ET date. Quote-log F3 dates converted from game_start_utc to America/New_York ET.",
+    "SQLite_opened": false,
+    "maker_ROI_claim": false,
+    "shadow_quotes_db_used": false,
+    "nth_root_or_synthetic_combo_prices_used": false,
+    "cashout_recommendation_made": false,
+    "live_wiring_bets_apis_secrets_commit_push": false
+  },
+  "ticket_overlap_distribution": {
+    "dates_primary": 67,
+    "dates_ge2": 55,
+    "tickets_in_dates_ge2": 516,
+    "pairwise_jaccard_all_pairs": {
+      "n": 3949,
+      "mean": 0.07884744491999397,
+      "std": 0.17100569663482607,
+      "min": 0.0,
+      "p10": 0.0,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.06153846153846154,
+      "p90": 0.2608695652173913,
+      "max": 0.9743589743589743
+    },
+    "date_mean_jaccard": {
+      "n": 55,
+      "mean": 0.12287449197360395,
+      "std": 0.16014546456009635,
+      "min": 0.0,
+      "p10": 0.0,
+      "p25": 0.024321783507923717,
+      "median": 0.07534246575342465,
+      "p75": 0.1397768424228356,
+      "p90": 0.2832996137144296,
+      "max": 0.8333333333333334
+    },
+    "date_max_jaccard": {
+      "n": 55,
+      "mean": 0.5712069788921863,
+      "std": 0.3535396105551613,
+      "min": 0.0,
+      "p10": 0.0,
+      "p25": 0.203012912482066,
+      "median": 0.6888888888888889,
+      "p75": 0.8722334004024145,
+      "p90": 0.9337041156840934,
+      "max": 0.9743589743589743
+    },
+    "total_pairs": 3949,
+    "pairs_jaccard_ge_0.5": 190,
+    "pairs_jaccard_ge_0.8": 57,
+    "frac_pairs_ge_0.5": 0.04811344644213725,
+    "frac_pairs_ge_0.8": 0.014434033932641175,
+    "leg_share_distribution": {
+      "n": 9637,
+      "mean": 0.17753001203838104,
+      "std": 0.18277027195353782,
+      "min": 0.02857142857142857,
+      "p10": 0.037037037037037035,
+      "p25": 0.05555555555555555,
+      "median": 0.125,
+      "p75": 0.2222222222222222,
+      "p90": 0.375,
+      "max": 1.0
+    },
+    "date_max_leg_share": {
+      "n": 67,
+      "mean": 0.5919729340908674,
+      "std": 0.2835557509194649,
+      "min": 0.16666666666666666,
+      "p10": 0.2388888888888889,
+      "p25": 0.375,
+      "median": 0.5,
+      "p75": 0.9444444444444444,
+      "p90": 1.0,
+      "max": 1.0
+    },
+    "dates_max_share_gt_0.5": 33,
+    "dates_max_share_gt_0.33": 55,
+    "date_frac_legs_gt_0.5": {
+      "n": 67,
+      "mean": 0.24276660639094316,
+      "std": 0.3862781602059026,
+      "min": 0.0,
+      "p10": 0.0,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.3085754451733833,
+      "p90": 1.0,
+      "max": 1.0
+    },
+    "date_frac_legs_gt_0.33": {
+      "n": 67,
+      "mean": 0.44462847863243543,
+      "std": 0.41751653964379176,
+      "min": 0.0,
+      "p10": 0.0,
+      "p25": 0.037248787248787246,
+      "median": 0.2604166666666667,
+      "p75": 1.0,
+      "p90": 1.0,
+      "max": 1.0
+    },
+    "top_overlap_pairs": [
+      {
+        "date": "2026-10-21",
+        "a": "KXMVECROSSCATEGORY-S2026DU6PNKBMI7FP7E5K-J4OKHGBFB",
+        "b": "KXMVECROSSCATEGORY-S2026YZD2DKOO6QHX2FCZ-KQL3L7KLC",
+        "n_a": 39,
+        "n_b": 38,
+        "inter": 38,
+        "union": 39,
+        "jaccard": 0.9743589743589743
+      },
+      {
+        "date": "2026-12-03",
+        "a": "MAa",
+        "b": "MFa",
+        "n_a": 39,
+        "n_b": 38,
+        "inter": 38,
+        "union": 39,
+        "jaccard": 0.9743589743589743
+      },
+      {
+        "date": "2026-12-03",
+        "a": "MFa",
+        "b": "MGa",
+        "n_a": 38,
+        "n_b": 37,
+        "inter": 37,
+        "union": 38,
+        "jaccard": 0.9736842105263158
+      },
+      {
+        "date": "2026-12-16",
+        "a": "D16_LIVE_HI",
+        "b": "U16_TEIRXGR6S",
+        "n_a": 35,
+        "n_b": 34,
+        "inter": 34,
+        "union": 35,
+        "jaccard": 0.9714285714285714
+      },
+      {
+        "date": "2026-10-20",
+        "a": "KXMVECROSSCATEGORY-S2026RRZUG2UB54GABJ4Z-ISSLRZ2D3",
+        "b": "KXMVECROSSCATEGORY-S2026XKPA7JZ76T2KUVXT-BNQMHGLLX",
+        "n_a": 22,
+        "n_b": 21,
+        "inter": 21,
+        "union": 22,
+        "jaccard": 0.9545454545454546
+      },
+      {
+        "date": "2026-12-03",
+        "a": "RDa",
+        "b": "TFa",
+        "n_a": 19,
+        "n_b": 20,
+        "inter": 19,
+        "union": 20,
+        "jaccard": 0.95
+      },
+      {
+        "date": "2026-12-03",
+        "a": "MAa",
+        "b": "MGa",
+        "n_a": 39,
+        "n_b": 37,
+        "inter": 37,
+        "union": 39,
+        "jaccard": 0.9487179487179487
+      },
+      {
+        "date": "2026-12-17",
+        "a": "D17_NFLTD15",
+        "b": "U17_WX5MU5Y62",
+        "n_a": 15,
+        "n_b": 16,
+        "inter": 15,
+        "union": 16,
+        "jaccard": 0.9375
+      },
+      {
+        "date": "2026-11-25",
+        "a": "KXMVECROSSCATEGORY-S2026DOHTM2GSSABBN2VI-FJ44SSM6J",
+        "b": "KXMVECROSSCATEGORY-S2026DOHTM2GSSABBN2VI-BBZ4BJ56O",
+        "n_a": 30,
+        "n_b": 30,
+        "inter": 29,
+        "union": 31,
+        "jaccard": 0.9354838709677419
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26EVE_PROT_250X",
+        "b": "D26EVE_PROT_500X",
+        "n_a": 86,
+        "n_b": 82,
+        "inter": 81,
+        "union": 87,
+        "jaccard": 0.9310344827586207
+      },
+      {
+        "date": "2026-12-22",
+        "a": "D22_TODAY_500",
+        "b": "D22_TODAY_1000",
+        "n_a": 72,
+        "n_b": 67,
+        "inter": 67,
+        "union": 72,
+        "jaccard": 0.9305555555555556
+      },
+      {
+        "date": "2026-11-05",
+        "a": "KXMVECROSSCATEGORY-S2026JI7DD2IF6OE7OIB7-A4YZ4RSC5",
+        "b": "KXMVECROSSCATEGORY-S2026QAUEP3YO7XUB27VZ-PFYITBZEV",
+        "n_a": 13,
+        "n_b": 12,
+        "inter": 12,
+        "union": 13,
+        "jaccard": 0.9230769230769231
+      }
+    ]
+  },
+  "ticket_outcome_correlation": {
+    "pair_overlap_bins": [
+      {
+        "bin": "[0,.05)",
+        "n_pairs": 2864,
+        "both_win": 2,
+        "both_win_rate": 0.0006983240223463687,
+        "mean_jaccard": 0.006047204586537168,
+        "mean_expected_both": 0.0017092410721128047,
+        "n_with_p_imp": 2526,
+        "co_win_lift": 0.40855794641253596
+      },
+      {
+        "bin": "[.05,.2)",
+        "n_pairs": 579,
+        "both_win": 1,
+        "both_win_rate": 0.0017271157167530224,
+        "mean_jaccard": 0.10256788864667048,
+        "mean_expected_both": 0.0006410118912769457,
+        "n_with_p_imp": 528,
+        "co_win_lift": 2.6943583110642035
+      },
+      {
+        "bin": "[.2,.4)",
+        "n_pairs": 253,
+        "both_win": 1,
+        "both_win_rate": 0.003952569169960474,
+        "mean_jaccard": 0.2890696217335189,
+        "mean_expected_both": 0.0009428575564986033,
+        "n_with_p_imp": 249,
+        "co_win_lift": 4.192116977498423
+      },
+      {
+        "bin": "[.4,.6)",
+        "n_pairs": 119,
+        "both_win": 0,
+        "both_win_rate": 0.0,
+        "mean_jaccard": 0.48462205812679965,
+        "mean_expected_both": 0.003615302578205742,
+        "n_with_p_imp": 116,
+        "co_win_lift": 0.0
+      },
+      {
+        "bin": "[.6,.8)",
+        "n_pairs": 77,
+        "both_win": 0,
+        "both_win_rate": 0.0,
+        "mean_jaccard": 0.6969884330349299,
+        "mean_expected_both": 0.005348056151312598,
+        "n_with_p_imp": 72,
+        "co_win_lift": 0.0
+      },
+      {
+        "bin": "[.8,1]",
+        "n_pairs": 57,
+        "both_win": 0,
+        "both_win_rate": 0.0,
+        "mean_jaccard": 0.8805229818847818,
+        "mean_expected_both": 0.0005995467462384903,
+        "n_with_p_imp": 55,
+        "co_win_lift": 0.0
+      }
+    ],
+    "co_win_pairs_n": 4,
+    "co_win_pairs": [
+      {
+        "date": "2026-11-22",
+        "jaccard": 0.0,
+        "a": "KXMVECROSSCATEGORY-S2026OBMGQ4NOQKZPIJUJ-VZ67EOOLA",
+        "b": "KXMVECROSSCATEGORY-S2026HLMDQD5LW3MIC42X-GRBIQHIAX"
+      },
+      {
+        "date": "2026-12-15",
+        "jaccard": 0.0,
+        "a": "U15_EF3OT736F",
+        "b": "U15_352PKOKQD"
+      },
+      {
+        "date": "2026-12-15",
+        "jaccard": 0.2222222222222222,
+        "a": "U15_EF3OT736F",
+        "b": "U15_W2OOXWOEE"
+      },
+      {
+        "date": "2026-12-15",
+        "jaccard": 0.1111111111111111,
+        "a": "U15_352PKOKQD",
+        "b": "U15_W2OOXWOEE"
+      }
+    ],
+    "co_win_pair_mean_jaccard": 0.08333333333333333,
+    "all_same_day_pair_mean_jaccard": 0.07884744491999397,
+    "permutation_test": {
+      "stat": "mean Jaccard among co-winning same-day pairs (dates with >=2 winners)",
+      "obs": 0.08333333333333333,
+      "perm_mean": 0.10246647771383703,
+      "perm_p95": 0.24383874890479978,
+      "p_one_sided_ge": 0.4968503149685031,
+      "B": 10000
+    },
+    "daily_win_dispersion": {
+      "n_dates": 67,
+      "win_dates": 8,
+      "total_wins": 11,
+      "obs_win_day_rate": 0.11940298507462686,
+      "mean_expected_any_under_indep": 0.22302893096709855,
+      "total_wins_expected_sum_p_imp": 19.119366259571517,
+      "var_daily_wins": 0.2605156037991859,
+      "mean_daily_wins": 0.16417910447761194,
+      "dispersion_index_var_over_mean": 1.5867768595041325
+    }
+  },
+  "ticket_retry_separation": {
+    "pair_classes": {
+      "retry_near_copy_same_wave": {
+        "n_pairs": 9,
+        "mean_jaccard": 0.8714541348687346,
+        "median_jaccard": 0.8761061946902655
+      },
+      "same_wave_variant": {
+        "n_pairs": 103,
+        "mean_jaccard": 0.21694008775540044,
+        "median_jaccard": 0.11904761904761904
+      },
+      "cross_wave_deliberate": {
+        "n_pairs": 1101,
+        "mean_jaccard": 0.050775925062401736,
+        "median_jaccard": 0.0
+      },
+      "unknown_meta": {
+        "n_pairs": 2736,
+        "mean_jaccard": 0.08233784731093825,
+        "median_jaccard": 0.0
+      }
+    },
+    "retry_near_copy_examples": [
+      {
+        "date": "2026-12-26",
+        "a": "D26_80_500X",
+        "b": "D26_80_1000X",
+        "jaccard": 0.8214285714285714,
+        "wave_a": "D26_COS089_MORNING",
+        "wave_b": "D26_COS089_MORNING",
+        "req_a": "t2934u",
+        "req_b": "t2934u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26W2B_F80_17X",
+        "b": "D26W2B_F85_15X",
+        "jaccard": 0.8076923076923077,
+        "wave_a": "D26_WAVE2B_COS101",
+        "wave_b": "D26_WAVE2B_COS101",
+        "req_a": "t3097u",
+        "req_b": "t3097u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26W4_100X",
+        "b": "D26W4_MAX99X",
+        "jaccard": 0.9069767441860465,
+        "wave_a": "D26_WAVE4_AFTERNOON_100_1000",
+        "wave_b": "D26_WAVE4_AFTERNOON_100_1000",
+        "req_a": "t3121u",
+        "req_b": "t3121u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26_80_50X",
+        "b": "D26_85_50X",
+        "jaccard": 0.8157894736842105,
+        "wave_a": "D26_WAVE5_GRID_50_100",
+        "wave_b": "D26_WAVE5_GRID_50_100",
+        "req_a": "t2934u",
+        "req_b": "t2934u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26_PROT_250X",
+        "b": "D26_PROT_500X",
+        "jaccard": 0.8761061946902655,
+        "wave_a": "t3155u/t3156u",
+        "wave_b": "t3155u/t3156u",
+        "req_a": "t3155u/t3156u",
+        "req_b": "t3155u/t3156u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26_PROT_500X",
+        "b": "D26_PROT_1000X",
+        "jaccard": 0.8968253968253969,
+        "wave_a": "t3155u/t3156u",
+        "wave_b": "t3155u/t3156u",
+        "req_a": "t3155u/t3156u",
+        "req_b": "t3155u/t3156u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26EVE_PROT_250X",
+        "b": "D26EVE_PROT_500X",
+        "jaccard": 0.9310344827586207,
+        "wave_a": "t3170u",
+        "wave_b": "t3170u",
+        "req_a": "t3170u",
+        "req_b": "t3170u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26EVE_PROT_250X",
+        "b": "D26EVE_PROT_1000X",
+        "jaccard": 0.9148936170212766,
+        "wave_a": "t3170u",
+        "wave_b": "t3170u",
+        "req_a": "t3170u",
+        "req_b": "t3170u"
+      },
+      {
+        "date": "2026-12-26",
+        "a": "D26EVE_PROT_500X",
+        "b": "D26EVE_PROT_1000X",
+        "jaccard": 0.8723404255319149,
+        "wave_a": "t3170u",
+        "wave_b": "t3170u",
+        "req_a": "t3170u",
+        "req_b": "t3170u"
+      }
+    ],
+    "explicit_requote_tickets": 0,
+    "explicit_requote_examples": [],
+    "near_copy_retry_cluster_tickets_dropped_if_collapsed": 8
+  },
+  "ticket_cap_replay": {
+    "definition": "Chronological same-day greedy acceptance: accept ticket if for every leg, prospective count in accepted ladder <= max(1, floor(cap * prospective_n_accepted)). Uses archived ticket stake/pnl/won; caps 0.5 and 0.33; no synthetic prices. Selection dates <2026-12-01; scoring dates >=2026-12-01 (Nov28-29 excluded). E[log wealth] uses equal-weight ticket return mean(pnl/stake) with f=0.10 bankroll fraction per day.",
+    "selection_rule": "maximize selection-slice E[log wealth] mean daily",
+    "primary": {
+      "selection_dates": [
+        "2026-09-23",
+        "2026-11-30",
+        44
+      ],
+      "scoring_dates": [
+        "2026-12-01",
+        "2026-12-26",
+        23
+      ],
+      "rules_full": {
+        "as_played": {
+          "n_dates": 67,
+          "n_tickets": 528,
+          "mean_tickets_per_day": 7.880597014925373,
+          "total_stake_dollars": 1434.1366,
+          "total_pnl_dollars": -1167.7267,
+          "roi": -0.8142367330978094,
+          "win_tickets": 11,
+          "win_dates": 8,
+          "p_at_least_one_win_per_day": 0.11940298507462686,
+          "daily_pnl_mean_dollars": -17.428756716417908,
+          "daily_pnl_var_dollars": 1218.7160502094616,
+          "daily_pnl_std_dollars": 34.91011386703661,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -6.705941546847737,
+          "daily_equal_stake_pnl_var": 89.01911925625946,
+          "daily_return_ew_mean": -0.7766910913969034,
+          "daily_return_ew_var": 0.810044091348155,
+          "E_log_wealth_mean_daily": -0.08435322236299247,
+          "E_log_wealth_total": -5.651665898320496,
+          "final_wealth_multiple_from_1": 0.0035116618278517877,
+          "equal_budget_daily_pnl_mean_dollars": -17.428756716417908,
+          "equal_budget_daily_pnl_var_dollars": 1218.7160502094616,
+          "equal_budget_total_pnl_dollars": -1167.7267,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.5": {
+          "n_dates": 67,
+          "n_tickets": 371,
+          "mean_tickets_per_day": 5.537313432835821,
+          "total_stake_dollars": 1071.4091,
+          "total_pnl_dollars": -840.1492000000001,
+          "roi": -0.7841535040163463,
+          "win_tickets": 9,
+          "win_dates": 6,
+          "p_at_least_one_win_per_day": 0.08955223880597014,
+          "daily_pnl_mean_dollars": -12.539540298507463,
+          "daily_pnl_var_dollars": 773.4518634130485,
+          "daily_pnl_std_dollars": 27.81100256037255,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -4.463433845264665,
+          "daily_equal_stake_pnl_var": 67.58693178344288,
+          "daily_return_ew_mean": -0.7538441558149858,
+          "daily_return_ew_var": 1.2035034452643576,
+          "E_log_wealth_mean_daily": -0.08320467187438615,
+          "E_log_wealth_total": -5.574713015583872,
+          "final_wealth_multiple_from_1": 0.003792563832702821,
+          "equal_budget_daily_pnl_mean_dollars": -17.709268232753136,
+          "equal_budget_daily_pnl_var_dollars": 1288.9975883762543,
+          "equal_budget_total_pnl_dollars": -1186.5209715944602,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.33": {
+          "n_dates": 67,
+          "n_tickets": 269,
+          "mean_tickets_per_day": 4.014925373134329,
+          "total_stake_dollars": 644.6767,
+          "total_pnl_dollars": -541.0853,
+          "roi": -0.8393126353100708,
+          "win_tickets": 7,
+          "win_dates": 5,
+          "p_at_least_one_win_per_day": 0.07462686567164178,
+          "daily_pnl_mean_dollars": -8.075899999999999,
+          "daily_pnl_var_dollars": 177.74311396000002,
+          "daily_pnl_std_dollars": 13.332033376795906,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -3.2914266150873654,
+          "daily_equal_stake_pnl_var": 35.290344767312575,
+          "daily_return_ew_mean": -0.7688082680137086,
+          "daily_return_ew_var": 1.2454031527050038,
+          "E_log_wealth_mean_daily": -0.08493511146482326,
+          "E_log_wealth_total": -5.690652468143158,
+          "final_wealth_multiple_from_1": 0.0033773886118420907,
+          "equal_budget_daily_pnl_mean_dollars": -18.263636520205207,
+          "equal_budget_daily_pnl_var_dollars": 1282.4041281764057,
+          "equal_budget_total_pnl_dollars": -1223.6636468537488,
+          "log_wealth_fraction": 0.1
+        }
+      },
+      "rules_selection": {
+        "as_played": {
+          "n_dates": 44,
+          "n_tickets": 228,
+          "mean_tickets_per_day": 5.181818181818182,
+          "total_stake_dollars": 711.0107999999999,
+          "total_pnl_dollars": -521.4689999999999,
+          "roi": -0.7334192392014298,
+          "win_tickets": 6,
+          "win_dates": 5,
+          "p_at_least_one_win_per_day": 0.11363636363636363,
+          "daily_pnl_mean_dollars": -11.85156818181818,
+          "daily_pnl_var_dollars": 625.9286603426849,
+          "daily_pnl_std_dollars": 25.018566312694357,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -4.248009813943323,
+          "daily_equal_stake_pnl_var": 19.01809349696823,
+          "daily_return_ew_mean": -0.8202967150132554,
+          "daily_return_ew_var": 0.26672223913805215,
+          "E_log_wealth_mean_daily": -0.08698659166673285,
+          "E_log_wealth_total": -3.8274100333362457,
+          "final_wealth_multiple_from_1": 0.021765915686776716,
+          "equal_budget_daily_pnl_mean_dollars": -11.85156818181818,
+          "equal_budget_daily_pnl_var_dollars": 625.9286603426849,
+          "equal_budget_total_pnl_dollars": -521.4689999999999,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.5": {
+          "n_dates": 44,
+          "n_tickets": 153,
+          "mean_tickets_per_day": 3.477272727272727,
+          "total_stake_dollars": 526.9998,
+          "total_pnl_dollars": -372.608,
+          "roi": -0.7070363214559094,
+          "win_tickets": 4,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.06818181818181818,
+          "daily_pnl_mean_dollars": -8.468363636363636,
+          "daily_pnl_var_dollars": 542.3652376791119,
+          "daily_pnl_std_dollars": 23.288736283429206,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -2.696918541078188,
+          "daily_equal_stake_pnl_var": 15.369225147814625,
+          "daily_return_ew_mean": -0.8235919880459369,
+          "daily_return_ew_var": 0.31542139362912175,
+          "E_log_wealth_mean_daily": -0.08757879029933048,
+          "E_log_wealth_total": -3.8534667731705414,
+          "final_wealth_multiple_from_1": 0.02120609214680142,
+          "equal_budget_daily_pnl_mean_dollars": -12.47570735957512,
+          "equal_budget_daily_pnl_var_dollars": 714.3870350302736,
+          "equal_budget_total_pnl_dollars": -548.9311238213053,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.33": {
+          "n_dates": 44,
+          "n_tickets": 132,
+          "mean_tickets_per_day": 3.0,
+          "total_stake_dollars": 405.3513,
+          "total_pnl_dollars": -335.4875,
+          "roi": -0.8276462910073312,
+          "win_tickets": 4,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.06818181818181818,
+          "daily_pnl_mean_dollars": -7.624715909090909,
+          "daily_pnl_var_dollars": 188.5878987143922,
+          "daily_pnl_std_dollars": 13.732730927036771,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -2.515593845947211,
+          "daily_equal_stake_pnl_var": 10.603482137440263,
+          "daily_return_ew_mean": -0.8466858689707402,
+          "daily_return_ew_var": 0.31410156463390015,
+          "E_log_wealth_mean_daily": -0.09005451782274965,
+          "E_log_wealth_total": -3.9623987842009845,
+          "final_wealth_multiple_from_1": 0.019017440796557594,
+          "equal_budget_daily_pnl_mean_dollars": -13.13714429533146,
+          "equal_budget_daily_pnl_var_dollars": 691.958486027664,
+          "equal_budget_total_pnl_dollars": -578.0343489945842,
+          "log_wealth_fraction": 0.1
+        }
+      },
+      "rules_scoring": {
+        "as_played": {
+          "n_dates": 23,
+          "n_tickets": 300,
+          "mean_tickets_per_day": 13.043478260869565,
+          "total_stake_dollars": 723.1258,
+          "total_pnl_dollars": -646.2576999999999,
+          "roi": -0.8937002386030202,
+          "win_tickets": 5,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.13043478260869565,
+          "daily_pnl_mean_dollars": -28.098160869565213,
+          "daily_pnl_var_dollars": 2251.521511757035,
+          "daily_pnl_std_dollars": 47.450200334213925,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -11.408071818490965,
+          "daily_equal_stake_pnl_var": 194.68774234907696,
+          "daily_return_ew_mean": -0.6932716375221434,
+          "daily_return_ew_var": 1.8977335184731692,
+          "E_log_wealth_mean_daily": -0.07931547239061963,
+          "E_log_wealth_total": -1.8242558649842515,
+          "final_wealth_multiple_from_1": 0.161337656471085,
+          "equal_budget_daily_pnl_mean_dollars": -28.098160869565213,
+          "equal_budget_daily_pnl_var_dollars": 2251.521511757035,
+          "equal_budget_total_pnl_dollars": -646.2576999999999,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.5": {
+          "n_dates": 23,
+          "n_tickets": 218,
+          "mean_tickets_per_day": 9.478260869565217,
+          "total_stake_dollars": 544.4093,
+          "total_pnl_dollars": -467.54120000000006,
+          "roi": -0.8588045795690853,
+          "win_tickets": 5,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.13043478260869565,
+          "daily_pnl_mean_dollars": -20.327878260869568,
+          "daily_pnl_var_dollars": 1163.713721902688,
+          "daily_pnl_std_dollars": 34.113248480651734,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -7.842854427186618,
+          "daily_equal_stake_pnl_var": 154.540197203436,
+          "daily_return_ew_mean": -0.6204135202427317,
+          "daily_return_ew_var": 2.965662369238318,
+          "E_log_wealth_mean_daily": -0.0748367931484057,
+          "E_log_wealth_total": -1.721246242413331,
+          "final_wealth_multiple_from_1": 0.17884312708104794,
+          "equal_budget_daily_pnl_mean_dollars": -27.721297729267604,
+          "equal_budget_daily_pnl_var_dollars": 2311.113382529493,
+          "equal_budget_total_pnl_dollars": -637.5898477731549,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.33": {
+          "n_dates": 23,
+          "n_tickets": 137,
+          "mean_tickets_per_day": 5.956521739130435,
+          "total_stake_dollars": 239.3254,
+          "total_pnl_dollars": -205.59779999999998,
+          "roi": -0.8590722088002359,
+          "win_tickets": 3,
+          "win_dates": 2,
+          "p_at_least_one_win_per_day": 0.08695652173913043,
+          "daily_pnl_mean_dollars": -8.939034782608696,
+          "daily_pnl_var_dollars": 163.43972213328064,
+          "daily_pnl_std_dollars": 12.784354584150138,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -4.775628434312009,
+          "daily_equal_stake_pnl_var": 81.63922870176279,
+          "daily_return_ew_mean": -0.6198250314002569,
+          "daily_return_ew_var": 3.08694891713202,
+          "E_log_wealth_mean_daily": -0.07514146451922496,
+          "E_log_wealth_total": -1.728253683942174,
+          "final_wealth_multiple_from_1": 0.17759427506425787,
+          "equal_budget_daily_pnl_mean_dollars": -28.070839037354972,
+          "equal_budget_daily_pnl_var_dollars": 2341.6331309624493,
+          "equal_budget_total_pnl_dollars": -645.6292978591644,
+          "log_wealth_fraction": 0.1
+        }
+      },
+      "selection_scores_E_log_wealth": {
+        "as_played": -0.08698659166673285,
+        "cap_0.5": -0.08757879029933048,
+        "cap_0.33": -0.09005451782274965
+      },
+      "chosen_rule": "as_played",
+      "scoring_cap_vs_as_played": {
+        "cap_0.5": {
+          "log_wealth_delta_mean": {
+            "obs": 0.004478679242213936,
+            "ci95": [
+              0.0,
+              0.013234696360968677
+            ],
+            "p_le0": 0.12337532493501299,
+            "p_ge0": 1.0
+          },
+          "any_win_rate_delta": {
+            "obs": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "p_le0": 1.0,
+            "p_ge0": 1.0
+          },
+          "daily_pnl_delta_dollars": {
+            "obs": 7.770282608695652,
+            "ci95": [
+              2.461168152173913,
+              16.38934554347825
+            ],
+            "p_le0": 0.0001999600079984003,
+            "p_ge0": 1.0
+          },
+          "equal_budget_daily_pnl_delta_dollars": {
+            "obs": 0.37686314029761087,
+            "ci95": [
+              -1.197110043943647e-15,
+              1.0498164491786042
+            ],
+            "p_le0": 0.09518096380723855,
+            "p_ge0": 0.9196160767846431
+          },
+          "daily_pnl_var_ratio_cap_over_base": {
+            "obs": 0.5168565860134966,
+            "ci95": [
+              0.32115281586228117,
+              0.9765994306053879
+            ],
+            "p_ge1": 0.015396920615876825
+          },
+          "equal_budget_pnl_var_ratio_cap_over_base": {
+            "obs": 1.0264673779314477,
+            "ci95": [
+              0.988563928414393,
+              1.124236313795164
+            ],
+            "p_ge1": 0.7710457908418317
+          }
+        },
+        "cap_0.33": {
+          "log_wealth_delta_mean": {
+            "obs": 0.004174007871394673,
+            "ci95": [
+              -0.0018269063290725115,
+              0.014348929943256532
+            ],
+            "p_le0": 0.352129574085183,
+            "p_ge0": 0.77124575084983
+          },
+          "any_win_rate_delta": {
+            "obs": -0.043478260869565216,
+            "ci95": [
+              -0.13043478260869565,
+              0.0
+            ],
+            "p_le0": 1.0,
+            "p_ge0": 0.3643271345730854
+          },
+          "daily_pnl_delta_dollars": {
+            "obs": 19.159126086956523,
+            "ci95": [
+              4.838512499999999,
+              37.90343760869565
+            ],
+            "p_le0": 0.0007998400319936012,
+            "p_ge0": 0.9994001199760048
+          },
+          "equal_budget_daily_pnl_delta_dollars": {
+            "obs": 0.027321832210241294,
+            "ci95": [
+              -0.8686956521739119,
+              0.9506611488046355
+            ],
+            "p_le0": 0.3909218156368726,
+            "p_ge0": 0.6116776644671066
+          },
+          "daily_pnl_var_ratio_cap_over_base": {
+            "obs": 0.07259078861997462,
+            "ci95": [
+              0.020882614956923416,
+              0.3180657967885205
+            ],
+            "p_ge1": 0.0001999600079984003
+          },
+          "equal_budget_pnl_var_ratio_cap_over_base": {
+            "obs": 1.0400225441928348,
+            "ci95": [
+              0.9999999999999998,
+              1.1723764834957657
+            ],
+            "p_ge1": 0.9578084383123375
+          }
+        }
+      },
+      "scoring_daily_series": {
+        "as_played": [
+          {
+            "date": "2026-12-01",
+            "n_tickets": 6,
+            "n_wins": 1,
+            "any_win": 1,
+            "stake": 6.1659,
+            "pnl": -4.2759,
+            "roi": -0.6934754050503577,
+            "return_ew": -0.6905089408528199,
+            "equal_stake_pnl": -4.143053645116919,
+            "log_growth": -0.07155066924150584,
+            "orig_day_stake": 6.1659,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -4.2759
+          },
+          {
+            "date": "2026-12-02",
+            "n_tickets": 18,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 18.9531,
+            "pnl": -18.9531,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -18.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.9531,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -18.9531
+          },
+          {
+            "date": "2026-12-03",
+            "n_tickets": 30,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 31.4636,
+            "pnl": -31.4636,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -30.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 31.4636,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -31.4636
+          },
+          {
+            "date": "2026-12-04",
+            "n_tickets": 7,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 7.256,
+            "pnl": -7.256,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -7.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 7.256,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -7.256
+          },
+          {
+            "date": "2026-12-06",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.9726,
+            "pnl": -0.9726,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.9726,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.9726
+          },
+          {
+            "date": "2026-12-07",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.999,
+            "pnl": -0.999,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.999,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.999
+          },
+          {
+            "date": "2026-12-08",
+            "n_tickets": 16,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 21.6837,
+            "pnl": -21.6837,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -16.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 21.6837,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -21.6837
+          },
+          {
+            "date": "2026-12-09",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 1.0476,
+            "pnl": -1.0476,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 1.0476,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -1.0476
+          },
+          {
+            "date": "2026-12-10",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 10.9871,
+            "pnl": -10.9871,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 10.9871,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -10.9871
+          },
+          {
+            "date": "2026-12-11",
+            "n_tickets": 18,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 18.7781,
+            "pnl": -18.7781,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -18.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.7781,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -18.7781
+          },
+          {
+            "date": "2026-12-12",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 6.122599999999999,
+            "pnl": -6.1226,
+            "roi": -1.0000000000000002,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 6.122599999999999,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -6.1226
+          },
+          {
+            "date": "2026-12-14",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.3446,
+            "pnl": -2.3446,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 2.3446,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -2.3446
+          },
+          {
+            "date": "2026-12-15",
+            "n_tickets": 5,
+            "n_wins": 3,
+            "any_win": 1,
+            "stake": 9.817,
+            "pnl": 58.5011,
+            "roi": 5.959162676988897,
+            "return_ew": 5.618317813430578,
+            "equal_stake_pnl": 28.091589067152892,
+            "log_growth": 0.44585935121538395,
+            "orig_day_stake": 9.817,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": 58.5011
+          },
+          {
+            "date": "2026-12-16",
+            "n_tickets": 21,
+            "n_wins": 1,
+            "any_win": 1,
+            "stake": 81.5041,
+            "pnl": -74.8441,
+            "roi": -0.9182863193385363,
+            "return_ew": -0.8730565355870562,
+            "equal_stake_pnl": -18.33418724732818,
+            "log_growth": -0.0913542338016037,
+            "orig_day_stake": 81.5041,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -74.8441
+          },
+          {
+            "date": "2026-12-17",
+            "n_tickets": 20,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 62.3834,
+            "pnl": -62.3834,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -20.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 62.3834,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -62.3834
+          },
+          {
+            "date": "2026-12-18",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.8461,
+            "pnl": -14.8461,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.8461,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -14.8461
+          },
+          {
+            "date": "2026-12-19",
+            "n_tickets": 3,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 12.4891,
+            "pnl": -12.4891,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -3.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 12.4891,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -12.4891
+          },
+          {
+            "date": "2026-12-20",
+            "n_tickets": 4,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 17.983,
+            "pnl": -17.983,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -4.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 17.983,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -17.983
+          },
+          {
+            "date": "2026-12-21",
+            "n_tickets": 31,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 47.7,
+            "pnl": -47.7,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -31.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 47.7,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -47.7
+          },
+          {
+            "date": "2026-12-22",
+            "n_tickets": 10,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.1781,
+            "pnl": -14.1781,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -10.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.1781,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -14.1781
+          },
+          {
+            "date": "2026-12-23",
+            "n_tickets": 27,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 35.8135,
+            "pnl": -35.8135,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -27.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 35.8135,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -35.8135
+          },
+          {
+            "date": "2026-12-25",
+            "n_tickets": 27,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 110.9811,
+            "pnl": -110.9811,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -27.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 110.9811,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -110.9811
+          },
+          {
+            "date": "2026-12-26",
+            "n_tickets": 35,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 188.6565,
+            "pnl": -188.6565,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -35.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 188.6565,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -188.6565
+          }
+        ],
+        "cap_0.5": [
+          {
+            "date": "2026-12-01",
+            "n_tickets": 6,
+            "n_wins": 1,
+            "any_win": 1,
+            "stake": 6.1659,
+            "pnl": -4.2759,
+            "roi": -0.6934754050503577,
+            "return_ew": -0.6905089408528199,
+            "equal_stake_pnl": -4.143053645116919,
+            "log_growth": -0.07155066924150584,
+            "orig_day_stake": 6.1659,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -4.2759
+          },
+          {
+            "date": "2026-12-02",
+            "n_tickets": 15,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 15.7761,
+            "pnl": -15.7761,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -15.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.9531,
+            "equal_budget_scale": 1.2013805693422328,
+            "equal_budget_pnl": -18.9531
+          },
+          {
+            "date": "2026-12-03",
+            "n_tickets": 30,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 31.4636,
+            "pnl": -31.4636,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -30.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 31.4636,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -31.4636
+          },
+          {
+            "date": "2026-12-04",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 1.0543,
+            "pnl": -1.0543,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 7.256,
+            "equal_budget_scale": 6.882291567864934,
+            "equal_budget_pnl": -7.256
+          },
+          {
+            "date": "2026-12-06",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.9726,
+            "pnl": -0.9726,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.9726,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.9726
+          },
+          {
+            "date": "2026-12-07",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.999,
+            "pnl": -0.999,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.999,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.999
+          },
+          {
+            "date": "2026-12-08",
+            "n_tickets": 9,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.4099,
+            "pnl": -14.4099,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -9.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 21.6837,
+            "equal_budget_scale": 1.5047779651489601,
+            "equal_budget_pnl": -21.6837
+          },
+          {
+            "date": "2026-12-09",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 1.0476,
+            "pnl": -1.0476,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 1.0476,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -1.0476
+          },
+          {
+            "date": "2026-12-10",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 10.9871,
+            "pnl": -10.9871,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 10.9871,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -10.9871
+          },
+          {
+            "date": "2026-12-11",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.0791,
+            "pnl": -2.0791,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.7781,
+            "equal_budget_scale": 9.031840700303015,
+            "equal_budget_pnl": -18.7781
+          },
+          {
+            "date": "2026-12-12",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.0614,
+            "pnl": -2.0614,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 6.122599999999999,
+            "equal_budget_scale": 2.9701173959445035,
+            "equal_budget_pnl": -6.122599999999999
+          },
+          {
+            "date": "2026-12-14",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.3446,
+            "pnl": -2.3446,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 2.3446,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -2.3446
+          },
+          {
+            "date": "2026-12-15",
+            "n_tickets": 4,
+            "n_wins": 3,
+            "any_win": 1,
+            "stake": 8.8181,
+            "pnl": 59.5,
+            "roi": 6.747485285945952,
+            "return_ew": 7.272897266788223,
+            "equal_stake_pnl": 29.091589067152892,
+            "log_growth": 0.5465535480810635,
+            "orig_day_stake": 9.817,
+            "equal_budget_scale": 1.1132783706240574,
+            "equal_budget_pnl": 66.24006305213142
+          },
+          {
+            "date": "2026-12-16",
+            "n_tickets": 18,
+            "n_wins": 1,
+            "any_win": 1,
+            "stake": 71.5279,
+            "pnl": -64.8679,
+            "roi": -0.9068894794898215,
+            "return_ew": -0.8518992915182324,
+            "equal_stake_pnl": -15.334187247328183,
+            "log_growth": -0.08903880809636272,
+            "orig_day_stake": 81.5041,
+            "equal_budget_scale": 1.1394728490561024,
+            "equal_budget_pnl": -73.91521082528635
+          },
+          {
+            "date": "2026-12-17",
+            "n_tickets": 15,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 57.4977,
+            "pnl": -57.4977,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -15.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 62.3834,
+            "equal_budget_scale": 1.0849720945359553,
+            "equal_budget_pnl": -62.3834
+          },
+          {
+            "date": "2026-12-18",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.8461,
+            "pnl": -14.8461,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.8461,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -14.8461
+          },
+          {
+            "date": "2026-12-19",
+            "n_tickets": 3,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 12.4891,
+            "pnl": -12.4891,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -3.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 12.4891,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -12.4891
+          },
+          {
+            "date": "2026-12-20",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 7.765700000000001,
+            "pnl": -7.765700000000001,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 17.983,
+            "equal_budget_scale": 2.315695944988861,
+            "equal_budget_pnl": -17.983
+          },
+          {
+            "date": "2026-12-21",
+            "n_tickets": 31,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 47.7,
+            "pnl": -47.7,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -31.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 47.7,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -47.7
+          },
+          {
+            "date": "2026-12-22",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 7.4956,
+            "pnl": -7.4956,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.1781,
+            "equal_budget_scale": 1.8915230268424144,
+            "equal_budget_pnl": -14.1781
+          },
+          {
+            "date": "2026-12-23",
+            "n_tickets": 26,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 34.8624,
+            "pnl": -34.8624,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -26.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 35.8135,
+            "equal_budget_scale": 1.0272815411446141,
+            "equal_budget_pnl": -35.8135
+          },
+          {
+            "date": "2026-12-25",
+            "n_tickets": 15,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 92.5772,
+            "pnl": -92.5772,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -15.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 110.9811,
+            "equal_budget_scale": 1.1987951677086799,
+            "equal_budget_pnl": -110.98110000000001
+          },
+          {
+            "date": "2026-12-26",
+            "n_tickets": 17,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 99.4683,
+            "pnl": -99.4683,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -17.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 188.6565,
+            "equal_budget_scale": 1.8966494853134113,
+            "equal_budget_pnl": -188.6565
+          }
+        ],
+        "cap_0.33": [
+          {
+            "date": "2026-12-01",
+            "n_tickets": 6,
+            "n_wins": 1,
+            "any_win": 1,
+            "stake": 6.1659,
+            "pnl": -4.2759,
+            "roi": -0.6934754050503577,
+            "return_ew": -0.6905089408528199,
+            "equal_stake_pnl": -4.143053645116919,
+            "log_growth": -0.07155066924150584,
+            "orig_day_stake": 6.1659,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -4.2759
+          },
+          {
+            "date": "2026-12-02",
+            "n_tickets": 14,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.7178,
+            "pnl": -14.7178,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -14.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.9531,
+            "equal_budget_scale": 1.2877671934664148,
+            "equal_budget_pnl": -18.9531
+          },
+          {
+            "date": "2026-12-03",
+            "n_tickets": 25,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 26.2866,
+            "pnl": -26.2866,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -25.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 31.4636,
+            "equal_budget_scale": 1.1969444507848106,
+            "equal_budget_pnl": -31.463600000000003
+          },
+          {
+            "date": "2026-12-04",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 1.0543,
+            "pnl": -1.0543,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 7.256,
+            "equal_budget_scale": 6.882291567864934,
+            "equal_budget_pnl": -7.256
+          },
+          {
+            "date": "2026-12-06",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.9726,
+            "pnl": -0.9726,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.9726,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.9726
+          },
+          {
+            "date": "2026-12-07",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 0.999,
+            "pnl": -0.999,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 0.999,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -0.999
+          },
+          {
+            "date": "2026-12-08",
+            "n_tickets": 4,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 6.6381000000000006,
+            "pnl": -6.6381000000000006,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -4.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 21.6837,
+            "equal_budget_scale": 3.2665521760744793,
+            "equal_budget_pnl": -21.6837
+          },
+          {
+            "date": "2026-12-09",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 1.0476,
+            "pnl": -1.0476,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 1.0476,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -1.0476
+          },
+          {
+            "date": "2026-12-10",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 10.9871,
+            "pnl": -10.9871,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 10.9871,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -10.9871
+          },
+          {
+            "date": "2026-12-11",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.0791,
+            "pnl": -2.0791,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 18.7781,
+            "equal_budget_scale": 9.031840700303015,
+            "equal_budget_pnl": -18.7781
+          },
+          {
+            "date": "2026-12-12",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.0614,
+            "pnl": -2.0614,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 6.122599999999999,
+            "equal_budget_scale": 2.9701173959445035,
+            "equal_budget_pnl": -6.122599999999999
+          },
+          {
+            "date": "2026-12-14",
+            "n_tickets": 1,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 2.3446,
+            "pnl": -2.3446,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -1.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 2.3446,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -2.3446
+          },
+          {
+            "date": "2026-12-15",
+            "n_tickets": 3,
+            "n_wins": 2,
+            "any_win": 1,
+            "stake": 4.1339,
+            "pnl": 27.703699999999998,
+            "roi": 6.7015892982413705,
+            "return_ew": 7.434533218646911,
+            "equal_stake_pnl": 22.303599655940733,
+            "log_growth": 0.555867814113684,
+            "orig_day_stake": 9.817,
+            "equal_budget_scale": 2.374755073901159,
+            "equal_budget_pnl": 65.78950214083554
+          },
+          {
+            "date": "2026-12-16",
+            "n_tickets": 7,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 29.374200000000002,
+            "pnl": -29.374200000000002,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -7.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 81.5041,
+            "equal_budget_scale": 2.7746832254155005,
+            "equal_budget_pnl": -81.5041
+          },
+          {
+            "date": "2026-12-17",
+            "n_tickets": 5,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 13.764000000000001,
+            "pnl": -13.764000000000001,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -5.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 62.3834,
+            "equal_budget_scale": 4.532359779133972,
+            "equal_budget_pnl": -62.383399999999995
+          },
+          {
+            "date": "2026-12-18",
+            "n_tickets": 6,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 14.8461,
+            "pnl": -14.8461,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -6.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.8461,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -14.8461
+          },
+          {
+            "date": "2026-12-19",
+            "n_tickets": 3,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 12.4891,
+            "pnl": -12.4891,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -3.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 12.4891,
+            "equal_budget_scale": 1.0,
+            "equal_budget_pnl": -12.4891
+          },
+          {
+            "date": "2026-12-20",
+            "n_tickets": 2,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 7.765700000000001,
+            "pnl": -7.765700000000001,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -2.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 17.983,
+            "equal_budget_scale": 2.315695944988861,
+            "equal_budget_pnl": -17.983
+          },
+          {
+            "date": "2026-12-21",
+            "n_tickets": 26,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 38.3093,
+            "pnl": -38.3093,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -26.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 47.7,
+            "equal_budget_scale": 1.245128467500059,
+            "equal_budget_pnl": -47.70000000000001
+          },
+          {
+            "date": "2026-12-22",
+            "n_tickets": 4,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 5.5068,
+            "pnl": -5.5068,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -4.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 14.1781,
+            "equal_budget_scale": 2.5746531560979156,
+            "equal_budget_pnl": -14.178100000000002
+          },
+          {
+            "date": "2026-12-23",
+            "n_tickets": 8,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 11.6317,
+            "pnl": -11.6317,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -8.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 35.8135,
+            "equal_budget_scale": 3.078956644342615,
+            "equal_budget_pnl": -35.8135
+          },
+          {
+            "date": "2026-12-25",
+            "n_tickets": 5,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 6.2558,
+            "pnl": -6.2558,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -5.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 110.9811,
+            "equal_budget_scale": 17.740512804117778,
+            "equal_budget_pnl": -110.98109999999998
+          },
+          {
+            "date": "2026-12-26",
+            "n_tickets": 4,
+            "n_wins": 0,
+            "any_win": 0,
+            "stake": 19.8947,
+            "pnl": -19.8947,
+            "roi": -1.0,
+            "return_ew": -1.0,
+            "equal_stake_pnl": -4.0,
+            "log_growth": -0.10536051565782628,
+            "orig_day_stake": 188.6565,
+            "equal_budget_scale": 9.4827516876354,
+            "equal_budget_pnl": -188.6565
+          }
+        ]
+      }
+    },
+    "retry_dedup_sensitivity": {
+      "tickets_dropped_as_near_copy_retry_clusters": 8,
+      "rules_scoring": {
+        "as_played": {
+          "n_dates": 23,
+          "n_tickets": 292,
+          "mean_tickets_per_day": 12.695652173913043,
+          "total_stake_dollars": 683.855,
+          "total_pnl_dollars": -606.9868999999999,
+          "roi": -0.8875959084893725,
+          "win_tickets": 5,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.13043478260869565,
+          "daily_pnl_mean_dollars": -26.39073478260869,
+          "daily_pnl_var_dollars": 1745.368552466917,
+          "daily_pnl_std_dollars": 41.77760826647352,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -11.060245731534444,
+          "daily_equal_stake_pnl_var": 180.31258509454074,
+          "daily_return_ew_mean": -0.6932716375221434,
+          "daily_return_ew_var": 1.8977335184731692,
+          "E_log_wealth_mean_daily": -0.07931547239061963,
+          "E_log_wealth_total": -1.8242558649842515,
+          "final_wealth_multiple_from_1": 0.161337656471085,
+          "equal_budget_daily_pnl_mean_dollars": -26.39073478260869,
+          "equal_budget_daily_pnl_var_dollars": 1745.368552466917,
+          "equal_budget_total_pnl_dollars": -606.9868999999999,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.5": {
+          "n_dates": 23,
+          "n_tickets": 214,
+          "mean_tickets_per_day": 9.304347826086957,
+          "total_stake_dollars": 524.7522,
+          "total_pnl_dollars": -447.88410000000005,
+          "roi": -0.8535154307118675,
+          "win_tickets": 5,
+          "win_dates": 3,
+          "p_at_least_one_win_per_day": 0.13043478260869565,
+          "daily_pnl_mean_dollars": -19.473221739130437,
+          "daily_pnl_var_dollars": 1039.0891375099607,
+          "daily_pnl_std_dollars": 32.23490557625322,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -7.668941383708357,
+          "daily_equal_stake_pnl_var": 151.90597825996232,
+          "daily_return_ew_mean": -0.6204135202427317,
+          "daily_return_ew_var": 2.965662369238318,
+          "E_log_wealth_mean_daily": -0.0748367931484057,
+          "E_log_wealth_total": -1.721246242413331,
+          "final_wealth_multiple_from_1": 0.17884312708104794,
+          "equal_budget_daily_pnl_mean_dollars": -26.013871642311084,
+          "equal_budget_daily_pnl_var_dollars": 1803.614994420283,
+          "equal_budget_total_pnl_dollars": -598.3190477731549,
+          "log_wealth_fraction": 0.1
+        },
+        "cap_0.33": {
+          "n_dates": 23,
+          "n_tickets": 137,
+          "mean_tickets_per_day": 5.956521739130435,
+          "total_stake_dollars": 239.3254,
+          "total_pnl_dollars": -205.59779999999998,
+          "roi": -0.8590722088002359,
+          "win_tickets": 3,
+          "win_dates": 2,
+          "p_at_least_one_win_per_day": 0.08695652173913043,
+          "daily_pnl_mean_dollars": -8.939034782608696,
+          "daily_pnl_var_dollars": 163.43972213328064,
+          "daily_pnl_std_dollars": 12.784354584150138,
+          "daily_equal_stake_pnl_mean_dollars_per_1usd_ticket": -4.775628434312009,
+          "daily_equal_stake_pnl_var": 81.63922870176279,
+          "daily_return_ew_mean": -0.6198250314002569,
+          "daily_return_ew_var": 3.08694891713202,
+          "E_log_wealth_mean_daily": -0.07514146451922496,
+          "E_log_wealth_total": -1.728253683942174,
+          "final_wealth_multiple_from_1": 0.17759427506425787,
+          "equal_budget_daily_pnl_mean_dollars": -26.36341295039845,
+          "equal_budget_daily_pnl_var_dollars": 1835.3826307442976,
+          "equal_budget_total_pnl_dollars": -606.3584978591643,
+          "log_wealth_fraction": 0.1
+        }
+      },
+      "chosen_rule": "as_played",
+      "note": "sensitivity collapsing same-wave near-copy retry clusters (keep earliest)"
+    }
+  },
+  "ticket_forward_model": {
+    "status": "OK",
+    "features": {
+      "NV_R1": "prior_overlap (causal mean Jaccard with earlier same-day tickets)",
+      "NV_R2": "same_game_share (fraction of ticket legs in modal game key)"
+    },
+    "n": 500,
+    "n_sel": 228,
+    "n_test": 272,
+    "sel_dates": [
+      "2026-09-23",
+      "2026-11-30"
+    ],
+    "test_dates": [
+      "2026-12-01",
+      "2026-12-26"
+    ],
+    "sel_wins": 6,
+    "test_wins": 5,
+    "coef": {
+      "intercept": -0.8446393619069483,
+      "logit_p_imp": 0.8946245384853944,
+      "z_prior_overlap": -0.15944576428984603,
+      "z_same_game_share": 0.06724839434032297
+    },
+    "brier_model": 0.018095376196542615,
+    "brier_base_archived_combo": 0.021240550882753804,
+    "delta_brier_model_minus_base": -0.003145174686211189,
+    "delta_brier_ci95_date": [
+      -0.006908330412283274,
+      0.0001945107458330119
+    ],
+    "p_brier_improvement_one_sided": 0.032322559146951015,
+    "logloss_model": 0.06900327338754395,
+    "logloss_base": 0.07833461734941123,
+    "delta_logloss_model_minus_base": -0.009331343961867286,
+    "delta_logloss_ci95_date": [
+      -0.020238378561981917,
+      0.004445327447876237
+    ],
+    "p_logloss_improvement_one_sided": 0.0716427857380873,
+    "candidate_taker_roi_archived_combo_allin": {
+      "n_bets": 0,
+      "stake_dollars": 0.0,
+      "pnl_dollars": 0.0,
+      "roi_realized_net": null
+    },
+    "note": "Baseline is archived combo all-in implied probability (stake/potential payout, fee-inclusive); not B1_market_close and not Kalshi mid (combo tickers absent from quote_time_log; no nth-root synthesis)."
+  },
+  "historical_leg_discovery_F1F2": {
+    "coverage": {
+      "price_source": "consensus_main (real-vig; translated_main_fair excluded/banned)",
+      "translated_main_fair_rows_excluded_banned": 631421,
+      "rows_after_drop_and_excl_nov2829": 142250,
+      "seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "sports": [
+        "NBA"
+      ],
+      "features": {
+        "NV1": "f_three_in_four (schedule/fatigue/physicality; 0/1), oriented by side sign (+1 YES, -1 NO)",
+        "NV2": "f_prior_over (prior-season over rate / opportunity-quality-luck proxy), oriented by side sign (+1 YES, -1 NO)"
+      },
+      "orientation_note": "consensus_main contains both YES and NO rows per market; the stored f_* features are side-invariant within market. Multiplying by side_sign makes the directional association with the side-relative hit testable (otherwise covariance is identically zero by paired construction).",
+      "nov2829_excluded": true
+    },
+    "folds": {
+      "F1": {
+        "train_seasons": [
+          "2023-24"
+        ],
+        "test_season": "2024-25",
+        "n_train": 45474,
+        "n_test": 49878,
+        "train_date_min": "2023-11-02",
+        "train_date_max": "2024-04-14",
+        "test_date_min": "2024-10-22",
+        "test_date_max": "2025-04-13",
+        "gid_overlap": 0,
+        "train_wins": 22737,
+        "test_wins": 24939,
+        "models": {
+          "NV1_fatigue_tif": {
+            "coef": [
+              -1.0768487614879227e-09,
+              1.1334521742798724,
+              -0.04296105171109084
+            ],
+            "feature_stats": {
+              "z1_raw": [
+                0.0,
+                0.5100533083147358
+              ]
+            },
+            "brier_model": 0.2446855337236715,
+            "brier_base_B1_fair": 0.24477430543257536,
+            "delta_brier_model_minus_base": -8.877170890386754e-05,
+            "delta_brier_ci95_gid": [
+              -0.0002630023124015114,
+              8.00955544705449e-05
+            ],
+            "delta_brier_ci95_date": [
+              -0.0002651291021902159,
+              9.123411510309714e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.15384615384615385,
+            "p_brier_improvement_one_sided_date": 0.14885114885114886,
+            "logloss_model": 0.6822622915435349,
+            "logloss_base_B1_fair": 0.6824666812540303,
+            "delta_logloss_model_minus_base": -0.00020438971049541177,
+            "delta_logloss_ci95_gid": [
+              -0.0005639435599999353,
+              0.0001523964811953059
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0005769163226352941,
+              0.00017466311257483927
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.13186813186813187,
+            "p_logloss_improvement_one_sided_date": 0.1258741258741259,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          },
+          "NV2_prior_over": {
+            "coef": [
+              -1.1013149808946093e-09,
+              1.1613360739103717,
+              -0.06880159552590276
+            ],
+            "feature_stats": {
+              "z2_raw": [
+                0.0,
+                0.48380187421005905
+              ]
+            },
+            "brier_model": 0.24457037670543574,
+            "brier_base_B1_fair": 0.24477430543257536,
+            "delta_brier_model_minus_base": -0.0002039287271396184,
+            "delta_brier_ci95_gid": [
+              -0.000440427838708722,
+              3.760718613211937e-05
+            ],
+            "delta_brier_ci95_date": [
+              -0.00044440844583646706,
+              5.079990619513972e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.06293706293706294,
+            "p_brier_improvement_one_sided_date": 0.054945054945054944,
+            "logloss_model": 0.6820320498337485,
+            "logloss_base_B1_fair": 0.6824666812540303,
+            "delta_logloss_model_minus_base": -0.0004346314202817725,
+            "delta_logloss_ci95_gid": [
+              -0.0009300791433007055,
+              7.100880586071238e-05
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0009365392697964389,
+              9.113541369249956e-05
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.053946053946053944,
+            "p_logloss_improvement_one_sided_date": 0.05094905094905095,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          },
+          "BOTH_NV1_NV2": {
+            "coef": [
+              -1.0977061363241493e-09,
+              1.157730290224064,
+              -0.01352607863683067,
+              -0.06239873534408155
+            ],
+            "feature_stats": {
+              "z1_raw": [
+                0.0,
+                0.5100533083147358
+              ],
+              "z2_raw": [
+                0.0,
+                0.48380187421005905
+              ]
+            },
+            "brier_model": 0.2445762323556014,
+            "brier_base_B1_fair": 0.24477430543257536,
+            "delta_brier_model_minus_base": -0.0001980730769739758,
+            "delta_brier_ci95_gid": [
+              -0.0004458105057935161,
+              4.516354515240854e-05
+            ],
+            "delta_brier_ci95_date": [
+              -0.000453977332540102,
+              6.880240919258168e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.06893106893106893,
+            "p_brier_improvement_one_sided_date": 0.061938061938061936,
+            "logloss_model": 0.6820432976734793,
+            "logloss_base_B1_fair": 0.6824666812540303,
+            "delta_logloss_model_minus_base": -0.0004233835805510511,
+            "delta_logloss_ci95_gid": [
+              -0.0009258954671369823,
+              7.933188061844632e-05
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0009416675952624697,
+              0.00011742769596473288
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.058941058941058944,
+            "p_logloss_improvement_one_sided_date": 0.056943056943056944,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          }
+        }
+      },
+      "F2": {
+        "train_seasons": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test_season": "2025-26",
+        "n_train": 95352,
+        "n_test": 46898,
+        "train_date_min": "2023-11-02",
+        "train_date_max": "2025-04-13",
+        "test_date_min": "2025-10-21",
+        "test_date_max": "2026-04-12",
+        "gid_overlap": 0,
+        "train_wins": 47676,
+        "test_wins": 23449,
+        "models": {
+          "NV1_fatigue_tif": {
+            "coef": [
+              -6.89180681400763e-10,
+              1.1321757754847934,
+              -0.034366038376588776
+            ],
+            "feature_stats": {
+              "z1_raw": [
+                0.0,
+                0.507270089449696
+              ]
+            },
+            "brier_model": 0.24527224600280925,
+            "brier_base_B1_fair": 0.2454261306278526,
+            "delta_brier_model_minus_base": -0.00015388462504334344,
+            "delta_brier_ci95_gid": [
+              -0.0003311133094935788,
+              1.4621263554657613e-05
+            ],
+            "delta_brier_ci95_date": [
+              -0.00033747896760408415,
+              3.978245469096709e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.03696303696303696,
+            "p_brier_improvement_one_sided_date": 0.06293706293706294,
+            "logloss_model": 0.6835875769663303,
+            "logloss_base_B1_fair": 0.6838985744813123,
+            "delta_logloss_model_minus_base": -0.000310997514981981,
+            "delta_logloss_ci95_gid": [
+              -0.0006788992025978886,
+              4.408057768874496e-05
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0006955855778152924,
+              9.447286830565757e-05
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.03996003996003996,
+            "p_logloss_improvement_one_sided_date": 0.06493506493506493,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          },
+          "NV2_prior_over": {
+            "coef": [
+              -7.013070989180337e-10,
+              1.1520288537051488,
+              -0.059579339388655894
+            ],
+            "feature_stats": {
+              "z2_raw": [
+                0.0,
+                0.4830939034128542
+              ]
+            },
+            "brier_model": 0.24520724918068312,
+            "brier_base_B1_fair": 0.2454261306278526,
+            "delta_brier_model_minus_base": -0.00021888144716947222,
+            "delta_brier_ci95_gid": [
+              -0.0004508009517172354,
+              2.267433113359205e-06
+            ],
+            "delta_brier_ci95_date": [
+              -0.0004679661371434407,
+              3.830957221280773e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.027972027972027972,
+            "p_brier_improvement_one_sided_date": 0.04195804195804196,
+            "logloss_model": 0.6834522695913476,
+            "logloss_base_B1_fair": 0.6838985744813123,
+            "delta_logloss_model_minus_base": -0.000446304889964666,
+            "delta_logloss_ci95_gid": [
+              -0.0009235825326754931,
+              8.991368671089504e-06
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0009616484110803363,
+              6.716284605582908e-05
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.03296703296703297,
+            "p_logloss_improvement_one_sided_date": 0.04395604395604396,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          },
+          "BOTH_NV1_NV2": {
+            "coef": [
+              -6.9981841122883e-10,
+              1.1498714535473358,
+              -0.007688702574683962,
+              -0.055916465061007455
+            ],
+            "feature_stats": {
+              "z1_raw": [
+                0.0,
+                0.507270089449696
+              ],
+              "z2_raw": [
+                0.0,
+                0.4830939034128542
+              ]
+            },
+            "brier_model": 0.24519038965111212,
+            "brier_base_B1_fair": 0.2454261306278526,
+            "delta_brier_model_minus_base": -0.00023574097674047834,
+            "delta_brier_ci95_gid": [
+              -0.00047200038760362366,
+              -1.4732701000734555e-05
+            ],
+            "delta_brier_ci95_date": [
+              -0.000488363448332763,
+              2.19249587328943e-05
+            ],
+            "p_brier_improvement_one_sided_gid": 0.017982017982017984,
+            "p_brier_improvement_one_sided_date": 0.03496503496503497,
+            "logloss_model": 0.6834182165896503,
+            "logloss_base_B1_fair": 0.6838985744813123,
+            "delta_logloss_model_minus_base": -0.0004803578916620088,
+            "delta_logloss_ci95_gid": [
+              -0.0009613413409467085,
+              -2.4806242991034797e-05
+            ],
+            "delta_logloss_ci95_date": [
+              -0.0010049287386064837,
+              4.646908901119668e-05
+            ],
+            "p_logloss_improvement_one_sided_gid": 0.016983016983016984,
+            "p_logloss_improvement_one_sided_date": 0.03896103896103896,
+            "descriptive_taker_roi_at_consensus_ask": {
+              "n_bets": 0,
+              "roi": null,
+              "note": "consensus_main ask proxy, not real Kalshi ask; descriptive only, not EDGE-claimable"
+            }
+          }
+        }
+      }
+    },
+    "formal_cells": [
+      {
+        "cell": "F1_NV1_fatigue_tif_brier_vs_B1",
+        "p": 0.15384615384615385,
+        "effect": -8.877170890386754e-05,
+        "metric": "delta_brier(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.0002630023124015114,
+          8.00955544705449e-05
+        ],
+        "clustered_ci_date": [
+          -0.0002651291021902159,
+          9.123411510309714e-05
+        ],
+        "q_bh": 0.225974025974026,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F1_NV1_fatigue_tif_logloss_vs_B1",
+        "p": 0.13186813186813187,
+        "effect": -0.00020438971049541177,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.0005639435599999353,
+          0.0001523964811953059
+        ],
+        "clustered_ci_date": [
+          -0.0005769163226352941,
+          0.00017466311257483927
+        ],
+        "q_bh": 0.225974025974026,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F1_NV2_prior_over_brier_vs_B1",
+        "p": 0.06293706293706294,
+        "effect": -0.0002039287271396184,
+        "metric": "delta_brier(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.000440427838708722,
+          3.760718613211937e-05
+        ],
+        "clustered_ci_date": [
+          -0.00044440844583646706,
+          5.079990619513972e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F1_NV2_prior_over_logloss_vs_B1",
+        "p": 0.053946053946053944,
+        "effect": -0.0004346314202817725,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.0009300791433007055,
+          7.100880586071238e-05
+        ],
+        "clustered_ci_date": [
+          -0.0009365392697964389,
+          9.113541369249956e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F1_BOTH_NV1_NV2_brier_vs_B1",
+        "p": 0.06893106893106893,
+        "effect": -0.0001980730769739758,
+        "metric": "delta_brier(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.0004458105057935161,
+          4.516354515240854e-05
+        ],
+        "clustered_ci_date": [
+          -0.000453977332540102,
+          6.880240919258168e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F1_BOTH_NV1_NV2_logloss_vs_B1",
+        "p": 0.058941058941058944,
+        "effect": -0.0004233835805510511,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F1",
+        "clustered_ci_gid": [
+          -0.0009258954671369823,
+          7.933188061844632e-05
+        ],
+        "clustered_ci_date": [
+          -0.0009416675952624697,
+          0.00011742769596473288
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F2_NV1_fatigue_tif_brier_vs_B1",
+        "p": 0.06293706293706294,
+        "effect": -0.00015388462504334344,
+        "metric": "delta_brier(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.0003311133094935788,
+          1.4621263554657613e-05
+        ],
+        "clustered_ci_date": [
+          -0.00033747896760408415,
+          3.978245469096709e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F2_NV1_fatigue_tif_logloss_vs_B1",
+        "p": 0.06493506493506493,
+        "effect": -0.000310997514981981,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.0006788992025978886,
+          4.408057768874496e-05
+        ],
+        "clustered_ci_date": [
+          -0.0006955855778152924,
+          9.447286830565757e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F2_NV2_prior_over_brier_vs_B1",
+        "p": 0.04195804195804196,
+        "effect": -0.00021888144716947222,
+        "metric": "delta_brier(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.0004508009517172354,
+          2.267433113359205e-06
+        ],
+        "clustered_ci_date": [
+          -0.0004679661371434407,
+          3.830957221280773e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F2_NV2_prior_over_logloss_vs_B1",
+        "p": 0.04395604395604396,
+        "effect": -0.000446304889964666,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.0009235825326754931,
+          8.991368671089504e-06
+        ],
+        "clustered_ci_date": [
+          -0.0009616484110803363,
+          6.716284605582908e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F2_BOTH_NV1_NV2_brier_vs_B1",
+        "p": 0.03496503496503497,
+        "effect": -0.00023574097674047834,
+        "metric": "delta_brier(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.00047200038760362366,
+          -1.4732701000734555e-05
+        ],
+        "clustered_ci_date": [
+          -0.000488363448332763,
+          2.19249587328943e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 0.9090909090909092
+      },
+      {
+        "cell": "F2_BOTH_NV1_NV2_logloss_vs_B1",
+        "p": 0.03896103896103896,
+        "effect": -0.0004803578916620088,
+        "metric": "delta_logloss(model-base)",
+        "fold": "F2",
+        "clustered_ci_gid": [
+          -0.0009613413409467085,
+          -2.4806242991034797e-05
+        ],
+        "clustered_ci_date": [
+          -0.0010049287386064837,
+          4.646908901119668e-05
+        ],
+        "q_bh": 0.14840291331460942,
+        "q_holm": 0.974025974025974
+      }
+    ]
+  },
+  "F3_leg_discovery": {
+    "coverage": {
+      "quote_time_log_rows_pregame_valid_joined_results": 61892,
+      "tickers": 30946,
+      "et_dates": 20,
+      "dmin": "2026-12-03 00:00:00",
+      "dmax": "2026-12-25 00:00:00",
+      "coverage_gate_15_et_dates": true,
+      "rows_after_spread_le_0.06_and_features_nonnull": 52331,
+      "et_dates_after_filters": 20,
+      "dates": [
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-25"
+      ],
+      "price_source": "real Kalshi ask/mid (quote_time_log), spread<=0.06, DNP/unsettled excluded; translated_main_fair used=0",
+      "translated_main_fair_rows_used": 0
+    },
+    "models": {
+      "NV3_spread": {
+        "description": "ask - bid, real Kalshi pregame spread (market microstructure)",
+        "coef": [
+          -0.0014801553840946338,
+          1.0210320357260183,
+          -0.003817415109498262
+        ],
+        "feature_stats": {
+          "spread": [
+            0.019616904190771837,
+            0.010916384271719632
+          ]
+        },
+        "n_sel": 28348,
+        "n_test": 23983,
+        "sel_wins": 14177,
+        "test_wins": 11991,
+        "brier_model": 0.12851558375437824,
+        "brier_base_mid": 0.12855032314556145,
+        "delta_brier_model_minus_mid": -3.4739391183202795e-05,
+        "delta_brier_ci95_gid": [
+          -0.00010058727540238314,
+          3.4292722601025304e-05
+        ],
+        "delta_brier_ci95_date": [
+          -7.95012538450757e-05,
+          1.5178698274348202e-05
+        ],
+        "p_brier_improvement_one_sided_gid": 0.15584415584415584,
+        "p_brier_improvement_one_sided_date": 0.09490509490509491,
+        "logloss_model": 0.4135432210197537,
+        "logloss_base_mid": 0.4136363849194037,
+        "delta_logloss_model_minus_mid": -9.316389964997285e-05,
+        "delta_logloss_ci95_gid": [
+          -0.000373146935736489,
+          0.0002072895870693004
+        ],
+        "delta_logloss_ci95_date": [
+          -0.0002712349876506196,
+          0.00010801769738721066
+        ],
+        "p_logloss_improvement_one_sided_gid": 0.26873126873126874,
+        "p_logloss_improvement_one_sided_date": 0.1848151848151848,
+        "taker_roi_at_real_ask": {
+          "n_bets": 0,
+          "roi": null,
+          "roi_ci95_gid": [
+            null,
+            null
+          ],
+          "p_roi_le0_gid": null,
+          "roi_ci95_date": [
+            null,
+            null
+          ],
+          "p_roi_le0_date": null,
+          "note": "flat $1 stake, exact ceil fee, spread<=0.06, p_model > ask + 1-contract fee"
+        }
+      },
+      "NV4_model_age": {
+        "description": "served model age in minutes (model staleness)",
+        "coef": [
+          -0.0008833516671913121,
+          1.0210288604146525,
+          0.00033555200220274187
+        ],
+        "feature_stats": {
+          "model_age_min": [
+            173.6150945392973,
+            380.77696312658003
+          ]
+        },
+        "n_sel": 28348,
+        "n_test": 23983,
+        "sel_wins": 14177,
+        "test_wins": 11991,
+        "brier_model": 0.12851374905047458,
+        "brier_base_mid": 0.12855032314556145,
+        "delta_brier_model_minus_mid": -3.657409508686649e-05,
+        "delta_brier_ci95_gid": [
+          -0.0001028009055283303,
+          3.14853436223431e-05
+        ],
+        "delta_brier_ci95_date": [
+          -8.065900386320147e-05,
+          1.2177056298037301e-05
+        ],
+        "p_brier_improvement_one_sided_gid": 0.14785214785214784,
+        "p_brier_improvement_one_sided_date": 0.07992007992007992,
+        "logloss_model": 0.4135367270022096,
+        "logloss_base_mid": 0.4136363849194037,
+        "delta_logloss_model_minus_mid": -9.965791719407369e-05,
+        "delta_logloss_ci95_gid": [
+          -0.00037941599763292817,
+          0.00019910683589989005
+        ],
+        "delta_logloss_ci95_date": [
+          -0.0002752707248467396,
+          9.894194345821754e-05
+        ],
+        "p_logloss_improvement_one_sided_gid": 0.25674325674325676,
+        "p_logloss_improvement_one_sided_date": 0.16083916083916083,
+        "taker_roi_at_real_ask": {
+          "n_bets": 0,
+          "roi": null,
+          "roi_ci95_gid": [
+            null,
+            null
+          ],
+          "p_roi_le0_gid": null,
+          "roi_ci95_date": [
+            null,
+            null
+          ],
+          "p_roi_le0_date": null,
+          "note": "flat $1 stake, exact ceil fee, spread<=0.06, p_model > ask + 1-contract fee"
+        }
+      },
+      "BOTH_NV3_NV4": {
+        "description": "spread + model_age_min",
+        "coef": [
+          -0.001495434617546249,
+          1.0210321149434136,
+          -0.0038383832742354203,
+          0.0004759488226759793
+        ],
+        "feature_stats": {
+          "spread": [
+            0.019616904190771837,
+            0.010916384271719632
+          ],
+          "model_age_min": [
+            173.6150945392973,
+            380.77696312658003
+          ]
+        },
+        "n_sel": 28348,
+        "n_test": 23983,
+        "sel_wins": 14177,
+        "test_wins": 11991,
+        "brier_model": 0.1285156139784269,
+        "brier_base_mid": 0.12855032314556145,
+        "delta_brier_model_minus_mid": -3.470916713455008e-05,
+        "delta_brier_ci95_gid": [
+          -0.00010056614477966791,
+          3.431542826292132e-05
+        ],
+        "delta_brier_ci95_date": [
+          -7.948836268300435e-05,
+          1.5231810323564768e-05
+        ],
+        "p_brier_improvement_one_sided_gid": 0.15584415584415584,
+        "p_brier_improvement_one_sided_date": 0.0979020979020979,
+        "logloss_model": 0.4135433334499186,
+        "logloss_base_mid": 0.4136363849194037,
+        "delta_logloss_model_minus_mid": -9.305146948507259e-05,
+        "delta_logloss_ci95_gid": [
+          -0.00037304179563224244,
+          0.000207473898562171
+        ],
+        "delta_logloss_ci95_date": [
+          -0.00027112249045656555,
+          0.00010824353512592839
+        ],
+        "p_logloss_improvement_one_sided_gid": 0.26973026973026976,
+        "p_logloss_improvement_one_sided_date": 0.1848151848151848,
+        "taker_roi_at_real_ask": {
+          "n_bets": 0,
+          "roi": null,
+          "roi_ci95_gid": [
+            null,
+            null
+          ],
+          "p_roi_le0_gid": null,
+          "roi_ci95_date": [
+            null,
+            null
+          ],
+          "p_roi_le0_date": null,
+          "note": "flat $1 stake, exact ceil fee, spread<=0.06, p_model > ask + 1-contract fee"
+        }
+      }
+    },
+    "formal_cells": [
+      {
+        "cell": "F3_NV3_spread_brier_vs_mid",
+        "p": 0.15584415584415584,
+        "effect": -3.4739391183202795e-05,
+        "metric": "delta_brier(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.00010058727540238314,
+          3.4292722601025304e-05
+        ],
+        "clustered_ci_date": [
+          -7.95012538450757e-05,
+          1.5178698274348202e-05
+        ],
+        "q_bh": 0.225974025974026,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F3_NV3_spread_logloss_vs_mid",
+        "p": 0.26873126873126874,
+        "effect": -9.316389964997285e-05,
+        "metric": "delta_logloss(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.000373146935736489,
+          0.0002072895870693004
+        ],
+        "clustered_ci_date": [
+          -0.0002712349876506196,
+          0.00010801769738721066
+        ],
+        "q_bh": 0.3400946879207749,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F3_NV4_model_age_brier_vs_mid",
+        "p": 0.14785214785214784,
+        "effect": -3.657409508686649e-05,
+        "metric": "delta_brier(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.0001028009055283303,
+          3.14853436223431e-05
+        ],
+        "clustered_ci_date": [
+          -8.065900386320147e-05,
+          1.2177056298037301e-05
+        ],
+        "q_bh": 0.225974025974026,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F3_NV4_model_age_logloss_vs_mid",
+        "p": 0.25674325674325676,
+        "effect": -9.965791719407369e-05,
+        "metric": "delta_logloss(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.00037941599763292817,
+          0.00019910683589989005
+        ],
+        "clustered_ci_date": [
+          -0.0002752707248467396,
+          9.894194345821754e-05
+        ],
+        "q_bh": 0.3400946879207749,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F3_BOTH_NV3_NV4_brier_vs_mid",
+        "p": 0.15584415584415584,
+        "effect": -3.470916713455008e-05,
+        "metric": "delta_brier(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.00010056614477966791,
+          3.431542826292132e-05
+        ],
+        "clustered_ci_date": [
+          -7.948836268300435e-05,
+          1.5231810323564768e-05
+        ],
+        "q_bh": 0.225974025974026,
+        "q_holm": 1.0
+      },
+      {
+        "cell": "F3_BOTH_NV3_NV4_logloss_vs_mid",
+        "p": 0.26973026973026976,
+        "effect": -9.305146948507259e-05,
+        "metric": "delta_logloss(model-mid)",
+        "fold": "F3",
+        "clustered_ci_gid": [
+          -0.00037304179563224244,
+          0.000207473898562171
+        ],
+        "clustered_ci_date": [
+          -0.00027112249045656555,
+          0.00010824353512592839
+        ],
+        "q_bh": 0.3400946879207749,
+        "q_holm": 1.0
+      }
+    ],
+    "status": "OK",
+    "split": {
+      "selection_dates": [
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12"
+      ],
+      "test_dates": [
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-25"
+      ]
+    }
+  },
+  "formal_cells": [
+    {
+      "cell": "TICKET_overlap_pair_perm_co_win",
+      "p": 0.4968503149685031,
+      "effect": 0.08333333333333333,
+      "metric": "mean_jaccard_co_win_pairs",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": null,
+      "q_bh": 0.5763463653634636,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_TICKET_model_brier_vs_archived_combo",
+      "p": 0.032322559146951015,
+      "effect": -0.003145174686211189,
+      "metric": "delta_brier(model-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        -0.006908330412283274,
+        0.0001945107458330119
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 0.8727090969676774
+    },
+    {
+      "cell": "F3_TICKET_model_logloss_vs_archived_combo",
+      "p": 0.0716427857380873,
+      "effect": -0.009331343961867286,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        -0.020238378561981917,
+        0.004445327447876237
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.5_any_win_improvement",
+      "p": 1.0,
+      "effect": 0.0,
+      "metric": "delta_P_any_win(cap-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.0,
+        0.0
+      ],
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.5_log_wealth_improvement",
+      "p": 0.12337532493501299,
+      "effect": 0.004478679242213936,
+      "metric": "delta_E_log_wealth_daily(cap-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.0,
+        0.013234696360968677
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.5_daily_pnl_var_reduction",
+      "p": 0.015396920615876825,
+      "effect": 0.5168565860134966,
+      "metric": "var_ratio(cap/base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.32115281586228117,
+        0.9765994306053879
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 0.4311137772445511
+    },
+    {
+      "cell": "TICKET_CAP_0.5_equal_budget_var_reduction",
+      "p": 0.7710457908418317,
+      "effect": 1.0264673779314477,
+      "metric": "equal_budget_var_ratio(cap/base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.988563928414393,
+        1.124236313795164
+      ],
+      "q_bh": 0.860012612862043,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.33_any_win_improvement",
+      "p": 1.0,
+      "effect": -0.043478260869565216,
+      "metric": "delta_P_any_win(cap-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        -0.13043478260869565,
+        0.0
+      ],
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.33_log_wealth_improvement",
+      "p": 0.352129574085183,
+      "effect": 0.004174007871394673,
+      "metric": "delta_E_log_wealth_daily(cap-base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        -0.0018269063290725115,
+        0.014348929943256532
+      ],
+      "q_bh": 0.4254899020195961,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "TICKET_CAP_0.33_daily_pnl_var_reduction",
+      "p": 0.0001999600079984003,
+      "effect": 0.07259078861997462,
+      "metric": "var_ratio(cap/base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.020882614956923416,
+        0.3180657967885205
+      ],
+      "q_bh": 0.005798840231953609,
+      "q_holm": 0.005798840231953609
+    },
+    {
+      "cell": "TICKET_CAP_0.33_equal_budget_var_reduction",
+      "p": 0.9578084383123375,
+      "effect": 1.0400225441928348,
+      "metric": "equal_budget_var_ratio(cap/base)",
+      "fold": "F3_TICKET",
+      "clustered_ci_gid": null,
+      "clustered_ci_date": [
+        0.9999999999999998,
+        1.1723764834957657
+      ],
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_NV1_fatigue_tif_brier_vs_B1",
+      "p": 0.15384615384615385,
+      "effect": -8.877170890386754e-05,
+      "metric": "delta_brier(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.0002630023124015114,
+        8.00955544705449e-05
+      ],
+      "clustered_ci_date": [
+        -0.0002651291021902159,
+        9.123411510309714e-05
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_NV1_fatigue_tif_logloss_vs_B1",
+      "p": 0.13186813186813187,
+      "effect": -0.00020438971049541177,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.0005639435599999353,
+        0.0001523964811953059
+      ],
+      "clustered_ci_date": [
+        -0.0005769163226352941,
+        0.00017466311257483927
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_NV2_prior_over_brier_vs_B1",
+      "p": 0.06293706293706294,
+      "effect": -0.0002039287271396184,
+      "metric": "delta_brier(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.000440427838708722,
+        3.760718613211937e-05
+      ],
+      "clustered_ci_date": [
+        -0.00044440844583646706,
+        5.079990619513972e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_NV2_prior_over_logloss_vs_B1",
+      "p": 0.053946053946053944,
+      "effect": -0.0004346314202817725,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.0009300791433007055,
+        7.100880586071238e-05
+      ],
+      "clustered_ci_date": [
+        -0.0009365392697964389,
+        9.113541369249956e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_BOTH_NV1_NV2_brier_vs_B1",
+      "p": 0.06893106893106893,
+      "effect": -0.0001980730769739758,
+      "metric": "delta_brier(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.0004458105057935161,
+        4.516354515240854e-05
+      ],
+      "clustered_ci_date": [
+        -0.000453977332540102,
+        6.880240919258168e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F1_BOTH_NV1_NV2_logloss_vs_B1",
+      "p": 0.058941058941058944,
+      "effect": -0.0004233835805510511,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F1",
+      "clustered_ci_gid": [
+        -0.0009258954671369823,
+        7.933188061844632e-05
+      ],
+      "clustered_ci_date": [
+        -0.0009416675952624697,
+        0.00011742769596473288
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F2_NV1_fatigue_tif_brier_vs_B1",
+      "p": 0.06293706293706294,
+      "effect": -0.00015388462504334344,
+      "metric": "delta_brier(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.0003311133094935788,
+        1.4621263554657613e-05
+      ],
+      "clustered_ci_date": [
+        -0.00033747896760408415,
+        3.978245469096709e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F2_NV1_fatigue_tif_logloss_vs_B1",
+      "p": 0.06493506493506493,
+      "effect": -0.000310997514981981,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.0006788992025978886,
+        4.408057768874496e-05
+      ],
+      "clustered_ci_date": [
+        -0.0006955855778152924,
+        9.447286830565757e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F2_NV2_prior_over_brier_vs_B1",
+      "p": 0.04195804195804196,
+      "effect": -0.00021888144716947222,
+      "metric": "delta_brier(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.0004508009517172354,
+        2.267433113359205e-06
+      ],
+      "clustered_ci_date": [
+        -0.0004679661371434407,
+        3.830957221280773e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F2_NV2_prior_over_logloss_vs_B1",
+      "p": 0.04395604395604396,
+      "effect": -0.000446304889964666,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.0009235825326754931,
+        8.991368671089504e-06
+      ],
+      "clustered_ci_date": [
+        -0.0009616484110803363,
+        6.716284605582908e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F2_BOTH_NV1_NV2_brier_vs_B1",
+      "p": 0.03496503496503497,
+      "effect": -0.00023574097674047834,
+      "metric": "delta_brier(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.00047200038760362366,
+        -1.4732701000734555e-05
+      ],
+      "clustered_ci_date": [
+        -0.000488363448332763,
+        2.19249587328943e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 0.9090909090909092
+    },
+    {
+      "cell": "F2_BOTH_NV1_NV2_logloss_vs_B1",
+      "p": 0.03896103896103896,
+      "effect": -0.0004803578916620088,
+      "metric": "delta_logloss(model-base)",
+      "fold": "F2",
+      "clustered_ci_gid": [
+        -0.0009613413409467085,
+        -2.4806242991034797e-05
+      ],
+      "clustered_ci_date": [
+        -0.0010049287386064837,
+        4.646908901119668e-05
+      ],
+      "q_bh": 0.14840291331460942,
+      "q_holm": 0.974025974025974
+    },
+    {
+      "cell": "F3_NV3_spread_brier_vs_mid",
+      "p": 0.15584415584415584,
+      "effect": -3.4739391183202795e-05,
+      "metric": "delta_brier(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.00010058727540238314,
+        3.4292722601025304e-05
+      ],
+      "clustered_ci_date": [
+        -7.95012538450757e-05,
+        1.5178698274348202e-05
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_NV3_spread_logloss_vs_mid",
+      "p": 0.26873126873126874,
+      "effect": -9.316389964997285e-05,
+      "metric": "delta_logloss(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.000373146935736489,
+        0.0002072895870693004
+      ],
+      "clustered_ci_date": [
+        -0.0002712349876506196,
+        0.00010801769738721066
+      ],
+      "q_bh": 0.3400946879207749,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_NV4_model_age_brier_vs_mid",
+      "p": 0.14785214785214784,
+      "effect": -3.657409508686649e-05,
+      "metric": "delta_brier(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.0001028009055283303,
+        3.14853436223431e-05
+      ],
+      "clustered_ci_date": [
+        -8.065900386320147e-05,
+        1.2177056298037301e-05
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_NV4_model_age_logloss_vs_mid",
+      "p": 0.25674325674325676,
+      "effect": -9.965791719407369e-05,
+      "metric": "delta_logloss(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.00037941599763292817,
+        0.00019910683589989005
+      ],
+      "clustered_ci_date": [
+        -0.0002752707248467396,
+        9.894194345821754e-05
+      ],
+      "q_bh": 0.3400946879207749,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_BOTH_NV3_NV4_brier_vs_mid",
+      "p": 0.15584415584415584,
+      "effect": -3.470916713455008e-05,
+      "metric": "delta_brier(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.00010056614477966791,
+        3.431542826292132e-05
+      ],
+      "clustered_ci_date": [
+        -7.948836268300435e-05,
+        1.5231810323564768e-05
+      ],
+      "q_bh": 0.225974025974026,
+      "q_holm": 1.0
+    },
+    {
+      "cell": "F3_BOTH_NV3_NV4_logloss_vs_mid",
+      "p": 0.26973026973026976,
+      "effect": -9.305146948507259e-05,
+      "metric": "delta_logloss(model-mid)",
+      "fold": "F3",
+      "clustered_ci_gid": [
+        -0.00037304179563224244,
+        0.000207473898562171
+      ],
+      "clustered_ci_date": [
+        -0.00027112249045656555,
+        0.00010824353512592839
+      ],
+      "q_bh": 0.3400946879207749,
+      "q_holm": 1.0
+    }
+  ],
+  "formal_cells_n": 29,
+  "bh_pass_n": 1,
+  "holm_pass_n": 1,
+  "frozen_evaluator": {
+    "variants": {
+      "F3_BOTH_NV3_NV4": {
+        "metrics": {
+          "harness_version": "frozen_evaluator/1.0.1",
+          "n": 23983,
+          "columns_used": {
+            "date": "date",
+            "outcome": "outcome",
+            "p_market": "p_market",
+            "p_model": "p_model",
+            "fee_type": "fee_type",
+            "fee_series": "fee_series",
+            "split": "split",
+            "group": "gid"
+          },
+          "hit_rate": 0.49997915189926195,
+          "hit_rate_wilson95": [
+            0.4936516638514065,
+            0.506306646624705
+          ],
+          "prob_source": "p_model",
+          "n_prob": 23983,
+          "brier": 0.1285156139784269,
+          "log_loss": 0.4135433334499186,
+          "ece_10bin": 0.007666639064504889,
+          "calibration_bins": [
+            {
+              "bin": "[0.0,0.1)",
+              "n": 3623,
+              "mean_pred": 0.059997,
+              "hit_rate": 0.058791
+            },
+            {
+              "bin": "[0.1,0.2)",
+              "n": 4199,
+              "mean_pred": 0.144434,
+              "hit_rate": 0.150512
+            },
+            {
+              "bin": "[0.2,0.3)",
+              "n": 2768,
+              "mean_pred": 0.245753,
+              "hit_rate": 0.229046
+            },
+            {
+              "bin": "[0.3,0.4)",
+              "n": 1009,
+              "mean_pred": 0.338275,
+              "hit_rate": 0.345887
+            },
+            {
+              "bin": "[0.4,0.5)",
+              "n": 416,
+              "mean_pred": 0.444735,
+              "hit_rate": 0.420673
+            },
+            {
+              "bin": "[0.5,0.6)",
+              "n": 414,
+              "mean_pred": 0.556013,
+              "hit_rate": 0.582126
+            },
+            {
+              "bin": "[0.6,0.7)",
+              "n": 1004,
+              "mean_pred": 0.661859,
+              "hit_rate": 0.655378
+            },
+            {
+              "bin": "[0.7,0.8)",
+              "n": 2796,
+              "mean_pred": 0.754717,
+              "hit_rate": 0.772175
+            },
+            {
+              "bin": "[0.8,0.9)",
+              "n": 4129,
+              "mean_pred": 0.855909,
+              "hit_rate": 0.851538
+            },
+            {
+              "bin": "[0.9,1.0]",
+              "n": 3625,
+              "mean_pred": 0.940175,
+              "hit_rate": 0.941793
+            }
+          ],
+          "brier_model": 0.1285156139784269,
+          "brier_market": 0.12866798148688655,
+          "brier_skill_vs_market": 0.0011841913325979503,
+          "log_loss_market": 0.4142993414479004,
+          "stake": "flat_$1",
+          "liquidity_default": "taker",
+          "fee_series_default": "standard",
+          "n_priced": 23983,
+          "fees_total_usd": 946.1300000000001,
+          "capital_pre_fee_usd": 23983.0,
+          "pnl_pre_fee_usd": -1359.163694776793,
+          "pnl_post_fee_usd": -2305.293694776794,
+          "roi_pre_fee": -0.056671963256339615,
+          "roi_post_fee": -0.0924738927823311,
+          "roi_one_contract_pre_fee": -0.01932560745217669,
+          "roi_one_contract_post_fee": -0.04611896664876798,
+          "roi_post_fee_boot95_row": [
+            -0.11336464911527193,
+            -0.0685879909661752
+          ],
+          "p_value_roi_post_fee_le0_row": 1.0,
+          "roi_post_fee_boot95_cluster": [
+            -0.11777819604034312,
+            -0.06515711262162403
+          ],
+          "cluster_col": "gid",
+          "n_clusters": 333,
+          "n_effective_cluster": 133.36929417381472,
+          "p_value_roi_post_fee_le0": 1.0,
+          "dates_unparseable": 0,
+          "date_min": "2026-12-13 00:00:00+00:00",
+          "date_max": "2026-12-25 00:00:00+00:00",
+          "dropped_rows": {
+            "outcome_missing": 0,
+            "price_invalid": 0
+          },
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "label_check": {
+            "label_sanity": "OK",
+            "label_sanity_code": null,
+            "promotion": null,
+            "n": 23983,
+            "checked": true,
+            "corr": 0.6970028735225465,
+            "brier": 0.12866798148688655,
+            "brier_inverse": 0.6076289121461036,
+            "std_p_mkt": 0.34358664015694823,
+            "diagnostic": "label sanity OK: n=23983, corr(p_mkt, y)=0.697003, brier(p_mkt, y)=0.128668, brier(1 - p_mkt, y)=0.607629",
+            "groups": []
+          }
+        },
+        "log_row": {
+          "ts_pt": "2026-12-26T21:38:54-08:00",
+          "study_id": "FBQ-779",
+          "variant_id": "F3_BOTH_NV3_NV4",
+          "family": "fbq779_cross_ticket_leg_share_overlap",
+          "status": "discard",
+          "n": 23983,
+          "brier": 0.1285156139784269,
+          "roi_post_fee": -0.0924738927823311,
+          "p_value": 1.0,
+          "preds_sha256": "9ce3af10ddd676cb743391dda49c483733511584e6bf5f8c62ae6d5d31605809",
+          "preds_path": "tmp_f3_primary.csv",
+          "harness_version": "frozen_evaluator/1.0.1",
+          "label_sanity": "OK"
+        },
+        "logged_to": null
+      }
+    },
+    "preds_rows": 23983
+  },
+  "blind_recompute": {
+    "result": "PROMOTE_OK",
+    "preds": "/workspace/master-betting/research/freebuff_runs/fbq779_work/eval_tmp/tmp_f3_primary_blind.csv",
+    "label_sanity": "OK",
+    "label_sanity_code": null,
+    "label_check": {
+      "label_sanity": "OK",
+      "label_sanity_code": null,
+      "promotion": null,
+      "n": 23983,
+      "checked": true,
+      "corr": 0.697063972347061,
+      "brier": 0.12855032314556145,
+      "brier_inverse": 0.6075137555768669,
+      "std_p_mkt": 0.3435577081795035,
+      "diagnostic": "label sanity OK: n=23983, corr(p_mkt, y)=0.697064, brier(p_mkt, y)=0.128550, brier(1 - p_mkt, y)=0.607514",
+      "groups": []
+    },
+    "reproduction_ok": true,
+    "promotion_edge": "PASS",
+    "brier_skill_vs_market": 0.0002700045109590432,
+    "preds_sha256": "d4d4393996a3ebe2e1c2144539879005d81a9200991369bfc220606d14eb2085",
+    "claimed": "/workspace/master-betting/research/freebuff_runs/fbq779_work/eval_tmp/tmp_f3_primary_claim.json",
+    "tol": 0.01,
+    "n_recomputed": 23983,
+    "split": {
+      "status": "CLEAN",
+      "checks": [
+        "dates parseable (2026-12-13 .. 2026-12-25)"
+      ]
+    },
+    "comparisons": [
+      {
+        "claim_path": "n",
+        "metric": "n",
+        "claimed_raw": 23983,
+        "claimed": 23983.0,
+        "units": "count",
+        "recomputed": 23983,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "brier",
+        "metric": "brier",
+        "claimed_raw": 0.1285156139784269,
+        "claimed": 0.1285156139784269,
+        "units": "fraction",
+        "recomputed": 0.1285156139784269,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "log_loss",
+        "metric": "log_loss",
+        "claimed_raw": 0.4135433334499186,
+        "claimed": 0.4135433334499186,
+        "units": "fraction",
+        "recomputed": 0.4135433334499186,
+        "diff": 0.0,
+        "status": "MATCH"
+      }
+    ],
+    "blocks": [],
+    "notes": [
+      "split column 'split' has no recognizable train/test labels (labels seen: test)"
+    ],
+    "edge_notes": [],
+    "recomputed": {
+      "harness_version": "frozen_evaluator/1.0.1",
+      "n": 23983,
+      "columns_used": {
+        "date": "date",
+        "outcome": "outcome",
+        "p_market": "p_market",
+        "p_model": "p_model",
+        "fee_type": "fee_type",
+        "fee_series": "fee_series",
+        "split": "split",
+        "group": "gid"
+      },
+      "hit_rate": 0.49997915189926195,
+      "hit_rate_wilson95": [
+        0.4936516638514065,
+        0.506306646624705
+      ],
+      "prob_source": "p_model",
+      "n_prob": 23983,
+      "brier": 0.1285156139784269,
+      "log_loss": 0.4135433334499186,
+      "ece_10bin": 0.007666639064504889,
+      "brier_model": 0.1285156139784269,
+      "brier_market": 0.12855032314556145,
+      "brier_skill_vs_market": 0.0002700045109590432,
+      "log_loss_market": 0.4136363849194037,
+      "stake": "flat_$1",
+      "liquidity_default": "taker",
+      "fee_series_default": "standard",
+      "n_priced": 23983,
+      "fees_total_usd": 960.1600000000001,
+      "capital_pre_fee_usd": 23983.0,
+      "pnl_pre_fee_usd": -248.61499772936315,
+      "pnl_post_fee_usd": -1208.7749977293638,
+      "roi_pre_fee": -0.010366301035290128,
+      "roi_post_fee": -0.048461181250866514,
+      "roi_one_contract_pre_fee": 0.0007085326863904204,
+      "roi_one_contract_post_fee": -0.02730853001180273,
+      "roi_post_fee_boot95_row": [
+        -0.07314952632302976,
+        -0.022708177253579334
+      ],
+      "p_value_roi_post_fee_le0_row": 1.0,
+      "roi_post_fee_boot95_cluster": [
+        -0.07705375547470196,
+        -0.014961652877500276
+      ],
+      "cluster_col": "gid",
+      "n_clusters": 333,
+      "n_effective_cluster": 133.36929417381472,
+      "p_value_roi_post_fee_le0": 0.993006993006993,
+      "dates_unparseable": 0,
+      "date_min": "2026-12-13 00:00:00+00:00",
+      "date_max": "2026-12-25 00:00:00+00:00",
+      "dropped_rows": {
+        "outcome_missing": 0,
+        "price_invalid": 0
+      }
+    },
+    "harness_version": "frozen_evaluator/1.0.1",
+    "variant": "F3_BOTH_NV3_NV4",
+    "blind_panel_p_market": "kalshi_mid"
+  },
+  "blind_recompute_note": "blind_recompute reproduction_ok=true (claimed metrics reproduce exactly) and its tool result PROMOTE_OK is only its label-sanity/mid-skill promotion check; it does not test the FBQ-779 clustered-CI / BH-q / dual-baseline / fee-adjusted real-ask ROI gate. Frozen evaluator on F3 n=23983 shows Brier 0.12852 vs real-ask market 0.12867 (skill 0.00118), but delta_brier clustered 95% CI includes 0 and BH q=0.32; its post-fee taker ROI on all panel rows at real ask is -0.0925 (CI [-0.1178,-0.0652], p(ROI<=0)=1.0), and under the model>ask+1c-fee threshold the candidate has n_bets=0 (<50), so no EDGE.",
+  "preds_csv": null,
+  "preds_note": "OOS prediction panel built in memory; deleted after frozen evaluator/blind recompute per FBQ-667 hygiene because verdict is not EDGE/DEPLOYABLE FIX.",
+  "preds_rows_built": 121031,
+  "preds_retained": false,
+  "artifacts": {
+    "report": "research/freebuff_runs/fbq779_strat_cross_ticket_leg_share_overlap.md",
+    "metrics": "research/freebuff_runs/fbq779_strat_cross_ticket_leg_share_overlap.json",
+    "script": "research/freebuff_runs/fbq779_strat_cross_ticket_leg_share_overlap.py",
+    "oos_preds": "deleted per FBQ-667 hygiene (non-EDGE verdict); panel rows built=121031"
+  }
+}

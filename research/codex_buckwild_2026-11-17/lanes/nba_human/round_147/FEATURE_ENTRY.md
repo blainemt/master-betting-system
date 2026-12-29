@@ -1,0 +1,2 @@
+### NBA human round 147 — pregame ladder identity and rule check
+NEEDS_FORWARD_DATA: 286 R137 pairs have internally consistent saved threshold/rule wording and batch-request timing; five spread pairs use `Los Angeles C`, unmatched by literal ESPN team names although LAC and ESPN ID 12 support an alias. Original upstream response bytes, participant identity, execution and final settlement remain unverified. Four original cohorts reported waiting; zero economic scores or new economic preregs. [Report](lanes/nba_human/round_147/REPORT.md).

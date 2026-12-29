@@ -1,0 +1,23 @@
+GH-009: Inventory/adverse-selection RFQ requote policy and fractional-Kelly sizing via binary Avellaneda-Stoikov fair value
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-18.md. Source repos: https://github.com/tfrmma/prediction-market-maker, https://github.com/polystrategist/kalshi-arbitrage-bot, https://github.com/defi-ape/polymarket-kalshi-arbitrage-bot
+
+## Hypothesis
+The observed RFQ haircut (filled_allin/posted ~0.75) is partly inventory and adverse-selection cost; an Avellaneda-Stoikov binary fair-value plus inventory-skew requote policy, with uncertainty-scaled fractional Kelly, improves realized fill/fair and log-wealth versus immediate-take on multi-season data.
+
+## Test plan
+Replay Kalshi RFQ fills and asks: use the Dec 2026 real-ask panel, fbq160 70-row markup fit and preds, fbq155/fbq160 prediction CSVs, plus read-only data/odds_hist.db consensus proxies. Estimate A-S alpha/beta/gamma walk-forward on 2023-24/2024-25, simulate limit/requote decisions and fractional-Kelly stakes from a $10 bankroll on 2025-26/2026-27, and compare post-fee ROI, fill rate, drawdown, and log-wealth against immediate-take and flat staking. Include maker/taker fee tiers from the Kalshi fee schedule, date-clustered bootstrap CIs, and BH correction across policy variants.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh009_avellaneda_stoikov_rfq_requote_sizing.md
+- JSON metrics: research/freebuff_runs/gh009_avellaneda_stoikov_rfq_requote_sizing.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

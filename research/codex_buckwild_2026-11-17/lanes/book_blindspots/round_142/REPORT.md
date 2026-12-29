@@ -1,0 +1,27 @@
+# Head coach review — round 141
+
+Round 141 proved the previous 611-row price calculation could be repeated, but repeated arithmetic still does not measure an executable edge or improve a model. The next drill is a registered, actually priced forecast scored after its permitted settlement window, not another replay of that screen. **NEEDS_FORWARD_DATA; NOT_GO for promotion.** Confidence is high in the cited protocol restrictions, unknown in profitability.
+
+## Existing registrations, formally reported
+
+- **R136 CBB winner, OPEN / UNGRADED:** its [frozen plan](../round_136/PREREG.md) explicitly seals 2026–27 outcomes and calls for a separately preregistered 2027–28 prospective outcome evaluation. Previously reported captured pregame prices are not settled scores. No release or retirement was established.
+- **R139 CBB ladders, OPEN / UNGRADED:** its [plan](../round_139/PREREG.md) describes its one-date screen as prices only and requires a distinct future 2027–28 outcome test. Its 611 pairs on 43 games are previously reported; they do not supply a settled-return CI or show execution. F138-1's wide-minus-narrow estimate is observational, mechanically affected by the gap's settlement range and not a valid edge estimate. No new comparison was run.
+- **K2 NBA prop forward, OPEN / UNGRADED:** the [original protocol](../../../../book_evolution/PREREG.md) states Nov 25 through Dec 21, a ≥40-game gate and a 90% lower confidence bound above zero. The interval is not complete on Dec 1 and this lane's 2026–27 outcomes are sealed; we did not inspect interim results. After both the window and applicable holdout release, verify the matching Bovada main line, exact-side Kalshi ask and settlement, and apply the unchanged rules.
+- **F1 / P1–P3:** the [Pinnacle report](../../../../book_evolution/PINNACLE.md) says the game-line comparison needs ≥150 matched games. The shared `research/book_evolution/collect_pin_mains.py` is absent; an earlier [round 4 capture](../round_4/REPORT.md) had 9 NBA and 14 NHL Pinnacle matchups but no matched Kalshi contracts. That historic capture is not proof of current coverage. We did not establish an eligible, mature unsealed matched cohort.
+- **B18 / C8.7, B25 / F6, F12:** OPEN; no qualifying released new real-price outcome cohort was established. A prior [fc_signals report](../../fc_signals_allsports/round_110/REPORT.md) specifically did not establish timely goalie announcements and native executable prices. We have not established whether a separate eligible goalie capture exists. No C8 claim is newly confirmed or refuted.
+
+No registration was retired to make room. The [review plan](PREREG.md) and [coaching prompts](COACH_PROMPTS.md) were committed before this review as `87fef2f4f`. This document is an operational plan, **not a new inferential preregistration or cohort**. Three existing registrations were formally reported; zero newly registered cohorts or economic hypotheses, zero scored tests, zero newly graded legs. This meets accounting by reporting status but **does not meet the requested settled real-Kalshi economic test**. There is no new effect size, sample CI, p-value, BH/BY q-value or model improvement. The earlier count-only lower bound is 433,547 tests; missing complete p-values and simultaneous work prevent valid cumulative BH/BY.
+
+## Next drill
+
+Do not open a new lane cohort until one of its two existing cohorts is legitimately graded or explicitly retired for a genuine protocol reason. Once K2's original interval and the season holdout are both released, match the original contracts and apply its frozen test. For a future permitted Pinnacle benchmark, capture independently timed main-line book quotes and Kalshi native asks with matching settlement rules; ≥150 games is a minimum, not proof of tradability. Collect the expected NHL goalie before confirmation and a first-received announcement before relating the signal to a sized ask. None of these steps authorizes peeking at a seal.
+
+[Five candidate blind spots](BLINDSPOTS.csv) remain **UNTESTABLE**; [three forward ideas](EXTRAPOLATION.md) and an [original claim](CLAIM_PROPOSAL.md) are proposals only, not registrations or evidence. The narrower round-only scope prevents edits to shared book-evolution and playbook files. No 99%-versus-50% opportunity was established.
+
+## Scoreboard and operations
+
+[Round scoreboard](SCOREBOARD_ENTRY.md): zero new independent settled legs, so model-vs-market log loss, calibration, and fee-adjusted paper ROI by sport and market remain unknown. Round-built ≥750x paper constructions / authenticated maker payouts / proven +EV / settled / hits: **0 / 0 / 0 / 0 / 0**. Day-wide totals, calibrated joint chance and fill haircut are unknown. Gross break-even is **0.133333%** at 750x and **0.100000%** at 1000x, before costs. The shared scoreboard had other lanes' uncommitted changes; our entry was appended but is not included in this round's commit.
+
+Firecrawl credits spent: **0**. A read-only account request at 4:14 AM PT Dec 1 returned **50,929 remaining**, against a **15,000** floor; concurrent use can change the balance. The specified guard and harvest write shared files outside the authorized round folder and were not run. No external page was ingested and no hidden website instruction encountered.
+
+The report uses previously published summaries and protocols, not protected outcome rows. No bet, order, RFQ, ticket, push, deletion, protected-file edit or service change occurred. No model or strategy was promoted.

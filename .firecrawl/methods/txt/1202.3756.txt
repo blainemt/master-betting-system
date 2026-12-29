@@ -1,0 +1,552 @@
+ Price Updating in Combinatorial Prediction Markets with Bayesian Networks
+
+
+
+                           David M. Pennock                                      Lirong Xia∗
+                        Yahoo! Research New York                        Department of Computer Science
+                      111 West 40th Street, 17th floor                         Duke University
+                          New York, NY 10018                               Durham, NC 27708, USA
+
+
+
+                           Abstract                              from trade. The Iowa Electronic Market and Intrade are
+                                                                 two examples of real-world prediction markets with a long
+        To overcome the #P-hardness of comput-                   history of tested results [1, 2]. See Chen and Pennock [7]
+        ing/updating prices in logarithm market scoring          for a recent survey of prediction mechanisms.
+        rule-based (LMSR-based) combinatorial predic-            In this paper, we focus on prediction market mechanism-
+        tion markets, Chen et al. [5] recently used a sim-       s that employ a central market maker that determines the
+        ple Bayesian network to represent the prices of          prices of securities algorithmically based on a cost func-
+        securities in combinatorial prediction markets for       tion [6]. At any time, an interested agent can query the
+        tournaments, and showed that two types of pop-           market maker for the price of a security and can either “take
+        ular securities are structure preserving. In this        it or leave it”: that is, decide to buy or sell some shares at
+        paper, we significantly extend this idea by em-          the quoted price, or do nothing. After each (infinitesimal)
+        ploying Bayesian networks in general combina-            trade, the market maker updates the prices of all securi-
+        torial prediction markets. We reveal a very nat-         ties. For example, suppose there is a prediction market on
+        ural connection between LMSR-based combina-              a Duke basketball game, and the current price for the secu-
+        torial prediction markets and probabilistic belief       rity “Duke wins” is $ 0.8. If a risk-neutral agent believes
+        aggregation, which leads to a complete character-        that Duke will win with 0.9 probability, then she has an
+        ization of all structure preserving securities for       incentive to buy some shares of the security, because her
+        decomposable network structures. Notably, the            expected profit for holding one share is 0.9 − 0.8 = 0.1.
+        main results by Chen et al. [5] are corollaries of       If she buys some shares of the security, then its price will
+        our characterization. We then prove that in order        go up; on the other hand, if she sells some shares of the
+        for a very basic set of securities to be structure       security (in this case, equivalent to buying shares of Duke’s
+        preserving, the graph of the Bayesian network            opponent), then its price will go down. See Section 2 for
+        must be decomposable. We also discuss some               more details.
+        approximation techniques for securities that are
+        not structure preserving.                                So far most work has been focusing on the prediction mar-
+                                                                 kets based on the cost function that corresponds to the log-
+                                                                 arithm market scoring rule (LMSR) [4, 5, 8, 16, 17]. Pric-
+                                                                 ing securities in LMSR-based prediction markets by direct-
+1 Introduction                                                   ly using the cost function takes time that is polynomial in
+In a prediction market, agents trade securities about the out-   the number of outcomes. Therefore, it works well if the
+come of an uncertain event, for example, “if event E hap-        number of outcomes is not too large. However, in many
+pens, this security pays off $1”. If E does happen, the agent    real-life situations the number of outcomes is exponentially
+receives $1 for every share of the security owned; if E does     large and has a combinatorial structure. Such situations are
+not happen, the agent gets nothing. The price of a security      called combinatorial prediction markets [4, 5, 11, 16, 17].
+reflects a collective value for “$1 if E”, or a group-wide or    For example, in the NCAA men’s basketball tournamen-
+consensus probability of the event E. The idea is to harness     t, there are 64 teams and therefore 63 matches in total to
+market efficiency and leverage agents’ incentives to earn        predict. Each match can be seen as a binary variable. It
+money in order to price events that might not otherwise be       follows that the prediction market for this tournament has
+traded. In a prediction market, the primary goal is price dis-   263 ≈ 9.2 × 1018 outcomes. Therefore, in such situation-
+covery and thus information aggregation, not finding gains       s, computing and updating the prices by directly using the
+    ∗
+                                                                 cost function becomes computationally intractable. In fact,
+        Part of this work was conducted at Yahoo! Research.
+pricing LMSR-based combinatorial prediction markets is             2 Preliminaries
+#P-hard [4].                                                       2.1 LMSR-based Prediction Market
+In LMSR-based prediction markets, at any time the prices           Let Ω = {1, . . . , N } denote the set of outcomes of a ran-
+of the securities that correspond to disjoint, exhaustive out-     dom variable X. For any i ≤ N , a security “X = i”
+comes sum up to 1. Therefore, the market prices can be             means that holding each share of the security, the agen-
+seen as a probability distribution (which we call market           t will receive $1 from the market maker, if X turns out
+price distribution), and can be represented by a Bayesian          to be i. In this paper, we use a quantity vector !q ∈ RN
+network. This representation might drastically reduce the          to represent how many shares the market maker has sol-
+computational complexity of computing/updating prices, e-          d in total for each security. That is, for each i ≤ N , the
+specially when the network structure of the Bayesian net-          market maker has sold !q (i) shares of “X = i”. A cost
+work is simple. This idea was first explored by Chen et            function based prediction market is characterized by a cost
+al. [5] for a class of LMSR-based combinatorial prediction         function C : RN → R and an initial quantity vector !q0 .
+markets for tournaments. They modeled the market price             The price for " shares of “X = i” is the marginal cost
+distribution by a Bayesian network whose graph is a bal-           of incrementing the current quantity vector !q by "!ei in C,
+anced binary tree, and identified two types of popular secu-       where !ei is the N -dimensional vector whose ith compo-
+rities with the following property: after any shares of any        nent is 1 and the other components are 0. That is, if the
+such securities are sold, the updated market price distribu-       agent wants to buy " share of “X = i”, she must pay
+tion can still be represented by a Bayesian network with the       C(!q + "!ei ) − C(!q ) to the market maker. The instanta-
+same structure. We call securities satisfying this property        neous price is lim!→0 (C(!q + "!ei )− C(!q ))/", or equivalent-
+structure-preserving securities.                                   ly ∂C(!q )/∂!q (i). Note that price is always given in units of
+However, the approach by Chen et al. has two limitations.          dollars per share, whereas cost is given in dollars.
+First, their approach only works for LMSR-based combina-           In this paper, we focus!  on prediction markets with the cost
+torial prediction markets for tournaments, and it is not clear                                 N
+                                                                   function C(!q ) = b log i=1 e"q (i)/b , where the parameter b
+how to extend the results to general LMSR-based combi-             is called the liquidity parameter for the market. This specif-
+natorial prediction markets. Second, they only identified          ic cost function corresponds to the logarithm market scor-
+two types of structure-preserving securities. It is not clear      ing rule (LMSR), and we call this type of prediction mar-
+whether other types of popular securities are also structure       kets LMSR-based prediction markets. The following equa-
+preserving.                                                        tion computes the instantaneous price I"q (i) for the security
+Our contribution. In this paper, we significantly extend           “X = i”.
+the idea in Chen at al. [5] to general LMSR-based combi-                                    ∂C(!q )       e"q(i)/b
+                                                                                  I"q (i) =         = !N
+natorial prediction markets. We first reveal a very natural                                  ∂qi                "
+                                                                                                                q(j)/b
+                                                                                                        j=1 e
+connection between LMSR-based combinatorial prediction                               !
+markets and probabilistic belief aggregation. More precise-        It follows that i≤N I"q (i) = 1. Therefore, we also call I"q
+ly, let Pr denote the current market price distribution, we        the market price distribution.
+show that for any security F , we can define a probability
+                                                                   2.2 Combinatorial Prediction Markets
+distribution PrF such that the updated market price distri-
+bution after selling some shares of F is exactly the same          In combinatorial prediction markets [4], the set of out-
+as the distribution obtained by aggregating Pr and PrF by a        comes Ω has a combinatorial structure. That is, each out-
+well-known parameterized opinion pool function called the          come is characterized by the values of a set of variables
+logarithmic opinion pool, or LogOP. In light of this connec-       V = {X1 , . . . , Xn }, where for each k ≤ n, Xk takes a
+tion and a previous work on aggregating Bayesian network-          value in a domain Ωk = {1, . . . , lk } with lk ≥ 2. It fol-
+s [20], we obtain a full characterization of all structure-        lows that Ω = Ω1 × · · · × Ωn . In this paper, a security is
+preserving securities for any decomposable network struc-          represented by a logical formula F over V in conjunctive
+ture (that is, in the graph, any pair of parents of any variable   normal form (CNF).1 That is, F = C1 ∧ · · · ∧ CK , where
+are connected). Notably, the main results in Chen et al. [5]       for any i ≤ K, Ci = Li1 ∨ · · · ∨ Lisi , and Lij is either
+are corollaries of our characterization. We then show that         [Xk = l] or ¬[Xk = l] (equivalently, Xk *= l) for some
+in order for a very basic set of securities to be structure        variable Xk ∈ V and some value l ∈ Ωk . Cj is called a
+preserving, the network structure must be decomposable,            clause and Lij is called a literal. If F is satisfied under the
+which justifies the motivation for us to focus on decompos-        eventual true outcome (which is a valuation over V), then
+able network structures. Finally, we briefly discuss some          the market maker should pay the agent $1 for each share of
+ideas of approximations, when the security is not structure        F the agent holds; otherwise the agent receives nothing for
+preserving.                                                           1
+                                                                       The representation of F does not affect our characterization
+                                                                   results. It only affects the computational complexity of some
+                                                                   problems studied later in this paper.
+holding F .                                                           ed by probability distributions) to a single probability dis-
+                                                                      tribution. The function that takes individual distribution-
+By definition, in an LMSR-based combinatorial prediction
+                                                                      s as inputs and outputs a single combined distribution is
+market, the instantaneous price of F is the sum of the prices
+                                                                      a called an opinion pool function. One of the most well-
+of the securities that correspond to the       !valuations under      known opinion pool function is logarithmic opinion pool
+which F is satisfied. That is, I"q (F ) = "v :F ("v)=1 I"q (!v ) =
+                                                                      (LogOP), which is defined as follows (we only need to con-
+( "v:F ("v)=1 e"q("v )/b )/( "y e"q ("y)/b ). Chen et al. [5] have
+ !                          !
+                                                                      sider two inputs in this paper).
+shown that the price for ∆b shares of F is b log(e∆ I"q (F ) +
+                                                                      Definition 1 Let Pr1 and Pr2 be two probability dis-
+1 − I"q (F )). We note that computing I"q (F ) is harder than
+                                                                      tributions over Ω. For any α1 , α2 ∈ R, let Pr =
+computing marginal probabilities in I"q , which is a well-
+                                                                      LogOP(α1 Pr1 , α2 Pr2 ) denote the$ probability
+                                                                                                                   %α1 $distribution
+known #P-hard problem [9].2 However, there are many                                                                              %α2
+                                                                      such that for any !v ∈ Ω, Pr(!v ) ∝ Pr1 (!v )   · Pr2 (!v ) .
+practical algorithms that compute I"q (F ). For example,
+computing I"q (F ) can be reduced to a special weighted               To better present our results, we define the following terms.
+model counting problem [3, 21]. In this paper, we do not              Definition 2 A DAG G admits a security F , if for any G-
+focus on computing the (instantaneous) prices of securities;          compatible market price distribution Pr and any ∆ ∈ R,
+we will focus on the price-updating phase, that is, charac-           after ∆b shares of F are sold, the new market price distri-
+terizing structure-preserving securities.                             bution is also G-compatible. In this case, we also say that
+                                                                      F is structure preserving for G.
+2.3 Bayesian Networks and Probabilistic Belief
+    Aggregation                                                       We remark that it is possible that for a particular G-
+                                                                      compatible market price distribution, after some shares of a
+A Bayesian network over V is a compact representation for             non-structure-preserving security F are sold, the new mar-
+a probability distribution Pr over V. It is composed of two           ket price distribution is still G-compatible.
+parts: a direct acyclic graph (DAG) G = (V, E), and
+conditional preference tables (CPTs), one for each vari-              2.4 A Combinatorial Prediction Market for
+able Xk ∈ V, which specifies the conditional probability                  Tournaments
+of Xk given any valuation of its parents in G. For any                Chen et al. [5] used the following Bayesian network struc-
+G and any Xk ∈ V, let PaG (Xk ) denote the set of par-                ture for pricing combinatorial prediction markets for tour-
+ents of Xk in G; let ChG (Xk ) denote the set of children             naments of 2m teams.
+of Xk in G; let DeG (Xk ) denote the set of all descen-
+dants of Xk in G. The subscript G is sometimes omit-                  Definition 3 The tournament of 2m (m ≥ 2) teams
+ted when causing                                                      {T1 , . . . , T2m } is modeled by a binary tree composed of
+               " no confusion. For any valuation !v of                2m − 1 variables as follows. For any 1 ≤ i ≤ m, let Ri =
+V, Pr(!v ) =     X∈V Pr(! v (X)|!v (Pa(X))), where for any
+V ⊆ V, !v (V ) is the valuation over V that agrees with !v .          {X2m−i , . . . , X2m−i+1 −1 }. For any j ≤ 2m−1 − 1, X2j
+We say that Pr is compatible with G.                                  and X2j+1 are the two children of Xj ; Xj takes a value in
+                                                                      Ωj , which is defined recursively as follows: for any j such
+For any variable Xk , let BlG (Xk ) denote the Markov blan-           that 2m−1 ≤ j ≤ 2m − 1, Ωj = {T2j+1−2m , T2j+2−2m };
+# of Xk . That is, BlG (Xk ) = Pa(Xk ) ∪ Ch(Xk ) ∪
+ket                                                                   for any j ≤ 2m−1 − 1, Ωj = Ω2j ∪ Ω2j+1 . That is, the
+   X∈Ch(Xk ) (Pa(X) \ {Xk }). A DAG G is decomposable,                domain of Xj is composed of all teams that can reach Xj ,
+if for each variable Xk ∈ V, there is an edge between each            and Ri is composed of all round i matches. The set of all
+pair of its parents in G. In other words, G is decomposable           variables is Vm = R1 ∪ . . . ∪ Rm .
+if for each variable Xk , BlG (Xk ) = Pa(Xk ) ∪ Ch(Xk ).
+A probability distribution Pr is G-compatible, denoted by             Example 1 Figure 1 illustrates a tournament of eight teams.
+Pr ∼ G, if it can be represented by a Bayesian network                The domain of each variable is also shown.
+whose DAG is G. Any G-compatible probability distri-                                              {T1 , . . . , T8 }     X1           R3
+bution Pr satisfies all local Markov properties in G: any
+variable Xk is conditionally independent of V \ ({Xk } ∪
+BlG (Xk )) given any valuation of BlG (Xk ).                              {T1 , T2 , T3 , T4 }        X2                {T5 , T6 , T7 , T8 }     X3           R2
+
+Probabilistic belief aggregation has attracted a lot of inter-
+ests in statistics [12, 13], and more recently in artificial                                 X4               X5                        X6               X7        R1
+intelligence [15, 18, 20]. The basic problem is to study                                 {T1 , T2 }        {T3 , T4 }               {T5 , T6 }        {T7 , T8 }
+how to aggregate the beliefs of multiple agents (represent-
+                                                                      Figure 1: The Bayesian network structure for a tournament
+   2
+     In the setting of [5], computing I!q (F ) amounts to computing   of eight teams.
+a marginal probability in a tree-structured Bayesian network (see
+Example 1), which the well-known belief propagation algorith-         In this model, not all variables in Vm are binary, and an
+m [19] takes polynomial time to solve.                                outcome is a valuation of the variables in Vm . We note that
+some outcomes never happen in real-life tournaments. For         Pr also satisfies all local Markov properties in G.
+example, if we already have X1 = T1 (meaning that Team           Proof:           Let !q denote the quantity vector correspond-
+1 is the winner of the whole tournament), then we cannot         ing to Pr. Let !1F denote the 0-1 vector over Ω, where
+have X2 = T2 (which implies that Team 1 loses to Team            for any valuation !v over V, the !v component of !1F is
+2 in the first round). Chen et al. [5] avoided this problem      F (!v ). Let !t = !q + ∆b!1F . It follows that Pr = I"t . Let
+by focusing on the market price distributions that assign 0      Pr∗ = LogOP(Pr, PrF ). For any pair of valuations !u, w,     ! we
+probability to these inconsistent outcomes.                              I"t (!u)     I"q (!u) e∆F ("u)   Pr(!u)
+                                                                                                                   &
+                                                                                                                     PrF (!u)
+                                                                                                                              '∆
+                                                                 have              =          ·         =        ·               =
+Chen et al. [5] proved the following main results: two types             I"t (w)
+                                                                               !     I"q (w)! e∆F (w)"    Pr(w)
+                                                                                                              !      PrF (w)
+                                                                                                                           !
+                                                                    ∗
+of popular securities are structure preserving for the DAG        Pr (!u)
+                                                                             . Therefore, Pr = Pr∗ .
+defined in Definition 3. The first type is composed of all       Pr∗ (w)!
+securities of the form “Team i wins game Xk ” (Theorem
+                                                                 If both Pr and PrF satisfy all local Markov properties in
+3.1 in Chen et al. [5]), which corresponds to the securi-
+                                                                 G, then for any variable Xk , any i ≤ lk , any valua-
+ty [Xk = Ti ]; the second type is composed of all securi-
+                                                                 tion !v of BlG (Xk ), and any pair of valuations !u, w         ! of
+ties of the form “Team i1 and i2 win games Xk1 and Xk2 ,                                                     Pr(Xk = i, !v, !u)
+respectively, where Xk1 is the parent of Xk2 ” (Theorem          V \ ({Xk } ∪ BlG (Xk )), we have                                 =
+                                                                                                            Pr(Xk = i, !v, w)!
+3.2 in Chen et al. [5]), which corresponds to the security
+                                                                  PrF (Xk = i, !v, !u)                        Pr(Xk = i, !v , !u)
+(Xk1 = Ti1 ) ∧ (Xk2 = Ti2 ).                                                             = 1. Therefore,                          =
+                                                                 PrF (Xk = i, !v, w) !                        Pr(Xk = i, !v , w)
+                                                                                                                               !
+As we will see, our results significantly extend the results      Pr(Xk = i, !v , !u)
+                                                                                         &
+                                                                                           PrF (Xk = i, !v , !u)
+                                                                                                                 '∆
+by Chen et al. in two dimensions: first, we give a com-                                ·                            = 1, which
+                                                                 Pr(Xk = i, !v , w)!       PrF (Xk = i, !v , w)
+                                                                                                              !
+plete characterization of all structure-preserving securities,
+                                                                 means that Pr also satisfies all local Markov properties in
+including the two types studied by Chen et al., and second,
+                                                                 G.                                                               !
+our results work for any combinatorial prediction market,
+including the one illustrated in this section.                   We are not aware of any previous work pointing out this
+                                                                 simple and intuitive connection. The second part of The-
+3 A Natural Connection between LMSR                              orem 1 states that LogOP preserves the satisfiability of lo-
+  and LogOP                                                      cal Markov properties. This observation will be useful in
+                                                                 proving our characterization of the structure-preserving se-
+In this section, we reveal a very natural connection between     curities. We note that in Theorem 1, when ∆ < 0, an agent
+LMSR-based combinatorial prediction markets and proba-           purchasing ∆b shares of F from the market maker is equiv-
+bilistic belief aggregation by LogOP. At a hight level, these    alent to she selling −∆b shares of F to the market maker.
+two approaches (prediction markets and probabilistic belief
+aggregation) are close. In probabilistic belief aggregation,     Definition 4 did not specify how PrF is represented (e.g.,
+often, the agents’ beliefs are expressed explicitly as prob-     by a Bayesian network). We next provide a necessary and
+ability distributions, so that we can directly use an opinion    sufficient condition on F for PrF to satisfy all local Markov
+pool function to aggregate these distributions. On the other     properties in a DAG G.
+hand, in prediction markets, agents implicitly express part      Definition 5 A logical formula F is compatible with a
+of their beliefs via their behavior in the markets (buying or    DAG G, if for any variable Xk , any valuation !v of
+selling securities), and the market price reflects the aggre-    BlG (Xk ), any values i1 , i2 ∈ Ωk , and any pair of valu-
+gated belief. Technically the connection is quite simple and     ations !u, w
+                                                                            ! of V \ (BlG (Xk ) ∪ {Xk }), the following condi-
+intuitive: we first interpret the agents’ behavior of buying     tion holds: if F (Xk = i1 , !v , !u) *= F (Xk = i2 , !v , !u), then
+a security F as a probability distribution PrF ; then, we use    F (Xk = i1 , !v , !u) = F (Xk = i1 , !v , w).
+                                                                                                           !
+LogOP to merge PrF and the current market price distri-          Example 2 Let G be the DAG in Example 1. Let F =
+bution Pr, and show that the new distribution is exactly the     (X2 = T1 ) ∧ (X5 = T3 ). F is compatible with G. Let
+updated market price distribution Pr after F is sold. PrF is     F & = (X2 = T1 ) ∧ (X5 = T3 ) ∧ (X3 = T8 ). F & is not
+defined as follows.                                              compatible with G, because F & (X2 = T1 , X5 = T3 , X3 =
+Definition 4 For any logical formula F , let PrF denote          T8 ) = 1 *= 0 = F & (X2 = T1 , X5 = T4 , X3 = T8 ) and
+the probability distribution such that for any valuation !v ,    F & (X2 = T1 , X5 = T3 , X3 = T8 ) = 1 *= 0 = F & (X2 =
+PrF (!v ) ∝ eF ("v) .                                            T1 , X5 = T3 , X3 = T5 ). This violates the condition in
+                                                                 Definition 5, where k = 5, i1 = T3 , i2 = T4 , !v = [X2 =
+The main theorem of this section is the following.
+                                                                 T1 ], !u is a valuation where X3 = T8 , and w
+                                                                                                             ! is a valuation
+Theorem 1 Let ∆ ∈ R, and let Pr (respectively, Pr) de-           where X3 = T5 .
+note the market price distribution before (respectively, af-
+ter) an agent purchases ∆b shares of a security F . We           The condition in Definition 5 may seem unnatural at first,
+have Pr = LogOP(Pr, ∆PrF ). Moreover, if both Pr and             but in fact it has a quite intuitive explanation: F is com-
+PrF satisfy all local Markov properties in a DAG G, then         patible with G if for every variable Xk , the capability of
+changing the value of F by changing the value of Xk only           be easily found by assigning values to make an arbitrary
+depends on the variables in the Markov blanket of Xk .             clause false. Let F = (X1 = 1) ∧ H.
+Proposition 1 Let G be a DAG. PrF satisfies all local              If H is satisfiable, then there exists a valuation !vH under
+Markov properties in G if and only if F is compatible with         which H is true. Because F (X1 = 1, !vH ) = 1 *= 0 =
+G.                                                                 F (X1 = 2, !vH ) and F (X1 = 1, !vH ) = 1 *= 0 = F (X1 =
+Proof:     Suppose PrF satisfies all local Markov prop-            1, !uH ), F is not compatible with G.
+erties. We recall that for any valuation !v , there are on-        On the other hand, if H is not satisfiable, then for any val-
+ly two possible values of PrF (!v )—it is either e/α or            uation !v over {X1 , . . . , Xn }, H is false, which means that
+1/α, where α is a normalizing factor. Therefore, sup-              F is always false. Therefore, F is compatible with G. This
+pose PrF (Xk = i1 , !v , !u) *= PrF (Xk = i2 , !v , !u), then we   proves the coNP-hardess of the problem.
+must have PrF (Xk = i1 , !v , w)! = PrF (Xk = i1 , !v , !u) *=
+PrF (Xk = i2 , !v , w)
+                    ! = PrF (Xk = i2 , !v , !u). This corre-       The membership in coNP is straightforward: it is easy to
+sponds to the condition in Definition 5, which proves the          verify whether the condition in Definition 5 is violated, giv-
+proposition.                                                   !                                ! Therefore, it is coNP-complete to
+                                                                   en k, i1 , i2 , !v , !u, and w.
+                                                                   verify whether F is compatible with G.                        !
+In general, satisfying all local Markov properties in G is
+a necessary but not sufficient condition for a probability
+                                                                   4 Characterizing Structure-preserving
+distribution to be compatible with G. However, it is suf-
+ficient when G is decomposable, because for any variable             Securities for Decomposable DAGs
+Xk , BlG (Xk ) = Pa(Xk ) ∪ Ch(Xk ). Therefore, we im-              In this section, we use the connection revealed in the
+mediately have the following corollaries of Theorem 1 and          last section to obtain a full characterization of structure-
+Proposition 1 for decomposable DAGs.                               preserving securities for decomposable DAGs. This is the
+Corollary 1 PrF is compatible with a decomposable DAG              main theorem of the paper. We note that Corollary 2 im-
+G if and only if F is compatible with G.                           plies that for F to be structure preserving for a decom-
+                                                                   posable DAG G, it suffices for F to be compatible with
+Corollary 2 Let ∆ ∈ R. Let Pr (respectively, Pr) denote
+                                                                   G. However, it is not immediately clear how to efficient-
+the market price before (respectively, after) an agent pur-
+                                                                   ly compute the new market price distribution. We say that
+chases ∆b shares of a security F . If both Pr and F are
+                                                                   a variable Xk is pivotal in F , if there exists a valuation !v
+compatible with a decomposable DAG G, then Pr is also
+                                                                   of V \ {Xk } and i1 , i2 ≤ lk such that F (Xk = i1 , !v ) *=
+compatible with G.
+                                                                   F (Xk = i2 , !v ).
+We next show that the following securities are compatible          Theorem 2 Let G be a decomposable DAG. F is struc-
+with G.                                                            ture preserving for G if and only if F is compatible with
+Proposition 2 Let G be a decomposable DAG. Any secu-               G. Moreover, after any shares of F is purchased, the new
+rity F that only uses the variables in a clique in G is com-       market price distribution can be computed in polynomial
+patible with G.                                                    time, where only the CPTs of the pivotal variables and the
+Proof: Let X denote the set of variables used in F . For           ancestors of the pivotal variables in F are updated.
+any Xk ∈ X , because X is a clique, X ⊆ BlG (Xk ) =                Proof:       The “only if” part is obvious. Let Pru de-
+Pa(Xk ) ∪ Ch(Xk ). Therefore, the value of any variable            note the uniform distribution, which is compatible with
+in V \ ({Xk } ∪ BlG (Xk )) does not affect the value of F ,        G. Then, by Theorem 1, for any structure-preserving se-
+which means that F is compatible with G.                  !        curity F , the market price after b shares of F are sold is
+In general, checking whether F is compatible with a de-            LogOP(Pru , PrF ) = PrF , which is compatible with G. By
+composable DAG is coNP-complete.                                   Proposition 1, F is compatible with G.
+Proposition 3 It is coNP-complete to check whether a               Next, we prove the “if” part by presenting a polynomial-
+logical formula F is compatible with a decomposable DAG            time price-updating algorithm. By Theorem 1, after ∆b
+G.                                                                 shares of F are purchased, the market price distribution
+Proof:     We prove that the coNP-hardness holds even              becomes LogOP(Pr, ∆PrF ). It suffices if we can direct-
+when all variables are binary and G has no edges. For any          ly compute the outcome of LogOP. Fortunately, when the
+k ≤ n, let Ωk = {1, 2}. Our proof is by a reduction from           graph is decomposable, we can use the polynomial-time al-
+the complement of the well-known NP-complete problem               gorithm devised by Pennock and Wellman (Section 3.4.1 in
+SAT . In a SAT instance, we are given a logical formula H          Pennock and Wellman [20]) to compute LogOP(Pr, ∆PrF ).
+in CNF, and we are asked whether there exists a valuation          W.l.o.g. for any k ≤ n, Pa(Xk ) ⊆ {X1 , . . . , Xk−1 }.
+under which H = 1. Without loss of generality, let H be a          The algorithm starts with the last variable Xn , and updates
+CNF over {X2 , . . . , Xn } that is not a tautology. Let !uH de-   CPTs of the variables in the reverse order. Given any valu-
+note an arbitrary valuation under which H is false. !uH can        ation !v of Pa(Xn ), for any i ≤ lk , the algorithm computes
+     Pr(Xn = i, !v)/Pr(Xn = 1, !v), which uniquely determines        ket price distribution is always compatible with G. Explor-
+     the conditional probability Pr(Xn |!v ). Then, the algorithm    ing such set of securities is a hard and practical problem for
+     moves on to Xn−1 , and computes the conditional probabil-       future research.
+     ities in a similar way, etc. We reproduce the algorithm in
+                                                                     We recall that in a decomposable DAG G, any formula F
+     Pennock and Wellman [20] for completeness of the paper
+                                                                     that only uses the variables in a clique in G is G-compatible
+     (Algorithm 1). For any variable Xk , we let [De(Xk ) = !1]
+                                                                     (Proposition 2). Therefore, we immediately obtain the fol-
+     denote the event where all descendants of Xk take 1; for
+                                                                     lowing corollary.
+     any Xj ∈ De(Xk ), we let [De(Xk )−j = !1] denote the
+     event where all descendants of Xk , except Xj , take 1.         Corollary 3 Let G be a decomposable DAG. Any formula
+                                                                     F that only uses the variables in a clique in G is structure
+  Algorithm 1: CompPrice                                             preserving for G.
+  Input: A graph G, a G-compatible probability distribution
+                                                                     We note that the two main results in Chen et al. [5] are
+           Pr, a G-compatible logical formula F , and ∆ ∈ R.
+                                                                     corollaries of Corollary 3. We recall that the Bayesian net-
+  Output: The market price distribution Pr after ∆b shares
+                                                                     work used by Chen et al. is tree-structured (see Example 1),
+             of F are sold.
+                                                                     which is decomposable. Therefore, by Corollary 3, any
+1 Compute the CPTs of PrF .
+                                                                     security that only involves a single variable is structure p-
+2 Pr(Xn |Pa(Xn )) ∝
+                     $                 %∆                            reserving. In particular, for any team i and any variable
+  Pr(Xn |Pa(Xn )) PrF (Xn |Pa(Xn )) .                                Xk , the security [Xk = Ti ] is structure preserving, which
+3 for k = n − 1 downto 1 do                                          is Theorem 3.1 in Chen et al. [5]. For any pair of vari-
+4      Pr(Xk |De(Xk ) = !1, Pa(Xk )) ∝ Pr(Xk |De(Xk ) =              ables Xk1 and Xk2 where Xk1 is the parent of Xk2 , by
+      !1, Pa(Xk )) PrF (Xk |De(Xk ) = !1, Pa(Xk )) ∆ .               Corollary 3, any security that only involves Xk1 and Xk2
+                   $                               %
+
+5      for i = 2 to lk do                                            is structure preserving. In particular, for any pair of team-
+            Pr(Xk = 1|Pa(Xk ))                                       s Ti1 and Ti2 , the security (Xk1 = Ti1 ) ∧ (Xk2 = Ti2 )
+ 6                               =
+             Pr(Xk = i|Pa(Xk ))                                      is structure preserving, which is Theorem 3.2 in Chen et
+            Pr(Xk = 1|De(Xk ) = !1, Pa(Xk ))                         al. [5].
+                                              ×
+             Pr(Xk = i|De(Xk ) = !1, Pa(Xk ))
+               !       Pr(Xj = 1|Xk = i, De(Xk )−j = !1, Pa(Xk ))    5 Network Structures That Admit a Basic
+ 7
+           Xj ∈De(Xk ) Pr(Xj = 1|Xk = 1, De(Xk )−j = !1, Pa(Xk ))      Set of Securities
+ 8    end                                                            In this section, we characterize the Bayesian network struc-
+ 9    Compute Pr(Xk |Pa(Xk )).                                       tures that admit a basic set of securities, which justifies our
+10 end                                                               focus on decomposable network structures in the last sec-
+                                                                     tion.
+
+     It is not hard to see that in Algorithm 1, if a variable X is   To prove our theorem, we will make use of the following
+     neither an ancestor of any pivotal variable nor pivotal, then   lemma proved by Chen et al. [5], where Pr (respectively, Pr)
+     the CPT of X is not updated.                               !    is the market price distribution before (respectively, after)
+                                                                     ∆b shares of the security is purchased.
+     Theorem 2 is two-fold. On the positive side, if we can show
+                                                                     Lemma 1 (Corollary 3.2 of [5]) Suppose ∆b shares are
+     that a security F is compatible with G, then F is very fa-
+                                                                     purchased for event A, then for any events B and E,
+     vorable for price-updating—the market price distribution                                ( ∆                         )
+     after any shares of F are traded is still G-compatible, as                                e Pr(A|BE) + Pr(Ā|BE)
+                                                                       Pr(B|E) = Pr(B|E)
+     long as the the market price distribution before the trade is                               e∆ Pr(A|E) + Pr(Ā|E)
+     G-compatible. In particular, let G be the graph in Defini-
+                                                                     Theorem 3 Let G be a DAG. If for every k ≤ n and every
+     tion 3, if a security F is G-compatible, then we can ignore
+                                                                     i ≤ lk , the security [Xk = i] is structure preserving for G,
+     the assumption made in Chen et al. [5] that the inconsistent
+                                                                     then G is decomposable.
+     outcomes are assigned probability 0. Even though check-
+                                                                     Proof: For the sake of contradiction, suppose G is not
+     ing whether F is compatible with G is coNP-hard (Propo-
+                                                                     decomposable. Then, there exists k3 ≤ n and Xk1 , Xk2 ∈
+     sition 3), this compatibility check can be done offline.
+                                                                     Pa(Xk3 ) such that there is no edge between Xk1 and Xk2
+     On the negative side, requiring a security F to be G-           in G. W.l.o.g. let k1 = 1, k2 = 2, k3 = 3, and X1 is not
+     compatible is a strong condition—it requires that trading       a descendant of X2 in G. We define a G-compatible mar-
+     any share of F does not change the network structure for        ket price distribution Pr∗ as follows. For any valuation !v
+     any G-compatible market price distribution. It is possible      of Pa(X3 ) \ {X1 , X2 }, we let Pr∗ (X3 = 1|X1 = 1, X2 =
+     that when the agents are only allowed to trade securities in    1, !v ) = 14 and Pr∗ (X3 = 2|X1 = 1, X2 = 1, !v ) = 34 . For
+     some specific set (which might contain securities that are      any k & ≤ n, we let Pr∗ (Xk" = 1|Pa(Xk" )) = Pr∗ (Xk" =
+     not compatible with G) from the very beginning, the mar-        2|Pa(Xk" )) = 12 , if these conditional probabilities are not
+ defined previously. Let Pr∗ denote the market price distri-                           Theorem 4 A DAG G is decomposable if and only if for
+ bution after ∆b shares of [X3 = 1] are sold to an agent.                              every k ≤ n and every i ≤ lk , the security [Xk = i] is
+ Because [X3 = 1] is structure preserving for G, Pr∗ is G-                             structure preserving for G.
+ compatible. In what follows, we use Lemma 1 to prove that
+ in Pr∗ , X1 and X2 are not independent given any valuation                            6 Approximate Price Updating
+!v of X2 , which contradicts the assumption that there is no
+ edge between X1 and X2 in G, and X1 is not a descendent
+                                                                                       For a security F , being compatible with a sparse decom-
+ of X2 .
+                                                                                       posable DAG is a strong condition. Therefore, in practice
+We note that essentially Pr∗ is compatible with a DAG                                  it is important to study how to approximately update the
+where there are only two edges: one from X1 to X3 and                                  market price distribution when a security F is not compat-
+the other from X2 to X3 . Therefore, in Pr∗ , PaG (X2 ) is                             ible with G, while keeping the Bayesian network structure
+independent from X1 , X2 , and X3 . For any valuation !v                               G the same. Intuitively there are at least two ways to do
+of PaG (X2 ), we have the following calculations. For any                              so. The first is to approximate F by a G-compatible log-
+k = 1, 2, 3, we let Ek1 denote the valuation Xk = 1.                                   ical formula F & that is closest to F in terms of Hamming
+                                7                                                      distance. Then, after F is sold, we update the market price
+• Pr∗ (E31 |!v ) = Pr∗ (E31 ) = 16 .
+                                                                                       distribution as if F & is sold. We do not pursue this approach
+• Pr∗ (E31 |E11 , !v ) = Pr∗ (E31 |E11 ) = 38 , Pr∗ (E31 |E21 , !v ) =                 in this paper.
+Pr∗ (E31 |E21 ) = 38 .
+                                                                                       In this section, we propose an approximation in light of
+• Pr∗ (E31 |E11 , E21 , !v ) = Pr∗ (E31 |E11 , E21 ) = 41 .                            the connection we revealed in Section 3. We recall that
+                                                                                       F corresponds to a distribution PrF (Definition 4), and
+We calculate Pr∗ (E21 |!v ) by Lemma 1 as follows (where                               subsequently price-updating in LMSR-based markets cor-
+A = E31 , B = E21 , and E = !v ).                                                      responds to aggregating Pr and PrF by LogOP. Therefore,
+       Pr∗ (E21 |!v )                                                                  we seek for a probability distribution Pr∗F that is compatible
+                        *                                                     +        with G, and is as close to PrF as possible. A natural metric
+                            e∆ Pr∗ (E31 |E21 , !v ) + Pr∗ (E31 |E21 , !v )             that measures the closeness between two probability dis-
+    =Pr∗ (E21 |!v )
+                        e∆ Pr∗ (E31 |!v ) + Pr∗ (E31 |!v )                             tributions is the KL divergence (also known as relative en-
+                ( ∆
+                 e 6 + 10
+                            )                                                          tropy). For any ! pair of probability distributions Pr and Pr& ,
+    =Pr∗ (E21 )                                                                        KL(Pr, Pr ) = "v Pr(!v ) log(Pr& (!v )/Pr(!v )). We note that
+                                                                                                   &
+                  e∆ 7 + 9
+                                                                                       KL divergence is not a distance, because it is not commuta-
+We then calculate Pr∗ (E21 |E11 , !v ) by Lemma 1 as follows                           tive, that is, usually KL(Pr, Pr& ) *= KL(Pr& , Pr). Then, after
+(where A = E31 , B = E21 , and E = (E11 , !v )). Because X1                            ∆b shares of F is sold, we update the market price distribu-
+is independent from X2 in Pr∗ , we have Pr∗ (E21 |E11 , !v ) =                         tion by using Algorithm 1 to compute LogOP(Pr, ∆Pr∗F ),
+Pr∗ (E21 |E11 ) = Pr∗ (E21 ).                                                          where Pr is the market price distribution before F is sold.
+                                                                                       Given PrF , finding Pr∗F that minimizes its KL divergence
+     Pr∗ (E21 |E11 , !v )
+                             ( ∆                                                   )   from PrF is a classical problem in Bayesian network learn-
+                                e Pr∗ (E31 |E11 ,E21 ,"
+                                                      v )+Pr∗ (E31 |E11 ,E21 ,"
+                                                                              v)       ing, for which there is a conceptually simple and intuitive
+   =Pr∗ (E21 |E11 , !v )
+                                    e∆ Pr∗ (E31 |E11 ,"
+                                                      v )+Pr∗ (E31 |E11 ,"
+                                                                         v)            solution, defined as follows.
+              ( ∆    )
+               e 2+6                                                                   Definition 6 For any logical formula F , let Pr∗F denote
+   =Pr∗ (E21 ) ∆
+               e 3+5                                                                   the G-compatible distribution where for any variable Xk ,
+                                                                                       Pr∗F (Xk |PaG (Xk )) = PrF (Xk |PaG (Xk )).
+                  e∆ 2 + 6     e∆ 6 + 10                                               That is, in Pr∗F , the CPT entry of Xk given any valuation !v
+For any ∆ *= 0,             =
+                            *                . Therefore, when
+                  e∆ 3 + 5      e∆ 7 + 9                                               of the parents of Xk in G is exactly the same as the condi-
+                1              1    1
+∆ *= 0, Pr∗ (E2 |!v ) *= Pr∗ (E2 |E1 , !v ), which means that                          tional probability PrF (Xk |!v ).
+given any valuation !v of the parents of X2 in G, X1 and
+X2 are not independent. However, because Pr∗ is G-                                     Theorem 5 (Theorem 17.2 in Darwiche [10])
+compatible and X1 is not a descendant of X2 , we must                                                 Pr∗F = arg min KL(PrF , Pr)
+have that X1 and X2 are independent given any valuation                                                            Pr∼G
+
+of the parents of X2 , which is a contradiction. Therefore,                            When F is not G-compatible, PrF (Xk |PaG (Xk )) might be
+G is decomposable.                                          !                          hard to compute. The following proposition simplifies the
+It follows from Theorem 1 and Corollary 3 that for any                                 computation, whose proof directly follows the definition of
+variable Xk and any value i ≤ lk , the security [Xk = i]                               PrF and Bayes’ rule, and therefore is omitted.
+is structure preserving for any decomposable DAG over V,                               Proposition 4 For any variable Xk , any set of variables Y
+which leads to the following theorem.                                                  such that Xk *∈ Y , any valuation !y of Y , and any i ≤ lk ,
+we have:                                                                  [3] Mark Chavira and Adnan Darwiche. On probabilistic infer-
+                                                                              ence by weighted model counting. Artificial Intelligence,
+PrF (Xk = i|!y) =                                                             172:772–799, 2008.
+                                  "
+    (e − 1)gF (Xk = i, !y) +                         |Ωl |                [4] Yiling Chen, Lance Fortnow, Nicolas Lambert, David M.
+                               " Xl (∈(Y ∪{Xk })                              Pennock, and Jennifer Wortman. Complexity of combina-
+              (e − 1)gF (!y ) + Xl (∈Y |Ωl |
+                                                                              torial market makers. In Proc. of EC, pages 190–199, 2008.
+Here for any set of variable Z and any valuation !z of Z,                 [5] Yiling Chen, Sharad Goel, and David M. Pennock. Pricing
+gF (!z ) = |{!v : F (!v ) = 1 and !v (Z) = !z }|, where !v (Z) is             combinatorial markets for tournaments. In Proc. of STOC,
+the valuation over Z that agrees with !v .                                    pages 305–314, 2008.
+                                                                          [6] Yiling Chen and David M. Pennock. A utility framework
+Therefore, computing PrF (Xk = i|!y) amounts to comput-                       for bounded-loss market makers. In Proc. of UAI, pages
+ing gF (Xk = i, !y) and gF (!y ). These are standard mod-                     349–358, 2007.
+el counting problems, which are #P-complete. However,                     [7] Yiling Chen and David M. Pennock. Designing markets for
+there are many practical algorithms for computing their ex-                   prediction. AI Magazine, 31(4):42–52, 2010.
+act values as well as approximations [14].
+                                                                          [8] Yiling Chen and Jennifer Wortman Vaughan. A new un-
+                                                                              derstanding of prediction markets via no-regret learning. In
+                                                                              Proc. of EC, pages 189–198, 2010.
+7 Future Work
+                                                                          [9] Gregory F. Cooper. The computational complexity of prob-
+                                                                              abilistic inference using Bayes belief networks. Artificial
+A number of questions remain for future research. Can we                      Intelligence, 42:393–405, 1990.
+design efficient (randomized/approximation) algorithms to
+compute the price of a security when the market price dis-               [10] Adnan Darwiche. Modeling and Reasoning with Bayesian
+                                                                              Networks. Cambridge University Press, 2009.
+tribution is represented by a sparse decomposable Bayesian
+network?3 How can we evaluate our approximation tech-                    [11] Lance Fortnow, Joe Kilian, David M. Pennock, and
+nique in real-life combinatorial prediction markets? Are                      Michael P. Wellman. Betting Boolean-style: A framework
+                                                                              for trading in securities based on logical formulas. Decision
+there any better approximation methods? Can we find a
+                                                                              Support Systems, 39(1):87–104, 2004.
+natural set of (not necessarily structure-preserving) secu-
+rities such that the market price distribution is always G-              [12] S. French. Group consensus probability distributions: A
+compatible, if only the securities in this set are traded?                    critical survey. In Bayesian Statistics 2, pages 183–202,
+                                                                              1985.
+More generally, we believe that the connection between
+prediction markets and probabilistic belief aggregation will             [13] Christian Genest and James V. Zidek. Combining probabil-
+shed some light on designing better combinatorial predic-                     ity distributions: A critique and an annotated bibliography.
+                                                                              Statistical Science, 1(1):114–135, 1986.
+tion markets.
+                                                                         [14] Carla P. Gomes, Ashish Sabharwal, and Bart Selman. Mod-
+                                                                              el Counting, chapter 20, pages 633–654. Handbook of Sat-
+Acknowledgements                                                              isfiability.
+                                                                         [15] Kshanti Greene and George Luger. Agreeing to disagree:
+Lirong Xia acknowledges a James B. Duke Fellowship                            Leveraging consensus and divergence in bayesian belief ag-
+and Vincent Conitzer’s NSF CAREER 0953756 and IIS-                            gregation. In AAAI Spring Symposium, 2009.
+0812113, and an Alfred P. Sloan fellowship for support.                  [16] Robin Hanson. Combinatorial information market design.
+We thank Yiling Chen and all UAI-11 reviewers for helpful                     Information Systems Frontiers, 5(1):107–119, 2003.
+suggestions and comments.
+                                                                         [17] Robin Hanson. Logarithmic market scoring rules for modu-
+                                                                              lar combinatorial information aggregation. Journal of Pre-
+References                                                                    diction Markets, 1:3–15, February 2007.
+                                                                         [18] Pedrito Maynard-Reid, II and Urszula Chajewska. Aggre-
+ [1] Joyce E. Berg, Robert Forsythe, Forrest D. Nelson, and                   gating learned probabilistic beliefs. In Proc. of UAI, pages
+     Thomas A. Rietz. Results from a dozen years of election                  354–361, 2001.
+     futures markets research. The Handbook of Experimental              [19] Judea Pearl. Probabilistic reasoning in intelligent systems:
+     Economics Results, 1:742–751, 2008.                                      Networks of plausible inference. Morgan Kaufmann Pub-
+                                                                              lishers Inc., 1988.
+ [2] Joyce E. Berg, Forrest D. Nelson, and Thomas A. Rietz.
+     Prediction market accuracy in the long run. International           [20] David M. Pennock and Michael P. Wellman. Graphical
+     Journal of Forecasting, 24:285–300, 2008.                                models for groups: Belief aggregation and risk sharing. De-
+                                                                              cision Analysis, 2(3):148–164, 2005.
+    3
+      We recall that computing the prices of the two types of securi-    [21] Tian Sang, Paul Bearne, and Henry Kautz. Performing
+ties in the setting of Chen et al. [5] is easy, because it corresponds        Bayesian inference by weighted model counting. In Proc. of
+to computing marginal probabilities in tree-structured Bayesian               AAAI, pages 475–481, 2005.
+networks.
+

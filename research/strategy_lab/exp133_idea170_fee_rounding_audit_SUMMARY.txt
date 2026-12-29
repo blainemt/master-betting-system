@@ -1,0 +1,52 @@
+Exp 133 — IDEA-2026-12-02-170 fee rounding audit at $1 stakes. PAPER, read-only. Dec 2 2026 PT.
+(Briefed as Exp 132; exp132_samegame_corr_check.py claimed 132 at 4:12 PM PT, so this is 133. Seed 132 kept as briefed.)
+Script: research/strategy_lab/exp133_idea170_fee_rounding_audit.py -> _results.json, _stdout.txt
+
+DATA: research/risk/raw_live/fills.json (302) + raw_historical/hist_fills.json (530), 4 overlap -> 828 fills,
+Nov 25 2024 - Dec 1 2026 5:44 PM PT (raw pull Dec 2 12:02 PM PT; Dec 2 4:09 PM tickets NOT in it). 808 taker buys
+(stake $3,457.34 + fees $215.01 = $3,672.35, matches IDEA's $3,672.3429), 20 sells (cash-outs), 2 maker fills (fee $0).
+hist_orders.json taker+maker fees equal the summed fill fees on all 705 joined orders (max diff $0) -> no hidden
+order-level accumulator rebate in this account's data.
+
+KALSHI RULE (docs.kalshi.com/getting_started/fee_rounding, fetched Dec 2 2026; fee schedule 7.7.26 via search snippet;
+the PDF itself returned an HTML page to curl): fee = round_up(M*0.07*C*P*(1-P)), where "round up" makes fee + position
+cost land on a centicent ($0.0001) for direct members; whole-cent rounding applies only to FCM/non-direct accounts.
+The brief's "ceil to the cent per order" is NOT the current rule for this account.
+
+STRONGEST COUNTERARGUMENT (to the idea): the account's fee data show the opposite of the hypothesis now. Since Sep 2026
+fees match Kalshi's centicent rule on 97.6-100% of fills per month; the excess over continuous is ~$0.00003 per $1.
+Ceil-to-cent would OVERSTATE today's cost.
+
+RESULTS (taker buys; excess = actual - 0.07*C*P*(1-P); CI = night bootstrap, PT calendar day, B=2000, seed 132)
+Era A, to Jun 20 2026 (cent rounding):  n=332, actual $102.1992 vs cont $100.5446 (ratio 1.0165 [1.0125,1.0216]),
+   excess $0.00109/$1 [0.00081,0.00146]; <$2 orders: ratio 1.0625 [1.0507,1.0757], excess $0.00434/$1 [0.00352,0.00526].
+Era B, Jun 20 - Aug 25 2026: centicent + exactly $0.0001 on ~50% of fills; n=128, excess $0.000011/$1 [0.000007,0.000027].
+Era C, after Aug 25 2026 (current): n=348, actual $63.4539 = centicent model $63.4539 exactly (100% fill-level match),
+   cont $63.4364, ratio 1.00028 [1.00021,1.00037], excess $0.000019/$1 [0.000014,0.000025].
+Nov 1 2026+ (all combos): n=188, 22 nights, stake $345.52, actual $23.3928, cont $23.3823, centicent $23.3928,
+   ceil-to-cent per fill $24.23, per order $24.23. Ratio 1.00045 [1.00036,1.00057]; excess $0.000030/$1 [0.000025,0.000038].
+   <$2 orders: n=156, stake $184.34, actual $12.2826 vs cont $12.2737, ratio 1.00072 [1.00063,1.00083],
+     excess $0.000048/$1 [0.000042,0.000055] (= 0.005 cents per $1). Ceil-to-cent would charge $13.00 (+5.9%).
+   $2-10: n=30, ratio 1.00016 [1.00013,1.00023]. >$10: n=2, too few nights.
+   By price band (Nov+): <=.0025 1.00035, .0025-.01 1.00043, .01-.05 1.00049, .05-.50 1.0007, .50-.90 1.0026 (n=6); all
+   excess <= $0.00007/$1.
+Combo vs single (since Jun 20): combo n=466 ratio 1.00032 [1.00025,1.00041]; single n=10 ratio 1.00003. Combos (MVE/RFQ
+   fills, KXMVE*) are charged the SAME general formula on the combo price, M=1, once per fill (not per leg).
+   Maker fills: 2 NFL single fills, fee $0 (maker M=0 in that series). Sells: 20 fills, ratio 0.99965 (rounding down on sells).
+
+WHAT IT MEANS FOR EV AT $1
+- The fee that matters is the formula itself, not rounding: on a $1 combo at price P the fee is 7*(1-P)% of stake:
+  6.99% at P=.001, 6.98% at .003, 6.93% at .01, 6.65% at .05. Observed Nov+ effective fee = 6.77% of stake (<$2: 6.66%).
+  Rounding adds 0.003-0.005 percentage points. Ceil-to-cent would have added ~0.24-0.39 pts.
+- The lab's continuous 0.07*a*(1-a) understates real cost by ~0.03-0.07% of the fee today (high confidence). Immaterial.
+- Before Jun 20 2026 it understated <$2 orders by 6.3% of the fee (0.43 cents per $1). Exps using pre-June real fills with
+  continuous fees are slightly optimistic. Lab leg-level studies on Nov k_legs are unaffected.
+- Not tested here: whether lab ticket-level EV prices the combo fee correctly. Per-leg r charges 0.07*a*(1-a) per leg,
+  but a real combo pays ~7% of stake once. Exp 131's ticket EVs used stake_allin from the placed files (real fee in).
+
+VERDICT: NULL / KILL for "rounding makes $1 tickets cost materially more". Confidence HIGH (exact fill-level match of the
+documented rule, 100% of 188 Nov+ fills). No lab fee-model change needed; do NOT switch to ceil-to-cent (it overstates
+cost). Do NOT tell Bet Placer to merge fills for fee reasons: since Jun 2026 every order in this data filled in one fill
+(476 taker-buy fills / 476 orders) and the accumulator makes split fills cost the same as one fill anyway.
+Side lead (not post-hoc tested): the real cost at $1 longshot combos is a flat ~7% of stake. Any edge claim for a combo
+must clear ~7% plus the leg overpricing.

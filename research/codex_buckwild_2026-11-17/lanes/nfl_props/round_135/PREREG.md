@@ -1,0 +1,19 @@
+# R135 — injury-report flags on the full preselected receiver cohort
+
+Freeze and commit before loading test observations. Paper only; do not inspect any P4/P5 selections, receipt bodies or outcomes, H_SPREAD, R18F, other protected cohorts, or 2026 game observations.
+
+## Hypothesis and direction
+
+An injury designation for the selected receiver or quarterback may improve prediction of a synthetic 40+ receiving-yard outcome by accounting for missing-participant risk; it may also worsen prediction through noisy, revised or uninformative reports. Test both signs. Use round 134's exact full preselected 2021–25 cohort, target, and ten features; no current-game presence filter. Select both prior-three-game leaders as in R134. Join the same-season/week/team/player nflverse injury file already archived in round 80. Add two binary indicators, report status in {Questionable, Doubtful, Out}, one for selected receiver and one for selected QB; blank or no matching record is zero, but is not proof of health. Exclude conflicting duplicate or unknown statuses and count them. Historical report dates and revisions do not establish availability before a quote. Missing receiver stats are a synthetic zero, not verified venue settlement.
+
+Fit standardized logistic regression C=1, lbfgs, max_iter=2000, tolerance 1e-10, seed 135: baseline R134 full-cohort features, challenger baseline plus both flags. 2023 discovery trained on 2021–22; 2024 and 2025 validation each trained on strictly earlier seasons. These years have been repeatedly exposed; the final holdout is future games after this prereg with authenticated pregame roster/news and settlement, and 2026 is sealed here. No prospective model or betting rule is promoted from this replay. The adjacent R80 injury test is related, so this is an adaptation and not an independent replication.
+
+## Metrics, uncertainty, multiplicity
+
+Primary is mean baseline minus challenger log loss, with both models' Brier, forecast means and observed rate; physical-game clustered percentile 95% bootstrap CI with 10,000 draws seed 1352026 and two-sided centered bootstrap p. Evaluate discovery, each validation year and 2024–25 pooled; >=200 team-games and >=100 physical games in each validation year. A developmental lead requires gain >0 in all three years, pooled 95% CI lower >0 and pooled BY q <=.10. This gate is not promotion. Intervals condition on fitted models and synthetic labels and omit refit, repeated team/player and date uncertainty.
+
+Family = three planned endpoints: one predictive contrast plus YES and NO priced economic endpoints. Report BH and BY with m=3 and number actually run; unavailable endpoints get p=1 for correction. Prior adaptive research is not covered by this local correction. For each priced side require a separately prospectively frozen probability, timestamped native same-side ask with positive size and compatible final venue settlement; report fee-adjusted ROI using 0.07*p*(1-p), then ask +.01 with fee recalculated, clustering physical games. If this chain is unavailable, do not fabricate an economic result or execute a trade.
+
+## Coverage and scoreboard
+
+Recheck P4/P5 solely by filename/mtime metadata with the R134 audit; identify coverage gaps immediately without opening protected data. P4/R101 and P5/R127 retain their complete-window and finality gates, earliest Dec 22 08:00 PT. Record newly scored paired native-price sport/market metrics and 75–85/85–95 probability calibration only where actually available; otherwise unknown. Count round-built >=750x paper tickets, maker prices, hits and calibrations, and state day-wide totals unknown. Without a genuine maker quote and calibrated joint chance, expected profit and actual fill haircut are unknown. No model change, bet, order, RFQ or venue ticket.

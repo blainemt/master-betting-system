@@ -1,0 +1,3 @@
+
+### R27792 — NFL linebacker tackles, exposed historical model comparison
+4,873 appearances / 544 games: 3+ recency log loss 0.534945 vs equal-weight 0.540817, Brier 0.179771 vs 0.182391; 6+ recency log loss 0.415217 vs 0.423081, Brier 0.129217 vs 0.131365. All four Holm p=0.000800. Candidate 70–90% bands: 3+ predicted 81.72%, hit 82.62% (n=1,082); 6+ predicted 75.95%, hit 77.57% (n=321). Market log loss and paper ROI at ask unavailable. No priced 750x+ tickets, fills or hits were produced; joint chance and fill-adjusted EV are unknown. Gross fair break-even before fees: 0.1333% at 750x, 0.1000% at 1000x. No promotion. [Report](round_27792/REPORT.md).

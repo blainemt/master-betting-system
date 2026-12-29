@@ -1,0 +1,118 @@
+--- a/place2.py
++++ b/place2.py
+@@ -4,6 +4,8 @@
+ from datetime import datetime,timezone,timedelta
+ from zoneinfo import ZoneInfo
+ sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/tmp')
++sys.path.insert(0,os.path.join('/workspace/master-betting','research/codex_manager/place2_guards'))
++from place2_guards import new_out_drop, reject_yes_ge_95c, enforce_min_quote
+ import kq
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+ from scripts.place_combo import check_leg_prechecks, load_forecast_injuries, append_combo_row
+@@ -41,7 +43,12 @@
+         for e in J('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&groups=50&limit=400')['events']:
+             tip=datetime.fromisoformat(e['date'].replace('Z','+00:00')); CB[str(e['id'])]=e['status']['type']['state']=='pre' and tip>nowu-timedelta(minutes=25)
+     except Exception as ex: bad.append(('ESPN NCAAM scoreboard',str(ex)))
+-    EN=J('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries'); EHN=J('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries')
++    fresh_ok=True
++    try:
++        EN=J('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries'); EHN=J('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries')
++        if not isinstance(EN.get('injuries'),list) or not isinstance(EHN.get('injuries'),list): raise ValueError('invalid ESPN injuries')
++    except Exception as ex:
++        bad.append(('injury feeds',str(ex))); EN={'injuries':[]}; EHN={'injuries':[]}; fresh_ok=False
+     EI={norm(x['athlete']['displayName']):x.get('status') for t in EN.get('injuries',[]) for x in t.get('injuries',[])}
+     EH={norm(x['athlete']['displayName']):x.get('status') for t in EHN.get('injuries',[]) for x in t.get('injuries',[])}
+     rep=None; REP={}
+@@ -57,8 +64,11 @@
+         for ln in open('rep_now.txt'):
+             for m in re.finditer(r"([A-Z][A-Za-z'\.\- ]+?), ([A-Z][A-Za-z'\.\-]+(?: [A-Z][A-Za-z'\.\-]+)?)\s{2,}(Out|Questionable|Doubtful|Probable|Available)",ln):
+                 last=re.split(r'\s{2,}',m.group(1))[-1].strip(); REP[norm(m.group(2)+' '+last)]=m.group(3)
+-    snaps=sorted(glob.glob('/workspace/master-betting/data/raw/nba_v2/injuries/2026-12-02_T*.json'),key=os.path.getmtime); SN=json.load(open(snaps[-1]))
+-    SNS={norm(x['athlete']['displayName']):x.get('status') for t in SN['injuries'] for x in t.get('injuries',[])}
++    try:
++        snaps=sorted(glob.glob('/workspace/master-betting/data/raw/nba_v2/injuries/2026-12-02_T*.json'),key=os.path.getmtime); SN=json.load(open(snaps[-1]))
++        SNS={norm(x['athlete']['displayName']):x.get('status') for t in SN['injuries'] for x in t.get('injuries',[])}
++    except Exception as ex:
++        bad.append(('injury snapshot',str(ex))); snaps=['unavailable']; SNS={}; fresh_ok=False
+     FP='/workspace/master-betting/data/predictions/nba_2026-12-02.json'; F=json.load(open(FP)); info=load_forecast_injuries(F)
+     VN={}
+     for v in F['players'].values(): VN.setdefault(norm(v['display']),[]).append(v)
+@@ -67,6 +77,16 @@
+     fresh={}
+     for n in {n for n,s in EI.items() if s=='Out'}|{n for n,s in REP.items() if s=='Out'}|{n for n,s in SNS.items() if s=='Out'}:
+         if n in team_of: fresh.setdefault(team_of[n],[]).append(VN[n][0]['display'])
++    # Include team-labelled ESPN reports for both sports, including players absent from the forecast.
++    for feed in (EN,EHN):
++        for t in feed['injuries']:
++            team=t.get('team',{}).get('abbreviation')
++            for x in t.get('injuries',[]):
++                name=x.get('athlete',{}).get('displayName','')
++                team_key=team or team_of.get(norm(name))
++                if x.get('status')=='Out':
++                    if not team_key or not name: fresh_ok=False
++                    else: fresh.setdefault(team_key,[]).append(name)
+     # starters proxy: top-8 projected minutes per team among non-Out, plus every forecast-Out player (so stale check covers all)
+     ts={}
+     for v in F['players'].values():
+@@ -105,7 +125,10 @@
+         m=A.get(l['ticker'])
+         if not m or m['status']!='active': bad.append((l['leg'],'market not active'))
+         else: l['ask_at_place']=float(m['yes_ask_dollars']); l['bid_at_place']=float(m['yes_bid_dollars'] or 0)
+-    return bad,dict(rep=rep,te=te,snap=os.path.basename(snaps[-1]),fc_fetched_at=F.get('fetched_at'))
++    _, rejected=reject_yes_ge_95c(r['legs'])
++    _, dropped=new_out_drop(r['legs'],fresh if fresh_ok else None,info['forecast_out'],fresh_ok=fresh_ok)
++    bad.extend((x['leg']['leg'],x['reason']) for x in rejected+dropped)
++    return bad,dict(rep=rep,te=te,snap=os.path.basename(snaps[-1]),fc_fetched_at=F.get('fetched_at'),guard_fresh=fresh,guard_baseline=info['forecast_out'],guard_fresh_ok=fresh_ok)
+ def quotes(rid):
+     s,q=kq.req('GET',P+f'/communications/quotes?rfq_creator_user_id={uid}&rfq_id={rid}&limit=100')
+     return [x for x in q.get('quotes') or [] if x.get('rfq_id')==rid and x.get('status')=='open' and not str(x.get('creator_id','')).startswith(SELF) and x.get('no_bid_dollars') is not None and 0<1-float(x['no_bid_dollars'])<1]
+@@ -119,7 +142,8 @@
+             tick=0.0001 if y<0.1 else 0.001; y5=max(y-int(os.environ.get('TICKBUF','1'))*tick,tick); allin5=n*y5+kalshi_taker_fee(y5,n)
+             pct=(1/y)/r['posted_mult']; ev=r['cal_joint']*n/allin; why=[]
+             if age>=60: why.append('age %d'%age)
+-            if not pct>=float(os.environ.get('MINPCT','0.40')): why.append('pct<40%')
++            quote_ok, quote_reasons, _ = enforce_min_quote({'pct':pct},os.environ.get('MINPCT'))
++            if not quote_ok: why.extend(quote_reasons)
+             if allin<1.0: why.append('allin<1')
+             if allin5<1.0: why.append('allin5<1')
+             if 1/y<float(os.environ.get('MINQ','0')): why.append('quote mult<MINQ')
+@@ -137,6 +161,9 @@
+     open(LOG,'a').write(json.dumps(dict(ts_pt=now(),source='dec02_hp_forced',event='skip',tags=tags,best=[{k:v for k,v in c.items() if k!='x'} for c in sorted(cs,key=lambda c:-c['ev'])[:3]]),default=str)+'\n'); sys.exit(1)
+ c=max(ok,key=lambda c:c['ev']); tag=c['tag']; r=R[tag]
+ bad,ev=recheck(r)
++_, rejected=reject_yes_ge_95c(r['legs'])
++_, dropped=new_out_drop(r['legs'],ev['guard_fresh'] if ev['guard_fresh_ok'] else None,ev['guard_baseline'],fresh_ok=ev['guard_fresh_ok'])
++bad.extend((x['leg']['leg'],x['reason']) for x in rejected+dropped)
+ if bad:
+     print(tag,'RECHECK BAD',bad); r['bad']=bad
+     _nm={b[0] for b in bad}
+@@ -146,10 +173,28 @@
+     json.dump(R,open('rfqs.json','w'),default=str); sys.exit(2)
+ # re-select freshest candidate after recheck
+ cs=cands(b1); ok=[z for z in cs if z['tag']==tag and not z['why'] or (z['tag']==tag and z['why']==['age %d'%z['age']] and z['age']<85)]
+-ok=[z for z in cs if z['tag']==tag and z['age']<85 and all(not w.startswith(('pct','allin','EV','cash')) for w in z['why'])]
++ok=[z for z in cs if z['tag']==tag and z['age']<85 and all(not w.startswith(('pct','allin','EV','cash','quote mult<MINQ')) for w in z['why'])]
+ if not ok: print('no fresh quote after recheck'); sys.exit(3)
+ c=max(ok,key=lambda z:z['ev']); x=c['x']; y=c['y']
+ rec={k:v for k,v in r.items()}; rec.update(ts_pt=now(),source='dec02_hp_forced',ticker=r['mve'],label='forced attempt/high-payout',chosen_quote={k:v for k,v in x.items() if k!='creator_id'},quote_age_s=round(c['age']),pct_of_posted_quote=round(c['pct'],4),cal_EV_quote=round(c['ev'],3),est_allin=round(c['allin'],4),est_allin_5ticks_better=round(c['allin5'],4),recheck=ev)
++# Re-pull both ESPN feeds immediately before accepting the fixed combo.
++try:
++    feeds=[J('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries'),J('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries')]
++    fresh2={team:list(names) for team,names in ev['guard_fresh'].items()}
++    for feed in feeds:
++        if not isinstance(feed.get('injuries'),list): raise ValueError('invalid ESPN injuries')
++        for t in feed['injuries']:
++            team=t.get('team',{}).get('abbreviation')
++            for injury in t.get('injuries',[]):
++                if injury.get('status')=='Out':
++                    if not team: raise ValueError('Out entry missing team')
++                    fresh2.setdefault(team,[]).append(injury['athlete']['displayName'])
++    _, dropped=new_out_drop(r['legs'],fresh2,ev['guard_baseline'],fresh_ok=True)
++except Exception as ex:
++    print('FINAL INJURY RECHECK FAILED',str(ex)); sys.exit(4)
++_, rejected=reject_yes_ge_95c(r['legs'])
++if dropped or rejected:
++    print('FINAL GUARD BAD',[(v['leg']['leg'],v['reason']) for v in dropped+rejected]); sys.exit(4)
+ st,resp=kq.req('PUT',P+f"/communications/rfqs/{r['rfq']}/quotes/{x['id']}/accept",{'accepted_side':'no'}); print('ACCEPT',tag,st,resp,flush=True)
+ if st in(200,201,204): open(f'accepted_{tag}.lock','w').write(now())
+ F=[]

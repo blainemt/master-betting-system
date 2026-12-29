@@ -1,0 +1,7 @@
+# Round 275 — newly settled NBA grades
+
+The strongest counterargument is that these game lines have already been exposed to research, related sides share game outcomes, and recorded asks do not establish fills. No finding can support promotion here.
+
+The CURRENT 6 grade file changed since round 274 (prior SHA-256 `d58adec3fee7d067fd7a50fa29daebfe74c87da0eee95e63c7a7e3271115a61e`). Before opening its changed outcomes, freeze the unchanged round 192/274 exact ticker-and-side join, inclusion rules, November 27 chronological split, bucket boundaries, 10,000 whole-game and date bootstrap draws with seed 192, and the 30-training-game minimum for fitting the fixed shrinkage candidate. Snapshot forecasts and grades read-only, hash both, and compare every previously scored side with round 274. Stop on missing or changed prior scored rows. Report only newly eligible sides and the unchanged later-slice summary, including model and ask Brier/log loss, 70–90% and ≥95% reliability, games and dates. Independently verify counts and arithmetic. All such sides are exposed; none are November 29 held-out OOS. No promotion.
+
+CURRENT 4 is marked BLOCKED under the later queue instruction; do not reopen its outcomes. The December 1 reliability refresh already exists. The clock test remains stopped until new synchronized timed asks exist. The December 1 freeze poll is not due before 9:32:13 PM Pacific. Do not open November 29 live-ticket settlements to fit or choose a rule. Paper only; no bets, orders, RFQs, spending, live database writes or production changes.

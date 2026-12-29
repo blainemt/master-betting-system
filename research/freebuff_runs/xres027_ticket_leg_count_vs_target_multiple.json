@@ -1,0 +1,2751 @@
+{
+  "study_id": "XRES-027",
+  "title": "Leg count vs target multiple: hit probability frontier for $1 tickets",
+  "verdict": "NO EDGE",
+  "preregistration": {
+    "target_multiples": [
+      25.0,
+      100.0,
+      1000.0
+    ],
+    "candidate_leg_counts": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      18
+    ],
+    "repetitions_per_date_target_count": 2,
+    "shrink_pseudo_tickets": 100.0,
+    "minimum_train_cell_for_policy_selection": 100,
+    "bootstrap_draws": 1000,
+    "baseline": "product of leg fair probabilities",
+    "challenger": "train-only beta-shrunk empirical ticket survival conditional on target and leg count",
+    "policy_selection": "maximize train-only shrunk hit rate by target, tie-break to fewer legs",
+    "identical_rows": true
+  },
+  "input_audit": {
+    "historical": "fs_parlay_legs.parquet",
+    "forward": "fs_parlay_forward_legs.parquet",
+    "historical_rows_after_schema_and_filter": 894045,
+    "forward_rows_after_schema_and_filter": 52346,
+    "historical_price_sources": [
+      "book_contract",
+      "book_game_contract",
+      "consensus_main",
+      "translated_main_fair"
+    ],
+    "forward_price_sources": [
+      "kalshi_ask"
+    ],
+    "forward_date_min": "2026-10-28",
+    "forward_date_max": "2026-12-16",
+    "restricted_data_access": "none",
+    "bad_dates_excluded_from_fit": [
+      "2026-11-28",
+      "2026-11-29"
+    ]
+  },
+  "folds": {
+    "F1_2024-25": {
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_season": "2024-25",
+      "panel": "historical",
+      "n_train_legs": 265923,
+      "n_test_legs": 317322,
+      "n_train_tickets": 442,
+      "n_test_candidate_tickets": 451,
+      "gid_overlap": 0,
+      "train_date_min": "2023-09-07",
+      "train_date_max": "2024-04-18",
+      "test_date_min": "2024-09-05",
+      "test_date_max": "2025-04-17",
+      "fit_rate_cells": {
+        "25x_K6": {
+          "n": 3,
+          "prior_probability": 0.019357921801948855,
+          "shrunk_rate": 0.018794098836843548,
+          "raw_hit_rate": 0.0
+        },
+        "100x_K6": {
+          "n": 372,
+          "prior_probability": 0.009107796838498319,
+          "shrunk_rate": 0.004048262042054728,
+          "raw_hit_rate": 0.002688172043010753
+        },
+        "100x_K8": {
+          "n": 16,
+          "prior_probability": 0.003896194607828499,
+          "shrunk_rate": 0.0033587884550245676,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K10": {
+          "n": 49,
+          "prior_probability": 0.0006669906861145282,
+          "shrunk_rate": 0.0004476447557815625,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K12": {
+          "n": 2,
+          "prior_probability": 0.0005071437118636628,
+          "shrunk_rate": 0.0004971997175133949,
+          "raw_hit_rate": 0.0
+        }
+      },
+      "selected_k_by_target": {
+        "100x": 6
+      }
+    },
+    "F2_2025-26": {
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_season": "2025-26",
+      "panel": "historical",
+      "n_train_legs": 583245,
+      "n_test_legs": 310800,
+      "n_train_tickets": 894,
+      "n_test_candidate_tickets": 448,
+      "gid_overlap": 0,
+      "train_date_min": "2023-09-07",
+      "train_date_max": "2025-04-17",
+      "test_date_min": "2025-09-04",
+      "test_date_max": "2026-04-16",
+      "fit_rate_cells": {
+        "25x_K6": {
+          "n": 11,
+          "prior_probability": 0.017064562373115613,
+          "shrunk_rate": 0.015373479615419471,
+          "raw_hit_rate": 0.0
+        },
+        "100x_K6": {
+          "n": 766,
+          "prior_probability": 0.00917936904387288,
+          "shrunk_rate": 0.009143114208299408,
+          "raw_hit_rate": 0.009138381201044387
+        },
+        "100x_K8": {
+          "n": 24,
+          "prior_probability": 0.003913297790072999,
+          "shrunk_rate": 0.003155885314574999,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K10": {
+          "n": 91,
+          "prior_probability": 0.0006526068302669407,
+          "shrunk_rate": 0.000341678968726147,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K12": {
+          "n": 2,
+          "prior_probability": 0.00048527342997168617,
+          "shrunk_rate": 0.0004757582646781237,
+          "raw_hit_rate": 0.0
+        }
+      },
+      "selected_k_by_target": {
+        "100x": 6
+      }
+    },
+    "F3_2026-27_YTD": {
+      "train_seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "test_season": "2026-27 YTD",
+      "panel": "forward",
+      "n_train_legs": 894045,
+      "n_test_legs": 52346,
+      "n_train_tickets": 1337,
+      "n_test_candidate_tickets": 107,
+      "gid_overlap": 0,
+      "train_date_min": "2023-09-07",
+      "train_date_max": "2026-04-16",
+      "test_date_min": "2026-10-28",
+      "test_date_max": "2026-12-16",
+      "fit_rate_cells": {
+        "25x_K6": {
+          "n": 12,
+          "prior_probability": 0.017147764570431264,
+          "shrunk_rate": 0.015310504080742198,
+          "raw_hit_rate": 0.0
+        },
+        "100x_K6": {
+          "n": 1153,
+          "prior_probability": 0.009179419158434562,
+          "shrunk_rate": 0.011107695064519918,
+          "raw_hit_rate": 0.011274934952298352
+        },
+        "100x_K8": {
+          "n": 32,
+          "prior_probability": 0.003877326986601946,
+          "shrunk_rate": 0.0029373689292438985,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K10": {
+          "n": 138,
+          "prior_probability": 0.0006477211448217275,
+          "shrunk_rate": 0.00027215174152173425,
+          "raw_hit_rate": 0.0
+        },
+        "1000x_K12": {
+          "n": 2,
+          "prior_probability": 0.0004930845571261,
+          "shrunk_rate": 0.0004834162324765686,
+          "raw_hit_rate": 0.0
+        }
+      },
+      "selected_k_by_target": {
+        "100x": 6,
+        "1000x": 10
+      }
+    }
+  },
+  "results": {
+    "F1_2024-25": {
+      "n": 451,
+      "date_min": "2024-09-05",
+      "date_max": "2025-04-17",
+      "n_dates": 199,
+      "n_primary_games": 321,
+      "hit_rate": 0.0066518847006651885,
+      "mean_multiple": 152.5180012554972,
+      "median_multiple": 76.95244724775168,
+      "mean_legs": 6.434589800443459,
+      "base_brier": 0.00659058716446555,
+      "challenger_brier": 0.006616482352093426,
+      "base_log_loss": 0.03866944517666508,
+      "challenger_log_loss": 0.04048237071593192,
+      "d_brier": 2.5895187627875044e-05,
+      "d_log_loss": 0.001812925539266842,
+      "brier_game_boot": {
+        "estimate": 2.5895187627875044e-05,
+        "ci95": [
+          -5.8670820105650984e-05,
+          0.0001324976203820433
+        ],
+        "p_improve": 0.6643356643356644,
+        "clusters": 321
+      },
+      "brier_date_boot": {
+        "estimate": 2.5895187627875044e-05,
+        "ci95": [
+          -5.951087929108131e-05,
+          0.00014206359390762336
+        ],
+        "p_improve": 0.6583416583416584,
+        "clusters": 199
+      },
+      "logloss_game_boot": {
+        "estimate": 0.001812925539266842,
+        "ci95": [
+          -0.004537602642992398,
+          0.009409866524358618
+        ],
+        "p_improve": 0.5954045954045954,
+        "clusters": 321
+      },
+      "logloss_date_boot": {
+        "estimate": 0.001812925539266842,
+        "ci95": [
+          -0.004515044281901768,
+          0.01036879055666261
+        ],
+        "p_improve": 0.5954045954045954,
+        "clusters": 199
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -0.7000558254856007,
+        "ci95": [
+          -1.0,
+          -0.3759651035497912
+        ],
+        "p_positive": 1.0,
+        "clusters": 321
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -0.7000558254856007,
+        "ci95": [
+          -1.0,
+          -0.2981861294151811
+        ],
+        "p_positive": 1.0,
+        "clusters": 199
+      },
+      "proxy_roi": {
+        "n": 451,
+        "roi_post_fee_proxy": -0.7000558254856007,
+        "pnl_sum_per_contract": -7.001861195860567,
+        "fees_sum": 4.51,
+        "market_price_mean": 0.01217707582230724,
+        "hit_rate": 0.0066518847006651885
+      }
+    },
+    "F2_2025-26": {
+      "n": 448,
+      "date_min": "2025-09-04",
+      "date_max": "2026-04-16",
+      "n_dates": 198,
+      "n_primary_games": 329,
+      "hit_rate": 0.008928571428571428,
+      "mean_multiple": 166.66981197557536,
+      "median_multiple": 76.87411858841054,
+      "mean_legs": 6.477678571428571,
+      "base_brier": 0.008841674105605112,
+      "challenger_brier": 0.00883945341292872,
+      "base_log_loss": 0.05011195196246051,
+      "challenger_log_loss": 0.04998172643598927,
+      "d_brier": -2.2206926763919246e-06,
+      "d_log_loss": -0.00013022552647122383,
+      "brier_game_boot": {
+        "estimate": -2.2206926763919246e-06,
+        "ci95": [
+          -6.835768758918548e-06,
+          2.4083866516746394e-06
+        ],
+        "p_improve": 0.16683316683316685,
+        "clusters": 329
+      },
+      "brier_date_boot": {
+        "estimate": -2.2206926763919246e-06,
+        "ci95": [
+          -6.55031874888934e-06,
+          2.9316854085401235e-06
+        ],
+        "p_improve": 0.1888111888111888,
+        "clusters": 198
+      },
+      "logloss_game_boot": {
+        "estimate": -0.00013022552647122383,
+        "ci95": [
+          -0.00037500053037033127,
+          0.0001452882869186825
+        ],
+        "p_improve": 0.14385614385614387,
+        "clusters": 329
+      },
+      "logloss_date_boot": {
+        "estimate": -0.00013022552647122383,
+        "ci95": [
+          -0.0003945758363547176,
+          0.00014414524125743263
+        ],
+        "p_improve": 0.17082917082917082,
+        "clusters": 198
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -0.5929934784918179,
+        "ci95": [
+          -0.9023929731751161,
+          -0.1782294026058005
+        ],
+        "p_positive": 0.997002997002997,
+        "clusters": 329
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -0.5929934784918179,
+        "ci95": [
+          -0.8992573887832517,
+          -0.1725494757492821
+        ],
+        "p_positive": 0.993006993006993,
+        "clusters": 198
+      },
+      "proxy_roi": {
+        "n": 448,
+        "roi_post_fee_proxy": -0.5929934784918179,
+        "pnl_sum_per_contract": -5.827852352777568,
+        "fees_sum": 4.4799999999999995,
+        "market_price_mean": 0.01193717043030707,
+        "hit_rate": 0.008928571428571428
+      }
+    },
+    "F3_2026-27_YTD": {
+      "n": 107,
+      "date_min": "2026-11-01",
+      "date_max": "2026-12-16",
+      "n_dates": 43,
+      "n_primary_games": 84,
+      "hit_rate": 0.009345794392523364,
+      "mean_multiple": 139.44117823340062,
+      "median_multiple": 115.24824264394763,
+      "mean_legs": 7.08411214953271,
+      "base_brier": 0.00931971241393573,
+      "challenger_brier": 0.00929577911801097,
+      "base_log_loss": 0.05372609902285646,
+      "challenger_log_loss": 0.053243117920857966,
+      "d_brier": -2.393329592476287e-05,
+      "d_log_loss": -0.0004829811019984887,
+      "brier_game_boot": {
+        "estimate": -2.393329592476287e-05,
+        "ci95": [
+          -7.939733718588221e-05,
+          2.5989255479690685e-05
+        ],
+        "p_improve": 0.21578421578421578,
+        "clusters": 84
+      },
+      "brier_date_boot": {
+        "estimate": -2.393329592476287e-05,
+        "ci95": [
+          -8.491839523053324e-05,
+          3.8968413977999406e-05
+        ],
+        "p_improve": 0.25274725274725274,
+        "clusters": 43
+      },
+      "logloss_game_boot": {
+        "estimate": -0.0004829811019984887,
+        "ci95": [
+          -0.00316370546189783,
+          0.0016655299802872917
+        ],
+        "p_improve": 0.3946053946053946,
+        "clusters": 84
+      },
+      "logloss_date_boot": {
+        "estimate": -0.0004829811019984887,
+        "ci95": [
+          -0.003084501128023912,
+          0.001990389325440469
+        ],
+        "p_improve": 0.4065934065934066,
+        "clusters": 43
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -0.545410949348489,
+        "ci95": [
+          -1.0,
+          0.5536364242679739
+        ],
+        "p_positive": 0.8751248751248751,
+        "clusters": 84
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -0.545410949348489,
+        "ci95": [
+          -1.0,
+          0.7159895930122397
+        ],
+        "p_positive": 0.8551448551448552,
+        "clusters": 43
+      },
+      "proxy_roi": {
+        "n": 107,
+        "roi_post_fee_proxy": -0.545410949348489,
+        "pnl_sum_per_contract": -1.1997890150825519,
+        "fees_sum": 1.0699999999999998,
+        "market_price_mean": 0.010558775841893001,
+        "hit_rate": 0.009345794392523364
+      }
+    },
+    "pooled": {
+      "n": 1006,
+      "date_min": "2024-09-05",
+      "date_max": "2026-12-16",
+      "n_dates": 440,
+      "n_primary_games": 734,
+      "hit_rate": 0.007952286282306162,
+      "mean_multiple": 157.4293244555277,
+      "median_multiple": 77.22819026929832,
+      "mean_legs": 6.52286282306163,
+      "base_brier": 0.007883334034568763,
+      "challenger_brier": 0.007891408583909916,
+      "base_log_loss": 0.04536656744463609,
+      "challenger_log_loss": 0.04606995651465237,
+      "d_brier": 8.07454934115153e-06,
+      "d_log_loss": 0.0007033890700163011,
+      "brier_game_boot": {
+        "estimate": 8.07454934115153e-06,
+        "ci95": [
+          -2.896276673765799e-05,
+          5.926681690730247e-05
+        ],
+        "p_improve": 0.6213786213786214,
+        "clusters": 734
+      },
+      "brier_date_boot": {
+        "estimate": 8.07454934115153e-06,
+        "ci95": [
+          -3.0097851998676427e-05,
+          5.272204875452938e-05
+        ],
+        "p_improve": 0.6253746253746254,
+        "clusters": 440
+      },
+      "logloss_game_boot": {
+        "estimate": 0.0007033890700163011,
+        "ci95": [
+          -0.0021615870605340985,
+          0.004545717153173098
+        ],
+        "p_improve": 0.5884115884115884,
+        "clusters": 734
+      },
+      "logloss_date_boot": {
+        "estimate": 0.0007033890700163011,
+        "ci95": [
+          -0.0021349850594563854,
+          0.004504523515993427
+        ],
+        "p_improve": 0.5894105894105894,
+        "clusters": 440
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -0.6368506289753991,
+        "ci95": [
+          -0.8653393648019295,
+          -0.36305363961493287
+        ],
+        "p_positive": 1.0,
+        "clusters": 734
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -0.6368506289753991,
+        "ci95": [
+          -0.8650778247673062,
+          -0.3661859035821329
+        ],
+        "p_positive": 1.0,
+        "clusters": 440
+      },
+      "proxy_roi": {
+        "n": 1006,
+        "roi_post_fee_proxy": -0.6368506289753991,
+        "pnl_sum_per_contract": -14.029502563720685,
+        "fees_sum": 10.059999999999999,
+        "market_price_mean": 0.011898113880438056,
+        "hit_rate": 0.007952286282306162
+      }
+    },
+    "Dec_2026_real_ask_secondary": {
+      "n": 43,
+      "date_min": "2026-12-01",
+      "date_max": "2026-12-16",
+      "n_dates": 15,
+      "n_primary_games": 30,
+      "hit_rate": 0.0,
+      "mean_multiple": 158.34072034544695,
+      "median_multiple": 112.74284103284948,
+      "mean_legs": 7.767441860465116,
+      "base_brier": 0.00019795250223899087,
+      "challenger_brier": 0.0001692360896684305,
+      "base_log_loss": 0.011492003344849481,
+      "challenger_log_loss": 0.01127651472758847,
+      "d_brier": -2.8716412570560314e-05,
+      "d_log_loss": -0.00021548861726101051,
+      "brier_game_boot": {
+        "estimate": -2.8716412570560314e-05,
+        "ci95": [
+          -7.784883295856894e-05,
+          3.842705032706927e-05
+        ],
+        "p_improve": 0.23276723276723277,
+        "clusters": 30
+      },
+      "brier_date_boot": {
+        "estimate": -2.8716412570560314e-05,
+        "ci95": [
+          -8.519824298238417e-05,
+          4.188024062114416e-05
+        ],
+        "p_improve": 0.34165834165834164,
+        "clusters": 15
+      },
+      "logloss_game_boot": {
+        "estimate": -0.00021548861726101051,
+        "ci95": [
+          -0.0016513416316459688,
+          0.0019156583937397214
+        ],
+        "p_improve": 0.46553446553446554,
+        "clusters": 30
+      },
+      "logloss_date_boot": {
+        "estimate": -0.00021548861726101051,
+        "ci95": [
+          -0.0020177235823041462,
+          0.002111309151875712
+        ],
+        "p_improve": 0.3886113886113886,
+        "clusters": 15
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p_positive": 1.0,
+        "clusters": 30
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p_positive": 1.0,
+        "clusters": 15
+      },
+      "proxy_roi": {
+        "n": 43,
+        "roi_post_fee_proxy": -1.0,
+        "pnl_sum_per_contract": -0.9198280392406197,
+        "fees_sum": 0.43000000000000005,
+        "market_price_mean": 0.011391349749781855,
+        "hit_rate": 0.0
+      }
+    },
+    "flagged_2026-11-28_29_test_only": {
+      "n": 4,
+      "date_min": "2026-11-28",
+      "date_max": "2026-11-28",
+      "n_dates": 1,
+      "n_primary_games": 4,
+      "hit_rate": 0.0,
+      "mean_multiple": 92.45467892498797,
+      "median_multiple": 91.0904899969295,
+      "mean_legs": 13.0,
+      "base_brier": 0.0006094520958902055,
+      "challenger_brier": 0.0006094520958902055,
+      "base_log_loss": 0.020679718634141257,
+      "challenger_log_loss": 0.020679718634141257,
+      "d_brier": 0.0,
+      "d_log_loss": 0.0,
+      "brier_game_boot": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_improve": 1.0,
+        "clusters": 4
+      },
+      "brier_date_boot": {
+        "estimate": 0.0,
+        "ci95": [
+          null,
+          null
+        ],
+        "p_improve": null,
+        "clusters": 1
+      },
+      "logloss_game_boot": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_improve": 1.0,
+        "clusters": 4
+      },
+      "logloss_date_boot": {
+        "estimate": 0.0,
+        "ci95": [
+          null,
+          null
+        ],
+        "p_improve": null,
+        "clusters": 1
+      },
+      "proxy_roi_game_boot": {
+        "estimate": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p_positive": 1.0,
+        "clusters": 4
+      },
+      "proxy_roi_date_boot": {
+        "estimate": -1.0,
+        "ci95": [
+          null,
+          null
+        ],
+        "p_positive": null,
+        "clusters": 1
+      },
+      "proxy_roi": {
+        "n": 4,
+        "roi_post_fee_proxy": -1.0,
+        "pnl_sum_per_contract": -0.12147212942725116,
+        "fees_sum": 0.04,
+        "market_price_mean": 0.020368032356812785,
+        "hit_rate": 0.0
+      }
+    }
+  },
+  "paired_tests": [
+    {
+      "test": "F1_2024-25_brier_game",
+      "metric": "brier",
+      "cluster": "game",
+      "fold": "F1_2024-25",
+      "estimate": 2.5895187627875044e-05,
+      "ci95": [
+        -5.8670820105650984e-05,
+        0.0001324976203820433
+      ],
+      "p_improvement": 0.6643356643356644,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F1_2024-25_brier_date",
+      "metric": "brier",
+      "cluster": "date",
+      "fold": "F1_2024-25",
+      "estimate": 2.5895187627875044e-05,
+      "ci95": [
+        -5.951087929108131e-05,
+        0.00014206359390762336
+      ],
+      "p_improvement": 0.6583416583416584,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F1_2024-25_logloss_game",
+      "metric": "logloss",
+      "cluster": "game",
+      "fold": "F1_2024-25",
+      "estimate": 0.001812925539266842,
+      "ci95": [
+        -0.004537602642992398,
+        0.009409866524358618
+      ],
+      "p_improvement": 0.5954045954045954,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F1_2024-25_logloss_date",
+      "metric": "logloss",
+      "cluster": "date",
+      "fold": "F1_2024-25",
+      "estimate": 0.001812925539266842,
+      "ci95": [
+        -0.004515044281901768,
+        0.01036879055666261
+      ],
+      "p_improvement": 0.5954045954045954,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F1_2024-25_proxy_roi_game",
+      "metric": "proxy_roi",
+      "cluster": "game",
+      "fold": "F1_2024-25",
+      "estimate": -0.7000558254856007,
+      "ci95": [
+        -1.0,
+        -0.3759651035497912
+      ],
+      "p_improvement": 1.0,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F1_2024-25_proxy_roi_date",
+      "metric": "proxy_roi",
+      "cluster": "date",
+      "fold": "F1_2024-25",
+      "estimate": -0.7000558254856007,
+      "ci95": [
+        -1.0,
+        -0.2981861294151811
+      ],
+      "p_improvement": 1.0,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_brier_game",
+      "metric": "brier",
+      "cluster": "game",
+      "fold": "F2_2025-26",
+      "estimate": -2.2206926763919246e-06,
+      "ci95": [
+        -6.835768758918548e-06,
+        2.4083866516746394e-06
+      ],
+      "p_improvement": 0.16683316683316685,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_brier_date",
+      "metric": "brier",
+      "cluster": "date",
+      "fold": "F2_2025-26",
+      "estimate": -2.2206926763919246e-06,
+      "ci95": [
+        -6.55031874888934e-06,
+        2.9316854085401235e-06
+      ],
+      "p_improvement": 0.1888111888111888,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_logloss_game",
+      "metric": "logloss",
+      "cluster": "game",
+      "fold": "F2_2025-26",
+      "estimate": -0.00013022552647122383,
+      "ci95": [
+        -0.00037500053037033127,
+        0.0001452882869186825
+      ],
+      "p_improvement": 0.14385614385614387,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_logloss_date",
+      "metric": "logloss",
+      "cluster": "date",
+      "fold": "F2_2025-26",
+      "estimate": -0.00013022552647122383,
+      "ci95": [
+        -0.0003945758363547176,
+        0.00014414524125743263
+      ],
+      "p_improvement": 0.17082917082917082,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_proxy_roi_game",
+      "metric": "proxy_roi",
+      "cluster": "game",
+      "fold": "F2_2025-26",
+      "estimate": -0.5929934784918179,
+      "ci95": [
+        -0.9023929731751161,
+        -0.1782294026058005
+      ],
+      "p_improvement": 0.997002997002997,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F2_2025-26_proxy_roi_date",
+      "metric": "proxy_roi",
+      "cluster": "date",
+      "fold": "F2_2025-26",
+      "estimate": -0.5929934784918179,
+      "ci95": [
+        -0.8992573887832517,
+        -0.1725494757492821
+      ],
+      "p_improvement": 0.993006993006993,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_brier_game",
+      "metric": "brier",
+      "cluster": "game",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -2.393329592476287e-05,
+      "ci95": [
+        -7.939733718588221e-05,
+        2.5989255479690685e-05
+      ],
+      "p_improvement": 0.21578421578421578,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_brier_date",
+      "metric": "brier",
+      "cluster": "date",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -2.393329592476287e-05,
+      "ci95": [
+        -8.491839523053324e-05,
+        3.8968413977999406e-05
+      ],
+      "p_improvement": 0.25274725274725274,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_logloss_game",
+      "metric": "logloss",
+      "cluster": "game",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -0.0004829811019984887,
+      "ci95": [
+        -0.00316370546189783,
+        0.0016655299802872917
+      ],
+      "p_improvement": 0.3946053946053946,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_logloss_date",
+      "metric": "logloss",
+      "cluster": "date",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -0.0004829811019984887,
+      "ci95": [
+        -0.003084501128023912,
+        0.001990389325440469
+      ],
+      "p_improvement": 0.4065934065934066,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_proxy_roi_game",
+      "metric": "proxy_roi",
+      "cluster": "game",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -0.545410949348489,
+      "ci95": [
+        -1.0,
+        0.5536364242679739
+      ],
+      "p_improvement": 0.8751248751248751,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "F3_2026-27_YTD_proxy_roi_date",
+      "metric": "proxy_roi",
+      "cluster": "date",
+      "fold": "F3_2026-27_YTD",
+      "estimate": -0.545410949348489,
+      "ci95": [
+        -1.0,
+        0.7159895930122397
+      ],
+      "p_improvement": 0.8551448551448552,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_brier_game",
+      "metric": "brier",
+      "cluster": "game",
+      "fold": "pooled",
+      "estimate": 8.07454934115153e-06,
+      "ci95": [
+        -2.896276673765799e-05,
+        5.926681690730247e-05
+      ],
+      "p_improvement": 0.6213786213786214,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_brier_date",
+      "metric": "brier",
+      "cluster": "date",
+      "fold": "pooled",
+      "estimate": 8.07454934115153e-06,
+      "ci95": [
+        -3.0097851998676427e-05,
+        5.272204875452938e-05
+      ],
+      "p_improvement": 0.6253746253746254,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_logloss_game",
+      "metric": "logloss",
+      "cluster": "game",
+      "fold": "pooled",
+      "estimate": 0.0007033890700163011,
+      "ci95": [
+        -0.0021615870605340985,
+        0.004545717153173098
+      ],
+      "p_improvement": 0.5884115884115884,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_logloss_date",
+      "metric": "logloss",
+      "cluster": "date",
+      "fold": "pooled",
+      "estimate": 0.0007033890700163011,
+      "ci95": [
+        -0.0021349850594563854,
+        0.004504523515993427
+      ],
+      "p_improvement": 0.5894105894105894,
+      "bh_q": 0.8741258741258741,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_proxy_roi_game",
+      "metric": "proxy_roi",
+      "cluster": "game",
+      "fold": "pooled",
+      "estimate": -0.6368506289753991,
+      "ci95": [
+        -0.8653393648019295,
+        -0.36305363961493287
+      ],
+      "p_improvement": 1.0,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    },
+    {
+      "test": "pooled_proxy_roi_date",
+      "metric": "proxy_roi",
+      "cluster": "date",
+      "fold": "pooled",
+      "estimate": -0.6368506289753991,
+      "ci95": [
+        -0.8650778247673062,
+        -0.3661859035821329
+      ],
+      "p_improvement": 1.0,
+      "bh_q": 1.0,
+      "holm_p": 1.0
+    }
+  ],
+  "exploratory_initial_run": {
+    "n": 927,
+    "pooled_d_brier": 6.287831305629542e-06,
+    "pooled_d_log_loss": 0.0003847006097616877,
+    "status": "Exploratory first sampler run; retained in global multiplicity family.",
+    "tests": [
+      {
+        "test": "initial_exploratory_F1_2024-25_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.3996003996003996,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4095904095904096,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4175824175824176,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4175824175824176,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6873126873126874,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6923076923076923,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6613386613386614,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6843156843156843,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.006993006993006993,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.27972027972027974
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.016983016983016984,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.6453546453546454
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.013986013986013986,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.5454545454545454
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.027972027972027972,
+        "bh_q": 0.27972027972027974,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6773226773226774,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6993006993006993,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6833166833166833,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6673326673326674,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      }
+    ]
+  },
+  "policy_frontier": [
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 25.0,
+      "n_legs": 6,
+      "n": 5,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 38.72524133300378,
+      "mean_p_market": 0.02597821845818954,
+      "mean_p_fair_product": 0.01756627895169809,
+      "n_dates": 3
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 100.0,
+      "n_legs": 6,
+      "n": 392,
+      "hit_rate": 0.007653061224489796,
+      "mean_achieved_multiple": 75.1845470235684,
+      "mean_p_market": 0.01336653595212946,
+      "mean_p_fair_product": 0.009224424688240312,
+      "n_dates": 197
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 100.0,
+      "n_legs": 8,
+      "n": 11,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 153.20099807914656,
+      "mean_p_market": 0.00656019375265099,
+      "mean_p_fair_product": 0.003885565331906732,
+      "n_dates": 6
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 1000.0,
+      "n_legs": 10,
+      "n": 42,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 870.631763969465,
+      "mean_p_market": 0.001166039976983054,
+      "mean_p_fair_product": 0.0006405045800733011,
+      "n_dates": 23
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 1000.0,
+      "n_legs": 12,
+      "n": 1,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 867.9048607372717,
+      "mean_p_market": 0.001152200022420102,
+      "mean_p_fair_product": 0.000521862529793722,
+      "n_dates": 1
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 25.0,
+      "n_legs": 6,
+      "n": 3,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 40.680220902074204,
+      "mean_p_market": 0.0245835196360618,
+      "mean_p_fair_product": 0.016553806726986045,
+      "n_dates": 2
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 100.0,
+      "n_legs": 6,
+      "n": 388,
+      "hit_rate": 0.010309278350515464,
+      "mean_achieved_multiple": 75.35587154664837,
+      "mean_p_market": 0.013328976877461624,
+      "mean_p_fair_product": 0.009194003697027883,
+      "n_dates": 194
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 100.0,
+      "n_legs": 8,
+      "n": 7,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 157.61607037704263,
+      "mean_p_market": 0.006359883006486106,
+      "mean_p_fair_product": 0.0037548720956365536,
+      "n_dates": 4
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 1000.0,
+      "n_legs": 10,
+      "n": 50,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 884.0928889922533,
+      "mean_p_market": 0.0011587916873773995,
+      "mean_p_fair_product": 0.0006414771257005683,
+      "n_dates": 27
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 25.0,
+      "n_legs": 6,
+      "n": 4,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 34.33446950566283,
+      "mean_p_market": 0.02984294722043908,
+      "mean_p_fair_product": 0.02984294722043908,
+      "n_dates": 2
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 25.0,
+      "n_legs": 8,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 30.095057455389895,
+      "mean_p_market": 0.03357197195764481,
+      "mean_p_fair_product": 0.03357197195764481,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 25.0,
+      "n_legs": 10,
+      "n": 3,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 31.433493658119023,
+      "mean_p_market": 0.032134125211090415,
+      "mean_p_fair_product": 0.032134125211090415,
+      "n_dates": 2
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "n_legs": 6,
+      "n": 82,
+      "hit_rate": 0.012195121951219513,
+      "mean_achieved_multiple": 110.18398818223415,
+      "mean_p_market": 0.009201296439642192,
+      "mean_p_fair_product": 0.009201296439642192,
+      "n_dates": 41
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "n_legs": 8,
+      "n": 4,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 121.08611775198193,
+      "mean_p_market": 0.009432005829231392,
+      "mean_p_fair_product": 0.009432005829231392,
+      "n_dates": 2
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "n_legs": 10,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 123.13070672904965,
+      "mean_p_market": 0.008301352293067077,
+      "mean_p_fair_product": 0.008301352293067077,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "n_legs": 12,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 120.3558145374379,
+      "mean_p_market": 0.008329313519842379,
+      "mean_p_fair_product": 0.008329313519842379,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "n_legs": 16,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 155.76047590778643,
+      "mean_p_market": 0.006422717604967609,
+      "mean_p_fair_product": 0.006422717604967609,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 1000.0,
+      "n_legs": 10,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 663.8967266260868,
+      "mean_p_market": 0.0015102722431515575,
+      "mean_p_fair_product": 0.0015102722431515575,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 1000.0,
+      "n_legs": 16,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 660.7675110549067,
+      "mean_p_market": 0.0015180673809454853,
+      "mean_p_fair_product": 0.0015180673809454853,
+      "n_dates": 1
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 1000.0,
+      "n_legs": 18,
+      "n": 2,
+      "hit_rate": 0.0,
+      "mean_achieved_multiple": 830.5618127022084,
+      "mean_p_market": 0.0012365646003502395,
+      "mean_p_fair_product": 0.0012365646003502395,
+      "n_dates": 1
+    }
+  ],
+  "train_selected_policy": [
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 25.0,
+      "selected_k": null,
+      "status": "MIN_TRAIN_N_100_NOT_MET"
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 100.0,
+      "selected_k": 6,
+      "train_n": 372,
+      "train_shrunk_hit_rate": 0.004048262042054728,
+      "oos_n_selected": 392,
+      "oos_hit_rate_selected": 0.007653061224489796,
+      "oos_mean_price_multiple_selected": 75.1845470235684,
+      "baseline_k": 12,
+      "oos_n_baseline": 0,
+      "oos_hit_rate_baseline": null,
+      "oos_mean_multiple_baseline": null
+    },
+    {
+      "fold": "F1_2024-25",
+      "target_multiple": 1000.0,
+      "selected_k": null,
+      "status": "MIN_TRAIN_N_100_NOT_MET"
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 25.0,
+      "selected_k": null,
+      "status": "MIN_TRAIN_N_100_NOT_MET"
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 100.0,
+      "selected_k": 6,
+      "train_n": 766,
+      "train_shrunk_hit_rate": 0.009143114208299408,
+      "oos_n_selected": 388,
+      "oos_hit_rate_selected": 0.010309278350515464,
+      "oos_mean_price_multiple_selected": 75.35587154664837,
+      "baseline_k": 12,
+      "oos_n_baseline": 0,
+      "oos_hit_rate_baseline": null,
+      "oos_mean_multiple_baseline": null
+    },
+    {
+      "fold": "F2_2025-26",
+      "target_multiple": 1000.0,
+      "selected_k": null,
+      "status": "MIN_TRAIN_N_100_NOT_MET"
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 25.0,
+      "selected_k": null,
+      "status": "MIN_TRAIN_N_100_NOT_MET"
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 100.0,
+      "selected_k": 6,
+      "train_n": 1153,
+      "train_shrunk_hit_rate": 0.011107695064519918,
+      "oos_n_selected": 82,
+      "oos_hit_rate_selected": 0.012195121951219513,
+      "oos_mean_price_multiple_selected": 110.18398818223415,
+      "baseline_k": 12,
+      "oos_n_baseline": 2,
+      "oos_hit_rate_baseline": 0.0,
+      "oos_mean_multiple_baseline": 120.3558145374379
+    },
+    {
+      "fold": "F3_2026-27_YTD",
+      "target_multiple": 1000.0,
+      "selected_k": 10,
+      "train_n": 138,
+      "train_shrunk_hit_rate": 0.00027215174152173425,
+      "oos_n_selected": 2,
+      "oos_hit_rate_selected": 0.0,
+      "oos_mean_price_multiple_selected": 663.8967266260868,
+      "baseline_k": 12,
+      "oos_n_baseline": 0,
+      "oos_hit_rate_baseline": null,
+      "oos_mean_multiple_baseline": null
+    }
+  ],
+  "rfq_markup": {
+    "status": "NOT_FITTABLE_FOR_FIXED_FOLDS",
+    "reason": "No season-matched ticket-level fill/fair labels or combo ask panel in local historical parquets; XRES-021 documents this availability gap.",
+    "policy": "Do not apply future 2026 realized RFQ fill ratios to 2024-25/2025-26 test tickets. Exact per-contract taker fee is applied to product-ask proxy only.",
+    "available_recent_context": "XRES-021 reports descriptive 2026 fill/fair medians by leg-count bins, but they are not a walk-forward markup model and cannot be treated as executable prices for this study.",
+    "recent_descriptive_proxy_from_xres021": [
+      {
+        "leg_count_bin": "1-5",
+        "n": 4,
+        "settled_n": 2,
+        "median_fill_fair": 0.969
+      },
+      {
+        "leg_count_bin": "6-15",
+        "n": 29,
+        "settled_n": 20,
+        "median_fill_fair": 0.827
+      },
+      {
+        "leg_count_bin": "16-30",
+        "n": 64,
+        "settled_n": 42,
+        "median_fill_fair": 0.585
+      },
+      {
+        "leg_count_bin": "31-50",
+        "n": 70,
+        "settled_n": 53,
+        "median_fill_fair": 0.533
+      },
+      {
+        "leg_count_bin": "51+",
+        "n": 36,
+        "settled_n": 22,
+        "median_fill_fair": 0.446
+      }
+    ],
+    "recent_proxy_source": "xres021_rfq_markup_by_leg_count_and_price.md, descriptive filled-ticket bins; not used in fitting or scoring"
+  },
+  "limitations": [
+    "Synthetic tickets are sampled from settled leg rows, not observed combo RFQs.",
+    "Historical ticket prices use products of sportsbook/proxy leg asks; no seasonal executable combo price exists.",
+    "The available real-ask panel is leg-level only; it cannot validate an RFQ-combo markup or EDGE.",
+    "Game-cluster bootstrap uses the first sampled game as the ticket's primary gid; a multiway ticket-game bootstrap is not identified by the frozen evaluator input format.",
+    "Selection among candidate leg counts is train-only but noisy and is not the same as optimizing a real user's ticket-selection process."
+  ],
+  "headline_claim": {
+    "n": 1006,
+    "hit_rate": 0.007952286282306162,
+    "brier": 0.007891408583909916,
+    "log_loss": 0.04606995651465236,
+    "roi_post_fee": -0.6368506289753983
+  },
+  "frozen_evaluator": [
+    {
+      "slice": "F1_2024-25",
+      "variant": "baseline",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 451,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.0066518847006651885,
+        "hit_rate_wilson95": [
+          0.0022647672442012816,
+          0.01937235186585282
+        ],
+        "prob_source": "p_model",
+        "n_prob": 451,
+        "brier": 0.006590587164465551,
+        "log_loss": 0.038669445176665096,
+        "ece_10bin": 0.0017161200578548015,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 451,
+            "mean_pred": 0.008368,
+            "hit_rate": 0.006652
+          }
+        ],
+        "brier_model": 0.006590587164465551,
+        "brier_market": 0.006624300972612256,
+        "brier_skill_vs_market": 0.005089413703588175,
+        "log_loss_market": 0.04035470899437139,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 451,
+        "fees_total_usd": 4.51,
+        "capital_pre_fee_usd": 5.491861195860544,
+        "pnl_pre_fee_usd": -2.4918611958605443,
+        "pnl_post_fee_usd": -7.001861195860545,
+        "roi_pre_fee": -0.4537371042332186,
+        "roi_post_fee": -0.7000558254856001,
+        "roi_one_contract_pre_fee": -0.4537371042332186,
+        "roi_one_contract_post_fee": -0.7000558254856001,
+        "roi_post_fee_boot95_row": [
+          -1.0,
+          -0.30142926320814667
+        ],
+        "p_value_roi_post_fee_le0_row": 0.998001998001998,
+        "roi_post_fee_boot95_cluster": [
+          -1.0,
+          -0.308658168547723
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 321,
+        "n_effective_cluster": 235.14566473988438,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2025-04-17 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "F1_2024-25",
+      "variant": "challenger",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 451,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.0066518847006651885,
+        "hit_rate_wilson95": [
+          0.0022647672442012816,
+          0.01937235186585282
+        ],
+        "prob_source": "p_model",
+        "n_prob": 451,
+        "brier": 0.006616482352093427,
+        "log_loss": 0.04048237071593187,
+        "ece_10bin": 0.0028001459708752413,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 451,
+            "mean_pred": 0.003852,
+            "hit_rate": 0.006652
+          }
+        ],
+        "brier_model": 0.006616482352093427,
+        "brier_market": 0.006624300972612256,
+        "brier_skill_vs_market": 0.0011802936719140789,
+        "log_loss_market": 0.04035470899437139,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 451,
+        "fees_total_usd": 4.51,
+        "capital_pre_fee_usd": 5.491861195860544,
+        "pnl_pre_fee_usd": -2.4918611958605443,
+        "pnl_post_fee_usd": -7.001861195860545,
+        "roi_pre_fee": -0.4537371042332186,
+        "roi_post_fee": -0.7000558254856001,
+        "roi_one_contract_pre_fee": -0.4537371042332186,
+        "roi_one_contract_post_fee": -0.7000558254856001,
+        "roi_post_fee_boot95_row": [
+          -1.0,
+          -0.30142926320814667
+        ],
+        "p_value_roi_post_fee_le0_row": 0.998001998001998,
+        "roi_post_fee_boot95_cluster": [
+          -1.0,
+          -0.308658168547723
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 321,
+        "n_effective_cluster": 235.14566473988438,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2025-04-17 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "F2_2025-26",
+      "variant": "baseline",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 448,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.008928571428571428,
+        "hit_rate_wilson95": [
+          0.0034774694503116963,
+          0.02272964056478148
+        ],
+        "prob_source": "p_model",
+        "n_prob": 448,
+        "brier": 0.008841674105605112,
+        "log_loss": 0.050111951962460495,
+        "ece_10bin": 0.0007247928223610735,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 448,
+            "mean_pred": 0.008204,
+            "hit_rate": 0.008929
+          }
+        ],
+        "brier_model": 0.008841674105605112,
+        "brier_market": 0.008853078880258521,
+        "brier_skill_vs_market": 0.0012882269329871354,
+        "log_loss_market": 0.050567633211872666,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 448,
+        "fees_total_usd": 4.4799999999999995,
+        "capital_pre_fee_usd": 5.3478523527775454,
+        "pnl_pre_fee_usd": -1.347852352777546,
+        "pnl_post_fee_usd": -5.827852352777547,
+        "roi_pre_fee": -0.2520361939456881,
+        "roi_post_fee": -0.592993478491817,
+        "roi_one_contract_pre_fee": -0.2520361939456881,
+        "roi_one_contract_post_fee": -0.592993478491817,
+        "roi_post_fee_boot95_row": [
+          -0.8991954679790218,
+          -0.1817358138771654
+        ],
+        "p_value_roi_post_fee_le0_row": 0.996003996003996,
+        "roi_post_fee_boot95_cluster": [
+          -0.9005742598444504,
+          -0.18240086009016365
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 329,
+        "n_effective_cluster": 250.88,
+        "p_value_roi_post_fee_le0": 0.9920079920079921,
+        "dates_unparseable": 0,
+        "date_min": "2025-09-04 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "F2_2025-26",
+      "variant": "challenger",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 448,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.008928571428571428,
+        "hit_rate_wilson95": [
+          0.0034774694503116963,
+          0.02272964056478148
+        ],
+        "prob_source": "p_model",
+        "n_prob": 448,
+        "brier": 0.00883945341292872,
+        "log_loss": 0.04998172643598927,
+        "ece_10bin": 0.0008195895149447439,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 448,
+            "mean_pred": 0.008109,
+            "hit_rate": 0.008929
+          }
+        ],
+        "brier_model": 0.00883945341292872,
+        "brier_market": 0.008853078880258521,
+        "brier_skill_vs_market": 0.001539065393417527,
+        "log_loss_market": 0.050567633211872666,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 448,
+        "fees_total_usd": 4.4799999999999995,
+        "capital_pre_fee_usd": 5.3478523527775454,
+        "pnl_pre_fee_usd": -1.347852352777546,
+        "pnl_post_fee_usd": -5.827852352777547,
+        "roi_pre_fee": -0.2520361939456881,
+        "roi_post_fee": -0.592993478491817,
+        "roi_one_contract_pre_fee": -0.2520361939456881,
+        "roi_one_contract_post_fee": -0.592993478491817,
+        "roi_post_fee_boot95_row": [
+          -0.8991954679790218,
+          -0.1817358138771654
+        ],
+        "p_value_roi_post_fee_le0_row": 0.996003996003996,
+        "roi_post_fee_boot95_cluster": [
+          -0.9005742598444504,
+          -0.18240086009016365
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 329,
+        "n_effective_cluster": 250.88,
+        "p_value_roi_post_fee_le0": 0.9920079920079921,
+        "dates_unparseable": 0,
+        "date_min": "2025-09-04 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "F3_2026-27_YTD",
+      "variant": "baseline",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 107,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.009345794392523364,
+        "hit_rate_wilson95": [
+          0.0016516716675200986,
+          0.051049356294803366
+        ],
+        "prob_source": "p_model",
+        "n_prob": 107,
+        "brier": 0.00931971241393573,
+        "log_loss": 0.05372609902285648,
+        "ece_10bin": 0.0012129814493696042,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 107,
+            "mean_pred": 0.010559,
+            "hit_rate": 0.009346
+          }
+        ],
+        "brier_model": 0.00931971241393573,
+        "brier_market": 0.00931971241393573,
+        "brier_skill_vs_market": 0.0,
+        "log_loss_market": 0.05372609902285648,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 107,
+        "fees_total_usd": 1.0699999999999998,
+        "capital_pre_fee_usd": 1.1297890150825476,
+        "pnl_pre_fee_usd": -0.1297890150825476,
+        "pnl_post_fee_usd": -1.1997890150825472,
+        "roi_pre_fee": -0.11487898479262927,
+        "roi_post_fee": -0.5454109493484879,
+        "roi_one_contract_pre_fee": -0.11487898479262927,
+        "roi_one_contract_post_fee": -0.5454109493484879,
+        "roi_post_fee_boot95_row": [
+          -1.0,
+          0.4017539087720436
+        ],
+        "p_value_roi_post_fee_le0_row": 0.932067932067932,
+        "roi_post_fee_boot95_cluster": [
+          -1.0,
+          0.6586875503672681
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 84,
+        "n_effective_cluster": 38.290969899665555,
+        "p_value_roi_post_fee_le0": 0.8741258741258742,
+        "dates_unparseable": 0,
+        "date_min": "2026-11-01 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "F3_2026-27_YTD",
+      "variant": "challenger",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 107,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.009345794392523364,
+        "hit_rate_wilson95": [
+          0.0016516716675200986,
+          0.051049356294803366
+        ],
+        "prob_source": "p_model",
+        "n_prob": 107,
+        "brier": 0.009295779118010968,
+        "log_loss": 0.05324311792085796,
+        "ece_10bin": 0.0018647583286030365,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 107,
+            "mean_pred": 0.011211,
+            "hit_rate": 0.009346
+          }
+        ],
+        "brier_model": 0.009295779118010968,
+        "brier_market": 0.00931971241393573,
+        "brier_skill_vs_market": 0.00256802944788026,
+        "log_loss_market": 0.05372609902285648,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 107,
+        "fees_total_usd": 1.0699999999999998,
+        "capital_pre_fee_usd": 1.1297890150825476,
+        "pnl_pre_fee_usd": -0.1297890150825476,
+        "pnl_post_fee_usd": -1.1997890150825472,
+        "roi_pre_fee": -0.11487898479262927,
+        "roi_post_fee": -0.5454109493484879,
+        "roi_one_contract_pre_fee": -0.11487898479262927,
+        "roi_one_contract_post_fee": -0.5454109493484879,
+        "roi_post_fee_boot95_row": [
+          -1.0,
+          0.4017539087720436
+        ],
+        "p_value_roi_post_fee_le0_row": 0.932067932067932,
+        "roi_post_fee_boot95_cluster": [
+          -1.0,
+          0.6586875503672681
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 84,
+        "n_effective_cluster": 38.290969899665555,
+        "p_value_roi_post_fee_le0": 0.8741258741258742,
+        "dates_unparseable": 0,
+        "date_min": "2026-11-01 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "pooled",
+      "variant": "baseline",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 1006,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.007952286282306162,
+        "hit_rate_wilson95": [
+          0.00403495380826701,
+          0.015613139115017438
+        ],
+        "prob_source": "p_model",
+        "n_prob": 1006,
+        "brier": 0.007883334034568763,
+        "log_loss": 0.04536656744463609,
+        "ece_10bin": 0.0005755983864386711,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 1006,
+            "mean_pred": 0.008528,
+            "hit_rate": 0.007952
+          }
+        ],
+        "brier_model": 0.007883334034568763,
+        "brier_market": 0.007903527142440426,
+        "brier_skill_vs_market": 0.0025549488864572423,
+        "log_loss_market": 0.0463250159352148,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 1006,
+        "fees_total_usd": 10.059999999999999,
+        "capital_pre_fee_usd": 11.969502563720638,
+        "pnl_pre_fee_usd": -3.9695025637206385,
+        "pnl_post_fee_usd": -14.029502563720637,
+        "roi_pre_fee": -0.33163471435748165,
+        "roi_post_fee": -0.6368506289753983,
+        "roi_one_contract_pre_fee": -0.33163471435748165,
+        "roi_one_contract_post_fee": -0.6368506289753983,
+        "roi_post_fee_boot95_row": [
+          -0.86428983247583,
+          -0.3718864112823385
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.8634336388833435,
+          -0.3644483898587757
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 734,
+        "n_effective_cluster": 515.2932790224032,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    },
+    {
+      "slice": "pooled",
+      "variant": "challenger",
+      "returncode": 0,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.0",
+        "n": 1006,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "group": "gid"
+        },
+        "hit_rate": 0.007952286282306162,
+        "hit_rate_wilson95": [
+          0.00403495380826701,
+          0.015613139115017438
+        ],
+        "prob_source": "p_model",
+        "n_prob": 1006,
+        "brier": 0.007891408583909916,
+        "log_loss": 0.04606995651465236,
+        "ece_10bin": 0.0014219809089457795,
+        "calibration_bins": [
+          {
+            "bin": "[0.0,0.1)",
+            "n": 1006,
+            "mean_pred": 0.00653,
+            "hit_rate": 0.007952
+          }
+        ],
+        "brier_model": 0.007891408583909916,
+        "brier_market": 0.007903527142440426,
+        "brier_skill_vs_market": 0.0015333101679927408,
+        "log_loss_market": 0.0463250159352148,
+        "stake": "one_contract",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 1006,
+        "fees_total_usd": 10.059999999999999,
+        "capital_pre_fee_usd": 11.969502563720638,
+        "pnl_pre_fee_usd": -3.9695025637206385,
+        "pnl_post_fee_usd": -14.029502563720637,
+        "roi_pre_fee": -0.33163471435748165,
+        "roi_post_fee": -0.6368506289753983,
+        "roi_one_contract_pre_fee": -0.33163471435748165,
+        "roi_one_contract_post_fee": -0.6368506289753983,
+        "roi_post_fee_boot95_row": [
+          -0.86428983247583,
+          -0.3718864112823385
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.8634336388833435,
+          -0.3644483898587757
+        ],
+        "cluster_col": "gid",
+        "n_clusters": 734,
+        "n_effective_cluster": 515.2932790224032,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        }
+      }
+    }
+  ],
+  "blind_recompute": {
+    "result": "PROMOTE_OK",
+    "preds": "/workspace/master-betting/research/freebuff_runs/xres027_ticket_leg_count_vs_target_multiple_preds.csv",
+    "preds_sha256": "1e4214be1181fc9836a954096c13c5a3de047a2b14284a7aa3c350f45a949821",
+    "claimed": "/workspace/master-betting/research/freebuff_runs/xres027_ticket_leg_count_vs_target_multiple.json",
+    "tol": 0.005,
+    "n_recomputed": 1006,
+    "split": {
+      "status": "CLEAN",
+      "checks": [
+        "dates parseable (2024-09-05 .. 2026-12-16)"
+      ]
+    },
+    "comparisons": [
+      {
+        "claim_path": "n",
+        "metric": "n",
+        "claimed_raw": 1006,
+        "claimed": 1006.0,
+        "units": "count",
+        "recomputed": 1006,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "hit_rate",
+        "metric": "hit_rate",
+        "claimed_raw": 0.007952286282306162,
+        "claimed": 0.007952286282306162,
+        "units": "fraction",
+        "recomputed": 0.007952286282306162,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "brier",
+        "metric": "brier",
+        "claimed_raw": 0.007891408583909916,
+        "claimed": 0.007891408583909916,
+        "units": "fraction",
+        "recomputed": 0.007891408583909916,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "log_loss",
+        "metric": "log_loss",
+        "claimed_raw": 0.04606995651465236,
+        "claimed": 0.04606995651465236,
+        "units": "fraction",
+        "recomputed": 0.04606995651465236,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "roi_post_fee",
+        "metric": "roi_post_fee",
+        "claimed_raw": -0.6368506289753983,
+        "claimed": -0.6368506289753983,
+        "units": "fraction",
+        "recomputed": -0.6368506289753983,
+        "diff": 0.0,
+        "status": "MATCH"
+      }
+    ],
+    "blocks": [],
+    "notes": [],
+    "recomputed": {
+      "harness_version": "frozen_evaluator/1.0.0",
+      "n": 1006,
+      "columns_used": {
+        "date": "date",
+        "outcome": "outcome",
+        "p_market": "p_market",
+        "p_model": "p_model",
+        "group": "gid"
+      },
+      "hit_rate": 0.007952286282306162,
+      "hit_rate_wilson95": [
+        0.00403495380826701,
+        0.015613139115017438
+      ],
+      "prob_source": "p_model",
+      "n_prob": 1006,
+      "brier": 0.007891408583909916,
+      "log_loss": 0.04606995651465236,
+      "ece_10bin": 0.0014219809089457795,
+      "brier_model": 0.007891408583909916,
+      "brier_market": 0.007903527142440426,
+      "brier_skill_vs_market": 0.0015333101679927408,
+      "log_loss_market": 0.0463250159352148,
+      "stake": "one_contract",
+      "liquidity_default": "taker",
+      "fee_series_default": "standard",
+      "n_priced": 1006,
+      "fees_total_usd": 10.059999999999999,
+      "capital_pre_fee_usd": 11.969502563720638,
+      "pnl_pre_fee_usd": -3.9695025637206385,
+      "pnl_post_fee_usd": -14.029502563720637,
+      "roi_pre_fee": -0.33163471435748165,
+      "roi_post_fee": -0.6368506289753983,
+      "roi_one_contract_pre_fee": -0.33163471435748165,
+      "roi_one_contract_post_fee": -0.6368506289753983,
+      "roi_post_fee_boot95_row": [
+        -0.86428983247583,
+        -0.3718864112823385
+      ],
+      "p_value_roi_post_fee_le0_row": 1.0,
+      "roi_post_fee_boot95_cluster": [
+        -0.8634336388833435,
+        -0.3644483898587757
+      ],
+      "cluster_col": "gid",
+      "n_clusters": 734,
+      "n_effective_cluster": 515.2932790224032,
+      "p_value_roi_post_fee_le0": 1.0,
+      "dates_unparseable": 0,
+      "date_min": "2024-09-05 00:00:00+00:00",
+      "date_max": "2026-12-16 00:00:00+00:00",
+      "dropped_rows": {
+        "outcome_missing": 0,
+        "price_invalid": 0
+      }
+    },
+    "harness_version": "frozen_evaluator/1.0.0"
+  },
+  "multiple_testing": {
+    "family_size": 40,
+    "correction": "BH and Holm across every primary paired score/ROI test plus 16 initial exploratory paired-score tests",
+    "tests": [
+      {
+        "test": "F1_2024-25_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F1_2024-25",
+        "estimate": 2.5895187627875044e-05,
+        "ci95": [
+          -5.8670820105650984e-05,
+          0.0001324976203820433
+        ],
+        "p_improvement": 0.6643356643356644,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F1_2024-25_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F1_2024-25",
+        "estimate": 2.5895187627875044e-05,
+        "ci95": [
+          -5.951087929108131e-05,
+          0.00014206359390762336
+        ],
+        "p_improvement": 0.6583416583416584,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F1_2024-25_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F1_2024-25",
+        "estimate": 0.001812925539266842,
+        "ci95": [
+          -0.004537602642992398,
+          0.009409866524358618
+        ],
+        "p_improvement": 0.5954045954045954,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F1_2024-25_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F1_2024-25",
+        "estimate": 0.001812925539266842,
+        "ci95": [
+          -0.004515044281901768,
+          0.01036879055666261
+        ],
+        "p_improvement": 0.5954045954045954,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F1_2024-25_proxy_roi_game",
+        "metric": "proxy_roi",
+        "cluster": "game",
+        "fold": "F1_2024-25",
+        "estimate": -0.7000558254856007,
+        "ci95": [
+          -1.0,
+          -0.3759651035497912
+        ],
+        "p_improvement": 1.0,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F1_2024-25_proxy_roi_date",
+        "metric": "proxy_roi",
+        "cluster": "date",
+        "fold": "F1_2024-25",
+        "estimate": -0.7000558254856007,
+        "ci95": [
+          -1.0,
+          -0.2981861294151811
+        ],
+        "p_improvement": 1.0,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F2_2025-26",
+        "estimate": -2.2206926763919246e-06,
+        "ci95": [
+          -6.835768758918548e-06,
+          2.4083866516746394e-06
+        ],
+        "p_improvement": 0.16683316683316685,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F2_2025-26",
+        "estimate": -2.2206926763919246e-06,
+        "ci95": [
+          -6.55031874888934e-06,
+          2.9316854085401235e-06
+        ],
+        "p_improvement": 0.1888111888111888,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F2_2025-26",
+        "estimate": -0.00013022552647122383,
+        "ci95": [
+          -0.00037500053037033127,
+          0.0001452882869186825
+        ],
+        "p_improvement": 0.14385614385614387,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F2_2025-26",
+        "estimate": -0.00013022552647122383,
+        "ci95": [
+          -0.0003945758363547176,
+          0.00014414524125743263
+        ],
+        "p_improvement": 0.17082917082917082,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_proxy_roi_game",
+        "metric": "proxy_roi",
+        "cluster": "game",
+        "fold": "F2_2025-26",
+        "estimate": -0.5929934784918179,
+        "ci95": [
+          -0.9023929731751161,
+          -0.1782294026058005
+        ],
+        "p_improvement": 0.997002997002997,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F2_2025-26_proxy_roi_date",
+        "metric": "proxy_roi",
+        "cluster": "date",
+        "fold": "F2_2025-26",
+        "estimate": -0.5929934784918179,
+        "ci95": [
+          -0.8992573887832517,
+          -0.1725494757492821
+        ],
+        "p_improvement": 0.993006993006993,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -2.393329592476287e-05,
+        "ci95": [
+          -7.939733718588221e-05,
+          2.5989255479690685e-05
+        ],
+        "p_improvement": 0.21578421578421578,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -2.393329592476287e-05,
+        "ci95": [
+          -8.491839523053324e-05,
+          3.8968413977999406e-05
+        ],
+        "p_improvement": 0.25274725274725274,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -0.0004829811019984887,
+        "ci95": [
+          -0.00316370546189783,
+          0.0016655299802872917
+        ],
+        "p_improvement": 0.3946053946053946,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -0.0004829811019984887,
+        "ci95": [
+          -0.003084501128023912,
+          0.001990389325440469
+        ],
+        "p_improvement": 0.4065934065934066,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_proxy_roi_game",
+        "metric": "proxy_roi",
+        "cluster": "game",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -0.545410949348489,
+        "ci95": [
+          -1.0,
+          0.5536364242679739
+        ],
+        "p_improvement": 0.8751248751248751,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "F3_2026-27_YTD_proxy_roi_date",
+        "metric": "proxy_roi",
+        "cluster": "date",
+        "fold": "F3_2026-27_YTD",
+        "estimate": -0.545410949348489,
+        "ci95": [
+          -1.0,
+          0.7159895930122397
+        ],
+        "p_improvement": 0.8551448551448552,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "pooled",
+        "estimate": 8.07454934115153e-06,
+        "ci95": [
+          -2.896276673765799e-05,
+          5.926681690730247e-05
+        ],
+        "p_improvement": 0.6213786213786214,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "pooled",
+        "estimate": 8.07454934115153e-06,
+        "ci95": [
+          -3.0097851998676427e-05,
+          5.272204875452938e-05
+        ],
+        "p_improvement": 0.6253746253746254,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "pooled",
+        "estimate": 0.0007033890700163011,
+        "ci95": [
+          -0.0021615870605340985,
+          0.004545717153173098
+        ],
+        "p_improvement": 0.5884115884115884,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "pooled",
+        "estimate": 0.0007033890700163011,
+        "ci95": [
+          -0.0021349850594563854,
+          0.004504523515993427
+        ],
+        "p_improvement": 0.5894105894105894,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_proxy_roi_game",
+        "metric": "proxy_roi",
+        "cluster": "game",
+        "fold": "pooled",
+        "estimate": -0.6368506289753991,
+        "ci95": [
+          -0.8653393648019295,
+          -0.36305363961493287
+        ],
+        "p_improvement": 1.0,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "pooled_proxy_roi_date",
+        "metric": "proxy_roi",
+        "cluster": "date",
+        "fold": "pooled",
+        "estimate": -0.6368506289753991,
+        "ci95": [
+          -0.8650778247673062,
+          -0.3661859035821329
+        ],
+        "p_improvement": 1.0,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.3996003996003996,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4095904095904096,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4175824175824176,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F1_2024-25_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F1",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.4175824175824176,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6873126873126874,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6923076923076923,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6613386613386614,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F2_2025-26_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F2",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6843156843156843,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.006993006993006993,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.27972027972027974
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.016983016983016984,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.6453546453546454
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.013986013986013986,
+        "bh_q": 0.22644022644022646,
+        "holm_p": 0.5454545454545454
+      },
+      {
+        "test": "initial_exploratory_F3_2026-27_YTD_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "F3",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.027972027972027972,
+        "bh_q": 0.27972027972027974,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_brier_game",
+        "metric": "brier",
+        "cluster": "game",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6773226773226774,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_brier_date",
+        "metric": "brier",
+        "cluster": "date",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6993006993006993,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_logloss_game",
+        "metric": "logloss",
+        "cluster": "game",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6833166833166833,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      },
+      {
+        "test": "initial_exploratory_pooled_logloss_date",
+        "metric": "logloss",
+        "cluster": "date",
+        "fold": "pooled",
+        "run": "initial sampler, before bounded-retry coverage correction",
+        "p_improvement": 0.6673326673326674,
+        "bh_q": 0.8741258741258741,
+        "holm_p": 1.0
+      }
+    ]
+  },
+  "gates": {
+    "deployable_fix": false,
+    "all_score_tests_negative_ci_bh": false,
+    "edge": false,
+    "edge_blocker": "No executable ticket-level Kalshi RFQ asks/markup labels are available for the synthetic tickets; no EDGE claim is possible."
+  }
+}

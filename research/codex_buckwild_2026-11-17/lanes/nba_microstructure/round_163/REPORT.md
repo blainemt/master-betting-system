@@ -1,0 +1,25 @@
+# Head coach: waiting missed a score, but four games are not a breakthrough
+
+Round 162 waited for college finals and left the already-graded priorities untouched. Round 1208 later fitted the requested tail cap: it improved raw player-line forecasts on exposed dates but lost to both the ask and the current engine. Round 1209 scored a player-prop rest proxy, leaving game-line coefficients open. This round scores separate rest and winning-form coefficients on previously exposed NFL alt totals. **Verdict: NOT_GO for promotion; confidence high in the arithmetic and low in generalization.**
+
+The [protocol](PREREG.md) was committed as `79ffc8159` before the fit and evaluation. The November 22–23 training set contains **165 sides from five games and two dates**; November 25–27 contains **130 sides from four games and three dates**, with **59 hits**. This is an **exposed chronological test**, not an untouched or prospective holdout. Both sides and many rungs of the same game are included, so 130 is not the number of independent games. Game-equal weights are used in training; game-cluster bootstrap intervals hold the fitted models fixed and do not capture refitting, date dependence, selection, or source uncertainty.
+
+| Later NFL alt-total sides | Mean p | Hit − p | Brier | Log loss |
+|---|---:|---:|---:|---:|
+| Raw model | 49.70% | −4.32 pp | 0.25184 | 0.69684 |
+| Recorded ask | 45.24% | +0.15 pp | 0.19445 | 0.58229 |
+| Intercept-only control | 49.76% | −4.38 pp | 0.26266 | 0.71852 |
+| Rest coefficient | 49.73% | −4.35 pp | 0.26033 | 0.71386 |
+| Prior winning-form coefficient | 49.49% | −4.10 pp | 0.21261 | 0.61788 |
+
+Rest minus control log loss was **−0.00467**, game-cluster 95% interval **[−0.08041, +0.07248]**, exploratory two-sided bootstrap p **0.8344**, BH q **0.8344** for the two registered tests. Winning form minus control was **−0.10065**, interval **[−0.19777, −0.03892]**. All 5,000 resampled game sets had negative differences, so the empirical sign p and BH q were numerically zero; this is a Monte Carlo and four-cluster artifact, not evidence that the true p-value is zero or a reliable significance claim. Against the ask, form minus ask was **+0.03559**, interval **[−0.21893, +0.29010]**; rest minus ask was **+0.13157**, interval **[−0.06961, +0.33275]**. Positive means worse than the ask. The exposed sample and four-game dependence defeat any claim of an edge.
+
+The fitted signed log-odds coefficients were **+0.17967** for the total schedule-rest proxy and **−1.26020** for the prior winning-form proxy, with separately fitted signed intercepts **+0.08598** and **+0.27167**, respectively. The form feature is both teams' combined win fraction over their respective last three games, centered at 0.5. It is a coarse recent-team-record proxy, not a measured player hot hand. The rest feature is the sum of both teams' schedule rest days, centered at 14 and divided by seven; it is not measured fatigue. No coaching tendency is measured, so coaching remains unscored. Prior game dates precede the target date, but as-of receipt and actual completion timestamps were not authenticated.
+
+The raw model's **70–<80%, 80–<90%, and combined 70–<90% bands each have n=0** in this test. Buying one hypothetical contract per fixed side at the recorded ask plus the rounded 7% fee proxy loses **$2.05 on $61.05 cost, ROI −3.36%**. At ask plus one cent, the same 130 sides lose **$3.36 on $62.36, ROI −5.39%**. Quotes are not verified fills, this fixed-side exercise is not a selection policy, and changing predictions alone cannot change its P&L. All rows are NFL game totals; no other sport or market is newly scored.
+
+## Next drill and verification
+
+The [analysis](score.py), [results](results.json), and independently reconstructed [verification](verification.json) reconcile joins, coefficients, log losses, game counts, and paper costs; maximum coefficient difference was below 9×10⁻¹⁰. Native contract rules and forecast/price custody were not independently authenticated. All evaluated dates were already exposed, and the captured grade is treated as the source outcome. No sealed cohort was accessed. The existing R803 remains **WAITING** for its original December 18 noon PT and finality, rules and overlapping-seal gates; that is a formal status report, not a score or retirement. The December 2 college freeze awaits finals after its first 8:00 AM PT tip and its original verification gates.
+
+For the next substantive factor test, use a newly frozen, seal-disjoint priced cohort with more games and authenticated pregame coaching and player-availability histories, then test coaching, fatigue and form without choosing them on that cohort. No new independent forward legs, 750x+ tickets, authenticated maker payouts or hits were produced. At gross 750x/1000x, break-even joint hit chance is **0.1333%/0.1000%**, before costs; calibrated joint probability and fill haircut remain unknown. No model or policy was promoted; no orders, RFQs, real tickets, protected-service changes, or pushes occurred.

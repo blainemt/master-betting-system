@@ -1,0 +1,2 @@
+### NBA human round 137 — adjacent ladder price coherence
+NEEDS_FORWARD_DATA for settled economics. One prospective Dec 1 slate: 286 qualifying sized pairs in 8 games, 0 positive fee-adjusted lower bounds and 0 after +1c/leg stress; spread 108, total 112, points 66. Six preregistered settlement tests remain unscored. No model forecast or actual fill; nonbinary settlements break the conditional $1 payoff bound. Upstream raw bytes were not preserved. [Report](lanes/nba_human/round_137/REPORT.md).

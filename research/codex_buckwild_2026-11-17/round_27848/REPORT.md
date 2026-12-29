@@ -1,0 +1,19 @@
+# Round 27848 — college-football total test aborted
+
+## Head-coach review
+
+R27847's empirical residual comparison did not clear its Holm-adjusted gate, and no real asks were available. Continuing to rotate through exposed historical samples and weak baselines has not established a betting edge. This round selected a distinct college-football version of the idea-bank total-distribution equation, but failed at the data-source contract before any test could be scored. Individual substantive critiques of every prior report remain unfinished. Six possible drills and the one selected test are in [PREREG.md](PREREG.md).
+
+## Outcome: no scored result
+
+The registered study compares a smoothed empirical residual tail with a fitted normal residual tail for a college-football total of at least 50, using prior team-game total histories. The chronological design reserved 2022 for initialization and 2023–25 for evaluation, with two primary comparisons, game-bootstrap intervals and Holm adjustment. These historical seasons are public and cannot be treated as a blind forward test. The [protocol](PREREG.md) and [planned look](../../codex_manager/look_ledger/NCAAF_R27848_TOTAL_LOOK.jsonl) were committed as `1034979b1` before source outcomes were requested; the scorer and synthetic tests were committed as `4c7ea75fc`.
+
+The first registered ESPN scoreboard request, covering August 2022 through January 2023 with `groups=80` and `limit=2000`, returned **HTTP 400 Bad Request**. No response archive or outcome was read, so completeness, family performance, Brier score, log loss, confidence intervals and Holm-adjusted significance are **unavailable**. The exact reason ESPN rejected the query was not established. The [abort record](../../codex_manager/look_ledger/NCAAF_R27848_TOTAL_ABORT.jsonl) records zero scored looks. The scorer prevents an automatic retry; no alternative query, date window, source or outcome comparison was substituted. A future separately registered study would first need a verified source contract and a valid independent eligibility and overlap review. The aborted protocol is not evidence for or against the equation.
+
+Four synthetic tests passed for same-date isolation, probability boundaries, incomplete-response rejection and Holm arithmetic. These do not validate provider season labels, completion timestamps or historical reception times. A date-only split could admit a prior UTC-day game whose final was not yet available at the next day's first game; any later valid protocol must enforce an actual final-observation timestamp or conservative lag. Neither this source failure nor passing unit tests supports any claim of paper profitability, calibration or promotion.
+
+## Existing work and safety
+
+The 2026-12-08 as-of coefficient report already formally recorded A1/A3/A4 as unfit and unscored under their existing 30-slate and coverage gates; this round did not change or waive them. Earlier rounds completed the college-clock study (R27761), NHL v2 grade and v3 historical study (R27760), and player-line inclusive reliability curve and paper haircut (alt-line R74 and R27830 boundary). No fwd_dec3 gate check, sealed outcome, live database, protected process, placement code or real-bet file was accessed. No bet or order was placed.
+
+No new model-vs-market log loss, calibration estimate, paper ROI, 750x+ priced paper ticket, joint probability or hit was produced. Gross break-even before fees is 0.1333% at 750x and 0.1000% at 1000x. The existing shared scoreboard had unrelated uncommitted edits; the [round entry](SCOREBOARD_ENTRY.md) is also preserved separately. Free disk was approximately 6.7 GiB, below the 25 GB trigger; this round produced no bulky derived files eligible for compression, and no files were deleted or other processes' files altered.

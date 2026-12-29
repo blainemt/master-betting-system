@@ -1,0 +1,7 @@
+# Round 288 — existing freeze poll gate
+
+The strongest counterargument is that a poll before the permitted time or rescoring previously exposed rows cannot produce new evidence. This is a record of the existing stop rule, not a new prospective cohort or a new model rule.
+
+For CURRENT 13, respect the round 287 eligibility check and the 30-minute CURRENT 16 gate: do not poll before 11:46:31 PM Pacific December 1. If reached later, count newly final, identity-verified priced games using the unchanged sealed freeze and scorer before calculating metrics. If that count is zero, do not score old rows, rewrite the cumulative file, or save a grade snapshot. If positive, apply the existing freeze protocol and preserve prior scores; report priced and unpriced separately. No promote or kill decision before approximately 400 priced games. Recorded asks do not prove fills.
+
+CURRENT 6 is sleeping on unchanged grades and its source directory is covered by the standing offload restriction. CURRENT 9 awaits the owned unioned ledger and its pass test. CURRENT 4 is blocked under the newer queue instruction. The December 1 printed reliability refresh already exists; CURRENT 10c stops repeated live-clock checks until new timed asks exist. Do not open November 29 live-ticket settlements to fit or select a rule. This round will not rescore exposed rows to manufacture progress. Paper only; no bets, orders, RFQs, spending, live-database writes, production changes, or promotions.

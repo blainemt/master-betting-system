@@ -1,0 +1,6 @@
+# Lane handoff
+
+- MLB data hygiene: `historical_trends/data/games_mlb.parquet` has corrupted 2022–23 total values (odds in total column); `research/quirky_edges/common.py` filters with `TOTAL_RANGE`. Historical_trends MLB07 used those seasons and needs review and rerun. Direct messaging another agent was not authorized; preserve this notice for the supervisor.
+- QS1/QS3 visiting assist and QS2 block market evidence still needs independently captured pregame prices, enough scored legs and the frozen gate. QV2/O24 needs real half-total prices and a suitable full-court x source. QO19 2026 was previously reported FAILED HOLDOUT; do not re-open it; freeze a new 2027 forward protocol. QO10 2026–27 is sealed for this round.
+- A candidate new playbook claim, OPEN (not confirmed): prior relative-margin instability might affect total tail probabilities only when its effect survives a market-conditioned prediction model and genuinely independent ask-priced prospective grading. Falsify with nonpositive incremental log-loss gain and/or nonpositive fee-adjusted native-ask ROI under the prospective split. This round does not authorize shared playbook edits, claim IDs, or a fresh test on already exposed current-season outcomes.
+- Online research and the out-of-bounds replay change are in SOURCES.md; they remain hypotheses, not measured economic edges.

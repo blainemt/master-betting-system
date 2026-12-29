@@ -1,0 +1,15 @@
+# December 1 CBB identity regrade — paper only
+
+The paired priced sample grows from 31 to 39. The model's apparent advantage over the ask narrows, and the small sample does not establish an edge. Confidence is high in these calculations and low in any generalization from them.
+
+| Priced sample | n | Model Brier | Ask Brier | Model log loss | Ask log loss |
+|---|---:|---:|---:|---:|---:|
+| Existing cumulative baseline | 31 | 0.17679 | 0.18805 | 0.51727 | 0.53884 |
+| Recovered identity rejections | 8 | 0.15026 | 0.13186 | 0.46493 | 0.41458 |
+| Combined | 39 | 0.17135 | 0.17653 | 0.50653 | 0.51335 |
+
+Combined model minus ask: Brier −0.00518, log loss −0.00682. Baseline differences were −0.01127 and −0.02157. The existing seeded game bootstrap gives combined 95% intervals [−0.03416, 0.02321] and [−0.07174, 0.05686], respectively; these intervals include zero. Model and ask use frozen home-win probabilities. Natural-log loss and the existing grader's clipping are used. The recovered rows use ESPN final scores, not independently verified Kalshi settlements; the existing baseline consists of the original settlement-verified cumulative rows. Captured asks are not fills. Do not treat the combined number as a new sealed cumulative score or promotion decision.
+
+Sixteen original round 260 identity rejections were checked by joining on game ID and fetching the free ESPN men's basketball summary endpoint (`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=<game_id>`). The frozen rule verified and scored 12, including all 8 priced; four unpriced games remain identity-unverified: Carolina U at App State (401929440), VA Lynchburg at ETSU (401926107), Little Rock at Jax State (401926784), and Toccoa Falls at NC Central (401927354). Their names are plausible, but the preregistered rule does not establish their identities and it was not expanded after inspecting results. [score.json](score.json) records every decision, ESPN names, recovered game scores, inputs' SHA-256 hashes, and metrics. [ALIAS_PREREG.md](ALIAS_PREREG.md) was committed first; the incident report had already revealed outcome summaries, so this is a corrective analysis, not an outcome-blind prospective test.
+
+Later retries: round 300's saved eligibility check reported 3 identity failures (2 away, 1 home). The saved eligibility checks for rounds 293, 295, and 296 also each report 3; counts are repeated poll observations and cannot be summed as distinct games from these aggregate files. Round 300 did not save per-game identities for those failures. The revised retry script includes reasons containing `identity` and logs frozen and ESPN names on each rejection. The new December 2 grader retains the existing timing, start, market and settlement checks and requires a new output file. Other historical graders remain unchanged; invoke `python3 research/model_continuous/cbb_identity_grader.py --output <new-path>` after games finish to grade the December 2 freeze.

@@ -1,0 +1,35 @@
+# FBQ-345: Hidden Lock Detector #2: Injury/Inactive/Scratch -> Role, Minutes & Usage Redistribution Shocks in 35-65c Legs
+
+## Objective / Hypothesis
+Hypothesis: When a high-usage starter is confirmed OUT/inactive (NBA star/PG/C out, NFL WR1/RB1/TE1 out, NHL 1C/1W out, NCAAB lead scorer out), specific beneficiary teammates (backup PG/C, WR2/TE1, promoted PP1 winger) jump into guaranteed volume whose true hit rate on 35-65c lines materially exceeds pre-repricing asks. Quantifying exact pre-reprice vs post-reprice hit rates separates true hidden locks from already-priced-in news.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nba_base.parquet`, `fs_nfl_dataset.parquet`, `fs_nhl_dataset.parquet`, `fs_ncaab_features.parquet`, `injury_espn_events.csv`, `injury_official_events.csv`, `data/odds_hist.db` (`?mode=ro`), `data/real_kalshi_combos.jsonl` (read-only).
+- Fixed chronological walk-forward folds: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26), F3 (2026-27 YTD), plus Dec 2026 real-ask forward check. Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Filter strictly to 35-65c legs (`ask in [0.35, 0.65]`) on games with a verified high-usage teammate OUT/scratch.
+2. Split strictly by quote timing relative to the official/ESPN injury timestamp: (a) pre-reprice window (stale line before books adjust) vs (b) post-reprice closing line.
+3. Train a leak-free usage/minutes-jump shock model + Venn-Abers calibrator to rank top beneficiary teammates (e.g., projected minutes jump `>= +6 min` or target share jump `>= +8pp`).
+4. Report side-by-side `mean(ask)`, `mean(model_p)`, `realized_hit_rate`, `realized - ask`, `realized - model_p`, and post-fee ROI with game/date-clustered 95% CIs and BH correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq345_hidden_lock_injury_usage_shocks.md`
+- JSON metrics: `research/freebuff_runs/fbq345_hidden_lock_injury_usage_shocks.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: verified injury-redistribution shock legs in 35-65c achieve positive post-fee OOS ROI (date-clustered 95% CI > 0) replicated in BOTH F1 and F2, BH q <= 0.05, and non-negative on Dec 2026 real asks.
+- `DEPLOYABLE FIX`: improves OOS Brier/log-loss vs closing line on shock games across both folds with clustered CI < 0.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 1-23 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Anti-Overconfidence Requirement (Blaine Dec 23 8:44 AM PT): EVERY table MUST report side-by-side `mean(ask)`, `mean(model_p)`, `realized_hit_rate`, `realized - ask`, and `realized - model_p` so any uncalibrated model overconfidence illusion is immediately exposed and killed.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

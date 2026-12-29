@@ -1,0 +1,7 @@
+# Round 28 preregistration: frozen Nov 29 holdout
+
+Selected queue item: CURRENT 4. This round implements, and does not amend, `research/model_continuous/holdout_2026-11-29/PREREG.md`. Its first-add commit `e1e8852cba5257e32c036da88571e8c3ec0cd414` has committer time 2026-11-29 00:25:44 PST (08:25:44 UTC), the rule freeze T0.
+
+Before inspecting any qualifying outcomes, use the existing frozen rule, exception, cohort, slices, scoring and exclusions in that preregistration. Only Nov 29 games starting strictly after T0, with both recorded model p and same-side Kalshi ask observed at or after T0 and strictly before game start, and binary settlement after T0, qualify as held-out; exclude voids from scores. Separate ticket asks from other recorded native asks and report untimed legs separately. No refitting, extra outcome-driven slices, earlier dates, promotion, spending, RFQs, or production changes. Recorded ask is not a fill. One date cannot certify a segment. If no qualifying game has settled, report WAITING with exposed_n = 0 and held-out OOS = 0; leave the item OPEN / WAITING and do not score earlier dates or select another item.
+
+First establish whether any scheduled Nov 29 games in the relevant sports could have both started after T0 and settled by the check time using schedule information, without inspecting game outcomes. If one could have, check eligible existing records and their timestamps under the frozen protocol; do not infer qualifying custody from an untimed record.

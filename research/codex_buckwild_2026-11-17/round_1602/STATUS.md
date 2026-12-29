@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test when at least 150 eligible captured legs/games have binary settlements in the local cache; gate counts were 0 for every test at 1:08 PM PT Dec 4.

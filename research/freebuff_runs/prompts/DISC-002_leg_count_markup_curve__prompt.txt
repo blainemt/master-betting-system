@@ -1,0 +1,9 @@
+DISC-002: Season-held-out leg-count markup curve for multi-leg Kalshi RFQ fills, against product-of-leg-ask pricing
+
+Source: research/discovery/2026-12-17_discovery.md. Source URLs: ['https://arxiv.org/abs/2607.14430']
+
+Hypothesis: Cross-game parlay prices exceed the product of their leg prices by a markup that rises with leg count and does not depend on the same-game correlation structure. If so, a single fitted markup curve in leg count, estimated on earlier seasons, predicts the fill-to-product-of-asks ratio better than the same-game concentration regressor used in FBQ-003/005.
+
+Test plan: Read-only. Build one row per RFQ combo quote from existing fill logs: leg count, number of distinct games, product of leg asks at quote time, and the quoted or filled price. Fit a log markup versus leg count curve (e.g. linear in log legs, and a spline) on the Nov 2026 quotes and test on Dec 1-16 2026. Compare out-of-sample RMSE and the fill/fair ratio with a same-game concentration-only model and a model with both terms. Use game-clustered bootstrap for the CI. Pass only if the leg-count-only model beats the concentration-only model on out-of-sample RMSE with a CI excluding zero for the difference. Do not change any acceptance rule; report only.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc002_leg_count_markup_curve_season_holdout.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

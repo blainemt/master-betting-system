@@ -1,0 +1,3049 @@
+{
+  "study": "FBQ-480",
+  "title": "XRES-033 C1 soft-threshold vs hard-cascade ask>0.90 ultra-lock fee-compression and tail-bust audit",
+  "generated_utc": "2026-12-25T00:50:35.315139+00:00",
+  "seed": 20261224,
+  "B": 2000,
+  "verdict": "DEPLOYABLE FIX",
+  "EDGE": false,
+  "DEPLOYABLE_FIX": true,
+  "gates": {
+    "EDGE": false,
+    "DEPLOYABLE_FIX": true,
+    "hist_pass_F1_ultra": true,
+    "hist_pass_F2_ultra": true,
+    "hist_pass_matched_ultra": true,
+    "hist_pass_F1_high": true,
+    "hist_pass_F2_high": false,
+    "f3_soft_top2_roi_both_ci_positive": false,
+    "f3_soft_top2_roi_both_clusters_positive": false,
+    "f3_soft_top2_bh_q_le_0.05": false,
+    "f3_soft_top2_clears_xres033_noise_floor": false,
+    "f3_roi_gate_pass": false,
+    "veto_pass_both_folds": false,
+    "matched_veto_rules": [],
+    "b1_definition": "hard cascade p_model>=0.89 & 0<ask<=0.90 & p_model-ask<=0.15; Brier/logloss baseline = closing-market real-vig fair (B1 fair); raw-model sensitivity reported",
+    "soft_definition": "walk-forward logistic p_hat on logit(fair), ask, fair-ask, high-ask, side, model-fair gap; training-fold tail-bust penalty in ask>0.90 bands; continuous net-EV rank"
+  },
+  "data_coverage": {
+    "historical": {
+      "source": "/workspace/master-betting/research/freebuff_runs/fs_parlay_legs.parquet",
+      "source_counts_by_sport_season_price": [
+        {
+          "sport": "NBA",
+          "season": "2023-24",
+          "price_source": "consensus_main",
+          "n": 49424
+        },
+        {
+          "sport": "NBA",
+          "season": "2023-24",
+          "price_source": "translated_main_fair",
+          "n": 199617
+        },
+        {
+          "sport": "NBA",
+          "season": "2024-25",
+          "price_source": "consensus_main",
+          "n": 50512
+        },
+        {
+          "sport": "NBA",
+          "season": "2024-25",
+          "price_source": "translated_main_fair",
+          "n": 219532
+        },
+        {
+          "sport": "NBA",
+          "season": "2025-26",
+          "price_source": "consensus_main",
+          "n": 47950
+        },
+        {
+          "sport": "NBA",
+          "season": "2025-26",
+          "price_source": "translated_main_fair",
+          "n": 212272
+        },
+        {
+          "sport": "NCAAB",
+          "season": "2024-25",
+          "price_source": "book_game_contract",
+          "n": 34342
+        },
+        {
+          "sport": "NCAAB",
+          "season": "2025-26",
+          "price_source": "book_game_contract",
+          "n": 33944
+        },
+        {
+          "sport": "NHL",
+          "season": "2023-24",
+          "price_source": "book_contract",
+          "n": 8046
+        },
+        {
+          "sport": "NHL",
+          "season": "2024-25",
+          "price_source": "book_contract",
+          "n": 6070
+        },
+        {
+          "sport": "NHL",
+          "season": "2025-26",
+          "price_source": "book_contract",
+          "n": 6186
+        }
+      ],
+      "translated_main_fair_rows_in_source": 631421,
+      "translated_main_fair_rows_used": 0,
+      "book_contract_rows_excluded_by_strict_source_rule": 20302,
+      "rows_loaded": 213624,
+      "seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "sports": {
+        "NBA": 146292,
+        "NCAAB": 67332
+      },
+      "dates": 493,
+      "date_min": "2023-10-24",
+      "date_max": "2026-04-12",
+      "nov_28_29_excluded": true,
+      "dnp_rows_excluded": true,
+      "build_seconds": 3.11
+    },
+    "f3": {
+      "quote_time_log_files": 482,
+      "quote_time_log_rows_all_series": 2923016,
+      "quote_time_log_unique_legs_all_series": 65079,
+      "quote_time_log_unique_games_all_series": 1073,
+      "quote_time_log_et_dates_all_series": 23,
+      "quote_time_log_date_min": "2026-12-03 00:00:00",
+      "quote_time_log_date_max": "2026-12-25 00:00:00",
+      "results_jsonl_rows": 30799,
+      "results_jsonl_binary_tickers": 30434,
+      "results_scalar_tickers_excluded": 365,
+      "settled_binary_legs": 55351,
+      "settled_binary_dates": 19,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-23",
+      "nov_28_29_rows_excluded": 0,
+      "by_sport": [
+        {
+          "sport": "NBA",
+          "rows": 25491,
+          "dates": 16,
+          "games": 104,
+          "ask_gt90": 3332
+        },
+        {
+          "sport": "NCAAB",
+          "rows": 25665,
+          "dates": 19,
+          "games": 725,
+          "ask_gt90": 5460
+        },
+        {
+          "sport": "NHL",
+          "rows": 4195,
+          "dates": 14,
+          "games": 99,
+          "ask_gt90": 527
+        }
+      ],
+      "by_series": [
+        {
+          "series": "KXNBA3PT",
+          "rows": 6611,
+          "dates": 16,
+          "games": 104,
+          "model_p_cov": 1.0,
+          "ask_gt90": 851
+        },
+        {
+          "series": "KXNBAAST",
+          "rows": 4988,
+          "dates": 16,
+          "games": 104,
+          "model_p_cov": 1.0,
+          "ask_gt90": 797
+        },
+        {
+          "series": "KXNBAPTS",
+          "rows": 6785,
+          "dates": 16,
+          "games": 104,
+          "model_p_cov": 1.0,
+          "ask_gt90": 740
+        },
+        {
+          "series": "KXNBAREB",
+          "rows": 7107,
+          "dates": 16,
+          "games": 104,
+          "model_p_cov": 1.0,
+          "ask_gt90": 944
+        },
+        {
+          "series": "KXNCAAMBGAME",
+          "rows": 840,
+          "dates": 19,
+          "games": 424,
+          "model_p_cov": 0.8607142857142858,
+          "ask_gt90": 143
+        },
+        {
+          "series": "KXNCAAMBSPREAD",
+          "rows": 11638,
+          "dates": 19,
+          "games": 717,
+          "model_p_cov": 0.766454717305379,
+          "ask_gt90": 2967
+        },
+        {
+          "series": "KXNCAAMBTOTAL",
+          "rows": 13187,
+          "dates": 19,
+          "games": 694,
+          "model_p_cov": 0.7822855842875559,
+          "ask_gt90": 2350
+        },
+        {
+          "series": "KXNHLPTS",
+          "rows": 4195,
+          "dates": 14,
+          "games": 99,
+          "model_p_cov": 0.9916567342073898,
+          "ask_gt90": 527
+        }
+      ],
+      "coverage_gate_pass": true,
+      "coverage_requirement": ">=15 ET slate dates and >=23000 settled binary legs",
+      "et_slate_date_formula": "America/New_York(game_start_utc) -> YYYY-MM-DD",
+      "build_seconds": 2.21
+    },
+    "f3_ultra_gt90_rows": 9319,
+    "f3_ultra_gt90_dates": 19,
+    "f3_model_p_coverage": 0.8962801033404997,
+    "f3_model_p_coverage_by_sport": {
+      "NBA": 1.0,
+      "NCAAB": 0.7776738749269433,
+      "NHL": 0.9916567342073898
+    }
+  },
+  "regime_mispricing": [
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "pooled_band",
+      "band_lo": 0.9,
+      "band_hi": 0.93,
+      "label": "(0.90,0.93]",
+      "n": 3455,
+      "games": 819,
+      "dates": 18,
+      "mean_ask": 0.920231548480463,
+      "mean_fee": 0.009999999999999997,
+      "hit": 0.9070911722141823,
+      "bust": 0.09290882778581766,
+      "implied_bust": 0.06976845151953692,
+      "excess_bust": 0.023140376266280793,
+      "excess_bust_ci_gid": [
+        0.012471,
+        0.033885
+      ],
+      "excess_bust_ci_date": [
+        0.014686,
+        0.030662
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.082344,
+        0.103856
+      ],
+      "bust_ci_date": [
+        0.084444,
+        0.100272
+      ],
+      "roi_post_fee": -0.02487593148617749,
+      "roi_ci_gid": [
+        -0.03656,
+        -0.013889
+      ],
+      "roi_ci_date": [
+        -0.033293,
+        -0.016211
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "pooled_band",
+      "band_lo": 0.93,
+      "band_hi": 0.96,
+      "label": "(0.93,0.96]",
+      "n": 2978,
+      "games": 812,
+      "dates": 19,
+      "mean_ask": 0.949140362659503,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9304902619207522,
+      "bust": 0.06950973807924782,
+      "implied_bust": 0.040859637340497024,
+      "excess_bust": 0.028650100738750805,
+      "excess_bust_ci_gid": [
+        0.01926,
+        0.03898
+      ],
+      "excess_bust_ci_date": [
+        0.022141,
+        0.036336
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.060233,
+        0.079296
+      ],
+      "bust_ci_date": [
+        0.063295,
+        0.0771
+      ],
+      "roi_post_fee": -0.02987060273358724,
+      "roi_ci_gid": [
+        -0.040628,
+        -0.019686
+      ],
+      "roi_ci_date": [
+        -0.038483,
+        -0.02314
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "pooled_band",
+      "band_lo": 0.96,
+      "band_hi": 0.98,
+      "label": "(0.96,0.98]",
+      "n": 1920,
+      "games": 697,
+      "dates": 19,
+      "mean_ask": 0.9752031250000002,
+      "mean_fee": 0.01,
+      "hit": 0.9708333333333333,
+      "bust": 0.029166666666666667,
+      "implied_bust": 0.01479687499999982,
+      "excess_bust": 0.014369791666666654,
+      "excess_bust_ci_gid": [
+        0.007096,
+        0.022116
+      ],
+      "excess_bust_ci_date": [
+        0.007047,
+        0.022493
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.022084,
+        0.037442
+      ],
+      "bust_ci_date": [
+        0.022458,
+        0.037648
+      ],
+      "roi_post_fee": -0.014585613161414455,
+      "roi_ci_gid": [
+        -0.022921,
+        -0.007383
+      ],
+      "roi_ci_date": [
+        -0.023452,
+        -0.007712
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001999
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "pooled_band",
+      "band_lo": 0.98,
+      "band_hi": 1.0,
+      "label": "(0.98,1.00]",
+      "n": 966,
+      "games": 525,
+      "dates": 19,
+      "mean_ask": 0.99,
+      "mean_fee": 0.01,
+      "hit": 0.9813664596273292,
+      "bust": 0.018633540372670808,
+      "implied_bust": 0.0,
+      "excess_bust": 0.018633540372670808,
+      "excess_bust_ci_gid": [
+        0.008563,
+        0.031187
+      ],
+      "excess_bust_ci_date": [
+        0.007642,
+        0.035669
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.008222,
+        0.030464
+      ],
+      "bust_ci_date": [
+        0.0072,
+        0.035852
+      ],
+      "roi_post_fee": -0.018633540372670808,
+      "roi_ci_gid": [
+        -0.031863,
+        -0.00843
+      ],
+      "roi_ci_date": [
+        -0.036278,
+        -0.007123
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market_side",
+      "sport": "NBA",
+      "market_group": "prop",
+      "side": "NO",
+      "label": "NBA|prop|NO",
+      "n": 2544,
+      "games": 104,
+      "dates": 16,
+      "mean_ask": 0.9447602201257863,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9300314465408805,
+      "bust": 0.0699685534591195,
+      "implied_bust": 0.0452397798742139,
+      "excess_bust": 0.024728773584905665,
+      "excess_bust_ci_gid": [
+        0.014838,
+        0.035151
+      ],
+      "excess_bust_ci_date": [
+        0.014527,
+        0.034941
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.060039,
+        0.080768
+      ],
+      "bust_ci_date": [
+        0.06011,
+        0.080776
+      ],
+      "roi_post_fee": -0.025900506811697435,
+      "roi_ci_gid": [
+        -0.037472,
+        -0.015401
+      ],
+      "roi_ci_date": [
+        -0.036797,
+        -0.016212
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market_side",
+      "sport": "NBA",
+      "market_group": "prop",
+      "side": "YES",
+      "label": "NBA|prop|YES",
+      "n": 788,
+      "games": 104,
+      "dates": 16,
+      "mean_ask": 0.9326395939086294,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9175126903553299,
+      "bust": 0.08248730964467005,
+      "implied_bust": 0.05736040609137061,
+      "excess_bust": 0.025126903553299506,
+      "excess_bust_ci_gid": [
+        0.004681,
+        0.046271
+      ],
+      "excess_bust_ci_date": [
+        0.011566,
+        0.038253
+      ],
+      "excess_bust_p_two": 0.012994,
+      "bust_ci_gid": [
+        0.063052,
+        0.103135
+      ],
+      "bust_ci_date": [
+        0.069056,
+        0.096207
+      ],
+      "roi_post_fee": -0.026655896607431357,
+      "roi_ci_gid": [
+        -0.049688,
+        -0.004446
+      ],
+      "roi_ci_date": [
+        -0.041083,
+        -0.012095
+      ],
+      "roi_p_two_gid": 0.02099,
+      "roi_p_two_date": 0.003998
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market_side",
+      "sport": "NCAAB",
+      "market_group": "game",
+      "side": "NO",
+      "label": "NCAAB|game|NO",
+      "n": 3735,
+      "games": 670,
+      "dates": 19,
+      "mean_ask": 0.9569183400267738,
+      "mean_fee": 0.01,
+      "hit": 0.9448460508701473,
+      "bust": 0.05515394912985275,
+      "implied_bust": 0.033081659973226096,
+      "excess_bust": 0.022072289156626505,
+      "excess_bust_ci_gid": [
+        0.012127,
+        0.032595
+      ],
+      "excess_bust_ci_date": [
+        0.012796,
+        0.034931
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.045466,
+        0.06572
+      ],
+      "bust_ci_date": [
+        0.045089,
+        0.069704
+      ],
+      "roi_post_fee": -0.022827459406774026,
+      "roi_ci_gid": [
+        -0.03363,
+        -0.013109
+      ],
+      "roi_ci_date": [
+        -0.036093,
+        -0.013544
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market_side",
+      "sport": "NCAAB",
+      "market_group": "game",
+      "side": "YES",
+      "label": "NCAAB|game|YES",
+      "n": 1725,
+      "games": 646,
+      "dates": 19,
+      "mean_ask": 0.9457507246376811,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.936231884057971,
+      "bust": 0.06376811594202898,
+      "implied_bust": 0.04424927536231882,
+      "excess_bust": 0.01951884057971015,
+      "excess_bust_ci_gid": [
+        0.003626,
+        0.036799
+      ],
+      "excess_bust_ci_date": [
+        0.002745,
+        0.033732
+      ],
+      "excess_bust_p_two": 0.012994,
+      "bust_ci_gid": [
+        0.046964,
+        0.081942
+      ],
+      "bust_ci_date": [
+        0.045484,
+        0.07777
+      ],
+      "roi_post_fee": -0.020422522396841093,
+      "roi_ci_gid": [
+        -0.038639,
+        -0.003817
+      ],
+      "roi_ci_date": [
+        -0.035106,
+        -0.002589
+      ],
+      "roi_p_two_gid": 0.01999,
+      "roi_p_two_date": 0.029985
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market_side",
+      "sport": "NHL",
+      "market_group": "prop",
+      "side": "NO",
+      "label": "NHL|prop|NO",
+      "n": 527,
+      "games": 99,
+      "dates": 14,
+      "mean_ask": 0.9312523719165086,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9184060721062619,
+      "bust": 0.08159392789373814,
+      "implied_bust": 0.05874762808349154,
+      "excess_bust": 0.02284629981024669,
+      "excess_bust_ci_gid": [
+        -0.002395,
+        0.049091
+      ],
+      "excess_bust_ci_date": [
+        -0.000887,
+        0.047015
+      ],
+      "excess_bust_p_two": 0.086957,
+      "bust_ci_gid": [
+        0.056335,
+        0.10826
+      ],
+      "bust_ci_date": [
+        0.059523,
+        0.10437
+      ],
+      "roi_post_fee": -0.024272236109991144,
+      "roi_ci_gid": [
+        -0.053823,
+        0.00404
+      ],
+      "roi_ci_date": [
+        -0.050422,
+        -0.000675
+      ],
+      "roi_p_two_gid": 0.087956,
+      "roi_p_two_date": 0.047976
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market",
+      "sport": "NBA",
+      "market_group": "prop",
+      "label": "NBA|prop",
+      "n": 3332,
+      "games": 104,
+      "dates": 16,
+      "mean_ask": 0.941893757503001,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9270708283313326,
+      "bust": 0.07292917166866747,
+      "implied_bust": 0.0481062424969988,
+      "excess_bust": 0.02482292917166867,
+      "excess_bust_ci_gid": [
+        0.015937,
+        0.034412
+      ],
+      "excess_bust_ci_date": [
+        0.016863,
+        0.033086
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.0639,
+        0.082518
+      ],
+      "bust_ci_date": [
+        0.063974,
+        0.08097
+      ],
+      "roi_post_fee": -0.02607741565275514,
+      "roi_ci_gid": [
+        -0.035518,
+        -0.016584
+      ],
+      "roi_ci_date": [
+        -0.035221,
+        -0.017336
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market",
+      "sport": "NCAAB",
+      "market_group": "game",
+      "label": "NCAAB|game",
+      "n": 5460,
+      "games": 690,
+      "dates": 19,
+      "mean_ask": 0.95339010989011,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9421245421245421,
+      "bust": 0.05787545787545788,
+      "implied_bust": 0.03660989010989013,
+      "excess_bust": 0.021265567765567765,
+      "excess_bust_ci_gid": [
+        0.013297,
+        0.030032
+      ],
+      "excess_bust_ci_date": [
+        0.013362,
+        0.03066
+      ],
+      "excess_bust_p_two": 0.001,
+      "bust_ci_gid": [
+        0.049486,
+        0.065931
+      ],
+      "bust_ci_date": [
+        0.049577,
+        0.06816
+      ],
+      "roi_post_fee": -0.022073682869749874,
+      "roi_ci_gid": [
+        -0.030727,
+        -0.013825
+      ],
+      "roi_ci_date": [
+        -0.031599,
+        -0.014249
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001
+    },
+    {
+      "dataset": "F3_dec2026_real_kalshi",
+      "scope": "sport_market",
+      "sport": "NHL",
+      "market_group": "prop",
+      "label": "NHL|prop",
+      "n": 527,
+      "games": 99,
+      "dates": 14,
+      "mean_ask": 0.9312523719165086,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9184060721062619,
+      "bust": 0.08159392789373814,
+      "implied_bust": 0.05874762808349154,
+      "excess_bust": 0.02284629981024669,
+      "excess_bust_ci_gid": [
+        -0.002395,
+        0.049091
+      ],
+      "excess_bust_ci_date": [
+        -0.000887,
+        0.047015
+      ],
+      "excess_bust_p_two": 0.086957,
+      "bust_ci_gid": [
+        0.056335,
+        0.10826
+      ],
+      "bust_ci_date": [
+        0.059523,
+        0.10437
+      ],
+      "roi_post_fee": -0.024272236109991144,
+      "roi_ci_gid": [
+        -0.053823,
+        0.00404
+      ],
+      "roi_ci_date": [
+        -0.050422,
+        -0.000675
+      ],
+      "roi_p_two_gid": 0.087956,
+      "roi_p_two_date": 0.047976
+    },
+    {
+      "dataset": "F1F2_realvig_2024-25",
+      "scope": "sport_market_side",
+      "sport": "NCAAB",
+      "market_group": "game",
+      "side": "YES",
+      "season": "2024-25",
+      "label": "2024-25|NCAAB|game|YES",
+      "n": 1092,
+      "games": 1092,
+      "dates": 125,
+      "mean_ask": 0.956540048122406,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9478021978021978,
+      "bust": 0.0521978021978022,
+      "implied_bust": 0.033459958918801935,
+      "excess_bust": 0.018737843279000174,
+      "excess_bust_ci_gid": [
+        0.005816,
+        0.031723
+      ],
+      "excess_bust_ci_date": [
+        0.005063,
+        0.034487
+      ],
+      "excess_bust_p_two": 0.002999,
+      "bust_ci_gid": [
+        0.039377,
+        0.065041
+      ],
+      "bust_ci_date": [
+        0.038166,
+        0.069273
+      ],
+      "roi_post_fee": -0.0193865152839809,
+      "roi_ci_gid": [
+        -0.033837,
+        -0.005959
+      ],
+      "roi_ci_date": [
+        -0.036304,
+        -0.005231
+      ],
+      "roi_p_two_gid": 0.004998,
+      "roi_p_two_date": 0.005997
+    },
+    {
+      "dataset": "F1F2_realvig_2025-26",
+      "scope": "sport_market_side",
+      "sport": "NCAAB",
+      "market_group": "game",
+      "side": "YES",
+      "season": "2025-26",
+      "label": "2025-26|NCAAB|game|YES",
+      "n": 1064,
+      "games": 1064,
+      "dates": 125,
+      "mean_ask": 0.955115020275116,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9483082706766918,
+      "bust": 0.05169172932330827,
+      "implied_bust": 0.03488500846283793,
+      "excess_bust": 0.016806720860470515,
+      "excess_bust_ci_gid": [
+        0.003564,
+        0.030199
+      ],
+      "excess_bust_ci_date": [
+        0.003552,
+        0.030385
+      ],
+      "excess_bust_p_two": 0.010995,
+      "bust_ci_gid": [
+        0.038534,
+        0.06485
+      ],
+      "bust_ci_date": [
+        0.039024,
+        0.066261
+      ],
+      "roi_post_fee": -0.017414215930582573,
+      "roi_ci_gid": [
+        -0.031187,
+        -0.003496
+      ],
+      "roi_ci_date": [
+        -0.032609,
+        -0.003913
+      ],
+      "roi_p_two_gid": 0.010995,
+      "roi_p_two_date": 0.013993
+    },
+    {
+      "dataset": "F1F2_realvig_2024-25",
+      "scope": "pooled_band",
+      "band_lo": 0.9,
+      "band_hi": 0.93,
+      "season": "2024-25",
+      "label": "(0.90,0.93]",
+      "n": 191,
+      "games": 191,
+      "dates": 85,
+      "mean_ask": 0.9156159162521362,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.900523560209424,
+      "bust": 0.09947643979057591,
+      "implied_bust": 0.07438401166057074,
+      "excess_bust": 0.025092428130005038,
+      "excess_bust_ci_gid": [
+        -0.016979,
+        0.0718
+      ],
+      "excess_bust_ci_date": [
+        -0.017607,
+        0.070649
+      ],
+      "excess_bust_p_two": 0.291854,
+      "bust_ci_gid": [
+        0.057592,
+        0.146597
+      ],
+      "bust_ci_date": [
+        0.060769,
+        0.14366
+      ],
+      "roi_post_fee": -0.027108896611672924,
+      "roi_ci_gid": [
+        -0.072855,
+        0.013518
+      ],
+      "roi_ci_date": [
+        -0.074659,
+        0.018281
+      ],
+      "roi_p_two_gid": 0.250875,
+      "roi_p_two_date": 0.258871
+    },
+    {
+      "dataset": "F1F2_realvig_2024-25",
+      "scope": "pooled_band",
+      "band_lo": 0.93,
+      "band_hi": 0.96,
+      "season": "2024-25",
+      "label": "(0.93,0.96]",
+      "n": 359,
+      "games": 359,
+      "dates": 112,
+      "mean_ask": 0.943066418170929,
+      "mean_fee": 0.01,
+      "hit": 0.924791086350975,
+      "bust": 0.07520891364902507,
+      "implied_bust": 0.04693358548172333,
+      "excess_bust": 0.02827532816730171,
+      "excess_bust_ci_gid": [
+        0.002978,
+        0.056025
+      ],
+      "excess_bust_ci_date": [
+        -0.001651,
+        0.060733
+      ],
+      "excess_bust_p_two": 0.027986,
+      "bust_ci_gid": [
+        0.050139,
+        0.103064
+      ],
+      "bust_ci_date": [
+        0.046917,
+        0.107439
+      ],
+      "roi_post_fee": -0.029667741656381155,
+      "roi_ci_gid": [
+        -0.059789,
+        -0.003427
+      ],
+      "roi_ci_date": [
+        -0.06218,
+        0.000479
+      ],
+      "roi_p_two_gid": 0.02099,
+      "roi_p_two_date": 0.055972
+    },
+    {
+      "dataset": "F1F2_realvig_2024-25",
+      "scope": "pooled_band",
+      "band_lo": 0.96,
+      "band_hi": 0.98,
+      "season": "2024-25",
+      "label": "(0.96,0.98]",
+      "n": 227,
+      "games": 227,
+      "dates": 90,
+      "mean_ask": 0.9682663083076477,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.960352422907489,
+      "bust": 0.039647577092511016,
+      "implied_bust": 0.021733717687329568,
+      "excess_bust": 0.017913859405181486,
+      "excess_bust_ci_gid": [
+        -0.008094,
+        0.04451
+      ],
+      "excess_bust_ci_date": [
+        -0.002904,
+        0.040773
+      ],
+      "excess_bust_p_two": 0.133933,
+      "bust_ci_gid": [
+        0.017621,
+        0.070485
+      ],
+      "bust_ci_date": [
+        0.018433,
+        0.062994
+      ],
+      "roi_post_fee": -0.018311843849746337,
+      "roi_ci_gid": [
+        -0.045268,
+        0.004933
+      ],
+      "roi_ci_date": [
+        -0.041429,
+        0.00333
+      ],
+      "roi_p_two_gid": 0.133933,
+      "roi_p_two_date": 0.115942
+    },
+    {
+      "dataset": "F1F2_realvig_2024-25",
+      "scope": "pooled_band",
+      "band_lo": 0.98,
+      "band_hi": 1.0,
+      "season": "2024-25",
+      "label": "(0.98,1.00]",
+      "n": 329,
+      "games": 329,
+      "dates": 82,
+      "mean_ask": 0.9872976541519165,
+      "mean_fee": 0.01,
+      "hit": 0.993920972644377,
+      "bust": 0.0060790273556231,
+      "implied_bust": 0.002702285518762282,
+      "excess_bust": 0.0033767418368609208,
+      "excess_bust_ci_gid": [
+        -0.002884,
+        0.012643
+      ],
+      "excess_bust_ci_date": [
+        -0.002822,
+        0.013358
+      ],
+      "excess_bust_p_two": 0.278861,
+      "bust_ci_gid": [
+        0.0,
+        0.015198
+      ],
+      "bust_ci_date": [
+        0.0,
+        0.015292
+      ],
+      "roi_post_fee": -0.0033858914823818617,
+      "roi_ci_gid": [
+        -0.012718,
+        0.002847
+      ],
+      "roi_ci_date": [
+        -0.012832,
+        0.002816
+      ],
+      "roi_p_two_gid": 0.282859,
+      "roi_p_two_date": 0.318841
+    },
+    {
+      "dataset": "F1F2_realvig_2025-26",
+      "scope": "pooled_band",
+      "band_lo": 0.9,
+      "band_hi": 0.93,
+      "season": "2025-26",
+      "label": "(0.90,0.93]",
+      "n": 205,
+      "games": 205,
+      "dates": 83,
+      "mean_ask": 0.9130853414535522,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9170731707317074,
+      "bust": 0.08292682926829269,
+      "implied_bust": 0.07691469489074332,
+      "excess_bust": 0.006012134377549339,
+      "excess_bust_ci_gid": [
+        -0.029118,
+        0.045425
+      ],
+      "excess_bust_ci_date": [
+        -0.028496,
+        0.043657
+      ],
+      "excess_bust_p_two": 0.718641,
+      "bust_ci_gid": [
+        0.043902,
+        0.121951
+      ],
+      "bust_ci_date": [
+        0.049505,
+        0.119408
+      ],
+      "roi_post_fee": -0.006513086433368951,
+      "roi_ci_gid": [
+        -0.049069,
+        0.031353
+      ],
+      "roi_ci_date": [
+        -0.046363,
+        0.029855
+      ],
+      "roi_p_two_gid": 0.74063,
+      "roi_p_two_date": 0.726637
+    },
+    {
+      "dataset": "F1F2_realvig_2025-26",
+      "scope": "pooled_band",
+      "band_lo": 0.93,
+      "band_hi": 0.96,
+      "season": "2025-26",
+      "label": "(0.93,0.96]",
+      "n": 366,
+      "games": 366,
+      "dates": 112,
+      "mean_ask": 0.9438696503639221,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9371584699453552,
+      "bust": 0.06284153005464481,
+      "implied_bust": 0.0461303032226249,
+      "excess_bust": 0.016711226832019838,
+      "excess_bust_ci_gid": [
+        -0.007454,
+        0.041467
+      ],
+      "excess_bust_ci_date": [
+        -0.007526,
+        0.042016
+      ],
+      "excess_bust_p_two": 0.164918,
+      "bust_ci_gid": [
+        0.038251,
+        0.087432
+      ],
+      "bust_ci_date": [
+        0.038888,
+        0.0884
+      ],
+      "roi_post_fee": -0.017519402166227,
+      "roi_ci_gid": [
+        -0.044119,
+        0.00782
+      ],
+      "roi_ci_date": [
+        -0.044465,
+        0.006933
+      ],
+      "roi_p_two_gid": 0.176912,
+      "roi_p_two_date": 0.204898
+    },
+    {
+      "dataset": "F1F2_realvig_2025-26",
+      "scope": "pooled_band",
+      "band_lo": 0.96,
+      "band_hi": 0.98,
+      "season": "2025-26",
+      "label": "(0.96,0.98]",
+      "n": 175,
+      "games": 175,
+      "dates": 74,
+      "mean_ask": 0.9702486991882324,
+      "mean_fee": 0.01,
+      "hit": 0.9542857142857143,
+      "bust": 0.045714285714285714,
+      "implied_bust": 0.019751266070774487,
+      "excess_bust": 0.025963019643511102,
+      "excess_bust_ci_gid": [
+        -0.002568,
+        0.054981
+      ],
+      "excess_bust_ci_date": [
+        -0.001272,
+        0.053863
+      ],
+      "excess_bust_p_two": 0.07996,
+      "bust_ci_gid": [
+        0.017143,
+        0.08
+      ],
+      "bust_ci_date": [
+        0.018176,
+        0.072289
+      ],
+      "roi_post_fee": -0.026486154732830947,
+      "roi_ci_gid": [
+        -0.061394,
+        0.00264
+      ],
+      "roi_ci_date": [
+        -0.05612,
+        0.00024
+      ],
+      "roi_p_two_gid": 0.084958,
+      "roi_p_two_date": 0.056972
+    },
+    {
+      "dataset": "F1F2_realvig_2025-26",
+      "scope": "pooled_band",
+      "band_lo": 0.98,
+      "band_hi": 1.0,
+      "season": "2025-26",
+      "label": "(0.98,1.00]",
+      "n": 318,
+      "games": 318,
+      "dates": 74,
+      "mean_ask": 0.9868239760398865,
+      "mean_fee": 0.009999999999999998,
+      "hit": 0.9779874213836478,
+      "bust": 0.0220125786163522,
+      "implied_bust": 0.003176018899341826,
+      "excess_bust": 0.018836559717010412,
+      "excess_bust_ci_gid": [
+        0.003263,
+        0.034851
+      ],
+      "excess_bust_ci_date": [
+        0.003358,
+        0.03547
+      ],
+      "excess_bust_p_two": 0.010995,
+      "bust_ci_gid": [
+        0.006289,
+        0.040881
+      ],
+      "bust_ci_date": [
+        0.006733,
+        0.039886
+      ],
+      "roi_post_fee": -0.018896575598243273,
+      "roi_ci_gid": [
+        -0.034921,
+        -0.005877
+      ],
+      "roi_ci_date": [
+        -0.036211,
+        -0.003883
+      ],
+      "roi_p_two_gid": 0.004998,
+      "roi_p_two_date": 0.004998
+    }
+  ],
+  "soft_threshold": {
+    "folds": [
+      {
+        "fold": "F1",
+        "train_seasons": [
+          "2023-24"
+        ],
+        "test_season": "2024-25",
+        "train_rows": 49164,
+        "train_high_ask_rows": 2,
+        "tail_penalty": {
+          "90-93": 0.0,
+          "93-96": 0.0,
+          "96-98": 0.0,
+          "98+": 0.0,
+          "le90": 0.0
+        },
+        "high_universe": {
+          "n": 1869,
+          "games": 1858,
+          "dates": 141,
+          "hit": 0.8972712680577849,
+          "bust": 0.1027287319422151,
+          "mean_ask": 0.9101905822753906,
+          "mean_cost": 0.9212713912682712,
+          "mean_p_soft": 0.8835086107977955,
+          "brier_soft": 0.08553349383792824,
+          "brier_B1_fair": 0.08616372914887374,
+          "brier_B1_raw_model": 0.09601788229839084,
+          "logloss_soft": 0.29894223997622504,
+          "logloss_B1_fair": 0.3028047375844306,
+          "logloss_B1_raw_model": 0.33808327415831013,
+          "brier_improvement_vs_fair": 0.0006302353109454983,
+          "logloss_improvement_vs_fair": 0.0038624976082055618,
+          "brier_improvement_vs_raw": 0.010484388460462596,
+          "logloss_improvement_vs_raw": 0.03914103418208509,
+          "roi_post_fee": -0.026051089220785077,
+          "dates_min": "2024-10-22",
+          "dates_max": "2025-04-08"
+        },
+        "ultra_gt90": {
+          "n": 1106,
+          "games": 1106,
+          "dates": 131,
+          "hit": 0.9484629294755877,
+          "bust": 0.051537070524412254,
+          "mean_ask": 0.9566553235054016,
+          "mean_cost": 0.9666554165770305,
+          "mean_p_soft": 0.9308282694219525,
+          "brier_soft": 0.04803221223077649,
+          "brier_B1_fair": 0.04866207936221146,
+          "brier_B1_raw_model": 0.05738200011699723,
+          "logloss_soft": 0.19360375408977887,
+          "logloss_B1_fair": 0.1988479596483841,
+          "logloss_B1_raw_model": 0.23233285299068676,
+          "brier_improvement_vs_fair": 0.0006298671314349663,
+          "logloss_improvement_vs_fair": 0.005244205558605219,
+          "brier_improvement_vs_raw": 0.009349787886220734,
+          "logloss_improvement_vs_raw": 0.03872909890090789,
+          "roi_post_fee": -0.018820033270866246,
+          "dates_min": "2024-10-22",
+          "dates_max": "2025-03-30"
+        },
+        "b1_cascade": {
+          "n": 250,
+          "hit": 0.852,
+          "bust": 0.14800000000000002,
+          "mean_ask": 0.8627274036407471,
+          "roi_post_fee": -0.02580405515918022
+        },
+        "sensitivity_vs_raw_model": [
+          {
+            "scope": "high_universe",
+            "metric": "brier",
+            "estimate": 0.010484,
+            "ci95_gid": [
+              0.006799,
+              0.014281
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "high_universe",
+            "metric": "logloss",
+            "estimate": 0.039141,
+            "ci95_gid": [
+              0.026433,
+              0.05178
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "ultra_gt90",
+            "metric": "brier",
+            "estimate": 0.00935,
+            "ci95_gid": [
+              0.006394,
+              0.012167
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "ultra_gt90",
+            "metric": "logloss",
+            "estimate": 0.038729,
+            "ci95_gid": [
+              0.026333,
+              0.050762
+            ],
+            "p_two": 0.001
+          }
+        ]
+      },
+      {
+        "fold": "F2",
+        "train_seasons": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test_season": "2025-26",
+        "train_rows": 133096,
+        "train_high_ask_rows": 1108,
+        "tail_penalty": {
+          "90-93": 0.025092428130005038,
+          "93-96": 0.02827532816730171,
+          "96-98": 0.017707863000401287,
+          "98+": 0.003389255530906455,
+          "le90": 0.0
+        },
+        "high_universe": {
+          "n": 1993,
+          "games": 1973,
+          "dates": 138,
+          "hit": 0.8700451580531862,
+          "bust": 0.12995484194681384,
+          "mean_ask": 0.8935160040855408,
+          "mean_cost": 0.9053976309066194,
+          "mean_p_soft": 0.8762734570154075,
+          "brier_soft": 0.10303922647294943,
+          "brier_B1_fair": 0.10251764934486685,
+          "brier_B1_raw_model": 0.1167555154793008,
+          "logloss_soft": 0.34425744935217945,
+          "logloss_B1_fair": 0.34349585729014975,
+          "logloss_B1_raw_model": 0.39738301705991186,
+          "brier_improvement_vs_fair": -0.0005215771280825815,
+          "logloss_improvement_vs_fair": -0.0007615920620296923,
+          "brier_improvement_vs_raw": 0.01371628900635137,
+          "logloss_improvement_vs_raw": 0.05312556770773241,
+          "roi_post_fee": -0.03904635007497548,
+          "dates_min": "2025-10-27",
+          "dates_max": "2026-03-27"
+        },
+        "ultra_gt90": {
+          "n": 1064,
+          "games": 1064,
+          "dates": 125,
+          "hit": 0.9483082706766918,
+          "bust": 0.05169172932330823,
+          "mean_ask": 0.955115020275116,
+          "mean_cost": 0.9651149915371621,
+          "mean_p_soft": 0.9269216197835887,
+          "brier_soft": 0.048886084243140185,
+          "brier_B1_fair": 0.04919162900612061,
+          "brier_B1_raw_model": 0.05615607041496431,
+          "logloss_soft": 0.1991416212308955,
+          "logloss_B1_fair": 0.20174398618682501,
+          "logloss_B1_raw_model": 0.22982001285307252,
+          "brier_improvement_vs_fair": 0.0003055447629804267,
+          "logloss_improvement_vs_fair": 0.002602364955929526,
+          "brier_improvement_vs_raw": 0.0072699861718241235,
+          "logloss_improvement_vs_raw": 0.03067839162217703,
+          "roi_post_fee": -0.017414215930582573,
+          "dates_min": "2025-11-03",
+          "dates_max": "2026-03-22"
+        },
+        "b1_cascade": {
+          "n": 359,
+          "hit": 0.8161559888579387,
+          "bust": 0.18384401114206128,
+          "mean_ask": 0.8515533804893494,
+          "roi_post_fee": -0.055806216815359654
+        },
+        "sensitivity_vs_raw_model": [
+          {
+            "scope": "high_universe",
+            "metric": "brier",
+            "estimate": 0.013716,
+            "ci95_gid": [
+              0.010121,
+              0.017317
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "high_universe",
+            "metric": "logloss",
+            "estimate": 0.053126,
+            "ci95_gid": [
+              0.039051,
+              0.067168
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "ultra_gt90",
+            "metric": "brier",
+            "estimate": 0.00727,
+            "ci95_gid": [
+              0.004184,
+              0.01022
+            ],
+            "p_two": 0.001
+          },
+          {
+            "scope": "ultra_gt90",
+            "metric": "logloss",
+            "estimate": 0.030678,
+            "ci95_gid": [
+              0.015725,
+              0.045398
+            ],
+            "p_two": 0.001
+          }
+        ]
+      }
+    ],
+    "b1_definition": "hard cascade p_model>=0.89 & 0<ask<=0.90 & p_model-ask<=0.15; Brier/logloss baseline = closing-market real-vig fair (B1 fair); raw-model sensitivity reported",
+    "soft_definition": "walk-forward logistic p_hat on logit(fair), ask, fair-ask, high-ask, side, model-fair gap; training-fold tail-bust penalty in ask>0.90 bands; continuous net-EV rank",
+    "note": "Brier/logloss primary baseline is B1 closing-market fair; raw cascade model sensitivity is reported separately and is not the gate baseline."
+  },
+  "creative_vetoes": {
+    "folds": [
+      {
+        "fold": "F1",
+        "test_season": "2024-25",
+        "n_ultra": 769,
+        "bust_all": 0.07152145643693109,
+        "games": 769,
+        "rules": [
+          {
+            "rule": "blowout_spread_ge12",
+            "description": "exclude |spread| >= 12.0 (high blowout/garbage-time risk)",
+            "n_keep": 37,
+            "n_drop": 732,
+            "bust_kept": 0.08108108108108109,
+            "bust_dropped": 0.07103825136612021,
+            "bust_reduction": -0.00956,
+            "ci95_gid": [
+              -0.102988,
+              0.06632
+            ],
+            "ci95_date": [
+              -0.115881,
+              0.066127
+            ],
+            "p_value": 0.901549,
+            "p_value_date": 0.888556,
+            "status": "ok"
+          },
+          {
+            "rule": "model_gap_le_minus04",
+            "description": "exclude p_model - ask <= -0.04 (model does not confirm price)",
+            "n_keep": 474,
+            "n_drop": 295,
+            "bust_kept": 0.07172995780590717,
+            "bust_dropped": 0.0711864406779661,
+            "bust_reduction": -0.000209,
+            "ci95_gid": [
+              -0.014991,
+              0.014435
+            ],
+            "ci95_date": [
+              -0.013195,
+              0.013361
+            ],
+            "p_value": 0.958521,
+            "p_value_date": 0.978511,
+            "status": "ok"
+          },
+          {
+            "rule": "roster_volatility",
+            "description": "exclude early season or either continuity < 0.30",
+            "n_keep": 224,
+            "n_drop": 545,
+            "bust_kept": 0.06696428571428571,
+            "bust_dropped": 0.07339449541284404,
+            "bust_reduction": 0.004557,
+            "ci95_gid": [
+              -0.023755,
+              0.033525
+            ],
+            "ci95_date": [
+              -0.019532,
+              0.029069
+            ],
+            "p_value": 0.710645,
+            "p_value_date": 0.68066,
+            "status": "ok"
+          },
+          {
+            "rule": "pace_ge72",
+            "description": "exclude predicted tempo >= 72.0 (fast-pace / garbage-time proxy)",
+            "n_keep": 661,
+            "n_drop": 108,
+            "bust_kept": 0.07564296520423601,
+            "bust_dropped": 0.046296296296296294,
+            "bust_reduction": -0.004122,
+            "ci95_gid": [
+              -0.009961,
+              0.003105
+            ],
+            "ci95_date": [
+              -0.010069,
+              0.002112
+            ],
+            "p_value": 0.1999,
+            "p_value_date": 0.188906,
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "fold": "F2",
+        "test_season": "2025-26",
+        "n_ultra": 746,
+        "bust_all": 0.064343163538874,
+        "games": 746,
+        "rules": [
+          {
+            "rule": "blowout_spread_ge12",
+            "description": "exclude |spread| >= 12.0 (high blowout/garbage-time risk)",
+            "n_keep": 22,
+            "n_drop": 724,
+            "bust_kept": 0.0,
+            "bust_dropped": 0.06629834254143646,
+            "bust_reduction": 0.064343,
+            "ci95_gid": [
+              0.046917,
+              0.081769
+            ],
+            "ci95_date": [
+              0.04721,
+              0.082253
+            ],
+            "p_value": 0.001,
+            "p_value_date": 0.001,
+            "status": "ok"
+          },
+          {
+            "rule": "model_gap_le_minus04",
+            "description": "exclude p_model - ask <= -0.04 (model does not confirm price)",
+            "n_keep": 522,
+            "n_drop": 224,
+            "bust_kept": 0.05363984674329502,
+            "bust_dropped": 0.08928571428571429,
+            "bust_reduction": 0.010703,
+            "ci95_gid": [
+              -0.001169,
+              0.023924
+            ],
+            "ci95_date": [
+              -0.001813,
+              0.023116
+            ],
+            "p_value": 0.081959,
+            "p_value_date": 0.093953,
+            "status": "ok"
+          },
+          {
+            "rule": "roster_volatility",
+            "description": "exclude early season or either continuity < 0.30",
+            "n_keep": 81,
+            "n_drop": 665,
+            "bust_kept": 0.07407407407407407,
+            "bust_dropped": 0.06315789473684211,
+            "bust_reduction": -0.009731,
+            "ci95_gid": [
+              -0.065803,
+              0.040266
+            ],
+            "ci95_date": [
+              -0.070332,
+              0.040379
+            ],
+            "p_value": 0.770615,
+            "p_value_date": 0.757621,
+            "status": "ok"
+          },
+          {
+            "rule": "pace_ge72",
+            "description": "exclude predicted tempo >= 72.0 (fast-pace / garbage-time proxy)",
+            "n_keep": 599,
+            "n_drop": 147,
+            "bust_kept": 0.06010016694490818,
+            "bust_dropped": 0.08163265306122448,
+            "bust_reduction": 0.004243,
+            "ci95_gid": [
+              -0.004942,
+              0.013784
+            ],
+            "ci95_date": [
+              -0.003863,
+              0.012773
+            ],
+            "p_value": 0.415792,
+            "p_value_date": 0.321839,
+            "status": "ok"
+          }
+        ]
+      }
+    ],
+    "f3_descriptive": [
+      {
+        "rule": "blowout_spread_ge12",
+        "description": "exclude |spread| >= 12.0 (high blowout/garbage-time risk)",
+        "n_keep": 6680,
+        "n_drop": 2639,
+        "bust_kept": 0.07005988023952096,
+        "bust_dropped": 0.050776809397499054,
+        "bust_reduction": -0.005460674316138628,
+        "status": "diagnostic_only_no_gate"
+      },
+      {
+        "rule": "model_gap_le_minus04",
+        "description": "exclude p_model - ask <= -0.04 (model does not confirm price)",
+        "n_keep": 6437,
+        "n_drop": 2882,
+        "bust_kept": 0.06400497125990368,
+        "bust_dropped": 0.0659264399722415,
+        "bust_reduction": 0.0005942346634786599,
+        "status": "diagnostic_only_no_gate"
+      },
+      {
+        "rule": "roster_volatility",
+        "description": "exclude early season or either continuity < 0.30",
+        "n_keep": 5998,
+        "n_drop": 3321,
+        "bust_kept": 0.06835611870623541,
+        "bust_dropped": 0.057813911472448055,
+        "bust_reduction": -0.003756912782853075,
+        "status": "diagnostic_only_no_gate"
+      },
+      {
+        "rule": "pace_ge72",
+        "description": "exclude predicted tempo >= 72.0 (fast-pace / garbage-time proxy)",
+        "n_keep": 8686,
+        "n_drop": 633,
+        "bust_kept": 0.06550771356205388,
+        "bust_dropped": 0.052132701421800945,
+        "bust_reduction": -0.000908507638671549,
+        "status": "diagnostic_only_no_gate"
+      }
+    ],
+    "rules": [
+      "blowout_spread_ge12",
+      "model_gap_le_minus04",
+      "roster_volatility",
+      "pace_ge72"
+    ]
+  },
+  "f3_policy": {
+    "model_train_rows": 213624,
+    "tail_penalty": {
+      "90-93": 0.015215003333910546,
+      "93-96": 0.02243745080355941,
+      "96-98": 0.02129260844095766,
+      "98+": 0.010969877029642656,
+      "le90": 0.0
+    },
+    "ultra_gt90": {
+      "label": "all ask>0.90",
+      "n": 9319,
+      "games": 893,
+      "dates": 19,
+      "hit": 0.9354007940766177,
+      "bust": 0.06459920592338231,
+      "mean_ask": 0.9480276853739672,
+      "mean_cost": 0.9580276853739672,
+      "roi_post_fee": -0.02361820189832726,
+      "roi_ci_gid": [
+        -0.030207,
+        -0.017335
+      ],
+      "roi_ci_date": [
+        -0.028253,
+        -0.019167
+      ],
+      "roi_p_two_gid": 0.001,
+      "roi_p_two_date": 0.001,
+      "by_sport": {
+        "NBA": {
+          "n": 3332,
+          "roi_post_fee": -0.02607741565275514,
+          "hit": 0.9270708283313326
+        },
+        "NCAAB": {
+          "n": 5460,
+          "roi_post_fee": -0.022073682869749874,
+          "hit": 0.9421245421245421
+        },
+        "NHL": {
+          "n": 527,
+          "roi_post_fee": -0.024272236109991144,
+          "hit": 0.9184060721062619
+        }
+      }
+    },
+    "soft_top1_per_date": {
+      "label": "soft top-1 per ET date, ask>0.90",
+      "n": 19,
+      "games": 19,
+      "dates": 19,
+      "hit": 0.9473684210526315,
+      "bust": 0.052631578947368474,
+      "mean_ask": 0.9142105263157895,
+      "mean_cost": 0.9242105263157896,
+      "roi_post_fee": 0.02505694760820041,
+      "roi_ci_gid": [
+        -0.091425,
+        0.086335
+      ],
+      "roi_ci_date": [
+        -0.091954,
+        0.086335
+      ],
+      "roi_p_two_gid": 0.530735,
+      "roi_p_two_date": 0.52074,
+      "by_sport": {
+        "NBA": {
+          "n": 3,
+          "roi_post_fee": 0.08695652173913039,
+          "hit": 1.0
+        },
+        "NCAAB": {
+          "n": 12,
+          "roi_post_fee": -0.010791366906474859,
+          "hit": 0.9166666666666666
+        },
+        "NHL": {
+          "n": 4,
+          "roi_post_fee": 0.08695652173913039,
+          "hit": 1.0
+        }
+      }
+    },
+    "soft_top2_per_date": {
+      "label": "soft top-2 per ET date, ask>0.90",
+      "n": 38,
+      "games": 38,
+      "dates": 19,
+      "hit": 0.9736842105263158,
+      "bust": 0.02631578947368418,
+      "mean_ask": 0.914473684210526,
+      "mean_cost": 0.9244736842105266,
+      "roi_post_fee": 0.05323085681753483,
+      "roi_ci_gid": [
+        -0.006246,
+        0.086025
+      ],
+      "roi_ci_date": [
+        -0.007099,
+        0.086335
+      ],
+      "roi_p_two_gid": 0.125937,
+      "roi_p_two_date": 0.118941,
+      "by_sport": {
+        "NBA": {
+          "n": 9,
+          "roi_post_fee": 0.08695652173913038,
+          "hit": 1.0
+        },
+        "NCAAB": {
+          "n": 21,
+          "roi_post_fee": 0.026167265264238022,
+          "hit": 0.9523809523809523
+        },
+        "NHL": {
+          "n": 8,
+          "roi_post_fee": 0.08695652173913039,
+          "hit": 1.0
+        }
+      }
+    },
+    "soft_top3_per_date": {
+      "label": "soft top-3 per ET date, ask>0.90",
+      "n": 57,
+      "games": 56,
+      "dates": 19,
+      "hit": 0.9473684210526315,
+      "bust": 0.052631578947368474,
+      "mean_ask": 0.9149122807017545,
+      "mean_cost": 0.9249122807017545,
+      "roi_post_fee": 0.024279210925644876,
+      "roi_ci_gid": [
+        -0.047637,
+        0.080365
+      ],
+      "roi_ci_date": [
+        -0.036463,
+        0.077098
+      ],
+      "roi_p_two_gid": 0.403798,
+      "roi_p_two_date": 0.388806,
+      "by_sport": {
+        "NBA": {
+          "n": 13,
+          "roi_post_fee": 0.08695652173913039,
+          "hit": 1.0
+        },
+        "NCAAB": {
+          "n": 31,
+          "roi_post_fee": -0.027777777777777804,
+          "hit": 0.9032258064516129
+        },
+        "NHL": {
+          "n": 13,
+          "roi_post_fee": 0.08695652173913039,
+          "hit": 1.0
+        }
+      }
+    },
+    "soft_top5_per_date": {
+      "label": "soft top-5 per ET date, ask>0.90",
+      "n": 95,
+      "games": 85,
+      "dates": 19,
+      "hit": 0.9368421052631579,
+      "bust": 0.06315789473684208,
+      "mean_ask": 0.9146315789473682,
+      "mean_cost": 0.9246315789473688,
+      "roi_post_fee": 0.013205828779599239,
+      "roi_ci_gid": [
+        -0.047078,
+        0.060306
+      ],
+      "roi_ci_date": [
+        -0.047298,
+        0.062496
+      ],
+      "roi_p_two_gid": 0.593703,
+      "roi_p_two_date": 0.615692,
+      "by_sport": {
+        "NBA": {
+          "n": 28,
+          "roi_post_fee": 0.04813664596273286,
+          "hit": 0.9642857142857143
+        },
+        "NCAAB": {
+          "n": 42,
+          "roi_post_fee": -0.027635619242579356,
+          "hit": 0.9047619047619048
+        },
+        "NHL": {
+          "n": 25,
+          "roi_post_fee": 0.04347826086956517,
+          "hit": 0.96
+        }
+      }
+    },
+    "soft_positive_net_ev": {
+      "label": "soft net_ev>0, ask>0.90",
+      "n": 227,
+      "games": 178,
+      "dates": 17,
+      "hit": 0.933920704845815,
+      "bust": 0.06607929515418498,
+      "mean_ask": 0.9106607929515419,
+      "mean_cost": 0.9206607929515419,
+      "roi_post_fee": 0.014402602995358586,
+      "roi_ci_gid": [
+        -0.022478,
+        0.04814
+      ],
+      "roi_ci_date": [
+        -0.017165,
+        0.046233
+      ],
+      "roi_p_two_gid": 0.416792,
+      "roi_p_two_date": 0.34083,
+      "by_sport": {
+        "NBA": {
+          "n": 90,
+          "roi_post_fee": -0.009661835748792306,
+          "hit": 0.9111111111111111
+        },
+        "NCAAB": {
+          "n": 89,
+          "roi_post_fee": 0.011824942094355684,
+          "hit": 0.9325842696629213
+        },
+        "NHL": {
+          "n": 48,
+          "roi_post_fee": 0.0643115942028985,
+          "hit": 0.9791666666666666
+        }
+      }
+    },
+    "b1_hard_cascade": {
+      "label": "B1 p>=0.89 & 0<ask<=0.90 & gap<=0.15",
+      "n": 1904,
+      "games": 647,
+      "dates": 19,
+      "hit": 0.865546218487395,
+      "bust": 0.134453781512605,
+      "mean_ask": 0.8678098739495799,
+      "mean_cost": 0.8789810924369749,
+      "roi_post_fee": -0.01528459948135137,
+      "roi_ci_gid": [
+        -0.036824,
+        0.005951
+      ],
+      "roi_ci_date": [
+        -0.034192,
+        0.004576
+      ],
+      "roi_p_two_gid": 0.168916,
+      "roi_p_two_date": 0.128936,
+      "by_sport": {
+        "NBA": {
+          "n": 622,
+          "roi_post_fee": 0.000472950849492466,
+          "hit": 0.8842443729903537
+        },
+        "NCAAB": {
+          "n": 889,
+          "roi_post_fee": -0.028251496235278988,
+          "hit": 0.8492688413948256
+        },
+        "NHL": {
+          "n": 393,
+          "roi_post_fee": -0.011213929487733877,
+          "hit": 0.8727735368956743
+        }
+      }
+    },
+    "net_ev_positive_count_ultra": 227,
+    "net_ev_quantiles_ultra": {
+      "0.01": -0.038111,
+      "0.05": -0.032874,
+      "0.25": -0.026196,
+      "0.5": -0.020716,
+      "0.75": -0.010079,
+      "0.95": -0.001948,
+      "0.99": 0.001193
+    }
+  },
+  "xres033_noise_floor": {
+    "source": "/workspace/master-betting/research/freebuff_runs/xres033_agentic_learning_loop_control_vs_variant_drift_audit.json",
+    "threshold_2x_leg_30d_roi_by_sport": {
+      "NBA": 0.06380232152090204,
+      "NCAAB": 0.2145057461231795,
+      "NFL": 0.11536946657499131,
+      "NHL": 0.19177793809528987
+    },
+    "soft_top2_sports": [
+      "NCAAB",
+      "NHL",
+      "NBA"
+    ],
+    "soft_top2_roi": 0.053231,
+    "max_threshold_represented_sports": 0.214506,
+    "max_threshold_all_sports": 0.214506,
+    "clears_noise_floor_represented": false,
+    "clears_noise_floor_all_sports": false,
+    "per_sport_clear": {
+      "NCAAB": false,
+      "NHL": false,
+      "NBA": true
+    }
+  },
+  "maker_shadow": {
+    "status": "ok",
+    "shadow_cache": "/workspace/master-betting/research/freebuff_runs/fbq404_work/shadow_sim.parquet",
+    "shadow_rows": 9989,
+    "shadow_dates": 10,
+    "shadow_date_min": "2026-12-08",
+    "shadow_date_max": "2026-12-21",
+    "ultra_rows": 1173,
+    "ultra_dates": 10,
+    "rows": [
+      {
+        "policy": "bid",
+        "n": 1173,
+        "n_fill": 64,
+        "fill_rate": 0.054561,
+        "y_all": 0.932651,
+        "y_fill": 0.9375,
+        "y_unfilled": 0.932372,
+        "adverse_vs_all": 0.004849,
+        "adverse_vs_unfilled": 0.005128,
+        "roi_uncond_ceil": 0.000915,
+        "roi_fill_ceil": 0.010101,
+        "roi_fill_ci_gid": [
+          -0.057948,
+          0.064133
+        ],
+        "roi_fill_ci_date": [
+          -0.06007,
+          0.069638
+        ],
+        "adverse_vs_all_ci_gid": [
+          -0.056704,
+          0.054573
+        ],
+        "adverse_vs_all_ci_date": [
+          -0.056008,
+          0.056618
+        ]
+      },
+      {
+        "policy": "bid1c",
+        "n": 1173,
+        "n_fill": 204,
+        "fill_rate": 0.173913,
+        "y_all": 0.932651,
+        "y_fill": 0.906863,
+        "y_unfilled": 0.93808,
+        "adverse_vs_all": -0.025789,
+        "adverse_vs_unfilled": -0.031218,
+        "roi_uncond_ceil": -0.005961,
+        "roi_fill_ceil": -0.026367,
+        "roi_fill_ci_gid": [
+          -0.079201,
+          0.017085
+        ],
+        "roi_fill_ci_date": [
+          -0.063107,
+          0.00885
+        ],
+        "adverse_vs_all_ci_gid": [
+          -0.06754,
+          0.010349
+        ],
+        "adverse_vs_all_ci_date": [
+          -0.055553,
+          -0.000582
+        ]
+      },
+      {
+        "policy": "mid",
+        "n": 1173,
+        "n_fill": 216,
+        "fill_rate": 0.184143,
+        "y_all": 0.932651,
+        "y_fill": 0.912037,
+        "y_unfilled": 0.937304,
+        "adverse_vs_all": -0.020614,
+        "adverse_vs_unfilled": -0.025267,
+        "roi_uncond_ceil": -0.006962,
+        "roi_fill_ceil": -0.021264,
+        "roi_fill_ci_gid": [
+          -0.069703,
+          0.01959
+        ],
+        "roi_fill_ci_date": [
+          -0.053029,
+          0.010932
+        ],
+        "adverse_vs_all_ci_gid": [
+          -0.059539,
+          0.013408
+        ],
+        "adverse_vs_all_ci_date": [
+          -0.046398,
+          0.001176
+        ]
+      }
+    ],
+    "note": "Diagnostic only: shadow cache covers fewer than 15 ET dates; no maker ROI/EDGE claim is made. maker_fill_simulator.py strict min ask <= L crossing; exact maker ceil fee 0.0175."
+  },
+  "multiplicity": {
+    "n_tests": 28,
+    "family": "all pre-registered FBQ-480 tests",
+    "n_bh_q_le_0.05": 14,
+    "n_holm_p_le_0.05": 10,
+    "method": "BH and Holm over the full pre-registered family",
+    "tests": [
+      {
+        "id": "A|F3|pooled|0.9-0.93",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "pooled_band",
+        "n": 3455,
+        "n_games": 819,
+        "n_dates": 18,
+        "estimate": 0.02314,
+        "ci95_gid": [
+          0.012056,
+          0.034511
+        ],
+        "ci95_date": [
+          0.01523,
+          0.030582
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "band_lo": 0.9,
+        "band_hi": 0.93,
+        "positive_means_overpriced": true,
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "A|F3|pooled|0.93-0.96",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "pooled_band",
+        "n": 2978,
+        "n_games": 812,
+        "n_dates": 19,
+        "estimate": 0.02865,
+        "ci95_gid": [
+          0.019471,
+          0.03851
+        ],
+        "ci95_date": [
+          0.022481,
+          0.036418
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "band_lo": 0.93,
+        "band_hi": 0.96,
+        "positive_means_overpriced": true,
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "A|F3|pooled|0.96-0.98",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "pooled_band",
+        "n": 1920,
+        "n_games": 697,
+        "n_dates": 19,
+        "estimate": 0.01437,
+        "ci95_gid": [
+          0.006712,
+          0.022531
+        ],
+        "ci95_date": [
+          0.007477,
+          0.022585
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "band_lo": 0.96,
+        "band_hi": 0.98,
+        "positive_means_overpriced": true,
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "A|F3|NBA|prop|gt90",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "sport_market_gt90",
+        "n": 3332,
+        "n_games": 104,
+        "n_dates": 16,
+        "estimate": 0.024823,
+        "ci95_gid": [
+          0.015947,
+          0.034302
+        ],
+        "ci95_date": [
+          0.017004,
+          0.033308
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "sport": "NBA",
+        "market_group": "prop",
+        "positive_means_overpriced": true,
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "A|F3|NCAAB|game|gt90",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "sport_market_gt90",
+        "n": 5460,
+        "n_games": 690,
+        "n_dates": 19,
+        "estimate": 0.021266,
+        "ci95_gid": [
+          0.012875,
+          0.030179
+        ],
+        "ci95_date": [
+          0.013562,
+          0.03082
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "sport": "NCAAB",
+        "market_group": "game",
+        "positive_means_overpriced": true,
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "A|F3|NHL|prop|gt90",
+        "family": "regime_mispricing",
+        "fold": "F3",
+        "metric": "excess_bust",
+        "scope": "sport_market_gt90",
+        "n": 527,
+        "n_games": 99,
+        "n_dates": 14,
+        "estimate": 0.022846,
+        "ci95_gid": [
+          -0.003718,
+          0.051364
+        ],
+        "ci95_date": [
+          0.000634,
+          0.04859
+        ],
+        "p_value": 0.093953,
+        "p_value_date": 0.03998,
+        "sport": "NHL",
+        "market_group": "prop",
+        "positive_means_overpriced": true,
+        "bh_q": 0.164418,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F1|high_universe|brier",
+        "family": "soft_vs_B1_fair",
+        "fold": "F1",
+        "metric": "brier",
+        "scope": "high_universe",
+        "n": 1869,
+        "n_games": 1858,
+        "n_dates": 141,
+        "estimate": 0.00063,
+        "ci95_gid": [
+          0.00022,
+          0.001028
+        ],
+        "ci95_date": [
+          0.000115,
+          0.001097
+        ],
+        "p_value": 0.003998,
+        "p_value_date": 0.016992,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2024-25",
+        "bh_q": 0.009329,
+        "holm_p": 1.0,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F1|high_universe|logloss",
+        "family": "soft_vs_B1_fair",
+        "fold": "F1",
+        "metric": "logloss",
+        "scope": "high_universe",
+        "n": 1869,
+        "n_games": 1858,
+        "n_dates": 141,
+        "estimate": 0.003862,
+        "ci95_gid": [
+          0.001936,
+          0.005635
+        ],
+        "ci95_date": [
+          0.00142,
+          0.006052
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001999,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2024-25",
+        "bh_q": 0.0028,
+        "holm_p": 1.0,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F1|ultra_gt90|brier",
+        "family": "soft_vs_B1_fair",
+        "fold": "F1",
+        "metric": "brier",
+        "scope": "ultra_gt90",
+        "n": 1106,
+        "n_games": 1106,
+        "n_dates": 131,
+        "estimate": 0.00063,
+        "ci95_gid": [
+          0.000236,
+          0.001003
+        ],
+        "ci95_date": [
+          0.000213,
+          0.001068
+        ],
+        "p_value": 0.003998,
+        "p_value_date": 0.004998,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2024-25",
+        "bh_q": 0.009329,
+        "holm_p": 1.0,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F1|ultra_gt90|logloss",
+        "family": "soft_vs_B1_fair",
+        "fold": "F1",
+        "metric": "logloss",
+        "scope": "ultra_gt90",
+        "n": 1106,
+        "n_games": 1106,
+        "n_dates": 131,
+        "estimate": 0.005244,
+        "ci95_gid": [
+          0.002749,
+          0.007482
+        ],
+        "ci95_date": [
+          0.002471,
+          0.007788
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2024-25",
+        "bh_q": 0.0028,
+        "holm_p": 0.071964,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F2|high_universe|brier",
+        "family": "soft_vs_B1_fair",
+        "fold": "F2",
+        "metric": "brier",
+        "scope": "high_universe",
+        "n": 1993,
+        "n_games": 1973,
+        "n_dates": 138,
+        "estimate": -0.000522,
+        "ci95_gid": [
+          -0.001293,
+          0.000236
+        ],
+        "ci95_date": [
+          -0.001281,
+          0.000291
+        ],
+        "p_value": 0.173913,
+        "p_value_date": 0.204898,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2025-26",
+        "bh_q": 0.231884,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F2|high_universe|logloss",
+        "family": "soft_vs_B1_fair",
+        "fold": "F2",
+        "metric": "logloss",
+        "scope": "high_universe",
+        "n": 1993,
+        "n_games": 1973,
+        "n_dates": 138,
+        "estimate": -0.000762,
+        "ci95_gid": [
+          -0.00345,
+          0.001935
+        ],
+        "ci95_date": [
+          -0.003573,
+          0.00201
+        ],
+        "p_value": 0.56072,
+        "p_value_date": 0.614693,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2025-26",
+        "bh_q": 0.654173,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F2|ultra_gt90|brier",
+        "family": "soft_vs_B1_fair",
+        "fold": "F2",
+        "metric": "brier",
+        "scope": "ultra_gt90",
+        "n": 1064,
+        "n_games": 1064,
+        "n_dates": 125,
+        "estimate": 0.000306,
+        "ci95_gid": [
+          7.4e-05,
+          0.000506
+        ],
+        "ci95_date": [
+          8.2e-05,
+          0.000537
+        ],
+        "p_value": 0.014993,
+        "p_value_date": 0.006997,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2025-26",
+        "bh_q": 0.032293,
+        "holm_p": 0.239888,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "B|F2|ultra_gt90|logloss",
+        "family": "soft_vs_B1_fair",
+        "fold": "F2",
+        "metric": "logloss",
+        "scope": "ultra_gt90",
+        "n": 1064,
+        "n_games": 1064,
+        "n_dates": 125,
+        "estimate": 0.002602,
+        "ci95_gid": [
+          0.000483,
+          0.0044
+        ],
+        "ci95_date": [
+          0.000503,
+          0.00438
+        ],
+        "p_value": 0.01999,
+        "p_value_date": 0.01999,
+        "baseline": "B1_closing_market_fair",
+        "fold_test_season": "2025-26",
+        "bh_q": 0.03998,
+        "holm_p": 0.29985,
+        "bh_sig": true,
+        "holm_sig": false
+      },
+      {
+        "id": "D|F1|blowout_spread_ge12",
+        "family": "creative_veto",
+        "fold": "F1",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 769,
+        "n_games": 769,
+        "n_dates": 122,
+        "estimate": -0.00956,
+        "ci95_gid": [
+          -0.102988,
+          0.06632
+        ],
+        "ci95_date": [
+          -0.115881,
+          0.066127
+        ],
+        "p_value": 0.901549,
+        "p_value_date": 0.888556,
+        "rule": "blowout_spread_ge12",
+        "n_keep": 37,
+        "n_drop": 732,
+        "fold_test_season": "2024-25",
+        "bh_q": 0.93494,
+        "holm_p": 0.028,
+        "bh_sig": false,
+        "holm_sig": true
+      },
+      {
+        "id": "D|F1|model_gap_le_minus04",
+        "family": "creative_veto",
+        "fold": "F1",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 769,
+        "n_games": 769,
+        "n_dates": 122,
+        "estimate": -0.000209,
+        "ci95_gid": [
+          -0.014991,
+          0.014435
+        ],
+        "ci95_date": [
+          -0.013195,
+          0.013361
+        ],
+        "p_value": 0.958521,
+        "p_value_date": 0.978511,
+        "rule": "model_gap_le_minus04",
+        "n_keep": 474,
+        "n_drop": 295,
+        "fold_test_season": "2024-25",
+        "bh_q": 0.958521,
+        "holm_p": 0.028,
+        "bh_sig": false,
+        "holm_sig": true
+      },
+      {
+        "id": "D|F1|roster_volatility",
+        "family": "creative_veto",
+        "fold": "F1",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 769,
+        "n_games": 769,
+        "n_dates": 122,
+        "estimate": 0.004557,
+        "ci95_gid": [
+          -0.023755,
+          0.033525
+        ],
+        "ci95_date": [
+          -0.019532,
+          0.029069
+        ],
+        "p_value": 0.710645,
+        "p_value_date": 0.68066,
+        "rule": "roster_volatility",
+        "n_keep": 224,
+        "n_drop": 545,
+        "fold_test_season": "2024-25",
+        "bh_q": 0.795922,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "D|F1|pace_ge72",
+        "family": "creative_veto",
+        "fold": "F1",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 769,
+        "n_games": 769,
+        "n_dates": 122,
+        "estimate": -0.004122,
+        "ci95_gid": [
+          -0.009961,
+          0.003105
+        ],
+        "ci95_date": [
+          -0.010069,
+          0.002112
+        ],
+        "p_value": 0.1999,
+        "p_value_date": 0.188906,
+        "rule": "pace_ge72",
+        "n_keep": 661,
+        "n_drop": 108,
+        "fold_test_season": "2024-25",
+        "bh_q": 0.254418,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "D|F2|blowout_spread_ge12",
+        "family": "creative_veto",
+        "fold": "F2",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 746,
+        "n_games": 746,
+        "n_dates": 122,
+        "estimate": 0.064343,
+        "ci95_gid": [
+          0.046917,
+          0.081769
+        ],
+        "ci95_date": [
+          0.04721,
+          0.082253
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "rule": "blowout_spread_ge12",
+        "n_keep": 22,
+        "n_drop": 724,
+        "fold_test_season": "2025-26",
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "D|F2|model_gap_le_minus04",
+        "family": "creative_veto",
+        "fold": "F2",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 746,
+        "n_games": 746,
+        "n_dates": 122,
+        "estimate": 0.010703,
+        "ci95_gid": [
+          -0.001169,
+          0.023924
+        ],
+        "ci95_date": [
+          -0.001813,
+          0.023116
+        ],
+        "p_value": 0.081959,
+        "p_value_date": 0.093953,
+        "rule": "model_gap_le_minus04",
+        "n_keep": 522,
+        "n_drop": 224,
+        "fold_test_season": "2025-26",
+        "bh_q": 0.15299,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "D|F2|roster_volatility",
+        "family": "creative_veto",
+        "fold": "F2",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 746,
+        "n_games": 746,
+        "n_dates": 122,
+        "estimate": -0.009731,
+        "ci95_gid": [
+          -0.065803,
+          0.040266
+        ],
+        "ci95_date": [
+          -0.070332,
+          0.040379
+        ],
+        "p_value": 0.770615,
+        "p_value_date": 0.757621,
+        "rule": "roster_volatility",
+        "n_keep": 81,
+        "n_drop": 665,
+        "fold_test_season": "2025-26",
+        "bh_q": 0.829893,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "D|F2|pace_ge72",
+        "family": "creative_veto",
+        "fold": "F2",
+        "metric": "bust_reduction",
+        "scope": "ask>0.90<=0.98|NCAAB",
+        "n": 746,
+        "n_games": 746,
+        "n_dates": 122,
+        "estimate": 0.004243,
+        "ci95_gid": [
+          -0.004942,
+          0.013784
+        ],
+        "ci95_date": [
+          -0.003863,
+          0.012773
+        ],
+        "p_value": 0.415792,
+        "p_value_date": 0.321839,
+        "rule": "pace_ge72",
+        "n_keep": 599,
+        "n_drop": 147,
+        "fold_test_season": "2025-26",
+        "bh_q": 0.506182,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "C|soft_top2|gid",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 38,
+        "n_games": 38,
+        "n_dates": 19,
+        "estimate": 0.053231,
+        "ci95_gid": [
+          -0.006268,
+          0.086025
+        ],
+        "ci95_date": [
+          -0.007655,
+          0.086335
+        ],
+        "p_value": 0.130935,
+        "p_value_date": 0.133933,
+        "cluster_primary": "gid",
+        "policy": "soft_top2_per_date",
+        "bh_q": 0.197375,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "C|soft_top2|date",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 38,
+        "n_games": 38,
+        "n_dates": 19,
+        "estimate": 0.053231,
+        "ci95_gid": [
+          -0.006268,
+          0.086025
+        ],
+        "ci95_date": [
+          -0.007655,
+          0.086335
+        ],
+        "p_value": 0.133933,
+        "p_value_date": 0.130935,
+        "cluster_primary": "date",
+        "policy": "soft_top2_per_date",
+        "bh_q": 0.197375,
+        "holm_p": 0.028,
+        "bh_sig": false,
+        "holm_sig": true
+      },
+      {
+        "id": "C|b1|gid",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 1904,
+        "n_games": 647,
+        "n_dates": 19,
+        "estimate": -0.015285,
+        "ci95_gid": [
+          -0.036641,
+          0.006193
+        ],
+        "ci95_date": [
+          -0.034217,
+          0.004525
+        ],
+        "p_value": 0.166917,
+        "p_value_date": 0.114943,
+        "cluster_primary": "gid",
+        "policy": "b1_hard_cascade",
+        "bh_q": 0.231884,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "C|b1|date",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 1904,
+        "n_games": 647,
+        "n_dates": 19,
+        "estimate": -0.015285,
+        "ci95_gid": [
+          -0.036641,
+          0.006193
+        ],
+        "ci95_date": [
+          -0.034217,
+          0.004525
+        ],
+        "p_value": 0.114943,
+        "p_value_date": 0.166917,
+        "cluster_primary": "date",
+        "policy": "b1_hard_cascade",
+        "bh_q": 0.189318,
+        "holm_p": 1.0,
+        "bh_sig": false,
+        "holm_sig": false
+      },
+      {
+        "id": "C|all|gid",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 9319,
+        "n_games": 893,
+        "n_dates": 19,
+        "estimate": -0.023618,
+        "ci95_gid": [
+          -0.030139,
+          -0.017331
+        ],
+        "ci95_date": [
+          -0.028427,
+          -0.01915
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "cluster_primary": "gid",
+        "policy": "ultra_gt90",
+        "bh_q": 0.0028,
+        "holm_p": 0.028,
+        "bh_sig": true,
+        "holm_sig": true
+      },
+      {
+        "id": "C|all|date",
+        "family": "f3_roi",
+        "fold": "F3",
+        "metric": "roi_post_fee",
+        "scope": "C",
+        "n": 9319,
+        "n_games": 893,
+        "n_dates": 19,
+        "estimate": -0.023618,
+        "ci95_gid": [
+          -0.030139,
+          -0.017331
+        ],
+        "ci95_date": [
+          -0.028427,
+          -0.01915
+        ],
+        "p_value": 0.001,
+        "p_value_date": 0.001,
+        "cluster_primary": "date",
+        "policy": "ultra_gt90",
+        "bh_q": 0.0028,
+        "holm_p": 0.071964,
+        "bh_sig": true,
+        "holm_sig": false
+      }
+    ]
+  },
+  "frozen_evaluator": {
+    "status": "ran",
+    "rows": 9319,
+    "stderr_tail": "",
+    "metrics": {
+      "n": 9319,
+      "brier": 0.05974190672143261,
+      "brier_model": 0.05974190672143261,
+      "brier_market": 0.059789000965768856,
+      "brier_skill_vs_market": 0.0007876740466562504,
+      "log_loss": 0.2330152323663917,
+      "ece_10bin": 0.003828059197466615,
+      "roi_pre_fee": -0.013397634881500675,
+      "roi_post_fee": -0.023165975130198687,
+      "hit_rate": 0.9354007940766177,
+      "p_value_roi_post_fee_le0": 1.0
+    }
+  },
+  "blind_recompute": {
+    "result": "PROMOTE_OK",
+    "tol": 0.01,
+    "n_recomputed": 9319,
+    "split": {
+      "status": "CLEAN",
+      "checks": [
+        "dates parseable (2026-12-03 .. 2026-12-23)"
+      ]
+    },
+    "comparisons": [
+      {
+        "claim_path": "n",
+        "metric": "n",
+        "claimed_raw": 9319,
+        "claimed": 9319.0,
+        "units": "count",
+        "recomputed": 9319,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "brier",
+        "metric": "brier",
+        "claimed_raw": 0.05974190672143261,
+        "claimed": 0.05974190672143261,
+        "units": "fraction",
+        "recomputed": 0.05974190672143261,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "log_loss",
+        "metric": "log_loss",
+        "claimed_raw": 0.2330152323663917,
+        "claimed": 0.2330152323663917,
+        "units": "fraction",
+        "recomputed": 0.2330152323663917,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "roi_post_fee",
+        "metric": "roi_post_fee",
+        "claimed_raw": -0.023165975130198687,
+        "claimed": -0.023165975130198687,
+        "units": "fraction",
+        "recomputed": -0.023165975130198687,
+        "diff": 0.0,
+        "status": "MATCH"
+      }
+    ],
+    "blocks": [],
+    "notes": [
+      "split column 'split' has no recognizable train/test labels (labels seen: f3)"
+    ],
+    "recomputed": {
+      "harness_version": "frozen_evaluator/1.0.0",
+      "n": 9319,
+      "columns_used": {
+        "date": "date",
+        "outcome": "outcome",
+        "p_market": "p_market",
+        "p_model": "p_model",
+        "split": "split",
+        "group": "gid"
+      },
+      "hit_rate": 0.9354007940766177,
+      "hit_rate_wilson95": [
+        0.9302283263996116,
+        0.9402144496407439
+      ],
+      "prob_source": "p_model",
+      "n_prob": 9319,
+      "brier": 0.05974190672143261,
+      "log_loss": 0.2330152323663917,
+      "ece_10bin": 0.003828059197466615,
+      "brier_model": 0.05974190672143261,
+      "brier_market": 0.059789000965768856,
+      "brier_skill_vs_market": 0.0007876740466562504,
+      "log_loss_market": 0.2338739020041226,
+      "stake": "flat_$1",
+      "liquidity_default": "taker",
+      "fee_series_default": "standard",
+      "n_priced": 9319,
+      "fees_total_usd": 93.19,
+      "capital_pre_fee_usd": 9319.0,
+      "pnl_pre_fee_usd": -124.8525594607048,
+      "pnl_post_fee_usd": -218.04255946070475,
+      "roi_pre_fee": -0.013397634881500675,
+      "roi_post_fee": -0.023165975130198687,
+      "roi_one_contract_pre_fee": -0.013319116616693091,
+      "roi_one_contract_post_fee": -0.023618201898327255,
+      "roi_post_fee_boot95_row": [
+        -0.028148678795882457,
+        -0.017798976345722486
+      ],
+      "p_value_roi_post_fee_le0_row": 1.0,
+      "roi_post_fee_boot95_cluster": [
+        -0.029358205825009805,
+        -0.016486305666361403
+      ],
+      "cluster_col": "gid",
+      "n_clusters": 893,
+      "n_effective_cluster": 529.6481627176531,
+      "p_value_roi_post_fee_le0": 1.0,
+      "dates_unparseable": 0,
+      "date_min": "2026-12-03 00:00:00+00:00",
+      "date_max": "2026-12-23 00:00:00+00:00",
+      "dropped_rows": {
+        "outcome_missing": 0,
+        "price_invalid": 0
+      }
+    },
+    "harness_version": "frozen_evaluator/1.0.0"
+  },
+  "guardrails": {
+    "translated_main_fair_used": false,
+    "realvig_sources": [
+      "consensus_main",
+      "book_game_contract"
+    ],
+    "book_contract_excluded_by_strict_rule": true,
+    "et_slate_date": "America/New_York(game_start_utc) -> YYYY-MM-DD",
+    "nov_28_29_excluded": true,
+    "dnp_excluded": true,
+    "f3_coverage_gate": true,
+    "maker_claim": false,
+    "maker_simulator_used": true,
+    "sqlite_opened": false,
+    "live_api_or_orders": false,
+    "secrets_printed": false,
+    "git_commit_or_push": false
+  },
+  "limitations": [
+    "DEPLOYABLE_FIX is met on the pre-registered ask>0.90 ultra-lock scope (soft vs B1 fair Brier/logloss passes F1 and F2 with BH q<=0.05); on the broader high-universe sensitivity F2 is null/slightly negative, so the fix is confined to ultra-lock calibration and is not an EDGE.",
+    "Historical real-vig ultra-lock (ask>0.90) is almost entirely NCAAB moneyline YES: NBA consensus_main has zero >0.90 rows in 2025-26 and NHL is excluded by the strict consensus_main/book_game_contract source rule. F1/F2 therefore do not provide a multi-sport ultra-lock OOS test.",
+    "F1 training has no NCAAB rows (2023-24 NCAAB is absent), so F1 is a cross-sport market-calibration transfer; F2 adds NCAAB 2024-25.",
+    "The soft model is a calibration/ranking model, not a new information source: its gains, where present, come largely from re-anchoring the raw model to real-vig consensus fair/ask.",
+    "F3 uses the latest pregame snapshot per ticker-side (XRES-033 convention), not an intraday execution path.",
+    "Shadow maker cache covers 10 ET dates (<15 gate), so maker results are diagnostic only; no maker ROI or EDGE claim is made.",
+    "Player-profile joins for F3 props use prior-season NBA profiles and 2026-27 NHL rows through Dec-15; unmatched players are left NaN and treated as no-veto, not imputed."
+  ],
+  "artifacts": {
+    "script": "research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.py",
+    "json": "research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.json",
+    "md": "research/freebuff_runs/fbq480_xres033_c1_soft_threshold_ultra_lock_gt90c_fee_compression_audit.md"
+  },
+  "runtime_seconds": 10.3
+}

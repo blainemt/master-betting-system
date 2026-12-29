@@ -1,0 +1,23 @@
+GH-031: Injury status-change and news-arrival features vs Kalshi ask drift (Tabularium + F3 quote_time_log, walk-forward)
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-28.md. Source repos: https://github.com/GuoweiWu4279/tabularium-examples, https://github.com/kai-ion/sports-betting
+
+## Hypothesis
+Quote snapshots taken after a starter is ruled out or after a news timestamp lands carry systematically different (more drift-prone / better-calibrated) Kalshi ask probabilities than quotes taken before the information arrives; encoding injury_churn, starter_out, and news_time-to-quote_time delta as features reduces Brier/logloss vs the ask-anchored baseline OOS and identifies short windows where ask-side drift is predictable (direct attack on the injury/lineup-signal gap and FBQ-886's stated next step).
+
+## Test plan
+Build an ET-dated panel joining Tabularium injuries + line-ups + news_times (Parquet/REST exports) to (a) Dec-2026 F3 quote_time_log files joined to results.jsonl (train 12-03..10, test 12-11..27, require >=15 settled ET dates before any deployable claim; spread<=0.05, ask 0.05-0.97, exact ceil taker fee, DNP excluded, no translated_main_fair) and (b) kalshi_pregame_snapshots settled legs for pregame windows; extend features walk-forward over 2023-26 seasons using read-only data/odds_hist.db prop_lines joins where book odds exist for validation. Pre-register features: injury_churn_6h, any_starter_out_at_quote, news_to_quote_minutes, lineup_confirmed_flag. Compare ask-only vs ask+features on Brier/logloss/spread/drift with game- and ET-date-clustered 95% CIs, global BH<=0.05 and Holm<=0.05 over the feature grid, time-matched staleness placebo, and negative-ROI cells disqualified. Artifacts to research/freebuff_runs/scout001_*.{py,json,md}; preds_csv_kept=False; no SQLite writes, no bets/RFQs/APIs/secrets, no git commit/push.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh031_scout_001.md
+- JSON metrics: research/freebuff_runs/gh031_scout_001.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

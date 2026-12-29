@@ -1,0 +1,7 @@
+# Round 481 preregistration — assigned paper work
+
+Written before this round examines any outcomes or calculates a new score. Check whether the December 5 printed Model % reliability refresh already exists; if it does, cite it without repeating the outcome analysis. Apply the frozen live-clock protocol only to an already established eligible capture; the later queue coaching forbids another source screen until a new eligible capture exists. Report incremental clock snapshots, games, timed asks, and clock-minus-ignore and clock-minus-ask Brier/log-loss differences if calculable. Do not open November 29 live-ticket settlements to fit or select a rule.
+
+Do not re-audit the repeatedly blocked CURRENT 4 or P1. Keep the round 450 capture and outcomes sealed. An OPEN scout may be scored only if an already-settled real-Kalshi cohort is actually available, the feature and exact-side prices can be authenticated, and the hypothesis family and all overlapping samples have capacity. Register every planned look before opening outcomes; do not re-score the closed CURRENT 6 family. Do not preregister an unscoreable future capture. Separate new exposed comparisons, prospective real-Kalshi comparisons, and qualifying November 29 held-out comparisons. If no eligible cohort is established, say so without claiming an exhaustive search or edge.
+
+Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes, promotion, or live database writes.

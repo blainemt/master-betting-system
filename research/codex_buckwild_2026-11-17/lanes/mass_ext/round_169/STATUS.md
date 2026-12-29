@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final and settled December 2 frozen college game passing identity, timing, probability, and applicable seal checks; the next recorded priced tip was 3:00 PM PT. Ledger-listed exposed samples are closed; mass_ext R141 and R138B remain sealed.

@@ -1,0 +1,11 @@
+# Next off-feed ideas — untested
+
+Ranked by judgment of potential edge × frequency ÷ collection cost, not observed profitability; novelty relative to the entire research history is not verified. Each effect can run in either direction or be zero.
+
+1. **Forecast issue-time mismatch:** Compare old-issued and fresh-issued weather forecasts received at the same time, then test whether totals adjust to the latest issue. Match provider, forecast horizon and native quote before outcomes. High frequency, moderate collection cost.
+2. **Scorer handover during a season:** Date independently documented personnel changes, and test whether a team's visitor-adjusted rink shot/block residual changes before the market's player-prop prices. Moderate frequency, significant documentation cost.
+3. **Goalie expectation entropy:** Measure pre-confirmation disagreement in separately timestamped starter projections. Test whether confirmation moves the same contract more when prior forecasts disagreed. Moderate frequency, moderate collection cost.
+4. **Actual referee substitution vs planned crew:** Capture timestamped official replacements; test opposing impacts of player free throws and foul-driven minutes against points asks. Lower frequency, high identity and historical-source cost.
+5. **Forecast direction × open-stadium geometry:** Independently classify exposed end-zone bearings, then test the interaction of forecast direction and attenuation against CFB totals. Frequent in season, higher venue-geometry cost.
+
+Original open claim: a stale-issue weather forecast collected seconds ago produces more apparent "fresh weather" signals than a forecast with an independently verified issue time; the gap may be zero or reversed. Falsifier: in a prespecified paired sample, the game-clustered difference in false-fresh classifications is nonpositive. A future preregistration must define both signals, timestamps and missingness before outcomes, use 2021–22–2024–25 discovery and 2025–26 validation where available, seal the current historical season, count all tested comparisons in BH/BY, and require native ask plus fee 0.07*p*(1-p) and +1¢ stress for any economic claim. Nothing is wired or promoted. Shared catalog, universe and playbook are outside this round's write boundary.

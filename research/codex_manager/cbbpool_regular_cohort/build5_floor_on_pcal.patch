@@ -1,0 +1,15 @@
+--- a/research/live_snipe/dec03_hp/build5.py
++++ b/research/live_snipe/dec03_hp/build5.py
+@@ -45,9 +45,10 @@
+     if 'cbb' not in ONLY or c['game'] in EXG or c['p_cal'] is None: continue
+     if datetime.fromisoformat(c['tip'])<NOW+MINLEAD: continue
+     a=c['ask']; b=c['bid'] or 0; sd=c['bet_side']
+-    # Blindspots 2026-12-03: CBB cal_use is min(ask, p_cal_regular), not the ask. Floor still applies to cal_use.
++    # Blindspots 2026-12-03: CBB cal_use is min(ask, p_cal_regular), not the ask, so p_cal < ask no longer scores 1.0.
++    # Floor stays on p_cal (not on cal_use): cal_use<=ask, so a cal_use floor would drop every CBB ask below FLOOR.
+     cal_use=min(a, c['p_cal'])
+-    if c['model_p']>=0.999 or cal_use<F or a>0.94 or a<0.50 or not b or a-b>0.03: continue
++    if c['model_p']>=0.999 or c['p_cal']<F or a>0.94 or a<0.50 or not b or a-b>0.03: continue
+     if c['p_cal']-a>0.15: continue   # model far above market on a game line = known overconfidence (research/cbb/reliability.csv spread/total rows)
+     grp='ST' if c['mkt'] in('ML','SPREAD') else 'TOT'
+     U.append(dict(sport='cbb',ticker=c['t'],ev=c['ev'],game=c['game'],tip=c['tip'],leg=f"{c['teams']} {c['mkt']} {c.get('X','')} {sd} ({c.get('yes_sub','')})",team=c['teams'],market='KXNCAAMB'+c['mkt'],line=str(c.get('X','')),side=sd,ask=a,bid=b,spread=round(a-b,3),

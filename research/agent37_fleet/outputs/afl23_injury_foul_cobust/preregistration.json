@@ -1,0 +1,25 @@
+{
+  "version": "AFL-23",
+  "title": "Causal injury / lineup role-shock, foul-trouble & blowout minutes drivers, and correlated multi-leg co-bust structure",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "odds_api_credits": 0,
+  "sports": ["NBA", "NFL", "NHL", "NCAAF", "MLB"],
+  "shadow": ["NCAAB"],
+  "frozen_before": "any AFL-23 staging output or shard was produced",
+  "causality": "Injury reports: report timestamp (ESPN payload timestamp, else archived mtime PT) strictly earlier than the decision time min(leg quote t, ticket placed_t) and strictly earlier than tipoff. lineups.db dfo_lines / rw_proj_minutes: captured_at and updatedAt strictly earlier than decision time and tipoff. Box-score role/minutes history: games strictly before the leg game date. nba_factors officials/team_games/pbp_team/player_features: only games strictly before the leg game date (these files end 2026-10-20). No same-game outcomes used as features.",
+  "universe": "High-probability legs: ask >= 0.80, pregame == True, settled hit in {0,1}. Board: board19 unique ticker+side. Tickets: ticket_legs19 joined to tickets19/tickets20.",
+  "forward": "Board: distinct CORE5 board dates; earliest 20% are warm-up, later dates forward (AFL-19 convention). Tickets: exact 265-ticket forward cohort (forward_tickets.parquet). Dec 26: tickets20.dec26. Retrospective, not an untouched holdout.",
+  "baseline_gate": "paper_risk_gate.py replay: (a) AFL-20 compatibility policy 'gate' (frozen AFL-19 enhanced gate) and (b) default combined_25x config. Incremental savings measured on tickets the baseline kept.",
+  "primary_hypotheses": [
+    {"id": "P01", "track": "T1", "metric": "excess_bust", "description": "Forward CORE5 pregame high-prob player-prop legs (YES or NO) whose player is listed Questionable / Game-Time Decision / Probable / Doubtful / Day-To-Day on the latest causal injury report before decision: excess bust rate (bust - (1-ask)) > 0."},
+    {"id": "P02", "track": "T1", "metric": "excess_bust", "description": "Forward CORE5 pregame high-prob player-YES legs that are the player's first or second game back after being listed Out/IR on a causal injury report within the prior 21 days: excess bust rate > 0."},
+    {"id": "P03", "track": "T1", "metric": "excess_bust", "description": "Forward CORE5 pregame high-prob player-prop legs with a causal role-shock: teammate star (top-3 prior-minutes teammate) listed Out, OR NHL line-group demotion / NBA projected-minutes drop >= 6 vs prior projection or prior-10 mean, from lineups.db or injury reports: excess bust rate > 0."},
+    {"id": "P04", "track": "T2", "metric": "excess_bust", "description": "Forward NBA pregame high-prob player-YES legs with projected blowout (|pregame spread| >= 8) AND star role (starter_rate_last_10 >= 0.5): excess bust rate > 0."},
+    {"id": "P05", "track": "T3", "metric": "cobust_lift", "description": "Forward real-ticket same-game teammate player-prop pairs (different players, both legs ask >= 0.80, pregame): observed joint bust rate minus independence expectation > 0."},
+    {"id": "P06", "track": "T3", "metric": "incremental_savings", "description": "Forward 265 real tickets: incremental whole-ticket skip, on top of the paper_risk_gate 'gate' baseline, of baseline-kept tickets containing >= 2 distinct same-game players with high-prob pregame player-prop legs, or a high-prob pregame player leg flagged by P01/P02 status: dollar savings > 0."}
+  ],
+  "p06_rule_note": "The v2 addition is fixed here before results: skip if (same-game distinct-player high-prob pregame prop count >= 2) OR (any high-prob pregame player leg with causal Q/GTD/Probable/Doubtful/DTD status) OR (first/second game back after Out).",
+  "inference": "Two-sided cluster-robust t-statistics by game and by date; conservative p = max(p_game, p_date). BH q and Bonferroni within the 6-hypothesis primary family and across the full ledger.",
+  "promotion": "Preregistered primary; non-shadow; >= 30 forward games; >= 5 dates; game and date clustered t >= 3.0; BH q <= 0.05 and Bonferroni p <= 0.05 in both families; positive effect; positive excluding top; positive LODO minimum. NCAAB shadow-only."
+}

@@ -1,0 +1,13 @@
+# Round 157 — as-of college player roster assignment
+
+## Head-coach review
+
+Round 156's very small historical shot-attempt interaction improvement was measured on manufactured, unpriced events from an exposed old season. It did not establish an executable advantage, or an effect by actual selected side. An important unresolved college-data weakness was that the existing player pipeline accepted one roster assertion without resolving later corrections. That could retain the wrong player or team at decision time; fix the input before trusting a college walk-forward.
+
+## Result: research input improved; empirical work unfinished
+
+The standalone [roster selector](roster_asof.py) resolves each caller-supplied globally identified assignment's latest receipt at or before the decision across all players and teams, before filtering by player. It uses half-open effective intervals, honors tombstones, rejects same-receipt conflicts and ambiguous active assignments, and requires the one active assignment to match the requested team. Its wrapper feeds that assignment into the existing round 155 versioned team-result, player-appearance and coaching integration. This is research code, not wired into a production model. A later correction no longer leaves an earlier player or team selected when using this wrapper.
+
+The [synthetic protocol](PREREG.md) and coaching drill were committed before implementation as `dc4bc9e0c`. Six new tests passed, covering correction receipt and effective boundaries, reassigned player and team, future receipts, tombstones, conflicting and duplicate versions, normalized timestamps, overlaps, integration and immutability. All five existing round 155 regression tests passed. Tests establish behavior on supplied fixtures; they do not establish historical source authenticity.
+
+The requested four-family college historical walk-forward **remains incomplete**: this round fitted and scored no real observations and produced no coefficient, game-clustered confidence interval, Holm-adjusted loss comparison, market comparison, ROI or ticket result. The selector cannot authenticate globally stable IDs, complete historical revisions, receipt times, roster coverage, eligibility or availability. In particular, a stale but uncorrected assertion can still pass. An empirical analysis still requires eligible unclosed families and samples, defensible historical sources, a committed scoring preregistration and prior registration in the shared look ledger. The instruction limiting writes to round 157 and named shared logs excludes that ledger, so this round did not open or score an empirical look. No forward gate, sealed cohort, live database, placement code or protected process was accessed.

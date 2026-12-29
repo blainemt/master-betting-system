@@ -1,0 +1,47 @@
+# SLQ-027 — Regime-Conditioned Stress Test of FBQ-308/310 Shooting-Coupled Same-Player NO Clusters: Blowout Spread, Implied Team Total, Pace & Back-to-Back Fatigue vs Unconditioned Baseline
+
+## Research Objective
+**FBQ-299** decomposed same-player cross-stat NO lift `L` into a **within-minutes shooting-variance** component and a **minutes-shock** component, and **FBQ-308** showed that train-only 3PM-share terciles (`T3_high`) drive +57% OOS ROI (`h_crit = 0.476/0.479`) on mid-band K=4 `pts+reb+ast+tpm` NO clusters. Meanwhile, **SLQ-015** tested game-environment regimes on generic FBQ-190 cores, and **FBQ-298** showed referee/foul-trouble conditioning failed (`NO EDGE`).
+
+Test whether pre-game **game-environment & minutes-risk regimes** (blowout spread `|spread|`, low implied team total, underdog vs favorite, slow pace, back-to-back fatigue / rest days, high minutes-volatility) meaningfully amplify the lift `L`, OOS ROI, and break-even RFQ haircut `h_crit` of **FBQ-308/310 shooting-coupled NO clusters** above the unconditioned FBQ-308 baseline — and whether they separate minutes-shock lift from pure shooting-variance lift.
+
+## Strongest Counterargument (Test First)
+Conditioning FBQ-308/310 shooting-coupled NO clusters on game-environment regimes (spread, total, B2B) may simply slice an already-narrow mid-band T3_high sample into small buckets, inflate variance, and fail BH/Holm multiplicity correction against the unconditioned FBQ-308 baseline — just as FBQ-298's foul-trouble conditioning produced `NO EDGE`. Even if a regime raises raw lift `L`, the volume loss may reduce daily `dLogW/day` and make it strictly worse for bankroll compounding than trading the unconditioned FBQ-308 cluster.
+
+## Verified Read-Only Input Paths
+- `/workspace/master-betting/research/freebuff_runs/fs_nba_base.parquet`
+- `/workspace/master-betting/research/freebuff_runs/fs_parlay_legs.parquet`
+- `/workspace/master-betting/research/freebuff_runs/fs_parlay_forward_legs.parquet`
+- `/workspace/master-betting/data/real_kalshi_combos.jsonl` (read-only)
+- Parent study JSONs (read-only):
+  - `/workspace/master-betting/research/freebuff_runs/fbq299_same_player_cross_stat_no_lift_stat_pair_hcrit_frontier.json`
+  - `/workspace/master-betting/research/freebuff_runs/fbq308_shooting_coupled_same_player_archetype_k2_k4_no_hcrit.json`
+  - `/workspace/master-betting/research/freebuff_runs/fbq310_cross_game_stacking_same_player_shooting_no_clusters.json`
+  - `/workspace/master-betting/research/freebuff_runs/slq015_correlated_core_environment_regimes.json`
+
+## Concrete Research Steps
+1. **Reproduce FBQ-308 base universe** on F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24..2024-25 -> test 2025-26), zero `gid` overlap, Nov 28-29 excluded: mid-band (0.45-0.65) same-player NO clusters `K=2 (pts+tpm)`, `K=3 (pts+reb+tpm, pts+ast+tpm)`, `K=4 (pts+reb+ast+tpm)` with train-only causal 3PM-share terciles.
+2. **Construct strictly pre-game causal regime features** (all cutoffs/terciles fit on train fold ONLY; zero leakage):
+   - R1: Pre-game blowout risk (`|closing_spread|` terciles / `>= 8.5` vs `< 4.5`, split by favorite vs underdog).
+   - R2: Implied team total terciles (low-scoring vs high-scoring script).
+   - R3: Back-to-back / rest-disadvantage flag (derived strictly chronologically from prior game dates in `fs_nba_base.parquet`).
+   - R4: Player prior-game minutes volatility / minutes-fragility tercile (rolling causal std of prior minutes).
+   - R5: Combined "Minutes-Shock x High-3PM-Share" interaction cell.
+3. **Mechanism decomposition per regime**:
+   - Following FBQ-299, decompose total empirical lift `L = P(all NO) / prod(P_i(NO))` in each regime into **within-minutes shooting correlation** vs **minutes-shock correlation** (actual minutes < expected minutes), testing whether blowout/B2B regimes specifically boost the minutes-shock term.
+4. **Head-to-head OOS evaluation vs unconditioned FBQ-308 baseline**:
+   - Evaluate ROI, `h_crit` (break-even RFQ haircut under exact taker & maker cent-rounded fees), and **daily `dLogW/day`** (so volume shrinkage is penalized fairly!) across `H in {0.50, 0.60, 0.618, 0.70, 0.7705}`.
+   - Test explicitly: (a) does any regime cell beat the unconditioned baseline on `ROI` AND `h_crit` in BOTH F1 and F2 with date- and game-clustered 95% CI > 0 and BH/Holm `q <= 0.05`? (b) does filtering to that regime beat unconditioned on `dLogW/day`?
+   - Also run zero-refit F3 Dec-2026 sanity check on `fs_parlay_forward_legs.parquet` (explicitly flagging any `n_days < 14` or `n < 30` cells as `TOO SHORT` / insufficient).
+
+## Deliverables
+- `research/freebuff_runs/slq027_shooting_coupled_no_clusters_game_environment_regime_filter.md`
+- `research/freebuff_runs/slq027_shooting_coupled_no_clusters_game_environment_regime_filter.json`
+
+## NON-NEGOTIABLE HARD LIMITS
+1. **Read-only SQLite ONLY on `data/odds_hist.db` via URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro`** (only when needed for commence_time / cross-book / early-vs-close snapshots; prefer parquet/CSV/JSONL when sufficient). **NEVER** open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+2. **NEVER** edit `data/real_kalshi_combos.jsonl` (read-only allowed). **NEVER** place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. **Strict chronological / season-by-season walk-forward OOS validation**: zero leakage, zero fitting on Nov 28-29 (exclude Nov 28-29 from all training and test metrics), zero `gid` overlap between train and test, game- AND date-clustered 95% bootstrap CIs (B >= 1,000), exact Kalshi cent-rounded fees (taker `ceil(0.07*p*(1-p)*100)/100`, maker `ceil(0.0175*p*(1-p)*100)/100`), exact RFQ drag where applicable, BH and Holm multiplicity correction across the ENTIRE tested grid, and report `date_min`, `date_max`, `n_days`, `n` for every cell (`n_days < 14` explicitly flagged `TOO SHORT`).
+4. **NEVER** print, log, or write any environment variable secrets or API keys.
+5. **NEVER** commit or push to git inside the study run, and **NEVER** leave >5 MB raw prediction dumps behind (summarize in JSON/MD; delete or gzip any scratch artifacts).
+6. **Blaine's standing orders**: lead with the strongest counterargument, verify every number directly from outputs, never fabricate numbers, give explicit confidence levels (high / moderate / low / unknown), and clearly state verdict (`EDGE`, `DEPLOYABLE FIX`, or `NO EDGE`).

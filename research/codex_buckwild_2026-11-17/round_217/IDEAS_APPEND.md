@@ -1,0 +1,36 @@
+# R217 idea engine
+
+Scores: possible edge, testability now, speed, scale; each 1–5. Novelty is not certified against the entire bank. All require two-sided, prospective tests.
+
+1. Cross-game grouped pair forecasts with full-window scoring — 5/4/4/4 (total 17)
+2. Three-player point-pair tail conditional on fouls — 4/1/1/3 (total 9)
+3. Unexpected travel delay interacting with back-to-back — 3/1/1/3 (total 8)
+4. Referee substitutions rather than named crews — 2/1/1/2 (total 6)
+5. Bench rotation discontinuity after simultaneous foul trouble — 4/1/1/3 (total 9)
+6. Weather onset time versus fourth-quarter pass/run — 4/1/1/3 (total 9)
+7. Wind direction reversals at stadium versus station — 3/1/1/2 (total 7)
+8. Cross-team injury replacement minutes covariance — 4/1/1/3 (total 9)
+9. Post-bye coordinator play mix versus market expectation — 3/1/1/3 (total 8)
+10. Pre-bye player recovery and questionable status revisions — 3/1/1/2 (total 7)
+11. Road time-zone advance times local noon start — 3/1/1/3 (total 8)
+12. Overtime propensity interacting with minutes caps — 3/1/1/3 (total 8)
+13. Alternative spread curvature around key football scores — 4/2/2/4 (total 12)
+14. Alternative total ladder curvature around integer scores — 3/2/2/4 (total 11)
+15. Coaches resting starters on defense but not offense — 4/1/1/3 (total 9)
+16. Protecting a large lead versus pursuit of incentives — 3/1/1/2 (total 7)
+17. Last-minute inactive replacement listed at two positions — 4/1/1/2 (total 8)
+18. Public matchup narrative reversal after line-up surprise — 3/1/1/2 (total 7)
+19. Maker quote withdrawal rate around announcements — 4/1/1/3 (total 9)
+20. Same-game pair conditional on lineup confirmation — 4/1/1/3 (total 9)
+21. Positive and negative game dependence across a common travel event — 3/1/1/2 (total 7)
+22. Remaining-game quote sensitivity to eliminated ticket legs — 4/1/1/3 (total 9)
+23. Forecast combination with model uncertainty widening in tail — 5/2/2/4 (total 13)
+24. Correlated box-score stat corrections across tickets — 3/1/1/2 (total 7)
+25. Alternative ask depth asymmetry by time before start — 3/2/2/3 (total 10)
+26. Shared opponent defensive injury across player markets — 4/1/1/3 (total 9)
+27. Schedule congestion induced goalie pull decisions — 3/1/1/2 (total 7)
+28. Cashout price conditioning on settlement timing — 4/1/1/3 (total 9)
+29. Day-of-week news latency by exchange event family — 3/1/1/3 (total 8)
+30. Competing teams target pace versus stable market total — 3/1/1/3 (total 8)
+
+Selected first: grouped cross-game forecasts. It extends pair-level forecasts to a ticket-shaped multi-game outcome and can reuse a forward capture without touching its sealed settlements. Estimates remain scenarios, not validated models.

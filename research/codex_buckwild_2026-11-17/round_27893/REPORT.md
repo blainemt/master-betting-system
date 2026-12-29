@@ -1,0 +1,19 @@
+# Round 27893 — football live-state adapter, synthetic only
+
+## Head-coach review
+
+R27892 accurately identified the limits of the completed work but did not make the missing possession input usable. The previous successful clock comparisons used an exposed college archive, lacked authenticated pregame timing and could not establish possession or a live price edge. The next drill is a trustworthy input boundary, followed by a genuinely eligible, registered and priced test. Individual substantive critiques of every prior round have not been completed.
+
+## Work completed
+
+The schema metadata of the local 2025 historical NFL play-by-play parquet identifies fields for possession, pre-play scores, regulation clock, period and a spread. We built [a pure adapter](live_state.py) for caller-supplied pre-snap rows and [synthetic tests](test_live_state.py). It returns home score difference, time remaining, home possession, period and a supplied home-oriented spread. At each requested elapsed-time boundary, it chooses the first supplied state at or after the boundary; the reported clock is the actual selected state's clock, not the boundary time. Equal-clock rows retain their input order. The adapter rejects inconsistent teams, periods, clocks, scores, possession, game identities and undeclared spread custody. The tests deliberately include fake post-play and final score fields to check they are ignored. It does not condition selection on eventual play type, which would leak post-snap information.
+
+The caller must establish correct chronological ordering and supply legitimate, down-bearing pre-snap rows; the adapter does not certify those conditions, infer exact possession between plays, or independently authenticate spread timing or sign. A declaration is not proof of pregame custody. The source's field semantics, missingness, historical corrections and overlap with older unindexed looks still need investigation under an eligible protocol. No actual archive rows or outcomes were loaded; metadata inspection alone does not demonstrate that the source supports the planned analysis. Five synthetic unit tests pass with `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s research/codex_buckwild_2026-11-17/round_27893 -p 'test_live_state.py' -v`.
+
+The [engineering boundary](PREREG.md) was committed as `ca24818cc` before running tests. It is **not a registered statistical look**, and does not authorize a new one or modify an existing preregistration. This round did not identify and close a previously open eligible study; the close-as-many-as-you-open rule therefore prevents opening a new empirical look here. A future round must first satisfy that rule, check the complete ledger and sample overlap, authenticate pregame spread and pre-snap semantics, register its protocol, and then run the requested walk-forward comparison. We have not established that every possible open study or historical source is blocked.
+
+## Results and custody
+
+No real-data model was fitted or evaluated. Brier, log loss, game-clustered intervals, Holm-adjusted results, market comparison, calibration and paper ROI are unavailable. No 750x+ paper ticket, joint probability, fill or hit was produced. A 750x/1000x gross payout requires a 0.1333%/0.1000% joint hit rate respectively to break even before costs; this work does not estimate either rate. The shared scoreboard contains substantial unrelated working-tree edits, so it was not overwritten or staged; [the round entry](SCOREBOARD_ENTRY.md) records the absence of new results.
+
+No forward-gate check, sealed outcome, live database, real-bet file, placement code or protected process was accessed. No bet, order or RFQ was placed. Available disk space was about 21 GiB; this round created no bulky derived files to compress and deleted nothing. The requested real-data walk-forward test remains unfinished.

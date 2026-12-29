@@ -1,0 +1,42 @@
+Exp 134 — IDEA-2026-12-02-169 NHL player-points YES at asks .50-.65: depth-skater 1+ rung? NO side fair? PAPER, read-only, exploratory.
+Dec 2 2026 ~4:18 PM PT. (Briefed as Exp 133; renumbered because 132 was taken by another run and 133 by the fee audit. Seed 133 kept.)
+This counts as a look at the exposed Nov sample. Exp 131's frozen Dec 2-9 forward flag is unchanged; no new forward look.
+Script: research/strategy_lab/exp134_idea169_nhl_pts_depth_no.py -> _results.json, _stdout.txt
+
+DATA: k_legs.parquet (as Exp 131; saturated rows removed). NHL pts YES at ask [.50,.65), primary Nov 6-27: n=769, 122 games,
+16 days, r=-0.0731 [-0.1127,-0.0317] (reproduces Exp 131's -0.0731; the CI differs only by seed).
+Depth tier: k_legs has no player, TOI or season-points column (player is blank, proj_min is all NaN). I built tiers from
+data/raw/nhl_box (326 api-web boxscores, Oct 16 - Dec 1; Oct 7-15 games MISSING). Players were matched via the ticker's
+team + sweater number; 100% of tickets parsed. Tier = prior-game mean TOI rank within team, using games strictly before the
+leg day and >=3 prior games: F 1-6 / D 1-4 = top, else depth. Secondary: prior points/game >=.5. Both fixed before splits.
+Not available: PP1 / line deployment, so "PP1" was not used.
+
+STRONGEST COUNTERARGUMENT (against the idea, and it holds): a .50-.65 ask on "1+ point" is by construction a top-line
+price. Depth skaters' 1+ rungs average a .403 ask (n=465 primary), so only 43 of the 769 band legs are depth (5.6%).
+99.1% of the band is the 1+ rung (762); 2+ has 7 legs. The shortfall cannot be concentrated in a cell that barely exists.
+
+RESULTS (r = y - ask - 0.07a(1-a); game-clustered B=2000; IDEA-56 labels)
+YES 1+ rung, primary:     n=762 r=-0.0713 [-0.1130,-0.0298], 96.7% of the shortfall. Early (7 d) -0.0925, late (9 d) -0.0600: both TOO SHORT.
+YES 1+ top:               n=704 r=-0.0670 [-0.1108,-0.0232], 84.0% of the shortfall; early -0.0984 [-0.1745,-0.0194], late -0.0509 [-0.0955,-0.0014].
+YES 1+ depth:             n=43 (36 g, 14 d, ok) r=-0.1451 [-0.2916,+0.0001], 11.1% of the shortfall; early -0.0722 [-0.3146,+0.1636], late -0.1977 [-0.3674,-0.0102].
+   depth minus top (1+):  -0.0781 [-0.2217,+0.0825]  -> no evidence depth differs.
+YES low scorers (ppg<.5): n=69 r=-0.1228 [-0.2532,+0.0010]; scorers n=678 r=-0.0663 [-0.1079,-0.0224].
+YES 2+ rung: n=7, TOO SHORT, uninformative. Barred Nov 28-29 (shown apart): 1+ n=96 r=-0.1248 [-0.2353,-0.0299]; depth n=7 +0.1442.
+NO side, same tickets (NO ask = 1 - YES bid), primary n=767: NO ask .465, NO hit .495, r=+0.0135 [-0.0269,+0.0530],
+   ROI +2.8%. Early +0.0379, late +0.0004 (TOO SHORT). Barred +0.0605 [-0.0421,+0.1605].
+   NO 1+ depth n=43 r=+0.0859 [-0.0652,+0.2322]; NO 1+ top n=703 r=+0.0069 [-0.0368,+0.0486].
+   Mean YES ask + NO ask - 1 = 0.025 (2.5c spread). Hit .505 vs mid about .548: the mid is about 4 pts too high, and the
+   YES buyer pays it plus the half-spread.
+Multiplicity: about 20 YES cells and 15 NO cells looked at, no correction. Post-hoc "depth late" and "low-scorer" cells are leads only.
+
+VERDICTS
+1) "Shortfall is the 1+ rung on depth skaters": REJECTED. It is the 1+ rung (that is almost the whole band) on TOP
+   skaters (84% of the shortfall). The depth sub-cell is too small (n=43), its CI touches 0, and it fails the IDEA's own
+   metric (CI excluding 0 in both halves). Confidence HIGH that depth skaters do not carry most of it. LOW on whether depth
+   is worse per leg.
+2) "NO side priced fairly": CONSISTENT WITH FAIR. r=+0.0135, CI [-0.027,+0.053] includes 0; late half is about 0.
+   Confidence MODERATE that NO at 1-bid is fair to slightly positive. LOW (about 20%) that it has a real positive edge.
+   Not a bet signal.
+Overall verdict word: NULL (hypothesis mechanism rejected; YES-side shortfall stands as in Exp 131, now on top skaters).
+Implication for real bets: no new rule. Exp 131's guidance stands: avoid NHL pts YES at .50-.65 regardless of player tier;
+do not swap to NO as an "edge". Exp 131's Dec 10 frozen look is unchanged.

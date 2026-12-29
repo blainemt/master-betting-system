@@ -1,0 +1,1 @@
+WAITING: no newly scoreable seal-disjoint frozen cohort established in the bounded check; next identified gate December 3 noon PT subject to all original and overlapping seals; published model_continuous R260/R262 game results were encountered during the search and their overlap with R223 is unknown.

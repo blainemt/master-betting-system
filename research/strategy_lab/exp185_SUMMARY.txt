@@ -1,0 +1,80 @@
+Exp 185 — IDEA-237 typed-rho rescore, V-176b typed columns, IDEA-240 markup vs props share, provisional IDEA-239 bucket correction, scout-185 queue. Paper only. Exploratory (counted 0). m stays 331.
+Box clock: Fri Dec 4 2026 ~2:10-2:15 AM PT.
+
+NUMBERING: This work was hash-locked at 1:35 AM PT as Exp 184 (spec SHA b9c7a109ca35950bdf761aad8910af1be04c94e08daa9ba63eea484805fe1294) when 184 was the next free log number. A concurrent Strategy Lab write then logged scout-173 as Exp 184 at ~2:10 AM PT (commit a0d0b48e3, files exp184_scout173_*). This entry takes the next free number, Exp 185, so the log is unique. Artifact filenames keep the exp184_ prefix from the 1:35 AM lock. Addendum 1 for IDEA-239/240 (SHA 4eb2caecb8d5c5f57038953ba1d6b7718bfce4871e06d1cbc0d3c9c07acaf3cb) was hashed at 2:01 AM PT BEFORE those scripts ran.
+
+================================================================================
+STRONGEST COUNTERARGUMENT FIRST
+================================================================================
+(1) IDEA-237: typed rhos were fit on MR's ~80% floors, not Kalshi asks, and V-176a is 3 nights (TOO SHORT). The finding that stacking-driven EV>1 does not survive is for the rebuilt Dec 2 45-leg 750x cell under this paper set; a different rho table or a later slate could move it. k=10 typed beating flat on log score is the same direction as MR, but the sample is small.
+(2) IDEA-240: the official night-clustered test has ONE usable night (Dec 3 fills). Dec 1-2 fills are 100% props-share >=30%, Dec 1-2 usable quotes have no <10% group (Dec 2 quotes also have no best_mult), and there are no Dec 4 receipts or quotes on disk. A 1-night "CI" is degenerate. On that night the median difference has the WRONG sign (props-heavy markup 1.728 vs 1.823, d = -0.095), and a ticket-level bootstrap CI includes 0. Era and sport are confounded with props share. This does not pass.
+(3) IDEA-239: the "pool" is unique legs on Exp 182 primary Dec receipts (D), not a full scored board, so "added" legs are only placed legs that were already on tickets below the .80 floor. 49 of 97 points legs have no 2-book sportsbook main (unclassified, no haircut). 3 nights, TOO SHORT. BOTH-WAYS is optimistic: MR's IDEA-239 forward check (commit 1e0da0ac4, underconf_band_2026-12-04) PASSes the .75-.80 hit-rate rule on all-alts, but Kalshi rungs in points 10-15 and 15-20 FAIL that transfer test, and MR recommends a sealed forward log of assists+3PM only, not a live admit and not a blanket +3 to +6pp bump. PRIMARY haircut is the only part aligned with both Exp 183 and MR's control (points main<10 raw .75-.80 hit .751 [.730, .772]).
+
+================================================================================
+PART A — IDEA-237 typed-rho rescore (spec hashed first)
+================================================================================
+Paper set (MR, read-only, commits 2871b6465 / 409a983ab / 50356d381): SP pts|3PM .65, pts|reb .30, ast|pts .23, ast|reb .20, ast|3PM .14, reb|3PM .10 (pooled SP fallback .286); TM-S 0, TM-D .045, OP-S .025, OP-D 0. Non-NBA-prop same-game pairs keep old rho .1196 (labelled). Identity gates passed (PhiR_flat vs stored Pool.logP / vs equicorrelated 0.1196).
+
+PRIMARY cell main|2026-12-02|.80 (PRIMARY)|750|45|point: F 1374.2, 19 games, max 10 legs in one game, 34 NBA-prop / 11 non-NBA (n_old_pairs=0; non-NBA legs are singleton games). P_cal_cap: ind 0.0007018 / flat 0.001405 / typed 0.0007785. EV/$1 cal_cap: ind 0.5264 / flat 1.054 / typed 0.5839. EV/$1 ask: ind 0.5458 / flat 1.0923 / typed 0.6054. Pair types: OP-D 65, OP-S 26, SP 4. Stacking-driven EV>1 does NOT survive (typed cal_cap 0.5839). 1 night, TOO SHORT.
+
+30-leg same night/target: EV/$1 cal_cap flat 0.9898 / typed 0.6577; ask flat 0.991 / typed 0.6584.
+90-leg: 10 OLD pairs, 1 LAD (same-player same-stat; labelled). EV/$1 cal_cap flat 0.4454 / typed 0.2181; ask flat 1.1006 / typed 0.6261. 90-vs-30 ratio cal_cap flat 0.45 / typed 0.332; ask flat 1.111 / typed 0.951. At ask, "not worse" under flat becomes worse under typed.
+V-231a NBA-only 45@750 (labelled extra, more stacked): EV/$1 cal_cap flat 1.5114 / typed 0.702; also does not survive.
+
+V-176a rescore, graded_complete Dec 1-3, obs identical to Exp 182 (k5 .3667, k10 .0912). TOO SHORT (3 nights).
+k=5, 15 games (3/9/3): obs .3667 [.259, .487]; typed ask .316 [.258, .377] / cal_cap .298 [.248, .350]; flat ask .344 / cal_cap .327; obs/typed-ask 1.161 [.831, 1.653]; obs/flat-ask 1.065 [.765, 1.498]; typed-flat pred ask -0.0282 [-0.0311, -0.0251]. Log-score typed-flat ask -0.0109 [-0.0417, 0.012] (tie).
+k=10, 13 games (2/8/3): obs .0912 [.039, .151]; typed ask .135 [.092, .182] / cal_cap .118 [.084, .154]; flat ask .174 / cal_cap .157; obs/flat-ask 0.524 [.266, .774] (flat over-predicts, CI excludes 1); obs/typed-ask 0.677 [.353, 1.016] (CI includes 1). Log-score typed-flat ask +0.0227 [0.0074, 0.0354] (typed better at k=10, same direction as MR).
+
+V-176b ledger: typed_ask / typed_cal_cap backfilled in place on all 28 existing rows. Frozen fields obs/ind_*/rho_* match the pre-backfill copy (exp183_v176b_ledger.pre_typed_rho.jsonl) with 0 mismatches. Look rule unchanged: no exp183_v176b_look.json, state still nights_done Dec 1-3, WAITING 3/15. A second independent typed series was not computed. (Ideas run 83 claimed this was already done; at 1:58 AM PT it was not; it was completed once around 2:03 AM PT.)
+
+================================================================================
+PART B — scout-185 queue
+================================================================================
+MR live-path replica (floor_path_rescore score.py) is NBA-only (player_features.pkl mu). Scoring NHL SOG alts through that replica is not cheap. Band split was NOT run. Already queued in the cycle note by the concurrent Exp 184 scout-173 write; this confirms queue-only. Files already on disk: research/web_scout/scout185_nhl_alt.py (do not overwrite).
+
+================================================================================
+IDEA-240 — markup vs props share (quotes + receipts only, no new RFQs)
+================================================================================
+Markup = fair-at-ask / quoted (fills: F/fill; quotes: posted/best_mult). Props share = KXNBAPTS/REB/AST/3PT only. Official: per-night median(markup|share>=.30) - median(markup|share<.10), equal-weight mean of d, night-bootstrap; PASS if mean d>0 and CI excludes 0.
+Date window as available: fills Dec 1-3 (51 pregame primary receipts), quotes Dec 1-2 in quotes_norm.json. No Dec 4 receipts or quotes at run time. n_days 3, n_games 80 (pooled tickets), TOO SHORT.
+
+Fills by night: Dec 1 n=3 all ge30 (median markup 1.495); Dec 2 n=18 all ge30 (1.419); Dec 3 n=30, lt10=7 / mid=8 / ge30=15, median markup 1.823 / 2.386 / 1.728. Only Dec 3 is a usable paired night.
+Official paired: n_nights=1, d = -0.0954 (props-heavy LOWER). Night-bootstrap CI collapses to that point and is not a real interval. PASS=false (wrong sign, and 1 night).
+Ticket-level (descriptive, not official, Dec 3 n=22): median d -0.0954, bootstrap CI [-0.617, 0.496] includes 0. OLS ln(markup) on I(ge30) +0.129 [-0.174, 0.470] includes 0 (mean/OLS pulled by a right tail in ge30, max markup 9.35; mid-band had the highest median).
+Quotes official: NOT TESTABLE. Dec 1 usable (posted>=1.5 and best_mult) n=17, all ge30. Dec 2 n=68 have posted (median 873) but best_mult is all None. No Dec 3-4 in that log.
+V-240a (NFL-heavy vs NBA-props, same target, quote-only): NOT TESTABLE. Usable Dec quotes with nfl share>=.80: 0; nba_props share>=.80: 2 (need >=8 each).
+
+Historical >=1000x fills (Exp 183 Part B, restated): 11 pregame fills, all pre-Dec. 2 of 11 had standard-props share >=50%, and those two are the 1,869x tickets: Oct 28 42-leg 1869.2x (85.7% props), Nov 27 PRA 68-leg 1869.1x (73.5% props). The Nov 27 10-leg 1557x is 100% KXNBA2DPROT, which this numerator does not count as standard props. Era/sport confound stands.
+
+Verdict: FAIL the pre-stated pass rule. Confidence high that we cannot pass it on this window; low that the Dec 3 median sign generalizes.
+
+================================================================================
+IDEA-239 — provisional bucket correction (receipt pool, Dec 1-3)
+================================================================================
+PROVISIONAL. Haircut primary: points legs with a 2-book sportsbook main <10, minus 2.66pp (Exp 183 LIVE p>=.80 gap; -2.5pp sensitivity identical on the floor). Other cells unchanged on PRIMARY. BOTH-WAYS also adds Exp 183 underconfidence (pts 10-15 +3.17, 15-20 +6.11, reb +2.67, ast +3.94, threes +3.16); labelled optimistic. Main = median, across >=2 books, of each book's two-sided line closest to even money, at the last snapshot at or before placement (tip-2h fallback). Join is read-only from data/master.db quotes.
+Pool: unique legs on 51 Exp 182 primary Dec receipts (D). date_min 2026-12-01, date_max 2026-12-03, n_days 3, n_games 80, n_unique_legs 792 (402 NBA standard props, 97 points). TOO SHORT. No Dec 4. This is not a full night board; unplaced legs cannot be added.
+Coverage: 48/97 points legs have a 2-book main; 49 unclassified (26 books=1, 23 books=0 or no two-sided quote) and get no points haircut. Name match was exact on all 402 NBA-prop legs. Bands among classified points: <10 n=11, 10-15 n=14, 15-20 n=11, 20-25 n=8, >=25 n=4.
+
+Eligibility at calibrated p (cal_use) >=.80, haircut 2.66pp (2.5pp is the same floor result):
+  Dec 1: 31 unique legs, 0 eligible uncorrected (those 3 primary tickets are all sub-.80; Trec also has 3 forced short tickets outside D, not included).
+  Dec 2: uncorrected 228, primary 227 (1 dropped), both-ways 245 (18 added).
+  Dec 3: uncorrected 249, primary 249 (0 dropped), both-ways 253 (4 added).
+  POOLED: 477 uncorrected, 476 primary, 498 both-ways. Dropped: 1 (KXNBAPTS-26DEC02SACPHX-PHXJGOODWIN23-15, cal 0.815, main 8.5, 15+ alt). Added by both-ways: 22, mostly assists and 3PM plus a few rebounds (no classified points 10-20 in this receipt pool crossed the floor).
+  cal_cap floor: 461 / 460 / 464.
+
+E[misses] = sum(1-cal_cap) on the same 51 placed tickets at the same fill (same payout), independent product. PRIMARY (haircut only) vs uncorrected: pooled sum 261.87 vs 261.44, delta +0.435 (mean per ticket +0.0085). Dec 2 +0.106; Dec 3 +0.319; Dec 1 +0.009. BOTH-WAYS vs uncorrected: pooled sum 256.24, delta -5.196 (mean -0.102) — optimistic, see MR caveat. Mean independent EV/$1 at the actual fill, cal_cap: uncorrected 0.407, primary 0.404, both-ways 0.446. Not a typed-rho or SA rebuild. -2.5pp sensitivity is the same 1-leg drop; E[misses] movement is slightly smaller and is in the results JSON.
+
+V-239b (50% cap / shared core on actual ladders): core does NOT change. No leg is at >=50% of tickets before or after dropping the one haircut-ineligible slot. Max shared fraction: Dec 1 0.333, Dec 2 0.167 (18 tickets; 1 slot dropped, max unchanged), Dec 3 0.433 (30 tickets, 0 dropped). ge50 set empty throughout. Abs change in max frac is 0.00 (threshold for "core changes" was >=0.05 or a ge50 set change). Both-ways cannot add legs to tickets that were not placed.
+
+MR forward check (read-only, already committed 1e0da0ac4): PASS on LIVE_shipped all-alts .75-.80 hit-rate in the six underconfident buckets, but not a licence to admit those legs. Points 10-15 / 15-20 Kalshi rungs fail the transfer test. Control (points main<10) fails (hit .751). Recommended sealed forward log: assists and 3PM only. So PRIMARY is the only correction I would carry; BOTH-WAYS stays labelled and should not be treated as ready.
+
+Confidence: medium on the arithmetic of this receipt pool; low that a full-board rebuild would stay this small; high that V-239b does not move on these actual Dec ladders.
+
+================================================================================
+FILES / SHAS
+================================================================================
+Spec: exp184_SPEC_exploratory.md SHA b9c7a109ca35950bdf761aad8910af1be04c94e08daa9ba63eea484805fe1294
+Addendum 1 (239/240): exp184_ADDENDUM1_idea239_240.md SHA 4eb2caecb8d5c5f57038953ba1d6b7718bfce4871e06d1cbc0d3c9c07acaf3cb
+Addendum 2 (ledger typed columns, look rule frozen): exp183_ADDENDUM2_v176b_typed_rho.md SHA 22a63f98086c9c6906a026ddf41067409a12c63d1c943c5240fcc3be6d8312d1
+Final script (239/240): exp184_partC_idea239_240.py SHA e263fe281aedcec56faf1fa92bb415754365a6c6a2f2f3c375af08e97c151881
+Results hashes: exp185_SHA256.txt

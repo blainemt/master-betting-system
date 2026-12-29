@@ -1,0 +1,1 @@
+WAITING: next scoreable event is terminal binary Kalshi settlement of a verified priced Dec 2 frozen college game, with the next scoring poll no earlier than 10:22:53 AM PT. ESPN reports Army–UMBC final; the 9:52:52 AM PT exchange poll found its contract active. Closed ledger samples and the sealed Firecrawl holdout remain off limits.

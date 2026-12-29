@@ -1,0 +1,21 @@
+from pathlib import Path
+import hashlib,re
+base=Path(__file__).resolve().parent.parent
+out=base/'round_191'
+lines=['# Film room: prior round accountability','', 'Every existing root report was read as text for this inventory. The extracted own coach headline and a recorded result/limitation are a compact index, not a substitute for the full report. Missing reports are unfinished, not wins.']
+for i in range(1,191):
+ p=base/f'round_{i}'/'REPORT.md'
+ if not p.exists():lines.append(f'- R{i}: no root report; unfinished and cannot claim a result.');continue
+ t=p.read_text(errors='replace'); digest=hashlib.sha256(t.encode()).hexdigest()[:12]
+ paragraphs=[re.sub(r'\s+',' ',x.strip()) for x in re.split(r'\n\s*\n',t) if x.strip() and not x.strip().startswith(('#','|','-'))]
+ excerpt=next((x for x in paragraphs if re.search(r'not.go|fail|pending|unavailable|no |zero|insufficient|underpower|worse|incomplete',x,re.I)),paragraphs[0] if paragraphs else 'Read report for result.')
+ excerpt=excerpt[:190].replace('[','(').replace(']',')')
+ title=next((x.lstrip('# ').strip() for x in t.splitlines() if x.startswith('# ')),'Report')
+ lines.append(f'- [R{i}](../round_{i}/REPORT.md): {title}. {excerpt}… Drill: require complete, independent scored evidence. `{digest}`')
+(out/'PRIOR_ROUND_REVIEW.md').write_text('\n'.join(lines)+'\n')
+ideas=[
+('Repeated-event exclusion in fixed dated joint cohort',5,5,4,5),('Conditional pair lift by delayed goalie confirmation',4,2,2,3),('Same player-market pairs when two coaches rotate lines',4,2,2,3),('Depth cancellation hazard around lineup release',5,2,2,4),('Book ask staleness after two-sided sharp-book move',4,2,2,4),('Faceoff deployment substitution alters two-player NO dependence',4,2,2,3),('Cross-game correlated news feed failure stress',3,2,2,4),('Matched overtime exposure in points and spread',3,2,2,3),('Scoring correction revision risk after apparent final',3,2,2,3),('Goalie-pull propensity changes under-leg dependence',4,2,2,3),('Opponent penalty kill substitutions shift joint tails',4,2,2,3),('Fractional displayed depth and one-contract availability',3,3,3,3),('Timezone boundary mismatch in venue event identity',3,3,3,3),('Road line-change disadvantage conditional on matchup',3,2,2,3),('Exposure-weighted shared referee penalty regime',3,2,2,3),('Liquidity regime by scheduled starter confirmation',3,2,2,3),('Soft cap on leg concentration under uncertain odds ratios',4,2,2,4),('Game-level confidence intervals with date shocks',4,3,3,4),('Team travel disruption versus publicly priced rest',3,2,2,3),('Wind shift between first and latest NFL forecast vintage',4,2,2,3),('Cold-to-indoor transitions alter kicker variance',3,2,2,3),('Coach substitution tendencies conditional on score and time',4,2,2,3),('Referee assignment timestamp versus price adjustment',3,2,2,3),('Fan recency reaction after recently overturned prop result',3,2,2,3),('Tape print sizes conditional on native spread asymmetry',4,2,2,3),('Injury report correction versus original notification lag',4,2,2,3),('DNP and overtime interaction in paired settlement',4,2,2,3),('Travel delay announcement without lineup change',4,2,2,3),('Same team goalie-specific rebound split',3,2,2,3),('Roster call-up data latency versus first quote',4,2,2,3)]
+lines=['# Scored brainstorm — 2026-11-24 R191','', 'Score order: potential edge / testability now / speed / scalability; 1–5. These are candidate extensions, not asserted globally novel across the large idea bank. All mechanisms are two-sided and require new preregistration; only item 1 is selected.','']
+for i,(s,*scores) in enumerate(ideas,1):lines.append(f'{i}. {s}: '+ '/'.join(map(str,scores)))
+(out/'IDEAS_APPEND.md').write_text('\n'.join(lines)+'\n')
+(out/'BLIND_SPOTS.md').write_text('# Candidate factors for future tests\n\n- Venue date boundaries versus physical game dates.\n- Quote changes induced by correcting an earlier injury announcement.\n- Scorekeeper revision latency as a settlement-variable.\n- Goalkeeper-pull coaching propensity in tail dependence.\n- Same-slate feed outages producing correlated selection missingness.\n\nNovelty across the full existing universe is not established. None is promoted.\n')

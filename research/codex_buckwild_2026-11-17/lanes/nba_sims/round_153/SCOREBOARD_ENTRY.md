@@ -1,0 +1,3 @@
+## NBA sims round 153 — Dec 1 PT
+
+No new scored legs, economic cohorts, paper tickets or promotions. NBA points: model/ask log loss, calibration and ROI unavailable; other sport/market types not newly scored. Round-built 750x+ / maker-priced / proven +EV / newly settled / hits: 0 / 0 / 0 / 0 / 0. Whole-day counts, joint chance and haircut unknown. Gross before-cost break-even 750x 0.133333%; 1000x 0.100000%. R137/R138/R140 remain under their Dec 2 10 AM PT and full-finality gates. Synthetic tests of a seal-aware historical monitor are not OOS evidence. Live-tier only, understates historical loss (−$2.8k lifetime). See REPORT.md.

@@ -1,0 +1,1 @@
+WAITING: another unscored final priced CBB game that passes the probability guard and has a terminal binary exchange result. Next scoring poll no earlier than 12:03:51 PM Pacific December 2, 2026, after the CURRENT 16 final-game gate. Jackson State–Memphis is finalized but rejected by the existing guard's probability cutoff; do not count or repeatedly score it.

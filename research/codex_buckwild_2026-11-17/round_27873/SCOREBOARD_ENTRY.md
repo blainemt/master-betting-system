@@ -1,0 +1,1 @@
+R27873 | soccer home ≥2 goals AND match ≥3 goals, exposed historical walk-forward | 740 matches | overlap formula log loss 0.647319, Brier 0.222426, mean p 30.25%, observed 34.32% | independence baseline 0.743555 / 0.244957; both Holm p=0.000400 | matched Kalshi score, paper ROI, joint ticket EV and fills unavailable | no 750x+ priced ticket or hit, no promotion.

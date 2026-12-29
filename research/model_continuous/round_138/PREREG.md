@@ -1,0 +1,7 @@
+# Round 138 preregistration
+
+Before checking new outcomes, apply the unchanged November 29 holdout protocol to the included paper candidates for final games, excluding ticker-side pairs already scored in rounds 27–137. Verify rule and forecast seals, timestamps, binary settlements, deduplication and frozen slices. Distinguish newly held-out, exposed and ticket-associated comparisons; native asks are not fills. Keep CURRENT 4 open for later settlements.
+
+The requested reliability report already exists today. For the frozen live-clock test, use the already-scored historical replay from round 125, without fitting or new outcome selection. For a dependence sensitivity, retain exactly one of the four snapshots per player-game-market combination, using the first eight bytes of SHA-256 of the UTF-8 string `game_id|player_id|market` modulo four to select a fixed clock state in the order Q1, Q2, Q3, Q4; compute clock-minus-ignore Brier and clipped log loss and 95% game-cluster bootstrap intervals with 2,000 resamples and seed 138. Verify uniqueness, representation, selection and arithmetic independently. This is not a new Kalshi comparison, independent replication, or proof of live observation; explain the archive's timing and selection limitations. Do not open Nov 29 live ticket settlements for the clock test.
+
+Paper only. No bets, orders, RFQs, spending, production changes, promotion, Firecrawl or live database writes.

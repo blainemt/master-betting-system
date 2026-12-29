@@ -1,0 +1,21 @@
+# Round 129 preregistration — prior scoring volatility and quote-chain admission
+
+Freeze this file and coaching prompts in a local commit before reading historical outcomes or running tests. Paper only; no bet, order, RFQ or ticket. Do not access current-season NBA outcomes, H_SPREAD, R18F NFL QBREC or other sealed pools. Historical validation seasons have been repeatedly explored; this is development, never prospective promotion.
+
+## Feature, dates and comparisons
+
+P17 NBA full-game total: Does each team's recent combined-score volatility improve prediction beyond recent scoring and allowance? Effects may run either way. Use the four hash-verified `research/codex_buckwild_2026-11-17/lanes/nba_sims/round_50/game_logs_*.parquet` files for 2022–23 through 2025–26 only. Discovery/model fitting: 2022–23 and 2023–24. Validation: 2024–25 and 2025–26 separately and pooled. Sealed final OOS: 2026–27, never opened here. This is a synthetic fixed-tail score model, not an actual Kalshi contract or matched quote.
+
+Use the round 128 source reconstruction, hash, integrity and previous-date gates, including within-file exclusion ≤5%, ≥1,100 valid source games/year, ≥10 earlier games per team in the same season, unique games and batch same-date history updates. Baseline: home/away prior-ten mean points scored, points allowed and win rate, last margin, B2B. Challenger adds each team's population standard deviation of combined game points over prior 10 eligible games. Targets full-game total >240.5 and <210.5, overtime included. Fixed logistic ridge C=1 and unpenalized fits, standardization trained on discovery, maximum 2,000 iterations. Four two-sided paired validation comparisons, same rows. Require ≥200 games, ≥30 dates and both target classes per validation year and both target classes in discovery. Stop before fitting on failed gates; do not tune.
+
+Primary difference: baseline minus challenger mean log loss; positive favors challenger. Report per-season/pooled effect, Brier, forecast and observed calibration. Compute 10,000 game-cluster and date-cluster percentile bootstrap draws on pooled per-game paired losses; separate date-cluster sign-flip two-sided p with 20,000 draws and +1 correction. BH and BY q=.10 across six prespecified slots, four tests plus two economic directions assigned p=1 when unavailable. Seeds 12900+2*i and 12901+2*i for bootstrap; 13000+i for sign-flips. Development lead requires positive log-loss gain in both seasons, both pooled CI lower bounds >0, BY≤.10 and all source gates. Local correction does not cover adaptive prior search; game/date intervals condition on fitted models and do not capture repeated-team and training uncertainty.
+
+## Economics and admission
+
+Native executable-ask search needs exact event/ticker/line/side/settlement-rule identity, verified final non-void result, quote captured before start, positive side-specific ask depth, and a frozen prequote forecast for model comparisons. Test these admission rules on synthetic fixtures only (no query of sealed or current-season event rows). Distinguish displayed depth from actual execution. No authenticated, unsealed dataset is assumed; economic results, model vs ask and ROI remain unknown until an independently vetted cohort is available.
+
+Future actual 1–4-way cell discovery must freeze the bins and universe, count every tested cell, test both directions, game-cluster, apply BH/BY over the complete family, use a game bootstrap and fee 0.07*P*(1-P), and rerun with +1c ask and recalculated fee. Candidate survives only an independent later validation and is never promotion without separately frozen, genuinely prospective results. The fee here is a research approximation; exact venue fees and fill must be verified. No quote may be clamped to make +1c legal.
+
+## Operations
+
+One process with BLAS threads=1 and nice/ionice; no heavy database scans, protected files or service changes. Copy reference code to this round; disk <200 MB. Report actual executed comparisons and separately the inherited heterogeneous 11,378 count, priced cell tests, and fixed six multiplicity slots. Round-local scoreboard and test-count file due explicit scope. Include 750x and 1000x gross break-even and known/unknown economics. Commit only round-owned files with `git commit --only`; never push.

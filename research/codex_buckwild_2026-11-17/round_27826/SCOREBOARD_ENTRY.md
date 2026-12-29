@@ -1,0 +1,3 @@
+# Round 27826 scoreboard entry
+
+MLB starter home runs allowed; exposed 2024–25, conditional on recorded starts; 8,856 starts / 4,807 games. For 1+ candidate log loss/Brier **0.731056 / 0.262605** vs Poisson **0.732606 / 0.263241**; candidate p **47.23%** vs **51.52%** observed; 70–90% n=176, p **74.01%** vs **55.11%** observed. For 2+ candidate **0.474567 / 0.142567** vs **0.477353 / 0.143085**; p **16.88%** vs **16.35%** observed; 70–90% n=0. All four differences favor candidate after local Holm adjustment. Market score, ask ROI, fees and fills unavailable; no promotion or priced 750x+ paper ticket or hit. The overlapping starter sample is closed after this third look. [Report](REPORT.md).

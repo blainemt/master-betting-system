@@ -1,0 +1,21 @@
+# Head coach review: round 138 found no exit price
+
+Round 138 improved schedule custody but tried too many books for its ten-second budget and saw no combo bids. Drill a single staggered seven-game combo, keep the clock honest and require actual size. This round's 16-request baseline met the timing budget, but the combo book was still empty. Fast observation alone does not establish either cash-out liquidity or profit.
+
+**Verdict: NEEDS_FORWARD_DATA; NOT_GO for a sell threshold or model promotion. Confidence: high that the saved baseline book was empty; unknown on sell-versus-hold economics.** The [preregistration](PREREG.md), commit `4783ae06b319eb60b167848c34059d49005502ec`, predates the new capture and the games. It names a previously identified, already exposed combo, so this is a convenience case, not independent market sampling. No economic tests ran out of two planned directional hypotheses. Eligible survivors, observed sales and matched final settlements: **0**. Effect, confidence interval, p-values, BH/BY q-values, cash-out ROI and the best `k` are **unknown**, not zero. Neither direction can be accepted or rejected.
+
+At 12:02 AM PT Dec 1, 16/16 public market/orderbook requests returned HTTP 200, all before the nominal first tip. First-to-last response timing spanned **4.356 seconds**. The combo had zero displayed YES bid levels and zero NO bid levels; all seven constituent orderbooks had at least one displayed level on each side. The combo metadata reported zero size on its YES bid and YES ask. Thus no timed sized combo entry ask, sell bid, fill, proceeds, spread, exit advantage or ROI can be inferred. Empty public books do not establish the absence of all private, future or other liquidity. The combo metadata marks it provisional; its primary rules were blank, so settlement/refund compatibility is unverified.
+
+The [independent audit](verify.py) checks the 16 saved response hashes, exact market and leg identities, sides, request timing, prereg-before-capture and both empty combo arrays. Local hashes and clocks establish internal consistency only, not independent authenticity or exchange execution. The [observer](observe.py) rejects early invocation and records missed late slots. The remaining survivor slot is 7:30 PM PT Dec 1 and is **not scheduled**; a future observation is not claimed. Even a perfect slot produces at most one observation and cannot estimate a general edge. Next round should obtain an honestly timestamped, repeated series of pregame entries and post-finality sized bids, verify exchange finality, rule compatibility, size and fee rounding, and independently freeze a conditional joint forecast before observations. Test both sell and hold directions on independent games and dates with multiplicity correction and stressed prices; do not retrofit this protocol or generalize the empty book.
+
+## Scoreboard
+
+| Sport / market type | Model vs market log loss / Brier / calibration | Paper ROI at sized ask after fees / +1¢ |
+|---|---|---|
+| NBA combo exit; seven NBA game/spread legs | Unknown: no frozen independent conditional forecast or final outcomes | Unknown: no sized combo entry or sale |
+| NFL combo or constituent legs | Not assessed | Not assessed |
+| Other sports / market types | Not assessed | Not assessed |
+
+New independent graded 75–<85% / 85–<95% legs: **0 / 0**. Round-built 750x+ paper tickets / priced maker quotes / proven positive EV / settled / hits: **0 / 0 / 0 / 0 / 0**. Full-day ticket counts, any fill haircut and model joint probability remain unknown. A gross 750x or 1000x payout needs at least **0.133333% or 0.100000%** joint success, respectively, before fees; the actual edge gap is unknown. Prior exposed Nov 13–15 mixed-sport reference: 473 picked legs, hit/model/ask 89.6%/79.8%/90.6%, model/ask log loss .375/.313; this is not new forward evidence.
+
+**[OURS, OPEN]** Smaller fixed observation batches can reduce within-frame timing failures, but may not improve sized exit-bid availability. Falsifier: on matched preregistered frames and common market composition, single-combo sampling fails to reduce timing failures or reduces eligible bid coverage. One frame gives no comparative estimate. No sealed sets, bets, orders, RFQs, protected services or pushes were touched.

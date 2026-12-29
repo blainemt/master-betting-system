@@ -1,0 +1,5 @@
+# Candidate manifest — frozen before round 128 weather or market retrieval
+
+Schedule capture and receipt are in this directory. ESPN date 20261207 returned exactly one game: event 401873108, Dallas Cowboys at Seattle Seahawks, 2026-12-08 01:15 UTC, pregame, non-neutral, Lumen Field, ESPN indoor=false. The stadium is open-air ([Associated Press](https://apnews.com/article/dae52a921f1dc4cca01c333270f609f0)); coordinate 47.5952,-122.3316 approximates the stadium ([coordinates](https://en.wikipedia.org/wiki/Lumen_Field)). The fixed stadium roof and gridpoint do not prove field-level wind.
+
+This game appears in earlier lane forecast manifests, including rounds 97, 115 and 118. It is therefore a repeated game, never a new independent observation, and cannot increase prior cohort game counts. One round-128 forecast is permitted as a new observational receipt; if >=10 mph, one rules-matched book capture is permitted per PREREG, also a repeated game. If forecast is missing or below threshold, no book is captured. Do not inspect settlement.

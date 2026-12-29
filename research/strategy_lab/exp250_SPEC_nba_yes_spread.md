@@ -1,0 +1,7 @@
+# Exp 250 SPEC (claimed 11:57 AM PT Dec 9 2026 via claim_exp.py; hash-locked in exp250_SHA256.txt BEFORE scoring): IDEA-317 NBA YES lean by last-snapshot spread + V-317a rebounds
+Paper only, read-only. Script exp250_nba_yes_spread.py score. Universe = the Exp 240 NBA YES universe (Exp 239 near-tip <=6h extract, KXNBAPTS/REB/AST/3PT, YES, 0<bid<ask<1, mid .80-.99, settled, scalar dropped), Oct 21-Dec 1; H1 Oct 21-Nov 10, H2 Nov 11-Dec 1.
+Spread = round(100*(ask-bid)) at the last snapshot: 1c, 2c, 3c+. Per bucket x {ALL, H1, H2}: hit-minus-mid (pp) and e at ask after fees (c), game- and date-clustered 95% CIs (2000, seed 20261209). Pooled (all four stats) and V-317a rebounds only. Contrast pooled ALL 1c minus 3c+ hit-minus-mid (is the lean smaller in tight books).
+V-308a spec curve (always run, 16 specs) on H2 e at ask of the tight bucket: lead {<=3h, <=6h} x stats {all four, no threes} x tight {1c, <=2c} x mid band {.80-.99, .85-.99}. Freeze-worthy iff >= 75% positive AND >= 25% with game CI lower > 0.
+PASS iff pooled 1c H2 e > 0 with game CI lower > 0 AND the spec curve is freeze-worthy. If PASS, a separate addendum file exp240_spread_addendum.py (hash-locked before use) scores the exp240 forward ledger by spread (the ledger already stores ask and bid); exp240 files untouched. If not PASS, no addendum.
+Caveat (stated): last-snapshot spread is not the fill-time spread; tight books may be the efficient ones.
+m: 36 bucket cells (2 sets x 3 buckets x 3 periods x 2 metrics) + 1 contrast + 16 spec = 53.

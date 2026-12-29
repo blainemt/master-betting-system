@@ -1,0 +1,22 @@
+# Round 1106 — preregistered independent R803 feature audit
+
+## Head coach
+R1105 recalculated 31 already-published college games and still delivered no new edge; one date, unauthenticated execution and incomplete settlement cannot win this league. R1101 saved an exact capture dependency but a living worker does not validate its fatigue feature. Across the prior film the recurring failures are opened cohorts outrunning scores, exposed results being called OOS, unverified execution, and unpriced parlays. The next drill is a complete precommitted real-price test with independently audited feature provenance, not another historical replay. A mechanical film index is not a substantive review of every prior round.
+
+## Hypothesis board
+1. **Chosen, existing R803:** one-team prior-day play shifts college alternate-spread cover tails compared with a fixed market-anchor baseline. The direction and 0.12 log-odds shift were frozen in R803; this round does not change them. Judge it only on its actual timed target asks and later native settlements, under its existing gates.
+2. A late confirmed scratch may move the moneyline before an alternate spread; synchronized quotes and independently timed news are needed.
+3. Foul-prone close games could inflate the full-game total tail relative to the first half, conditional on an independently timed pregame spread.
+4. Bench depth could alter favorite blowout covers while the moneyline remains stable; rotation data must precede the quote.
+5. Travel compounded by a short prior-game recovery interval may affect cover beyond a simple calendar-day flag; authenticate team identity and tip times.
+6. Overtime settlement differences can make apparent cross-market contradictions false; verify identical native rules and simultaneous executable prices.
+7. Same-script legs might be underpriced jointly even when singles look efficient; calibrate joint probabilities and use authentic maker prices, with no RFQ.
+
+## Fixed work and boundaries
+Formally report the already-open R803 prereg WAITING. Open **zero** new economic cohorts. Do not read its prospective receipts, target outcomes, protected pools, or outcome-bearing caches before the latest relevant seal; its own embargo ends no earlier than noon PT December 18 and all complete-finality, rule and overlapping-seal gates still apply. Its validation split fails its own ten-date inference gate; do not change it. Do not query the venue or use portfolio endpoints. A formal status report is not a score or closure, and we do not assert all other cohorts are unscoreable.
+
+Develop a separate, read-only audit for use **after** the embargo: check prior-day event IDs, team IDs, date, start-before-cutoff, state and completion, and compare independently derived asymmetric prior-day team IDs with each frozen selected game's recorded feature. It must flag duplicate prior event identities, malformed team IDs, ambiguous completion, and selected-feature mismatches without editing membership or the collector. Report counts and flags only; surface input errors. Check only the existing exact saved receipt/cohort formats and authenticate receipt bytes against cohort's saved SHA-256. Require manual independent confirmation of all seals and finality via an explicit command flag *in addition* to a hard-coded no-earlier-than Dec 18 noon PT clock gate; neither flag nor clock alone establishes other original conditions. No automatic scoring and no pre-embargo prospective file access. The gate is not a substitute for checking overlapping seals and native rules.
+
+Run offline unit fixtures using invented events and invented selected features only. Test normal asymmetric classification, duplicated event IDs, absent/duplicate team IDs, state/completion inconsistencies, mismatched flags, missing selected team identities and clock boundary. If the format lacks enough information for the comparison, report the limitation rather than invent IDs. The test is not an economic score, not settlement validation, and cannot establish actual feature-error frequency. Preserve all preregs, captures and live processes.
+
+Document 750x and 1000x gross breakeven as 1/750 and 1/1000; report zero round-built tickets separately from unknown daily totals. Keep any scoreboard change to this round's entry, without staging unrelated shared-file edits. No bet, order, RFQ, real ticket, push, deletion or protected-service edit. Disk cleanup only applies to bulky derived files created by this round; preserve original files and others' work.

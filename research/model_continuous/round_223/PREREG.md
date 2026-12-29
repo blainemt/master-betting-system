@@ -1,0 +1,7 @@
+# Round 223 preregistration
+
+December 1, 2026, before this round's checks. CURRENT 10 requires separately frozen candidate model probabilities and exact-side timed native Kalshi asks before tip and subsequent settlement, on the December 1–2 Pacific NBA/NCAAB slate. Inspect previous rounds' artifacts for such a cohort and check scheduled start times without examining outcomes. Do not invent a prospective capture or claim a search of these artifacts is exhaustive. If no qualifying new comparison can be scored, follow CURRENT 10's WAITING stop rule. CURRENT 6's grade fingerprint and CURRENT 9's named-ledger availability determine their own stop rules. Do not reopen BLOCKED CURRENT 4 or P1.
+
+The December 1 printed Model % reliability refresh already exists; cite it without re-scoring. For the separately assigned clock-aware paper test, recompute the existing round 158 saved corrected replay on all its rows, with unchanged saved probabilities and results: count snapshots and games, calculate clock-minus-ignore Brier and log loss clipped to [0.001, 0.999], and hash the input. Verify against the existing results. This is an exposed, unpriced historical replay, not a new held-out or timed-live-ask comparison. Do not open November 29 live-ticket settlements. No fitting or rule selection.
+
+Paper only: no bets, orders, RFQs, spending, production changes, live database writes, or Firecrawl. Report new exposed, new held-out, timed live-ask, and promotion counts separately from the reused historical snapshots.

@@ -1,0 +1,21 @@
+# Round 1018: R790 college spread rules evidence, preregistered assessment
+
+Paper only. This is an analysis protocol for an **already-open** real-Kalshi-price forward study, not a new economic cohort. The highest-priority R790/R792 college lane already has multiple unscored frozen cohorts. Do not open another one. Formally report R790 and R792 under their original gates; WAITING is not a score, closure or retirement.
+
+## Coach's alternative hypotheses (two-sided)
+
+1. **Chosen: college spread pricing and its settlement rule.** R790's precommitted `0.8 ×` moneyline midpoint may beat or lose to actual college spread asks. A dated native spread rule filing and independently established series mapping might make its 43-game forward economic score auditable after the seal; a generic rule may not apply. This round searches only public rule, series and filing sources and tests the evidence chain. It will not view settlements, scores or results.
+2. Late intentional fouls may fatten or thin alt-total tails versus the quoted ladder, conditional on the pregame line; requires a new forward cohort only when lane capacity permits.
+3. Neutral courts may reduce or magnify first-half favorite margin uncertainty versus full-game moneylines; requires timestamped neutral-court data and native asks.
+4. Compressed turnaround after travel may shift either spread tails or late scoring; requires prior-to-tip schedule and travel provenance.
+5. Lineup shocks can move team spread faster or slower than neighboring player floors; requires independent timestamped news and synchronized native depth.
+6. Same-script game spread and player floor may be more or less positively dependent than an actual maker-price joint; no RFQ, actual joint price presently unavailable.
+7. Alternate ladder inversions may be actionable or be asynchronous books, void-rule differences or absent depth; an observed price alone is not a fill.
+
+## Fixed investigation and falsification
+
+Before researching source content, commit this protocol locally. Search public dated CFTC Kalshi product certifications and amendments for NCAA men's basketball full-game **spread** rules in effect at R790's November 30 22:05 PT snapshot. Read the native published series metadata only if it cannot expose selected contracts' outcomes; no event or individual market endpoints. Establish whether dated evidence maps `KXNCAAMBSPREAD` to the class, what its rule says about overtime, postponement, cancellation, pushes, correction and expiration, and whether the amendment chain to capture time is complete. Preserve source URLs, capture timestamps and SHA-256 for any downloaded small primary documents. A source is not a historical mapping merely because it is current or because an undated filename mentions a series. If the mapping or chain is unproven, report NEEDS_TERMS_AUTHENTICATION and do not assert clearance. No fabricated independent audit. Search and interpretation must not change the R790 forecast, sample, embargo, criteria or original rules.
+
+R790 outcome access prohibited before **Dec 3 2026 noon PT (20:00 UTC)** and until all 43 enrolled games and contracts are terminal and original rule/settlement gates hold. R792 has its own identical earliest embargo and full original requirements. R223 sealed until Dec 11 noon PT; r191/r209/r202/r213/r217 until windows complete after Dec 8; r101/r119 until Dec 22 08:00 PT; preserve all other original gates and never open H_SPREAD or R18F. Do not query outcome caches or mixed outcome files. No partial scoring, new cohort, paper ticket, order, RFQ, execution or promotion. R790's one-date sample cannot meet the original 10-date promotion gate even after all outcomes are final. Actual depth, fee applicability and quote persistence remain unverified.
+
+This round's test is whether the evidence necessary for the original real-price score can be located and independently dated; it is **not** a model-versus-market result. Record a failure to locate evidence and stop; do not reinterpret unknown as zero. Report the prior 476-side exposed reference separately, including calibration, log loss, fee-proxy ROI by sport/market, and the unknown actual 750x+ maker payout and joint. Gross breakeven at 750x/1000x is 0.133333%/0.100000% before costs. No portfolio calls, service changes, deletion or push.

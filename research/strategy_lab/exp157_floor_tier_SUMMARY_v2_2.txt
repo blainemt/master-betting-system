@@ -1,0 +1,69 @@
+Exp 157 — Dec 3+ model-floor tier scorer v2.2 (70/75/80/85). SCORER OF RECORD. v2.2 floor-provenance rule: tier only if model_floor_source=='env' AND >=80% legs p_source model*; else MISSING.
+PAPER, offline, read-only, idempotent. No RFQ, no order. Generated 2026-12-09T01:59:51-08:00 PT.
+Spec: exp151_floor_tier_spec.md plus exp157_floor_tier_spec_addendum.md. SHA-256 in exp157_floor_tier_SHA256.txt.
+Cycle: python3 exp157_floor_tier_score_v2.py count|grade|report   (strategy-lab-experiment-cycle)
+Ask: side_ask if present; else NO = 1-bid_at_place or ask; YES = ask_at_place/live_ask/ask.
+
+FIELD REQUIREMENT (Bet Placer): log model_floor (0.70|0.75|0.80|0.85) on every Dec 3+ placed or paper ticket,
+plus target_multiple (50|100|250|500|750|1000), slate_date (YYYY-MM-DD PT), paper=true on paper tickets,
+and floor_rule if the AND variant is used. jsonl currently has NO construction-floor field.
+
+COVERAGE (slate_date >= 2026-12-03): {"construction_floor_available": true, "floor_provenance_status": {"legacy_grandfathered": 46}, "n_floor_demoted_to_missing_v2_2": 0, "n_in_window_dec3plus": 53, "n_jsonl_plus_receipts": 397, "n_missing_construction_floor": 6, "n_multileg": 53, "n_paper": 0, "n_pending": 0, "n_placed": 53, "n_settled": 53, "n_unscoreable": 7, "n_with_construction_floor": 46, "unscoreable_reasons": {"missing_cal_or_ask": 6, "model_floor_not_in_70_75_80_85": 1}}
+Scoreable multi-leg tickets in window: 46
+HEADLINE (all scoreable Dec 3+): n_tix=46 settled=46 pending=0 | legs=1387 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.022721 vs cal 0.018803 | EV/$ realized=None exp_ask=-0.3974 exp_cal=-0.742 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=114 TOO SHORT
+
+PRIMARY — construction model_floor (empty until Bet Placer logs the field):
+  construction_floor_0.70: n_tix=11 settled=11 pending=0 | legs=288 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.005404 vs cal 0.00269 | EV/$ realized=None exp_ask=-0.3375 exp_cal=-0.7041 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=87 TOO SHORT
+  construction_floor_0.75: n_tix=25 settled=25 pending=0 | legs=762 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.00546 vs cal 0.001983 | EV/$ realized=None exp_ask=-0.394 exp_cal=-0.7725 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=108 TOO SHORT
+  construction_floor_0.80: n_tix=4 settled=4 pending=0 | legs=103 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.191056 vs cal 0.187012 | EV/$ realized=None exp_ask=-0.3432 exp_cal=-0.5351 | IDEA-56 2026-12-03..2026-12-03 n_days=1 n_games=24 TOO SHORT
+  construction_floor_0.85: n_tix=6 settled=6 pending=0 | legs=234 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.014165 vs cal 0.006286 | EV/$ realized=None exp_ask=-0.5575 exp_cal=-0.8222 | IDEA-56 2026-12-03..2026-12-03 n_days=1 n_games=33 TOO SHORT
+  construction_floor_MISSING: n=0
+
+SECONDARY — implied floor (min cal_p); not a substitute for construction floor:
+  implied_floor_0.70: n_tix=18 settled=18 pending=0 | legs=461 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.004849 vs cal 0.002577 | EV/$ realized=None exp_ask=-0.4688 exp_cal=-0.7223 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=75 TOO SHORT
+  implied_floor_0.75: n_tix=8 settled=8 pending=0 | legs=309 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.010048 vs cal 0.00227 | EV/$ realized=None exp_ask=-0.1843 exp_cal=-0.8466 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=105 TOO SHORT
+  implied_floor_0.80: n_tix=7 settled=7 pending=0 | legs=216 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.117852 vs cal 0.110619 | EV/$ realized=None exp_ask=-0.4475 exp_cal=-0.6609 | IDEA-56 2026-12-03..2026-12-03 n_days=1 n_games=31 TOO SHORT
+  implied_floor_0.85: n=0
+  implied_floor_below_0.70: n_tix=13 settled=13 pending=0 | legs=401 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.004041 vs cal 0.002006 | EV/$ realized=None exp_ask=-0.4026 exp_cal=-0.7486 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=110 TOO SHORT
+
+VARIANT — implied cal>=F AND every ask>=.80:
+  implied_and_ask080_floor_0.70: n=0
+  implied_and_ask080_floor_0.75: n_tix=5 settled=5 pending=0 | legs=202 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.010138 vs cal 0.001614 | EV/$ realized=None exp_ask=-0.1391 exp_cal=-0.8584 | IDEA-56 2026-12-03..2026-12-08 n_days=2 n_games=81 TOO SHORT
+  implied_and_ask080_floor_0.80: n_tix=7 settled=7 pending=0 | legs=216 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.117852 vs cal 0.110619 | EV/$ realized=None exp_ask=-0.4475 exp_cal=-0.6609 | IDEA-56 2026-12-03..2026-12-03 n_days=1 n_games=31 TOO SHORT
+  implied_and_ask080_floor_0.85: n=0
+  fails ask>=.80: n_tix=34 settled=34 pending=0 | legs=969 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.004985 vs cal 0.002428 | EV/$ realized=None exp_ask=-0.425 exp_cal=-0.7416 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=114 TOO SHORT
+
+LEG-LEVEL (a leg may appear in several floors it clears):
+  legs_cal_ge_0.70: n_legs=1348 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=114 TOO SHORT
+  legs_cal_ge_0.70_and_ask_ge_080: n_legs=976 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=110 TOO SHORT
+  legs_cal_ge_0.75: n_legs=1149 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=112 TOO SHORT
+  legs_cal_ge_0.75_and_ask_ge_080: n_legs=968 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=110 TOO SHORT
+  legs_cal_ge_0.80: n_legs=823 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=107 TOO SHORT
+  legs_cal_ge_0.80_and_ask_ge_080: n_legs=822 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=107 TOO SHORT
+  legs_cal_ge_0.85: n_legs=464 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=79 TOO SHORT
+  legs_cal_ge_0.85_and_ask_ge_080: n_legs=464 with_y=0 scalar=0 | hit=None ask=None cal=None | r=None ci=None | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=79 TOO SHORT
+
+LADDER (logged target_multiple, then INFERRED from posted_mult — inferred is not primary):
+  50x logged:   n_tix=10 settled=10 pending=0 | legs=305 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.013519 vs cal 0.005417 | EV/$ realized=None exp_ask=-0.2205 exp_cal=-0.7034 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=96 TOO SHORT
+  50x inferred: n=0
+  100x logged:   n_tix=7 settled=7 pending=0 | legs=217 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.007815 vs cal 0.00286 | EV/$ realized=None exp_ask=-0.3061 exp_cal=-0.7513 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=89 TOO SHORT
+  100x inferred: n=0
+  250x logged:   n_tix=9 settled=9 pending=0 | legs=265 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.084776 vs cal 0.082559 | EV/$ realized=None exp_ask=-0.3988 exp_cal=-0.7001 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=98 TOO SHORT
+  250x inferred: n=0
+  500x logged:   n_tix=5 settled=5 pending=0 | legs=166 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.004231 vs cal 0.001819 | EV/$ realized=None exp_ask=-0.5057 exp_cal=-0.7785 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=95 TOO SHORT
+  500x inferred: n=0
+  750x logged:   n_tix=1 settled=1 pending=0 | legs=55 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.001556 vs cal 0.000141 | EV/$ realized=None exp_ask=-0.1919 exp_cal=-0.9266 | IDEA-56 2026-12-08..2026-12-08 n_days=1 n_games=40 TOO SHORT
+  750x inferred: n=0
+  1000x logged:   n_tix=14 settled=14 pending=0 | legs=379 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.00497 vs cal 0.002749 | EV/$ realized=None exp_ask=-0.5444 exp_cal=-0.7657 | IDEA-56 2026-12-03..2026-12-08 n_days=2 n_games=57 TOO SHORT
+  1000x inferred: n=0
+
+LEG-COUNT BUCKETS:
+  2-10: n_tix=1 settled=1 pending=0 | legs=2 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.7298 vs cal 0.7298 | EV/$ realized=None exp_ask=-0.0176 exp_cal=-0.0176 | IDEA-56 2026-12-03..2026-12-03 n_days=1 n_games=2 TOO SHORT
+  11-20: n_tix=8 settled=8 pending=0 | legs=148 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.0063 vs cal 0.003777 | EV/$ realized=None exp_ask=-0.3897 exp_cal=-0.6228 | IDEA-56 2026-12-03..2026-12-04 n_days=2 n_games=38 TOO SHORT
+  21-40: n_tix=33 settled=33 pending=0 | legs=1036 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.007582 vs cal 0.003129 | EV/$ realized=None exp_ask=-0.4295 exp_cal=-0.7712 | IDEA-56 2026-12-03..2026-12-08 n_days=3 n_games=113 TOO SHORT
+  41-60: n_tix=4 settled=4 pending=0 | legs=201 with_y=0 scalar_legs=0 | hit=None ask=None cal=None | r=None ci=None | win=0.0 vs ask 0.003689 vs cal 0.000418 | EV/$ realized=None exp_ask=-0.2424 exp_cal=-0.9204 | IDEA-56 2026-12-03..2026-12-08 n_days=2 n_games=75 TOO SHORT
+  61+: n=0
+
+VERDICT: Construction-floor tables printed. IDEA-56 TOO SHORT. This run does not pick a floor.
+PICK A FLOOR: NOT IN THIS SCRIPT. 80% remains the placeholder. No floor is adopted until n_days >= 14 and a later decision uses these tables.
+H14: DNP scalar y is kept (fair value, not void). n_scalar_legs are in the rows above.

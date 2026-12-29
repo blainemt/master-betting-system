@@ -1,0 +1,1 @@
+WAITING: next genuinely new identity-verified final priced game in the sealed December 1 cohort; exclude the 12 previously recovered game IDs. No cumulative score was rewritten. Next poll no earlier than 3:34:41 AM Pacific December 2.

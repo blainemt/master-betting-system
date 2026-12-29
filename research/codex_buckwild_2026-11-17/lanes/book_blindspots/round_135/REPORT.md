@@ -1,0 +1,34 @@
+# Head coach: round 134 checked calibration but stopped short of the actual contract
+
+Round 134's bucket checks used an exposed prior-team roster proxy and wide intervals; a NULL is not proof of calibration. It had no independently timed forecast, listed contract, sized ask or settlement. This round drills whether an unstable recent role interacts with that proxy, and the next drill is to acquire those missing matched prospective records rather than keep polishing a stand-in.
+
+**Verdict: NEEDS_FORWARD_DATA for a contract edge; NOT_GO for promotion.** Two interactions are **LEAD** only under this round's narrow historical development gate. Their gains are tiny and the seasons have been searched repeatedly. Confidence: moderate that the point estimates reproduce this slice; low that the signals transfer to actual contracts or yield profit. No change is promoted.
+
+## What the test actually found
+
+The [preregistration](PREREG.md) was committed as `b7810eebb` before this round computed outcomes. The baseline was the frozen concentration-only appearance-proxy model from round 133. Each challenger added one fixed interaction, trained only on 40,665 player-games from 2022–23 and 2023–24, using the frozen baseline as an offset. We then scored both exposed 2024–25 and 2025–26 seasons. This chronological replay is not independent prospective evidence.
+
+| Interaction | 2024–25 gain in log loss [95% date CI] | 2025–26 gain [95% date CI] | Pooled gain [95% date CI] | BH / BY q | Verdict |
+|---|---|---|---|---|---|
+| Minutes shock × intermittent prior appearance | +.00000147 [+.00000039, +.00000260] | +.00000177 [+.00000075, +.00000283] | +.00000163 [+.00000087, +.00000240] | .000525 / .001361 | LEAD, development only |
+| Points shock × intermittent prior appearance | +.00002690 [+.00000618, +.00004829] | +.00003330 [+.00001165, +.00005556] | +.00003021 [+.00001476, +.00004595] | .000525 / .001361 | LEAD, development only |
+
+Gain is baseline minus challenger log loss; positive favors the challenger. The 2024–25 sample was **19,744** player-games / **1,137** games / **151** dates, and 2025–26 was **21,093** / **1,145** / **153**; pooled **40,837** / **2,282** / **304**. Pooled baseline log loss was **.31830745** and Brier **.09077199**; minutes-interaction values were **.31830583 / .09077170**, points-interaction **.31827725 / .09076664**. Baseline mean probability exceeded observed appearance by **0.8530 percentage points**, versus **0.8529** for minutes and **0.8526** for points. These minuscule changes do not repair calibration.
+
+The source represents a player present in the previous valid prior-team box with positive recorded minutes; the target is appearance in that same team's next valid game. Trades, new signings and zero-clock action make this different from a listing or actual settlement. Historical input means and last-game minutes are scaled by 36; points by 30. No contract, ask, depth or fill is present. The source was hash-checked against round 133; a separate [verification](verification.json) reproduced all six counts and point estimates and checked training gradients, but did not independently validate source construction, confidence intervals or p-values.
+
+The tests were two-sided date-cluster sign flips, with all games on a date kept together; the 95% intervals are date-cluster bootstraps. Sign-flip p-values assume symmetric cluster sums, and neither method accounts for repeated-player dependence across dates or uncertainty in the earlier baseline fit. Local BH/BY includes two scored tests plus five unavailable slots as p=1. A conservative prior-test lower bound is **433,543**, now **433,545** with these two tests, subject to concurrent work; count-only Bonferroni sensitivity is **1.0** for each. Complete cumulative BH/BY cannot be calculated without the historical p-value ledger. Thus the local LEAD labels should not be read as cumulative-search proof.
+
+## Blind spots, predictions and next drill
+
+Five new priced mechanisms remain **UNTESTABLE** without timestamped news, venue rules, sized quotes and settlements. The [candidate register](BLINDSPOTS.csv), [three forward predictions](EXTRAPOLATION.md), [feature proposals](FEATURE_UNIVERSE.md), and [original claim with falsifier](CLAIM_TEST.md) are round-local because the explicit work-scope restriction prohibits shared book-evolution and playbook edits. No evidence warrants confirming or refuting a C8 claim. F1/P1–P3, B18/C8.7, B25, F12 and earlier predictions were not newly graded; this round did not establish whether a mature eligible nonsealed cohort exists. The requested shared Pinnacle collector path is absent and lies outside this round's authorized write scope.
+
+Next round: freeze an independently timestamped listed-player forecast and contract-specific action/settlement cohort, then match a sized pregame native ask and evaluate on later games outside the sealed holdout. Require real ask plus fee and +1¢ stress, both directions, date/game clustering, a multiplicity ledger, and a prospective promotion gate. Look for actual maker fill prices and correlation-aware joint forecasts before claiming any parlay edge.
+
+## Paper scoreboard and operating record
+
+There are **0** new independent matched model-versus-ask legs; by sport and market, market log loss, Brier, calibration, ROI at ask and stressed ROI are **unknown**. Round-built ≥750x paper tickets / authenticated maker prices / proven +EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**; day-wide counts, model joint, payout and fill haircut are unknown. Before fees, gross break-even probability is **0.133333%** at 750x and **0.100000%** at 1000x. No executable 99%-versus-50% opportunity was established. The [scoreboard entry](SCOREBOARD_ENTRY.md) records the round without treating proxy outcomes as market results; it was also appended to the shared scoreboard. The shared scoreboard already contained other lanes' staged and unstaged edits, so this round does not stage or commit that shared file.
+
+Firecrawl research credits used **0**. A read-only account check showed **51,786 remaining at 8:39 PM PT**, subject to concurrent use; floor **15,000**. `fc_guard.py` caches outside the permitted directory and `harvest.py` writes shared data, so neither ran; no external source or hidden instructions were ingested.
+
+The required legacy book-evolution files include historical current-season summary statistics, which were visible during the mandatory read; they were not used in this analysis. The requested complete individual review of all **682** prior main-loop reports was not achieved; recent coaching priorities and lane reports were reviewed. No sealed raw holdout, H_SPREAD pool, PREREG_R18F_NFL_QBREC or real-bet data was opened. No bets, orders, RFQs, venue tickets, deletions, pushes or protected-service changes occurred.

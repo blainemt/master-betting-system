@@ -1,0 +1,1 @@
+WAITING: R149 had no economic score; grade R138 at Dec 2 1:30 AM PT and R137/R139/R140 at Dec 2 4:00 AM PT or later, only after finality and identity checks. Four frozen cohorts remain unscored, barring a new prereg; no outcomes scored, promotion, or paper tickets this round.

@@ -1,0 +1,3 @@
+### Round 27829 — NHL skater shots, exposed historical appearances
+
+5,953 appearances / 1,954 games. For 2+ shots, negative-binomial log loss / Brier **0.548793 / 0.183152** versus Poisson **0.546140 / 0.181559**; candidate p **68.97%** versus **73.85%** hits; 70–90% band n=2,989, p **77.99%** versus **82.13%** hits. For 4+, **0.589514 / 0.201802** versus **0.593511 / 0.203309**; candidate p **32.88%** versus **32.24%** hits; 70–90% band n=5. Both 4+ improvements survive four-test Holm; 2+ comparisons do not. Source-exposed, retrospective participation and post-inspection quarantine. No market score, ask ROI, fees, fills, promotion, priced 750x+ paper ticket or paper hit. [Report](round_27829/REPORT.md).

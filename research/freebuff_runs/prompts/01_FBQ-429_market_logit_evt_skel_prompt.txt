@@ -1,0 +1,33 @@
+# FBQ-429: Market-Logit-Anchored EVT-GPD/Skellam Tail Residual + Discrete $1 Ledger Minimum-Edge Frontier (e*)
+
+## Objective / Hypothesis
+Parent diagnosis: (1) FBQ-403 failed because anchoring count-mean `mu` threw away M0's logistic probability calibration; (2) FBQ-398 EVT-GPD/QR beat B1 on 45/144 score & 48/60 bust-reduction cells but lost -1.26% taker ROI to Kalshi's 3.4-4.0c ask-fair gap; (3) SLQ-029/SLQ-032 proved real spreads + H29 RFQ cuts + discrete $1 rounding collapse `$10 -> $1M` to `P($1M)=0%`.
+Hypothesis: (A) Anchoring EVT-GPD / Skellam tail-curvature features directly as a **residual over market logit** (`logit(p_mkt) + delta_tail`) retains full market calibration while beating B1 & FBQ-398 on extreme-tail Brier/log-loss, and (B) solving the exact **discrete $1 integer-contract ledger** for the minimum required model edge `e*` (in cents) across execution modes (taker singles, fill-conditional maker singles, 2-6 leg H29 RFQ combos, 2-stage rollovers) quantifies the exact breakeven and `P($10->$1M) > 0` hurdle for each execution path.
+
+## Data & Fixed Split
+- Read-only: `research/freebuff_runs/fs_parlay_legs.parquet` (real-vig rows only), `data/real_kalshi_combos.jsonl`, `research/model_continuous/quote_time_log/log/*.parquet` + `research/forward_tracker/results.jsonl` (15+ ET `slate_date` Dec-2026 F3), `research/line_movement/shadow_logger/shadow_quotes.db` (`?mode=ro`).
+- Fixed chronological walk-forward split: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (zero-refit Dec-2026 15+ ET dates). Zero `gid`/`date` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Fit a **market-logit-anchored** EVT-GPD + Skellam tail-curvature residual model (plus Venn-Abers post-calibration) strictly on train folds in local Python + NumPy + DuckDB; compare OOS Brier/log-loss/bust rate vs B1 and FBQ-398 on `band80` and `band90`.
+2. Build a fast vectorized NumPy discrete $1 integer-contract ledger simulator (exact Kalshi ceil taker fee, empirical Dec-2026 3.4-4.0c ask-fair spreads, empirical H29 RFQ combo haircuts from `data/real_kalshi_combos.jsonl`, and empirical `shadow_quotes.db` maker fill rates + adverse selection).
+3. Sweep true model edge `e in [0c, 8c]` (0.5c grid, N=2000 paired block-bootstrap paths from `B0=$10, $100, $500`) to solve exact `e*_breakeven` (`E[log(1+r)] = 0`) and `e*_1M` (`P($1M) >= 5%`) across 4 execution modes: (i) taker singles, (ii) maker singles, (iii) K=2..6 RFQ combos, (iv) 2-stage rollovers.
+4. Report game- and date-clustered 95% bootstrap CIs (`B>=1000`) with BH/Holm correction.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq429_market_logit_evt_skellam_tail_and_discrete_min_edge_frontier.py`
+- Report: `research/freebuff_runs/fbq429_market_logit_evt_skellam_tail_and_discrete_min_edge_frontier.md`
+- Metrics: `research/freebuff_runs/fbq429_market_logit_evt_skellam_tail_and_discrete_min_edge_frontier.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Market-logit-anchored EVT-GPD/Skellam residual beats B1 & FBQ-398 on F1 & F2 OOS tail Brier/log-loss (clustered CI, BH q <= 0.05) AND realized OOS edge exceeds solved `e*_breakeven` on Dec-2026 F3 real Kalshi asks or fill-conditional maker sim (CI > 0, n >= 30).
+- `DEPLOYABLE FIX`: Strictly beats B1 & FBQ-398 on OOS tail Brier/log-loss across F1 & F2 (clustered CI, BH q <= 0.05) AND delivers the verified `e*` engineering frontier table.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u):** Offload ALL heavy data crunching, parquet/SQLite feature aggregation, walk-forward sweeps, and Monte Carlo simulation into local **Python + NumPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables.
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (require real-vig `consensus_main` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly fix ET `slate_date` vs UTC box-score date joins and require full 15+ date `research/model_continuous/quote_time_log/log/*.parquet` + `research/forward_tracker/results.jsonl` Dec-2026 F3.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `research/line_movement/shadow_logger/shadow_quotes.db` (`?mode=ro`) fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/line_movement/shadow_logger/shadow_quotes.db` via `?mode=ro`. NEVER touch `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm`, recorder, `:8787`, `forever2.sh`, live daemons, or live models. Never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; strict chronological / season-by-season walk-forward OOS validation (no Nov 28-29 fitting, game- and date-clustered 95% bootstrap CIs `B>=1000`, fee-adjusted ROI, BH/Holm multiplicity correction); never print secrets; append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`; local `git commit --only` only, never `git push`.

@@ -1,0 +1,7 @@
+# Round 406 preregistration — CURRENT 6 increment and paper-work gates
+
+Before examining any outcomes, compare the read-only CURRENT 6 grade file fingerprint with the last scored increment in round 310. If unchanged, do not rescore; if changed, apply the frozen round 310 incremental method only to genuinely new eligible rows. Apply CURRENT 18's saturated-probability exclusions. Label exposed observations separately from truly prospective or November 29 held-out comparisons.
+
+Check whether today's printed Model % reliability refresh already exists, and do not repeat it if it does. The frozen clock paper test remains governed by its original protocol and the CURRENT 10d instruction to stop repeating source checks until new timed asks exist. Without establishing new timed asks, inspect the existing paper-clock code for a concrete protocol or correctness defect and, only if found, repair it locally with meaningful synthetic tests. Do not use Nov 29 live-ticket settlements to fit or choose a rule; do not score a closed exposed sample. Report the number of real observations, games and timed asks scored and the Brier/log-loss differences as unavailable if none are scored.
+
+CURRENT 4 and P1 remain blocked; do not re-audit them. Respect CURRENT 16's new-final and 30-minute gates for the saved December 1 freeze. Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes, promotion, live-database writes or pushes. Report incremental counts and limitations.

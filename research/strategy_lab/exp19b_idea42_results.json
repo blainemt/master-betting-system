@@ -1,0 +1,1854 @@
+{
+ "exp": "Exp 19b",
+ "idea": "IDEA-2026-11-29-42",
+ "paper_only": true,
+ "rules": "Strategy Lab Exp 19b (IDEA-2026-11-29-42): fill-time ask_joint backfill. PAPER / RESEARCH ONLY.\nRead-only on data/real_kalshi_combos.jsonl and data/real_bets/*_legs.json. Public, unauthenticated Kalshi GET /milestones\n(game starts) cached in exp19b_cache/ (not committed). No orders.\n\nRules (frozen before computing ratios):\n- Backfill ask_joint ONLY when every leg in the legs_file carries a placement-like ask: entry_ask, live_ask, ask, yes_ask or ask_drafted.\n  Field priority when several exist: entry_ask (named as the entry price) > live_ask > ask > yes_ask > ask_drafted (a draft-time price).\n  Values > 1 are treated as cents (/100). In these files `yes_ask` is the ask of the leg's chosen side (e.g. C2 NHL no-goal NO legs\n  carry yes_ask 0.85-0.86, and the stored prod_ask equals their product); this is an assumption recorded per ticket.\n- NOT used: ask_now (not shown to be fill-time), market_ask-only files, stored prod_ask without leg asks. These are counted.\n- payout_implied_p (pip) is defined as T1-T4 store it: stake / max_payout, where stake includes fees (checked on rows that store pip).\n  yes_price is the pre-fee contract price; if missing it is derived as cost / contracts (checked on rows that store both).\n- Ratios: pip / ask_joint (all-in), yes_price / ask_joint (pre-fee; Exp 6's markup definition), and Exp 19's\n  (stake/max_payout)/ask_joint, which is pip/ask_joint by construction.\n- Game key = ticker segment 2 (event date+teams code). Same-game share = legs in the modal game / legs.\n- Time to first kickoff (TTK) = earliest leg start (milestone start_date; fallback start_utc in the legs file) - placed_at.\n  In-game if the row flags in-game legs or TTK < 0.\n- Exp 6 comparison: yes_price/ask_joint vs Exp 6 median markup for the same leg-count bucket (exp6_results.json).",
+ "coverage": {
+  "rows_total": 156,
+  "stored_ask_joint": 4,
+  "stored_prod_ask": 65,
+  "stored_both": 0,
+  "legs_file": 89,
+  "placement_like_every_leg": 27,
+  "no_legs_file": 67,
+  "market_ask_only": 18,
+  "ask_now_only": 28,
+  "no_ask_field": 16
+ },
+ "excluded_counts": {
+  "market_ask_only": 18,
+  "ask_now_only": 28,
+  "no_ask_field": 16
+ },
+ "n_backfilled": 27,
+ "n_pregame": 20,
+ "n_ingame": 7,
+ "n_nights": 6,
+ "pip_definition_check": [
+  {
+   "id": "kalshi_nov29_GL_7leg_HAK3LIMOW_20261128",
+   "pip_stored": 0.5485,
+   "stake_over_max_payout": 0.548462
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH",
+   "pip_stored": 0.00107,
+   "stake_over_max_payout": 0.00107
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T2_29leg_IUBQ27NXM",
+   "pip_stored": 0.000856,
+   "stake_over_max_payout": 0.000856
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T3_37leg_IWPDAUQ2R",
+   "pip_stored": 0.00107,
+   "stake_over_max_payout": 0.00107
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T4_34leg_O3EEEF5ED",
+   "pip_stored": 0.00107,
+   "stake_over_max_payout": 0.00107
+  }
+ ],
+ "yes_price_derivation_check": [
+  {
+   "i": 0,
+   "yes_price": 0.0010999999999999998,
+   "src": "derived cost/contracts"
+  },
+  {
+   "i": 1,
+   "yes_price": 0.0013,
+   "src": "derived cost/contracts"
+  }
+ ],
+ "stored_joint_vs_filltime": {
+  "n_with_stored": 22,
+  "n_match_1e6": 20,
+  "diffs": [
+   {
+    "id": "ae7869f4-02aa-463a-953a-c5d73935ceb4",
+    "rel": 0.000676
+   },
+   {
+    "id": "kalshi_C_500x_20261030",
+    "rel": 0.067528
+   }
+  ],
+  "no_stored": [
+   "3b35683b-09e4-4233-b8c6-c4d3cae0f1de",
+   "b722c8d9-9167-4bcf-9a24-45f449bd12ff",
+   "deaa2e5e-310d-43b5-aae0-9017f4ba95eb",
+   "7dbffb7e-1249-4427-90c1-04be4e089bb3",
+   "kalshi_nov29_GL_7leg_HAK3LIMOW_20261128"
+  ]
+ },
+ "exp12_taker_baseline": {
+  "pnl_pts": -2.51,
+  "ci_pts": [
+   -3.5,
+   -1.55
+  ],
+  "n": 6861
+ },
+ "exp19_reference": {
+  "n_with_ratio": 67,
+  "n_pregame": 63,
+  "pregame_median": 1.968,
+  "ci": [
+   1.646,
+   2.545
+  ]
+ },
+ "overall_pregame": {
+  "r_pip": {
+   "n": 20,
+   "median": 1.6383,
+   "p25": 1.1994,
+   "p75": 2.4206,
+   "min": 0.9236,
+   "max": 18.3563
+  },
+  "r_yp": {
+   "n": 20,
+   "median": 1.5324,
+   "p25": 1.1212,
+   "p75": 2.2624,
+   "min": 0.8941,
+   "max": 17.1566
+  },
+  "r_exp19": {
+   "n": 20,
+   "median": 1.6383,
+   "p25": 1.1994,
+   "p75": 2.4207,
+   "min": 0.9235,
+   "max": 18.3563
+  },
+  "r_yp_over_exp6": {
+   "n": 20,
+   "median": 0.8525,
+   "p25": 0.7214,
+   "p75": 1.0169,
+   "min": 0.5386,
+   "max": 6.1759
+  },
+  "night_boot_median_ci": {
+   "r_pip": [
+    1.2087,
+    2.3174
+   ],
+   "r_yp": [
+    1.1298,
+    2.1659
+   ],
+   "r_yp_over_exp6": [
+    0.7621,
+    0.9042
+   ]
+  }
+ },
+ "overall_ingame": {
+  "r_pip": {
+   "n": 7,
+   "median": 1.3912,
+   "p25": 1.0034,
+   "p75": 1.9379,
+   "min": 0.7492,
+   "max": 49.549
+  },
+  "r_yp": {
+   "n": 7,
+   "median": 1.3003,
+   "p25": 0.9458,
+   "p75": 1.8303,
+   "min": 0.7015,
+   "max": 46.3081
+  },
+  "r_exp19": {
+   "n": 7,
+   "median": 1.3912,
+   "p25": 1.0034,
+   "p75": 1.9379,
+   "min": 0.7492,
+   "max": 49.549
+  },
+  "r_yp_over_exp6": {
+   "n": 7,
+   "median": 0.9747,
+   "p25": 0.8911,
+   "p75": 1.4979,
+   "min": 0.5259,
+   "max": 16.6696
+  }
+ },
+ "overall_all": {
+  "r_pip": {
+   "n": 27,
+   "median": 1.5348,
+   "p25": 1.1535,
+   "p75": 2.3174,
+   "min": 0.7492,
+   "max": 49.549
+  },
+  "r_yp": {
+   "n": 27,
+   "median": 1.4349,
+   "p25": 1.0785,
+   "p75": 2.1659,
+   "min": 0.7015,
+   "max": 46.3081
+  },
+  "r_exp19": {
+   "n": 27,
+   "median": 1.5348,
+   "p25": 1.1535,
+   "p75": 2.3175,
+   "min": 0.7492,
+   "max": 49.549
+  },
+  "r_yp_over_exp6": {
+   "n": 27,
+   "median": 0.8935,
+   "p25": 0.7612,
+   "p75": 1.0692,
+   "min": 0.5259,
+   "max": 16.6696
+  }
+ },
+ "exp19_63_median_on_filltime_pregame": {
+  "exp19_63row_median": 1.968,
+  "filltime_pregame_median_r_exp19": 1.6383,
+  "filltime_ci": [
+   1.2087,
+   2.3174
+  ],
+  "n": 20
+ },
+ "by_lag_bucket_pregame": {
+  "5-7": {
+   "r_pip": {
+    "n": 1,
+    "median": 0.9236,
+    "p25": 0.9236,
+    "p75": 0.9236,
+    "min": 0.9236,
+    "max": 0.9236
+   },
+   "r_yp": {
+    "n": 1,
+    "median": 0.8941,
+    "p25": 0.8941,
+    "p75": 0.8941,
+    "min": 0.8941,
+    "max": 0.8941
+   },
+   "r_yp_over_exp6": {
+    "n": 1,
+    "median": 0.7976,
+    "p25": 0.7976,
+    "p75": 0.7976,
+    "min": 0.7976,
+    "max": 0.7976
+   },
+   "nights": 1
+  },
+  "8-12": {
+   "r_pip": {
+    "n": 2,
+    "median": 1.0847,
+    "p25": 1.0226,
+    "p75": 1.1467,
+    "min": 0.9606,
+    "max": 1.2087
+   },
+   "r_yp": {
+    "n": 2,
+    "median": 1.0204,
+    "p25": 0.9657,
+    "p75": 1.0751,
+    "min": 0.911,
+    "max": 1.1298
+   },
+   "r_yp_over_exp6": {
+    "n": 2,
+    "median": 0.9176,
+    "p25": 0.8684,
+    "p75": 0.9668,
+    "min": 0.8192,
+    "max": 1.016
+   },
+   "nights": 1
+  },
+  "13-20": {
+   "r_pip": {
+    "n": 4,
+    "median": 1.2053,
+    "p25": 1.1064,
+    "p75": 1.3069,
+    "min": 1.019,
+    "max": 1.4022
+   },
+   "r_yp": {
+    "n": 4,
+    "median": 1.1268,
+    "p25": 1.0385,
+    "p75": 1.2217,
+    "min": 0.9694,
+    "max": 1.3107
+   },
+   "r_yp_over_exp6": {
+    "n": 4,
+    "median": 0.8447,
+    "p25": 0.7785,
+    "p75": 0.9158,
+    "min": 0.7267,
+    "max": 0.9825
+   },
+   "nights": 2
+  },
+  "21-40": {
+   "r_pip": {
+    "n": 7,
+    "median": 1.968,
+    "p25": 1.4004,
+    "p75": 2.327,
+    "min": 1.1715,
+    "max": 3.4485
+   },
+   "r_yp": {
+    "n": 7,
+    "median": 1.8392,
+    "p25": 1.3152,
+    "p75": 2.1748,
+    "min": 1.0955,
+    "max": 3.223
+   },
+   "r_yp_over_exp6": {
+    "n": 7,
+    "median": 0.9042,
+    "p25": 0.6466,
+    "p75": 1.0692,
+    "min": 0.5386,
+    "max": 1.5846
+   },
+   "nights": 2
+  },
+  "41+": {
+   "r_pip": {
+    "n": 6,
+    "median": 2.5244,
+    "p25": 2.0556,
+    "p75": 3.3048,
+    "min": 1.7418,
+    "max": 18.3563
+   },
+   "r_yp": {
+    "n": 6,
+    "median": 2.3594,
+    "p25": 1.9212,
+    "p75": 3.0886,
+    "min": 1.6298,
+    "max": 17.1566
+   },
+   "r_yp_over_exp6": {
+    "n": 6,
+    "median": 0.8493,
+    "p25": 0.6916,
+    "p75": 1.1118,
+    "min": 0.5867,
+    "max": 6.1759
+   },
+   "nights": 4
+  }
+ },
+ "by_same_game_share_pregame": {
+  "1/game(<=0.2)": {
+   "r_pip": {
+    "n": 10,
+    "median": 1.4685,
+    "p25": 1.1704,
+    "p75": 1.9599,
+    "min": 0.9236,
+    "max": 2.435
+   },
+   "r_yp": {
+    "n": 10,
+    "median": 1.3728,
+    "p25": 1.0942,
+    "p75": 1.8316,
+    "min": 0.8941,
+    "max": 2.2757
+   },
+   "r_yp_over_exp6": {
+    "n": 10,
+    "median": 0.8564,
+    "p25": 0.7962,
+    "p75": 0.9629,
+    "min": 0.6512,
+    "max": 1.1189
+   },
+   "nights": 4
+  },
+  "0.2-0.5": {
+   "r_pip": {
+    "n": 8,
+    "median": 2.5244,
+    "p25": 1.2423,
+    "p75": 3.4685,
+    "min": 1.019,
+    "max": 18.3563
+   },
+   "r_yp": {
+    "n": 8,
+    "median": 2.3594,
+    "p25": 1.1705,
+    "p75": 3.2417,
+    "min": 0.9694,
+    "max": 17.1566
+   },
+   "r_yp_over_exp6": {
+    "n": 8,
+    "median": 0.8493,
+    "p25": 0.6919,
+    "p75": 1.2865,
+    "min": 0.5386,
+    "max": 6.1759
+   },
+   "nights": 2
+  },
+  ">=0.5": {
+   "r_pip": {
+    "n": 2,
+    "median": 1.4752,
+    "p25": 1.342,
+    "p75": 1.6085,
+    "min": 1.2087,
+    "max": 1.7418
+   },
+   "r_yp": {
+    "n": 2,
+    "median": 1.3798,
+    "p25": 1.2548,
+    "p75": 1.5048,
+    "min": 1.1298,
+    "max": 1.6298
+   },
+   "r_yp_over_exp6": {
+    "n": 2,
+    "median": 0.8014,
+    "p25": 0.694,
+    "p75": 0.9087,
+    "min": 0.5867,
+    "max": 1.016
+   },
+   "nights": 2
+  }
+ },
+ "by_lag_bucket_ingame": {
+  "2-4": {
+   "r_pip": {
+    "n": 1,
+    "median": 0.9498,
+    "p25": 0.9498,
+    "p75": 0.9498,
+    "min": 0.9498,
+    "max": 0.9498
+   },
+   "r_yp": {
+    "n": 1,
+    "median": 0.9033,
+    "p25": 0.9033,
+    "p75": 0.9033,
+    "min": 0.9033,
+    "max": 0.9033
+   },
+   "r_yp_over_exp6": {
+    "n": 1,
+    "median": 0.8935,
+    "p25": 0.8935,
+    "p75": 0.8935,
+    "min": 0.8935,
+    "max": 0.8935
+   },
+   "nights": 1
+  },
+  "8-12": {
+   "r_pip": {
+    "n": 2,
+    "median": 1.4285,
+    "p25": 1.2428,
+    "p75": 1.6142,
+    "min": 1.057,
+    "max": 1.8
+   },
+   "r_yp": {
+    "n": 2,
+    "median": 1.3355,
+    "p25": 1.1619,
+    "p75": 1.5092,
+    "min": 0.9883,
+    "max": 1.6828
+   },
+   "r_yp_over_exp6": {
+    "n": 2,
+    "median": 1.201,
+    "p25": 1.0449,
+    "p75": 1.3572,
+    "min": 0.8887,
+    "max": 1.5133
+   },
+   "nights": 1
+  },
+  "13-20": {
+   "r_pip": {
+    "n": 3,
+    "median": 1.3912,
+    "p25": 1.0702,
+    "p75": 1.7335,
+    "min": 0.7492,
+    "max": 2.0759
+   },
+   "r_yp": {
+    "n": 3,
+    "median": 1.3003,
+    "p25": 1.0009,
+    "p75": 1.639,
+    "min": 0.7015,
+    "max": 1.9777
+   },
+   "r_yp_over_exp6": {
+    "n": 3,
+    "median": 0.9747,
+    "p25": 0.7503,
+    "p75": 1.2286,
+    "min": 0.5259,
+    "max": 1.4826
+   },
+   "nights": 3
+  },
+  "41+": {
+   "r_pip": {
+    "n": 1,
+    "median": 49.549,
+    "p25": 49.549,
+    "p75": 49.549,
+    "min": 49.549,
+    "max": 49.549
+   },
+   "r_yp": {
+    "n": 1,
+    "median": 46.3081,
+    "p25": 46.3081,
+    "p75": 46.3081,
+    "min": 46.3081,
+    "max": 46.3081
+   },
+   "r_yp_over_exp6": {
+    "n": 1,
+    "median": 16.6696,
+    "p25": 16.6696,
+    "p75": 16.6696,
+    "min": 16.6696,
+    "max": 16.6696
+   },
+   "nights": 1
+  }
+ },
+ "by_same_game_share_ingame": {
+  "0.2-0.5": {
+   "r_pip": {
+    "n": 3,
+    "median": 2.0759,
+    "p25": 1.4125,
+    "p75": 25.8124,
+    "min": 0.7492,
+    "max": 49.549
+   },
+   "r_yp": {
+    "n": 3,
+    "median": 1.9777,
+    "p25": 1.3396,
+    "p75": 24.1429,
+    "min": 0.7015,
+    "max": 46.3081
+   },
+   "r_yp_over_exp6": {
+    "n": 3,
+    "median": 1.4826,
+    "p25": 1.0042,
+    "p75": 9.0761,
+    "min": 0.5259,
+    "max": 16.6696
+   },
+   "nights": 2
+  },
+  ">=0.5": {
+   "r_pip": {
+    "n": 4,
+    "median": 1.2241,
+    "p25": 1.0302,
+    "p75": 1.4934,
+    "min": 0.9498,
+    "max": 1.8
+   },
+   "r_yp": {
+    "n": 4,
+    "median": 1.1443,
+    "p25": 0.967,
+    "p75": 1.3959,
+    "min": 0.9033,
+    "max": 1.6828
+   },
+   "r_yp_over_exp6": {
+    "n": 4,
+    "median": 0.9341,
+    "p25": 0.8923,
+    "p75": 1.1094,
+    "min": 0.8887,
+    "max": 1.5133
+   },
+   "nights": 1
+  }
+ },
+ "by_ttk": {
+  "in-game": {
+   "r_pip": {
+    "n": 7,
+    "median": 1.3912,
+    "p25": 1.0034,
+    "p75": 1.9379,
+    "min": 0.7492,
+    "max": 49.549
+   },
+   "r_yp": {
+    "n": 7,
+    "median": 1.3003,
+    "p25": 0.9458,
+    "p75": 1.8303,
+    "min": 0.7015,
+    "max": 46.3081
+   },
+   "r_yp_over_exp6": {
+    "n": 7,
+    "median": 0.9747,
+    "p25": 0.8911,
+    "p75": 1.4979,
+    "min": 0.5259,
+    "max": 16.6696
+   },
+   "nights": 3
+  },
+  "<2h": {
+   "r_pip": {
+    "n": 6,
+    "median": 1.3341,
+    "p25": 1.223,
+    "p75": 1.6569,
+    "min": 1.1355,
+    "max": 2.6329
+   },
+   "r_yp": {
+    "n": 6,
+    "median": 1.2531,
+    "p25": 1.1462,
+    "p75": 1.55,
+    "min": 1.0615,
+    "max": 2.4607
+   },
+   "r_yp_over_exp6": {
+    "n": 6,
+    "median": 0.8408,
+    "p25": 0.6398,
+    "p75": 0.9583,
+    "min": 0.5867,
+    "max": 1.016
+   },
+   "nights": 4
+  },
+  "2-6h": {
+   "r_pip": {
+    "n": 9,
+    "median": 1.5348,
+    "p25": 1.1715,
+    "p75": 3.4485,
+    "min": 0.9606,
+    "max": 18.3563
+   },
+   "r_yp": {
+    "n": 9,
+    "median": 1.4349,
+    "p25": 1.0955,
+    "p75": 3.223,
+    "min": 0.911,
+    "max": 17.1566
+   },
+   "r_yp_over_exp6": {
+    "n": 9,
+    "median": 0.8192,
+    "p25": 0.7267,
+    "p75": 1.1871,
+    "min": 0.5386,
+    "max": 6.1759
+   },
+   "nights": 2
+  },
+  ">=6h": {
+   "r_pip": {
+    "n": 5,
+    "median": 1.968,
+    "p25": 1.9355,
+    "p75": 2.219,
+    "min": 0.9236,
+    "max": 2.435
+   },
+   "r_yp": {
+    "n": 5,
+    "median": 1.8392,
+    "p25": 1.8089,
+    "p75": 2.0739,
+    "min": 0.8941,
+    "max": 2.2757
+   },
+   "r_yp_over_exp6": {
+    "n": 5,
+    "median": 0.9042,
+    "p25": 0.7976,
+    "p75": 1.0196,
+    "min": 0.6512,
+    "max": 1.1189
+   },
+   "nights": 2
+  }
+ },
+ "T1_T4": [
+  {
+   "id": "kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH",
+   "construction": "C1_midNO_rr_1800",
+   "n_legs": 43,
+   "n_games": 10,
+   "same_game_share": 0.116,
+   "ttk_h": 8.84,
+   "pip_over_aj": 1.9355,
+   "aj_over_pip": 0.517,
+   "yp_over_aj": 1.8089,
+   "exp6_21_40_median": 2.778,
+   "yp_over_aj_div_exp6": 0.651
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T2_29leg_IUBQ27NXM",
+   "construction": "F_lowerNO_rr_1800",
+   "n_legs": 29,
+   "n_games": 10,
+   "same_game_share": 0.103,
+   "ttk_h": 8.82,
+   "pip_over_aj": 1.968,
+   "aj_over_pip": 0.508,
+   "yp_over_aj": 1.8392,
+   "exp6_21_40_median": 2.034,
+   "yp_over_aj_div_exp6": 0.904
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T3_37leg_IWPDAUQ2R",
+   "construction": "C2_midNO_rr_disjoint_1800",
+   "n_legs": 37,
+   "n_games": 10,
+   "same_game_share": 0.108,
+   "ttk_h": 8.81,
+   "pip_over_aj": 2.219,
+   "aj_over_pip": 0.451,
+   "yp_over_aj": 2.0739,
+   "exp6_21_40_median": 2.034,
+   "yp_over_aj_div_exp6": 1.02
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T4_34leg_O3EEEF5ED",
+   "construction": "I_NO_rr_disjoint_all3_2100",
+   "n_legs": 34,
+   "n_games": 10,
+   "same_game_share": 0.176,
+   "ttk_h": 8.76,
+   "pip_over_aj": 2.435,
+   "aj_over_pip": 0.411,
+   "yp_over_aj": 2.2757,
+   "exp6_21_40_median": 2.034,
+   "yp_over_aj_div_exp6": 1.119
+  }
+ ],
+ "tickets": [
+  {
+   "i": 0,
+   "id": "3b35683b-09e4-4233-b8c6-c4d3cae0f1de",
+   "placed_at": "2026-10-21T16:37:00-07:00",
+   "night": "2026-10-21",
+   "n_legs": 43,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.000447,
+   "stored_joint": null,
+   "stored_vs_filltime_rel": null,
+   "yes_price": 0.0011,
+   "yes_price_src": "derived cost/contracts",
+   "pip": 0.001177,
+   "pip_stored": null,
+   "pip_calc": 0.001177,
+   "r_pip": 2.63286,
+   "r_yp": 2.460747,
+   "r_exp19": 2.63286,
+   "exp19_stored_ratio": null,
+   "ingame": false,
+   "ttk_h": 0.383333,
+   "n_starts_resolved": 43,
+   "start_sources": {
+    "milestone": 43
+   },
+   "n_games": 5,
+   "same_game_share": 0.27907,
+   "multiplier_allin": 849.662514,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 0.885798,
+   "alt_products": {}
+  },
+  {
+   "i": 1,
+   "id": "b722c8d9-9167-4bcf-9a24-45f449bd12ff",
+   "placed_at": "2026-10-21T19:22:34-07:00",
+   "night": "2026-10-21",
+   "n_legs": 14,
+   "bucket": "13-20",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.001,
+   "stored_joint": null,
+   "stored_vs_filltime_rel": null,
+   "yes_price": 0.0013,
+   "yes_price_src": "derived cost/contracts",
+   "pip": 0.001391,
+   "pip_stored": null,
+   "pip_calc": 0.001391,
+   "r_pip": 1.391193,
+   "r_yp": 1.300274,
+   "r_exp19": 1.391193,
+   "exp19_stored_ratio": null,
+   "ingame": true,
+   "ttk_h": -0.376111,
+   "n_starts_resolved": 14,
+   "start_sources": {
+    "milestone": 14
+   },
+   "n_games": 3,
+   "same_game_share": 0.571429,
+   "multiplier_allin": 718.958947,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.974718,
+   "alt_products": {}
+  },
+  {
+   "i": 2,
+   "id": "deaa2e5e-310d-43b5-aae0-9017f4ba95eb",
+   "placed_at": "2026-10-21T19:56:43-07:00",
+   "night": "2026-10-21",
+   "n_legs": 11,
+   "bucket": "8-12",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.00597,
+   "stored_joint": null,
+   "stored_vs_filltime_rel": null,
+   "yes_price": 0.0059,
+   "yes_price_src": "stored",
+   "pip": 0.006311,
+   "pip_stored": null,
+   "pip_calc": 0.006311,
+   "r_pip": 1.057037,
+   "r_yp": 0.988259,
+   "r_exp19": 1.057037,
+   "exp19_stored_ratio": null,
+   "ingame": true,
+   "ttk_h": -0.945278,
+   "n_starts_resolved": 11,
+   "start_sources": {
+    "milestone": 11
+   },
+   "n_games": 3,
+   "same_game_share": 0.545455,
+   "multiplier_allin": 158.463319,
+   "construction": null,
+   "exp6_median": 1.112,
+   "exp6_n": 16,
+   "r_yp_over_exp6": 0.888722,
+   "alt_products": {}
+  },
+  {
+   "i": 3,
+   "id": "7dbffb7e-1249-4427-90c1-04be4e089bb3",
+   "placed_at": "2026-10-21T20:08:26-07:00",
+   "night": "2026-10-21",
+   "n_legs": 4,
+   "bucket": "2-4",
+   "field": "entry_ask",
+   "alt_fields": [
+    "ask"
+   ],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.294463,
+   "stored_joint": null,
+   "stored_vs_filltime_rel": null,
+   "yes_price": 0.266,
+   "yes_price_src": "stored",
+   "pip": 0.279668,
+   "pip_stored": null,
+   "pip_calc": 0.279668,
+   "r_pip": 0.949757,
+   "r_yp": 0.903339,
+   "r_exp19": 0.949757,
+   "exp19_stored_ratio": null,
+   "ingame": true,
+   "ttk_h": -1.140556,
+   "n_starts_resolved": 4,
+   "start_sources": {
+    "milestone": 4
+   },
+   "n_games": 2,
+   "same_game_share": 0.5,
+   "multiplier_allin": 3.575666,
+   "construction": null,
+   "exp6_median": 1.011,
+   "exp6_n": 8,
+   "r_yp_over_exp6": 0.893511,
+   "alt_products": {
+    "ask": 0.209754
+   }
+  },
+  {
+   "i": 4,
+   "id": "ae7869f4-02aa-463a-953a-c5d73935ceb4",
+   "placed_at": "2026-10-21T20:22:52-07:00",
+   "night": "2026-10-21",
+   "n_legs": 9,
+   "bucket": "8-12",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.003328,
+   "stored_joint": 0.00333,
+   "stored_vs_filltime_rel": 0.000676,
+   "yes_price": 0.0056,
+   "yes_price_src": "stored",
+   "pip": 0.00599,
+   "pip_stored": null,
+   "pip_calc": 0.00599,
+   "r_pip": 1.799965,
+   "r_yp": 1.682818,
+   "r_exp19": 1.799965,
+   "exp19_stored_ratio": 1.798749,
+   "ingame": true,
+   "ttk_h": -1.381111,
+   "n_starts_resolved": 9,
+   "start_sources": {
+    "milestone": 9
+   },
+   "n_games": 3,
+   "same_game_share": 0.555556,
+   "multiplier_allin": 166.949544,
+   "construction": null,
+   "exp6_median": 1.112,
+   "exp6_n": 16,
+   "r_yp_over_exp6": 1.513326,
+   "alt_products": {}
+  },
+  {
+   "i": 8,
+   "id": "kalshi_soft_stack_20261028_174339",
+   "placed_at": "2026-10-28T17:43:39.278494-07:00",
+   "night": "2026-10-28",
+   "n_legs": 42,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "yes"
+   ],
+   "ask_joint_filltime": 0.011658,
+   "stored_joint": 0.011658,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.019,
+   "yes_price_src": "stored",
+   "pip": 0.020305,
+   "pip_stored": null,
+   "pip_calc": 0.020305,
+   "r_pip": 1.741752,
+   "r_yp": 1.629793,
+   "r_exp19": 1.741752,
+   "exp19_stored_ratio": 1.741752,
+   "ingame": false,
+   "ttk_h": 0.272423,
+   "n_starts_resolved": 42,
+   "start_sources": {
+    "milestone": 42
+   },
+   "n_games": 3,
+   "same_game_share": 0.5,
+   "multiplier_allin": 49.248453,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 0.586679,
+   "alt_products": {}
+  },
+  {
+   "i": 9,
+   "id": "kalshi_live_soft_20261028_175647",
+   "placed_at": "2026-10-28T17:56:47.990587-07:00",
+   "night": "2026-10-28",
+   "n_legs": 20,
+   "bucket": "13-20",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.042764,
+   "stored_joint": 0.042764,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.03,
+   "yes_price_src": "stored",
+   "pip": 0.032038,
+   "pip_stored": null,
+   "pip_calc": 0.032038,
+   "r_pip": 0.749179,
+   "r_yp": 0.701527,
+   "r_exp19": 0.749179,
+   "exp19_stored_ratio": 0.749179,
+   "ingame": true,
+   "ttk_h": -1.946664,
+   "n_starts_resolved": 20,
+   "start_sources": {
+    "milestone": 20
+   },
+   "n_games": 6,
+   "same_game_share": 0.3,
+   "multiplier_allin": 31.213178,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.525883,
+   "alt_products": {}
+  },
+  {
+   "i": 10,
+   "id": "kalshi_soft_pg_20261028_180657",
+   "placed_at": "2026-10-28T18:06:57.135043-07:00",
+   "night": "2026-10-28",
+   "n_legs": 42,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "yes"
+   ],
+   "ask_joint_filltime": 1.1e-05,
+   "stored_joint": 1.1e-05,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0005,
+   "yes_price_src": "stored",
+   "pip": 0.000535,
+   "pip_stored": null,
+   "pip_calc": 0.000535,
+   "r_pip": 49.548966,
+   "r_yp": 46.308105,
+   "r_exp19": 49.548966,
+   "exp19_stored_ratio": 49.548966,
+   "ingame": true,
+   "ttk_h": -0.115871,
+   "n_starts_resolved": 42,
+   "start_sources": {
+    "milestone": 42
+   },
+   "n_games": 5,
+   "same_game_share": 0.309524,
+   "multiplier_allin": 1869.185547,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 16.669584,
+   "alt_products": {}
+  },
+  {
+   "i": 11,
+   "id": "kalshi_A1_strong_large_20261029",
+   "placed_at": "2026-10-29T11:38:10.356871-07:00",
+   "night": "2026-10-29",
+   "n_legs": 31,
+   "bucket": "21-40",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.008307,
+   "stored_joint": 0.008307,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0091,
+   "yes_price_src": "stored",
+   "pip": 0.009731,
+   "pip_stored": null,
+   "pip_calc": 0.009731,
+   "r_pip": 1.171459,
+   "r_yp": 1.095455,
+   "r_exp19": 1.171459,
+   "exp19_stored_ratio": 1.171459,
+   "ingame": false,
+   "ttk_h": 4.36379,
+   "n_starts_resolved": 31,
+   "start_sources": {
+    "milestone": 31
+   },
+   "n_games": 14,
+   "same_game_share": 0.225806,
+   "multiplier_allin": 102.760469,
+   "construction": null,
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 0.538572,
+   "alt_products": {}
+  },
+  {
+   "i": 12,
+   "id": "kalshi_A2_strong_soft_20261029",
+   "placed_at": "2026-10-29T11:38:16.349686-07:00",
+   "night": "2026-10-29",
+   "n_legs": 17,
+   "bucket": "13-20",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.277501,
+   "stored_joint": 0.277501,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.269,
+   "yes_price_src": "stored",
+   "pip": 0.28277,
+   "pip_stored": null,
+   "pip_calc": 0.28277,
+   "r_pip": 1.018987,
+   "r_yp": 0.969367,
+   "r_exp19": 1.018987,
+   "exp19_stored_ratio": 1.018987,
+   "ingame": false,
+   "ttk_h": 4.362125,
+   "n_starts_resolved": 17,
+   "start_sources": {
+    "milestone": 17
+   },
+   "n_games": 7,
+   "same_game_share": 0.294118,
+   "multiplier_allin": 3.536445,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.726662,
+   "alt_products": {}
+  },
+  {
+   "i": 13,
+   "id": "kalshi_B1_large_700_1000x_20261029",
+   "placed_at": "2026-10-29T11:38:22.336438-07:00",
+   "night": "2026-10-29",
+   "n_legs": 45,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 7e-05,
+   "stored_joint": 7e-05,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0012,
+   "yes_price_src": "stored",
+   "pip": 0.001284,
+   "pip_stored": null,
+   "pip_calc": 0.001284,
+   "r_pip": 18.356309,
+   "r_yp": 17.15657,
+   "r_exp19": 18.356309,
+   "exp19_stored_ratio": 18.356309,
+   "ingame": false,
+   "ttk_h": 4.360462,
+   "n_starts_resolved": 45,
+   "start_sources": {
+    "milestone": 45
+   },
+   "n_games": 14,
+   "same_game_share": 0.244444,
+   "multiplier_allin": 778.868007,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 6.175871,
+   "alt_products": {}
+  },
+  {
+   "i": 14,
+   "id": "kalshi_B2_alt_700_1000x_20261029",
+   "placed_at": "2026-10-29T11:40:04.341909-07:00",
+   "night": "2026-10-29",
+   "n_legs": 34,
+   "bucket": "21-40",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "None"
+   ],
+   "ask_joint_filltime": 0.000403,
+   "stored_joint": 0.000403,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0013,
+   "yes_price_src": "stored",
+   "pip": 0.001391,
+   "pip_stored": null,
+   "pip_calc": 0.001391,
+   "r_pip": 3.448463,
+   "r_yp": 3.222989,
+   "r_exp19": 3.448463,
+   "exp19_stored_ratio": 3.448463,
+   "ingame": false,
+   "ttk_h": 4.332127,
+   "n_starts_resolved": 34,
+   "start_sources": {
+    "milestone": 34
+   },
+   "n_games": 11,
+   "same_game_share": 0.235294,
+   "multiplier_allin": 718.935554,
+   "construction": null,
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 1.584557,
+   "alt_products": {}
+  },
+  {
+   "i": 15,
+   "id": "kalshi_C1_alt_500x_20261029",
+   "placed_at": "2026-10-29T12:44:17.374129-07:00",
+   "night": "2026-10-29",
+   "n_legs": 49,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.000531,
+   "stored_joint": 0.000531,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0012,
+   "yes_price_src": "stored",
+   "pip": 0.001284,
+   "pip_stored": null,
+   "pip_calc": 0.001284,
+   "r_pip": 2.415851,
+   "r_yp": 2.257955,
+   "r_exp19": 2.415851,
+   "exp19_stored_ratio": 2.415851,
+   "ingame": false,
+   "ttk_h": 3.261841,
+   "n_starts_resolved": 49,
+   "start_sources": {
+    "milestone": 49
+   },
+   "n_games": 14,
+   "same_game_share": 0.204082,
+   "multiplier_allin": 778.868007,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 0.812799,
+   "alt_products": {}
+  },
+  {
+   "i": 16,
+   "id": "kalshi_C2_nhl_nogoal_20261029",
+   "placed_at": "2026-10-29T12:44:23.349625-07:00",
+   "night": "2026-10-29",
+   "n_legs": 26,
+   "bucket": "21-40",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "no"
+   ],
+   "ask_joint_filltime": 0.004112,
+   "stored_joint": 0.004112,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0059,
+   "yes_price_src": "stored",
+   "pip": 0.006311,
+   "pip_stored": null,
+   "pip_calc": 0.006311,
+   "r_pip": 1.53484,
+   "r_yp": 1.434908,
+   "r_exp19": 1.53484,
+   "exp19_stored_ratio": 1.53484,
+   "ingame": false,
+   "ttk_h": 3.260181,
+   "n_starts_resolved": 26,
+   "start_sources": {
+    "milestone": 26
+   },
+   "n_games": 9,
+   "same_game_share": 0.153846,
+   "multiplier_allin": 158.456151,
+   "construction": null,
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 0.705461,
+   "alt_products": {}
+  },
+  {
+   "i": 17,
+   "id": "kalshi_C3_massive_20261029",
+   "placed_at": "2026-10-29T12:55:07.364471-07:00",
+   "night": "2026-10-29",
+   "n_legs": 55,
+   "bucket": "41+",
+   "field": "yes_ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.000212,
+   "stored_joint": 0.000212,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0007,
+   "yes_price_src": "stored",
+   "pip": 0.000749,
+   "pip_stored": null,
+   "pip_calc": 0.000749,
+   "r_pip": 3.528728,
+   "r_yp": 3.297845,
+   "r_exp19": 3.528728,
+   "exp19_stored_ratio": 3.528728,
+   "ingame": false,
+   "ttk_h": 3.081288,
+   "n_starts_resolved": 55,
+   "start_sources": {
+    "milestone": 55
+   },
+   "n_games": 15,
+   "same_game_share": 0.218182,
+   "multiplier_allin": 1335.100661,
+   "construction": null,
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 1.187129,
+   "alt_products": {}
+  },
+  {
+   "i": 18,
+   "id": "kalshi_C4_hit_20261029",
+   "placed_at": "2026-10-29T17:59:10.338612-07:00",
+   "night": "2026-10-29",
+   "n_legs": 21,
+   "bucket": "21-40",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.132997,
+   "stored_joint": 0.132997,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.159,
+   "yes_price_src": "stored",
+   "pip": 0.168364,
+   "pip_stored": null,
+   "pip_calc": 0.168364,
+   "r_pip": 1.265923,
+   "r_yp": 1.195518,
+   "r_exp19": 1.265923,
+   "exp19_stored_ratio": 1.265923,
+   "ingame": false,
+   "ttk_h": 1.013795,
+   "n_starts_resolved": 21,
+   "start_sources": {
+    "milestone": 21
+   },
+   "n_games": 4,
+   "same_game_share": 0.285714,
+   "multiplier_allin": 5.939525,
+   "construction": null,
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 0.587767,
+   "alt_products": {}
+  },
+  {
+   "i": 19,
+   "id": "kalshi_C5_live_20261029",
+   "placed_at": "2026-10-29T20:37:23.338973-07:00",
+   "night": "2026-10-29",
+   "n_legs": 15,
+   "bucket": "13-20",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.147645,
+   "stored_joint": 0.147645,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.292,
+   "yes_price_src": "stored",
+   "pip": 0.30649,
+   "pip_stored": null,
+   "pip_calc": 0.30649,
+   "r_pip": 2.075864,
+   "r_yp": 1.977723,
+   "r_exp19": 2.075864,
+   "exp19_stored_ratio": 2.075864,
+   "ingame": true,
+   "ttk_h": -1.62315,
+   "n_starts_resolved": 15,
+   "start_sources": {
+    "milestone": 15
+   },
+   "n_games": 4,
+   "same_game_share": 0.4,
+   "multiplier_allin": 3.262748,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 1.482551,
+   "alt_products": {}
+  },
+  {
+   "i": 20,
+   "id": "kalshi_A_big_20261030",
+   "placed_at": "2026-10-30T13:52:55.341306-07:00",
+   "night": "2026-10-30",
+   "n_legs": 13,
+   "bucket": "13-20",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.003943,
+   "stored_joint": 0.003943,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0047,
+   "yes_price_src": "stored",
+   "pip": 0.005028,
+   "pip_stored": null,
+   "pip_calc": 0.005028,
+   "r_pip": 1.275105,
+   "r_yp": 1.192038,
+   "r_exp19": 1.275105,
+   "exp19_stored_ratio": 1.275105,
+   "ingame": false,
+   "ttk_h": 2.117961,
+   "n_starts_resolved": 13,
+   "start_sources": {
+    "milestone": 13
+   },
+   "n_games": 8,
+   "same_game_share": 0.153846,
+   "multiplier_allin": 198.905269,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.893582,
+   "alt_products": {}
+  },
+  {
+   "i": 21,
+   "id": "kalshi_B_5x_20261030",
+   "placed_at": "2026-10-30T13:53:00.337561-07:00",
+   "night": "2026-10-30",
+   "n_legs": 8,
+   "bucket": "8-12",
+   "field": "ask",
+   "alt_fields": [
+    "ask_drafted"
+   ],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.242604,
+   "stored_joint": 0.242604,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.221,
+   "yes_price_src": "stored",
+   "pip": 0.233054,
+   "pip_stored": null,
+   "pip_calc": 0.233054,
+   "r_pip": 0.960635,
+   "r_yp": 0.91095,
+   "r_exp19": 0.960635,
+   "exp19_stored_ratio": 0.960635,
+   "ingame": false,
+   "ttk_h": 2.116573,
+   "n_starts_resolved": 8,
+   "start_sources": {
+    "milestone": 8
+   },
+   "n_games": 8,
+   "same_game_share": 0.125,
+   "multiplier_allin": 4.290857,
+   "construction": null,
+   "exp6_median": 1.112,
+   "exp6_n": 16,
+   "r_yp_over_exp6": 0.8192,
+   "alt_products": {
+    "ask_drafted": 0.205748
+   }
+  },
+  {
+   "i": 22,
+   "id": "kalshi_C_200x_20261030",
+   "placed_at": "2026-10-30T14:17:50.346801-07:00",
+   "night": "2026-10-30",
+   "n_legs": 14,
+   "bucket": "13-20",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.004428,
+   "stored_joint": 0.004428,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0047,
+   "yes_price_src": "stored",
+   "pip": 0.005028,
+   "pip_stored": null,
+   "pip_calc": 0.005028,
+   "r_pip": 1.135506,
+   "r_yp": 1.061524,
+   "r_exp19": 1.135506,
+   "exp19_stored_ratio": 1.135506,
+   "ingame": false,
+   "ttk_h": 1.702681,
+   "n_starts_resolved": 14,
+   "start_sources": {
+    "milestone": 14
+   },
+   "n_games": 9,
+   "same_game_share": 0.142857,
+   "multiplier_allin": 198.903566,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.795745,
+   "alt_products": {}
+  },
+  {
+   "i": 23,
+   "id": "kalshi_C_500x_20261030",
+   "placed_at": "2026-10-30T14:30:23.376596-07:00",
+   "night": "2026-10-30",
+   "n_legs": 14,
+   "bucket": "13-20",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.001984,
+   "stored_joint": 0.002118,
+   "stored_vs_filltime_rel": 0.067528,
+   "yes_price": 0.0026,
+   "yes_price_src": "stored",
+   "pip": 0.002782,
+   "pip_stored": null,
+   "pip_calc": 0.002782,
+   "r_pip": 1.402198,
+   "r_yp": 1.310659,
+   "r_exp19": 1.402198,
+   "exp19_stored_ratio": 1.313501,
+   "ingame": false,
+   "ttk_h": 1.993507,
+   "n_starts_resolved": 14,
+   "start_sources": {
+    "milestone": 14
+   },
+   "n_games": 8,
+   "same_game_share": 0.142857,
+   "multiplier_allin": 359.506756,
+   "construction": null,
+   "exp6_median": 1.334,
+   "exp6_n": 42,
+   "r_yp_over_exp6": 0.982503,
+   "alt_products": {}
+  },
+  {
+   "i": 24,
+   "id": "kalshi_K250_20261030",
+   "placed_at": "2026-10-30T17:55:14.397878-07:00",
+   "night": "2026-10-30",
+   "n_legs": 10,
+   "bucket": "8-12",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.002921,
+   "stored_joint": 0.002921,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0033,
+   "yes_price_src": "stored",
+   "pip": 0.00353,
+   "pip_stored": null,
+   "pip_calc": 0.00353,
+   "r_pip": 1.208688,
+   "r_yp": 1.129825,
+   "r_exp19": 1.208688,
+   "exp19_stored_ratio": 1.208688,
+   "ingame": false,
+   "ttk_h": 1.079334,
+   "n_starts_resolved": 10,
+   "start_sources": {
+    "milestone": 10
+   },
+   "n_games": 2,
+   "same_game_share": 0.7,
+   "multiplier_allin": 283.258748,
+   "construction": null,
+   "exp6_median": 1.112,
+   "exp6_n": 16,
+   "r_yp_over_exp6": 1.01603,
+   "alt_products": {}
+  },
+  {
+   "i": 151,
+   "id": "kalshi_nov29_GL_7leg_HAK3LIMOW_20261128",
+   "placed_at": "2026-11-28T22:05:12-08:00",
+   "night": "2026-11-28",
+   "n_legs": 7,
+   "bucket": "5-7",
+   "field": "ask",
+   "alt_fields": [],
+   "sides": [
+    "no",
+    "yes"
+   ],
+   "ask_joint_filltime": 0.59387,
+   "stored_joint": null,
+   "stored_vs_filltime_rel": null,
+   "yes_price": 0.531,
+   "yes_price_src": "stored",
+   "pip": 0.5485,
+   "pip_stored": 0.5485,
+   "pip_calc": 0.548462,
+   "r_pip": 0.923603,
+   "r_yp": 0.894135,
+   "r_exp19": 0.923538,
+   "exp19_stored_ratio": null,
+   "ingame": false,
+   "ttk_h": 12.913333,
+   "n_starts_resolved": 7,
+   "start_sources": {
+    "milestone": 7
+   },
+   "n_games": 7,
+   "same_game_share": 0.142857,
+   "multiplier_allin": 1.823154,
+   "construction": null,
+   "exp6_median": 1.121,
+   "exp6_n": 2,
+   "r_yp_over_exp6": 0.797623,
+   "alt_products": {}
+  },
+  {
+   "i": 152,
+   "id": "kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH",
+   "placed_at": "2026-11-29T01:09:39-08:00",
+   "night": "2026-11-29",
+   "n_legs": 43,
+   "bucket": "41+",
+   "field": "live_ask",
+   "alt_fields": [],
+   "sides": [
+    "NO"
+   ],
+   "ask_joint_filltime": 0.000553,
+   "stored_joint": 0.000553,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.001,
+   "yes_price_src": "stored",
+   "pip": 0.00107,
+   "pip_stored": 0.00107,
+   "pip_calc": 0.00107,
+   "r_pip": 1.935534,
+   "r_yp": 1.80891,
+   "r_exp19": 1.935563,
+   "exp19_stored_ratio": 1.935563,
+   "ingame": false,
+   "ttk_h": 8.839167,
+   "n_starts_resolved": 43,
+   "start_sources": {
+    "milestone": 43
+   },
+   "n_games": 10,
+   "same_game_share": 0.116279,
+   "multiplier_allin": 934.579439,
+   "construction": "C1_midNO_rr_1800",
+   "exp6_median": 2.778,
+   "exp6_n": 37,
+   "r_yp_over_exp6": 0.651155,
+   "alt_products": {}
+  },
+  {
+   "i": 153,
+   "id": "kalshi_nov29_NFL1000x_T2_29leg_IUBQ27NXM",
+   "placed_at": "2026-11-29T01:10:40-08:00",
+   "night": "2026-11-29",
+   "n_legs": 29,
+   "bucket": "21-40",
+   "field": "live_ask",
+   "alt_fields": [],
+   "sides": [
+    "NO"
+   ],
+   "ask_joint_filltime": 0.000435,
+   "stored_joint": 0.000435,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.0008,
+   "yes_price_src": "stored",
+   "pip": 0.000856,
+   "pip_stored": 0.000856,
+   "pip_calc": 0.000856,
+   "r_pip": 1.967974,
+   "r_yp": 1.839228,
+   "r_exp19": 1.96803,
+   "exp19_stored_ratio": 1.96803,
+   "ingame": false,
+   "ttk_h": 8.822222,
+   "n_starts_resolved": 29,
+   "start_sources": {
+    "milestone": 29
+   },
+   "n_games": 10,
+   "same_game_share": 0.103448,
+   "multiplier_allin": 1168.224299,
+   "construction": "F_lowerNO_rr_1800",
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 0.904242,
+   "alt_products": {}
+  },
+  {
+   "i": 154,
+   "id": "kalshi_nov29_NFL1000x_T3_37leg_IWPDAUQ2R",
+   "placed_at": "2026-11-29T01:11:40-08:00",
+   "night": "2026-11-29",
+   "n_legs": 37,
+   "bucket": "21-40",
+   "field": "live_ask",
+   "alt_fields": [],
+   "sides": [
+    "NO"
+   ],
+   "ask_joint_filltime": 0.000482,
+   "stored_joint": 0.000482,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.001,
+   "yes_price_src": "stored",
+   "pip": 0.00107,
+   "pip_stored": 0.00107,
+   "pip_calc": 0.00107,
+   "r_pip": 2.219045,
+   "r_yp": 2.073874,
+   "r_exp19": 2.21908,
+   "exp19_stored_ratio": 2.21908,
+   "ingame": false,
+   "ttk_h": 8.805556,
+   "n_starts_resolved": 37,
+   "start_sources": {
+    "milestone": 37
+   },
+   "n_games": 10,
+   "same_game_share": 0.108108,
+   "multiplier_allin": 934.579439,
+   "construction": "C2_midNO_rr_disjoint_1800",
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 1.019604,
+   "alt_products": {}
+  },
+  {
+   "i": 155,
+   "id": "kalshi_nov29_NFL1000x_T4_34leg_O3EEEF5ED",
+   "placed_at": "2026-11-29T01:14:29-08:00",
+   "night": "2026-11-29",
+   "n_legs": 34,
+   "bucket": "21-40",
+   "field": "live_ask",
+   "alt_fields": [],
+   "sides": [
+    "NO"
+   ],
+   "ask_joint_filltime": 0.000439,
+   "stored_joint": 0.000439,
+   "stored_vs_filltime_rel": 0.0,
+   "yes_price": 0.001,
+   "yes_price_src": "stored",
+   "pip": 0.00107,
+   "pip_stored": 0.00107,
+   "pip_calc": 0.00107,
+   "r_pip": 2.435045,
+   "r_yp": 2.275743,
+   "r_exp19": 2.435083,
+   "exp19_stored_ratio": 2.435083,
+   "ingame": false,
+   "ttk_h": 8.758611,
+   "n_starts_resolved": 34,
+   "start_sources": {
+    "milestone": 34
+   },
+   "n_games": 10,
+   "same_game_share": 0.176471,
+   "multiplier_allin": 934.579439,
+   "construction": "I_NO_rr_disjoint_all3_2100",
+   "exp6_median": 2.034,
+   "exp6_n": 64,
+   "r_yp_over_exp6": 1.118851,
+   "alt_products": {}
+  }
+ ],
+ "spearman_nlegs_vs_r_yp_pregame": 0.851,
+ "spearman_sameshare_vs_resid_pregame": -0.065
+}

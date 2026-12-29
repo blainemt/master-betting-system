@@ -1,0 +1,15 @@
+# Round 27766 preregistration — NFL receiving-yard distribution
+
+Coach review: R27765 exposed a serious 5+ carry overconfidence problem even though the fixed gamma shape improved some other scores. Its history was exposed and it had no matched market prices. Repeating a weak comparison across targets can reveal flaws, but does not establish a betting edge or independent confirmation.
+
+Ideas: (1) fixed heteroscedastic receiving-yard distribution; (2) coaching rotation interacting with fatigue; (3) scoring-run decay interacting with remaining clock; (4) same-player rushing/receiving dependence by game script; (5) starting-goalie uncertainty and rest; (6) target-share concentration after injuries. Only (1), the previously untested receiving-yards component of item 1 in the IDEAS_BANK external-models scan, is selected. It directly tests a tail model using available historical data. No alternatives are registered or scored. The prior clock, NHL, and reliability work is complete; the captured-coefficient protocol requires 30 captured slates. No forward gate check or sealed outcomes.
+
+## Fixed design
+
+Read local `data/raw/nfl_week_2020.csv` through `nfl_week_2025.csv` only. Use regular-season recorded WR, TE and RB appearances with valid player and game IDs and finite receiving yards, season and week. Negative yards are valid. Remove all rows belonging to duplicate player/game or player/season/week groups. The prior mean is the mean receiving yards over the last eight earlier recorded games, minimum five, ordered by season and week. Score 2024 and 2025 with prior mean >=10 yards. Current-week observations never enter their own or another same-week forecast. These seasons are held out from the fixed equation, but the archive has previously been exposed and is not independently blinded.
+
+Compare Normal(mu, .64*mu) against Gamma(shape=1/.64², scale=mu*.64²) for receiving yards >=20, >=40, and >=60; use the same half-yard continuity correction (threshold minus .5) for each. No fitting, calibration layer, tuning, alternative thresholds or subgroup tests. Clip probabilities to [.001,.999] for log loss only. Negative actual yards remain valid outcomes.
+
+Six primary paired comparisons: candidate minus baseline Brier and log loss at each threshold; negative favors candidate. Use 5,000 whole-game bootstrap draws, seed 27766, to compute percentile 95% intervals and two-sided bootstrap-sign p-values with plus-one correction, then Holm-adjust across all six comparisons. Intervals are unadjusted and do not capture dependence from the same players across games or shared weeks. Report candidate reliability for [70%,90%] inclusive descriptively, season counts, exclusions and input hashes. If the fixed design cannot be evaluated, report the blocker without retuning. This is one exploratory family look, not six independently repeatable opportunities.
+
+Paper only. Recorded appearances are not a prospective listed-contract universe; no timestamped Kalshi asks, actual availability, fills or fees are assumed. No model promotion, live wiring, sealed outcomes, protected processes or live DBs.

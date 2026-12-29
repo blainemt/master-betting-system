@@ -1,0 +1,133 @@
+{
+ "slip_id": "2026-12-23_capture_blocker",
+ "date": "2026-12-23",
+ "type": "capture_blocker",
+ "status": "blocked_no_slip",
+ "delivered": false,
+ "placed": false,
+ "exclude_from_grading": true,
+ "logged_at": "2026-12-23T09:35:00-08:00",
+ "reason": "Dabble public feed returns HTTP 403 (Cloudflare 'Sorry, you have been blocked') from this box; no live Dabble lines available, so no Dec 23 slip was built. No lines invented and no stale/non-Dabble feed used.",
+ "dabble_1q_capture": {
+  "fix_commit": "e3c3d4ed0 (Bugs, Dec 23 9:16 AM PT): 403 exponential backoff, structured status, capture.pause flag",
+  "status_file": "data/nba_1q/capture_status.json does not exist",
+  "process": "PID 3112790 'python3 -u scripts/dabble_1q_capture.py --loop', started Tue Dec 22 1:23 AM PT, still running the pre-e3c3d4ed0 code (script updated Dec 23 9:16 AM PT); CoS-048 note says the live loop needs a restart to pick up the new code",
+  "backoff_state": "none active: old code has no backoff; it retries every 20 min inside the 10:00 AM-7:30 PM PT window",
+  "pause_flag": "data/nba_1q/capture.pause not present",
+  "log": "data/logs/dabble_1q_capture.log last written Dec 22 7:25 PM PT; ends with 31 consecutive '<HTTPError 403: Forbidden>' lines",
+  "consecutive_403_in_log": 31,
+  "last_success": "last good raw snapshot data/nba_1q/raw/20261219T234638Z_*.json at Dec 19 3:46 PM PT; last lines file write Dec 19 12:09 PM PT. Dec 17 3:20 PM PT builder fetch (/tmp/recheck_1520) still succeeded.",
+  "structured_status_fields": "unavailable until the loop is restarted on the new code"
+ },
+ "live_fetch_test": [
+  {
+   "at": "2026-12-23T09:34:05-08:00",
+   "method": "curl -A Mozilla/5.0",
+   "endpoint": "https://api.dabble.com/competitions/active",
+   "http_status": 403,
+   "server": "cloudflare",
+   "cf_ray": "a6e91d71f8281de9-IAD",
+   "content_type": "text/html; charset=UTF-8",
+   "body": "Cloudflare 'Attention Required!' page: 'Sorry, you have been blocked. You are unable to access dabble.com'"
+  },
+  {
+   "at": "2026-12-23T09:34:15-08:00",
+   "method": "repo fetcher fetch_dabble.py (copied from builders/2026-12-17_dabble)",
+   "endpoint": "https://api.dabble.com/competitions/active",
+   "http_status": 403,
+   "body": "urllib.error.HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "at": "2026-12-23T08:47:26-08:00",
+   "method": "earlier probe by another agent (/tmp/dabble_probe_hdr.txt)",
+   "endpoint": "api.dabble.com",
+   "http_status": 403
+  }
+ ],
+ "scratch_dir": "/tmp/dab1223_build/ (403 response bodies kept outside the repo)",
+ "slate": {
+  "nba_games": 15,
+  "nba_first_tip_pt": "4:00 PM PT (DET @ ATL, CHA @ ORL, CLE @ WSH)",
+  "nba_games_list": [
+   "4:00 PM PT DET @ ATL",
+   "4:00 PM PT CHA @ ORL",
+   "4:00 PM PT CLE @ WSH",
+   "4:30 PM PT POR @ BOS",
+   "4:30 PM PT SA @ BKN",
+   "4:30 PM PT CHI @ MIA",
+   "4:30 PM PT UTAH @ NY",
+   "4:30 PM PT HOU @ PHI",
+   "5:00 PM PT TOR @ MEM",
+   "5:00 PM PT MIN @ MIL",
+   "5:00 PM PT OKC @ NO",
+   "6:00 PM PT IND @ PHX",
+   "7:00 PM PT DEN @ LAL",
+   "7:00 PM PT DAL @ SAC",
+   "7:30 PM PT GS @ LAC"
+  ],
+  "nhl_games": 0,
+  "nhl_note": "ESPN NHL scoreboard: 0 games Dec 23, 24 and 25 (holiday break); NHL resumes Dec 26 (11 games)",
+  "source": "ESPN scoreboards fetched Dec 23 ~9:35 AM PT"
+ },
+ "dec_17_grading": "2026-12-17_dabble16_1523 is still held_for_review, delivered false, exclude_from_grading true, with no grade recorded and no Dec 17 ledger rows; not graded.",
+ "unblocks": [
+  "Cloudflare lifting the block on this box's IP (retrying is cheap; worth one probe around 3:00-3:30 PM PT before the 3:30 PM PT pre-tip recheck)",
+  "Egress from a different IP/network that Dabble does not block (a decision for Grok Bot/Blaine; not attempted)",
+  "Lines read by hand from the Dabble mobile app by Blaine (only if Grok Bot/Blaine choose to supply them)",
+  "Restarting the dabble_1q_capture loop on the e3c3d4ed0 code would add backoff and capture_status.json, but does not lift the 403 (not done; process left alone)"
+ ],
+ "retry_before_330": "Yes, a single probe before ~3:30 PM PT is worth it; the block has held since at least Dec 20 and through 8:47 AM and 9:34 AM PT today, so a slip today is unlikely unless the block lifts or lines come from the app.",
+ "updated_at": "2026-12-23T15:37:00-08:00",
+ "reprobes": [
+  {
+   "label": "10:54 AM PT re-probe",
+   "result": "No saved 10:54 AM PT re-probe result found in the repo or /tmp. Closest evidence is the restarted capture loop's own attempts: 10:37:10 AM PT HTTP 403 (consecutive_403 1) and 10:58:16 AM PT HTTP 403 (consecutive_403 2)."
+  },
+  {
+   "at": "2026-12-23T15:35:23-08:00",
+   "method": "curl -A Mozilla/5.0",
+   "endpoint": "https://api.dabble.com/competitions/active",
+   "http_status": 403,
+   "server": "cloudflare",
+   "cf_ray": "a6eb2eb3cb932d20-IAD",
+   "content_type": "text/html; charset=UTF-8",
+   "body": "Cloudflare 'Attention Required!' page: 'Sorry, you have been blocked. You are unable to access dabble.com'",
+   "scratch": "/tmp/dab1223_reprobe/"
+  },
+  {
+   "at": "2026-12-23T15:35:23-08:00",
+   "method": "repo fetcher fetch_dabble.py (copied to /tmp/dab1223_reprobe)",
+   "endpoint": "https://api.dabble.com/competitions/active",
+   "http_status": 403,
+   "body": "urllib.error.HTTPError: HTTP Error 403: Forbidden"
+  }
+ ],
+ "dabble_1q_capture_1535": {
+  "process": "PID 1506728 'python3 -u scripts/dabble_1q_capture.py --loop', started Wed Dec 23 10:38 AM PT (parent PID 54, the box supervisor); old PID 3112790 is gone",
+  "on_new_code": true,
+  "evidence_new_code": "writes structured backoff/status lines and data/nba_1q/capture_status.json, which only the e3c3d4ed0 code does; CoS 10:48 AM PT note confirms it runs on e3c3d4ed0",
+  "restarted_by": "recorded by Chief of Staff at 10:48 AM PT as the CoS-048 restart follow-up; launcher is the box supervisor, no wrapper script",
+  "restart_action_by_dabble_picks": "none needed; loop left alone",
+  "capture_status_json": {
+   "at_pt": "12:58:16 PM PT",
+   "event": "capture_failed",
+   "level": "alert",
+   "kind": "http_403",
+   "consecutive_failures": 4,
+   "consecutive_403": 4,
+   "next_attempt_in_s": 9600,
+   "last_success": null,
+   "http_status": 403,
+   "server": "cloudflare"
+  },
+  "log_tail": "data/logs/dabble_1q_capture.log last written 3:18 PM PT: backoff_skip, retry_in_s 1199, consecutive_403 4; next real attempt due ~3:38 PM PT, then backoff grows toward the 6 h cap if still 403",
+  "pause_flag": "not present"
+ },
+ "slate_1535": {
+  "nba_today": "15 games, all still scheduled at 3:35 PM PT; first tip 4:00 PM PT",
+  "nba_dec_24": 0,
+  "nba_dec_26": "8 games, first 2:00 PM PT",
+  "nhl": "no games Dec 23-25; resumes Dec 26"
+ },
+ "next_step": "No Dec 23 slip. Probe Dabble again before the next slate (Dec 26; no NBA/NHL games Dec 24-25). If unblocked, build the held slip on the fresh feed."
+}

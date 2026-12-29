@@ -1,0 +1,3 @@
+Dec 10 12:50 PM PT payout-constrained candidate (held for Grok Bot review; not delivered). Ran in /tmp/dab1300/x/y (builder copy of ../2026-12-10_dabble_1240 pipeline) so repo caches were not overwritten.
+Order: fetch_dabble/fetch_espn/fetch_nhl_last/parse/build (unchanged, from 2026-12-10_dabble) -> select_new.py (elig_all.json.gz, all eligible sides) -> cand.py/cand2.py (MILP: maximize log joint p, constraint all-hit est >= 1.0x, floor p_est >= 0.62, no NBA threes More 0.5) -> pick.py (fetch-2 confirmation, y2/) -> bk.py (backups) -> write_cand.py.
+provenance_check_1250.json = leg_provenance_check.py --candidates <slip> --out /tmp/... (shared research/leg_provenance file NOT overwritten).

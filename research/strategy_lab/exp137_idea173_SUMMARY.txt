@@ -1,0 +1,54 @@
+Exp 137 — IDEA-173 honest EV for AAa / BBa with Exp 43 .90+ band offsets
+PAPER, read-only, exploratory. In-sample arithmetic. Legs independent.
+No RFQ, no builder/placer change. Generated 2026-12-02T18:29:14-08:00 PT.
+
+OFFSETS (Exp 43 fee_adj_pts, pooled NBA+NHL, bands [0.90,0.93) / [0.93,0.96) / [0.96,0.99]):
+  -1.32 / -1.94 / -2.07 pts. Window 2026-11-06..2026-11-30, n_days=24, n_games=353.
+  INCLUDES barred Nov 28-29 (shown here because they went into the offset, not because we used them to tune).
+  Exp 43 leagues: NBA, NHL only. CBB .90+ legs = UNMAPPED. Primary EV = NBA-only offsets.
+  'CBB also' applies the same pooled offsets to CBB and is labelled BORROWED, not primary.
+  NBA-specific bands (NOT used): -1.50 / -2.02 / -2.60 pts.
+  EV formula for placed tickets: quote-time ask product x payout_if_win / est_allin.
+
+=== AAa  (2026-12-02T16:39:59-08:00, pool_built 2026-12-02T16:37:54-08:00, snap 2026-12-02_T1545.json) ===
+  50 legs (30 NBA / 20 CBB), 47 at .90+ (28 NBA mapped, 19 CBB UNMAPPED).
+  payout_if_win=38.12  est_allin=1.0587  posted_mult=42.42  filled_allin_mult=36.01  filled_pct_of_posted=0.9067
+  ASK EV at fill:     0.848848   (Ideas Bot 0.8488; MATCH to 4 d.p.)
+  NBA-only offset EV: 0.490934   (Ideas Bot 0.4909; MATCH to 4 d.p.)  [PRIMARY]
+  CBB-also (BORROWED):0.347112   (Ideas Bot 0.3471; MATCH to 4 d.p.)
+  If paid posted all-in (fee 0.07 a (1-a)): ask 0.9984  NBA-only 0.5774  CBB-also 0.4083
+  statuses NBA-only: {'UNMAPPED_CBB': 19, 'mapped_nba': 28, 'no_band': 3}
+  FEWEST-LEG REBUILD (build3 uniqueness rules, same 16:37 pool, quote-only, target posted 42.42):
+    19 legs (sports {'nhl': 7, 'nba': 9, 'cbb': 3}), posted 48.89, .90+ 0 (NBA 0, CBB 0, NHL 0)
+    If paid rebuild posted all-in: ask 0.9986  NBA-only 0.9986  CBB-also 0.9986
+    Haircut-matched sensitivity (x placed fill/posted-allin 0.8502): NBA-only 0.8490  CBB-also 0.8490
+    vs placed NBA-only at posted all-in 0.5774: REBUILD HIGHER
+  Unconstrained unique-ticker sensitivity: 19 legs, posted 48.89, NBA-only posted-allin 0.9986
+
+=== BBa  (2026-12-02T16:40:17-08:00, pool_built 2026-12-02T16:37:54-08:00, snap 2026-12-02_T1545.json) ===
+  60 legs (38 NBA / 22 CBB), 34 at .90+ (17 NBA mapped, 17 CBB UNMAPPED).
+  payout_if_win=460.86  est_allin=1.0355  posted_mult=766.95  filled_allin_mult=445.06  filled_pct_of_posted=0.6209
+  ASK EV at fill:     0.580299   (Ideas Bot 0.5803; MATCH to 4 d.p.)
+  NBA-only offset EV: 0.443581   (Ideas Bot 0.4436; MATCH to 4 d.p.)  [PRIMARY]
+  CBB-also (BORROWED):0.324849   (Ideas Bot 0.3248; MATCH to 4 d.p.)
+  If paid posted all-in (fee 0.07 a (1-a)): ask 0.9999  NBA-only 0.7643  CBB-also 0.5597
+  statuses NBA-only: {'UNMAPPED_CBB': 17, 'mapped_nba': 17, 'no_band': 26}
+  FEWEST-LEG REBUILD (build3 uniqueness rules, same 16:37 pool, quote-only, target posted 766.95):
+    39 legs (sports {'nhl': 11, 'nba': 23, 'cbb': 5}), posted 812.49, .90+ 0 (NBA 0, CBB 0, NHL 0)
+    If paid rebuild posted all-in: ask 0.9999  NBA-only 0.9999  CBB-also 0.9999
+    Haircut-matched sensitivity (x placed fill/posted-allin 0.5804): NBA-only 0.5803  CBB-also 0.5803
+    vs placed NBA-only at posted all-in 0.7643: REBUILD HIGHER
+  Unconstrained unique-ticker sensitivity: 39 legs, posted 812.49, NBA-only posted-allin 0.9999
+
+POOL NOTES
+  NBA/NHL legs recovered exactly from git f7946b5c8d6 pool.json (built 2026-12-02T16:37:54-08:00, snap 2026-12-02_T1545.json).
+  Builder-eligible after filters: 100 ({'nba': 80, 'nhl': 20}).
+  CBB pool is PARTIAL (42 unique tickers from AAa ∪ BBa). The 17:17 PT cbbpool.json refresh is not used.
+
+IDEA-66 / Exp 48 CBB band table exists (GAME/SPREAD/TOTAL) but is NOT applied. GAME .90+ CIs often include 0; SPREAD/TOTAL haircuts are larger than Exp 43's. Footnote only.
+
+CAVEAT on rebuild EV: the 19- and 39-leg rebuilds have zero .90+ legs, so Exp 43 offsets do not apply and posted-allin offset EV equals ask EV (~1.00 before any unmodelled lower-band haircut). Bands below 0.90 were not graded in this experiment (the idea's own counterargument). Haircut-matched figures only scale by the placed ticket's fill quality; a shorter ticket's actual quote is unknown (no RFQ was sent).
+
+VERDICT: VERIFIED: Ideas Bot arithmetic matches independently to 4 d.p. for both tickets. CBB .90+ legs flagged UNMAPPED; primary offset EV is NBA-only. Fewest-leg constrained rebuild from the recovered 16:37 PT pool: AAa 50 -> 19 legs, BBa 60 -> 39 legs; rebuild offset EV (NBA-only, paid posted all-in) beats AAa and beats BBa.
+CONFIDENCE: printed cost HIGH; fewest-leg rebuild MODERATE at posted-allin under independence; CBB pool is PARTIAL; no RFQ so fill quality of a shorter ticket is unknown; Exp 43 window includes barred Nov 28-29; in-sample arithmetic only.
+IDEA-56: this is not a holdout grade. Two Dec 2 receipts. A/E later, after 14+ nights.

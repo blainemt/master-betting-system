@@ -1,0 +1,7 @@
+# Round 273 — newly settled NBA game-line grades
+
+The strongest counterargument is that these games and rules have already been exposed to research. Correlated sides from the same game and a recorded ask do not establish a tradable edge or a fill.
+
+Use CURRENT 6 and the unchanged round 192/271 exact ticker/side join, eligibility, November 27 split, buckets and game/date cluster bootstrap. After this protocol is committed, snapshot the grade and forecast files and score only newly eligible sides absent from the round 271 cohort. Preserve and compare all previously scored rows; stop on changes rather than silently revise. Label all comparisons exposed, not held-out. The earlier slice must have at least 30 games before fitting the fixed shrinkage candidate; otherwise do not fit it. Recompute later-slice Brier, log loss, 70–90% and 95%+ reliability with game/date cluster intervals. Retain exact snapshot hashes and verify counts and arithmetic independently. No promotion from this diagnostic.
+
+The Backup Bot log reports its Buckwild offload completed at 6:35 PM Pacific December 1. If there are no new eligible grades, do not rescore the same cohort. The November 29 holdout is blocked under the later queue instruction; do not reopen outcomes. The December 1 reliability refresh exists. Do not repeat the clock-paper check until new synchronized timed asks exist, and do not use November 29 live-ticket settlements to fit or choose a rule. Paper only: no bets, RFQs, orders, spending, Firecrawl, live-database writes or production changes.

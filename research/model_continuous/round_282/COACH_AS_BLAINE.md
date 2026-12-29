@@ -1,0 +1,3 @@
+# New lead: hurry-up tendency × defensive substitution delay
+
+A team's prior no-huddle use inside two minutes may interact with an opponent's prior defensive substitution response to affect late-half points and team-total tails beyond additive effects. Either sign is possible and the market may already price it. Authenticate earlier snap timing, no-huddle labels, substitutions, coach continuity and prequote availability; fit both main effects and their interaction on earlier games. Score a separately frozen later team-total cohort against timed, sized exact-side Kalshi asks after fees, clustering by game and date. No evidence about this claim is supplied by round 282 and no cohort is enrolled.

@@ -1,0 +1,3812 @@
+{
+ "exp": "Exp 23",
+ "ideas": [
+  "IDEA-2026-11-29-46",
+  "IDEA-2026-11-29-47"
+ ],
+ "paper_only": true,
+ "rules": "Strategy Lab Exp 23 (IDEA-2026-11-29-46 loss autopsy + IDEA-2026-11-29-47 per-leg maker cut). PAPER / RESEARCH ONLY.\nNO network. Read-only on data/real_kalshi_combos.jsonl, data/real_bets/*, research/strategy_lab/real_legs_graded.json,\npaper-trial leg_grades (days/*/leg_grades*.json.gz), research/bankroll_scaling/safe_leg_requote_log.jsonl (not appended),\nresearch/strategy_lab/c1_rfq_quotes.json, research/live_snipe/nov15_oneoff/placed.json. Family tags reuse the FROZEN Exp 20 rule by\nexecuting the definitions block of exp20_idea43_family.py (everything above its '# ---------------- fills' marker); not retuned.\n\nA. LOSS AUTOPSY. Scope = every ref_id with a combos row event=='settlement' and won is False (cash-out 'close' rows excluded);\n   last settlement row per ref_id. Per-leg grade sources, in priority order:\n   G1 real_legs_graded.json (ticker, side) hit 0/1 (hit None = not graded there); G2 paper-trial leg_grades (ticker, side) win/loss/void;\n   G3 legs-file 'result' when status=='finalized'; G4 settlement-note NAMED legs (Nov 29 notes; each name asserted to appear in the note).\n   Note-only COUNTS (\"N more legs hit and M more missed\") give unnamed hits/misses; ticket totals = max(per-leg, note) per outcome.\n   pending = n_legs - hit - miss - void. Pending is never counted as hit or miss; bounds: all-pending-hit vs all-pending-miss.\n   Expected misses: E = sum(1-ask) over ALL legs; P0 = prod(ask); E|loss = E/(1-P0) (independence; exact conditional mean given >=1 miss).\n   Ask priority: fill-time field on every leg (entry_ask > live_ask > ask > yes_ask > ask_drafted, as Exp 19b) else 'weaker' per-leg\n   tag-ask (adds ask_now / market_ask) else real_legs_graded 'ask' (weakest). The label is recorded per ticket.\nB. PER-LEG CUT = 1 - (allin/posted)^(1/n). Fills: placed combos rows with posted_mult and an all-in (max_payout/stake or filled_allin_mult).\n   Quotes (separate): safe_leg_requote_log items with posted_mult and allin_mult (quote-time estimate) + combos other_rfqs (live session).\n   live flag = Exp 20 in-game classification, row in_game/in_game_legs, any leg ingame_check, or legs stat_state not 'pregame'.\n   OLS y = ln(allin/posted) ~ 1 + n_legs + live + n_games + family dummies (base = NO_props_ladders); classical and HC1 SEs.",
+ "A_scope": {
+  "settled_losing_refs": 59,
+  "with_legs": 53,
+  "without_legs": [
+   "kalshi_p5_early_20261125_50",
+   "blaine_nfl_ml_13leg_20261124",
+   "blaine_nfl_spread_13leg_20261124",
+   "kalshi_p5_early_20261125_20",
+   "kalshi_p5_mnf_20261123_20",
+   "kalshi_p5_early_20261125_15"
+  ],
+  "complete": 25,
+  "incomplete": 28
+ },
+ "A_tickets": [
+  {
+   "id": "kalshi_nov25_T1_20261125",
+   "settle_row": 55,
+   "settled_time": "2026-11-26T02:56:59Z",
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 29,
+   "hit": 25,
+   "miss": 4,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 25,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 29
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 29,
+   "sum_1_minus_ask": 4.37,
+   "p_all_hit_indep": 0.00857814541783325,
+   "exp_miss_given_loss": 4.4078,
+   "median_ask": 0.84,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.069,
+   "n_games": 15,
+   "sports": {
+    "NFL": 2,
+    "NHL": 27
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov25_T2_20261125",
+   "settle_row": 56,
+   "settled_time": "2026-11-26T02:56:59Z",
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 30,
+   "hit": 26,
+   "miss": 4,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 26,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 30
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 30,
+   "sum_1_minus_ask": 4.56,
+   "p_all_hit_indep": 0.006954146523957089,
+   "exp_miss_given_loss": 4.5919,
+   "median_ask": 0.84,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.067,
+   "n_games": 15,
+   "sports": {
+    "NFL": 2,
+    "NHL": 28
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov25_T3_20261125",
+   "settle_row": 57,
+   "settled_time": "2026-11-26T02:56:59Z",
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 30,
+   "hit": 26,
+   "miss": 4,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 26,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 30
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 30,
+   "sum_1_minus_ask": 4.57,
+   "p_all_hit_indep": 0.006874213805290916,
+   "exp_miss_given_loss": 4.6016,
+   "median_ask": 0.84,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.067,
+   "n_games": 15,
+   "sports": {
+    "NFL": 2,
+    "NHL": 28
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov25_T4_20261125",
+   "settle_row": 58,
+   "settled_time": "2026-11-26T02:56:59Z",
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 39,
+   "hit": 34,
+   "miss": 5,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 34,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 39
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 39,
+   "sum_1_minus_ask": 5.74,
+   "p_all_hit_indep": 0.00195848007231961,
+   "exp_miss_given_loss": 5.7513,
+   "median_ask": 0.85,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.077,
+   "n_games": 15,
+   "sports": {
+    "NFL": 3,
+    "NHL": 36
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_p5_early_20261125_50",
+   "settle_row": 60,
+   "settled_time": null,
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "blaine_nfl_ml_13leg_20261124",
+   "settle_row": 61,
+   "settled_time": null,
+   "night": "",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "blaine_nfl_spread_13leg_20261124",
+   "settle_row": 62,
+   "settled_time": null,
+   "night": "",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "kalshi_nov26_T1_20261126",
+   "settle_row": 63,
+   "settled_time": null,
+   "night": "2026-11-26",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 4,
+   "hit": 1,
+   "miss": 3,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 1,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 4
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 4,
+   "sum_1_minus_ask": 0.94,
+   "p_all_hit_indep": 0.3400704,
+   "exp_miss_given_loss": 1.4244,
+   "median_ask": 0.76,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 1.0,
+   "n_games": 1,
+   "sports": {
+    "NFL": 4
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_p5_early_20261125_20",
+   "settle_row": 64,
+   "settled_time": null,
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "kalshi_nov27_T250_20261127",
+   "settle_row": 80,
+   "settled_time": "2026-11-27T22:59:51.462723Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "23/29 resolved (1 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 30,
+   "hit": 23,
+   "miss": 6,
+   "pending": 0,
+   "void": 1,
+   "hit_perleg": 23,
+   "miss_perleg": 6,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 29,
+    "G2": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 5,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 30,
+   "sum_1_minus_ask": 5.62,
+   "p_all_hit_indep": 0.0019170674628060866,
+   "exp_miss_given_loss": 5.6308,
+   "median_ask": 0.805,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.1,
+   "n_games": 13,
+   "sports": {
+    "NFL": 3,
+    "NBA": 1,
+    "NHL": 26
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov27_T100_20261127",
+   "settle_row": 81,
+   "settled_time": "2026-11-27T23:56:05.901482Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "18/23 resolved (1 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 24,
+   "hit": 18,
+   "miss": 5,
+   "pending": 0,
+   "void": 1,
+   "hit_perleg": 18,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 23,
+    "G2": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 24,
+   "sum_1_minus_ask": 4.22,
+   "p_all_hit_indep": 0.009333645211962508,
+   "exp_miss_given_loss": 4.2598,
+   "median_ask": 0.83,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.083,
+   "n_games": 12,
+   "sports": {
+    "NFL": 2,
+    "NHL": 22
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov27_T400_20261127",
+   "settle_row": 82,
+   "settled_time": "2026-11-27T22:55:20.84565Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "58/67 resolved (1 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 68,
+   "hit": 58,
+   "miss": 9,
+   "pending": 0,
+   "void": 1,
+   "hit_perleg": 58,
+   "miss_perleg": 9,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 67,
+    "G2": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 8,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 68,
+   "sum_1_minus_ask": 10.43,
+   "p_all_hit_indep": 1.0976167902193808e-05,
+   "exp_miss_given_loss": 10.4301,
+   "median_ask": 0.855,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.088,
+   "n_games": 14,
+   "sports": {
+    "NFL": 4,
+    "NBA": 2,
+    "NHL": 62
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov27_T800_20261127",
+   "settle_row": 83,
+   "settled_time": "2026-11-27T22:55:20.846735Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "83/94 resolved (2 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 96,
+   "hit": 83,
+   "miss": 11,
+   "pending": 0,
+   "void": 2,
+   "hit_perleg": 83,
+   "miss_perleg": 11,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 94,
+    "G2": 2
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 10,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 96,
+   "sum_1_minus_ask": 13.45,
+   "p_all_hit_indep": 4.3185468292839643e-07,
+   "exp_miss_given_loss": 13.45,
+   "median_ask": 0.87,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.104,
+   "n_games": 17,
+   "sports": {
+    "NFL": 4,
+    "NBA": 5,
+    "NHL": 87
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov27_NBA2DPROT_10leg_20261127",
+   "settle_row": 84,
+   "settled_time": "2026-11-28T03:47:25.898115Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "5/10 resolved (0 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 10,
+   "hit": 5,
+   "miss": 5,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 5,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 10
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 10,
+   "sum_1_minus_ask": 3.64,
+   "p_all_hit_indep": 0.004552127024193745,
+   "exp_miss_given_loss": 3.6566,
+   "median_ask": 0.51,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 0.3,
+   "n_games": 5,
+   "sports": {
+    "NBA": 10
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov27_NBAPRA_highalt_20261127",
+   "settle_row": 85,
+   "settled_time": "2026-11-28T02:19:40.846584Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "58/68 resolved (0 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 68,
+   "hit": 58,
+   "miss": 10,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 58,
+   "miss_perleg": 10,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 68
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 9,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 68,
+   "sum_1_minus_ask": 11.15,
+   "p_all_hit_indep": 4.477477986506393e-06,
+   "exp_miss_given_loss": 11.15,
+   "median_ask": 0.85,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.132,
+   "n_games": 11,
+   "sports": {
+    "NBA": 68
+   },
+   "complete": true
+  },
+  {
+   "id": "blaine_nov27_nba_ml_spread_13leg_20261127",
+   "settle_row": 86,
+   "settled_time": "2026-11-28T02:52:26.606363Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "9/13 resolved (0 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 13,
+   "hit": 9,
+   "miss": 4,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 9,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 13
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.077,
+   "n_games": 13,
+   "sports": {
+    "NBA": 10,
+    "NCAAF": 3
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov22_T1_20261122",
+   "settle_row": 101,
+   "settled_time": "2026-11-22T21:12:34.654888Z",
+   "night": "2026-11-21",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 21,
+   "hit": 20,
+   "miss": 1,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 20,
+   "miss_perleg": 1,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 21
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 0,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 21,
+   "sum_1_minus_ask": 1.39,
+   "p_all_hit_indep": 0.2324121034882407,
+   "exp_miss_given_loss": 1.8109,
+   "median_ask": 0.95,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.19,
+   "n_games": 10,
+   "sports": {
+    "NFL": 21
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov22_T4_20261122",
+   "settle_row": 104,
+   "settled_time": "2026-11-22T22:57:59.26181Z",
+   "night": "2026-11-22",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 68,
+   "hit": 60,
+   "miss": 8,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 60,
+   "miss_perleg": 8,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 68
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 7,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 68,
+   "sum_1_minus_ask": 7.11,
+   "p_all_hit_indep": 0.00047676473777331815,
+   "exp_miss_given_loss": 7.1134,
+   "median_ask": 0.91,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.147,
+   "n_games": 14,
+   "sports": {
+    "NBA": 43,
+    "NFL": 20,
+    "NHL": 5
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov22_T5_20261122",
+   "settle_row": 105,
+   "settled_time": "2026-11-22T22:57:59.262439Z",
+   "night": "2026-11-22",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 76,
+   "hit": 66,
+   "miss": 10,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 66,
+   "miss_perleg": 10,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 76
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 9,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 76,
+   "sum_1_minus_ask": 7.26,
+   "p_all_hit_indep": 0.00042134542191317676,
+   "exp_miss_given_loss": 7.2631,
+   "median_ask": 0.92,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.197,
+   "n_games": 14,
+   "sports": {
+    "NBA": 51,
+    "NFL": 20,
+    "NHL": 5
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov22_T6_20261122",
+   "settle_row": 106,
+   "settled_time": "2026-11-22T22:57:59.26461Z",
+   "night": "2026-11-22",
+   "leg_hits_field": null,
+   "legs_src": "legs_file",
+   "n_legs": 69,
+   "hit": 60,
+   "miss": 9,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 60,
+   "miss_perleg": 9,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 69
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 8,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 69,
+   "sum_1_minus_ask": 7.91,
+   "p_all_hit_indep": 0.0001845684793143597,
+   "exp_miss_given_loss": 7.9115,
+   "median_ask": 0.9,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.159,
+   "n_games": 14,
+   "sports": {
+    "NBA": 44,
+    "NFL": 20,
+    "NHL": 5
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_p5_mnf_20261123_20",
+   "settle_row": 108,
+   "settled_time": "2026-11-24T04:28:09.098301Z",
+   "night": "2026-11-23",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "kalshi_p5_early_20261125_15",
+   "settle_row": 110,
+   "settled_time": "2026-11-26T04:42:09.125233Z",
+   "night": "2026-11-25",
+   "leg_hits_field": null,
+   "legs_src": null,
+   "n_legs": null,
+   "status": "no leg list on disk",
+   "family": "unknown_no_legs"
+  },
+  {
+   "id": "kalshi_nov28_NHL_pts_NO_42leg_C3_20261128",
+   "settle_row": 125,
+   "settled_time": "2026-11-29T00:00:35.857561Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "3/4 resolved (38 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Jack Eichel 3+ points",
+   "n_legs": 42,
+   "hit": 37,
+   "miss": 4,
+   "pending": 0,
+   "void": 1,
+   "hit_perleg": 37,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 41,
+    "G2": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 42,
+   "sum_1_minus_ask": 6.16,
+   "p_all_hit_indep": 0.0011775473049825719,
+   "exp_miss_given_loss": 6.1673,
+   "median_ask": 0.87,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.095,
+   "n_games": 13,
+   "sports": {
+    "NHL": 42
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov28_big_36leg_BIG250_20261128",
+   "settle_row": 126,
+   "settled_time": "2026-11-29T00:00:40.901518Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "0/1 resolved (35 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Mitch Marner 2+ points",
+   "n_legs": 36,
+   "hit": 16,
+   "miss": 2,
+   "pending": 18,
+   "void": 0,
+   "hit_perleg": 16,
+   "miss_perleg": 2,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 18
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 1,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 36,
+   "sum_1_minus_ask": 6.03,
+   "p_all_hit_indep": 0.00113393645385795,
+   "exp_miss_given_loss": 6.0368,
+   "median_ask": 0.845,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.056,
+   "n_games": 23,
+   "sports": {
+    "NFL": 18,
+    "NHL": 17,
+    "NBA": 1
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_big_34leg_BIG500_20261128",
+   "settle_row": 127,
+   "settled_time": "2026-11-29T00:00:40.901728Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "0/1 resolved (33 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Mitch Marner 2+ points",
+   "n_legs": 34,
+   "hit": 15,
+   "miss": 2,
+   "pending": 17,
+   "void": 0,
+   "hit_perleg": 15,
+   "miss_perleg": 2,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 17
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 1,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 34,
+   "sum_1_minus_ask": 6.64,
+   "p_all_hit_indep": 0.0005086485803574658,
+   "exp_miss_given_loss": 6.6434,
+   "median_ask": 0.775,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.059,
+   "n_games": 23,
+   "sports": {
+    "NFL": 17,
+    "NHL": 16,
+    "NBA": 1
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_big_35leg_BIG750_20261128",
+   "settle_row": 128,
+   "settled_time": "2026-11-29T00:00:40.901903Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "0/1 resolved (34 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Mitch Marner 2+ points",
+   "n_legs": 35,
+   "hit": 15,
+   "miss": 3,
+   "pending": 17,
+   "void": 0,
+   "hit_perleg": 15,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 18
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 35,
+   "sum_1_minus_ask": 6.97,
+   "p_all_hit_indep": 0.0003369118231047463,
+   "exp_miss_given_loss": 6.9723,
+   "median_ask": 0.76,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.057,
+   "n_games": 23,
+   "sports": {
+    "NFL": 17,
+    "NHL": 17,
+    "NBA": 1
+   },
+   "complete": false
+  },
+  {
+   "id": "blaine_nov28_cfb_15leg_20261128",
+   "settle_row": 129,
+   "settled_time": "2026-11-29T00:13:01.570138Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "5/6 resolved (9 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "SMU ML",
+   "n_legs": 15,
+   "hit": 10,
+   "miss": 5,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 10,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 15
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.067,
+   "n_games": 15,
+   "sports": {
+    "NCAAF": 15
+   },
+   "complete": true
+  },
+  {
+   "id": "blaine_nov26_cfb_23leg_AVY7GW3C5",
+   "settle_row": 130,
+   "settled_time": "2026-11-29T00:12:36.080881Z",
+   "night": "2026-11-26",
+   "leg_hits_field": "15/16 resolved (7 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "SMU ML",
+   "n_legs": 23,
+   "hit": 20,
+   "miss": 3,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 20,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 23
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.043,
+   "n_games": 23,
+   "sports": {
+    "NCAAF": 23
+   },
+   "complete": true
+  },
+  {
+   "id": "blaine_nov26_cfb_19leg_DAZW37GH3",
+   "settle_row": 131,
+   "settled_time": "2026-11-29T00:12:36.081146Z",
+   "night": "2026-11-26",
+   "leg_hits_field": "11/12 resolved (7 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "SMU ML",
+   "n_legs": 19,
+   "hit": 16,
+   "miss": 3,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 16,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 19
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.053,
+   "n_games": 19,
+   "sports": {
+    "NCAAF": 19
+   },
+   "complete": true
+  },
+  {
+   "id": "blaine_nov28_cfb_25leg_20261128",
+   "settle_row": 132,
+   "settled_time": "2026-11-29T00:12:56.403335Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "11/12 resolved (13 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "SMU ML",
+   "n_legs": 25,
+   "hit": 18,
+   "miss": 5,
+   "pending": 2,
+   "void": 0,
+   "hit_perleg": 18,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 23
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.04,
+   "n_games": 25,
+   "sports": {
+    "NCAAF": 25
+   },
+   "complete": false
+  },
+  {
+   "id": "blaine_nov28_cfb_29leg_20261128",
+   "settle_row": 133,
+   "settled_time": "2026-11-29T00:12:56.411253Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "15/16 resolved (13 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "SMU ML",
+   "n_legs": 29,
+   "hit": 22,
+   "miss": 5,
+   "pending": 2,
+   "void": 0,
+   "hit_perleg": 22,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 27
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.034,
+   "n_games": 29,
+   "sports": {
+    "NCAAF": 29
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_altgames800_52leg_20261128",
+   "settle_row": 134,
+   "settled_time": "2026-11-29T00:26:16.497462Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "1/3 resolved (49 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Orlando wins by over 15.5 points",
+   "n_legs": 52,
+   "hit": 31,
+   "miss": 4,
+   "pending": 17,
+   "void": 0,
+   "hit_perleg": 31,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 35
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 52,
+   "sum_1_minus_ask": 7.42,
+   "p_all_hit_indep": 0.00029042953168244393,
+   "exp_miss_given_loss": 7.4222,
+   "median_ask": 0.87,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.058,
+   "n_games": 25,
+   "sports": {
+    "NHL": 23,
+    "NBA": 12,
+    "NFL": 17
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_sameday750_35leg_20261128",
+   "settle_row": 135,
+   "settled_time": "2026-11-29T00:26:16.634908Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "2/4 resolved (31 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Orlando wins by over 15.5 points",
+   "n_legs": 35,
+   "hit": 28,
+   "miss": 7,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 28,
+   "miss_perleg": 7,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 35
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 6,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 35,
+   "sum_1_minus_ask": 7.03,
+   "p_all_hit_indep": 0.0003728210801294982,
+   "exp_miss_given_loss": 7.0326,
+   "median_ask": 0.79,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.057,
+   "n_games": 18,
+   "sports": {
+    "NBA": 9,
+    "NHL": 26
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov28_GLonly60_63leg_20261128",
+   "settle_row": 136,
+   "settled_time": "2026-11-29T00:26:16.658829Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "4/6 resolved (57 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Orlando wins by over 15.5 points",
+   "n_legs": 63,
+   "hit": 54,
+   "miss": 5,
+   "pending": 4,
+   "void": 0,
+   "hit_perleg": 54,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 59
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 63,
+   "sum_1_minus_ask": 7.54,
+   "p_all_hit_indep": 0.00029428848938685827,
+   "exp_miss_given_loss": 7.5422,
+   "median_ask": 0.89,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.048,
+   "n_games": 40,
+   "sports": {
+    "NBA": 12,
+    "NHL": 6,
+    "NCAAF": 32,
+    "NCAAMB": 13
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_sameday800_GL16leg_20261128",
+   "settle_row": 137,
+   "settled_time": "2026-11-29T00:26:51.596501Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "0/2 resolved (14 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Orlando wins by over 15.5 points",
+   "n_legs": 16,
+   "hit": 13,
+   "miss": 3,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 13,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 16
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 16,
+   "sum_1_minus_ask": 2.93,
+   "p_all_hit_indep": 0.03818935777187671,
+   "exp_miss_given_loss": 3.0463,
+   "median_ask": 0.815,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.125,
+   "n_games": 11,
+   "sports": {
+    "NBA": 10,
+    "NHL": 6
+   },
+   "complete": true
+  },
+  {
+   "id": "blaine_nov27_nba_nhl_nfl_ml_19leg_20261127",
+   "settle_row": 138,
+   "settled_time": "2026-11-29T01:40:35.865829Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "1/2 resolved (17 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Charlotte wins",
+   "n_legs": 19,
+   "hit": 5,
+   "miss": 2,
+   "pending": 12,
+   "void": 0,
+   "hit_perleg": 5,
+   "miss_perleg": 2,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 7
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 1,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.053,
+   "n_games": 19,
+   "sports": {
+    "NBA": 3,
+    "NFL": 6,
+    "NHL": 10
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_GL_19leg_CXV4QOBL2_20261128",
+   "settle_row": 140,
+   "settled_time": "2026-11-29T02:01:50.846297Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "2/4 resolved (15 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Saint Mary's wins",
+   "n_legs": 19,
+   "hit": 12,
+   "miss": 6,
+   "pending": 1,
+   "void": 0,
+   "hit_perleg": 12,
+   "miss_perleg": 6,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 18
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 5,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.053,
+   "n_games": 19,
+   "sports": {
+    "NBA": 1,
+    "NCAAF": 8,
+    "NCAAMB": 1,
+    "other": 4,
+    "NHL": 5
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_NHL_pts_NO_32leg_E_20261128",
+   "settle_row": 141,
+   "settled_time": "2026-11-29T02:54:00.846025Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "20/21 resolved (10 unresolved at settle; 1 scalar/cancelled)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Darren Raddysh 2+ points",
+   "n_legs": 32,
+   "hit": 28,
+   "miss": 3,
+   "pending": 0,
+   "void": 1,
+   "hit_perleg": 28,
+   "miss_perleg": 3,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 31,
+    "G2": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 2,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 32,
+   "sum_1_minus_ask": 5.09,
+   "p_all_hit_indep": 0.003775412820875238,
+   "exp_miss_given_loss": 5.1093,
+   "median_ask": 0.84,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.094,
+   "n_games": 13,
+   "sports": {
+    "NHL": 32
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov28_safe47_20261128",
+   "settle_row": 142,
+   "settled_time": "2026-11-29T02:54:10.844955Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "11/12 resolved (35 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Hendrix Lapierre 2+ points",
+   "n_legs": 47,
+   "hit": 25,
+   "miss": 2,
+   "pending": 20,
+   "void": 0,
+   "hit_perleg": 25,
+   "miss_perleg": 2,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 27
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 1,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 47,
+   "sum_1_minus_ask": 4.52,
+   "p_all_hit_indep": 0.008444229940614148,
+   "exp_miss_given_loss": 4.5585,
+   "median_ask": 0.9,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.043,
+   "n_games": 24,
+   "sports": {
+    "NHL": 22,
+    "NBA": 5,
+    "NFL": 20
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_52leg_UCDHPLBAM_20261128",
+   "settle_row": 143,
+   "settled_time": "2026-11-29T02:54:10.845021Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "11/12 resolved (40 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Hendrix Lapierre 2+ points",
+   "n_legs": 52,
+   "hit": 27,
+   "miss": 5,
+   "pending": 20,
+   "void": 0,
+   "hit_perleg": 27,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 32
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:missing+real_legs_graded ask",
+   "n_ask": 47,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": 0.9,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.038,
+   "n_games": 29,
+   "sports": {
+    "NBA": 5,
+    "NCAAF": 5,
+    "NFL": 20,
+    "NHL": 22
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_spreads_13leg_20261128",
+   "settle_row": 144,
+   "settled_time": "2026-11-29T03:14:40.959466Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "0/1 resolved (12 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Washington St. wins by over 3.5 points",
+   "n_legs": 13,
+   "hit": 4,
+   "miss": 7,
+   "pending": 2,
+   "void": 0,
+   "hit_perleg": 4,
+   "miss_perleg": 7,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 11
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 6,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.077,
+   "n_games": 13,
+   "sports": {
+    "NBA": 3,
+    "NCAAF": 10
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_GL_12leg_BEUWDVQWW_20261128",
+   "settle_row": 145,
+   "settled_time": "2026-11-29T03:22:46.397766Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "2/3 resolved (9 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Oklahoma City wins",
+   "n_legs": 12,
+   "hit": 7,
+   "miss": 5,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 7,
+   "miss_perleg": 5,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 12
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 4,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.083,
+   "n_games": 12,
+   "sports": {
+    "NBA": 2,
+    "NCAAF": 6,
+    "NHL": 4
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov28_NHL_pts_NO_33leg_A_20261128",
+   "settle_row": 146,
+   "settled_time": "2026-11-29T04:07:06.110941Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "26/27 resolved (6 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Logan Cooley 2+ points",
+   "n_legs": 33,
+   "hit": 31,
+   "miss": 2,
+   "pending": 0,
+   "void": 0,
+   "hit_perleg": 31,
+   "miss_perleg": 2,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 33
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 1,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 33,
+   "sum_1_minus_ask": 4.73,
+   "p_all_hit_indep": 0.005800444849260254,
+   "exp_miss_given_loss": 4.7576,
+   "median_ask": 0.87,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.091,
+   "n_games": 13,
+   "sports": {
+    "NHL": 33
+   },
+   "complete": true
+  },
+  {
+   "id": "kalshi_nov28_52leg_PYTEL2FZM_20261128",
+   "settle_row": 147,
+   "settled_time": "2026-11-29T04:07:11.41479Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "21/22 resolved (30 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Pittsburgh wins",
+   "n_legs": 52,
+   "hit": 27,
+   "miss": 4,
+   "pending": 21,
+   "void": 0,
+   "hit_perleg": 27,
+   "miss_perleg": 4,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 31
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 3,
+   "ask_src": "weaker:missing+real_legs_graded ask",
+   "n_ask": 47,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": 0.88,
+   "family": "mixed_other",
+   "fam_reason": "no class/side >=0.8",
+   "same_game_share": 0.038,
+   "n_games": 30,
+   "sports": {
+    "NBA": 5,
+    "NCAAF": 5,
+    "NFL": 20,
+    "NHL": 22
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_eve_BIG_47leg_20261128",
+   "settle_row": 148,
+   "settled_time": "2026-11-29T04:56:55.898597Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "21/22 resolved (23 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Brock Nelson 3+ points",
+   "n_legs": 47,
+   "hit": 25,
+   "miss": 1,
+   "pending": 21,
+   "void": 0,
+   "hit_perleg": 25,
+   "miss_perleg": 1,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 26
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 0,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 47,
+   "sum_1_minus_ask": 6.47,
+   "p_all_hit_indep": 0.0008030296394214646,
+   "exp_miss_given_loss": 6.4752,
+   "median_ask": 0.88,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.043,
+   "n_games": 25,
+   "sports": {
+    "NFL": 20,
+    "NHL": 22,
+    "NBA": 5
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_eve_BB_21leg_20261128",
+   "settle_row": 149,
+   "settled_time": "2026-11-29T04:56:55.901587Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "13/14 resolved (6 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Brock Nelson 3+ points",
+   "n_legs": 21,
+   "hit": 16,
+   "miss": 1,
+   "pending": 4,
+   "void": 0,
+   "hit_perleg": 16,
+   "miss_perleg": 1,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 17
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 0,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 21,
+   "sum_1_minus_ask": 1.76,
+   "p_all_hit_indep": 0.15805843296723363,
+   "exp_miss_given_loss": 2.0904,
+   "median_ask": 0.92,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.095,
+   "n_games": 14,
+   "sports": {
+    "NFL": 4,
+    "NHL": 15,
+    "NBA": 2
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov28_NHL_pts_NO_25leg_T2_20261128",
+   "settle_row": 150,
+   "settled_time": "2026-11-29T04:57:20.857367Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "19/20 resolved (2 unresolved at settle)",
+   "legs_src": "legs_file",
+   "first_miss_note": "Artturi Lehkonen 2+ points",
+   "n_legs": 25,
+   "hit": 23,
+   "miss": 1,
+   "pending": 1,
+   "void": 0,
+   "hit_perleg": 23,
+   "miss_perleg": 1,
+   "hit_note": null,
+   "miss_note": null,
+   "grade_sources": {
+    "G1": 24
+   },
+   "named_unmatched": [],
+   "first_official_miss": null,
+   "later_misses": 0,
+   "ask_src": "weaker:tag-ask",
+   "n_ask": 25,
+   "sum_1_minus_ask": 4.45,
+   "p_all_hit_indep": 0.006332173731941213,
+   "exp_miss_given_loss": 4.4784,
+   "median_ask": 0.83,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.08,
+   "n_games": 13,
+   "sports": {
+    "NHL": 25
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T4_34leg_O3EEEF5ED",
+   "settle_row": 166,
+   "settled_time": "2026-11-29T18:16:50.846591Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "0/1 resolved (12 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 34,
+   "hit": 17,
+   "miss": 5,
+   "pending": 12,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 5,
+   "hit_note": 17,
+   "miss_note": 5,
+   "grade_sources": {
+    "G4 note": 5
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLTD-26NOV29ATLMIN-MINMPRICE4-1",
+    "side": "no",
+    "ask": 0.88,
+    "ask_src": "fill-time:live_ask",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 4,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 34,
+   "sum_1_minus_ask": 6.77,
+   "p_all_hit_indep": 0.00043941691149685774,
+   "exp_miss_given_loss": 6.773,
+   "median_ask": 0.82,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.176,
+   "n_games": 10,
+   "sports": {
+    "NFL": 34
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH",
+   "settle_row": 167,
+   "settled_time": "2026-11-29T18:53:10.845433Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "0/1 resolved (15 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 43,
+   "hit": 19,
+   "miss": 9,
+   "pending": 15,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 1,
+   "hit_note": 19,
+   "miss_note": 9,
+   "grade_sources": {
+    "G4 note": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLTD-26NOV29NYGIND-NYGMFIELDS88-1",
+    "side": "no",
+    "ask": 0.83,
+    "ask_src": "fill-time:live_ask",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 8,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 43,
+   "sum_1_minus_ask": 6.88,
+   "p_all_hit_indep": 0.0005528191222369835,
+   "exp_miss_given_loss": 6.8838,
+   "median_ask": 0.84,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.116,
+   "n_games": 10,
+   "sports": {
+    "NFL": 43
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T2_29leg_IUBQ27NXM",
+   "settle_row": 168,
+   "settled_time": "2026-11-29T19:27:40.847973Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "0/1 resolved (11 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 29,
+   "hit": 13,
+   "miss": 5,
+   "pending": 11,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 5,
+   "hit_note": 13,
+   "miss_note": 5,
+   "grade_sources": {
+    "G4 note": 5
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLTD-26NOV29NYJMIA-NYJAMITCHELL15-1",
+    "side": "no",
+    "ask": 0.74,
+    "ask_src": "fill-time:live_ask",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 4,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 29,
+   "sum_1_minus_ask": 6.79,
+   "p_all_hit_indep": 0.00043496514120228776,
+   "exp_miss_given_loss": 6.793,
+   "median_ask": 0.77,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.103,
+   "n_games": 10,
+   "sports": {
+    "NFL": 29
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NFL1000x_T3_37leg_IWPDAUQ2R",
+   "settle_row": 169,
+   "settled_time": "2026-11-29T19:27:40.848045Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "0/1 resolved (15 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 37,
+   "hit": 15,
+   "miss": 7,
+   "pending": 15,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 1,
+   "hit_note": 15,
+   "miss_note": 7,
+   "grade_sources": {
+    "G4 note": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLTD-26NOV29NYJMIA-NYJAMITCHELL15-1",
+    "side": "no",
+    "ask": 0.74,
+    "ask_src": "fill-time:live_ask",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 6,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 37,
+   "sum_1_minus_ask": 6.89,
+   "p_all_hit_indep": 0.0004821893116196674,
+   "exp_miss_given_loss": 6.8933,
+   "median_ask": 0.82,
+   "family": "NO_props_ladders",
+   "fam_reason": "P>=.8,N>=.8",
+   "same_game_share": 0.108,
+   "n_games": 10,
+   "sports": {
+    "NFL": 37
+   },
+   "complete": false
+  },
+  {
+   "id": "blaine_nov27_nfl_anytimeTD_11leg_20261127",
+   "settle_row": 170,
+   "settled_time": "2026-11-29T21:04:21.432384Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "0/1 resolved (4 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 11,
+   "hit": 2,
+   "miss": 5,
+   "pending": 4,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 5,
+   "hit_note": 2,
+   "miss_note": 5,
+   "grade_sources": {
+    "G4 note": 5
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLTD-26NOV29ATLMIN-MINJJEFFERSON18-1",
+    "side": "yes",
+    "ask": null,
+    "ask_src": "weaker:missing",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 4,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "mixed_other",
+   "fam_reason": "YES props but median tag-ask None outside [.35,.90] or unknown",
+   "same_game_share": 0.273,
+   "n_games": 9,
+   "sports": {
+    "NFL": 11
+   },
+   "complete": false
+  },
+  {
+   "id": "blaine_nov27_nfl_recyds_11leg_20261127",
+   "settle_row": 171,
+   "settled_time": "2026-11-29T21:05:51.337284Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "0/1 resolved (5 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 11,
+   "hit": 3,
+   "miss": 3,
+   "pending": 5,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 3,
+   "hit_note": 3,
+   "miss_note": 3,
+   "grade_sources": {
+    "G4 note": 3
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLRECYDS-26NOV29ATLMIN-MINJJEFFERSON18-90",
+    "side": "yes",
+    "ask": null,
+    "ask_src": "weaker:missing",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 2,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "mixed_other",
+   "fam_reason": "YES props but median tag-ask None outside [.35,.90] or unknown",
+   "same_game_share": 0.091,
+   "n_games": 11,
+   "sports": {
+    "NFL": 11
+   },
+   "complete": false
+  },
+  {
+   "id": "blaine_nov27_nfl_altspread_10leg_20261127",
+   "settle_row": 172,
+   "settled_time": "2026-11-29T21:13:31.521839Z",
+   "night": "2026-11-27",
+   "leg_hits_field": "3/4 resolved (5 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 10,
+   "hit": 4,
+   "miss": 1,
+   "pending": 5,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 1,
+   "hit_note": 4,
+   "miss_note": 1,
+   "grade_sources": {
+    "G4 note": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNFLSPREAD-26NOV29NYGIND-NYG7",
+    "side": "yes",
+    "ask": null,
+    "ask_src": "weaker:missing",
+    "modeled": false,
+    "model_p": null,
+    "paper_model_p": null
+   },
+   "later_misses": 0,
+   "ask_src": "weaker:missing",
+   "n_ask": 0,
+   "sum_1_minus_ask": null,
+   "p_all_hit_indep": null,
+   "exp_miss_given_loss": null,
+   "median_ask": null,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.1,
+   "n_games": 10,
+   "sports": {
+    "NFL": 10
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_GL_7leg_HAK3LIMOW_20261128",
+   "settle_row": 173,
+   "settled_time": "2026-11-29T22:19:50.901903Z",
+   "night": "2026-11-28",
+   "leg_hits_field": "2/3 resolved (2 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 7,
+   "hit": 4,
+   "miss": 1,
+   "pending": 2,
+   "void": 0,
+   "hit_perleg": 4,
+   "miss_perleg": 1,
+   "hit_note": 2,
+   "miss_note": 1,
+   "grade_sources": {
+    "G4 note": 5
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNCAAMBTOTAL-26NOV29RICEARST-190",
+    "side": "no",
+    "ask": 0.91,
+    "ask_src": "fill-time:ask",
+    "modeled": true,
+    "model_p": 0.9422,
+    "paper_model_p": null
+   },
+   "later_misses": 0,
+   "ask_src": "fill-time:ask",
+   "n_ask": 7,
+   "sum_1_minus_ask": 0.5,
+   "p_all_hit_indep": 0.59387013425376,
+   "exp_miss_given_loss": 1.2311,
+   "median_ask": 0.91,
+   "family": "game_lines",
+   "fam_reason": "G>=.8",
+   "same_game_share": 0.143,
+   "n_games": 7,
+   "sports": {
+    "NBA": 2,
+    "NCAAMB": 5
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NBA750x_T1_27leg_5AOAI5H44",
+   "settle_row": 174,
+   "settled_time": "2026-11-29T23:18:00.855951Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "5/6 resolved (21 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 27,
+   "hit": 5,
+   "miss": 5,
+   "pending": 17,
+   "void": 0,
+   "hit_perleg": 5,
+   "miss_perleg": 5,
+   "hit_note": 5,
+   "miss_note": 5,
+   "grade_sources": {
+    "G4 note": 10
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNBA3PT-26NOV29MIACLE-CLEJTYSON20-1",
+    "side": "yes",
+    "ask": 0.79,
+    "ask_src": "fill-time:live_ask",
+    "modeled": true,
+    "model_p": 0.711,
+    "paper_model_p": null
+   },
+   "later_misses": 4,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 27,
+   "sum_1_minus_ask": 6.52,
+   "p_all_hit_indep": 0.0005557429416626394,
+   "exp_miss_given_loss": 6.5236,
+   "median_ask": 0.76,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 0.259,
+   "n_games": 4,
+   "sports": {
+    "NBA": 27
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NBA750x_T5_26leg_IL252Q3NP",
+   "settle_row": 175,
+   "settled_time": "2026-11-29T23:18:00.856107Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "4/5 resolved (21 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 26,
+   "hit": 4,
+   "miss": 5,
+   "pending": 17,
+   "void": 0,
+   "hit_perleg": 4,
+   "miss_perleg": 5,
+   "hit_note": 4,
+   "miss_note": 5,
+   "grade_sources": {
+    "G4 note": 9
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNBA3PT-26NOV29MIACLE-CLEJTYSON20-1",
+    "side": "yes",
+    "ask": 0.79,
+    "ask_src": "fill-time:live_ask",
+    "modeled": true,
+    "model_p": 0.711,
+    "paper_model_p": null
+   },
+   "later_misses": 4,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 26,
+   "sum_1_minus_ask": 6.56,
+   "p_all_hit_indep": 0.0005060600427721539,
+   "exp_miss_given_loss": 6.5633,
+   "median_ask": 0.75,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 0.269,
+   "n_games": 4,
+   "sports": {
+    "NBA": 26
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_NBA750x_T2_24leg_Q4EMWO2IV",
+   "settle_row": 176,
+   "settled_time": "2026-11-29T23:30:45.921502Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "5/6 resolved (18 unresolved at settle)",
+   "legs_src": "legs_file",
+   "n_legs": 24,
+   "hit": 5,
+   "miss": 4,
+   "pending": 15,
+   "void": 0,
+   "hit_perleg": 5,
+   "miss_perleg": 4,
+   "hit_note": 5,
+   "miss_note": 4,
+   "grade_sources": {
+    "G4 note": 9
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNBA3PT-26NOV29LALMEM-MEMTJEROME2-2",
+    "side": "yes",
+    "ask": 0.75,
+    "ask_src": "fill-time:live_ask",
+    "modeled": true,
+    "model_p": 0.677,
+    "paper_model_p": null
+   },
+   "later_misses": 3,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 24,
+   "sum_1_minus_ask": 6.33,
+   "p_all_hit_indep": 0.0006128494547027227,
+   "exp_miss_given_loss": 6.3339,
+   "median_ask": 0.74,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 0.333,
+   "n_games": 3,
+   "sports": {
+    "NBA": 24
+   },
+   "complete": false
+  },
+  {
+   "id": "kalshi_nov29_live40plus_45leg_YNQOL6IAY",
+   "settle_row": 177,
+   "settled_time": "2026-11-29T23:47:00.850828Z",
+   "night": "2026-11-29",
+   "leg_hits_field": "27/28 resolved (17 unresolved at settle)",
+   "legs_src": "row legs",
+   "n_legs": 45,
+   "hit": 29,
+   "miss": 1,
+   "pending": 15,
+   "void": 0,
+   "hit_perleg": 0,
+   "miss_perleg": 1,
+   "hit_note": 29,
+   "miss_note": 1,
+   "grade_sources": {
+    "G4 note": 1
+   },
+   "named_unmatched": [],
+   "first_official_miss": {
+    "ticker": "KXNBAREB-26NOV29BOSSAS-SASDFOX4-2",
+    "side": "yes",
+    "ask": 0.61,
+    "ask_src": "fill-time:live_ask",
+    "modeled": true,
+    "model_p": 0.829,
+    "paper_model_p": null
+   },
+   "later_misses": 0,
+   "ask_src": "fill-time:live_ask",
+   "n_ask": 45,
+   "sum_1_minus_ask": 6.82,
+   "p_all_hit_indep": 0.0004063423390983535,
+   "exp_miss_given_loss": 6.8228,
+   "median_ask": 0.86,
+   "family": "YES_midask_props",
+   "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+   "same_game_share": 0.333,
+   "n_games": 6,
+   "sports": {
+    "NFL": 15,
+    "NBA": 30
+   },
+   "complete": false
+  }
+ ],
+ "A_miss_dist_known": {
+  "1": 7,
+  "2": 5,
+  "3": 7,
+  "4": 8,
+  "5": 14,
+  "6": 2,
+  "7": 3,
+  "8": 1,
+  "9": 3,
+  "10": 2,
+  "11": 1
+ },
+ "A_exactly1": {
+  "n": 53,
+  "observed_exactly1_if_pending_all_hit": 7,
+  "exactly1_if_pending_all_miss": 1,
+  "complete_only_n": 25,
+  "complete_only_exactly1": 1
+ },
+ "A_by_family": {
+  "NO_props_ladders": {
+   "n": 23,
+   "n_with_all_asks": 22,
+   "ask_src": {
+    "weaker:tag-ask": 18,
+    "fill-time:live_ask": 4
+   },
+   "miss_low": 101,
+   "miss_high": 217,
+   "expected": 132.65,
+   "expected_given_loss": 133.71,
+   "complete_n": 13,
+   "complete_miss": 68,
+   "complete_expected_given_loss": 82.12,
+   "exactly1_low": 4,
+   "exactly1_high": 1
+  },
+  "YES_midask_props": {
+   "n": 6,
+   "n_with_all_asks": 6,
+   "ask_src": {
+    "weaker:tag-ask": 2,
+    "fill-time:live_ask": 4
+   },
+   "miss_low": 23,
+   "miss_high": 87,
+   "expected": 30.81,
+   "expected_given_loss": 31.32,
+   "complete_n": 2,
+   "complete_miss": 8,
+   "complete_expected_given_loss": 5.08,
+   "exactly1_low": 1,
+   "exactly1_high": 0
+  },
+  "game_lines": {
+   "n": 14,
+   "n_with_all_asks": 3,
+   "ask_src": {
+    "weaker:tag-ask": 2,
+    "fill-time:ask": 1
+   },
+   "miss_low": 9,
+   "miss_high": 15,
+   "expected": 10.97,
+   "expected_given_loss": 11.82,
+   "complete_n": 1,
+   "complete_miss": 3,
+   "complete_expected_given_loss": 3.05,
+   "exactly1_low": 2,
+   "exactly1_high": 0
+  },
+  "mixed_other": {
+   "n": 10,
+   "n_with_all_asks": 7,
+   "ask_src": {
+    "weaker:tag-ask": 7
+   },
+   "miss_low": 43,
+   "miss_high": 95,
+   "expected": 49.73,
+   "expected_given_loss": 49.75,
+   "complete_n": 4,
+   "complete_miss": 34,
+   "complete_expected_given_loss": 29.32,
+   "exactly1_low": 0,
+   "exactly1_high": 0
+  }
+ },
+ "A_complete_actual_minus_expected": {
+  "n": 20,
+  "nights": 6,
+  "sum_actual": 113,
+  "sum_expected_given_loss": 119.57,
+  "diff": -6.57,
+  "night_ci": [
+   -24.69,
+   11.01
+  ],
+  "by_family": {
+   "NO_props_ladders": {
+    "n": 13,
+    "actual": 68,
+    "exp_given_loss": 82.12,
+    "night_ci": [
+     -23.46,
+     -6.33
+    ]
+   },
+   "YES_midask_props": {
+    "n": 2,
+    "actual": 8,
+    "exp_given_loss": 5.08,
+    "night_ci": null
+   },
+   "game_lines": {
+    "n": 1,
+    "actual": 3,
+    "exp_given_loss": 3.05,
+    "night_ci": null
+   },
+   "mixed_other": {
+    "n": 4,
+    "actual": 34,
+    "exp_given_loss": 29.32,
+    "night_ci": null
+   }
+  }
+ },
+ "A_nfl1000x_shared": {
+  "ticket_legs": 143,
+  "unique_legs": 141,
+  "legs_in_2plus": 2,
+  "legs_in_all4": 0,
+  "ticket_resolved": 90,
+  "ticket_hits": 64,
+  "ticket_misses": 26,
+  "unique_named_misses": [
+   [
+    "KXNFLRECYDS-26NOV29BALHOU-HOUTDELL1-60",
+    "no"
+   ],
+   [
+    "KXNFLRSHYDS-26NOV29NYGIND-INDJTAYLOR28-100",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29ATLMIN-MINAJONES33-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29ATLMIN-MINMPRICE4-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29BALHOU-BALJHILL43-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29BALHOU-HOUDSCHULTZ86-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29NYGIND-INDARICHARDSON5-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29NYGIND-NYGJWINSTON19-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29NYGIND-NYGMFIELDS88-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29NYJMIA-NYJAMITCHELL15-1",
+    "no"
+   ],
+   [
+    "KXNFLTD-26NOV29WASARI-ARITALLGEIER22-1",
+    "no"
+   ]
+  ],
+  "sum_1_minus_live_ask": {
+   "00x_T4_34leg_O3EEEF5ED": 6.77,
+   "00x_T1_43leg_YKWL4GDTH": 6.88,
+   "00x_T2_29leg_IUBQ27NXM": 6.79,
+   "00x_T3_37leg_IWPDAUQ2R": 6.89
+  },
+  "median_live_ask": {
+   "00x_T4_34leg_O3EEEF5ED": 0.82,
+   "00x_T1_43leg_YKWL4GDTH": 0.84,
+   "00x_T2_29leg_IUBQ27NXM": 0.77,
+   "00x_T3_37leg_IWPDAUQ2R": 0.82
+  }
+ },
+ "A_unique_leg_view": {
+  "unique_graded_legs": 735,
+  "unique_misses": 130,
+  "ticket_leg_graded_slots": 1340
+ },
+ "B_fills": [
+  {
+   "row": 51,
+   "id": "kalshi_nov25_T1_20261125",
+   "n_legs": 29,
+   "n_games": 15,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 113.83,
+   "allin": 77.9387,
+   "allin_over_posted": 0.6847,
+   "cut_per_leg": 0.01298,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 52,
+   "id": "kalshi_nov25_T2_20261125",
+   "n_legs": 30,
+   "n_games": 15,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 142.1,
+   "allin": 66.8137,
+   "allin_over_posted": 0.4702,
+   "cut_per_leg": 0.02484,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 53,
+   "id": "kalshi_nov25_T3_20261125",
+   "n_legs": 30,
+   "n_games": 15,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 145.51,
+   "allin": 85.0206,
+   "allin_over_posted": 0.5843,
+   "cut_per_leg": 0.01775,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 54,
+   "id": "kalshi_nov25_T4_20261125",
+   "n_legs": 39,
+   "n_games": 15,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 498.71,
+   "allin": 77.9387,
+   "allin_over_posted": 0.1563,
+   "cut_per_leg": 0.04648,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 59,
+   "id": "kalshi_nov26_T1_20261126",
+   "n_legs": 4,
+   "n_games": 1,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2.94,
+   "allin": 2.8031,
+   "allin_over_posted": 0.9534,
+   "cut_per_leg": 0.01185,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 65,
+   "id": "kalshi_nov27_T250_20261127",
+   "n_legs": 30,
+   "n_games": 13,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 533.98,
+   "allin": 169.983,
+   "allin_over_posted": 0.3183,
+   "cut_per_leg": 0.03744,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 66,
+   "id": "kalshi_nov27_T100_20261127",
+   "n_legs": 24,
+   "n_games": 12,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 107.14,
+   "allin": 96.4006,
+   "allin_over_posted": 0.8998,
+   "cut_per_leg": 0.00439,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 67,
+   "id": "kalshi_nov27_T400_20261127",
+   "n_legs": 68,
+   "n_games": 14,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 91106.48,
+   "allin": 389.439,
+   "allin_over_posted": 0.0043,
+   "cut_per_leg": 0.07709,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 68,
+   "id": "kalshi_nov27_T800_20261127",
+   "n_legs": 96,
+   "n_games": 17,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2315593.74,
+   "allin": 1168.2368,
+   "allin_over_posted": 0.0005,
+   "cut_per_leg": 0.07604,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 69,
+   "id": "kalshi_nov27_NBA2DPROT_10leg_20261127",
+   "n_legs": 10,
+   "n_games": 5,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 219.68,
+   "allin": 1557.5338,
+   "allin_over_posted": 7.09,
+   "cut_per_leg": -0.21637,
+   "flag": "allin>posted*1.2: posted not comparable",
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 70,
+   "id": "kalshi_nov27_NBAPRA_highalt_20261127",
+   "n_legs": 68,
+   "n_games": 11,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 286440.47,
+   "allin": 1869.0815,
+   "allin_over_posted": 0.0065,
+   "cut_per_leg": 0.07133,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 87,
+   "id": "kalshi_nov28_NHL_pts_NO_33leg_A_20261128",
+   "n_legs": 33,
+   "n_games": 13,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 172.4,
+   "allin": 71.9494,
+   "allin_over_posted": 0.4173,
+   "cut_per_leg": 0.02613,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 88,
+   "id": "kalshi_nov28_NHL_pts_NO_42leg_C3_20261128",
+   "n_legs": 42,
+   "n_games": 13,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 867.89,
+   "allin": 292.1117,
+   "allin_over_posted": 0.3366,
+   "cut_per_leg": 0.02559,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 89,
+   "id": "kalshi_nov28_NHL_pts_NO_32leg_E_20261128",
+   "n_legs": 32,
+   "n_games": 13,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 265.09,
+   "allin": 77.9362,
+   "allin_over_posted": 0.294,
+   "cut_per_leg": 0.03753,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 90,
+   "id": "kalshi_nov28_NHL_pts_NO_25leg_T2_20261128",
+   "n_legs": 25,
+   "n_games": 13,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 157.92,
+   "allin": 58.4691,
+   "allin_over_posted": 0.3702,
+   "cut_per_leg": 0.03896,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 91,
+   "id": "kalshi_nov28_big_36leg_BIG250_20261128",
+   "n_legs": 36,
+   "n_games": 23,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 881.88,
+   "allin": 623.059,
+   "allin_over_posted": 0.7065,
+   "cut_per_leg": 0.0096,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 92,
+   "id": "kalshi_nov28_big_34leg_BIG500_20261128",
+   "n_legs": 34,
+   "n_games": 23,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1965.99,
+   "allin": 1038.4216,
+   "allin_over_posted": 0.5282,
+   "cut_per_leg": 0.0186,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 93,
+   "id": "kalshi_nov28_big_35leg_BIG750_20261128",
+   "n_legs": 35,
+   "n_games": 23,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2968.14,
+   "allin": 1335.0422,
+   "allin_over_posted": 0.4498,
+   "cut_per_leg": 0.02257,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 94,
+   "id": "kalshi_nov28_altgames800_52leg_20261128",
+   "n_legs": 52,
+   "n_games": 25,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 3443.18,
+   "allin": 1038.4216,
+   "allin_over_posted": 0.3016,
+   "cut_per_leg": 0.02279,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 95,
+   "id": "kalshi_nov28_sameday800_GL16leg_20261128",
+   "n_legs": 16,
+   "n_games": 11,
+   "family": "game_lines",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 26.19,
+   "allin": 21.2988,
+   "allin_over_posted": 0.8132,
+   "cut_per_leg": 0.01284,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 96,
+   "id": "kalshi_nov28_sameday750_35leg_20261128",
+   "n_legs": 35,
+   "n_games": 18,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2682.25,
+   "allin": 1168.1736,
+   "allin_over_posted": 0.4355,
+   "cut_per_leg": 0.02347,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 97,
+   "id": "kalshi_nov28_GLonly60_63leg_20261128",
+   "n_legs": 63,
+   "n_games": 40,
+   "family": "game_lines",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 3398.03,
+   "allin": 1335.0626,
+   "allin_over_posted": 0.3929,
+   "cut_per_leg": 0.01472,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 111,
+   "id": "kalshi_nov28_eve_BIG_47leg_20261128",
+   "n_legs": 47,
+   "n_games": 25,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1245.28,
+   "allin": 667.6109,
+   "allin_over_posted": 0.5361,
+   "cut_per_leg": 0.01318,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 112,
+   "id": "kalshi_nov28_eve_BB_21leg_20261128",
+   "n_legs": 21,
+   "n_games": 14,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 6.33,
+   "allin": 4.9294,
+   "allin_over_posted": 0.7787,
+   "cut_per_leg": 0.01184,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 113,
+   "id": "kalshi_nov28_safe47_20261128",
+   "n_legs": 47,
+   "n_games": 24,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 119.77,
+   "allin": 71.9496,
+   "allin_over_posted": 0.6007,
+   "cut_per_leg": 0.01078,
+   "flag": null,
+   "asks": {
+    "n": 0,
+    "min": null,
+    "max": null,
+    "median": null,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 152,
+   "id": "kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH",
+   "n_legs": 43,
+   "n_games": 10,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1808.91,
+   "allin": 934.565,
+   "allin_over_posted": 0.5166,
+   "cut_per_leg": 0.01524,
+   "flag": null,
+   "asks": {
+    "n": 43,
+    "min": 0.81,
+    "max": 0.85,
+    "median": 0.84,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 153,
+   "id": "kalshi_nov29_NFL1000x_T2_29leg_IUBQ27NXM",
+   "n_legs": 29,
+   "n_games": 10,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2299.03,
+   "allin": 1168.1908,
+   "allin_over_posted": 0.5081,
+   "cut_per_leg": 0.02308,
+   "flag": null,
+   "asks": {
+    "n": 29,
+    "min": 0.73,
+    "max": 0.78,
+    "median": 0.77,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 154,
+   "id": "kalshi_nov29_NFL1000x_T3_37leg_IWPDAUQ2R",
+   "n_legs": 37,
+   "n_games": 10,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2073.87,
+   "allin": 934.565,
+   "allin_over_posted": 0.4506,
+   "cut_per_leg": 0.02131,
+   "flag": null,
+   "asks": {
+    "n": 37,
+    "min": 0.74,
+    "max": 0.84,
+    "median": 0.82,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 155,
+   "id": "kalshi_nov29_NFL1000x_T4_34leg_O3EEEF5ED",
+   "n_legs": 34,
+   "n_games": 10,
+   "family": "NO_props_ladders",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2275.74,
+   "allin": 934.565,
+   "allin_over_posted": 0.4107,
+   "cut_per_leg": 0.02584,
+   "flag": null,
+   "asks": {
+    "n": 34,
+    "min": 0.62,
+    "max": 0.88,
+    "median": 0.82,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 156,
+   "id": "kalshi_nov29_NBA750x_T1_27leg_5AOAI5H44",
+   "n_legs": 27,
+   "n_games": 4,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1799.39,
+   "allin": 445.0823,
+   "allin_over_posted": 0.2474,
+   "cut_per_leg": 0.05042,
+   "flag": null,
+   "asks": {
+    "n": 27,
+    "min": 0.69,
+    "max": 0.82,
+    "median": 0.76,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 157,
+   "id": "kalshi_nov29_NBA750x_T5_26leg_IL252Q3NP",
+   "n_legs": 26,
+   "n_games": 4,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1976.05,
+   "allin": 406.3776,
+   "allin_over_posted": 0.2057,
+   "cut_per_leg": 0.05902,
+   "flag": null,
+   "asks": {
+    "n": 26,
+    "min": 0.66,
+    "max": 0.8,
+    "median": 0.75,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 158,
+   "id": "kalshi_nov29_NBA750x_T2_24leg_Q4EMWO2IV",
+   "n_legs": 24,
+   "n_games": 3,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1631.72,
+   "allin": 424.8317,
+   "allin_over_posted": 0.2604,
+   "cut_per_leg": 0.05453,
+   "flag": null,
+   "asks": {
+    "n": 24,
+    "min": 0.62,
+    "max": 0.82,
+    "median": 0.74,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 159,
+   "id": "kalshi_nov29_NBA750x_T3_14leg_RNC7HEQYA",
+   "n_legs": 14,
+   "n_games": 3,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 2205.99,
+   "allin": 467.3357,
+   "allin_over_posted": 0.2118,
+   "cut_per_leg": 0.10493,
+   "flag": null,
+   "asks": {
+    "n": 14,
+    "min": 0.52,
+    "max": 0.68,
+    "median": 0.57,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 160,
+   "id": "kalshi_nov29_NBA750x_T4_25leg_P4V5EZTML",
+   "n_legs": 25,
+   "n_games": 4,
+   "family": "YES_midask_props",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1692.62,
+   "allin": 389.4574,
+   "allin_over_posted": 0.2301,
+   "cut_per_leg": 0.05708,
+   "flag": null,
+   "asks": {
+    "n": 25,
+    "min": 0.65,
+    "max": 0.83,
+    "median": 0.74,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 161,
+   "id": "kalshi_nov29_live500x_13leg_FHQDTPEJR",
+   "n_legs": 13,
+   "n_games": 3,
+   "family": "YES_midask_props",
+   "live": true,
+   "live_src": "leg ingame_check",
+   "posted": 759.73,
+   "allin": 718.9417,
+   "allin_over_posted": 0.9463,
+   "cut_per_leg": 0.00424,
+   "flag": null,
+   "asks": {
+    "n": 13,
+    "min": 0.41,
+    "max": 0.83,
+    "median": 0.59,
+    "ge099": 0
+   }
+  },
+  {
+   "row": 162,
+   "id": "kalshi_nov29_live40plus_45leg_YNQOL6IAY",
+   "n_legs": 45,
+   "n_games": 6,
+   "family": "YES_midask_props",
+   "live": true,
+   "live_src": "leg ingame_check",
+   "posted": 2460.98,
+   "allin": 1335.098,
+   "allin_over_posted": 0.5425,
+   "cut_per_leg": 0.0135,
+   "flag": null,
+   "asks": {
+    "n": 45,
+    "min": 0.58,
+    "max": 1.0,
+    "median": 0.86,
+    "ge099": 3
+   }
+  },
+  {
+   "row": 163,
+   "id": "A_1800|VP3U2JXDK",
+   "n_legs": 80,
+   "n_games": 6,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 1102.68,
+   "allin": 549.77,
+   "allin_over_posted": 0.4986,
+   "cut_per_leg": 0.00866,
+   "flag": null,
+   "asks": {
+    "n": 80,
+    "min": 0.82,
+    "max": 0.99,
+    "median": 0.92,
+    "ge099": 3
+   }
+  },
+  {
+   "row": 164,
+   "id": "B_600|ME6K2CDXL",
+   "n_legs": 73,
+   "n_games": 6,
+   "family": "mixed_other",
+   "live": false,
+   "live_src": "pregame (no live marker)",
+   "posted": 402.68,
+   "allin": 252.64,
+   "allin_over_posted": 0.6274,
+   "cut_per_leg": 0.00637,
+   "flag": null,
+   "asks": {
+    "n": 73,
+    "min": 0.83,
+    "max": 0.99,
+    "median": 0.93,
+    "ge099": 3
+   }
+  }
+ ],
+ "B_fit_fills_all": {
+  "n": 37,
+  "k": 7,
+  "r2": 0.601,
+  "coef": {
+   "const": {
+    "b": 1.037,
+    "se": 0.6314,
+    "se_hc1": 0.7064,
+    "ci95": [
+     -0.2006,
+     2.2745
+    ]
+   },
+   "n_legs": {
+    "b": -0.0662,
+    "se": 0.0105,
+    "se_hc1": 0.0188,
+    "ci95": [
+     -0.0867,
+     -0.0456
+    ]
+   },
+   "live": {
+    "b": 1.4874,
+    "se": 0.8786,
+    "se_hc1": 0.6456,
+    "ci95": [
+     -0.2346,
+     3.2093
+    ]
+   },
+   "n_games": {
+    "b": 0.0052,
+    "se": 0.031,
+    "se_hc1": 0.0412,
+    "ci95": [
+     -0.0555,
+     0.0659
+    ]
+   },
+   "fam:YES_midask_props": {
+    "b": -0.9621,
+    "se": 0.6318,
+    "se_hc1": 0.4615,
+    "ci95": [
+     -2.2005,
+     0.2763
+    ]
+   },
+   "fam:game_lines": {
+    "b": 0.8737,
+    "se": 0.8612,
+    "se_hc1": 1.0227,
+    "ci95": [
+     -0.8142,
+     2.5615
+    ]
+   },
+   "fam:mixed_other": {
+    "b": 1.5824,
+    "se": 0.5139,
+    "se_hc1": 0.7248,
+    "ci95": [
+     0.5751,
+     2.5896
+    ]
+   }
+  }
+ },
+ "B_fit_fills_excl_NBAPRA": {
+  "n": 36,
+  "k": 7,
+  "r2": 0.561,
+  "coef": {
+   "const": {
+    "b": 1.0169,
+    "se": 0.6127,
+    "se_hc1": 0.7507,
+    "ci95": [
+     -0.184,
+     2.2178
+    ]
+   },
+   "n_legs": {
+    "b": -0.0609,
+    "se": 0.0106,
+    "se_hc1": 0.0221,
+    "ci95": [
+     -0.0817,
+     -0.0401
+    ]
+   },
+   "live": {
+    "b": 1.4491,
+    "se": 0.8527,
+    "se_hc1": 0.6003,
+    "ci95": [
+     -0.2222,
+     3.1204
+    ]
+   },
+   "n_games": {
+    "b": -0.0017,
+    "se": 0.0303,
+    "se_hc1": 0.0387,
+    "ci95": [
+     -0.0611,
+     0.0577
+    ]
+   },
+   "fam:YES_midask_props": {
+    "b": -1.0257,
+    "se": 0.6142,
+    "se_hc1": 0.4444,
+    "ci95": [
+     -2.2295,
+     0.1781
+    ]
+   },
+   "fam:game_lines": {
+    "b": 0.8615,
+    "se": 0.8356,
+    "se_hc1": 0.9981,
+    "ci95": [
+     -0.7762,
+     2.4992
+    ]
+   },
+   "fam:mixed_other": {
+    "b": 1.4452,
+    "se": 0.5051,
+    "se_hc1": 0.7166,
+    "ci95": [
+     0.4552,
+     2.4353
+    ]
+   }
+  }
+ },
+ "B_fit_fills_nlegs_live_only": {
+  "n": 37,
+  "k": 3,
+  "r2": 0.39,
+  "coef": {
+   "const": {
+    "b": 0.5747,
+    "se": 0.4598,
+    "se_hc1": 0.6502,
+    "ci95": [
+     -0.3265,
+     1.476
+    ]
+   },
+   "n_legs": {
+    "b": -0.0483,
+    "se": 0.0106,
+    "se_hc1": 0.021,
+    "ci95": [
+     -0.0691,
+     -0.0275
+    ]
+   },
+   "live": {
+    "b": 0.4919,
+    "se": 0.9081,
+    "se_hc1": 0.3879,
+    "ci95": [
+     -1.2879,
+     2.2718
+    ]
+   }
+  }
+ },
+ "B_fill_live_rows": [
+  {
+   "id": "kalshi_nov29_live500x_13leg_FHQDTPEJR",
+   "n_legs": 13,
+   "allin_over_posted": 0.9463,
+   "cut": 0.00424,
+   "src": "leg ingame_check"
+  },
+  {
+   "id": "kalshi_nov29_live40plus_45leg_YNQOL6IAY",
+   "n_legs": 45,
+   "allin_over_posted": 0.5425,
+   "cut": 0.0135,
+   "src": "leg ingame_check"
+  }
+ ],
+ "B_fill_flagged": [
+  {
+   "id": "kalshi_nov27_NBA2DPROT_10leg_20261127",
+   "allin_over_posted": 7.09,
+   "flag": "allin>posted*1.2: posted not comparable"
+  }
+ ],
+ "B_four_cuts": {
+  "live13": {
+   "id": "kalshi_nov29_live500x_13leg_FHQDTPEJR",
+   "n": 13,
+   "allin": 718.9417,
+   "posted": 759.73,
+   "ratio": 0.9463,
+   "cut_pct": 0.424,
+   "live": true,
+   "asks": {
+    "n": 13,
+    "min": 0.41,
+    "max": 0.83,
+    "median": 0.59,
+    "ge099": 0
+   },
+   "filler_099_gain": 1.0058,
+   "breakeven_filler_ask": 0.9958
+  },
+  "live45": {
+   "id": "kalshi_nov29_live40plus_45leg_YNQOL6IAY",
+   "n": 45,
+   "allin": 1335.098,
+   "posted": 2460.98,
+   "ratio": 0.5425,
+   "cut_pct": 1.35,
+   "live": true,
+   "asks": {
+    "n": 45,
+    "min": 0.58,
+    "max": 1.0,
+    "median": 0.86,
+    "ge099": 3
+   },
+   "filler_099_gain": 0.9965,
+   "breakeven_filler_ask": 0.9865
+  },
+  "pregame73": {
+   "id": "B_600|ME6K2CDXL",
+   "n": 73,
+   "allin": 252.64,
+   "posted": 402.68,
+   "ratio": 0.6274,
+   "cut_pct": 0.637,
+   "live": false,
+   "asks": {
+    "n": 73,
+    "min": 0.83,
+    "max": 0.99,
+    "median": 0.93,
+    "ge099": 3
+   },
+   "filler_099_gain": 1.0037,
+   "breakeven_filler_ask": 0.9936
+  },
+  "pregame80": {
+   "id": "A_1800|VP3U2JXDK",
+   "n": 80,
+   "allin": 549.77,
+   "posted": 1102.68,
+   "ratio": 0.4986,
+   "cut_pct": 0.866,
+   "live": false,
+   "asks": {
+    "n": 80,
+    "min": 0.82,
+    "max": 0.99,
+    "median": 0.92,
+    "ge099": 3
+   },
+   "filler_099_gain": 1.0014,
+   "breakeven_filler_ask": 0.9913
+  }
+ },
+ "B_quotes_n": {
+  "total": 112,
+  "by_src": {
+   "nov29_0100_nfl_850_1000x_blaine_onetime": 40,
+   "nov29_noon_blaine_750x_five_parlays_PLACE": 2,
+   "nov29_noon_blaine_750x_five_parlays": 52,
+   "nov29_today500_250_blaine_RFQ_not_taken": 10,
+   "nov29_live40plus_blaine_live_games": 8
+  },
+  "live": 8
+ },
+ "B_fit_quotes_nlegs_live": {
+  "n": 111,
+  "k": 3,
+  "r2": 0.02,
+  "coef": {
+   "const": {
+    "b": -1.3318,
+    "se": 0.1331,
+    "se_hc1": 0.1731,
+    "ci95": [
+     -1.5927,
+     -1.0709
+    ]
+   },
+   "n_legs": {
+    "b": -0.0001,
+    "se": 0.0022,
+    "se_hc1": 0.004,
+    "ci95": [
+     -0.0044,
+     0.0042
+    ]
+   },
+   "live": {
+    "b": 0.423,
+    "se": 0.2883,
+    "se_hc1": 0.3611,
+    "ci95": [
+     -0.1421,
+     0.988
+    ]
+   }
+  }
+ },
+ "B_fit_quotes_full_pregame_only": {
+  "n": 103,
+  "k": 5,
+  "r2": 0.375,
+  "coef": {
+   "const": {
+    "b": -5.1046,
+    "se": 1.0656,
+    "se_hc1": 0.6802,
+    "ci95": [
+     -7.1931,
+     -3.0161
+    ]
+   },
+   "n_legs": {
+    "b": -0.0058,
+    "se": 0.002,
+    "se_hc1": 0.0046,
+    "ci95": [
+     -0.0098,
+     -0.0018
+    ]
+   },
+   "n_games": {
+    "b": 0.4547,
+    "se": 0.1046,
+    "se_hc1": 0.0602,
+    "ci95": [
+     0.2497,
+     0.6597
+    ]
+   },
+   "fam:YES_midask_props": {
+    "b": 1.9075,
+    "se": 0.6873,
+    "se_hc1": 0.4214,
+    "ci95": [
+     0.5604,
+     3.2546
+    ]
+   },
+   "fam:mixed_other": {
+    "b": 1.9049,
+    "se": 0.5616,
+    "se_hc1": 0.325,
+    "ci95": [
+     0.8041,
+     3.0057
+    ]
+   }
+  }
+ },
+ "B_quotes_live": [
+  {
+   "tag": "A_p80_44",
+   "n_legs": 44,
+   "posted": 1180.71,
+   "allin": 718.97,
+   "ratio": 0.6089,
+   "cut_pct": 1.121
+  },
+  {
+   "tag": "B_p80p_50",
+   "n_legs": 50,
+   "posted": 10772.6,
+   "allin": 1869.22,
+   "ratio": 0.1735,
+   "cut_pct": 3.442
+  },
+  {
+   "tag": "C_p75_55",
+   "n_legs": 55,
+   "posted": 46130.4,
+   "allin": 1869.22,
+   "ratio": 0.0405,
+   "cut_pct": 5.662
+  },
+  {
+   "tag": "D_p80soft_40",
+   "n_legs": 40,
+   "posted": 312.26,
+   "allin": 176.4,
+   "ratio": 0.5649,
+   "cut_pct": 1.418
+  },
+  {
+   "tag": "G_p80_42",
+   "n_legs": 42,
+   "posted": 576.62,
+   "allin": 424.87,
+   "ratio": 0.7368,
+   "cut_pct": 0.725
+  },
+  {
+   "tag": "E_p80hit",
+   "n_legs": 45,
+   "posted": 1526.77,
+   "allin": 1168.29,
+   "ratio": 0.7652,
+   "cut_pct": 0.593
+  },
+  {
+   "tag": "F_p90only",
+   "n_legs": 21,
+   "posted": 12.81,
+   "allin": 11.74,
+   "ratio": 0.9165,
+   "cut_pct": 0.414
+  },
+  {
+   "tag": "E2_p80hit",
+   "n_legs": 45,
+   "posted": 2460.98,
+   "allin": 1335.17,
+   "ratio": 0.5425,
+   "cut_pct": 1.35
+  }
+ ],
+ "B_quote_cut_by_family": {
+  "NO_props_ladders": {
+   "n": 39,
+   "median_cut_pct": 1.933
+  },
+  "YES_midask_props": {
+   "n": 42,
+   "median_cut_pct": 7.188
+  },
+  "mixed_other": {
+   "n": 22,
+   "median_cut_pct": 2.399
+  },
+  "unknown_no_legs": {
+   "n": 8,
+   "median_cut_pct": 1.235
+  }
+ },
+ "B_fill_cut_by_family": {
+  "NO_props_ladders": {
+   "n": 21,
+   "median_cut_pct": 2.484,
+   "live": 0
+  },
+  "YES_midask_props": {
+   "n": 8,
+   "median_cut_pct": 5.248,
+   "live": 2
+  },
+  "game_lines": {
+   "n": 2,
+   "median_cut_pct": 1.378,
+   "live": 0
+  },
+  "mixed_other": {
+   "n": 6,
+   "median_cut_pct": 1.608,
+   "live": 0
+  }
+ },
+ "C1_rfq_check": {
+  "18e1dbb4-2ff4-4dbe-9684-265b407b6b83": {
+   "tag": "real:kalshi_combo",
+   "placed": true,
+   "n_quotes": 0,
+   "quotes": [],
+   "ratio": 0.02159449184029728,
+   "ratio_filled": 0.02159449184029728,
+   "posted": 92616.21041101874,
+   "posted_x_ratio": 2000.0,
+   "is_real_quote": false,
+   "files": [
+    "data/real_bets/kalshi_soft_pg_2026-10-28_result.json",
+    "data/real_kalshi_combos.jsonl"
+   ]
+  },
+  "471260c7-a567-49d1-afab-3e5fee7129b5": {
+   "tag": "TDY2",
+   "placed": true,
+   "n_quotes": 10,
+   "quotes": [
+    0.598,
+    0.12,
+    0.12
+   ],
+   "ratio": 0.598,
+   "ratio_filled": 0.598,
+   "posted": 2787.82,
+   "posted_x_ratio": 1667.1,
+   "is_real_quote": true,
+   "files": [
+    "research/live_snipe/nov15_oneoff/place.jsonl",
+    "research/live_snipe/nov15_oneoff/placed.json"
+   ]
+  }
+ },
+ "C2_TDY2": {
+  "in_combos": false,
+  "order_id": "01a1e04f-b310-77e2-9fbd-802c7d318efe",
+  "n_legs": 13,
+  "sides": {
+   "yes": 13
+  },
+  "series": {
+   "KXNFLTD": 13
+  },
+  "ask_fields": [
+   "market_ask"
+  ],
+  "market_ask_min_med_max": [
+   0.41,
+   0.56,
+   0.7
+  ],
+  "yes_price": 0.0006,
+  "quoted": 1666.7,
+  "allin": 1557.62,
+  "stake": 1.7059,
+  "payout": 2657.14,
+  "allin_recomputed": 1557.62,
+  "posted": 2787.82,
+  "fill_pt": "2026-11-15T09:44:47.066815-08:00",
+  "first_kickoff_pt": "2026-11-15T10:00:00-08:00",
+  "minutes_before_first_kickoff": 15.2,
+  "family_exp20": "YES_midask_props",
+  "fam_reason": "P>=.8,Y>=.8,median ask in [.35,.90]",
+  "fill_time_proven": false,
+  "reason": "legs carry market_ask only (not an Exp 19b placement field)"
+ },
+ "C2_lookup_YES_midask": {
+  ">=200x": {
+   "exp20_n": 7,
+   "with_TDY2": 8
+  },
+  ">=450x": {
+   "exp20_n": 3,
+   "with_TDY2": 4
+  },
+  ">=500x": {
+   "exp20_n": 2,
+   "with_TDY2": 3
+  },
+  ">=750x": {
+   "exp20_n": 2,
+   "with_TDY2": 3
+  },
+  ">=1000x": {
+   "exp20_n": 2,
+   "with_TDY2": 3
+  },
+  ">=1500x": {
+   "exp20_n": 2,
+   "with_TDY2": 3
+  }
+ },
+ "C2_lookup_note": "TDY2 is NOT in combos.jsonl; listed only as a not-fill-time extra. Other families unchanged.",
+ "C3_spearman": {
+  "n": 25,
+  "argsort": 0.552,
+  "average_ties": 0.53,
+  "excl_nba750x_n": 20,
+  "excl_argsort": 0.851,
+  "excl_average_ties": 0.854
+ }
+}

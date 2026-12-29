@@ -1,0 +1,9 @@
+DISC-009: Event study: state court/AG restrictions on Kalshi sports contracts vs liquidity, spread and our fill/fair ratio (2025-26)
+
+Source: research/discovery/2026-12-27_discovery.md. Source URLs: ['https://abcnews.com/US/massachusetts-court-blocks-kalshi-offering-sports-betting-state/story?id=138913306', 'https://www.wgbh.org/news/local/2026-12-14/high-court-upholds-order-barring-kalshi-sports-event-contracts', 'https://www.reuters.com/legal/government/new-york-ag-says-court-bars-kalshi-offering-sports-bets-user-under-21-2026-12-02/', 'https://www.michigan.gov/ag/-/media/Project/Websites/AG/releases/2026/June/KalshiEX-Order-Granting-Temporary-Restraining-Order-06-29-2026.pdf']
+
+Hypothesis: State restriction events reduce executable depth and widen real asks on affected sports series, so our RFQ fill/fair ratio falls on legs in restricted jurisdictions or series before and after the event date.
+
+Test plan: Build an event list from dated actions (MA 2026-12-14, NY under-21 2026-12-02, CA suit 2026-12-02, MI TRO 2026-06-29, WA and OH rulings) and verify each date in primary sources. Using existing read-only Kalshi tape/RFQ tables, compute per-series depth proxy, bid-ask spread and fill/fair ratio in event windows (-14d to +14d) vs matched control windows, two seasons minimum. Date-clustered bootstrap, BH across series; report CI. Pre-register that the verdict is NO EDGE unless the effect is a bankroll/sizing input.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc009_kalshi_state_restriction_event_study.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

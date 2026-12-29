@@ -1,0 +1,3 @@
+# Coach's note
+
+The useful research question is whether a selected policy can actually beat the real ask; repeatedly proving that the old certificate cannot be issued does not answer it. The existing paper selector and the optimizer choose different populations, and substituting one for the other would give false confidence. The next useful work is the newly queued settled NHL points-NO measurement, explicitly identified as an exposed diagnostic rather than an independently held-out certification. It can quantify the model/ask gap without changing production or pretending selection bias and correlated ticket legs disappeared. A new predictive factor was not proposed or tested in this round.

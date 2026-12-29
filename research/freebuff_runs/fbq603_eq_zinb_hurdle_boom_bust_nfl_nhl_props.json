@@ -1,0 +1,1238 @@
+{
+  "study": "FBQ-603",
+  "script": "fbq603_eq_zinb_hurdle_boom_bust_nfl_nhl_props.py",
+  "verdict": "NO EDGE",
+  "verdict_reasons": [
+    "Kalshi-mid arm NOT_ESTIMABLE on F1/F2 (no historical Kalshi quotes); EDGE and DEPLOYABLE_FIX require beating Kalshi mid OOS, so gate cannot pass.",
+    "Formal B1 cells beating real-vig close after BH q<=0.05: 0/24.",
+    "F3 (Dec-2026) model scoring skipped: conjunctive gate already fails on F1/F2 Kalshi mid.",
+    "NFL WR/TE yards has NO Dec-2026 F3 prop Kalshi quotes (only NFL game/spread/total series).",
+    "Maker arm not claimed; shadow_sim.parquet has no NFL rows, so no maker-ROI/EDGE claim."
+  ],
+  "seed": 6032026,
+  "bootstrap_B": 2000,
+  "data": {
+    "legs_real_vig": 35556,
+    "over_semantics_agree": 1.0,
+    "translated_main_fair_used": 0,
+    "synthetic_fair_eq_ask_used": 0,
+    "nov_28_29_excluded": true,
+    "min_prior_games": 3,
+    "feature_join": {
+      "NBA": {
+        "legs": 17073,
+        "feature_matched": 17073,
+        "match_rate": 1.0,
+        "stat_agree_actual": 1.0
+      },
+      "NHL": {
+        "legs": 5277,
+        "feature_matched": 5277,
+        "match_rate": 1.0,
+        "stat_agree_actual": 1.0
+      },
+      "NFL": {
+        "legs": 16359,
+        "feature_matched": 16359,
+        "match_rate": 1.0,
+        "stat_agree_actual": 1.0
+      }
+    },
+    "features": "prior-game-only windows (ROWS ... PRECEDING, current game excluded) from fs_nba_base / fs_nhl_dataset / fs_nfl_dataset; legs = fs_parlay_legs YES side real-vig",
+    "source": "fs_parlay_legs.parquet (YES side, consensus_main/book_contract)",
+    "kalshi_mid_historical": "NOT_ESTIMABLE"
+  },
+  "cells": {
+    "NBA_tpm_3PM": {
+      "cell": "NBA_tpm_3PM",
+      "sport": "NBA",
+      "market": "tpm",
+      "kind": "nb2",
+      "data": {
+        "rows_total": 15720,
+        "rows_after_null_drop": 15579,
+        "null_dropped": 141,
+        "translated_main_fair_rows": 0,
+        "synthetic_fair_eq_ask_rows": 0
+      },
+      "folds": {
+        "F1": {
+          "status": "OK",
+          "n_train_legs": 4703,
+          "n_train_games_dedup": 4703,
+          "n_test_legs": 5613,
+          "n_test_games": 429,
+          "n_test_dates": 158,
+          "fit_success": true,
+          "n_pos_train": 3455,
+          "stack_g": 0.0,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.7058577846050472,
+              "baseline": 0.6696029151568293,
+              "delta": 0.036254869448217854,
+              "ci95": [
+                0.029621459223421024,
+                0.04323388913142211
+              ],
+              "ci_game": [
+                0.029621459223421024,
+                0.042540216505005495
+              ],
+              "ci_date": [
+                0.029689271087219492,
+                0.04323388913142211
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NBA_tpm_3PM"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.2550685566675709,
+              "baseline": 0.23862238086538687,
+              "delta": 0.01644617580218406,
+              "ci95": [
+                0.013424990268574022,
+                0.019511494558754585
+              ],
+              "ci_game": [
+                0.013424990268574022,
+                0.019322634760648476
+              ],
+              "ci_date": [
+                0.013467436483215455,
+                0.019511494558754585
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NBA_tpm_3PM"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.6696029151568293,
+              "baseline": 0.6696029151568293,
+              "delta": -9.395259873453579e-19,
+              "ci95": [
+                -2.3948039045354923e-18,
+                5.160329449417221e-19
+              ],
+              "ci_game": [
+                -2.3948039045354923e-18,
+                5.160329449417221e-19
+              ],
+              "ci_date": [
+                -2.300686838558322e-18,
+                4.676084496989142e-19
+              ],
+              "p_one_sided": 0.1085,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NBA_tpm_3PM"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.23862238086538687,
+              "baseline": 0.23862238086538687,
+              "delta": 2.376629882462435e-19,
+              "ci95": [
+                -4.88295660392631e-19,
+                9.816181225266707e-19
+              ],
+              "ci_game": [
+                -4.88295660392631e-19,
+                9.816181225266707e-19
+              ],
+              "ci_date": [
+                -4.79818004306953e-19,
+                9.600758669689467e-19
+              ],
+              "p_one_sided": 0.7355,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NBA_tpm_3PM"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.4627790437928873,
+            "mean_pred_b1": 0.4788420158920389,
+            "realized": 0.4567967218955995
+          }
+        },
+        "F2": {
+          "status": "OK",
+          "n_train_legs": 10316,
+          "n_train_games_dedup": 10316,
+          "n_test_legs": 5263,
+          "n_test_games": 423,
+          "n_test_dates": 157,
+          "fit_success": true,
+          "n_pos_train": 7531,
+          "stack_g": 0.0,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.695017669844198,
+              "baseline": 0.67297130783099,
+              "delta": 0.022046362013207952,
+              "ci95": [
+                0.016051896276947766,
+                0.028152444376528876
+              ],
+              "ci_game": [
+                0.016359509737072456,
+                0.02775026634242031
+              ],
+              "ci_date": [
+                0.016051896276947766,
+                0.028152444376528876
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NBA_tpm_3PM"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.2502249545964652,
+              "baseline": 0.24010306238819545,
+              "delta": 0.010121892208269782,
+              "ci95": [
+                0.0069924499677834215,
+                0.013195718101497528
+              ],
+              "ci_game": [
+                0.007295761912597862,
+                0.01296253161166548
+              ],
+              "ci_date": [
+                0.0069924499677834215,
+                0.013195718101497528
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NBA_tpm_3PM"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.67297130783099,
+              "baseline": 0.67297130783099,
+              "delta": -5.2737175784968484e-20,
+              "ci95": [
+                -1.3917657778620215e-18,
+                1.2093117348353915e-18
+              ],
+              "ci_game": [
+                -1.3917657778620215e-18,
+                1.2093117348353915e-18
+              ],
+              "ci_date": [
+                -1.2858652819485343e-18,
+                1.1727551026159992e-18
+              ],
+              "p_one_sided": 0.483,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NBA_tpm_3PM"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.24010306238819545,
+              "baseline": 0.24010306238819545,
+              "delta": 6.513041209443608e-19,
+              "ci95": [
+                -1.5384906183299704e-19,
+                1.4054468390199758e-18
+              ],
+              "ci_game": [
+                -9.07590192327271e-20,
+                1.4054468390199758e-18
+              ],
+              "ci_date": [
+                -1.5384906183299704e-19,
+                1.3869165500977598e-18
+              ],
+              "p_one_sided": 0.958,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NBA_tpm_3PM"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.46833926796144904,
+            "mean_pred_b1": 0.48392487929876643,
+            "realized": 0.4584837545126354
+          }
+        }
+      }
+    },
+    "NHL_points": {
+      "cell": "NHL_points",
+      "sport": "NHL",
+      "market": "player_points",
+      "kind": "nb2",
+      "data": {
+        "rows_total": 3885,
+        "rows_after_null_drop": 3885,
+        "null_dropped": 0,
+        "translated_main_fair_rows": 0,
+        "synthetic_fair_eq_ask_rows": 0
+      },
+      "folds": {
+        "F1": {
+          "status": "OK",
+          "n_train_legs": 1161,
+          "n_train_games_dedup": 832,
+          "n_test_legs": 1325,
+          "n_test_games": 95,
+          "n_test_dates": 95,
+          "fit_success": true,
+          "n_pos_train": 437,
+          "stack_g": 0.45,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.6837952986661499,
+              "baseline": 0.6787861337168465,
+              "delta": 0.005009164949303417,
+              "ci95": [
+                -0.004707626288049645,
+                0.014819637475130747
+              ],
+              "ci_game": [
+                -0.004707626288049645,
+                0.014819637475130747
+              ],
+              "ci_date": [
+                -0.004498007332745591,
+                0.014477772711837098
+              ],
+              "p_one_sided": 0.8535,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NHL_points"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.24526717647008336,
+              "baseline": 0.242942721488076,
+              "delta": 0.002324454982007369,
+              "ci95": [
+                -0.002115326337708216,
+                0.007098004048831927
+              ],
+              "ci_game": [
+                -0.002115326337708216,
+                0.007098004048831927
+              ],
+              "ci_date": [
+                -0.0020713362324222893,
+                0.006821898302531032
+              ],
+              "p_one_sided": 0.8475,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NHL_points"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.6779400570845904,
+              "baseline": 0.6787861337168465,
+              "delta": -0.0008460766322562325,
+              "ci95": [
+                -0.005353293637375602,
+                0.003333113407681623
+              ],
+              "ci_game": [
+                -0.00501891465975225,
+                0.003333113407681623
+              ],
+              "ci_date": [
+                -0.005353293637375602,
+                0.0033063609154156304
+              ],
+              "p_one_sided": 0.352,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NHL_points"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.24253441768203243,
+              "baseline": 0.242942721488076,
+              "delta": -0.000408303806043531,
+              "ci95": [
+                -0.0024174588198627046,
+                0.0016633527836827585
+              ],
+              "ci_game": [
+                -0.0023662884138378206,
+                0.0016151577643051954
+              ],
+              "ci_date": [
+                -0.0024174588198627046,
+                0.0016633527836827585
+              ],
+              "p_one_sided": 0.353,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NHL_points"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.5033219315245425,
+            "mean_pred_b1": 0.4855977798407933,
+            "realized": 0.4784905660377359
+          }
+        },
+        "F2": {
+          "status": "OK",
+          "n_train_legs": 2486,
+          "n_train_games_dedup": 2145,
+          "n_test_legs": 1399,
+          "n_test_games": 91,
+          "n_test_dates": 91,
+          "fit_success": true,
+          "n_pos_train": 1089,
+          "stack_g": 0.4,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.6794138416093917,
+              "baseline": 0.6768943062054957,
+              "delta": 0.0025195354038959443,
+              "ci95": [
+                -0.008199561638002409,
+                0.01294931646269469
+              ],
+              "ci_game": [
+                -0.00733354388131234,
+                0.012351210444181271
+              ],
+              "ci_date": [
+                -0.008199561638002409,
+                0.01294931646269469
+              ],
+              "p_one_sided": 0.6855,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NHL_points"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.24344545646443655,
+              "baseline": 0.24201855152496776,
+              "delta": 0.0014269049394687854,
+              "ci95": [
+                -0.0037912133907721146,
+                0.0062504240183401194
+              ],
+              "ci_game": [
+                -0.0037912133907721146,
+                0.0062504240183401194
+              ],
+              "ci_date": [
+                -0.0035617056336443693,
+                0.0060401077838298815
+              ],
+              "p_one_sided": 0.718,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NHL_points"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.6745137364210491,
+              "baseline": 0.6768943062054957,
+              "delta": -0.0023805697844465705,
+              "ci95": [
+                -0.006623336523552206,
+                0.0017532948250936669
+              ],
+              "ci_game": [
+                -0.006623336523552206,
+                0.0017532948250936669
+              ],
+              "ci_date": [
+                -0.006375338596037666,
+                0.0015421262230555825
+              ],
+              "p_one_sided": 0.1195,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NHL_points"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.2409326426223664,
+              "baseline": 0.24201855152496776,
+              "delta": -0.0010859089026013487,
+              "ci95": [
+                -0.0031454268425292575,
+                0.0009236131304975193
+              ],
+              "ci_game": [
+                -0.0029794813359544977,
+                0.0008866630068360721
+              ],
+              "ci_date": [
+                -0.0031454268425292575,
+                0.0009236131304975193
+              ],
+              "p_one_sided": 0.143,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NHL_points"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.4769440506663669,
+            "mean_pred_b1": 0.4776337803304834,
+            "realized": 0.42887776983559683
+          }
+        }
+      }
+    },
+    "NFL_rec_yds_WRTE": {
+      "cell": "NFL_rec_yds_WRTE",
+      "sport": "NFL",
+      "market": "player_reception_yds",
+      "kind": "gamma",
+      "data": {
+        "rows_total": 15951,
+        "rows_after_null_drop": 15951,
+        "null_dropped": 0,
+        "translated_main_fair_rows": 0,
+        "synthetic_fair_eq_ask_rows": 0
+      },
+      "folds": {
+        "F1": {
+          "status": "OK",
+          "n_train_legs": 4819,
+          "n_train_games_dedup": 1436,
+          "n_test_legs": 5159,
+          "n_test_games": 190,
+          "n_test_dates": 49,
+          "fit_success": true,
+          "n_pos_train": 1324,
+          "stack_g": 0.15,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.7235522823948531,
+              "baseline": 0.6849704971130541,
+              "delta": 0.03858178528179899,
+              "ci95": [
+                0.024528583903311786,
+                0.052855824384144746
+              ],
+              "ci_game": [
+                0.024528583903311786,
+                0.052855824384144746
+              ],
+              "ci_date": [
+                0.02458713136701287,
+                0.05193842468017591
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.263159792393946,
+              "baseline": 0.2459627714283921,
+              "delta": 0.017197020965553842,
+              "ci95": [
+                0.010387049789360836,
+                0.023753273868990107
+              ],
+              "ci_game": [
+                0.011083749554399771,
+                0.023753273868990107
+              ],
+              "ci_date": [
+                0.010387049789360836,
+                0.023548687830435667
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.6859938306158172,
+              "baseline": 0.6849704971130541,
+              "delta": 0.0010233335027631356,
+              "ci95": [
+                -0.001190448311322215,
+                0.0030408733119604895
+              ],
+              "ci_game": [
+                -0.000948476627000485,
+                0.0030408733119604895
+              ],
+              "ci_date": [
+                -0.001190448311322215,
+                0.0030211078127019174
+              ],
+              "p_one_sided": 0.848,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F1",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.24646567945707426,
+              "baseline": 0.2459627714283921,
+              "delta": 0.0005029080286821585,
+              "ci95": [
+                -0.0005866103391289342,
+                0.0015485455499930848
+              ],
+              "ci_game": [
+                -0.0005127746828053525,
+                0.0015485455499930848
+              ],
+              "ci_date": [
+                -0.0005866103391289342,
+                0.001458222138920728
+              ],
+              "p_one_sided": 0.8415,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F1",
+              "cell": "NFL_rec_yds_WRTE"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.4913521585035374,
+            "mean_pred_b1": 0.49173682026910237,
+            "realized": 0.4983523938747819
+          }
+        },
+        "F2": {
+          "status": "OK",
+          "n_train_legs": 9978,
+          "n_train_games_dedup": 3089,
+          "n_test_legs": 5973,
+          "n_test_games": 195,
+          "n_test_dates": 48,
+          "fit_success": true,
+          "n_pos_train": 2822,
+          "stack_g": 0.05,
+          "metrics": {
+            "HURDLE_vs_B1_logloss": {
+              "model": 0.7161186522691013,
+              "baseline": 0.6922752701108176,
+              "delta": 0.023843382158283712,
+              "ci95": [
+                0.010557204514425364,
+                0.037623401491794904
+              ],
+              "ci_game": [
+                0.010557204514425364,
+                0.037623401491794904
+              ],
+              "ci_date": [
+                0.011088528122816608,
+                0.037261382910206045
+              ],
+              "p_one_sided": 0.9995,
+              "variant": "HURDLE",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "HURDLE_vs_B1_brier": {
+              "model": 0.2601842203738557,
+              "baseline": 0.24955885357489252,
+              "delta": 0.010625366798963164,
+              "ci95": [
+                0.003921317465373148,
+                0.016910939087794855
+              ],
+              "ci_game": [
+                0.003921317465373148,
+                0.016910939087794855
+              ],
+              "ci_date": [
+                0.004434805963837141,
+                0.016747636592684974
+              ],
+              "p_one_sided": 1.0,
+              "variant": "HURDLE",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "STACK_RESID_vs_B1_logloss": {
+              "model": 0.6917122449457822,
+              "baseline": 0.6922752701108176,
+              "delta": -0.0005630251650353517,
+              "ci95": [
+                -0.001277743903611294,
+                0.000135060927399699
+              ],
+              "ci_game": [
+                -0.001277743903611294,
+                0.000135060927399699
+              ],
+              "ci_date": [
+                -0.001249839036551078,
+                9.787906541085803e-05
+              ],
+              "p_one_sided": 0.059,
+              "variant": "STACK_RESID",
+              "metric": "logloss",
+              "fold": "F2",
+              "cell": "NFL_rec_yds_WRTE"
+            },
+            "STACK_RESID_vs_B1_brier": {
+              "model": 0.2492792774136018,
+              "baseline": 0.24955885357489252,
+              "delta": -0.0002795761612907092,
+              "ci95": [
+                -0.0006289077191559791,
+                4.5438712787605436e-05
+              ],
+              "ci_game": [
+                -0.0006289077191559791,
+                4.5438712787605436e-05
+              ],
+              "ci_date": [
+                -0.0006193817766220703,
+                4.0723465727869054e-05
+              ],
+              "p_one_sided": 0.057,
+              "variant": "STACK_RESID",
+              "metric": "brier",
+              "fold": "F2",
+              "cell": "NFL_rec_yds_WRTE"
+            }
+          },
+          "calib": {
+            "mean_pred_model": 0.5059858473231145,
+            "mean_pred_b1": 0.5013787500546563,
+            "realized": 0.4758078017746526
+          }
+        }
+      }
+    }
+  },
+  "bh_table": [
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.036254869448217854,
+      "ci95": [
+        0.029621459223421024,
+        0.04323388913142211
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.01644617580218406,
+      "ci95": [
+        0.013424990268574022,
+        0.019511494558754585
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": -9.395259873453579e-19,
+      "ci95": [
+        -2.3948039045354923e-18,
+        5.160329449417221e-19
+      ],
+      "p_one_sided": 0.1085,
+      "bh_q": 0.6863999999999999,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": 2.376629882462435e-19,
+      "ci95": [
+        -4.88295660392631e-19,
+        9.816181225266707e-19
+      ],
+      "p_one_sided": 0.7355,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.022046362013207952,
+      "ci95": [
+        0.016051896276947766,
+        0.028152444376528876
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.010121892208269782,
+      "ci95": [
+        0.0069924499677834215,
+        0.013195718101497528
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": -5.2737175784968484e-20,
+      "ci95": [
+        -1.3917657778620215e-18,
+        1.2093117348353915e-18
+      ],
+      "p_one_sided": 0.483,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NBA_tpm_3PM",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": 6.513041209443608e-19,
+      "ci95": [
+        -1.5384906183299704e-19,
+        1.4054468390199758e-18
+      ],
+      "p_one_sided": 0.958,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.005009164949303417,
+      "ci95": [
+        -0.004707626288049645,
+        0.014819637475130747
+      ],
+      "p_one_sided": 0.8535,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.002324454982007369,
+      "ci95": [
+        -0.002115326337708216,
+        0.007098004048831927
+      ],
+      "p_one_sided": 0.8475,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": -0.0008460766322562325,
+      "ci95": [
+        -0.005353293637375602,
+        0.003333113407681623
+      ],
+      "p_one_sided": 0.352,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": -0.000408303806043531,
+      "ci95": [
+        -0.0024174588198627046,
+        0.0016633527836827585
+      ],
+      "p_one_sided": 0.353,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.0025195354038959443,
+      "ci95": [
+        -0.008199561638002409,
+        0.01294931646269469
+      ],
+      "p_one_sided": 0.6855,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.0014269049394687854,
+      "ci95": [
+        -0.0037912133907721146,
+        0.0062504240183401194
+      ],
+      "p_one_sided": 0.718,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": -0.0023805697844465705,
+      "ci95": [
+        -0.006623336523552206,
+        0.0017532948250936669
+      ],
+      "p_one_sided": 0.1195,
+      "bh_q": 0.6863999999999999,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NHL_points",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": -0.0010859089026013487,
+      "ci95": [
+        -0.0031454268425292575,
+        0.0009236131304975193
+      ],
+      "p_one_sided": 0.143,
+      "bh_q": 0.6863999999999999,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.03858178528179899,
+      "ci95": [
+        0.024528583903311786,
+        0.052855824384144746
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F1",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.017197020965553842,
+      "ci95": [
+        0.010387049789360836,
+        0.023753273868990107
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": 0.0010233335027631356,
+      "ci95": [
+        -0.001190448311322215,
+        0.0030408733119604895
+      ],
+      "p_one_sided": 0.848,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F1",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": 0.0005029080286821585,
+      "ci95": [
+        -0.0005866103391289342,
+        0.0015485455499930848
+      ],
+      "p_one_sided": 0.8415,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "logloss",
+      "delta": 0.023843382158283712,
+      "ci95": [
+        0.010557204514425364,
+        0.037623401491794904
+      ],
+      "p_one_sided": 0.9995,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F2",
+      "variant": "HURDLE",
+      "metric": "brier",
+      "delta": 0.010625366798963164,
+      "ci95": [
+        0.003921317465373148,
+        0.016910939087794855
+      ],
+      "p_one_sided": 1.0,
+      "bh_q": 1.0,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "logloss",
+      "delta": -0.0005630251650353517,
+      "ci95": [
+        -0.001277743903611294,
+        0.000135060927399699
+      ],
+      "p_one_sided": 0.059,
+      "bh_q": 0.6863999999999999,
+      "beats_B1_formal": false
+    },
+    {
+      "cell": "NFL_rec_yds_WRTE",
+      "fold": "F2",
+      "variant": "STACK_RESID",
+      "metric": "brier",
+      "delta": -0.0002795761612907092,
+      "ci95": [
+        -0.0006289077191559791,
+        4.5438712787605436e-05
+      ],
+      "p_one_sided": 0.057,
+      "bh_q": 0.6863999999999999,
+      "beats_B1_formal": false
+    }
+  ],
+  "bh_formal_cells": 24,
+  "formal_cells_beating_B1": 0,
+  "f3_coverage": [
+    {
+      "sport": "NBA",
+      "series": "KXNBA3PT",
+      "tickers_quoted": 6558,
+      "tickers_settled": 3539,
+      "et_dates_all": 18,
+      "et_dates_settled": 16,
+      "legs_spread_ok": 3511
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBAAST",
+      "tickers_quoted": 5002,
+      "tickers_settled": 2625,
+      "et_dates_all": 18,
+      "et_dates_settled": 17,
+      "legs_spread_ok": 2603
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBAGAME",
+      "tickers_quoted": 264,
+      "tickers_settled": 0,
+      "et_dates_all": 20,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBAPTS",
+      "tickers_quoted": 5806,
+      "tickers_settled": 3535,
+      "et_dates_all": 18,
+      "et_dates_settled": 16,
+      "legs_spread_ok": 3505
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBAREB",
+      "tickers_quoted": 6343,
+      "tickers_settled": 3840,
+      "et_dates_all": 18,
+      "et_dates_settled": 17,
+      "legs_spread_ok": 3793
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBASPREAD",
+      "tickers_quoted": 4059,
+      "tickers_settled": 0,
+      "et_dates_all": 19,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NBA",
+      "series": "KXNBATOTAL",
+      "tickers_quoted": 3567,
+      "tickers_settled": 0,
+      "et_dates_all": 19,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NCAAB",
+      "series": "KXNCAAMBGAME",
+      "tickers_quoted": 1554,
+      "tickers_settled": 426,
+      "et_dates_all": 20,
+      "et_dates_settled": 19,
+      "legs_spread_ok": 427
+    },
+    {
+      "sport": "NCAAB",
+      "series": "KXNCAAMBSPREAD",
+      "tickers_quoted": 10371,
+      "tickers_settled": 6595,
+      "et_dates_all": 19,
+      "et_dates_settled": 19,
+      "legs_spread_ok": 6140
+    },
+    {
+      "sport": "NCAAB",
+      "series": "KXNCAAMBTOTAL",
+      "tickers_quoted": 12730,
+      "tickers_settled": 7558,
+      "et_dates_all": 19,
+      "et_dates_settled": 19,
+      "legs_spread_ok": 6791
+    },
+    {
+      "sport": "NFL",
+      "series": "KXNFLGAME",
+      "tickers_quoted": 78,
+      "tickers_settled": 0,
+      "et_dates_all": 12,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NFL",
+      "series": "KXNFLSPREAD",
+      "tickers_quoted": 1002,
+      "tickers_settled": 0,
+      "et_dates_all": 12,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NFL",
+      "series": "KXNFLTOTAL",
+      "tickers_quoted": 741,
+      "tickers_settled": 0,
+      "et_dates_all": 12,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NHL",
+      "series": "KXNHLGAME",
+      "tickers_quoted": 288,
+      "tickers_settled": 0,
+      "et_dates_all": 20,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NHL",
+      "series": "KXNHLPTS",
+      "tickers_quoted": 5356,
+      "tickers_settled": 2123,
+      "et_dates_all": 16,
+      "et_dates_settled": 14,
+      "legs_spread_ok": 2121
+    },
+    {
+      "sport": "NHL",
+      "series": "KXNHLSPREAD",
+      "tickers_quoted": 576,
+      "tickers_settled": 0,
+      "et_dates_all": 20,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    },
+    {
+      "sport": "NHL",
+      "series": "KXNHLTOTAL",
+      "tickers_quoted": 1296,
+      "tickers_settled": 0,
+      "et_dates_all": 20,
+      "et_dates_settled": 0,
+      "legs_spread_ok": 0
+    }
+  ],
+  "f3_gate": {
+    "KXNBA3PT": {
+      "et_dates_settled": 16,
+      "legs_spread_ok": 3511,
+      "coverage_ge_15_dates": true,
+      "coverage_ge_23k_legs": false
+    },
+    "KXNHLPTS": {
+      "et_dates_settled": 14,
+      "legs_spread_ok": 2121,
+      "coverage_ge_15_dates": false,
+      "coverage_ge_23k_legs": false
+    }
+  },
+  "f3_nfl_prop_series": []
+}

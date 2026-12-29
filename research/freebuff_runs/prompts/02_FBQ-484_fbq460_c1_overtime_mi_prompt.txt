@@ -1,0 +1,30 @@
+# FBQ-484 (FBQ-460 Child #1) — Parsimonious Overtime-Mixture + Skew-t Asymmetric-Blowout Equation for NCAAB & NBA Alt Totals/Spreads
+
+## Hypothesis
+FBQ-460 (FBQ-457 Child #1) returned NO EDGE (`0/1,314` global BH/Holm survivors, though `27` family BH<=0.05) for two structural reasons: (1) testing 1,314 cells crushed BH/Holm power, and (2) symmetric Student-t cannot represent **overtime bimodality** (OT adds ~14–18 pts to totals while compressing final margin near `0`) or **asymmetric blowout skew** (garbage-time bench pulls truncate blowout totals on the downside while intentional fouling inflates close-game totals on the upside). Test a **strictly parsimonious (`<=16` pre-registered tests)** parametric mixture equation:
+1. `P(Total > k) = (1 - p_OT) * S_SkewT_reg(k; mu_reg, sigma, alpha, nu) + p_OT * S_Normal_OT(k; mu_reg + delta_OT, sigma_OT)`, where `p_OT = sigmoid(b0 + b1*|closing_spread| + b2*closing_total + b3*foul_rate)` is fit strictly on training folds.
+2. Analogous **Regulation+OT Spread Mixture** capturing 0-margin mass removal (no ties in basketball) and intentional-foul 2–6 pt late-game spread dispersion.
+3. Evaluate against constant symmetric Student-t (`B1`) across NCAAB (`data/cbb/games.parquet` + `closing_lines.parquet`) and NBA (`fs_nba_base.parquet` + `fs_parlay_legs.parquet`) on F1, F2, and F3 real Kalshi alt-total/spread asks.
+
+## Data & Fixed Split
+- Read-only inputs: `data/cbb/games.parquet`, `data/cbb/closing_lines.parquet`, `research/freebuff_runs/fs_ncaab_features.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet` (real-vig `book_game_contract` / `consensus_main` only; ban `translated_main_fair`), full Dec-2026 `quote_time_log` + `results.jsonl` (15+ ET `slate_date`s), and `fbq404_work/shadow_sim.parquet` via `maker_fill_simulator.py`.
+- Strict walk-forward split: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (Dec-2026 real Kalshi asks, ET `slate_date`, exclude Nov 28-29).
+- Report game- and ET-date-clustered 95% bootstrap CIs (B>=1000), exact ceil fees, and BH/Holm q-values over the `<=16` pre-registered tests.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq484_fbq460_c1_overtime_mixture_skew_t_ncaab_nba_totals_spreads.py`
+- Report: `research/freebuff_runs/fbq484_fbq460_c1_overtime_mixture_skew_t_ncaab_nba_totals_spreads.md`
+- Metrics: `research/freebuff_runs/fbq484_fbq460_c1_overtime_mixture_skew_t_ncaab_nba_totals_spreads.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats symmetric Student-t `B1` on F1 & F2 OOS Brier/log-loss (BH `q <= 0.05`) AND delivers strictly positive net-of-fee real-ask taker or fill-conditional maker ROI on Dec-2026 F3 (both game- and date-clustered 95% CI > 0, BH `q <= 0.05`).
+- `DEPLOYABLE FIX`: Beats `B1` on F1 & F2 OOS Brier/log-loss or alt-tail ECE (especially `>= +10pt` alt-OVER totals & close spreads `|spread| <= 4`) with BH `q <= 0.05`.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula/ML fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`; use `research/freebuff_runs/fbq404_work/shadow_sim.parquet` + `research/freebuff_runs/maker_fill_simulator.py` when available). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, recorder, `:8787`, `forever2.sh`, live daemons, or live models; never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (require real-vig `consensus_main`/`book_game_contract` or real Kalshi asks, exact ceil fees `ceil(0.07*P*(1-P)*100)/100` taker and `ceil(0.0175*P*(1-P)*100)/100` maker, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly fix ET `slate_date` vs UTC box-score date joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3 (exclude Nov 28-29; report `n_excluded`).
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]` via `maker_fill_simulator.py` / `fbq404_work/shadow_sim.parquet`), reporting adverse selection vs all and vs unfilled.

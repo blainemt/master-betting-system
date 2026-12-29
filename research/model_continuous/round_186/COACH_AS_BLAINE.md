@@ -1,0 +1,3 @@
+# Coaching note
+
+Opponent win records shrank the available sample sharply and the interaction did not beat the ask in the exposed diagnostic. An untested follow-up claim: crowd variability's relationship with spread outcomes may differ between conference and non-conference games because familiarity may change expected attendance; either sign is possible. Authenticate conference membership as of each game and prior-only attendance and capacity, fit both main effects and a fixed interaction only on earlier games, and score an independently frozen later cohort against actual sized native asks after fees with game/date clustering. Do not infer a mechanism or promote from this round.

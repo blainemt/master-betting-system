@@ -1,0 +1,30 @@
+FBQ-336 — Multi-Stream 1-Year & 3-Year Integer-Contract Escape Engine ($10 -> $100 -> $1M): Combining Verified Walk-Forward Streams (FBQ-311 NFL <1h + FBQ-316 Monotonic-LGBM + FBQ-308 Shooting-NO)
+Pillar: betting_strategies | Priority: P1 | Created: 2026-12-23T07:56:00-0800
+Parent Studies: fbq317_exact_crossover_bankroll_two_phase_10_to_1m_escape_plan.json, slq018_exact_integer_ledger_compounding_rfq_drag_small_bankroll.json, fbq313_nfl_prekickoff_conformal_ticket_architecture_singles_vs_combos.json, fbq316_monotonic_quantile_gbdt_calibrator_head_to_head_residual_logit.json, fbq308_shooting_coupled_same_player_archetype_k2_k4_no_hcrit.json
+
+BACKGROUND & DIAGNOSIS:
+SLQ-018 proved a single +2% stream at B0=$10 has 69.5% ruin and 0% P($1M). FBQ-317 found exact crossover bankrolls B_crit=$20-$40 for single streams over a short 40-day horizon. In reality, Blaine can run MULTIPLE uncorrelated verified positive-EV engines simultaneously across a full 1-year and 3-year calendar!
+
+HYPOTHESIS TO TEST:
+Build an exact $1-integer-contract, cent-rounded-fee, liquidity-capped dynamic bankroll ledger combining our THREE verified walk-forward EDGE streams (strictly OOS F1 2024-25 and F2 2025-26 date-aligned streams, zero leakage):
+- Stream 1: FBQ-311/313 NFL <1h conformal-abstain weekly stream (with empirical 3.95c gap stress)
+- Stream 2: FBQ-316 M2_monotonic_lgbm + Temperature/Beta daily NBA/NHL stream (stressed at +0c, +2c, +3c real-ask markup)
+- Stream 3: FBQ-308 Shooting-NO clusters (stressed at H in {0.618, 0.70, 0.7705, 0.85} and optionally disabled when H<0.65)
+Simulate N=2,000 paired date-block-bootstrap paths over 1-year (200 active days) and 3-year (600 active days) horizons for B0 in {$10, $20, $30, $50, $100, $500}, caps {$250, $1000, $5000}:
+- Compare Single-Stream vs Combined Multi-Stream allocation under Phase-1->Phase-2 switchover thresholds B_switch in {$25, $50, $100, $250} and Kelly fractions {0.15x, 0.25x, 0.35x, 0.50x} with optional drawdown governor.
+- Report exact P(ruin < $1), P($100), P($10k), P($1M), median terminal wealth, mean log-wealth, and time-to-$100 / time-to-$1M.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq336_multi_stream_two_phase_10_to_1m_escape_engine.py
+- JSON summary: research/freebuff_runs/fbq336_multi_stream_two_phase_10_to_1m_escape_engine.json
+- Markdown report: research/freebuff_runs/fbq336_multi_stream_two_phase_10_to_1m_escape_engine.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g. fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths below, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

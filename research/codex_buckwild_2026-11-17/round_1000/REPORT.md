@@ -1,0 +1,1 @@
+WAITING: next identified gate December 3, 2026 noon PT, subject to original settlement, custody and rules conditions; no newly eligible unscored cohort established in bounded checks, and the calibration monitor remains guarded pending independent seal/source review.

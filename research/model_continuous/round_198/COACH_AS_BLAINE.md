@@ -1,0 +1,3 @@
+# Coach's note — round 198
+
+A pregame rollover cannot proceed from a stage to another stage that contains a leg in the same game: once the first stage settles, that game's pregame market is no longer available. This is a logical timing constraint, not evidence of a price edge. Test future proposed chains by requiring independent, recorded settlement and next-entry timestamps for every transition, then score only actually available pregame side asks. The retrospective proxy here fails immediately because its first two stages share games. The observed 42-leg model result is selected and already exposed; it is not a reason to change ticket construction or production.

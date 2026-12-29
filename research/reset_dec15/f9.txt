@@ -1,0 +1,131 @@
+"""Run models/v2/<lg>/predict_daily.py --date D standalone, redirecting its prediction output to
+<orig>_<D>_rerun.json (never overwrites an existing file). Usage: run_predict_rerun.py <nhl|nba> <date>"""
+import sys, runpy, pathlib, os
+lg, day = sys.argv[1], sys.argv[2]
+root = pathlib.Path(__file__).resolve().parents[3]
+os.chdir(root)
+orig = pathlib.Path.write_text
+def wt(self, data, *a, **k):
+    s = str(self)
+    if f'/data/predictions/' in s and s.endswith('.json') and '_rerun' not in s:
+        new = self.with_name(self.stem + f'_{day}_rerun.json') if f'{day}' not in self.stem else self.with_name(self.stem + '_rerun.json')
+        if new.exists(): raise SystemExit(f'refuse overwrite {new}')
+        print('REDIRECT', self, '->', new); return orig(new, data, *a, **k)
+    return orig(self, data, *a, **k)
+pathlib.Path.write_text = wt
+sys.path.insert(0, str(root/'models'/'v2'/lg)); sys.path.insert(0, str(root))
+sys.argv = ['predict_daily.py', '--date', day]
+runpy.run_path(str(root/'models'/'v2'/lg/'predict_daily.py'), run_name='__main__')
+==== NBA
+#!/usr/bin/env python3
+"""Current/future slate predictions. Historical injury snapshots are never fabricated."""
+import os
+os.environ.setdefault('OMP_NUM_THREADS','2')
+os.environ.setdefault('OPENBLAS_NUM_THREADS','2')
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+from zoneinfo import ZoneInfo
+import json
+from pathlib import Path
+import pickle
+import re
+import sys
+import numpy as np
+import pandas as pd
+from data import ROOT, RAW, BASE, cached, scoreboard, regular_events, fetch_range, fetch_injuries_fresh, effective_status
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'market'))
+from features import STATS, build, load_games
+from p0 import Core,NFLCore
+from modeling import predict, pmf
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(ROOT))
+from models.harness import norm_name
+from models.lab.projection import apply as signal_mean
+from models.lab.vacated import prepare_daily, adjust_daily
+from models import prop_participation
+HERE=Path(__file__).resolve().parent
+
+def parse_time(value):
+    parsed = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if parsed.tzinfo is None:
+        raise ValueError('Timestamp must include a timezone')
+    return parsed.astimezone(dt.timezone.utc)
+
+
+def pregame(event, now):
+    status = event['competitions'][0]['status']['type']
+    return (status.get('name') == 'STATUS_SCHEDULED' and not status.get('completed', False)
+            and now < parse_time(event['date']))
+
+
+def raw_player_rows(text):
+    """Read the players object while retaining each original JSON value verbatim."""
+    decoder = json.JSONDecoder()
+    def whitespace(i):
+        while i < len(text) and text[i].isspace(): i += 1
+        return i
+    def object_items(i):
+        i = whitespace(i)
+        if text[i] != '{': raise ValueError('Expected object')
+        i = whitespace(i + 1)
+        while text[i] != '}':
+            key, i = decoder.raw_decode(text, i)
+            i = whitespace(i)
+            if text[i] != ':': raise ValueError('Expected colon')
+            start = whitespace(i + 1)
+            value, end = decoder.raw_decode(text, start)
+            yield key, value, start, end
+==== NHL
+import argparse
+import sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'market'))
+from core import *
+from p0 import Core,NFLCore
+from fetch import get
+from models.harness import norm_name
+
+def main():
+ parser=argparse.ArgumentParser();parser.add_argument('--date',default=date.today().isoformat());args=parser.parse_args();day=args.date
+ # Refresh all completed games since newest cached game, bounded by yesterday.
+ latest=latest_game_date();end=min(day,date.today().isoformat())
+ from datetime import timedelta
+ cursor=date.fromisoformat(latest)
+ while cursor.isoformat()<end:
+  iso=cursor.isoformat();schedule=get(f'https://api-web.nhle.com/v1/schedule/{iso}',f'schedule/{iso}.json')
+  for week in schedule.get('gameWeek',[]):
+   for g in week.get('games',[]):
+    if latest<=g.get('gameDate',week['date'])<end and g.get('gameState') in ('OFF','FINAL'):
+     gid=g['id']
+     if not (ROOT/f'data/raw/nhl_box/{gid}.json').exists():
+      get(f'https://api-web.nhle.com/v1/gamecenter/{gid}/boxscore',f'box/{gid}.json')
+      for report in ('timeonice','summary'):
+       get(f'https://api.nhle.com/stats/rest/en/skater/{report}?isAggregate=false&isGame=true&limit=100&cayenneExp=gameId={gid}',f'complete_stats/new_{report}_{gid}.json')
+  cursor+=timedelta(days=7)
+ scoreboard=get(f'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates={day.replace("-", "")}',f'espn/{day}.json')
+ teams=[]
+ for event in scoreboard.get('events',[]):
+  comp=event['competitions'][0]['competitors'];teams.extend([x['team']['abbreviation'] for x in comp])
+ schedule=get(f'https://api-web.nhle.com/v1/schedule/{day}',f'schedule/{day}.json');match=[];event_ids={}
+ for w in schedule.get('gameWeek',[]):
+  if w['date']==day:
+   for g in w.get('games',[]):
+    match.append((g['awayTeam']['abbrev'],g['homeTeam']['abbrev']));event_ids[g['awayTeam']['abbrev']]=event_ids[g['homeTeam']['abbrev']]=str(g['id'])
+ if not match or not teams:raise RuntimeError('No dated NHL games in ESPN/NHL schedules; no predictions written')
+ selections=json.load(open(ROOT/'models/v2/nhl/results.json'))['markets'];use_v3=any(e['chosen'].startswith(('v3_','p0_')) for e in selections.values())
+ if use_v3:
+  from v3_features import build3
+  df,state=build3(until=day,history_only=True);ph,th=state.ph,state.th
+ else:df,ph,th=build()
+ season=str(int(day[:4])-(int(day[5:7])<7));players=[];incumbent_players=[]
+ for away,home in match:
+  for team,opp in [(away,home),(home,away)]:
+   roster=get(f'https://api-web.nhle.com/v1/roster/{team}/{season}{int(season)+1}',f'rosters/{team}_{season}_{day}.json')
+   for group in ('forwards','defensemen'):
+    for p in roster.get(group,[]):
+     pid=p['id'];display=p['firstName']['default']+' '+p['lastName']['default'];q={'playerId':pid,'position':p.get('positionCode','D' if group=='defensemen' else 'C')};f,asof=state.make(q,team,opp,day,season,team==home,goalie=None) if use_v3 else feature(q,team,opp,day,season,team==home,ph,th)
+     assert asof<day
+===

@@ -1,0 +1,7 @@
+# Round 134 preregistration
+
+Before checking settlements, run the unchanged November 29 holdout protocol on included paper candidates in checked final games, excluding previously scored ticker-side pairs. Recheck timing, source seals, frozen rule, public market settlement and arithmetic; keep native asks distinct from fills and do not inspect live ticket settlements. Record exposed and held-out sides separately. Keep CURRENT 4 open for later qualifying settlements.
+
+The assigned printed Model % reliability report was already completed today; cite it without rerunning. The frozen live-clock test was scored in round 125 using reconstructed historical player-game states without authenticated live timestamps or Kalshi asks. For a further check on how concentrated its previously reported result is in calendar time, summarize the already-scored rows by date, pooled across the same five fixed markets and four clock states. Report the number of dates with negative, zero and positive clock-minus-ignore Brier and clipped log loss, and the equal-date mean paired differences. Independently verify aggregation, counts and arithmetic. Date is a clustering unit, not a new sample or an independent forward test; do not fit or change the method or select dates based on results. No new snapshot, Kalshi-price or OOS claim follows from this summary. Do not open November 29 live ticket settlements.
+
+Paper only. No bets, orders, RFQs, spending, Firecrawl, live database writes, production changes, or altered promotion gates.

@@ -1,0 +1,5 @@
+# Coach's note
+
+The strongest challenge to the scout's proposal is the schedule itself: teams generally play the short-rest game on Thanksgiving, not another game on the immediately following Sunday. The schedule audit can reject the specified cohort in the checked seasons; it cannot say whether short rest affects a player's performance or prices.
+
+**Open claim MC14-ROLE-REST:** a player's prior target or carry concentration interacting with recent short-rest exposure may change the player's subsequent yards distribution in either direction beyond additive role and rest controls. This is an untested interaction, not measured fatigue; availability, coaching and roster changes can confound it. Establish independently received prior-game records and prequote role and availability, define and seal the executable model and cohort first, then compare paired player-contract probabilities and native asks on fresh settled games. A suitably powered fixed interaction with no incremental predictive gain falsifies the proposed advantage; even predictive gain does not establish a fee-positive edge. See [PREREG.md](PREREG.md). A complete novelty search was not performed.

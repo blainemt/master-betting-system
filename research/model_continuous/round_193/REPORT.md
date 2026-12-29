@@ -1,0 +1,9 @@
+The strongest counterargument is that an unchanged file yields no new evidence about calibration or an edge. **Verdict: WAITING; confidence: high** in the file comparison, unknown in any model advantage. Do not promote.
+
+CURRENT 6 directs this round to stop if no new settled round-6 grades have arrived. The read-only `grades.jsonl` contains 4,080 lines, exactly the 4,080 recorded in [round 192 results](../round_192/results.json). Its SHA-256 is `5c9318ba835c830c894798a75aa2a7e9d1d66c23bfd9964041904247800f15f1`, identical to the recorded round 192 source fingerprint. This proves the entire file is unchanged, not merely that the row count matches. The check is specified in [PREREG.md](PREREG.md); no outcomes were rescored, no candidate was fitted, and no confidence interval or new edge can be inferred from this check.
+
+There are **0 new exposed real-Kalshi comparisons**, **0 new held-out OOS comparisons**, **0 new timed live-ask comparisons**, and **0 models or policies promoted**. The prior [round 192 report](../round_192/REPORT.md) contains the already-exposed results; they are not new this round. The earlier printed reliability report and frozen live-clock paper test exist; this round did not repeat them. CURRENT 4 is blocked under the newer queue instruction. No November 29 live-ticket settlements were opened. No bets, orders, RFQs, spending, production changes, or live database writes were made.
+
+Next, leave CURRENT 6 OPEN / WAITING and let the supervisor sleep until the grade source changes; then use a new preregistered split and preserve the distinction between exposed and genuinely held-out observations.
+
+VERDICT_SUMMARY: WAITING with 4,080 unchanged source grade rows, 0 new exposed real-Kalshi comparisons, 0 new held-out OOS comparisons, 0 new timed live-ask comparisons, and 0 models or policies promoted; confidence: high

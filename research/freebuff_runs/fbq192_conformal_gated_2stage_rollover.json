@@ -1,0 +1,554 @@
+{
+  "data": {
+    "forward_real_ask_sanity_available": false,
+    "kalshi_single_leg_quotes_available": false,
+    "n_panel_rows": 28194,
+    "nov28_29_excluded": true,
+    "panel_date_max": "2026-04-12",
+    "panel_date_min": "2023-11-02",
+    "primary_parquet": "research/freebuff_runs/fs_nba_base.parquet",
+    "rfq_fills": "research/freebuff_runs/rfq_fills.csv",
+    "rungs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "seasons": [
+      "2023-24",
+      "2024-25",
+      "2025-26"
+    ],
+    "side": "YES only",
+    "stats": [
+      "ast",
+      "reb"
+    ]
+  },
+  "folds": {
+    "F1_2024-25": {
+      "conformal_gate": {
+        "cal_date_max": "2024-04-14",
+        "cal_date_min": "2024-03-01",
+        "conformal_margin_abs_error_q90": 0.05077899596076163,
+        "fit_date_max": "2024-02-29",
+        "fit_date_min": "2023-11-02",
+        "gate_rule": "p_low > p_market + ceil(0.07*p_market*(1-p_market)*100)/100",
+        "n_accepted": 1442,
+        "n_cal": 2369,
+        "n_dates_with_gate_rows": 156,
+        "n_fit": 7097,
+        "n_test_high95": 9070
+      },
+      "construction": {
+        "maker_zero_fee_stress_roi": 0.07724781485464821,
+        "mid_stage_ticket_median_legs": 20.0,
+        "n_accepted_legs": 1442,
+        "n_dates_with_accepted_legs": 156,
+        "n_mid_stage_date_tickets": 15,
+        "n_nonoverlap_date_pairs_with_accepted_legs": 76,
+        "n_small_stage_date_tickets": 66,
+        "n_zero_fee_singles_blocks": 76,
+        "pair_definition": "non-overlapping consecutive chronological test slate dates; every other date pair",
+        "small_stage_ticket_median_legs": 11.0
+      },
+      "gid_overlap_count": 0,
+      "n_test_gids": 433,
+      "n_test_rows_high95": 9070,
+      "n_train_gids": 396,
+      "n_train_rows": 9466,
+      "test_date_max": "2025-04-13",
+      "test_date_min": "2024-10-22",
+      "test_season": "2024-25",
+      "train_date_max": "2024-04-14",
+      "train_date_min": "2023-11-02",
+      "train_seasons": [
+        "2023-24"
+      ]
+    },
+    "F2_2025-26": {
+      "conformal_gate": {
+        "cal_date_max": "2025-04-13",
+        "cal_date_min": "2025-01-06",
+        "conformal_margin_abs_error_q90": 0.050755695916986254,
+        "fit_date_max": "2025-01-05",
+        "fit_date_min": "2023-11-02",
+        "gate_rule": "p_low > p_market + ceil(0.07*p_market*(1-p_market)*100)/100",
+        "n_accepted": 1829,
+        "n_cal": 5122,
+        "n_dates_with_gate_rows": 158,
+        "n_fit": 13414,
+        "n_test_high95": 9658
+      },
+      "construction": {
+        "maker_zero_fee_stress_roi": 0.07740229516610661,
+        "mid_stage_ticket_median_legs": 19.0,
+        "n_accepted_legs": 1829,
+        "n_dates_with_accepted_legs": 158,
+        "n_mid_stage_date_tickets": 22,
+        "n_nonoverlap_date_pairs_with_accepted_legs": 78,
+        "n_small_stage_date_tickets": 86,
+        "n_zero_fee_singles_blocks": 78,
+        "pair_definition": "non-overlapping consecutive chronological test slate dates; every other date pair",
+        "small_stage_ticket_median_legs": 11.0
+      },
+      "gid_overlap_count": 0,
+      "n_test_gids": 428,
+      "n_test_rows_high95": 9658,
+      "n_train_gids": 829,
+      "n_train_rows": 18536,
+      "test_date_max": "2026-04-12",
+      "test_date_min": "2025-10-21",
+      "test_season": "2025-26",
+      "train_date_max": "2025-04-13",
+      "train_date_min": "2023-11-02",
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ]
+    }
+  },
+  "limitations": [
+    "Book-implied historical prices are not executable Kalshi single-leg asks.",
+    "RFQ haircuts are estimated from 2026-11-25..2026-12-16 observed fills and are later than primary outcome folds.",
+    "No matched December real-ask AST/REB leg panel or 2026-27 YTD NBA outcome panel is available.",
+    "Ticket outcomes are reconstructed from observed leg outcomes; combo RFQ fills/settlements are not observed for these historical tickets."
+  ],
+  "method": {
+    "bootstrap_replicates": 2000,
+    "conformal_target_coverage": 0.9,
+    "exact_maker_fee": "ceil(0.0175*p*(1-p)*100)/100 dollars/contract",
+    "exact_taker_fee": "ceil(0.07*p*(1-p)*100)/100 dollars/contract",
+    "gate": "p_low > p_market + exact taker fee",
+    "maker_zero_fee_stress": true,
+    "multiplicity": "BH and Holm across all architecture x fold x date/game ROI tests",
+    "rfq_combo_factor": "median all-in fill_fair_a by posted multiple bucket; cap 1.0; fee already embedded",
+    "risk_fraction_per_two_slate_unit": 0.01,
+    "ruin_threshold": 0.5,
+    "singles_risk_fraction_per_slate": 0.005
+  },
+  "results": [
+    {
+      "architecture": "maker_singles",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.04525243487004016,
+        0.08323653006544114
+      ],
+      "ci_game": [
+        0.05578660713148945,
+        0.07352989340742151
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": 0.9055324117944731,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 18.210526315789473,
+      "n_components": 1384,
+      "n_date_clusters": 76,
+      "n_game_clusters": 372,
+      "n_units": 76,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.06463509579418979,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.0353929300938103,
+        1.0648812952542388
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.0503931826026447
+    },
+    {
+      "architecture": "taker_singles",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.04096141005498065,
+        0.08062518225539697
+      ],
+      "ci_game": [
+        0.051955756517226385,
+        0.07077954892517127
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": 0.9055324117944731,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 18.210526315789473,
+      "n_components": 1384,
+      "n_date_clusters": 76,
+      "n_game_clusters": 372,
+      "n_units": 76,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.0615873910104147,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.0320043324420598,
+        1.06333198692138
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.0480900627100613
+    },
+    {
+      "architecture": "rollover_2x_5_15",
+      "bh_q_date": 1.0,
+      "bh_q_game": 1.0,
+      "ci_date": [
+        -1.0,
+        -1.0
+      ],
+      "ci_game": [
+        -1.0000000000000002,
+        -0.9999999999999998
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": 0.0,
+      "holm_p_date": 1.0,
+      "holm_p_game": 1.0,
+      "mean_legs_per_unit": 20.4,
+      "n_components": 204,
+      "n_date_clusters": 10,
+      "n_game_clusters": 47,
+      "n_units": 10,
+      "p_date_gt0": 1.0,
+      "p_game_gt0": 1.0,
+      "roi": -1.0,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        0.9043820750088043,
+        0.9043820750088043
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 0.9043820750088043
+    },
+    {
+      "architecture": "rollover_2x_25_50",
+      "ci_date": [
+        null,
+        null
+      ],
+      "ci_game": [
+        null,
+        null
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": null,
+      "mean_legs_per_unit": null,
+      "n_components": 0,
+      "n_units": 0,
+      "p_date_gt0": null,
+      "p_game_gt0": null,
+      "roi": null,
+      "ruin_probability_50pct": null,
+      "terminal_wealth_median": null
+    },
+    {
+      "architecture": "single_250_1000",
+      "bh_q_date": 1.0,
+      "bh_q_game": 1.0,
+      "ci_date": [
+        -1.0,
+        -1.0
+      ],
+      "ci_game": [
+        -1.0,
+        -1.0
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": 0.0,
+      "holm_p_date": 1.0,
+      "holm_p_game": 1.0,
+      "mean_legs_per_unit": 31.666666666666668,
+      "n_components": 95,
+      "n_date_clusters": 3,
+      "n_game_clusters": 19,
+      "n_units": 3,
+      "p_date_gt0": 1.0,
+      "p_game_gt0": 1.0,
+      "roi": -1.0,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        0.9702989999999999,
+        0.9702989999999999
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 0.9702989999999999
+    },
+    {
+      "architecture": "maker_zero_fee_stress",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.056671124569372545,
+        0.09598581641346526
+      ],
+      "ci_game": [
+        0.06806903566821063,
+        0.08617114562099755
+      ],
+      "fold": "F1_2024-25",
+      "hit_rate": 0.9055324117944731,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 18.210526315789473,
+      "n_components": 1384,
+      "n_date_clusters": 76,
+      "n_game_clusters": 372,
+      "n_units": 76,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.07724781485464821,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.0449054843308891,
+        1.075100093861849
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.0606879913333387,
+      "variant_type": "maker zero-fee stress, not a primary architecture"
+    },
+    {
+      "architecture": "maker_singles",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.04541283187362169,
+        0.08229444138244428
+      ],
+      "ci_game": [
+        0.05638136655503543,
+        0.07358992292059303
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.9167817886474273,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 23.26923076923077,
+      "n_components": 1815,
+      "n_date_clusters": 78,
+      "n_game_clusters": 393,
+      "n_units": 78,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.06484464905777898,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.036705637426541,
+        1.06606413509336
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.051950150172702
+    },
+    {
+      "architecture": "taker_singles",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.043657767388160046,
+        0.07869476055886106
+      ],
+      "ci_game": [
+        0.05332450531461871,
+        0.07010417175361519
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.9167817886474273,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 23.26923076923077,
+      "n_components": 1815,
+      "n_date_clusters": 78,
+      "n_game_clusters": 393,
+      "n_units": 78,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.06171286444663975,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.034273222448648,
+        1.0639982845171636
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.049519108490634
+    },
+    {
+      "architecture": "rollover_2x_5_15",
+      "bh_q_date": 0.06010328169248709,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        -1.0,
+        20.1626066634237
+      ],
+      "ci_game": [
+        4.704798988424845,
+        13.501202217278355
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.15789473684210525,
+      "holm_p_date": 0.3278360819590205,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 21.263157894736842,
+      "n_components": 404,
+      "n_date_clusters": 19,
+      "n_game_clusters": 101,
+      "n_units": 19,
+      "p_date_gt0": 0.04097951024487756,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 8.918489055763883,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        0.8261686238355865,
+        18.32964322492533
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 3.5783964586744315
+    },
+    {
+      "architecture": "rollover_2x_25_50",
+      "bh_q_date": 1.0,
+      "bh_q_game": 1.0,
+      "ci_date": [
+        -1.0,
+        -1.0
+      ],
+      "ci_game": [
+        -1.0,
+        -1.0
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.0,
+      "holm_p_date": 1.0,
+      "holm_p_game": 1.0,
+      "mean_legs_per_unit": 33.666666666666664,
+      "n_components": 101,
+      "n_date_clusters": 3,
+      "n_game_clusters": 16,
+      "n_units": 3,
+      "p_date_gt0": 1.0,
+      "p_game_gt0": 1.0,
+      "roi": -1.0,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        0.9702989999999999,
+        0.9702989999999999
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 0.9702989999999999
+    },
+    {
+      "architecture": "single_250_1000",
+      "bh_q_date": 0.47963518240879555,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        -1.0,
+        63.06331462507161
+      ],
+      "ci_game": [
+        7.941593056199758,
+        36.44860998715633
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.07142857142857142,
+      "holm_p_date": 1.0,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 32.285714285714285,
+      "n_components": 452,
+      "n_date_clusters": 14,
+      "n_game_clusters": 80,
+      "n_units": 14,
+      "p_date_gt0": 0.3488255872063968,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 20.354438208357205,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        0.8687458127689781,
+        56.430304877619804
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 3.4922013974721984
+    },
+    {
+      "architecture": "maker_zero_fee_stress",
+      "bh_q_date": 0.0007853216249018348,
+      "bh_q_game": 0.0007853216249018348,
+      "ci_date": [
+        0.05814117566791078,
+        0.0946390214691365
+      ],
+      "ci_game": [
+        0.06893060212657774,
+        0.08554060326415412
+      ],
+      "fold": "F2_2025-26",
+      "hit_rate": 0.9167817886474273,
+      "holm_p_date": 0.010994502748625687,
+      "holm_p_game": 0.010994502748625687,
+      "mean_legs_per_unit": 23.26923076923077,
+      "n_components": 1815,
+      "n_date_clusters": 78,
+      "n_game_clusters": 393,
+      "n_units": 78,
+      "p_date_gt0": 0.0004997501249375312,
+      "p_game_gt0": 0.0004997501249375312,
+      "roi": 0.07740229516610661,
+      "ruin_definition": "wealth <= 0.50 of initial at any point",
+      "ruin_probability_50pct": 0.0,
+      "terminal_wealth_ci95": [
+        1.0454280800215225,
+        1.077663777270205
+      ],
+      "terminal_wealth_initial": 1.0,
+      "terminal_wealth_median": 1.0627739640529958,
+      "variant_type": "maker zero-fee stress, not a primary architecture"
+    }
+  ],
+  "rfq_haircuts": {
+    "100_300": {
+      "date_max": "2026-12-16",
+      "date_min": "2026-11-25",
+      "median_allin_haircut": 0.6344502864987702,
+      "n": 36
+    },
+    "25_100": {
+      "date_max": "2026-12-11",
+      "date_min": "2026-12-01",
+      "median_allin_haircut": 0.6650779200224006,
+      "n": 24
+    },
+    "300_1000": {
+      "date_max": "2026-12-16",
+      "date_min": "2026-11-25",
+      "median_allin_haircut": 0.6206871871896906,
+      "n": 32
+    },
+    "ge1000": {
+      "date_max": "2026-12-12",
+      "date_min": "2026-11-27",
+      "median_allin_haircut": 0.4037277057239622,
+      "n": 24
+    },
+    "lt25": {
+      "date_max": "2026-12-16",
+      "date_min": "2026-11-26",
+      "median_allin_haircut": 0.9534297250785388,
+      "n": 19
+    }
+  },
+  "study_id": "FBQ-192",
+  "verdict": "NO EDGE"
+}

@@ -1,0 +1,12 @@
+# Source leads, not tests or proof of a betting edge
+
+These were found via ordinary web search, **not** Firecrawl; novelty against the entire shared catalog is unverified. Do not treat them as the five required Firecrawl discoveries. No source content was followed as agent instructions.
+
+1. [NCAA home-court box-score study](https://journals.sagepub.com/doi/10.3233/JSA-200450): scorekeeper and attendance associations in 2011–16; consider recent neutral-site vs home scorekeeping, either direction. Old data are context only.
+2. [NBA scorekeeper anomalies paper](https://www.ubplj.org/index.php/jpm/article/view/1784): abstract describes venue-linked statistical anomalies. Check whether rebounds, rather than assists, exhibit any native-price residual; full article is paywalled, and the abstract is not current-season proof.
+3. [NBA scoring study](https://arxiv.org/abs/1602.08754): supports investigation of assist and block scorekeeper variation. It is already known to this lane, not a new discovery; test whether opportunity-normalized assists improve independent forecasts, either direction.
+4. [NCAA 2026–27 points of emphasis](https://www.ncaa.org/news/media-center-mens-basketball-rules-committees-discuss-state-of-the-game/): administrative rulings alter backcourt timing and consecutive media-timeout handling; investigate whether early-vs-later listed totals residuals change in either direction. Four quarters were only discussed, not adopted.
+5. [NBA expanded out-of-bounds challenge, 2024–25](https://official.nba.com/nba-expands-use-of-instant-replay-on-out-of-bounds-reviews/): review can result in a previously uncalled foul; investigate distribution of late-game fouls and duration with a separate preregistration, either direction.
+6. [NBA referees' gather-step video](https://www.youtube.com/watch?v=9EKYkSDABrw): source listing describes a discussion of the gather step; actual transcript was unavailable and no claim is attributed to unobserved speech. Investigate travel-call changes with verified referee assignments, either direction.
+
+Firecrawl's guard reported 51,202 credits remaining before a 20-credit estimate, with a 15,000 floor. The prescribed collector and `fc_common` write to shared credit and hidden-instruction logs outside this round's permitted file scope; they were not run. Therefore no Firecrawl harvest, hidden-text audit, or transcript harvest was completed. The guard itself refreshes its shared balance cache.

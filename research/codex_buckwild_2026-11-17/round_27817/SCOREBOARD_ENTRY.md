@@ -1,0 +1,3 @@
+### Round 27817 — MLB relief strikeout calibration, exposed historical appearances
+
+Held-out-from-fit 2025: 15,105 appearances / 2,423 games, conditional on actual appearance, following 15,008 training appearances in 2024. For 1+, calibrated log loss / Brier 0.626566 / 0.217717 vs raw 0.650211 / 0.228468; for 2+, 0.591929 / 0.201443 vs 0.607577 / 0.206259. All four favor calibration (Holm p=0.000800). For 1+, overall calibrated 68.00% vs 67.34% observed; 70–90% n=5,662, 72.68% vs 72.45%. For 2+, overall 29.77% vs 28.75%; 70–90% n=0. Exposed sample, now closed at three looks; no market log loss, ask ROI, fee, fill or promotion. No priced 750x+ paper ticket or paper hit; joint fill-adjusted EV unavailable. [Report](round_27817/REPORT.md).

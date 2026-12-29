@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test requires at least 150 eligible binary-settled observations. At 7:14 PM PT Dec 4, availability-only counts were zero for all tests; no candidate tickers matched settlement-cache keys, so cache coverage limits this finding. No look registered or outcome scored.

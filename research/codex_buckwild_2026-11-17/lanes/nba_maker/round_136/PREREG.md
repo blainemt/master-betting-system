@@ -1,0 +1,19 @@
+# Round 136 preregistration — priority and arrival identification
+
+## Hypothesis and scope
+
+H1 (both directions): documented exchange price/time priority plus authenticated observations **may or may not** allow a conservative counterfactual fill certificate. Specifically test the identification claim that the same external aggregate trade can be consistent with both fill and no fill when the paper order's arrival or queue-ahead is unknown. The opposing outcome is that the stipulated observations and exchange rules determine the fill uniquely. This is a documentation and mathematical-identification audit, not a test of profitability or real fill frequency.
+
+Before inspecting results, check the current official Kalshi exchange matching and maker-fee sources. Record exact source links, observed wording by paraphrase, scope, and limitations. Distinguish documented rules from extra assumptions; do not infer cross-stream chronology or hypothetical acknowledgment from a matching rule. No real trades, orders, bets, RFQs, tickets, live feed connections, market-data or settlement rows, sealed sets or changes to services.
+
+## Synthetic audit, fully specified
+
+Implement a tiny one-price, one-contract, FIFO toy engine with a single incoming aggressor at t=1, and an independently supplied infinite behind queue so the same reported trade quantity is possible without the hypothetical order. Envision prior ahead quantity q in {0,1,2}, aggressive quantity s in {1,2,3}, and hypothetical arrival at t=0 (active) or t=2 (late). Execute real FIFO allocations of s; count the paper unit as filled only if active and s>q. Enumerate all 18 (q,s,arrival) cases. Compute the fill bounds when (i) q and arrival are both known, (ii) arrival is known active but q is unknown over 0..2, and (iii) arrival and q are both unknown. Display every size's lower and upper bound and representative fill/no-fill witnesses. This is a mathematical toy, not evidence of actual exchange priority, trading or a complete market simulator. Verify the independent FIFO simulation agrees with the closed-form s>q expression for all states and that every reported bound has an attaining witness. No inferential p-value or empirical effect size is appropriate.
+
+## Prospective economic test (unchanged)
+
+The existing lane [round 37 forward preregistration](../round_37/FORWARD_PREREG.md) remains binding: PT game dates 2027-10-01–2028-01-31 discovery, 2028-02-01–2028-04-30 validation, and 2028-10-01–2029-01-31 sealed holdout, never opened without its independent preregistered gate. Both YES and NO; 4 placement times × 4 price rules × 2 sides = 32 cells per period. Hypotheses test positive and negative per-fill net, with games nested in date clusters and 10,000 whole-date bootstrap draws. BY adjustment across the full 32 cells, p=1 for cells failing prespecified minima (200 evidenced fills, 40 games, 20 dates). Use authenticated series-specific maker fees and rounding; separately stress unrounded 0.07×P×(1−P) and +1¢ with passive eligibility and queue recomputed. Preserve all other data quality, fill, censoring, promotion and replication gates there. This round runs **zero economic hypotheses**; no economic BY q-value, CI, rate or return will be claimed.
+
+## Decision rules
+
+If a constructive counterexample is found, classify the claim as demonstrated only within the toy assumptions, and specify the missing witness needed for a real observation. If no counterexample is found, report that result within the finite domain only. Missing real queue/arrival/coverage or future data = NEEDS_FORWARD_DATA, not proof of a loss. A GO requires the unchanged independently preregistered OOS economics and final gate; no deployment or promotion this round. Report number of synthetic states and economic tests separately, and the historical mixed-sport reference only as previously exposed data. Paper-parlay metrics are unknown unless independently observed at actual pricing.

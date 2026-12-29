@@ -1,0 +1,321 @@
+{
+  "schema": "audit_suite_leakage_v1",
+  "source_thread": "https://x.com/Rusty_Bill/status/2120266980137767335",
+  "method": "1. Data Leakage Detective",
+  "model_modified": false,
+  "findings": [
+    {
+      "check": "forecasts_locked_after_start",
+      "severity": "clean",
+      "dataset": "master.forecasts",
+      "title": "Every forecast with a start time was locked before tip-off",
+      "n": 0,
+      "n_checked": 24539,
+      "detail": "24539 locked forecast rows; none have locked_at >= start_utc. actual/y are only present with graded_at >= locked_at (actual-before-grade=0).",
+      "examples": []
+    },
+    {
+      "check": "pick_log_pregame_after_start",
+      "severity": "clean",
+      "dataset": "master.pick_log",
+      "title": "No scheduled_pregame, list, or freeze_slot row was shown at or after tip-off",
+      "n": 0,
+      "n_checked": 147669,
+      "detail": "",
+      "examples": []
+    },
+    {
+      "check": "pick_log_live_after_start",
+      "severity": "info",
+      "dataset": "master.pick_log",
+      "title": "Non-pregame (live / in-game ticket) legs shown after tip-off",
+      "n": 187,
+      "n_checked": 147669,
+      "detail": "These are live fills or live-stack receipts, not labeled pregame freezes. They must not be mixed into a pregame track record. Grouped by ranking_source.",
+      "examples": [
+        {
+          "src": "data/real_bets/kalshi_nov2_live2_2026-11-02_receipt.json",
+          "freeze_slot": null,
+          "n": 30,
+          "after_start": 30
+        },
+        {
+          "src": "kalshi_api_fill",
+          "freeze_slot": null,
+          "n": 71,
+          "after_start": 29
+        },
+        {
+          "src": "data/real_bets/kalshi_nov2_live3a_2026-11-02_receipt.json",
+          "freeze_slot": null,
+          "n": 28,
+          "after_start": 28
+        },
+        {
+          "src": "data/real_bets/kalshi_nov2_live4m_2026-11-02_receipt.json",
+          "freeze_slot": null,
+          "n": 21,
+          "after_start": 21
+        },
+        {
+          "src": "soft_alt_stack_live",
+          "freeze_slot": null,
+          "n": 20,
+          "after_start": 20
+        },
+        {
+          "src": "soft_alt_stack_pregame_juststarted",
+          "freeze_slot": null,
+          "n": 42,
+          "after_start": 17
+        },
+        {
+          "src": "data/real_bets/kalshi_nov2_live1_2026-11-02_receipt.json",
+          "freeze_slot": null,
+          "n": 16,
+          "after_start": 16
+        },
+        {
+          "src": "c5_place",
+          "freeze_slot": null,
+          "n": 15,
+          "after_start": 15
+        },
+        {
+          "src": "(null)",
+          "freeze_slot": null,
+          "n": 9,
+          "after_start": 9
+        },
+        {
+          "src": "longshot_500_1000_band",
+          "freeze_slot": null,
+          "n": 4,
+          "after_start": 2
+        }
+      ]
+    },
+    {
+      "check": "pick_log_missing_start",
+      "severity": "warning",
+      "dataset": "master.pick_log",
+      "title": "pick_log rows have no start_utc, so a tip-off check cannot be applied",
+      "n": 6228,
+      "n_checked": 153897,
+      "detail": "",
+      "examples": []
+    },
+    {
+      "check": "quotes_pregame_after_start",
+      "severity": "leak",
+      "dataset": "master.quotes",
+      "title": "Quotes marked pregame were fetched after the game had started",
+      "n": 1090,
+      "n_checked": 4532318,
+      "detail": "1090 of 4532318 joined quotes have pregame=1 and fetched_at >= start_utc (max delay 40.3 minutes). These must not be used as a pregame close or as the price a historical prediction 'saw'. 4485282 pregame quotes were fetched before tip-off.",
+      "examples": [
+        {
+          "league": "nhl",
+          "event_id": "401892656",
+          "start_utc": "2026-11-06T00:00:00+00:00",
+          "n": 1090,
+          "first_fetch": "2026-11-06T00:03:01.530440+00:00",
+          "last_fetch": "2026-11-06T00:40:18.364207+00:00",
+          "max_min_after": 40.30606649816036
+        }
+      ]
+    },
+    {
+      "check": "close_used_at_capture",
+      "severity": "info",
+      "dataset": "master.pick_log",
+      "title": "Closing odds are stored on pregame rows but were written after tip-off, not before capture",
+      "n": 1643,
+      "n_checked": 47884,
+      "detail": "12305 scheduled_pregame rows have a later close_fair. 1643 have market_nv exactly equal to close_fair and 3462 have fair_prob equal to close_fair. close_at is never before shown_at, so equality is consistent with an unchanged line, not with overwriting the capture using the close. Not counted as a leak.",
+      "examples": []
+    },
+    {
+      "check": "prediction_generated_after_start",
+      "severity": "clean",
+      "dataset": "data/predictions",
+      "title": "NBA (and any other mapped) prediction files were generated before tip-off",
+      "n": 0,
+      "n_checked": 4161,
+      "detail": "Checked 38 files, 9717 players, 4161 with a known start. NHL/NFL prediction event_ids often use a league native id that does not join to events.event_id (unmapped player-rows: {'nfl': 696, 'nhl': 4860}), so those files cannot be fully cleared by this timestamp join.",
+      "examples": []
+    },
+    {
+      "check": "blowout_asof_after_start",
+      "severity": "clean",
+      "dataset": "data/predictions",
+      "title": "No blowout_asof at or after tip-off on mapped players",
+      "n": 0,
+      "n_checked": 4161,
+      "detail": "",
+      "examples": []
+    },
+    {
+      "check": "history_asof_same_day",
+      "severity": "warning",
+      "dataset": "data/predictions",
+      "title": "history_asof is on or after the game's PT date (intra-day box-score risk)",
+      "n": 3298,
+      "n_checked": 4161,
+      "detail": "Appearance counts come from local positive-minute box scores 'as of' a date. If that date is the game date, an earlier game's box that same day could enter an evening prediction. This is a same-day look-ahead risk, not proof that same-game boxes were used.",
+      "examples": []
+    },
+    {
+      "check": "prediction_event_id_unmapped",
+      "severity": "warning",
+      "dataset": "data/predictions",
+      "title": "Some prediction files use event_ids that do not join to events.start_utc",
+      "n": 5556,
+      "n_checked": 9717,
+      "detail": "NHL files use NHL API ids (e.g. 2026020262) while events.event_id is ESPN (e.g. 401892539). NFL files are often similarly unmapped. Timestamp leakage in those files cannot be ruled out by a join. Example: nhl_2026-11-06.json was generated 2026-11-07T05:22:08Z (9:22 PM PT Nov 6) \u2014 after a typical evening NHL start \u2014 but starts could not be joined.",
+      "examples": [
+        {
+          "league": "nfl",
+          "unmapped_players": 696
+        },
+        {
+          "league": "nhl",
+          "unmapped_players": 4860
+        }
+      ]
+    },
+    {
+      "check": "prediction_boxscore_keys",
+      "severity": "clean",
+      "dataset": "data/predictions",
+      "title": "No realized box-score field names found in sampled prediction objects",
+      "n": 0,
+      "n_checked": 38,
+      "detail": "Looked for keys like actual, minutes_played, home_score on file metadata and three sample players per file.",
+      "examples": []
+    },
+    {
+      "check": "prediction_closing_keys",
+      "severity": "clean",
+      "dataset": "data/predictions",
+      "title": "No closing-odds field names found in sampled prediction objects",
+      "n": 0,
+      "n_checked": 38,
+      "detail": "Closing prices used only as a later CLV grade are not a leak; closing prices used as model inputs would be.",
+      "examples": []
+    },
+    {
+      "check": "paper_trial_post_start_inputs",
+      "severity": "clean",
+      "dataset": "data/paper_trial",
+      "title": "Paper-trial ticket quotes and freeze stamps are all before tip-off",
+      "n": 0,
+      "n_checked": 41,
+      "detail": "",
+      "examples": []
+    },
+    {
+      "check": "locked_panel_quotes",
+      "severity": "clean",
+      "dataset": "minutes_gap_shrink_2026-11-10/panel_nov10_frozen.jsonl.gz",
+      "title": "Locked Nov 10 panel quotes are all before tip-off (where starts are known)",
+      "n": 0,
+      "n_checked": 1441,
+      "detail": "",
+      "examples": []
+    },
+    {
+      "check": "injury_snapshot_table",
+      "severity": "info",
+      "dataset": "snapshots.injury_snapshot",
+      "title": "Injury snapshots are append-only with fetched_at; leak risk is in the join, not the table",
+      "n": 0,
+      "n_checked": 73221,
+      "detail": "73221 injury rows. A leak would be a pregame freeze that stored a status from a snapshot fetched after tip-off. Prediction files record injuries_asof and paper tickets record injury_status at freeze; those are checked separately. There is no automatic per-leg join from injury_snapshot back onto every historical forecast in this audit.",
+      "examples": []
+    },
+    {
+      "check": "game_lines_are_mostly_closes",
+      "severity": "warning",
+      "dataset": "data/game_lines.db",
+      "title": "Historical game-line table is dominated by documented closing lines, not opens",
+      "n": 14921,
+      "n_checked": 29588,
+      "detail": "nflverse and similar sources publish a documented close. Betting a close in a backtest is a CLV-style study, not a leak of the final score, but those prices were not available as an opening 'pregame' price. Do not treat is_close=1 as the price a pregame ticket could have gotten earlier in the day.",
+      "examples": [
+        {
+          "sport": "NBA",
+          "is_open": 0,
+          "is_close": 0,
+          "n": 1878
+        },
+        {
+          "sport": "NBA",
+          "is_open": 1,
+          "is_close": 0,
+          "n": 1878
+        },
+        {
+          "sport": "NFL",
+          "is_open": 0,
+          "is_close": 1,
+          "n": 14921
+        },
+        {
+          "sport": "NFL",
+          "is_open": 0,
+          "is_close": 0,
+          "n": 5967
+        },
+        {
+          "sport": "NFL",
+          "is_open": 1,
+          "is_close": 0,
+          "n": 678
+        },
+        {
+          "sport": "NHL",
+          "is_open": 0,
+          "is_close": 0,
+          "n": 2133
+        },
+        {
+          "sport": "NHL",
+          "is_open": 1,
+          "is_close": 0,
+          "n": 2133
+        }
+      ]
+    },
+    {
+      "check": "game_context_result_fields",
+      "severity": "clean",
+      "dataset": "data/game_lines.db/game_context",
+      "title": "game_context feature names do not include final-score / result fields",
+      "n": 0,
+      "n_checked": 179327,
+      "detail": "Common keys: away_coach, away_rest, div_game, game_type, gametime, home_coach, home_rest, location, referee, roof, stadium, stadium_id, surface, temp, week, wind, away_b2b_cached, away_days_since_cached_game, away_previous_cached_event, home_b2b_cached, home_days_since_cached_game, home_previous_cached_event, rest_schedule_completeness, half_market_quality, mirror_season",
+      "examples": []
+    },
+    {
+      "check": "dabble_slip_after_start",
+      "severity": "clean",
+      "dataset": "research/dabble_tracking/slips",
+      "title": "Dabble delivered slips have board/delivery stamps before each leg's start (when both exist)",
+      "n": 0,
+      "n_checked": 561,
+      "detail": "",
+      "examples": []
+    }
+  ],
+  "summary": {
+    "n_findings": 18,
+    "leaks": 1,
+    "warnings": 4,
+    "clean": 10,
+    "info": 3,
+    "leak_rows": {
+      "quotes_pregame_after_start": 1090
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Round 480 preregistration — assigned paper work
+
+Written before any round 480 outcome scoring. Paper only. Check whether the December 5 printed-Model-% reliability refresh already exists; if it does, cite it without repeating or reopening its outcomes. Apply the frozen November 29 live-clock protocol only to an already established eligible capture; heed the later queue instruction against another source screen until one exists. Report the number of newly scored snapshots, games and timed asks and clock-minus-ignore and clock-minus-ask Brier/log-loss differences if calculable. Do not open November 29 live-ticket settlements to fit or select a rule.
+
+The repeatedly blocked CURRENT 4 and P1 are not re-audited. The round 450 CBB capture and its outcomes remain sealed through its specified first-look date. Select an OPEN, genuinely new factor or scout only if an already-settled real-Kalshi cohort can actually be scored this round and the family and all overlapping samples have capacity; register any scored look before examining its results. Do not rescore the exhausted CURRENT 6 family or invent timing, prices or freshness. If no eligible cohort is established, report that limitation, not a claimed edge.
+
+Count exposed comparisons, prospective real-Kalshi comparisons and qualifying November 29 holdout comparisons separately. No model, policy or production changes, no bets, orders, RFQs, spending or Firecrawl.

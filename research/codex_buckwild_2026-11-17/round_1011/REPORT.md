@@ -1,0 +1,25 @@
+# Head coach: R1010 protected the seal but left the price test unscored
+
+We cannot keep confusing a frozen slate or a gate check with a win. R1010 correctly refused to score a potentially overlapping college cohort, but it produced no new model-versus-market result. R1009–R1005 likewise left the real-price studies waiting; R1008 fixed a false cluster interval and R1007 exercised a toy scorer, neither established edge. R1004 improved custody, R1002 identified seal overlap, and R1001 scored one small NHL date without a model forecast. Drill the complete, original native-price cohort and its settlement once its clock and terms permit, then require independent multi-date replication.
+
+## R790 selection reconstruction — PASS; economic result WAITING
+
+The [protocol](PREREG.md) was committed as `fc94fb870` before running this assessment. It lists seven ideas and prioritizes R790's fixed college positive-margin forecast against real Kalshi asks, while opening **zero** new economic cohorts because the college lane has multiple unscored cohorts. The specified outcome test is embargoed; this round instead independently reconstructed the selection from the pregame receipt without network calls or reading outcome fields.
+
+[Audit code](audit_selection.py) and [results](selection_audit.json) reproduce **43/43** selected event records with no field mismatches and all selection/exclusion counts: 56 matched market events, 8 exclusions for two valid moneylines, 5 for nonunique schedule matching, 43 selected. It independently reapplies the stated event/date, names, quote, strike, cutoff and tie-break rules to the stored source pages and checks source hashes and completed pagination. Twelve selections meet the preregistered ≥5-point model-minus-ask screen. These are uncalibrated forecast/price differences, not realized hits or evidence that either price was executable. The code reconstructs the same stated matching rule: it does not independently authenticate the team identities, source clock, depth meaning, quote persistence, contract terms, fees or fills.
+
+Verification: `python3 -B research/codex_buckwild_2026-11-17/round_1011/audit_selection.py` reproduced the saved result; R790's two existing synthetic capture tests and R1007's 12 invented-data handoff tests passed. The handoff test is not a real outcome grader.
+
+R790 and R792 are formally **WAITING**, neither scored, closed nor retired. Their original protocols forbid outcome access before **December 3 noon PT**, then require all original markets/games final and applicable settlement, correction and fee conditions. R223 stays sealed until December 11 noon PT and other named seals retain their original gates. This bounded review does not establish that no other cohort is eligible. **Zero new economic cohorts and zero newly scored cohorts; the requested real-price outcome test did not run.** No model was promoted. The comprehensive settled-leg regrade, independent OOS calibration, daily grading repair and exhaustive maturity census remain unfinished.
+
+## Scoreboard and film
+
+The [round entry](SCOREBOARD_ENTRY.md) retains the previously published selected, exposed, incomplete 476-side NBA/NHL table. Overall model/ask log loss was **0.39956 / 0.37802**; hit/model/ask was **85.92% / 84.59% / 85.80%**; hypothetical recorded-ask plus unrounded fee-proxy ROI was **−0.80%**. This is neither independent OOS proof nor verified execution. **Live-tier only, understates historical loss (−$2.8k lifetime).**
+
+Round-built ≥750x paper constructions / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Day-wide counts, calibrated joint, payout-implied probability and haircut are unknown. Gross pre-cost break-even is **0.133333% at 750x** and **0.100000% at 1000x**. No executable 99%-versus-50% edge was established.
+
+A byte-stream pass read **910** available `round_*/REPORT.md` files, 4,649,396 bytes; sorted path/NUL/content/NUL SHA-256 `84a22e0e3eb140a29b501e95110c76465c684f880f31e617d1588ce51f8c8d4f`. [R1002's index](../round_1002/PRIOR_ROUND_REVIEW.md) provides per-report mechanical triage through R1001; the recent critique above supplements it. This is not a substantive independent critique or replication of every earlier experiment, which remains unfinished.
+
+At the later check disk had **22,945,452,032 bytes** available, under the requested threshold. This invocation produced only small text files and no completed bulky derived file of its own to compress; no space was freed. The shared scoreboard already had substantial staged and unstaged changes; the new entry was appended without staging or committing those unrelated changes. No files were deleted, no protected outcomes accessed, and no bets, orders, RFQs, venue tickets, portfolio calls, pushes or protected-service changes occurred.
+
+VERDICT_SUMMARY: R790/R792 WAITING; R790 selection reproduced 43/43; 0 new economic cohorts, 0 newly scored, 0 promotions, 0 authenticated 750x payouts; confidence high in deterministic replay, unknown for edge.

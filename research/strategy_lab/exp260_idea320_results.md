@@ -1,0 +1,39 @@
+# exp260_idea320_results (2026-12-09T13:11:25-08:00) cells 15
+- spec: "exp259_SPEC_batch.md"
+- run_at: "2026-12-09T13:11:14-08:00"
+- exp255_window: "2026-10-21..2026-12-01 (snapshots ladder)"
+- this_window: "tracker leg dates 2026-12-02..2026-12-09"
+- public_GET: 40
+- universe_no: {"n": 1210, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)"}
+- NO_wide: {"label": "NBA prop NO wide>2c", "n": 251, "n_games": 18, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "hit": 0.8725, "ask": 0.8806, "value_c": -1.52, "CI95_game": [-6.47, 2.15]}
+- NO_tight: {"label": "NBA prop NO tight<=2c", "n": 959, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "hit": 0.8686, "ask": 0.8717, "value_c": -1.06, "CI95_game": [-3.51, 1.06]}
+- NO_raw_wide_minus_tight: {"label": "NO wide - tight raw", "n": 1210, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 251, "n_b": 959, "games_a": 18, "games_b": 20, "e_a_c": -1.52, "e_b_c": -1.06, "diff_c": -0.46, "CI95_game": [-6.38, 4.28]}
+- NO_adj_wide_coef: {"label": "NO wide coef | ask band + rung + stat", "n": 1210, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "coef_c": -0.51, "CI95_game": [-6.21, 4.15]}
+- verdict: "NOT KEPT"
+- NO_by_stat|KXNBAPTS: {"label": "KXNBAPTS NO wide - tight", "n": 316, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 51, "n_b": 265, "games_a": 16, "games_b": 20, "e_a_c": 3.03, "e_b_c": -0.64, "diff_c": 3.68, "CI95_game": [-6.63, 11.49]}
+- NO_by_stat|KXNBAREB: {"label": "KXNBAREB NO wide - tight", "n": 303, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 69, "n_b": 234, "games_a": 15, "games_b": 20, "e_a_c": -4.05, "e_b_c": -4.09, "diff_c": 0.04, "CI95_game": [-10.8, 9.29]}
+- NO_by_stat|KXNBAAST: {"label": "KXNBAAST NO wide - tight", "n": 235, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 50, "n_b": 185, "games_a": 13, "games_b": 20, "e_a_c": -2.53, "e_b_c": -3.16, "diff_c": 0.63, "CI95_game": [-10.15, 9.46]}
+- NO_by_stat|KXNBA3PT: {"label": "KXNBA3PT NO wide - tight", "n": 356, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 81, "n_b": 275, "games_a": 17, "games_b": 20, "e_a_c": -1.61, "e_b_c": 2.52, "diff_c": -4.13, "CI95_game": [-13.0, 2.94]}
+- YES_raw_wide_minus_tight: {"label": "YES wide - tight raw (context)", "n": 607, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 129, "n_b": 478, "games_a": 19, "games_b": 20, "e_a_c": 2.63, "e_b_c": -0.47, "diff_c": 3.1, "CI95_game": [-5.01, 9.44]}
+- spread_dist_no|1: 576
+- spread_dist_no|4: 46
+- spread_dist_no|8: 5
+- spread_dist_no|2: 383
+- spread_dist_no|3: 165
+- spread_dist_no|5: 15
+- spread_dist_no|9: 2
+- spread_dist_no|7: 6
+- spread_dist_no|6: 6
+- spread_dist_no|13: 1
+- spread_dist_no|21: 1
+- spread_dist_no|72: 1
+- spread_dist_no|24: 1
+- spread_dist_no|16: 1
+- spread_dist_no|19: 1
+- V320a_NHL_NO_raw: {"label": "NHL pts NO wide - tight raw", "n": 580, "n_games": 48, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 87, "n_b": 493, "games_a": 26, "games_b": 48, "e_a_c": -1.69, "e_b_c": -0.88, "diff_c": -0.81, "CI95_game": [-8.89, 6.12]}
+- V320a_NHL_NO_adj: {"label": "NHL NO wide coef | band + rung", "n": 580, "n_games": 48, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "coef_c": -0.46, "CI95_game": [-9.3, 6.66]}
+- V320b_placed_NO_all: {"label": "placed NO legs wide - tight (all sports)", "n": 1982, "n_games": 323, "date_min": "2026-10-21", "date_max": "2026-12-08", "n_days": 19, "flag": "ok", "n_a": 507, "n_b": 1475, "games_a": 167, "games_b": 307, "e_a_c": -0.83, "e_b_c": -0.47, "diff_c": -0.36, "CI95_game": [-3.77, 2.9]}
+- V320b_placed_NO_all_adj: {"label": "placed NO wide coef | band + sport", "n": 1982, "n_games": 323, "date_min": "2026-10-21", "date_max": "2026-12-08", "n_days": 19, "flag": "ok", "coef_c": -0.59, "CI95_game": [-4.01, 2.81]}
+- V320b_placed_NBAprop_NO: {"label": "placed NBA prop NO wide - tight", "n": 573, "n_games": 68, "date_min": "2026-10-29", "date_max": "2026-12-08", "n_days": 13, "flag": "TOO SHORT (n_days<14)", "n_a": 108, "n_b": 465, "games_a": 45, "games_b": 65, "e_a_c": 0.98, "e_b_c": -1.29, "diff_c": 2.27, "CI95_game": [-4.2, 8.52]}
+- V320b_placed_NBAprop_NO_ask75: {"label": "placed NBA prop NO ask>=.75 wide - tight", "n": 517, "n_games": 63, "date_min": "2026-10-29", "date_max": "2026-12-08", "n_days": 13, "flag": "TOO SHORT (n_days<14)", "n_a": 100, "n_b": 417, "games_a": 42, "games_b": 58, "e_a_c": 0.49, "e_b_c": -1.59, "diff_c": 2.08, "CI95_game": [-4.33, 8.24]}
+- m_cells: 15

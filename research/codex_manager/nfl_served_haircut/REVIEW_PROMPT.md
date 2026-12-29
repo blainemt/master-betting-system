@@ -1,0 +1,4 @@
+Read-only code review. Do NOT modify any files, run no network calls, write nothing outside stdout.
+Review research/codex_manager/nfl_served_haircut/nfl_served_haircut.patch (new models/nfl_served_p.py, scripts/nfl_pool.py, tests; scripts/daily_plan.py refactor).
+Goal: every NFL ticket-leg p flows through one function reading env NFL_FLOOR_HAIRCUT (default 0.02; 0 disables). Context: TRACE.md in the same folder.
+Report concisely (<=25 lines): (1) any behavior change in daily_plan.list_a vs the original (max(0,p-h), None passthrough, flags), (2) bugs/edge cases in serve_nfl_leg, p_yes_from_quantiles/pmf (the quantile rule is strictly > line, the PMF rule P(X>=floor(line)+1)), event_code / team-abbr mapping (WSH vs WAS) in nfl_pool.py, NO-side handling, (3) missing tests. Do not suggest changing the 2pp size.

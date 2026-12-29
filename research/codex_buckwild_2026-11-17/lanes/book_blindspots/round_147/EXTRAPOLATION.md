@@ -1,0 +1,9 @@
+# Predictions for a future registration — OPEN, not yet preregistered
+
+The two-unscored-cohort cap prevents a new test now. The following are mechanisms with reversals, not findings; novelty has not been established exhaustively. Before testing, fix a dated forward window, one pair per game, both signs, timed native ask/depth and settlement, voids, fees, +1c stress, game clustering and family-wide BH/BY.
+
+- **F147-1: tail quote withdrawal asymmetry.** When an official pregame availability correction arrives, far-tail CBB alt-rung depth will recover more slowly than a comparable main-line quote because thin-market monitoring is costly. It may instead recover faster if derivatives are generated automatically. Require first-received official notice and synchronized quotes over >=100 game clusters; separately score both signs.
+- **F147-2: common-feed error synchronization.** After an authenticated schedule identity correction, vendors using the same feed will change related markets more synchronously than independently sourced venues because cheap public data diffuses quickly. Independently sourced vendors may nevertheless anticipate and synchronize more. Require evidenced vendor lineage and >=100 corrections, with dated clusters and actual quotes.
+- **F147-3: public rule-notice diffusion.** Once settlement-rule changes are machine-readable, high-handle sides will show shorter quote-adjustment lags than thin ladder rungs; shared automatic deployment could eliminate or reverse the difference. Require authenticated rule-effective time and actual quote and rule states across >=100 events.
+
+F1/P1–P3, B18/C8.7, B25/F6 and F12 have no newly established eligible, fully settled native-price cohort this round. F138-1 remains a single-snapshot descriptive lead; R139 predeclares a multi-date future test. No prior prediction is newly confirmed or refuted.

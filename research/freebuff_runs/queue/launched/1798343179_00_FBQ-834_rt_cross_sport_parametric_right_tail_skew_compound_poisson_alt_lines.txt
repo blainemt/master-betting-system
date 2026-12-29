@@ -1,0 +1,56 @@
+# FBQ-834: Right-tail ceiling YES T10: cross-sport parametric right-tail model (compound-Poisson normal-carry plus explosive-chunk mixture for NFL yardage; negative-binomial, Poisson-lognormal, skew-t and generalized Pareto tails for NBA/NHL/NCAAB) vs market-implied tail curves, with monotone ladders
+
+## Objective / Hypothesis
+- **Context:** Same right-tail track; tests whether the distribution shape itself, rather than a feature set, explains any right-tail mispricing.
+- **Hypothesis:** Market alt ladders imply tail curves close to Gaussian/Poisson bodies and underprice extreme right-tail skewness on high alt rungs; an explicit heavy-tailed model fitted on prior seasons prices high-rung YES better than the market ladder.
+- **Counterargument first:** FBQ-071 and FBQ-079 studied overdispersion and right-skewed NB2 counts for the low-count over shortfall; book ladders are built by traders who know skew. Favourite-longshot bias usually overprices longshot YES. FBQ-545 (mixture-gamma NFL chunk yardage) is launched; compare if finished.
+- **Distinct from:** FBQ-787 / IDEA-411 enforce monotone ladder slopes; this brief uses monotonicity as a constraint and tests tail shape.
+
+## Data & Fixed Split
+- NFL: play-level PBP research/nfl_specialist/ns9_cos028/raw/play_by_play_2023..2026.csv.gz (per-carry and per-target yardage), weekly stats data/raw/nfl_week_*.csv, book rungs research/nfl_specialist/ns9_cos028/fs_nfl_contracts_features_clean.parquet and data/odds_hist.db prop_lines.
+- NBA/NHL: data/odds_hist.db prop_lines two-sided ladders, research/freebuff_runs/fs_nba_base.parquet, research/freebuff_runs/fs_nhl_dataset.parquet.
+- NCAAB: data/cbb/player_box_*.parquet for outcome distributions (prices only Dec 2026).
+- Dec 2026 Kalshi ladders KXNBAPTS/REB/AST and KXNHLPTS; Dec 2026 Odds API *_alternate player ladders (Over-only).
+- Market and outcome inputs: research/freebuff_runs/fs_parlay_legs.parquet (sport, season, date, gid, market, side, line, ask, fair, hit, price_source; 631,421 of its rows are translated_main_fair and are banned from ROI/EDGE claims); data/odds_hist.db tables events and prop_lines (NBA/NFL/NHL props 2023-24 to 2025-26, two-sided over/under prices, several lines per player-game for NFL yardage and NBA points), opened read-only with ?mode=ro only; The Odds API historical parquet under data/odds_api_historical/event_odds/sport=<nba|nfl|nhl|ncaab|ncaaf>/kind=<open|close|close_alts>/ (kind=close Dec 15-26 2026 includes player props and, for NBA/NFL/NHL, *_alternate player ladders that are Over-only; kind=close_alts holds game alternate spreads/totals only; NO sport=mlb directory exists); Dec-2026 Kalshi quotes in research/model_continuous/quote_time_log/log/*.parquet (pregame only; prop series KXNBAPTS/REB/AST/3PT and KXNHLPTS only; NFL appears only as KXNFLSPREAD/TOTAL/GAME; NCAAB only as KXNCAAMBTOTAL/SPREAD/GAME) joined by ticker to research/forward_tracker/results.jsonl where settled; archived ticket receipts read-only from data/real_kalshi_combos.jsonl.
+- Paid-feed snapshots (Cleaning the Glass, Basketball Index, KenPom, Evolving-Hockey, PFF) under data/_guardian_paid_feeds/<source>/2026-12-26/ are ONE season-to-date snapshot captured 2026-12-26 09:25 PT. Never use them as a pregame feature for any game played before that capture (lookahead). Use them only for forward games after the capture, or rebuild the same statistic from strictly prior local box/PBP rows. The PFF snapshot holds NFL files only (offense_blocking, receiving_summary, passing_summary, defense_coverage_summary, pass_rush_summary) and has no yards-before-contact, yards-after-contact or rushing summary file.
+- **Fixed split:** primary evaluation is the full multi-season chronological walk-forward. F1: train 2023-24 -> test 2024-25. F2: train 2023-24 + 2024-25 -> test 2025-26. F3: 2026-27 YTD with a frozen prior-season fit. Zero gid overlap between train and test. Exclude Nov 28-29 from fitting and scoring. Dec-2026 real-ask legs are a zero-refit secondary forward check. Every feature uses only information available before the decision time; lag all same-game box and PBP stats. If a sport lacks a season, say so and report INCONCLUSIVE for that fold rather than substituting.
+
+## Concrete Research Plan
+1. Fit candidate distributions on training seasons only: NFL yardage compound-Poisson (carry/target count) with normal-gain body plus explosive-chunk component; NBA/NHL/NCAAB counts NB2, Poisson-lognormal, and discretized skew-t; generalized Pareto peaks-over-threshold for the extreme tail.
+2. Derive market-implied tail curves from real-vig book ladders (and Kalshi ladders in Dec 2026) by fitting the same families to rung prices.
+3. Compare model vs market-implied tail probabilities at high rungs; score Brier/log-loss and tail calibration walk-forward F1/F2/F3.
+4. Enforce monotone ladders and report monotonicity breaks.
+5. Report by sport, stat and rung family; state where prices are missing.
+- **Right-tail accounting:** for every rung family (normal line and each high alt rung) report n, player-games, games, ET dates, YES hit rate, mean YES price (real-vig book price for F1/F2, Kalshi YES ask where it exists), hit minus price, exact ceil taker fee ceil(7 * p * (1 - p)) / 100, fee-adjusted taker ROI in dollars per $1, tail calibration (predicted vs realized P(stat >= rung), reliability slope in the top tail), Brier and log-loss versus B1_market_close, and the empirical skewness/exceedance ratio of the outcome distribution versus the market-implied tail. Compare each candidate cell with a price-matched placebo cell from the same sport/market/price band.
+- **Feature discovery:** every sweep, invent and walk-forward test at least 2 new candidate variables from local PBP, box and DuckDB tables relevant to the mechanism (coach/rotation microstructure, scheme/shot-diet geometry, opportunity quality/hidden luck, schedule/fatigue/physicality, or motivation/market microstructure), with strict walk-forward OOS and BH/Holm correction.
+- Benchmark against the parent studies, real-vig B1_market_close (F1/F2) and Kalshi mid/ask (F3 where Kalshi prop quotes exist). Report stakes, profit and loss in dollars. If required data are missing, report INCONCLUSIVE.
+
+## Output Artifacts
+- Report: research/freebuff_runs/fbq834_rt_cross_sport_parametric_right_tail_skew_compound_poisson_alt_lines.md
+- Metrics: research/freebuff_runs/fbq834_rt_cross_sport_parametric_right_tail_skew_compound_poisson_alt_lines.json
+- OOS predictions (p_model, p_market or p_b1, kalshi_mid where available, ask, outcome, date, gid, fold): research/freebuff_runs/fbq834_rt_cross_sport_parametric_right_tail_skew_compound_poisson_alt_lines_preds.csv
+- Script: research/freebuff_runs/fbq834_rt_cross_sport_parametric_right_tail_skew_compound_poisson_alt_lines.py
+- FBQ-667 hygiene: if the verdict is EDGE or DEPLOYABLE FIX, retain the compact OOS prediction panel until triage closes. If an upstream panel needed here is missing, regenerate it deterministically from its prior script before computing any frontier.
+- Append a verified 5-line summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+## Pass/Fail Gate
+- Verdict: **EDGE**, **DEPLOYABLE FIX**, **NO EDGE**, or **INCONCLUSIVE**.
+- EDGE only if the candidate beats BOTH B1_market_close (real-vig consensus or real-vig book alternate rungs, F1/F2) AND Kalshi mid (F3) out of sample on Brier or log-loss, AND fee-adjusted taker ROI at the real YES ask is > 0, with game- and date-clustered 95% CI lower bounds > 0 and Benjamini-Hochberg q <= 0.05 across every cell tested, with at least 50 bets.
+- DEPLOYABLE FIX requires a significant predictive, calibration or risk improvement (for example better right-tail calibration on high alt rungs) under the same dual-baseline and multiplicity rules, without a profitable-ROI claim.
+- Where Kalshi prop quotes do not exist locally or cover fewer than 15 ET dates (NFL props, NHL SOG, NCAAB/NCAAF props, live props, MLB), report sharp-close / book-ladder and calibration results only and mark the Kalshi-mid OOS gate INCONCLUSIVE / forward-shadow pending. Never claim a deployable edge from book prices alone.
+- Otherwise NO EDGE. INCONCLUSIVE if coverage is insufficient (for example F3 with fewer than 15 ET dates, or a required field absent). Report the strongest counterargument first.
+
+## Hard Limits
+- **Local compute:** run joins, feature aggregation, walk-forward sweeps, bootstrap and Monte Carlo in local Python + NumPy/SciPy + DuckDB scripts; print only compact JSON/Markdown summaries.
+- **Dual baseline:** every DEPLOYABLE FIX and EDGE claim must beat BOTH B1_market_close AND Kalshi mid OOS (clustered 95% CI, BH q <= 0.05).
+- **CoS-064 Guardrail 1:** BAN translated_main_fair (fair == ask) zero-vig synthetic rows from all ROI/EDGE claims. Use real-vig consensus_main or real Kalshi asks, exact ceil fee ceil(7 * p * (1 - p)) / 100, spread <= 0.05-0.06, and exclude DNP scalar settlements.
+- **CoS-064 Guardrail 2:** align ET slate_date against UTC box-score dates by converting to America/New_York. F3 requires 15+ dates of quote_time_log joined to results.jsonl.
+- **CoS-064 Guardrail 3:** any maker-ROI claim needs a real fill-conditional maker simulation on research/strategy_lab/shadow_quotes.db (E[y | ask_crosses_bid_pretip]). That database is currently 0 bytes, so make no maker-ROI claim.
+- **SGP/RFQ guardrail:** never smear a multi-leg RFQ price with an nth root, and never use a naive independent pA*pB product as the baseline for same-player or same-game SGPs; use archived combo quotes or a dependence model fitted on prior seasons. No soft retail DK-vs-Kalshi triggers.
+- **Paid-feed lookahead ban:** Cleaning the Glass, Basketball Index, KenPom, Evolving-Hockey and PFF snapshots are single Dec 26 2026 09:25 PT captures; never use them on pre-capture games.
+- **MR-80 trap:** exclude NBA YES props with proj_minutes <= 18 (MR-80: 75.68% hit vs 84.26% ask, -8.58 pp) from every NBA YES candidate cell.
+- Scope: NBA, NFL, NHL, NCAAB, NCAAF and MLB only. Keep soccer, tennis and UFC out. NCAAB and NCAAF are research-only.
+- Research only: never place bets, never send RFQs, never call live Kalshi order or quote endpoints.
+- Read-only SQLite only on data/odds_hist.db and research/strategy_lab/shadow_quotes.db via ?mode=ro. Never open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons or live models (game_model.py, picks.py). Never edit data/real_kalshi_combos.jsonl. Never run recursive grep/find/rg over data/ or *.db. Do not start, stop or modify research/live_game/capture or any recorder.
+- Never print or write secrets or API keys. Cash-out studies are paper simulations only and must never recommend cashing out big-upside tickets early.
+- Local git commits only, with git commit --only on your own files; never git push.

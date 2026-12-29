@@ -1,0 +1,5 @@
+# NFL props lane round 163 — exposed, all-sport player-prop tail shrink
+
+Nov 25–27 raw p >90%: 215 sides / 47 ticker event-day keys / 3 dates, 178 hits, raw/shrink/ask/incumbent Brier .15792/.12406/.11959/.11910 and log loss .72179/.40539/.39573/.39269 (log-loss clipping .001). Fitted shrink is 77% ask + 23% model. Full fixed pool hypothetical ask+fee −$5.89/$183.89 (−3.20%). Candidate screen 41 sides, 30 hits: −$4.05/$34.05 (−11.89%); +1c −$4.40/$34.40 (−12.79%). Prices and fills unauthenticated. Raw 70–<80%: 877/1,175, p 75.10%, model/ask LL .56343/.53942; 80–90%: 915/1,097, p 84.51%, .45024/.43126.
+
+NBA props 100/77 hits raw/shrink/ask LL 1.12736/.45623/.43214, −$6.12/$83.12; NFL props 42/32 .63591/.57695/.57162, −$3.70/$35.70; NHL points 73/69 .21562/.23704/.24467, +$3.93/$65.07. These are exposed and correlated; no independent forward score, promotion or market edge. New 750x+ paper constructions / authenticated payouts / positive EV / newly settled / hits: 0 / 0 / 0 / 0 / 0. Day totals, calibrated joint and actual haircut unknown. Full [report](REPORT.md).

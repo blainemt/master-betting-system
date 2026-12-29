@@ -1,0 +1,105 @@
+diff --git a/gap_scan.py b/gap_scan.py
+index 51ab31d13..d6ef15f6b 100644
+--- a/gap_scan.py
++++ b/gap_scan.py
+@@ -123,8 +123,14 @@ def load(now=None, as_of=None, event_ids=None, master=None, snap=None):
+     news = []
+     if Path(snap).exists():
+         s = sqlite3.connect('file:' + snap + '?mode=ro', uri=True, timeout=10); s.row_factory = sqlite3.Row
+-        for r in s.execute(f"SELECT * FROM line_snapshot WHERE event_id IN ({ph}) AND fetched_at>? AND fetched_at<=? AND source IN ({','.join('?'*len(books))}) AND price IS NOT NULL", ids + [lookback, cut] + list(books)):
+-            add(r, r['source'], 'snapshots.line_snapshot')
++        # line_event_time is (league, event_id, fetched_at); event_id alone full-scans ~25GB.
++        src_ph = ','.join('?' * len(books))
++        for ev in events.values():
++            for r in s.execute(
++                f"SELECT * FROM line_snapshot WHERE league=? AND event_id=? AND fetched_at>? AND fetched_at<=? AND source IN ({src_ph}) AND price IS NOT NULL",
++                [ev.get('league'), ev['event_id'], lookback, cut] + list(books),
++            ):
++                add(r, r['source'], 'snapshots.line_snapshot')
+         for r in s.execute(f"SELECT * FROM kalshi_ladder_snapshot WHERE event_id IN ({ph}) AND fetched_at>? AND fetched_at<=? AND market LIKE 'PROP:%'", ids + [lookback, cut]):
+             base = dict(r); line = r['floor_strike'] if r['floor_strike'] is not None else r['line']
+             for sel, ask, size in (('over', r['yes_ask'], r['yes_ask_size']), ('under', r['no_ask'], r['no_ask_size'])):
+@@ -162,6 +168,39 @@ def sharp_move(history, ref_quotes, market, venue_key, threshold=.03):
+ 
+ 
+ _UD_CACHE = {}
++_UD_BLOB_SCANNED = False
++
++
++def _underdog_keep_from_body(body):
++    try:
++        import zlib
++        from feeds import parsers
++        try: body = zlib.decompress(body)
++        except zlib.error: pass
++        d = json.loads(body); keep = set()
++        for lg in ('nba', 'nfl', 'nhl'):
++            for o in parsers.parse('Underdog', d, lg):
++                keep.add((norm_name(o['player']), o['market'], o['selection'], float(o['line']), int(o['price'])))
++        return keep
++    except Exception:
++        return None
++
++
++def _fill_underdog_cache(s, stamps):
++    """raw_blob has no fetched_at index, so one process-wide scan beats a scan per stamp."""
++    global _UD_BLOB_SCANNED
++    missing = [t for t in stamps if t not in _UD_CACHE]
++    if not missing: return
++    if s is None or _UD_BLOB_SCANNED:
++        for t in missing: _UD_CACHE.setdefault(t, None)
++        return
++    for row in s.execute('SELECT fetched_at, source, body FROM raw_blob'):
++        src = row['source'] or ''
++        if 'nderdog' not in src.lower(): continue
++        if row['fetched_at'] not in _UD_CACHE:
++            _UD_CACHE[row['fetched_at']] = _underdog_keep_from_body(row['body'])
++    _UD_BLOB_SCANNED = True
++    for t in missing: _UD_CACHE.setdefault(t, None)
+ 
+ 
+ def _clean_underdog(rows, snap):
+@@ -169,27 +208,12 @@ def _clean_underdog(rows, snap):
+     contracts mislabelled as full-game. Re-parse the stored raw payload of that capture with
+     the fixed parser and keep only contracts it still emits; without a raw payload, keep a
+     player/market only if that capture shows a single line for it."""
+-    from feeds import parsers
+     ud = [r for r in rows if r['book'] == 'Underdog']
+     if not ud: return rows
+-    allowed = {}
+     s = sqlite3.connect('file:' + str(snap) + '?mode=ro', uri=True, timeout=10) if Path(snap).exists() else None
+-    for stamp in {r['fetched_at'] for r in ud}:
+-        if stamp in _UD_CACHE: allowed[stamp] = _UD_CACHE[stamp]; continue
+-        blob = s.execute("SELECT body FROM raw_blob WHERE source LIKE '%nderdog%' AND fetched_at=? LIMIT 1", (stamp,)).fetchone() if s else None
+-        keep = None
+-        if blob:
+-            try:
+-                import zlib
+-                body = blob[0]
+-                try: body = zlib.decompress(body)
+-                except zlib.error: pass
+-                d = json.loads(body); keep = set()
+-                for lg in ('nba', 'nfl', 'nhl'):
+-                    for o in parsers.parse('Underdog', d, lg):
+-                        keep.add((norm_name(o['player']), o['market'], o['selection'], float(o['line']), int(o['price'])))
+-            except Exception: keep = None
+-        _UD_CACHE[stamp] = allowed[stamp] = keep
++    if s: s.row_factory = sqlite3.Row
++    _fill_underdog_cache(s, {r['fetched_at'] for r in ud})
++    allowed = {stamp: _UD_CACHE.get(stamp) for stamp in {r['fetched_at'] for r in ud}}
+     if s: s.close()
+     lines = {}
+     for r in ud: lines.setdefault((r['fetched_at'], r['event_id'], r['market'], r['pnorm']), set()).add(r['line'])
+@@ -497,8 +521,10 @@ def close_details(row, cache=None):
+     if not start: return dict(gap_close_status='no start')
+     if eid not in cache:
+         try:
+-            data = load(now=utc(start) - timedelta(seconds=1), as_of=utc(start) - timedelta(seconds=1), event_ids=[eid])
+-            cache[eid] = index_refs(data['quotes'])
++            # BUG-042: load() runs the Underdog raw_blob pass and Kalshi/news reads the close never uses;
++            # read only reference-book rows through index-usable lookups (identical index_refs result).
++            from gap_close import load_close_refs
++            cache[eid] = load_close_refs(eid, start)
+         except Exception as ex:
+             return dict(gap_close_status='close load failed: ' + str(ex)[:80])
+     f = sharp_fair(cache[eid], row['league'], eid, row['market'], norm_name(row.get('player') or ''), row['selection'], row['line'])

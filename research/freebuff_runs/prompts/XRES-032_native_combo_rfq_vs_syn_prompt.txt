@@ -1,0 +1,25 @@
+# XRES-032: Kalshi Native Combo/RFQ vs Synthetic Single-Leg Execution Parity Audit
+
+Pillar: execution_routing | Runtime budget: 45 min wall clock | Authored by X Alpha Scanner (2026-12-24), grounded in @thatdataguy14 (Dec 18 2026 empirical Kalshi NFL Weeks 1-14 same-game combo RFQ maker returns = +0.01% net of fees), @gaserdgg (Dec 17 2026 live native-combo vs orderbook-leg parity screener), and @Payne_1337 / @mcelia (Dec 16 2026 passive sports limit-order stale-quote adverse selection).
+
+## Objective / Hypothesis
+Our prior studies (`XRES-021`, `SLQ-028`, `SLQ-045`) quantified RFQ combo markups and passive maker adverse selection separately, but never built a unified, walk-forward **Execution Route Parity Matrix** comparing (a) native Kalshi combo/RFQ pricing vs (b) synthetic single-leg orderbook execution (taker ask and passive maker bid with empirical adverse selection) for identical multi-leg tickets.
+Hypothesis: Because RFQ makers earn near-zero average margin on same-game combos (+0.01% per @thatdataguy14) while cross-game liquid legs carry tighter single-leg spreads, there exists a deterministic routing boundary by `(leg_count, same_game_flag, min_leg_depth, price_band)` where routing to native RFQ vs synthetic single-leg vs skip materially improves net EV after Kalshi's exact fee curve (`0.07 * P * (1-P)` taker, `0.0175 * P * (1-P)` maker, rounded up to nearest cent).
+
+## Scope & Implementation Plan (Read-Only on All Protected DBs)
+1. **Strict Hygiene:** Read-only queries only against local historical parquet/snapshot research exports (never write to `master.db`, `odds_hist.db`, `pm.db`, `snapshots.db`, or touch live order/Freebuff processes).
+2. **Dataset Construction:** Assemble all matched historical multi-leg Kalshi combo/RFQ quotes paired with contemporaneous single-leg top-of-book YES/NO bid/ask and depth snapshots across available ET dates (NBA, NFL, NHL, MLB). Enforce strict timestamp alignment (log max feed clock skew in seconds; exclude any pair with skew > 60s).
+3. **Three Execution Routes Evaluated Net of Fees & Slippage:**
+   - **Route A (Native Combo/RFQ):** Observed combo quote net of combo fee.
+   - **Route B (Synthetic Taker Single-Legs):** Product of leg taker ask probabilities net of exact per-leg taker fees `ceil(0.07 * P * (1-P) * 100)/100`, adjusted for correlation when same-game.
+   - **Route C (Synthetic Hybrid/Maker):** Passive maker on wide-spread legs (>3c) with empirical fill-conditional adverse selection haircut from `SLQ-045`, taker on tight legs (<=2c).
+4. **Chronological Walk-Forward Validation:** Split chronologically (first 60% ET dates train routing rules, last 40% ET dates strictly OOS). Stratify by:
+   - `leg_count` in `{2, 3, 4+}`
+   - `same_game` vs `cross_game`
+   - implied ticket probability band (`<15%`, `15-40%`, `40-70%`, `>70%`)
+   - minimum leg top-of-book depth (`<$50`, `$50-$250`, `>$250`)
+5. **Adversarial Stress Tests:** Re-evaluate OOS net EV under 1.5x fee stress, +1c extra slippage per leg, and 1,000x date-block bootstrap confidence intervals.
+
+## Deliverables
+- `research/freebuff_runs/xres032_native_combo_rfq_vs_synthetic_leg_execution_parity.md`
+- `research/freebuff_runs/xres032_native_combo_rfq_vs_synthetic_leg_execution_parity.json` (including explicit `EDGE: bool`, `DEPLOYABLE_FIX: bool`, per-stratum routing table, and OOS bootstrap CIs).

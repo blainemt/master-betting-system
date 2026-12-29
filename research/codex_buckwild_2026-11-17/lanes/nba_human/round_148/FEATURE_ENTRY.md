@@ -1,0 +1,2 @@
+### NBA human round 148 — frozen workload outcome sensitivity
+NEEDS_FORWARD_DATA: R140's five pregame-priced games admit 32 hypothetical binary patterns; either fixed model direction can appear favorable on 2–3 games. Zero actual outcome tests, zero new economic preregs, four prior cohorts formally waiting. No observed ROI, calibrated model, or promotion. [Report](lanes/nba_human/round_148/REPORT.md).

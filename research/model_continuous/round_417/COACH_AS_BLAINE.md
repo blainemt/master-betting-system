@@ -1,0 +1,3 @@
+# Coaching note — round 417
+
+An overtime load may affect the opening half differently against teams whose games usually start with more scoring, but neither direction is established. A fixed interaction should be evaluated alongside overtime and opponent scoring main effects on a fresh, genuinely independent set, with authenticated input history, pregame forecasts, native asks and settlement. The round 417 comparison mixed the interaction with baseline recalibration and used an already repeatedly examined market family. It cannot establish the interaction or an edge. The first-half total archive is closed to more sensitivities; do not reuse it.

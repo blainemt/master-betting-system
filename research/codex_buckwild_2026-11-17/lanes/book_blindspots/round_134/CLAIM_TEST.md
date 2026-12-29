@@ -1,0 +1,3 @@
+# Original claim proposal — OPEN
+
+[OURS] A well-calibrated prior-roster appearance forecast can still be a poor contract forecast when trades, official action and settlement rules alter its target. Falsifier: on a prospectively frozen cohort of at least 150 games with listings, trade/status timestamps and official contract settlements, a roster-proxy-only model matches or beats a prespecified action-aware model on paired binary log loss and calibration. Test both signs, date/game clustered uncertainty, BH/BY across the frozen comparison family and cumulative accounting. For any economic test use native sized asks, contract payouts, the 0.07*P*(1-P) fee proxy and +1 cent stress. The current replay does not test the claim; no model integration is authorized.

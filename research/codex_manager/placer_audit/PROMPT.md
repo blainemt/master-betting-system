@@ -1,0 +1,6 @@
+One-off Codex job (Codex Manager, Dec 1 2026 3:55 PM PT). Read BLAINE_STANDING_ORDERS.md first. Read-only audit; do NOT edit any placer, scanner, scripts/place_combo.py, scripts/placer_gate.py or research/live_snipe/kq.py.
+1. Run scripts/check_placers_use_gate.py. Using rg scoped to scripts/ and research/live_snipe/ (never over data/ or *.db; use --glob '!*.db*'), list every placer script that places or builds orders and whether it (a) imports the gate in scripts/placer_gate.py, (b) still imports /tmp/kq.py or another copy of the fee math, (c) enforces calibrated p >= ask + fee (EV >= 1.0, fee = ceil_to_centicent(C*P + 0.07*C*P*(1-P)) - C*P).
+2. Write research/codex_manager/placer_gate_audit_2026-12-01.md with a table (script, gate yes/no, kq source, refuses p < ask+fee yes/no/unknown) and a short list of the exact lines Bet Placer must change. In dollars where money appears.
+3. Add mocked tests in tests/test_placer_gate_audit.py proving scripts/placer_gate.py refuses a leg with p < ask + fee and accepts one that clears it (no Kalshi calls).
+4. `git commit --only` those paths, no push.
+Constraints: no bets, orders, RFQs, sends, spending, live DB writes; don't touch protected processes; no recursive scans of data/. Final line: AUDIT_DONE n_placers n_ungated commit_sha.

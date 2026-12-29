@@ -1,0 +1,106 @@
+{
+  "study_id": "FBQ-273",
+  "status": "NOT_EVALUABLE_REQUIRED_FROZEN_PREDICTIONS_UNAVAILABLE",
+  "verdict": "NOT EVALUABLE",
+  "generated_at": "2026-12-23",
+  "scope": "Read-only data and artifact audit for causal online EWMA recalibration. No EWMA model fitting or inferential comparisons were run because same-model frozen row-level predictions are unavailable.",
+  "sources_checked": [
+    {
+      "path": "research/freebuff_runs/fbq249_epistemic_conditioned_tail_calibration.json",
+      "exists": true,
+      "contains_row_level_predictions": false,
+      "contains": ["aggregate fold metrics", "fitted calibrator parameters", "bootstrap and multiplicity results"],
+      "prediction_retention_note": "FBQ-249 report states raw prediction CSVs were deleted after frozen evaluation; its script confirms temporary variant predictions are removed."
+    },
+    {
+      "path": "research/freebuff_runs/fs_parlay_legs.parquet",
+      "exists": true,
+      "rows": 949971,
+      "relevant_columns": ["sport", "season", "date", "gid", "side", "ask", "fair", "hit", "price_source", "f_p_model"],
+      "f_p_model_nonnull": 68286,
+      "f_p_model_null": 881685,
+      "f_p_model_nonnull_by_season": {
+        "2023-24": {"rows": 282345, "nonnull": 0},
+        "2024-25": {"rows": 338106, "nonnull": 34342},
+        "2025-26": {"rows": 329520, "nonnull": 33944}
+      },
+      "provenance_note": "The non-null values are confined to book_game_contract rows; this is not the FBQ-249 FBQ-220 four-family stack output."
+    },
+    {
+      "path": "research/freebuff_runs/fs_parlay_forward_legs.parquet",
+      "exists": true,
+      "rows": 59814,
+      "relevant_columns": ["sport", "season", "date", "gid", "ask", "fair", "hit", "price_source", "f_p_model"],
+      "f_p_model_nonnull": 59042,
+      "f_p_model_null": 772,
+      "f_p_model_nonnull_by_season": {
+        "2026-27-Nov": {"rows": 35750, "nonnull": 35235},
+        "2026-27-Dec": {"rows": 24064, "nonnull": 23807}
+      },
+      "provenance_note": "The forward f_p_model lineage is unresolved in the existing research record and is not shown to be the same Stage-1 stack as FBQ-249."
+    },
+    {
+      "path": "research/freebuff_runs/fs_parlay_scored_nfl.parquet; fs_parlay_scored_nhl.parquet; fs_parlay_scored_ncaab.parquet; fs_parlay_part_nba_2023-24_scored.parquet",
+      "exists": true,
+      "contains": ["p_prior", "p_param", "p_logit", "p_xgb_tail", "p_lgbm_tail", "other model outputs"],
+      "contains_fbq249_four_family_stack_logits": false,
+      "note": "These auxiliary derived score files do not provide the FBQ-249 p_stack/family logits across all historical folds and F3; they cannot be substituted without changing the model and baseline."
+    }
+  ],
+  "required_design": {
+    "folds": [
+      {"name": "F1", "train": "2023-24", "test": "2024-25"},
+      {"name": "F2", "train": "2023-24..2024-25", "test": "2025-26"},
+      {"name": "F3_primary_ytd", "train": "2023-24..2025-26", "test": "2026-27 YTD"},
+      {"name": "F3_Dec_secondary", "train": "2023-24..2025-26", "test": "December 2026 real asks; zero refit"}
+    ],
+    "ewma_half_life_days": [7, 14, 30, 60],
+    "l2_shrinkage_lambda": [1, 5, 20, 100],
+    "causality": "For each scored date d, fit/update only on settled outcomes with date < d.",
+    "bootstrap_replicates_required": 1000,
+    "cluster_ci_required": ["date", "game/gid"],
+    "multiplicity_required": ["Benjamini-Hochberg", "Holm"],
+    "fee_formulas_required": {
+      "taker": "ceil(0.07 * p * (1-p) * 100)/100",
+      "maker_stress": "ceil(0.0175 * p * (1-p) * 100)/100"
+    }
+  },
+  "fbq249_reference_only_tail_metrics": {
+    "source": "research/freebuff_runs/fbq249_epistemic_conditioned_tail_calibration.md",
+    "note": "Existing FBQ-249 90-99% tail estimates; included as context only, not recomputed and not compared with an FBQ-273 EWMA candidate.",
+    "folds": {
+      "F1": {
+        "n": 52563,
+        "V0_RAW_STACK": {"brier": 0.0489, "log_loss": 0.1978, "ece": 0.0052},
+        "V1_PLATT": {"brier": 0.0489, "log_loss": 0.1984, "ece": 0.0075},
+        "V3_BETA": {"brier": 0.0489, "log_loss": 0.1978, "ece": 0.0054},
+        "V5_EPI_SHRINK": {"brier": 0.0489, "log_loss": 0.1981, "ece": 0.0023}
+      },
+      "F2": {
+        "n": 50783,
+        "V0_RAW_STACK": {"brier": 0.0489, "log_loss": 0.1979, "ece": 0.0020},
+        "V1_PLATT": {"brier": 0.0489, "log_loss": 0.1980, "ece": 0.0025},
+        "V3_BETA": {"brier": 0.0489, "log_loss": 0.1978, "ece": 0.0014},
+        "V5_EPI_SHRINK": {"brier": 0.0489, "log_loss": 0.1980, "ece": 0.0018}
+      },
+      "F3_Dec_real_asks": {
+        "n": 1709,
+        "V0_RAW_STACK": {"brier": 0.0824, "log_loss": 0.3070, "ece": 0.0206},
+        "V1_PLATT": {"brier": 0.0824, "log_loss": 0.3069, "ece": 0.0192},
+        "V3_BETA": {"brier": 0.0825, "log_loss": 0.3076, "ece": 0.0196},
+        "V5_EPI_SHRINK": {"brier": 0.0824, "log_loss": 0.3072, "ece": 0.0181}
+      }
+    }
+  },
+  "fbq273_results": {
+    "ewma_predictions_generated": false,
+    "metrics_computed": false,
+    "early_first_30_days_scored": false,
+    "date_clustered_bootstrap_run": false,
+    "game_clustered_bootstrap_run": false,
+    "bh_holm_run": false,
+    "deployable_fix_gate": null,
+    "why_not": "No complete, provenance-matched row-level FBQ-249 Stage-1 logits/p_stack are retained across F1, F2, and F3. The available substitutes are sparse or a different model, so using them would invalidate the requested comparison."
+  },
+  "conclusion": "No evidence for or against the online EWMA hypothesis can be inferred from this run. The deployable-fix gate is not evaluated; this is not a NO EDGE result."
+}

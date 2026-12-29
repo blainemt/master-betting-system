@@ -1,0 +1,1 @@
+No new look is registered or scored: this round only reproduces previously published aggregate bins and freezes an untested proposal. The original data and study were already exposed. The separate existing forward study remains sealed and unchanged; this note does not authorize a future look or modify its hypothesis.

@@ -1,0 +1,2987 @@
+{
+  "study_id": "FBQ-267",
+  "generated_at": "2026-12-23T01:21:36",
+  "hypothesis": "Epistemic-ball minimax robust Kelly f_rob(k)=max(0,((p_hat-k*sigma_ens)-c)/(1-c)) and its L-BFGS joint-slate counterpart beat best fixed fractional Kelly on OOS Sharpe and max drawdown across F1/F2 and stay non-negative on F3 real asks.",
+  "data_note": "Read-only derived parquet: fs_parlay_legs.parquet with FBQ-174/FBQ-220 features and p_prior; F3 uses fs_parlay_forward_legs.parquet (Dec 2026 real Kalshi asks, NBA/NHL). fs_nba_base.parquet supplies prior features via the FBQ-220 builder. No SQLite opened.",
+  "panel_verification": {
+    "NBA_scored_2023_24": {
+      "n": 247704,
+      "mean_abs_diff": 0.005460945021515962,
+      "max_abs_diff": 0.27200999977613516
+    }
+  },
+  "panel_counts": {
+    "historical_rows": 319629,
+    "historical_by_sport_season": {
+      "NBA|2023-24": 97374,
+      "NBA|2024-25": 110641,
+      "NBA|2025-26": 105992,
+      "NFL|2023-24": 1649,
+      "NFL|2024-25": 1610,
+      "NFL|2025-26": 1598,
+      "NHL|2023-24": 618,
+      "NHL|2024-25": 76,
+      "NHL|2025-26": 71
+    },
+    "forward_rows": 5055
+  },
+  "folds": [
+    {
+      "name": "F1",
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_season": "2024-25",
+      "n_train": 99641,
+      "n_test": 112327,
+      "train_min_date": "2023-09-07",
+      "train_max_date": "2024-04-16",
+      "test_min_date": "2024-09-05",
+      "test_max_date": "2025-04-13",
+      "n_test_by_sport": {
+        "NBA": 110641,
+        "NFL": 1610,
+        "NHL": 76
+      },
+      "gid_overlap": 0
+    },
+    {
+      "name": "F2",
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_season": "2025-26",
+      "n_train": 211968,
+      "n_test": 107661,
+      "train_min_date": "2023-09-07",
+      "train_max_date": "2025-04-13",
+      "test_min_date": "2025-09-04",
+      "test_max_date": "2026-04-12",
+      "n_test_by_sport": {
+        "NBA": 105992,
+        "NFL": 1598,
+        "NHL": 71
+      },
+      "gid_overlap": 0
+    }
+  ],
+  "stage1_families": [
+    "lgbm",
+    "cat",
+    "logit_spline",
+    "mlp"
+  ],
+  "stage1_meta": {
+    "F1": {
+      "fold": "F1",
+      "families": [
+        "lgbm",
+        "cat",
+        "logit_spline",
+        "mlp"
+      ],
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_season": [
+        "2024-25"
+      ],
+      "n_train": 99641,
+      "n_test": 112327,
+      "n_oof_ok": 99641,
+      "stack_weights_brier": {
+        "lgbm": 0.03308523806574521,
+        "cat": 0.5131973270336067,
+        "logit_spline": 0.36468297689374024,
+        "mlp": 0.08903445800690786
+      },
+      "test_pcal_brier": 0.10258420493215117,
+      "test_pcal_logloss": 0.34437430558801696,
+      "test_pcal_ece10": 0.006664483489856281,
+      "train_oof_brier": 0.10634543138150039,
+      "train_oof_logloss": 0.35588364925325233,
+      "train_oof_ece10": 0.007994275301254697,
+      "test_sigma_mean": 0.015074349083730428,
+      "test_sigma_median": 0.01028727532409729,
+      "train_oof_sigma_mean": 0.022154952691656165,
+      "family_oof_brier": {
+        "lgbm": 0.10782855111702523,
+        "cat": 0.10667863590285771,
+        "logit_spline": 0.10702494556683348,
+        "mlp": 0.10922063756763564
+      },
+      "fit_meta": {
+        "oof_block_0": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 2.27
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 5.66
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 3.16,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 3.72,
+            "n_iter": 11
+          }
+        },
+        "oof_block_1": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 4.11
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 5.46
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 2.66,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 9.48,
+            "n_iter": 34
+          }
+        },
+        "oof_block_2": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 10.91
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 5.45
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 2.38,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 3.62,
+            "n_iter": 20
+          }
+        },
+        "full_train": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 3.8
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 11.36
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 4.28,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 8.0,
+            "n_iter": 12
+          }
+        }
+      }
+    },
+    "F2": {
+      "fold": "F2",
+      "families": [
+        "lgbm",
+        "cat",
+        "logit_spline",
+        "mlp"
+      ],
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_season": [
+        "2025-26"
+      ],
+      "n_train": 211968,
+      "n_test": 107661,
+      "n_oof_ok": 211968,
+      "stack_weights_brier": {
+        "lgbm": 0.1320156102603363,
+        "cat": 0.21841680247560072,
+        "logit_spline": 0.5280481805928572,
+        "mlp": 0.1215194066712058
+      },
+      "test_pcal_brier": 0.1006283049660575,
+      "test_pcal_logloss": 0.339385112435803,
+      "test_pcal_ece10": 0.002916809789079572,
+      "train_oof_brier": 0.10408797305964275,
+      "train_oof_logloss": 0.34874360761472456,
+      "train_oof_ece10": 0.0029687582760139753,
+      "test_sigma_mean": 0.013448288594005268,
+      "test_sigma_median": 0.009484715706615108,
+      "train_oof_sigma_mean": 0.016554703805288222,
+      "family_oof_brier": {
+        "lgbm": 0.10483658202696343,
+        "cat": 0.10450532366320103,
+        "logit_spline": 0.10428024103950104,
+        "mlp": 0.10550140972279487
+      },
+      "fit_meta": {
+        "oof_block_0": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 5.77
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 9.77
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 5.57,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 9.5,
+            "n_iter": 15
+          }
+        },
+        "oof_block_1": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 10.98
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 11.04
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 5.22,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 11.08,
+            "n_iter": 19
+          }
+        },
+        "oof_block_2": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 6.25
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 8.03
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 4.04,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 7.42,
+            "n_iter": 21
+          }
+        },
+        "full_train": {
+          "lgbm": {
+            "status": "ok",
+            "fit_s": 6.54
+          },
+          "cat": {
+            "status": "ok",
+            "fit_s": 8.85
+          },
+          "logit_spline": {
+            "status": "ok",
+            "fit_s": 4.09,
+            "n_features": 116
+          },
+          "mlp": {
+            "status": "ok",
+            "fit_s": 7.56,
+            "n_iter": 15
+          }
+        }
+      }
+    }
+  },
+  "stage2_meta": {
+    "F1": {
+      "k_grid": [
+        0.0,
+        0.25,
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "tuned_k_closed": 1.5,
+      "tuned_k_lbfgs": 2.0,
+      "train_oof_logwealth_by_k": {
+        "closed": {
+          "0.0": -2.6932207257796428,
+          "0.25": 7.617255053814548,
+          "0.5": 13.868048883827845,
+          "1.0": 21.809808921079735,
+          "1.5": 25.937298583564157,
+          "2.0": 23.804676703901123
+        },
+        "lbfgs": {
+          "0.0": -1.2449128018851772,
+          "0.25": 0.21333835252181804,
+          "0.5": -0.71663201610848,
+          "1.0": 0.5885747455753164,
+          "1.5": 1.0246182822691485,
+          "2.0": 1.3878639080242996
+        }
+      },
+      "f_max": 0.25,
+      "daily_budget_lbfgs": 0.25,
+      "policy_summary": {
+        "robust_closed_k0": {
+          "n_rows": 112327,
+          "n_bets": 27276,
+          "bet_frac": 0.24282674690857942,
+          "mean_f": 0.032505073375540545,
+          "mean_f_active": 0.1338611738178011,
+          "total_log_growth": 100.41376099228462,
+          "mean_log_growth_per_bet": 0.0008939414476687227,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5398589300660465,
+          "median_daily_log_growth": 0.4308685564943732,
+          "sharpe_daily_annualized": 5.945594047035005,
+          "sharpe_wager_annualized": 0.842284434100511,
+          "max_drawdown": 0.9954038744040535,
+          "terminal_wealth_multiple": 4.0657653104814644e+43,
+          "terminal_bankroll_usd_from_10": 4.0657653104814646e+44,
+          "min_wealth_multiple": 0.09136431857523132,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04466446481305323,
+          "fee_adjusted_roi_maker": 0.05103045130332726,
+          "total_stake_fraction": 3651.1973770543427
+        },
+        "robust_closed_k0.25": {
+          "n_rows": 112327,
+          "n_bets": 23915,
+          "bet_frac": 0.2129051786302492,
+          "mean_f": 0.027570800083367816,
+          "mean_f_active": 0.1294980247110373,
+          "total_log_growth": 103.80006850331624,
+          "mean_log_growth_per_bet": 0.000924088318065258,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5580648844264314,
+          "median_daily_log_growth": 0.4082753806384765,
+          "sharpe_daily_annualized": 6.816094973078983,
+          "sharpe_wager_annualized": 1.0423829603165087,
+          "max_drawdown": 0.9898673031609799,
+          "terminal_wealth_multiple": 1.2017025207475121e+45,
+          "terminal_bankroll_usd_from_10": 1.2017025207475122e+46,
+          "min_wealth_multiple": 0.18403817382121473,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04965741736486949,
+          "fee_adjusted_roi_maker": 0.05596987106379083,
+          "total_stake_fraction": 3096.945260964457
+        },
+        "robust_closed_k0.5": {
+          "n_rows": 112327,
+          "n_bets": 20918,
+          "bet_frac": 0.1862241491360047,
+          "mean_f": 0.023309821079900154,
+          "mean_f_active": 0.12517077504742063,
+          "total_log_growth": 103.69020817079769,
+          "mean_log_growth_per_bet": 0.0009231102777675687,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5574742374774069,
+          "median_daily_log_growth": 0.3684007142048099,
+          "sharpe_daily_annualized": 7.644561270616732,
+          "sharpe_wager_annualized": 1.24920296146161,
+          "max_drawdown": 0.9806347569305415,
+          "terminal_wealth_multiple": 1.0766765047523594e+45,
+          "terminal_bankroll_usd_from_10": 1.0766765047523593e+46,
+          "min_wealth_multiple": 0.41752184732111974,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.054811332254087575,
+          "fee_adjusted_roi_maker": 0.06107742459121322,
+          "total_stake_fraction": 2618.3222724419447
+        },
+        "robust_closed_k1": {
+          "n_rows": 112327,
+          "n_bets": 15825,
+          "bet_frac": 0.14088331389603567,
+          "mean_f": 0.016629787625973756,
+          "mean_f_active": 0.11803944105293865,
+          "total_log_growth": 93.7932819134766,
+          "mean_log_growth_per_bet": 0.0008350021091409599,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5042649565240678,
+          "median_daily_log_growth": 0.4082618055476381,
+          "sharpe_daily_annualized": 8.744370238189944,
+          "sharpe_wager_annualized": 1.6212496566171917,
+          "max_drawdown": 0.9624569377936986,
+          "terminal_wealth_multiple": 5.418820618520758e+40,
+          "terminal_bankroll_usd_from_10": 5.418820618520758e+41,
+          "min_wealth_multiple": 0.5216436629636263,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.0639844314643659,
+          "fee_adjusted_roi_maker": 0.07019476409244606,
+          "total_stake_fraction": 1867.974154662754
+        },
+        "robust_closed_k1.5": {
+          "n_rows": 112327,
+          "n_bets": 11935,
+          "bet_frac": 0.10625228128588853,
+          "mean_f": 0.011956334536854794,
+          "mean_f_active": 0.1125277913298105,
+          "total_log_growth": 78.35327961695614,
+          "mean_log_growth_per_bet": 0.0006975462677446753,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.4212541914890115,
+          "median_daily_log_growth": 0.3738482433999356,
+          "sharpe_daily_annualized": 9.124173464351074,
+          "sharpe_wager_annualized": 1.9164960333850962,
+          "max_drawdown": 0.9308734499468689,
+          "terminal_wealth_multiple": 1.067571513193281e+34,
+          "terminal_bankroll_usd_from_10": 1.0675715131932808e+35,
+          "min_wealth_multiple": 0.5468292596402586,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.07109889179317677,
+          "fee_adjusted_roi_maker": 0.07729467107567861,
+          "total_stake_fraction": 1343.0191895212884
+        },
+        "robust_closed_k2": {
+          "n_rows": 112327,
+          "n_bets": 9023,
+          "bet_frac": 0.08032797101320252,
+          "mean_f": 0.008694292734659133,
+          "mean_f_active": 0.1082349351663589,
+          "total_log_growth": 63.00961126274697,
+          "mean_log_growth_per_bet": 0.0005609480468876314,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.3387613508749837,
+          "median_daily_log_growth": 0.29439582262568087,
+          "sharpe_daily_annualized": 9.171425780755104,
+          "sharpe_wager_annualized": 2.1475551524559386,
+          "max_drawdown": 0.8800125981431159,
+          "terminal_wealth_multiple": 2.3159355980236687e+27,
+          "terminal_bankroll_usd_from_10": 2.3159355980236687e+28,
+          "min_wealth_multiple": 0.5070312445623049,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.07652854126697493,
+          "fee_adjusted_roi_maker": 0.08269227260783488,
+          "total_stake_fraction": 976.6038200060564
+        },
+        "robust_lbfgs_k2": {
+          "n_rows": 112327,
+          "n_bets": 3633,
+          "bet_frac": 0.03234306978731739,
+          "mean_f": 0.0003733734144511275,
+          "mean_f_active": 0.011544155112868647,
+          "total_log_growth": 4.751421376740077,
+          "mean_log_growth_per_bet": 4.229990453533057e-05,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.025545276219032673,
+          "median_daily_log_growth": 0.03509370509637086,
+          "sharpe_daily_annualized": 5.992621360159423,
+          "sharpe_wager_annualized": 1.5818517390419466,
+          "max_drawdown": 0.3744712281364524,
+          "terminal_wealth_multiple": 115.7486901542207,
+          "terminal_bankroll_usd_from_10": 1157.4869015422069,
+          "min_wealth_multiple": 0.6255287718635476,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.12080443182879996,
+          "fee_adjusted_roi_maker": 0.13112912356688597,
+          "total_stake_fraction": 41.939915525051795
+        },
+        "fixed_frac_0.1": {
+          "n_rows": 112327,
+          "n_bets": 27276,
+          "bet_frac": 0.24282674690857942,
+          "mean_f": 0.003704410060816909,
+          "mean_f_active": 0.015255362549544687,
+          "total_log_growth": 20.273160002680825,
+          "mean_log_growth_per_bet": 0.00018048341006775598,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.10899548388538079,
+          "median_daily_log_growth": 0.09431876818337656,
+          "sharpe_daily_annualized": 10.152564202416434,
+          "sharpe_wager_annualized": 1.5711955090768588,
+          "max_drawdown": 0.3733398531795058,
+          "terminal_wealth_multiple": 637560672.2855177,
+          "terminal_bankroll_usd_from_10": 6375606722.855177,
+          "min_wealth_multiple": 0.9194668573963678,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.050578370547562715,
+          "fee_adjusted_roi_maker": 0.05682768430825841,
+          "total_stake_fraction": 416.1052689013809
+        },
+        "fixed_frac_0.25": {
+          "n_rows": 112327,
+          "n_bets": 27276,
+          "bet_frac": 0.24282674690857942,
+          "mean_f": 0.009261025152042272,
+          "mean_f_active": 0.03813840637386171,
+          "total_log_growth": 47.70855051489011,
+          "mean_log_growth_per_bet": 0.0004247291436154274,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.2564975834133877,
+          "median_daily_log_growth": 0.20997818181683242,
+          "sharpe_daily_annualized": 9.575494922684694,
+          "sharpe_wager_annualized": 1.4603899908599687,
+          "max_drawdown": 0.6993627685754714,
+          "terminal_wealth_multiple": 5.2427630291941884e+20,
+          "terminal_bankroll_usd_from_10": 5.242763029194188e+21,
+          "min_wealth_multiple": 0.7461229781682823,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.050578370547562715,
+          "fee_adjusted_roi_maker": 0.056827684308258415,
+          "total_stake_fraction": 1040.2631722534522
+        },
+        "fixed_frac_0.5": {
+          "n_rows": 112327,
+          "n_bets": 27276,
+          "bet_frac": 0.24282674690857942,
+          "mean_f": 0.0184704119427391,
+          "mean_f_active": 0.07606415758513183,
+          "total_log_growth": 84.12789881855613,
+          "mean_log_growth_per_bet": 0.000748955271827398,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.45230053128255987,
+          "median_daily_log_growth": 0.35952886507245374,
+          "sharpe_daily_annualized": 8.488391651340564,
+          "sharpe_wager_annualized": 1.2624016849008404,
+          "max_drawdown": 0.9197298724475463,
+          "terminal_wealth_multiple": 3.437812853471967e+36,
+          "terminal_bankroll_usd_from_10": 3.437812853471967e+37,
+          "min_wealth_multiple": 0.4203470925384369,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.05020911519476596,
+          "fee_adjusted_roi_maker": 0.05645161783986219,
+          "total_stake_fraction": 2074.725962292055
+        }
+      }
+    },
+    "F2": {
+      "k_grid": [
+        0.0,
+        0.25,
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "tuned_k_closed": 0.25,
+      "tuned_k_lbfgs": 1.5,
+      "train_oof_logwealth_by_k": {
+        "closed": {
+          "0.0": 162.56147705783025,
+          "0.25": 170.6648164511833,
+          "0.5": 168.8327999724435,
+          "1.0": 152.6081180512029,
+          "1.5": 129.68077322838272,
+          "2.0": 103.71107296637416
+        },
+        "lbfgs": {
+          "0.0": 4.707850252767153,
+          "0.25": 4.9265149107313135,
+          "0.5": 5.583156894530305,
+          "1.0": 6.647073490429622,
+          "1.5": 6.891800941649578,
+          "2.0": 6.416276321138239
+        }
+      },
+      "f_max": 0.25,
+      "daily_budget_lbfgs": 0.25,
+      "policy_summary": {
+        "robust_closed_k0": {
+          "n_rows": 107661,
+          "n_bets": 26227,
+          "bet_frac": 0.24360724867872302,
+          "mean_f": 0.034997418325018056,
+          "mean_f_active": 0.14366328799671207,
+          "total_log_growth": 93.85626282636622,
+          "mean_log_growth_per_bet": 0.0008717758782322867,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5128757531495424,
+          "median_daily_log_growth": 0.38333958134616464,
+          "sharpe_daily_annualized": 5.692809151786914,
+          "sharpe_wager_annualized": 0.7875493407606363,
+          "max_drawdown": 0.9929476584260473,
+          "terminal_wealth_multiple": 5.77107924142696e+40,
+          "terminal_bankroll_usd_from_10": 5.77107924142696e+41,
+          "min_wealth_multiple": 0.009569602793130594,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04211907997206931,
+          "fee_adjusted_roi_maker": 0.048205495112534524,
+          "total_stake_fraction": 3767.8570542897687
+        },
+        "robust_closed_k0.25": {
+          "n_rows": 107661,
+          "n_bets": 23519,
+          "bet_frac": 0.2184542220488385,
+          "mean_f": 0.030577984991968236,
+          "mean_f_active": 0.13997433743867904,
+          "total_log_growth": 93.97047088122875,
+          "mean_log_growth_per_bet": 0.0008728366899920004,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.5134998408810313,
+          "median_daily_log_growth": 0.410143869309701,
+          "sharpe_daily_annualized": 6.14950625308665,
+          "sharpe_wager_annualized": 0.9113694568124967,
+          "max_drawdown": 0.9903626500879134,
+          "terminal_wealth_multiple": 6.469295151009353e+40,
+          "terminal_bankroll_usd_from_10": 6.469295151009352e+41,
+          "min_wealth_multiple": 0.010576497003683752,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.045004160850409335,
+          "fee_adjusted_roi_maker": 0.0510320370524482,
+          "total_stake_fraction": 3292.0564422202924
+        },
+        "robust_closed_k0.5": {
+          "n_rows": 107661,
+          "n_bets": 21054,
+          "bet_frac": 0.19555828015715998,
+          "mean_f": 0.02663652773642484,
+          "mean_f_active": 0.13620761910474186,
+          "total_log_growth": 90.44458147742252,
+          "mean_log_growth_per_bet": 0.000840086767514908,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.4942326856689756,
+          "median_daily_log_growth": 0.42606672213542723,
+          "sharpe_daily_annualized": 6.405306936241143,
+          "sharpe_wager_annualized": 1.012102667617536,
+          "max_drawdown": 0.9882846150497628,
+          "terminal_wealth_multiple": 1.9036304966585162e+39,
+          "terminal_bankroll_usd_from_10": 1.9036304966585163e+40,
+          "min_wealth_multiple": 0.012244132303546084,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04740947920456636,
+          "fee_adjusted_roi_maker": 0.0534071354914232,
+          "total_stake_fraction": 2867.715212631235
+        },
+        "robust_closed_k1": {
+          "n_rows": 107661,
+          "n_bets": 16754,
+          "bet_frac": 0.1556180975469297,
+          "mean_f": 0.01997238386510637,
+          "mean_f_active": 0.12834229552949844,
+          "total_log_growth": 79.21166237508244,
+          "mean_log_growth_per_bet": 0.0007357507581676043,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.43285061407148884,
+          "median_daily_log_growth": 0.35181663178954226,
+          "sharpe_daily_annualized": 6.612886968697765,
+          "sharpe_wager_annualized": 1.1780539372489918,
+          "max_drawdown": 0.9746297631281127,
+          "terminal_wealth_multiple": 2.5187662877309964e+34,
+          "terminal_bankroll_usd_from_10": 2.5187662877309965e+35,
+          "min_wealth_multiple": 0.02545295115190258,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.05192845942238672,
+          "fee_adjusted_roi_maker": 0.05799642833530644,
+          "total_stake_fraction": 2150.246819301217
+        },
+        "robust_closed_k1.5": {
+          "n_rows": 107661,
+          "n_bets": 13189,
+          "bet_frac": 0.12250489963868068,
+          "mean_f": 0.014804038929822452,
+          "mean_f_active": 0.12084446396418341,
+          "total_log_growth": 66.99089428512639,
+          "mean_log_growth_per_bet": 0.0006222391979001346,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.36607046057446113,
+          "median_daily_log_growth": 0.2537157968070591,
+          "sharpe_daily_annualized": 6.55013665820605,
+          "sharpe_wager_annualized": 1.3202597762457193,
+          "max_drawdown": 0.9563100487807717,
+          "terminal_wealth_multiple": 1.2410112709082346e+29,
+          "terminal_bankroll_usd_from_10": 1.2410112709082347e+30,
+          "min_wealth_multiple": 0.04368995121922829,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.056783028955890644,
+          "fee_adjusted_roi_maker": 0.06306998492365448,
+          "total_stake_fraction": 1593.817635223615
+        },
+        "robust_closed_k2": {
+          "n_rows": 107661,
+          "n_bets": 10244,
+          "bet_frac": 0.0951505187579532,
+          "mean_f": 0.010906501600902428,
+          "mean_f_active": 0.1146236693532562,
+          "total_log_growth": 53.262858000853726,
+          "mean_log_growth_per_bet": 0.0004947275057899678,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.29105386885712425,
+          "median_daily_log_growth": 0.16509707806120238,
+          "sharpe_daily_annualized": 6.1220209375704,
+          "sharpe_wager_annualized": 1.3882568164797422,
+          "max_drawdown": 0.9628631223839199,
+          "terminal_wealth_multiple": 1.3544573060847115e+23,
+          "terminal_bankroll_usd_from_10": 1.3544573060847115e+24,
+          "min_wealth_multiple": 0.037136877616080095,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.0601104419439198,
+          "fee_adjusted_roi_maker": 0.06670260964669412,
+          "total_stake_fraction": 1174.2048688547563
+        },
+        "robust_lbfgs_k1.5": {
+          "n_rows": 107661,
+          "n_bets": 5144,
+          "bet_frac": 0.047779604499308015,
+          "mean_f": 0.0003809494595960615,
+          "mean_f_active": 0.007973055942762748,
+          "total_log_growth": 2.5023297142894574,
+          "mean_log_growth_per_bet": 2.3242675753424706e-05,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.013673932864969712,
+          "median_daily_log_growth": 0.024182576806459757,
+          "sharpe_daily_annualized": 3.0286520323041444,
+          "sharpe_wager_annualized": 0.8370493837172889,
+          "max_drawdown": 0.5397018540481962,
+          "terminal_wealth_multiple": 12.21090877731514,
+          "terminal_bankroll_usd_from_10": 122.1090877731514,
+          "min_wealth_multiple": 0.46029814595180385,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.06630189167500887,
+          "fee_adjusted_roi_maker": 0.07697676726130925,
+          "total_stake_fraction": 41.01339976957158
+        },
+        "fixed_frac_0.1": {
+          "n_rows": 107661,
+          "n_bets": 26227,
+          "bet_frac": 0.24360724867872302,
+          "mean_f": 0.004150992850684707,
+          "mean_f_active": 0.01703969349516019,
+          "total_log_growth": 20.21736160896012,
+          "mean_log_growth_per_bet": 0.00018778723594393623,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.11047738584131213,
+          "median_daily_log_growth": 0.08805120646794386,
+          "sharpe_daily_annualized": 9.88224803832508,
+          "sharpe_wager_annualized": 1.5000459102113304,
+          "max_drawdown": 0.3982231996269273,
+          "terminal_wealth_multiple": 602960115.4431046,
+          "terminal_bankroll_usd_from_10": 6029601154.4310465,
+          "min_wealth_multiple": 0.698288921328592,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04719696191513301,
+          "fee_adjusted_roi_maker": 0.05314598741567672,
+          "total_stake_fraction": 446.90004129756625
+        },
+        "fixed_frac_0.25": {
+          "n_rows": 107661,
+          "n_bets": 26227,
+          "bet_frac": 0.24360724867872302,
+          "mean_f": 0.010377482126711766,
+          "mean_f_active": 0.04259923373790046,
+          "total_log_growth": 47.152491956836585,
+          "mean_log_growth_per_bet": 0.0004379718928566202,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.2576638904745169,
+          "median_daily_log_growth": 0.2087944808728345,
+          "sharpe_daily_annualized": 9.17234413353937,
+          "sharpe_wager_annualized": 1.3774246229596532,
+          "max_drawdown": 0.7342485907021805,
+          "terminal_wealth_multiple": 3.006540544303486e+20,
+          "terminal_bankroll_usd_from_10": 3.006540544303486e+21,
+          "min_wealth_multiple": 0.3559856188352403,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.047196961915133014,
+          "fee_adjusted_roi_maker": 0.05314598741567672,
+          "total_stake_fraction": 1117.2501032439154
+        },
+        "fixed_frac_0.5": {
+          "n_rows": 107661,
+          "n_bets": 26227,
+          "bet_frac": 0.24360724867872302,
+          "mean_f": 0.020658366028699533,
+          "mean_f_active": 0.08480193483874711,
+          "total_log_growth": 81.58470853132746,
+          "mean_log_growth_per_bet": 0.0007577925946380534,
+          "median_log_growth_per_bet": 0.0,
+          "mean_daily_log_growth": 0.445818079406161,
+          "median_daily_log_growth": 0.3731944938832875,
+          "sharpe_daily_annualized": 7.929753260266638,
+          "sharpe_wager_annualized": 1.1670944874723077,
+          "max_drawdown": 0.9426263882249659,
+          "terminal_wealth_multiple": 2.7026432525240917e+35,
+          "terminal_bankroll_usd_from_10": 2.7026432525240915e+36,
+          "min_wealth_multiple": 0.08455103232027661,
+          "ruin_flag": false,
+          "fee_adjusted_roi": 0.04691894542756177,
+          "fee_adjusted_roi_maker": 0.05286437303376058,
+          "total_stake_fraction": 2224.1003450158205
+        }
+      }
+    }
+  },
+  "fold_results": {
+    "F1": {
+      "robust_closed_k0": {
+        "n_rows": 112327,
+        "n_bets": 27276,
+        "bet_frac": 0.24282674690857942,
+        "mean_f": 0.032505073375540545,
+        "mean_f_active": 0.1338611738178011,
+        "total_log_growth": 100.41376099228462,
+        "mean_log_growth_per_bet": 0.0008939414476687227,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5398589300660465,
+        "median_daily_log_growth": 0.4308685564943732,
+        "sharpe_daily_annualized": 5.945594047035005,
+        "sharpe_wager_annualized": 0.842284434100511,
+        "max_drawdown": 0.9954038744040535,
+        "terminal_wealth_multiple": 4.0657653104814644e+43,
+        "terminal_bankroll_usd_from_10": 4.0657653104814646e+44,
+        "min_wealth_multiple": 0.09136431857523132,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04466446481305323,
+        "fee_adjusted_roi_maker": 0.05103045130332726,
+        "total_stake_fraction": 3651.1973770543427
+      },
+      "robust_closed_k0.25": {
+        "n_rows": 112327,
+        "n_bets": 23915,
+        "bet_frac": 0.2129051786302492,
+        "mean_f": 0.027570800083367816,
+        "mean_f_active": 0.1294980247110373,
+        "total_log_growth": 103.80006850331624,
+        "mean_log_growth_per_bet": 0.000924088318065258,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5580648844264314,
+        "median_daily_log_growth": 0.4082753806384765,
+        "sharpe_daily_annualized": 6.816094973078983,
+        "sharpe_wager_annualized": 1.0423829603165087,
+        "max_drawdown": 0.9898673031609799,
+        "terminal_wealth_multiple": 1.2017025207475121e+45,
+        "terminal_bankroll_usd_from_10": 1.2017025207475122e+46,
+        "min_wealth_multiple": 0.18403817382121473,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04965741736486949,
+        "fee_adjusted_roi_maker": 0.05596987106379083,
+        "total_stake_fraction": 3096.945260964457
+      },
+      "robust_closed_k0.5": {
+        "n_rows": 112327,
+        "n_bets": 20918,
+        "bet_frac": 0.1862241491360047,
+        "mean_f": 0.023309821079900154,
+        "mean_f_active": 0.12517077504742063,
+        "total_log_growth": 103.69020817079769,
+        "mean_log_growth_per_bet": 0.0009231102777675687,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5574742374774069,
+        "median_daily_log_growth": 0.3684007142048099,
+        "sharpe_daily_annualized": 7.644561270616732,
+        "sharpe_wager_annualized": 1.24920296146161,
+        "max_drawdown": 0.9806347569305415,
+        "terminal_wealth_multiple": 1.0766765047523594e+45,
+        "terminal_bankroll_usd_from_10": 1.0766765047523593e+46,
+        "min_wealth_multiple": 0.41752184732111974,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.054811332254087575,
+        "fee_adjusted_roi_maker": 0.06107742459121322,
+        "total_stake_fraction": 2618.3222724419447
+      },
+      "robust_closed_k1": {
+        "n_rows": 112327,
+        "n_bets": 15825,
+        "bet_frac": 0.14088331389603567,
+        "mean_f": 0.016629787625973756,
+        "mean_f_active": 0.11803944105293865,
+        "total_log_growth": 93.7932819134766,
+        "mean_log_growth_per_bet": 0.0008350021091409599,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5042649565240678,
+        "median_daily_log_growth": 0.4082618055476381,
+        "sharpe_daily_annualized": 8.744370238189944,
+        "sharpe_wager_annualized": 1.6212496566171917,
+        "max_drawdown": 0.9624569377936986,
+        "terminal_wealth_multiple": 5.418820618520758e+40,
+        "terminal_bankroll_usd_from_10": 5.418820618520758e+41,
+        "min_wealth_multiple": 0.5216436629636263,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.0639844314643659,
+        "fee_adjusted_roi_maker": 0.07019476409244606,
+        "total_stake_fraction": 1867.974154662754
+      },
+      "robust_closed_k1.5": {
+        "n_rows": 112327,
+        "n_bets": 11935,
+        "bet_frac": 0.10625228128588853,
+        "mean_f": 0.011956334536854794,
+        "mean_f_active": 0.1125277913298105,
+        "total_log_growth": 78.35327961695614,
+        "mean_log_growth_per_bet": 0.0006975462677446753,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.4212541914890115,
+        "median_daily_log_growth": 0.3738482433999356,
+        "sharpe_daily_annualized": 9.124173464351074,
+        "sharpe_wager_annualized": 1.9164960333850962,
+        "max_drawdown": 0.9308734499468689,
+        "terminal_wealth_multiple": 1.067571513193281e+34,
+        "terminal_bankroll_usd_from_10": 1.0675715131932808e+35,
+        "min_wealth_multiple": 0.5468292596402586,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.07109889179317677,
+        "fee_adjusted_roi_maker": 0.07729467107567861,
+        "total_stake_fraction": 1343.0191895212884
+      },
+      "robust_closed_k2": {
+        "n_rows": 112327,
+        "n_bets": 9023,
+        "bet_frac": 0.08032797101320252,
+        "mean_f": 0.008694292734659133,
+        "mean_f_active": 0.1082349351663589,
+        "total_log_growth": 63.00961126274697,
+        "mean_log_growth_per_bet": 0.0005609480468876314,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.3387613508749837,
+        "median_daily_log_growth": 0.29439582262568087,
+        "sharpe_daily_annualized": 9.171425780755104,
+        "sharpe_wager_annualized": 2.1475551524559386,
+        "max_drawdown": 0.8800125981431159,
+        "terminal_wealth_multiple": 2.3159355980236687e+27,
+        "terminal_bankroll_usd_from_10": 2.3159355980236687e+28,
+        "min_wealth_multiple": 0.5070312445623049,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.07652854126697493,
+        "fee_adjusted_roi_maker": 0.08269227260783488,
+        "total_stake_fraction": 976.6038200060564
+      },
+      "robust_lbfgs_k2": {
+        "n_rows": 112327,
+        "n_bets": 3633,
+        "bet_frac": 0.03234306978731739,
+        "mean_f": 0.0003733734144511275,
+        "mean_f_active": 0.011544155112868647,
+        "total_log_growth": 4.751421376740077,
+        "mean_log_growth_per_bet": 4.229990453533057e-05,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.025545276219032673,
+        "median_daily_log_growth": 0.03509370509637086,
+        "sharpe_daily_annualized": 5.992621360159423,
+        "sharpe_wager_annualized": 1.5818517390419466,
+        "max_drawdown": 0.3744712281364524,
+        "terminal_wealth_multiple": 115.7486901542207,
+        "terminal_bankroll_usd_from_10": 1157.4869015422069,
+        "min_wealth_multiple": 0.6255287718635476,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.12080443182879996,
+        "fee_adjusted_roi_maker": 0.13112912356688597,
+        "total_stake_fraction": 41.939915525051795
+      },
+      "fixed_frac_0.1": {
+        "n_rows": 112327,
+        "n_bets": 27276,
+        "bet_frac": 0.24282674690857942,
+        "mean_f": 0.003704410060816909,
+        "mean_f_active": 0.015255362549544687,
+        "total_log_growth": 20.273160002680825,
+        "mean_log_growth_per_bet": 0.00018048341006775598,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.10899548388538079,
+        "median_daily_log_growth": 0.09431876818337656,
+        "sharpe_daily_annualized": 10.152564202416434,
+        "sharpe_wager_annualized": 1.5711955090768588,
+        "max_drawdown": 0.3733398531795058,
+        "terminal_wealth_multiple": 637560672.2855177,
+        "terminal_bankroll_usd_from_10": 6375606722.855177,
+        "min_wealth_multiple": 0.9194668573963678,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.050578370547562715,
+        "fee_adjusted_roi_maker": 0.05682768430825841,
+        "total_stake_fraction": 416.1052689013809
+      },
+      "fixed_frac_0.25": {
+        "n_rows": 112327,
+        "n_bets": 27276,
+        "bet_frac": 0.24282674690857942,
+        "mean_f": 0.009261025152042272,
+        "mean_f_active": 0.03813840637386171,
+        "total_log_growth": 47.70855051489011,
+        "mean_log_growth_per_bet": 0.0004247291436154274,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.2564975834133877,
+        "median_daily_log_growth": 0.20997818181683242,
+        "sharpe_daily_annualized": 9.575494922684694,
+        "sharpe_wager_annualized": 1.4603899908599687,
+        "max_drawdown": 0.6993627685754714,
+        "terminal_wealth_multiple": 5.2427630291941884e+20,
+        "terminal_bankroll_usd_from_10": 5.242763029194188e+21,
+        "min_wealth_multiple": 0.7461229781682823,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.050578370547562715,
+        "fee_adjusted_roi_maker": 0.056827684308258415,
+        "total_stake_fraction": 1040.2631722534522
+      },
+      "fixed_frac_0.5": {
+        "n_rows": 112327,
+        "n_bets": 27276,
+        "bet_frac": 0.24282674690857942,
+        "mean_f": 0.0184704119427391,
+        "mean_f_active": 0.07606415758513183,
+        "total_log_growth": 84.12789881855613,
+        "mean_log_growth_per_bet": 0.000748955271827398,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.45230053128255987,
+        "median_daily_log_growth": 0.35952886507245374,
+        "sharpe_daily_annualized": 8.488391651340564,
+        "sharpe_wager_annualized": 1.2624016849008404,
+        "max_drawdown": 0.9197298724475463,
+        "terminal_wealth_multiple": 3.437812853471967e+36,
+        "terminal_bankroll_usd_from_10": 3.437812853471967e+37,
+        "min_wealth_multiple": 0.4203470925384369,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.05020911519476596,
+        "fee_adjusted_roi_maker": 0.05645161783986219,
+        "total_stake_fraction": 2074.725962292055
+      }
+    },
+    "F2": {
+      "robust_closed_k0": {
+        "n_rows": 107661,
+        "n_bets": 26227,
+        "bet_frac": 0.24360724867872302,
+        "mean_f": 0.034997418325018056,
+        "mean_f_active": 0.14366328799671207,
+        "total_log_growth": 93.85626282636622,
+        "mean_log_growth_per_bet": 0.0008717758782322867,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5128757531495424,
+        "median_daily_log_growth": 0.38333958134616464,
+        "sharpe_daily_annualized": 5.692809151786914,
+        "sharpe_wager_annualized": 0.7875493407606363,
+        "max_drawdown": 0.9929476584260473,
+        "terminal_wealth_multiple": 5.77107924142696e+40,
+        "terminal_bankroll_usd_from_10": 5.77107924142696e+41,
+        "min_wealth_multiple": 0.009569602793130594,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04211907997206931,
+        "fee_adjusted_roi_maker": 0.048205495112534524,
+        "total_stake_fraction": 3767.8570542897687
+      },
+      "robust_closed_k0.25": {
+        "n_rows": 107661,
+        "n_bets": 23519,
+        "bet_frac": 0.2184542220488385,
+        "mean_f": 0.030577984991968236,
+        "mean_f_active": 0.13997433743867904,
+        "total_log_growth": 93.97047088122875,
+        "mean_log_growth_per_bet": 0.0008728366899920004,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.5134998408810313,
+        "median_daily_log_growth": 0.410143869309701,
+        "sharpe_daily_annualized": 6.14950625308665,
+        "sharpe_wager_annualized": 0.9113694568124967,
+        "max_drawdown": 0.9903626500879134,
+        "terminal_wealth_multiple": 6.469295151009353e+40,
+        "terminal_bankroll_usd_from_10": 6.469295151009352e+41,
+        "min_wealth_multiple": 0.010576497003683752,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.045004160850409335,
+        "fee_adjusted_roi_maker": 0.0510320370524482,
+        "total_stake_fraction": 3292.0564422202924
+      },
+      "robust_closed_k0.5": {
+        "n_rows": 107661,
+        "n_bets": 21054,
+        "bet_frac": 0.19555828015715998,
+        "mean_f": 0.02663652773642484,
+        "mean_f_active": 0.13620761910474186,
+        "total_log_growth": 90.44458147742252,
+        "mean_log_growth_per_bet": 0.000840086767514908,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.4942326856689756,
+        "median_daily_log_growth": 0.42606672213542723,
+        "sharpe_daily_annualized": 6.405306936241143,
+        "sharpe_wager_annualized": 1.012102667617536,
+        "max_drawdown": 0.9882846150497628,
+        "terminal_wealth_multiple": 1.9036304966585162e+39,
+        "terminal_bankroll_usd_from_10": 1.9036304966585163e+40,
+        "min_wealth_multiple": 0.012244132303546084,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04740947920456636,
+        "fee_adjusted_roi_maker": 0.0534071354914232,
+        "total_stake_fraction": 2867.715212631235
+      },
+      "robust_closed_k1": {
+        "n_rows": 107661,
+        "n_bets": 16754,
+        "bet_frac": 0.1556180975469297,
+        "mean_f": 0.01997238386510637,
+        "mean_f_active": 0.12834229552949844,
+        "total_log_growth": 79.21166237508244,
+        "mean_log_growth_per_bet": 0.0007357507581676043,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.43285061407148884,
+        "median_daily_log_growth": 0.35181663178954226,
+        "sharpe_daily_annualized": 6.612886968697765,
+        "sharpe_wager_annualized": 1.1780539372489918,
+        "max_drawdown": 0.9746297631281127,
+        "terminal_wealth_multiple": 2.5187662877309964e+34,
+        "terminal_bankroll_usd_from_10": 2.5187662877309965e+35,
+        "min_wealth_multiple": 0.02545295115190258,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.05192845942238672,
+        "fee_adjusted_roi_maker": 0.05799642833530644,
+        "total_stake_fraction": 2150.246819301217
+      },
+      "robust_closed_k1.5": {
+        "n_rows": 107661,
+        "n_bets": 13189,
+        "bet_frac": 0.12250489963868068,
+        "mean_f": 0.014804038929822452,
+        "mean_f_active": 0.12084446396418341,
+        "total_log_growth": 66.99089428512639,
+        "mean_log_growth_per_bet": 0.0006222391979001346,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.36607046057446113,
+        "median_daily_log_growth": 0.2537157968070591,
+        "sharpe_daily_annualized": 6.55013665820605,
+        "sharpe_wager_annualized": 1.3202597762457193,
+        "max_drawdown": 0.9563100487807717,
+        "terminal_wealth_multiple": 1.2410112709082346e+29,
+        "terminal_bankroll_usd_from_10": 1.2410112709082347e+30,
+        "min_wealth_multiple": 0.04368995121922829,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.056783028955890644,
+        "fee_adjusted_roi_maker": 0.06306998492365448,
+        "total_stake_fraction": 1593.817635223615
+      },
+      "robust_closed_k2": {
+        "n_rows": 107661,
+        "n_bets": 10244,
+        "bet_frac": 0.0951505187579532,
+        "mean_f": 0.010906501600902428,
+        "mean_f_active": 0.1146236693532562,
+        "total_log_growth": 53.262858000853726,
+        "mean_log_growth_per_bet": 0.0004947275057899678,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.29105386885712425,
+        "median_daily_log_growth": 0.16509707806120238,
+        "sharpe_daily_annualized": 6.1220209375704,
+        "sharpe_wager_annualized": 1.3882568164797422,
+        "max_drawdown": 0.9628631223839199,
+        "terminal_wealth_multiple": 1.3544573060847115e+23,
+        "terminal_bankroll_usd_from_10": 1.3544573060847115e+24,
+        "min_wealth_multiple": 0.037136877616080095,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.0601104419439198,
+        "fee_adjusted_roi_maker": 0.06670260964669412,
+        "total_stake_fraction": 1174.2048688547563
+      },
+      "robust_lbfgs_k1.5": {
+        "n_rows": 107661,
+        "n_bets": 5144,
+        "bet_frac": 0.047779604499308015,
+        "mean_f": 0.0003809494595960615,
+        "mean_f_active": 0.007973055942762748,
+        "total_log_growth": 2.5023297142894574,
+        "mean_log_growth_per_bet": 2.3242675753424706e-05,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.013673932864969712,
+        "median_daily_log_growth": 0.024182576806459757,
+        "sharpe_daily_annualized": 3.0286520323041444,
+        "sharpe_wager_annualized": 0.8370493837172889,
+        "max_drawdown": 0.5397018540481962,
+        "terminal_wealth_multiple": 12.21090877731514,
+        "terminal_bankroll_usd_from_10": 122.1090877731514,
+        "min_wealth_multiple": 0.46029814595180385,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.06630189167500887,
+        "fee_adjusted_roi_maker": 0.07697676726130925,
+        "total_stake_fraction": 41.01339976957158
+      },
+      "fixed_frac_0.1": {
+        "n_rows": 107661,
+        "n_bets": 26227,
+        "bet_frac": 0.24360724867872302,
+        "mean_f": 0.004150992850684707,
+        "mean_f_active": 0.01703969349516019,
+        "total_log_growth": 20.21736160896012,
+        "mean_log_growth_per_bet": 0.00018778723594393623,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.11047738584131213,
+        "median_daily_log_growth": 0.08805120646794386,
+        "sharpe_daily_annualized": 9.88224803832508,
+        "sharpe_wager_annualized": 1.5000459102113304,
+        "max_drawdown": 0.3982231996269273,
+        "terminal_wealth_multiple": 602960115.4431046,
+        "terminal_bankroll_usd_from_10": 6029601154.4310465,
+        "min_wealth_multiple": 0.698288921328592,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04719696191513301,
+        "fee_adjusted_roi_maker": 0.05314598741567672,
+        "total_stake_fraction": 446.90004129756625
+      },
+      "fixed_frac_0.25": {
+        "n_rows": 107661,
+        "n_bets": 26227,
+        "bet_frac": 0.24360724867872302,
+        "mean_f": 0.010377482126711766,
+        "mean_f_active": 0.04259923373790046,
+        "total_log_growth": 47.152491956836585,
+        "mean_log_growth_per_bet": 0.0004379718928566202,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.2576638904745169,
+        "median_daily_log_growth": 0.2087944808728345,
+        "sharpe_daily_annualized": 9.17234413353937,
+        "sharpe_wager_annualized": 1.3774246229596532,
+        "max_drawdown": 0.7342485907021805,
+        "terminal_wealth_multiple": 3.006540544303486e+20,
+        "terminal_bankroll_usd_from_10": 3.006540544303486e+21,
+        "min_wealth_multiple": 0.3559856188352403,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.047196961915133014,
+        "fee_adjusted_roi_maker": 0.05314598741567672,
+        "total_stake_fraction": 1117.2501032439154
+      },
+      "fixed_frac_0.5": {
+        "n_rows": 107661,
+        "n_bets": 26227,
+        "bet_frac": 0.24360724867872302,
+        "mean_f": 0.020658366028699533,
+        "mean_f_active": 0.08480193483874711,
+        "total_log_growth": 81.58470853132746,
+        "mean_log_growth_per_bet": 0.0007577925946380534,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": 0.445818079406161,
+        "median_daily_log_growth": 0.3731944938832875,
+        "sharpe_daily_annualized": 7.929753260266638,
+        "sharpe_wager_annualized": 1.1670944874723077,
+        "max_drawdown": 0.9426263882249659,
+        "terminal_wealth_multiple": 2.7026432525240917e+35,
+        "terminal_bankroll_usd_from_10": 2.7026432525240915e+36,
+        "min_wealth_multiple": 0.08455103232027661,
+        "ruin_flag": false,
+        "fee_adjusted_roi": 0.04691894542756177,
+        "fee_adjusted_roi_maker": 0.05286437303376058,
+        "total_stake_fraction": 2224.1003450158205
+      }
+    }
+  },
+  "f3_result": {
+    "status": "ok",
+    "n": 5055,
+    "by_sport": {
+      "NBA": 4567,
+      "NHL": 488
+    },
+    "by_season": {
+      "2026-27-Dec": 4812,
+      "2026-27-Nov": 243
+    },
+    "pcal_brier": 0.10957007905726997,
+    "pcal_ece10": 0.021430524413171267,
+    "tuned_k_closed": 0.25,
+    "tuned_k_lbfgs": 1.5,
+    "policy_summary": {
+      "robust_closed_k0": {
+        "n_rows": 5055,
+        "n_bets": 671,
+        "bet_frac": 0.13273986152324432,
+        "mean_f": 0.013814141029562771,
+        "mean_f_active": 0.10406927407517107,
+        "total_log_growth": -1.8828437793574588,
+        "mean_log_growth_per_bet": -0.000372471568616708,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.08965922758845045,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -3.536820305732903,
+        "sharpe_wager_annualized": -0.8312602294835707,
+        "max_drawdown": 0.9360645817800294,
+        "terminal_wealth_multiple": 0.1521567895837964,
+        "terminal_bankroll_usd_from_10": 1.521567895837964,
+        "min_wealth_multiple": 0.11571877867326381,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.013916594404492158,
+        "fee_adjusted_roi_maker": -0.012700633029291659,
+        "total_stake_fraction": 69.8304829044398
+      },
+      "robust_closed_k0.25": {
+        "n_rows": 5055,
+        "n_bets": 485,
+        "bet_frac": 0.09594460929772503,
+        "mean_f": 0.010323455805822064,
+        "mean_f_active": 0.10759808061532068,
+        "total_log_growth": -1.475950260037091,
+        "mean_log_growth_per_bet": -0.0002919782908085244,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.07028334571605195,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -3.2592099768301828,
+        "sharpe_wager_annualized": -0.8771710928791817,
+        "max_drawdown": 0.8957985336700474,
+        "terminal_wealth_multiple": 0.22856143102378867,
+        "terminal_bankroll_usd_from_10": 2.2856143102378867,
+        "min_wealth_multiple": 0.17268163324485136,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.014953768616972778,
+        "fee_adjusted_roi_maker": -0.013715949674520613,
+        "total_stake_fraction": 52.18506909843053
+      },
+      "robust_closed_k0.5": {
+        "n_rows": 5055,
+        "n_bets": 342,
+        "bet_frac": 0.06765578635014836,
+        "mean_f": 0.008275688003472552,
+        "mean_f_active": 0.12232047619167763,
+        "total_log_growth": -1.2515254230718793,
+        "mean_log_growth_per_bet": -0.00024758168606763193,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.059596448717708514,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -3.0419155504048385,
+        "sharpe_wager_annualized": -0.9762669232605284,
+        "max_drawdown": 0.8726951560446975,
+        "terminal_wealth_multiple": 0.28606808899966074,
+        "terminal_bankroll_usd_from_10": 2.8606808899966074,
+        "min_wealth_multiple": 0.20534511074578507,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.01621974210389793,
+        "fee_adjusted_roi_maker": -0.014849311560262412,
+        "total_stake_fraction": 41.83360285755375
+      },
+      "robust_closed_k1": {
+        "n_rows": 5055,
+        "n_bets": 262,
+        "bet_frac": 0.05182987141444115,
+        "mean_f": 0.006226688256074634,
+        "mean_f_active": 0.12013705776510412,
+        "total_log_growth": -0.7938741619842027,
+        "mean_log_growth_per_bet": -0.00015704731196522308,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.03780353152305726,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -2.193492392266496,
+        "sharpe_wager_annualized": -0.823393988936593,
+        "max_drawdown": 0.7904784452799077,
+        "terminal_wealth_multiple": 0.4520899285436652,
+        "terminal_bankroll_usd_from_10": 4.520899285436652,
+        "min_wealth_multiple": 0.33422205725821885,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.011777845937037816,
+        "fee_adjusted_roi_maker": -0.01020802597912371,
+        "total_stake_fraction": 31.475909134457275
+      },
+      "robust_closed_k1.5": {
+        "n_rows": 5055,
+        "n_bets": 217,
+        "bet_frac": 0.042927794263105834,
+        "mean_f": 0.004908544904541182,
+        "mean_f_active": 0.11434421425094782,
+        "total_log_growth": -0.5524404498299795,
+        "mean_log_growth_per_bet": -0.00010928594457566361,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.026306688087141903,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -1.6318826589666184,
+        "sharpe_wager_annualized": -0.7133568996217622,
+        "max_drawdown": 0.743787467365918,
+        "terminal_wealth_multiple": 0.5755435100145511,
+        "terminal_bankroll_usd_from_10": 5.755435100145511,
+        "min_wealth_multiple": 0.41254424535859524,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.008971127033167874,
+        "fee_adjusted_roi_maker": -0.007256190741847413,
+        "total_stake_fraction": 24.812694492455677
+      },
+      "robust_closed_k2": {
+        "n_rows": 5055,
+        "n_bets": 190,
+        "bet_frac": 0.03758654797230465,
+        "mean_f": 0.0039681349089086175,
+        "mean_f_active": 0.10557327349754243,
+        "total_log_growth": -0.5429987540191555,
+        "mean_log_growth_per_bet": -0.00010741815114127706,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.025857083524721686,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -1.7453769463066298,
+        "sharpe_wager_annualized": -0.8368172554329204,
+        "max_drawdown": 0.7106794770563352,
+        "terminal_wealth_multiple": 0.5810033512821977,
+        "terminal_bankroll_usd_from_10": 5.8100335128219776,
+        "min_wealth_multiple": 0.43827414905830187,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.013849783993327636,
+        "fee_adjusted_roi_maker": -0.012070382774684522,
+        "total_stake_fraction": 20.058921964533063
+      },
+      "robust_lbfgs_k1.5": {
+        "n_rows": 5055,
+        "n_bets": 150,
+        "bet_frac": 0.02967359050445104,
+        "mean_f": 0.0004968148956131149,
+        "mean_f_active": 0.01674266198216197,
+        "total_log_growth": -0.17731541348352156,
+        "mean_log_growth_per_bet": -3.5077233132249565e-05,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.008443591118262931,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -2.3241326109163616,
+        "sharpe_wager_annualized": -1.2375063364448045,
+        "max_drawdown": 0.21545451158910656,
+        "terminal_wealth_multiple": 0.8375155791518921,
+        "terminal_bankroll_usd_from_10": 8.375155791518921,
+        "min_wealth_multiple": 0.7998178099296994,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.06392014752958093,
+        "fee_adjusted_roi_maker": -0.062248032782225564,
+        "total_stake_fraction": 2.5113992973242953
+      },
+      "fixed_frac_0.1": {
+        "n_rows": 5055,
+        "n_bets": 671,
+        "bet_frac": 0.13273986152324432,
+        "mean_f": 0.0013818952632703042,
+        "mean_f_active": 0.010410552244160041,
+        "total_log_growth": -0.10507965674886666,
+        "mean_log_growth_per_bet": -2.078727136476096e-05,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.005003793178517461,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -2.264357698737287,
+        "sharpe_wager_annualized": -0.5004924580246247,
+        "max_drawdown": 0.1934244760114027,
+        "terminal_wealth_multiple": 0.9002528085181636,
+        "terminal_bankroll_usd_from_10": 9.002528085181636,
+        "min_wealth_multiple": 0.8741100860522341,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.01386426852858271,
+        "fee_adjusted_roi_maker": -0.01264873053739161,
+        "total_stake_fraction": 6.985480555831388
+      },
+      "fixed_frac_0.25": {
+        "n_rows": 5055,
+        "n_bets": 671,
+        "bet_frac": 0.13273986152324432,
+        "mean_f": 0.00345473815817576,
+        "mean_f_active": 0.0260263806104001,
+        "total_log_growth": -0.29437771923911293,
+        "mean_log_growth_per_bet": -5.82349592955713e-05,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.014017986630433946,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -2.4853151694263502,
+        "sharpe_wager_annualized": -0.5543437450388448,
+        "max_drawdown": 0.4288562241414056,
+        "terminal_wealth_multiple": 0.7449950393322982,
+        "terminal_bankroll_usd_from_10": 7.449950393322982,
+        "min_wealth_multiple": 0.6926613330446977,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.013864268528582713,
+        "fee_adjusted_roi_maker": -0.012648730537391616,
+        "total_stake_fraction": 17.463701389578468
+      },
+      "fixed_frac_0.5": {
+        "n_rows": 5055,
+        "n_bets": 671,
+        "bet_frac": 0.13273986152324432,
+        "mean_f": 0.00690947631635152,
+        "mean_f_active": 0.0520527612208002,
+        "total_log_growth": -0.6990230501223054,
+        "mean_log_growth_per_bet": -0.00013828349161667763,
+        "median_log_growth_per_bet": 0.0,
+        "mean_daily_log_growth": -0.033286811910585974,
+        "median_daily_log_growth": 0.0,
+        "sharpe_daily_annualized": -2.8456828039343818,
+        "sharpe_wager_annualized": -0.6449656149440549,
+        "max_drawdown": 0.6986526448960692,
+        "terminal_wealth_multiple": 0.4970706797986233,
+        "terminal_bankroll_usd_from_10": 4.970706797986233,
+        "min_wealth_multiple": 0.43091430916741946,
+        "ruin_flag": false,
+        "fee_adjusted_roi": -0.013864268528582713,
+        "fee_adjusted_roi_maker": -0.012648730537391616,
+        "total_stake_fraction": 34.927402779156935
+      }
+    }
+  },
+  "multiplicity": {
+    "n_tests": 72,
+    "min_p": 0.000999000999000999,
+    "min_q_bh": 0.007192807192807194,
+    "min_q_holm": 0.07192807192807193,
+    "n_bh_sig": 10,
+    "n_holm_sig": 0,
+    "tests": [
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.3122587076036307,
+        "ci95": [
+          0.2652423371812204,
+          0.3624731351762905
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.0005170628576769193,
+        "ci95": [
+          0.0004409668783582417,
+          0.0005893718386634145
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -1.0283907380653599,
+        "ci95": [
+          -2.444663712911705,
+          0.40814067881109667
+        ],
+        "p": 0.9300699300699301,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.6396170713066702,
+        "ci95": [
+          -1.3621477544742953,
+          0.12943683869460085
+        ],
+        "p": 0.949050949050949,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.1647566080756238,
+        "ci95": [
+          0.12993955439092633,
+          0.19988334430762195
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.00027281712412924786,
+        "ci95": [
+          0.00021520765048490309,
+          0.00032621857157300846
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -0.45132145833362003,
+        "ci95": [
+          -1.8110929170837395,
+          0.9563169864493689
+        ],
+        "p": 0.7472527472527473,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.27724646248447193,
+        "ci95": [
+          -0.9951123092621746,
+          0.4968921370276473
+        ],
+        "p": 0.7612387612387612,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.03104633979354833,
+        "ci95": [
+          -0.0660335878461224,
+          0.006041400618604098
+        ],
+        "p": 0.955044955044955,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -5.140900408272267e-05,
+        "ci95": [
+          -0.00010934854443289076,
+          5.802194737433573e-06
+        ],
+        "p": 0.962037962037962,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": 0.6357818130105102,
+        "ci95": [
+          -0.6776121489939063,
+          2.049169216870196
+        ],
+        "p": 0.17082917082917082,
+        "q_bh": 0.8785500214071641,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k1.5|F1|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": 0.38232110830152877,
+        "ci95": [
+          -0.33945530806930263,
+          1.1484318794483281
+        ],
+        "p": 0.16883116883116883,
+        "q_bh": 0.8785500214071641,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.0834502076663481,
+        "ci95": [
+          -0.09662685966048445,
+          -0.07104329215881319
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0001381835055324254,
+        "ci95": [
+          -0.00015888059231165965,
+          -0.00011787424836386028
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -4.159942842257011,
+        "ci95": [
+          -6.945918043283803,
+          -0.8795575042563305
+        ],
+        "p": 0.991008991008991,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -2.7457151052969904,
+        "ci95": [
+          -4.19979215810461,
+          -1.2005353469080131
+        ],
+        "p": 0.999000999000999,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.23095230719435503,
+        "ci95": [
+          -0.2654810517508921,
+          -0.19807774816882504
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0003824292390800969,
+        "ci95": [
+          -0.0004332086953929414,
+          -0.0003308779337036318
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -3.582873562525271,
+        "ci95": [
+          -6.352143725794392,
+          -0.2738411371496329
+        ],
+        "p": 0.983016983016983,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -2.383344496474792,
+        "ci95": [
+          -3.849004092659954,
+          -0.8372820702387899
+        ],
+        "p": 0.999000999000999,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.42675525506352713,
+        "ci95": [
+          -0.4957614622363105,
+          -0.3622394649847794
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0007066553672920674,
+        "ci95": [
+          -0.000808781073271082,
+          -0.0005996061423448425
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -2.495770291181141,
+        "ci95": [
+          -5.301451603155609,
+          0.8451606179026045
+        ],
+        "p": 0.9300699300699301,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k2|F1|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k2",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F1",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -1.7237769256887914,
+        "ci95": [
+          -3.2159538695292125,
+          -0.16936933388694309
+        ],
+        "p": 0.9820179820179821,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.40302245503971923,
+        "ci95": [
+          0.3025136791431035,
+          0.4993356651241496
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.000685049454048064,
+        "ci95": [
+          0.0005303752169213595,
+          0.0008429502563344867
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -3.7327417852384306,
+        "ci95": [
+          -4.399936488131604,
+          -3.1311163469398124
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -2.0985911861816438,
+        "ci95": [
+          -2.3681603598576784,
+          -1.807867799504553
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.2558359504065146,
+        "ci95": [
+          0.17746649674518003,
+          0.3301491853812288
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.00043486479713538003,
+        "ci95": [
+          0.00031528098138108114,
+          0.0005558624899634158
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -3.0228378804527205,
+        "ci95": [
+          -3.6222263396821766,
+          -2.492776445795753
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -1.6945827148311312,
+        "ci95": [
+          -1.958599759446309,
+          -1.4243328305962792
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.06768176147487039,
+        "ci95": [
+          0.025911250302505014,
+          0.10640822006414731
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.00011504409535394688,
+        "ci95": [
+          4.9824818762602045e-05,
+          0.00018124267871969478
+        ],
+        "p": 0.000999000999000999,
+        "q_bh": 0.007192807192807194,
+        "q_holm": 0.07192807192807193
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -1.7802470071799883,
+        "ci95": [
+          -2.2869714925561917,
+          -1.3547662026166105
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F2|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.9860624846956294,
+        "ci95": [
+          -1.218309868537076,
+          -0.7541528205722795
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.09680345297634244,
+        "ci95": [
+          -0.10935567682330342,
+          -0.08447034364533954
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0001645445601905115,
+        "ci95": [
+          -0.00018230926710399427,
+          -0.00014606727112980442
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -6.853596006020936,
+        "ci95": [
+          -9.084728760596974,
+          -4.183010382585563
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -3.8611721167922264,
+        "ci95": [
+          -4.957605799579168,
+          -2.6569317646762776
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.24398995760954714,
+        "ci95": [
+          -0.27871837397507543,
+          -0.2100620181364266
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0004147292171031955,
+        "ci95": [
+          -0.0004668249910065099,
+          -0.0003649159399286549
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -6.143692101235226,
+        "ci95": [
+          -8.419545823010441,
+          -3.5260458856325614
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -3.457163645441714,
+        "ci95": [
+          -4.561747226689995,
+          -2.2651629084171003
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.43214414654119127,
+        "ci95": [
+          -0.5039086537035913,
+          -0.36152563690308276
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0007345499188846287,
+        "ci95": [
+          -0.0008463361964404745,
+          -0.0006257139368357102
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -4.901101227962494,
+        "ci95": [
+          -7.134316413320438,
+          -2.3270549017302478
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F2|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F2",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -2.748643415306212,
+        "ci95": [
+          -3.8844047609801766,
+          -1.5445587212429213
+        ],
+        "p": 1.0,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.06527955253753448,
+        "ci95": [
+          -0.1474954130927292,
+          0.01874205883087252
+        ],
+        "p": 0.9340659340659341,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.00027119101944376355,
+        "ci95": [
+          -0.0005589477474713428,
+          2.9599425239270462e-06
+        ],
+        "p": 0.973026973026973,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -0.9948522780928957,
+        "ci95": [
+          -1.956596650672482,
+          0.4972850331803059
+        ],
+        "p": 0.9230769230769231,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.4647566007042867,
+        "ci95": [
+          -0.9873032945608147,
+          0.0829433032638861
+        ],
+        "p": 0.942057942057942,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.056265359085618014,
+        "ci95": [
+          -0.12389315157056359,
+          0.012297047799668984
+        ],
+        "p": 0.945054945054945,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.0002337433315129532,
+        "ci95": [
+          -0.0004680043174223104,
+          -6.506136968794433e-06
+        ],
+        "p": 0.9790209790209791,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -0.7738948074038325,
+        "ci95": [
+          -1.6872019854179767,
+          0.6186531230548226
+        ],
+        "p": 0.8741258741258742,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.36793125097788004,
+        "ci95": [
+          -0.876371945051708,
+          0.1905342127597584
+        ],
+        "p": 0.9090909090909091,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.03699653380546599,
+        "ci95": [
+          -0.0799251674433708,
+          0.006078162358150794
+        ],
+        "p": 0.9530469530469531,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -0.00015369479919184682,
+        "ci95": [
+          -0.0003056832513959754,
+          -1.1718585556121107e-05
+        ],
+        "p": 0.984015984015984,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -0.413527172895801,
+        "ci95": [
+          -1.239929268302444,
+          0.9123305716335335
+        ],
+        "p": 0.7232767232767233,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_closed_k0.25|F3|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_closed_k0.25",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": -0.20574736151838757,
+        "ci95": [
+          -0.6824468383726517,
+          0.3661896240599642
+        ],
+        "p": 0.7752247752247752,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": -0.003439797939745471,
+        "ci95": [
+          -0.01407881035022741,
+          0.006676301539382521
+        ],
+        "p": 0.7132867132867133,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": -1.4289961767488604e-05,
+        "ci95": [
+          -5.201193767014783e-05,
+          2.3084546486309518e-05
+        ],
+        "p": 0.7412587412587412,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.1|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": -0.05977491217907449,
+        "ci95": [
+          -4.284219849452217,
+          7.295675919925708
+        ],
+        "p": 0.46253746253746253,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.1|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.1",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": 0.03282656263139261,
+        "ci95": [
+          -1.4060628687284666,
+          2.8472449123539474
+        ],
+        "p": 0.4195804195804196,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.005574395512171016,
+        "ci95": [
+          -0.010676117505590122,
+          0.022056232731668127
+        ],
+        "p": 0.29270729270729273,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 2.315772616332173e-05,
+        "ci95": [
+          -2.9092290656647495e-05,
+          8.281884120618608e-05
+        ],
+        "p": 0.19080919080919082,
+        "q_bh": 0.915884115884116,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.25|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": 0.16118255850998864,
+        "ci95": [
+          -4.058655808300552,
+          7.667974134553816
+        ],
+        "p": 0.42857142857142855,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.25|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.25",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": 0.12965191235779927,
+        "ci95": [
+          -1.2928363407327346,
+          2.948897872412761
+        ],
+        "p": 0.3786213786213786,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "date",
+        "est": 0.024843220792323047,
+        "ci95": [
+          -0.015588333149004617,
+          0.06446302170726928
+        ],
+        "p": 0.12687312687312688,
+        "q_bh": 0.7612387612387613,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|lw|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "lw",
+        "cluster": "gid",
+        "est": 0.00010320625848442808,
+        "ci95": [
+          -3.1404203826376126e-05,
+          0.0002400273170483386
+        ],
+        "p": 0.06693306693306693,
+        "q_bh": 0.4381073471982562,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.5|date",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "date",
+        "est": 0.5215501930180202,
+        "ci95": [
+          -3.6178040959064415,
+          8.21833822416512
+        ],
+        "p": 0.36363636363636365,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      },
+      {
+        "test": "robust_lbfgs_k1.5|F3|sharpe|vs_fixed_frac_0.5|gid",
+        "policy": "robust_lbfgs_k1.5",
+        "baseline": "fixed_frac_0.5",
+        "fold": "F3",
+        "metric": "sharpe",
+        "cluster": "gid",
+        "est": 0.29183580181729174,
+        "ci95": [
+          -1.1450031953539963,
+          3.118900750536423
+        ],
+        "p": 0.3096903096903097,
+        "q_bh": 1.0,
+        "q_holm": 1.0
+      }
+    ]
+  },
+  "gate": {
+    "robust_closed": {
+      "deployable_fix": false,
+      "f1_f2_pass": true,
+      "f3_nonnegative": false,
+      "fold_checks": {
+        "F1": {
+          "policy": "robust_closed_k1.5",
+          "tuned_k": 1.5,
+          "sharpe": 9.124173464351074,
+          "best_baseline": "fixed_frac_0.1",
+          "best_baseline_sharpe": 10.152564202416434,
+          "max_drawdown": 0.9308734499468689,
+          "best_baseline_max_drawdown": 0.3733398531795058,
+          "sharpe_better": false,
+          "dd_better": false,
+          "lw_sig_faster_than_best": true,
+          "pass": true,
+          "comparisons": {
+            "lw_vs_fixed_frac_0.1": {
+              "est": 0.3122587076036307,
+              "ci95_date": [
+                0.2652423371812204,
+                0.3624731351762905
+              ],
+              "q_bh": 0.007192807192807194,
+              "q_holm": 0.07192807192807193
+            },
+            "sharpe_vs_fixed_frac_0.1": {
+              "est": -1.0283907380653599,
+              "ci95_date": [
+                -2.444663712911705,
+                0.40814067881109667
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.25": {
+              "est": 0.1647566080756238,
+              "ci95_date": [
+                0.12993955439092633,
+                0.19988334430762195
+              ],
+              "q_bh": 0.007192807192807194,
+              "q_holm": 0.07192807192807193
+            },
+            "sharpe_vs_fixed_frac_0.25": {
+              "est": -0.45132145833362003,
+              "ci95_date": [
+                -1.8110929170837395,
+                0.9563169864493689
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.5": {
+              "est": -0.03104633979354833,
+              "ci95_date": [
+                -0.0660335878461224,
+                0.006041400618604098
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.5": {
+              "est": 0.6357818130105102,
+              "ci95_date": [
+                -0.6776121489939063,
+                2.049169216870196
+              ],
+              "q_bh": 0.8785500214071641,
+              "q_holm": 1.0
+            }
+          }
+        },
+        "F2": {
+          "policy": "robust_closed_k0.25",
+          "tuned_k": 0.25,
+          "sharpe": 6.14950625308665,
+          "best_baseline": "fixed_frac_0.1",
+          "best_baseline_sharpe": 9.88224803832508,
+          "max_drawdown": 0.9903626500879134,
+          "best_baseline_max_drawdown": 0.3982231996269273,
+          "sharpe_better": false,
+          "dd_better": false,
+          "lw_sig_faster_than_best": true,
+          "pass": true,
+          "comparisons": {
+            "lw_vs_fixed_frac_0.1": {
+              "est": 0.40302245503971923,
+              "ci95_date": [
+                0.3025136791431035,
+                0.4993356651241496
+              ],
+              "q_bh": 0.007192807192807194,
+              "q_holm": 0.07192807192807193
+            },
+            "sharpe_vs_fixed_frac_0.1": {
+              "est": -3.7327417852384306,
+              "ci95_date": [
+                -4.399936488131604,
+                -3.1311163469398124
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.25": {
+              "est": 0.2558359504065146,
+              "ci95_date": [
+                0.17746649674518003,
+                0.3301491853812288
+              ],
+              "q_bh": 0.007192807192807194,
+              "q_holm": 0.07192807192807193
+            },
+            "sharpe_vs_fixed_frac_0.25": {
+              "est": -3.0228378804527205,
+              "ci95_date": [
+                -3.6222263396821766,
+                -2.492776445795753
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.5": {
+              "est": 0.06768176147487039,
+              "ci95_date": [
+                0.025911250302505014,
+                0.10640822006414731
+              ],
+              "q_bh": 0.007192807192807194,
+              "q_holm": 0.07192807192807193
+            },
+            "sharpe_vs_fixed_frac_0.5": {
+              "est": -1.7802470071799883,
+              "ci95_date": [
+                -2.2869714925561917,
+                -1.3547662026166105
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            }
+          }
+        }
+      },
+      "f3_check": {
+        "available": true,
+        "policy": "robust_closed_k0.25",
+        "fee_adjusted_roi": -0.014953768616972778,
+        "mean_daily_log_growth": -0.07028334571605195,
+        "max_drawdown": 0.8957985336700474,
+        "roi_nonneg": false,
+        "log_wealth_nonneg": false
+      }
+    },
+    "robust_lbfgs": {
+      "deployable_fix": false,
+      "f1_f2_pass": false,
+      "f3_nonnegative": false,
+      "fold_checks": {
+        "F1": {
+          "policy": "robust_lbfgs_k2",
+          "tuned_k": 2.0,
+          "sharpe": 5.992621360159423,
+          "best_baseline": "fixed_frac_0.1",
+          "best_baseline_sharpe": 10.152564202416434,
+          "max_drawdown": 0.3744712281364524,
+          "best_baseline_max_drawdown": 0.3733398531795058,
+          "sharpe_better": false,
+          "dd_better": false,
+          "lw_sig_faster_than_best": false,
+          "pass": false,
+          "comparisons": {
+            "lw_vs_fixed_frac_0.1": {
+              "est": -0.0834502076663481,
+              "ci95_date": [
+                -0.09662685966048445,
+                -0.07104329215881319
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.1": {
+              "est": -4.159942842257011,
+              "ci95_date": [
+                -6.945918043283803,
+                -0.8795575042563305
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.25": {
+              "est": -0.23095230719435503,
+              "ci95_date": [
+                -0.2654810517508921,
+                -0.19807774816882504
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.25": {
+              "est": -3.582873562525271,
+              "ci95_date": [
+                -6.352143725794392,
+                -0.2738411371496329
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.5": {
+              "est": -0.42675525506352713,
+              "ci95_date": [
+                -0.4957614622363105,
+                -0.3622394649847794
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.5": {
+              "est": -2.495770291181141,
+              "ci95_date": [
+                -5.301451603155609,
+                0.8451606179026045
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            }
+          }
+        },
+        "F2": {
+          "policy": "robust_lbfgs_k1.5",
+          "tuned_k": 1.5,
+          "sharpe": 3.0286520323041444,
+          "best_baseline": "fixed_frac_0.1",
+          "best_baseline_sharpe": 9.88224803832508,
+          "max_drawdown": 0.5397018540481962,
+          "best_baseline_max_drawdown": 0.3982231996269273,
+          "sharpe_better": false,
+          "dd_better": false,
+          "lw_sig_faster_than_best": false,
+          "pass": false,
+          "comparisons": {
+            "lw_vs_fixed_frac_0.1": {
+              "est": -0.09680345297634244,
+              "ci95_date": [
+                -0.10935567682330342,
+                -0.08447034364533954
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.1": {
+              "est": -6.853596006020936,
+              "ci95_date": [
+                -9.084728760596974,
+                -4.183010382585563
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.25": {
+              "est": -0.24398995760954714,
+              "ci95_date": [
+                -0.27871837397507543,
+                -0.2100620181364266
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.25": {
+              "est": -6.143692101235226,
+              "ci95_date": [
+                -8.419545823010441,
+                -3.5260458856325614
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "lw_vs_fixed_frac_0.5": {
+              "est": -0.43214414654119127,
+              "ci95_date": [
+                -0.5039086537035913,
+                -0.36152563690308276
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            },
+            "sharpe_vs_fixed_frac_0.5": {
+              "est": -4.901101227962494,
+              "ci95_date": [
+                -7.134316413320438,
+                -2.3270549017302478
+              ],
+              "q_bh": 1.0,
+              "q_holm": 1.0
+            }
+          }
+        }
+      },
+      "f3_check": {
+        "available": true,
+        "policy": "robust_lbfgs_k1.5",
+        "fee_adjusted_roi": -0.06392014752958093,
+        "mean_daily_log_growth": -0.008443591118262931,
+        "max_drawdown": 0.21545451158910656,
+        "roi_nonneg": false,
+        "log_wealth_nonneg": false
+      }
+    }
+  },
+  "verdict": "NO EDGE"
+}

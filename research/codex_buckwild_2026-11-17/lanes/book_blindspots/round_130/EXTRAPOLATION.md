@@ -1,0 +1,9 @@
+# Round 130 forward predictions (all OPEN)
+
+The cheap data × money at risk × public visibility adoption law is a heuristic, not a causal result. The previous F1, B18, B25, F12 and F125–F129 families remain open here: a mature, eligible, nonsealed forward cohort has not been established. None is re-graded merely from an old result.
+
+- F130-1: With cheap official status correction feeds, the time to sized ask withdrawal after a rescinded lineup entry will decline in later frozen cohorts; alternatively reversals are slower because manual validation or inventory risk dominates. Compare comparable status events, venue depth and right-censoring; event-cluster and test both directions.
+- F130-2: Thin neighboring player alt rungs will show more temporary cross-rung inconsistencies immediately after an official lineup change than stable pre-event windows; alternatively a single shared pricing engine updates them simultaneously. Match contracts, settlement, simultaneous bids/asks and available sizes; paired event-cluster test both signs and fees.
+- F130-3: Contracts with complex action conditions will retain longer quote-resumption delays after corrections than homogeneous standard-action contracts, even when status feeds are public; alternatively automated contract templates or lower liability eliminate/reverse the difference. Match sport, time and news, record censored listings, test both signs with event clusters.
+
+For each prediction a separate future cohort must be frozen before outcomes, with discovery through 2024–25 when available, 2025–26 chronological development, 2026–27 sealed, and future independent post-commit enrollment; preregister inclusion and thresholds, both directions, family-wide BH/BY, clustering, executable asks, fee 0.07*P*(1-P), and +1 cent stress. Existing prior observations have been searched; latency alone is not an edge. No orders or RFQs.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is release of the Firecrawl parent holdout on December 22, 2026 PT, subject to final settlements and authenticated source/price custody; F1 and F3 already occupy two unscored frozen cohorts.

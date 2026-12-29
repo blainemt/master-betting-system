@@ -1,0 +1,3 @@
+# Coaching note
+
+Fourth-down choices reflect score, distance, field position and the opposition, not just coaching aggressiveness. The exposed interaction in player props moved forecasts by at most 0.000031 and its apparent difference from an additive forecast was uncertain. It cannot answer the kicker or team-total question. A distinct future lead is whether a coach's prior near-range choice interacts with opposing defensive success after standardizing for score and yards-to-go: fit fixed main effects and interaction on earlier, time-custodied decisions and test on independently frozen kicker or team-total sides with timed sized asks and settlement, accounting for fees and dependence. Either sign is possible. No cohort is enrolled and no edge is claimed.

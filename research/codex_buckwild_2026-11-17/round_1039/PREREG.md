@@ -1,0 +1,21 @@
+# Round 1039 — preregistered existing-cohort score and feasibility check
+
+Paper only. This is an assessment of already registered studies, not a new economic cohort or amendment. Commit this plan before the checks below. The strongest counterargument to the prior round is that a fixture is not a Kalshi score: R1038 found possible fatigue-selector failures, but neither their real incidence nor a price edge. Earlier rounds repeatedly turn exposed replays, unfinished captures, quote screens, or displayed asks into apparent progress; neither a status note nor synthetic test is a market win.
+
+## Coach's hypothesis board
+
+1. **Highest-value permitted target:** an already frozen NCAAB alt-spread or alt-total forecast could beat or trail its timed native ask; inspect release and coverage conditions first, and score the entire cohort only when all original and overlapping seal gates clear. Fee-inclusive ROI and score comparison matter, not a historical box-score replay.
+2. Tight college endgames may give total overs fatter tails from intentional fouls, or disciplined clock use can suppress scoring; require timed asks and independent forward outcomes.
+3. Fatigue after a short-rest travel sequence may widen a favorite's margin tail or improve preparation; freeze the actual schedule and quote before games.
+4. Neighboring total ladders may imply a middle-rung mass unsupported by a synchronous order book, or reflect genuine score discreteness; inspect native rules and size.
+5. Full-game and first-half spread containment may fail because of market asynchrony, or differ due to overtime and void rules; pair only identical terms and simultaneous displayed depth.
+6. Injury announcement times may precede the alt spread's response, or the apparent stale ask may vanish before execution; verify independently timed notice and book updates.
+7. Same-script legs may be positively dependent enough to exceed a real maker-implied joint, or makers already charge for dependence; use actual retained maker payouts and independently calibrated joint probability, without RFQs.
+
+## Fixed plan
+
+Open zero economic cohorts. First use only already-published protocol and status metadata to look for an unscored, mature, whole, seal-disjoint real-Kalshi-price cohort; do not repeat R854/R961's broad keyword search. Prefer college actual-price studies; do not touch protected pools or named cohorts' outcomes before their gates. Verify original capture, complete membership, timestamps, terms, finality and overlapping seals before any outcomes. If a candidate is eligible, score the original entire cohort once under the original protocol, and state what was actually preregistered, scored, and whether it qualifies as independently timed OOS; otherwise admit the economic test was not run and do not assume no other eligible cohort exists.
+
+As a useful non-outcome check on the priority lane, examine the committed original R811, R814, R815 and R816 preregistration text only. Independently compute the maximum number of prospective calendar dates and dates per declared split from the written inclusive window, compare those maxima with each study's explicit date thresholds, and report arithmetic and unresolved interpretation. Do not inspect captured prices, member lists, outcomes, workers, or other frozen files. A mathematically impossible calendar gate is a design limitation, not permission to pool splits, amend the protocol, retire it or read outcomes. Formally report the existing studies' unchanged status. Do not count this feasibility check as an economic score.
+
+Carry forward the published selected exposed sport/market scoreboard, label it honestly, and update shared scoreboard with this round's attributable entry. State 750x+ round constructions, authenticated payouts, proven positive EV, settlements and hits; do not invent daily totals, calibrated joints or fill prices. The 750x and 1000x gross break-even chances are 0.133333% and 0.100000% before costs. No bets, orders, RFQs, tickets, pushes, deletion, account APIs, protected-service changes, or modifications to existing preregs, frozen data or held-outs. Commit only our files; preserve other workers' uncommitted changes.

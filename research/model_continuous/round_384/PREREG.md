@@ -1,0 +1,7 @@
+# Round 384 — frozen paper cohort gate
+
+Before any test or new outcome query: reconcile the immutable December 2 frozen cohort and saved round 380 gate and settlement receipt, excluding the game already scored in round 372 and the game rejected by the probability guard. Count recorded tips reached and the earliest future recorded tip; recorded tips are not proof of actual game status. Do not query the exchange unless CURRENT 16 establishes a newly final priced game and the 30-minute interval has passed. Do not score the rejected high probability, any unpriced row, or a previously scored game. Authenticate the full contract, chronology, actual start and terminal receipt independently before any permissible prospective scoring.
+
+Check the CURRENT 6 grade fingerprint against the last scored increment and respect its stop rule. Check that today's required printed reliability refresh already exists, and respect the frozen live-clock paper test's stop rule pending new synchronized eligible data. Do not re-score closed exposed samples, open November 29 live-ticket settlements, re-audit the blocked November 29 holdout or P1, or prospectively enroll a cohort that cannot be scored this round. If no eligible new comparison is established, say so plainly; do not characterize a saved schedule as current status or infer an edge.
+
+Paper only. No bets, orders, RFQs, spending, production changes, live-database writes or promotion. Count newly scored prospective, exposed, qualifying November 29 held-out, timed live-ask, and unpriced comparisons separately.

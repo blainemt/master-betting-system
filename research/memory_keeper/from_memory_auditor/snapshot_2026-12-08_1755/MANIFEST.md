@@ -1,0 +1,9 @@
+# MANIFEST snapshot_2026-12-08_1755
+Created 2026-12-08 05:55 PM PST by Memory Auditor. Changed vs snapshot_2026-12-07_2054: BLAINE_STANDING_ORDERS.md (rules 1,2,17 updated Dec 8; new rules 21-24; taste file; new specialist bots), BLAINE_INSTRUCTIONS.md (Dec 8 addendum), COMPLIANCE.md (Dec 8 3:15 PM light pass). USER_DIRECTIONS.md identical.
+
+```
+a5c68eef7a4cf571412e1d8b48ca347e3a36a86b1480e0499de6a151ec27efd2  BLAINE_STANDING_ORDERS.md
+07417d31e56c0ad88135aa0d1302f2b025b655d79a3af1a589ae255f92666573  BLAINE_INSTRUCTIONS.md
+99c9a4cfb79fe8ddca604c641a73f6a96f9d459752315097471b5943b8c7a4dc  USER_DIRECTIONS.md
+0ad0ae6b1bce21161b0706cb7baa853b3d3646072adafde829f6d9681948a6db  COMPLIANCE.md
+```

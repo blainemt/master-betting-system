@@ -1,0 +1,3 @@
+# New lead: post-sack protection shifts × opponent blitz persistence
+
+After a sack, an offense may keep extra blockers in on the next pass while the defense may or may not blitz again. Their interaction could move passing-volume tails in either direction, but keeping a back in is not itself proof of pressure or a market edge. Authenticate sequential plays, eligible receiver releases and rush/protection assignments, coaching continuity and prequote availability. Estimate the interaction with both main effects on earlier games, then score a separately frozen later cohort against timed, sized same-side Kalshi asks after fees, clustering by game and date. Round 285 provides no evidence on this new claim.

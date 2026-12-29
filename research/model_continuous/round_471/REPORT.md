@@ -1,0 +1,13 @@
+# Round 471 — no new scored evidence
+
+The decisive counterargument is that this round scored no predictions and fitted no factor. It does not satisfy the requested scoring outcome and gives no evidence of an edge over Kalshi. **Verdict: PARTIAL; confidence: high in this round's work counts, unknown in predictive value.**
+
+The [December 3 printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) already exists, so it was not repeated. The [frozen live-clock paper test](../live_clock_2026-11-29/PREREG.md) needs an eligible recorded player state, clock and pregame distribution; a Kalshi comparison additionally needs a synchronized timed live ask. No new eligible capture was established here. The protocol directory contains no new capture, but that is not an exhaustive search. Later queue coaching forbids another source screen until a new eligible capture exists. The test remains waiting: this round newly scored **0 snapshots in 0 games and 0 timed live-ask comparisons**. Clock-minus-ignore and ask-relative Brier and log-loss differences are unavailable. No November 29 live-ticket settlements were opened to fit or choose a rule.
+
+The queue keeps CURRENT 4 and P1 blocked after repeated checks; neither was re-audited. The **0 qualifying November 29 held-out OOS comparisons** reported below are this round's increment, not the cumulative historical count. No earlier date was called held-out. CURRENT 6's last recorded grade check in [round 470](../round_470/REPORT.md) matched the previously scored grade snapshot; the standing order against repeating unchanged-fingerprint rounds was followed. The December 2 CBB freeze's [reconciliation](../round_441/REPORT.md) accounts for all its priced games and preserves prior rejections; it was not rescored.
+
+The [round 450 CBB capture](../round_450/PREREG.md) stays sealed until at least 14 Pacific dates after its freeze, approximately December 14. Its outcomes were not opened. No model or policy was promoted; no bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes occurred.
+
+Next, score a genuinely new eligible settled and priced cohort under its existing frozen rules and look limits; run the clock test once an eligible capture is established, and preserve the CBB seal. A new scoreable cohort was not established in this round.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 clock snapshots in 0 games, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

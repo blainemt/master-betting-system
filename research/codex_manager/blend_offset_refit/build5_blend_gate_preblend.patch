@@ -1,0 +1,14 @@
+--- a/research/live_snipe/dec08_hp/build5.py
++++ b/research/live_snipe/dec08_hp/build5.py
+@@ -100,7 +100,10 @@
+             else: _bdrop['no blend params']+=1; continue
+             u['p_adj_preblend']=u['p_adj']; u['p_adj']=bp; u['cal_p_preblend']=u['cal_p']
+             if bp<F: _bdrop['blend<floor']+=1; continue
+-            if bp<=u['ask']: _bdrop['blend<=ask (Correlation Analyst)']+=1; continue
++            # Dec 8 Blindspots pass 82 / Codex Manager refit (research/codex_manager/blend_offset_refit): blend_p>ask is an ask filter (model weight 0.10), not a model filter.
++            # Interim gate until a refit ships: the model's own pre-blend p must clear the ask plus fee. Logged per leg as blend_gate.
++            if u['p_adj_preblend']<=u['ask']+u['fee']: _bdrop['preblend<=ask+fee (model view)']+=1; continue
++            u['blend_gate']='p_adj_preblend>ask+fee'
+             if u['sport']=='nba' and u['side']=='yes' and bp<float(os.environ.get('NBA_YES_MIN','0.90')): _bdrop['nba_yes<0.90 (CLV)']+=1; continue
+         else:
+             bp=u['cal_use']; src='cbb: no cal_blend_v1 params; min(ask,p_cal_regular)-haircut'

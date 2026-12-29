@@ -1,0 +1,300 @@
+Reading additional input from stdin...
+OpenAI Codex v0.163.0
+--------
+workdir: /workspace/master-betting
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a18e13-02ae-7363-8dfe-88808240ebda
+--------
+user
+Read-only task in /workspace/master-betting. Independently test whether NBA Cup group-play games differ from other regular-season games for player prop outcomes. Cup group game ids: research/live_snipe/oct30/cup/cup_gids.json (keys=ESPN gid, value[1] contains 'Group'). Data: data/nba_factors/player_features.pkl (player-game box: gid,starter,dnp,min,pts,reb,ast,tpm,margin,date,season) and data/nba_factors/predictions_ns1.pkl (props: gid,market,line,actual,y=over hit,market_p=no-vig over prob,mu=model mean). Restrict controls to non-Cup games Oct 24-Dec 3 of the same seasons (exclude season 2026). Use a player fixed-effect comparison (each player's Cup-game stat minus his own non-Cup window average) for minutes, pts, reb, ast, tpm, overall and in blowouts (|margin|>=15), plus prop under-rate minus market_p by market. Report effect sizes, standard errors, n. Also report dispersion of tpm-mu in Cup vs non-Cup. Do not modify any files. Be concise; finish with a 5-line verdict.
+2026-10-30T18:29:34.474475Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.firecrawl.dev/.well-known/oauth-protected-resource/v2/mcp-oauth\", error=\"invalid_token\", error_description=\"Firecrawl credentials required: OAuth access token (Authorization: Bearer fco_...) or API key (x-firecrawl-api-key)\"" })
+codex
+I’ll inspect the data, run the player fixed-effect comparisons, and calculate market-adjusted prop under rates without changing any files.
+exec
+/bin/bash -lc "ls -la; rg --files -g AGENTS.md -g '*cup*' research/live_snipe/oct30/cup" in /workspace/master-betting
+ succeeded in 0ms:
+total 6304
+drwxr-xr-x  21 box box    4096 Oct 30 11:06 .
+drwxr-xr-x. 24 box box    4096 Oct 30 08:09 ..
+drwxr-xr-x   8 box box    4096 Oct 30 11:06 .git
+-rw-r--r--   1 box box     764 Oct 29 12:55 .gitignore
+drwxr-xr-x   3 box box    4096 Oct 28 09:08 .pytest_cache
+-rw-r--r--   1 box box   25717 Oct 28 11:04 README.md
+drwxr-xr-x   2 box box    4096 Oct 30 06:25 __pycache__
+-rw-r--r--   1 box box   13633 Oct 29 15:35 alt50.py
+-rw-r--r--   1 box box  117524 Oct 29 17:48 app.py
+-rw-r--r--   1 box box   72472 Oct 29 09:25 app_picks.py
+-rw-r--r--   1 box box    9530 Oct 28 09:02 cappers.py
+-rw-r--r--   1 box box      81 Oct 28 09:02 config.env
+-rw-r--r--   1 box box     156 Oct 28 09:02 config.env.example
+-rw-r--r--   1 box box    9167 Oct 28 10:02 dabble_payouts.py
+-rw-r--r--   1 box box   24960 Oct 30 06:23 daily_top50.py
+drwxr-xr-x  18 box box    4096 Oct 30 11:03 data
+drwxr-xr-x   5 box box    4096 Oct 29 17:14 docs
+drwxr-xr-x   3 box box    4096 Oct 28 09:08 edge_lab
+-rw-r--r--   1 box box   23226 Oct 29 11:06 edge_log.py
+drwxr-xr-x   3 box box    4096 Oct 30 02:15 engine
+-rw-r--r--   1 box box    1514 Oct 29 17:47 entitlements.py
+drwxr-xr-x   3 box box    4096 Oct 29 12:54 feeds
+-rw-r--r--   1 box box    5024 Oct 28 14:10 game_model.py
+-rw-r--r--   1 box box   30737 Oct 28 09:03 gap_scan.py
+-rw-r--r--   1 box box    5848 Oct 29 09:23 hc_scanner.py
+-rw-r--r--   1 box box    2031 Oct 28 10:53 joint_dependence.py
+-rw-r--r--   1 box box    1932 Oct 30 06:23 list_guard.py
+drwxr-xr-x  14 box box    4096 Oct 29 10:18 models
+drwxr-xr-x   3 box box    4096 Oct 28 13:07 nfl_factors
+drwxr-xr-x   3 box box    4096 Oct 28 09:08 odds_hist
+drwxr-xr-x   3 box box    4096 Oct 28 09:09 outside_models
+-rw-r--r--   1 box box    4782 Oct 28 10:54 paper_bankroll.py
+-rw-r--r--   1 box box   11563 Oct 29 08:19 paper_leads.py
+drwxr-xr-x   3 box box    4096 Oct 28 09:08 parlay_lab
+-rw-r--r--   1 box box    4742 Oct 28 11:03 period_markets.py
+-rw-r--r--   1 box box   29428 Oct 28 09:31 picks.py
+-rw-r--r--   1 box box   30046 Oct 28 10:54 picks_view.py
+-rw-r--r--   1 box box   13537 Oct 28 09:03 pinnacle_dabble_paper.py
+-rw-r--r--   1 box box    5072 Oct 29 10:22 pregame_freeze.py
+-rw-r--r--   1 box box      28 Oct 28 09:02 pytest.ini
+drwxr-xr-x   3 box box    4096 Oct 28 13:07 recorder
+-rw-r--r--   1 box box    2479 Oct 28 09:30 request_data.py
+drwxr-xr-x  29 box box    4096 Oct 29 18:24 research
+drwxr-xr-x   3 box box    4096 Oct 28 09:04 screenshots
+drwxr-xr-x   7 box box    4096 Oct 30 11:05 scripts
+-rw-r--r--   1 box box    2691 Oct 28 09:00 server.log
+drwxr-xr-x   2 box box    4096 Oct 28 09:00 static
+drwxr-xr-x   4 box box   12288 Oct 30 11:05 tests
+-rw-r--r--   1 box box   39467 Oct 29 09:37 top_lists.py
+-rw-r--r--   1 box box   11345 Oct 28 11:41 ui_evidence.py
+-rw-r--r--   1 box box   11344 Oct 28 10:54 ui_games.py
+-rw-r--r--   1 box box    5947 Oct 28 09:10 ui_gaps.py
+-rw-r--r--   1 box box    4920 Oct 28 22:35 ui_hc_scanner.py
+-rw-r--r--   1 box box   21683 Oct 29 23:46 ui_home.py
+-rw-r--r--   1 box box    7998 Oct 29 17:12 ui_kit.py
+-rw-r--r--   1 box box    8091 Oct 28 10:59 ui_outside.py
+-rw-r--r--   1 box box    7514 Oct 28 11:35 ui_paper_bankroll.py
+-rw-r--r--   1 box box    6274 Oct 28 22:35 ui_placeable.py
+-rw-r--r--   1 box box   25568 Oct 29 17:48 ui_product.py
+-rw-r--r--   1 box box    9906 Oct 29 17:53 ui_public.py
+-rw-r--r--   1 box box    1272 Oct 28 14:26 ui_read_data.py
+-rw-r--r--   1 box box    9473 Oct 29 17:59 ui_share.py
+-rw-r--r--   1 box box   25474 Oct 28 22:35 ui_status.py
+-rw-r--r--   1 box box    7264 Oct 29 17:48 ui_subscriber.py
+-rw-r--r--   1 box box   28109 Oct 29 09:07 ui_top50.py
+-rw-r--r--   1 box box    5732 Oct 29 09:07 ui_unders.py
+-rw-r--r--   1 box box   10050 Oct 30 06:23 unders_list.py
+-rw-r--r--   1 box box    4220 Oct 28 19:42 unders_tracking.py
+-rw-r--r--   1 box box 5547173 Oct 29 06:29 zstandard-0.25.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+research/live_snipe/oct30/cup/cup_effect.py
+research/live_snipe/oct30/cup/cup_gids.json
+research/live_snipe/oct30/cup/cup_effect.out
+
+exec
+/bin/bash -lc "python - <<'PY'
+import pandas as pd,json
+for f in ['data/nba_factors/player_features.pkl','data/nba_factors/predictions_ns1.pkl']:
+ d=pd.read_pickle(f); print(f,type(d),getattr(d,'shape',None)); print(d.columns.tolist());print(d.head(2).to_string());print(d.index.names)
+a=json.load(open('research/live_snipe/oct30/cup/cup_gids.json'));print('CUP',len(a),list(a.items())[:3])
+PY" in /workspace/master-betting
+ exited 127 in 0ms:
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import pandas as pd,json
+for f in ['data/nba_factors/player_features.pkl','data/nba_factors/predictions_ns1.pkl']:
+ d=pd.read_pickle(f); print(f,type(d),getattr(d,'shape',None)); print(d.columns.tolist());print(d.head(2).to_string());print(d.index.names)
+a=json.load(open('research/live_snipe/oct30/cup/cup_gids.json'));print('CUP',len(a),list(a.items())[:3])
+PY" in /workspace/master-betting
+ succeeded in 729ms:
+data/nba_factors/player_features.pkl <class 'pandas.DataFrame'> (79146, 176)
+['gid', 'pid', 'team', 'starter', 'dnp', 'pos', 'min', 'pts', 'reb', 'ast', 'tov', 'stl', 'blk', 'oreb', 'dreb', 'pf', 'pm', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'posg', 'height', 'weight', 'dob', 'date', 'season', 'opp', 'home', 'margin', 'arch', 'p_tpa_share', 'p_pf36', 'p_3p_long', 'p_3pa10', 'p_3p10', 'p_3pa30', 'three_luck', 'three_vol_ratio', 'p_ft_long', 'dvp_posg_pts', 'dvp_posg_reb', 'dvp_posg_ast', 'dvp_posg_tpm', 'dvp_arch_pts', 'dvp_arch_reb', 'dvp_arch_ast', 'dvp_arch_tpm', 't_pace', 't_def_rtg', 't_net_rtg', 't_opp3pa_rate', 't_blk_rate', 't_dreb_pct', 't_oreb_pct', 't_opp_ast_per_fgm', 't_tov_forced', 't_fta_allowed', 't_fta_drawn', 't_bench_share', 't_bench_pm48', 't_rot10', 't_top8share', 't_team_height', 't_blowout_game', 't_garbage_game', 't_trailed10', 't_comeback', 't_blown_lead', 't_q4_trail_starter_min', 't_q4_close_starter_min', 't_q4_lead_starter_min', 't_pull_when_trailing', 't_pull_when_leading', 'ot_pace', 'ot_def_rtg', 'ot_net_rtg', 'ot_opp3pa_rate', 'ot_blk_rate', 'ot_dreb_pct', 'ot_oreb_pct', 'ot_opp_ast_per_fgm', 'ot_tov_forced', 'ot_fta_allowed', 'ot_fta_drawn', 'ot_bench_share', 'ot_bench_pm48', 'ot_rot10', 'ot_top8share', 'ot_team_height', 'ot_blowout_game', 'ot_garbage_game', 'ot_trailed10', 'ot_comeback', 'ot_blown_lead', 'ot_q4_trail_starter_min', 'ot_q4_close_starter_min', 'ot_q4_lead_starter_min', 'ot_pull_when_trailing', 'ot_pull_when_leading', 'opp_pos_height', 'height_delta_pos', 'team_height_delta', 'tip_et_hour', 'neutral', 'city', 'national', 'periods', 'prev_date', 'prev_city', 'prev_periods', 'prev_home', 'rest_days', 'b2b', 'three_in_four', 'four_in_six', 'five_in_eight', 'games_last7', 'travel_miles', 'tz_shift', 'tz_abs', 'altitude_game', 'altitude_visitor', 'altitude_second_night', 'day_after_ot', 'prev_ot', 'trip_game_no', 'home_after_trip_len', 'tip_body_hour', 'early_tip', 'opp_rest_days', 'opp_b2b', 'opp_three_in_four', 'opp_travel_miles', 'opp_trip_game_no', 'opp_day_after_ot', 'opp_altitude_second_night', 'rest_adv', 'prev_min', 'min_ewm10', 'n_prior', 'min_last7', 'player_days_since', 'tgi', 'missed_before', 'first_back', 'games_since_return', 'blowout_sens', 'revenge', 'age', 'split_home_pts', 'split_b2b_pts', 'split_home_reb', 'split_b2b_reb', 'split_home_ast', 'split_b2b_ast', 'split_home_tpm', 'split_b2b_tpm', 'vacated_min', 'opp_vacated_min', 'starter_now', 'star', 'vacated_same_pos', 'crew_index', 'crew_z', 'p_fta_rate', 'crew_x_fta', 'arena_ast_index', 'own_miss', 'opp_miss', 'own_miss_e', 'oppteam_opp_miss_e', 'oppteam_own_miss_e', 'reb_channel_ratio']
+         gid   pid team  starter  dnp pos   min   pts  reb  ast  tov  stl  blk  oreb  dreb   pf    pm   fgm   fga  tpm  tpa  ftm  fta posg  height  weight                dob        date  season  opp  home  margin     arch  p_tpa_share    p_pf36  p_3p_long  p_3pa10  p_3p10  p_3pa30  three_luck  three_vol_ratio  p_ft_long  dvp_posg_pts  dvp_posg_reb  dvp_posg_ast  dvp_posg_tpm  dvp_arch_pts  dvp_arch_reb  dvp_arch_ast  dvp_arch_tpm      t_pace   t_def_rtg     t_net_rtg  t_opp3pa_rate  t_blk_rate  t_dreb_pct  t_oreb_pct  t_opp_ast_per_fgm  t_tov_forced  t_fta_allowed  t_fta_drawn  t_bench_share  t_bench_pm48   t_rot10  t_top8share  t_team_height  t_blowout_game  t_garbage_game  t_trailed10  t_comeback  t_blown_lead  t_q4_trail_starter_min  t_q4_close_starter_min  t_q4_lead_starter_min  t_pull_when_trailing  t_pull_when_leading     ot_pace  ot_def_rtg    ot_net_rtg  ot_opp3pa_rate  ot_blk_rate  ot_dreb_pct  ot_oreb_pct  ot_opp_ast_per_fgm  ot_tov_forced  ot_fta_allowed  ot_fta_drawn  ot_bench_share  ot_bench_pm48  ot_rot10  ot_top8share  ot_team_height  ot_blowout_game  ot_garbage_game  ot_trailed10  ot_comeback  ot_blown_lead  ot_q4_trail_starter_min  ot_q4_close_starter_min  ot_q4_lead_starter_min  ot_pull_when_trailing  ot_pull_when_leading  opp_pos_height  height_delta_pos  team_height_delta  tip_et_hour  neutral         city  national  periods   prev_date prev_city  prev_periods  prev_home  rest_days  b2b  three_in_four  four_in_six  five_in_eight  games_last7  travel_miles  tz_shift  tz_abs  altitude_game  altitude_visitor  altitude_second_night  day_after_ot  prev_ot  trip_game_no  home_after_trip_len  tip_body_hour  early_tip  opp_rest_days  opp_b2b  opp_three_in_four  opp_travel_miles  opp_trip_game_no  opp_day_after_ot  opp_altitude_second_night  rest_adv  prev_min  min_ewm10  n_prior  min_last7  player_days_since  tgi  missed_before  first_back  games_since_return blowout_sens  revenge        age  split_home_pts  split_b2b_pts  split_home_reb  split_b2b_reb  split_home_ast  split_b2b_ast  split_home_tpm  split_b2b_tpm  vacated_min  opp_vacated_min  starter_now  star  vacated_same_pos  crew_index  crew_z  p_fta_rate  crew_x_fta  arena_ast_index  own_miss  opp_miss  own_miss_e  oppteam_opp_miss_e  oppteam_own_miss_e  reb_channel_ratio
+0  401584689  1966  LAL        1    0   F  29.0  21.0  8.0  5.0  0.0  1.0  0.0   1.0   7.0  1.0   7.0  10.0  16.0  1.0  4.0  0.0  1.0    F    81.0   250.0  1984-12-30T08:00Z  2023-10-24    2023  DEN     0   -12.0  unknown          NaN  3.000000   0.361739      NaN     NaN      NaN         NaN              NaN   0.780000      1.000000      1.000000      1.000000      1.000000       1.00000      1.000000      1.000000      1.000000  100.695857  113.152692 -1.230710e-16      36.149056    0.055362    0.750200    0.249800           0.635163     13.209986      21.972130    21.972130       0.370920     -1.292780  9.115426     0.904174            NaN        0.209743        0.244384     0.567253    0.237118      0.237118              142.467324              158.631682             146.364365             16.164358            12.267317  100.695857  113.152692 -1.230710e-16       36.149056     0.055362     0.750200     0.249800            0.635163      13.209986       21.972130      21.97213        0.370920      -1.292780  9.115426      0.904174             NaN         0.209743         0.244384      0.567253     0.237118       0.237118               142.467324               158.631682              146.364365              16.164358             12.267317             NaN               NaN                NaN         19.5        0       Denver         1        4         NaN       NaN           NaN        NaN        NaN    0              0            0              0            0           NaN       NaN     NaN              1                 1                      0             0        0             1                    0           17.5          0            NaN        0                  0               NaN                 0                 0                          0       NaN       NaN        NaN        0        0.0                NaN    0            NaN           0                 NaN          2.0        0  38.814511             NaN            NaN             NaN            NaN             NaN            NaN             NaN            NaN          0.0              0.0            1     0               NaN         NaN     NaN         NaN         NaN              0.0      49.0      43.0         NaN                 NaN                 NaN                NaN
+1  401584704  1966  LAL        1    0   F  35.0  21.0  8.0  9.0  5.0  2.0  2.0   1.0   7.0  1.0  22.0   7.0  14.0  1.0  5.0  6.0  8.0    F    81.0   250.0  1984-12-30T08:00Z  2023-10-26    2023  PHX     1     5.0  unknown          NaN  2.972116   0.359922      NaN     NaN      NaN         NaN              NaN   0.772277      0.971209      1.055765      0.893546      0.866699       1.04254      1.022482      0.988612      1.001719  100.237900  114.627448 -1.118422e+00      35.933796    0.053461    0.754333    0.255268           0.629997     12.887893      20.360549    21.727509       0.364191     -2.445681  9.096189     0.903409      78.485356        0.190675        0.222168     0.606594    0.222298      0.237118              142.467324              158.631682             146.364365             16.164358            12.267317  101.406990  110.739197  3.450060e-01       36.923708     0.057686     0.742653     0.267195            0.617265      12.747727       22.737685      20.99828        0.368575      -0.414155  9.096189      0.908389       78.634855         0.190675         0.222168      0.515685     0.237118       0.222298               142.467324               158.228162              146.364365              15.760838             11.863797       82.090909         -1.090909          -0.149499         22.0        0  Los Angeles         1        4  2023-10-24    Denver           4.0        0.0        1.0    0              0            0              0            1    830.747209      -1.0     1.0              0                 0                      0             0        0             0                    1           20.0          0            1.0        0                  0        345.510413                 2                 0                          0       0.0      29.0       29.0        1       29.0                2.0    1            0.0           0                 NaN         -6.0        0  38.819986             0.0            0.0             0.0            0.0             0.0            0.0             0.0            0.0          0.0              0.0            1     0               NaN         NaN     NaN         NaN         NaN              0.0      48.0      47.0        49.0                65.0                53.0           1.203488
+[None]
+data/nba_factors/predictions_ns1.pkl <class 'pandas.DataFrame'> (50723, 199)
+['event_id', 'market', 'gid', 'pid', 'player', 'line', 'actual', 'y', 'season', 'date', 'books', 'market_p', 'over_med', 'under_med', 'over_best', 'under_best', 'quote_books', 'source', 'mu', 'alpha', 'sigma', 'block', 'p_v4', 'team', 'starter', 'dnp', 'pos', 'min', 'pts', 'reb', 'ast', 'tov', 'stl', 'blk', 'oreb', 'dreb', 'pf', 'pm', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'posg', 'height', 'weight', 'dob', 'opp', 'home', 'margin', 'arch', 'p_tpa_share', 'p_pf36', 'p_3p_long', 'p_3pa10', 'p_3p10', 'p_3pa30', 'three_luck', 'three_vol_ratio', 'p_ft_long', 'dvp_posg_pts', 'dvp_posg_reb', 'dvp_posg_ast', 'dvp_posg_tpm', 'dvp_arch_pts', 'dvp_arch_reb', 'dvp_arch_ast', 'dvp_arch_tpm', 't_pace', 't_def_rtg', 't_net_rtg', 't_opp3pa_rate', 't_blk_rate', 't_dreb_pct', 't_oreb_pct', 't_opp_ast_per_fgm', 't_tov_forced', 't_fta_allowed', 't_fta_drawn', 't_bench_share', 't_bench_pm48', 't_rot10', 't_top8share', 't_team_height', 't_blowout_game', 't_garbage_game', 't_trailed10', 't_comeback', 't_blown_lead', 't_q4_trail_starter_min', 't_q4_close_starter_min', 't_q4_lead_starter_min', 't_pull_when_trailing', 't_pull_when_leading', 'ot_pace', 'ot_def_rtg', 'ot_net_rtg', 'ot_opp3pa_rate', 'ot_blk_rate', 'ot_dreb_pct', 'ot_oreb_pct', 'ot_opp_ast_per_fgm', 'ot_tov_forced', 'ot_fta_allowed', 'ot_fta_drawn', 'ot_bench_share', 'ot_bench_pm48', 'ot_rot10', 'ot_top8share', 'ot_team_height', 'ot_blowout_game', 'ot_garbage_game', 'ot_trailed10', 'ot_comeback', 'ot_blown_lead', 'ot_q4_trail_starter_min', 'ot_q4_close_starter_min', 'ot_q4_lead_starter_min', 'ot_pull_when_trailing', 'ot_pull_when_leading', 'opp_pos_height', 'height_delta_pos', 'team_height_delta', 'tip_et_hour', 'neutral', 'city', 'national', 'periods', 'prev_date', 'prev_city', 'prev_periods', 'prev_home', 'rest_days', 'b2b', 'three_in_four', 'four_in_six', 'five_in_eight', 'games_last7', 'travel_miles', 'tz_shift', 'tz_abs', 'altitude_game', 'altitude_visitor', 'altitude_second_night', 'day_after_ot', 'prev_ot', 'trip_game_no', 'home_after_trip_len', 'tip_body_hour', 'early_tip', 'opp_rest_days', 'opp_b2b', 'opp_three_in_four', 'opp_travel_miles', 'opp_trip_game_no', 'opp_day_after_ot', 'opp_altitude_second_night', 'rest_adv', 'prev_min', 'min_ewm10', 'n_prior', 'min_last7', 'player_days_since', 'tgi', 'missed_before', 'first_back', 'games_since_return', 'blowout_sens', 'revenge', 'age', 'split_home_pts', 'split_b2b_pts', 'split_home_reb', 'split_b2b_reb', 'split_home_ast', 'split_b2b_ast', 'split_home_tpm', 'split_b2b_tpm', 'vacated_min', 'opp_vacated_min', 'starter_now', 'star', 'vacated_same_pos', 'crew_index', 'crew_z', 'p_fta_rate', 'crew_x_fta', 'arena_ast_index', 'own_miss', 'opp_miss', 'own_miss_e', 'oppteam_opp_miss_e', 'oppteam_own_miss_e', 'reb_channel_ratio', 'zv4', 'p_b1', 'p_r', 'p_g']
+                           event_id         market        gid      pid         player  line  actual  y  season        date  books  market_p  over_med  under_med  over_best  under_best                                                         quote_books                                                                                source         mu     alpha      sigma      block      p_v4 team  starter  dnp pos   min   pts  reb   ast  tov  stl  blk  oreb  dreb   pf   pm   fgm   fga  tpm  tpa  ftm  fta posg  height  weight                dob  opp  home  margin     arch  p_tpa_share    p_pf36  p_3p_long  p_3pa10    p_3p10   p_3pa30  three_luck  three_vol_ratio  p_ft_long  dvp_posg_pts  dvp_posg_reb  dvp_posg_ast  dvp_posg_tpm  dvp_arch_pts  dvp_arch_reb  dvp_arch_ast  dvp_arch_tpm     t_pace   t_def_rtg  t_net_rtg  t_opp3pa_rate  t_blk_rate  t_dreb_pct  t_oreb_pct  t_opp_ast_per_fgm  t_tov_forced  t_fta_allowed  t_fta_drawn  t_bench_share  t_bench_pm48   t_rot10  t_top8share  t_team_height  t_blowout_game  t_garbage_game  t_trailed10  t_comeback  t_blown_lead  t_q4_trail_starter_min  t_q4_close_starter_min  t_q4_lead_starter_min  t_pull_when_trailing  t_pull_when_leading    ot_pace  ot_def_rtg  ot_net_rtg  ot_opp3pa_rate  ot_blk_rate  ot_dreb_pct  ot_oreb_pct  ot_opp_ast_per_fgm  ot_tov_forced  ot_fta_allowed  ot_fta_drawn  ot_bench_share  ot_bench_pm48  ot_rot10  ot_top8share  ot_team_height  ot_blowout_game  ot_garbage_game  ot_trailed10  ot_comeback  ot_blown_lead  ot_q4_trail_starter_min  ot_q4_close_starter_min  ot_q4_lead_starter_min  ot_pull_when_trailing  ot_pull_when_leading  opp_pos_height  height_delta_pos  team_height_delta  tip_et_hour  neutral       city  national  periods   prev_date     prev_city  prev_periods  prev_home  rest_days  b2b  three_in_four  four_in_six  five_in_eight  games_last7  travel_miles  tz_shift  tz_abs  altitude_game  altitude_visitor  altitude_second_night  day_after_ot  prev_ot  trip_game_no  home_after_trip_len  tip_body_hour  early_tip  opp_rest_days  opp_b2b  opp_three_in_four  opp_travel_miles  opp_trip_game_no  opp_day_after_ot  opp_altitude_second_night  rest_adv  prev_min  min_ewm10  n_prior  min_last7  player_days_since  tgi  missed_before  first_back  games_since_return blowout_sens  revenge        age  split_home_pts  split_b2b_pts  split_home_reb  split_b2b_reb  split_home_ast  split_b2b_ast  split_home_tpm  split_b2b_tpm  vacated_min  opp_vacated_min  starter_now  star  vacated_same_pos  crew_index    crew_z  p_fta_rate  crew_x_fta  arena_ast_index  own_miss  opp_miss  own_miss_e  oppteam_opp_miss_e  oppteam_own_miss_e  reb_channel_ratio       zv4      p_b1       p_r       p_g
+0  842ec88046f2bba42a95f2bac85ff78a  player_points  401705068  3136193   Devin Booker  23.5    39.0  1    2024  2025-01-08      6  0.522257  1.775194   1.943396   1.833333    2.050000  [betonlineag, fanduel, draftkings, williamhill_us, betmgm, bovada]  r2-sport-nba-d79ece2f657e73dc79cdc2f4f18b73c24e2bbf42d9bd8f7f5dcb9d76e39c0c9d.pickle  22.840187  0.160307  10.318351  secondary  0.421457  PHX        1    0   G  39.0  39.0  6.0  10.0  3.0  0.0  0.0   1.0   5.0  2.0  2.0  14.0  25.0  2.0  8.0  9.0  9.0    G    77.0   206.0  1996-10-30T08:00Z  CHA     0   -11.0  creator     0.347921  2.847112   0.357108      7.3  0.328767  7.533333   -0.028341         0.969027   0.872703      0.961132      1.078456      0.986757      0.948726       1.02824      1.252935      1.016558      1.071943  99.093376  114.120995  -0.606532      37.854927    0.059329    0.750942    0.224251           0.647001     12.404456      21.630929    21.806102       0.356843      2.253116  9.126369     0.911873      78.265209        0.117492        0.145913     0.542053    0.247279      0.247877              149.643792              161.616413             155.322025             11.972621             6.294388  99.504998  112.666657   -6.475416       38.904171     0.054649     0.754481     0.248631            0.652421      13.603875       21.357758     20.104343        0.375455      -5.621176  9.314862      0.888561       78.688814         0.172510         0.176890      0.759938     0.150516       0.408297               149.276116               158.114851              156.147302               8.838736              1.967550       76.287291          0.712709          -0.423605         19.0        0  Charlotte         0        4  2025-01-06  Philadelphia           4.0        0.0        0.0    1              1            0              0            3    447.818588       0.0     0.0              0                 0                      0             0        0             3                    0           19.0          0            1.0        0                  0        435.716723                 0                 0                          0      -1.0      38.0  35.505565       97      104.0                1.0   34            0.0           0                 NaN    -5.518519        0  28.188912       -0.058492      -0.048010       -0.135713      -0.020661       -0.031711      -0.109996        0.010289       0.038495          0.0              0.0            1     1               NaN   -0.084266 -0.520432    0.362144   -0.188471          0.00764      53.0      60.0   44.924640           47.393449           50.839118           1.050732 -0.405881  0.506708  0.463021  0.509558
+1  842ec88046f2bba42a95f2bac85ff78a  player_points  401705068  4066383  Miles Bridges  17.5    21.0  1    2024  2025-01-08      5  0.490329  1.909091   1.833333   1.925926    1.869565           [betonlineag, draftkings, williamhill_us, betmgm, bovada]  r2-sport-nba-d79ece2f657e73dc79cdc2f4f18b73c24e2bbf42d9bd8f7f5dcb9d76e39c0c9d.pickle  19.108793  0.160307   8.811604  secondary  0.520290  CHA        1    0   F  37.0  21.0  7.0   3.0  1.0  2.0  0.0   1.0   6.0  4.0  5.0   8.0  17.0  2.0  5.0  3.0  3.0    F    79.0   225.0  1998-03-21T08:00Z  PHX     1    11.0  slasher     0.387076  2.131532   0.340767      7.4  0.216216  6.700000   -0.124551         1.104478   0.823834      1.022339      1.015336      1.006730      1.061664       0.97254      1.011263      1.008060      1.094472  99.504998  112.666657  -6.475416      38.904171    0.054649    0.754481    0.248631           0.652421     13.603875      21.357758    20.104343       0.375455     -5.621176  9.314862     0.888561      78.688814        0.172510        0.176890     0.759938    0.150516      0.408297              149.276116              158.114851             156.147302              8.838736             1.967550  99.093376  114.120995   -0.606532       37.854927     0.059329     0.750942     0.224251            0.647001      12.404456       21.630929     21.806102        0.356843       2.253116  9.126369      0.911873       78.265209         0.117492         0.145913      0.542053     0.247279       0.247877               149.643792               161.616413              155.322025              11.972621              6.294388       80.895867         -1.895867           0.423605         19.0        0  Charlotte         0        4  2025-01-05     Cleveland           4.0        0.0        1.0    0              0            0              0            2    435.716723       0.0     0.0              0                 0                      0             0        0             0                    2           19.0          0            0.0        1                  1        447.818588                 3                 0                          0       1.0      26.0  32.045930       90       65.0                2.0   34            0.0           0                 NaN        -4.16        0  26.800821        0.033820      -0.008606        0.055386       0.058172        0.095791       0.134402        0.031398       0.067849          0.0              0.0            1     1               NaN   -0.084266 -0.520432    0.186684   -0.097156          0.00764      60.0      53.0   50.839118           47.764698           44.924640           0.955322  0.119891  0.478182  0.440563  0.516426
+[None]
+CUP 211 [('401584089', ['2023-11-03', 'NBA In-Season Tournament - Group Play']), ('401584090', ['2023-11-03', 'NBA In-Season Tournament - Group Play']), ('401584091', ['2023-11-03', 'NBA In-Season Tournament - Group Play'])]
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import pandas as pd,json
+f=pd.read_pickle('data/nba_factors/player_features.pkl');p=pd.read_pickle('data/nba_factors/predictions_ns1.pkl');a=json.load(open('research/live_snipe/oct30/cup/cup_gids.json'))
+print('features seasons',f.groupby('season').agg(n=('gid','size'),games=('gid','nunique'),start=('date','min'),end=('date','max')).to_string());print('props',p.shape,p.market.value_counts().to_dict());print('props seasons',p.groupby('season').size().to_dict());print('duplicates',f.duplicated(['gid','pid']).sum(),p.duplicated(['gid','pid','market']).sum());print('group',sum('Group' in v[1] for v in a.values()));print('dnp',f.dnp.value_counts().to_dict());print('cup dates',min(v[0] for v in a.values()),max(v[0] for v in a.values()))
+PY" in /workspace/master-betting
+ succeeded in 517ms:
+features seasons             n  games       start         end
+season                                      
+2023    26309   1231  2023-10-24  2024-04-14
+2024    26231   1231  2024-10-22  2025-04-13
+2025    26565   1231  2025-10-21  2026-04-12
+2026       41      2  2026-10-20  2026-10-20
+props (50723, 199) {'player_points': 13365, 'player_rebounds': 13111, 'player_assists': 12412, 'player_threes': 11835}
+props seasons {2024: 26043, 2025: 24680}
+duplicates 0 0
+group 190
+dnp {0: 79146}
+cup dates 2023-11-03 2026-10-30
+
+codex
+The box-score data cover 2023–25; prop data cover 2024–25. I’ll compare each Cup appearance with that player’s non-Cup average in the same season and date window, and repeat within blowouts. Since `market_p` is an over probability, market-adjusted under excess is `(1 − y) − (1 − market_p) = market_p − y`.
+exec
+/bin/bash -lc "python3 - <<'PY'
+import pandas as pd,numpy as np,json
+f=pd.read_pickle('data/nba_factors/player_features.pkl');p=pd.read_pickle('data/nba_factors/predictions_ns1.pkl');a=json.load(open('research/live_snipe/oct30/cup/cup_gids.json'));allcup=set(a);cup={k for k,v in a.items() if 'Group' in v[1]}
+def prep(d):
+ d=d.copy();d['gid']=d.gid.astype(str);md=pd.to_datetime(d.date).dt.strftime('%m-%d');d=d[(d.season"'!=2026)&md.between('"'10-24','12-03')].copy();d['cup']=d.gid.isin(cup);d=d[d.cup|~d.gid.isin(allcup)];return d
+f=prep(f);p=prep(p)
+print('SAMPLES boxes',f.groupby(['season','cup']).agg(rows=('gid','size'),games=('gid','nunique')).to_string());print('SAMPLES props',p.groupby(['season','cup']).agg(rows=('gid','size'),games=('gid','nunique')).to_string())
+def variance(s,d):
+ def v(keys):
+  sums=pd.Series(s,index=d.index).groupby([d[k] for k in keys]).sum();g=len(sums);return g/(g-1)*(sums**2).sum() if g>1 else np.nan
+ return v(['pid'])+v(['gid'])-v(['pid','gid'])
+def fe(d,col):
+ d=d.dropna(subset=[col]).copy();keys=['pid','season'];cnt=d.groupby(keys+['cup'])[col].size().unstack('cup',fill_value=0)
+ if not {True,False}.issubset(cnt.columns):return
+ valid=cnt[(cnt[True]>0)&(cnt[False]>0)].index;d=d.set_index(keys).loc[lambda x:x.index.isin(valid)].reset_index();means=d.groupby(keys+['cup'])[col].mean().unstack();counts=d.groupby(keys+['cup'])[col].size().unstack();n=int(counts[True].sum());beta=((means[True]-means[False])*counts[True]).sum()/n
+ b=(means[True]+means[False]-beta)/2;d=d.join(b.rename('b'),on=keys).join((counts[True]/counts[False]).rename('cw'),on=keys);res=d[col]-d.b-beta*d.cup.astype(int);s=np.where(d.cup,1,-d.cw)*res/n;se=np.sqrt(max(0,variance(s,d)));return [round(beta,5),round(se,5),n,int((~d.cup).sum()),len(valid),d[d.cup].gid.nunique(),d[~d.cup].gid.nunique()]
+for label,d in [('overall',f),('blowout',f[f.margin.abs()>=15]),('starters',f[f.starter==1]),('blowout_starters',f[(f.margin.abs()>=15)&(f.starter==1)])]:
+ print('FE',label,'effect,se,nCup,nControl,playerSeasons,gCup,gControl');
+ for c in ['min','pts','reb','ast','tpm']:print(c,fe(d,c))
+p=p[p.actual"'!=p.line].copy();p['"'under_excess']=p.market_p-p.y
+for market,d in p.groupby('market'):
+ print('PROP',market,'FE',fe(d,'under_excess'))
+ for flag,z in d.groupby('cup'):
+  e=z.under_excess;se=np.sqrt(max(0,variance((e-e.mean())/len(z),z)));print('RAW',flag,'n',len(z),'games',z.gid.nunique(),'under',round((1-z.y).mean(),5),'expectedUnder',round((1-z.market_p).mean(),5),'excess',round(e.mean(),5),'se',round(se,5),'literalUnderMinusOverP',round(((1-z.y)-z.market_p).mean(),5))
+t=p[p.market=='player_threes'].copy();t['err']=t.actual-t.mu
+for flag,z in t.groupby('cup'):
+ e=z.err;n=len(z);sd=e.std();score=((e-e.mean())**2-e.var(ddof=0))/(2*sd*n);se=np.sqrt(max(0,variance(score,z)));print('TPM_DISP',flag,'n',n,'games',z.gid.nunique(),'mean',e.mean(),'sd',sd,'sdSE',se,'var',e.var(),'rmse',np.sqrt((e**2).mean()),'IQR',e.quantile(.75)-e.quantile(.25))
+print('pushes',sum(prep(pd.read_pickle('data/nba_factors/predictions_ns1.pkl')).actual==prep(pd.read_pickle('data/nba_factors/predictions_ns1.pkl')).line))
+PY" in /workspace/master-betting
+ succeeded in 2824ms:
+SAMPLES boxes               rows  games
+season cup               
+2023   False  4980    231
+       True   1261     60
+2024   False  5340    246
+       True   1280     60
+2025   False  5413    247
+       True   1287     60
+SAMPLES props               rows  games
+season cup               
+2024   False  5042     87
+       True    979     17
+2025   False  5210     85
+       True   1278     21
+FE overall effect,se,nCup,nControl,playerSeasons,gCup,gControl
+min [np.float64(0.05889), np.float64(0.13221), 3820, 14965, 1249, 180, 724]
+pts [np.float64(0.00924), np.float64(0.09808), 3820, 14965, 1249, 180, 724]
+reb [np.float64(-0.02237), np.float64(0.04373), 3820, 14965, 1249, 180, 724]
+ast [np.float64(0.00996), np.float64(0.034), 3820, 14965, 1249, 180, 724]
+tpm [np.float64(0.00994), np.float64(0.0212), 3820, 14965, 1249, 180, 724]
+FE blowout effect,se,nCup,nControl,playerSeasons,gCup,gControl
+min [np.float64(0.24823), np.float64(0.21884), 1212, 3829, 874, 53, 218]
+pts [np.float64(0.10824), np.float64(0.16819), 1212, 3829, 874, 53, 218]
+reb [np.float64(0.05305), np.float64(0.07667), 1212, 3829, 874, 53, 218]
+ast [np.float64(0.05243), np.float64(0.05655), 1212, 3829, 874, 53, 218]
+tpm [np.float64(0.0437), np.float64(0.04063), 1212, 3829, 874, 53, 218]
+FE starters effect,se,nCup,nControl,playerSeasons,gCup,gControl
+min [np.float64(0.32198), np.float64(0.21256), 1784, 6707, 619, 180, 724]
+pts [np.float64(0.1639), np.float64(0.17828), 1784, 6707, 619, 180, 724]
+reb [np.float64(-0.02569), np.float64(0.0751), 1784, 6707, 619, 180, 724]
+ast [np.float64(0.07636), np.float64(0.05852), 1784, 6707, 619, 180, 724]
+tpm [np.float64(0.03969), np.float64(0.03479), 1784, 6707, 619, 180, 724]
+FE blowout_starters effect,se,nCup,nControl,playerSeasons,gCup,gControl
+min [np.float64(0.91187), np.float64(0.37362), 494, 1468, 364, 53, 218]
+pts [np.float64(0.16907), np.float64(0.35398), 494, 1468, 364, 53, 218]
+reb [np.float64(0.15489), np.float64(0.14625), 494, 1468, 364, 53, 218]
+ast [np.float64(0.15152), np.float64(0.10737), 494, 1468, 364, 53, 218]
+tpm [np.float64(0.08712), np.float64(0.08237), 494, 1468, 364, 53, 218]
+PROP player_assists FE [np.float64(0.02215), np.float64(0.02458), 556, 1922, 345, 38, 162]
+RAW False n 2593 games 172 under 0.50868 expectedUnder 0.50331 excess 0.00537 se 0.00858 literalUnderMinusOverP 0.01199
+RAW True n 569 games 38 under 0.52724 expectedUnder 0.50459 excess 0.02265 se 0.01879 literalUnderMinusOverP 0.03183
+PROP player_points FE [np.float64(0.03045), np.float64(0.02302), 573, 1963, 351, 38, 162]
+RAW False n 2648 games 172 under 0.5102 expectedUnder 0.50108 excess 0.00912 se 0.00911 literalUnderMinusOverP 0.01127
+RAW True n 582 games 38 under 0.53436 expectedUnder 0.50103 excess 0.03333 se 0.01732 literalUnderMinusOverP 0.03539
+PROP player_rebounds FE [np.float64(-0.01464), np.float64(0.02443), 572, 1955, 350, 38, 162]
+RAW False n 2630 games 172 under 0.52966 expectedUnder 0.50515 excess 0.0245 se 0.00854 literalUnderMinusOverP 0.03481
+RAW True n 581 games 38 under 0.50258 expectedUnder 0.50377 excess -0.00119 se 0.02002 literalUnderMinusOverP 0.00635
+PROP player_threes FE [np.float64(0.00116), np.float64(0.0215), 517, 1762, 317, 38, 162]
+RAW False n 2381 games 172 under 0.52289 expectedUnder 0.51724 excess 0.00565 se 0.00932 literalUnderMinusOverP 0.04013
+RAW True n 525 games 38 under 0.52952 expectedUnder 0.5181 excess 0.01143 se 0.01627 literalUnderMinusOverP 0.04762
+TPM_DISP False n 2381 games 172 mean 0.10662198347590467 sd 1.4310503092475826 sdSE 0.03234462021147738 var 2.047904987597602 rmse 1.4347170912989098 IQR 1.7589103706996116
+TPM_DISP True n 525 games 38 mean 0.09754467191831907 sd 1.5275501139684153 sdSE 0.06793202827940098 var 2.3334093506849185 rmse 1.529208855737231 IQR 1.7836598014368266
+pushes 0
+
+codex
+Used 2023–25 box scores and 2024–25 props, excluding season 2026. Controls are non-Cup games Oct 24–Dec 3. Each Cup appearance is compared with that player’s same-season control average; blowout comparisons restrict both groups to |margin|≥15. SEs cluster by player and game.
+
+**Player fixed effects: Cup minus control, effect (SE)**
+
+| Outcome | Overall | Blowouts |
+|---|---:|---:|
+| Minutes | +0.059 (0.132) | +0.248 (0.219) |
+| Points | +0.009 (0.098) | +0.108 (0.168) |
+| Rebounds | −0.022 (0.044) | +0.053 (0.077) |
+| Assists | +0.010 (0.034) | +0.052 (0.057) |
+| Threes made | +0.010 (0.021) | +0.044 (0.041) |
+| n, Cup / control appearances | 3,820 / 14,965 | 1,212 / 3,829 |
+| Cup / control games | 180 / 724 | 53 / 218 |
+
+**Props:** Since `market_p` predicts overs, market-adjusted under excess is `market_p − y`. Values below are percentage points.
+
+| Market | Cup excess (SE), n | Control excess (SE), n | Player-FE Cup effect (SE), n Cup/control |
+|---|---:|---:|---:|
+| Points | +3.33 (1.73), 582 | +0.91 (0.91), 2,648 | +3.05 (2.30), 573/1,963 |
+| Rebounds | −0.12 (2.00), 581 | +2.45 (0.85), 2,630 | −1.46 (2.44), 572/1,955 |
+| Assists | +2.26 (1.88), 569 | +0.54 (0.86), 2,593 | +2.22 (2.46), 556/1,922 |
+| Threes | +1.14 (1.63), 525 | +0.56 (0.93), 2,381 | +0.12 (2.15), 517/1,762 |
+
+Literal **under-rate minus `market_p`**, Cup/control: points +3.54/+1.13; rebounds +0.64/+3.48; assists +3.18/+1.20; threes +4.76/+4.01 pp. That subtraction compares under outcomes with over probabilities.
+
+**Dispersion of `tpm − mu`:** Cup SD **1.528 (SE 0.068), n=525**; control SD **1.431 (0.032), n=2,381**. Variances: **2.333 vs 2.048**, a 13.9% increase; RMSE: **1.529 vs 1.435**.
+
+No detectable overall Cup effect on minutes or counting stats.  
+Blowout effects are small and statistically inconclusive.  
+Starter-only blowouts show +0.912 minutes (SE 0.374; n=494 Cup), an exploratory signal.  
+No market shows a significant player-adjusted change in under excess.  
+Threes residual dispersion is higher descriptively; sparse Cup prop coverage limits confidence.
+tokens used
+19,231
+Used 2023–25 box scores and 2024–25 props, excluding season 2026. Controls are non-Cup games Oct 24–Dec 3. Each Cup appearance is compared with that player’s same-season control average; blowout comparisons restrict both groups to |margin|≥15. SEs cluster by player and game.
+
+**Player fixed effects: Cup minus control, effect (SE)**
+
+| Outcome | Overall | Blowouts |
+|---|---:|---:|
+| Minutes | +0.059 (0.132) | +0.248 (0.219) |
+| Points | +0.009 (0.098) | +0.108 (0.168) |
+| Rebounds | −0.022 (0.044) | +0.053 (0.077) |
+| Assists | +0.010 (0.034) | +0.052 (0.057) |
+| Threes made | +0.010 (0.021) | +0.044 (0.041) |
+| n, Cup / control appearances | 3,820 / 14,965 | 1,212 / 3,829 |
+| Cup / control games | 180 / 724 | 53 / 218 |
+
+**Props:** Since `market_p` predicts overs, market-adjusted under excess is `market_p − y`. Values below are percentage points.
+
+| Market | Cup excess (SE), n | Control excess (SE), n | Player-FE Cup effect (SE), n Cup/control |
+|---|---:|---:|---:|
+| Points | +3.33 (1.73), 582 | +0.91 (0.91), 2,648 | +3.05 (2.30), 573/1,963 |
+| Rebounds | −0.12 (2.00), 581 | +2.45 (0.85), 2,630 | −1.46 (2.44), 572/1,955 |
+| Assists | +2.26 (1.88), 569 | +0.54 (0.86), 2,593 | +2.22 (2.46), 556/1,922 |
+| Threes | +1.14 (1.63), 525 | +0.56 (0.93), 2,381 | +0.12 (2.15), 517/1,762 |
+
+Literal **under-rate minus `market_p`**, Cup/control: points +3.54/+1.13; rebounds +0.64/+3.48; assists +3.18/+1.20; threes +4.76/+4.01 pp. That subtraction compares under outcomes with over probabilities.
+
+**Dispersion of `tpm − mu`:** Cup SD **1.528 (SE 0.068), n=525**; control SD **1.431 (0.032), n=2,381**. Variances: **2.333 vs 2.048**, a 13.9% increase; RMSE: **1.529 vs 1.435**.
+
+No detectable overall Cup effect on minutes or counting stats.  
+Blowout effects are small and statistically inconclusive.  
+Starter-only blowouts show +0.912 minutes (SE 0.374; n=494 Cup), an exploratory signal.  
+No market shows a significant player-adjusted change in under excess.  
+Threes residual dispersion is higher descriptively; sparse Cup prop coverage limits confidence.

@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen CBB game after terminal Kalshi settlement and the permitted 11:30:22 AM PT scoring poll; Army–UMBC was already scored in model_continuous round 372, and Jackson State–Memphis was final but still active at the last exchange check.

@@ -1,0 +1,5 @@
+# Playbook reconciliation handoff
+
+C1.8 remains OPEN / SPEC. The three Dec 1 quote-only CBB cohorts are one overlapping 47-game date, not independent game samples; see [report](REPORT.md) and [overlap](overlap.json). R138 is inferentially disqualified by its frozen protocol; the other selected outcomes are embargoed until Dec 2 04:00 PT plus all-terminal and independent identity/official-rule review. Do not update the original frozen prereg or use these observations as evidence of a model advantage. No status counts or model-integration state should change based on these identifier counts.
+
+Potential [OURS] crowding-versus-middle-return hypothesis and its two-sided falsifier are documented in [PREREG.md](PREREG.md) as a sketch. It has not been enrolled or fully operationally preregistered and its novelty is unverified. The explicitly limited round write scope prevents modifying the shared playbook or inbox. An authorized future editor can assess novelty and, if the backlog permits, file it under the playbook lock before any sampling.

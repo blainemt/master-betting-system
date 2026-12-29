@@ -1,0 +1,97 @@
+"""Dec 2 2026 high-payout parlays: pool of unstarted-game prop legs (NBA+NHL), YES side, our model p only, saturation-guarded, injury-filtered.
+Rebuild any time (reads newest forecast + official PDF + ESPN). Writes pool.json."""
+import json,re,sys,math,urllib.request,subprocess,time
+from datetime import datetime,timezone,timedelta
+from zoneinfo import ZoneInfo
+sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/tmp')
+import kq
+from engine.alt_ladder import cal_prob, load_params
+from models.serve_cap import serve_p_or_none
+from research.live_snipe.preplacement_check import kalshi_taker_fee
+P=load_params(); API='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles'); ET=ZoneInfo('America/New_York'); DATE='2026-12-02'; D8='20261202'
+def J(u): return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=30))
+def norm(n): return re.sub(r'[^a-z ]','',n.lower().replace(' jr.','').replace(' sr.','').replace(' iii','').replace(' iv','').replace(' ii','')).strip()
+FX={'NY':'NYK','UTAH':'UTA','GS':'GSW','SJ':'SJS','NJ':'NJD','TB':'TBL','SA':'SAS','NO':'NOP','WSH':'WAS'}
+KX={'TBL':'TB'}  # kalshi nhl uses TB
+NOW=datetime.now(timezone.utc)
+GAMES={}  # code -> dict(lg,tip_utc,event_id)
+for sp,lg in [('basketball/nba','nba'),('hockey/nhl','nhl')]:
+    for e in J(f'https://site.api.espn.com/apis/site/v2/sports/{sp}/scoreboard?dates={D8}')['events']:
+        c=e['competitions'][0]; t={x['homeAway']:x['team']['abbreviation'] for x in c['competitors']}
+        a,h=t['away'],t['home']
+        if lg=='nba': code=FX.get(a,a)+FX.get(h,h)
+        else: code=(a if a!='TB' else 'TB')+(FX.get(h,h) if h not in('UTAH',) else 'UTA'); code=a+('UTA' if h=='UTAH' else h)
+        tip=datetime.fromisoformat(e['date'].replace('Z','+00:00'))
+        GAMES[(lg,code)]=dict(lg=lg,code=code,eid=e['id'],tip=tip.isoformat(),state=e['status']['type']['state'],pre=(e['status']['type']['state']=='pre' and tip>NOW),away=a,home=h)
+# official NBA PDF newest
+rep=None; REP={}
+t0=datetime.now(ET).replace(second=0,microsecond=0); t0-=timedelta(minutes=t0.minute%15)
+for i in range(0,40):
+    t=(t0-timedelta(minutes=15*i)); s=t.strftime('%I_%M%p')
+    try:
+        d=urllib.request.urlopen(urllib.request.Request(f'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{DATE}_{s}.pdf',headers={'User-Agent':'Mozilla/5.0'}),timeout=20).read(); open('rep.pdf','wb').write(d); rep=s; break
+    except Exception: continue
+if rep:
+    subprocess.run(['pdftotext','-layout','rep.pdf','rep.txt'])
+    for ln in open('rep.txt'):
+        for m in re.finditer(r"([A-Z][A-Za-z'\.\- ]+?), ([A-Z][A-Za-z'\.\-]+(?: [A-Z][A-Za-z'\.\-]+)?)\s{2,}(Out|Questionable|Doubtful|Probable|Available)",ln):
+            last=re.split(r'\s{2,}',m.group(1))[-1].strip(); REP[norm(m.group(2)+' '+last)]=m.group(3)
+print('official NBA PDF edition (ET)',rep,'players parsed',len(REP))
+EN=J('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries'); EHN=J('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries')
+FETCH=datetime.now(PT).isoformat(timespec='seconds')
+EI={norm(x['athlete']['displayName']):x.get('status') for t in EN.get('injuries',[]) for x in t.get('injuries',[])}
+EH={norm(x['athlete']['displayName']):x.get('status') for t in EHN.get('injuries',[]) for x in t.get('injuries',[])}
+F=json.load(open('/workspace/master-betting/data/predictions/nba_2026-12-02.json')); V=F['players']
+VN={}
+for v in V.values(): VN.setdefault(norm(v['display']),[]).append(v)
+Hn=json.load(open('/workspace/master-betting/data/predictions/nhl_2026-12-02.json'))['players']; HN={}
+for v in Hn.values(): HN.setdefault(norm(v['display']),[]).append(v)
+# newest raw snapshot cross-check
+import glob,os
+snaps=sorted(glob.glob('/workspace/master-betting/data/raw/nba_v2/injuries/2026-12-02_T*.json')); SN=json.load(open(snaps[-1])); SNAP=os.path.basename(snaps[-1])
+SNS={norm(x['athlete']['displayName']):x.get('status') for t in SN['injuries'] for x in t.get('injuries',[])}
+# event_id -> team set for NBA games, to map forecast team to game code
+SER=[('KXNBAPTS','nba','player_points'),('KXNBAREB','nba','player_rebounds'),('KXNBAAST','nba','player_assists'),('KXNBA3PT','nba','player_threes'),
+     ('KXNHLPTS','nhl','player_points'),('KXNHLSOG','nhl','player_shots_on_goal'),('KXNHLAST','nhl','player_assists'),('KXNHLGOAL','nhl','player_goals')]
+C=[];drop={}
+STALE_NHL={'TBL','TB','MTL','STL'}  # Watcher: Guhle/Bolduc Out (MTL), Buchnevich DTD (STL), Cirelli DTD/Cernak (TBL) after Dec 1 20:04 model
+def dr(r): drop[r]=drop.get(r,0)+1
+for ser,lg,mk in SER:
+    cur=''
+    while True:
+        s,j=kq.req('GET',API+f'/markets?series_ticker={ser}&status=open&limit=1000'+(f'&cursor={cur}' if cur else '')); ms=j.get('markets',[])
+        for m in ms:
+            if '-26DEC02' not in m['event_ticker']: continue
+            g=m['event_ticker'].split('-')[1][7:]; G=GAMES.get((lg,g))
+            if not G or not G['pre']: dr('game not pre/unknown'); continue
+            ya=float(m['yes_ask_dollars']); yb=float(m['yes_bid_dollars'] or 0)
+            if not(0.50<=ya<=0.96): dr('ask band'); continue
+            name=m['title'].split(':')[0].strip(); k=int(m['yes_sub_title'].split(':')[-1].strip().rstrip('+')); n=norm(name)
+            if lg=='nba':
+                vs=[v for v in VN.get(n,[]) if str(v.get('event_id'))==str(G['eid'])]
+                if len(vs)!=1 or not vs[0]['markets'].get(mk,{}).get('pmf'): dr('unmodeled/not in game'); continue
+                v=vs[0]; rs=REP.get(n,'not listed'); es=EI.get(n,'not listed'); ss=SNS.get(n,'not listed')
+                eff=v.get('injury_effective_status') or v.get('injury_status')
+                if not(rs in('not listed','Available') and es in('not listed','Active') and ss in('not listed','Active') and eff in('Not listed','Available',None)): dr('injury'); continue
+                age=v.get('injury_age_min_at_tip')
+                if age is None or age<0 or age>90: dr('forecast not fresh (age>90 or none)'); continue
+                if (v.get('projected_minutes') or 0)<12: dr('low minutes'); continue
+                fa=v.get('injury_fetched_at'); team=v['team']
+            else:
+                vs=HN.get(n,[]); vs=[x for x in vs if x['markets'].get(mk,{}).get('pmf')]
+                if len(vs)!=1: dr('unmodeled'); continue
+                v=vs[0]; rs='n/a'; es=EH.get(n,'not listed'); ss='n/a'; age=None; fa=None; team=v.get('team')
+                if es not in('not listed','Active'): dr('injury'); continue
+                if team in STALE_NHL: dr('nhl team model predates new Outs'); continue
+            raw=sum(v['markets'][mk]['pmf'][k:]); mp=serve_p_or_none(min(1.0,max(0.0,raw)))
+            if mp is None: dr('saturated model p'); continue
+            cp=cal_prob(mp,ya,lg,'PROP_'+mk,P); cu=min(cp,ya) if mp-ya>0.08 else cp
+            C.append(dict(t=m['ticker'],ev=m['event_ticker'],lg=lg,game=g,tip=G['tip'],player=name,team=team,ser=ser,mk=mk,k=k,ask=ya,bid=yb,model_p=mp,cal_p=cp,cal_use=cu,fee=kalshi_taker_fee(ya,1),
+              off_status=rs,espn_status=es,snap_status=ss,fc_status=(v.get('injury_effective_status') if lg=='nba' else 'n/a'),inj_age_min_at_tip=age,fc_injury_fetched_at=fa,status=m['status']))
+        cur=j.get('cursor')
+        if not cur or not ms: break
+print(len(C),drop)
+out=dict(built_pt=FETCH,rep=rep,snap=SNAP,fc_fetched_at=F.get('fetched_at'),games={f'{a}:{b}':c for (a,b),c in GAMES.items()},legs=C)
+json.dump(out,open('pool.json','w'),default=str)
+import collections; print(collections.Counter((c['lg'],c['game']) for c in C))
+print({f'{a}:{b}':(c['tip'][11:16],c['pre']) for (a,b),c in GAMES.items()})

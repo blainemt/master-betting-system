@@ -1,0 +1,64 @@
+{
+  "study_id": "00_FBQ-DREAM-20261227-T1-prot-slice-veto-reprice",
+  "short_id": "DREAM-H1-PROT-VETO",
+  "family": "dream_h1_prot_slice_veto_reprice",
+  "registered_pt_date": "2026-12-28",
+  "title": "PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)",
+  "hypothesis": "The PROT-protected leg slice is overpriced relative to its ask-implied probability. Pre-registered veto or probability-haircut rules on this slice improve fee-adjusted EV versus taking all legs, out-of-sample.",
+  "split": {
+    "train_max_date_et": "2026-12-12",
+    "test_min_date_et": "2026-12-13",
+    "test_max_date_et": "2026-12-26",
+    "sealed_min_date_et": "2026-12-27",
+    "date_basis": "ET event date (slate_date) from the Kalshi ticker token (for example 26DEC21 -> 2026-12-21); sealed 2026-12-27+ rows excluded from all evaluation",
+    "no_post_tip_data": true,
+    "no_fitted_parameters": "Pre-2026-12-13 PROT settled legs with ask number only 18 (9 hit), so no model parameters are fitted; all cells are fixed structural rules declared here before evaluation."
+  },
+  "evaluation_panel": {
+    "source": "loss_autopsy read-only reconstruction of placed Kalshi tickets (pm_kalshi.load) deduplicated with pm_common.dedupe by (platform, market ticker, side)",
+    "why": "quote_time_log and f3_panel contain zero PROT-series quotes; the PROT slice exists only in placed-ticket ledgers with real recorded Kalshi entry side asks",
+    "inclusion": "distinct placed Kalshi leg with ET event date in 2026-12-13..2026-12-26, real recorded entry ask 0 < ask < 1, result hit or miss",
+    "ask_field": "recorded Kalshi entry side ask from placement ledger / archived leg_grades (ask_source ledger:side_ask, ledger:ask, ledger:yes_ask); never translated_main_fair",
+    "side": "leg side as placed (yes or no); PROT legs are all yes",
+    "unit": "distinct leg; flat $1 stake per leg (one contract per $1/ask), taker liquidity, exact standard Kalshi fee",
+    "p_model": "set equal to p_market (ask) in every cell table; this is a selection-rule study and makes no probability-skill claim (Brier skill vs market is zero by construction)"
+  },
+  "cells": [
+    {"id": "C01_TAKE_ALL_BASELINE", "role": "baseline comparator", "rule": "keep every test leg"},
+    {"id": "C02_VETO_PROT_ALL", "role": "primary veto rule", "rule": "drop every PROT leg; keep every non-PROT leg"},
+    {"id": "C03_VETO_PROT_ASK_GE_080", "role": "high-price veto variant", "rule": "drop PROT legs with ask >= 0.80; keep all other legs"},
+    {"id": "C04_VETO_PROT_ASK_GE_085", "role": "high-price veto variant", "rule": "drop PROT legs with ask >= 0.85; keep all other legs"},
+    {"id": "C05_VETO_PROT_ASK_GE_090", "role": "high-price veto variant", "rule": "drop PROT legs with ask >= 0.90; keep all other legs"},
+    {"id": "C06_PROT_SLICE_ONLY", "role": "slice diagnostic comparator", "rule": "keep only PROT legs"},
+    {"id": "C07_REPRICE_CAL_H03", "role": "probability haircut", "rule": "keep all non-PROT legs; keep a PROT leg only if cal_use exists and cal_use - 0.03 > ask + taker fee for one contract (standard series)"},
+    {"id": "C08_REPRICE_CAL_H05", "role": "probability haircut", "rule": "keep all non-PROT legs; keep a PROT leg only if cal_use exists and cal_use - 0.05 > ask + taker fee for one contract (standard series)"},
+    {"id": "C09_REPRICE_MODEL_H00", "role": "probability haircut (zero-haircut reference)", "rule": "keep all non-PROT legs; keep a PROT leg only if model_p exists and model_p > ask + taker fee for one contract (standard series)"},
+    {"id": "C10_REPRICE_MODEL_H03", "role": "probability haircut", "rule": "keep all non-PROT legs; keep a PROT leg only if model_p exists and model_p - 0.03 > ask + taker fee for one contract (standard series)"},
+    {"id": "C11_REPRICE_MODEL_H05", "role": "probability haircut", "rule": "keep all non-PROT legs; keep a PROT leg only if model_p exists and model_p - 0.05 > ask + taker fee for one contract (standard series)"},
+    {"id": "C12_PROT_ONLY_REPRICE_MODEL_H00", "role": "slice reprice diagnostic", "rule": "keep only PROT legs with model_p exists and model_p > ask + taker fee for one contract (standard series)"}
+  ],
+  "multiplicity": {
+    "n_cells": 12,
+    "method": "Benjamini-Hochberg over all logged variants of short_id DREAM-H1-PROT-VETO",
+    "alpha": 0.05,
+    "p_value": "date-cluster bootstrap one-sided p-value for roi_post_fee <= 0 from frozen_evaluator with cluster col = date",
+    "extra_cells_allowed": 0
+  },
+  "pass_gate": {
+    "oos_roi_post_fee_gt_0": true,
+    "date_cluster_ci95_lower_gt_0": true,
+    "bh_q_le_0_05": true,
+    "n_ge_50": true,
+    "blind_recompute_promote_ok": true,
+    "otherwise": "NO EDGE / INCONCLUSIVE"
+  },
+  "guardrails": {
+    "real_asks_only": true,
+    "no_translated_main_fair": true,
+    "et_slate_dates_only": true,
+    "f3_coverage_gate": "reported from quote_time_log + results.jsonl with ET conversion and from f3_panel; PROT series absent from both, so protection-slice inference uses placed-ticket ledger",
+    "maker_claims": "none; taker-only evaluation; shadow_sim has zero PROT rows so no maker fill claim is made",
+    "read_only": true
+  },
+  "evidence_overlap_note": "The task brief's motivating 7d PROT evidence (anchor 2026-12-25, n=733) overlaps part of the test window; it is used only as prior context and to fix the structural rule grid. No rule parameter is fitted on test outcomes."
+}

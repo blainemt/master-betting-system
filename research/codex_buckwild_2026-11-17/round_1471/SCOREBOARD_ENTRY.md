@@ -1,0 +1,3 @@
+## R1471 — NBA game winner, exposed historical development, look 2
+
+5,636 date-walk-forward games: candidate / R1470 / Elo log loss 0.605245 / 0.605461 / 0.605382, Brier 0.209225 / 0.209315 / 0.209260. Candidate versus either comparator Holm p=1.000 for each metric; simultaneous game-bootstrap intervals include zero. Both-side 70–80%: 950/1,294 wins, mean 74.87%; 80–90%: 704/850, mean 84.33%. Game close, Kalshi ask, fees, verified pre-tip injury inputs and paper ROI unavailable. New independent forward legs / 750x+ tickets / authenticated payouts / hits: 0 / 0 / 0 / 0. No promotion. [Report](round_1471/REPORT.md).

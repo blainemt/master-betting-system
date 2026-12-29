@@ -1,0 +1,26 @@
+FBQ-354 — Thin-Book High-Tail-NO Overpricing Veto Layered onto Monotonic-LGBM + Opposite-Side Maker-YES Audit in the 0.08-0.22 Longshot Band
+Pillar: environments_regimes | Priority: P1 | Created: 2026-12-23T10:02:00-0800
+Parent Studies: FBQ-326, FBQ-323, FBQ-316
+
+BACKGROUND & DIAGNOSIS:
+FBQ-326 earned DEPLOYABLE FIX showing high-tail-NO (fair>=0.80, n=244,119) is systematically overpriced by -1.67pp (worst in pts/ast at -1.6 to -2.1pp and thin books at -2.11pp vs -1.19pp liquid), improving full-universe taker ROI by +0.44pp/+0.47pp (qBH=0.003). FBQ-323 found taker-YES at ask<=0.15 had almost zero OOS sample (n=24/3) because vig pushes ask above 0.15.
+
+HYPOTHESIS TO TEST:
+Test two direct monetizations of the verified -2.11pp thin-book high-tail-NO overpricing across F1/F2/F3 using fs_parlay_legs.parquet and fs_parlay_forward_legs.parquet:
+- (1) Additive veto/haircut: layer FBQ-326's train-derived thin-book + market-specific high-tail-NO veto (and continuous shrinkage penalty) directly onto FBQ-316's M2_monotonic_lgbm + Temperature/Beta positive-ROI stream, testing whether it strictly improves OOS Sharpe, Brier, and post-fee ROI in both folds.
+- (2) Opposite-side Maker-YES scan: evaluate passive maker limit orders on longshot-YES across fair in [0.08, 0.22] (stratified by thin vs liquid books and pts/ast vs tpm/reb) under maker fee ceil(0.0175*p*(1-p)*100)/100 and fill-adverse-selection stress (0c, 0.5c, 1.0c, 1.5c toxicity) to test if providing YES liquidity harvests the -2.11pp NO overpricing.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq354_thin_book_high_tail_no_veto_plus_maker_longshot_yes_audit.py
+- JSON summary: research/freebuff_runs/fbq354_thin_book_high_tail_no_veto_plus_maker_longshot_yes_audit.json
+- Markdown report: research/freebuff_runs/fbq354_thin_book_high_tail_no_veto_plus_maker_longshot_yes_audit.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g., fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_nba_base.parquet, fs_nhl_dataset.parquet, fs_nfl_dataset.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths above, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

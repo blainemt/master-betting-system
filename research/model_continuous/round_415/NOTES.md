@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, unscored, priced game from the sealed December 2 college freeze. The next status/scoring poll is no earlier than 3:59 PM Pacific on December 2, 2026, and should be triggered by a final when possible. An eligible final must also pass identity, timing, saturation and terminal-settlement guards.

@@ -1,0 +1,5 @@
+# Round 460 preregistration — new eligible grades and paper-clock protocol
+
+Written before any outcome testing. Check CURRENT 6 source grade and forecast fingerprints against round 440; if unchanged, do not rescore. If changed, identify genuinely new eligible rows before opening their outcomes, preserve prior look limits, exclude saturated probabilities, and distinguish exposed from prospective comparisons. If the source is missing, report that without reconstructing outcomes.
+
+The December 3 printed reliability refresh already exists, so do not repeat it. The November 29 holdout is blocked by the queue; do not re-audit it. Run the unchanged live-clock paper protocol only if a genuinely new synchronized player-state, pregame-distribution and timed-ask capture is established; do not rescreen known old sources or open November 29 live-ticket settlements to fit or choose a rule. Do not open the round 450 capture before its sealed scoring window. Respect the queue's other blocked and waiting rules and the exposed-sample look limit. No bets, orders, RFQs, spending, promotion, production changes or live database writes.

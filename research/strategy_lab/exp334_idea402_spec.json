@@ -1,0 +1,81 @@
+{
+  "experiment": 334,
+  "idea_id": "IDEA-2026-12-25-402",
+  "variants": [
+    "V-402a",
+    "V-402b"
+  ],
+  "title": "Structural Positive-Correlation SGP Pairs vs Real Kalshi RFQ Quotes (CoS-085C MC Opponent-Brick Rebound Coupling, Cannibalization NO-NO & Starter/Bench Blowout Inversion)",
+  "created_date_pt": "2026-12-26",
+  "paper_only": true,
+  "data_sources": {
+    "nba_f3_quotes": "research/model_continuous/quote_time_log/log/*.parquet",
+    "nba_f3_results": "research/forward_tracker/results.jsonl",
+    "cos085c_params": "research/model_researcher/cos085c_joint_gamescript_mc_2026-12-25/results.json",
+    "rfq_cuts_primary": "data/real_kalshi_combos.jsonl (skip row_type=='leg_grades', excl Nov 28-29 & in-game)",
+    "rfq_cuts_secondary": "research/bankroll_scaling/safe_leg_requote_log.jsonl",
+    "nfl_real_ask_audit": "data/snapshots.db (read-only) + research/forward_tracker/results.jsonl",
+    "nfl_2026_physics": "research/ideas/data_dig/clean/nfl_play_by_play_2026.parquet",
+    "nba_2025_26_replication": "research/freebuff_runs/fs_parlay_legs.parquet"
+  },
+  "leg_filters": {
+    "pregame": true,
+    "series": [
+      "KXNBAPTS",
+      "KXNBAREB",
+      "KXNBA3PT",
+      "KXNBAAST"
+    ],
+    "exclude_et_dates": [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    "max_spread": 0.05,
+    "min_ask": 0.8,
+    "max_ask": 0.995,
+    "std_only_zero_prot": true,
+    "lowercase_sides": true
+  },
+  "templates": {
+    "T1_ALL": "Team A Star (proj_minutes>=30) PTS/3PT NO + Opp Team B Big (top-2 REB line or REB line>=5.5) REB YES",
+    "T1_PTS_REB": "Team A Star PTS NO + Opp Team B Big REB YES",
+    "T1_3PT_REB": "Team A Star 3PT NO + Opp Team B Big REB YES",
+    "T2_ALL_NO_NO": "Same-Team distinct teammates same-stat NO + NO (PTS, REB, AST)",
+    "T2_PTS_NO_NO": "Same-Team distinct teammates PTS NO + PTS NO",
+    "T2_REB_NO_NO": "Same-Team distinct teammates REB NO + REB NO",
+    "T2_AST_NO_NO": "Same-Team distinct teammates AST NO + AST NO",
+    "T3_ALL": "Same-Team Starter (proj_minutes>=28) PTS NO + Bench (proj_minutes<26) PTS/REB YES",
+    "T3_BLOWOUT": "T3_ALL conditioned on pregame implied |spread| >= 7.5 from KXNBASPREAD",
+    "V402b_T1_SG_vs_CG": "T1_ALL same-game pairs vs matched-ask (|d_ask|<=0.01) same-date cross-game independent baseline",
+    "V402b_T2_SG_vs_CG": "T2_ALL_NO_NO same-game pairs vs matched-ask (|d_ask|<=0.01) same-date cross-game independent baseline",
+    "V402a_NFL_2026_PHYS": "NFL 2026 (178 games) Team A QB Passing Yards NO (<=80th pct) + Team B RB1 Rushing Yards YES (>=20th pct), all & |spread|>=7; plus Real-Ask Kalshi audit"
+  },
+  "pricing_regimes": {
+    "fee_formula": "ceil(0.07 * p * (1 - p) * 100) / 100",
+    "cut_1_00": "Zero RFQ haircut ceiling (price = ask1 * ask2) + ceil taker fee",
+    "cut_1_05": "Realistic sub-25x median / p5 ge1 RFQ haircut (1.05 * ask1 * ask2) + ceil taker fee",
+    "cut_1_0854": "Exp 327 2-leg realistic haircut (1.0854 * ask1 * ask2) + ceil taker fee",
+    "cut_ge1_emp": "Exp 327 empirical cut>=1.00 distribution (n=192, median 1.6806) + ceil taker fee",
+    "singles_baseline": "Two independent single bets with ceil taker fee on each leg"
+  },
+  "statistical_protocol": {
+    "B_boot": 2000,
+    "seed": 334402,
+    "clusters": [
+      "et_date",
+      "game_key"
+    ],
+    "multiplicity": [
+      "BH_FDR",
+      "Holm_FWER"
+    ],
+    "n_primary_cells": 12,
+    "promotion_gate": {
+      "date_ci_lo_gt_0": true,
+      "bh_q_lt": 0.05,
+      "lodo_ge": 0.8,
+      "n_dates_ge": 14,
+      "n_pairs_ge": 30
+    }
+  }
+}

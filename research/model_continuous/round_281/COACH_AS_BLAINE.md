@@ -1,0 +1,3 @@
+The prior interaction was almost inert on selected player props and the fitted forecasts still trailed the recorded ask. That does not test kicker or team-total contracts.
+
+Original untested lead: a team's earlier fourth-down choice sensitivity to time remaining near field-goal range may interact with an opponent's prior red-zone touchdown prevention when forecasting team totals. Either sign is possible. Compare both main effects and their interaction using prior authenticated decisions and defensive opportunities, known coaching continuity and prequote availability; then score a separately frozen later cohort against timed, sized exact-side native asks after fees, clustering by game and date. No cohort is enrolled and this round supplies no evidence for the lead.

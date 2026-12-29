@@ -1,0 +1,26 @@
+# Round 4 preregistration — 2026-10-28
+
+Commit this file before R4 signal construction, fitting, or outcome comparisons. Prior audit was settlement/monitoring only (7c48456); all earlier research is exposed. Schema/availability inspection found sparse recorder coverage, not a complete week. Do not rerun any prior negative test. Specifically, G137–G173 fit team/schedule features against main lines; this round instead tests **cross-market location incoherence**, with no team ratings, schedule angles, news lag, goalie-quality or previously rejected feature tests. The new predictor for ML is the simultaneous handicap, and for spread it is the simultaneous moneyline. These six signal/market combinations have not been tested in NEGATIVE_RESULTS.md. No post-hoc replacements if unavailable.
+
+## Six fixed hypotheses
+
+| ID | League | Wager | Predictor |
+|---|---|---|---|
+| R4-01 | NBA | ML | simultaneous spread-implied win probability |
+| R4-02 | NBA | SPREAD | simultaneous ML-implied margin location |
+| R4-03 | NFL | ML | simultaneous spread-implied win probability |
+| R4-04 | NFL | SPREAD | simultaneous ML-implied margin location |
+| R4-05 | NHL | ML | simultaneous puck-line-implied win probability |
+| R4-06 | NHL | SPREAD | simultaneous ML-implied margin location |
+
+Population: regular-season games with Eastern start date Oct 22–28, 2026 (one week of the 2026–27 NBA/NHL seasons; NFL 2026), completed at a fixed source snapshot. Preserve Oct 28 unplayed games as pending. Read recorder line_snapshot/event_snapshot into a frozen local SQLite snapshot, record SHA256/cutoff before analysis; no later captures enter. Free ESPN scoreboard/summary finals for outcomes. Stored real sportsbook prices only; do not call Odds API or order endpoints. No spend, regardless of balance.
+
+Entry: earliest capture between T−24h and T−30m with paired, synchronized main ML and main spread available. Exclude Kalshi, Dabble, Underdog, PrizePicks, DK Pick6. Use only quotes captured within the previous 20 minutes of decision; pair same book/market/line/identical timestamp, require valid American prices abs>=100 and opposite spread signs. Discard exact duplicates. Keep latest paired capture per book/market; select modal spread line by book count (tie smallest abs, then signed line), each ML book has one pair. At that spread choose lower observed median decimal price separately for each side; retain source/book/time. ML same median procedure. Market no-vig home probability = median offered home implied / (median home implied + median away implied). Median must be an actual observed quote, not an arithmetic synthetic price.
+
+Training: strictly earlier seasons only (NBA/NHL ending year <=2026, NFL season<=2025), completed regular games dated before 2026-07-01. NBA cached early_season_spreads/panel.json; NFL game_lines.db verified regular-game closing spread rows, one median handicap per game. NHL game_lines.db if available under identical schema. Historical ESPN current/close proxies may estimate a scale only, labeled; never become forward entry/close quotes. Need >=500 training games, otherwise abstain. No 2026–27 outcomes in any fit, threshold, or scale.
+
+Let r = final home margin + home handicap; logistic scale s = sample SD(r)*sqrt(3)/pi, no additional fit or tuning. For ML: predicted home p=logistic(−home handicap/s). For SPREAD: margin location mu=s*logit(simultaneous ML no-vig home p), predicted home cover p=logistic((mu+home handicap)/s). Treat these as smooth distribution candidates, with no assertion they correctly represent discrete pushes. Choose the side with highest predicted median-price EV p_side*d_side−1; require EV>=.03 AND |p_side−market no-vig side|>=.03; ties choose home. One bet/game/test. Spread pushes return stake; no hidden push-probability or price approximation. Missing features/prices/fit/synchrony abstain with counts.
+
+Primary: flat unit-risk net ROI at the retained real median price. Game-cluster bootstrap 9,999 draws, PCG64 seed 20261028+numeric ID, percentile 95% CI; centered one-sided p=(1+count(bootstrap_mean−observed_mean >= observed_mean))/10000. Fewer than 30 settled games or constant profit => inferential p=1 (CI descriptive if any games). Unavailable tests p=1, metric unavailable, not measured rejection. Exactly one BH q=.10 over all six tests (including p=1 placeholders); no supplementary inferential families. Paper audit CIs are descriptive monitoring with no p-values and add no hypothesis.
+
+Closing-line diagnostics: only separately captured paired same-book/same-line pregame quotes from T−30m to T−1m, strictly later than entry, qualify; median-price expected value at closing no-vig as secondary CLV proxy, explicitly not guaranteed official close. No postgame odds substitute. No inferential CLV test. Report N/games, wins/losses/pushes, ROI CI, p/q, training count/scale, pending/exclusion coverage, and captured-close count. SURVIVOR requires q<=.10, >=200 settled games, positive ROI lower CI and mean captured-close EV>0 with >=30 closes. These are paper candidates only. Missing coverage cannot pass. Append failed/untestable IDs with their different verdicts; do not call unavailable evidence a negative measured effect.

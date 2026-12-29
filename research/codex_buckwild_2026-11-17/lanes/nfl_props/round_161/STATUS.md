@@ -1,0 +1,1 @@
+WAITING: next scoreable event is the first eligible December 2 college basketball final from the frozen model_continuous round 274 cohort; earliest scheduled tip is 8:00 AM PT, subject to identity, start-time and settlement verification.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity- and settlement-verified priced game from the sealed December 2 CBB cohort. The first recorded-tip game was in progress at 8:20 AM PT. No scoring poll or cumulative-score rewrite was performed.

@@ -1,0 +1,3 @@
+# Administrative work plan — not a new economic preregistration
+
+Dec 1 2026, before any outcome fetch: reconcile the prior report with the original R141 retirement and the existing R138–140 preregistrations. The lane has three unscored frozen cohorts, so the close-as-many-as-you-open rule forbids a new study. No test, capture, market request or outcome retrieval will be performed here. R137 is retired; never grade it. Apply the manager's 6:20 a.m. PT fast-exit rule when no eligible new score exists. Original dates, two directions, game/date clustering, fee proxy, +1c stress and local BH/BY correction remain fixed in each original preregistration; no tests run and no empirical q-values are produced. No sealed data will be read or modified.

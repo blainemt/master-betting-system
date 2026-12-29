@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college freeze after the first 8:00 AM PT tip, a final settlement, and identity checks; this lane has two unscored sealed cohorts, so a new cap/shrink preregistration must wait until one is scored or properly retired (R141 earliest Dec 3 noon PT).

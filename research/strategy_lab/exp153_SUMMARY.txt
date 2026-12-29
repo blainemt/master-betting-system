@@ -1,0 +1,43 @@
+Exp 153 — Ideas Bot run 56 (IDEA-185 pair packing, IDEA-184 per-rung EV, IDEA-186 rolled chain + IDEA-207 lag, IDEA-188 requotes, 203/204 variants)
++ Blaine 10:51 PM PT head-to-head (HEAD_TO_HEAD_2026-12-03.md). Written Dec 2 2026 ~11:10 PM PT. PAPER / READ-ONLY / OFFLINE; no RFQ, no order,
+no network, no DB write, nothing pushed. Ideas Bot files read only (research/ideas/run56_precheck/, nothing written there).
+m_struct (Exp 153) = 88 (pairs 29 + pair types 14 + maker RFQ 1 + rungs/H2H 43 + requote 1); with Exp 147's 38 -> 126 structural, Bonferroni alpha .0004.
+Leg-grid m 3,954 unchanged.
+
+STRONGEST COUNTERARGUMENT FIRST: same-player pairs really do hit more often than the ask product says, but most of that is PTS+3PT arithmetic
+(threes are points). Recorded RFQ quotes (one barred day) suggest the maker already charges for same-player pairs (share coef -0.436,
+day-boot CI [-0.844, +0.348]; Nov 29 alone -0.818 [-1.49, -0.16]), and the absolute packed ticket never clears the ask product with a CI above 1.
+NO GENUINE LEAD. Confidence 85%.
+
+1) IDEA-185 pair packing (k_legs NBA, saturated rows out, one rung per player x family x side nearest the band centre, game-clustered B=2000 seed 185).
+   NO .80-.90 PTS/REB/AST/3PT: 3,709 pairs, primary Nov 6-27 (17 days, 125 games). Pair lift L = R_pair/R_1^2 = 1.024 [1.015, 1.033].
+   18 legs (9 pairs) vs 18 singles: relative 1.237 [1.145, 1.345] -> MEETS the bar (>= 1.10, LB > 1). EARLY (Nov 6-15, 7 d) 1.161 [1.055, 1.297];
+   LATE (Nov 17-27, 10 d, TOO SHORT) 1.290 [1.156, 1.463]; BARRED show-only 1.213 [1.073, 1.391]. Bootstrap p < .0005.
+   Absolute: packed 18-leg / ask product 1.043 [.768, 1.398] vs one-per-player .843 [.603, 1.163]. At ~15x posted, fill share ~.85 -> EV ~.89.
+   Pair types (NO): PTS+3PT 1.075 [1.055, 1.097]; PTS+REB 1.023; others 1.005-1.010 (CIs touch 1). Without PTS+3PT: 1.012 [1.003, 1.022].
+   Sensitivities: NO .75-.90 1.287 [1.190, 1.402]; with PRA 1.395 [1.281, 1.536]; YES .75-.90 1.224 [1.106, 1.357].
+   Maker side: 550-fill book has only 8 tickets with same-player pairs -> sp coef +0.62 [-1.53, +1.88], not measurable. RFQ quotes as above.
+   Frozen forward spec exp153_idea185_forward_spec.md, SHA-256 befbacc8498ad1cdc34ab471a40c6e17dee596d2b802169ba75f6b08fc159103; one look on or after Dec 17 06:00 PT.
+   VERDICT: correlation REAL (90%); usable as a cost cut only if the maker does not charge for it (unknown, ~50/50). Not +EV (85%).
+   IDEA-203 YES .55-.75 pairs: lift 1.088 [1.063, 1.114], late 1.090 [1.057, 1.124]; 10-leg packed/ask 1.316 [.984, 1.709]. PTS+3PT alone 1.252 [1.204, 1.303];
+   without PTS+3PT 1.048 [1.021, 1.075]. Same caveat on maker pricing; arithmetic: 10 legs ~74x posted, fill share ~.82 -> EV ~1.08 gross, ~.70 net of the RFQ same-player charge (x.647); maker pricing unknown.
+   IDEA-204 NNN PTS/REB/AST NO .75-.90: triple lift 1.039 [1.006, 1.071]; 18 legs (6 triples) relative 1.254 [1.034, 1.513]; .80-.90 1.196 [.951, 1.493]. Thin (737 / 353 triples).
+
+2) IDEA-184 / reconcile. Book (550 fills, 199 days): log-linear ln PCT = 1.360 - 0.317 ln posted (slope CI [-0.430, -0.215]); Ideas receipts -0.220, Ideas RFQ -0.260 [-0.383, -0.146].
+   Slopes overlap; the book is steeper. Piecewise book PCT at posted 56/137/444/1081/1819/2631: .825/.790/.684/.456/.314/.217 (CIs in json);
+   Ideas .889/.730/.564/.464/.413/.381. AGREE within ~.1 at 100-500x; DISAGREE at 750-1000x (book .22-.32 vs Ideas .38). Dec 2 receipts sit above the book
+   curve at ~1,300 posted (.51-.55 actual vs ~.40) -> recent maker tax may be lower; the 1,000x rung is the least certain number we have.
+   Real fills: only 13 of 550 reached 1,000x real (max 1,869x); Dec 2 tickets posted 1,229-3,908x filled at 625-769x real.
+   Receipt leave-one-day-out MAE .176 (book curve .209), 36 receipts (Nov 29 13, Nov 30 2, Dec 1 3, Dec 2 18). Per-receipt EV = actual fill share x .9841^n:
+   best Ab .830, Za .813, Ya .783; worst LLa .062, Va .134, A_1800 .148 (all in exp153_idea184_receipts.json). Bookkeeping, not edge.
+
+3) IDEA-186 rolled chain (ESPN starts NBA/NHL/NFL, last 14 cached slates Nov 17-30; CBB not included). Leg settlement after start: NBA median 2.62 h (p90 3.04),
+   NHL 2.89 (3.15), NFL 3.22 (3.63); winning combos settle 0-1 min after their last leg (6 wins). With a 3.0 h gap and >= 2 games per stage:
+   >= 2 stages on 5/14 slates, 3 stages on 3/14; 3.5 h gap: 3/14 and 2/14; 2.5 h gap and any stage size: 14/14 and 7/14.
+   Arithmetic only: three ~10x stages keep fill share ~.875^3 = .67 vs .22-.38 for one 1,000x ticket; with 12 cheap legs (h .9688) EV ~.46 vs .14. Still < 1.
+   Counterargument: IDEA-026 scored lost; Exp 7 staged median .92; three fees and three quotes; most slates lack 3 windows. VERDICT: feasible on a minority of
+   nights, better than one big ticket on arithmetic, not +EV (85%). Not a live rule.
+4) IDEA-188: 16 consecutive identical-set requotes (side-aware; all Nov 29 barred, median lag 3.9 min): later better 6 / equal 7 / worse 3, median ratio 1.000. No signal.
+   IDEA-199, 201, 205: NOT RUN (time spent on the head-to-head). 205 would be TOO SHORT anyway (18 fills, 1 day).
+5) Head-to-head (HEAD_TO_HEAD_2026-12-03.md): cheap beats chalk at every target, both < 1; floors >= 75 make cheap infeasible.
+IDEA-183 correction (Ideas Bot): recorded as an addendum in EXPERIMENT_LOG under Exp 153; Exp 145 files not rewritten.

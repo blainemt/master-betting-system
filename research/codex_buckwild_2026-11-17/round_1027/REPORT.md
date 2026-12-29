@@ -1,0 +1,1 @@
+WAITING: next newly settled, independently timed, seal-disjoint frozen cohort; the next identified release is December 3 noon PT, subject to original eligibility, full settlement, and R223 disjointness or later seal clearance.

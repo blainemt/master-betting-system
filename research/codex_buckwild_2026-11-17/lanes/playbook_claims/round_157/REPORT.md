@@ -1,0 +1,1 @@
+WAITING: next lane gate Dec 2, 2026 04:00 PT; R137/R138/R139 V3 remain sealed and require outcome-blind all-terminal certification plus independent cohort-specific identity and settlement-rule review.

@@ -1,0 +1,9 @@
+# MASSX 134B — separate, narrower scheduled-clock test
+
+The first preregistered coverage gate failed because 2022–23 has no matching NBA event rows. This separate design is committed before any prediction or outcome-comparison results. Its split was chosen after seeing schedule coverage, not predictive performance, and is developmental, not a fresh holdout. It inherits all definitions, both directions, outcomes, feature construction, source and validity gates, fees, clustering, bootstrap, multiplicity and promotion prohibitions of [PREREG.md](PREREG.md), with the following changes only:
+
+- Discovery fit uses 2023–24 alone; validation is 2024–25 and 2025–26 separately and pooled. 2022–23 is not used. 2026–27 remains sealed and unopened.
+- Require 2023–24 discovery to have at least 200 eligible joined games and 30 dates, in addition to the two validation years; apply the 1,100-game, <=5% reconstruction exclusion and >=90% unique matching gates to each of these three seasons. Use the identical immediate-previous-reconstructed-game matching and interval bounds. Drop rows with unmatched current or predecessor tip.
+- The two predictive comparisons are new actual tests if and only if both models fit and predictions are scored. The two unavailable economic slots retain p=1 for local BH/BY. The failed first design ran zero predictive tests. Combined historical adaptive research and this data-dependent choice of source window are not covered by that local adjustment. No promotion follows from this replay.
+
+Separate score files document each prediction so that loss, intervals, sign flips and corrections can be independently checked. Nonfinite predictions, missing features or convergence warnings stop the comparison. A positive result is a development lead only and cannot establish a market edge.

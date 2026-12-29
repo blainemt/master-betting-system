@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, terminally settled December 2 frozen CBB game passing the existing guards; the next remaining recorded priced tip is 3:00 PM PT, and all samples in the look ledger are closed.

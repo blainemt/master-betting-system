@@ -1,0 +1,30 @@
+FBQ-338 — Diagnosing NBA <45m (+0.73%/+1.49%, FBQ-312) vs NFL <1h (+10.8%/+15.3%, FBQ-311): Sub-Regime Forensics on NO-Side, B2B/Injury-Uncertainty, High-Variance Stats & Thin Books (nbooks<=4)
+Pillar: environments_regimes | Priority: P1 | Created: 2026-12-23T07:56:00-0800
+Parent Studies: fbq312_late_lineup_conformal_abstain_residual_logit_nba_nhl_port.json, fbq311_nfl_prekickoff_inactives_position_weather_conformal_forensics.json
+
+BACKGROUND & DIAGNOSIS:
+FBQ-312 ported FBQ-296's conformal-abstain + FBQ-304 residual-logit to NBA <45m and got positive point estimates in BOTH folds (+0.73% F1, n=4502; +1.49% F2, n=6486) whose 95% CIs straddled zero (NO EDGE). Meanwhile FBQ-311 showed NFL <1h's +10.8%/+15.3% edge was driven by NO-side props (+20.1%/+36.8%) and position-specific late-inactive shock (WRs).
+
+HYPOTHESIS TO TEST:
+Was FBQ-312's NBA <45m signal diluted by pooling across all sides, liquid books, and low-uncertainty slates?
+Using read-only `file:data/odds_hist.db?mode=ro` + research/freebuff_runs/fs_parlay_legs.parquet, reproduce FBQ-312's exact NBA <45m OOS panel and conduct a structured regime decomposition (with strict full-family BH/Holm across all tested slices):
+1. Side asymmetry: YES vs NO (testing whether NFL's NO-side dominance replicates in NBA <45m).
+2. Stat variance: 3PM & AST vs PTS & REB.
+3. Liquidity / book-count regime: thin books (nbooks <= 4) vs liquid books (nbooks >= 7).
+4. Lineup/rest uncertainty: B2B / 0-day-rest games vs rested games, and large late-line movement (|dp_late| >= 2pp) vs static lines.
+5. Also measure break-even ask-fair gap `gap_crit` and stress at empirical NBA ask-fair gap quantiles. Either isolate a reproducible NBA <45m EDGE sub-regime or decisively close NBA <45m as efficient.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq338_nba_late_window_conformal_subregime_forensics.py
+- JSON summary: research/freebuff_runs/fbq338_nba_late_window_conformal_subregime_forensics.json
+- Markdown report: research/freebuff_runs/fbq338_nba_late_window_conformal_subregime_forensics.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g. fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths below, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

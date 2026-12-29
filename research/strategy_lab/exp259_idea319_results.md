@@ -1,0 +1,32 @@
+# exp259_idea319_results (2026-12-09T13:12:34-08:00) cells 15
+- spec: "exp259_SPEC_batch.md"
+- run_at: "2026-12-09T13:12:32-08:00"
+- n_rows: 5138
+- n_settled: 4957
+- public_GET: 189
+- universe: {"n": 4957, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)"}
+- by_sport|ncaab: 2780
+- by_sport|nhl: 536
+- by_sport|nba: 1641
+- n_R: 1535
+- A_primary_R_minus_K: {"label": "tracker Dec3-9 e(p<ask-2pp) - e(rest)", "n": 4957, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "n_a": 1535, "n_b": 3422, "games_a": 271, "games_b": 313, "e_a_c": -0.7, "e_b_c": -1.42, "diff_c": 0.72, "CI95_game": [-1.87, 3.39]}
+- A_R_e: {"label": "removed legs e (Exp 217 statistic)", "n": 1535, "n_games": 271, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "hit": 0.8951, "ask": 0.8958, "value_c": -0.7, "CI95_game": [-2.79, 1.35]}
+- A_K_e: {"label": "kept legs e", "n": 3422, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "hit": 0.8743, "ask": 0.8814, "value_c": -1.42, "CI95_game": [-2.94, 0.05]}
+- A_opg_R_minus_K: {"label": "one leg per game R - K", "n": 584, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "n_a": 271, "n_b": 313, "games_a": 271, "games_b": 313, "e_a_c": -1.77, "e_b_c": -3.54, "diff_c": 1.76, "CI95_game": [-3.75, 7.13]}
+- A_ols_R_band_side_sport: {"label": "R coef | ask band + side + sport", "n": 4957, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "coef_c": 1.27, "CI95_game": [-2.29, 4.73]}
+- A_modelp_only_R_minus_K: {"label": "p=model_p only: R - K", "n": 4957, "n_games": 313, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "n_a": 2366, "n_b": 2591, "games_a": 296, "games_b": 312, "e_a_c": -1.32, "e_b_c": -1.08, "diff_c": -0.24, "CI95_game": [-2.89, 2.4]}
+- V319a_by_sport|ncaab: {"label": "ncaab R - K", "n": 2780, "n_games": 245, "date_min": "2026-12-03", "date_max": "2026-12-09", "n_days": 7, "flag": "TOO SHORT (n_days<14)", "n_a": 1486, "n_b": 1294, "games_a": 245, "games_b": 245, "e_a_c": -0.32, "e_b_c": -2.99, "diff_c": 2.67, "CI95_game": [-0.99, 6.44]}
+- V319a_by_sport|nba: {"label": "nba R - K", "n": 1641, "n_games": 20, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 37, "n_b": 1604, "games_a": 16, "games_b": 20, "e_a_c": -15.63, "e_b_c": -0.38, "diff_c": -15.25, "CI95_game": [-29.63, -1.27]}
+- V319a_by_sport|nhl: {"label": "nhl R - K", "n": 536, "n_games": 48, "date_min": "2026-12-03", "date_max": "2026-12-08", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "n_a": 12, "n_b": 524, "games_a": 10, "games_b": 48, "e_a_c": -2.3, "e_b_c": -0.73, "diff_c": -1.58, "CI95_game": [-32.36, 17.24]}
+- verdict: "KILLED"
+- B_counts|lg_priced: 4173
+- B_counts|clean_priced: 5283
+- B_counts|both: 4045
+- B_counts|clean_only: 1238
+- B_V1p_both_priced: {"label": "V1p on legs both loaders price (clean values), ex Dec 8", "n_legs": 2368, "n_games": 285, "n_days": 16, "date_min": "2026-11-04", "date_max": "2026-12-04", "flag": "ok", "n_removed": 937, "removed_hit": 0.8858, "removed_mean_ask": 0.887, "removed_e_pp": -0.79, "removed_e_CI95_pp": [-2.83, 1.23], "p_one_sided": 0.215}
+- B_V1p_clean_only: {"label": "V1p on clean-only (added) priced legs, ex Dec 8", "n_legs": 0, "n_games": null, "n_days": null, "date_min": null, "date_max": null, "flag": null, "n_removed": 0, "removed_hit": null, "removed_mean_ask": null, "removed_e_pp": null, "removed_e_CI95_pp": null, "p_one_sided": null}
+- B_V1p_all_clean: {"label": "V1p all clean legs, ex Dec 8 (= Exp 258 rerun)", "n_legs": 2368, "n_games": 285, "n_days": 16, "date_min": "2026-11-04", "date_max": "2026-12-04", "flag": "ok", "n_removed": 937, "removed_hit": 0.8858, "removed_mean_ask": 0.887, "removed_e_pp": -0.79, "removed_e_CI95_pp": [-2.83, 1.23], "p_one_sided": 0.215}
+- B_V1p_both_modelp_only: {"label": "V1p both-priced, p = model_p only", "n_legs": 2363, "n_games": 285, "n_days": 16, "date_min": "2026-11-04", "date_max": "2026-12-04", "flag": "ok", "n_removed": 832, "removed_hit": 0.8906, "removed_mean_ask": 0.8834, "removed_e_pp": 0.06, "removed_e_CI95_pp": [-2.23, 2.25], "p_one_sided": 0.51}
+- B_both_by_month|2026-11: {"label": "V1p both-priced 2026-11", "n_legs": 1464, "n_games": 180, "n_days": 12, "date_min": "2026-11-04", "date_max": "2026-11-30", "flag": "TOO SHORT (n_days<14)", "n_removed": 642, "removed_hit": 0.8925, "removed_mean_ask": 0.8958, "removed_e_pp": -0.95, "removed_e_CI95_pp": [-3.37, 1.59], "p_one_sided": 0.2315}
+- B_both_by_month|2026-12: {"label": "V1p both-priced 2026-12", "n_legs": 904, "n_games": 105, "n_days": 4, "date_min": "2026-12-01", "date_max": "2026-12-04", "flag": "TOO SHORT (n_days<14)", "n_removed": 295, "removed_hit": 0.8712, "removed_mean_ask": 0.8679, "removed_e_pp": -0.44, "removed_e_CI95_pp": [-3.94, 3.17], "p_one_sided": 0.405}
+- m_cells: 15

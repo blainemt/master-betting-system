@@ -1,0 +1,3 @@
+# Coach note
+
+The earlier clock advantage rests on a postgame reconciliation filter. The excluded-row sign reversal is a reason to challenge that result, but the excluded prefixes are known wrong, so the reversal is not a reliable correction either. My working claim is that the replay's clock advantage cannot be generalized beyond reconciled player-game-markets. Test that claim using independently authenticated in-game states across both reconciled and unreconciled player-games, with synchronized native asks and outcomes; freeze the rules before the scoring games. Do not tune or promote on this historical sensitivity.

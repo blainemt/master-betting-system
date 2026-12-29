@@ -1,0 +1,1 @@
+WAITING: R147 failed to recognize R137 was formally retired in R141; R138–140 have no eligible settlement score before Dec 2, 4 a.m. PT, so no new study, capture or score was opened; correct the inventory and score only when each original gate and rule/identity checks permit ([details and scoreboard](SCOREBOARD_ENTRY.md)).

@@ -1,0 +1,5 @@
+# Coach's note
+
+Overtime is not a uniform dose: a quarterback who had no overtime dropbacks may experience a different workload from one who took several, and extra recovery time might modify either effect. This is a hypothesis about predictive value, not evidence of fatigue or a reason to bet unders. The existing team `prev_ot` flag is not the proposed new feature. The comparison must isolate the signed interaction against its additive components and a real exact-side ask.
+
+Before testing, recover and validate the play-by-play needed to identify legal quarterback dropbacks and game completion, authenticate historical model inputs and prequote forecast issuance, and fix a completed-season training sample that actually exists. The current protocol requires historical native asks as well; do not silently replace that requirement. Record an independent immutable forecast before capturing the exact native ask and settlement for an untouched forward cohort, with participation, pushes, fees and depth resolved. Sparse overtime exposure and clustered rungs will limit confidence.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly settled and independently verified priced game from the December 1 freeze, polled by its model-continuous owner; the December 2 CBB freeze starts at 8:00 AM PT December 2 and is scoreable only after settlement and identity checks.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final December 2 frozen CBB game with an eligible recorded ask, verified identity and terminal exchange settlement; the next remaining recorded priced tip is 3:00 PM PT. The last available scoreboard has no new eligible priced final, and all samples listed in the look ledger are closed.

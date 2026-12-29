@@ -1,0 +1,3 @@
+# Formal retirement of NBA microstructure R137
+
+Decision: **RETIRED** on Dec 1, 2026 PT, before its Dec 1 games settled. Its preregistered discovery comprises exactly one PT date, but promotion requires a discovery cell with at least ten distinct dates. This is structurally impossible, not an unfavorable outcome. Terminate future discovery, validation enrollment and promotion for this protocol; do not grade it or reinterpret the window. Previously captured and reported price descriptions remain intact and unchanged. No settlement has been inspected. R138–140 remain open. An improved multi-date protocol is a separate future study subject to the backlog rule.

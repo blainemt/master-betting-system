@@ -1,0 +1,5 @@
+# Coaching — quote disappearance and reappearance
+
+An observed size increase between two snapshots is not proof of replenishment. This round cannot locate the intervening trade or tell whether a quote was cancelled and replaced. The interaction is almost inert and is not evidence for changing the model.
+
+Original hypothesis for a later test: the predictive content of an authenticated pregame midpoint move may depend on whether the best quote on the moving side disappears and reappears at the same price after a scheduled injury announcement, beyond the separate announcement and price-move effects. Either sign is possible. Authenticate announcement timestamps, full sequenced book updates and cancellations, exact-side asks and prequote forecast custody. Fit both main effects and interaction on earlier games, freeze the rule, then evaluate a separately frozen multi-date cohort versus sized asks after fees with game/date clustering and multiplicity control. No cohort is enrolled and this round does not measure the mechanism.

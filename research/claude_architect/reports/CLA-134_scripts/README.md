@@ -1,0 +1,108 @@
+# CLA-134 helper programs
+
+Read-only against repo data; every output is in this folder. Run from the repo root, in order. Each `jq` program is one line with no apostrophes, because the parallel runner refuses Python, DuckDB, gzip readers, `jq -f` and multi-line programs. `$D` stands for `research/claude_architect/reports/CLA-134_scripts` (write the path out in full when running; the runner refuses shell variables). Where Python is available, port these to pandas; the logic is the specification.
+
+The programs were copied from the session that produced the report. If one fails to parse after copying, the field notes describe what it computes.
+
+## Files
+
+| File | Rows | Content |
+|---|---:|---|
+| `espn_rz_raw.jsonl` | 190 | per game-team from ESPN play text: `tp` plays, `trz`/`t10`/`t5` plays starting inside the 20/10/5, `pls[]` per parsed name: `car`, `tgt`, `rzc`, `rzt`, `xc`, `xt` (inside 10), `vc`, `vt` (inside 5), `td`, `rztd` |
+| `rz_tg.jsonl` | 188 | the same, de-duplicated, with nflverse `g`, official `wcar`/`wtgt`, and `pid`/`pos` on each `pls` entry; `erz`/`e10`/`e5` are named opportunities by zone |
+| `pgt.jsonl` | 37,778 | QB/RB/FB/WR/TE player-games 2020-2026: `pid, sn, nm, pos, s, w, st, g, tm, opp, att, car, ry, rtd, rfd, rec, tgt, recy, ctd, cfd` |
+| `tdfeat.jsonl` | 32,385 | as-of rows: `y` = rush+receiving TDs; `f`: `n, td8, car8, tgt8, yd8, op4, att4, opsh, tdshr, tdtilt, ttd8, itt` |
+| `tdpred.jsonl` | 21,263 | 5 `kind: "coef"` rows and 21,258 `kind: "p"` rows with walk-forward TD probability `p` |
+| `rzf.jsonl` | 1,515 | 2026 player-games with as-of red-zone features `z`: `ng, Trz, T5, prz, p10, p5, pall, ash, rzs, s10, s5, tilt, tilt10, tilt5, rzraw, trzpg`; `nx` holds the same game's ESPN counts when that game is covered |
+| `trz.jsonl` | 3,818 | team-games with an offensive TD or a field-goal attempt: `td`, `sfg` (attempts under 40 yards), `fga` |
+| `rz_snap_share_prototype.py` | | pandas prototype of the participation-based feature. Never executed |
+
+Golden values: ESPN carries 5,125 = weekly 5,125; targets 5,668 vs 5,653; red-zone plays 1,690; named red-zone opportunities 1,560 (1,531 of 1,532 matched in weekly-covered games); inside-5 matched 415 of 416; TD baseline Brier 0.16304 on 21,258 rows.
+
+## Traps met
+
+- ESPN rush text often starts "X reported in as eligible." A parser that takes the first name reads the lineman as the rusher. Inside-5 match rate was 346 of 418 before the fix and 415 of 416 after.
+- Short names differ between sources for a few players (two-letter prefixes). Fall back to first initial plus surname.
+- `legs_all.jsonl` has an empty `team` on many NFL rows. Parse the team from the ticker player code: try the first three letters against the start or end of the game code, else the first two.
+- `mean | r4` fails on an empty ask list; guard `r4` against null.
+- `gm.jsonl` has games with a null spread; `fabs` on null stops the program.
+- The tail-leg file's `p0` and `p1` are class rates, not conditional on total or spread size. Any offence-strength feature can look useful against them; add the total-by-spread control (E7).
+- `date` printed inside a parallel batch shows the batch start. The session took about 30 minutes; elapsed time felt about twice that.
+
+## P1. Red-zone opportunities from ESPN play text
+
+```
+cat data/raw/grading/espn_nfl_*.json data/_guardian_backfill/2026-12-15/finals/nfl_summary/*.json data/_guardian_backfill/2026-12-10/finals_dec10/nfl_summary/401873109.json | jq -c 'def fx: if . == "WSH" then "WAS" elif . == "LAR" then "LA" else . end; def c($a; f): ($a | map(select(f)) | length); (.header.competitions[0].competitors | map({key: .team.id, value: (.team.abbreviation | fx)}) | from_entries) as $T | .header.id as $gid | .header.week as $w | .header.season.type as $st | [.drives.previous[]?.plays[]? | select(.type.text == "Rush" or .type.text == "Rushing Touchdown" or .type.text == "Pass Reception" or .type.text == "Pass Incompletion" or .type.text == "Passing Touchdown" or .type.text == "Sack" or .type.text == "Pass Interception Return") | select(.start.yardsToEndzone != null and .start.team.id != null) | ((.text // "") | gsub("^\\s+"; "")) as $x | (if (.type.text | test("^Rush")) then "R" elif .type.text == "Sack" then "S" else "P" end) as $k | {tm: $T[.start.team.id], y: .start.yardsToEndzone, k: $k, td: (if (.type.text | test("Touchdown")) then 1 else 0 end), n: (if $k == "R" then ($x | sub("^.*reported in as eligible\\.\\s*"; "") | sub("^(\\([^)]*\\)\\s*)*"; "") | sub("^Direct snap to [A-Z][A-Za-z]*\\.[A-Za-z\\x27\\-]+\\.\\s*"; "") | [capture("^(?<n>[A-Z][A-Za-z]*\\.(St\\. )?[A-Za-z\\x27\\-]+)")?] | .[0].n) elif $k == "P" then ($x | [capture("pass (incomplete )?(short |deep )?(left |middle |right )?(to|intended for) (?<n>[A-Z][A-Za-z]*\\.(St\\. )?[A-Za-z\\x27\\-]+)")?] | .[0].n) else null end)}] | group_by(.tm)[] | {gid: $gid, w: $w, st: $st, tm: .[0].tm, tp: length, trz: c(.; .y <= 20), t10: c(.; .y <= 10), t5: c(.; .y <= 5), trzr: c(.; .y <= 20 and .k == "R"), noname: c(.; .n == null and .k != "S"), pls: (map(select(.n != null)) | group_by(.n) | map({n: .[0].n, car: c(.; .k == "R"), tgt: c(.; .k == "P"), rzc: c(.; .k == "R" and .y <= 20), rzt: c(.; .k == "P" and .y <= 20), xc: c(.; .k == "R" and .y <= 10), xt: c(.; .k == "P" and .y <= 10), vc: c(.; .k == "R" and .y <= 5), vt: c(.; .k == "P" and .y <= 5), td: c(.; .td == 1), rztd: c(.; .td == 1 and .y <= 20)}))}' > $D/espn_rz_raw.jsonl
+```
+
+## P2. Player-game table with touchdowns
+
+```
+cat data/raw/nfl_week_2020.csv data/raw/nfl_week_2021.csv data/raw/nfl_week_2022.csv data/raw/nfl_week_2023.csv data/raw/nfl_week_2024.csv data/raw/nfl_week_2025.csv data/_guardian_backfill/2026-12-26/nfl/nfl_week_2026.csv | jq -R -c 'def n(i): (.[i] | if . == "" or . == "NA" or . == null then 0 else tonumber end); gsub("\"[^\"]*\"";"") | split(",") | select(.[0] != "player_id") | select(.[3]=="QB" or .[3]=="RB" or .[3]=="FB" or .[3]=="WR" or .[3]=="TE") | {pid:.[0], sn:.[1], nm:.[2], pos:.[3], s:n(6), w:n(7), st:.[8], g:.[9], tm:.[10], opp:.[11], att:n(13), car:n(32), ry:n(33), rtd:n(34), rfd:n(37), rec:n(44), tgt:n(45), recy:n(46), ctd:n(47), cfd:n(52)} | select(.att>0 or .tgt>0 or .car>0)' > $D/pgt.jsonl
+```
+
+Column indexes are header position minus one. Field-goal columns used in P6: 102 `fg_att`, 107-109 `fg_made_0_19/20_29/30_39`, 113-115 `fg_missed_0_19/20_29/30_39` (same positions in the 2020 and 2026 files).
+
+## P3. Join ESPN counts to player ids
+
+```
+cat $D/espn_rz_raw.jsonl $D/pgt.jsonl | jq -s -c 'def nrm: (.[0:1] + "." + (split(".") | .[1:] | join("."))); (map(select(.gid != null)) | unique_by(.gid + "|" + .tm)) as $E | (map(select(.pid != null and .s == 2026))) as $P | (reduce $P[] as $r ({}; .["\($r.w)|\($r.tm)|\($r.sn)"] = $r)) as $PX | (reduce $P[] as $r ({}; .["\($r.w)|\($r.tm)|\($r.sn | nrm)"] = $r)) as $PN | (reduce $P[] as $r ({}; .["\($r.w)|\($r.tm)"] |= ((. // {car: 0, tgt: 0, g: null}) | {car: (.car + $r.car), tgt: (.tgt + $r.tgt), g: $r.g}))) as $TW | $E[] | . as $e | $TW["\($e.w)|\($e.tm)"] as $tw | {gid: $e.gid, g: ($tw.g // null), w: $e.w, tm: $e.tm, tp: $e.tp, trz: $e.trz, t10: $e.t10, t5: $e.t5, ecar: ($e.pls | map(.car) | add), etgt: ($e.pls | map(.tgt) | add), wcar: ($tw.car // null), wtgt: ($tw.tgt // null), erz: ($e.pls | map(.rzc + .rzt) | add), e10: ($e.pls | map(.xc + .xt) | add), e5: ($e.pls | map(.vc + .vt) | add), pls: ($e.pls | map(. as $p | ($PX["\($e.w)|\($e.tm)|\($p.n)"] // $PN["\($e.w)|\($e.tm)|\($p.n | nrm)"]) as $m | $p + {pid: ($m.pid // null), pos: ($m.pos // null), wc: ($m.car // null), wt: ($m.tgt // null), wtd: (if $m then ($m.rtd + $m.ctd) else null end)}))}' > $D/rz_tg.jsonl
+```
+
+## P4. As-of touchdown and scoring-role features
+
+```
+cat $D/pgt.jsonl research/claude_architect/reports/CLA-081_scripts/gm.jsonl | jq -s -c '(reduce (.[] | select(.src == "gm")) as $x ({}; .[$x.g] = $x)) as $GM | (map(select(.pid != null) | . + {t: (.s * 100 + .w), td: (.rtd + .ctd), op: (.car + .tgt)})) as $R | (reduce $R[] as $r ({}; .[$r.g + "|" + $r.tm] |= ((. // {td: 0, op: 0}) | {td: (.td + $r.td), op: (.op + $r.op)}))) as $TG | $R | group_by(.pid) | map(sort_by(.t) | . as $a | range(1; length) as $i | $a[$i] as $c | ($a[0:$i] | map(select(.s >= $c.s - 1)) | .[-8:]) as $h | select(($h | length) >= 4) | ($h | .[-4:]) as $h4 | ($h | length) as $n | ($h | map(.td) | add) as $ptd | ($h | map(.op) | add) as $pop | ($h | map($TG[.g + "|" + .tm].td) | add) as $ttd | ($h | map($TG[.g + "|" + .tm].op) | add) as $top | (if $top > 0 then ($pop / $top) else 0 end) as $opsh | $GM[$c.g] as $gm | (if $gm == null or $gm.sp == null or $gm.tot == null then null elif $gm.home == $c.tm then (($gm.tot + $gm.sp) / 2) else (($gm.tot - $gm.sp) / 2) end) as $itt | {s: $c.s, w: $c.w, t: $c.t, st: $c.st, g: $c.g, pid: $c.pid, sn: $c.sn, pos: $c.pos, tm: $c.tm, y: $c.td, f: {n: $n, td8: ($ptd / $n), car8: (($h | map(.car) | add) / $n), tgt8: (($h | map(.tgt) | add) / $n), yd8: (($h | map(.ry + .recy) | add) / $n), op4: (($h4 | map(.op) | add) / 4), att4: (($h4 | map(.att) | add) / 4), opsh: $opsh, tdshr: (if $ttd > 0 then ($ptd / $ttd) else null end), tdtilt: ((($ptd + 8 * $opsh) / ($ttd + 8)) - $opsh), ttd8: ($ttd / $n), itt: $itt}}) | .[]' > $D/tdfeat.jsonl
+```
+
+## P5. Walk-forward touchdown baseline (about two minutes)
+
+Eligibility: RB/WR/TE with 2+ opportunities per game over the last four, or QB with 15+ attempts. Weights in order: intercept, `td8`, `car8/10`, `tgt8/5`, `yd8/50`, `(itt-22)/5`, RB, TE, QB. Six Newton steps, ridge 0.001. 2026 fold: `[-2.2658, 0.5906, 0.626, 0.4584, 0.3296, 0.2495, -0.1711, 0.0425, 0.0202]`.
+
+```
+jq -s -c 'def dot($a; $b): reduce range(0; ($a | length)) as $i (0; . + $a[$i] * $b[$i]); def solve($A; $b): ($A | length) as $n | reduce range(0; $n) as $i ([range(0; $n) | . as $r | $A[$r] + [$b[$r]]]; . as $M | ([range($i; $n)] | max_by($M[.][$i] | fabs)) as $p | ($M | .[$i] = $M[$p] | .[$p] = $M[$i]) as $M2 | $M2[$i][$i] as $d | ($M2[$i] | map(. / $d)) as $row | [range(0; $n) | . as $r | if $r == $i then $row else $M2[$r][$i] as $fct | [range(0; $n + 1) | . as $c | $M2[$r][$c] - $fct * $row[$c]] end]) | map(.[-1]); def sig: (1 / (1 + ((0 - .) | exp))); def step($rows; $beta; $P): (reduce $rows[] as $r ({H: [range(0; $P) | [range(0; $P) | 0]], g: [range(0; $P) | 0]}; (dot($beta; $r.v) | sig) as $p | ($p * (1 - $p)) as $wt | .H as $H | .g as $g | {H: [range(0; $P) | . as $i | ($r.v[$i] * $wt) as $vi | $H[$i] as $Hi | [range(0; $P) | $Hi[.] + $vi * $r.v[.]]], g: [range(0; $P) | $g[.] + $r.v[.] * ($r.y1 - $p)]})) as $S | solve([range(0; $P) | . as $i | [range(0; $P) | . as $j | $S.H[$i][$j] + (if $i == $j then 0.001 else 0 end)]]; $S.g) as $d | [range(0; $P) | $beta[.] + $d[.]]; def fit($rows; $P): reduce range(0; 6) as $it ([range(0; $P) | 0]; step($rows; .; $P)); (map(select(.f.itt != null and (((.pos == "RB" or .pos == "WR" or .pos == "TE") and .f.op4 >= 2) or (.pos == "QB" and .f.att4 >= 15))) | . + {v: [1, .f.td8, (.f.car8 / 10), (.f.tgt8 / 5), (.f.yd8 / 50), ((.f.itt - 22) / 5), (if .pos == "RB" then 1 else 0 end), (if .pos == "TE" then 1 else 0 end), (if .pos == "QB" then 1 else 0 end)], y1: (if .y >= 1 then 1 else 0 end)})) as $D | (2022, 2023, 2024, 2025, 2026) as $S | ($D | map(select(.s < $S))) as $tr | fit($tr; 9) as $b | ({kind: "coef", S: $S, n: ($tr | length), b: $b}, ($D[] | select(.s == $S) | {kind: "p", s, w, st, g, pid, sn, pos, tm, y, p: (dot($b; .v) | sig), f}))' $D/tdfeat.jsonl > $D/tdpred.jsonl
+```
+
+P(2+ TDs) is `1 - (1 - p) * (1 + (0 - ((1 - p) | log)))`.
+
+## P6. As-of red-zone features (2026) and the team table
+
+```
+cat $D/rz_tg.jsonl $D/pgt.jsonl | jq -s -c '(map(select(.gid != null))) as $E | (map(select(.pid != null and .s == 2026))) as $P | ($E | group_by(.tm) | map({key: .[0].tm, value: sort_by(.w)}) | from_entries) as $TH | $P[] | . as $c | ($TH[$c.tm] // [] | map(select(.w < $c.w)) | .[-6:]) as $h | select(($h | length) >= 2) | ($h | map(.erz) | add) as $Trz | ($h | map(.e10) | add) as $T10 | ($h | map(.e5) | add) as $T5 | ($h | map(.ecar + .etgt) | add) as $Tall | ($h | map(.pls[] | select(.pid == $c.pid))) as $me | ($me | map(.rzc + .rzt) | add // 0) as $prz | ($me | map(.xc + .xt) | add // 0) as $p10 | ($me | map(.vc + .vt) | add // 0) as $p5 | ($me | map(.car + .tgt) | add // 0) as $pall | ($pall / $Tall) as $ash | (($prz + 15 * $ash) / ($Trz + 15)) as $rzs | (($p10 + 8 * $ash) / ($T10 + 8)) as $s10 | (($p5 + 5 * $ash) / ($T5 + 5)) as $s5 | ($TH[$c.tm] | map(select(.w == $c.w)) | .[0]) as $cur | {w: $c.w, g: $c.g, pid: $c.pid, sn: $c.sn, pos: $c.pos, tm: $c.tm, td: ($c.rtd + $c.ctd), car: $c.car, tgt: $c.tgt, z: {ng: ($h | length), lastw: ($h[-1].w), Trz: $Trz, T5: $T5, prz: $prz, p10: $p10, p5: $p5, pall: $pall, ash: $ash, rzs: $rzs, s10: $s10, s5: $s5, tilt: ($rzs - $ash), tilt10: ($s10 - $ash), tilt5: ($s5 - $ash), rzraw: (if $Trz > 0 then ($prz / $Trz) else null end), trzpg: (($h | map(.trz) | add) / ($h | length))}, nx: (if $cur == null then null else {erz: $cur.erz, e5: $cur.e5, eall: ($cur.ecar + $cur.etgt), prz: ($cur.pls | map(select(.pid == $c.pid) | (.rzc + .rzt)) | add // 0), p5: ($cur.pls | map(select(.pid == $c.pid) | (.vc + .vt)) | add // 0), pall: ($cur.pls | map(select(.pid == $c.pid) | (.car + .tgt)) | add // 0)} end)}' > $D/rzf.jsonl
+```
+
+```
+cat data/raw/nfl_week_2020.csv data/raw/nfl_week_2021.csv data/raw/nfl_week_2022.csv data/raw/nfl_week_2023.csv data/raw/nfl_week_2024.csv data/raw/nfl_week_2025.csv data/_guardian_backfill/2026-12-26/nfl/nfl_week_2026.csv | jq -R -c 'def n(i): (.[i] | if . == "" or . == "NA" or . == null then 0 else (tonumber? // 0) end); gsub("\"[^\"]*\"";"") | split(",") | select(.[0] != "player_id") | {g: .[9], tm: .[10], s: n(6), w: n(7), td: (n(34) + n(47)), sfg: (n(107) + n(108) + n(109) + n(113) + n(114) + n(115)), fga: n(102)} | select(.td > 0 or .fga > 0)' | jq -s -c 'group_by(.g + "|" + .tm) | map({src: "trz", g: .[0].g, tm: .[0].tm, s: .[0].s, w: .[0].w, td: (map(.td) | add), sfg: (map(.sfg) | add), fga: (map(.fga) | add)}) | .[]' > $D/trz.jsonl
+```
+
+## Evaluation passes (definitions)
+
+Shared pieces used by every pass:
+
+- `contrast($rows; $lo; $hi)`: rows carry `x`, `y`, `p`, `g`. Top group `x >= $hi`, bottom `x <= $lo`. Statistic = mean(`y - p`) top minus bottom. Cluster score per game = sum over top rows of `(e - mean_top) / n_top` minus sum over bottom rows of `(e - mean_bottom) / n_bottom`; `SE = sqrt(C / (C - 1) * sum(score^2))`.
+- Brier-change interval: per-row `d = (y - p_new)^2 - (y - p_old)^2`; `SE = sqrt(C / (C - 1) * sum_c (S_c - n_c * mean)^2) / N`.
+- Additive tercile shift: for test season `S`, tercile cuts and `shift_b = sum(y - p) / (n_b + 200)` come from rows with season `< S`; `p_new = clip(p + shift_b, 0.001, 0.999)`.
+
+**E1. Stability (report 5.1).** Input `rzf.jsonl`, rows with `nx != null`, `nx.erz >= 3`, `z.pall >= 6`, position RB/WR/TE. Target `nx.prz / nx.erz`, weight `nx.erz`, cluster `g + tm`. Weighted correlations with `z.ash`, `z.rzs`, `z.rzraw`; weighted least squares on `[1, z.ash]` and `[1, z.ash, z.tilt]` with a cluster sandwich (Gauss-Jordan `solve` as in P5). Inside-5 version: target `nx.p5 / nx.e5`, weight `nx.e5`, rows with `nx.e5 >= 1`, regressor `z.tilt5`.
+
+**E2. Touchdown add-on (5.2).** Join `rzf.jsonl` to the 2026 `kind: "p"` rows of `tdpred.jsonl` on `g + "|" + pid` (1,220 rows). For `tilt`, `tilt10`, `tilt5` (multiplied by 10): pooled terciles and `contrast`; then for test weeks 13-16 fit `[a, c]` in `sig(lgt(p) + a + c * x)` by eight Newton steps on weeks before the test week and score the Brier change, clustered on game. Groups: all, RB, WR+TE.
+
+```
+def fit2($tr): reduce range(0; 8) as $it ([0, 0]; . as $b | (reduce $tr[] as $r ({ga: 0, gc: 0, haa: 0.000001, hac: 0, hcc: 0.000001}; ((($r.p | lgt) + $b[0] + $b[1] * $r.x) | sig) as $q | ($q * (1 - $q)) as $wt | {ga: (.ga + $r.y - $q), gc: (.gc + $r.x * ($r.y - $q)), haa: (.haa + $wt), hac: (.hac + $wt * $r.x), hcc: (.hcc + $wt * $r.x * $r.x)})) as $S | ($S.haa * $S.hcc - $S.hac * $S.hac) as $det | [$b[0] + ($S.hcc * $S.ga - $S.hac * $S.gc) / $det, $b[1] + ($S.haa * $S.gc - $S.hac * $S.ga) / $det]);
+```
+
+**E3. 2026 floors and ceilings (5.3).** Join `rzf.jsonl` (`z.pall >= 6`) to the 2026 rows of `CLA-081_scripts/preds.jsonl` (`stub == 0`). For rung index 0-6: `p2 >= 0.85` gives a floor leg `{p: p2, y}`; `p2 <= 0.15` gives a ceiling leg `{p: 1 - p2, y: 1 - y}`. `contrast` on pooled terciles of `tilt` and `tilt5`, per family, market and threshold (0.85, 0.90), minimum 30 legs.
+
+**E4. 2022-2026 floors and ceilings (5.4).** Same legs for all seasons, feature `f.tdtilt` from `tdfeat.jsonl`. Additive tercile shift, test seasons 2023-2026, cluster on season-week.
+
+**E5. Stand-in quality (3.4).** Latest `rzf` row per player with `z.pall >= 15` and `z.ng >= 4`, joined to `tdfeat` on `g + "|" + pid`; plain correlations.
+
+**E6. Real legs (5.6).** `grep -h -E "KXNFLRECYDS|KXNFLRSHYDS|KXNFLTD|KXNFLREC" research/loss_autopsy/legs_all.jsonl | cat - $D/rzf.jsonl | jq -s`; `unique_by(.ticker + "|" + .side)`; ticker parsed with `capture("^(?<ser>[A-Z]+)-26DEC(?<dd>[0-9]{2})(?<gm>[A-Z]+)-(?<pc>[A-Z]+)(?<num>[0-9]+)-(?<th>[0-9]+)")`; week 14 if `dd <= 14`, 15 if `<= 21`, else 16; team = first three letters of `pc` when the game code starts or ends with them, else the first two (`JAC` to `JAX`, `LAR` to `LA`); name key = rest of `pc`, matched to upper-cased letters of `sn`.
+
+**E7. Tail legs (5.5).** Program below; it prints the total-by-spread controlled version. For the uncontrolled version replace `$pc` by `.p1` and drop the `$cell` terms.
+
+```
+cat $D/trz.jsonl research/claude_architect/reports/CLA-081_scripts/gm.jsonl research/claude_architect/reports/CLA-086_scripts/nfl_wf_legs.jsonl | jq -s -c 'def r4: (. * 10000 | round / 10000); def r5: (. * 100000 | round / 100000); def tb($v; $c1; $c2): (if $v < $c1 then 0 elif $v < $c2 then 1 else 2 end); (reduce (.[] | select(.src == "trz")) as $r ({}; .[$r.g + "|" + $r.tm] = $r)) as $TX | (reduce (.[] | select(.src == "gm")) as $r ({}; .[$r.g] = {tot: ($r.tot // 44), ab: (($r.sp // 0) | fabs)})) as $GL | ([.[] | select(.src == "gm" and .hs != null) | . as $m | ($m.home, $m.away) as $tm | ($TX[$m.g + "|" + $tm] // {td: 0, sfg: 0}) as $x | {g: $m.g, tm: $tm, s: $m.s, t: ($m.s * 100 + $m.w), td: $x.td, sfg: $x.sfg}]) as $T | ([$T | group_by(.tm)[] | sort_by(.t) | . as $a | range(0; length) as $i | $a[$i] as $x | ($a[0:$i] | map(select(.s >= $x.s - 1)) | .[-8:]) as $h | select(($h | length) >= 4) | ($h | map(.td) | add) as $td | ($h | map(.sfg) | add) as $sf | {g: $x.g, tm: $x.tm, rzt: (($td + $sf) / ($h | length)), fin: (($td + 6.5) / ($td + $sf + 10))}]) as $TF | (reduce $TF[] as $r ({}; .[$r.g] |= ((. // []) + [$r]))) as $GM | ([.[] | select(.c != null and .s >= 2020 and .p1 != null) | . as $l | ($GM[$l.g] // []) as $fs | select(($fs | length) == 2) | $l + {gt: ($fs[0].rzt + $fs[1].rzt), gf: (($fs[0].fin + $fs[1].fin) / 2), tot: $GL[$l.g].tot, ab: $GL[$l.g].ab}]) as $L | ($L | group_by(.c | .[0:2])[] | . as $G | ("gt", "gf") as $ft | [(2022, 2023, 2024, 2025, 2026) as $S | ($G | map(select(.s < $S))) as $tr | select(($tr | length) > 200) | ($tr | length) as $n | ($tr | map(.[$ft]) | sort) as $tv | $tv[($n / 3 | floor)] as $c1 | $tv[(2 * $n / 3 | floor)] as $c2 | ($tr | map(.tot) | sort) as $ov | $ov[($n / 3 | floor)] as $o1 | $ov[(2 * $n / 3 | floor)] as $o2 | ($tr | map(.ab) | sort) as $av | $av[($n / 3 | floor)] as $a1 | $av[(2 * $n / 3 | floor)] as $a2 | (reduce $tr[] as $r ({}; "\(tb($r.tot; $o1; $o2))\(tb($r.ab; $a1; $a2))" as $k | .[$k] |= ((. // [0, 0]) | [.[0] + 1, .[1] + ($r.y - $r.p1)]))) as $cell | ([0, 1, 2] | map(. as $b | ($tr | map(select(tb(.[$ft]; $c1; $c2) == $b))) | ((map("\(tb(.tot; $o1; $o2))\(tb(.ab; $a1; $a2))" as $k | (.y - (.p1 + (($cell[$k] // [0, 0]) | .[1] / (.[0] + 200))))) | add // 0) / (length + 200)))) as $rb | $G[] | select(.s == $S) | "\(tb(.tot; $o1; $o2))\(tb(.ab; $a1; $a2))" as $k | ([([(.p1 + (($cell[$k] // [0, 0]) | .[1] / (.[0] + 200))), 0.001] | max), 0.999] | min) as $pc | tb(.[$ft]; $c1; $c2) as $b | ([([($pc + $rb[$b]), 0.001] | max), 0.999] | min) as $pf | {k: .g, s: .s, b: $b, y: .y, pc: $pc, e: (.y - $pc), d: ((.y - $pf) * (.y - $pf) - (.y - $pc) * (.y - $pc)), d0: ((.y - $pc) * (.y - $pc) - (.y - .p1) * (.y - .p1))}] as $rows | ($rows | length) as $N | select($N > 0) | (($rows | map(.d) | add) / $N) as $md | ($rows | group_by(.k) | map({n: length, sd: (map(.d) | add)})) as $cl | ($cl | length) as $C | ((($cl | map((.sd - .n * $md) * (.sd - .n * $md)) | add) * $C / ($C - 1) / ($N * $N)) | sqrt) as $se | ($rows | map(select(.b == 2))) as $H | ($rows | map(select(.b == 0))) as $O | (($H | map(.e) | add) / ($H | length)) as $mh | (($O | map(.e) | add) / ($O | length)) as $mo | ($rows | group_by(.k) | map(map(if .b == 2 then (.e - $mh) / ($H | length) elif .b == 0 then (0 - (.e - $mo) / ($O | length)) else 0 end) | add)) as $ci | (($ci | map(. * .) | add) * $C / ($C - 1) | sqrt) as $sed | {fam: ($G[0].c | .[0:2]), ft: $ft, legs: $N, games: $C, d_brier_control_vs_p1: (($rows | map(.d0) | add) / $N | r5), d_brier_feature_vs_control: ($md | r5), lo: (($md - 1.96 * $se) | r5), hi: (($md + 1.96 * $se) | r5), bk: ([0, 1, 2] | map(. as $b | ($rows | map(select(.b == $b))) | "n=\(length) pc=\((map(.pc) | add) / length | r4) hit=\((map(.y) | add) / length | r4)")), resid_t3_minus_t1: (($mh - $mo) | r4), rlo: (($mh - $mo - 1.96 * $sed) | r4), rhi: (($mh - $mo + 1.96 * $sed) | r4), t: ((($mh - $mo) / $sed) * 100 | round / 100)})'
+```
+
+Golden values for E7: `TC` with `gf` -0.0316 [-0.059, -0.0041]; `SF` with `gf` -0.0258 [-0.0476, -0.0039]; `SF` with `gt` -0.0239 [-0.0489, 0.0011].

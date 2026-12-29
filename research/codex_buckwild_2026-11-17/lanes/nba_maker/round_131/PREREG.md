@@ -1,0 +1,25 @@
+# Round 131 preregistration — execution-path replay integrity
+
+## Question and hypotheses
+
+Can a deterministic, paper-only quote-path classifier enforce the already-frozen round 37 maker protocol without assigning fills to unsupported snapshots? On fabricated input, a 120-second freshness/coverage boundary, strict ask-through, side reversal, queue uncertainty, +1-cent stress and halts should be reflected exactly. Incorrect acceptance and incorrect rejection are both failures; there is no directional profitability hypothesis here. The null for each future economic cell is mean net per evidenced filled contract = 0; the alternative includes positive or negative mean. Neither synthetic correctness nor an observed crossing establishes positive EV.
+
+## Split and information boundary
+
+Development consists exclusively of hand-constructed synthetic paths in this round, no historical season, game, quote, injury or settlement records. Discovery is NBA game dates Oct 1 2027–Jan 31 2028 PT; independent validation Feb 1–Apr 30 2028; sealed final Oct 1 2028–Jan 31 2029, gated by the unchanged round 37 FORWARD_PREREG.md. Never read any sealed holdout or fabricate enrollment. This round does not collect data or place orders and cannot result in promotion.
+
+## Frozen mechanics to test
+
+A decision carries one authenticated ticker, side, placement receipt time, as-known tip, price rule, and quotes in strictly increasing receipt time with contiguous sequence number. Every quote supplies finite integer-cent YES and NO bids, strictly positive depth on each and an open-market status; side-specific ask = 100 minus the opposing bid. Require a valid two-sided, uncrossed pre-decision quote at most 120 seconds old. Use cent integer arithmetic: floor(mid), mid−1c, mid−2c or bid+1c; exclude prices outside 1–99, at/above ask or (bid+1c only) above mid. Expiry is as-known tip minus 60s. Treat limit+1c as a new order with an independent validity and passive test. Do not use any quote received after decision for initial classification.
+
+From the placement book through expiry, every observed adjacent sequence must be contiguous and every receipt gap ≤120s; a gap censors at the earlier observation. Ask strictly below the bid on a valid pre-expiry quote is crossing-only (0–1 fill bounds), not an evidenced fill. Equality is not a fill. Halts before expiry end observation; stop and label a noncrossing path censored. To declare a noncrossing path complete, require an observation at or beyond expiry with no gap >120s and no intervening halt, and do not count a crossing at/after expiry. A missing terminal observation is censored. Ignore any quotes after the first terminal event. No queue/trade fill support is implemented: even a strict crossing is a proxy only. Reject malformed price/depth, ambiguous chronology, noncontiguous sequence and invalid decision-time identity conservatively, report the reason, never repair data from a later snapshot. Quote and tip timestamps are integers in seconds and inputs are a single ticker; external authentication of source clocks, as-known tip and sequences remains mandatory for real use.
+
+Unit test at least: YES and NO, stale boundary 120/121, touch vs through, gap before a cross, missing expiry, halt, duplicate/noncontiguous sequence, pre-decision invalid book, no-lookahead, one-cent passive-to-marketable stress, bid+1 constraint, invalid prices, plus crossing at expiry. Each fixture states its expected classifications ahead of execution. Count all fixtures, failures and observed classifications. No numerical statistical test will run on artificial fixtures, no bootstrap CI on artificial profits, and no claim of observational validation.
+
+## Future economic inference and fees
+
+The unchanged round 37 design controls: 32 YES/NO × four horizons × four price rules; two-sided net tests with date clustering (games nested in dates), 10,000 whole-date bootstrap replicates, BY across 32 with p=1 for cells under 200 evidenced fills / 40 games / 20 dates, and BH as a secondary sensitivity. Report count of tests actually run. A 1c stress must reclassify and re-evaluate the path, not merely subtract a cent; fee stress 0.07*P*(1-P), recalculated at stressed P, is unrounded and is not the verified maker rate. Calculate actual applicable series/account maker fee and rounding from contemporaneous official fee schedule. Present filled vs complete-unfilled settlement-minus-mid, fill/crossing rates, censoring and time; independent injury-news timing exploratory only. GO requires the locked discovery/validation/final gate. This round's economic tests = 0; intervals and net edge are unavailable.
+
+## Scope
+
+Write within round_131, with only the explicitly permitted shared scoreboard appendix. Do not modify collectors, databases, preregs, frozen lists, production systems, real bets or holdouts. Report NEEDS_FORWARD_DATA after mechanics testing; if fixtures fail, report failure and do not imply usability. Actual 750x+ ticket edge requires authenticated combo fills, calibrated joint probabilities and correction for fill haircut; none are generated here.

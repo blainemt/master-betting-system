@@ -1,0 +1,7 @@
+# Round 235 preregistration — frozen clock-paper check
+
+The main counterargument is that the existing frozen clock test has no eligible live observations or synchronized asks in its audited sources; repeating an inventory cannot demonstrate an edge. Freeze this plan before running the check.
+
+Follow the unchanged `live_clock_2026-11-29/PREREG.md`: reproduce its original source inventory using a copy of its audit script that writes only into this round. Check the saved output and original report for the eligible live snapshot, game, and timed ask counts and availability of Brier and log-loss differences. Report the scoped audit, not a claim about every possible source. Do not open Nov 29 live-ticket settlements, choose parameters, fit, alter the frozen test or write to live databases. The already-inspected historical replay is not a live priced or held-out test; do not repeat its slices or count it as a new result.
+
+Check for the dated printed reliability refresh; if present do not repeat it. CURRENT 4 is BLOCKED by the newer queue instruction. Check the CURRENT 6 grade fingerprint under its stop rule and look for a unioned historical-tier ledger by filename only; do not repeat source-seal reviews. The explicitly prohibited unscoreable prospective capture is excluded. Report zero newly scored comparisons if the fixed audit still has no eligible joins. Paper only: no orders, RFQs, spending, production changes or promotion.

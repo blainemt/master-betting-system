@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "tte_conditioned_leg_calibration_kalshi",
+    "title": "Time-to-tip conditioned calibration of Kalshi sports legs, tested on held-out seasons",
+    "hypothesis": "Following Moshrefi (2026), leg-level calibration of Kalshi sports prices depends on time to event. Legs priced in the final 60 minutes before tip are more mis-calibrated (step-like, overpriced longshots) than legs priced 1-24 hours out, so a time-to-tip-bucketed calibration map beats a pooled map on out-of-season Brier and fee-adjusted ROI.",
+    "test_plan": "Read-only. Use existing Kalshi leg-price history exports (no recorder or master.db writes) with the timestamp of each quote and scheduled tip. Bucket quotes by minutes-to-tip (<60, 60-360, >360). Fit a monotone calibration map per bucket on seasons 2024-25 and 2025-26 and score on the 2026-27 season and the Dec 1-16 2026 real-ask window. Compare Brier and exact post-fee ROI (flat $1 per leg, cent-rounded Kalshi taker fee, game-clustered bootstrap 95% CI) against a pooled map and against the raw ask. Pass only if the bucketed map improves Brier with BH q<0.05 and the post-fee ROI CI lower bound is above zero. If timestamps or tip times are missing for more than 20% of legs, stop and report the coverage gap instead.",
+    "source_urls": [
+      "https://arxiv.org/abs/2607.14430",
+      "https://arxiv.org/abs/2602.19520"
+    ]
+  },
+  {
+    "slug": "leg_count_markup_curve_season_holdout",
+    "title": "Season-held-out leg-count markup curve for multi-leg Kalshi RFQ fills, against product-of-leg-ask pricing",
+    "hypothesis": "Cross-game parlay prices exceed the product of their leg prices by a markup that rises with leg count and does not depend on the same-game correlation structure. If so, a single fitted markup curve in leg count, estimated on earlier seasons, predicts the fill-to-product-of-asks ratio better than the same-game concentration regressor used in FBQ-003/005.",
+    "test_plan": "Read-only. Build one row per RFQ combo quote from existing fill logs: leg count, number of distinct games, product of leg asks at quote time, and the quoted or filled price. Fit a log markup versus leg count curve (e.g. linear in log legs, and a spline) on the Nov 2026 quotes and test on Dec 1-16 2026. Compare out-of-sample RMSE and the fill/fair ratio with a same-game concentration-only model and a model with both terms. Use game-clustered bootstrap for the CI. Pass only if the leg-count-only model beats the concentration-only model on out-of-sample RMSE with a CI excluding zero for the difference. Do not change any acceptance rule; report only.",
+    "source_urls": [
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  }
+]

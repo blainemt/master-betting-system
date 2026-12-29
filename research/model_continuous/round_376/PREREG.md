@@ -1,0 +1,11 @@
+# Round 376 — frozen CBB paper cohort
+
+Before any new game status or settlement check, use the existing December 2 CBB freeze (SHA-256 `5c09f3b86d5469a071484c9ac8755d55dc57fd17bd91132fe48589e93141e1ce`) and its unchanged protocol. Under CURRENT 16 check for newly final priced games since the last scored round, excluding Army–UMBC game 401912233, which was scored in round 372. Make at most one exchange scoring poll, no earlier than 10:53:11 AM Pacific December 2 and only if a newly final priced game exists. If none is newly final, make no scoring poll or cumulative-score rewrite.
+
+For each eligible new final apply the round 371 paper guard; independently check full market wording, exact teams, actual start, pregame forecast and ask times, terminal binary exchange settlement and arithmetic. Exclude saturated, capped or flagged model probabilities and retain rejection reasons. Save compact evidence; count newly scored prospective real-Kalshi comparisons separately from exposed comparisons, qualifying November 29 held-out OOS, timed live-ask comparisons and unpriced scores. A recorded ask does not establish a fill. No promotion or kill decision until approximately 400 priced games have accumulated.
+
+Check the CURRENT 6 grades fingerprint without reopening outcomes. Today's reliability refresh exists; the frozen clock test stops until new synchronized asks exist. The queue blocks the November 29 holdout and P1; do not re-audit them. Do not open November 29 live-ticket settlements to fit or select a rule. No bets, orders, RFQs, spending, Firecrawl, production changes or live database writes.
+
+## Offline duplicate-prevention check
+
+If the status gate has no new final, do not poll the exchange. Before any synthetic tests, make a paper-only selector for a future poll: take the frozen included priced IDs, saved status records, and a caller-supplied set of already-scored IDs; reject malformed or duplicate identities and statuses that cannot be reconciled, and return only final IDs absent from the already-scored set. Test with synthetic statuses including a previously scored final next to a new final, a zero-new-final case and malformed or duplicate inputs. This is a safety check, not a real-data score or a new model. It does not by itself establish that the supplied scored set is complete or independently authenticate a status feed.

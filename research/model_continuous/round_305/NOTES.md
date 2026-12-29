@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly eligible priced frozen college game, no poll before 2:32:10 AM Pacific December 2, or a new synchronized player-state and native live ask under the frozen clock protocol. No cumulative scores or grade snapshots were rewritten.

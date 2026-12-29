@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-coefficient cohort no earlier than Dec 4, 2026 noon PT, subject to settlement and at least 150 eligible legs per factor/side and all frozen gates. The Dec 2 priced CBB freeze is fully accounted for (20 previously scored, 34 excluded; model_continuous round 441); all four ledger-listed exposed samples are closed.

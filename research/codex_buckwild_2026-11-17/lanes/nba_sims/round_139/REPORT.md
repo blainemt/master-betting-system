@@ -1,0 +1,23 @@
+# Head coach: R138 was precise about the wrong uncertainty
+
+R138 generated 100,000 draws per rung but did not establish that its old minutes, scoring rates or assumed correlations were right; one game cannot validate a model or a parlay. This round preregistered a workload adjustment and tried to enroll a prospective, real-price NBA cohort. The data feed had no eligible minutes for the only back-to-back team. Next drill: get authenticated, current projected minutes and status for the entire Dec 1 slate, then prospectively register a fresh later slate with enough games; independently audit lineup and player identity. Do not patch this empty cohort with outcomes or pick a different test after seeing it.
+
+**Verdict: NEEDS_FORWARD_DATA.** Confidence is high that this particular capture enrolled zero contracts, and unknown about any fatigue effect or market edge. No model or coefficient is promoted. [Preregistration](PREREG.md) was committed as `c6caf2480` and [capture code](capture.py) as `2439ad7e7` before capture. Two two-sided inferential tests were planned; **zero were run**, so effect sizes, game-clustered confidence intervals, p-values and BY q-values are not estimable. The fixed minus-two-minute coefficient is untrained and not a causal estimate.
+
+At **12:07:35–12:07:38 AM PT Dec 1**, public read-only schedule and open-market listing GETs returned eight future NBA games, with six matched points events and two event-match failures. Seven Nov 30 final games identified one Dec 1 team as back-to-back: Houston. The eligible lineup source contained **259 rows for 13 teams, none for Houston**; consequently zero rungs passed the preregistered player/source/B2B match, zero player orderbooks were requested, and no simulation or outcome test ran. The prior-game schedule is a proxy, not proof of player fatigue; the source was not an official injury confirmation. Listing matches do not establish executable price or capacity. The target Dec 1 slate had been exposed in prior research; it was outcome-forward, not blind research. The scorer's planned 200-contract / 30-game gate could not be approached on this slate.
+
+The compressed [receipt](receipt.json.gz) retains the three public responses and eligible source rows; [summary](summary.json) records filters, timestamps, source age information and coverage. Local checks verified the receipt and all three response hashes, no selected contracts, and zero Houston source rows. This verifies neither schedule completeness nor future execution. No target settlement was requested. The 2025–26 scoring aggregates were loaded as discovery inputs only; no historical results were used as the main test. A potentially relevant implementation detail is that R138's book helper can enforce stricter size than the preregistered one-contract minimum, but it was never called on a candidate here; any future cohort must reconcile and freeze this before capture.
+
+## Scoreboard and parlay readiness
+
+| Sport / market | New priced / settled | Model vs ask log loss, Brier, calibration | Hypothetical ROI at ask + fee / +1¢ |
+|---|---:|---|---|
+| NBA points, B2B | 0 / 0 | Unknown | Unknown / unknown |
+| Other NBA props / game lines | Not assessed | Unknown | Unknown |
+| Other sports / markets | Not assessed | Unknown | Unknown |
+
+Newly settled model 75–<85% / 85–<95% legs: **0 / 0**. Round-built 750x+ paper constructs / actual maker prices / proven positive EV / settled / hits: **0 / 0 / 0 / 0 / 0**; calendar-day totals, calibrated joint probability and payout-implied chance at actual fill are unknown. Gross break-even at 750x / 1000x is **0.133333% / 0.100000%**, before fees. Historical selected Nov 13–15 mixed-sport reference, n=473: model/ask log loss **0.375 / 0.313**; hit/model/ask **89.6% / 79.8% / 90.6%**; this is not independent validation of this test.
+
+Original OPEN claim: projected minutes coverage can be systematically poorest precisely where a compressed-schedule adjustment is most valuable; falsify with preregistered complete, timestamped daily coverage by team and B2B status, compared in either direction. One missing team on one slate is not evidence for the claim.
+
+Paper only; no orders, bets, RFQs, tickets or push. Protected services, frozen lists, prior preregistrations, real-bet files and sealed holdouts were not modified or opened. The 713 prior main-loop reports were read programmatically as a full byte stream (aggregate SHA-256 `502ff4e89d5d6553b5500e71b87d80eadf45b91f993b0a6a152b407840c72a5d`); that is a completeness fingerprint, not a claim of an individual substantive audit of all 713.

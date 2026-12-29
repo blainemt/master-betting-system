@@ -1,0 +1,1 @@
+WAITING: next scoreable identity-verified priced game in the December 1 freeze, with the next poll no earlier than 10:06:46 PM Pacific. CURRENT 6 waits for new settled grades after the captured snapshot.

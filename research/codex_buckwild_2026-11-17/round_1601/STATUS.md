@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant forward test with at least 150 eligible binary-settled observations; noon gate-only checks returned zero for every test, subject to capture and cache coverage.

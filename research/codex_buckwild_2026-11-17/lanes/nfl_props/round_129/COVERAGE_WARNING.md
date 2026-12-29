@@ -1,0 +1,3 @@
+# Immediate P4/P5 coverage warning
+
+Metadata audit: all 13 games in the archived Nov 26/29 schedule have named pregame files in both streams, with no observed pregame file mtime at or after kickoff. Every game's six-hour window contains empty 30-minute bins: Thanksgiving 4, 6 or 7 of 12; Sunday 3 or 4 of 12. No conclusion about individual prices, sizes, continuous coverage, valid execution or outages follows from filenames/mtime, and the archived schedule may be incomplete or revised. The two streams overlap. Preserve original preregs and at least the Dec 22 08:00 PT embargo; no protected payload or outcome was opened. See `coverage_all.json` and `coverage.py`.

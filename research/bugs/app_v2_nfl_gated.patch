@@ -1,0 +1,14 @@
+--- a/app.py	2026-11-30 22:58:40.795314270 -0800
++++ b/app.py	2026-12-09 00:44:02.452034192 -0800
+@@ -919,7 +919,10 @@
+         for off in days:
+             day = (datetime.now(PT).date() + timedelta(days=off)).isoformat()
+             try:
+-                p = subprocess.run([sys.executable, script, "--date", day], cwd=base, capture_output=True, text=True, timeout=1200)
++                cmd = [sys.executable, script, "--date", day]
++                if d == "nfl":  # Bugs Dec 9: freshness gate (stale snaps were filled with 0); rc 3 = abort, nothing served
++                    cmd = [sys.executable, os.path.join(base, "scripts", "nfl_predict_gated.py"), "--date", day, "--no-refresh"]
++                p = subprocess.run(cmd, cwd=base, capture_output=True, text=True, timeout=1200)
+                 res[f"{d}:{day}"] = "ok" if p.returncode == 0 else f"rc{p.returncode} {(p.stderr or p.stdout).strip().splitlines()[-1][:120] if (p.stderr or p.stdout).strip() else ''}"
+             except Exception as ex: res[f"{d}:{day}"] = f"err {ex}"[:140]
+     slog("v2-predict", res); SCHED["last_v2"] = datetime.now(timezone.utc).isoformat()

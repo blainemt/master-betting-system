@@ -1,0 +1,2 @@
+### R27882 — soccer halftime comeback, exposed historical research
+432 trailing teams: team-shrinkage log loss 0.617517 and Brier 0.213028, mean p 29.34% and hit rate 31.02%; pooled league baseline 0.621144 / 0.214752, both Holm p=0.7235. Candidate 70–90% band empty. Matched market log loss, ROI at ask, fill-adjusted ticket EV and 750x+ tickets or hits: unavailable / none in this round. No promotion. See [report](REPORT.md).

@@ -1,0 +1,22 @@
+# Round 159 — holdout check and live-clock timing sensitivity
+
+The strongest counterargument is that **no new real Kalshi price comparison was available**. The clock sensitivity uses an already-studied sample of reconstructed historical events, with no synchronized ask or proof of what was received live. Its small measured effect does not show that the clock rule beats the market or that the original event order is correct.
+
+**Verdict: WAITING for further qualifying November 29 holdout settlements. No model or policy promoted. Confidence: high in the verified counts and arithmetic; unknown for a live-market edge.**
+
+At 3:49 p.m. Pacific on November 30, the unchanged [holdout protocol](../holdout_2026-11-29/PREREG.md) yielded **0 new held-out OOS real-Kalshi paper-side comparisons**, **0 new exposed real-Kalshi comparisons**, and **0 new timed live-ask comparisons**. Of 5,374 included candidate sides in the returned final-game schedules, 5,262 had already been scored. The remaining 112 sides, from 62 distinct tickers, had finalized scalar results, so the frozen binary rule excludes them. An independent second request checked all 62 tickers and found no change in status, result or settlement time. The rule, production configuration and four forecast seals matched the freeze. The check covers the saved candidates and returned schedules; it is not a guaranteed complete market census, and a recorded ask is not a fill. CURRENT 4 remains OPEN. See [candidate partition](absence_verification.json), [results](results.json), [independent recheck](verification.json), [schedules](schedule_check.json) and [freeze verification](freeze_verification.json).
+
+The corrected [printed Model % reliability report](../reliability_2026-11-29/REPORT.md) was already complete and was not repeated. The frozen [live-clock paper test](../live_clock_2026-11-29/PREREG.md) was previously scored in [round 125](../round_125/REPORT.md) on 484,280 unpriced historical snapshots across 1,232 games; [round 158](../round_158/REPORT.md) corrected structured shot values in a selected 40-game sample. Both are exposed historical calibration exercises, not held-out OOS or real-Kalshi comparisons.
+
+For the 40-game corrected sample, I tested a fixed event-order sensitivity at the Q4 snapshot: the original prefix stops after the first event at or below six minutes; the alternative includes the immediately following events at the same period and game clock. The player sample, shot corrections, pregame means, thresholds, outcomes and formulas stay fixed. Eleven games had at least one subsequent event at that clock. Of **4,143 Q4 player-market snapshots**, **8 changed** across **4 games**: 2 points, 2 rebounds and 4 points-rebounds-assists; none newly reached its threshold. These overlapping rows share games and outcomes. There were **0 synchronized asks** in this comparison.
+
+| Clock-aware minus clock-ignoring loss | Original prefix | All same-clock events included | Change [95% game-clustered interval] |
+|---|---:|---:|---:|
+| Brier | -0.074920 | -0.075025 | -0.000105 [-0.000309, 0.000000] |
+| Clipped log loss | -0.200137 | -0.200501 | -0.000364 [-0.001108, +0.000018] |
+
+Intervals use 2,000 game-resampled draws with seed 159. These numbers only measure sensitivity to this particular endpoint on the selected sample. Neither endpoint is authenticated as the state at an actual live quote, and final-box reconciliation does not prove live ordering or availability. The [analysis](tie_sensitivity.py), [row-level results](tie_rows.csv.gz), [summary](tie_results.json), and [independent verification](tie_verification.json) preserve the calculation. The verifier reconstructed the alternative cumulative prefix for every row and independently checked probabilities, losses and bootstrap intervals.
+
+Next, continue the frozen holdout check without recounting prior sides. A meaningful live-market test needs contemporaneous player-state receipts and synchronized native asks, with event ordering resolved before scoring. No November 29 live-ticket settlements were opened to fit or choose the rule. No production change, certification, bet, order, RFQ, spending, Firecrawl use or live database write was made.
+
+VERDICT_SUMMARY: WAITING with 0 exposed real-Kalshi comparisons, 0 new held-out OOS real-Kalshi paper-side comparisons, 0 new timed live-ask comparisons, 8 changed unpriced historical snapshots among 4143 across 40 games, and 0 models or policies promoted; confidence: high

@@ -1,0 +1,1 @@
+WAITING: next scoreable newly eligible Dec 2 frozen CBB final after the shared polling gate (no earlier than 8:04:39 PM PT, or 30 minutes after any later poll); no distinct settled forward coaching/fatigue/streak holdout established.

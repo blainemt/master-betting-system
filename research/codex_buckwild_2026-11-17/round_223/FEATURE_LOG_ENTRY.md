@@ -1,0 +1,3 @@
+## R223 — prospective CBB half/full multi-slate collection
+
+Prereg `e541d6d1`; collector committed `93b16b32`. Two-sided fixed dependence scenarios across Nov 26–Dec 9, 2026; no outcome access before noon PT Dec 11 and all terminal/native-rule gates. Excluded Nov 25 pilot: 10 pairs / 10 games, no outcomes or inference. Worker started in `codex_r223_cbb_forward` tmux session, but there is no automatic restart and a persistent lease prevents a simple restart if it fails; missed days cannot be backfilled. There is no realized effect, confidence interval, priced combo, promotion or edge. Report: `round_223/REPORT.md`.

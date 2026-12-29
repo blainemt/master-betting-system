@@ -1,0 +1,64 @@
+# Round 527 report — NHL team prior-7-day cumulative travel load (`travel7`) full-season walk-forward test
+
+**Date:** 2026-12-25 PT
+**Work item:** Priority queue (a) — full-season multi-season walk-forward factor test (Dec 16 standing order primary; 2026-12-22 PT HARD RULE allowed "fresh full-season walk-forward or genuinely new factor"): a new prior-timed situational construct, **team prior-7-day cumulative travel load** (`travel7` = sum of `travel_km` over the team's strictly prior team-games within the 7 calendar days before the target game; per +1,000 km above 2,000 km), on NHL skater points and SOG props (bookmaker-close proxy).
+**Status:** PARTIAL — 3 new full-season walk-forward contrasts registered, **0 promotions**.
+
+## Strongest counterargument to this result (lead)
+
+This is a clean **null on the priced panel**, and the sign is right but the size is negligible. On 9,925 bookmaker-close prop-contract test rows (276 games), adding `travel7` to a calibrated market-logit baseline (with a stat control) changed pooled Brier by **+0.0000445** [95% CI **−0.0000167, +0.0001024**], raw p 0.145, **Holm p 0.434** (raw bookmaker Brier 0.238710, baseline 0.238549, challenger 0.238594 — slightly **worse**, and Δ log loss **+0.0000959**, also worse). The residual β(`tw1`) was negative in all three folds (**−0.00782 / −0.00149 / −0.00676** per +1,000 km), matching the pre-registered direction, but every fold CI is tiny, and the descriptive points-only contract breakdown is actually **worse**: ΔBrier **+0.0001015** [+0.0000154, +0.0001888], p 0.021 (SOG-only descriptive −0.0000168 [−0.0000956, +0.0000603]). On 96,346 box skater-game test rows (2,722 games) the coefficients are also negative in all three folds for both points and SOG as pre-registered, but the log-likelihood gains are essentially zero: box points **−0.0000047** per row [−0.0000599, +0.0000466], Holm p 1.000 (IRR 0.9947/0.9958/0.9964); box SOG **+0.0000082** [−0.0000340, +0.0000483], Holm p 1.000 (IRR 0.9970/0.9976/0.9977). Mechanistically, rest and single-game travel are public, already sit in the production/model feature lists, and are priced into team and prop closing markets; team travel is a shared team-level trait, so a one-skater effect is tiny. The panel uses vig-free **bookmaker closing consensus**, not Kalshi asks, and 0 real-Kalshi comparisons were scored. This is the fourteenth full-season factor test in rounds 511–527 with no market edge on this panel.
+
+## What was tried
+
+Queue assignment in [PREREG.md](PREREG.md): no OPEN `## CURRENT` item is scoreable with new data (CURRENT 9 waits on the unioned ledger; CURRENT 10 waits on a live-clock capture; CURRENT 4/5/6/8/13/14/15/19 and P1–P6 are DONE, BLOCKED or time-gated; P1 is locked BLOCKED and was not picked; round 450 CBB capture stays sealed). The December reliability refresh already exists; the frozen live-clock paper test stays WAITING; the November 29 holdout adds **0 qualifying held-out OOS**.
+
+The first half of priority queue (a), prospective post-Dec-18 real-ask shadow validation of `engine/shadow_fixes.py`, is **not scoreable this round**: a read-only scan of `research/forward_tracker/results.jsonl` at 2026-12-25 ~17:16 PT (file mtime 2026-12-25 10:12 PT) finds **30,802 rows / 30,437 unique settled tickers**, max settled ticker date **2026-12-25**; the only settled ticker sides with a ticker date after 2026-12-23 are **3 Dec 25 PT ticker-sides from one game** (`KXNBAAST-26DEC25SASNYK-SASDHARPER2-2`, `KXNBAAST-26DEC25SASNYK-SASDHARPER2-4`, `KXNBAREB-26DEC25SASNYK-NYKJHART3-4`, all `result=yes`, SAS@NYK early alt rungs). Dec 24 PT had no NBA/NHL/NCAAB slate; round 521 already scored the Dec 23 PT slice (2,116 exposed dedup pre-tip legs, 24 games); rescoring Dec 19–23 would violate the 2026-12-22 HARD RULE (0 newly settled dates, ~100% leg overlap).
+
+Chosen work is the Dec 16 standing-order primary: **full-season multi-season walk-forward factor test** of **team prior-7-day cumulative travel load**:
+- Strictly PRIOR construction from `research/freebuff_runs/fs_nhl_dataset.parquet` (box skater-games, 161,297 rows, 4,481 games, 2023-10-10..2026-12-15). Team-game rows (`gid, team, start_dt, travel_km`) sorted by `start_dt` per team; for game *i*, window = team-games *j* with `start_dt[i] − 7 days ≤ start_dt[j] < start_dt[i]` (strictly before). `travel7_i = Σ travel_km_j`; eligible iff **≥1** prior team-game in the window and **no missing** `travel_km` among those prior games. The target game's own `travel_km` is not included. Model variable `tw1 = (travel7 − 2000)/1000` = per **+1,000 km** prior-7-day travel. Contracts rows merge from box on `(gid, pid)`; box rows on `(gid, team)`.
+- Pre-registered direction: **negative** residual coefficient on points over-probability (high prior-travel teams have lower actual over-rate than the calibrated closing-market baseline implies; low prior-travel teams higher). Box expected points also decrease with `travel7`; SOG is a second directional look (negative).
+- Novelty: the rolling 7-day cumulative travel construct is new — absent from production NHL code (`models/v2/nhl/core.py` has only rest/b2b; `v3_features.py` has single-game `travel_km`), absent from `fs_nhl_eval.py` FEATURES and `fs_gbdt_nhl.py` FEATS (single-game travel/rest/b2b/three_in_four/trip_idx only, no travel accumulation), not tested in rounds 511–526. Prior exposure disclosed: an Oct 21 2026 `NEGATIVE_RESULTS.md` entry checked single-game `travel_distance` on pseudo-lines (incremental p=0.0075 unconfirmed / residual rejected p=0.227; different feature, sample not reused), the Dec 9 CBB game-line schedule-fatigue study (rest/games-in-last-4-7 on CBB totals/margins, no travel distance), and exposed `klegs_rest_b2b_nov6_27` looks on Nov real Kalshi legs; none isolates prior-7-day cumulative travel on skater props. Fresh sample id `nhl_team_travel7_skater_fs_wf_2023_2026` (0 existing looks in `LOOK_LEDGER.jsonl`; 3 registered). Folds: train 2023-24 → test 2024-25; train 2023-24..2024-25 → test 2025-26; train 2023-24..2025-26 → test 2026-27. 2,000-draw game-cluster percentile bootstrap (seed 20261231); normal p from bootstrap SE; Holm across 3 looks.
+
+## Results (all verified by `verify_round527.py`, 56/56 checks PASS)
+
+### 1. Contracts — points (primary; NOT real Kalshi)
+
+Pooled test **9,925 rows / 276 games** (usable 13,517 rows / 375 games / 291 dates; 2024-25 2,848/92; 2025-26 2,930/88; 2026-27 4,147/96, 14 dates):
+
+- Raw bookmaker `market_p` Brier **0.2387099**; calibrated market-only baseline **0.2385492**; challenger + `travel7` **0.2385937**.
+- **ΔBrier (challenger − baseline) = +0.0000445**, 95% CI **[−0.0000167, +0.0001024]**, bootstrap SE 0.0000305, normal p **0.1447**, **Holm p 0.4342** (slightly worse; CI crosses 0; Δ log loss **+0.0000959**, also worse).
+- Per-fold ΔBrier: 2024-25 **+0.0000197** [−0.0001427, +0.0001673] (β **−0.00782**); 2025-26 **−0.0000068** [−0.0000325, +0.0000194] (β **−0.00149**); 2026-27 **+0.0000977** [+0.0000115, +0.0001844] (β **−0.00676**).
+- Residual β per +1,000 km prior-7-day travel: **−0.00782 / −0.00149 / −0.00676** — negative in all 3 folds, same sign as pre-registered, but negligible and not supported by the proper score (ΔBrier/ΔLL worse).
+- Descriptive by stat (not in the registered Holm family): points **+0.0001015** [+0.0000154, +0.0001888], p 0.021 (n=5,145; worse); SOG **−0.0000168** [−0.0000956, +0.0000603], p 0.666 (n=4,780).
+- Verdict: **no market edge** vs the closing bookmaker market; challenger slightly worse than the calibrated baseline, not distinguishable from noise.
+
+### 2. Box points (secondary; outcomes, no price)
+
+Player points (`y_points`), test **96,346 rows / 2,722 games** (usable 140,207 rows / 3,972 games; 2024-25 45,335/1,279; 2025-26 45,683/1,286; 2026-27 5,328/157):
+
+- Pooled mean per-row Poisson log-likelihood gain = **−0.0000047**, 95% CI **[−0.0000599, +0.0000466]**, bootstrap SE 0.0000266, normal p **0.8595**, **Holm p 1.000** (null).
+- Coefficients β(`tw1`), IRR: 2024-25 **−0.00527** (0.99475); 2025-26 **−0.00421** (0.99580); 2026-27 **−0.00359** (0.99641) — negative in all 3 folds, same sign as pre-registered, but ~−0.4% to −0.5% expected points per +1,000 km; fold ΔLL/row: 2024-25 **+0.0000025** [−0.0000837, +0.0000937]; 2025-26 **+0.0000015** [−0.0000691, +0.0000702]; 2026-27 **−0.0001188** [−0.0003165, +0.0000647].
+
+### 3. Box SOG (second directional look; outcomes, no price)
+
+Shots on goal (`y_sog`), same test **96,346 rows / 2,722 games**:
+
+- Pooled mean per-row Poisson log-likelihood gain = **+0.0000082**, 95% CI **[−0.0000340, +0.0000483]**, bootstrap SE 0.0000206, normal p **0.6923**, **Holm p 1.000** (null).
+- Coefficients β(`tw1`), IRR: **−0.00303** (0.99697); **−0.00242** (0.99758); **−0.00228** (0.99772) — negative in all 3 folds, same sign as pre-registered, but tiny; every fold CI crosses 0.
+
+## What this means
+
+- Adding the prior-timed team prior-7-day cumulative travel-load factor to a calibrated closing-market-logit baseline does **not** improve Brier on NHL points contracts (pooled ΔBrier +0.0000445, Holm p 0.434; slightly worse log loss; descriptive points-only contracts worse with CI above 0).
+- The factor carries the pre-registered negative sign in every fold (tired teams slightly lower scoring/shooting) but the magnitude is negligible in both the box model (IRR ≈ 0.994–0.996 per +1,000 km) and the market residual. That sign consistency is **not** a price edge: the closing bookmaker market already prices rest/travel.
+- Counts: **0 newly scored real-Kalshi comparisons; 0 exposed real-Kalshi legs; 0 qualifying November 29 held-out OOS; 0 new clock snapshots in 0 games; 0 timed live-ask comparisons; 0 unpriced prospective clock scores; 0 promotions.** Historical full-season walk-forward rows scored: 9,925 contract test rows (276 games; points primary), 96,346 box points test rows (2,722 games), 96,346 box SOG test rows (2,722 games) across 3 chronological folds (2024-25, 2025-26, 2026-27). No overlap with the Dec 2–17 chalk_capture or Dec 19–23 forward-tracker real-Kalshi cohorts.
+- **Nothing was promoted; production, blends, floors and models are unchanged.**
+
+## What to do next
+
+1. Do **not** rerun this factor on this panel; it is closed as a null against closing consensus. Do not promote the box sign consistency. Any revisiting should test a fixed travel-adjusted expected-points term against **real Kalshi asks** on fresh independently captured seasons, not another closing-consensus column.
+2. Wait for fresh **settled post-Dec-23 real-Kalshi prop dates** (Dec 25–28 PT; `results.jsonl` still has only 3 settled Dec 25 ticker-sides from one SAS@NYK game, mtime 10:12 PT). Once at least one full new PT date settles, run the round 510 frozen zero-refit `engine/shadow_fixes.py` increment on that new slice.
+3. The round 511–527 NHL factor series (14 factors, all team-traits or prior player finishing luck) and the round 525 NFL cross-market factor are all null against bookmaker closing consensus. Prefer **real-Kalshi asks** for any next factor test; new player-level factors such as teammate opportunity need independently timed confirmed-lineup data.
+
+Files: [PREREG.md](PREREG.md), [score_round527.py](score_round527.py), [result.json](result.json), [verify_round527.py](verify_round527.py), [verification.json](verification.json), [score.out](score.out), [verify.out](verify.out). Look ledger rows registered under `nhl_team_travel7_skater_fs_wf_2023_2026` (3 looks, round 527; sample closed).
+
+VERDICT_SUMMARY: PARTIAL with 3 new full-season walk-forward NHL team prior-7-day cumulative travel-load (`travel7`, sum of `travel_km` over the team's strictly prior team-games within 7 days, per +1,000 km above 2,000 km) contrasts registered and 0 promotions; on 9,925 bookmaker-close prop-contract test rows (276 games) adding `travel7` to a calibrated market-logit baseline with a stat control changed pooled Brier by +0.0000445 [95% CI −0.0000167, +0.0001024], Holm p 0.434 (raw bookmaker Brier 0.238710, baseline 0.238549, challenger 0.238594; residual β per +1,000 km negative in all 3 folds −0.00782/−0.00149/−0.00676, same sign as pre-registered but negligible; descriptive points-only ΔBrier +0.0001015 [+0.0000154, +0.0001888], SOG-only −0.0000168 [−0.0000956, +0.0000603]), while on 96,346 box skater-game test rows (2,722 games) it was null for points (mean log-likelihood gain −0.0000047 [−0.0000599, +0.0000466], Holm p 1.000; β −0.00527/−0.00421/−0.00359, IRR 0.9947/0.9958/0.9964) and null for SOG (+0.0000082 [−0.0000340, +0.0000483], Holm p 1.000; β −0.00303/−0.00242/−0.00228, IRR 0.9970/0.9976/0.9977); 0 newly scored real-Kalshi comparisons, 0 exposed real-Kalshi legs, 0 qualifying November 29 held-out OOS comparisons, 0 new clock snapshots in 0 games, 0 timed live-ask comparisons, 0 unpriced prospective clock scores, and 0 models or policies promoted; confidence: high

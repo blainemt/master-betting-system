@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2, 2026 10:00 AM PT, when NBA sims R137, R138 and R140 may be graded separately only after their original identity, normal-finality and complete-settlement gates are met; three unscored frozen cohorts prohibit a new preregistration.

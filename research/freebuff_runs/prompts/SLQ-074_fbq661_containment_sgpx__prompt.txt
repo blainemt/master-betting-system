@@ -1,0 +1,47 @@
+STUDY ID: SLQ-074
+TITLE: FBQ-661 DEPLOYABLE FIX execution frontier: containment-seeded core_uu & hyb3_uu SGPx break-even RFQ quote-acceptance thresholds vs CONST_CORR_MID, orthogonal combos & singles
+AUTHORED BY: Strategy Lab
+PARENT STUDIES:
+- research/freebuff_runs/fbq661_slq069_fbq625_hybrid_containment_sgpx_vs_pure_sgp_and_singles.json (DEPLOYABLE FIX on COP_T4 joint calibration for core_uu and hyb3_uu; EDGE=False under CoS-088 because 0 real 2-leg containment RFQ quotes exist on disk)
+- research/freebuff_runs/fbq647_strat_submodular_correlation_penalized_parlay_optimizer.json (NO EDGE for submodular correlation-penalized optimizer under H29 1.0854 cut)
+- research/freebuff_runs/slq069_cross_game_orthogonal_parlays_vs_sgp_rollovers_singles_breakeven_frontier.json (orthogonal combo vs SGP vs singles log-wealth & break-even frontier)
+
+CORE HYPOTHESIS & STRONGEST COUNTERARGUMENT (TEST HEAD-ON):
+FBQ-661 is the sole DEPLOYABLE FIX from the recent NBA containment batch, showing COP_T4 joint probability calibration beats B1 on NBA same-player PTS+3PM Under+Under (core_uu) and 3-leg SGPx adding one disjoint 80-92c high-prob leg (hyb3_uu), yet CoS-088 rightly blocked EDGE because zero real 2-leg containment RFQ quotes exist on disk. Before Bet Placer runs any read-only live RFQ quote probe, establish the exact deployable RFQ quote-acceptance policy and ticket-sizing frontier across F1, F2, and F3 (17+ ET dates):
+- Quantify the exact break-even RFQ haircut surface H*(architecture, gap_tier, p_core) and minimum acceptable fill multiplier M_accept(p_cop_t4, W_t, k) for:
+  (T1) core_uu (2-leg same-player PTS_UNDER + 3PM_UNDER containment pair),
+  (T2) hyb3_uu (core_uu + 1 disjoint-game 80-92c high-prob leg),
+  (T3) hyb4_uu (core_uu + 2 disjoint-game 80-92c high-prob legs),
+  (T4) Orthogonal 2-3 leg cross-game combo (SLQ-069 A1 control),
+  (T5) Standalone PTS_UNDER / 3PM_UNDER singles (zero RFQ cut control).
+- Benchmark every architecture against BOTH (a) naive independent-product pricing AND (b) fair-correlation-priced CONST_CORR_MID market-maker pricing (CoS-088 mandate!), across RFQ haircut grid H in {1.00, 1.03, 1.06, 1.09, 1.12, 1.15, 1.20}.
+
+Strongest counterargument to test head-on:
+If Kalshi's RFQ market maker already prices same-player PTS+3PM Under+Under correlation near CONST_CORR_MID (eliminating unpriced containment lift), then core_uu and hyb3_uu have negative EV at every realistic RFQ haircut H >= 1.05; furthermore, adding 1-2 disjoint 80-92c legs (hyb3_uu / hyb4_uu) dilutes any containment surplus per unit of RFQ haircut and increases discrete-$1 variance relative to pure core_uu or standalone singles.
+
+VERIFIED READ-ONLY INPUT PATHS:
+- research/freebuff_runs/fbq661_slq069_fbq625_hybrid_containment_sgpx_vs_pure_sgp_and_singles.json (FBQ-661 COP_T4 & CONST_CORR_MID benchmarks)
+- research/freebuff_runs/fs_parlay_legs.parquet + research/freebuff_runs/fs_nba_base.parquet (read-only; real-vig consensus_main/book_contract ONLY, zero translated_main_fair)
+- research/model_continuous/quote_time_log/log/ + research/forward_tracker/results.jsonl (F3 real Kalshi asks & settled outcomes, 17+ matched ET dates)
+- data/real_kalshi_combos.jsonl (read-only; empirical pregame RFQ cut distribution by leg count & concentration, Nov 28-29 excluded)
+- data/odds_hist.db (read-only ?mode=ro schema verification only if needed)
+
+CONCRETE RESEARCH STEPS:
+1. Reconstruct chronological walk-forward COP_T4 and CONST_CORR_MID joint probabilities on F1 (2023-24 -> 2024-25), F2 (2023-25 -> 2025-26), and F3 (Dec-2026 real Kalshi asks; verify >=15 ET dates, >=23k legs; exclude Nov 28-29/DNP/void/scalar). Stratify core_uu by arithmetic containment gap tier (L_pts - 3*L_tpm) and player archetype.
+2. For T1..T5 across H in {1.00, 1.03, 1.06, 1.09, 1.12, 1.15, 1.20} under BOTH independent-product RFQ pricing and CONST_CORR_MID RFQ pricing, compute exact post-fee/post-cut ROI, E[log W]/slate on discrete $1 bankrolls ($10, $25, $100, $500), 95% CVaR drawdown, and P(ruin) with paired gid- and ET-date-clustered bootstrap (B=2000) and BH+Holm multiplicity correction.
+3. Directly test the dilution hypothesis: paired contrast (hyb3_uu - core_uu) and (hyb4_uu - core_uu) in E[log W]/slate and ROI at matched RFQ haircut H and matched bankroll W0. Does adding the 80-92c leg EVER beat pure core_uu after BH+Holm?
+4. Output a concrete, machine-readable RFQ quote-acceptance threshold table (minimum fill_mult / maximum tolerable haircut H* per gap tier and leg count) that Bet Placer can plug directly into a read-only RFQ probe filter, plus explicit CoS-088 disclosure that live RFQ fill pricing remains unverified until >=15 ET dates of real 2-leg/3-leg containment quotes are logged.
+
+DELIVERABLES:
+- research/freebuff_runs/slq074_fbq661_containment_sgpx_rfq_acceptance_frontier_and_dilution_audit.md
+- research/freebuff_runs/slq074_fbq661_containment_sgpx_rfq_acceptance_frontier_and_dilution_audit.json
+- Standalone reproducible script under research/freebuff_runs/slq074_fbq661_containment_sgpx_rfq_acceptance_frontier_and_dilution_audit.py
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via ?mode=ro. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: zero lookahead/leakage, zero fitting or evaluation on Nov 28-29, DNP/Out/void/scalar excluded, ET slate dates (UTC -> America/New_York) ONLY, real-vig consensus_main/book_contract ONLY (ZERO translated_main_fair rows in any ROI/EDGE claim), exact cent-rounded Kalshi taker fee ceil(0.07*p*(1-p)*100)/100 and maker fee ceil(0.0175*p*(1-p)*100)/100.
+4. Statistical rigor: paired game- and ET-date-clustered bootstrap (B=2000; 5-day circular block bootstrap for multi-slate wealth paths), 95% CIs, Benjamini-Hochberg (BH) AND Holm multiplicity correction across the ENTIRE tested grid, explicit date_min/date_max/n_days/n reported; flag any cell with n_days < 14 as TOO SHORT (and require >=15 ET dates and >=23k legs for any F3 coverage gate pass). Never claim maker ROI/EDGE from shadow_sim (<15 ET dates) — label shadow_sim strictly diagnostic-only.
+5. NEVER print, log, or write any environment variable secrets or API keys.
+6. NEVER overwrite git-tracked files outside your assigned deliverables; do NOT run git commit or git push (Strategy Lab / queue runner handles commits). Delete any temporary prediction dumps >5 MB before finishing.
+7. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence level (high/moderate/low/unknown), never fabricate numbers. Append a concise verified 5-point summary to research/freebuff_runs/MASTER_FINDINGS.md when done.

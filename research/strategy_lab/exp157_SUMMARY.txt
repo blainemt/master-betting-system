@@ -1,0 +1,11 @@
+Exp 157 - Side-correct floor-tier scorer of record (v2) for the Dec 3 70/75/80/85 test (Dec 3 2026 ~12:40 AM PT). PAPER / offline.
+Scorer of record: exp157_floor_tier_score_v2.py. Spec addendum: exp157_floor_tier_spec_addendum.md. SHA-256 in exp157_floor_tier_SHA256.txt.
+  spec  b4317c7cf3c268005e971c1e97960010359b8b7406e6bc619c1a1ee1acbaeaec
+  scorer 6d06adcd837d3df5d5a6885fb95bd7eaf2b199d1370482fd161ee185b275a739
+Exp 151 script, spec, and SHA sidecar were not edited. Placer was not edited.
+Ask rule: side_ask if present; else NO = 1 - bid_at_place (place-time) or ask; YES = ask_at_place / live_ask / ask. Joins ticket_meta.jsonl on order_id or ticker/mve when the receipt is missing model_floor / target_multiple / slate_date / paper / floor_rule.
+IDEA-208 scorer left frozen (exp154_idea208_scorer.py): it does not read receipt leg asks (ticket-level posted_mult / filled_pct_of_posted and the Exp 147 book only).
+V-147a: exp157_v147a_tagger.py; exp154_exp151_addendum.py now uses v2.ask_of.
+Dry receipt: NOT FOUND. v2 count on the default Dec 3+ window: n_scoreable=0, n_in_window=0, construction_floor_available=false. Search: 0 jsonl rows with side_ask or model_floor; 0 Dec 3 fills; 38 placed_*.json, none with side_ask; no *dry_receipt*.json; ticket_meta.jsonl does not exist. Bet Placer writer landed in f25cadb8d (12:30:38 AM PT) with no receipt file. Blindspots test 2 cannot be scored until Bet Placer writes a paper Dec 3 ticket (model_floor, target_multiple, >=1 NO leg, side_ask on each leg) to a path the scorer reads.
+Sanity only (not the dry test): on 131 Dec 2 NO legs (no side_ask, so v2 uses 1-bid_at_place), mean |v2 - live_ask| = 0.00107, 127/131 within 1c; 4 legs 2-3c off (market moved between build and placement). vs 1-bid: 0.
+Cycle note: EXPERIMENT_CYCLE_NOTE.md — hook should call exp157_floor_tier_score_v2.py. m unchanged (219).

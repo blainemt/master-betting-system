@@ -1,0 +1,42 @@
+# FBQ-218 — Adverse-Selection Toxicity Predictor for Passive Limit Quotes Using Sharp-vs-Soft Divergence & Dispersion
+
+## Pillar & Lineage
+- **Pillar:** `environments_regimes`
+- **Domain:** `passive_quote_toxicity_markout_filter`
+- **Parent Studies:** FBQ-186, FBQ-197, GH-013
+- **Parent Diagnosis (Why we are branching here):** FBQ-186 discovered that passive early-to-late fills in `odds_hist.db` suffer severe -1.96c to -2.19c adverse selection markout, turning a +0.44% maker edge into NO EDGE. Passive quoting only works if toxic fills (informed line moves against our resting bid) can be predicted and pulled.
+
+## Concrete Testable Hypothesis
+A walk-forward toxicity classifier predicting `close_prob - open_prob < -0.02` from pre-fill cross-book dispersion, sharp-vs-soft book divergence (`sharp_legs.parquet`), tip-time proximity, and game total/spread volatility cuts realized passive markout by >50% OOS.
+
+## Verified Read-Only Data Sources & Fixed Split
+- **Sources:** `data/odds_hist.db` (`?mode=ro`), `research/freebuff_runs/sharp_legs.parquet`, `research/freebuff_runs/fs_nba_base.parquet`.
+- **Fixed Chronological Walk-Forward Folds:**
+  - **F1:** train 2023-24 -> test 2024-25
+  - **F2:** train 2023-24..2024-25 -> test 2025-26
+  - **F3 (secondary where real-ask data exists):** 2026-27 forward real-ask panel
+  - Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+
+## Concrete Research Plan
+1. Build a multi-season F1/F2 panel of passive limit fill opportunities from `data/odds_hist.db` (`?mode=ro`) with exact opening quote, intermediate snapshots, closing no-vig prob, and realized markout.
+2. Train leak-free walk-forward toxicity classifiers (Logistic, LightGBM, CatBoost) using strictly pre-quote features: cross-book std/IQR, Pinnacle/Circa vs retail divergence (`sharp_legs.parquet`), hours-to-tip, line level, and market type.
+3. Evaluate OOS markout reduction, AUC/Brier for toxic-fill detection, and net post-fee maker ROI when canceling top-10%/20%/30%/50% highest-toxicity quotes across F1 and F2.
+
+## Output Artifacts
+- Python script: `research/freebuff_runs/fbq218_passive_quote_toxicity_filter.py`
+- Markdown report: `research/freebuff_runs/fbq218_passive_quote_toxicity_filter.md`
+- JSON metrics: `research/freebuff_runs/fbq218_passive_quote_toxicity_filter.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass / Fail Gate
+`DEPLOYABLE FIX` if the toxicity filter reduces adverse markout (CI < 0) and improves post-fee maker ROI across BOTH F1 and F2 (BH q<=0.05); `EDGE` if filtered maker ROI turns strictly positive in both folds.
+
+## Hard Limits (Non-Negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- Strict chronological / season-by-season walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus forward 2026-27 secondary check where real-ask data exists. Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+- Report game- and date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker `ceil(0.0175*p*(1-p)*100)/100`), and Benjamini-Hochberg + Holm multiplicity correction across ALL tested hypotheses/cells.
+- Run `frozen_evaluator.py` and `blind_recompute.py` where applicable; delete any huge intermediate raw prediction CSV dumps after evaluation so disk stays clean.
+- NEVER print, log, or write any secrets or API keys.
+- Append a concise 5-line verified summary (OOS metric, 95% CI/multiplicity, Mechanism, Verdict, Artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only (`git commit --only ...`), NEVER `git push`.

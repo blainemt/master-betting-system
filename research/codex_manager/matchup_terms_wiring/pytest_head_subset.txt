@@ -1,0 +1,2727 @@
+..........F..F..FFFFFFFFFFF..........F........F.F....F.FF.....F.FF...... [ 19%]
+.F.F.F..F......F....F.FF..FF.......FFF..F...........................F... [ 39%]
+..............s....F..F............F....................F...F.F..............F.......F.....F..............F........FF.....F.F.....F......FF. [ 78%]
+...F.FF.......FFF.F.FF.F.FFF..F.F..F......F...F..sssssssFF.FF.FF.....F.. [ 98%]
+.F..F.                                                                   [100%]
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_paper_hc_tickets.py ________________
+ImportError while importing test module '/tmp/cm_head_wt_matchup/tests/test_paper_hc_tickets.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_paper_hc_tickets.py:12: in <module>
+    from research import paper_hc_tickets as paper
+E   ImportError: cannot import name 'paper_hc_tickets' from 'research' (unknown location)
+=================================== FAILURES ===================================
+_________________________________ test_parlay __________________________________
+
+    def test_parlay():
+        # Legs must sit within 15c of Model % (pregame market agreement), so use 80c/85c asks.
+        result = a.parlay([dict(hit_prob=.94, yes_ask=80, game="a"), dict(hit_prob=.96, yes_ask=85, game="b")])
+>       assert {k: result[k] for k in ('model', 'price', 'payout')} == pytest.approx(dict(model=.94*.96, price=.68, payout=1/.68))
+E       AssertionError: assert {'model': Non...payout': None} == approx({'mode...75 ± 1.5e-06})
+E         
+E         comparison failed. Mismatched elements: 3 / 3:
+E         Max absolute difference: -inf
+E         Max relative difference: -inf
+E         Index  | Obtained | Expected                    
+E         model  | None     | 0.9023999999999999 ± 9.0e-07
+E         price  | None     | 0.68 ± 6.8e-07              
+E         payout | None     | 1.4705882352941175 ± 1.5e-06
+
+tests/test_alt50.py:42: AssertionError
+_______________________ test_recorder_mapping_and_build ________________________
+
+    def test_recorder_mapping_and_build():
+        c = sqlite3.connect(':memory:'); c.row_factory = sqlite3.Row
+        c.execute('CREATE TABLE events(event_id,league,start_utc,home,away,home_abbr,away_abbr)')
+        c.execute('INSERT INTO events VALUES(?,?,?,?,?,?,?)', ('e','nba',(NOW+timedelta(hours=2)).isoformat(),'Home','Away','H','A'))
+        def snap():
+            s = sqlite3.connect(':memory:')
+            s.execute('CREATE TABLE kalshi_ladder_snapshot(event_id,ticker,series,raw_json,player,fetched_at)')
+            for ticker, series, title, player in [('prop','KXNBAPTS','Player: 25+','Player'), ('spread','KXNBASPREAD','Home wins by over 7','')]:
+                s.execute('INSERT INTO kalshi_ladder_snapshot VALUES(?,?,?,?,?,?)', ('e',ticker,series,json.dumps(dict(ticker=ticker, yes_sub_title=title, status='open',yes_ask=70)),player,NOW.isoformat()))
+            return s
+        with patch('daily_top50.candidates', return_value=[]), patch('top_lists.snap_db', side_effect=snap), patch('top_lists.model_prob', return_value=dict(prob=.9,version='test',note='test')), patch('engine.tail_runtime._load', return_value=None):
+            data = a.build(c, '2026-10-21', NOW, fetch=lambda ts: {t:dict(status='open',yes_ask=75) for t in ts})
+>       assert len(data['rows']) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests/test_alt50.py:91: AssertionError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes0] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaf5b30>
+changes = {'hit_prob': 0.88}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320eaf5c60>, page=<function render_alt50.<locals>.<lambda> at 0x7f320eaf5ee0>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes1] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaf5e50>
+changes = {'yes_ask': 91}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea16480>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea15b20>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes2] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320ea130b0>
+changes = {'yes_ask': 50}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea16840>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea15e40>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes3] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320e9edf50>
+changes = {'player': 'X', 'starter': False, 'in_lineup': True}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea16de0>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea15a80>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes4] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eab07d0>
+changes = {'player': 'X', 'starter': True, 'in_lineup': True, 'fouls': 4}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea174c0>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea16e80>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______ test_alt50_calculator_rechecks_submitted_ineligible_legs[changes5] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaee040>
+changes = {'player': 'X', 'starter': True, 'in_lineup': True, 'blowout_high': True}
+
+    @pytest.mark.parametrize('changes', [
+        dict(hit_prob=.88), dict(yes_ask=91), dict(yes_ask=50),
+        dict(player='X', starter=False, in_lineup=True),
+        dict(player='X', starter=True, in_lineup=True, fouls=4),
+        dict(player='X', starter=True, in_lineup=True, blowout_high=True),
+    ])
+    def test_alt50_calculator_rechecks_submitted_ineligible_legs(monkeypatch, changes):
+>       html = render_alt50(monkeypatch, [display_leg(**changes)], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea17a60>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea17100>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______________ test_alt50_calculator_enforces_ticket_rules[rows0] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320ea1b8c0>
+rows = [{'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}]
+
+    @pytest.mark.parametrize('rows', [
+        [display_leg(player='X', starter=True, in_lineup=True, event_id=g) for g in ('a', 'b')],
+        [display_leg() for _ in range(3)],
+        [display_leg(hit_prob=.9, event_id=str(i)) for i in range(22)],
+        [display_leg(hit_prob=.89, yes_ask=90, event_id=g) for g in ('a', 'b')],
+    ])
+    def test_alt50_calculator_enforces_ticket_rules(monkeypatch, rows):
+>       html = render_alt50(monkeypatch, rows, map(str, range(len(rows))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea165c0>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea17380>)
+qs = {'date': ['2026-10-28'], 'leg': ['0', '1']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______________ test_alt50_calculator_enforces_ticket_rules[rows1] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaec050>
+rows = [{'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}]
+
+    @pytest.mark.parametrize('rows', [
+        [display_leg(player='X', starter=True, in_lineup=True, event_id=g) for g in ('a', 'b')],
+        [display_leg() for _ in range(3)],
+        [display_leg(hit_prob=.9, event_id=str(i)) for i in range(22)],
+        [display_leg(hit_prob=.89, yes_ask=90, event_id=g) for g in ('a', 'b')],
+    ])
+    def test_alt50_calculator_enforces_ticket_rules(monkeypatch, rows):
+>       html = render_alt50(monkeypatch, rows, map(str, range(len(rows))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea15b20>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea17420>)
+qs = {'date': ['2026-10-28'], 'leg': ['0', '1', '2']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______________ test_alt50_calculator_enforces_ticket_rules[rows2] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaec6e0>
+rows = [{'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strik...': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, ...]
+
+    @pytest.mark.parametrize('rows', [
+        [display_leg(player='X', starter=True, in_lineup=True, event_id=g) for g in ('a', 'b')],
+        [display_leg() for _ in range(3)],
+        [display_leg(hit_prob=.9, event_id=str(i)) for i in range(22)],
+        [display_leg(hit_prob=.89, yes_ask=90, event_id=g) for g in ('a', 'b')],
+    ])
+    def test_alt50_calculator_enforces_ticket_rules(monkeypatch, rows):
+>       html = render_alt50(monkeypatch, rows, map(str, range(len(rows))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea17b00>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea17ce0>)
+qs = {'date': ['2026-10-28'], 'leg': ['0', '1', '2', '3', '4', '5', ...]}
+flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+______________ test_alt50_calculator_enforces_ticket_rules[rows3] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaef700>
+rows = [{'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}, {'rank': 1, 'league': 'nba', 'who': 'Team', 'strike': 'Win', ...}]
+
+    @pytest.mark.parametrize('rows', [
+        [display_leg(player='X', starter=True, in_lineup=True, event_id=g) for g in ('a', 'b')],
+        [display_leg() for _ in range(3)],
+        [display_leg(hit_prob=.9, event_id=str(i)) for i in range(22)],
+        [display_leg(hit_prob=.89, yes_ask=90, event_id=g) for g in ('a', 'b')],
+    ])
+    def test_alt50_calculator_enforces_ticket_rules(monkeypatch, rows):
+>       html = render_alt50(monkeypatch, rows, map(str, range(len(rows))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea953a0>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea94c20>)
+qs = {'date': ['2026-10-28'], 'leg': ['0', '1']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+_____________ test_alt50_calculator_uses_server_rules_and_estimate _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaefbd0>
+
+    def test_alt50_calculator_uses_server_rules_and_estimate(monkeypatch):
+>       html = render_alt50(monkeypatch, [display_leg()], ['0'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_alt50.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_alt50.py:137: in render_alt50
+    return ui_top50.alt50_view(app, {'date': ['2026-10-28'], 'leg': list(selection)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = namespace(DB=PosixPath('/tmp/cm_head_wt_matchup/data/master.db'), db=<function render_alt50.<locals>.<lambda> at 0x7f320ea96020>, page=<function render_alt50.<locals>.<lambda> at 0x7f320ea95b20>)
+qs = {'date': ['2026-10-28'], 'leg': ['0']}, flash = ''
+
+    def alt50_view(a, qs, flash=''):
+        import alt50
+        import json
+        date = qs.get('date', [datetime.now(d.PT).date().isoformat()])[0]
+        try: datetime.fromisoformat(date)
+        except ValueError: date = datetime.now(d.PT).date().isoformat()
+        sport = qs.get('sport', ['all'])[0]
+        if sport not in (*alt50.SPORTS, 'all'): sport = 'all'
+        with a.db() as c:
+            snaps = d.snapshots(c, date, alt50.tag(sport))
+        snap = snaps[0] if snaps else None
+        rows = snap['rows'] if snap else []
+        params = snap['params'] if snap else {}
+        body = flash + '<h1>Alt 50</h1>' + tabs(date, 'alt50', sport, {})
+        body += '<a class=chip href="' + link(date=date, sport='all', list='alt50') + '">ALL</a>'
+        body += '<p>As of ' + E(params.get('as_of') or 'unavailable') + '</p>'
+        body += '<p>Verification: ' + E(json.dumps(params.get('verification') or {})) + '</p>'
+        if (params.get('rules') or {}).get('price_check'):
+            body += '<p>' + E(params['rules']['price_check']) + '</p>'
+        body += '<p>Calibrated rows first, then UNCALIBRATED rows. Model % includes chance of playing. Prices verified at snapshot time. High blowout risk legs are excluded from parlays.</p>'
+        from engine import parlay_rules
+        selected = set(qs.get('leg', []))
+        body += '<form method=get action=/top50>'
+        for key, value in dict(list='alt50', date=date, sport=sport).items():
+            body += f'<input type=hidden name="{key}" value="{E(value)}">'
+        trs = []
+        for i, r in enumerate(rows):
+            ok, reasons = parlay_rules.admit(r)
+            if not blowout.eligible(r):
+                ok = False
+                reasons.append('High blowout risk: excluded from parlays')
+            disabled = '' if ok else ' disabled title="' + E('; '.join(reasons)) + '"'
+            checked = ' checked' if str(i) in selected else ''
+            pick = f'<input{disabled} type=checkbox class=alt-leg name=leg value="{i}"{checked} aria-label="Select rank {r["rank"]}">'
+            trs.append([pick, str(r['rank']), E(r['league'].upper()), E(r['who']), E(r['strike']), E(r['game']), E(r['start_pt']),
+                        E(f"{r['hit_prob']:.1%}"), E(f"{r['yes_ask']:g}"), E(f"{r['implied']:.1%}"), E(f"{r['gap']:+.1%}"), E(', '.join(r['flags'])), E(r['kalshi_ticker']), E(blowout.label(r))])
+        body += tbl(['Select', '#', 'Sport', 'Player / market', 'Strike', 'Game', 'Start PT', 'Model %', 'Kalshi YES ask (¢)', 'Implied %', 'Gap', 'Flags', 'Kalshi ticker', 'Blowout risk'], trs, tid='alt50Tbl')
+        body += '<button type=submit>Calculate parlay</button></form>'
+        message = 'Select eligible legs to calculate a parlay.'
+        if selected:
+            try:
+                if not selected <= {str(i) for i in range(len(rows))}:
+                    raise ValueError('Selection is unavailable in this frozen list. Select legs again.')
+                result = alt50.parlay([r for i, r in enumerate(rows) if str(i) in selected])
+>               message = (f"Combined Model %: {result['model']:.2%} · Estimated combo quote: "
+                                               ^^^^^^^^^^^^^^^^^^^^^
+                           f"{result['est_quote']*100:.2f}¢ · Estimated payout per $1 including fee: ${result['est_payout']:.2f}")
+E                          TypeError: unsupported format string passed to NoneType.__format__
+
+ui_top50.py:356: TypeError
+__________________ test_portfolio_independent_of_minutes_flag __________________
+
+    def test_portfolio_independent_of_minutes_flag():
+        for spread in (-10,10,15):
+            r=dict(league='nba',**b.risk('nba',spread))
+            assert not b.eligible(r)
+>           with pytest.raises(ValueError,match='blowout'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_blowout.py:50: Failed
+____________ test_live_replay_local_finals_without_invented_grades _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-box/pytest-295/test_live_replay_local_finals_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320eaed780>
+
+    def test_live_replay_local_finals_without_invented_grades(tmp_path, monkeypatch):
+        import json
+        import scripts.cal89_report as report
+        folder=tmp_path/'data/live_snipe';folder.mkdir(parents=True)
+        finals={g:dict(_score={'AAA':100,'BBB':90},_home='BBB',_players={}) for g in ('a','b')}
+        (folder/'finals_2026-10-21.json').write_text(json.dumps(finals))
+        rows=[dict(kind='game_line',stat='KXNBAGAME',strike=0,game=g,ticker=f'X-EVT-{team}',
+                   ask=.82,bid=.9,est=.94,scan_ts=1,period=2,margin=0) for g,team in [('a','AAA'),('b','BBB')]]
+        rows.append(dict(rows[0],game='unknown',ticker='X-EVT-UNKNOWN'))
+        (folder/'scans_2026-10-21.jsonl').write_text('\n'.join(json.dumps(r) for r in rows))
+        monkeypatch.setattr(report,'ROOT',tmp_path)
+        result=report.live_replay()['by_size']['2']
+>       assert result['n']==1 and result['wins']==0
+E       assert (0 == 1)
+
+tests/test_cal89_report.py:69: AssertionError
+______________________ test_market_sides_and_team_markets ______________________
+
+    def test_market_sides_and_team_markets():
+        assert kind(leg(selection='under', contract_side='no')) == 'prop_under'
+        assert kind(leg(contract_side='no')) == 'prop_no'
+        assert kind(leg()) == 'prop_yes'
+        assert kind(leg(player=None, market='Spread')) == 'spread'
+        report = build([leg(player=None, market='Spread', starter=None, in_lineup=None),
+                        leg(1, in_lineup=None)])
+>       assert report['slices']['test/nba/pregame/spread']['admitted']['n'] == 1
+E       assert 0 == 1
+
+tests/test_cal89_wave15.py:30: AssertionError
+_____________________ test_bucket_boundaries_and_partition _____________________
+
+    def test_bucket_boundaries_and_partition():
+        c = cohort([leg(p) for p in (.889, .89, .9199, .92, .9499, .95, 1.0)])
+        b = c['model_buckets']
+>       assert [b[k]['full_admit']['n'] for k in ('ge89','89to92','92to95','95plus')] == [6,2,2,2]
+E       assert [0, 0, 0, 0] == [6, 2, 2, 2]
+E         
+E         At index 0 diff: 0 != 6
+E         Use -v to get more diff
+
+tests/test_cal89_wave16.py:18: AssertionError
+_______________ test_canonical_model_precedence_and_missing_mid ________________
+
+    def test_canonical_model_precedence_and_missing_mid():
+        c = cohort([leg(.99, p_model=.88, mid=.99), leg(.90, live_p=.99, blended_p=.99)])
+>       assert c['model_buckets']['ge89']['full_admit']['mean_model_p'] == .90
+E       assert None == 0.9
+
+tests/test_cal89_wave16.py:33: AssertionError
+__________________ test_numeric_vs_confirmation_and_ungraded ___________________
+
+    def test_numeric_vs_confirmation_and_ungraded():
+        c = cohort([leg(.92, player='P', starter=True, in_lineup=None), leg(.92, y=None)])
+        b = c['model_buckets']['92to95']
+        assert b['ask90_gap15']['selected'] == 2
+        assert b['ask90_gap15']['n'] == 1
+>       assert b['full_admit']['selected'] == 1
+E       assert 0 == 1
+
+tests/test_cal89_wave16.py:42: AssertionError
+________ test_joint_products_losses_and_unknowns_use_same_graded_sample ________
+
+    def test_joint_products_losses_and_unknowns_use_same_graded_sample():
+        rows = [leg(1), leg(2, y=0), leg(3, y=None)]
+        result = build(rows)['tickets_by_cohort']['test/live/2']
+>       assert result['selected'] == 3 and result['n'] == 1
+E       assert (0 == 3)
+
+tests/test_cal89_wave17_joint.py:15: AssertionError
+________________ test_game_and_player_caps_and_model_precedence ________________
+
+    def test_game_and_player_caps_and_model_precedence():
+        rows = [leg(i, game='same') for i in range(4)]
+        result = build(rows)['tickets_by_cohort']
+>       assert result['test/live/2']['n'] == 6
+E       assert 0 == 6
+
+tests/test_cal89_wave17_joint.py:29: AssertionError
+______ test_outcomes_do_not_change_ticket_selection_and_no_nba_softening _______
+
+    def test_outcomes_do_not_change_ticket_selection_and_no_nba_softening():
+        rows = [leg(1), leg(2), leg(3, player='Bench', starter=False, in_lineup=True)]
+        first = build(rows)['tickets_by_cohort']['test/live/2']
+        second = build([dict(r, y=0) for r in rows])['tickets_by_cohort']['test/live/2']
+>       assert first['selected'] == second['selected'] == 1
+E       assert 0 == 1
+
+tests/test_cal89_wave17_joint.py:41: AssertionError
+________ DabblePricingTests.test_ticket_rules_exclude_missing_evidence _________
+
+self = <tests.test_dabble_pricing.DabblePricingTests testMethod=test_ticket_rules_exclude_missing_evidence>
+
+    def test_ticket_rules_exclude_missing_evidence(self):
+        import app
+        base=dict(player='Test Player',market='PROP:points',selection='over',line=10.5,
+                  p_model=.91,ask=.85,league='nba',starter=True,in_lineup=True,
+                  event_id='one',dabble_standard=True)
+        missing=dict(base,player='Missing Evidence',ask=None)
+        accepted,html=app_picks.ticket_rule_pool(app,[base,missing],True)
+>       self.assertEqual(accepted,[base])
+E       AssertionError: Lists differ: [] != [{'player': 'Test Player', 'market': 'PROP[167 chars]rue}]
+E       
+E       Second list contains 1 additional elements.
+E       First extra element 0:
+E       {'player': 'Test Player', 'market': 'PROP:points', 'selection': 'over', 'line': 10.5, 'p_model': 0.91, 'ask': 0.85, 'league': 'nba', 'starter': True, 'in_lineup': True, 'event_id': 'one', 'dabble_standard': True}
+E       
+E       - []
+E       + [{'ask': 0.85,
+E       +   'dabble_standard': True,
+E       +   'event_id': 'one',
+E       +   'in_lineup': True,
+E       +   'league': 'nba',
+E       +   'line': 10.5,
+E       +   'market': 'PROP:points',
+E       +   'p_model': 0.91,
+E       +   'player': 'Test Player',
+E       +   'selection': 'over',
+E       +   'starter': True}]
+
+tests/test_dabble_pricing.py:96: AssertionError
+________________ Top50Tests.test_freeze_versions_grade_and_page ________________
+
+self = <tests.test_daily_top50.Top50Tests testMethod=test_freeze_versions_grade_and_page>
+
+    def test_freeze_versions_grade_and_page(self):
+        self.add()
+        with app.db() as c:
+            data = d.build(c, self.date)
+>           sid, v, created = d.freeze(c, data); self.assertEqual((v, created), (1, True))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Tuples differ: (None, False) != (1, True)
+E           
+E           First differing element 0:
+E           None
+E           1
+E           
+E           - (None, False)
+E           + (1, True)
+
+tests/test_daily_top50.py:83: AssertionError
+____________________________ Top50Tests.test_rules _____________________________
+
+self = <tests.test_daily_top50.Top50Tests testMethod=test_rules>
+
+    def test_rules(self):
+        self.add()
+        self.add(line=21.5, blended_prob=.6)                                   # alt strike of same player-market
+        self.add(player=None, market='SPREAD', selection='home', line=-3.5)      # Dabble game line
+        self.add(player='P2', model_prob=None)                                   # no model
+        self.add(player='P3', blended_prob=.5, model_prob=.5)                    # placeholder
+        self.add(player=None, market='ML', selection='home', line=None, venue='Kalshi', venue_price=.05)  # penny contract
+        self.add(player='P4', flags=json.dumps(['model disagrees strongly — likely missing info']))
+        self.add(player='P5', blended_prob=.8, shown_at=(datetime.fromisoformat(self.start) + timedelta(minutes=1)).isoformat())  # post-start freeze
+        self.add(player='<script>', blended_prob=.62)
+        with app.db() as c: data = d.build(c, self.date)
+        rows = data['rows']
+>       self.assertEqual([r['who'] for r in rows], ['P1', '<script>'])
+E       AssertionError: Lists differ: [] != ['P1', '<script>']
+E       
+E       Second list contains 2 additional elements.
+E       First extra element 0:
+E       'P1'
+E       
+E       - []
+E       + ['P1', '<script>']
+
+tests/test_daily_top50.py:67: AssertionError
+__________ AppPicksTests.test_board_candidates_and_venue_alternatives __________
+
+self = <test_app_picks.AppPicksTests testMethod=test_board_candidates_and_venue_alternatives>
+
+    def test_board_candidates_and_venue_alternatives(self):
+        date=self.fixture()
+        preds=[dict(player='LeBron James',market='player_points',mean=24.1,line=24.5,team='H')]
+        with patch('app_picks.predictions',return_value=preds),patch.object(app._reg,'prop_prob',return_value=.6):
+            msg=app_picks.save_board(app,dict(date=[date],league=['nba'],board=['lebron james | pts | 23.5\nUnknown, pts, 1.5']))
+            self.assertIn('Saved 1',msg)
+            self.assertIn('Unknown',msg)
+>           legs=app_picks.candidates(app,date)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_app_picks.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:148: in candidates
+    pm = model_over(a,e,pred,line)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app_picks.py:354: in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'LeBron James'
+market = 'player_points', payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_____ DailyViewTests.test_default_page_defers_simulation_and_bounds_audit ______
+
+self = <tests.test_daily_view_performance.DailyViewTests testMethod=test_default_page_defers_simulation_and_bounds_audit>
+
+    def test_default_page_defers_simulation_and_bounds_audit(self):
+        date = self.fixture()
+        with patch('app_picks.cached_joint',side_effect=AssertionError('simulation')), patch('picks.rollover_plan',side_effect=AssertionError('simulation')):
+            html = app_picks._view(app,{'date':[date]})
+        self.assertIn('Load ticket builds and dependency analysis',html)
+        legs = [dict(player='P',market='PROP:player_points',selection='over',line=1.5) for _ in range(100)]
+        with patch('app_picks.parlay_rules.admit',return_value=(True,[])) as admit:
+            accepted,html = app_picks.ticket_rule_pool(app,legs)
+>       self.assertEqual(len(accepted),100)
+E       AssertionError: 0 != 100
+
+tests/test_daily_view_performance.py:62: AssertionError
+____ EdgeLearningTests.test_batch_logging_prepares_before_acquiring_writer _____
+
+self = <tests.test_edge_learning.EdgeLearningTests testMethod=test_batch_logging_prepares_before_acquiring_writer>
+
+    def test_batch_logging_prepares_before_acquiring_writer(self):
+        from models.v2.market.ledger import Ledger
+        self.fixture()
+        leg=edge_log.enrich(app,[self.leg()])[0]
+        legs=[dict(leg,leg_key=f'batched-{i}',player=f'Batch {i}',athlete_id=f'batch-{i}') for i in range(60)]
+        prepare=Ledger.prepare
+        connect=app.db
+        statements=[]
+        def prepare_without_writer(*args):
+            # A separate writer must remain available during serialization.
+            with connect() as c:
+                c.execute('BEGIN IMMEDIATE')
+                c.rollback()
+            return prepare(*args)
+        def traced_db():
+            c=connect()
+            c.set_trace_callback(statements.append)
+            return c
+        with patch.object(Ledger,'prepare',side_effect=prepare_without_writer), patch.object(app,'db',side_effect=traced_db):
+>           edge_log.log_legs(app,legs)
+
+tests/test_edge_learning.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'Batch 0', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+____________ EdgeLearningTests.test_close_uses_prestart_quotes_only ____________
+
+self = <tests.test_edge_learning.EdgeLearningTests testMethod=test_close_uses_prestart_quotes_only>
+
+    @patch.dict(os.environ,{'MB_ITERATION_DIR':tempfile.mkdtemp()})
+    def test_close_uses_prestart_quotes_only(self):
+        self.fixture();now=datetime.now(timezone.utc);start=(now-timedelta(minutes=5)).isoformat()
+>       edge_log.log_legs(app,[self.leg()])  # frozen pregame; the game then starts
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_edge_learning.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'Good', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+___________ EdgeLearningTests.test_immutable_dedup_and_ticket_grade ____________
+
+self = <tests.test_edge_learning.EdgeLearningTests testMethod=test_immutable_dedup_and_ticket_grade>
+
+    def test_immutable_dedup_and_ticket_grade(self):
+        self.fixture();l=edge_log.enrich(app,[self.leg()])[0]
+>       edge_log.log_legs(app,[l]);edge_log.log_legs(app,[l])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_edge_learning.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'Good', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+___________ EdgeLearningTests.test_kalshi_exact_ask_and_sgp_message ____________
+
+self = <tests.test_edge_learning.EdgeLearningTests testMethod=test_kalshi_exact_ask_and_sgp_message>
+
+    def test_kalshi_exact_ask_and_sgp_message(self):
+        self.fixture()
+        with app.db() as c:
+            c.execute("UPDATE quotes SET ask=.4 WHERE book='Kalshi'")
+        game=self.leg(player=None,market='ML',selection='home',line=None,p=.65)
+        l=edge_log.enrich(app,[game],'Kalshi')[0]
+        self.assertAlmostEqual(l['venue_implied'],.4+.07*.4*.6)
+        quoted=app_picks.venue_pool(app,[game],'Kalshi')[0]
+        self.assertAlmostEqual(quoted['decimal'],1/(.4+.07*.4*.6))
+        legs=picks.rank_legs([dict(game,id='sgp1',book='Bovada',price_american=-110,game_label='Away @ Home',line_source='stored quote'),dict(game,id='sgp2',market='TOTAL',line=200.5,selection='over',book='Bovada',price_american=-110,game_label='Away @ Home',line_source='stored quote')])
+        legs=edge_log.enrich(app,legs,'Bovada')
+        r=picks.entry_ev(legs,'Bovada',5,joint=picks.joint_prob(legs,sims=100))
+>       self.assertIn('Bovada SGP pricing differs; joint prob via correlation sim',app_picks.ticket(app,legs,r,'Bovada','lock',2))
+E       AssertionError: 'Bovada SGP pricing differs; joint prob via correlation sim' not found in '<article class=card><h3>No certified ticket</h3><p>Shared registry: unsupported selected-policy or offer evidence; joint chance, executable price and EV unknown.</p></article>'
+
+tests/test_edge_learning.py:207: AssertionError
+_____________ EdgeLearningTests.test_lab_formatting_and_edge_order _____________
+
+self = <tests.test_edge_learning.EdgeLearningTests testMethod=test_lab_formatting_and_edge_order>
+
+    def test_lab_formatting_and_edge_order(self):
+        self.assertEqual(app_picks.fmt4(.123456),'0.1235')
+        self.assertEqual(app_picks.format_ci({'diff':.0186,'lo':.0169,'hi':.0203}),'+0.0186 [+0.0169, +0.0203]')
+        pool=[self.leg(id='highp',p=.8,rel_edge=.1),self.leg(id='edge',p=.65,rel_edge=.2)]
+>       self.assertEqual(app_picks.select_legs(pool,1,False)[0]['id'],'edge')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_edge_learning.py:213: IndexError
+_ EvidencePagesTests.test_scheduler_log_retries_busy_without_hiding_other_errors _
+
+self = <tests.test_evidence_pages.EvidencePagesTests testMethod=test_scheduler_log_retries_busy_without_hiding_other_errors>
+
+    def test_scheduler_log_retries_busy_without_hiding_other_errors(self):
+        with patch.object(app, 'db', side_effect=[sqlite3.OperationalError('database is locked')]*3), patch('app.time.sleep'), patch('sys.stderr', io.StringIO()):
+            app.slog('test', 'detail')
+>           self.assertEqual(app.db.call_count, 3)
+E           AssertionError: 1 != 3
+
+tests/test_evidence_pages.py:33: AssertionError
+______ test_dabble_receipt_preserves_repair_comparator_and_transformation ______
+
+    def test_dabble_receipt_preserves_repair_comparator_and_transformation():
+        from engine import dabble_less_slips as w
+        r=dict(player='Example',league='nba',event_id='e',market='PROP:player_assists',line=4.5,
+               selection='under',venue='Dabble',model_prob=.71,model_incumbent=.76,market_nv=.55,
+               fair_prob=None,shown_at='2026-10-29T10:00:00+00:00',start_utc='2026-10-29T20:00:00+00:00',
+               dabble_line=4.5,venue_price=100,dabble_other_side=100,model_version='fixture')
+        rows,_=w.pool([r],{('nba','PROP:player_assists')},params=dict(blend={},platt={}))
+>       assert len(rows)==1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_h_probability_receipts.py:16: AssertionError
+_____ test_unders_receipt_reports_calibrated_rank_without_overwriting_raw ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320c3b71c0>
+
+    def test_unders_receipt_reports_calibrated_rank_without_overwriting_raw(monkeypatch):
+        import unders_list as u
+        import top_lists as t
+        import daily_top50 as d
+        from engine import cal_blend
+        now=datetime(2026,10,28,18,tzinfo=timezone.utc)
+        base=dict(league='nba',event_id='e',player='Example',market='PROP:player_assists',selection='under',
+                  line=4.5,venue='Kalshi',venue_price=.85,model_prob=.94,model_incumbent=.91,
+                  shown_at=now.isoformat(),start_utc='2026-10-29T02:00:00+00:00')
+        monkeypatch.setattr(u.tracking,'report',lambda c:{'qualifies':{'nba · assists':{}}})
+        monkeypatch.setattr(u,'candidates',lambda *a:[base])
+        monkeypatch.setattr(t,'venue_eligibility',lambda *a:None)
+        monkeypatch.setattr(u.blowout,'annotate',lambda r:r)
+        monkeypatch.setattr(u.rules,'core_status',lambda *a:dict(pregame_starter=True,in_lineup=True,core=True))
+        monkeypatch.setattr(cal_blend,'cal_prob',lambda *a:.82)
+        c=sqlite3.connect(':memory:');c.row_factory=sqlite3.Row;d.ensure(c)
+>       out=u.build(c,'2026-10-28',now)['rows'][0]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_h_probability_receipts.py:42: IndexError
+_______________ test_top_list_receipt_preserves_display_and_raw ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320c3b6970>
+
+    def test_top_list_receipt_preserves_display_and_raw(monkeypatch):
+        # Reuse the existing isolated temp-DB fixture, with no network or real DB writes.
+        path=Path(__file__).with_name('test_top_lists.py')
+        spec=importlib.util.spec_from_file_location('h_top_list_fixture',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        cls=next(v for v in vars(module).values() if isinstance(v,type) and v.__module__==module.__name__ and hasattr(v,'add'))
+        case=cls();case.setUp()
+        try:
+            case.add(player='P3')
+>           out=case.build('props50')['rows'][0]
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_h_probability_receipts.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_top_lists.py:71: in build
+    with app.db() as c: return t.build(c, self.date, sport, kind)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P3', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:11.216981+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_ test_freeze_confirmed_five_and_scan[confirmed-5-2026-10-28T18:00:00+00:00-True] _
+
+status = 'confirmed', n = 5, stamp = '2026-10-28T18:00:00+00:00'
+expected = True
+
+    @pytest.mark.parametrize('status,n,stamp,expected', [
+        ('confirmed', 5, '2026-10-28T18:00:00+00:00', True),
+        ('projected', 5, '2026-10-28T18:00:00+00:00', None),
+        ('confirmed', 4, '2026-10-28T18:00:00+00:00', None),
+        ('confirmed', 5, '2026-10-28T20:00:00+00:00', None),
+        ('confirmed', 5, '2026-10-28T21:00:00+00:00', None)])
+    def test_freeze_confirmed_five_and_scan(status, n, stamp, expected):
+        from engine.blowout import freeze_lineup
+        c = lineup_db()
+        c.executemany('INSERT INTO lineup_snapshot VALUES(?,?,?,?,?,?,?)',
+            [('nba', '1', 'Team', f'Player {i}', 1, status, stamp) for i in range(n)])
+        row = leg(1, league='nba', player='Player 0',
+                  shown_at='2026-10-28T19:00:00+00:00', start_utc='2026-10-28T20:00:00+00:00')
+        stamped = freeze_lineup(row, c)
+        assert stamped.get('pregame_starter') is expected
+        assert stamped.get('in_lineup') is expected
+>       assert hc.scan([stamped])['admitted'] == int(expected is True)
+E       assert 0 == 1
+E        +  where 1 = int(True is True)
+
+tests/test_hc_scanner.py:166: AssertionError
+________ PaperLeadsTests.test_b2b_requires_identity_and_prior_schedule _________
+
+self = <tests.test_paper_leads.PaperLeadsTests testMethod=test_b2b_requires_identity_and_prior_schedule>
+
+    def test_b2b_requires_identity_and_prior_schedule(self):
+        from recorder.storage import insert
+        event=dict(event_id='e',start_utc='2026-10-22T12:00:00Z')
+        now='2026-10-21T11:05:00Z'
+        self.assertFalse(p.back_to_back(event,'Player',now))
+        with connect() as c:
+            insert(c,'lineup_snapshot',source='free',league='nhl',event_id='e',team='ABC',player='Player',fetched_at=now,slot=now)
+            for eid,day in [('e','22'),('prior','21')]:
+                insert(c,'event_snapshot',source='free',league='nhl',event_id=eid,start_utc='2026-10-'+day+'T12:00:00Z',home_abbr='ABC',away_abbr='DEF',fetched_at=now,slot=now)
+        self.assertTrue(p.back_to_back(event,'Player',now))
+        self.pair('2026-10-21T11:00:00Z')
+>       generated=p.generate(self.a,now)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_paper_leads.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+paper_leads.py:134: in generate
+    edge_log.log_legs(a,[leg]);generated.append(leg)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+e = {'event_id': 'e', 'start_utc': '2026-10-22T12:00:00Z'}, player = 'Player'
+market = 'player_shots_on_goal'
+
+    def participation_rejection(e, player, market):
+        """A rejected tagged export blocks both date and older-runtime fallbacks."""
+        for day in dict.fromkeys(_dates(e)[1:]):
+>           receipt = v2.participation_review(e['league'], day, player, market)
+                                              ^^^^^^^^^^^
+E           KeyError: 'league'
+
+models/registry.py:20: KeyError
+____________________ PaperLeadsTests.test_generate_nhl_once ____________________
+
+self = <tests.test_paper_leads.PaperLeadsTests testMethod=test_generate_nhl_once>
+
+    def test_generate_nhl_once(self):
+        self.pair('2026-10-21T11:00:00Z')
+>       first=p.generate(self.a,'2026-10-21T11:05:00Z')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_paper_leads.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+paper_leads.py:134: in generate
+    edge_log.log_legs(a,[leg]);generated.append(leg)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+e = {'event_id': 'e', 'start_utc': '2026-10-22T12:00:00Z'}, player = 'Player'
+market = 'player_shots_on_goal'
+
+    def participation_rejection(e, player, market):
+        """A rejected tagged export blocks both date and older-runtime fallbacks."""
+        for day in dict.fromkeys(_dates(e)[1:]):
+>           receipt = v2.participation_review(e['league'], day, player, market)
+                                              ^^^^^^^^^^^
+E           KeyError: 'league'
+
+models/registry.py:20: KeyError
+______________________ test_parlay_defaults_to_core_legs _______________________
+
+    def test_parlay_defaults_to_core_legs():
+        core = dict(hit_prob=.9, yes_ask=80, core=True, game="a")
+        unknown = dict(hit_prob=.9, yes_ask=80, game="b")
+        bench = dict(hit_prob=.9, yes_ask=80, core=False, game="b")
+>       assert a.parlay([core, unknown])['model'] == pytest.approx(.81)
+E       assert None == 0.81 ± 8.1e-07
+E         
+E         comparison failed
+E         Obtained: None
+E         Expected: 0.81 ± 8.1e-07
+
+tests/test_parlay_rules.py:58: AssertionError
+___________________________ test_user_paths_enforce ____________________________
+
+    def test_user_paths_enforce():
+        import app_picks
+        import picks
+        rows = [dict(book='Kalshi', p_model=.88, p=.99, ask=.8, event_id='a')]
+        assert not app_picks.valid(rows)
+        assert picks.parlay_decimal(rows)['decimal'] is None
+>       with pytest.raises(ValueError, match='0.89'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_parlay_rules.py:167: Failed
+_____________________ test_user_paths_enforce_combo_floors _____________________
+
+    def test_user_paths_enforce_combo_floors():
+        import app_picks
+        import picks
+        neg = [dict(book='Kalshi', p_model=.89, ask=.90, event_id=g, kind='ml') for g in ('a', 'b')]
+        assert not app_picks.valid(neg, complete=True)
+        assert picks.parlay_decimal(neg)['decimal'] is None
+>       with pytest.raises(ValueError, match='EV'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_parlay_rules.py:201: Failed
+___________ PropPerformanceTests.test_six_thousand_quotes_cold_picks ___________
+
+self = <tests.test_performance.PropPerformanceTests testMethod=test_six_thousand_quotes_cold_picks>
+
+    def test_six_thousand_quotes_cold_picks(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(app, 'DB', os.path.join(directory, 'perf.db')):
+            app.init()
+            date = (datetime.now(app.PT) + timedelta(days=1)).date().isoformat()
+            start = datetime.fromisoformat(date+'T19:00:00').replace(tzinfo=app.PT).astimezone(timezone.utc).isoformat()
+            markets = ('player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_steals')
+            books = ('Bovada', 'DraftKings', 'FanDuel', 'Dabble', 'Underdog')
+            with app.db() as c:
+                c.execute("INSERT INTO receipts VALUES(1,'synthetic',?,'test',1)", (start,))
+                quotes = []
+                for game in range(6):
+                    event = f'perf-{game}'
+                    c.execute('INSERT INTO events(event_id,league,start_utc,home,away,home_abbr,away_abbr,completed,state,status) VALUES(?,?,?,?,?,?,?,0,?,?)',
+                              (event, 'nba', start, 'Home', 'Away', f'H{game}', f'A{game}', 'pre', 'Scheduled'))
+                    for player in range(20):
+                        for market in markets:
+                            for book in books:
+                                for side, price in (('over', -200), ('under', 160)):
+                                    quotes.append((event, 'nba', book, 'PROP:'+market, side, 10.5+player, 100 if book=='Dabble' else price, start, 1, 1, f'Player {game} {player}'))
+                c.executemany('INSERT INTO quotes(event_id,league,book,market,selection,line,price,fetched_at,pregame,receipt_id,player) VALUES(?,?,?,?,?,?,?,?,?,?,?)', quotes)
+                self.assertEqual(c.execute('SELECT count(*) FROM quotes').fetchone()[0], 6000)
+    
+            def forecasts(a, event):
+                game = event['event_id'].split('-')[-1]
+                return [dict(player=f'Player {game} {player}', market=market, line=10.5+player,
+                             mean=None, team=event['home_abbr'] if player % 2 else event['away_abbr'])
+                        for player in range(20) for market in markets]
+    
+            # This is a rendering benchmark with a synthetic healthy slate.
+            # Supply that slate's injury evidence rather than consulting the live feed.
+            from engine.injury_gate import Evidence
+            fixture_time = datetime.fromisoformat(start) - timedelta(hours=1)
+            injury = Evidence([dict(league='nba', player='Healthy fixture', status='Available',
+                                    fetched_at=fixture_time.isoformat())], now=fixture_time)
+            app_picks._render_cache.clear()
+            app_picks._joint_cache.clear()
+            with patch('app.fetch', side_effect=AssertionError('No network')), \
+                 patch('app.refresh_oddsapi', side_effect=AssertionError('No Odds API')), \
+                 patch('app_picks.predictions', side_effect=forecasts), \
+                 patch('engine.injury_gate.load', return_value=injury):
+                handler = object.__new__(app.H)
+                handler.path = f'/picks?date={date}&league=nba&size=16&mode=hedge'
+                handler.wfile = io.BytesIO()
+                codes = []
+                handler.send_response = codes.append
+                handler.send_header = lambda *args: None
+                handler.end_headers = lambda: None
+                started = time.perf_counter()
+                handler.do_GET()
+                elapsed = time.perf_counter() - started
+>               self.assertEqual(codes, [200])
+E               AssertionError: Lists differ: [500] != [200]
+E               
+E               First differing element 0:
+E               500
+E               200
+E               
+E               - [500]
+E               ?  ^
+E               
+E               + [200]
+E               ?  ^
+
+tests/test_performance.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/tmp/cm_head_wt_matchup/app.py", line 1565, in do_GET
+    if p[0] == "picks": return self.send(app_picks.view(sys.modules[__name__], qs, flash))
+                                         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cm_head_wt_matchup/request_data.py", line 15, in wrapped
+    return fn(*args, **kwargs)
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 653, in view
+    result = _view(a, qs, flash)
+  File "/tmp/cm_head_wt_matchup/request_data.py", line 12, in wrapped
+    return fn(*args, **kwargs)
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 676, in _view
+    legs=view_legs(a,date,league,book if 'book' in qs else None,n,mode if book=='Dabble' else 'hedge')
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 627, in view_legs
+    rows = edge_log.enrich(a,view_candidates(a,date,league),venue,n,mode)
+                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 609, in view_candidates
+    rows = candidates(a, date, league)
+  File "/tmp/cm_head_wt_matchup/request_data.py", line 12, in wrapped
+    return fn(*args, **kwargs)
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 148, in candidates
+    pm = model_over(a,e,pred,line)
+  File "/tmp/cm_head_wt_matchup/app_picks.py", line 354, in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cm_head_wt_matchup/models/registry.py", line 20, in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+  File "/tmp/cm_head_wt_matchup/models/v2/runtime.py", line 144, in participation_review
+    from models.prop_participation import review
+ModuleNotFoundError: No module named 'models.prop_participation'
+____ PicksViewTests.test_small_lock_ignores_edge_large_fallback_marks_below ____
+
+self = <tests.test_picks_view.PicksViewTests testMethod=test_small_lock_ignores_edge_large_fallback_marks_below>
+
+    def test_small_lock_ignores_edge_large_fallback_marks_below(self):
+        pool=[self.leg(id=str(i),player=str(i),event_id=str(i//2),team=str(i%2),p=.8-i*.01,rel_edge=.01,dabble_standard=True) for i in range(16)]
+        lock=ap.analysis_build(pool,2,'Dabble',.08,lock=True)
+>       self.assertEqual([l['player'] for l in lock],['0','1'])
+E       AssertionError: Lists differ: [] != ['0', '1']
+E       
+E       Second list contains 2 additional elements.
+E       First extra element 0:
+E       '0'
+E       
+E       - []
+E       + ['0', '1']
+
+tests/test_picks_view.py:156: AssertionError
+_____________ PinnacleDabbleTests.test_freeze_inferred_multiplier ______________
+
+self = <tests.test_pinnacle_dabble_paper.PinnacleDabbleTests testMethod=test_freeze_inferred_multiplier>
+
+    def test_freeze_inferred_multiplier(self):
+        self.quote('Dabble', 120, -120)
+        self.quote('Pinnacle', -170, 140)
+>       leg = pd.generate(self.a, NOW)[0]
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pinnacle_dabble_paper.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pinnacle_dabble_paper.py:155: in generate
+    if legs: edge_log.log_legs(a, legs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+e = {'event_id': 'e', 'start_utc': '2026-10-22T12:00:00Z'}, player = 'P'
+market = 'player_assists'
+
+    def participation_rejection(e, player, market):
+        """A rejected tagged export blocks both date and older-runtime fallbacks."""
+        for day in dict.fromkeys(_dates(e)[1:]):
+>           receipt = v2.participation_review(e['league'], day, player, market)
+                                              ^^^^^^^^^^^
+E           KeyError: 'league'
+
+models/registry.py:20: KeyError
+_____________ PinnacleDabbleTests.test_qualifying_leg_frozen_once ______________
+
+self = <tests.test_pinnacle_dabble_paper.PinnacleDabbleTests testMethod=test_qualifying_leg_frozen_once>
+
+    def test_qualifying_leg_frozen_once(self):
+        self.quote('Dabble', -150, 120); self.quote('Pinnacle', -170, 140, at='2026-10-21T11:03:00+00:00')
+>       legs = pd.generate(self.a, NOW)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pinnacle_dabble_paper.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pinnacle_dabble_paper.py:155: in generate
+    if legs: edge_log.log_legs(a, legs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+e = {'event_id': 'e', 'start_utc': '2026-10-22T12:00:00Z'}, player = 'P'
+market = 'player_assists'
+
+    def participation_rejection(e, player, market):
+        """A rejected tagged export blocks both date and older-runtime fallbacks."""
+        for day in dict.fromkeys(_dates(e)[1:]):
+>           receipt = v2.participation_review(e['league'], day, player, market)
+                                              ^^^^^^^^^^^
+E           KeyError: 'league'
+
+models/registry.py:20: KeyError
+_______________________ test_game_cached_model_admission _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019a67b0>
+
+    def test_game_cached_model_admission(monkeypatch):
+        import top_lists as t
+        import engine.placeable as p
+        from engine import blowout
+        row = dict(leg(), player=None, market='ML', selection='home', shown_at='2026-10-28T12:00:00+00:00')
+        monkeypatch.setattr(t, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(p, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(t, 'model_prob', lambda *a: {'prob': .92})
+        monkeypatch.setattr(t, 'price_leg', lambda r: None)
+        kinds = []
+        def display(r,k,mp,price,date):
+            kinds.append(k)
+            return dict(r, hit_prob=mp['prob'])
+        monkeypatch.setattr(t, '_row', display)
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(rules, 'core_status', lambda *a: {})
+        result = build(None,None,'2026-10-28',sports=('nba',))
+>       assert len(result['rows']) == 1 and kinds == ['game']
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests/test_placeable.py:123: AssertionError
+__________ test_direct_prop_under_asks_are_scored_without_ladder[nba] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3201929f60>
+sport = 'nba'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl'])
+    def test_direct_prop_under_asks_are_scored_without_ladder(monkeypatch, sport):
+        import sqlite3
+        from datetime import datetime, timezone
+        import daily_top50 as d
+        import top_lists as t
+        from engine import blowout
+        c = sqlite3.connect(':memory:'); c.row_factory = sqlite3.Row
+        c.execute('CREATE TABLE events(event_id,league,start_utc,home,away)')
+        c.execute('INSERT INTO events VALUES(?,?,?,?,?)', ('e', sport, '2026-10-29T02:00:00+00:00', 'Home', 'Away'))
+        c.execute('CREATE TABLE quotes(id,event_id,league,book,market,selection,line,ask,fetched_at,pregame,player)')
+        for i, player, ask in [(1, 'Starter', .88), (2, 'Unpriced', None), (3, None, .88)]:
+            c.execute('INSERT INTO quotes VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                      (i, 'e', sport, 'Kalshi', 'PROP:player_points', 'under', 20.5, ask, '2026-10-28T18:00:00+00:00', 1, player))
+        monkeypatch.setattr(d, 'candidates', lambda *a: [])
+        monkeypatch.setattr(t, 'model_prob', lambda r, date: {'prob': .89 if r['selection'] == 'under' else .11})
+        monkeypatch.setattr(t, 'price_leg', lambda r: None)
+        monkeypatch.setattr(t, '_row', lambda r, k, mp, price, date: dict(hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(rules, 'core_status', lambda *a: dict(pregame_starter=True, in_lineup=True))
+        result = build(c, None, '2026-10-28', datetime(2026,10,28,19,tzinfo=timezone.utc), sports=(sport,))
+        assert result['counts']['considered'] == 1
+>       assert result['counts']['admitted'] == 1
+E       assert 0 == 1
+
+tests/test_placeable.py:260: AssertionError
+__________ test_direct_prop_under_asks_are_scored_without_ladder[nhl] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f320192a580>
+sport = 'nhl'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl'])
+    def test_direct_prop_under_asks_are_scored_without_ladder(monkeypatch, sport):
+        import sqlite3
+        from datetime import datetime, timezone
+        import daily_top50 as d
+        import top_lists as t
+        from engine import blowout
+        c = sqlite3.connect(':memory:'); c.row_factory = sqlite3.Row
+        c.execute('CREATE TABLE events(event_id,league,start_utc,home,away)')
+        c.execute('INSERT INTO events VALUES(?,?,?,?,?)', ('e', sport, '2026-10-29T02:00:00+00:00', 'Home', 'Away'))
+        c.execute('CREATE TABLE quotes(id,event_id,league,book,market,selection,line,ask,fetched_at,pregame,player)')
+        for i, player, ask in [(1, 'Starter', .88), (2, 'Unpriced', None), (3, None, .88)]:
+            c.execute('INSERT INTO quotes VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                      (i, 'e', sport, 'Kalshi', 'PROP:player_points', 'under', 20.5, ask, '2026-10-28T18:00:00+00:00', 1, player))
+        monkeypatch.setattr(d, 'candidates', lambda *a: [])
+        monkeypatch.setattr(t, 'model_prob', lambda r, date: {'prob': .89 if r['selection'] == 'under' else .11})
+        monkeypatch.setattr(t, 'price_leg', lambda r: None)
+        monkeypatch.setattr(t, '_row', lambda r, k, mp, price, date: dict(hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(rules, 'core_status', lambda *a: dict(pregame_starter=True, in_lineup=True))
+        result = build(c, None, '2026-10-28', datetime(2026,10,28,19,tzinfo=timezone.utc), sports=(sport,))
+        assert result['counts']['considered'] == 1
+>       assert result['counts']['admitted'] == 1
+E       assert 0 == 1
+
+tests/test_placeable.py:260: AssertionError
+__________ test_one_game_cap_mixes_prop_and_game_line_without_padding __________
+
+    def test_one_game_cap_mixes_prop_and_game_line_without_padding():
+        rows=[dict(p=.94,ask=.80,kind='ml',game='one',league='nba'),
+              dict(p=.94,ask=.80,kind='prop',game='one',league='nba',player='A',starter=True,in_lineup=True),
+              dict(p=.94,ask=.80,kind='ml',game='two',league='nba')]
+        result=pr.select(rows,target_payout=5000,stake=1,max_per_game=1,allow_longshot=True)
+>       assert len(result['legs'])==2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len([{'p': 0.94, 'ask': 0.8, 'kind': 'prop', 'game': 'one', ...}])
+
+tests/test_recovery_2026_11_03.py:31: AssertionError
+________ test_market_fallback_cannot_become_a_high_confidence_model_leg ________
+
+    def test_market_fallback_cannot_become_a_high_confidence_model_leg():
+        row=dict(p=.94,ask=.80,kind='ml',game='a',league='nba')
+>       assert pr.admit(row)[0]
+E       assert False
+
+tests/test_recovery_2026_11_03.py:52: AssertionError
+__________ AppPicksTests.test_board_candidates_and_venue_alternatives __________
+
+self = <test_app_picks.AppPicksTests testMethod=test_board_candidates_and_venue_alternatives>
+
+    def test_board_candidates_and_venue_alternatives(self):
+        date=self.fixture()
+        preds=[dict(player='LeBron James',market='player_points',mean=24.1,line=24.5,team='H')]
+        with patch('app_picks.predictions',return_value=preds),patch.object(app._reg,'prop_prob',return_value=.6):
+            msg=app_picks.save_board(app,dict(date=[date],league=['nba'],board=['lebron james | pts | 23.5\nUnknown, pts, 1.5']))
+            self.assertIn('Saved 1',msg)
+            self.assertIn('Unknown',msg)
+>           legs=app_picks.candidates(app,date)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_app_picks.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:148: in candidates
+    pm = model_over(a,e,pred,line)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app_picks.py:354: in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'LeBron James'
+market = 'player_points', payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_______________ ReviewTests.test_all_sizes_cap_growth_and_cache ________________
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_all_sizes_cap_growth_and_cache>
+
+    def test_all_sizes_cap_growth_and_cache(self):
+        tables=picks.load_dabble_payouts()
+        self.assertFalse(picks.DABBLE_PAYOUTS_ARE_PLACEHOLDERS)
+        self.assertEqual(set(tables['all_in']),set(range(2,13)))
+        self.assertEqual(set(tables['hedge']),set(range(3,17)))
+        legs=[self.leg(i) for i in range(16)]
+        joint=dict(p_joint=.01,p_independent=.01,miss_count_dist=[.01]+[0]*15+[.99],se=.001)
+        r=picks.entry_ev(legs,'Dabble',10,'hedge',joint,500)
+        self.assertEqual(r['payouts'][0],5000)
+        self.assertEqual(r['expected_return'],500)
+        self.assertAlmostEqual(r['log_growth'],.01*math.log(1+10/500*4999)+.99*math.log(.98))
+        ap._joint_cache.clear()
+        with patch('picks.joint_prob',return_value=joint) as sim:
+            ap.cached_joint(legs,5,4000);ap.cached_joint(legs,5,4000)
+            self.assertEqual(sim.call_count,1)
+            ap.cached_joint(legs,10,4000);ap.cached_joint(legs,5,20000)
+            self.assertEqual(sim.call_count,3)
+        with app.db() as c:
+            for l in legs:
+                for side in ('over','under'):
+                    app.add_quote(c,l['event_id'],'nba','Dabble',l['market'],side,l['line'],100,'2026-01-01T00:00:00+00:00','2099-01-01T00:00:00+00:00',1,l['player'])
+        with patch('app_picks.candidates',return_value=legs),patch('app_picks.table',return_value=''),patch('app_picks.ticket',return_value='ticket'):
+>           page=ap.view(app,{'details':['1']})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_review_fixes.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:653: in view
+    result = _view(a, qs, flash)
+             ^^^^^^^^^^^^^^^^^^^
+request_data.py:12: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:726: in _view
+    edge_log.log_legs(a,[dict(l,ranking_source=source) for l in ranked[source]])
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2098-12-31', player = 'P0', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+___________ ReviewTests.test_board_candidates_and_venue_alternatives ___________
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_board_candidates_and_venue_alternatives>
+
+    def test_board_candidates_and_venue_alternatives(self):
+        date=self.fixture()
+        preds=[dict(player='LeBron James',market='player_points',mean=24.1,line=24.5,team='H')]
+        with patch('app_picks.predictions',return_value=preds),patch.object(app._reg,'prop_prob',return_value=.6):
+            msg=app_picks.save_board(app,dict(date=[date],league=['nba'],board=['lebron james | pts | 23.5\nUnknown, pts, 1.5']))
+            self.assertIn('Saved 1',msg)
+            self.assertIn('Unknown',msg)
+>           legs=app_picks.candidates(app,date)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_app_picks.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:148: in candidates
+    pm = model_over(a,e,pred,line)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app_picks.py:354: in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'LeBron James'
+market = 'player_points', payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_____________ ReviewTests.test_interpolation_and_board_precedence ______________
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_interpolation_and_board_precedence>
+
+    def test_interpolation_and_board_precedence(self):
+        date=self.fixture()
+        pred=dict(player='Good',market='player_points',mean=20,team='H')
+        survival=lambda x: 1/(1+math.exp((x-20)/5))
+        with app.db() as c:
+            for side in ('over','under'):
+                app.add_quote(c,'g','nba','Book','PROP:player_points',side,20.5,-110,'now','2099-01-01',1,'Good')
+            c.execute('INSERT INTO dabble_lines(date,league,player,market,line,created_at) VALUES(?,?,?,?,?,?)',(date,'nba','Good','player_points',18.5,'now'))
+        with patch('app_picks.predictions',return_value=[pred]),patch.object(app._reg,'prop_prob',side_effect=lambda e,m,l,p:survival(l)):
+>           l=next(l for l in ap.candidates(app,date) if l['player'])
+                              ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_review_fixes.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:148: in candidates
+    pm = model_over(a,e,pred,line)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app_picks.py:354: in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'Good', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+________ ReviewTests.test_lock_preserves_stake_and_rejects_no_line_legs ________
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_lock_preserves_stake_and_rejects_no_line_legs>
+
+    def test_lock_preserves_stake_and_rejects_no_line_legs(self):
+        legs=[dict(self.leg(i),start_utc='2099-01-01T00:00:00+00:00') for i in range(2)]
+        with app.db() as c:
+            for l in legs:
+                for side in ('over','under'):
+                    app.add_quote(c,l['event_id'],'nba','Dabble',l['market'],side,l['line'],100,'2026-01-01T00:00:00+00:00',l['start_utc'],1,l['player'])
+        req=dict(book='Dabble',mode='all_in',legs=legs,stake=12.5)
+        with patch('app_picks.candidates',return_value=legs),patch('app_picks.venue_pool',return_value=[]):
+>           ap.lock(app,{'ticket':[json.dumps(req)]})
+
+tests/test_review_fixes.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app_picks.py:848: in lock
+    edge_log.log_ticket(a,chosen,r,book,mode)
+edge_log.py:303: in log_ticket
+    log_legs(a,legs,venue+':'+mode+':'+','.join(keys))
+edge_log.py:220: in log_legs
+    rejection = participation_rejection(event, l['player'], l['market'][5:])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2098-12-31', player = 'P0', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+____________ ReviewTests.test_model_only_degenerate_and_incomplete _____________
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_model_only_degenerate_and_incomplete>
+
+    def test_model_only_degenerate_and_incomplete(self):
+        date=self.fixture()
+        preds=[dict(player='Good',market='player_points',mean=20,team='H'),
+               dict(player='Tiny',market='player_points',mean=.2,team='H'),
+               dict(player='Bench',market='player_points',mean=20,minutes=2,team='H')]
+        with patch('app_picks.predictions',return_value=preds),patch.object(app._reg,'prop_prob',return_value=.8):
+>           legs=ap.candidates(app,date)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_review_fixes.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+request_data.py:15: in wrapped
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+app_picks.py:148: in candidates
+    pm = model_over(a,e,pred,line)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+app_picks.py:354: in model_over
+    if not pred.get('prediction_date') and reject and reject(e,pred['player'],pred['market']) is not None:
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/registry.py:20: in participation_rejection
+    receipt = v2.participation_review(e['league'], day, player, market)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-09', player = 'Good', market = 'player_points'
+payload = None, as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+______ ReviewTests.test_ticket_title_stake_payouts_and_fewer_leg_message _______
+
+self = <tests.test_review_fixes.ReviewTests testMethod=test_ticket_title_stake_payouts_and_fewer_leg_message>
+
+    def test_ticket_title_stake_payouts_and_fewer_leg_message(self):
+        date=self.fixture()
+        ap._render_cache.clear()
+        ap._candidate_cache.clear()
+        ap._enriched_cache.clear()
+        legs=[]
+        for i in range(3):
+            legs.append(dict(self.leg(i),start_utc='2099-01-01T00:00:00+00:00',game_label='A @ B',closed=False,p_model=.6,p_market=.55,ev=None,confidence='Low',source='blended',line_source='book line',q=None))
+        result=picks.entry_ev(legs,'Dabble',5,'hedge',joint=picks.joint_prob(legs,sims=100))
+        page=ap.ticket(app,legs,result,'Dabble','hedge',3)
+>       self.assertIn('Dabble HEDGE - 3 legs',page)
+E       AssertionError: 'Dabble HEDGE - 3 legs' not found in '<article class=card><h3>No certified ticket</h3><p>Shared registry: unsupported selected-policy or offer evidence; joint chance, executable price and EV unknown.</p></article>'
+
+tests/test_review_fixes.py:182: AssertionError
+__________ TopListTests.test_all100_game_model_ladder_and_market_only __________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_all100_game_model_ladder_and_market_only>
+
+    def test_all100_game_model_ladder_and_market_only(self):
+        from statistics import NormalDist
+        self.add()
+        self.game(line=-3.5, venue_price=.5, fair_prob=.5, blended_prob=.5)
+        self.game(line=6.5, venue_price=.80, venue_implied=.8112)
+        self.game(line=10.5, venue_price=.03)                                                  # penny: excluded
+        self.game(market='ML', line=None, venue_price=.6, venue_implied=.6168, model_prob=.7, fair_prob=.55, blended_prob=.62, book_prices_json='[]')
+        self.game(market='TOTAL', selection='over', line=220.5, fair_prob=.5, book_prices_json=books(220.5, 'over', 'under', 'TOTAL'))  # no total model
+        self.game(event_id='h1', league='nhl', line=-2.5, venue_price=.3, book_prices_json=books(-1.5))
+>       data = self.build('all100')
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_top_lists.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_top_lists.py:71: in build
+    with app.db() as c: return t.build(c, self.date, sport, kind)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:16.616228+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_______________________ TopListTests.test_cli_per_sport ________________________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_cli_per_sport>
+
+    def test_cli_per_sport(self):
+        self.add()
+        with patch('recorder.kalshi_refresh.refresh', return_value={'skipped': 'offline test'}), patch.object(d, 'ROOT', __import__('pathlib').Path(self.tmp.name)), patch('sys.stdout', new=io.StringIO()) as out:
+>           d.main(['--date', self.date, '--sport', 'nba', '--list', 'props50'])
+
+tests/test_top_lists.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+daily_top50.py:366: in main
+    return per_sport(app, args)
+           ^^^^^^^^^^^^^^^^^^^^
+daily_top50.py:402: in per_sport
+    data = t.build(c, args.date, sport, kind, limit=args.limit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:16.677662+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_________ TopListTests.test_dabble_observed_shield_without_floor_flag __________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_dabble_observed_shield_without_floor_flag>
+
+    def test_dabble_observed_shield_without_floor_flag(self):
+        self.add(venue_price=-270, flags=json.dumps([json.dumps(dict(dabble_other_side=276))]))
+        with patch('top_lists.model_prob', return_value=dict(prob=.85, version='test', note='test probability')):
+>           row = self.build('props50')['rows'][0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+tests/test_top_lists.py:188: IndexError
+_____________________ TopListTests.test_first_name_variant _____________________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_first_name_variant>
+
+    def test_first_name_variant(self):
+        self.add(player='Alex Sarr')
+        with app.db() as c:
+            c.execute("UPDATE quotes SET player='Alexandre Sarr'")
+        with patch('top_lists.model_prob', return_value=dict(prob=.7, version='test', note='test')):
+>           row = self.build('props50')['rows'][0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+tests/test_top_lists.py:158: IndexError
+____________ TopListTests.test_freeze_tags_changes_grading_and_page ____________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_freeze_tags_changes_grading_and_page>
+
+    def test_freeze_tags_changes_grading_and_page(self):
+        self.add(); self.game(line=6.5, venue_price=.80, venue_implied=.8112)
+        with app.db() as c:
+>           data = t.build(c, self.date, 'nba', 'all100')
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_top_lists.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:16.981191+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+___________________ TopListTests.test_kalshi_props_yes_only ____________________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_kalshi_props_yes_only>
+
+    def test_kalshi_props_yes_only(self):
+        self.add(venue='Kalshi', venue_price=.4, selection='under', line=24.5)
+        self.assertEqual(self.build()['rows'], [])
+        self.add(venue='Kalshi', venue_price=.4, selection='over', line=24.5)
+>       row = self.build()['rows'][0]
+              ^^^^^^^^^^^^
+
+tests/test_top_lists.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_top_lists.py:71: in build
+    with app.db() as c: return t.build(c, self.date, sport, kind)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:17.071870+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+______ TopListTests.test_props50_is_dabble_props_only_with_gap_and_check _______
+
+self = <tests.test_top_lists.TopListTests testMethod=test_props50_is_dabble_props_only_with_gap_and_check>
+
+    def test_props50_is_dabble_props_only_with_gap_and_check(self):
+        self.add()
+        self.add(player='P2', venue='Bovada', venue_price=-150)
+        self.game(fair_prob=.5)
+        self.add(player='P3', blended_prob=.80, model_prob=.85)
+        self.add(player='POUT'); self.add(player='PCOLD'); self.add(player='PNOMODEL')
+>       data = self.build('props50'); rows = data['rows']
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_top_lists.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_top_lists.py:71: in build
+    with app.db() as c: return t.build(c, self.date, sport, kind)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:17.150177+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+___________ TopListTests.test_shielded_row_cannot_have_positive_gap ____________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_shielded_row_cannot_have_positive_gap>
+
+    def test_shielded_row_cannot_have_positive_gap(self):
+        self.add(venue_price=-200, flags=json.dumps([json.dumps(dict(leg_multiplier=.6))]))
+        with patch('top_lists.model_prob', return_value=dict(prob=.75, version='test', note='test probability')):
+>           row = self.build('props50')['rows'][0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+tests/test_top_lists.py:181: IndexError
+___________ TopListTests.test_simulator_adapter_is_used_when_present ___________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_simulator_adapter_is_used_when_present>
+
+    def test_simulator_adapter_is_used_when_present(self):
+        import types, sys, game_model
+        sim = types.ModuleType('models.sim'); sim.probability = lambda *a: dict(prob=.77, version='sim-v0', note='sim')
+        with patch.dict(sys.modules, {'models.sim': sim}):
+>           self.assertEqual(game_model.probability('nba', self.date, dict(home='Home', away='Away'), 'TOTAL', 'over', 220.5)['version'], 'sim-v0')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not subscriptable
+
+tests/test_top_lists.py:225: TypeError
+____________________ TopListTests.test_tail_runtime_ranking ____________________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_tail_runtime_ranking>
+
+    def test_tail_runtime_ranking(self):
+        cal = {'markets': {'nba|player_points': {'book_strike': {'method': 'beta', 'coef': [1.0, 1.0, -1.0]}}}}
+        with patch('engine.tail_runtime._load', side_effect=lambda n: cal if n == 'tail_calibrator.json' else {'table': {'Questionable': {'n': 100, 'played': 70, 'p_play': .7}}}):
+            self.add(player='P3', blended_prob=.80, model_prob=.85)
+>           r = self.build('props50')['rows'][0]
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_top_lists.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_top_lists.py:71: in build
+    with app.db() as c: return t.build(c, self.date, sport, kind)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P3', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:17.348335+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+_______ TopListTests.test_voids_are_append_only_and_override_old_grades ________
+
+self = <tests.test_top_lists.TopListTests testMethod=test_voids_are_append_only_and_override_old_grades>
+
+    def test_voids_are_append_only_and_override_old_grades(self):
+        from scripts.void_stale_list_rows import void_rows
+        self.add()
+        with app.db() as c:
+>           data = t.build(c, self.date, 'nba', 'props50')
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_top_lists.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+top_lists.py:494: in build
+    mp = model_prob(r, date, as_of=now.isoformat())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+top_lists.py:267: in model_prob
+    p = runtime.probabilities(r['league'], day, r['player'], mk, r.get('line'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+models/v2/runtime.py:117: in probabilities
+    receipt = participation_review(lg, date, player, market, payload=d)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'nba', date = '2026-12-08', player = 'P1', market = 'player_points'
+payload = {'model_version': 'nba-test', 'generated': '2026-12-09T00:57:17.447310+00:00', 'players': {'p1': {'display': 'P1', 'in..._status': 'Out', 'markets': {'player_points': {'family': 'glm', 'mean': 0.0, 'pmf': [1.0]}}, 'team': 'AWY', ...}, ...}}
+as_of = None
+
+    def participation_review(lg, date, player, market, *, payload=None, as_of=None):
+        """Explicit new-schema rejection; None preserves legacy replay behavior."""
+        if lg != 'nba': return None
+>       from models.prop_participation import review
+E       ModuleNotFoundError: No module named 'models.prop_participation'
+
+models/v2/runtime.py:144: ModuleNotFoundError
+____________ test_nonqualifying_and_overs_excluded_on_ranked_board _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019a5630>
+
+    def test_nonqualifying_and_overs_excluded_on_ranked_board(monkeypatch):
+        monkeypatch.setattr(tracking, 'report', lambda c: {'qualifies': {'nba · assists': {}}})
+        base = dict(league='nba', event_id='e', player='A', market='PROP:player_assists',
+                    selection='under', line=4.5, venue='Kalshi', venue_price=.85,
+                    model_prob=.94, shown_at=NOW.isoformat(), start_utc='2026-10-29T02:00:00+00:00')
+        pool = [base, dict(base, player='B', market='PROP:player_points'),
+                dict(base, player='C', selection='over'), dict(base, line=5.5),
+                dict(base, player='D'), dict(base, player='E')]
+        monkeypatch.setattr(u, 'candidates', lambda *a: pool)
+        monkeypatch.setattr(top_lists, 'venue_eligibility', lambda *a: None)
+        monkeypatch.setattr(u.blowout, 'annotate', lambda r: r)
+        monkeypatch.setattr(u.rules, 'core_status', lambda *a: dict(pregame_starter=True, in_lineup=True, core=True))
+        data = u.build(db(), DATE, NOW)
+>       assert len(data['rows']) == 4
+E       assert 0 == 4
+E        +  where 0 = len([])
+
+tests/test_unders_list.py:58: AssertionError
+__________________ test_ranked_model_and_large_gap_admission ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f31fadb38c0>
+
+    def test_ranked_model_and_large_gap_admission(monkeypatch):
+        monkeypatch.setattr(tracking, 'report', lambda c: {'qualifies': {'nba · assists': {}}})
+        base = dict(league='nba', event_id='e', market='PROP:player_assists', selection='under',
+                    line=4.5, venue='Kalshi', shown_at=NOW.isoformat(), start_utc='2026-10-29T02:00:00+00:00')
+        pool = [dict(base, player=name, model_prob=p, venue_price=ask)
+                for name, p, ask in [('low', .70, .50), ('tie-small', .88, .80), ('tie-large', .88, .50), ('expensive', .80, .95), ('unpriced', .75, None)]]
+        monkeypatch.setattr(u, 'candidates', lambda *a: pool)
+        monkeypatch.setattr(top_lists, 'venue_eligibility', lambda *a: None)
+        monkeypatch.setattr(u.blowout, 'annotate', lambda r: r)
+        monkeypatch.setattr(u.rules, 'core_status', lambda *a: dict(pregame_starter=True, in_lineup=True, core=True))
+        rows = u.build(db(), DATE, NOW)['rows']
+>       assert [r['player'] for r in rows] == ['tie-large', 'tie-small', 'expensive', 'unpriced', 'low']
+E       AssertionError: assert [] == ['tie-large',...riced', 'low']
+E         
+E         Right contains 5 more items, first extra item: 'tie-large'
+E         Use -v to get more diff
+
+tests/test_unders_list.py:162: AssertionError
+_______________ test_build_annotates_unknown_and_excludes_bench ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f31fadb2430>
+
+    def test_build_annotates_unknown_and_excludes_bench(monkeypatch):
+        monkeypatch.setattr(tracking, 'report', lambda c: {'qualifies': {'nba · assists': {}}})
+        base = dict(league='nba', event_id='e', market='PROP:player_assists', selection='under',
+                    model_prob=.85, line=4.5, venue='Kalshi', venue_price=.70,
+                    shown_at=NOW.isoformat(), start_utc='2026-10-29T02:00:00+00:00')
+        monkeypatch.setattr(u, 'candidates', lambda *a: [dict(base, player=p) for p in ('unknown', 'starter', 'bench')])
+        monkeypatch.setattr(top_lists, 'venue_eligibility', lambda *a: None)
+        monkeypatch.setattr(u.blowout, 'annotate', lambda r: r)
+        def role(row, *args):
+            v = {'unknown': None, 'starter': True, 'bench': False}[row['player']]
+            return dict(pregame_starter=v, in_lineup=v)
+        monkeypatch.setattr(u.rules, 'core_status', role)
+        data = u.build(db(), DATE, NOW)
+>       assert {r['lineup_status'] for r in data['rows']} == {'unknown', 'confirmed_starter'}
+E       AssertionError: assert set() == {'confirmed_s...r', 'unknown'}
+E         
+E         Extra items in the right set:
+E         'unknown'
+E         'confirmed_starter'
+E         Use -v to get more diff
+
+tests/test_unders_list.py:220: AssertionError
+__ test_game_market_included_and_existing_estimator_reaches_admission[ML-nba] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f31fadb2c80>
+sport = 'nba', market = 'ML'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+__ test_game_market_included_and_existing_estimator_reaches_admission[ML-nhl] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019bb230>
+sport = 'nhl', market = 'ML'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+_ test_game_market_included_and_existing_estimator_reaches_admission[SPREAD-nba] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019bba80>
+sport = 'nba', market = 'SPREAD'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+_ test_game_market_included_and_existing_estimator_reaches_admission[SPREAD-nhl] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f31fadb2820>
+sport = 'nhl', market = 'SPREAD'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+_ test_game_market_included_and_existing_estimator_reaches_admission[TOTAL-nba] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019b9400>
+sport = 'nba', market = 'TOTAL'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+_ test_game_market_included_and_existing_estimator_reaches_admission[TOTAL-nhl] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f32019ba6d0>
+sport = 'nhl', market = 'TOTAL'
+
+    @pytest.mark.parametrize('sport', ['nba', 'nhl', 'nfl'])
+    @pytest.mark.parametrize('market', ['ML', 'SPREAD', 'TOTAL'])
+    def test_game_market_included_and_existing_estimator_reaches_admission(monkeypatch, sport, market):
+        import top_lists
+        from engine import blowout
+        row = dict(league=sport, market=market, player=None, event_id='e',
+                   shown_at='2026-10-28T18:00:00+00:00', venue='Kalshi', venue_price=.88,
+                   selection='over' if market == 'TOTAL' else 'home',
+                   line=None if market == 'ML' else .5)
+        assert game_candidate(row)
+        monkeypatch.setattr(top_lists, 'kalshi_prop_rows', lambda *a: [])
+        monkeypatch.setattr(placeable, 'cached_extra_rows', lambda *a: [row])
+        monkeypatch.setattr(top_lists, 'model_prob', lambda *a: {'prob': .89})
+        monkeypatch.setattr(top_lists, 'price_leg', lambda *a: None)
+        monkeypatch.setattr(top_lists, '_row', lambda r, kind, mp, *a: dict(r, hit_prob=mp['prob']))
+        monkeypatch.setattr(blowout, 'cached', lambda *a: {})
+        monkeypatch.setattr(parlay_rules, 'core_status', lambda *a: {})
+        board = placeable.build(None, None, '2026-10-28', sports=(sport,))
+>       assert len(board['rows']) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_wave15_placeable_expansion.py:24: AssertionError
+__________ test_admission_uses_model_and_ask_only[0.89-0.88-0.1-True] __________
+
+p = 0.89, ask = 0.88, mid = 0.1, expected = True
+
+    @pytest.mark.parametrize('p,ask,mid,expected', [
+        (.89, .88, .10, True),
+        (.88, .88, .99, False),
+        (None, .88, .99, False),
+        (.95, .79, .99, False),
+        (.95, .80, .10, True),
+        (.99, .91, .99, False),
+        (.89, 0, .99, False),
+    ])
+    def test_admission_uses_model_and_ask_only(p, ask, mid, expected):
+        result = observation(candidate(venue_price=ask, mid=mid), {'prob': p})
+>       assert result['admitted'] is expected
+E       assert False is True
+
+tests/test_wave16_placeable_expansion.py:22: AssertionError
+__________ test_admission_uses_model_and_ask_only[0.95-0.8-0.1-True] ___________
+
+p = 0.95, ask = 0.8, mid = 0.1, expected = True
+
+    @pytest.mark.parametrize('p,ask,mid,expected', [
+        (.89, .88, .10, True),
+        (.88, .88, .99, False),
+        (None, .88, .99, False),
+        (.95, .79, .99, False),
+        (.95, .80, .10, True),
+        (.99, .91, .99, False),
+        (.89, 0, .99, False),
+    ])
+    def test_admission_uses_model_and_ask_only(p, ask, mid, expected):
+        result = observation(candidate(venue_price=ask, mid=mid), {'prob': p})
+>       assert result['admitted'] is expected
+E       assert False is True
+
+tests/test_wave16_placeable_expansion.py:22: AssertionError
+_______ test_unavailable_mid_stays_null_and_no_prop_confirmation_needed ________
+
+    def test_unavailable_mid_stays_null_and_no_prop_confirmation_needed():
+        row = candidate()
+        del row['mid']
+        result = observation(row, {'prob': .90, 'version': 'fixture'})
+        assert result['mid'] is None
+>       assert result['admitted']
+E       assert False
+
+tests/test_wave16_placeable_expansion.py:33: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_alt50.py::test_parlay - AssertionError: assert {'model': No...
+FAILED tests/test_alt50.py::test_recorder_mapping_and_build - assert 0 == 2
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes0]
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes1]
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes2]
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes3]
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes4]
+FAILED tests/test_alt50.py::test_alt50_calculator_rechecks_submitted_ineligible_legs[changes5]
+FAILED tests/test_alt50.py::test_alt50_calculator_enforces_ticket_rules[rows0]
+FAILED tests/test_alt50.py::test_alt50_calculator_enforces_ticket_rules[rows1]
+FAILED tests/test_alt50.py::test_alt50_calculator_enforces_ticket_rules[rows2]
+FAILED tests/test_alt50.py::test_alt50_calculator_enforces_ticket_rules[rows3]
+FAILED tests/test_alt50.py::test_alt50_calculator_uses_server_rules_and_estimate
+FAILED tests/test_blowout.py::test_portfolio_independent_of_minutes_flag - Fa...
+FAILED tests/test_cal89_report.py::test_live_replay_local_finals_without_invented_grades
+FAILED tests/test_cal89_wave15.py::test_market_sides_and_team_markets - asser...
+FAILED tests/test_cal89_wave16.py::test_bucket_boundaries_and_partition - ass...
+FAILED tests/test_cal89_wave16.py::test_canonical_model_precedence_and_missing_mid
+FAILED tests/test_cal89_wave16.py::test_numeric_vs_confirmation_and_ungraded
+FAILED tests/test_cal89_wave17_joint.py::test_joint_products_losses_and_unknowns_use_same_graded_sample
+FAILED tests/test_cal89_wave17_joint.py::test_game_and_player_caps_and_model_precedence
+FAILED tests/test_cal89_wave17_joint.py::test_outcomes_do_not_change_ticket_selection_and_no_nba_softening
+FAILED tests/test_dabble_pricing.py::DabblePricingTests::test_ticket_rules_exclude_missing_evidence
+FAILED tests/test_daily_top50.py::Top50Tests::test_freeze_versions_grade_and_page
+FAILED tests/test_daily_top50.py::Top50Tests::test_rules - AssertionError: Li...
+FAILED tests/test_daily_view_performance.py::AppPicksTests::test_board_candidates_and_venue_alternatives
+FAILED tests/test_daily_view_performance.py::DailyViewTests::test_default_page_defers_simulation_and_bounds_audit
+FAILED tests/test_edge_learning.py::EdgeLearningTests::test_batch_logging_prepares_before_acquiring_writer
+FAILED tests/test_edge_learning.py::EdgeLearningTests::test_close_uses_prestart_quotes_only
+FAILED tests/test_edge_learning.py::EdgeLearningTests::test_immutable_dedup_and_ticket_grade
+FAILED tests/test_edge_learning.py::EdgeLearningTests::test_kalshi_exact_ask_and_sgp_message
+FAILED tests/test_edge_learning.py::EdgeLearningTests::test_lab_formatting_and_edge_order
+FAILED tests/test_evidence_pages.py::EvidencePagesTests::test_scheduler_log_retries_busy_without_hiding_other_errors
+FAILED tests/test_h_probability_receipts.py::test_dabble_receipt_preserves_repair_comparator_and_transformation
+FAILED tests/test_h_probability_receipts.py::test_unders_receipt_reports_calibrated_rank_without_overwriting_raw
+FAILED tests/test_h_probability_receipts.py::test_top_list_receipt_preserves_display_and_raw
+FAILED tests/test_hc_scanner.py::test_freeze_confirmed_five_and_scan[confirmed-5-2026-10-28T18:00:00+00:00-True]
+FAILED tests/test_paper_leads.py::PaperLeadsTests::test_b2b_requires_identity_and_prior_schedule
+FAILED tests/test_paper_leads.py::PaperLeadsTests::test_generate_nhl_once - K...
+FAILED tests/test_parlay_rules.py::test_parlay_defaults_to_core_legs - assert...
+FAILED tests/test_parlay_rules.py::test_user_paths_enforce - Failed: DID NOT ...
+FAILED tests/test_parlay_rules.py::test_user_paths_enforce_combo_floors - Fai...
+FAILED tests/test_performance.py::PropPerformanceTests::test_six_thousand_quotes_cold_picks
+FAILED tests/test_picks_view.py::PicksViewTests::test_small_lock_ignores_edge_large_fallback_marks_below
+FAILED tests/test_pinnacle_dabble_paper.py::PinnacleDabbleTests::test_freeze_inferred_multiplier
+FAILED tests/test_pinnacle_dabble_paper.py::PinnacleDabbleTests::test_qualifying_leg_frozen_once
+FAILED tests/test_placeable.py::test_game_cached_model_admission - assert (0 ...
+FAILED tests/test_placeable.py::test_direct_prop_under_asks_are_scored_without_ladder[nba]
+FAILED tests/test_placeable.py::test_direct_prop_under_asks_are_scored_without_ladder[nhl]
+FAILED tests/test_recovery_2026_11_03.py::test_one_game_cap_mixes_prop_and_game_line_without_padding
+FAILED tests/test_recovery_2026_11_03.py::test_market_fallback_cannot_become_a_high_confidence_model_leg
+FAILED tests/test_review_fixes.py::AppPicksTests::test_board_candidates_and_venue_alternatives
+FAILED tests/test_review_fixes.py::ReviewTests::test_all_sizes_cap_growth_and_cache
+FAILED tests/test_review_fixes.py::ReviewTests::test_board_candidates_and_venue_alternatives
+FAILED tests/test_review_fixes.py::ReviewTests::test_interpolation_and_board_precedence
+FAILED tests/test_review_fixes.py::ReviewTests::test_lock_preserves_stake_and_rejects_no_line_legs
+FAILED tests/test_review_fixes.py::ReviewTests::test_model_only_degenerate_and_incomplete
+FAILED tests/test_review_fixes.py::ReviewTests::test_ticket_title_stake_payouts_and_fewer_leg_message
+FAILED tests/test_top_lists.py::TopListTests::test_all100_game_model_ladder_and_market_only
+FAILED tests/test_top_lists.py::TopListTests::test_cli_per_sport - ModuleNotF...
+FAILED tests/test_top_lists.py::TopListTests::test_dabble_observed_shield_without_floor_flag
+FAILED tests/test_top_lists.py::TopListTests::test_first_name_variant - Index...
+FAILED tests/test_top_lists.py::TopListTests::test_freeze_tags_changes_grading_and_page
+FAILED tests/test_top_lists.py::TopListTests::test_kalshi_props_yes_only - Mo...
+FAILED tests/test_top_lists.py::TopListTests::test_props50_is_dabble_props_only_with_gap_and_check
+FAILED tests/test_top_lists.py::TopListTests::test_shielded_row_cannot_have_positive_gap
+FAILED tests/test_top_lists.py::TopListTests::test_simulator_adapter_is_used_when_present
+FAILED tests/test_top_lists.py::TopListTests::test_tail_runtime_ranking - Mod...
+FAILED tests/test_top_lists.py::TopListTests::test_voids_are_append_only_and_override_old_grades
+FAILED tests/test_unders_list.py::test_nonqualifying_and_overs_excluded_on_ranked_board
+FAILED tests/test_unders_list.py::test_ranked_model_and_large_gap_admission
+FAILED tests/test_unders_list.py::test_build_annotates_unknown_and_excludes_bench
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[ML-nba]
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[ML-nhl]
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[SPREAD-nba]
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[SPREAD-nhl]
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[TOTAL-nba]
+FAILED tests/test_wave15_placeable_expansion.py::test_game_market_included_and_existing_estimator_reaches_admission[TOTAL-nhl]
+FAILED tests/test_wave16_placeable_expansion.py::test_admission_uses_model_and_ask_only[0.89-0.88-0.1-True]
+FAILED tests/test_wave16_placeable_expansion.py::test_admission_uses_model_and_ask_only[0.95-0.8-0.1-True]
+FAILED tests/test_wave16_placeable_expansion.py::test_unavailable_mid_stays_null_and_no_prop_confirmation_needed
+ERROR tests/test_paper_hc_tickets.py
+81 failed, 273 passed, 8 skipped, 1 error, 4 subtests passed in 20.12s

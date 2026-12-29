@@ -1,0 +1,33 @@
+# FBQ-198: Non-Commodity Player-Performance Accuracy: Teammate-Out Usage, Minutes & Assist Redistribution Model
+
+## Objective / Hypothesis
+Hypothesis: While game lines barely move on Out statuses, predicting exact teammate-level minutes, usage, AST, REB, and PTS redistribution when a high-usage starter is Out (using positional overlap and prior on/off splits) improves player-performance Brier/log-loss over baseline prop models and closing lines in injury-depleted games.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `injury_espn_events.csv`, `injury_official_events.csv`, `data/odds_hist.db` (`?mode=ro`).
+- Fixed chronological walk-forward folds: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Construct strictly pregame starter-absence features (missing team usage %, missing starter minutes at same position group, historical player stat delta when teammate sits) from prior games only.
+2. Train residual GBDT & hierarchical Bayesian redistribution models on injury-depleted games.
+3. Evaluate OOS player-stat RMSE, Brier, log-loss vs closing market, and post-fee ROI with game/date-clustered 95% CIs and BH correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq198_teammate_out_redistribution_accuracy.md`
+- JSON metrics: `research/freebuff_runs/fbq198_teammate_out_redistribution_accuracy.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: positive post-fee ROI (date-clustered 95% CI > 0) on injury-depleted games replicated in BOTH F1 and F2, BH q <= 0.05.
+- `DEPLOYABLE FIX`: beats closing market AND no-injury-feature baseline on OOS Brier/log-loss in BOTH F1 and F2 with clustered CI < 0.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line (never double-count YES+NO of the same market). Treat Dec 1-16/21 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` or 0 maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

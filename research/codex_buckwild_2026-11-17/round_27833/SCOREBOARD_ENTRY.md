@@ -1,0 +1,3 @@
+### R27833 — NCAAB team points ≥70, exposed historical sample
+
+22,724 team-games / 11,362 games: three-point-share × opponent-foul-rate interaction model log loss **0.60310776**, Brier **0.20840459**, mean forecast **63.85%** versus **62.13%** observed. Baseline log loss **0.60310622**, Brier **0.20840442**; both Holm p **1.0**. Candidate 70–90% band: n=8,074 team-games, forecast **78.68%** vs **76.81%** hits (descriptive, selected and correlated). Kalshi ask scores, paper ROI, fees and fills unavailable; no priced 750x+ ticket, joint estimate, fill-adjusted EV or new paper hit. No promotion. Pre-fee fair break-even is 0.1333% at 750x and 0.1000% at 1000x. Sample closed after third overlapping look. [Report](round_27833/REPORT.md).

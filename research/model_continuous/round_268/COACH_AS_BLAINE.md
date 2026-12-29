@@ -1,0 +1,1 @@
+The five new priced games change the point estimate but cannot resolve the edge: keep the freeze unchanged and pool more games before any decision. Missing and identity-rejected games must remain visible, since excluding hard-to-match games can distort results. Treat this as a prospective shadow-model comparison, not proof of a fill or an NBA result.

@@ -1,0 +1,44 @@
+# SLQ-016: Dabble 16-leg Hedge ticket optimization using FBQ-190 correlated cores & SLQ-008 leg-overconfidence shrinkage: break-even payout-schedule sensitivity vs Kalshi matched-stake alternatives
+
+## Why / parent studies
+Parents: fbq010_dabble_hedge_opt.md, fbq018_dabble_vs_kalshi.json, fbq190_correlated_core_maker_breakeven.json, slq008_joint_overconfidence_by_leg_count_max_legs_rule.json (research/freebuff_runs/).
+FBQ-018 showed Dabble 16-leg Hedge EV flips from +3.50 to -0.55 when the unverified static payout schedule is discounted, and SLQ-008 proved that leg-model overconfidence compounds disastrously at K=15..20. Meanwhile FBQ-190 identified robust OOS positive same-player dependence (J_freq = 1.44-1.86) on main-line NBA/NFL props.
+Question: On full-season walk-forward NBA/NFL panels, how does constructing a 16-leg Dabble Hedge slip (and All-In comparator) out of (a) independent ~50/50 main-line legs, (b) highest-probability main-line legs, vs (c) m in {2, 4, 6, 8} correlated 2-leg same-player cores (tested under both same-player-allowed and cross-player/same-game-only variants) change the exact OOS hit-tier distribution P(S >= 13..16), Hedge EV, All-In EV, and break-even payout multiplier scale M*? And how does that compare head-to-head on matched $1 stakes against Kalshi single-core / stacked-core tickets?
+
+STRONGEST COUNTERARGUMENT TO TEST: Positive correlation increases P(S=16) and P(S<=10) at the expense of mid-tier outcomes (S=14, 15) — which can actually HURT Hedge EV while helping only All-In — and Dabble dynamically reduces payout multipliers whenever correlated same-game/same-player legs are added. Any study assuming an unreduced static Dabble payout table fabricates phantom EV; only the exact break-even multiplier discount M* (how much multiplier reduction Dabble would have to impose to erase the correlation lift) is scientifically valid without live Dabble quote capture.
+
+## Verified read-only inputs
+- research/freebuff_runs/fs_nba_base.parquet and research/freebuff_runs/fs_nfl_contracts_features.parquet
+- data/real_bets/dabble_ledger.csv and data/real_bets/dabble_slips_summary.json (read-only; observed historical Dabble payout tiers and realized settlements)
+- research/freebuff_runs/fbq018_dabble_vs_kalshi.json and research/freebuff_runs/fbq010_dabble_hedge_opt.md
+- research/freebuff_runs/fbq190_correlated_core_maker_breakeven.json
+- research/freebuff_runs/slq008_joint_overconfidence_by_leg_count_max_legs_rule.json
+- research/freebuff_runs/frozen_evaluator.py and research/freebuff_runs/blind_recompute.py (run, do not edit)
+
+## Steps
+1. Audit data/real_bets/dabble_ledger.csv and dabble_slips_summary.json (read-only) to extract every observed Dabble Hedge and All-In payout multiplier tier (16/16, 15/16, 14/16, 13/16, etc.) and verify how many real slips exist (flag n_days < 14 as TOO SHORT).
+2. In F1 (2024-25 NBA / 2024 NFL) and F2 (2025-26 NBA / 2025 NFL), construct deterministic leak-free 16-leg slips on every slate with >=16 qualifying main-line legs (plus >=200 fixed-seed random-pairing draws per slate for variance reduction):
+   - A0: 16 independent cross-game main-line legs (~50/50);
+   - A1: 16 highest-nv_prob independent cross-game legs (with SLQ-008 walk-forward shrinkage check);
+   - A2(m): m correlated FBQ-190 2-leg same-player cores (m in {2, 4, 6, 8}) + (16 - 2m) independent legs (testing both OO and UU);
+   - A3: same-game different-player correlated pairs (fallback if Dabble blocks same-player combos).
+3. Measure exact OOS hit-tier distributions P(S=16), P(S=15), P(S=14), P(S=13) and verify whether correlation helps or hurts Hedge vs All-In.
+4. Sweep Dabble payout multiplier scale M in {0.25, 0.40, 0.55, 0.70, 0.85, 1.00} relative to the observed/standard Dabble Hedge and All-In tables, and solve the exact break-even multiplier scale M* for each construction A0..A3 with date-clustered 95% bootstrap CIs (>=1,000 draws) and BH/Holm correction across all variants.
+5. Head-to-head matched-$1 comparison: on the exact same F1/F2 slates, compare $1 in the best Dabble 16-leg Hedge construction (across M) vs $1 in FBQ-190 2-leg Kalshi cores (across H in {0.65..0.95}) on ROI, Sharpe, P(zero-return month), and log-wealth growth.
+6. Run canonical OOS ticket summaries through frozen_evaluator.py and blind_recompute.py.
+
+## Deliverables
+- research/freebuff_runs/slq016_dabble_16leg_hedge_correlated_core_opt.md and research/freebuff_runs/slq016_dabble_16leg_hedge_correlated_core_opt.json (observed Dabble payout audit, OOS hit-tier distributions for A0..A3, exact break-even multiplier M* table, matched-stake Dabble vs Kalshi comparison, date_min/date_max/n_days/n for every slice, verdict DEPLOYABLE FIX or NO EDGE with explicit confidence and unverified-live-multiplier caveats).
+- Lead the report with the strongest counterargument and explicit confidence levels; append a 5-point entry to research/freebuff_runs/MASTER_FINDINGS.md.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026)
+Where a historical full-season panel can answer the question (fs_nba_base.parquet, fs_nfl_contracts_features.parquet, fs_parlay_forward_legs.parquet, data/odds_hist.db read-only), run season-by-season walk-forward folds (F1: 2023-24 -> 2024-25; F2: 2023-24..2024-25 -> 2025-26; F3: 2026-27 YTD where available) as the PRIMARY window and log via frozen_evaluator.py and blind_recompute.py. Real Kalshi RFQ/ticket data only exists from Oct 21 2026 onward: state plainly which parts of this study rely on forward-only fill data or proxy book prices (proxy-ask results cannot certify live EDGE without executable Kalshi quotes).
+
+## NON-NEGOTIABLE HARD LIMITS
+- Read-only SQLite ONLY on data/odds_hist.db via `file:/workspace/master-betting/data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, fb_* sessions, or live production models.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call any live Kalshi order/quote endpoint. Paper money and offline data only.
+- Strict chronological / season-by-season walk-forward OOS validation: zero leakage, zero fitting on Nov 28-29 2026 rows (evaluate them only as a flagged separate slice), game- and date-clustered 95% bootstrap CIs (>=1,000 draws), exact cent-rounded Kalshi taker/maker fees plus observed RFQ fill/fair drag, BH and Holm multiplicity correction across every variant tested. Report date_min, date_max, n_days, and n for every slice; flag any slice with n_days < 14 as TOO SHORT (it cannot support EDGE).
+- NEVER print, log, or write environment variables, secrets, or API keys.
+- Do not hand-edit frozen_evaluator.py, blind_recompute.py, or experiment_log.jsonl; change queue state only via research/freebuff_runs/queue_lock.py. Write only under research/freebuff_runs/.
+- Commit only files you created/edited with `git commit --only <paths>` (never git add -A, never git push, never commit files > 5 MB).
+- Blaine's standing orders: blunt expert rigor, lead with the strongest counterargument, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers — every figure must come from a file or computation in this run.

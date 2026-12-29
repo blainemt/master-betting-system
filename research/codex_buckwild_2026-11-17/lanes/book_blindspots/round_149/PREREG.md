@@ -1,0 +1,5 @@
+# Round 149 administrative gate — no new economic preregistration
+
+R136 and R139 have unscored frozen cohorts; K2 is also open. The Dec 1 3:09 AM PT cap forbids a new economic preregistration until a cohort is graded or explicitly retired. Their original rules and holdouts remain unchanged. R136 and R139 require their original separately registered future independent cohort; K2's Nov 25–Dec 21 window is incomplete and the applicable season holdout remains sealed. No cohort is retired to make room.
+
+This document registers no new hypothesis, data collection, cohort, inferential test or score. No outcomes or held-out data will be inspected. If the original release conditions remain unmet and no other eligible new settled cohort is found, follow the Dec 1 6:20 AM PT fast-exit instruction and formally report WAITING. The proposals in COACH_PROMPTS are ideas only. A later legitimate economic preregistration must specify chronological discovery/validation/holdout, both directions, independent game clustering, native timed ask, fees 0.07*p*(1-p), +1c price stress, BH/BY and cumulative test count before outcomes. No source, fill or EV is assumed.

@@ -1,0 +1,23 @@
+GH-026: Play-by-play drive Monte Carlo versus copula for same-game NFL parlay joint probabilities and post-haircut survival
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-26.md. Source repos: https://github.com/nflverse/nflfastR, https://github.com/octonion/football, https://github.com/octonion/football-public
+
+## Hypothesis
+A PBP-conditioned drive/play Monte Carlo model calibrated to posted market marginals produces better-calibrated joint hit probabilities for correlated same-game NFL prop parlays than independent-leg or Gaussian/Student-t copula pricing, and better predicts whether the joint fair probability clears the empirical RFQ fill/fair haircut and exact fees.
+
+## Test plan
+Use multi-season NFL PBP and schedules from nflfastR releases (2018-2025) and octonion/football scrapers, joined to read-only data/odds_hist.db and saved prop panels under research/freebuff_runs/fs_*_dataset.parquet. Estimate drive/play outcome distributions conditional on game state using nflfastR EPA, win probability, CPOE, and xYAC; for each same-game 2-4 leg candidate in research/freebuff_runs/corr_legs.parquet (rebuilt from odds_hist where needed), calibrate player-prop marginals to posted asks, simulate joint hit probabilities by Monte Carlo, then walk-forward by season/week. Compare Brier/log-loss, joint calibration, and net ticket ROI after exact ceil fees and an empirical RFQ fill/fair distribution (~0.64 median haircut with live-game stress) against independent legs, Gaussian/Student-t copula baselines, and market-implied benchmarks; use B=5000 game/date-cluster bootstrap with BH/Holm correction.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh026_pbp_monte_carlo_same_game_parlay_joint_p.md
+- JSON metrics: research/freebuff_runs/gh026_pbp_monte_carlo_same_game_parlay_joint_p.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

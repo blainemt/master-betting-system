@@ -1,0 +1,49 @@
+SLQ-076 — Forensic Rebuild & Zero-Bug Accounting Audit of SLQ-072's Barbell (83-92c 1c-Fee-Cliff Core + Convex Sub-25x / Dabble-6L Sleeve) & Wealth-Gated Phase-Transition Compounding ($10 -> $1M Frontier)
+
+OBJECTIVE & MOTIVATION:
+SLQ-072 (research/freebuff_runs/slq072_forensic_completion_slq070_barbell_phase_transition_10_to_1m_frontier.py) produced impossible simulator outputs (e.g., B2 Dabble shade 0%: E[log W]/slate = +4.3755, P($1M) = 1.0000 in 3 slates, P(ruin) = 0.0000; B1 P($1M) = 1.0000 in 476-554 slates) while simultaneously reporting m1_elogw_positive = False. That indicates a fatal sub-portfolio wealth-conservation or binary-outcome simulation bug. Rebuild the entire SLQ-070/SLQ-072 barbell & phase-transition $10 -> $1M audit from scratch with strict unit-tested accounting invariants so Blaine gets a 100% trustworthy answer on whether ANY barbell or wealth-gated controller beats turnover-matched constant fractional Kelly (M1) under real Kalshi asks, exact ceil fees, H29 RFQ cuts, and realistic Dabble shading/correlation.
+
+STRONGEST COUNTERARGUMENT TO TEST HEAD-ON:
+Under zero or realistic calibrated edge (delta_p in {0, +2, +4, +6} pp over real Kalshi asks), splitting a small bankroll ($10-$500) into an 83-92c 1c-fee-cliff core plus a sub-25x Kalshi RFQ sleeve (H29 cut 1.0854x) or a shaded Dabble 6-leg Hedge sleeve (5%-10% shade + SLQ-071 intra-slip correlation) NEVER beats turnover-matched constant fractional Kelly (M1) on E[log W]/slate or P($10->$1M) once wealth conservation and true binary loss realization are enforced. Any apparent gain at delta_p = 0 is pure bleed compression (losing slower at lower turnover), not positive log-wealth alpha.
+
+VERIFIED READ-ONLY INPUT PATHS:
+- research/model_continuous/quote_time_log/log/*.parquet (Dec-2026 F3 real two-sided Kalshi quotes)
+- research/forward_tracker/results.jsonl (settled outcomes for F3 join)
+- research/freebuff_runs/slq028_h29_empirical_posted_mult_no_share_rfq_cut_sub25x_decomposition.json (empirical H29 sub-25x RFQ cut = 1.085439)
+- research/freebuff_runs/slq071_dabble_6_to_16_leg_hedge_allin_correlation_asymmetry_shade_frontier_vs_kalshi.json (verified Dabble 6-leg Hedge/All-In payout table, shading & intra-slip correlation parameters)
+- research/freebuff_runs/slq072_forensic_completion_slq070_barbell_phase_transition_10_to_1m_frontier.py (read-only forensic inspection ONLY to document the exact bug(s) in SLQ-072)
+
+CONCRETE RESEARCH STEPS:
+1. Forensic diagnosis of SLQ-072: Read SLQ-072's script, identify and document the EXACT line-level accounting/simulation bug(s) that caused P($1M)=1.0 in 3 slates (e.g. sub-portfolio allocation sum != W_t, payout formula bug, missing stake subtraction, or deterministic compounding).
+2. Mandatory Unit-Test Accounting Gate (must run and PASS 100% before any backtest/MC output is accepted):
+   - Assert sum(sub_allocations) == W_t (within 1e-9).
+   - Assert exact wealth conservation: W_{t+1} == W_t - sum(stakes) + sum(realized_gross_payouts_net_of_fees).
+   - Assert all-lose test: if 100% of W_t is staked and every leg loses, W_{t+1} == 0 (ruin).
+   - Assert zero-edge negative-EV sanity test: at delta_p = 0 with positive taker fees / RFQ cut / Dabble shade, E[log W]/slate MUST be <= 0 for every controller with non-zero turnover. If any controller has E[log W]/slate > 0 at delta_p = 0 on calibrated asks, halt and flag bug.
+3. Build the full Dec-2026 F3 real-Kalshi ask panel (ET slate_date via America/New_York, Nov 28-29 & DNP/void excluded, >=15 ET dates & >=23k legs gate).
+4. Evaluate 4 controllers across starting bankrolls W0 in {$10, $25, $100, $500} with discrete $1 minimum stake quantization AND matched-turnover controls:
+   - M1: Constant fractional-Kelly singles (0.25x, 0.50x) on eligible real-ask legs.
+   - B1: Asymmetric Kalshi Barbell — weight w in {0.70, 0.80, 0.90} in 83-92c 1c-fee-cliff core singles + (1 - w) in convex sub-25x Kalshi RFQ sleeve (empirical H29 cut 1.0854x, stress 1.15x).
+   - B2: Cross-Platform Barbell — weight w in {0.70, 0.80, 0.90} in 83-92c Kalshi core + (1 - w) in Dabble 6-leg Hedge sleeve (exact payout table from SLQ-071, shade in {5%, 7.5%, 10%}, plus 0% diagnostic-only clearly labeled, with SLQ-071 empirical intra-slip correlation).
+   - P1: Wealth-gated phase-transition controller (small bankroll <=$50 uses higher-convexity sleeve, transitions to M1 singles above $100/$500).
+5. Run BOTH:
+   - Empirical F3 realized-outcome replay across all 20+ ET dates with paired ET-date-clustered & 5-day circular block bootstrap (B=5000, 95% CIs, BH + Holm across FULL grid).
+   - Calibrated edge-sensitivity Monte Carlo (N=5000 binary-outcome paths, up to 1000 slates from W0=$10) at delta_p in {0, +2, +4, +6} pp over real asks, reporting E[log W]/slate, P($100), P($1k), P($10k), P($1M), median slates to milestone, CVaR95 drawdown, P(ruin), and explicit turnover-matched bleed-compression check.
+
+DELIVERABLES:
+- research/freebuff_runs/slq076_forensic_rebuild_slq072_barbell_phase_transition_10_to_1m_accounting_fix.md
+- research/freebuff_runs/slq076_forensic_rebuild_slq072_barbell_phase_transition_10_to_1m_accounting_fix.json
+- research/freebuff_runs/slq076_forensic_rebuild_slq072_barbell_phase_transition_10_to_1m_accounting_fix.py
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via ?mode=ro (if needed; prefer parquet/jsonl read-only files). NEVER open, copy, touch, or query data/master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. CoS-064 & strict walk-forward OOS guardrails:
+   - Zero synthetic zero-vig / translated_main_fair rows (report translated_main_fair_used = 0). Use ONLY real two-sided Kalshi asks/mids from research/model_continuous/quote_time_log/log/*.parquet joined to research/forward_tracker/results.jsonl for Dec-2026 F3, and real-vig consensus_main/book rows in research/freebuff_runs/fs_parlay_legs.parquet for F1/F2.
+   - ET slate_date strictly from game_start_utc converted to America/New_York (NEVER raw UTC [:10] slicing).
+   - Exclude Nov 28-29, Out/DNP, void/scalar legs; report date_min, date_max, n_days, n, and F3 coverage gate (>=15 ET dates, >=23k legs); flag any cell with n_days < 14 as TOO SHORT.
+   - Exact Kalshi taker fee ceil(0.07 * p * (1 - p) * 100) / 100 (and exact CoS-093A RFQ exit fee floor_to_centicent(C * g - 0.07 * C * g * (1 - g)) where applicable). Zero maker-priced ROI/EDGE claims.
+   - Paired game- and ET-date-clustered bootstrap (B=5000, 95% CIs) + 5-day circular block bootstrap for multi-slate wealth paths; BH AND Holm multiplicity correction across the FULL tested grid.
+4. NEVER print, log, or write any environment variable secrets or API keys.
+5. Research-only: write ONLY under research/freebuff_runs/ (do NOT overwrite any git-tracked file; do NOT run git commit or git push; keep output JSON/MD concise and <5 MB).
+6. Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers. Append a concise 5-point summary to research/freebuff_runs/MASTER_FINDINGS.md.

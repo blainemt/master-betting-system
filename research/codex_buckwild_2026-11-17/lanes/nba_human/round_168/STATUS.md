@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final and settled December 2 frozen CBB priced game after the next recorded 3:00 PM PT tip, subject to timing, identity, settlement, duplicate and probability gates; all four recorded exposed ledger samples are CLOSED and no eligible fresh forward alt-line coefficient cohort was identified.

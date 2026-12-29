@@ -1,0 +1,7 @@
+# Round 249 protocol
+
+The strongest counterargument is that the initial frozen cohort is small, its CBB shadow model is uncertified, and recorded asks do not establish fills. No promote or kill decision until about 400 priced games are pooled.
+
+Score CURRENT 13's additional eligible settled games from the unmodified December 1 freeze, using the round 246 fail-closed grader. Verify the original file seals, pre-start forecast, ask and commit timing, identity, finality, and exact-side terminal Kalshi settlement. Retain receipts and independently replay the decisions and arithmetic, checking all previously scored games remain unchanged. Report incremental counts versus round 248 and cumulative model-minus-ask Brier and log loss, hit minus p, and fixed probability buckets. Keep unpriced games separate; use the frozen game-cluster bootstrap with 2,000 draws and seed 20261201 if at least 10 games. Update the cumulative game-keyed score file without duplicates. No fitting, altered exclusions, or selection based on results. The Dec 1 cohort is prospective but distinct from the Nov 29 held-out rule.
+
+The December 1 printed reliability refresh already exists. The queue directs no repeated clock-source checks until new timed asks exist. Do not open Nov 29 live-ticket settlements to fit or choose a rule. CURRENT 4 and other blocked items stay closed. Paper only; no orders, bets, RFQs, spending, Firecrawl, production changes or live database writes.

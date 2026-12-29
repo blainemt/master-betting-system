@@ -1,0 +1,23 @@
+# Round 130 preregistration — NBA venue-specific total features
+
+Commit this protocol and coaching documents before opening the historical outcomes or running the analysis. Paper only. Do not access any 2026–27 outcomes, H_SPREAD, PREREG_R18F_NFL_QBREC or other sealed pools. No venue transactions. This is a chronological development test on seasons repeatedly examined elsewhere, not independent evidence for promotion.
+
+## Hypothesis and chronological data
+
+Either direction: recent venue-specific offensive and defensive scoring differences may improve or worsen fixed high/low game-total forecasts beyond overall team history. Use the four parquet files `research/codex_buckwild_2026-11-17/lanes/nba_sims/round_50/game_logs_2022-23.parquet` through `game_logs_2025-26.parquet`, verify hashes against their existing manifest. Discovery fitting: 2022–23 and 2023–24; validation: 2024–25 and 2025–26 separately and pooled. The 2026–27 NBA season is a sealed holdout and is not opened. No outcomes from protected pools are opened.
+
+Use round 129's game reconstruction, validity gates, season resets, prior-ten histories and batch-by-date updates. Eligible game requires at least ten valid prior games and at least two home and two away games in the last ten for each team. Baseline prior-ten means points scored, points allowed, win rate, last-game margin and B2B status for each team. Challenger adds, separately for home and away team, prior-ten mean points scored at the upcoming venue minus the team's overall prior-ten mean points scored, and the analogous points allowed deviation. Preserve actual prior venue flag in each history entry. These are four fixed additional features; actual historical neutral venue flags are not independently verified.
+
+Two fixed synthetic targets (not venue contract grades): game total >240.5 and <210.5 including overtime. Fixed standardized logistic regression with L2 C=1 and unpenalized fits; standardizer trained only on discovery. Four two-sided paired comparisons: 2 outcomes × 2 penalties, each comparing identically penalized base and challenger. No fitting or test if per-season usable source games <1,100, source excluded games >5%, any validation season <200 eligible games or <30 dates, any target has only one class in discovery or validation, or any model fails to converge. Record all gates and failures.
+
+## Metrics and multiplicity
+
+Primary effect = mean baseline minus challenger log loss; report each validation season and pooled, Brier, observed and forecast mean calibration. For pooled paired log-loss differences: 10,000 game-cluster and 10,000 date-cluster bootstrap draws, and 20,000 date-cluster sign flips with plus-one correction, seeded as in round 129. BH and BY q=.10 on all six planned comparison slots: four predictive tests plus two economic slots assigned p=1 if unavailable. All four comparisons count regardless of direction. Local correction does not address other adaptive tests. Intervals condition on fitted models; repeated teams and source gaps remain.
+
+Development lead requires source gates, positive log-loss gain in each season, positive lower bounds on both pooled 95% game and date intervals and BY q≤.10. This cannot promote a rule. Source files may omit games and minute parsing and venue designations may be flawed, so even a lead needs source verification and prospective testing.
+
+## Market economics and counting
+
+A true economic test needs a separately frozen cell universe, authenticated timestamped native side-specific ask and depth, match to event/line/side/rules and verified final non-void settlement. For forecast-vs-ask comparisons also require prequote forecast custody. A displayed ask is not a verified fill. This round opens no current-season outcomes and assumes no eligible authenticated unsealed market sample; report economic slots as untested, not zero ROI. Any future economic search must count all 1–4-way cells, test both directions with game clustering, BH/BY over all cells tested, bootstrap by game, compute per-contract fee proxy 0.07*P*(1-P), and reprice at ask+1¢ with recomputed fee, without price clamping. Fees, fill and joint correlations require verification. A survivor is only a candidate and promotion additionally needs independent prospective OOS.
+
+Copy the mass-search reference code into this round, never edit or run its daemon. One low-priority process, BLAS threads=1, small files. Record 11,382 inherited heterogeneous executions plus actual new tests in a round-local TEST_COUNTS.csv; it is not a count of unique economic cells nor the local FDR denominator. Write round-local scoreboard and report because this round has an explicit path restriction. Commit own paths with `git commit --only`, never push.

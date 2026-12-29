@@ -1,0 +1,39 @@
+--- a/models/v2/nhl/predict_daily.py
++++ b/models/v2/nhl/predict_daily.py
+@@ -57,6 +57,21 @@
+  from models.lab.vacated import prepare_daily, adjust_daily
+  vacated=prepare_daily('nhl',[dict(pid=str(r['pid']),name=r['display'],team=r['team']) for r in players],day)
+  frame=pd.DataFrame(players);out={}
++ # BUG-051: players are keyed by normalized name. If two rostered skaters share a name (e.g. VAN
++ # Elias Pettersson F #40 8480012 and D #25 8483678), setdefault kept the first skater's identity
++ # while the later skater overwrote the markets. Fail closed instead: the shared name key becomes a
++ # marker with no markets (every name-keyed consumer treats it as unmodeled), and each skater's own
++ # distribution is kept under "<name>#<athlete_id>" with additive identity fields.
++ name_pids={}
++ for r in players:name_pids.setdefault(norm_name(r['display']),set()).add(str(r['pid']))
++ colliding={n:sorted(ids) for n,ids in name_pids.items() if len(ids)>1}
++ pid_identity={}
++ for team_ in sorted({r['team'] for r in players}):
++  try:
++   for group_ in ('forwards','defensemen'):
++    for p_ in (json.load(open(ROOT/f'data/raw/nhl_v2/rosters/{team_}_{season}_{day}.json')).get(group_) or []):pid_identity[str(p_['id'])]=(p_.get('sweaterNumber'),p_.get('positionCode'))
++  except Exception:pass
++ if colliding:print(f'NHL {day}: BUG-051 name collisions kept separate under <name>#<athlete_id>; shared name keys left unmodeled: {sorted(colliding)}',file=sys.stderr)
+  for key in ('player_shots_on_goal','player_points'):
+   family=selections[key]['chosen'];path=ROOT/'models/v2/nhl/artifacts'/('p0' if selections[key].get('p0_notes') else 'v3' if family.startswith('v3_') else '')/(key+'.pkl');artifact=pickle.load(open(path,'rb'))
+   if not isinstance(artifact,dict) and artifact.train_max_date>=day:raise ValueError('Artifact cutoff must precede prediction date')
+@@ -70,7 +85,13 @@
+    else:incumbent_mu,incumbent_a=predict(artifact['models'],before,artifact['features'],artifact['market'])[family]
+    incumbent_mu,_=adjust_daily(artifact,incumbent_mu,'nhl',key,day,vacated,[str(r['pid']) for r in players])
+   for i,r in enumerate(players):
+-   normalized=norm_name(r['display']);entry=out.setdefault(normalized,dict(display=r['display'],team=r['team'],athlete_id=str(r['pid']),event_id=event_ids[r['team']],markets={}))
++   normalized=norm_name(r['display'])
++   if normalized in colliding:
++    out.setdefault(normalized,dict(display=r['display'],team=r['team'],athlete_id=None,event_id=event_ids[r['team']],markets={},name_collision=True,collision_athlete_ids=colliding[normalized],unmodeled_reason='BUG-051: name shared by multiple rostered skaters; see <name>#<athlete_id> entries'))
++    normalized=f"{normalized}#{r['pid']}"
++    entry=out.setdefault(normalized,dict(display=r['display'],team=r['team'],athlete_id=str(r['pid']),event_id=event_ids[r['team']],markets={},name_collision=True,sweater_number=pid_identity.get(str(r['pid']),(None,None))[0],position=pid_identity.get(str(r['pid']),(None,None))[1]))
++   else:
++    entry=out.setdefault(normalized,dict(display=r['display'],team=r['team'],athlete_id=str(r['pid']),event_id=event_ids[r['team']],markets={}))
+    if not isinstance(artifact,dict):
+     entry['markets'][key]=dict(family=family,**vac_meta[i],**artifact.dist.export(float(mu[i])),features_asof=r['asof'],training_cutoff=artifact.train_max_date,uncertainty_validated=False)
+    else:

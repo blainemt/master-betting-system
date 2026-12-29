@@ -1,0 +1,1 @@
+R27868 | soccer first-half ≥1 AND full-match ≥3 | exposed historical walk-forward n=581 | overlap model log loss 0.708406, Brier 0.256804; mean p 46.73%, observed 49.23% | naive independence log loss 0.740306, Brier 0.269907 | matched Kalshi ask and paper ROI unavailable | no 750x+ ticket, fill or hit | no promotion; French 2023–25 sample closed after third look.

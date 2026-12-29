@@ -1,0 +1,26 @@
+# FBQ-033: Real-ask calibration map by sport x stat x side x price band, and ask-anchored shrinkage for parlay joint math
+
+## Objective
+The frozen-evaluator audit (MASTER_FINDINGS, 2026-12-16 ~23:10 PT) found 0 PASS across tonight's completed studies; real-ask slices were negative (NCAAB forward ask>=0.90 -3.12% [-3.72%, -2.50%]; NBA YES 0.80-0.98 Dec asks -2.54% [-4.53%, -0.59%]). Hypothesis: on real Kalshi asks, calibration error is structured by sport x market x side x price band (favorite-longshot / NO-at-extremes effects), and an ask-anchored calibrator (logit(p) = a + b*logit(ask) + cell effects shrunk toward zero) gives better leg and parlay joint probabilities than raw asks or model p, even if no single-leg cell is profitable after fees.
+
+## Data & Fixed Split
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (Dec 2026 real Kalshi asks NBA/NHL/NCAAB), `ncaab_legs.parquet` (Nov + Dec 2026), `fs_parlay_forward_legs` price_source kalshi_ask only (read-only).
+- Fixed chronological split: train Nov 1-30 2026 NCAAB + Dec 1-8 2026 all sports; test Dec 10-16 2026. Exclude Nov 28-29 2026. No fitting on test dates.
+
+## Output Artifacts
+- `research/freebuff_runs/fbq033_real_ask_calibration_map.md` and `.json` (cell table with n, hit, mean ask, gap, clustered CI, BH q).
+- Raw prediction CSV `research/freebuff_runs/fbq033_test_preds.csv` with canonical columns `outcome,date,gid,p_market,p_model` (p_market = real ask; p_model = ask-anchored calibrated probability), one file per variant if needed.
+- Run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds research/freebuff_runs/fbq033_test_preds.csv --study-id FBQ-033 --variant-id <variant>` for every variant and `blind_recompute.py --preds <csv> --claimed <json>` on the headline slice.
+
+## Pass/Fail Gate
+DEPLOYABLE FIX if the ask-anchored calibrator beats the raw ask on test Brier and log loss with game-clustered 95% CI of the difference entirely below 0 and improves 10-bin ECE, after BH correction. EDGE only if, in addition, legs selected by calibrated p > ask + exact fee have post-fee ROI > 0 with cluster CI lower bound > 0, n >= 50, and blind_recompute.py PROMOTE_OK. Otherwise NO EDGE.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026)
+- **PRIMARY WINDOW (required):** Run strict multi-season walk-forward folds across ALL available full seasons (`2023-24` -> test `2024-25`; `2023-24..2024-25` -> test `2025-26`; plus `2026-27` YTD where available) using full-season parquets (`fs_parlay_legs.parquet`, `fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `fbq006_nfl_props_dataset.parquet`, `ncaab_legs.parquet`, plus any historical Kalshi settled datasets on disk), applying both exact cent-rounded Kalshi taker fees AND empirical spread/ask-transfer stress bands. Log full-season per-season AND pooled OOS results via `frozen_evaluator.py`.
+- **SECONDARY WINDOW (forward sanity check):** Evaluate the full Dec 1–16 2026 real-ask holdout (`fs_parlay_forward_legs.parquet`) as a zero-refit forward execution check (do NOT split Dec 1–16 into a tiny 7-day train/test gate). Report both full-season OOS and Dec forward sanity check side-by-side.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `file:/workspace/master-betting/data/odds_hist.db?mode=ro`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, kalshi_refresh_loop.sh, stall_watchdog, live daemons, production models, or fb_* sessions.
+- NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints. NEVER print or write secrets.
+- Do not edit frozen_evaluator.py, blind_recompute.py, or experiment_log.jsonl by hand; register queue changes only via queue_lock.py.
+- Write only under research/freebuff_runs/. Local git commits only (never push).

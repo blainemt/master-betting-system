@@ -1,0 +1,10 @@
+FBQ-D27R1 — Audit of the Dec 27 W1/W2 Freebuff reports: fees, multiple testing, leakage (research only)
+
+LIMITS: Research only. Do not place, change or cancel any bet. Do not run any trading or order API. Do not read or print any key or env var. Do not open master.db, pm.db, snapshots.db or any -wal/-shm file, and do not touch port 8787. The only database allowed is data/odds_hist.db, opened read-only (file:...?mode=ro, PRAGMA query_only=ON). Do not edit existing files; write new files only, inside research/freebuff_runs/. Do not use results of games from Dec 27, 2026 onward. No git push.
+
+TASK: Read research/freebuff_runs/w1_d27_dominant_report.md and research/freebuff_runs/w2_d27_floors_report.md and the scripts they name. For each report check:
+1. Kalshi taker fee: it must be about 0.07*P*(1-P) dollars per contract (rounded up to the cent per order). Flag any 100x error (for example 7*P*(1-P) in dollars) in code or text, and say whether the ROIs change.
+2. Multiple testing: count every variant tried, and say whether the reported t-stats and q-values account for all of them.
+3. Leakage: was any filter or threshold chosen on the same dates it is scored on? Are errors clustered by game and by date?
+4. Whether any claimed edge survives a forward t-stat >= 3.0 on dates not used to pick it.
+Give a verdict per claimed candidate (holds / doesn't hold / can't tell) with the reason. Write to research/freebuff_runs/fbq_d27r1_w1_w2_audit.md. Done when that file exists.

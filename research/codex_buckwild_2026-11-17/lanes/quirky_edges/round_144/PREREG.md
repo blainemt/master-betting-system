@@ -1,0 +1,17 @@
+# Round 144 analysis plan — closeout without a new cohort
+
+This is a research and formal-reporting plan, not a new economic preregistration, prospective cohort, or permission to modify an existing preregistration. Commit it before the research below. The lane's R136 v1 remains open and sealed through January 5 noon PT, and R141 is retired with its December 4 noon PT embargo intact. Do not inspect their membership, prices, outcomes, or current-season holdouts. Respect all named main-loop seals and any other sealed cohorts.
+
+## Existing study to report: R137 O1
+
+R137's original and v3 protocols precommitted to one December 10 ET NCAAB total-ladder capture, with no follow-up or backfill. It asked whether the low-rung YES plus high-rung NO has positive or negative fee-adjusted one-dollar containment margin; reverse orientation can lose both legs. Its capture reported zero target listings. Formally report this completed one-shot coverage failure as CLOSED, NON-INFORMATIVE for R137's one-shot capture, NOT an economic negative and NOT a waiver of its Jan 6 noon PT embargo. Do not recollect, inspect its raw receipt, identify cohort membership, or inspect settlement. This closes no data-bearing trade study and cannot support promotion.
+
+Research original public rule and source material to understand whether a total-ladder containment claim can survive treatment of pushes, voids, interruptions, fees and delayed quote timestamps, in either direction. Use a direct published rule only when it can be tied to the actual contract and historical version; otherwise explicitly label it a general rule-research lead. This is not a new price test. R136 v1 remains open on its separate descriptive threshold; a 14-date maximum makes its 15-date discovery gate impossible but does not alone invalidate its ten-date/30-game descriptive gate. R141 remains retired. Zero new economic cohorts opened; two prior studies formally reported (R137 and R136); zero scored unless a genuinely eligible prior study is found without breaking any seal.
+
+## Candidate ideas; none enrolled
+
+The five locally conceived ideas in QUIRKS_CATALOG.csv are bidirectional leads, not economically preregistered cohorts, results, or established project-wide novelties. For any future study, prespecify inputs known before the game, 2021–22 through 2024–25 discovery, 2025–26 chronological validation, and a separately protected 2026–27 prospective holdout. Select one side per game before seeing outcomes; record exact native Kalshi side-specific asks, quote age and size, contract rules, and settlement; use independently frozen forecasts for Brier/log-loss and calibration, and ask ROI. Include both directions, game- and date-clustered uncertainty, family BH and conservative BY with actual tests and cumulative search count, `0.07*p*(1-p)` per contract and a one-cent higher ask with recomputed fees. Neither the candidate list nor this plan relaxes close-as-many-as-you-open.
+
+## Output and safety
+
+Report sample sizes and all unavailable statistics honestly. No new settled outcomes are accessed under this protocol, so no new effect, CI, calibration, model/market log loss, ROI or significance is implied. Record no new maker-priced 750x ticket or joint model probability unless authenticated independently. Do not touch other lanes, shared catalogs, protected processes, frozen data, or any real-bet files. Public informational research only; no orders, tickets or RFQs. Use only round_144 paths and local path-limited commits.

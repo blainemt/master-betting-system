@@ -1,0 +1,33 @@
+# FBQ-211: NFL Game-Script Regime Pricing: Blowout Spread x Dome x Total Impact on RB/WR/TE Alt Rungs
+
+## Objective / Hypothesis
+Hypothesis: NFL alt-rung pricing under-adjusts for bimodal game-script variance (big favorites shift heavily to rushing in Q4, big underdogs throw at 70%+ clip); conditioning prop tail models on `(spread, total, dome, team_pass_rate_over_expected)` improves OOS Brier and finds positive-ROI alt rungs.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nfl_dataset.parquet`, `data/odds_hist.db` (`?mode=ro`).
+- Fixed chronological walk-forward folds: F1 (2023 -> 2024), F2 (2023+2024 -> 2025). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Segment NFL RB/WR/TE/QB alt rungs by game-script regime (`fav >= 7`, `close |spread| < 3.5`, `dog >= 7`) x `total >= 47`.
+2. Fit regime-conditioned residual GBDT and skewed-tail parametric models.
+3. Evaluate OOS Brier, log-loss, and conformal-gated post-fee ROI with game/date-clustered 95% CIs and BH correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq211_nfl_gamescript_alt_rungs.md`
+- JSON metrics: `research/freebuff_runs/fbq211_nfl_gamescript_alt_rungs.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: positive post-fee ROI (date-clustered 95% CI > 0) in BOTH F1 and F2, BH q <= 0.05.
+- `DEPLOYABLE FIX`: beats closing market on OOS Brier/log-loss in BOTH F1 and F2 with clustered CI < 0.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 1-21 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

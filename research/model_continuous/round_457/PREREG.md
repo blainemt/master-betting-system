@@ -1,0 +1,5 @@
+# Round 457 preregistration — current scoreable-data gate
+
+Before inspecting outcomes, check whether the already-frozen round 450 CBB capture could have newly settled games using the saved scheduled start times and current UTC time only. Do not read its outcomes or score it before its sealed first look of at least 14 Pacific dates. The latest queue coaching directs a first check and no repeated live-clock screening without a new eligible capture. The November 29 holdout is explicitly marked BLOCKED in the queue; do not re-audit it. Today’s printed reliability refresh already exists. Do not open November 29 live ticket settlements to fit or choose a clock rule.
+
+If no new eligible data are established, report zero newly scored comparisons; do not rescore existing closed samples, fabricate a price or timestamp, fit a factor on exposed outcomes, or preregister a prospective capture that cannot be scored this round. No bets, orders, RFQs, spending, Firecrawl, production changes, promotion, or live database writes.

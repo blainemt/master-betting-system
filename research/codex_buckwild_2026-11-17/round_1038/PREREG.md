@@ -1,0 +1,19 @@
+# Round 1038 — assess the existing college fatigue test before its forward capture
+
+Paper only. Commit this assessment before inspecting the selected collector's implementation or making any test. This opens **zero new economic cohorts** and does not amend, resample, retire, or waive any original preregistration. Formally report R803's standing, including whether its original real-Kalshi-ask comparison is scoreable. Its cohort and outcomes remain embargoed until Dec 18 noon PT and all original gates, plus any later applicable overlapping seal; do not read target receipts, cohort files or outcomes. R223 is sealed until Dec 11 noon PT, and the other named seals and held-out pools remain untouched.
+
+## Head coach's unconventional hypothesis board
+
+1. **Selected: asymmetric college back-to-back fatigue and alt spread tails.** A prior-day appearance may weaken late-game margin, but the market may already incorporate fatigue or the roster may adapt. R803 already fixes a two-sided pregame forecast versus actual Kalshi spread asks and eventual settlement. Protect that forward test, rather than open another cohort in an already crowded lane.
+2. Late-game intentional fouls may fatten an underdog's total tail in tightly priced games; paced clock management could instead dominate.
+3. A neutral venue and early start after eastbound travel may interact with short rotations; preparation may offset it.
+4. News can update the winner book ahead of the team's alt-spread depth, but cancellation and asynchronous books could erase any apparent advantage.
+5. First-half and full-game binary lines could disagree when overtime or ties are handled differently; native contract rules determine whether any relationship holds.
+6. Neighboring total rungs might imply an unusually large exact score mass, or differ because the books were never simultaneously executable.
+7. Same-script alternate lines might combine at a joint probability different from a maker's offered payout, but require real maker receipts and independently calibrated dependence; no RFQ.
+
+## Fixed assessment
+
+Use only R803's original committed protocol, source and code, its existing published report, public process metadata and fictional inputs. Do not read R803 future prices, target outcomes, prior-day response bodies, protected cohorts or unrelated mixed outcome caches. Determine whether the collector's prior-day participation feature and derived fatigue direction implement the preregistered specification for an actual same-team and opponent-team back-to-back on fictional data, and whether ambiguous, missing, duplicate and nonfinal prior-day games can improperly qualify; test any substantive concern with a minimal reproducible fictional fixture, recording failures as failures and not changing the collector. Independently check whether fixed calendar slots can satisfy the original inference gates. State limits of tests and no claims about real-data prevalence. Report R803 WAITING under its original gates; if a real-price outcome test cannot yet run, explicitly say so and do not substitute exposed historical box scores as OOS evidence. Do not start, stop or edit any service or existing worker. Do not access account/portfolio APIs or send orders, tickets, bets or RFQs.
+
+Update the round scoreboard with genuinely new priced and settled evidence if any is eligible; otherwise carry the existing selected exposed reference with its limitations. State round-built 750x+ constructs, authenticated maker payouts, proven positive EV, newly settled tickets and hits; leave day-wide totals, calibrated joint and actual haircut unknown without receipts. Gross break-even before costs is 0.133333% at 750x and 0.100000% at 1000x. Commit locally only round-owned files, and append an attributable entry to the shared scoreboard without staging others' edits.

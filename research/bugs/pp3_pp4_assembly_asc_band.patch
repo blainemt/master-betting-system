@@ -1,0 +1,44 @@
+--- a/research/live_snipe/dec08_hp/pp3.py
++++ b/research/live_snipe/dec08_hp/pp3.py
+@@ -133,7 +133,9 @@
+             continue
+         G[tuple(l['lad'])].append(l)
+     lad=[(max([l for l in v if l['ask']<=cap],key=lambda l:l['ask']) if any(l['ask']<=cap for l in v) else min(v,key=lambda l:l['ask'])) for v in G.values()]
+-    lad.sort(key=lambda l:(l['ask'] if os.environ.get('SORTASC') else -l['ask']))
++    # Blindspots pass 95 / Bugs BUG-017: assembly = >=0.825 band first, then LOWEST ask first (fewest legs to the target), same as build5 RANK_ASK.
++    # Highest ask stays the rung choice inside each ladder (above). SORTDESC=1 restores the old highest-ask-first order; SORTASC=1 = plain ascending.
++    lad.sort(key=lambda l:(-l['ask'] if os.environ.get('SORTDESC') else ((l['ask'],) if os.environ.get('SORTASC') else (l['ask']<0.825,l['ask']))))
+     sel=[]; prod=1.0; side_by_player={}; totg=collections.Counter(); astno=collections.Counter()
+     CORR_DROPS=[]
+     for l in lad:
+@@ -243,7 +245,7 @@
+     if c['src'].startswith('model'): return f"GATE3 model leg: pre-blend p {c['pre']:.3f} within [ask-0.03, ask+0.05) of ask {c['ask']}; ask>=0.78; deepest rung <= cap {cap}"
+     return f"market_fallback: no model p for this market; ask {c['ask']} >= 0.85; highest-price rung <= cap {cap} on its ladder"+("; under-first total (Bucknell rule 5:11)" if c['under'] else "")
+ rec=dict(tag=TAG,ts_pt=now(),source=script_name(__file__),gate='market_rank_model_veto_v1 + market_fallback>=0.85 (Grok Bot 5:10/5:11)',blend_gate_applied=False,model_gate_applied=True,order_id=oid,mve=mt,ticker=mt,rfq=rid,contracts=cnt,fill_yes_price=round(cost/cnt,6),fee=fe,stake_allin=round(allin,4),filled_allin_mult=round(cnt/allin,2),pct_of_posted=round((cnt/allin)/posted,4),posted_mult=round(posted,2),payout=round(cnt,2),
+-  target_multiple=TGT,slate_date=receipt_slate([c['t'] for c in sel],SLATE),ask_ceil=guards.ask_ceil(),cbb_totals_yes_exclude=guards.cbb_totals_yes_excluded(),pool_filter_drops=dict(POOL_DROPS),nmax=NMAX,paper=False,forced_attempt=True,market_fallback=any(c['src']=='market_fallback' for c in sel),under_target=(cnt/allin<0.70*TGT),injury_recheck_pt=inj_ts,pregame_check=ok3,order_status=o.get('order',{}).get('status'),cash_after=bal(),
++  target_multiple=TGT,sort_order=('desc' if os.environ.get('SORTDESC') else ('asc' if os.environ.get('SORTASC') else 'asc_band_0.825')),slate_date=receipt_slate([c['t'] for c in sel],SLATE),ask_ceil=guards.ask_ceil(),cbb_totals_yes_exclude=guards.cbb_totals_yes_excluded(),pool_filter_drops=dict(POOL_DROPS),nmax=NMAX,paper=False,forced_attempt=True,market_fallback=any(c['src']=='market_fallback' for c in sel),under_target=(cnt/allin<0.70*TGT),injury_recheck_pt=inj_ts,pregame_check=ok3,order_status=o.get('order',{}).get('status'),cash_after=bal(),
+   legs=[dict(sport=c['lg'],ticker=c['t'],ev=c['ev'],game=c['game'],side=c['side'],ask=c['ask'],p=c['pre'],p_source=c['src'],leg=c['sub'],market=c['ser'],pick_rationale=why(c),**leg_fields(c)) for c in sel],pool_file=POOLFILE_USED,model_floor=ticket_model_floor())
+ # LOG-ONLY (Dec 9): correlation firm-avoid drops for this ticket
+ try: rec.setdefault('corr_firm_avoid_drops',list(getattr(build,'corr_drops',[]) or []))
+--- a/research/live_snipe/dec08_hp/pp4.py
++++ b/research/live_snipe/dec08_hp/pp4.py
+@@ -146,7 +146,9 @@
+             continue
+         G[tuple(l['lad'])].append(l)
+     lad=[(max([l for l in v if l['ask']<=cap],key=lambda l:l['ask']) if any(l['ask']<=cap for l in v) else min(v,key=lambda l:l['ask'])) for v in G.values()]
+-    lad.sort(key=lambda l:(l['ask'] if os.environ.get('SORTASC') else -l['ask']))
++    # Blindspots pass 95 / Bugs BUG-017: assembly = >=0.825 band first, then LOWEST ask first (fewest legs to the target), same as build5 RANK_ASK.
++    # Highest ask stays the rung choice inside each ladder (above). SORTDESC=1 restores the old highest-ask-first order; SORTASC=1 = plain ascending.
++    lad.sort(key=lambda l:(-l['ask'] if os.environ.get('SORTDESC') else ((l['ask'],) if os.environ.get('SORTASC') else (l['ask']<0.825,l['ask']))))
+     sel=[]; prod=1.0; side_by_player={}; totg=collections.Counter(); astno=collections.Counter()
+     CORR_DROPS=[]
+     for l in lad:
+@@ -258,7 +260,7 @@
+     if c['src'].startswith('model'): return f"GATE3 model leg: pre-blend p {c['pre']:.3f} within [ask-0.03, ask+0.05) of ask {c['ask']}; ask>=0.78; deepest rung <= cap {cap}"
+     return f"market_fallback: no model p for this market; ask {c['ask']} >= 0.85; highest-price rung <= cap {cap} on its ladder"+("; under-first total (Bucknell rule 5:11)" if c['under'] else "")
+ rec=dict(tag=TAG,ts_pt=now(),source=script_name(__file__),gate='market_rank_model_veto_v1 + market_fallback>=0.85 + live_ingame>=0.85 (Blaine 6:14/6:15 redirect: 500x/1000x, live allowed)',blend_gate_applied=False,model_gate_applied=True,order_id=oid,mve=mt,ticker=mt,rfq=rid,contracts=cnt,fill_yes_price=round(cost/cnt,6),fee=fe,stake_allin=round(allin,4),filled_allin_mult=round(cnt/allin,2),pct_of_posted=round((cnt/allin)/posted,4),posted_mult=round(posted,2),payout=round(cnt,2),
+-  target_multiple=TGT,slate_date=receipt_slate([c['t'] for c in sel],SLATE),ask_ceil=guards.ask_ceil(),cbb_totals_yes_exclude=guards.cbb_totals_yes_excluded(),pool_filter_drops=dict(POOL_DROPS),nmax=NMAX,paper=False,forced_attempt=True,market_fallback=any(c['src']=='market_fallback' for c in sel),under_target=(cnt/allin<0.70*TGT),injury_recheck_pt=inj_ts,pregame_check=ok3,order_status=o.get('order',{}).get('status'),cash_after=bal(),
++  target_multiple=TGT,sort_order=('desc' if os.environ.get('SORTDESC') else ('asc' if os.environ.get('SORTASC') else 'asc_band_0.825')),slate_date=receipt_slate([c['t'] for c in sel],SLATE),ask_ceil=guards.ask_ceil(),cbb_totals_yes_exclude=guards.cbb_totals_yes_excluded(),pool_filter_drops=dict(POOL_DROPS),nmax=NMAX,paper=False,forced_attempt=True,market_fallback=any(c['src']=='market_fallback' for c in sel),under_target=(cnt/allin<0.70*TGT),injury_recheck_pt=inj_ts,pregame_check=ok3,order_status=o.get('order',{}).get('status'),cash_after=bal(),
+   live_ingame=any(c['src']=='live_ingame' for c in sel),pred_source=f'nba/nhl_{SLATE}_rerun.json (Issues 6:07) for GATE3 NBA/NHL props; cbbpool.json for CBB',legs=[dict(sport=c['lg'],ticker=c['t'],ev=c['ev'],game=c['game'],side=c['side'],ask=c['ask'],p=c['pre'],p_source=c['src'],leg=c['sub'],market=c['ser'],pick_rationale=why(c),**leg_fields(c)) for c in sel],pool_file=POOLFILE_USED,model_floor=ticket_model_floor())
+ # LOG-ONLY (Dec 9): correlation firm-avoid drops for this ticket
+ try: rec.setdefault('corr_firm_avoid_drops',list(getattr(build,'corr_drops',[]) or []))

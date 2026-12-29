@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test requires at least 150 eligible binary-settled observations per test. Gate-only checks at 2026-12-05 15:42 PST returned zero for all tests; capture eligibility and settlement-cache coverage may be incomplete, so this does not establish that games are unsettled. No look registered or scored.

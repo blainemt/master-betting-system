@@ -1,0 +1,3 @@
+# Online collection status
+
+Five new Firecrawl leads including podcast/transcript and paper sources were required, but not collected in this round. The mandated collector writes shared credit-accounting and source files outside the round folder. The round instruction restricts edits to this folder, except appends to the three named shared logs; bypassing the collector would violate its shared-budget protections. The balance guard was run before this conflict was recognized, and it refreshed a shared balance cache outside the authorized folder; it reported enough headroom. No billed Firecrawl search or collection was run. No claim is made that hidden instructions were checked.

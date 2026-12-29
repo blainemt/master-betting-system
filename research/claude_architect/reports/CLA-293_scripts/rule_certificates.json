@@ -1,0 +1,63 @@
+{
+  "schema": "cla293.rule_cert.v1",
+  "asof_date": "2026-12-27",
+  "shadow_only": true,
+  "consumer_contract": "Parlay builder, Dabble 16-leg builder and pre-bet audit may let a rule change selection, price or stake only if its verdict is PASS. All three are FAIL; they are logged per leg in shadow_legs_2026-12-27.jsonl with selection_effect none. Leg probability stays the tight-quote mid.",
+  "sources": {
+    "tracked": "s2_audit_tracked.json (CLA-186_scripts/base.jsonl, quotes no wider than 5c, ask 0.90+, test Dec 10-26, 14 dates)",
+    "null_sim": "s3_null_sim.json (400 draws, outcomes drawn from the mid)",
+    "placed": "s4_dup_placed.json (CLA-277_scripts/ticket_inputs_replay.jsonl, 339 tickets, exact leg ids, test slates after 2026-11-05)"
+  },
+  "rules": [
+    {
+      "rule_id": "R1_POS_RECORD",
+      "definition": "Leg bin sport|family|side|ask band (90.0-92.4, 92.5-94.9, 95.0-97.4, 97.5+) has 50+ earlier tracked legs (30+ for placed) and earlier hit minus ask above +1 pp. Recipe B of the sports-quant repo (keep historically profitable score bins).",
+      "tracked": {
+        "test_all_vs_ask": {"n": 6702, "gap_pp": -0.77, "se_pp": 0.24},
+        "hindsight_selected_vs_ask": {"n": 1300, "gap_pp": 2.21, "se_pp": 0.75, "bins": 10},
+        "walk_forward_selected_vs_ask": {"n": 641, "gap_pp": -1.0, "se_pp": 1.05},
+        "walk_forward_rest_vs_ask": {"n": 6061, "gap_pp": -0.74, "se_pp": 0.23},
+        "walk_forward_selected_vs_mid": {"n": 641, "gap_pp": -0.03, "se_pp": 1.05},
+        "walk_forward_rest_vs_mid": {"n": 6061, "gap_pp": 0.27, "se_pp": 0.22},
+        "selected_minus_rest_vs_mid_pp": -0.30,
+        "same_day_leak_selected_vs_ask": {"n": 581, "gap_pp": 2.89, "se_pp": 0.66},
+        "halves_selected_vs_ask": [{"n": 280, "gap_pp": -0.9, "se_pp": 2.33}, {"n": 361, "gap_pp": -1.08, "se_pp": 0.74}]
+      },
+      "null_sim": {"mean_selected_gap_pp": 2.01, "p95_selected_gap_pp": 2.68, "mean_selected_legs": 918, "share_draws_at_or_above_observed": 0.2975, "true_gap_mid_minus_ask_pp": -1.01},
+      "placed": {
+        "ticket_leg_rows": {"sel": {"n": 917, "gap_pp": -2.49, "se_pp": 1.47}, "rest": {"n": 2933, "gap_pp": -0.29, "se_pp": 0.89}, "diff_pp": -2.2, "z": -1.28},
+        "unique_legs": {"sel": {"n": 545, "gap_pp": -0.28, "se_pp": 1.1}, "rest": {"n": 1813, "gap_pp": -0.55, "se_pp": 0.74}, "diff_pp": 0.27, "z": 0.2}
+      },
+      "checks": {"diff_ge_1p5_vs_mid": false, "z_ge_2p5": false, "dates_ge_30": false, "unique_ge_1000": true, "same_sign_halves": false, "hindsight_above_null_p95": false},
+      "verdict": "FAIL",
+      "reason": "Walk-forward selection is below the rest against the mid (-0.30 pp); the hindsight +2.21 pp sits inside the calibrated null (p95 +2.68 pp, 30% of null draws reach it); only the same-day leak variant looks good (+2.89 pp). On placed legs the effect is negative on ticket rows and +0.27 pp (z 0.2) on exact unique legs."
+    },
+    {
+      "rule_id": "R2_MODEL_MID_AGREE",
+      "definition": "Production cal_p >= 0.90 and mid >= 0.90 (recipe D: consensus of independent estimators).",
+      "tracked": {
+        "selected_vs_mid": {"n": 4912, "hit": 94.24, "price": 93.89, "gap_pp": 0.35, "se_pp": 0.21},
+        "rest_vs_mid": {"n": 1790, "hit": 90.89, "price": 90.93, "gap_pp": -0.04, "se_pp": 0.38},
+        "selected_minus_rest_vs_mid_pp": 0.39,
+        "brier_mid_selected": 0.05383,
+        "brier_mid_all": 0.06139
+      },
+      "checks": {"diff_ge_1p5_vs_mid": false, "z_ge_2p5": false, "dates_ge_30": false, "unique_ge_1000": true, "same_sign_halves": null, "hindsight_above_null_p95": null},
+      "verdict": "FAIL",
+      "reason": "Both groups hit their mid; the lower Brier of the selected set comes from its higher mid, not from agreement. Already implied by pricing legs at min(model, mid)."
+    },
+    {
+      "rule_id": "R3_NEG_RECORD",
+      "definition": "Bin has 50+ earlier legs and earlier hit minus ask below -1 pp; proposed use is a block (mirror of R1, CLA-196).",
+      "tracked": {
+        "flagged_vs_mid": {"n": 2698, "gap_pp": 0.58, "se_pp": 0.51},
+        "rest_vs_mid": {"n": 4004, "gap_pp": 0.02, "se_pp": 0.38},
+        "flagged_vs_ask": {"n": 2698, "gap_pp": -0.44, "se_pp": 0.53},
+        "rest_vs_ask": {"n": 4004, "gap_pp": -0.99, "se_pp": 0.37}
+      },
+      "checks": {"block_removes_worse_legs": false},
+      "verdict": "FAIL",
+      "reason": "Flagged legs hit slightly better than the rest against both the mid and the ask, so a block would remove better legs."
+    }
+  ]
+}

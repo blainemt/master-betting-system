@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly settled, identity-verified priced December 2 CBB freeze game not already scored; model_continuous round 380 is already checking the next eligible settlement. The ledger-listed exposed samples are closed; await fresh forward data.

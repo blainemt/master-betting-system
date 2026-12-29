@@ -1,0 +1,32 @@
+--- a/scripts/real_kalshi_leg_loader.py
++++ b/scripts/real_kalshi_leg_loader.py
+@@ -472,10 +472,11 @@
+     brier_model = sum(r["brier_model"] for r in recs) / n
+     brier_price = sum(r["brier_price"] for r in recs) / n
+     diff = sum(r["bd"] for r in recs) / n
+-    ci = game_clustered_mean_ci(recs, "bd", seed=seed, draws=draws)
++    # Ticker-derived identifiers have not been validated as physical games.
++    ci = None
+     return {
+         "n": n,
+-        "games": len({r.get("game") for r in recs}),
++        "games": None,  # Unknown until physical game identity is validated.
+         "tickets": len({r.get("ticket") for r in recs}),
+         "brier_model": brier_model,
+         "brier_price": brier_price,
+@@ -626,12 +627,11 @@
+ def format_brier_report(stats, label):
+     if stats["n"] == 0:
+         return f"{label}: n=0 (no priced graded legs)"
+-    lo, hi = stats["ci"] if stats["ci"] else (None, None)
+     return (
+-        f"{label}: n={stats['n']:,} legs, {stats['games']} games, {stats['tickets']} tickets; "
++        f"{label}: n={stats['n']:,} legs, physical games unknown, {stats['tickets']} tickets; "
+         f"Brier(model)={stats['brier_model']:.4f} vs Brier(price)={stats['brier_price']:.4f}; "
+-        f"model − price = {stats['diff']:+.4f}, game-clustered 95% CI [{lo:+.4f}, {hi:+.4f}] "
+-        f"(B={BOOT_B}, seed={BOOT_SEED})"
++        f"model − price = {stats['diff']:+.4f}, game-clustered 95% CI unavailable "
++        "(physical-game identifiers not validated)"
+     )
+ 
+ 

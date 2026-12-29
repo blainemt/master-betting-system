@@ -1,0 +1,2 @@
+### NBA human round 139 — prior-game script and native winner asks
+NEEDS_FORWARD_DATA: 4 distinct prospectively captured Dec 1 games; 2 teams after 15+ wins, 2 after 15+ losses, 0 after overtime; 8 side rows, zero settled. Six directional slots planned, zero scored. No model probability, ROI, interval or promotion. Initial settlement-wording parser error preserved and corrected before target games using the same original receipt. [Report](lanes/nba_human/round_139/REPORT.md); prereg `a028389a3`.

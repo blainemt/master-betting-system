@@ -1,0 +1,220 @@
+# Film review, rounds 1–216
+
+Each available report was read fully and mechanically tagged; headings and tags are triage, not independent statistical audits. Missing reports are marked.
+
+- R1: no report; unscored work is no win.
+- R2: no report; unscored work is no win.
+- [R3](../round_3/REPORT.md): Head-coach review: finish the rep, stop multiplying unfinished attempts — no promotion; demand OOS and real costs. SHA256 `f2e84ce075f0`.
+- [R4](../round_4/REPORT.md): Head-coach review: a finished measurement beats another unfinished attempt — no promotion; demand OOS and real costs. SHA256 `b6c3fef214b1`.
+- [R5](../round_5/REPORT.md): Head-coach review: stop asking marginal signals to solve a joint-pricing problem — inspect evidence before credit; demand OOS and real costs. SHA256 `a108e370eb54`.
+- [R6](../round_6/REPORT.md): Head-coach review: finish the scoreboard, then test a real scoring pathway — inspect evidence before credit; demand OOS and real costs. SHA256 `1741fc8ffab5`.
+- [R7](../round_7/REPORT.md): Head-coach review: stop leaving reps unfinished, and fix the joint calibration — no promotion; demand OOS and real costs. SHA256 `4f33eb1f4019`.
+- [R8](../round_8/REPORT.md): Head coach: the joint model looked sharp on its practice film; it did not win the next drill — no promotion; demand OOS and real costs. SHA256 `a0ea42693981`.
+- [R9](../round_9/REPORT.md): Head coach: the last rep did not prove the play works — missing inputs; demand OOS and real costs. SHA256 `79b600e626c0`.
+- R10: no report; unscored work is no win.
+- [R11](../round_11/REPORT.md): Head-coach review: the scoreboard is not a maker quote — no promotion, missing inputs; demand OOS and real costs. SHA256 `0c4a326482a3`.
+- R12: no report; unscored work is no win.
+- R13: no report; unscored work is no win.
+- [R14](../round_14/REPORT.md): Head-coach review: stop counting unfinished reps and unpriced math — no promotion, missing inputs; demand OOS and real costs. SHA256 `1e0d792be31b`.
+- R15: no report; unscored work is no win.
+- R16: no report; unscored work is no win.
+- [R17](../round_17/REPORT.md): Head coach: stop calling an order ID a fill — no promotion, missing inputs; demand OOS and real costs. SHA256 `1f7288f13d30`.
+- [R18](../round_18/REPORT.md): Head coach: find the actual price chain, not another impressive multiple — no promotion, missing inputs; demand OOS and real costs. SHA256 `96365dcffc1c`.
+- [R19](../round_19/REPORT.md): Head coach: stop choosing a drill shorter than the capture cadence — missing inputs; demand OOS and real costs. SHA256 `91a83c3a2c4c`.
+- R20: no report; unscored work is no win.
+- R21: no report; unscored work is no win.
+- [R22](../round_22/REPORT.md): Head coach: stop running drills without coverage or a final score — no promotion, missing inputs; demand OOS and real costs. SHA256 `4f1c5ec091e0`.
+- [R23](../round_23/REPORT.md): Head coach: we have been practicing without closing the scorecard — inspect evidence before credit; demand OOS and real costs. SHA256 `c66504719d71`.
+- [R24](../round_24/REPORT.md): Head coach: the ledger still isn't the whole game — missing inputs; demand OOS and real costs. SHA256 `73652c3357fc`.
+- [R25](../round_25/REPORT.md): Head-coach review: skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `6a4df491f1db`.
+- [R26](../round_26/REPORT.md): Head coach: a requested hour is not an hour of market coverage — no promotion, missing inputs; demand OOS and real costs. SHA256 `d81572434038`.
+- [R27](../round_27/REPORT.md): Head-coach review: a planned hour is not a completed rep — pending, missing inputs; demand OOS and real costs. SHA256 `297f7d53359d`.
+- [R28](../round_28/REPORT.md): Head coach: the scoreboard is still incomplete — pending, missing inputs; demand OOS and real costs. SHA256 `461bc7a785c7`.
+- [R29](../round_29/REPORT.md): Head coach: stop polishing a scorecard that cannot price the ticket — missing inputs; demand OOS and real costs. SHA256 `99578512d7c9`.
+- [R30](../round_30/REPORT.md): Round 30 — skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `69836d111448`.
+- R31: no report; unscored work is no win.
+- [R32](../round_32/REPORT.md): Head coach: a repeated scoreboard is not a complete ledger — pending, missing inputs; demand OOS and real costs. SHA256 `6e3ca9e5cb79`.
+- [R33](../round_33/REPORT.md): Head coach: stop rechecking the same box scores and start timing a real signal — pending, missing inputs; demand OOS and real costs. SHA256 `96a23aab830f`.
+- [R34](../round_34/REPORT.md): Head coach: a running collector is not a working collector — missing inputs; demand OOS and real costs. SHA256 `208493b37377`.
+- [R35](../round_35/REPORT.md): Head coach: the watch missed almost everything, and we still cannot call a quote executable — missing inputs; demand OOS and real costs. SHA256 `d003c38b3bdb`.
+- R36: no report; unscored work is no win.
+- [R37](../round_37/REPORT.md): Head coach: round 36 left the report on the field; fix the feed and finish the rep — pending; demand OOS and real costs. SHA256 `c183f7a7c2fc`.
+- [R38](../round_38/REPORT.md): Head coach: the feed has to show up before the model gets to claim a win — pending, missing inputs; demand OOS and real costs. SHA256 `7c76e7bcc92a`.
+- R39: no report; unscored work is no win.
+- [R40](../round_40/REPORT.md): Head coach: the clock is running; a pending watch is not evidence — pending, missing inputs; demand OOS and real costs. SHA256 `87eb82f72650`.
+- [R41](../round_41/REPORT.md): Head coach: one clean snapshot is not a working game plan — pending, missing inputs; demand OOS and real costs. SHA256 `78e47d4b093c`.
+- [R42](../round_42/REPORT.md): Head-coach review: skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `3267fcff9333`.
+- [R43](../round_43/REPORT.md): Head coach: round 42 delivered a duplicate marker, not a rep — missing inputs; demand OOS and real costs. SHA256 `e31766bbe015`.
+- R44: no report; unscored work is no win.
+- R45: no report; unscored work is no win.
+- [R46](../round_46/REPORT.md): Head coach: a scheduled watch is not a working watch — missing inputs; demand OOS and real costs. SHA256 `04c180df8972`.
+- [R47](../round_47/REPORT.md): Head-coach review: skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `24b0497b37d9`.
+- [R48](../round_48/REPORT.md): Head-coach review: stop treating a scheduled drill as a win — pending, missing inputs; demand OOS and real costs. SHA256 `d9cdf9377a06`.
+- [R49](../round_49/REPORT.md): Head-coach review: skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `a61b39b4ae0b`.
+- [R50](../round_50/REPORT.md): Head coach: stop running away from the work and finish the rep — missing inputs; demand OOS and real costs. SHA256 `61aea689e407`.
+- [R51](../round_51/REPORT.md): Head coach: identity is not a price edge; finish the next rep — pending, missing inputs; demand OOS and real costs. SHA256 `f325704918ca`.
+- [R52](../round_52/REPORT.md): Head coach: round 51 built the stopwatch; it has not timed a play — pending, missing inputs; demand OOS and real costs. SHA256 `2bee916ca2d8`.
+- [R53](../round_53/REPORT.md): Head coach: round 52 scored a slate, not a winning ticket — pending, missing inputs; demand OOS and real costs. SHA256 `61da84749b33`.
+- [R54](../round_54/REPORT.md): Head-coach review: skipped: duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `99c74564d79e`.
+- [R55](../round_55/REPORT.md): Head coach: another placeholder is not a rep — pending, missing inputs; demand OOS and real costs. SHA256 `582a033b0808`.
+- R56: no report; unscored work is no win.
+- [R57](../round_57/REPORT.md): Head coach: round 56 registered a drill and walked off before the whistle — pending; demand OOS and real costs. SHA256 `f7ebe330979f`.
+- [R58](../round_58/REPORT.md): Head coach: round 57 found the price problem; now prove exactly where it is — pending; demand OOS and real costs. SHA256 `7ba21ce4e0ae`.
+- R59: no report; unscored work is no win.
+- [R60](../round_60/REPORT.md): Round 60 — duplicate worker — inspect evidence before credit; demand OOS and real costs. SHA256 `08c3eb8bc2ee`.
+- [R61](../round_61/REPORT.md): Head coach: stop letting placeholders and mismatched prices pass as progress — pending, missing inputs; demand OOS and real costs. SHA256 `cc0752b86437`.
+- R62: no report; unscored work is no win.
+- [R63](../round_63/REPORT.md): Head coach: stop calling an available price an edge — pending, missing inputs; demand OOS and real costs. SHA256 `350194c257d6`.
+- R64: no report; unscored work is no win.
+- [R65](../round_65/REPORT.md): Head coach: close the drill before calling a result — pending, missing inputs; demand OOS and real costs. SHA256 `8f2fc316f7b5`.
+- [R66](../round_66/REPORT.md): Head-coach review: skipped: duplicate — pending; demand OOS and real costs. SHA256 `e9046c2aaa2c`.
+- R67: no report; unscored work is no win.
+- [R68](../round_68/REPORT.md): Head coach: stop declaring the drill won before the ball lands — pending; demand OOS and real costs. SHA256 `fddafbd9c55f`.
+- R69: no report; unscored work is no win.
+- [R70](../round_70/REPORT.md): Head coach: make the next test earn its keep — pending, missing inputs; demand OOS and real costs. SHA256 `e982d56fe7fa`.
+- [R71](../round_71/REPORT.md): Head coach: close the price gap before calling a play — pending, missing inputs; demand OOS and real costs. SHA256 `01516d728575`.
+- [R72](../round_72/REPORT.md): Head coach: another clean snapshot is not a winning ticket — pending, missing inputs; demand OOS and real costs. SHA256 `0e34e85baecd`.
+- R73: no report; unscored work is no win.
+- [R74](../round_74/REPORT.md): Head coach: a watch without coverage and a report is a missed rep — pending, missing inputs; demand OOS and real costs. SHA256 `f06aa600a1a0`.
+- R75: no report; unscored work is no win.
+- [R76](../round_76/REPORT.md): Head coach: unfinished rounds do not win games — pending, missing inputs; demand OOS and real costs. SHA256 `1291c5431674`.
+- [R77](../round_77/REPORT.md): Head coach: close the rep, then demand coverage — pending, missing inputs; demand OOS and real costs. SHA256 `612cfc6b4811`.
+- R78: no report; unscored work is no win.
+- [R79](../round_79/REPORT.md): Head coach: finish the rep and measure the actual play — missing inputs; demand OOS and real costs. SHA256 `f69196b99183`.
+- [R80](../round_80/REPORT.md): Head coach: incomplete execution is not an edge — pending, missing inputs, underpowered; demand OOS and real costs. SHA256 `fc4ba1f5b4a1`.
+- R81: no report; unscored work is no win.
+- R82: no report; unscored work is no win.
+- [R83](../round_83/REPORT.md): Head coach: finish the play, then prove the price — pending, missing inputs; demand OOS and real costs. SHA256 `1362eab75724`.
+- [R84](../round_84/REPORT.md): Head coach: a clean count is not a winning ticket — missing inputs; demand OOS and real costs. SHA256 `2b1220827698`.
+- [R85](../round_85/REPORT.md): Head coach: a cluster count does not buy an edge — pending; demand OOS and real costs. SHA256 `11ba5e6b955e`.
+- [R86](../round_86/REPORT.md): Head coach: a launched watch is not a model improvement — pending; demand OOS and real costs. SHA256 `181c29b030e6`.
+- [R87](../round_87/REPORT.md): Head coach: a scheduled comparison cannot fix missing inputs — pending; demand OOS and real costs. SHA256 `d73ef8c43995`.
+- [R88](../round_88/REPORT.md): Head coach: duplicate round — inspect evidence before credit; demand OOS and real costs. SHA256 `2dbad71d1772`.
+- [R89](../round_89/REPORT.md): Head coach: a duplicate rep does not move the score — pending; demand OOS and real costs. SHA256 `ae3cbb124760`.
+- [R90](../round_90/REPORT.md): Head coach: a settled count is not a working forward test — inspect evidence before credit; demand OOS and real costs. SHA256 `1ce541a80e1d`.
+- [R91](../round_91/REPORT.md): Head coach: round 90 diagnosed the hole, but did not fill it — pending; demand OOS and real costs. SHA256 `9fd1bb7289f6`.
+- [R92](../round_92/REPORT.md): Head coach: round 91 stopped safely, but still delivered no forecast — inspect evidence before credit; demand OOS and real costs. SHA256 `aaca2ac40795`.
+- [R93](../round_93/REPORT.md): Round 93 duplicate — inspect evidence before credit; demand OOS and real costs. SHA256 `e2c65755adff`.
+- [R94](../round_94/REPORT.md): Head coach: we got the forecast out, but we still have no edge — inspect evidence before credit; demand OOS and real costs. SHA256 `b4bcff474859`.
+- [R95](../round_95/REPORT.md): Head coach: a forecast without a verifiable history is not a model win — inspect evidence before credit; demand OOS and real costs. SHA256 `b6b2136ef3b0`.
+- [R96](../round_96/REPORT.md): Head coach: do not run two agents on one round — inspect evidence before credit; demand OOS and real costs. SHA256 `64f982591fc5`.
+- [R97](../round_97/REPORT.md): Head coach: a duplicate report and an unpriced forecast do not score — inspect evidence before credit; demand OOS and real costs. SHA256 `3a7674c34187`.
+- [R98](../round_98/REPORT.md): Head coach: another clean snapshot is not a winning play — pending; demand OOS and real costs. SHA256 `29a72a9c2945`.
+- [R99](../round_99/REPORT.md): Head coach: round 98 bought time, not an edge — no promotion, missing inputs; demand OOS and real costs. SHA256 `cf063dbaf91d`.
+- [R100](../round_100/REPORT.md): Head coach: round 99 lost to its own baseline — pending; demand OOS and real costs. SHA256 `56c02a936bd6`.
+- [R101](../round_101/REPORT.md): Head coach: stop calling unfinished coverage an edge — pending; demand OOS and real costs. SHA256 `73102d8d3d52`.
+- [R102](../round_102/REPORT.md): Head coach: a registered drill is not a winning play — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `0225564bba44`.
+- [R103](../round_103/REPORT.md): Head coach: a broken game-line screen does not earn a starting spot — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `f93bdaafc532`.
+- [R104](../round_104/REPORT.md): Head coach: a better practice score still has to beat the price — no promotion; demand OOS and real costs. SHA256 `2f97a898f5a9`.
+- [R105](../round_105/REPORT.md): Head coach: a better score on the practice squad still has to survive selection — no promotion, missing inputs; demand OOS and real costs. SHA256 `85101f2fe689`.
+- [R106](../round_106/REPORT.md): Head coach: a historical gain that misses its gate cannot earn the starting job — pending, missing inputs; demand OOS and real costs. SHA256 `253ff6380a54`.
+- R107: no report; unscored work is no win.
+- [R108](../round_108/REPORT.md): Head coach: a one-slate hot streak is not an edge — no promotion; demand OOS and real costs. SHA256 `88b6e06e88fa`.
+- [R109](../round_109/REPORT.md): Head coach: finish the rep before counting the yards — pending; demand OOS and real costs. SHA256 `a0c3da10ff67`.
+- [R110](../round_110/REPORT.md): Head coach: a stopwatch that has not timed a game does not win one — no promotion, missing inputs; demand OOS and real costs. SHA256 `facd9a738899`.
+- [R111](../round_111/REPORT.md): Head coach: round 110 had no priced NO legs, so it proved no game-script edge — missing inputs, underpowered; demand OOS and real costs. SHA256 `68fd80ff50c2`.
+- [R112](../round_112/REPORT.md): Head coach: one bye game is not an edge — missing inputs, underpowered; demand OOS and real costs. SHA256 `7e4293be8443`.
+- [R113](../round_113/REPORT.md): Head coach: seven legs and an unpriced paper combo are not progress toward a winning system — missing inputs, underpowered; demand OOS and real costs. SHA256 `c0987fd842eb`.
+- [R114](../round_114/REPORT.md): Head coach: round 113's cleaner curve still found no winning play — missing inputs, underpowered; demand OOS and real costs. SHA256 `e69d9f83d4d0`.
+- [R115](../round_115/REPORT.md): Head coach: the total-line tweak lost the drill and selected nothing — missing inputs, underpowered; demand OOS and real costs. SHA256 `d96997ab52ed`.
+- R116: no report; unscored work is no win.
+- [R117](../round_117/REPORT.md): Head coach: an absent report is a missed rep; a recycled sample is not a win — underpowered; demand OOS and real costs. SHA256 `1ed9f2712874`.
+- [R118](../round_118/REPORT.md): Head coach: round 117's new curve still lost to the market — no promotion; demand OOS and real costs. SHA256 `5da9d388d262`.
+- [R119](../round_119/REPORT.md): Head coach: round 118 measured a warning, not a winning combo — pending, missing inputs; demand OOS and real costs. SHA256 `883afacbec8b`.
+- [R120](../round_120/REPORT.md): Head coach: round 119 set up a drill; it has not scored — no promotion, missing inputs, underpowered; demand OOS and real costs. SHA256 `9c3f4bee916e`.
+- [R121](../round_121/REPORT.md): Head coach: stop replaying the same seven games — no promotion, pending, missing inputs, underpowered; demand OOS and real costs. SHA256 `3b1136a07860`.
+- [R122](../round_122/REPORT.md): Head coach: the last drill did not reach the tail — pending, missing inputs; demand OOS and real costs. SHA256 `661318c5944b`.
+- [R123](../round_123/REPORT.md): Head coach: a scheduled drill has not won a game — missing inputs; demand OOS and real costs. SHA256 `5ef5cdb232ee`.
+- [R124](../round_124/REPORT.md): Head coach: round 123 found no data, not a winning method — missing inputs, underpowered; demand OOS and real costs. SHA256 `eae0bc781636`.
+- [R125](../round_125/REPORT.md): Head coach: three binary legs did not move the scoreboard — pending, missing inputs, underpowered; demand OOS and real costs. SHA256 `81a9c5ed6c39`.
+- [R126](../round_126/REPORT.md): Head coach: the wind drill never reached the field — missing inputs, underpowered; demand OOS and real costs. SHA256 `db087609a039`.
+- [R127](../round_127/REPORT.md): Head coach: round 126 had one game, not a winning model — pending, missing inputs; demand OOS and real costs. SHA256 `aff9e5d0b39f`.
+- [R128](../round_128/REPORT.md): Head coach: a scheduled test is not a win — missing inputs; demand OOS and real costs. SHA256 `38801ea6cee6`.
+- [R129](../round_129/REPORT.md): Head coach: fourteen checked boxes did not fix the model — no promotion, missing inputs; demand OOS and real costs. SHA256 `e82dfc236f54`.
+- [R130](../round_130/REPORT.md): Head coach: another weather drill must earn its place — no promotion, missing inputs; demand OOS and real costs. SHA256 `f39c732f0353`.
+- [R131](../round_131/REPORT.md): Head coach: weather practice did not beat the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `e0a1c18fe539`.
+- [R132](../round_132/REPORT.md): Head coach: the last win rested on an answer we supplied ourselves — no promotion, missing inputs; demand OOS and real costs. SHA256 `c7391c5a8bf1`.
+- [R133](../round_133/REPORT.md): Head coach: checking the label is not beating the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `c5d18f1f8807`.
+- [R134](../round_134/REPORT.md): Head coach: round 133 did not earn the starting job — pending, missing inputs; demand OOS and real costs. SHA256 `d95895c3af2f`.
+- [R135](../round_135/REPORT.md): Head coach: round 134 registered a drill; it did not win one — no promotion, missing inputs; demand OOS and real costs. SHA256 `9722b9bf3b1e`.
+- [R136](../round_136/REPORT.md): Head coach: round 135 lost the drill; stop promoting practice reps — no promotion, missing inputs; demand OOS and real costs. SHA256 `b72028cf79b9`.
+- R137: no report; unscored work is no win.
+- [R138](../round_138/REPORT.md): Head coach: round 137 left the field without a report — no promotion, missing inputs, underpowered; demand OOS and real costs. SHA256 `1f115346ecb3`.
+- R139: no report; unscored work is no win.
+- [R140](../round_140/REPORT.md): Head coach: round 139 never came back from practice — no promotion, missing inputs, underpowered; demand OOS and real costs. SHA256 `a5eabfc1fb72`.
+- R141: no report; unscored work is no win.
+- [R142](../round_142/REPORT.md): Head coach: finish the drill, then prove it against a real price — no promotion, missing inputs, underpowered; demand OOS and real costs. SHA256 `c980ead7a29c`.
+- [R143](../round_143/REPORT.md): Head coach: a tiny rest improvement is not a win — no promotion; demand OOS and real costs. SHA256 `8d96cdba5a26`.
+- R144: no report; unscored work is no win.
+- [R145](../round_145/REPORT.md): Head coach: an empty report doesn't win, and a snapshot isn't an edge — no promotion; demand OOS and real costs. SHA256 `ffe06066d791`.
+- [R146](../round_146/REPORT.md): Head coach: the market is still ahead — no promotion, missing inputs, underpowered; demand OOS and real costs. SHA256 `2ff8be91c46f`.
+- [R147](../round_147/REPORT.md): Head coach: a tiny practice gain does not beat the book — no promotion, missing inputs; demand OOS and real costs. SHA256 `5763526cbe94`.
+- [R148](../round_148/REPORT.md): Head coach: round 147 still lost to the book — no promotion, missing inputs; demand OOS and real costs. SHA256 `43111585c06c`.
+- [R149](../round_149/REPORT.md): Head coach: ledger accuracy is not an edge — no promotion, missing inputs; demand OOS and real costs. SHA256 `d48b774f4fa8`.
+- [R150](../round_150/REPORT.md): Head coach: stop losing to the book and calling practice progress — no promotion; demand OOS and real costs. SHA256 `2863724caa6e`.
+- R151: no report; unscored work is no win.
+- [R152](../round_152/REPORT.md): Head coach: a failed handoff and a tiny audit do not beat the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `9ad990a234cb`.
+- [R153](../round_153/REPORT.md): Head coach: four ledger rows do not beat the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `f30aee61f680`.
+- [R154](../round_154/REPORT.md): Head coach: stop rerunning the same tape and calling it a win — no promotion, missing inputs; demand OOS and real costs. SHA256 `5abd33c4e2ab`.
+- [R155](../round_155/REPORT.md): Head coach: stop replaying losses and call the price what it is — no promotion, missing inputs; demand OOS and real costs. SHA256 `3d4e26f461df`.
+- [R156](../round_156/REPORT.md): Head coach: fixing one missed grade is not a winning model — no promotion, missing inputs; demand OOS and real costs. SHA256 `16bf3e6f0819`.
+- [R157](../round_157/REPORT.md): Head coach: fixing grades is practice, not a win — missing inputs; demand OOS and real costs. SHA256 `50af11047157`.
+- R158: no report; unscored work is no win.
+- R159: no report; unscored work is no win.
+- [R160](../round_160/REPORT.md): Head coach: the last two rounds left the field without a score — missing inputs; demand OOS and real costs. SHA256 `d8a4542aa481`.
+- [R161](../round_161/REPORT.md): Head coach: a lock diagnosis does not beat the book — no promotion, missing inputs; demand OOS and real costs. SHA256 `8b80d7fd9ed2`.
+- [R162](../round_162/REPORT.md): Head coach: a clean null and an unexplained timeout do not beat the book — inspect evidence before credit; demand OOS and real costs. SHA256 `e8365f448542`.
+- [R163](../round_163/REPORT.md): Head coach: instrumentation did not beat the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `ae1a248e18e2`.
+- [R164](../round_164/REPORT.md): Head coach: 754 unpriced triples still did not beat the book — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `7460beb5c1ea`.
+- [R165](../round_165/REPORT.md): Head coach: three old grades did not get us closer to beating the market — missing inputs; demand OOS and real costs. SHA256 `286a04035777`.
+- [R166](../round_166/REPORT.md): Head coach: the last watch counted a two-minute hole as coverage — missing inputs; demand OOS and real costs. SHA256 `6710be0891cc`.
+- [R167](../round_167/REPORT.md): Head coach: the stopwatch still failed before the market could be tested — missing inputs; demand OOS and real costs. SHA256 `f28289ed1fbe`.
+- [R168](../round_168/REPORT.md): Head coach: 167 rounds and we still cannot price a winning ticket — missing inputs; demand OOS and real costs. SHA256 `7dd755013ae7`.
+- [R169](../round_169/REPORT.md): Head coach: round 168 checked old boxes; it did not build a winner — missing inputs; demand OOS and real costs. SHA256 `47cf1ba07a7d`.
+- R170: no report; unscored work is no win.
+- R171: no report; unscored work is no win.
+- [R172](../round_172/REPORT.md): Head coach: round 171 missed kickoff and left no report — no promotion, missing inputs; demand OOS and real costs. SHA256 `918a6e0139cb`.
+- [R173](../round_173/REPORT.md): Head coach: old grades are not a winning model — no promotion, missing inputs; demand OOS and real costs. SHA256 `6239f33c37d5`.
+- [R174](../round_174/REPORT.md): Head coach: tape coverage is not a winning system — no promotion, missing inputs; demand OOS and real costs. SHA256 `86e2859d0fac`.
+- [R175](../round_175/REPORT.md): Head coach: a weaker model and no price do not win — missing inputs; demand OOS and real costs. SHA256 `f6417f973de2`.
+- [R176](../round_176/REPORT.md): Head coach: promising practice is still not a priced win — no promotion, missing inputs; demand OOS and real costs. SHA256 `2be139039aeb`.
+- R177: no report; unscored work is no win.
+- R178: no report; unscored work is no win.
+- R179: no report; unscored work is no win.
+- [R180](../round_180/REPORT.md): Head coach: three empty rounds and another narrow regrade are not the breakthrough — no promotion, missing inputs; demand OOS and real costs. SHA256 `51c88297db1f`.
+- R181: no report; unscored work is no win.
+- R182: no report; unscored work is no win.
+- [R183](../round_183/REPORT.md): Head coach: round 182 left the field without a score — missing inputs, pilot only; demand OOS and real costs. SHA256 `cff682a3de1c`.
+- R184: no report; unscored work is no win.
+- R185: no report; unscored work is no win.
+- [R186](../round_186/REPORT.md): Head coach: four games and an unpriced scenario are not a winning ticket — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `65b7768c4299`.
+- [R187](../round_187/REPORT.md): Head coach: scenario math is not a calibrated winner — no promotion, pending, missing inputs, pilot only; demand OOS and real costs. SHA256 `bb2b2e1d48f7`.
+- R188: no report; unscored work is no win.
+- [R189](../round_189/REPORT.md): Head coach: a corrected pair is still not a winning ticket — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `76682297a46b`.
+- [R190](../round_190/REPORT.md): Head coach: a corrected pair is not a winning model — no promotion, pending, missing inputs, pilot only; demand OOS and real costs. SHA256 `f08668f23065`.
+- [R191](../round_191/REPORT.md): Head coach: repeating the same game is not forward progress — inspect evidence before credit; demand OOS and real costs. SHA256 `aa813b9022b5`.
+- R192: no report; unscored work is no win.
+- R193: no report; unscored work is no win.
+- [R194](../round_194/REPORT.md): Head coach: stop counting the same game as a breakthrough — missing inputs, pilot only; demand OOS and real costs. SHA256 `fa53fd64dea4`.
+- [R195](../round_195/REPORT.md): Head coach: a timed watch is not a price or a proven edge — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `88bc35b9a67f`.
+- [R196](../round_196/REPORT.md): Head coach: we repeated a drill and still cannot price the ticket — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `081b656c73b1`.
+- [R197](../round_197/REPORT.md): Head coach: we still have no priced joint — pending, missing inputs; demand OOS and real costs. SHA256 `f26c02743f2b`.
+- [R198](../round_198/REPORT.md): Head coach: we chose a bigger slate without checking when inventory opens — missing inputs; demand OOS and real costs. SHA256 `2e045055afbc`.
+- R199: no report; unscored work is no win.
+- [R200](../round_200/REPORT.md): Head coach: an illustration without a fill still cannot win the drill — missing inputs; demand OOS and real costs. SHA256 `62f4ba5d9e36`.
+- [R201](../round_201/REPORT.md): Head coach: one reconciled leg does not price the ticket — no promotion, pending, missing inputs, underpowered; demand OOS and real costs. SHA256 `61a49df90268`.
+- [R202](../round_202/REPORT.md): Head coach: scenario math is not a winning ticket — no promotion, pending, missing inputs, pilot only; demand OOS and real costs. SHA256 `0dcb5f3681f0`.
+- [R203](../round_203/REPORT.md): Head coach: the last challenger lost, and this rep never got a book — missing inputs; demand OOS and real costs. SHA256 `d0e43db3a2a9`.
+- [R204](../round_204/REPORT.md): Head coach: a 400 and no error body are not a market test — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `cbfa77e5715c`.
+- [R205](../round_205/REPORT.md): Head coach: clean old grades do not price the ticket — no promotion; demand OOS and real costs. SHA256 `69edd5e802cc`.
+- [R206](../round_206/REPORT.md): Head coach: bounds are not a betting model — no promotion, missing inputs; demand OOS and real costs. SHA256 `afa1073187bd`.
+- [R207](../round_207/REPORT.md): Head coach: another snapshot is not a model that beats the market — no promotion, missing inputs; demand OOS and real costs. SHA256 `0dd7d946176e`.
+- [R208](../round_208/REPORT.md): Head coach: a completed watch has no value if nobody scores it — no promotion, missing inputs; demand OOS and real costs. SHA256 `1b3ee53e2451`.
+- [R209](../round_209/REPORT.md): Head coach: a scored watch that missed most of its cycles is not an edge — no promotion, pending, pilot only; demand OOS and real costs. SHA256 `316469cb42f7`.
+- [R210](../round_210/REPORT.md): Head coach: a scheduled pair study still needs prices and results — no promotion, missing inputs, pilot only; demand OOS and real costs. SHA256 `b4b47ad01ba9`.
+- [R211](../round_211/REPORT.md): Head coach: depth isn't an edge, and this forecast lost the drill — no promotion, pending, missing inputs, pilot only; demand OOS and real costs. SHA256 `9c03ce70261a`.
+- R212: no report; unscored work is no win.
+- [R213](../round_213/REPORT.md): Head coach: round 212 never finished, and another pilot is not a win — no promotion, pending, missing inputs, pilot only; demand OOS and real costs. SHA256 `75890e41d4d2`.
+- [R214](../round_214/REPORT.md): Head coach: one pair is not a joint model, and an unfinished round is not a score — no promotion, pending, missing inputs; demand OOS and real costs. SHA256 `9f9e6299254b`.
+- R215: no report; unscored work is no win.
+- [R216](../round_216/REPORT.md): Head coach: unfinished work is not a win — inspect evidence before credit; demand OOS and real costs. SHA256 `577d77df73c1`.

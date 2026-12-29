@@ -1,0 +1,147 @@
+{
+ "repos": [
+  {
+   "full_name": "elthinshorde6389/betflow-sports-betting-signals",
+   "relevance": "low",
+   "implements": "Rust-based analytics platform described as real-time odds comparison, line-movement alerts, and value-betting signals across sportsbooks/leagues, with Airflow/Kafka/dbt/Druid/Grafana data-engineering topics; README excerpt absent.",
+   "maps_to": "Only indirect infrastructure reference for a streaming odds/line-movement pipeline; no reusable pricing, calibration, copula, or sizing code is documented, so little direct reuse for current parlay/prop gaps."
+  },
+  {
+   "full_name": "mickmov3s/parlayresearchlab",
+   "relevance": "medium",
+   "implements": "Phone-first PWA/Supabase/Cloudflare Worker research lab implementing Shin no-vig (including Kalshi NO side), Poisson/Dixon-Coles and normal models, last-10/20 hit rates, projection gaps, correlation block (one leg per game / same-team stack blocking), data-quality gates, quarter-Kelly capped at 2%, graded proof log with Brier/log-loss/CLV/calibration, segment kill switches, and fair cash-out math.",
+   "maps_to": "Maps to several gaps: XRES-001 (Shin de-vig), SLQ-002 (fractional Kelly), FBQ-022/FBQ-031 (data-quality/price gates), and especially a sequential segment kill-switch/demotion rule; its proof-log and kill-switch design is a concrete pattern to adapt for a calibration-aware demotion gate, though it is a product app with limited backtest depth."
+  },
+  {
+   "full_name": "nihalafs11/StatsPicksNBA",
+   "relevance": "low",
+   "implements": "Django web application for NBA player/team over-under prop predictions using machine-learning algorithms; README is only setup instructions with no model or data detail.",
+   "maps_to": "Generic NBA prop-prediction app skeleton; minimal direct reuse compared with existing GBDT/count-model studies (FBQ-001/FBQ-023) because no specific features, calibration, or OOS methodology are documented."
+  },
+  {
+   "full_name": "yzRobo/draftkings_api_explorer",
+   "relevance": "low",
+   "implements": "Python Tkinter GUI and curl_cffi client that retrieves DraftKings NFL futures/props, detects the primary line from DraftKings' own main flag, parses/pivots over-under markets, and exports CSV/Excel/raw JSON.",
+   "maps_to": "Useful only as a reference for main-line vs alternate-rung detection/market parsing; touches the alt-rung data-hygiene concern in FBQ-008/FBQ-035 but does not implement pricing, calibration, or parlay math."
+  },
+  {
+   "full_name": "yixuuuan/pm-watcher",
+   "relevance": "medium",
+   "implements": "Read-only static archive/dashboard comparing five prediction markets (Kalshi, Polymarket, 42, Manifold, Predict.fun) on 2026 World Cup pricing, with replay-from-archive logic, consensus/divergence heatmaps, Brier-score comparison, and reproducible analysis scripts.",
+   "maps_to": "Maps to market-consensus and cross-venue calibration questions (XRES-001/XRES-006): its archive replay and multi-market Brier comparison are reusable techniques for testing whether a cross-market consensus anchor beats single-venue Kalshi prices; domain coverage is soccer, not NBA/NFL/NHL props."
+  },
+  {
+   "full_name": "R7lab/arb-radar",
+   "relevance": "medium",
+   "implements": "Pure-Python zero-API-key CLI/MCP server for Kalshi v2, Polymarket Gamma, and Manifold quotes, cross-venue arbitrage spread scans, and live Kalshi v2 L2 orderbook depth/spread inspection.",
+   "maps_to": "Maps to executable-price and liquidity questions (FBQ-031, XRES-003, RFQ haircut gap): its Kalshi L2 orderbook depth/spread retrieval is a concrete source for depth-adjusted executable edge and pre-trade fill-probability features, though it is an API/arbitrage tool with no modeling or backtesting."
+  },
+  {
+   "full_name": "Wammero/polymarket-sdk-cpp",
+   "relevance": "low",
+   "implements": "C++23 SDK for Polymarket Gamma, CLOB, Data, WebSocket, and RFQ endpoints, with EIP-712 signing, HMAC auth, order building, and SIMD JSON parsing.",
+   "maps_to": "Polymarket rather than Kalshi infrastructure; not directly applicable to master-betting's Kalshi/Dabble focus and no research/modeling logic, so low relevance beyond general prediction-market RFQ API reference."
+  },
+  {
+   "full_name": "kolchanov-dev/polymarket-client",
+   "relevance": "low",
+   "implements": "Kotlin JVM client for Polymarket CLOB API with L1/L2 auth, market data, order placement/cancellation, and WebSocket subscriptions.",
+   "maps_to": "Same as above: Polymarket execution plumbing, not Kalshi combo pricing or parlay research; no calibration/correlation/Kelly code."
+  },
+  {
+   "full_name": "lbenz730/NCAA_Hoops_Play_By_Play",
+   "relevance": "medium",
+   "implements": "R scripts/CSV data for Men's College Basketball play-by-play scraping from ESPN, including game PBP columns (half, time remaining, scores, home/away, favored-by), rosters, schedules, and assist-network scripts; points to the ncaahoopR package.",
+   "maps_to": "Maps to the NCAAB 90%+ overconfidence and injury/lineup/situational-signal gaps (GH-002 area, plus new PBP-derived features): PBP columns can build pace, foul-trouble, late-clock, and garbage-time features, and the R scraper can refresh NCAAB historical data, though it is data extraction rather than modeling."
+  },
+  {
+   "full_name": "octonion/basketball-m",
+   "relevance": "low",
+   "implements": "Ruby men's college basketball tools/data for PBP, power rankings, and NCAA tournament projections; sparse README.",
+   "maps_to": "Possible secondary NCAAB data/ranking reference; no documented model or calibration code relevant to current proprietary datasets, so low reuse value."
+  },
+  {
+   "full_name": "sports-data-hq/college-sports-mcp",
+   "relevance": "medium",
+   "implements": "College sports API/MCP server covering FBS/FCS football, men's/women's basketball, and baseball: scores, box scores, play-by-play, historical sportsbook opening/closing lines, standings, and team ratings; free tier 500 credits/month.",
+   "maps_to": "Maps to NCAAB 90%+ calibration and historical odds/PBP enrichment: could provide NCAAB historical odds and PBP features for GH-002 / new NCAAB calibration studies, but is a paid external API dependency and not a modeling library."
+  },
+  {
+   "full_name": "JasonG7234/NBA-Draft-Model",
+   "relevance": "low",
+   "implements": "Python college-basketball data scraper plus NBA draft prospect model using scikit-learn logistic regression, TensorFlow, and gradient boosting; aggregates realgm, basketball-reference, barttorvik, hoopmath, etc.",
+   "maps_to": "Not a betting/parlay system; only loosely useful as a college-player feature-engineering example, and its draft-prospect target does not map to NBA/NHL prop pricing or calibration gaps."
+  },
+  {
+   "full_name": "AmirhosseinHonardoust/Autocurator-Synthetic-Data-Benchmark",
+   "relevance": "medium",
+   "implements": "Python benchmarking toolkit for synthetic tabular data: fidelity (JSD/KS/Wasserstein, correlation-structure distance), coverage (PRDC), privacy (nearest-neighbor/membership-inference AUC), and utility (TSTR/TRTS), with PCA/correlation diagnostics and validation reports.",
+   "maps_to": "Maps to correlated-parlay and calibration stress-testing rather than direct betting edge: its marginal/correlation fidelity and coverage metrics can validate synthetic/proxy slates or check whether resampled leg datasets preserve cross-stat dependence before using them for RFQ haircut or parlay-EV stress tests."
+  },
+  {
+   "full_name": "ip200/venn-abers",
+   "relevance": "high",
+   "implements": "Python implementation of binary and multiclass Venn-ABERS calibration (inductive and cross-conformal), scikit-learn compatible with Pipeline/GridSearchCV/cross_val_score and fit kwargs passthrough.",
+   "maps_to": "Directly maps to FBQ-029 (calibration sweep) and the NCAAB 90%+ overconfidence / parlay-leg calibration gaps: Venn-Abers p0/p1 intervals provide calibrated probability bounds and uncertainty widths, which can be used to build calibration-aware promotion/demotion gates and to quantify edge uncertainty for fractional Kelly (SLQ-002)."
+  },
+  {
+   "full_name": "rust-dd/stochastic-rs",
+   "relevance": "medium",
+   "implements": "Rust/Python quantitative-finance library with 130+ stochastic processes, distributions, 15 bivariate and 6 multivariate copulas, vine fitting, goodness-of-fit, calibrators, option/vol-surface pricing, risk measures, and statistics.",
+   "maps_to": "Maps to FBQ-023/FBQ-026/FBQ-036 and XRES-007-style distribution work: its multivariate copulas, vine fitting, and calibration utilities are reusable for correlated-parlay joint probability and implied-distribution experiments, though it is generic QF tooling and must be adapted to discrete sports-prop marginals."
+  },
+  {
+   "full_name": "asnelt/mixedvines",
+   "relevance": "high",
+   "implements": "Python canonical vine copula package for mixed continuous and discrete marginals, with Gaussian/Frank/Clayton/rotated pair-copulas, Poisson/binomial/negative-binomial discrete marginals, normal/gamma continuous marginals, sampling, log-likelihood, and entropy estimation.",
+   "maps_to": "Directly maps to the same-player cross-stat correlation and correlated-parlay joint-probability gaps (FBQ-013, FBQ-026, FBQ-036, FBQ-044): its mixed discrete C-vine framework extends bivariate copula checks to 3-4+ correlated same-player or heterogeneous legs with count marginals, which is the natural tool for joint hit probability and RFQ/Dabble pricing tax."
+  },
+  {
+   "full_name": "chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020",
+   "relevance": "low",
+   "implements": "FIRST Tech Challenge SkyStone Android robot-control SDK and competition code.",
+   "maps_to": "No sports-betting, prediction-market, statistical, or data-science overlap; irrelevant to master-betting."
+  },
+  {
+   "full_name": "firecrawl/firecrawl",
+   "relevance": "low",
+   "implements": "Web-crawling and content-extraction infrastructure for agents (crawler, scraper, search, markdown/data extraction).",
+   "maps_to": "Only generic potential for scraping injury/lineup/news pages as new features; no betting-specific models or data schemas, so low direct relevance and would be an external dependency rather than reusable research code."
+  }
+ ],
+ "experiments": [
+  {
+   "slug": "xres-venn-abers-sequential-demotion-gate",
+   "title": "Venn-Abers uncertainty-aware sequential keep/test/switch and demotion gate for prop-parlay legs",
+   "hypothesis": "Using Venn-Abers p0/p1 calibration intervals as the confidence bound inside an anytime-valid sequential gate (and as a kill-switch trigger) reduces false promotions and late bleed on real-ask leg filters compared with point-calibrated log-loss gates, while preserving true OOS edge candidates.",
+   "test_plan": "Use read-only research/freebuff_runs/slq037_pools.parquet (232,884 rows / 394 ET dates) and F3 real Kalshi quote_time_log history (20 ET dates) with existing ET slate_date alignment and zero translated_main_fair rows. For each eligible leg cell fit inductive Venn-Abers on expanding seasonal windows (NBA/NHL/NFL 2022-23 through 2025-26) with date-clustered calibration splits; derive p0/p1 and uncertainty half-width. Feed the lower calibrated bound into the XRES-LIVE anytime-valid paired gate and a parlayresearchlab-style segment kill-switch (Shrink/Pause thresholds) across sport x market x price-band segments. Evaluate multi-season walk-forward OOS promotion/demotion rates, false-switch rate on synthetic null streams, expected log-wealth, pre/post-fee ROI, Brier/log-loss, with B=2000 date-clustered bootstrap, BH/Holm correction, and independent blind recomputation; compare against the point-calibrated gate using the same cells.",
+   "source_repos": [
+    "https://github.com/ip200/venn-abers",
+    "https://github.com/mickmov3s/parlayresearchlab"
+   ]
+  },
+  {
+   "slug": "fbq-mixed-vine-crossstat-joint-pricing",
+   "title": "Mixed discrete-marginal canonical-vine copula for same-player cross-stat and heterogeneous parlay joint EV",
+   "hypothesis": "A mixed discrete-marginal C-vine (NB/ZINB/Poisson marginals with Gaussian/Frank/Clayton pair-copulas) estimates 3-4 leg same-player cross-stat and heterogeneous game/sport parlay joint hit probabilities better than product-of-marginals and bivariate Gaussian copulas, improving RFQ/Dabble net-of-fee EV and fractional Kelly sizing without increasing concentration markup.",
+   "test_plan": "Use read-only research/freebuff_runs/corr_legs.parquet, research/freebuff_runs/slq037_pools.parquet, dabble_hedge_legs.csv, and F3 real Kalshi asks/quote_time_log (spread<=0.05, exact ceil fees). Fit mixedvines C-vines per sport/market family on training seasons, with ZINB/NB marginals calibrated on historical prop counts and transformed to leg probabilities at each ladder rung; walk-forward OOS on 2025-26 seasons and Dec-2026 F3 slates, comparing joint-hit Brier/log-loss/ECE and calibration vs independence, Gaussian-copula, and historical empirical joint frequencies. Compute fee- and RFQ-haircut-adjusted EV for the 2-5 leg and 16-leg Dabble/hedge architectures and compare fractional-Kelly log-wealth growth vs flat staking; validate correlation-structure fidelity and coverage with Autocurator diagnostics and report date-clustered bootstrap CIs plus BH/Holm across tested families. Exclude translated_main_fair and keep no-live-wiring guardrails.",
+   "source_repos": [
+    "https://github.com/asnelt/mixedvines",
+    "https://github.com/rust-dd/stochastic-rs",
+    "https://github.com/AmirhosseinHonardoust/Autocurator-Synthetic-Data-Benchmark"
+   ]
+  },
+  {
+   "slug": "gh-ncaab-pbp-situational-calibration-90",
+   "title": "NCAAB PBP-derived pace, foul-trouble, and garbage-time regimes for 90%+ leg overconfidence recalibration",
+   "hypothesis": "NCAAB 90%+ legs are overconfident partly because of unmodeled tempo, foul-trouble, blowout/garbage-time, and late-clock regimes; PBP-derived situational features should improve out-of-sample calibration and reduce joint parlay overconfidence versus market-only and generic box-score features.",
+   "test_plan": "Derive NCAAB team/player PBP features from NCAA_Hoops_Play_By_Play/lbenz730 PBP CSVs and ncaahoopR-style scrapers plus basketball-m/college-sports-mcp historical feeds: first-half pace, early foul trouble, lead-size volatility, late-clock possession tempo, and garbage-time minutes proxies. Join to data/odds_hist.db (read-only) multi-season closing props and F3 real Kalshi quote_time_log NCAAB legs using ET slate_date, excluding Nov 28-29 and any translated_main_fair rows. Walk-forward by season and date: fit baseline market-logit and feature-augmented logistic/GBDT models, then recalibrate 90%+ bins with isotonic and Venn-Abers calibrators; test Brier/log-loss/ECE and 90%+ tail overconfidence reduction OOS, with date-clustered bootstrap and BH/Holm across features, and compare calibrated joint product-of-legs vs historical joint outcomes.",
+   "source_repos": [
+    "https://github.com/lbenz730/NCAA_Hoops_Play_By_Play",
+    "https://github.com/sports-data-hq/college-sports-mcp",
+    "https://github.com/octonion/basketball-m",
+    "https://github.com/ip200/venn-abers"
+   ]
+  }
+ ]
+}

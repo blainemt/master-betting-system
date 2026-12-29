@@ -1,0 +1,2 @@
+### NBA human round 145 — middle-hit hurdle, NOT a probability
+R137's existing 286 priced, sized adjacent pairs require median middle-hit rates of 7.99% spreads (108 pairs, 8 games), 9.42% totals (112, 8), and 32.45% points (66, 5) to break even under normal binary settlement and its fee proxy. The probabilities themselves, execution and profitability are unknown. Four prior cohorts formally reported waiting; zero new economic preregs, settled tests or promotions. R137 stress capped 12 individual legs. [Report](lanes/nba_human/round_145/REPORT.md).

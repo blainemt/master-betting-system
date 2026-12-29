@@ -1,0 +1,13 @@
+# Saturday Oct 24 failure: evidence and limits
+
+Confirmed repository problem: `scripts/saturday_nfl_slate.py` was a wrapper around `daily_top_bets.main(nfl=True)`. That function defaults `--date` to the current PT calendar date, queries exactly `list:top100_all:nfl`, and returns 3 for a missing freeze. It never discovers Sunday/Monday games or creates predictions/freezes. Thus a Saturday routine using the default date cannot build the requested weekend slate. A missing Saturday NFL freeze is a readiness error, not proof there are no Sunday games.
+
+Chronology: `git log --format='%h %ad %s' --date=iso -- scripts/saturday_nfl_slate.py scripts/daily_top_bets.py` identifies introduction in commit `900bc9f`, Oct 28 2026 11:38:28 -0700, Wave5. W5_SUMMARY explicitly states no named Saturday NFL entrypoint/config/log existed in that checkout before its work. Therefore the current scripts could not themselves have failed on Oct 24; the external routine's exact command remains unknown. The missing entrypoint and later reader-only implementation are separate operational defects.
+
+Read-only query of `file:data/master.db?mode=ro`: `SELECT tag,list_date,version,created_at,length(rows_json) FROM list_snapshots WHERE tag LIKE '%nfl%' AND list_date BETWEEN '2026-10-23' AND '2026-10-27'` returned zero rows. This establishes no retained NFL freezes for those dates in the current DB, not that no run ever occurred.
+
+Searched `data/app.log`, `server.log`, `data/engine/build.log` for `2026-10-24|Oct 24`; no matching failure trace was found (server.log absent). No external routine/premium-account execution log was available. Owner-provided memory says premium usage was exhausted that week: likely contributing cause, unverifiable from repository evidence.
+
+App scheduling paths: app.py scheduler tick refreshes feeds, pregame_freeze, predictions and iteration, but is not this named Saturday routine. `feeds.scheduler_loop` is the independent minute direct-feed loop. `daily_top50.per_sport` actually invokes `top_lists.build`, then freeze/commit/render for the explicitly requested date; the old Saturday wrapper never called it. Running those shared builders would mutate existing lists/DB snapshots and is intentionally outside this wave's authorized immutable-report path.
+
+Fix: new explicit weekend builder separates Saturday CFB from Sunday/Monday NFL, refreshes public evidence into its own cache, rebuilds stale daily predictions and produces new versioned paper files. Saturday wrapper delegates only without explicit date/legacy DB/tag flags; explicit-date frozen-report compatibility is retained. No routines edited.

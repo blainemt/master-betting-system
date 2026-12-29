@@ -1,0 +1,43 @@
+SLQ-078 — Pure Orderbook Multi-Asset Markowitz-Kelly Slate Portfolio Construction (Zero RFQ Markup): Cross-Game Orthogonality, Cross-Sport Parity & Trailing Covariance Sizing vs Unconstrained Singles & Round-Robin Combos
+
+OBJECTIVE & MOTIVATION:
+Recent studies established that (a) cross-game residual correlation is near zero while same-game co-busts drive drawdown (SLQ-069), (b) passive maker-first routing fails outside narrow niches due to adverse selection (SLQ-075), and (c) containment SGPx requires unverified live RFQ quotes near independent ask products (SLQ-074). Meanwhile, pure Kalshi orderbook taker singles pay ZERO RFQ markup (H = 1.00). Test whether slate-level multi-asset portfolio optimization across NBA + NHL + NCAAB orderbook singles (exact multi-asset Kelly Newton solver with walk-forward trailing game/sport covariance + concentration caps) materially improves E[log W]/slate, daily Sharpe/Sortino, CVaR95 drawdown, and P(ruin) vs unconstrained top-K singles and SLQ-066 2-leg Round-Robin sub-25x RFQ combos at matched turnover.
+
+STRONGEST COUNTERARGUMENT TO TEST HEAD-ON:
+With small real-world bankrolls ($25-$500) and $1 discrete stake quantization, a multi-asset covariance-penalized Kelly solver overfits noisy trailing 14-day correlation estimates and delivers ZERO OOS E[log W] or CVaR95 improvement over simple max-1-leg-per-game flat/quarter-Kelly singles — and at delta_p = 0, no portfolio optimizer can overcome Kalshi's 1.6-1.75c taker fee drag.
+
+VERIFIED READ-ONLY INPUT PATHS:
+- research/model_continuous/quote_time_log/log/*.parquet (Dec-2026 F3 real two-sided Kalshi quotes across NBA, NHL, NCAAB)
+- research/forward_tracker/results.jsonl (settled F3 outcomes)
+- research/freebuff_runs/fs_parlay_legs.parquet (F1/F2 real-vig consensus_main/book multi-season legs; strictly filter out translated_main_fair)
+- research/freebuff_runs/slq069_cross_game_orthogonal_parlays_vs_sgp_rollovers_singles_breakeven_frontier.json (reference cross-game vs same-game correlation structure)
+- research/freebuff_runs/slq028_h29_empirical_posted_mult_no_share_rfq_cut_sub25x_decomposition.json (H29 sub-25x cut for Round-Robin RFQ benchmark)
+
+CONCRETE RESEARCH STEPS:
+1. Build F1 (train 2023-24 -> test 2024-25), F2 (train 2023-25 -> test 2025-26) real-vig panels from fs_parlay_legs.parquet (translated_main_fair_used = 0) AND the full 20+ ET-date Dec-2026 F3 real-Kalshi ask panel from quote_time_log + results.jsonl (ET slate_date via America/New_York, Nov 28-29 & DNP/void excluded).
+2. Measure walk-forward out-of-sample slate correlation structure: within-game same-side, within-game opposite-side, within-sport cross-game, and cross-sport (NBA/NHL/NCAAB) realized outcome correlations, strictly causal (estimated only on strictly prior ET dates/seasons).
+3. Construct 5 turnover-matched slate portfolio policies across W0 in {$25, $100, $500} (with exact $1 discrete quantization AND continuous-sizing diagnostic) under calibrated edge regimes delta_p in {0, +2, +4, +6} pp over real asks:
+   - P0: Unconstrained top-K singles by fee-adjusted edge (allows multiple legs per game and single-sport concentration).
+   - P1: Orthogonal singles (strictly max 1 leg per game_id).
+   - P2: Cross-sport parity singles (max 1 leg per game_id + <=40% of slate stake in any single sport among NBA/NHL/NCAAB).
+   - P3: Multi-asset covariance-penalized Kelly (exact concave log-wealth Newton/projected-gradient optimizer using shrinkage-regularized causal trailing game/sport covariance matrix, Ledoit-Wolf / empirical-Bayes shrinkage toward diagonal).
+   - P4: 2-leg Round-Robin sub-25x RFQ combo benchmark (H29 cut 1.0854x, max 1 leg/game).
+4. Evaluate E[log W]/slate, realized ROI, daily return Sharpe/Sortino, CVaR95 drawdown, and P(ruin) via paired ET-date-clustered & 5-day circular block bootstrap (B=5000, 95% CIs, BH + Holm across FULL grid), plus explicit bleed-compression check at delta_p = 0.
+
+DELIVERABLES:
+- research/freebuff_runs/slq078_pure_orderbook_multi_asset_markowitz_kelly_slate_portfolio_covariance_sizing.md
+- research/freebuff_runs/slq078_pure_orderbook_multi_asset_markowitz_kelly_slate_portfolio_covariance_sizing.json
+- research/freebuff_runs/slq078_pure_orderbook_multi_asset_markowitz_kelly_slate_portfolio_covariance_sizing.py
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via ?mode=ro (if needed; prefer parquet/jsonl read-only files). NEVER open, copy, touch, or query data/master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. CoS-064 & strict walk-forward OOS guardrails:
+   - Zero synthetic zero-vig / translated_main_fair rows (report translated_main_fair_used = 0). Use ONLY real two-sided Kalshi asks/mids from research/model_continuous/quote_time_log/log/*.parquet joined to research/forward_tracker/results.jsonl for Dec-2026 F3, and real-vig consensus_main/book rows in research/freebuff_runs/fs_parlay_legs.parquet for F1/F2.
+   - ET slate_date strictly from game_start_utc converted to America/New_York (NEVER raw UTC [:10] slicing).
+   - Exclude Nov 28-29, Out/DNP, void/scalar legs; report date_min, date_max, n_days, n, and F3 coverage gate (>=15 ET dates, >=23k legs); flag any cell with n_days < 14 as TOO SHORT.
+   - Exact Kalshi taker fee ceil(0.07 * p * (1 - p) * 100) / 100 (and exact CoS-093A RFQ exit fee floor_to_centicent(C * g - 0.07 * C * g * (1 - g)) where applicable). Zero maker-priced ROI/EDGE claims.
+   - Paired game- and ET-date-clustered bootstrap (B=5000, 95% CIs) + 5-day circular block bootstrap for multi-slate wealth paths; BH AND Holm multiplicity correction across the FULL tested grid.
+4. NEVER print, log, or write any environment variable secrets or API keys.
+5. Research-only: write ONLY under research/freebuff_runs/ (do NOT overwrite any git-tracked file; do NOT run git commit or git push; keep output JSON/MD concise and <5 MB).
+6. Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers. Append a concise 5-point summary to research/freebuff_runs/MASTER_FINDINGS.md.

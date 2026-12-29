@@ -1,0 +1,27 @@
+# FBQ-666: Market-decorrelation + model-disagreement haircut + player noise-floor filters for high-probability alt-leg anchors
+
+Pillar: ml_methods_equations | Runtime budget: 40 min wall clock | Source: GB-131 PDF + Scribd sweep (research/discovery/scribd_docs/2026-12-25_pdf_and_scribd_alpha.md), Dec 25, 2026.
+
+## Objective / Hypothesis
+Blaine wants 10-25 leg alt parlays whose legs hit ~89-95%+ to become more reliable. Three filters from the sweep may remove fragile anchor legs without shrinking the candidate pool too far:
+
+1. **Market-decorrelation (Hubacek, Sourek, Zelezny, IJF 2019; Scribd https://www.scribd.com/document/549474587/Ijf-Manuscript).** A model that reproduces the market price has no edge. Test whether legs where our model disagrees with the market-implied probability in the favorable direction hit more often than legs where model and market agree, on alt rungs priced 80c+.
+2. **Ensemble disagreement haircut (Sentinel Football technical guide; Scribd https://www.scribd.com/document/1073772708/Sentinel-Football-Technical-Guide).** When component estimates (market-anchored, box-score/stat model, simulation) disagree on a leg, demote it. Also demote legs with stale injury/lineup inputs.
+3. **Player noise floor (Jovanovic 2019, Statistical Modelling for Sports Scientists Part 1, measurement error section).** TE_player = SD(consecutive-game stat differences) / sqrt(2). Recent-form or post-injury minutes/usage jumps smaller than ~1.96 x sqrt(2) x TE are noise. Also rank anchors by margin: (projection - rung) / player SD (SESOI-style margin).
+
+## Scope (read-only)
+- Pure read-only Python/NumPy/DuckDB on existing research ledgers, walk-forward OOS prediction files, and board-sweep outputs. Never touch master.db, pm.db, snapshots.db, WAL/SHM files, :8787, live processes, or production model files.
+- Walk-forward only: fit noise floors and thresholds on prior seasons, evaluate on later seasons. Report per sport (NBA, NFL, NHL, CFB/CBB where data exists).
+
+## Tests
+1. Decorrelation: bucket alt legs (implied >= 0.80) by model-minus-market probability gap; hit rate, Brier, and calibration vs market per bucket, with date-clustered bootstrap 95% CI.
+2. Disagreement: define disagreement as spread across available component probabilities; compare hit rate of low- vs high-disagreement legs at the same market price.
+3. Noise floor: compute per-player TE from prior games; flag legs whose recent role change is inside the noise band; compare hit rates.
+4. Margin ranking: compare hit rate of top-margin anchors vs current anchor selection at equal leg counts.
+5. Combined filter: simulate 10/15/20/25-leg ladders built from filtered vs unfiltered anchors; report ticket hit rate and legs removed per slate.
+
+## Deliverables
+- research/freebuff_runs/fbq666_decorrelation_disagreement_noise_floor_alt_anchors.py
+- research/freebuff_runs/fbq666_decorrelation_disagreement_noise_floor_alt_anchors.md
+- research/freebuff_runs/fbq666_decorrelation_disagreement_noise_floor_alt_anchors.json with EDGE: bool, DEPLOYABLE_FIX: bool, per-filter OOS tables, and ladder hit-rate comparison.
+Promotion requires OOS improvement that survives date-clustered CI and multiplicity across the filters tested.

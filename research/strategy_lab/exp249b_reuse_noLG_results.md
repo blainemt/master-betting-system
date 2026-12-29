@@ -1,0 +1,24 @@
+# Exp 249 (2026-12-09T12:16:25-08:00) reuse vs hit; reading NO EVIDENCE either way (p_cal subset too small without leg_grades rows)
+info {'tickets': 237, 'backfill_tickets': 225} counts {'no_or_extreme_ask': 98, 'unsettled_or_scalar': 33, 'unique_legs': 3843, 'settled': 3712, 'with_p_cal': 4} reuse dist (8=8+) {3: 300, 1: 2334, 2: 859, 4: 149, 5: 30, 6: 17, 8: 16, 7: 7} corr(log reuse, gap) -0.264
+- {"label": "M1 all legs reuse", "coef": -0.0366, "se_cluster": 0.1352, "CI95": [-0.3017, 0.2285], "z": -0.27, "n": 3712, "games": 758, "excludes_0": false}
+- {"label": "M1 logit(ask)", "coef": 1.0467, "se_cluster": 0.0634, "CI95": [0.9224, 1.1709], "z": 16.51, "n": 3712, "games": 758, "excludes_0": true}
+- ask<.80|1 hit_minus_ask_pp: n 913 games 393 2026-10-03..2026-12-01 days 47 hit 0.6451 ask 0.6497 value -0.46 g[-3.98, 2.9]
+- ask<.80|1 e_c: n 913 games 393 2026-10-03..2026-12-01 days 47 hit 0.6451 ask 0.6497 value -1.95 g[-5.47, 1.42]
+- ask<.80|2-3 hit_minus_ask_pp: n 337 games 237 2026-10-04..2026-12-08 days 35 hit 0.6172 ask 0.6784 value -6.12 g[-11.32, -0.72]
+- ask<.80|2-3 e_c: n 337 games 237 2026-10-04..2026-12-08 days 35 hit 0.6172 ask 0.6784 value -7.58 g[-12.78, -2.18]
+- ask<.80|4-7 hit_minus_ask_pp: n 52 games 49 2026-10-17..2026-11-28 days 14 hit 0.6923 ask 0.7173 value -2.5 g[-15.83, 10.26]
+- ask<.80|4-7 e_c: n 52 games 49 2026-10-17..2026-11-28 days 14 hit 0.6923 ask 0.7173 value -3.88 g[-17.17, 8.84]
+- ask<.80|8+ hit_minus_ask_pp: n 9 games 7 2026-11-01..2026-11-01 days 1 hit 0.6667 ask 0.7656 value -9.89 g[-41.05, 13.33]
+- ask<.80|8+ e_c: n 9 games 7 2026-11-01..2026-11-01 days 1 hit 0.6667 ask 0.7656 value -11.14 g[-42.28, 12.04]
+- ask>=.80|1 hit_minus_ask_pp: n 1421 games 406 2026-10-03..2026-12-08 days 40 hit 0.8853 ask 0.8901 value -0.48 g[-2.28, 1.06]
+- ask>=.80|1 e_c: n 1421 games 406 2026-10-03..2026-12-08 days 40 hit 0.8853 ask 0.8901 value -1.15 g[-2.94, 0.4]
+- ask>=.80|2-3 hit_minus_ask_pp: n 822 games 249 2026-10-10..2026-12-08 days 30 hit 0.8954 ask 0.8882 value 0.71 g[-1.56, 2.85]
+- ask>=.80|2-3 e_c: n 822 games 249 2026-10-10..2026-12-08 days 30 hit 0.8954 ask 0.8882 value 0.04 g[-2.23, 2.17]
+- ask>=.80|4-7 hit_minus_ask_pp: n 151 games 85 2026-10-16..2026-11-29 days 15 hit 0.8874 ask 0.8728 value 1.46 g[-3.99, 6.46]
+- ask>=.80|4-7 e_c: n 151 games 85 2026-10-16..2026-11-29 days 15 hit 0.8874 ask 0.8728 value 0.69 g[-4.77, 5.7]
+- ask>=.80|8+ hit_minus_ask_pp: n 7 games 7 2026-11-01..2026-11-01 days 1 hit 0.8571 ask 0.8214 value 3.57 g[-26.14, 18.86]
+- ask>=.80|8+ e_c: n 7 games 7 2026-11-01..2026-11-01 days 1 hit 0.8571 ask 0.8214 value 2.55 g[-27.12, 17.79]
+- all|1 e_c_uncounted: n 2334 games 615 2026-10-03..2026-12-08 days 50 hit 0.7913 ask 0.796 value -1.46 g[-3.17, 0.27]
+- all|2-3 e_c_uncounted: n 1159 games 402 2026-10-04..2026-12-08 days 38 hit 0.8145 ask 0.8272 value -2.18 g[-4.53, 0.05]
+- all|4-7 e_c_uncounted: n 203 games 119 2026-10-16..2026-11-29 days 21 hit 0.8374 ask 0.833 value -0.48 g[-5.7, 4.54]
+- all|8+ e_c_uncounted: n 16 games 9 2026-11-01..2026-11-01 days 1 hit 0.75 ask 0.79 value -5.15 g[-21.24, 19.62]

@@ -1,0 +1,33 @@
+# FBQ-367: Next-Gen Track C #1 (CoS-061): Possession- & Stint-Level Game-Script Monte Carlo Simulator (NBA & NHL)
+
+## Objective / Hypothesis
+Hypothesis: Independent per-prop models cannot capture endogenous game-script feedback loops (fast start -> higher pace -> foul trouble -> OT or Q4 bench-clearing -> joint player-prop shifts). A fast vectorized possession-/stint-level Monte Carlo simulator (calibrated to pregame team spread/total + player on-court usage shares) simultaneously prices marginal player props AND exact joint same-game correlations, beating closing market `B1` on OOS Brier/log-loss and joint SGP calibration.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `data/raw/nba_box/`, `data/odds_hist.db` (`?mode=ro`), `data/real_kalshi_combos.jsonl` (read-only).
+- Fixed expanding chronological walk-forward folds: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (`2026-27 YTD`) + zero-refit Dec 2026 real Kalshi ceil-fee ask check. Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Build a vectorized stint-level (12x 4-min stints in NBA; 6x 10-min stints + empty-net/OT in NHL) Monte Carlo simulator (`N=2,000` trajectories/game) anchored strictly to pregame market spread/total, team pace, rotation stint shares, and blowout bench-pull rules.
+2. Extract simulated marginal prop CDFs (`PTS/REB/AST/3PM` in NBA; `SOG/PTS/G` in NHL) AND joint same-game survival probabilities (team spread x player prop, teammate pairs).
+3. Score simulated probabilities against closing market `B1` (and independence baseline for SGPs) on OOS Brier, log-loss, and real Kalshi ceil-fee ask ROI with game/date-clustered 95% CIs and BH/Holm.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq367_trackC_possession_stint_mc_sim.md`
+- JSON metrics: `research/freebuff_runs/fbq367_trackC_possession_stint_mc_sim.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: beats closing market `B1` on OOS Brier & log-loss (clustered 95% CI < 0, BH q <= 0.05) across BOTH F1 and F2 AND delivers positive real Kalshi ceil-fee ask ROI.
+- `DEPLOYABLE FIX`: beats closing market `B1` on marginal or joint SGP OOS Brier/log-loss across BOTH F1 and F2 (clustered CI < 0, BH q <= 0.05).
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints. Zero live wiring.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- **Anti-Recycling Rule (CoS-061, Blaine Dec 23 11:38 AM PT):** NO standard tabular rolling-average GBDT tweaks and NO recycled failed `FBQ-316` M2 variants. Every model MUST implement the genuine structural / tactical / sequence / simulation mechanism specified in this brief.
+- **Hard Pass Gate:** Must beat closing market baseline `B1` on BOTH OOS Brier AND log-loss across expanding multi-season chronological walk-forward folds (`2023-24 -> 2024-25`, `2023-24..2024-25 -> 2025-26`, plus `2026-27 YTD` where available; zero `gid` overlap; Nov 28-29 excluded) with game- AND date-clustered 95% bootstrap CIs (`B>=1000`) and BH/Holm multiplicity correction, PLUS zero-refit Dec 2026 real Kalshi ceil-fee ask ROI (`ceil(0.07 * p * (1-p) * 100)/100`, `spread <= 0.05` liquidity filter, DNP scalar-settlement exclusion).
+- Verify every file path, schema, and column name before running; never invent numbers. If a granular PBP/tracking field is missing locally, document exact coverage first and build from verifiable local box-score/PBP/lineup tables.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

@@ -1,0 +1,869 @@
+{
+  "asof_utc": "2026-10-30T23:27:10.637290+00:00",
+  "scope": "Read-only Wave A audit; status PRESENT means used live, not independently validated incremental value; WEAK includes crude/stale/partial; MISSING not live. Not-applicable rows explicitly say so.",
+  "tables": {
+    "NBA": [
+      {
+        "input": "Recent form 3/5/10 and season",
+        "status": "PRESENT",
+        "detail": "Selected v3 GLMs receive prior10, per-minute last5/25, EWMA half-lives3/7/14; PRA selects last5 minutes \u00d7 all-history rate with150 pseudo-minutes (the p0 docstring says same-season, but implementation uses all h). Weights were selected historically, not tailored to tonight.",
+        "evidence": [
+          "models/v2/nba/v3_features.py:24"
+        ]
+      },
+      {
+        "input": "Minutes / starter / role trend",
+        "status": "PRESENT",
+        "detail": "Last3/5/10/25 minutes, min_std10, starter rate and shrinkage; no current coach-reported minute cap.",
+        "evidence": [
+          "models/v2/nba/features.py:93"
+        ]
+      },
+      {
+        "input": "Lineup / teammate injuries / redistributed usage",
+        "status": "MISSING",
+        "detail": "Daily pipeline constructs explicit OUT features, but selected ordinary v3_glm uses the clean columns excluding sensitive availability features. No active kept vacated artifact exists (PRA artifact research-only). News opportunity scanner is a separate paper book-anchor strategy, not this daily mean.",
+        "evidence": [
+          "models/v2/market/v3_runner.py:113"
+        ]
+      },
+      {
+        "input": "Opponent defense vs position/stat",
+        "status": "PRESENT",
+        "detail": "Prior25 position G/F/C allowed per possession shrunk with500 possessions. Crude positions and no individual matchup assignment.",
+        "evidence": [
+          "models/v2/nba/features.py:106"
+        ]
+      },
+      {
+        "input": "Pace / game total",
+        "status": "WEAK",
+        "detail": "Historical team/opponent possession pace features live; current sportsbook total not a mean feature.",
+        "evidence": [
+          "models/v2/nba/features.py:90"
+        ]
+      },
+      {
+        "input": "Implied team total / spread / blowout benching",
+        "status": "WEAK",
+        "detail": "Current cached spread/total annotates and gates some lists/combos; numeric minutes adjustment disabled. No implied-total daily mean feature.",
+        "evidence": [
+          "engine/blowout.py:11"
+        ]
+      },
+      {
+        "input": "Rest / back-to-back / travel",
+        "status": "PRESENT",
+        "detail": "Rest/B2B plus travel_km/east_zones/three_in_four in selected feature set; city defaults and missing codes remain. nba_situ notes are context-only.",
+        "evidence": [
+          "models/v2/nba/v3_features.py:15"
+        ]
+      },
+      {
+        "input": "Home/away split",
+        "status": "WEAK",
+        "detail": "Home indicator enters model; no player-specific shrunken home/road production split.",
+        "evidence": [
+          "models/v2/nba/features.py:87"
+        ]
+      },
+      {
+        "input": "NHL goalie / PP units",
+        "status": "MISSING",
+        "detail": "Not applicable to NBA; no hockey feature is represented by a basketball analogue.",
+        "evidence": [
+          "models/v2/nba/features.py:12"
+        ]
+      },
+      {
+        "input": "Weather",
+        "status": "MISSING",
+        "detail": "No weather input; indoor sport normally not material.",
+        "evidence": [
+          "models/v2/nba/features.py:75"
+        ]
+      },
+      {
+        "input": "Line movement / closing line / CLV",
+        "status": "WEAK",
+        "detail": "CLV tracked after decision; exact-strike PMF is used now. Movement is not a projection input.",
+        "evidence": [
+          "models/pick_tracking.py:16"
+        ]
+      },
+      {
+        "input": "Small sample / shrinkage",
+        "status": "PRESENT",
+        "detail": "Per-minute150/100 pseudo-minutes, pooled position-role priors, cold-start roster flag and list abstention. Predictive uncertainty explicitly unvalidated.",
+        "evidence": [
+          "models/v2/nba/v3_features.py:27"
+        ]
+      },
+      {
+        "input": "New team / trade context",
+        "status": "WEAK",
+        "detail": "History keyed by player, carries prior-team rate/minutes across trades. Current roster chooses team/opponent; no new-team reset or adaptation interaction.",
+        "evidence": [
+          "models/v2/nba/features.py:80"
+        ]
+      },
+      {
+        "input": "Own exact-line hit history",
+        "status": "MISSING",
+        "detail": "PMF answers exact line; no empirical last3/5/10 exact-line history term. W43 broad posterior rejected; not a reason to promote it.",
+        "evidence": [
+          "models/v2/runtime.py:87"
+        ]
+      },
+      {
+        "input": "Own injury / availability",
+        "status": "WEAK",
+        "detail": "ESPN status snapshot; OUT zeroed and gate blocks injury statuses. Questionable participation/minute risk not explicitly modelled in mean. Tail uses generic historical availability where available.",
+        "evidence": [
+          "models/v2/nba/predict_daily.py:123"
+        ]
+      },
+      {
+        "input": "Minutes caps / return from injury",
+        "status": "MISSING",
+        "detail": "Historical rest and absence proxy, no explicit current restriction or return ramp.",
+        "evidence": [
+          "models/v2/nba/features.py:92"
+        ]
+      },
+      {
+        "input": "Foul trouble / rotations / OT",
+        "status": "WEAK",
+        "detail": "Unconditional residual distribution absorbs historical variation; no explicit foul-risk, overtime probability or coach rotation mixture.",
+        "evidence": [
+          "models/v2/market/p0.py:108"
+        ]
+      }
+    ],
+    "NHL": [
+      {
+        "input": "Recent form last3/5/10 vs season",
+        "status": "PRESENT",
+        "detail": "All last3/5/10/20 stat and TOI averages, EWMs, season means, and shrunk rate\u00d7TOI h3/7/14 enter current selected v3_glm. Mantha last5 scoring is not absent.",
+        "evidence": [
+          "models/v2/nhl/core.py:38"
+        ]
+      },
+      {
+        "input": "TOI / role trends",
+        "status": "WEAK",
+        "detail": "Split ES/PP/SH EWMA drives rate\u00d7TOI chain; missing complete_stats silently becomes zero for all three modes even with positive box total TOI. A6 isolates this defect.",
+        "evidence": [
+          "models/v2/nhl/v3_features.py:40"
+        ]
+      },
+      {
+        "input": "Lineup / teammate injuries / usage redistribution",
+        "status": "MISSING",
+        "detail": "No kept NHL vacated artifact. Roster selection is conditional on participation, not confirmed active lines; injury gate may remove known OUTs, does not redistribute teammates usage.",
+        "evidence": [
+          "models/v2/nhl/predict_daily.py:54"
+        ]
+      },
+      {
+        "input": "Opponent defense vs position/stat",
+        "status": "WEAK",
+        "detail": "Opponent rolling shots/goals allowed and save rate are included; no opponent-vs-forward/defense scoring split, penalty-kill matchup or line matching.",
+        "evidence": [
+          "models/v2/nhl/core.py:49"
+        ]
+      },
+      {
+        "input": "Pace / game total",
+        "status": "WEAK",
+        "detail": "Rolling shots/goals proxy pace. No current game-total input in the selected model. nhl_situ/R2 has richer research-only context.",
+        "evidence": [
+          "models/v2/nhl/core.py:53"
+        ]
+      },
+      {
+        "input": "Implied team total / spread / game script",
+        "status": "MISSING",
+        "detail": "No live team scoring total or moneyline strength context in the points projection. NBA-only blowout helper returns empty NHL risk.",
+        "evidence": [
+          "engine/blowout.py:55"
+        ]
+      },
+      {
+        "input": "Rest / back-to-back / travel",
+        "status": "PRESENT",
+        "detail": "Team and opponent rest/B2B plus arena distance/east zones live; not a validated fatigue adjustment per player.",
+        "evidence": [
+          "models/v2/nhl/v3_features.py:29"
+        ]
+      },
+      {
+        "input": "Home/away splits",
+        "status": "WEAK",
+        "detail": "Home indicator, no individual venue-specific scoring split. Rink bias lives in research-only nhl_situ/R2.",
+        "evidence": [
+          "models/v2/nhl/core.py:36"
+        ]
+      },
+      {
+        "input": "Starting goalie / backup goalie",
+        "status": "MISSING",
+        "detail": "predict_daily calls state.make(goalie=None). Current artifact columns also exclude goalie_prior_sv/goalie_known. Team save rate is a proxy, not confirmation.",
+        "evidence": [
+          "models/v2/nhl/predict_daily.py:49"
+        ]
+      },
+      {
+        "input": "PP1 vs PP2 / PP TOI",
+        "status": "WEAK",
+        "detail": "PP role is prior-history inferred rank, not confirmed current unit. Absent PP TOI becomes0 and cannot prove no power-play role.",
+        "evidence": [
+          "models/v2/nhl/v3_features.py:17"
+        ]
+      },
+      {
+        "input": "Weather",
+        "status": "MISSING",
+        "detail": "Not applicable indoors.",
+        "evidence": [
+          "models/v2/nhl/core.py:34"
+        ]
+      },
+      {
+        "input": "Line movement / closing line / CLV",
+        "status": "WEAK",
+        "detail": "Exact-line pricing/CLV captured, movement not a points mean feature. Dabble line_shift has LIVE_VALIDATED=False.",
+        "evidence": [
+          "engine/line_shift.py:14"
+        ]
+      },
+      {
+        "input": "Small sample / shrinkage",
+        "status": "PRESENT",
+        "detail": "100 pseudo-minutes position pooling and same-season shrunk10 counts. No validated predictive uncertainty; cold-start handling weaker than NBA.",
+        "evidence": [
+          "models/v2/nhl/v3_features.py:23"
+        ]
+      },
+      {
+        "input": "New team / trade context",
+        "status": "WEAK",
+        "detail": "Player ID histories carry across teams/seasons. Season mean filters season, not team. PP peers use latest team, not actual current linemates. Mantha prior PIT production carries into NJD.",
+        "evidence": [
+          "models/v2/nhl/core.py:35"
+        ]
+      },
+      {
+        "input": "Own exact-line hit history",
+        "status": "MISSING",
+        "detail": "No empirical zero-point frequency term/gate in live ranking. Existing recent points counts differ from games-with-any-point.",
+        "evidence": [
+          "models/v2/nhl/core.py:46"
+        ]
+      },
+      {
+        "input": "Own injury / scratch",
+        "status": "WEAK",
+        "detail": "Shared injury status and explicit confirmed lineup gate in strict combos; roster in daily prediction is not confirmed active participation. Ranked unders allow unknown lineup.",
+        "evidence": [
+          "unders_list.py:127"
+        ]
+      },
+      {
+        "input": "Linemates / deployment / matchup",
+        "status": "MISSING",
+        "detail": "No confirmed linemate or on-ice scoring partnership feature. Historical PP peer rank is not a line-combination model.",
+        "evidence": [
+          "models/v2/nhl/v3_features.py:16"
+        ]
+      },
+      {
+        "input": "Empty-net / overtime / goalie pull",
+        "status": "MISSING",
+        "detail": "Historical outcomes absorb these events; no explicit live EN/OT or pull-risk term. nhl_situ team_features computes pull_secs/en_gf only in research.",
+        "evidence": [
+          "models/nhl_situ/features.py:75"
+        ]
+      }
+    ],
+    "NFL": [
+      {
+        "input": "Recent form last3/5/10 vs season",
+        "status": "WEAK",
+        "detail": "Selected means use last3/8 and EWMA shares, opportunity/rate chains. No literal L5/L10 season weighting for every stat; new-team spell bounded365d.",
+        "evidence": [
+          "models/v2/nfl/core.py:53"
+        ]
+      },
+      {
+        "input": "Snap share / targets / role trend",
+        "status": "WEAK",
+        "detail": "Prior snap3/8 EWMA and route proxy=dropbacks\u00d7snap share; no actual routes. Missing snap stats filled0.",
+        "evidence": [
+          "models/v2/nfl/core.py:31"
+        ]
+      },
+      {
+        "input": "Lineup / teammate injury usage redistribution",
+        "status": "MISSING",
+        "detail": "ACT weekly roster does not establish game-day active. No kept NFL vacated artifact; current QB/OL/receiver absences not applied to other players means.",
+        "evidence": [
+          "models/v2/nfl/predict_daily.py:55"
+        ]
+      },
+      {
+        "input": "Opponent defense vs position/stat",
+        "status": "WEAK",
+        "detail": "Selected *_no_dvp drops raw opponent target/yards and role DVP, but opponent_pass_epa remains. No current CB/coverage assignment.",
+        "evidence": [
+          "models/v2/nfl/v3_features.py:35"
+        ]
+      },
+      {
+        "input": "Pace / game total",
+        "status": "WEAK",
+        "detail": "Historical attempts/passrate/dropbacks enter means. Selected no_dvp bundles omit total_line/implied_total as well as DVP fields; merely computing them in core does not make them live.",
+        "evidence": [
+          "models/v2/nfl/core.py:58"
+        ]
+      },
+      {
+        "input": "Implied team total / spread / blowout",
+        "status": "MISSING",
+        "detail": "Core constructs imputed total44/spread0 and implied total, but selected artifact cols omit these. No live football blowout-risk adjustment.",
+        "evidence": [
+          "models/v2/nfl/core.py:57"
+        ]
+      },
+      {
+        "input": "Rest / B2B / travel",
+        "status": "WEAK",
+        "detail": "Rest days selected. No travel/time-zone/short-week interaction; B2B not a literal football schedule concept.",
+        "evidence": [
+          "models/v2/nfl/core.py:55"
+        ]
+      },
+      {
+        "input": "Home/away splits",
+        "status": "WEAK",
+        "detail": "Home indicator only, not player-specific shrinkage.",
+        "evidence": [
+          "models/v2/nfl/core.py:50"
+        ]
+      },
+      {
+        "input": "NHL goalie / PP units",
+        "status": "MISSING",
+        "detail": "Not applicable.",
+        "evidence": [
+          "models/v2/nfl/core.py:19"
+        ]
+      },
+      {
+        "input": "Weather / roof / wind",
+        "status": "WEAK",
+        "detail": "Roof selected but wind/temp are averages of prior games, NOT the target stadium forecast. Wind may be relevant to both Less and More.",
+        "evidence": [
+          "models/v2/nfl/core.py:67"
+        ]
+      },
+      {
+        "input": "Line movement / closing line / CLV",
+        "status": "WEAK",
+        "detail": "Tracked after event; not an independent prop mean feature. Future schedule lines can be missing and imputed before excluded by selected cols.",
+        "evidence": [
+          "models/pick_tracking.py:16"
+        ]
+      },
+      {
+        "input": "Small sample / shrinkage",
+        "status": "PRESENT",
+        "detail": "Same-team minimum3 games, target/catch/yards shrinkage. Excludes new-team first3 rather than reliably projecting them.",
+        "evidence": [
+          "models/v2/nfl/core.py:49"
+        ]
+      },
+      {
+        "input": "New team / trades",
+        "status": "WEAK",
+        "detail": "Contiguous same-team history resets on trade; no predictions until3 same-team games. QB fallback in v1 can carry cross-team attempt history.",
+        "evidence": [
+          "models/v2/nfl/core.py:46"
+        ]
+      },
+      {
+        "input": "Own exact-line hit history",
+        "status": "MISSING",
+        "detail": "No generic exact-line hit-rate input. v1 targets6 classifier counts prior>=6 only for that one market.",
+        "evidence": [
+          "models/nfl.py:53"
+        ]
+      },
+      {
+        "input": "Own injury / participation",
+        "status": "WEAK",
+        "detail": "Weekly ACT roster plus shared injury gate; NFL daily payload has no per-player current injury status. Missing feed can prevent strict soft admission.",
+        "evidence": [
+          "models/v2/nfl/predict_daily.py:29"
+        ]
+      },
+      {
+        "input": "QB change / OL / red-zone / matchup",
+        "status": "MISSING",
+        "detail": "No explicit target-game starter-QB change, offensive line health, pass blocker matchup or TD/red-zone deployment term. Rich nfl_factors research is not selected daily prop scoring.",
+        "evidence": [
+          "models/v2/nfl/v3_features.py:8"
+        ]
+      },
+      {
+        "input": "Injury snap cap / return / benching / OT",
+        "status": "MISSING",
+        "detail": "No explicit cap or participation mixture; distributions reflect historical residuals.",
+        "evidence": [
+          "models/v2/nfl/predict_daily.py:55"
+        ]
+      }
+    ],
+    "CFB": [
+      {
+        "input": "Recent form last3/5/10 vs season",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Snap share / targets / role trend",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Lineup / teammate injury usage redistribution",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Opponent defense vs position/stat",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Pace / game total",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Implied team total / spread / blowout",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Rest / B2B / travel",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Home/away splits",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "NHL goalie / PP units",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Weather / roof / wind",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Line movement / closing line / CLV",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Small sample / shrinkage",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "New team / trades",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Own exact-line hit history",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Own injury / participation",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "QB change / OL / red-zone / matchup",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      },
+      {
+        "input": "Injury snap cap / return / benching / OT",
+        "status": "MISSING",
+        "detail": "No active CFB prop model/list path. Outside-model CFB research is not live scoring. No same-standard calibration evidence or active CFB event rows in master.db.",
+        "evidence": [
+          "models/v2/runtime.py:7",
+          "outside_models/espn.py:11"
+        ]
+      }
+    ],
+    "Prop More/Less": [
+      {
+        "input": "More and Less exact-side distribution",
+        "status": "PRESENT",
+        "detail": "Saved PMF/quantiles evaluated at exact strike; integer pushes separate in top_lists. Registry UI fallback uses 1-P(over), which includes integer push in Under: semantic divergence. Half .5 has no push.",
+        "evidence": [
+          "models/v2/runtime.py:87"
+        ]
+      },
+      {
+        "input": "Actual live list route",
+        "status": "PRESENT",
+        "detail": "daily_top50.per_sport -> top_lists.build -> model_prob -> v2 daily PMF -> tail_runtime.adjust -> rank hit_prob; all100 includes games, props50 Dabble. Original v1 files are fallback/UI/forecast capture, not authoritative all100 props.",
+        "evidence": [
+          "top_lists.py:407"
+        ]
+      },
+      {
+        "input": "Recent form / role gate",
+        "status": "WEAK",
+        "detail": "Inherited daily distribution has history, but no universal recent-line-hit sanity check or missing-exposure fail-closed rule across More/Less routes.",
+        "evidence": [
+          "top_lists.py:250"
+        ]
+      },
+      {
+        "input": "Lineup / teammate news",
+        "status": "WEAK",
+        "detail": "Injury gate blocks explicit statuses; strict combo participation gates differ from ranked unders (unknown allowed). Separate news_opp paper strategy cannot be credited as model-wide redistribution.",
+        "evidence": [
+          "engine/news_opp.py:19"
+        ]
+      },
+      {
+        "input": "Opponent / pace / totals / implied scoring",
+        "status": "WEAK",
+        "detail": "Inherited only if selected artifact uses it; book comparison is not equivalent to independent model feature. NHL total/team total missing, NFL selected removes line fields.",
+        "evidence": [
+          "top_lists.py:274"
+        ]
+      },
+      {
+        "input": "Rest / home / travel",
+        "status": "WEAK",
+        "detail": "Daily mean inherits sport-specific coverage; blanket NBA B2B gates are selection policy. No uniform football/hockey fatigue model.",
+        "evidence": [
+          "engine/parlay_rules.py:30"
+        ]
+      },
+      {
+        "input": "NHL goalie / PP evidence",
+        "status": "WEAK",
+        "detail": "Confirmed IN participation distinct from goalie confirmation/PP unit. Neither current goalie nor actual PP1 is supplied to points scorer.",
+        "evidence": [
+          "engine/parlay_rules.py:72"
+        ]
+      },
+      {
+        "input": "Weather",
+        "status": "MISSING",
+        "detail": "No target-game weather adjustment in generic More/Less pipeline. NFL past weather is not forecast.",
+        "evidence": [
+          "models/v2/nfl/core.py:69"
+        ]
+      },
+      {
+        "input": "Calibration / equal sport standard",
+        "status": "WEAK",
+        "detail": "all100 uses tail maps; unders ranks cal_blend; picks uses registry market-safety blend. NHL points has no fitted tail map (proxy fallback), NFL no fitted league map falls raw. Historical studies use inconsistent 1000/2000/3000 resamples/date clusters; not evidence of this standing 5000 game-paired standard.",
+        "evidence": [
+          "engine/tail_runtime.py:37"
+        ]
+      },
+      {
+        "input": "Selection qualification / Best-N",
+        "status": "WEAK",
+        "detail": "Official Less board requires prior qualified market; current builder report() qualification reads full graded history, not an as-of-date training API. Paper slips have separate earlier-date qualification. Bespoke slip path in prohibited active directory uninspected.",
+        "evidence": [
+          "unders_list.py:50"
+        ]
+      },
+      {
+        "input": "Line movement / CLV / changed Dabble strike",
+        "status": "WEAK",
+        "detail": "CLV tracking live; line_shift repricer report-only with LIVE_VALIDATED=False. Exact strike mismatch handling is not independent movement signal.",
+        "evidence": [
+          "engine/line_shift.py:14"
+        ]
+      },
+      {
+        "input": "Small sample / trade / new team",
+        "status": "WEAK",
+        "detail": "NBA observed history metadata implemented; other leagues unknown. Player-name roster matching/date fallback can carry yesterday distribution without exact event/team freshness assertion.",
+        "evidence": [
+          "models/history_metadata.py:36"
+        ]
+      },
+      {
+        "input": "Own exact-line history",
+        "status": "MISSING",
+        "detail": "No universal empirical line hit-rate or frequency-vs-model check; W43 rejected broad posterior, so missing is an unvalidated hypothesis rather than instruction to hard-code form.",
+        "evidence": [
+          "top_lists.py:250"
+        ]
+      },
+      {
+        "input": "Own injury / DNP vs loss / cap",
+        "status": "WEAK",
+        "detail": "OUT filtered; strict soft gate needs fresh same-PT-date feed. Generic DNP multiplier differs from conditional-on-participation PMF and is not a current minute cap.",
+        "evidence": [
+          "engine/injury_gate.py:68"
+        ]
+      },
+      {
+        "input": "Venue payout / strike / dependency",
+        "status": "WEAK",
+        "detail": "Venue exact pricing and payout table exist; paper ticket standard payout verification and one-game cap matter. Marginal calibration cannot validate a joint ticket.",
+        "evidence": [
+          "engine/dabble_less_slips.py:104"
+        ]
+      },
+      {
+        "input": "Starting lineups / foul trouble / EN / OT",
+        "status": "MISSING",
+        "detail": "No universal causal model for these risks; distributional historical variation is not explicit situational evidence.",
+        "evidence": [
+          "models/v2/market/p0.py:7"
+        ]
+      },
+      {
+        "input": "Stale daily projection / team-event consistency",
+        "status": "WEAK",
+        "detail": "model_prob tries slate date then previous date without bounding generated age or requiring player team/event match to target row. Tail probability transformations cannot repair stale deployment.",
+        "evidence": [
+          "top_lists.py:256"
+        ]
+      }
+    ]
+  },
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap": "NHL missing split TOI becomes zero",
+      "exposure": "NHL points/SOG; 2376 recent cached player-games missing split stats; tonight133 roster skaters \u00d72 markets",
+      "error_size": "Observed Mantha mu .28293\u2192.45461; raw P0 .75357\u2192.63470 (\u221211.89pp)",
+      "action": "A6 proper-score screen promising; Best20 worsens and all affected More/other-line/SOG cohorts untested; no promotion"
+    },
+    {
+      "rank": 2,
+      "gap": "Stale deployment / trade and missing teammate redistribution",
+      "exposure": "NBA348 and NHL133 current roster candidates; NFL latest payload stale/date-specific",
+      "error_size": "Role-sensitive rate\u00d7minutes errors plausibly large; no claimed measured EV",
+      "action": "Fix requires archived current-team role/status and OOS test; vacated dead end not blindly retried"
+    },
+    {
+      "rank": 3,
+      "gap": "NHL current goalie / actual PP unit / linemates absent",
+      "exposure": "All current NHL133 skaters, points and SOG; gate coverage not guaranteed",
+      "error_size": "Potential team-dependent error; individual error size unmeasured",
+      "action": "Research R2/nhl_situ is not live; new frozen confirmed inputs needed"
+    },
+    {
+      "rank": 4,
+      "gap": "NFL target weather and scoring-context omissions",
+      "exposure": "Every forecast in selected NFL prop bundles; zero Oct30-date payload",
+      "error_size": "Past wind/temp cannot represent tonight weather; selected cols omit team total",
+      "action": "New as-of forecast data required; do not promote historical closing-line leakage"
+    },
+    {
+      "rank": 5,
+      "gap": "Calibration and provenance differ by route/sport",
+      "exposure": "All ranked More/Less; 3214 graded broad Less diagnostics /59 games",
+      "error_size": "Same displayed Model label can mean raw, tail or cal_blend",
+      "action": "Require unified receipt/model_incumbent and same game-bootstrap standard before shared gate"
+    },
+    {
+      "rank": 6,
+      "gap": "NBA blowout minutes/caps/foul/OT incomplete",
+      "exposure": "NBA348 roster candidates \u00d75 markets",
+      "error_size": "Mean adjustment currently disabled; specific effect unmeasured",
+      "action": "W36/deep blowout corrections already fail, no retuning on exposed holds"
+    },
+    {
+      "rank": 7,
+      "gap": "Exact-line history sanity check",
+      "exposure": "NHL .5 saved cohort417/22 games; all prop paths missing generic feature",
+      "error_size": "A1 form standalone .6463 for Mantha; >=3/5 gate catches him",
+      "action": "W43 broad L5 correction measured worse; targeted A1/gates fail promotion here"
+    },
+    {
+      "rank": 8,
+      "gap": "Player home/away splits / opponent DVP specificity",
+      "exposure": "All three sports; global home indicators present",
+      "error_size": "Incremental effect beyond current predictors unmeasured",
+      "action": "Lower expected incremental EV; requires earlier-only shrinkage"
+    },
+    {
+      "rank": 9,
+      "gap": "CFB unsupported",
+      "exposure": "0 CFB events and0 live scored props in current DB",
+      "error_size": "Cannot estimate hit rate/ECE/EV with zero rows",
+      "action": "Coverage blocker, not model calibrated to NFL standard"
+    }
+  ],
+  "live_inventory": [
+    {
+      "sport": "nba",
+      "pregame_captured_contracts": 1879,
+      "pregame_games": 9,
+      "pregame_players": 354,
+      "daily_payload": "data/predictions/nba_2026-10-30.json",
+      "payload_players": 348,
+      "payload_generated": "2026-10-30T09:12:31.023285+00:00"
+    },
+    {
+      "sport": "nhl",
+      "pregame_captured_contracts": 79,
+      "pregame_games": 1,
+      "pregame_players": 44,
+      "daily_payload": "data/predictions/nhl_2026-10-30.json",
+      "payload_players": 133,
+      "payload_generated": "2026-10-30T09:08:57.632339+00:00"
+    },
+    {
+      "sport": "nfl",
+      "pregame_captured_contracts": 0,
+      "pregame_games": 0,
+      "pregame_players": 0,
+      "daily_payload": "data/predictions/nfl_2026-10-29.json",
+      "payload_players": 25,
+      "payload_generated": "2026-10-29T13:39:09.219698+00:00"
+    },
+    {
+      "sport": "cfb",
+      "pregame_captured_contracts": 0,
+      "pregame_games": 0,
+      "pregame_players": 0,
+      "daily_payload": null,
+      "payload_players": 0,
+      "payload_generated": null
+    }
+  ],
+  "source_sha256": {
+    "engine/blowout.py": "a19e82b5518b003af7e5efa2c389936d9645cace486b1f6dc4861f7aeaf079bc",
+    "engine/dabble_less_slips.py": "27ccc31f7cdbacfaf90be0a6171774eabf414c212f18fa44fd287fac0d36083a",
+    "engine/injury_gate.py": "bc5f3667699ad42f080fc73eb0ac2f27f137b91b6b1ebdad2d54a94819947f8f",
+    "engine/line_shift.py": "a72a63e9a665072b93f0195da0cafd4f9e09d330ec4a9d5901d95ec93ec97152",
+    "engine/news_opp.py": "7a867cc74e921de618ec5cba57e6bd53931a61ebd128d40add57ec866820f212",
+    "engine/parlay_rules.py": "ef7f42aed23dbada0e5e908605ed9598db42fbcc47a1a7c3754a416ce6dc030c",
+    "engine/tail_runtime.py": "39e7cd6eba66c658bd565a694cd00a87def8d28f341bd1425a3534b077edf28c",
+    "models/history_metadata.py": "cfe21d79247ef69a868aff7fda6210e9141b3539fd3fa29dfb7a12b3b9018299",
+    "models/nfl.py": "413cef6d76a282c30d2aa95fbc00597b66c52024ee4b8e29b0a2cb31f8eee000",
+    "models/nhl_situ/features.py": "5ad1ec62f729fc3ea52f47ebb3bc8e66e2dbde0d312f0312ab3253d4d6512573",
+    "models/pick_tracking.py": "f952c1ab7d1f5b3ff1f74dfffd9338b625694e3c60b8380f5455d6e50a9389a1",
+    "models/v2/market/p0.py": "c5d78faa0baabaf25ced718ff35462a0da74204ab27ad039776e642020e656b0",
+    "models/v2/market/v3_runner.py": "875d5e258d007eeb739501d9a19a99b718f6cefdda520006d00dfc3044775b3a",
+    "models/v2/nba/features.py": "334c21c51709ad95c290af8a47ca69d1aae01b07ae273150ea78513a10282c0b",
+    "models/v2/nba/predict_daily.py": "56ea85abdb8c0e2a49838e44c5ffd660e39188624b84d5048a11bcd7a319c679",
+    "models/v2/nba/v3_features.py": "5170a30bbac68c39cff143ae9220af3c97e7a09b26e06681f0aae87a48d1ee06",
+    "models/v2/nfl/core.py": "b67221c0d35d0cdb18b03407ed7411e289e10b0ba23d954a7923177d93a17ce2",
+    "models/v2/nfl/predict_daily.py": "162f1d9b15576024251da1f540dc31d5403b9497b96fb4327dddb53246324300",
+    "models/v2/nfl/v3_features.py": "33fe80819843b35f654837973b4db2bbde2eae8258d5e3d3d756e5f26e807804",
+    "models/v2/nhl/core.py": "a2bffeecf25b931b76f7cd98b186cb80a7f9796f2fa2873064299ed496bbfbd0",
+    "models/v2/nhl/predict_daily.py": "f6b9592acf6265e686611eb9c6742e94cd52f8a1768ab388d8ba11bcde761f21",
+    "models/v2/nhl/v3_features.py": "6ddced632aa9ece8fd651ee7e3a3937268b13e820cc0faa4e4de4ee63f7a388e",
+    "models/v2/runtime.py": "670ea4c0e0137a5e8dedc35b48edee810efa9f5e0f5dd06333a67da3b05244b5",
+    "outside_models/espn.py": "229afe52edff0cff7870e9eda9a1a4e9be095e4b6b87966c7d7dfeefc208ab18",
+    "top_lists.py": "bb6ba837e49fee3e9494766b436da63c686353c2d57a541cce89893a07c5f4c2",
+    "unders_list.py": "d1d96bd206b05451e72061a1508d54a8bd2bb3b5f2b92999e7a2d68ebb91fdb5"
+  },
+  "routing": [
+    "app.MODELS -> models.registry.prop_prob -> v2 daily distribution, then v1 fallback only for supported markets",
+    "daily_top50.per_sport -> top_lists.build/model_prob -> daily PMF -> tail_runtime -> hit_prob sorting",
+    "unders_list.build -> qualified market + existing source model -> cal_blend -> ranked eligibility -> sort cal_p",
+    "engine.dabble_less_slips.recommend -> prior-date qualified market -> .60 calibrated pool -> one/game slips",
+    "picks.true_prob -> registry/default model-market blend; not identical to all100 Model",
+    "CFB only outside_models research; DIRS and MODEL_IDS have no CFB; master.events has no CFB"
+  ],
+  "research_only": [
+    "models.projection_v4: research C1/C2 panels, never authoritative daily runtime",
+    "models.nhl_r2: research model/lineup capture; app invokes capture only, not R2 projection",
+    "models.nhl_situ: research/saved OOF replay, not daily selected scorer",
+    "models.nba_situ.live: explanation-only context; no probability update",
+    "nfl_factors rich prop factors: research; alt_dist only reached by NFL game-market fallback",
+    "engine.blend/calibrate: research trust/Beta fitter, not automatic all100 calibrator",
+    "engine.opportunity/news_opp: separate NBA paper news strategy, not generic daily means"
+  ]
+}

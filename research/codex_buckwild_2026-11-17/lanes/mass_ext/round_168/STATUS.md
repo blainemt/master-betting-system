@@ -1,0 +1,1 @@
+WAITING: next scoreable December 2 college freeze game after a newly eligible final and required identity, settlement, probability, and seal checks; next recorded priced tip is 3:00 PM PT. Ledger-listed exposed samples are closed; mass_ext R141 and R138B remain sealed.

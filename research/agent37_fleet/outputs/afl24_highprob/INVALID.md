@@ -1,0 +1,1 @@
+Invalid: this batch used a Kalshi fee 100 times too large. Use AFL-25 corrected results instead. Preserve variant counts for multiple-testing accounting.

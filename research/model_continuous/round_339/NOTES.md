@@ -1,0 +1,1 @@
+The next CURRENT 13 poll is no earlier than 6:54:27 AM Pacific December 2 and remains subject to CURRENT 16's new-final gate. This round did not poll, modify the cumulative score or write a grade snapshot.

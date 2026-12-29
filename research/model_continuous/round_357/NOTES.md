@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely newly final priced game in the frozen December 2 CBB cohort, with terminal binary Kalshi settlement and verified identity and timing, subject to the 30-minute scoring gate.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a new independently timed player-state snapshot with a synchronized exact-side ask, prior-only player distribution and verified final, or a newly final identity-verified priced game in the sealed December 1 cohort. The next December 1 cohort poll is no earlier than 1:58:04 AM Pacific December 2. This round did not poll it.

@@ -1,0 +1,21 @@
+--- a/recorder/sources.py
++++ b/recorder/sources.py
+@@ -9,6 +9,9 @@
+ from datetime import datetime, timedelta
+ from zoneinfo import ZoneInfo
+ import feeds
++
++# BUG-043: RotoWire uses SAS/GSW/NOP/NYK/UTA/WAS; events carry ESPN codes SA/GS/NO/NY/UTAH/WSH.
++ROTOWIRE_NBA_ABBR={'SAS':'SA','GSW':'GS','NOP':'NO','NYK':'NY','UTA':'UTAH','WAS':'WSH','PHO':'PHX','BRK':'BKN','CHO':'CHA'}
+ from feeds.parsers import parse, walk
+ from .storage import insert, raw
+ from .direct_lines import parse_games
+@@ -240,7 +243,7 @@
+         if not page_day or page_day[1]!=str(day):raise RuntimeError('lineup page date mismatch; raw page saved')
+         count=0
+         for game in re.split(r'<div class="lineup is-nba"[^>]*>',body)[1:]:
+-            abbr=re.findall(r'class="lineup__abbr">([^<]+)<',game)
++            abbr=[ROTOWIRE_NBA_ABBR.get(a.strip(),a.strip()) for a in re.findall(r'class="lineup__abbr">([^<]+)<',game)]
+             time_match=re.search(r'class="lineup__time">(\d+:\d+ [AP]M) ET<',game)
+             if len(abbr)!=2 or not time_match:continue
+             tip=datetime.combine(day,datetime.strptime(time_match[1],'%I:%M %p').time(),ZoneInfo('America/New_York'))

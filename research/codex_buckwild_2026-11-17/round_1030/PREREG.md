@@ -1,0 +1,22 @@
+# R1030 — preregistered seal-safe real-price cohort search and score
+
+Registered before this round's cohort search and any outcome lookup. Paper only; no new economic forward cohort is opened. This is an assessment protocol, not a change to any earlier preregistration. The Dec 1 close-as-many-as-you-open rule therefore permits zero newly opened economic cohorts; at least one earlier open cohort will be formally reported even if none is gradeable.
+
+## Hypotheses, both directions
+
+1. Late intentional fouls in closely lined college games can fatten or reduce the upper alt-total tail: pace, bonus timing and possessions cut either way. Native Kalshi prices and final settlement decide.
+2. Thin college rotations on short rest may increase underdog cover probability through favorite fatigue or reduce it through weaker bench depth; schedule and rotation information must be pregame.
+3. A sharp reversal between first-half and full-game line movement may reflect better late-game substitution information or noisy asynchronous books; examine contemporaneous depth before predicting outcomes.
+4. A clustered injury announcement can move the team total ahead of a player's milestone price or the reverse, depending on market depth; valid event time and simultaneous recorded asks are necessary.
+5. College teams with aggressive late fouling could create positive or negative dependence between favorite cover and full-game over; compare a real maker's joint price against frozen joint predictions, not marginal products alone.
+6. Alt spread ladder curvature around a key college margin may be convex or concave due to score discreteness or transient inventory; observed crossed prices need simultaneous executable size and fees.
+7. A high-confidence prop floor may be too optimistic because of partial participation or conservative because a starter is confirmed; settlement/void rules and outcome-independent lineup timestamps are required.
+
+Highest priority is the existing NCAAB real-price study, selected before outcomes by the top-priority override. No CBB cohort may be scored without a complete original window, original finality and pricing gates, and outcome-blind verification of physical-game disjointness from every active embargo (especially R223); 21 Dec 1 CBB games are known to overlap the sealed R223 selection. Uncertain overlap means WAITING. R191/R202/R209/R213/R217 are sealed until their Nov 25–Dec 8 windows are complete and every selected market final; R223 until noon PT Dec 11 plus original gates; R101/R119 until Dec 22 8 AM PT, with a real independent schedule audit required for R119. Never access H_SPREAD or R18F pools.
+
+## Fixed procedure and pass criteria
+
+1. Search original preregistration text, freeze metadata and previously published outcome-free maturity/status reports for already-frozen unscored cohorts; do not open result-bearing mixed populations, score files, settlement or box scores while screening. Prefer CBB, then other sports, then oldest eligible complete original cohort. No changed inclusion, thresholds, partial-cohort promotion or loosening original rules. If any gate/disjointness is unresolved, report WAITING. Formally report R223 and R790 as well as a discovered previously open cohort or R247's unchanged long-term gate.
+2. For any eligible cohort, before touching outcomes document identity, independent pregame timestamp/custody, source, sample, executable ask/size semantics, exact original hypothesis, decision and data exclusions. Only then run original precommitted scorer on all eligible outcomes; no post-hoc directional selection. Compute model and ask log loss, calibration and fee-aware ROI if original forecasts and actual asks exist; report physical-game clustered intervals and all original power/replication gates. Quote display is not proof of execution. A pre-existing score may only be called a reconciliation, not new evidence.
+3. If none qualifies, report the best falsifiable eligible future drill and exact blocker, no fabricated score or model promotion. Do not open a substitute economic cohort in a lane with two unscored frozen cohorts. Account for all preregs opened and scored/formally reported.
+4. Carry forward the existing labeled exposed scoreboard by sport/market, plus unknowns for current whole-day 750x paper count, model joint, maker payout and fills. Gross joint break-even is 0.133333% for 750x and 0.100000% for 1000x, before fees. No bet, ticket, order, RFQ, account API, push, deletion, protected-service edit, or frozen-data modification.

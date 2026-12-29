@@ -1,0 +1,129 @@
+{
+ "repos": [
+  {
+   "full_name": "WFord26/BetTrack",
+   "relevance": "low",
+   "implements": "TypeScript MCP server (The Odds API + ESPN) exposing 30+ odds/scores/schedule tools; React/Postgres dashboard with odds-history sync, line-movement charts, bet/parlay ledger, automatic settlement, futures board.",
+   "maps_to": "Data-plumbing reference only: reuse its odds-history schema and line-movement/CLV views to extend data/odds_hist.db and audit closing-line movement for the sharp-line and market-timing studies. No modeling edge."
+  },
+  {
+   "full_name": "DevanshDaxini/Sports-EV-Bot",
+   "relevance": "high",
+   "implements": "Python XGBoost+LightGBM ensembles over 451 NBA player-game features (rolling averages, opponent-allowed by position, usage, pace, rest, home/away) and 150+ tennis features; vig removal from two-way prices, log-scaled line-difference adjustment, ESPN/CBS injury scraper, backtester and grader.",
+   "maps_to": "Closest analogue to the prop-model gaps: feature engineering + residual GBDT (FBQ-001/023), vig-free fair probability for closing-market comparison, log-scaling across alt rungs (NCAAB/NBA alt calibration), injury ingestion (FBQ-014), and its walk-forward backtester/grader pattern."
+  },
+  {
+   "full_name": "flancast90/sportsbookreview-scraper",
+   "relevance": "high",
+   "implements": "Scraper plus pre-scraped 2011-2021 JSON odds datasets for NFL/NBA/NHL/MLB (moneylines, spreads, totals, opening/closing book prices); MIT licensed.",
+   "maps_to": "Fills the missing multi-season historical odds layer: backfill a read-only data/odds_hist.db copy to extend full-season NBA/NHL/NFL edge tests and the under-bias finding into 2011-2021, enabling era/out-of-sample replication and leave-one-book-out checks."
+  },
+  {
+   "full_name": "dos-2/oddshub",
+   "relevance": "low",
+   "implements": "Go terminal UI reading The Odds API for moneyline/spread/total/outrights across many leagues, with team color coding and mouse support.",
+   "maps_to": "Display client only; no modeling or data persistence. Possible inspiration for a lightweight odds monitor, not a research reuse."
+  },
+  {
+   "full_name": "warproxxx/poly-maker",
+   "relevance": "medium",
+   "implements": "Async Python Polymarket CLOB V2 maker-only bot: WebSocket order book, fair-value plus inventory-skew two-sided quotes, live volatility/toxicity estimation, regime machine that pulls quotes on news, post-only execution gateway, heartbeat dead-man switch, risk caps, daily-loss kill switch, SQLite state and event journal.",
+   "maps_to": "Execution/microstructure template for RFQ work: reuse toxicity/volatility and regime gating to model live in-game combo haircut, inventory/skew for sizing, and kill-switch/risk-cap pattern for portfolio limits (RFQ execution, FBQ-005/007, Kelly/portfolio sizing)."
+  },
+  {
+   "full_name": "kuest/prediction-market",
+   "relevance": "low",
+   "implements": "White-label Polymarket-derived CLOB prediction-market infrastructure on Polygon/USDC with mirrored liquidity, operator fee share, Python/Rust APIs.",
+   "maps_to": "Infrastructure/launch stack with no betting research or pricing math. Only conceptual value for venue fee-share mechanics; not reusable for master-betting models."
+  },
+  {
+   "full_name": "suislanchez/polymarket-kalshi-weather-bot",
+   "relevance": "medium",
+   "implements": "Python bot trading Kalshi KXHIGH temperature plus Polymarket with 31-member GFS ensemble exceedance probabilities, BTC 5-min microstructure composite, edge thresholds, fractional Kelly (15%) with per-trade caps, Brier-based signal calibration tracking, FastAPI + React dashboard, paper simulation and equity curves.",
+   "maps_to": "Reusable pieces for stated gaps: fractional-Kelly sizing with caps and equity-curve simulation (portfolio/Kelly, FBQ-012), prediction-vs-outcome Brier calibration tracker for parlay legs (calibration), and Kalshi API market discovery/pagination for combo and prop data pulls."
+  },
+  {
+   "full_name": "YichengYang-Ethan/oracle3-prediction-market-agent",
+   "relevance": "high",
+   "implements": "Python engine plus MCP server for Kalshi/Polymarket/Solana: market discovery, order-book reads, five relationship checks returning candidate baskets with per-leg fees and net edge (fee-adjusted no-arb and implication arbitrage), Kelly criterion, pre-trade risk limits, paper/live adapters, 600+ tests.",
+   "maps_to": "Strongest match for correlated-parlay/RFQ math: reuse its fee schedule, implication (A implies B) basket logic and net-edge calculation to test whether combo quotes violate fee-adjusted leg bounds, plus its risk-limit/Kelly scaffolding for portfolio sizing (RFQ execution, parlay correlation, FBQ-005/009/012)."
+  },
+  {
+   "full_name": "shufinskiy/sport_analytics_tools",
+   "relevance": "medium",
+   "implements": "Python toolkit: NBA player-ID mapping between NBA Stats API and Basketball Reference, nba-on-court lineup tooling, fast nba_data repository, and whoscored/football event tools.",
+   "maps_to": "Join-key infrastructure: reuse the NBA/Basketball-Reference ID mapping and on-court lineup tooling to reliably join props, injuries and same-player cross-stat legs (corr_legs.parquet) and to build lineup/usage features for injury-cascade and cross-stat correlation studies (FBQ-013/014)."
+  },
+  {
+   "full_name": "mkearney/hoop2vec",
+   "relevance": "high",
+   "implements": "Python pipeline/site: adjusted efficiency, Elo and Kalman roster-based ratings; point-in-time player value (college BPM, pro box model fit to lineup RAPM); roster strength minus likely-to-sit; linear plus matchup NN forecasts; exact bracket/playoff odds; monotonic HGB win-probability; model cards with backtested OOS grading.",
+   "maps_to": "Best match for NCAAB calibration and injury/lineup gaps: reuse point-in-time player value and likely-to-sit roster strength to add availability features to NCAAB 90%+ legs, and its monotonic HGB/win-prob and model-card OOS discipline as a template (NCAAB calibration, FBQ-014, live pricing)."
+  },
+  {
+   "full_name": "andrewstellman/pbprdf",
+   "relevance": "low",
+   "implements": "Python ESPN play-by-play to RDF/OWL graph for NBA/WNBA/NCAAB with win-probability timeline, shot coordinates, officials, rosters and SPARQL querying.",
+   "maps_to": "Play-by-play source for count/distribution and live models: build in-game scoring/pace and remaining-time event streams for survival/hazard and live combo pricing (FBQ-028) and validate NCAAB/NBA event definitions. Indirect for calibration."
+  },
+  {
+   "full_name": "Seb943/NBA_injuries_report",
+   "relevance": "low",
+   "implements": "Python Selenium scraper of the NBA injury report into a table, emailed via SMTP.",
+   "maps_to": "Minimal injury ingestion reference; only useful as a reminder of the official-report source and timing for the injury/lineup lag study. Not production-grade."
+  },
+  {
+   "full_name": "pavanbadempet/AI-Healthcare-System",
+   "relevance": "low",
+   "implements": "Databricks medallion lakehouse, PySpark/Delta, Airflow DAGs, calibrated CatBoost/XGBoost tabular ensembles, multi-agent RAG, FastAPI portal (healthcare domain).",
+   "maps_to": "Low for domain, medium for methods: only the calibrated tree-ensemble plus point-in-time feature-store discipline transfers, echoing FBQ-001/029 calibration; no sports data."
+  },
+  {
+   "full_name": "PriorLabs/TabPFN",
+   "relevance": "medium",
+   "implements": "Pretrained tabular foundation model using in-context learning for classification/regression, scikit-learn API, GPU recommended, TabPFN-3.5 variants.",
+   "maps_to": "Candidate small-sample/early-season prior for prop-leg probabilities where per-player n is low; test as residual-over-market-logit alternative to GBDT and as a calibrator for 80-98% legs (FBQ-001/025/029)."
+  },
+  {
+   "full_name": "google-research/tabfm",
+   "relevance": "medium",
+   "implements": "Google Research scikit-learn-compatible tabular foundation model with JAX/PyTorch backends, zero-shot in-context classification/regression; pretrained weights under a non-commercial license.",
+   "maps_to": "Same role as TabPFN: zero-shot tabular baseline for prop probability/calibration when history is thin, useful as an independent OOS benchmark against GBDT. License restricts production use."
+  }
+ ],
+ "experiments": [
+  {
+   "slug": "fee_adjusted_combo_leg_noarb",
+   "title": "Fee-adjusted combo-vs-posted-leg no-arbitrage decomposition for Kalshi RFQ tickets",
+   "hypothesis": "A meaningful share of RFQ combo quotes violate fee-adjusted bounds implied by the posted leg asks; the violation magnitude and direction predict the fill/fair haircut, and flag when posting/splitting legs beats a single combo after maker concentration markup.",
+   "test_plan": "Build a multi-season posted-leg-ask panel from a read-only copy of data/odds_hist.db plus leg snapshots and corr_legs.parquet. For each candidate ticket, compute fee-adjusted combo fair and implication-basket bounds using oracle3's per-leg fee schedule and five relationship checks, and a vig-free leg fair using Sports-EV-Bot-style two-way de-vig and log-scaled line adjustment. Walk forward by season, then hold out Dec 2026 RFQ fills to test whether violation flags and same-game concentration predict median fill/fair (target the observed ~0.64, worse live). Report fee-adjusted EV of combo vs split-leg construction with clustered CIs and BH correction.",
+   "source_repos": [
+    "https://github.com/YichengYang-Ethan/oracle3-prediction-market-agent",
+    "https://github.com/DevanshDaxini/Sports-EV-Bot",
+    "https://github.com/warproxxx/poly-maker"
+   ]
+  },
+  {
+   "slug": "ncaab_lineup_availability_calibration",
+   "title": "Lineup-availability-adjusted calibration of NCAAB 90%+ legs and joint parlay pricing",
+   "hypothesis": "Adding point-in-time roster availability and likely-to-sit signals to NCAAB high-probability legs removes part of the 90%+ overconfidence (claimed ~0.952 vs hit ~0.932) and improves the joint parlay probability estimate used for combo construction.",
+   "test_plan": "Join multi-season NCAAB leg data (research/freebuff_runs fs_ncaab dataset, as used in ncaab_calibration_study.md) to hoop2vec point-in-time player value and roster-strength-minus-likely-to-sit features, with player-ID joins from sport_analytics_tools and injury/status feeds. Walk forward season by season: fit calibration on prior seasons, predict 90%+ legs, and compare Brier and reliability against the raw p, the ask, and the current 0.94-0.95 fix. Evaluate joint 60-leg parlay calibration and the fee-adjusted NO-alt subset, holding out Dec 2026.",
+   "source_repos": [
+    "https://github.com/mkearney/hoop2vec",
+    "https://github.com/shufinskiy/sport_analytics_tools",
+    "https://github.com/Seb943/NBA_injuries_report"
+   ]
+  },
+  {
+   "slug": "cross_era_under_bias_replication",
+   "title": "2011-2021 cross-book closing-line under-bias replication (era and book out-of-sample)",
+   "hypothesis": "The always-under edge versus the vig-free closing line (reported +1.53/+1.62 pp in 2024-26) is structural rather than era-specific and survives across books and seasons in the 2011-2021 sportsbookreview data, even though best-price fee-adjusted ROI stays negative.",
+   "test_plan": "Load the pre-scraped 2011-2021 NFL/NBA/NHL JSON into a read-only odds store keyed like BetTrack's odds-history schema, and de-vig two-way closes with Sports-EV-Bot's method. Walk forward season by season: compute always-under vs no-vig close, calibration by implied-probability bucket, and best-price fee-adjusted ROI, with season-clustered CIs and BH/Holm correction. Compare the effect size and sign to the 2024-26 full-season NBA finding to test era and leave-one-book-out stability; do not claim edge unless ROI lower bound clears zero.",
+   "source_repos": [
+    "https://github.com/flancast90/sportsbookreview-scraper",
+    "https://github.com/DevanshDaxini/Sports-EV-Bot",
+    "https://github.com/WFord26/BetTrack"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+# Round 28 — WAITING for the Nov 29 holdout
+
+The strongest counterargument is that even a favorable Sunday result would be a small, dependent sample, and several production-rule probabilities equal the Kalshi ask by construction. Nothing measured here shows that the model beats the market.
+
+CURRENT 4 freezes the rule at the first-add commit of the [holdout preregistration](../holdout_2026-11-29/PREREG.md): 12:25:44 a.m. Pacific on Nov 29, 2026. At 12:32:32 a.m. Pacific, the [schedule check](schedule_check.json) found no game scheduled to start after that freeze and by the check time in the returned NBA, NHL, NFL, men's college basketball and college football events for Nov 28–29. The earliest post-freeze start returned was 9:00 a.m. Pacific for men's college basketball; the earliest returned NBA, NHL and NFL starts were 12:30 p.m., 11:00 a.m. and 10:00 a.m. Pacific, respectively. The college-football response returned no post-freeze start. The check reads scheduled dates and names, not scores or settlements; the schedule feed's coverage and later changes are limits on this evidence. No qualifying settled game was identified at the check time. The check script and feed URLs are saved for audit.
+
+**Held-out OOS: 0 real-Kalshi leg comparisons. Exposed comparisons scored this round: 0. Models or policies promoted: 0.** There are no model-versus-ask scores, hit rates, confidence intervals or untimed-leg counts to report: no outcome cohort was opened or scored. The existing engine and configuration hashes matched the frozen preregistration. The queue item remains OPEN / WAITING; production and the certification gates were not changed. No bets, orders, RFQs, spending, Firecrawl calls or live database writes were made.
+
+Next, after Nov 29 games settle, use the unchanged [holdout rules](../holdout_2026-11-29/PREREG.md): verify each game's start, both pre-start observation times and post-freeze settlement, separate ticket and other recorded asks, and score only qualifying legs. Do not treat an untimed record or an earlier game as held-out. Confidence: **high** in the zero comparisons actually scored and the returned schedule check; the feed alone does not establish complete coverage.
+
+VERDICT_SUMMARY: WAITING; 0 exposed real-Kalshi comparisons scored, 0 held-out OOS comparisons, and 0 models or policies promoted; confidence: high.

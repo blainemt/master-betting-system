@@ -1,0 +1,72 @@
+[
+ {
+  "probe": "selfcheck_hold",
+  "status": "PASS",
+  "why": "teammate Out 5 min old -> HOLD_REQUOTE/teammate"
+ },
+ {
+  "probe": "snowflake_vs_posts661",
+  "status": "PASS",
+  "why": "0 of 2038 rows differ >1.5 s from CLA-661 tc"
+ },
+ {
+  "probe": "gln_on_method_posts",
+  "status": "DEFECT",
+  "why": "10 of 1511 logged texts match GLN_RE; terms {'scratch': 8, 'injury report': 1, 'out tonight': 1}"
+ },
+ {
+  "probe": "mentions_substring_collision",
+  "status": "DEFECT",
+  "why": "3 of 4 non-mentions match by substring: ['Lonzo Ball', 'Kevin Love', 'Jalen Green']"
+ },
+ {
+  "probe": "mentions_true_positive",
+  "status": "PASS",
+  "why": "plain surname match works"
+ },
+ {
+  "probe": "mentions_same_surname_other_player",
+  "status": "DEFECT",
+  "why": "Jaren Jackson Jr. post -> own hold on Reggie Jackson leg (and 'Jr.' surname for Jaren Jackson Jr. itself = False)"
+ },
+ {
+  "probe": "capture_after_now_ignored",
+  "status": "DEFECT",
+  "why": "post captured 55 min after now -> HOLD_REQUOTE (replay look-ahead)"
+ },
+ {
+  "probe": "negative_age_ignored",
+  "status": "DEFECT",
+  "why": "post created 5 min after now -> HOLD_REQUOTE age -5.0"
+ },
+ {
+  "probe": "hold_window_after_capture",
+  "status": "PASS",
+  "why": "captured at 16 min -> HOLD_REQUOTE; hold lasts only 4 min after capture (20 - lag); any lag >= 20 min gives zero holds by construction"
+ },
+ {
+  "probe": "quote_age_rule_consistent",
+  "status": "PASS",
+  "why": "stale quote with relevant 5h post -> PASS; same quote with no post -> PASS"
+ },
+ {
+  "probe": "unconfirmed_20_30_reason",
+  "status": "DEFECT",
+  "why": "25 min, unconfirmed -> PASS 're-quoted after absorption window; use current mid unchanged'"
+ },
+ {
+  "probe": "ignored_channel_logged",
+  "status": "DEFECT",
+  "why": "news post on slow channel -> route gate, post_id None (schema says ignored_channel)"
+ },
+ {
+  "probe": "nhl_goalie_hold",
+  "status": "PASS",
+  "why": "goalie post -> HOLD_REQUOTE/goalie"
+ },
+ {
+  "probe": "non_core_logged",
+  "status": "DEFECT",
+  "why": "non-core leg -> 0 rows (silent drop leaves no audit trail)"
+ }
+]

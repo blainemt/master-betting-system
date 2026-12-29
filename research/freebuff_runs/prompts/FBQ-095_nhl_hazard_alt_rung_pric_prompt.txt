@@ -1,0 +1,52 @@
+# FBQ-095: Carry FBQ-092's NHL survival-hazard calibration fix (dBrier -0.00059, Holm p 0.032) from main lines to NHL points/SOG alt rungs: hazard-weighted TOI exposure in a market-anchored NB2 rung model vs book_contract prices
+
+Pillar: ml_methods_equations | Parent studies: FBQ-092, FBQ-071, PPA-004 | Runtime budget: 45 min wall clock
+
+## Hypothesis
+FBQ-092's only certified gain was NHL (all 3 test seasons negative dBrier). Alt-rung tails depend on whether a player's TOI/PP regime persists. Hypothesis: scaling the market-implied NB2 mean by a hazard-weighted expected TOI ratio (S*recent + (1-S)*long-run, S = predicted regime survival) improves NHL alt-rung Brier vs de-vigged book fair and vs the EW baseline in every test season.
+
+## Mechanism from parents
+FBQ-092 diagnosis: a smooth survival weight captured NHL role instability the market under-reacts to (thin NHL market); PPA-004 showed raw TOI/rate features add nothing beyond the market, so the hazard must act through the regime-persistence channel, not raw rates.
+
+## Data & Fixed Split (verified paths/columns, checked 2026-12-17 ~8:20 AM PT, read-only)
+- `research/freebuff_runs/fs_nhl_dataset.parquet` (161,297 rows, 2023-10-10..2026-12-15; targets y_points, y_sog, y_goals, y_assists; pregame features toi_prior, toi_prior3, pp_toi_prior, pp_share_prior, pp_unit_prior, toi_trend, point_rate60_prior/_prior3/_career, sog_rate60_prior/_prior3/_career, n_prior, pos_D, home, rest, b2b, backup, opp_team_ga10, opp_team_sog_a10, close_p_ml, close_tot, season). LEAKAGE: cur_toi, cur_pp_toi, cur_shifts, pp_share, ev_seconds, icf, iff, on_cf, on_ca, pull_secs, en_gf, en_ga are same-game actuals.
+- `research/freebuff_runs/fs_nhl_contracts_features.parquet` (14,298 NHL main-line contracts; event_id, market, stat, player, line, k, gid, pid, date, season, actual, y, books, market_p, over_decimal, under_decimal, close_p_ml, close_tot, toi_prior, pp_toi_prior, point_rate60_prior, sog_rate60_prior, opp_team_sog_a10 ...). LEAKAGE: actual, y, actual_book, actual_over_decimal, actual_under_decimal are outcomes/settlement fields.
+- `research/freebuff_runs/fs_parlay_legs.parquet` (949,971 rows; NBA 2023-24..2025-26 ast/pts/reb/tpm alt rungs with price_source `translated_main_fair` = vig-free proxy where ask==fair, plus `consensus_main`; NFL 2023-24..2025-26 `book_contract` 82,076 rows (markets player_reception_yds / player_rush_yds / player_receptions) and NHL 2023-24..2025-26 `book_contract` 20,302 rows = vig-inclusive book prices; NCAAB 2024-25..2025-26 `book_game_contract`; columns leg_id, sport, season, date, gid, entity, player_key, market, side, line, alt_dist, ask, fair, hit, price_source, f_* pregame features incl. NFL f_target_share, f_wopr, f_route, f_snap, f_spread, f_total, f_implied, f_wind, f_temp, f_is_qb/rb/wr/te). LEAKAGE: `actual` and `hit` are targets; `f_p_model`/`f_p_market` are empty for NFL and may be fit on later data elsewhere — never use them as features.
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (59,814 Kalshi-ask legs: NBA 7,280 (2026-12-01..12-16) / NHL 1,483 (2026-10-13..12-15; f_p_model populated on ~57% of NHL rows, ~98% NBA, 100% NCAAB) / NCAAB 51,051 (2026-11-01..12-16); sport, season, date, gid, player_key, market, side, line, alt_dist, ask, fair, hit, price_source=`kalshi_ask`, f_p_model) — zero-refit secondary sanity check only; no NFL rows.
+- Reference: `research/freebuff_runs/fbq092_discrete_hazard_role_persistence_weights.md`, `research/freebuff_runs/fbq092_discrete_hazard_role_persistence_weights.json`, `research/freebuff_runs/fbq092_discrete_hazard_role_persistence_weights.py`, `research/freebuff_runs/fbq092_discrete_hazard_role_persistence_weights_preds.csv` (FBQ-092 DEPLOYABLE FIX (NHL calibration only): NHL pooled surv_add_hazard vs EW baseline dBrier -0.00059 (game CI [-0.00090, -0.00028], date CI [-0.00093, -0.00032]), BH q 0.00129, Holm p 0.0317, negative in all 3 test seasons (-0.00143, -0.00034, -0.00016); NBA surv_weighted +0.00006 (no gain); regime bands rolling-5 minutes <20/20-28/>=28 NBA, TOI <13/13-18/>=18 NHL; Dec NBA real-ask ROI -1.40%. The preds CSV on disk is the NBA headline only (outcome,date,gid,p_market,p_model,p_fair,split,stat; 49,052 rows) — rebuild NHL from the .py)
+- FIXED SPLIT: walk-forward by season — train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; train 2023-24..2025-26 -> test 2026-27 YTD where the sport has it; zero gid overlap; Dec 1-16 2026 real asks held out as zero-refit secondary check; Nov 28-29 2026 excluded from fitting.
+
+## Method
+Rebuild 092's NHL surv_add_hazard pipeline from its .py (NHL preds are not on disk). Expected TOI_hat = S*toi_prior3 + (1-S)*long-run TOI (prior-only); mean = market-implied mean x (TOI_hat/toi_prior)^b with b and shrink fit on train seasons; NB2 alpha from train; price fs_parlay_legs NHL book_contract rungs (2023-24..2025-26) and fs_nhl_contracts_features main lines incl. 2026-27 YTD; compare vs book fair, baseline_ew, and 092 point model.
+
+## Success metric / Pass-Fail Gate
+dBrier/dLogLoss vs book fair and vs EW baseline per test season and pooled, game/date-clustered CIs; DEPLOYABLE FIX gate = pooled CI upper < 0, negative point delta in every test season, BH q <= 0.05. Post-fee ROI at book_contract proxies and NHL Dec real asks (zero refit). BH/Holm over all variants. Verdict labels EDGE / DEPLOYABLE FIX / NO EDGE as defined below.
+
+## Risks
+NHL alt-rung rows are thin (~6k per season in fs_parlay_legs); 2026-27 YTD exists only for main-line contracts; toi columns cur_* are same-game leaks.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq095_nhl_hazard_alt_rung_pricing.md` (sections: hypothesis, data, folds, results table per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/fbq095_nhl_hazard_alt_rung_pricing.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/fbq095_nhl_hazard_alt_rung_pricing.py`; predictions CSV `research/freebuff_runs/fbq095_nhl_hazard_alt_rung_pricing_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available), zero `gid` overlap between train and test, no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (and report it separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id FBQ-095 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE (post-fee ROI > 0 with game- and date-clustered CI lower bound > 0 on executable prices, n >= 50, BH q <= 0.05, blind_recompute PROMOTE_OK) / DEPLOYABLE FIX (supported calibration/pricing/execution/risk change, no standalone edge) / NO EDGE. Never invent numbers; every number in the report must come from your own run output.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Strict chronological season-by-season walk-forward OOS validation only; no fitting on Nov 28-29 2026 rows; no peeking at test seasons.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- No PyTorch / statsmodels on this box: use numpy, pandas, scipy, scikit-learn, LightGBM, XGBoost, CatBoost only.
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

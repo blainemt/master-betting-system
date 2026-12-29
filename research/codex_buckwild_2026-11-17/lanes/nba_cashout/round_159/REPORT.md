@@ -1,0 +1,1 @@
+WAITING: round 158 did not secure the fixed NBA observations; no slot captures were found in the original R138–R140 or R144/R146 dispatcher folders, so do not backfill; next scheduled cash-out observation is R138 NFL on Dec 6 at 4:30 PM PT, subject to its original gates and final settlement.

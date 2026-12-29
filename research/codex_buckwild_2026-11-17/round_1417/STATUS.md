@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient cohort no earlier than December 4, 2026 noon PT, subject to frozen eligibility, settlement and at least 150 settled legs per factor/side; register before outcome access and report Holm-adjusted results.

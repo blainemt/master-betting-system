@@ -1,0 +1,3 @@
+# Head coach: skipped duplicate
+
+Round 822 scored an underpowered reception cohort that lost to the market; the next drill is a settled, preregistered real-price cohort, not another unscored college registration. This invocation skipped round 823 because the existing forever2 main-loop worker was already actively executing that same round at 03:35 PT on December 1, 2026. The primary worker owns round_823/REPORT.md and the actual experiment; this separate notice avoids overwriting its work. No economic preregistration, cohort, test, price claim, ticket, or promotion was opened by this invocation. The required seals and running services were left untouched.

@@ -1,0 +1,435 @@
+{
+  "ts_utc": "2026-12-24T14:28:49.011109+00:00",
+  "spec": {
+    "exp": 326,
+    "title": "NCAAB Close-Game Intentional-Foul/OT vs Blowout Garbage-Time Total Right-Tail Asymmetry",
+    "regimes": {
+      "CLOSE": "|closing_spread| <= 4.5",
+      "MID": "4.5 < |closing_spread| < 14.5",
+      "BLOWOUT": "|closing_spread| >= 14.5"
+    },
+    "oos_seasons": [
+      2025,
+      2026,
+      2027
+    ],
+    "train_rule": "strictly seasons < S (expanding walk-forward)",
+    "kalshi_series": "KXNCAAMBTOTAL",
+    "kalshi_filters": {
+      "hours_to_occ_gt": 0.0,
+      "ask_min": 0.7,
+      "ask_max": 0.95,
+      "max_spread": 0.15,
+      "high_alt_under_offset": 10.0,
+      "low_alt_over_offset": -10.0,
+      "dedup": "latest pre-tip snapshot per (ticker, side)"
+    },
+    "fee_formula": "ceil(0.07 * P * (1 - P) * 100) / 100",
+    "bootstrap_reps": 2000,
+    "bootstrap_cluster": "game_id (OOS) / event (Kalshi)",
+    "seed": 32620261224,
+    "n_cells": 16
+  },
+  "spec_sha256": "73c8d5be1b68f63dab02118405a3a4f4f0d8d472c3cd0a6e7cbe8d2f53d3ddc4",
+  "oos_dist_summary": {
+    "CLOSE": {
+      "n": 5417,
+      "ot_rate": 0.074,
+      "mean_r": 0.556,
+      "sd_r": 17.085,
+      "skew_r": 0.428,
+      "p_ge15": 0.1826,
+      "p_ge20": 0.1231,
+      "p_le_m15": 0.1757,
+      "p_reg_ge15": 0.1513
+    },
+    "MID": {
+      "n": 5660,
+      "ot_rate": 0.0549,
+      "mean_r": 0.439,
+      "sd_r": 16.412,
+      "skew_r": 0.247,
+      "p_ge15": 0.1795,
+      "p_ge20": 0.1129,
+      "p_le_m15": 0.171,
+      "p_reg_ge15": 0.1557
+    },
+    "BLOWOUT": {
+      "n": 2620,
+      "ot_rate": 0.0206,
+      "mean_r": 0.65,
+      "sd_r": 15.944,
+      "skew_r": 0.237,
+      "p_ge15": 0.1821,
+      "p_ge20": 0.1069,
+      "p_le_m15": 0.1622,
+      "p_reg_ge15": 0.1765
+    },
+    "ALL": {
+      "n": 13697,
+      "ot_rate": 0.0559,
+      "mean_r": 0.526,
+      "sd_r": 16.593,
+      "skew_r": 0.324,
+      "p_ge15": 0.1812,
+      "p_ge20": 0.1158,
+      "p_le_m15": 0.1712,
+      "p_reg_ge15": 0.1581
+    }
+  },
+  "oos_by_season": {
+    "2025": {
+      "n_train": 5443,
+      "n_test": 5761,
+      "train_mu": 0.938,
+      "train_sd": 16.462,
+      "ot_close": 0.0748,
+      "ot_blowout": 0.0232,
+      "ge15_close": 0.1767,
+      "ge15_blowout": 0.1746,
+      "sd_close": 16.913,
+      "sd_blowout": 15.408,
+      "skew_close": 0.5,
+      "skew_blowout": 0.184
+    },
+    "2026": {
+      "n_train": 11204,
+      "n_test": 5703,
+      "train_mu": 0.792,
+      "train_sd": 16.34,
+      "ot_close": 0.072,
+      "ot_blowout": 0.0242,
+      "ge15_close": 0.1871,
+      "ge15_blowout": 0.2069,
+      "sd_close": 17.184,
+      "sd_blowout": 16.532,
+      "skew_close": 0.406,
+      "skew_blowout": 0.293
+    },
+    "2027": {
+      "n_train": 16907,
+      "n_test": 2233,
+      "train_mu": 0.724,
+      "train_sd": 16.529,
+      "ot_close": 0.0781,
+      "ot_blowout": 0.0124,
+      "ge15_close": 0.1871,
+      "ge15_blowout": 0.1575,
+      "sd_close": 17.333,
+      "sd_blowout": 15.712,
+      "skew_close": 0.288,
+      "skew_blowout": 0.191
+    }
+  },
+  "kalshi_meta": {
+    "snap_files": 19,
+    "settled_tickers": 7284,
+    "pretip_unique_ticker_sides": 7428,
+    "matched_events": 500,
+    "unmatched_events": 155,
+    "match_rate": 0.7634,
+    "filtered_legs_total": 2532,
+    "filtered_dates": 18,
+    "date_min": "2026-12-02",
+    "date_max": "2026-12-23",
+    "sigma_imp_by_regime": {
+      "CLOSE": {
+        "n_events": 171,
+        "mean_sigma": 13.183
+      },
+      "MID": {
+        "n_events": 179,
+        "mean_sigma": 13.125
+      },
+      "BLOWOUT": {
+        "n_events": 138,
+        "mean_sigma": 13.113
+      }
+    }
+  },
+  "cells": [
+    {
+      "id": "C1",
+      "part": "OOS",
+      "name": "OT_rate_CLOSE_minus_BLOWOUT_pp",
+      "n_a": 5417,
+      "n_b": 2620,
+      "k_a": 5417,
+      "k_b": 2620,
+      "mean_a": 7.402621377146022,
+      "mean_b": 2.0610687022900764,
+      "diff": 5.341552674855945,
+      "ci95": [
+        4.490699515379206,
+        6.193318990117343
+      ],
+      "p_two": 0.0,
+      "bh_q": 0.0,
+      "holm_p": 0.0
+    },
+    {
+      "id": "C2",
+      "part": "OOS",
+      "name": "RightTail_ge15_CLOSE_minus_BLOWOUT_pp",
+      "n_a": 5417,
+      "n_b": 2620,
+      "k_a": 5417,
+      "k_b": 2620,
+      "mean_a": 18.257338009968617,
+      "mean_b": 18.206106870229007,
+      "diff": 0.05123113973960969,
+      "ci95": [
+        -1.7387986928344044,
+        1.9175033151218892
+      ],
+      "p_two": 0.919,
+      "bh_q": 0.919,
+      "holm_p": 1.0
+    },
+    {
+      "id": "C3",
+      "part": "OOS",
+      "name": "RightTail_ge20_CLOSE_minus_BLOWOUT_pp",
+      "n_a": 5417,
+      "n_b": 2620,
+      "k_a": 5417,
+      "k_b": 2620,
+      "mean_a": 12.313088425327672,
+      "mean_b": 10.687022900763358,
+      "diff": 1.6260655245643143,
+      "ci95": [
+        0.20444543400969734,
+        3.1034844714194914
+      ],
+      "p_two": 0.033,
+      "bh_q": 0.066,
+      "holm_p": 0.29700000000000004
+    },
+    {
+      "id": "C4",
+      "part": "OOS",
+      "name": "LeftTail_le_m15_CLOSE_minus_BLOWOUT_pp_CTRL",
+      "n_a": 5417,
+      "n_b": 2620,
+      "k_a": 5417,
+      "k_b": 2620,
+      "mean_a": 17.57430311980801,
+      "mean_b": 16.221374045801525,
+      "diff": 1.3529290740064859,
+      "ci95": [
+        -0.42131271076213495,
+        3.0368198715663306
+      ],
+      "p_two": 0.136,
+      "bh_q": 0.18133333333333335,
+      "holm_p": 0.784
+    },
+    {
+      "id": "C5",
+      "part": "OOS",
+      "name": "BLOWOUT_Under_p15_vs_Gauss_pp",
+      "n": 2620,
+      "n_clusters": 2620,
+      "mean": 1.2118353548242833,
+      "ci95": [
+        -0.2736739750421406,
+        2.6972255629274007
+      ],
+      "p_two": 0.112,
+      "bh_q": 0.17920000000000003,
+      "holm_p": 0.784
+    },
+    {
+      "id": "C6",
+      "part": "OOS",
+      "name": "CLOSE_Under_p15_vs_Gauss_pp",
+      "n": 5417,
+      "n_clusters": 5417,
+      "mean": 1.1759817907551666,
+      "ci95": [
+        0.13813920172692626,
+        2.2088623436460715
+      ],
+      "p_two": 0.024,
+      "bh_q": 0.054857142857142854,
+      "holm_p": 0.24
+    },
+    {
+      "id": "C7",
+      "part": "OOS",
+      "name": "BLOWOUT_Under_p20_vs_Gauss_pp",
+      "n": 2620,
+      "n_clusters": 2620,
+      "mean": 1.4769616616487282,
+      "ci95": [
+        0.2526253318047081,
+        2.7029134871322142
+      ],
+      "p_two": 0.018,
+      "bh_q": 0.05333333333333333,
+      "holm_p": 0.23399999999999999
+    },
+    {
+      "id": "C8",
+      "part": "OOS",
+      "name": "OOS_Brier_Gain_Mcond_vs_Mgauss_x1000",
+      "n": 13697,
+      "n_clusters": 13697,
+      "mean": 0.14696785097741333,
+      "ci95": [
+        0.010250544547223012,
+        0.28834357207855893
+      ],
+      "p_two": 0.04,
+      "bh_q": 0.07111111111111111,
+      "holm_p": 0.32
+    },
+    {
+      "id": "C9",
+      "part": "KALSHI",
+      "name": "BLOWOUT_HighUnder_NO_TakerROI_pct",
+      "n": 278,
+      "n_clusters": 127,
+      "mean": -11.266455997975372,
+      "ci95": [
+        -20.021693881117102,
+        -3.540124191875332
+      ],
+      "p_two": 0.004,
+      "hit": 0.8237,
+      "mean_ask": 0.9168,
+      "n_dates": 17,
+      "bh_q": 0.032,
+      "holm_p": 0.06
+    },
+    {
+      "id": "C10",
+      "part": "KALSHI",
+      "name": "CLOSE_HighUnder_NO_TakerROI_pct",
+      "n": 369,
+      "n_clusters": 151,
+      "mean": -5.905418682771628,
+      "ci95": [
+        -11.05848771101454,
+        -0.9196871048306701
+      ],
+      "p_two": 0.014,
+      "hit": 0.8753,
+      "mean_ask": 0.9194,
+      "n_dates": 17,
+      "bh_q": 0.05333333333333333,
+      "holm_p": 0.196
+    },
+    {
+      "id": "C11",
+      "part": "KALSHI",
+      "name": "MID_HighUnder_NO_TakerROI_pct",
+      "n": 341,
+      "n_clusters": 157,
+      "mean": -5.970334980722038,
+      "ci95": [
+        -11.635054212511124,
+        -1.0076015674248726
+      ],
+      "p_two": 0.019,
+      "hit": 0.8739,
+      "mean_ask": 0.9185,
+      "n_dates": 18,
+      "bh_q": 0.05333333333333333,
+      "holm_p": 0.23399999999999999
+    },
+    {
+      "id": "C12",
+      "part": "KALSHI",
+      "name": "BLOWOUT_minus_CLOSE_HighUnder_NO_hit_minus_ask_pp",
+      "n_a": 278,
+      "n_b": 369,
+      "k_a": 127,
+      "k_b": 151,
+      "mean_a": -9.309352517985612,
+      "mean_b": -4.403794037940379,
+      "diff": -4.905558480045233,
+      "ci95": [
+        -13.996087823235687,
+        4.077997713156765
+      ],
+      "p_two": 0.274,
+      "bh_q": 0.3188571428571429,
+      "holm_p": 1.0
+    },
+    {
+      "id": "C13",
+      "part": "KALSHI",
+      "name": "BLOWOUT_minus_CLOSE_HighUnder_NO_TakerROI_pp",
+      "n_a": 278,
+      "n_b": 369,
+      "k_a": 127,
+      "k_b": 151,
+      "mean_a": -11.266455997975372,
+      "mean_b": -5.905418682771628,
+      "diff": -5.3610373152037445,
+      "ci95": [
+        -15.194588835997342,
+        4.533567171183572
+      ],
+      "p_two": 0.279,
+      "bh_q": 0.3188571428571429,
+      "holm_p": 1.0
+    },
+    {
+      "id": "C14",
+      "part": "KALSHI",
+      "name": "BLOWOUT_LowOver_YES_TakerROI_pct_CTRL",
+      "n": 233,
+      "n_clusters": 123,
+      "mean": -5.019370235712661,
+      "ci95": [
+        -11.578053768185082,
+        1.2355106703357541
+      ],
+      "p_two": 0.124,
+      "hit": 0.8798,
+      "mean_ask": 0.9161,
+      "n_dates": 18,
+      "bh_q": 0.18036363636363636,
+      "holm_p": 0.784
+    },
+    {
+      "id": "C15",
+      "part": "KALSHI",
+      "name": "CLOSE_LowOver_YES_TakerROI_pct_CTRL",
+      "n": 306,
+      "n_clusters": 149,
+      "mean": -6.682515073752323,
+      "ci95": [
+        -12.939728875382599,
+        -0.8823612228596516
+      ],
+      "p_two": 0.02,
+      "hit": 0.866,
+      "mean_ask": 0.9174,
+      "n_dates": 18,
+      "bh_q": 0.05333333333333333,
+      "holm_p": 0.23399999999999999
+    },
+    {
+      "id": "C16",
+      "part": "KALSHI",
+      "name": "Kalshi_ImpliedSigma_CLOSE_minus_BLOWOUT",
+      "n_a": 171,
+      "n_b": 138,
+      "k_a": 171,
+      "k_b": 138,
+      "mean_a": 13.183161443344686,
+      "mean_b": 13.113434945906942,
+      "diff": 0.06972649743774362,
+      "ci95": [
+        -0.5818112467560569,
+        0.7174909721583981
+      ],
+      "p_two": 0.825,
+      "bh_q": 0.8799999999999999,
+      "holm_p": 1.0
+    }
+  ]
+}

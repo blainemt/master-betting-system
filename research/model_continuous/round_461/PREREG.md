@@ -1,0 +1,5 @@
+# Round 461 preregistration — new-grade gate and assigned paper work
+
+Before outcome testing, check whether CURRENT 6 has a genuinely new source since round 440. If hashes are unchanged, do not rescore. If changed, fix eligible incremental comparisons and look limits before viewing outcomes; exclude saturated probabilities, and label previously seen games exposed.
+
+The December 3 printed Model % reliability refresh already exists; do not repeat it. CURRENT 4 is BLOCKED; do not re-audit. Apply the unchanged live-clock paper protocol only if a genuinely new eligible synchronized capture is established; do not rescreen old sources or open November 29 live-ticket settlements to fit or choose a rule. Preserve round 450’s sealed first scoring window and do not inspect its outcomes. Skip repeatedly blocked work and closed samples. Report exposed, prospective, November 29 held-out and timed live-ask counts separately; no false OOS claims. Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes.

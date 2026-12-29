@@ -1,0 +1,2 @@
+### R27791 — NFL opposing-punter unders, exposed historical model comparison
+486 games, 2024–25: independence log loss 0.739640 and Brier 0.268234; fixed copula 0.724001 and 0.262060. Mean joint prediction 42.41%, hit rate 54.12%; candidate 70–90% band n=22, mean 74.13%, hit 59.09%. Market log loss and paper ROI at ask: unavailable. No priced 750x+ paper tickets, fills, or paper hits were produced; joint ticket chance and fill-adjusted EV are unknown. Gross fair break-even before fees: 0.1333% at 750x, 0.1000% at 1000x. No promotion.

@@ -1,0 +1,7 @@
+#!/bin/bash
+cd /workspace/master-betting
+D=research/loop_runs/form_audit_2026-10-30
+W=$1
+echo "$(date) start $W" >> $D/logs/queue.log
+cat $D/prompts/COMMON.md $D/prompts/$W.md | timeout ${TO:-21000} codex exec -m gpt-6.1-sol -s danger-full-access --skip-git-repo-check -C /workspace/master-betting > $D/logs/$W.log 2>&1
+echo "$(date) end $W rc=$?" >> $D/logs/queue.log

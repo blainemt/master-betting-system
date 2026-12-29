@@ -1,0 +1,35 @@
+{
+  "ran": "2026-12-27 about 2:48 PM PT, jq pasted inline (stage_c2_build_v2.jq after the null-start fix); Python was not executed",
+  "why": "tests/v2_results.json recorded stage defect S1: a pool row with a null start aborted the whole build. The stage was changed so a missing pool start falls back to the tracker start, and to start_time_unverified when there is none.",
+  "fix": [
+    "pool start parsed only when present, else null",
+    "start_used = tracker start when the pool start is null",
+    "start_src odds_api requires a non-null pool start",
+    "start_conflict_min null unless both starts exist",
+    "lead_min and start_ts null when no start is known"
+  ],
+  "fixture": "tests/v2_nullstart_fixture_in.jsonl (1 tracker-style row, 2 pool-style rows)",
+  "cases": [
+    {
+      "id": "q",
+      "case": "pool start null, game not quoted by the tracker, start_source odds_api_commence",
+      "expected_by_hand": {"start_src": "unverified", "lead_min": null, "start_ts": null, "start_conflict_min": null, "quote_class": "TIGHT", "blocks": ["start_time_unverified"], "audit": "FAIL", "kalshi_parlay_ok": false},
+      "observed": {"start_src": "unverified", "lead_min": null, "start_ts": null, "start_conflict_min": null, "quote_class": "TIGHT", "blocks": ["start_time_unverified"], "audit": "FAIL", "kalshi_parlay_ok": false},
+      "pass": true
+    },
+    {
+      "id": "r",
+      "case": "pool start null, tracker start 4:00 PM PT for the same game (as-of 8:15 AM PT)",
+      "expected_by_hand": {"start_src": "tracker", "lead_min": 465, "start_ts": "2026-12-27T16:00:00-08:00", "start_conflict_min": null, "quote_class": "TIGHT", "blocks": [], "audit": "PASS", "kalshi_parlay_ok": true},
+      "observed": {"start_src": "tracker", "lead_min": 465, "start_ts": "2026-12-27T16:00:00-08:00", "start_conflict_min": null, "quote_class": "TIGHT", "blocks": [], "audit": "PASS", "kalshi_parlay_ok": true},
+      "pass": true
+    }
+  ],
+  "n": 2,
+  "pass": 2,
+  "regression": {
+    "check": "fixed stage C2 plus stage C3 re-run on the Dec 27 inputs and compared with shadow_series_tight_v2_2026-12-27.jsonl using cmp",
+    "result": "byte-identical, 1,883 rows (no row of the 8:05 AM snapshot has a null start)"
+  },
+  "fixture_rerun_after_fix": "the 17-row fixture in tests/v2_fixture_in.jsonl was run again on the fixed text; tests/v2_fixture_out_guarded.jsonl is byte-identical to tests/v2_fixture_out.jsonl (cmp), so the 17 of 17 result stands."
+}

@@ -1,0 +1,2 @@
+# E2 NO-side / high-line grid
+Universe: NBA+NHL NO side, ask .50-.95. Cell = league|family x ladder tercile (position of the threshold within (game,player,family,side) ladder: low/mid/high). Eligible: >=200 train rows and >=25 train games. Pick the top 3 by train mean r with mean r>0. Score those on check (3 primary tests, Holm). Seed 20261204. Controls reported: pooled eligible cells train/check/barred, all cells table. Winner rule in PREREG_COMMON. Sample id `klegs_no_side_ladder_nov6_27`.

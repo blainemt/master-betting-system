@@ -1,0 +1,11 @@
+# Source leads — search snippets only
+
+The requested Firecrawl collector and `fc_guard.py` write shared balance/cache, credit records, raw files and possibly the hidden-instructions log outside this round's allowed directory. They were not run or bypassed. No Firecrawl credits were spent, and this round does not satisfy the five-Firecrawl-sources requirement. Ordinary web search supplied the following leads instead; these are indexed snippets/descriptions, not full-text verification, historical availability, a clean `check_hidden` audit or evidence of a betting edge. No source content was treated as instructions. Novelty against the whole project is unverified.
+
+1. [NCAA home and neutral-court statistics paper](https://arxiv.org/abs/1909.04817): neutral-site/home box-score comparison; test whether venue-court assumptions translate to properly priced outcomes, either way.
+2. [Neutral-site relative travel paper](https://onlinelibrary.wiley.com/doi/abs/10.1002/mde.2742): investigate differential distances at nominally neutral sites; a market may already account for them.
+3. [NCAA altitude paper](https://journals.sagepub.com/doi/10.1177/15586235261496290): search snippet describes home-court and neutral-site altitude comparison and notes small neutral sample; verify methods and independent season before use.
+4. [Crowd and home advantage NBA study](https://www.tandfonline.com/doi/full/10.1080/02640414.2022.2154933): describes the difficulty of disentangling crowd effects from travel and location familiarity; not an NCAA Kalshi test.
+5. [Slappin' Glass — Andy Galpin, hidden stressors](https://www.youtube.com/watch?v=TyQXQxrw8jc): indexed video description discusses bus travel, stress and warmups; no transcript was obtained or audited, so this is not a transcript-backed claim.
+6. [FIBA official 2026 rule update](https://about.fiba.basketball/en/news/fiba-official-basketball-rules-2026-to-take-effect-october-1): prospective regime lead for FIBA competition only; do not apply FIBA rules to NCAA.
+7. [NCAA men's basketball rules committee discussion](https://ncaaorg.sidearmsports.com/news/2026/5/8/media-center-mens-basketball-rules-committees-discuss-state-of-the-game.aspx): 2026–27 enforcement topics are a lead; exact change, implementation and early-vs-late price adjustment need confirmation.

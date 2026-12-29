@@ -1,0 +1,7 @@
+# Round 358 — frozen CBB settlement gate, paper only
+
+A status check cannot establish a model edge. Under CURRENT 13 and 16, verify the frozen December 2 cohort fingerprint, count included games with a recorded ask whose recorded tip has passed, and request their current game status. Save a status receipt. Recorded tips are not finality and asks are not fills. Do not rescore already rejected or scored games.
+
+Only if a genuinely newly final priced game is established and the 30-minute scoring gate has elapsed, apply the existing frozen rule; verify game and exact contract identity, pregame model and ask timestamps, terminal binary Kalshi settlement and saturated-model exclusions. Separately count newly scored priced and unpriced outcomes. Do not rewrite the cumulative score without an eligible new result, or decide to promote or kill before about 400 priced games. This cohort is distinct from the November 29 held-out cohort.
+
+CURRENT 6 sleeps if its grade fingerprint is unchanged. The November 29 holdout and P1 are BLOCKED in the queue; do not re-audit them. The December 2 printed reliability refresh exists. The frozen clock paper test was completed; CURRENT 10d stops repeats until new timed asks exist. Do not open November 29 live-ticket settlements for fitting or choosing a rule. Do not reuse closed exposed samples. No bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes.

@@ -1,0 +1,28 @@
+# Head-coach review — round 144
+
+Round 144 correctly proved that the R136 entry rule cannot select an eligible contract, but it still produced no settled, priced forecast result. This round strengthens the future scoring drill with fabricated cases only. It does not find an edge or improve a betting model. **NEEDS_FORWARD_DATA; NOT_GO for promotion.** Confidence in the synthetic arithmetic checks is high; confidence in real-market profitability is unknown.
+
+## What was checked
+
+The committed [operational plan](PREREG.md) opened **no economic preregistration or cohort**. The [synthetic reference](synthetic_reference.py) tests the fixed R136 favorite definition, ticker ties, price filters, p0 and both predeclared logistic challengers, side selection, the fee, +1¢ stress, complement scoring and ask-minus-challenger log-loss orientation. It rejects void/invalid outcomes rather than calling them losses. It also verifies deterministic game sampling and whole-date block sampling on fabricated observations; this is a resampling primitive, not a complete uncertainty estimate or a validated real-data grader. Empty-selection ROI is `None`, not zero.
+
+Five unit tests passed, including all **856** valid one-cent synthetic ask pairs for both challengers, checked at original and +1¢ ask: **0 selections out of 1,712 forecast/pair combinations at each stress level**. This independently checks part of R144's algebraic conclusion on the same artificial cent grid; it gives no real-market frequency, effect size, confidence interval, execution evidence or profitability. The code has no file, network, or argument input, and must not be used to score a real cohort. Actual settlement rules, quote provenance, void handling, inference, correction and chronology need a separately authorized implementation before any real evaluation. The quoted fee is the specified unrounded proxy, not verified order-level fees.
+
+## Existing preregistrations formally reported
+
+- **R136 NCAAB winner: OPEN, UNGRADED.** The 2026–27 season remains sealed; the fixed method calls for a separate prospective 2027–28 cohort. Its entry rule has an analytic no-selection result, but its forecast endpoints are separate and remain ungraded. No outcomes read.
+- **R139 NCAAB ladder: OPEN, UNGRADED** for independent settled evaluation. Its earlier 611-pair snapshot was price-only, not executed or outcome evidence; the registered future outcome cohort remains necessary.
+- **K2 NBA props: OPEN, UNGRADED.** The Nov 25–Dec 21 window is incomplete and the current-season holdout applies. Preserve the original rules and the confidence-bound ambiguity documented in R143; do not inspect intermediate outcomes.
+- **F1/P1–P3, B18/C8.7, B25/F6 and F12:** no newly established released, mature native-ask and settlement cohort was identified. No new C8 confirmation or refutation.
+
+Three previously open registrations formally reported, **0 newly opened, 0 newly scored, 0 retired**, and **0 economic hypotheses tested**. No new economic CI, p-value, q-value or effect exists. The previously reported cumulative 433,547 tests is only a lower bound; full cumulative BH/BY cannot be computed without the complete p-value ledger. This cycle does **not** satisfy the requested settled real-Kalshi economic score; formal status reporting satisfies the close-as-many-as-open accounting but is not a substitute for a score. Recent lane reports and original protocols were reviewed; no claim is made that every prior main-loop report was individually assessed.
+
+## Next drill
+
+When the original seal and prospective registration conditions allow, score R136's unchanged forecast endpoints and report its zero-entry result. Score R139 and K2 only under their original conditions. Improve the future scorer with independently authenticated settlement and quote chronology, full game and date bootstrap intervals, both-sided fixed tests and multiplicity control; do not connect this synthetic reference to any data source before the cohort is released. Do not re-register to evade the two-cohort cap. [Five candidates](BLINDSPOTS.csv), [three predictions](EXTRAPOLATION.md) and an [original claim](CLAIM_PROPOSAL.md) are UNTESTABLE / OPEN proposals, not newly preregistered tests. Explicit round-only write scope prevents changes to the shared book-evolution and playbook registries. No 99%-versus-50% opportunity was established.
+
+## Scoreboard and operations
+
+New independently settled legs: **0**. By-sport and market model-versus-ask log loss, calibration and fee-adjusted paper ROI are unknown; R136's zero-selection ROI is undefined. Exposed selected Nov 13–15 mixed-sport context is 473 legs, model/ask log loss **0.375/0.313** and hit/model/ask **89.6%/79.8%/90.6%**, not a new OOS result. Round-built ≥750x paper constructions / authenticated maker payouts / proven +EV / settled / hits: **0 / 0 / 0 / 0 / 0**. Day-wide totals, joint probability and actual haircut are unknown. Gross break-even is **0.133333% at 750x** and **0.100000% at 1000x**, before costs. See [scoreboard entry](SCOREBOARD_ENTRY.md).
+
+Firecrawl credits spent: **0**. A read-only live account balance at **5:48:59 AM PT Dec 1** was **50,793**, above the 15,000 floor; concurrent use changes it. The prescribed guard and harvest write outside this round's allowed folder, so neither was run and no external page or hidden instruction was ingested. Operational plan committed as `3eb2b8ecc` at 5:48:04 AM PT before the checks. No bets, orders, RFQs, tickets, pushes, deletions, protected-process changes, frozen-test edits or sealed-outcome inspections occurred.

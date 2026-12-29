@@ -1,0 +1,3 @@
+# Coaching note — round 422
+
+OPEN claim: Prior starter foul pressure may interact with a team's bench use in predicting its next game, but this may simply reflect the prior opponent, officiating or game state. The exposed paper test in [REPORT.md](REPORT.md) does not support a betting change. A useful future test needs pregame-authenticated starter fouls and substitution times, a larger independently frozen multi-date cohort, and timed exact-side Kalshi asks; fit both main effects and their interaction before scoring. Do not interpret prior bench minutes as a verified coaching response to foul trouble.

@@ -1,0 +1,5 @@
+# Coach's idea — timeout lineup adaptation versus opponent response
+
+A coach's earlier tendency to change lineups immediately after stopping an opponent's scoring run may interact with the opponent's tendency to substitute after a defensive timeout. This could move the next-possession and subsequent scoring distribution in either direction. The strongest counterargument is selection: the coach calls a timeout because the current lineup, opponent and game state are already unusual, and both teams can adjust. Round 423 did not measure timeouts, possession, lineup changes or coach intent and gives no evidence for this claim.
+
+A later independent test needs authenticated timeout ownership and triggering run, ordered lineup substitutions on both teams, possession, score and coaching continuity, all available before each target quote. Estimate both main effects and the interaction only on earlier games, freeze the rule before the later games, and compare with timed, sized exact-side Kalshi asks and settlement after fees, using game/date clustering and multiplicity control. No prospective cohort was enrolled.

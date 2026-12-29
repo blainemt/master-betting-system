@@ -1,0 +1,2 @@
+### R27886 — soccer first- and second-half goals, exposed historical research
+612 matches: joint-shrinkage log loss 0.689820 and Brier 0.248337 vs independent product 0.689950 / 0.248402, both Holm p=1.000. Mean candidate probability 53.36% vs 54.58% observed; 70–90% band empty. Matched-market loss, ask ROI and fill-adjusted ticket EV unavailable; no priced 750x+ ticket or paper hit, no promotion. See [report](round_27886/REPORT.md).

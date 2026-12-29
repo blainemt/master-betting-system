@@ -1,0 +1,74 @@
+2026-12-15_20:27 2005 /workspace/master-betting/research/codex_buckwild_2026-11-17/forever2.sh
+2026-12-15_20:27 20480 /workspace/master-betting/research/codex_buckwild_2026-11-17/forever2.out
+2026-12-15_20:27 2271 /workspace/master-betting/research/codex_buckwild_2026-11-17/forever2_watchdog.sh
+2026-12-15_20:27 1646 /workspace/master-betting/research/codex_buckwild_2026-11-17/forever2_watchdog.log
+---
+#!/usr/bin/env bash
+# Lifetime lock is independent of recorder and per-refresh locks.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p data
+exec 8>data/kalshi_refresh_loop.lock
+flock -n 8 || exit 0
+sleep "${KALSHI_INITIAL_DELAY:-0}"
+next_full=0
+while true; do
+    if python3 - <<'PYGAMES'
+from recorder.kalshi_refresh import today_games
+raise SystemExit(0 if today_games() else 1)
+PYGAMES
+    then
+        # One nested NHL points series covers candidate players/strikes together.
+        # No paid feeds; shared recorder throttle and HTTP backoff still apply.
+        python3 -m recorder.kalshi_refresh --candidate-points --budget 8 || true
+        if (( SECONDS >= next_full )); then
+            python3 -m recorder.kalshi_refresh --budget 60 || true
+            SCHEDULER=0 python3 -m scripts.rebuild_freezes || true
+            next_full=$((SECONDS + 900))
+        fi
+    fi
+    sleep 120
+done
+---
+-rw-r--r-- 1 box box 2691 12-15_20:26:49 server.log
+
+data/logs/:
+total 66740
+drwxr-xr-x  8 box box     4096 12-15_20:43:31 .
+drwxr-xr-x 26 box box     4096 12-15_20:47:15 ..
+-rw-r--r--  1 box box   939765 12-15_20:43:31 app.log.gz
+-rw-r--r--  1 box box 23654400 12-15_20:27:39 capture_game_lines.log
+-rw-r--r--  1 box box   577536 12-15_20:28:24 cbb_daily_collect.log
+-rw-r--r--  1 box box     4432 12-15_20:28:24 cbb_daily_collect.nohup
+-rw-r--r--  1 box box        8 12-15_20:28:24 cbb_daily_collect.pid
+-rw-r--r--  1 box box 24350720 12-15_20:28:25 cbb_game_lines.log
+-rw-r--r--  1 box box        8 12-15_20:28:24 cbb_game_lines.pid
+-rw-r--r--  1 box box    20480 12-15_20:28:24 cfb_daily_collect.log
+-rw-r--r--  1 box box     3842 12-15_20:28:24 cfb_daily_collect.nohup
+-rw-r--r--  1 box box        8 12-15_20:28:24 cfb_daily_collect.pid
+drwxr-xr-x  2 box box     4096 12-15_20:27:31 codex_wave3
+drwxr-xr-x  2 box box     4096 12-15_20:27:31 codex_wave4
+drwxr-xr-x  2 box box     4096 12-15_20:27:31 codex_wave5
+drwxr-xr-x  2 box box     4096 12-15_20:27:31 codex_wave6
+-rw-r--r--  1 box box    79046 12-15_20:27:39 dabble_1q_capture.log
+drwxr-xr-x  2 box box     4096 12-15_20:27:03 edge_search
+-rw-r--r--  1 box box    77303 12-15_20:37:13 issues_nfl_gate.log
+drwxr-xr-x  2 box box     4096 12-15_20:27:03 odds_hist
+-rw-r--r--  1 box box  7688192 12-15_20:27:38 ops_watchdog.log
+-rw-r--r--  1 box box 10891264 12-15_20:27:03 recorder.log
+-rw-r--r--  1 box box        0 12-15_20:26:47 stall_watchdog.log
+
+/etc/cron.daily:
+apt-compat
+dpkg
+google-chrome
+
+/etc/xdg/autostart:
+gnome-keyring-pkcs11.desktop
+gnome-keyring-secrets.desktop
+gnome-keyring-ssh.desktop
+picom.desktop
+ls: cannot access '/home/box/.config/autostart': No such file or directory
+  47202       10:43 bash /workspace/betting-streamlit/tracker_loop.sh
+  84607       05:21 bash ./offfeed_loop.sh
+ 187853       00:36 bash /workspace/betting-streamlit/tracker_loop.sh

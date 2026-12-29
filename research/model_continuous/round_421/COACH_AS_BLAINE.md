@@ -1,0 +1,3 @@
+# Coaching note — round 421
+
+OPEN claim: On a short turnaround, a team's prior overtime and concentrated rotation interact in forecasting the next home winner beyond a closing market. The prior whole-game rotation is only a proxy; bookmakers can know the same schedule. The fixed historical test in [PREREG.md](PREREG.md) did not demonstrate an improvement; [REPORT.md](REPORT.md) records the exposed diagnostic and its limitations. The claim remains OPEN for an independently frozen prospective test using authentic pregame inputs and timely exact-side Kalshi asks. Do not promote or turn this diagnostic into a betting rule.

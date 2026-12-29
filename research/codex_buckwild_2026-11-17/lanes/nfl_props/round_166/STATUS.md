@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen game with independent clearance from all overlapping seals and original settlement gates, or release of the applicable seals; first finalized game was publicly viewed before unresolved overlap was identified and was not scored; look registered in LOOK_LEDGER.jsonl.

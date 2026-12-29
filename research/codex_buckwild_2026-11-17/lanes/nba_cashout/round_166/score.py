@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Exposed expanding-date incumbent cap, Nov 6-27 only."""
+import sys, json, gzip, hashlib, math
+from pathlib import Path
+from collections import Counter
+import numpy as np
+ROOT=Path('/workspace/master-betting')
+sys.path.insert(0,str(ROOT))
+from engine.alt_ladder import cal_prob, load_params, PARAMS
+OUT=Path(__file__).resolve().parent
+BASE=ROOT/'data/paper_trial_2026-11-06_to_2026-12-05/days'
+params=load_params()
+assert params is not None
+rows=[]; hashes={}; missing=[]; excluded=Counter()
+for day in range(6,28):
+    date=f'2026-11-{day:02d}'
+    files=list((BASE/date).glob('leg_grades*.json.gz'))
+    if not files:
+        missing.append(date)
+        if day>=19: raise RuntimeError(f'missing test date {date}')
+        continue
+    assert len(files)==1, (date,files)
+    path=files[0]; hashes[str(path.relative_to(ROOT))]=hashlib.sha256(path.read_bytes()).hexdigest()
+    with gzip.open(path,'rt') as f: source=json.load(f)
+    seen=set()
+    for r in source:
+        key=(r.get('ticker'),r.get('side'))
+        if key in seen: raise ValueError((date,key))
+        seen.add(key)
+        if not str(r.get('market','')).startswith('PROP:'):
+            excluded['non_prop']+=1; continue
+        if r.get('grade') not in ('win','loss'):
+            excluded['non_binary']+=1; continue
+        try: p,a=float(r['model_p']),float(r['ask'])
+        except (KeyError,ValueError,TypeError): excluded['missing_probability']+=1; continue
+        if not(math.isfinite(p) and 0<=p<=1 and math.isfinite(a) and 0<a<1):
+            excluded['invalid_probability']+=1; continue
+        ticker=str(r['ticker']).split('-')
+        if len(ticker)<3: raise ValueError(r['ticker'])
+        inc=cal_prob(p,a,r['league'],r['market'],params)
+        if inc is None or not math.isfinite(inc): raise ValueError('incumbent missing')
+        rows.append(dict(date=date, game=date+':'+ticker[1],sport=r['league'], market=r['market'],player=date+':'+ticker[1]+':'+ticker[2],p=p,ask=a,y=int(r['grade']=='win'),inc=float(inc)))
+
+from scipy.optimize import minimize_scalar, brentq
+from collections import defaultdict
+
+def arr(rs,k): return np.array([r[k] for r in rs])
+def loss(p,y):
+    p=np.clip(np.asarray(p,dtype=float),.001,.999)
+    return -(y*np.log(p)+(1-y)*np.log1p(-p))
+def ll(w, a, inc, y): return float(loss(a+w*(inc-a),y).sum())
+def deriv(w,a,inc,y):
+    d=inc-a; p=np.clip(a+w*d,.001,.999)
+    # The archived prices and incumbent lie within clipping range; assert below.
+    return float(np.sum(d*(p-y)/(p*(1-p))))
+fits={}; test=[]
+def fit_weight(tr):
+    if not tr: return {'n':0,'weight':0.0}
+    a=arr(tr,'ask'); inc=arr(tr,'inc'); y=arr(tr,'y')
+    d0=deriv(0.,a,inc,y); d1=deriv(1.,a,inc,y)
+    if abs(d0)<1e-12 and abs(d1)<1e-12: w=0.
+    elif d0>=0: w=0.
+    elif d1<=0: w=1.
+    else: w=brentq(lambda x:deriv(x,a,inc,y),0.,1.,xtol=1e-14)
+    return {'n':len(tr),'wins':int(y.sum()),'weight':float(w)}
+for day in range(19,28):
+    date=f'2026-11-{day:02d}'
+    te=[r.copy() for r in rows if r['date']==date]
+    fs={}
+    for sport in sorted({r['sport'] for r in te}):
+        tr=[r for r in rows if r['date']<date and r['p']>.90 and r['sport']!=sport]
+        fs[sport]=fit_weight(tr)
+    for r in te:
+        w=fs[r['sport']]['weight']
+        r['candidate']=r['ask']+w*(r['inc']-r['ask']) if r['p']>.90 else r['inc']
+        r['pooled']=r['inc']
+    fits[date]=fs
+    test.extend(te)
+rng=np.random.default_rng(166)
+def boot(values,keys):
+    _,inv=np.unique(keys,return_inverse=True); sums=np.bincount(inv,weights=values); n=np.bincount(inv); k=len(n)
+    idx=rng.integers(0,k,size=(5000,k)); vals=sums[idx].sum(axis=1)/n[idx].sum(axis=1)
+    return {'interval':list(map(float,np.quantile(vals,[.025,.975]))),'bootstrap_two_sided_sign_fraction':min(1.,float(2*min((vals<=0).mean(),(vals>=0).mean())))}
+def summarize(rs,ci=False):
+    if not rs:return {'n':0}
+    y=arr(rs,'y'); a=arr(rs,'ask'); d={'n':len(rs),'wins':int(y.sum()),'games_proxy':len(set(arr(rs,'game'))),'dates':len(set(arr(rs,'date')))}
+    for name,key in [('raw','p'),('candidate','candidate'),('ask','ask'),('incumbent','inc'),('pooled','pooled')]:
+        p=arr(rs,key); d[name]={'mean_p':float(p.mean()),'hit_minus_p':float(np.mean(y-p)),'brier':float(np.mean((p-y)**2)),'logloss':float(np.mean(loss(p,y)))}
+    for shift in [0,.01]:
+        price=np.minimum(.99,a+shift); fee=np.ceil(100*.07*price*(1-price)-1e-12)/100
+        cost=float((price+fee).sum()); net=float(y.sum()-cost)
+        d['paper_'+str(shift)]={'cost':cost,'net':net,'roi':net/cost}
+    if ci:
+        for other,key in [('ask','ask'),('incumbent','inc'),('pooled','pooled')]:
+            dif=loss(arr(rs,'candidate'),y)-loss(arr(rs,key),y)
+            d['delta_'+other]={'mean':float(dif.mean()),'event_proxy_ci':boot(dif,arr(rs,'game')),'date_ci':boot(dif,arr(rs,'date'))}
+    return d
+high=[r for r in test if r['p']>.90]
+result={'input_hashes':hashes,'missing_dates':missing,'excluded':dict(excluded),'fits':fits,'high':summarize(high,True),'bands':{},'sports':{},'markets':{}}
+for label,lo,hi in [('70_80',.7,.8),('80_90',.8,.900000000000001),('70_90',.7,.900000000000001)]:
+    result['bands'][label]=summarize([r for r in test if lo<=r['p']<hi])
+for k in sorted(set(arr(high,'sport'))): result['sports'][k]=summarize([r for r in high if r['sport']==k])
+for k in sorted(set(arr(high,'market'))): result['markets'][k]=summarize([r for r in high if r['market']==k])
+assert sum(x['n'] for x in result['sports'].values())==result['high']['n']
+assert sum(x['wins'] for x in result['markets'].values())==result['high']['wins']
+
+result['engine_sha256']=hashlib.sha256((ROOT/'engine/alt_ladder.py').read_bytes()).hexdigest()
+result['parameter_sha256']=hashlib.sha256(PARAMS.read_bytes()).hexdigest()
+result['protocol_sha256']=hashlib.sha256((OUT/'PREREG.md').read_bytes()).hexdigest()
+result['method']='Exposed cross-sport transfer: fit incumbent to ask weight on other sports earlier dates; pooled field duplicates incumbent.'
+(OUT/'results.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+print(json.dumps({'high':result['high'],'sports':result['sports'],'fits':result['fits']},indent=2))

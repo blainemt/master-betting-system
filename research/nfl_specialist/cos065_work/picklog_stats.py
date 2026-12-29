@@ -1,0 +1,31 @@
+import pandas as pd, numpy as np, sys
+from zoneinfo import ZoneInfo
+PT=ZoneInfo('America/Los_Angeles')
+df=pd.read_pickle('/tmp/cos065_picklog.pkl')
+df['start']=pd.to_datetime(df.start_utc.fillna(df.est),utc=True,errors='coerce',format='mixed')
+df['shown']=pd.to_datetime(df.shown_at,utc=True,errors='coerce',format='mixed')
+props=df[df.market.str.startswith('PROP')].copy()
+print('prop rows',len(props), props.market.value_counts().to_dict())
+pre=props[(props.shown<props.start)]
+print('pregame prop rows',len(pre))
+g=pre[pre.result.isin(['win','loss'])].sort_values(['shown','id']).drop_duplicates(['venue','leg_key'],keep='first').copy()
+print('graded dedup',len(g), g.venue.value_counts().to_dict())
+g['y']=(g.result=='win').astype(int)
+g['mtype']=g.market.str.replace('PROP:player_','',regex=False).str.replace('PROP:','',regex=False)
+g['pt']=g.start.dt.tz_convert(PT).dt.strftime('%Y-%m-%d')
+sp=g.shown.dt.tz_convert(PT)
+g['bug']=(sp>=pd.Timestamp('2026-11-12',tz=PT))&(sp<pd.Timestamp('2026-11-23 13:33',tz=PT))
+g['mkt']=np.where(g.venue=='Dabble',g.market_nv,g.venue_implied)
+g['side']=np.where(g.selection=='over','YES/Over','NO/Under')
+g.to_pickle('/tmp/cos065_pl.pkl')
+print('graded range',g.pt.min(),g.pt.max())
+print(g.groupby(['mtype','venue']).size().to_string())
+def tab(x,by):
+    return x.groupby(by,dropna=False).agg(n=('y','size'),hits=('y','sum'),hit=('y','mean'),model=('model_prob','mean'),mkt=('mkt','mean')).round(3).to_string()
+for lab,cond in [('model>=.80',g.model_prob>=.80),('market>=.80',g.mkt>=.80),('model>=.80 OR market>=.80',(g.model_prob>=.80)|(g.mkt>=.80))]:
+    X=g[cond].copy(); print('\n=====',lab,'n',len(X))
+    X['b90']=np.where(X.model_prob>=.90,'model>=90',np.where(X.model_prob>=.80,'model 80-90','model<80/na'))
+    X['a90']=np.where(X.mkt>=.90,'mkt>=90',np.where(X.mkt>=.80,'mkt 80-90','mkt<80/na'))
+    print(tab(X,['side'])); print(tab(X,['side','b90'])); print(tab(X,['side','a90']))
+    print(tab(X,['venue','side'])); print(tab(X,['bug','venue','side']))
+    print(tab(X,['mtype','selection']))

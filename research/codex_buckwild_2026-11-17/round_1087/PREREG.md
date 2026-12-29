@@ -1,0 +1,21 @@
+# Round 1087 assessment preregistration — paper only
+
+R1086, R1085 and R1084 each left a waiting sentence instead of an economic score. R1083 identified a genuine overlapping seal, not an edge. Across the reviewed film the recurring failures are too many unfinished cohorts, arbitrary forecasts, repeated exposed slices, quote-as-fill assumptions and uncalibrated joint probabilities. The next drill must use native timed prices and final settlement without opening another cohort on top of frozen studies.
+
+## Hypothesis board
+
+1. **Priority:** a college win and same-team positive-margin spread have a narrow-win interval whose market price may be too low or too high relative to true chance, even when the mechanically guaranteed payout test fails. Native paired prices plus later settlement can falsify this.
+2. Late fouling in tight college games may make upper total rungs systematically too cheap or expensive relative to neighboring rungs.
+3. Post-scratch information could travel from college moneylines to team totals with an executable delay.
+4. Neutral-site assignment could produce a spread/winner mismatch when the displayed home team is not the effective host.
+5. A compressed tournament schedule and travel fatigue could widen or narrow alt-spread tails rather than shifting the mean alone.
+6. A player's low-minute return could change the dependency between a teammate's points floor and team-total under, shifting combo joint pricing in either direction.
+7. A ladder near game start may exhibit a temporary orderable monotonicity violation after size and costs, or the apparent inversion may disappear before simultaneous execution.
+
+## Selected procedure, fixed before this round's calculations
+
+Formally report existing R817, a preregistered prospective native-Kalshi college winner/spread package, as WAITING until its own Dec 4 noon PT and complete-finality/terms gates AND overlapping R223's Dec 11 noon PT and all other applicable seals clear. Open no new economic cohort: multiple college cohorts are already frozen and unscored. A WAITING report is not a score or closure. R817's price-stage result was published before this assessment and has already been read: 42 games, 0 positive guaranteed margins, best minus five cents, median minus eight cents. It is exposed quote evidence, not a fresh test, a fill or a settled score.
+
+Use only those published aggregate all-in fee-proxy margins, without inspecting R817 selection membership, new prices or any settlements. For a completed binary game with equivalent settlement terms, define W as same-team win and S as positive-margin spread cover, with S implying W. Winner YES plus spread NO pays 1 + 1{W and not S}. Derive exact net expected profit as q + margin, where q is narrow-win probability and margin is the published guaranteed payout less the paired all-in cost. Calculate the narrow-win probability required to break even for the published best and median packages and for a purely hypothetical two-cent increase in all-in package cost; also show returns at q = 5% and 10%, with the fee proxy held fixed. These are sensitivity arithmetic at exposed real-price summaries, not estimates of q, orderability, guaranteed profit, a joint model, OOS calibration, an economic score or a promotion. The median margin need not describe a unique contract. The stressed cost is a hypothetical fixed all-in increase, not a recalculation of actual nonlinear fees. Native contract rules, synchronized quotes, depth, fills, fee schedule and settlement equivalence remain unverified.
+
+Write reproducible arithmetic and verify identities on all logically valid binary outcomes. Report existing per-sport market/calibration/ROI numbers only as selected, exposed, incomplete evidence; report round-built paper tickets and authenticated payouts truthfully. Make no claim of a 99%-versus-50% executable gap. Gross 750x/1000x break-even is 0.133333%/0.100000% before costs. Do not open H_SPREAD, PREREG_R18F_NFL_QBREC, R191/R209/R202/R213/R217, R223, R101/R119 or overlapping results, and do not invent the R119 schedule audit. No bets, orders, RFQs, tickets, portfolio calls, pushes, deletion, service edits, frozen-list edits or existing prereg changes.

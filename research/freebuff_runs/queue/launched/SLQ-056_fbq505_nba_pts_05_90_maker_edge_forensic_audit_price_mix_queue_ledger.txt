@@ -1,0 +1,51 @@
+SLQ-056 -- Forensic Audit & Execution-Architecture Stress Test of FBQ-505's NBA_PTS 05_90 Maker EDGE (+10.06% bid / +6.69% bid+1c): Price-Mix Composition Bias, EB_FULL vs Blind Resting Bids, Queue-Priority Haircuts & Discrete $1 Ledger
+
+CONTEXT & MOTIVATION:
+- FBQ-505 just cleared Verdict=EDGE (EDGE=True, DEPLOYABLE_FIX=True, PROMOTE_OK) based on 9 historical EB_FULL domains passing F1/F2 Brier+logloss AND two F3 real-Kalshi maker arms on NBA_PTS alt rungs (05_90 band, entry 45-75m pre-tip):
+  - `F3_MAKER_ROI|NBA_PTS|05_90|bid`: 1,053 entries, 69 fills (6.55% fill rate), 15 fill dates, ROI = +10.06%, gidCI [+3.75%, +16.25%], dateCI [+2.31%, +17.53%], q_BH = 0.0162.
+  - `F3_MAKER_ROI|NBA_PTS|05_90|bid1c`: 1,053 entries, 111 fills (10.54% fill rate), 16 fill dates, ROI = +6.69%, gidCI [+1.93%, +11.47%], dateCI [+0.43%, +12.70%], q_BH = 0.0461.
+- HOWEVER, FBQ-505's own Caution flags major red lights: (a) F3 model Brier is WORSE than market mid in every single domain (NBA_PTS dBrier = +0.001632), (b) frozen_evaluator post-fee taker ROI is -10.00%, (c) maker AS-reduction pass arms = 0, (d) Holm p<=0.05 = 0, and (e) the positive fill-selection metric (AS = y_fill - y_all = +0.21) sits across a giant pooled `05_90` price band.
+- Before any deployable spec or promotion to Bet Placer can be considered, Strategy Lab must run a ruthless forensic audit of this exact maker arm to determine whether it is a genuine deployable execution edge or a price-mix / snapshot-cadence mirage (like FBQ-457 in SLQ-048 and FBQ-481 in SLQ-053).
+
+STRONGEST COUNTERARGUMENTS (TEST ALL FOUR HEAD-ON FIRST):
+1. Wide-band price-mix composition bias: Pooling `05_35` longshots and `70_90` favorites into `05_90` makes `y_fill - y_all` artificially positive whenever high-probability 70-90c rungs fill at higher rates than 05-35c rungs. Within each narrow price band (`05-35c`, `35-70c`, `70-90c`, and 10c deciles), true fill-conditional ROI may collapse to zero or negative.
+2. Zero model lift over blind maker resting: Because EB_FULL has worse F3 Brier than market mid, the +10.06% / +6.69% maker ROI may have nothing to do with EB_FULL -- an unconditional or market-blind passive resting bid on the exact same NBA_PTS alt-rung universe might score identically or better.
+3. Snapshot-cadence survivorship & LODO fragility: Just as SLQ-053 exposed right-censored late polls in `quote_time_log`, the 69 `bid` fills across 15 dates may be concentrated in 1-2 lucky games/dates or delayed-tip polls.
+4. Queue-priority & partial-fill decay: Strict `min_ask <= L` over 30-min quote snapshots assumes 100% fill at queue front whenever the ask touches `L`; losing 25%/50%/75% of touch fills (or losing profitable touches while getting 100% filled on toxic steam-throughs) may flip ROI negative.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fbq505_ml_hierarchical_eb_variance_kurtosis_alt_tails.json
+- research/freebuff_runs/fbq505_ml_hierarchical_eb_variance_kurtosis_alt_tails.py (read-only reference to reproduce exact entry filter)
+- research/freebuff_runs/slq053_fbq481_spread_compression_trigger_late_maker_fallback_router_audit.json
+- research/freebuff_runs/slq048_fbq457_ncaab_alt_maker_convexity_audit_adverse_selection_rollover_ledger.json
+- research/model_continuous/quote_time_log/log (all Dec-2026 multi-snapshot files, read-only)
+- research/forward_tracker/results.jsonl (settled outcomes, read-only)
+- research/freebuff_runs/fbq404_work/shadow_sim.parquet & research/freebuff_runs/maker_fill_simulator.py
+- research/freebuff_runs/fs_nba_base.parquet (read-only historical features)
+
+CONCRETE RESEARCH STEPS:
+1. Exact reproduction & fill-level forensic ledger: Reproduce FBQ-505's exact 1,053 NBA_PTS `05_90` entries, 69 `bid` fills, and 111 `bid1c` fills on Dec-2026 `quote_time_log` + `results.jsonl` (verify n, fill counts, dates, and ROI within 0.05pp). Inspect every fill's entry price, spread, time-to-tip, snapshot gap to fill, and whether `min_ask < L` (traded-through) vs `min_ask == L` (touched-only).
+2. Counterargument 1 -- Price-band & YES/NO decomposition: Stratify both `bid` and `bid1c` into narrow price bands (`05-35c`, `35-70c`, `70-90c`, and 10c buckets), side (`YES` vs `NO`), and line distance from main (`|L - L_main|`). Compute price-mix-adjusted adverse selection `E[y_fill - p_entry]` alongside raw `y_fill - y_all`.
+3. Counterargument 2 -- EB_FULL vs Unconditional / Market-Blind Resting Control: On the exact same NBA_PTS alt-rung T-45..T-75m universe, compare:
+   - `M0_BLIND_ALL`: rest passive bid on ALL eligible NBA_PTS alt rungs (zero model).
+   - `M1_BLIND_MATCHED_PRICE`: price-bucket-matched blind sample matching EB_FULL's exact price distribution.
+   - `M2_EB_FULL`: FBQ-505's EB_FULL post-fee EV > 0 filter.
+   - `M3_EB_ANTI`: rungs rejected by EB_FULL (EV <= 0).
+   Test paired differences `ROI(M2) - ROI(M0)` and `ROI(M2) - ROI(M1)` with game- and date-clustered 95% CIs.
+4. Counterargument 3 -- LODO, LOGO, cadence & shadow_sim cross-check: Run leave-one-date-out (LODO) and leave-one-game-out (LOGO) jackknife; test sensitivity to entry horizon (`T-120..T-75`, `T-75..T-45`, `T-45..T-15`) and post-entry poll cadence; cross-check on `shadow_sim.parquet` (10 ET dates, explicitly flagged `TOO SHORT`).
+5. Counterargument 4 -- Queue-priority haircuts & discrete $1 compounding: Test fill-execution realism (`Q0_STRICT_TOUCH`, `Q1_TRADETHROUGH_ONLY` requiring `min_ask < L`, `Q2_ADVERSE_QUEUE_50` 100% fill on trade-through / 50% on touch, `Q3_UNFILLED_FALLBACK` abstain vs cross-to-taker). Simulate discrete $1 integer-contract compounding across `B0 in {$10, $25, $50, $100, $250}` with fractional Kelly (`0.10x, 0.25x, 0.50x`) and flat $1/$2 stakes.
+6. Apply full-grid BH and Holm correction + XRES-033 noise-floor gate. Issue an explicit PROMOTE vs REJECT recommendation for Strategy Lab's deployable spec gate.
+
+DELIVERABLES:
+- research/freebuff_runs/slq056_fbq505_nba_pts_05_90_maker_edge_forensic_audit_price_mix_queue_ledger.md
+- research/freebuff_runs/slq056_fbq505_nba_pts_05_90_maker_edge_forensic_audit_price_mix_queue_ledger.json
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`research/model_continuous/quote_time_log/log` joined to `research/forward_tracker/results.jsonl`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection -- never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid, plus XRES-033 noise-floor check (`EV_variant - EV_control > 2 * Delta_control`).
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

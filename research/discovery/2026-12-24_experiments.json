@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "parlay_leg_count_markup_curve",
+    "title": "Leg-count markup curve for Kalshi parlay prices vs product of leg asks, frozen on pre-2026 seasons",
+    "hypothesis": "Kalshi parlay price divided by the product of contemporaneous leg asks rises monotonically with leg count (Moshrefi 2607.14430). Fit this markup on 2024-25 and 2025-26 captured parlay quotes, freeze it, and check whether it predicts Dec 2026 RFQ fill/fair better than a flat or linear-in-n baseline.",
+    "test_plan": "1) Build leg-level ask panel and parlay quote panel from existing read-only files (sqlite via file:<path>?mode=ro only). 2) Fit log(fill/fair) ~ monotone spline in n_legs on 2024-25 and 2025-26 only. 3) Freeze coefficients. 4) Score Dec 1-16 2026 RFQ fills out of sample: RMSE and calibration of predicted fill/fair by n_legs bucket vs flat-markup and linear baselines. 5) Report date-clustered bootstrap CIs and BH correction over the three baseline comparisons. Pass only if the spline beats both baselines with a lower CI above zero. Do not place bets; this only tests the pricing model.",
+    "source_urls": [
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  },
+  {
+    "slug": "ask_anchored_horizon_slope_90pct_legs",
+    "title": "Horizon-dependent calibration slope for 90%+ NCAAB and NBA legs, anchored to asks",
+    "hypothesis": "Following Le (2602.19520), the calibration slope of real-ask implied probability for 90%+ legs differs between legs whose game starts within 24h and those further out. The raw-p overstatement documented for NCAAB (about 3.5x joint) is concentrated in one horizon bucket, so a horizon-specific shrink toward the ask should beat a single pooled shrink.",
+    "test_plan": "1) Using historical odds_hist.db proxies and real Dec 2026 asks (read-only), bucket legs by hours-to-start (0-24h, 24-72h, >72h). 2) Estimate a Platt-style slope on the ask-implied logit per bucket using 2024-25 and 2025-26 data only. 3) Freeze slopes and apply to Dec 1-16 2026 real-ask legs. 4) Compare Brier and joint-probability error vs a single pooled slope and vs raw ask. 5) Use game-clustered bootstrap CIs and BH across buckets and sports. Pass only if the horizon-specific slope beats the pooled slope with a lower CI above zero on Brier. No bets; no changes to live models.",
+    "source_urls": [
+      "https://arxiv.org/abs/2602.19520",
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  },
+  {
+    "slug": "season_grouped_cv_ncaab_90pct_ask_shrink",
+    "title": "Season-grouped CV of an ask-shrink rule for NCAAB 90%+ legs, validated against March-style matchup rows",
+    "hypothesis": "A season-grouped cross-validated shrink of the ask toward 0.5 for NCAAB 90%+ legs, with probability clipping, gives lower out-of-season log-loss than the raw ask, which is the validation pattern used by the top March Machine Learning Mania 2026 solutions.",
+    "test_plan": "1) Using read-only NCAAB rows, build one row per leg with the ask, the outcome, and the season. 2) Leave-one-season-out CV over 2024-25, 2025-26 (and 2026-27 once fully settled) fitting a single shrink weight w in logit space, clipped to [0.01, 0.99]. 3) Compare held-out log-loss and Brier for raw ask, fixed 0.94-0.95 cap, and fitted w. 4) Report per-season results and a game-clustered bootstrap CI on the difference. 5) Pass only if fitted w beats the raw ask on every held-out season. Do not edit queue files or live models; report-only.",
+    "source_urls": [
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+# Authorized execution boundary
+
+The requested experiment is fully specified in PREREG.md. The instruction to register every look in `research/codex_manager/look_ledger/` conflicts with the round's explicit write scope, which permits this round directory and appends to three shared logs only. A local substitute would not be discoverable by the shared ledger and would not enforce its family cap. Consequently no outcome is read and no real-data scoring is run. A later process with authorization to append to the shared ledger can register the sample, family, planned look and prereg commit before executing the script in this folder.

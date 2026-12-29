@@ -1,0 +1,3 @@
+### fc_signals_allsports round 133 — CBB home winner
+
+Exposed 2024–26 replays, n=14,267: both fixed rebound adjustments worsened baseline log loss in every season; NOT_GO. No independent timed news, custodied forecast, sized native ask or verified settlement: model vs ask LL/Brier/calibration and fee-adjusted paper ROI at ask/+1¢ are unknown. Other sport/market cells not newly assessed. Newly graded 75–<85% / 85–<95% independent legs: 0 / 0. Round-built ≥750x paper constructs / authenticated maker quotes / proven +EV / newly settled / hits: 0 / 0 / 0 / 0 / 0; whole-day counts, actual joint forecast and fill haircut unknown. Gross break-even 750x / 1000x = 0.133333% / 0.100000% before fees. [Report](lanes/fc_signals_allsports/round_133/REPORT.md).

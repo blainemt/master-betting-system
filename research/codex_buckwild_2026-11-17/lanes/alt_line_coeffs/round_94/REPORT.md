@@ -1,0 +1,19 @@
+# Round 94 — interaction design, synthetic validation
+
+## Head-coach review
+
+Round 93 added refit uncertainty for one feature, but its fixed evaluation fold omits evaluation-game sampling and overlapping-training dependence. It produced no historical coefficient result. This round addresses a different gap: how to define the two requested interactions without confusing an omitted main effect or duplicated YES/NO observations with evidence. Synthetic engineering is not the requested historical walk-forward score.
+
+## Delivered
+
+[interactions.py](interactions.py) implements two in-memory, month-by-month nested logistic-offset comparisons with training-only normalization: fatigue × hot streak above both main effects, and matchup × side above the matchup main effect. It excludes labels unavailable before the first decision of each evaluation month, rejects late features and inconsistent complementary contract pairs, fits both signs by penalized likelihood, and reports the extent to which predicted YES and NO probabilities fail to sum to one. It consumes caller-supplied rows only and has no file or database access. The [engineering protocol](PREREG.md) and coaching questions were committed before implementation or testing as `59effb2ee`.
+
+Six synthetic tests passed: nested equality at zero interaction, signs, paired probability coherence, deterministic training-only scaling and future perturbation, late label cutoff, invalid pairs and timestamps, constant features, and game-fold integrity. The paired-side test also verifies that equal-weight complementary YES/NO examples force the proposed side-asymmetry coefficient to zero for this design. Conversely, inserting a nonzero side-asymmetry coefficient generally makes the two sides incoherent. This is a property of the specified construction, not an empirical finding about basketball or prices. A future real protocol must specify how the analysis selects and weights sides, address contract coherence and define game-clustered uncertainty before scoring.
+
+Run: `PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 nice -n 10 ionice -c3 python3 -m unittest discover -s research/codex_buckwild_2026-11-17/lanes/alt_line_coeffs/round_94 -p 'test_*.py' -v`.
+
+## Verdict: historical interaction test unfinished
+
+**NEEDS_ELIGIBLE_DATA AND REGISTRATION.** No historical outcome was loaded or scored. There are no real effect sizes, confidence intervals, Holm-adjusted p-values, model-versus-market losses, paper ROI, 750x+ tickets, or promotion. This implementation does not yet calculate loss comparisons, clustered intervals or Holm correction; the real analysis must include all of them and distinguish uncertainty conditional on fitted predictions from refit and evaluation-sample uncertainty. Synthetic coefficients are not reported as evidence. The scoreboard has no new empirical result.
+
+The 2024–25 NBA player-appearance sample was conservatively closed after R27783, R27784 and R27786; the 2025–26 encoded NCAAB player-appearance sample was likewise closed after R27787–R27789. A shifted window cannot reopen a closed family or sample. Earlier lane reports also found retrospective archives without authenticated observation times or coach history. The explicit round-specific write scope permits this folder and three named logs, while the requested real scoring procedure requires advance registration in `research/codex_manager/look_ledger/FROZEN_LOOKS.jsonl`. No ledger entry or substitute registration was made. A future authorized scorer must first resolve that scope conflict, identify an eligible unclosed sample, freeze and register its complete design, and perform the actual four-loss Holm-adjusted game-clustered test. The as-of forward fit and fwd_dec3 gate remain untouched; no sealed outcomes, live databases, real-bet data, placement code or protected processes were accessed.

@@ -1,0 +1,34 @@
+# FBQ-026: Copula Equations (Gaussian, Student-t, Clayton, Gumbel) for Joint Parlay Hit Probability
+
+## Objective
+Standard parlay math assumes leg independence (`prod(p_i)`), which severely misprices both positively correlated same-game legs AND shared-slate lower-tail crash risk (where multiple high-probability legs bust together in a weird blowout/OT/low-scoring slate). Fit and compare formal copula equations out-of-sample on historical multi-leg parlays and Dabble 16-leg Hedge slips.
+
+## Data Sources (Read-Only)
+- `research/freebuff_runs/corr_legs.parquet`, `fs_parlay_legs.parquet`, `fs_parlay_forward_legs.parquet`
+- `research/freebuff_runs/dabble_hedge_legs.csv`, `dabble_hedge_slips.csv`
+- `research/freebuff_runs/fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `fs_ncaab_features.parquet`, `fs_nfl_dataset.parquet`
+
+## Mathematical Formulations to Compare Head-to-Head
+1. Independence baseline: `P(all hit) = prod(p_i)`.
+2. Gaussian copula (latent multivariate normal with structured correlation matrix: same-player, same-team, same-game-opponent, same-date-sport).
+3. Student-t copula (symmetric heavy tail dependence with estimated degrees of freedom `nu`).
+4. Archimedean Clayton copula (asymmetric *lower-tail* dependence — explicitly models joint busts on 85%-98% alt legs!).
+5. Archimedean Gumbel copula (asymmetric *upper-tail* dependence — models joint booms).
+
+## Evaluation
+- Fit copula parameters strictly on earlier seasons; test OOS on held-out 2025-26 & Dec 2026 2-leg, 4-leg, 8-leg, 16-leg (Dabble Hedge), and 20-leg+ parlay portfolios.
+- Measure joint hit-rate calibration error, log-score of exact hit-count distribution `P(K = k)` (especially `k = 14, 15, 16` for Dabble Hedge), and EV accuracy vs realized payouts with date-clustered 95% CIs.
+
+## Deliverables
+- Markdown report: `research/freebuff_runs/fbq026_copula_parlay_math.md`
+- JSON metrics: `research/freebuff_runs/fbq026_copula_parlay_math.json`
+- Verdict: `EDGE`, `DEPLOYABLE FIX`, or `NO EDGE`.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation across all available seasons: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap confidence intervals, fee-adjusted ROI (Kalshi fee formula `ceil(0.07 * p * (1-p))` or exact realized spread/fee), and Benjamini-Hochberg / Holm multiplicity correction across all tested models/subgroups.
+- Verify every file path, schema, and column name before running; never invent numbers or extrapolate unverified figures.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only (never `git push`).

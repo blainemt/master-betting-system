@@ -1,0 +1,964 @@
+{
+  "study": "FBQ-247",
+  "title": "Asymmetric Barbell Tickets vs Pure K=6-12 Lock Parlays",
+  "seed": 24720261222,
+  "bootstrap_replicates": 1000,
+  "generated_utc": "2026-12-23T07:34:27.210451+00:00",
+  "sources": {
+    "historical_ticket_panel": "research/freebuff_runs/fs_parlay_legs.parquet (read-only derived panel)",
+    "forward_ticket_panel": "research/freebuff_runs/fs_parlay_forward_legs.parquet (read-only; kalshi_ask rows)",
+    "rfq_fills": "research/freebuff_runs/rfq_fills.csv (read-only)",
+    "combo_audit": "data/real_kalshi_combos.jsonl (read-only minimal count/date/target summary)",
+    "named_sport_feature_sources_schema_verified": [
+      "research/freebuff_runs/fs_nba_base.parquet",
+      "research/freebuff_runs/fs_nhl_dataset.parquet",
+      "research/freebuff_runs/fs_nfl_dataset.parquet"
+    ],
+    "odds_hist_db": "schema inspected through SQLite URI mode=ro; no rows used in scoring"
+  },
+  "data": {
+    "historical_rows": 872492,
+    "historical_seasons": [
+      "2023-24",
+      "2024-25",
+      "2025-26"
+    ],
+    "historical_sports": {
+      "NBA": 770828,
+      "NFL": 81562,
+      "NHL": 20102
+    },
+    "historical_price_sources": {
+      "translated_main_fair": 624536,
+      "consensus_main": 146292,
+      "book_contract": 101664
+    },
+    "excluded_mmdd": [
+      "11-28",
+      "11-29"
+    ],
+    "folds": {
+      "F1": {
+        "train_seasons": [
+          "2023-24"
+        ],
+        "test_season": "2024-25",
+        "n_train_rows": 280924,
+        "n_test_rows": 300652,
+        "n_test_rows_with_supported_empirical_bin": 298766,
+        "n_calibration_bins": 615,
+        "gid_overlap": 0,
+        "train_date_min": "2023-09-07",
+        "train_date_max": "2024-04-18",
+        "test_date_min": "2024-09-05",
+        "test_date_max": "2025-04-17",
+        "candidate_tickets_generated": {
+          "pure_lock": 50625,
+          "barbell": 103599,
+          "single_mid": 20015
+        }
+      },
+      "F2": {
+        "train_seasons": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test_season": "2025-26",
+        "n_train_rows": 581576,
+        "n_test_rows": 290916,
+        "n_test_rows_with_supported_empirical_bin": 290725,
+        "n_calibration_bins": 633,
+        "gid_overlap": 0,
+        "train_date_min": "2023-09-07",
+        "train_date_max": "2025-04-17",
+        "test_date_min": "2025-09-04",
+        "test_date_max": "2026-04-16",
+        "candidate_tickets_generated": {
+          "pure_lock": 50085,
+          "barbell": 103138,
+          "single_mid": 18456
+        }
+      }
+    }
+  },
+  "method": {
+    "empirical_probability": "train hit rate grouped by sport, market, side, and 0.02-wide fair bin; minimum n=30",
+    "anchor_requirement": "p_emp 0.92-0.96; Wilson 95% lower bound >=0.90; positive p_emp-ask",
+    "kicker_requirement": "p_emp and ask 0.50-0.65; positive p_emp-ask; same gid as anchor",
+    "pure_lock_requirement": "K 6-12; historical fair probability >=0.90 (stored model forward); ask >=0.90; unique player identities; games may repeat",
+    "single_requirement": "p_emp and ask 0.50-0.65; positive p_emp-ask",
+    "payout_match": "1/(product(asks)/H(K) + exact taker fee) within +/-5% of target",
+    "fee_formula": {
+      "taker": "ceil(0.07*p*(1-p)*100)/100",
+      "maker_stress": "ceil(0.0175*p*(1-p)*100)/100"
+    },
+    "rollover": "all-in $1 bankroll, one matched ticket per eligible date; binary miss sets wealth to zero",
+    "bootstrap": "B=1000 date clusters; game-cluster contributions allocate each ticket profit/cost equally across distinct constituent gids; independent game-cluster samples for architecture contrasts",
+    "multiplicity": "BH and Holm across all supported strategy/fold/target ROI and pure-lock contrast tests"
+  },
+  "rfq_haircuts": {
+    "K2-4": {
+      "n_fills": 2,
+      "n_dates": 2,
+      "median_H_prefee": 0.9993690251027206
+    },
+    "K5-6": {
+      "n_fills": 3,
+      "n_dates": 1,
+      "median_H_prefee": 1.0095299628492973
+    },
+    "K7-10": {
+      "n_fills": 5,
+      "n_dates": 3,
+      "median_H_prefee": 0.938658656779462
+    },
+    "K11-12": {
+      "n_fills": 3,
+      "n_dates": 2,
+      "median_H_prefee": 0.7155286898383478
+    }
+  },
+  "support": {
+    "F1": {
+      "pure_lock": {
+        "2.0": 13,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "barbell": {
+        "2.0": 160,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "single_mid": {
+        "2.0": 152,
+        "3.0": 0,
+        "5.0": 0
+      }
+    },
+    "F2": {
+      "pure_lock": {
+        "2.0": 7,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "barbell": {
+        "2.0": 159,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "single_mid": {
+        "2.0": 111,
+        "3.0": 0,
+        "5.0": 0
+      }
+    }
+  },
+  "metrics": [
+    {
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "n_tickets": 160,
+      "n_dates": 160,
+      "n_leg_slots": 457,
+      "ticket_hit_rate": 0.525,
+      "mean_independence_p_joint": 0.5219087550729181,
+      "mean_realized_payout_multiple": 1.9995021820281047,
+      "mean_target_deviation_pct": 0.0005353677634442139,
+      "post_fee_roi_taker": 0.04972550958236868,
+      "roi_taker_ci_date": [
+        -0.11274801971464386,
+        0.1997002413855695
+      ],
+      "roi_taker_ci_game": [
+        -0.10016390332794095,
+        0.19966825629754908
+      ],
+      "p_roi_le0_date": 0.2807192807192807,
+      "p_roi_le0_game": 0.2647352647352647,
+      "n_date_clusters": 160,
+      "n_game_clusters": 160,
+      "post_fee_roi_maker_stress": 0.0711427645218577,
+      "maker_assumed_fills": 160,
+      "mean_taker_fee_pct_of_price": 0.04165588506614899,
+      "mean_haircut_H": 0.9993690251027207,
+      "mean_haircut_cost_drag_pct": 0.0006313732779685832,
+      "median_rollover": {
+        "n_dates": 160,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "K2-4": 160
+      },
+      "price_sources": {
+        "translated_main_fair": 159,
+        "consensus_main|translated_main_fair": 1
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    },
+    {
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "pure_lock",
+      "n_tickets": 13,
+      "n_dates": 13,
+      "n_leg_slots": 126,
+      "ticket_hit_rate": 0.5384615384615384,
+      "mean_independence_p_joint": 0.36612629211285924,
+      "mean_realized_payout_multiple": 1.9562073044017378,
+      "mean_target_deviation_pct": 0.025529774591466554,
+      "post_fee_roi_taker": 0.05292128140448296,
+      "roi_taker_ci_date": [
+        -0.5400359528590021,
+        0.50470667744292
+      ],
+      "roi_taker_ci_game": [
+        -0.3168111127980986,
+        0.5150902621125292
+      ],
+      "p_roi_le0_date": 0.4025974025974026,
+      "p_roi_le0_game": 0.37662337662337664,
+      "n_date_clusters": 13,
+      "n_game_clusters": 27,
+      "post_fee_roi_maker_stress": 0.07392100373583929,
+      "maker_assumed_fills": 13,
+      "mean_taker_fee_pct_of_price": 0.0407178703198,
+      "mean_haircut_H": 0.9386586567794618,
+      "mean_haircut_cost_drag_pct": 0.06535000000000016,
+      "median_rollover": {
+        "n_dates": 13,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "K7-10": 13
+      },
+      "price_sources": {
+        "translated_main_fair": 13
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    },
+    {
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "n_tickets": 152,
+      "n_dates": 152,
+      "n_leg_slots": 152,
+      "ticket_hit_rate": 0.4407894736842105,
+      "mean_independence_p_joint": 0.5167590961754567,
+      "mean_realized_payout_multiple": 1.917825208181997,
+      "mean_target_deviation_pct": 0.04108739590900154,
+      "post_fee_roi_taker": -0.1546531943956352,
+      "roi_taker_ci_date": [
+        -0.3060164137378644,
+        0.009278582358193128
+      ],
+      "roi_taker_ci_game": [
+        -0.30581299158145164,
+        -0.0037409280744248987
+      ],
+      "p_roi_le0_date": 0.972027972027972,
+      "p_roi_le0_game": 0.981018981018981,
+      "n_date_clusters": 152,
+      "n_game_clusters": 152,
+      "post_fee_roi_maker_stress": -0.1381241241252282,
+      "maker_assumed_fills": 152,
+      "mean_taker_fee_pct_of_price": 0.03988642749641497,
+      "mean_haircut_H": 1.0,
+      "mean_haircut_cost_drag_pct": 0.0,
+      "median_rollover": {
+        "n_dates": 152,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "no_combo_haircut_single": 152
+      },
+      "price_sources": {
+        "consensus_main": 117,
+        "book_contract": 27,
+        "translated_main_fair": 8
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    },
+    {
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "n_tickets": 159,
+      "n_dates": 159,
+      "n_leg_slots": 466,
+      "ticket_hit_rate": 0.5345911949685535,
+      "mean_independence_p_joint": 0.5173490137457811,
+      "mean_realized_payout_multiple": 1.9999694905414325,
+      "mean_target_deviation_pct": 0.00018626586655762396,
+      "post_fee_roi_taker": 0.06916592081939293,
+      "roi_taker_ci_date": [
+        -0.09434740192346387,
+        0.23270068485765807
+      ],
+      "roi_taker_ci_game": [
+        -0.0818131213837718,
+        0.22051685357519274
+      ],
+      "p_roi_le0_date": 0.1998001998001998,
+      "p_roi_le0_game": 0.1938061938061938,
+      "n_date_clusters": 159,
+      "n_game_clusters": 159,
+      "post_fee_roi_maker_stress": 0.09098529053084964,
+      "maker_assumed_fills": 159,
+      "mean_taker_fee_pct_of_price": 0.04166600483823975,
+      "mean_haircut_H": 0.9993690251027207,
+      "mean_haircut_cost_drag_pct": 0.0006313732779685832,
+      "median_rollover": {
+        "n_dates": 159,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "K2-4": 159
+      },
+      "price_sources": {
+        "translated_main_fair": 159
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    },
+    {
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "pure_lock",
+      "n_tickets": 7,
+      "n_dates": 7,
+      "n_leg_slots": 68,
+      "ticket_hit_rate": 0.42857142857142855,
+      "mean_independence_p_joint": 0.38597064951476756,
+      "mean_realized_payout_multiple": 1.9338303956489147,
+      "mean_target_deviation_pct": 0.03308480217554276,
+      "post_fee_roi_taker": -0.171355638972032,
+      "roi_taker_ci_date": [
+        -0.7251401101967497,
+        0.6426742823282277
+      ],
+      "roi_taker_ci_game": [
+        -0.679857300573921,
+        0.2549840049481444
+      ],
+      "p_roi_le0_date": 0.6723276723276723,
+      "p_roi_le0_game": 0.7642357642357642,
+      "n_date_clusters": 7,
+      "n_game_clusters": 19,
+      "post_fee_roi_maker_stress": -0.15501788003146633,
+      "maker_assumed_fills": 7,
+      "mean_taker_fee_pct_of_price": 0.04023295986966607,
+      "mean_haircut_H": 0.938658656779462,
+      "mean_haircut_cost_drag_pct": 0.06535000000000017,
+      "median_rollover": {
+        "n_dates": 7,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "K7-10": 7
+      },
+      "price_sources": {
+        "translated_main_fair": 7
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    },
+    {
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "n_tickets": 111,
+      "n_dates": 111,
+      "n_leg_slots": 111,
+      "ticket_hit_rate": 0.5495495495495496,
+      "mean_independence_p_joint": 0.5192620355388254,
+      "mean_realized_payout_multiple": 1.9177616275194014,
+      "mean_target_deviation_pct": 0.04111918624029961,
+      "post_fee_roi_taker": 0.05389155959316375,
+      "roi_taker_ci_date": [
+        -0.11976689888419911,
+        0.2264655399245993
+      ],
+      "roi_taker_ci_game": [
+        -0.1371282875999242,
+        0.22718097373185608
+      ],
+      "p_roi_le0_date": 0.23276723276723277,
+      "p_roi_le0_game": 0.2547452547452547,
+      "n_date_clusters": 111,
+      "n_game_clusters": 111,
+      "post_fee_roi_maker_stress": 0.0744975986843571,
+      "maker_assumed_fills": 111,
+      "mean_taker_fee_pct_of_price": 0.03988505331110289,
+      "mean_haircut_H": 1.0,
+      "mean_haircut_cost_drag_pct": 0.0,
+      "median_rollover": {
+        "n_dates": 111,
+        "ruin_probability": 1.0,
+        "median_terminal_wealth": 0.0,
+        "median_terminal_wealth_log10": null,
+        "chronological_terminal_wealth": 0.0,
+        "chronological_terminal_wealth_log10": null
+      },
+      "haircut_sources": {
+        "no_combo_haircut_single": 111
+      },
+      "price_sources": {
+        "consensus_main": 58,
+        "book_contract": 53
+      },
+      "q_roi_bh": 1.0,
+      "q_roi_holm": 1.0
+    }
+  ],
+  "tests": [
+    {
+      "id": "F1|2.0|barbell|roi_gt0",
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "metric": "roi_gt0",
+      "p": 0.2807192807192807,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|2.0|pure_lock|roi_gt0",
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "pure_lock",
+      "metric": "roi_gt0",
+      "p": 0.4025974025974026,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|2.0|single_mid|roi_gt0",
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "metric": "roi_gt0",
+      "p": 0.972027972027972,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|2.0|barbell|roi_gt0",
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "metric": "roi_gt0",
+      "p": 0.1998001998001998,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|2.0|pure_lock|roi_gt0",
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "pure_lock",
+      "metric": "roi_gt0",
+      "p": 0.6723276723276723,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|2.0|single_mid|roi_gt0",
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "metric": "roi_gt0",
+      "p": 0.23276723276723277,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|2.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 0.8521478521478522,
+      "delta_roi_point": -0.0031957718221142795,
+      "delta_roi_ci_date": [
+        -1.136263483826542,
+        0.35000124536335014
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        -0.48040494361596536,
+        0.3850797455704112
+      ],
+      "n_paired_date_clusters": 12,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|2.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 0.8991008991008991,
+      "delta_roi_point": -0.20757447580011817,
+      "delta_roi_ci_date": [
+        -0.9831676119746962,
+        0.35029958615326096
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        -0.7538945840776082,
+        0.19613762538786492
+      ],
+      "n_paired_date_clusters": 10,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|3.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 3.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|3.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 3.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|5.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 5.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F1|5.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F1",
+      "target_multiple": 5.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|2.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 0.000999000999000999,
+      "delta_roi_point": 0.24052155979142492,
+      "delta_roi_ci_date": [
+        0.029430141236058863,
+        1.4288836090028025
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        -0.23899829484878868,
+        0.7977532050339943
+      ],
+      "n_paired_date_clusters": 7,
+      "q_bh": 0.017982017982017984,
+      "q_holm": 0.017982017982017984
+    },
+    {
+      "id": "F2|2.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 2.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 0.3246753246753247,
+      "delta_roi_point": 0.22524719856519573,
+      "delta_roi_ci_date": [
+        -0.015275147211529734,
+        1.151127776909346
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        -0.23827652306033437,
+        0.7676638185795811
+      ],
+      "n_paired_date_clusters": 5,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|3.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 3.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|3.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 3.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|5.0|barbell|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 5.0,
+      "architecture": "barbell",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "id": "F2|5.0|single_mid|roi_vs_pure_lock_gt0",
+      "fold": "F2",
+      "target_multiple": 5.0,
+      "architecture": "single_mid",
+      "metric": "roi_vs_pure_lock_gt0",
+      "p": 1.0,
+      "delta_roi_point": null,
+      "delta_roi_ci_date": [
+        null,
+        null
+      ],
+      "delta_roi_ci_game_independent_clusters": [
+        null,
+        null
+      ],
+      "n_paired_date_clusters": 0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    }
+  ],
+  "multiplicity": {
+    "n_tests": 18,
+    "n_bh_le_0_05": 1,
+    "n_holm_le_0_05": 1,
+    "min_p": 0.000999000999000999,
+    "min_q_bh": 0.017982017982017984
+  },
+  "gate": {
+    "verdict": "NO EDGE",
+    "edge_targets": [],
+    "deployable_fix_targets": [],
+    "rule": "EDGE requires positive date-clustered taker ROI CI and global BH q<=0.05 for barbell in both F1 and F2 at the same matched target. DEPLOYABLE FIX requires a positive paired date-clustered ROI-difference CI and strictly higher median $1 rollover terminal wealth than pure lock in both folds."
+  },
+  "forward": {
+    "n_rows": 7507,
+    "n_dates": 13,
+    "price_source_counts": {
+      "kalshi_ask": 7507
+    },
+    "support": {
+      "pure_lock": {
+        "2.0": 12,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "barbell": {
+        "2.0": 9,
+        "3.0": 0,
+        "5.0": 0
+      },
+      "single_mid": {
+        "2.0": 1,
+        "3.0": 0,
+        "5.0": 0
+      }
+    },
+    "candidate_tickets_generated": {
+      "pure_lock": 4095,
+      "barbell": 571,
+      "single_mid": 140
+    },
+    "metrics": [
+      {
+        "fold": "FWD",
+        "target_multiple": 2.0,
+        "architecture": "barbell",
+        "n_tickets": 9,
+        "n_dates": 9,
+        "n_leg_slots": 25,
+        "ticket_hit_rate": 0.4444444444444444,
+        "mean_independence_p_joint": 0.51004347976936,
+        "mean_realized_payout_multiple": 1.9697515982705092,
+        "mean_target_deviation_pct": 0.019369721399612856,
+        "post_fee_roi_taker": -0.12491807419392759,
+        "roi_taker_ci_date": [
+          -0.7805288745349487,
+          0.5198577947834633
+        ],
+        "roi_taker_ci_game": [
+          -0.7798037430254364,
+          0.5203176281235805
+        ],
+        "p_roi_le0_date": 0.6663336663336663,
+        "p_roi_le0_game": 0.6343656343656343,
+        "n_date_clusters": 9,
+        "n_game_clusters": 9,
+        "post_fee_roi_maker_stress": -0.10734222886121517,
+        "maker_assumed_fills": 9,
+        "mean_taker_fee_pct_of_price": 0.0410113702328407,
+        "mean_haircut_H": 0.9993690251027206,
+        "mean_haircut_cost_drag_pct": 0.0006313732779685832,
+        "median_rollover": {
+          "n_dates": 9,
+          "ruin_probability": 1.0,
+          "median_terminal_wealth": 0.0,
+          "median_terminal_wealth_log10": null,
+          "chronological_terminal_wealth": 0.0,
+          "chronological_terminal_wealth_log10": null
+        },
+        "haircut_sources": {
+          "K2-4": 9
+        },
+        "price_sources": {
+          "kalshi_ask": 9
+        },
+        "q_roi_bh": 1.0,
+        "q_roi_holm": 1.0
+      },
+      {
+        "fold": "FWD",
+        "target_multiple": 2.0,
+        "architecture": "pure_lock",
+        "n_tickets": 12,
+        "n_dates": 12,
+        "n_leg_slots": 120,
+        "ticket_hit_rate": 0.16666666666666666,
+        "mean_independence_p_joint": 0.44198815878004033,
+        "mean_realized_payout_multiple": 1.9555197766390602,
+        "mean_target_deviation_pct": 0.023727614634760603,
+        "post_fee_roi_taker": -0.6741889982448,
+        "roi_taker_ci_date": [
+          -1.0,
+          -0.18345253224549712
+        ],
+        "roi_taker_ci_game": [
+          -0.8591408708239552,
+          -0.4622147905014761
+        ],
+        "p_roi_le0_date": 0.999000999000999,
+        "p_roi_le0_game": 1.0,
+        "n_date_clusters": 12,
+        "n_game_clusters": 57,
+        "post_fee_roi_maker_stress": -0.6676928384939576,
+        "maker_assumed_fills": 12,
+        "mean_taker_fee_pct_of_price": 0.04070285427501633,
+        "mean_haircut_H": 0.9386586567794618,
+        "mean_haircut_cost_drag_pct": 0.06535000000000009,
+        "median_rollover": {
+          "n_dates": 12,
+          "ruin_probability": 1.0,
+          "median_terminal_wealth": 0.0,
+          "median_terminal_wealth_log10": null,
+          "chronological_terminal_wealth": 0.0,
+          "chronological_terminal_wealth_log10": null
+        },
+        "haircut_sources": {
+          "K7-10": 12
+        },
+        "price_sources": {
+          "kalshi_ask": 12
+        },
+        "q_roi_bh": 1.0,
+        "q_roi_holm": 1.0
+      },
+      {
+        "fold": "FWD",
+        "target_multiple": 2.0,
+        "architecture": "single_mid",
+        "n_tickets": 1,
+        "n_dates": 1,
+        "n_leg_slots": 1,
+        "ticket_hit_rate": 1.0,
+        "mean_independence_p_joint": 0.5126274228096008,
+        "mean_realized_payout_multiple": 1.923076923076923,
+        "mean_target_deviation_pct": 0.03846153846153855,
+        "post_fee_roi_taker": 0.923076923076923,
+        "roi_taker_ci_date": [
+          null,
+          null
+        ],
+        "roi_taker_ci_game": [
+          null,
+          null
+        ],
+        "p_roi_le0_date": 0.5,
+        "p_roi_le0_game": 0.5,
+        "n_date_clusters": 1,
+        "n_game_clusters": 1,
+        "post_fee_roi_maker_stress": 0.9607843137254901,
+        "maker_assumed_fills": 1,
+        "mean_taker_fee_pct_of_price": 0.04,
+        "mean_haircut_H": 1.0,
+        "mean_haircut_cost_drag_pct": 0.0,
+        "median_rollover": {
+          "n_dates": 1,
+          "ruin_probability": 0.0,
+          "median_terminal_wealth": 1.923076923076923,
+          "median_terminal_wealth_log10": 0.28399665636520083,
+          "chronological_terminal_wealth": 1.923076923076923,
+          "chronological_terminal_wealth_log10": 0.2839966563652008
+        },
+        "haircut_sources": {
+          "no_combo_haircut_single": 1
+        },
+        "price_sources": {
+          "kalshi_ask": 1
+        },
+        "q_roi_bh": 1.0,
+        "q_roi_holm": 1.0
+      }
+    ],
+    "panel_note": "Filtered to NBA/NHL/NFL real asks; NCAAB rows excluded. 13 dates available.",
+    "model_source": "stored f_p_model; zero refit"
+  },
+  "combo_audit": {
+    "records": 1547,
+    "dec_1_22_records": 302,
+    "dec_1_22_with_multiple": 149,
+    "dec_1_22_target_multiple_counts": {
+      "250.0": 23,
+      "500.0": 32,
+      "100.0": 19,
+      "50.0": 18,
+      "1000.0": 30,
+      "750.0": 3,
+      "10.0": 3,
+      "12.0": 3,
+      "15.0": 1,
+      "20.0": 1,
+      "25.0": 6,
+      "30.0": 1,
+      "40.0": 1,
+      "75.0": 1,
+      "1650.0": 1,
+      "14.0": 1,
+      "1500.0": 1,
+      "8.0": 1,
+      "300.0": 1,
+      "198.9": 1,
+      "85.0": 1
+    },
+    "date_min": "2026-09-26",
+    "date_max": "2026-12-23",
+    "status": "read_only_audit"
+  },
+  "limitations": [
+    "Historical prices are existing derived proxy/book asks, not executable Kalshi asks.",
+    "RFQ haircut evidence is sparse in K=2-4 and does not identify a standalone K=3 fill effect.",
+    "Physicality-mismatch variables are unavailable in the normalized ticket panel; same-game correlation is the kicker proxy.",
+    "Game-cluster CI allocates each multi-game ticket profit and cost equally across its constituent gids; dependence across gids within a ticket remains approximate.",
+    "3x and 5x support must arise from observed historical ask products after fees/haircuts; unsupported cells are not extrapolated.",
+    "The Dec 2026 forward slice is a small zero-refit execution sanity check and does not replace full 2026-27 walk-forward evaluation."
+  ]
+}

@@ -1,0 +1,3 @@
+## R1473 — NBA winner, exposed 2008–13 development, look 1
+
+5,406 date-walk-forward games: model / Elo log loss 0.593126 / 0.595072 and Brier 0.203455 / 0.204567. Model minus Elo simultaneous game-bootstrap 95% intervals: log loss [−0.006970, +0.003468], Holm p=1.000; Brier [−0.003065, +0.000892], Holm p=0.650. Both-side 70–80%: 954/1,307, mean p 74.91%; 80–90%: 805/961, mean p 84.59%. De-vigged close, Kalshi ask, fees, authenticated as-of injuries and paper ROI unavailable. New independent forward legs / 750x+ paper tickets / authenticated payouts / hits: 0 / 0 / 0 / 0. Other sports and markets not newly scored. No promotion. [Report](round_1473/REPORT.md).

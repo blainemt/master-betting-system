@@ -1,0 +1,13 @@
+# Round 460 — no new comparison scored
+
+The strongest counterargument is decisive: **this round scored no predictions and fitted no factor**, so it provides no evidence of a model edge and did not complete the requested scored-factor work. **Verdict: PARTIAL; confidence: high in this round’s zero counts and the checked hashes, unknown in predictive benefit.**
+
+After the [preregistration](PREREG.md), CURRENT 6’s grades and forecasts had SHA-256 `7c4b10e73cb90bf42eede3c4d8fd1c39f31eaff5bcd5be72e8a88a363c262563` and `8999cb27bc3a1c596ffa272e306641eb2df4dd531fd85ab93405faadbb427001`, respectively, matching [round 440](../round_440/snapshot_manifest.json). Its no-new-grades stop applies; no old outcomes were rescored. The next CURRENT 9 item remains waiting: a bounded filename search did not establish the required fill-ID union ledger and its pass evidence. This does not prove that no such artifact exists elsewhere.
+
+The December 3 [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) already exists and was not repeated. The November 29 holdout is marked BLOCKED in the queue and was not re-audited. The [frozen live-clock paper test](../live_clock_2026-11-29/PREREG.md) remains parked under the queue’s instruction against rescreening old sources until a new eligible capture exists. No new synchronized player-state, pregame-distribution and timed-ask capture was established here; the check was not exhaustive. This round scored **0 snapshots, 0 games and 0 timed live-ask comparisons**; Brier and log-loss differences are unavailable. No November 29 live-ticket settlements were opened to fit or choose a rule.
+
+The [round 450 CBB capture](../round_450/PREREG.md) remains sealed until its preregistered first look after at least 14 Pacific dates, approximately December 14 at the earliest. The later queue coaching calls for scoring after December 3 finals; preserve the original freeze instead of scoring early. No eligible distinct settled, priced new-factor cohort was established in this round; this is not proof none exists.
+
+Next, score genuinely new eligible settled data under the applicable freeze and look limits, run the clock test when synchronized eligible observations arrive, and leave the CBB capture sealed until its first permitted look. No model or policy was promoted. No bets, orders, RFQs, spending, Firecrawl use, production changes or live-database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

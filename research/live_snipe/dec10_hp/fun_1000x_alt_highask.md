@@ -1,0 +1,64 @@
+# fun_1000x_alt_highask (ALT_highest_ask) - built 2026-12-10T15:47:02-08:00
+CANDIDATE ONLY. Nothing quoted/placed. Target ~1000x, 59 legs, posted est (product of 1/ask) 1039.5x, joint chance at asks 0.096%, at model p 0.117%. Max legs/game 7. Overlap with earlier fun tickets: 15; with DEC10B: 0 (same-player different rung: 6).
+
+Player/market | side | line | game | start PT | ask | model p
+---|---|---|---|---|---|---
+Bam Adebayo assists | YES | 2+ | CLE @ MIA | 4:30 PM PT | 0.87 | 0.853
+Donovan Mitchell rebounds | YES | 2+ | CLE @ MIA | 4:30 PM PT | 0.91 | 0.906
+Jaylon Tyson rebounds | NO | 8+ | CLE @ MIA | 4:30 PM PT | 0.94 | 0.930
+Klay Thompson points | NO | 25+ | CLE @ MIA | 4:30 PM PT | 0.93 | 0.908
+Pelle Larsson rebounds | NO | 6+ | CLE @ MIA | 4:30 PM PT | 0.85 | 0.850
+Peyton Watson rebounds | YES | 2+ | CLE @ MIA | 4:30 PM PT | 0.91 | 0.891
+Sam Merrill 3-pointers | NO | 4+ | CLE @ MIA | 4:30 PM PT | 0.85 | 0.855
+Jeremiah Fears 3-pointers | NO | 3+ | NO @ BKN | 4:30 PM PT | 0.85 | 0.879
+Julius Randle rebounds | NO | 10+ | NO @ BKN | 4:30 PM PT | 0.86 | 0.862
+Noah Clowney 3-pointers | NO | 4+ | NO @ BKN | 4:30 PM PT | 0.93 | 0.921
+Cooper Flagg rebounds | YES | 4+ | POR @ DAL | 5:00 PM PT | 0.88 | 0.868
+Daniel Gafford points | YES | 5+ | POR @ DAL | 5:00 PM PT | 0.85 | 0.867
+Deni Avdija rebounds | NO | 12+ | POR @ DAL | 5:00 PM PT | 0.90 | 0.870
+Kyrie Irving points | NO | 30+ | POR @ DAL | 5:00 PM PT | 0.85 | 0.897
+Sidy Cissoko assists | NO | 4+ | POR @ DAL | 5:00 PM PT | 0.87 | 0.848
+Toumani Camara 3-pointers | NO | 5+ | POR @ DAL | 5:00 PM PT | 0.87 | 0.880
+Zaccharie Risacher rebounds | YES | 2+ | POR @ DAL | 5:00 PM PT | 0.88 | 0.908
+Brayden Burries rebounds | YES | 2+ | TOR @ MIL | 5:00 PM PT | 0.90 | 0.926
+Collin Murray-Boyles rebounds | YES | 2+ | TOR @ MIL | 5:00 PM PT | 0.92 | 0.939
+Immanuel Quickley 3-pointers | YES | 1+ | TOR @ MIL | 5:00 PM PT | 0.91 | 0.884
+Jakob Poeltl rebounds | YES | 4+ | TOR @ MIL | 5:00 PM PT | 0.93 | 0.967
+Kyle Kuzma rebounds | YES | 2+ | TOR @ MIL | 5:00 PM PT | 0.90 | 0.891
+Ryan Rollins 3-pointers | YES | 1+ | TOR @ MIL | 5:00 PM PT | 0.86 | 0.843
+Tyler Herro assists | NO | 8+ | TOR @ MIL | 5:00 PM PT | 0.87 | 0.887
+Collin Gillespie 3-pointers | NO | 5+ | OKC @ PHX | 6:00 PM PT | 0.87 | 0.891
+Dejounte Murray 3-pointers | NO | 3+ | OKC @ PHX | 6:00 PM PT | 0.88 | 0.907
+Devin Booker rebounds | NO | 6+ | OKC @ PHX | 6:00 PM PT | 0.87 | 0.860
+Dillon Brooks rebounds | YES | 2+ | OKC @ PHX | 6:00 PM PT | 0.86 | 0.877
+Jared McCain rebounds | NO | 6+ | OKC @ PHX | 6:00 PM PT | 0.88 | 0.862
+Khaman Maluach points | NO | 15+ | OKC @ PHX | 6:00 PM PT | 0.88 | 0.884
+Miles Bridges 3-pointers | NO | 4+ | OKC @ PHX | 6:00 PM PT | 0.86 | 0.907
+Brandin Podziemski 3-pointers | YES | 1+ | DEN @ GS | 7:00 PM PT | 0.89 | 0.910
+Cameron Johnson points | NO | 20+ | DEN @ GS | 7:00 PM PT | 0.88 | 0.873
+Draymond Green assists | NO | 10+ | DEN @ GS | 7:00 PM PT | 0.89 | 0.936
+Gui Santos rebounds | YES | 2+ | DEN @ GS | 7:00 PM PT | 0.88 | 0.888
+Jamal Murray 3-pointers | YES | 1+ | DEN @ GS | 7:00 PM PT | 0.92 | 0.896
+Stephen Curry 3-pointers | YES | 2+ | DEN @ GS | 7:00 PM PT | 0.89 | 0.877
+Yaxel Lendeborg 3-pointers | NO | 4+ | DEN @ GS | 7:00 PM PT | 0.89 | 0.884
+Ayo Dosunmu 3-pointers | NO | 5+ | MIN @ SAC | 7:00 PM PT | 0.93 | 0.903
+Bones Hyland assists | NO | 8+ | MIN @ SAC | 7:00 PM PT | 0.90 | 0.921
+Jaden McDaniels 3-pointers | NO | 4+ | MIN @ SAC | 7:00 PM PT | 0.91 | 0.904
+Jonathan Kuminga points | NO | 25+ | MIN @ SAC | 7:00 PM PT | 0.91 | 0.890
+Keegan Murray 3-pointers | NO | 4+ | MIN @ SAC | 7:00 PM PT | 0.92 | 0.919
+Maxime Raynaud points | NO | 15+ | MIN @ SAC | 7:00 PM PT | 0.93 | 0.964
+Trey Lyles points | NO | 15+ | MIN @ SAC | 7:00 PM PT | 0.89 | 0.865
+Ace Bailey rebounds | YES | 2+ | UTAH @ LAL | 7:00 PM PT | 0.94 | 0.959
+Austin Reaves rebounds | NO | 8+ | UTAH @ LAL | 7:00 PM PT | 0.91 | 0.901
+Darryn Peterson 3-pointers | NO | 4+ | UTAH @ LAL | 7:00 PM PT | 0.88 | 0.874
+Jake LaRavia 3-pointers | NO | 3+ | UTAH @ LAL | 7:00 PM PT | 0.89 | 0.910
+Keyonte George rebounds | YES | 2+ | UTAH @ LAL | 7:00 PM PT | 0.86 | 0.855
+Matisse Thybulle 3-pointers | NO | 4+ | UTAH @ LAL | 7:00 PM PT | 0.91 | 0.934
+Quentin Grimes points | NO | 25+ | UTAH @ LAL | 7:00 PM PT | 0.91 | 0.957
+Alperen Sengun rebounds | YES | 6+ | HOU @ LAC | 7:30 PM PT | 0.88 | 0.851
+Brandon Ingram assists | YES | 2+ | HOU @ LAC | 7:30 PM PT | 0.88 | 0.888
+Darius Garland 3-pointers | YES | 1+ | HOU @ LAC | 7:30 PM PT | 0.87 | 0.867
+Fred VanVleet points | NO | 20+ | HOU @ LAC | 7:30 PM PT | 0.88 | 0.871
+Kevin Durant assists | YES | 2+ | HOU @ LAC | 7:30 PM PT | 0.85 | 0.835
+Marcus Smart 3-pointers | NO | 3+ | HOU @ LAC | 7:30 PM PT | 0.85 | 0.866
+Max Strus rebounds | NO | 8+ | HOU @ LAC | 7:30 PM PT | 0.94 | 0.934

@@ -1,0 +1,54 @@
+# exp261_idea321_results (2026-12-09T13:08:24-08:00) cells 8
+- spec: "exp259_SPEC_batch.md"
+- run_at: "2026-12-09T13:08:23-08:00"
+- mu_hist: 0.78
+- sd_hist: 16.486
+- n_hist_games: 6358
+- T_tracker|mapped: 1422
+- T_tracker|of: 1438
+- T_tracker|over|CV1_total_resid: {"label": "T_tracker over CV1 final-close", "n": 739, "n_games": 161, "date_min": "2026-12-04", "date_max": "2026-12-09", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "raw_c": -3.74, "raw_CI": [-8.99, 1.08], "adj_c": -1.49, "adj_CI": [-5.06, 2.33], "beta": 0.2275, "mean_z": -0.0989, "width_ratio": 0.734, "shift_c": 2.25, "corr_e_z": 0.627}
+- T_tracker|over|CV2_leg_luck: {"label": "T_tracker over CV2 y-pbook", "n": 739, "n_games": 161, "date_min": "2026-12-04", "date_max": "2026-12-09", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "raw_c": -3.74, "raw_CI": [-8.99, 1.08], "adj_c": -1.86, "adj_CI": [-2.1, -1.64], "beta": 1.0027, "mean_z": -0.0187, "width_ratio": 0.045, "shift_c": 1.87, "corr_e_z": 0.999}
+- T_tracker|under|CV1_total_resid: {"label": "T_tracker under CV1 final-close", "n": 683, "n_games": 159, "date_min": "2026-12-04", "date_max": "2026-12-09", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "raw_c": 1.65, "raw_CI": [-2.97, 5.85], "adj_c": -0.61, "adj_CI": [-3.62, 2.99], "beta": 0.1853, "mean_z": 0.1219, "width_ratio": 0.75, "shift_c": -2.26, "corr_e_z": 0.608}
+- T_tracker|under|CV2_leg_luck: {"label": "T_tracker under CV2 y-pbook", "n": 683, "n_games": 159, "date_min": "2026-12-04", "date_max": "2026-12-09", "n_days": 6, "flag": "TOO SHORT (n_days<14)", "raw_c": 1.65, "raw_CI": [-2.97, 5.85], "adj_c": -3.4, "adj_CI": [-3.63, -3.16], "beta": 0.9998, "mean_z": 0.0506, "width_ratio": 0.053, "shift_c": -5.06, "corr_e_z": 0.998}
+- T_tracker|close_check|n_games: 161
+- T_tracker|close_check|mean_final_minus_close: -1.33
+- T_tracker|close_check|se: 1.29
+- T_tracker|close_check|mu_hist: 0.78
+- T_tracker|close_check|within_2se: true
+- R2_recorder|mapped: 978
+- R2_recorder|of: 1049
+- R2_recorder|over|CV1_total_resid: {"label": "R2_recorder over CV1 final-close", "n": 475, "n_games": 94, "date_min": "2026-12-01", "date_max": "2026-12-02", "n_days": 2, "flag": "TOO SHORT (n_days<14)", "raw_c": -1.56, "raw_CI": [-7.26, 3.62], "adj_c": 0.56, "adj_CI": [-2.94, 4.34], "beta": 0.2297, "mean_z": -0.0923, "width_ratio": 0.669, "shift_c": 2.12, "corr_e_z": 0.593}
+- R2_recorder|over|CV2_leg_luck: {"label": "R2_recorder over CV2 y-pbook", "n": 475, "n_games": 94, "date_min": "2026-12-01", "date_max": "2026-12-02", "n_days": 2, "flag": "TOO SHORT (n_days<14)", "raw_c": -1.56, "raw_CI": [-7.26, 3.62], "adj_c": -1.63, "adj_CI": [-1.88, -1.38], "beta": 0.9976, "mean_z": 0.0007, "width_ratio": 0.046, "shift_c": -0.07, "corr_e_z": 0.999}
+- R2_recorder|under|CV1_total_resid: {"label": "R2_recorder under CV1 final-close", "n": 503, "n_games": 94, "date_min": "2026-12-01", "date_max": "2026-12-02", "n_days": 2, "flag": "TOO SHORT (n_days<14)", "raw_c": 0.56, "raw_CI": [-4.77, 5.06], "adj_c": -2.24, "adj_CI": [-5.86, 1.29], "beta": 0.2153, "mean_z": 0.1301, "width_ratio": 0.727, "shift_c": -2.8, "corr_e_z": 0.601}
+- R2_recorder|under|CV2_leg_luck: {"label": "R2_recorder under CV2 y-pbook", "n": 503, "n_games": 94, "date_min": "2026-12-01", "date_max": "2026-12-02", "n_days": 2, "flag": "TOO SHORT (n_days<14)", "raw_c": 0.56, "raw_CI": [-4.77, 5.06], "adj_c": -2.96, "adj_CI": [-3.17, -2.74], "beta": 0.9979, "mean_z": 0.0353, "width_ratio": 0.043, "shift_c": -3.52, "corr_e_z": 0.999}
+- R2_recorder|close_check|n_games: 94
+- R2_recorder|close_check|mean_final_minus_close: -0.66
+- R2_recorder|close_check|se: 1.59
+- R2_recorder|close_check|mu_hist: 0.78
+- R2_recorder|close_check|within_2se: true
+- hist_by_season|2024: {"n": 2013, "mean_res": 1.39, "sd_res": 16.54}
+- hist_by_season|2025: {"n": 2155, "mean_res": 0.39, "sd_res": 15.95}
+- hist_by_season|2026: {"n": 2190, "mean_res": 0.6, "sd_res": 16.94}
+- hist_calibration_over_close_plus_k|-15|empirical: 0.8341
+- hist_calibration_over_close_plus_k|-15|normal: 0.8308
+- hist_calibration_over_close_plus_k|-15|diff_pp: 0.33
+- hist_calibration_over_close_plus_k|-10|empirical: 0.7428
+- hist_calibration_over_close_plus_k|-10|normal: 0.7434
+- hist_calibration_over_close_plus_k|-10|diff_pp: -0.06
+- hist_calibration_over_close_plus_k|-5|empirical: 0.634
+- hist_calibration_over_close_plus_k|-5|normal: 0.637
+- hist_calibration_over_close_plus_k|-5|diff_pp: -0.3
+- hist_calibration_over_close_plus_k|0|empirical: 0.5063
+- hist_calibration_over_close_plus_k|0|normal: 0.5189
+- hist_calibration_over_close_plus_k|0|diff_pp: -1.26
+- hist_calibration_over_close_plus_k|5|empirical: 0.3839
+- hist_calibration_over_close_plus_k|5|normal: 0.399
+- hist_calibration_over_close_plus_k|5|diff_pp: -1.5
+- hist_calibration_over_close_plus_k|10|empirical: 0.2737
+- hist_calibration_over_close_plus_k|10|normal: 0.288
+- hist_calibration_over_close_plus_k|10|diff_pp: -1.43
+- hist_calibration_over_close_plus_k|15|empirical: 0.1892
+- hist_calibration_over_close_plus_k|15|normal: 0.1942
+- hist_calibration_over_close_plus_k|15|diff_pp: -0.5
+- current_season_resid: {"n": 1664, "mean": -0.15, "se": 0.41, "date_min": "2026-11-01", "date_max": "2026-12-09"}
+- m_cells: 8

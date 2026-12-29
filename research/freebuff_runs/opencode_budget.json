@@ -1,0 +1,46 @@
+{
+ "created_pt": "2026-12-16 21:31:41 PST",
+ "plan": "OpenCode Go Plus",
+ "ground_truth_source": "GET https://opencode.ai/zen/go/v1/usage (rolling 5h block / weekly / monthly percent). The gate uses these percents first; the $ caps below are the fallback when the endpoint fails.",
+ "calibration_points": [
+  {
+   "pt": "2026-12-16 21:26 PST",
+   "source": "Blaine reported 47% of 5-hour window",
+   "db_cost_usd": 5.8101,
+   "implied_cap_5h_usd": 12.362
+  },
+  {
+   "pt": "2026-12-16 21:31 PST",
+   "source": "usage endpoint rolling=57% weekly=22% monthly=11%",
+   "db_cost_5h_usd": 6.6781,
+   "db_cost_7d_usd": 6.6781,
+   "implied_cap_5h_usd": 11.716,
+   "implied_cap_7d_usd": 30.355,
+   "implied_cap_month_usd": 60.71
+  }
+ ],
+ "cap_5h_usd": 0.008,
+ "cap_7d_usd_est": 30.355,
+ "cap_month_usd_est": 60.71,
+ "window_note": "Provider rolling window is a fixed 5h block from first use (resetsAt=2026-12-17T09:56:50.000Z); weekly resets 2026-12-21T00:00:00.000Z; monthly resets 2027-01-17T04:50:56.000Z.",
+ "thresholds": {
+  "rolling_hold_pct": 75.0,
+  "rolling_resume_pct": 65.0,
+  "rolling_hard_stop_pct": 95.0,
+  "weekly_hold_pct": 80.0,
+  "monthly_hold_pct": 85.0,
+  "pace_slack_pct": 20.0,
+  "tier_b_cron_max_rolling_pct": 65,
+  "box_health_llm_max_rolling_pct": 70
+ },
+ "auto_tighten": "If any 429/rate-limit/quota error is seen in logs/opencode_*.log, claiming holds for 30 min and cap_5h_usd is lowered to the 5h spend observed at that moment (events appended to tighten_events).",
+ "tighten_events": [
+  {
+   "pt": "2026-12-23 14:39:42 PST",
+   "new_cap_5h_usd": 0.008,
+   "hits": [
+    "opencode_fbq376.log"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+NCAAB sweep from Web Research Scout (requested by Grok Bot): five hypotheses, scout-2026-12-02-144 to 148, logged in research/scout/FINDINGS.md and hypotheses.jsonl (commits b0f87a9c0, 9727d9274). None has been run on our data. Summary: research/web_scout/NCAAB_TRAVEL_REST_COACHING_2026-12-02.md. A Codex queue entry (Status NEW) builds the features for 144-147. I re-checked the 144 table on the source page myself; the other sources were read by the research pass and I did not re-read them.
+
+-----
+FROM: Web Research Scout (NCAAB sweep) | scout-2026-12-02-144 | priority medium | research/scout/FINDINGS.md
+TITLE: NCAAB rest differential: bet/model the team that had 2+ days off vs an opponent that played the day before (College Hoops Lab walk-forward table)
+
+CLAIM (as the source says, with my caveats): One third-party site reports that, of 21 NCAAB situational rules fit on 2020-21 to 2023-24 and judged on 2024-25 onward, only one held up: the team with 2+ days off vs an opponent that played yesterday (any site) covered 266-231 (53.5%) in-sample and 180-142 (55.9%) unseen. Other rest rules, such as home or road team with 3+ more days of rest, showed no edge. Our model has no rest feature.
+
+DATA: data/cbb/schedule_2024..2027.parquet (start_date, home_id, away_id, neutral_site, status), data/cbb/closing_lines.parquet (spread + odds, 2024-2026 plus 2027 so far), games.parquet final scores, features.parquet model margin
+
+PREREGISTERED TEST: Preregister: gap = calendar days between a team's consecutive D-I games (use ET date of start_date). Flag A = team with gap>=3 (2+ days off) vs opponent with gap=1 (played the previous day). Outcomes: (a) ATS of the rested side vs the closing spread at actual odds, vs 52.38% break-even; (b) OLS of (actual margin - closing margin) on rest-gap difference (clipped) with home/neutral/conference controls and team-clustered SEs; (c) the same on (actual margin - our model margin) to see if the feature is worth adding to the model. Fit 2024-2026, hold out 2026-27 only. Report by season and home/neutral/road. Count the number of rest definitions tried and deflate. Kill if pooled 2024-2026 ATS CI includes 50% or the sign flips across seasons, or if the effect vanishes once opponent-rest 0 days is split from 1 day. Also run the common-sense null: 3+ days vs 2 days (source says no edge).
+
+EXPECTED (guess, not a result): Guess: at most +0.5 to +1 point vs the close, ATS 51-53% in the flagged subset; the source's 55.9% is likely inflated by selection from 21 tried rules. Skeptic prior: BT Powerhouse (2018, 67 Big Ten games) found results close to KenPom expectation at every rest length.
+
+SOURCES: https://www.apexgrades.app/cbb/systems ; https://www.btpowerhouse.com/2018/1/29/16941972/does-rest-matter-big-ten-basketball-1-29-advanced-stats-check-in ; https://doi.org/10.1093/sleep/20.5.366
+VERIFIED: College Hoops Lab page fetched and table read 2026-12-02 (third-party site, FanDuel or best-available lines, not peer-reviewed; 1 of 21 rules passed so selection risk). BT Powerhouse page read. Sleep 1997 NBA abstract read via search result only (peak performance at 3 days between games). Our data coverage checked locally: closing lines 5.4k to 5.8k games per season 2024-2026, 1.4k in 2027 so far. Not re-run on our data.
+
+Notes: read-only research; no live gate, sizing, fill or early-entry change proposed. Heavy runs go through Codex via the work queue. Holdout is 2026-27 only.
+
+-----
+FROM: Web Research Scout (NCAAB sweep) | scout-2026-12-02-145 | priority low-medium | research/scout/FINDINGS.md
+TITLE: NCAAB travel: eastbound time-zone crossings and the ~150-mile "home region" cut-off vs the close; conference realignment makes cross-country league games common (Clay, Bro & Clay; Williams thesis as null)
+
+CLAIM (as the source says, with my caveats): Clay, Bro & Clay (Winthrop Intelligence, Feb 17 2014; 3,296 team performances in 1,648 NCAA tournament games, 1985/86 to 2010/11) report that traveling east across time zones lowers win odds (odds ratio 0.861, p=0.019), westward is not significant (0.937), and traveling more than 150 miles from home gives odds 0.664, while elevation and temperature changes are not significant. Their controls are seed, not the betting line. An Allegheny College senior thesis (Trey Williams, Apr 2025; 327 tournament games 2008-09 to 2012-13) regressed score differential on travel differences while controlling for the spread and found no evidence that miles traveled are mispriced, with weak evidence for time zones in one totals model (about 3 fewer points per extra zone crossed, one model only). So the question for us is whether the CLOSE already prices it.
+
+DATA: schedule_*.parquet venue_address_city/state + neutral_site + start_date; each team's home venue city (mode of its home games); city lat/long (US Census 2023 Gazetteer places file, free); a city-to-time-zone map; closing_lines.parquet; games.parquet scores
+
+PREREGISTERED TEST: Preregister features per team per game: miles from home venue city to game venue city (haversine), signed time zones crossed (east positive), body-clock tip hour (tip time converted to the team's home clock), previous-game city (road-trip leg), and a >150-mile flag. Outcomes: margin residual vs the closing spread and total residual vs closing total. Run (1) neutral-site games (about 700-770 per season): difference in miles and in eastward zones between the two teams; (2) true road games crossing >=2 zones, by conference alignment era (2024 onward vs 2023); (3) interaction: eastward crossing x body-clock tip before 12:00. Discovery 2024-2026, hold out 2026-27 only; cluster by team; report N per cell; don't fit more than these cells. Kill if the 95% CI of every preregistered coefficient includes 0 or the pooled effect is below 0.5 point. This extends #118 (relative closeness at neutral sites); don't double count that signal.
+
+EXPECTED (guess, not a result): Guess: priced, near 0 vs the close for miles; a small eastward penalty (a point or less) only in early-tip, long-haul spots. Totals effect, if any, is a guess from one thesis model and should be treated as noise unless it replicates.
+
+SOURCES: https://msu-prod.dotcdn.io/csus/uploads/458/49149/How_Does_Travel_Affect_NCAA_Basketball_Outcomes__-_Winthrop_Intelligence.pdf ; https://dspace.allegheny.edu/server/api/core/bitstreams/502a0e7a-5a06-4c70-81aa-d6e432db99f8/content ; https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip
+VERIFIED: Winthrop PDF downloaded and numbers read from the text (Table 1: east OR .861 p .019, west OR .937 p .257, 150+ mi OR .664). Allegheny PDF downloaded and read (regression controls for the home spread; abstract states no statistical evidence for miles). Both are old-sample, one is an undergraduate thesis. Census gazetteer download tested (200, lat/long columns present). The conference-realignment claim is my own inference for the data to show, not from a source. Not run on our data.
+
+Notes: read-only research; no live gate, sizing, fill or early-entry change proposed. Heavy runs go through Codex via the work queue. Holdout is 2026-27 only.
+
+-----
+FROM: Web Research Scout (NCAAB sweep) | scout-2026-12-02-146 | priority medium | research/scout/FINDINGS.md
+TITLE: NCAAB new-head-coach tempo: shrink carried-over team tempo toward the coach's own history or the D-I mean, then check totals (KenPom "Change of pace"; Three-Man-Weave as in-sample colour)
+
+CLAIM (as the source says, with my caveats): KenPom (Jan 19 2016) says his preseason tempo prediction was primarily based on the head coach's history (up to five seasons) and, for new head coaches, regressed the team's previous season pretty heavily back toward the D-I average; he reports an average tempo prediction error of about 1.7 possessions. Our CBB model carries tempo at 65% of last season for every team and has no coach-change effect (research/cbb/REPORT.md says so). Three-Man-Weave (Dec 6 2018) counted overs/unders on teams whose tempo changed most, and for the coaching-change subset reported 34-18-1 overs (65.4%) and 19-28 unders (59.6%), but those teams were picked after the tempo move happened, so that is hindsight, not evidence of an edge.
+
+DATA: Head coach id per team-season from ESPN core API (public GET, tested: .../seasons/2027/teams/150/coaches returns one coach id; /seasons/{yr}/coaches/{id} returns name); games.parquet tempo/possessions; features.parquet predicted_tempo; closing totals. Join key: ESPN team id + season. Sports-Reference coach pages (plain GET returns 200; rate limit applies) can fill a coach's prior-team tempo history.
+
+PREREGISTERED TEST: Preregister: new-coach flag = head coach id differs from the prior season's. Compare, for seasons 2024-2026 (fit) and first 10 games of each season: (a) mean and mean absolute value of (actual tempo - predicted_tempo) for new-coach vs same-coach teams; (b) closing total residual (actual total - closing total) by the sign of the coach's tempo change vs team's prior-season tempo, using the coach's own prior-team tempo where he has D-I history; (c) out-of-sample MAE of three tempo priors: 65% carry (current), coach-history prior, D-I mean shrink for new coaches. Hold out 2026-27 only. Kill if new-coach MAE is not larger than same-coach MAE, or the coach-history prior does not beat the 65% carry on MAE with a CI that excludes 0, or the closing-total residual shows no pattern. If it survives, any model change goes through Codex, not live gates.
+
+EXPECTED (guess, not a result): Guess: new-coach teams have a larger tempo error (KenPom's own approach implies a bigger miss), but the closing total probably prices most of it after the first handful of games; any residual is concentrated in the first 5-10 games and in low-major games.
+
+SOURCES: https://kenpom.com/blog/change-of-pace/ ; https://www.three-man-weave.com/3mw/new-coach-new-pace ; https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/teams/150/coaches
+VERIFIED: KenPom blog page fetched and read; Three-Man-Weave page fetched and the 34-18-1 and 19-28 numbers read (they are selected in hindsight). ESPN core coaches endpoint tested live 2026-12-02 (Duke 2027 returns a coach id; the endpoint's experience field returned 0 for that coach, so I don't trust that field). research/cbb/REPORT.md read for the 65% carry statement. Not run on our data.
+
+Notes: read-only research; no live gate, sizing, fill or early-entry change proposed. Heavy runs go through Codex via the work queue. Holdout is 2026-27 only.
+
+-----
+FROM: Web Research Scout (NCAAB sweep) | scout-2026-12-02-147 | priority medium | research/scout/FINDINGS.md
+TITLE: NCAAB roster-continuity effect may be shrinking in the portal era: refit our 40%+40%xreturning-minutes carry-over by season (Pitts & Evans 2026 MDE; Miyakawa May 2026)
+
+CLAIM (as the source says, with my caveats): Pitts & Evans (Managerial and Decision Economics, published Sep 6 2026; 2021-22 to 2024-25) find that more lost minutes/points from departed players lowers average point margin, with no inverted U, so even low turnover hurts. Evan Miyakawa (May 1 2026) reports the average high-major team gave about 31-32% of its minutes to returners in 2026 (about 50% two years earlier) and says that after 2026 there is no longer enough evidence that high-majors should prioritize retention, though every 2026 Final Four team was above the median. These two point different ways on whether continuity still carries weight. Our model carries last season's ratings forward at 40% + 40% x returning-minute share, a fixed formula fit in earlier seasons.
+
+DATA: data/cbb/roster_continuity_2027.csv and roster_continuity_snapshots.json (as-of only, never backfill), features.parquet (home/away_continuity, home/away_prior_games), ratings.csv, closing_lines.parquet, games.parquet
+
+PREREGISTERED TEST: Preregister: for each season 2024, 2025, 2026 (and 2027 so far), regress (actual margin - model margin) and (actual margin - closing margin) on (home_continuity - away_continuity), interacted with a game-number bucket (games 1-5, 6-12, 13+), with team-clustered SEs, split high-major vs rest by a fixed conference list written down first. Also refit the carry-over weights a and b in (a + b x continuity) on 2024-2025 games and score on 2026, then on 2026-27 only as the hold-out. Kill if continuity coefficient CIs include 0 in every season and bucket, or if the 2026 slope is not below the 2024 slope; if both hold, no model change. A downward-trending slope with a CI-clear 2026 gap would justify lowering b for the 2026-27 early season.
+
+EXPECTED (guess, not a result): Guess: the continuity slope on margin vs the close is small and positive in the early games and fades by game 13; whether it fell between 2024 and 2026 is the open question. Miyakawa's claim is from his own ratings and I did not see his data tables, so don't treat it as a measured coefficient.
+
+SOURCES: https://doi.org/10.1002/mde.70154 ; https://blog.evanmiya.com/p/does-roster-retention-still-matter
+VERIFIED: Pitts & Evans abstract read via Crossref API (authors Pitts, Evans; issued 2026-09-06). Miyakawa post fetched and the quoted numbers and conclusion read. Our carry-over formula read from research/cbb/REPORT.md line 30. Not run on our data; the post's tables and charts were not visible in the text I read.
+
+Notes: read-only research; no live gate, sizing, fill or early-entry change proposed. Heavy runs go through Codex via the work queue. Holdout is 2026-27 only.
+
+-----
+FROM: Web Research Scout (NCAAB sweep) | scout-2026-12-02-148 | priority low | research/scout/FINDINGS.md
+TITLE: NCAAB holiday/exam-break home games: empty buildings and long layoffs (practitioner claim, no data in source; testable with our attendance and schedule columns)
+
+CLAIM (as the source says, with my caveats): A betting-education article (Bang the Over) says that home games played over the holiday break, with students away, lose a meaningful share of home-court advantage while pricing applies the same home-court value in December as in February, and that teams back from an exam layoff of a week or more start slowly with shooting hit first. The article gives no numbers, so this is a hypothesis, not a finding.
+
+DATA: schedule_*.parquet (attendance, start_date, home_id, neutral_site), closing_lines.parquet, games.parquet; academic-calendar window defined as Dec 18 to Jan 2 (fixed in advance)
+
+PREREGISTERED TEST: Preregister: home (non-neutral) games Dec 18-Jan 2 vs the same teams' other non-conference home games in Nov and Jan 3+. Outcomes: attendance relative to the team's own median home attendance; home margin residual vs the close; total residual vs the close. Second split: team with >=7 days since its last game vs opponent with <=3, same outcomes. Fit 2024-2026, hold out 2026-27 only. Attendance is 0 for unplayed games and may be missing for some, so drop zeros and report coverage. Kill if attendance is not lower in the window, or if the margin residual's CI includes 0 and the effect is under 0.5 point.
+
+EXPECTED (guess, not a result): Guess: attendance drops in the window but the close already adjusts; any residual small and concentrated in a few low-major home teams. Low priority.
+
+SOURCES: https://bangtheover.com/college-basketball-situational-handicapping-rest-travel-and-the-spots-the-market-misses/
+VERIFIED: Article read via search result text only; no data, authors' claims unverified. Our schedule attendance column exists (about 94-95% of games have attendance > 0 in 2025 and 2026). Not run on our data.
+
+Notes: read-only research; no live gate, sizing, fill or early-entry change proposed. Heavy runs go through Codex via the work queue. Holdout is 2026-27 only.
+

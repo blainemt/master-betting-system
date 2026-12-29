@@ -1,0 +1,3417 @@
+{
+  "study": "FBQ-289",
+  "generated_utc": "2026-12-23T12:11:17Z",
+  "seed": 2892026,
+  "B_bootstrap": 1000,
+  "B_permutation": 1000,
+  "B_cocrash_permutation": 5000,
+  "inputs": [
+    "research/freebuff_runs/fs_parlay_legs.parquet",
+    "research/freebuff_runs/fs_parlay_scored_nhl.parquet",
+    "research/freebuff_runs/fs_parlay_scored_ncaab.parquet",
+    "research/freebuff_runs/fs_parlay_scored_nfl.parquet"
+  ],
+  "definitions": {
+    "p_hat": "NCAAB f_p_model (== scored p_prior); NBA/NFL/NHL prior_over_prob formula from fs_parlay_models (matches scored p_prior exactly).",
+    "residual_z": "(hit - p_hat) / sqrt(p_hat*(1-p_hat)), centered within sport for covariance estimation.",
+    "rho_within": "ordered cross-game same-date sum(z_i z_j) / sum over cross-game pairs of z_i^2",
+    "rho_cross": "sum_d S_A S_B / sqrt(sum_d n_B Q_A * sum_d n_A Q_B) on shared dates",
+    "vif_within": "1 + cross-game same-date pair covariance sum / total leg z variance",
+    "vif_cross": "1 + 2*cross-sport same-date covariance sum / baseline leg variance on shared dates",
+    "vif_all": "sum_d (daily sum z)^2 / sum_d sum_legs Var(z_leg) on all dates for pooled sports",
+    "fee_taker": "ceil(0.07*p*(1-p)*100)/100 applied to ask price",
+    "fee_maker_stress": "ceil(0.0175*p*(1-p)*100)/100 applied to ask price",
+    "kelly": "fractional Kelly lambda=0.25, per-leg cap=0.05, slate cap=0.50; VIF haircut scaler=min(1,1/VIF_train)",
+    "nov2829": "all rows with date month-day 11-28 or 11-29 removed"
+  },
+  "coverage": {
+    "NBA": {
+      "rows": 770828,
+      "dates": 472,
+      "games": 1284,
+      "seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "highprob_rows": 349113,
+      "hit_rate": 0.74791393,
+      "mean_p_hat": 0.74012636,
+      "parquet_input": "fs_parlay_legs.parquet+fs_parlay_part_nba_2023-24_scored.parquet"
+    },
+    "NHL": {
+      "rows": 20102,
+      "dates": 288,
+      "games": 290,
+      "seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "highprob_rows": 769,
+      "hit_rate": 0.5,
+      "mean_p_hat": 0.5,
+      "parquet_input": "fs_parlay_legs.parquet+fs_parlay_scored_nhl.parquet"
+    },
+    "NCAAB": {
+      "rows": 67332,
+      "dates": 294,
+      "games": 11334,
+      "seasons": [
+        "2024-25",
+        "2025-26"
+      ],
+      "highprob_rows": 4303,
+      "hit_rate": 0.5,
+      "mean_p_hat": 0.5,
+      "parquet_input": "fs_parlay_legs.parquet+fs_parlay_scored_ncaab.parquet"
+    },
+    "NFL": {
+      "rows": 81562,
+      "dates": 143,
+      "games": 558,
+      "seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "highprob_rows": 5514,
+      "hit_rate": 0.5,
+      "mean_p_hat": 0.5,
+      "parquet_input": "fs_parlay_legs.parquet+fs_parlay_scored_nfl.parquet"
+    }
+  },
+  "split_checks": [
+    {
+      "fold": "F1",
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_season": "2024-25",
+      "active_sports": [
+        "NBA",
+        "NFL",
+        "NHL"
+      ],
+      "n_train_legs": 280924,
+      "n_test_legs": 334552,
+      "n_train_dates": 190,
+      "n_test_dates": 198,
+      "gid_overlap": 0,
+      "train_max_date": "2024-04-18",
+      "test_min_date": "2024-09-05",
+      "chronological_ok": true,
+      "nov2829_rows_removed_total": 0
+    },
+    {
+      "fold": "F2",
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_season": "2025-26",
+      "active_sports": [
+        "NBA",
+        "NCAAB",
+        "NFL",
+        "NHL"
+      ],
+      "n_train_legs": 615476,
+      "n_test_legs": 324348,
+      "n_train_dates": 388,
+      "n_test_dates": 196,
+      "gid_overlap": 0,
+      "train_max_date": "2025-04-17",
+      "test_min_date": "2025-09-04",
+      "chronological_ok": true,
+      "nov2829_rows_removed_total": 0
+    }
+  ],
+  "correlation_cells": [
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -3.83e-06,
+      "rho_ci95_date": [
+        -0.00035415,
+        0.00126619
+      ],
+      "rho_ci95_game": [
+        0.00041193,
+        0.01100178
+      ],
+      "vif": 0.99702749,
+      "vif_ci95_date": [
+        0.68332019,
+        1.74076027
+      ],
+      "vif_ci95_game": [
+        1.43572105,
+        13.75875279
+      ],
+      "p_perm": 0.28571429,
+      "perm_vif_mean": 0.96526702,
+      "perm_vif_sd": 0.39134699,
+      "n_games": 396,
+      "n_dates": 143,
+      "n_legs": 111744,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.03554617,
+      "rho_ci95_date": [
+        0.02182604,
+        0.23341854
+      ],
+      "rho_ci95_game": [
+        0.0129911,
+        0.1493229
+      ],
+      "vif": 3.9010243,
+      "vif_ci95_date": [
+        1.40009329,
+        6.33445438
+      ],
+      "vif_ci95_game": [
+        2.14808899,
+        18.78797878
+      ],
+      "p_perm": 0.01298701,
+      "perm_vif_mean": 0.80127893,
+      "perm_vif_sd": 0.92390059,
+      "n_games": 172,
+      "n_dates": 45,
+      "n_legs": 1881,
+      "q_bh": 0.09235209,
+      "q_holm": 0.72727273
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.26053352,
+      "rho_ci95_date": [
+        -0.02376578,
+        0.97194056
+      ],
+      "rho_ci95_game": [
+        0.08614404,
+        0.37624736
+      ],
+      "vif": 1.0451687,
+      "vif_ci95_date": [
+        0.99137655,
+        1.16421251
+      ],
+      "vif_ci95_game": [
+        1.62117667,
+        4.65418813
+      ],
+      "p_perm": 0.08591409,
+      "perm_vif_mean": 0.99986594,
+      "perm_vif_sd": 0.04604615,
+      "n_games": 97,
+      "n_dates": 95,
+      "n_legs": 622,
+      "q_bh": 0.49986377,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00488834,
+      "rho_ci95_date": [
+        -0.02176313,
+        0.00888814
+      ],
+      "rho_ci95_game": [
+        -0.02247127,
+        0.01559424
+      ],
+      "vif_cross": 0.56223931,
+      "vif_cross_ci95_date": [
+        -0.31331251,
+        1.15754328
+      ],
+      "vif_cross_ci95_game": [
+        -0.65831641,
+        1.19214663
+      ],
+      "vif_pair_total": 1.3402159,
+      "p_perm": 0.83716284,
+      "perm_vif_mean": 0.84737776,
+      "perm_vif_sd": 0.28549731,
+      "n_shared_dates": 22,
+      "n_legs_a": 16088,
+      "n_legs_b": 730,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00250864,
+      "rho_ci95_date": [
+        -0.00653021,
+        0.00290894
+      ],
+      "rho_ci95_game": [
+        -0.01088822,
+        0.00783229
+      ],
+      "vif_cross": 0.99767802,
+      "vif_cross_ci95_date": [
+        0.9937385,
+        1.00166391
+      ],
+      "vif_cross_ci95_game": [
+        0.98996091,
+        1.00294034
+      ],
+      "vif_pair_total": 0.96964991,
+      "p_perm": 0.83816184,
+      "perm_vif_mean": 1.00014042,
+      "perm_vif_sd": 0.00258736,
+      "n_shared_dates": 75,
+      "n_legs_a": 55283,
+      "n_legs_b": 531,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.06173459,
+      "rho_ci95_date": [
+        -0.05760187,
+        0.33459336
+      ],
+      "rho_ci95_game": [
+        -0.12676208,
+        0.57871276
+      ],
+      "vif_cross": 1.00187374,
+      "vif_cross_ci95_date": [
+        0.99713667,
+        1.00514849
+      ],
+      "vif_cross_ci95_game": [
+        0.99608869,
+        1.00717509
+      ],
+      "vif_pair_total": 0.81203958,
+      "p_perm": 0.34865135,
+      "perm_vif_mean": 1.0009767,
+      "perm_vif_sd": 0.00245678,
+      "n_shared_dates": 18,
+      "n_legs_a": 369,
+      "n_legs_b": 119,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": -4.079e-05,
+      "rho_ci95_date": [
+        -0.00018619,
+        0.00057148
+      ],
+      "rho_ci95_game": [
+        0.00015393,
+        0.00461493
+      ],
+      "vif": 0.93238125,
+      "vif_ci95_date": [
+        0.64259663,
+        1.66268389
+      ],
+      "vif_ci95_game": [
+        1.32373952,
+        12.22356034
+      ],
+      "p_perm": 0.39160839,
+      "perm_vif_mean": 0.96151597,
+      "perm_vif_sd": 0.33626493,
+      "n_games": 421,
+      "n_dates": 152,
+      "n_legs": 247704,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 173,
+      "n_dates": 46,
+      "n_legs": 25258,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        -0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 104,
+      "n_dates": 102,
+      "n_legs": 7962,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.17634795,
+      "p_perm": 0.52947053,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 24,
+      "n_legs_a": 35441,
+      "n_legs_b": 11378,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 1.10998864,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 84,
+      "n_legs_a": 132579,
+      "n_legs_b": 6720,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 19,
+      "n_legs_a": 6020,
+      "n_legs_b": 1548,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.00431245,
+      "rho_ci95_date": [
+        -0.00024797,
+        0.00896606
+      ],
+      "rho_ci95_game": [
+        0.00115765,
+        0.02114784
+      ],
+      "vif": 4.8226566,
+      "vif_ci95_date": [
+        0.78161762,
+        8.1364066
+      ],
+      "vif_ci95_game": [
+        2.18126257,
+        23.26833612
+      ],
+      "p_perm": 0.000999,
+      "perm_vif_mean": 0.97792304,
+      "perm_vif_sd": 0.35240606,
+      "n_games": 435,
+      "n_dates": 161,
+      "n_legs": 121801,
+      "q_bh": 0.01278721,
+      "q_holm": 0.06393606
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.09000816,
+      "rho_ci95_date": [
+        0.03219585,
+        0.31720272
+      ],
+      "rho_ci95_game": [
+        0.02548349,
+        0.21593519
+      ],
+      "vif": 8.64518517,
+      "vif_ci95_date": [
+        1.58629525,
+        12.01966807
+      ],
+      "vif_ci95_game": [
+        2.80375034,
+        28.87560862
+      ],
+      "p_perm": 0.000999,
+      "perm_vif_mean": 0.87136625,
+      "perm_vif_sd": 1.04474283,
+      "n_games": 189,
+      "n_dates": 49,
+      "n_legs": 1826,
+      "q_bh": 0.01278721,
+      "q_holm": 0.06393606
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": null,
+      "rho_ci95_date": [
+        null,
+        null
+      ],
+      "rho_ci95_game": [
+        0.22601612,
+        0.99991794
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.48017007,
+        3.14784015
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 47,
+      "n_dates": 47,
+      "n_legs": 76,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.00307066,
+      "rho_ci95_date": [
+        -0.00197028,
+        0.05525608
+      ],
+      "rho_ci95_game": [
+        -0.00504672,
+        0.10575007
+      ],
+      "vif_cross": 1.13235538,
+      "vif_cross_ci95_date": [
+        0.85439256,
+        1.33323843
+      ],
+      "vif_cross_ci95_game": [
+        0.68905885,
+        1.41626358
+      ],
+      "vif_pair_total": 1.56990561,
+      "p_perm": 0.52547453,
+      "perm_vif_mean": 1.12983347,
+      "perm_vif_sd": 0.16789255,
+      "n_shared_dates": 29,
+      "n_legs_a": 20351,
+      "n_legs_b": 926,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": -0.00593504,
+      "rho_ci95_date": [
+        -0.03912929,
+        0.01136879
+      ],
+      "rho_ci95_game": [
+        -0.06123714,
+        0.02079507
+      ],
+      "vif_cross": 0.99865981,
+      "vif_cross_ci95_date": [
+        0.99518176,
+        1.00308706
+      ],
+      "vif_cross_ci95_game": [
+        0.9930709,
+        1.00687034
+      ],
+      "vif_pair_total": 1.66928864,
+      "p_perm": 0.68631369,
+      "perm_vif_mean": 0.99996682,
+      "perm_vif_sd": 0.00242218,
+      "n_shared_dates": 38,
+      "n_legs_a": 27481,
+      "n_legs_b": 62,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "rho": -0.61059859,
+      "rho_ci95_date": [
+        -0.95438631,
+        0.15907167
+      ],
+      "rho_ci95_game": [
+        -0.98002156,
+        0.34378748
+      ],
+      "vif_cross": 0.9971477,
+      "vif_cross_ci95_date": [
+        0.99520539,
+        1.00070054
+      ],
+      "vif_cross_ci95_game": [
+        0.99280501,
+        1.00092545
+      ],
+      "vif_pair_total": 0.89203007,
+      "p_perm": 0.88311688,
+      "perm_vif_mean": 0.99874555,
+      "perm_vif_sd": 0.00121973,
+      "n_shared_dates": 10,
+      "n_legs_a": 226,
+      "n_legs_b": 15,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.00183896,
+      "rho_ci95_date": [
+        -0.00015704,
+        0.00382614
+      ],
+      "rho_ci95_game": [
+        0.0004565,
+        0.00885721
+      ],
+      "vif": 4.37400467,
+      "vif_ci95_date": [
+        0.6756867,
+        7.13900298
+      ],
+      "vif_ci95_game": [
+        1.95238425,
+        20.2617695
+      ],
+      "p_perm": 0.000999,
+      "perm_vif_mean": 0.9926111,
+      "perm_vif_sd": 0.33559708,
+      "n_games": 435,
+      "n_dates": 161,
+      "n_legs": 267500,
+      "q_bh": 0.01278721,
+      "q_holm": 0.06393606
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 190,
+      "n_dates": 49,
+      "n_legs": 27136,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": null,
+      "rho_ci95_date": [
+        null,
+        null
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 95,
+      "n_dates": 95,
+      "n_legs": 6016,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.1064058,
+      "p_perm": 0.94105894,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 29,
+      "n_legs_a": 45180,
+      "n_legs_b": 15844,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 13.03427826,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 82,
+      "n_legs_a": 127333,
+      "n_legs_b": 5228,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 18,
+      "n_legs_a": 8880,
+      "n_legs_b": 1074,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.00238644,
+      "rho_ci95_date": [
+        -0.00017507,
+        0.00592059
+      ],
+      "rho_ci95_game": [
+        0.00142484,
+        0.0147089
+      ],
+      "vif": 2.98989754,
+      "vif_ci95_date": [
+        0.84825929,
+        5.74824089
+      ],
+      "vif_ci95_game": [
+        2.39361457,
+        17.00725196
+      ],
+      "p_perm": 0.001998,
+      "perm_vif_mean": 0.97669113,
+      "perm_vif_sd": 0.27695689,
+      "n_games": 831,
+      "n_dates": 304,
+      "n_legs": 233545,
+      "q_bh": 0.02131202,
+      "q_holm": 0.11788212
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NCAAB",
+      "sport_a": "NCAAB",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.0200086,
+      "rho_ci95_date": [
+        0.00175135,
+        0.04334844
+      ],
+      "rho_ci95_game": [
+        0.03296771,
+        0.0864405
+      ],
+      "vif": 1.51537897,
+      "vif_ci95_date": [
+        1.04425128,
+        2.03361563
+      ],
+      "vif_ci95_game": [
+        1.87511083,
+        3.3739204
+      ],
+      "p_perm": 0.003996,
+      "perm_vif_mean": 0.98443231,
+      "perm_vif_sd": 0.15656391,
+      "n_games": 1981,
+      "n_dates": 135,
+      "n_legs": 2034,
+      "q_bh": 0.03653489,
+      "q_holm": 0.23176823
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.06675155,
+      "rho_ci95_date": [
+        0.02980872,
+        0.13718282
+      ],
+      "rho_ci95_game": [
+        0.03548942,
+        0.17944639
+      ],
+      "vif": 6.57248787,
+      "vif_ci95_date": [
+        2.03012544,
+        10.44901815
+      ],
+      "vif_ci95_game": [
+        3.60897067,
+        22.02378119
+      ],
+      "p_perm": 0.000999,
+      "perm_vif_mean": 0.94035749,
+      "perm_vif_sd": 0.77313131,
+      "n_games": 361,
+      "n_dates": 94,
+      "n_legs": 3707,
+      "q_bh": 0.01278721,
+      "q_holm": 0.06393606
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.30586788,
+      "rho_ci95_date": [
+        0.00356892,
+        0.97581279
+      ],
+      "rho_ci95_game": [
+        0.10979247,
+        0.39787685
+      ],
+      "vif": 1.04758659,
+      "vif_ci95_date": [
+        1.0,
+        1.16590432
+      ],
+      "vif_ci95_game": [
+        1.73060561,
+        4.09820857
+      ],
+      "p_perm": 0.03596404,
+      "perm_vif_mean": 1.00041159,
+      "perm_vif_sd": 0.02666888,
+      "n_games": 144,
+      "n_dates": 142,
+      "n_legs": 698,
+      "q_bh": 0.23016983,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NCAAB",
+      "sport_a": "NBA",
+      "sport_b": "NCAAB",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00141278,
+      "rho_ci95_date": [
+        -0.00450349,
+        0.00128344
+      ],
+      "rho_ci95_game": [
+        -0.00503974,
+        0.00239996
+      ],
+      "vif_cross": 0.99669716,
+      "vif_cross_ci95_date": [
+        0.9911856,
+        1.00198451
+      ],
+      "vif_cross_ci95_game": [
+        0.98763308,
+        1.00521948
+      ],
+      "vif_pair_total": 1.86541335,
+      "p_perm": 0.81118881,
+      "perm_vif_mean": 1.00001194,
+      "perm_vif_sd": 0.00390042,
+      "n_shared_dates": 126,
+      "n_legs_a": 94901,
+      "n_legs_b": 1892,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00181419,
+      "rho_ci95_date": [
+        -0.00614409,
+        0.00810418
+      ],
+      "rho_ci95_game": [
+        -0.00681646,
+        0.01708083
+      ],
+      "vif_cross": 0.86326093,
+      "vif_cross_ci95_date": [
+        0.40588969,
+        1.19373116
+      ],
+      "vif_cross_ci95_game": [
+        0.27057728,
+        1.24424129
+      ],
+      "vif_pair_total": 1.48780993,
+      "p_perm": 0.86013986,
+      "perm_vif_mean": 1.03395592,
+      "perm_vif_sd": 0.16068533,
+      "n_shared_dates": 51,
+      "n_legs_a": 36439,
+      "n_legs_b": 1656,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00324871,
+      "rho_ci95_date": [
+        -0.0077759,
+        0.00173522
+      ],
+      "rho_ci95_game": [
+        -0.01180487,
+        0.00553143
+      ],
+      "vif_cross": 0.9977049,
+      "vif_cross_ci95_date": [
+        0.99455279,
+        1.00085528
+      ],
+      "vif_cross_ci95_game": [
+        0.99256765,
+        1.00221575
+      ],
+      "vif_pair_total": 1.18390441,
+      "p_perm": 0.89410589,
+      "perm_vif_mean": 1.00016003,
+      "perm_vif_sd": 0.00203069,
+      "n_shared_dates": 113,
+      "n_legs_a": 82764,
+      "n_legs_b": 593,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NFL",
+      "sport_a": "NCAAB",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": -0.00421791,
+      "rho_ci95_date": [
+        -0.03744568,
+        0.08519992
+      ],
+      "rho_ci95_game": [
+        -0.05790024,
+        0.12625116
+      ],
+      "vif_cross": 0.99920643,
+      "vif_cross_ci95_date": [
+        0.98735409,
+        1.00484594
+      ],
+      "vif_cross_ci95_game": [
+        0.98444891,
+        1.00700291
+      ],
+      "vif_pair_total": 1.34196933,
+      "p_perm": 0.93406593,
+      "perm_vif_mean": 1.00216242,
+      "perm_vif_sd": 0.00174514,
+      "n_shared_dates": 23,
+      "n_legs_a": 320,
+      "n_legs_b": 704,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NHL",
+      "sport_a": "NCAAB",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.03584975,
+      "rho_ci95_date": [
+        -0.07255991,
+        0.08252859
+      ],
+      "rho_ci95_game": [
+        -0.10878026,
+        0.13737522
+      ],
+      "vif_cross": 1.17883864,
+      "vif_cross_ci95_date": [
+        0.7758871,
+        1.64436429
+      ],
+      "vif_cross_ci95_game": [
+        0.62641754,
+        2.05179766
+      ],
+      "vif_pair_total": 1.67540638,
+      "p_perm": 0.21178821,
+      "perm_vif_mean": 1.0446879,
+      "perm_vif_sd": 0.16477015,
+      "n_shared_dates": 29,
+      "n_legs_a": 514,
+      "n_legs_b": 51,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "rho": 0.00235102,
+      "rho_ci95_date": [
+        -0.17708369,
+        0.23961127
+      ],
+      "rho_ci95_game": [
+        -0.30222445,
+        0.34124407
+      ],
+      "vif_cross": 1.00005095,
+      "vif_cross_ci95_date": [
+        0.9968532,
+        1.00332864
+      ],
+      "vif_cross_ci95_game": [
+        0.99539561,
+        1.00445544
+      ],
+      "vif_pair_total": 0.85077387,
+      "p_perm": 0.55444555,
+      "perm_vif_mean": 1.00030539,
+      "perm_vif_sd": 0.00154184,
+      "n_shared_dates": 28,
+      "n_legs_a": 595,
+      "n_legs_b": 134,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.00098613,
+      "rho_ci95_date": [
+        -0.00012798,
+        0.00266959
+      ],
+      "rho_ci95_game": [
+        0.00061425,
+        0.00654711
+      ],
+      "vif": 2.72571297,
+      "vif_ci95_date": [
+        0.75625505,
+        5.28208775
+      ],
+      "vif_ci95_game": [
+        2.21859764,
+        15.54810529
+      ],
+      "p_perm": 0.004995,
+      "perm_vif_mean": 0.97697261,
+      "perm_vif_sd": 0.27072943,
+      "n_games": 856,
+      "n_dates": 313,
+      "n_legs": 515204,
+      "q_bh": 0.03996004,
+      "q_holm": 0.28471528
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NCAAB",
+      "sport_a": "NCAAB",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 5688,
+      "n_dates": 149,
+      "n_legs": 33900,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 363,
+      "n_dates": 95,
+      "n_legs": 52394,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        -0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 199,
+      "n_dates": 197,
+      "n_legs": 13978,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NCAAB",
+      "sport_a": "NBA",
+      "sport_b": "NCAAB",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 1.62520344,
+      "p_perm": 0.51148851,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 139,
+      "n_legs_a": 228471,
+      "n_legs_b": 31708,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.1367688,
+      "p_perm": 0.8021978,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 53,
+      "n_legs_a": 80621,
+      "n_legs_b": 27222,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 6.95610556,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 166,
+      "n_legs_a": 259912,
+      "n_legs_b": 11948,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NFL",
+      "sport_a": "NCAAB",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 24,
+      "n_legs_a": 5174,
+      "n_legs_b": 12738,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NHL",
+      "sport_a": "NCAAB",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 71,
+      "n_legs_a": 16060,
+      "n_legs_b": 4486,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 37,
+      "n_legs_a": 14900,
+      "n_legs_b": 2622,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": -0.00044518,
+      "rho_ci95_date": [
+        -0.00056655,
+        -1.2e-06
+      ],
+      "rho_ci95_game": [
+        -0.00010914,
+        0.01072213
+      ],
+      "vif": 0.65582509,
+      "vif_ci95_date": [
+        0.5355769,
+        0.9990901
+      ],
+      "vif_ci95_game": [
+        0.9074883,
+        12.81030511
+      ],
+      "p_perm": 0.99100899,
+      "perm_vif_mean": 0.97497011,
+      "perm_vif_sd": 0.31039738,
+      "n_games": 428,
+      "n_dates": 159,
+      "n_legs": 115568,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NCAAB",
+      "sport_a": "NCAAB",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.00538513,
+      "rho_ci95_date": [
+        -0.00624062,
+        0.0171036
+      ],
+      "rho_ci95_game": [
+        0.02064124,
+        0.0681537
+      ],
+      "vif": 1.14868095,
+      "vif_ci95_date": [
+        0.83657418,
+        1.46864112
+      ],
+      "vif_ci95_game": [
+        1.59039505,
+        3.00229241
+      ],
+      "p_perm": 0.14285714,
+      "perm_vif_mean": 0.98932795,
+      "perm_vif_sd": 0.15692755,
+      "n_games": 2181,
+      "n_dates": 138,
+      "n_legs": 2269,
+      "q_bh": 0.76190476,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.08655292,
+      "rho_ci95_date": [
+        -0.01097824,
+        0.65930157
+      ],
+      "rho_ci95_game": [
+        0.02773714,
+        0.15950942
+      ],
+      "vif": 12.63362658,
+      "vif_ci95_date": [
+        0.20133103,
+        16.85533611
+      ],
+      "vif_ci95_game": [
+        3.49423572,
+        32.31353737
+      ],
+      "p_perm": 0.000999,
+      "perm_vif_mean": 0.82999412,
+      "perm_vif_sd": 0.95323003,
+      "n_games": 192,
+      "n_dates": 48,
+      "n_legs": 1807,
+      "q_bh": 0.01278721,
+      "q_holm": 0.06393606
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": null,
+      "rho_ci95_date": [
+        null,
+        null
+      ],
+      "rho_ci95_game": [
+        0.39094067,
+        0.9999991
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.46371447,
+        2.94008112
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 56,
+      "n_dates": 56,
+      "n_legs": 71,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NCAAB",
+      "sport_a": "NBA",
+      "sport_b": "NCAAB",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": -0.00150442,
+      "rho_ci95_date": [
+        -0.00352098,
+        0.00104986
+      ],
+      "rho_ci95_game": [
+        -0.00503714,
+        0.00258243
+      ],
+      "vif_cross": 0.99372527,
+      "vif_cross_ci95_date": [
+        0.98140529,
+        1.00387888
+      ],
+      "vif_cross_ci95_game": [
+        0.97647269,
+        1.00892229
+      ],
+      "vif_pair_total": 4.80787335,
+      "p_perm": 0.80919081,
+      "perm_vif_mean": 1.00043794,
+      "perm_vif_sd": 0.00830187,
+      "n_shared_dates": 127,
+      "n_legs_a": 93131,
+      "n_legs_b": 2080,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 7.605e-05,
+      "rho_ci95_date": [
+        -0.00954513,
+        0.06070035
+      ],
+      "rho_ci95_game": [
+        -0.01093419,
+        0.06129074
+      ],
+      "vif_cross": 1.0016815,
+      "vif_cross_ci95_date": [
+        0.674179,
+        1.21942127
+      ],
+      "vif_cross_ci95_game": [
+        0.60982178,
+        1.23410479
+      ],
+      "vif_pair_total": 1.12395461,
+      "p_perm": 0.57542458,
+      "perm_vif_mean": 1.02153039,
+      "perm_vif_sd": 0.09655643,
+      "n_shared_dates": 28,
+      "n_legs_a": 21419,
+      "n_legs_b": 904,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": -0.00223592,
+      "rho_ci95_date": [
+        -0.01247269,
+        0.01014329
+      ],
+      "rho_ci95_game": [
+        -0.01986367,
+        0.02374596
+      ],
+      "vif_cross": 0.99951674,
+      "vif_cross_ci95_date": [
+        0.9972308,
+        1.00132252
+      ],
+      "vif_cross_ci95_game": [
+        0.99598447,
+        1.00245682
+      ],
+      "vif_pair_total": 1.0464796,
+      "p_perm": 0.57842158,
+      "perm_vif_mean": 0.99997068,
+      "perm_vif_sd": 0.00148677,
+      "n_shared_dates": 51,
+      "n_legs_a": 37217,
+      "n_legs_b": 66,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NFL",
+      "sport_a": "NCAAB",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.01864405,
+      "rho_ci95_date": [
+        -0.04734196,
+        0.10641972
+      ],
+      "rho_ci95_game": [
+        -0.09835373,
+        0.14373661
+      ],
+      "vif_cross": 1.00088475,
+      "vif_cross_ci95_date": [
+        0.99747092,
+        1.00384729
+      ],
+      "vif_cross_ci95_game": [
+        0.99509435,
+        1.00606311
+      ],
+      "vif_pair_total": 0.98921556,
+      "p_perm": 0.22577423,
+      "perm_vif_mean": 0.99933596,
+      "perm_vif_sd": 0.00206004,
+      "n_shared_dates": 24,
+      "n_legs_a": 348,
+      "n_legs_b": 705,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NHL",
+      "sport_a": "NCAAB",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.01661721,
+      "rho_ci95_date": [
+        -0.06833598,
+        0.08459038
+      ],
+      "rho_ci95_game": [
+        -0.1182904,
+        0.13966909
+      ],
+      "vif_cross": 1.04224948,
+      "vif_cross_ci95_date": [
+        0.8617213,
+        1.24486796
+      ],
+      "vif_cross_ci95_game": [
+        0.73306788,
+        1.43693173
+      ],
+      "vif_pair_total": 1.08581591,
+      "p_perm": 0.32667333,
+      "perm_vif_mean": 1.00000362,
+      "perm_vif_sd": 0.09029437,
+      "n_shared_dates": 39,
+      "n_legs_a": 541,
+      "n_legs_b": 53,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "rho": 0.06709288,
+      "rho_ci95_date": [
+        -0.54138225,
+        0.99456082
+      ],
+      "rho_ci95_game": [
+        -0.61321569,
+        0.99601588
+      ],
+      "vif_cross": 1.00023633,
+      "vif_cross_ci95_date": [
+        0.99769536,
+        1.00169492
+      ],
+      "vif_cross_ci95_game": [
+        0.99737539,
+        1.0022957
+      ],
+      "vif_pair_total": 1.33242623,
+      "p_perm": 0.79420579,
+      "perm_vif_mean": 1.00103162,
+      "perm_vif_sd": 0.00068711,
+      "n_shared_dates": 9,
+      "n_legs_a": 299,
+      "n_legs_b": 10,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NBA",
+      "sport_a": "NBA",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": -9.867e-05,
+      "rho_ci95_date": [
+        -0.00025239,
+        4.172e-05
+      ],
+      "rho_ci95_game": [
+        -1.511e-05,
+        0.00453368
+      ],
+      "vif": 0.83236267,
+      "vif_ci95_date": [
+        0.54634706,
+        1.06634642
+      ],
+      "vif_ci95_game": [
+        0.96901815,
+        11.90560498
+      ],
+      "p_perm": 0.93506494,
+      "perm_vif_mean": 0.98641006,
+      "perm_vif_sd": 0.19417504,
+      "n_games": 428,
+      "n_dates": 159,
+      "n_legs": 255624,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NCAAB",
+      "sport_a": "NCAAB",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 5646,
+      "n_dates": 145,
+      "n_legs": 33432,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NFL",
+      "sport_a": "NFL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 195,
+      "n_dates": 48,
+      "n_legs": 29168,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "within_sport",
+      "cell": "within:NHL",
+      "sport_a": "NHL",
+      "sport_b": null,
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": null,
+      "rho_ci95_date": [
+        null,
+        null
+      ],
+      "rho_ci95_game": [
+        0.0,
+        0.0
+      ],
+      "vif": 1.0,
+      "vif_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_games": 91,
+      "n_dates": 91,
+      "n_legs": 6124,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NCAAB",
+      "sport_a": "NBA",
+      "sport_b": "NCAAB",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 3.1273184,
+      "p_perm": 0.78621379,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 134,
+      "n_legs_a": 215448,
+      "n_legs_b": 30748,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NFL",
+      "sport_a": "NBA",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.06693659,
+      "p_perm": 0.71228771,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 28,
+      "n_legs_a": 47710,
+      "n_legs_b": 17012,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NBA-NHL",
+      "sport_a": "NBA",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 1.03277785,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 79,
+      "n_legs_a": 137277,
+      "n_legs_b": 5318,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NFL",
+      "sport_a": "NCAAB",
+      "sport_b": "NFL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 24,
+      "n_legs_a": 4914,
+      "n_legs_b": 14034,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NCAAB-NHL",
+      "sport_a": "NCAAB",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": -0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 67,
+      "n_legs_a": 13332,
+      "n_legs_b": 4538,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr",
+      "kind": "cross_sport",
+      "cell": "cross:NFL-NHL",
+      "sport_a": "NFL",
+      "sport_b": "NHL",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "rho": 0.0,
+      "rho_ci95_date": [
+        -0.0,
+        0.0
+      ],
+      "rho_ci95_game": [
+        -0.0,
+        0.0
+      ],
+      "vif_cross": 1.0,
+      "vif_cross_ci95_date": [
+        1.0,
+        1.0
+      ],
+      "vif_cross_ci95_game": [
+        1.0,
+        1.0
+      ],
+      "vif_pair_total": 0.0,
+      "p_perm": 1.0,
+      "perm_vif_mean": 1.0,
+      "perm_vif_sd": 0.0,
+      "n_shared_dates": 17,
+      "n_legs_a": 10382,
+      "n_legs_b": 1108,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    }
+  ],
+  "overall_cells": [
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F1",
+      "set": "train",
+      "universe": "highprob",
+      "vif_all": 6.25025289,
+      "vif_all_ci95_date": [
+        1.51941647,
+        11.97770958
+      ],
+      "vif_dollar": 5.61021835,
+      "p_perm_cross_preserving": 0.76023976,
+      "perm_vif_mean": 6.38375757,
+      "perm_vif_sd": 0.33577641,
+      "n_dates": 183,
+      "n_legs": 114247,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F1",
+      "set": "train",
+      "universe": "full",
+      "vif_all": 1.0414285,
+      "vif_all_ci95_date": [
+        0.2530097,
+        2.43903571
+      ],
+      "vif_dollar": 5.19214213,
+      "p_perm_cross_preserving": 0.71028971,
+      "perm_vif_mean": 1.0414285,
+      "perm_vif_sd": 0.0,
+      "n_dates": 190,
+      "n_legs": 280924,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F1",
+      "set": "test",
+      "universe": "highprob",
+      "vif_all": 10.75824026,
+      "vif_all_ci95_date": [
+        1.65764584,
+        24.43351259
+      ],
+      "vif_dollar": 4.97087943,
+      "p_perm_cross_preserving": 0.26573427,
+      "perm_vif_mean": 10.67807406,
+      "perm_vif_sd": 0.32985099,
+      "n_dates": 186,
+      "n_legs": 123703,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F1",
+      "set": "test",
+      "universe": "full",
+      "vif_all": 1.54596325,
+      "vif_all_ci95_date": [
+        0.16447628,
+        4.53164846
+      ],
+      "vif_dollar": 4.37573516,
+      "p_perm_cross_preserving": 0.91608392,
+      "perm_vif_mean": 1.54596325,
+      "perm_vif_sd": 0.0,
+      "n_dates": 190,
+      "n_legs": 300652,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F2",
+      "set": "train",
+      "universe": "highprob",
+      "vif_all": 8.69757485,
+      "vif_all_ci95_date": [
+        2.74024246,
+        17.6319796
+      ],
+      "vif_dollar": 5.29886572,
+      "p_perm_cross_preserving": 0.50549451,
+      "perm_vif_mean": 8.72679669,
+      "perm_vif_sd": 0.23726579,
+      "n_dates": 377,
+      "n_legs": 239984,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F2",
+      "set": "train",
+      "universe": "full",
+      "vif_all": 1.31704148,
+      "vif_all_ci95_date": [
+        0.28321116,
+        3.20599518
+      ],
+      "vif_dollar": 4.8507456,
+      "p_perm_cross_preserving": 0.52247752,
+      "perm_vif_mean": 1.31704148,
+      "perm_vif_sd": 0.0,
+      "n_dates": 388,
+      "n_legs": 615476,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F2",
+      "set": "test",
+      "universe": "highprob",
+      "vif_all": 12.55748204,
+      "vif_all_ci95_date": [
+        1.10863755,
+        34.14300608
+      ],
+      "vif_dollar": 4.15856426,
+      "p_perm_cross_preserving": 0.42157842,
+      "perm_vif_mean": 12.54258624,
+      "perm_vif_sd": 0.36948792,
+      "n_dates": 193,
+      "n_legs": 119715,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    },
+    {
+      "family": "corr_overall",
+      "kind": "overall_pooled",
+      "cell": "overall",
+      "fold": "F2",
+      "set": "test",
+      "universe": "full",
+      "vif_all": 0.55575933,
+      "vif_all_ci95_date": [
+        0.08353018,
+        1.48364319
+      ],
+      "vif_dollar": 4.51226931,
+      "p_perm_cross_preserving": 0.81818182,
+      "perm_vif_mean": 0.55575933,
+      "perm_vif_sd": 0.0,
+      "n_dates": 196,
+      "n_legs": 324348,
+      "q_bh": 0.91608392,
+      "q_holm": 1.0
+    }
+  ],
+  "cocrash": [
+    {
+      "pair": "NBA-NFL",
+      "fold": "F1",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 29,
+      "q10_a": 0.8519796,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.03448276,
+      "tail_prob_b": 0.17241379,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0059453,
+      "co_crash_lift": 0.0,
+      "perm_mean": 0.00608966,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NHL",
+      "fold": "F1",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 38,
+      "q10_a": 0.8519796,
+      "q10_b": 0.55555556,
+      "tail_prob_a": 0.15789474,
+      "tail_prob_b": 0.47368421,
+      "co_crash_prob_obs": 0.07894737,
+      "co_crash_prob_indep_expected": 0.07479224,
+      "co_crash_lift": 1.05555556,
+      "perm_mean": 0.07427895,
+      "perm_p": 0.60487902,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NFL-NHL",
+      "fold": "F1",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 10,
+      "q10_a": 0.5,
+      "q10_b": 0.55555556,
+      "tail_prob_a": 0.2,
+      "tail_prob_b": 0.7,
+      "co_crash_prob_obs": 0.1,
+      "co_crash_prob_indep_expected": 0.14,
+      "co_crash_lift": 0.71428571,
+      "perm_mean": 0.13978,
+      "perm_p": 0.93441312,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NFL",
+      "fold": "F1",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 29,
+      "q10_a": 0.7154133,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.0,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NHL",
+      "fold": "F1",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 82,
+      "q10_a": 0.7154133,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.01219512,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NFL-NHL",
+      "fold": "F1",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 18,
+      "q10_a": 0.5,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.0,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NCAAB",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 127,
+      "q10_a": 0.85189044,
+      "q10_b": 0.68,
+      "tail_prob_a": 0.03937008,
+      "tail_prob_b": 0.1023622,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.00403001,
+      "co_crash_lift": 0.0,
+      "perm_mean": 0.00397165,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NFL",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 28,
+      "q10_a": 0.85189044,
+      "q10_b": 0.49556962,
+      "tail_prob_a": 0.10714286,
+      "tail_prob_b": 0.42857143,
+      "co_crash_prob_obs": 0.03571429,
+      "co_crash_prob_indep_expected": 0.04591837,
+      "co_crash_lift": 0.77777778,
+      "perm_mean": 0.04597143,
+      "perm_p": 0.82383523,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NHL",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 51,
+      "q10_a": 0.85189044,
+      "q10_b": 0.0,
+      "tail_prob_a": 0.07843137,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NCAAB-NFL",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 24,
+      "q10_a": 0.68,
+      "q10_b": 0.49556962,
+      "tail_prob_a": 0.16666667,
+      "tail_prob_b": 0.5,
+      "co_crash_prob_obs": 0.125,
+      "co_crash_prob_indep_expected": 0.08333333,
+      "co_crash_lift": 1.5,
+      "perm_mean": 0.08289167,
+      "perm_p": 0.29014197,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NCAAB-NHL",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "ok",
+      "n_shared_dates": 39,
+      "q10_a": 0.68,
+      "q10_b": 0.0,
+      "tail_prob_a": 0.1025641,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NFL-NHL",
+      "fold": "F2",
+      "universe": "highprob",
+      "status": "too_few_shared_dates",
+      "n_shared": 9,
+      "p_perm": null,
+      "q_bh": null,
+      "q_holm": null
+    },
+    {
+      "pair": "NBA-NCAAB",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 134,
+      "q10_a": 0.72432039,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.06716418,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NFL",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 28,
+      "q10_a": 0.72432039,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.10714286,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NBA-NHL",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 79,
+      "q10_a": 0.72432039,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.03797468,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NCAAB-NFL",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 24,
+      "q10_a": 0.5,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.0,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NCAAB-NHL",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 67,
+      "q10_a": 0.5,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.0,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    },
+    {
+      "pair": "NFL-NHL",
+      "fold": "F2",
+      "universe": "full",
+      "status": "ok",
+      "n_shared_dates": 17,
+      "q10_a": 0.5,
+      "q10_b": 0.5,
+      "tail_prob_a": 0.0,
+      "tail_prob_b": 0.0,
+      "co_crash_prob_obs": 0.0,
+      "co_crash_prob_indep_expected": 0.0,
+      "co_crash_lift": null,
+      "perm_mean": 0.0,
+      "perm_p": 1.0,
+      "q_bh": 1.0,
+      "q_holm": 1.0
+    }
+  ],
+  "kelly_haircut": [
+    {
+      "fold": "F1",
+      "universe": "highprob",
+      "fee_mode": "taker",
+      "n_test_dates": 186,
+      "n_eligible_legs": 59911,
+      "vif_train_used": 6.25025289,
+      "haircut_scaler": 0.15999353,
+      "mean_daily_stake_unadj": 0.48548387,
+      "unadj": {
+        "logw": -2.1524791,
+        "sharpe": -3.49551995,
+        "maxdd": 0.90347388,
+        "final_w": 0.11619574
+      },
+      "adj": {
+        "logw": -0.31401071,
+        "sharpe": -3.49551995,
+        "maxdd": 0.29300823,
+        "final_w": 0.7305112
+      },
+      "diff_logw": 1.83846839,
+      "diff_logw_ci95": [
+        0.74476021,
+        2.99268106
+      ],
+      "diff_maxdd": -0.61046564,
+      "diff_maxdd_ci95": [
+        -0.61878794,
+        -0.51632992
+      ],
+      "diff_sharpe": -0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.96573398,
+      "maxdd_95pct_adj": 0.39275353,
+      "maxdd_95pct_cut_rel": 0.59331085,
+      "maxdd_hist_cut_rel": 0.6756871,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 0.993,
+      "ruin_prob_adj": 0.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.34865135,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F1",
+      "universe": "highprob",
+      "fee_mode": "maker",
+      "n_test_dates": 186,
+      "n_eligible_legs": 60896,
+      "vif_train_used": 6.25025289,
+      "haircut_scaler": 0.15999353,
+      "mean_daily_stake_unadj": 0.48548387,
+      "unadj": {
+        "logw": -1.51322694,
+        "sharpe": -2.32912138,
+        "maxdd": 0.82613272,
+        "final_w": 0.22019826
+      },
+      "adj": {
+        "logw": -0.21248406,
+        "sharpe": -2.32912138,
+        "maxdd": 0.22465565,
+        "final_w": 0.80857321
+      },
+      "diff_logw": 1.30074288,
+      "diff_logw_ci95": [
+        0.25210956,
+        2.45544205
+      ],
+      "diff_maxdd": -0.60147707,
+      "diff_maxdd_ci95": [
+        -0.61965957,
+        -0.40015838
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.9351939,
+      "maxdd_95pct_adj": 0.33186331,
+      "maxdd_95pct_cut_rel": 0.64513957,
+      "maxdd_hist_cut_rel": 0.72806349,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 0.935,
+      "ruin_prob_adj": 0.0,
+      "p_logw_improve": 0.01098901,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.53846154,
+      "q_bh_logw": 0.01172161,
+      "q_holm_logw": 0.02197802,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F1",
+      "universe": "full",
+      "fee_mode": "taker",
+      "n_test_dates": 190,
+      "n_eligible_legs": 108933,
+      "vif_train_used": 1.0414285,
+      "haircut_scaler": 0.96021954,
+      "mean_daily_stake_unadj": 0.49806797,
+      "unadj": {
+        "logw": -5.16002412,
+        "sharpe": -7.44230783,
+        "maxdd": 0.99540419,
+        "final_w": 0.00574156
+      },
+      "adj": {
+        "logw": -4.93900108,
+        "sharpe": -7.44230783,
+        "maxdd": 0.99421944,
+        "final_w": 0.00716175
+      },
+      "diff_logw": 0.22102304,
+      "diff_logw_ci95": [
+        0.15291745,
+        0.28988468
+      ],
+      "diff_maxdd": -0.00118476,
+      "diff_maxdd_ci95": [
+        -0.00442191,
+        -0.00037884
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.99849794,
+      "maxdd_95pct_adj": 0.99801508,
+      "maxdd_95pct_cut_rel": 0.00048359,
+      "maxdd_hist_cut_rel": 0.00119023,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 1.0,
+      "ruin_prob_adj": 1.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.2987013,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F1",
+      "universe": "full",
+      "fee_mode": "maker",
+      "n_test_dates": 190,
+      "n_eligible_legs": 115325,
+      "vif_train_used": 1.0414285,
+      "haircut_scaler": 0.96021954,
+      "mean_daily_stake_unadj": 0.49900805,
+      "unadj": {
+        "logw": -4.28239021,
+        "sharpe": -6.06473421,
+        "maxdd": 0.98923452,
+        "final_w": 0.01380961
+      },
+      "adj": {
+        "logw": -4.09713684,
+        "sharpe": -6.06473421,
+        "maxdd": 0.98692285,
+        "final_w": 0.01662019
+      },
+      "diff_logw": 0.18525338,
+      "diff_logw_ci95": [
+        0.12194765,
+        0.25787546
+      ],
+      "diff_maxdd": -0.00231167,
+      "diff_maxdd_ci95": [
+        -0.00755579,
+        -0.00075218
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.99649585,
+      "maxdd_95pct_adj": 0.9955281,
+      "maxdd_95pct_cut_rel": 0.00097115,
+      "maxdd_hist_cut_rel": 0.00233683,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 1.0,
+      "ruin_prob_adj": 1.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.38561439,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F2",
+      "universe": "highprob",
+      "fee_mode": "taker",
+      "n_test_dates": 193,
+      "n_eligible_legs": 57079,
+      "vif_train_used": 8.69757485,
+      "haircut_scaler": 0.11497458,
+      "mean_daily_stake_unadj": 0.47661013,
+      "unadj": {
+        "logw": -1.76555685,
+        "sharpe": -2.66230931,
+        "maxdd": 0.83882536,
+        "final_w": 0.17109149
+      },
+      "adj": {
+        "logw": -0.1792684,
+        "sharpe": -2.66230931,
+        "maxdd": 0.17905341,
+        "final_w": 0.83588152
+      },
+      "diff_logw": 1.58628845,
+      "diff_logw_ci95": [
+        0.42109436,
+        2.80281171
+      ],
+      "diff_maxdd": -0.65977196,
+      "diff_maxdd_ci95": [
+        -0.69219093,
+        -0.4806626
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.95300329,
+      "maxdd_95pct_adj": 0.27659321,
+      "maxdd_95pct_cut_rel": 0.70976678,
+      "maxdd_hist_cut_rel": 0.78654269,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 0.969,
+      "ruin_prob_adj": 0.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.33766234,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F2",
+      "universe": "highprob",
+      "fee_mode": "maker",
+      "n_test_dates": 193,
+      "n_eligible_legs": 58057,
+      "vif_train_used": 8.69757485,
+      "haircut_scaler": 0.11497458,
+      "mean_daily_stake_unadj": 0.47694797,
+      "unadj": {
+        "logw": -1.0883954,
+        "sharpe": -1.45432653,
+        "maxdd": 0.7527757,
+        "final_w": 0.33675642
+      },
+      "adj": {
+        "logw": -0.10120497,
+        "sharpe": -1.45432653,
+        "maxdd": 0.13839742,
+        "final_w": 0.90374777
+      },
+      "diff_logw": 0.98719042,
+      "diff_logw_ci95": [
+        -0.14388464,
+        2.0907115
+      ],
+      "diff_maxdd": -0.61437827,
+      "diff_maxdd_ci95": [
+        -0.69004637,
+        -0.33475705
+      ],
+      "diff_sharpe": -0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.89574521,
+      "maxdd_95pct_adj": 0.20809038,
+      "maxdd_95pct_cut_rel": 0.76769021,
+      "maxdd_hist_cut_rel": 0.81615052,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 0.787,
+      "ruin_prob_adj": 0.0,
+      "p_logw_improve": 0.04395604,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.15384615,
+      "q_bh_logw": 0.04395604,
+      "q_holm_logw": 0.04395604,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F2",
+      "universe": "full",
+      "fee_mode": "taker",
+      "n_test_dates": 196,
+      "n_eligible_legs": 116009,
+      "vif_train_used": 1.31704148,
+      "haircut_scaler": 0.75927753,
+      "mean_daily_stake_unadj": 0.49721623,
+      "unadj": {
+        "logw": -4.60784165,
+        "sharpe": -8.1836139,
+        "maxdd": 0.99034546,
+        "final_w": 0.00997332
+      },
+      "adj": {
+        "logw": -3.45188247,
+        "sharpe": -8.1836139,
+        "maxdd": 0.96908877,
+        "final_w": 0.03168593
+      },
+      "diff_logw": 1.15595918,
+      "diff_logw_ci95": [
+        0.86850365,
+        1.45861911
+      ],
+      "diff_maxdd": -0.02125669,
+      "diff_maxdd_ci95": [
+        -0.04187378,
+        -0.0094225
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.99651429,
+      "maxdd_95pct_adj": 0.9856298,
+      "maxdd_95pct_cut_rel": 0.01092257,
+      "maxdd_hist_cut_rel": 0.02146391,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 1.0,
+      "ruin_prob_adj": 1.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.25974026,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    },
+    {
+      "fold": "F2",
+      "universe": "full",
+      "fee_mode": "maker",
+      "n_test_dates": 196,
+      "n_eligible_legs": 123557,
+      "vif_train_used": 1.31704148,
+      "haircut_scaler": 0.75927753,
+      "mean_daily_stake_unadj": 0.49778827,
+      "unadj": {
+        "logw": -3.51303243,
+        "sharpe": -6.30452273,
+        "maxdd": 0.97190129,
+        "final_w": 0.02980639
+      },
+      "adj": {
+        "logw": -2.62682602,
+        "sharpe": -6.30452273,
+        "maxdd": 0.93102275,
+        "final_w": 0.0723076
+      },
+      "diff_logw": 0.88620641,
+      "diff_logw_ci95": [
+        0.59863551,
+        1.17981448
+      ],
+      "diff_maxdd": -0.04087854,
+      "diff_maxdd_ci95": [
+        -0.07532285,
+        -0.02025694
+      ],
+      "diff_sharpe": 0.0,
+      "diff_sharpe_ci95": [
+        -0.0,
+        0.0
+      ],
+      "maxdd_95pct_unadj": 0.98917662,
+      "maxdd_95pct_adj": 0.96624306,
+      "maxdd_95pct_cut_rel": 0.0231845,
+      "maxdd_hist_cut_rel": 0.04206038,
+      "sharpe_not_lost": true,
+      "ruin_prob_unadj": 1.0,
+      "ruin_prob_adj": 1.0,
+      "p_logw_improve": 0.000999,
+      "p_maxdd_cut": 0.000999,
+      "p_sharpe_loss": 0.33766234,
+      "q_bh_logw": 0.00114172,
+      "q_holm_logw": 0.01598402,
+      "q_bh_maxdd": 0.00114172,
+      "q_holm_maxdd": 0.01598402
+    }
+  ],
+  "multiplicity": {
+    "corr_tests": 64,
+    "overall_tests": 8,
+    "cocrash_tests": 17,
+    "kelly_tests": 16
+  },
+  "gate": {
+    "verdict": "NO EDGE",
+    "reason": "NO EDGE: no same-date cross-game/cross-sport cell reached train-fold VIF>1.15 with permutation p<=0.05 and BH q<=0.05 in both F1 and F2. Test-fold descriptive VIF passes exist (e.g., within:NFL:highprob), but the train-fold VIF gate is the protocol gate and does not pass in both folds after BH.",
+    "corr_passes_train_folds": [],
+    "corr_passes_test_folds": [
+      {
+        "universe": "highprob",
+        "kind": "within_sport",
+        "cell": "within:NFL",
+        "F1_vif": 8.64518517,
+        "F2_vif": 12.63362658,
+        "F1_p": 0.000999,
+        "F2_p": 0.000999,
+        "F1_q_bh": 0.01278721,
+        "F2_q_bh": 0.01278721
+      }
+    ],
+    "haircut_gate": {
+      "highprob": {
+        "per_fold": {
+          "F1": true,
+          "F2": true
+        },
+        "both_folds_pass": true
+      },
+      "full": {
+        "per_fold": {
+          "F1": true,
+          "F2": true
+        },
+        "both_folds_pass": true
+      }
+    },
+    "thresholds": {
+      "vif_gt": 1.15,
+      "p_le": 0.05,
+      "bh_q_le": 0.05,
+      "dd_cut_rel_ge": 0.15,
+      "sharpe_loss_tol": 0.01
+    }
+  }
+}

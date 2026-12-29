@@ -1,0 +1,7 @@
+# Round 147 preregistration
+
+Before checking settlements, apply the unchanged November 29 holdout protocol to saved paper candidates in returned final-game schedules, excluding ticker-side pairs previously scored through round 146. Verify the freeze, forecast seals, starts and observation times; check public market binary settlements; independently verify the candidate partition and outcomes. Scalar or missing results are not binary. Report exposed and newly held-out comparisons separately. The checked schedule and saved candidates are not a census of all Kalshi markets. Do not score earlier dates or open November 29 live ticket settlements.
+
+The requested printed Model % reliability report already exists for November 29; cite it without recomputing. The frozen clock paper test has already been scored in round 125. Independently reproduce the saved clock probabilities from their saved pregame mean, current count, threshold and regulation time using the preregistered Poisson survival formulas, including the threshold-reached boundary, and compare each to its saved value. Report maximum numerical differences, failures against an absolute 1e-9 tolerance, and independently recomputed aggregate Brier and clipped log-loss differences. This arithmetic verification is not new data, a feature test, a trading edge or held-out OOS. No synchronized ask means no clock-vs-ask comparison.
+
+No fitting, tuning, promotion, production changes, bets, orders, RFQs, spending, Firecrawl or database writes.

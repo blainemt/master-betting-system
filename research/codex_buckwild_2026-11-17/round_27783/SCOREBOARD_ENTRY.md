@@ -1,0 +1,3 @@
+## R27783 — NBA player minutes, exposed historical appearances
+
+51,244 appearances / 2,462 games. Student t versus normal log loss: 20+ **0.435060 vs 0.434231**, 30+ **0.421638 vs 0.419487**; Brier: 20+ **0.134347 vs 0.132356**, 30+ **0.130931 vs 0.129220**. No candidate improvement survived Holm across four tests; the candidate worsened both Brier scores and 30+ log loss. Candidate 70–90% bands: 20+ **81.74% predicted vs 77.91% hit** (7,421); 30+ **81.01% vs 76.48%** (5,246). These are minutes, not priced prop contracts. Matched market log loss and paper ROI unavailable; no priced 750x+ ticket, joint probability or paper hit. No promotion. [Report](round_27783/REPORT.md).

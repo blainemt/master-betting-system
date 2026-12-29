@@ -1,0 +1,436 @@
+{
+  "frozen_design": "2026-11-02; before reading any experiment outcome",
+  "seed": 20261102,
+  "strict_gate": "contracts.jsonl.gz; exact captured line, pregame issue, binary grade consistent with actual",
+  "split": {
+    "development_through": "2026-10-26",
+    "validation": "2026-10-27 through 2026-10-29",
+    "final": "2026-10-30 through 2026-11-01",
+    "exclude": "all Nov 2 incident outcomes"
+  },
+  "fitting": "For each UTC issuance day, use only issues and grades strictly before its midnight. No same-day results.",
+  "candidate_minimum_training": {
+    "rows": 100,
+    "events": 10
+  },
+  "selection": "Nominate ONE portable forecast candidate on validation Brier+logloss; evaluate final once.",
+  "multiplicity": "Final selected-candidate CI plus 80-way Bonferroni sensitivity; no claim of pristine unseen history.",
+  "promotion": {
+    "final_n": 300,
+    "final_events": 30,
+    "final_dates": 3,
+    "brier_delta_lt": 0,
+    "logloss_delta_lt": 0,
+    "ece_max": 0.05,
+    "date_cluster_logloss_ci_upper_lt": 0,
+    "game_cluster_logloss_ci_upper_lt": 0,
+    "material_sport_regression_max": 0.005,
+    "portable_only": true,
+    "no_market_only": true
+  },
+  "filter_policy": "Diagnostic retention policies; score baseline on identical retained rows; never promote a forecaster by censoring its errors.",
+  "calibrators": [
+    [
+      "C01",
+      "logit_temperature",
+      "Flatten log odds by a fixed 0.8 temperature weight"
+    ],
+    [
+      "C02",
+      "linear_shrink",
+      "Shrink selected-side probability 20% toward 0.5"
+    ],
+    [
+      "C03",
+      "tail_cap",
+      "Cap only extreme selected-side probabilities at 0.95"
+    ],
+    [
+      "C04",
+      "tail_winsor",
+      "Winsor both probability tails to [0.02,0.98]"
+    ],
+    [
+      "C05",
+      "platt",
+      "Fit a pooled monotone logistic recalibration"
+    ],
+    [
+      "C06",
+      "temperature",
+      "Fit slope only, retaining the model 50% crossing"
+    ],
+    [
+      "C07",
+      "intercept",
+      "Fit calibration intercept with log-odds slope fixed to one"
+    ],
+    [
+      "C08",
+      "beta",
+      "Fit separate low-tail and high-tail beta calibration slopes"
+    ],
+    [
+      "C09",
+      "isotonic",
+      "Fit monotone nonparametric isotonic calibration"
+    ],
+    [
+      "C10",
+      "sport",
+      "Fit sport-specific logistic calibrators with pooled fallback"
+    ],
+    [
+      "C11",
+      "market",
+      "Fit statistic-specific logistic calibrators with pooled fallback"
+    ],
+    [
+      "C12",
+      "sport_market",
+      "Fit sport-by-statistic logistic calibrators"
+    ],
+    [
+      "C13",
+      "side",
+      "Fit separate More and Less calibration"
+    ],
+    [
+      "C14",
+      "venue",
+      "Fit venue-specific selected-side calibration"
+    ],
+    [
+      "C15",
+      "sport_side",
+      "Fit sport-by-side calibration"
+    ],
+    [
+      "C16",
+      "market_side",
+      "Fit statistic-by-side calibration"
+    ],
+    [
+      "C17",
+      "piecewise_logit",
+      "Fit a continuous two-slope map at probability 0.8"
+    ],
+    [
+      "C18",
+      "quadratic",
+      "Fit logit plus a quadratic logit correction"
+    ],
+    [
+      "C19",
+      "event_balanced",
+      "Equalize total training weight per event"
+    ],
+    [
+      "C20",
+      "date_balanced",
+      "Equalize total training weight per outcome date"
+    ],
+    [
+      "C21",
+      "recency",
+      "Exponentially downweight old training grades by a seven-day half-life"
+    ],
+    [
+      "C22",
+      "game_bag",
+      "Average calibrators from five event-bootstrap training resamples"
+    ],
+    [
+      "C23",
+      "bucket_beta",
+      "Shrink empirical decile outcomes toward the mean model forecast"
+    ],
+    [
+      "C24",
+      "sport_bucket",
+      "Estimate partially pooled sport-by-decile bias"
+    ],
+    [
+      "C25",
+      "market_bucket",
+      "Estimate partially pooled stat-by-decile bias"
+    ],
+    [
+      "C26",
+      "over_coherent",
+      "Calibrate Over probabilities then complement for Less"
+    ],
+    [
+      "C27",
+      "market_linear",
+      "Blend 25% exact-strike book no-vig with 75% model probability"
+    ],
+    [
+      "C28",
+      "market_geometric",
+      "Blend 25% book no-vig in log-odds space"
+    ],
+    [
+      "C29",
+      "market_benchmark",
+      "Use exact-strike book no-vig as a diagnostic benchmark"
+    ],
+    [
+      "C30",
+      "learned_blend",
+      "Learn a nonnegative model/book logistic blend"
+    ],
+    [
+      "C31",
+      "book_gap",
+      "Fit a model logit plus a model/book disagreement correction"
+    ],
+    [
+      "C32",
+      "history",
+      "Fit separate sparse and established-history calibration"
+    ],
+    [
+      "C33",
+      "availability",
+      "Fit separate known versus unknown history coverage maps"
+    ],
+    [
+      "C34",
+      "book_count",
+      "Fit separate single-book and multi-book calibration"
+    ],
+    [
+      "C35",
+      "freshness",
+      "Fit separate fresh, stale, and missing-quote-time calibration"
+    ],
+    [
+      "C36",
+      "leadtime",
+      "Fit separate near-start and early-board calibration"
+    ],
+    [
+      "C37",
+      "normal_alt",
+      "Fit separate book-central and high-certainty rung calibration"
+    ],
+    [
+      "C38",
+      "median_ensemble",
+      "Take the median of Platt, beta and identity forecasts"
+    ],
+    [
+      "C39",
+      "mean_ensemble",
+      "Average isotonic, beta and Platt forecasts"
+    ],
+    [
+      "C40",
+      "brier_fit",
+      "Fit a logistic map minimizing Brier rather than log loss"
+    ]
+  ],
+  "filters": [
+    [
+      "S01",
+      "p80",
+      "Require raw selected-side probability >=80%"
+    ],
+    [
+      "S02",
+      "p85",
+      "Require raw selected-side probability >=85%"
+    ],
+    [
+      "S03",
+      "p90",
+      "Require raw selected-side probability >=90%"
+    ],
+    [
+      "S04",
+      "no_discrete_scorers",
+      "Remove goals, touchdown and three-pointer legs"
+    ],
+    [
+      "S05",
+      "no_sum_props",
+      "Remove multi-stat summed props"
+    ],
+    [
+      "S06",
+      "multi_book",
+      "Require two independent quoted books"
+    ],
+    [
+      "S07",
+      "no_news_flags",
+      "Exclude stored stale-line, injury and news-warning flags"
+    ],
+    [
+      "S08",
+      "history10",
+      "Require at least ten documented prior appearances"
+    ],
+    [
+      "S09",
+      "known_history",
+      "Require documented prior-history coverage"
+    ],
+    [
+      "S10",
+      "quote15",
+      "Require exact matching quote no older than fifteen minutes"
+    ],
+    [
+      "S11",
+      "quote5",
+      "Require exact matching quote no older than five minutes"
+    ],
+    [
+      "S12",
+      "gap10",
+      "Remove model/book gaps exceeding ten percentage points"
+    ],
+    [
+      "S13",
+      "gap20",
+      "Remove model/book gaps exceeding twenty percentage points"
+    ],
+    [
+      "S14",
+      "book55",
+      "Require the book to give the selected side at least 55%"
+    ],
+    [
+      "S15",
+      "edge3",
+      "Require model minus recorded contract cost >=3 percentage points"
+    ],
+    [
+      "S16",
+      "bounded_edge",
+      "Require model/cost gap between 3 and 15 percentage points"
+    ],
+    [
+      "S17",
+      "same_direction",
+      "Require model and no-vig book to favor the selected side"
+    ],
+    [
+      "S18",
+      "normal_book",
+      "Require book probability between 35% and 65% for normal-line research"
+    ],
+    [
+      "S19",
+      "alt_book80",
+      "Use only recorded high-certainty rungs with book probability >=80%"
+    ],
+    [
+      "S20",
+      "no_low_counts",
+      "Remove half-point and one-and-half-point count props"
+    ],
+    [
+      "S21",
+      "no_inflated_mean",
+      "Require line within one documented forecast SD of its mean"
+    ],
+    [
+      "S22",
+      "near_start",
+      "Issue only within two hours before scheduled start"
+    ],
+    [
+      "S23",
+      "not_too_early",
+      "Reject forecasts issued more than twenty-four hours before start"
+    ],
+    [
+      "S24",
+      "over_only",
+      "Use More only; do not silently reverse the archived selected side"
+    ],
+    [
+      "S25",
+      "under_only",
+      "Use Less only; report coverage and fixed-side outcomes"
+    ],
+    [
+      "S26",
+      "no_nhl_goals",
+      "Remove NHL goal contracts while retaining other NHL markets"
+    ],
+    [
+      "S27",
+      "no_nba_points",
+      "Remove NBA points contracts while retaining other NBA markets"
+    ],
+    [
+      "S28",
+      "no_nba_threes",
+      "Remove NBA three-pointer contracts while retaining other NBA markets"
+    ],
+    [
+      "S29",
+      "past_stat_gap",
+      "Require past sport/stat overprediction <=5 percentage points"
+    ],
+    [
+      "S30",
+      "past_bucket80",
+      "Require a past sport/stat 80% bucket Wilson lower bound >=80%"
+    ],
+    [
+      "S31",
+      "past_venue_gap",
+      "Require past venue overprediction <=5 percentage points"
+    ],
+    [
+      "S32",
+      "past_player_gap",
+      "Exclude players with documented repeated excess busts in past grades"
+    ],
+    [
+      "S33",
+      "top_event",
+      "Keep one highest-probability contract per game-date"
+    ],
+    [
+      "S34",
+      "top_player",
+      "Keep one highest-probability contract per player/game"
+    ],
+    [
+      "S35",
+      "two_event",
+      "Cap exposure at two contracts per game-date"
+    ],
+    [
+      "S36",
+      "diverse_stat",
+      "Keep one contract per statistic/game-date"
+    ],
+    [
+      "S37",
+      "cost_below_p",
+      "Require positive raw edge after assumed general Kalshi taker fee"
+    ],
+    [
+      "S38",
+      "price_sanity",
+      "Require a captured price and model/price discrepancy <=20 points"
+    ],
+    [
+      "S39",
+      "no_unsupported_td",
+      "Remove all touchdown markets pending certified distribution tests"
+    ],
+    [
+      "S40",
+      "calibration_lcb",
+      "Require trailing decile empirical success lower bound above 80%"
+    ]
+  ]
+}

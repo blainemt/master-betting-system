@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college basketball freeze after finals and identity and applicable seal gates; cap and fatigue, streak and coaching proxies were already scored in rounds 1208–1211, and this lane has two unscored sealed cohorts.

@@ -1,0 +1,9 @@
+# Forward ideas — proposals only, not preregistered or tested
+
+The lane has multiple unscored frozen cohorts. These three prospective predictions have no cohort, date window or registered tests in this round; novelty against all earlier predictions is unverified. Operationalize and commit only after the lane's cohort restriction permits it.
+
+1. **Fee-boundary depth:** quoted depth may concentrate away from prices where a one-cent move triggers a fee ceiling because makers and takers adapt to discrete total cost; alternatively depth may be greater there because of familiar round prices. Thin-market fixed costs motivate the prediction. Test synchronized native depth and actual verified fee schedules on matched markets with game/date clustering; distinguish level effects from strike economics.
+2. **Localized travel-news latency:** independently time-stamped local travel disruptions may reprice thin CBB game markets more slowly than widely distributed injury reports, or faster if professional feeds anticipate them. Cheap public data and money at risk motivate adoption; require independently timed news, matched sized asks, both directions and settlement before attributing an economic result.
+3. **Late backup point-guard confirmation:** the lag between confirmed backup rotation and total-line updates may shrink as rotation feeds standardize, or increase when dealer attention is redirected to main spreads. Public/cheap data favors adoption; thin-market attention favors the counterdirection. Compare actual timed asks and update clocks, with selection and changes frozen before outcomes.
+
+Earlier F23–F25 have the impossible fixed 30-date discovery gate documented in R153; no new data arrived to regrade their economic hypotheses. F1, F6/B25, F12 and B18 remain open: this round found no newly eligible, unsealed matched-price settlement cohort. No prediction is a verified edge.

@@ -1,0 +1,1 @@
+WAITING: next identified scoreable event is the December 1 frozen-cohort poll no earlier than 9:32:13 PM PT, only for newly settled games that satisfy the original protocol and all overlapping seals; otherwise the next identified release gate is December 3 noon PT.

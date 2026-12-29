@@ -1,0 +1,13 @@
+# Round 469 — no new model evidence
+
+The strongest counterargument is decisive: this round scored no predictions and fitted no factor. It did not satisfy the requested scored research and provides no new evidence of an edge against Kalshi. **Verdict: PARTIAL; confidence: high in this round's zero counts, unknown in predictive value.**
+
+The assigned [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) for December 3 already exists and was not repeated. The frozen [live-clock paper test](../live_clock_2026-11-29/PREREG.md) requires recorded player state, clock and pregame distribution, with a synchronized timed ask for a Kalshi comparison. Later queue coaching parks further source screens until a new eligible capture is established. No such capture was established in this round, so **0 snapshots, 0 games and 0 timed live-ask comparisons** were newly scored; Brier and log-loss differences are unavailable. This was not an exhaustive search. November 29 live-ticket settlements were not opened to fit or choose a rule.
+
+The queue marks CURRENT 4 and P1 blocked after repeated checks; neither was re-audited. This round adds **0 qualifying November 29 held-out OOS comparisons**; this is a count of new work, not a claim about all previously eligible comparisons. No earlier game was counted as that holdout. CURRENT 6 was not subjected to another unchanged-grade fingerprint check.
+
+The [round 450 CBB capture](../round_450/PREREG.md) is sealed to its first score after at least 14 Pacific dates, no earlier than approximately December 14. Later queue coaching requests a score after December 3 finals, but the earlier frozen first-look restriction still applies; no outcomes from that capture were opened here. The [p_adj reliability TEST](../padj_reliability_2026-12-03/REPORT.md) is already published, and its production shrink overlaps part of the historical test period; it is exposed, not independent held-out evidence. It was not rescored.
+
+Next, score a genuinely new eligible settled and priced cohort under its frozen protocol and look limits. Run the clock test when a qualifying synchronized capture is established, and keep the CBB first-look seal. No models or policies were promoted; no bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

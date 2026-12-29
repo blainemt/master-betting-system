@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen CBB game after a remaining priced game finishes and its Kalshi market settles; the earliest remaining recorded tip is 3:00 PM PT. Army–UMBC was already scored, and Jackson State–Memphis was excluded by the existing probability guard.

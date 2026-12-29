@@ -1,0 +1,8 @@
+# Round 164 preregistration
+
+Written before this round's settlement checks and clock calculations. The unchanged November 29 holdout and live-clock preregistrations govern this paper-only work.
+
+1. Recheck the Nov 29 scheduled games, frozen candidates, and public Kalshi market results using the prior procedure; exclude all previously scored sides including round 163. Verify the freeze, forecast seals, candidate partition, and recheck the remaining market results independently. Count newly eligible sides separately from exposed comparisons, keep CURRENT 4 open, and report failures rather than presume absence.
+2. The November 29 printed Model % reliability report already exists; cite it, without recalculating.
+3. Perform the frozen clock paper test's prescribed reliability by time bucket and Fox-style cell on the existing round 158 corrected 40-game replay, which is already exposed, selected, unpriced, and previously scored. For Q1, Q2, Q3, last six minutes of Q4, and current=0 with p_ignore>=0.80, compute n, unique games, hits, average p_clock and p_ignore, and both Brier and log-loss differences. Report game-clustered 95% percentile intervals for differences using 10,000 resamples, seed 164, and preserve game clustering. The defined Q4 snapshot is within the last six minutes, not a second distinct Q4 cohort. Independently verify counts and point estimates, including no asks. These are retrospective calibration diagnostics, not new held-out or market comparisons; no model fitting or rule selection. Do not open either prohibited Nov 29 live-ticket settlement.
+4. Verify all reported numbers. No production change, bets, orders, RFQs, spending, Firecrawl, promotion, live daemon changes or database writes.

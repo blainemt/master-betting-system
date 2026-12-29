@@ -1,0 +1,34 @@
+# FBQ-268: Same-Player Cross-Stat K=2 & K=3 NO Lower-Tail Copula Pricing (pts+reb, pts+tpm, pts+reb+tpm) vs Exact Empirical Kalshi RFQ Haircut (H=0.7705)
+
+## Objective / Hypothesis
+FBQ-248 revealed a stunning contrast: historically on F1/F2, same-player aligned `NO` combos (`pts+reb+ast+tpm NO`, `pts+reb+tpm NO`) delivered massive empirical lift `L = 1.80-2.41` and ROI +45.03% (F1) / +54.41% (F2) (BH q=0.005!), YET on F3 Dec 2026 real asks, K=4 unfiltered ROI collapsed to -17.11% because 4 legs of Kalshi per-leg ask-gap + `H=0.7705` RFQ haircut compounded!
+Hypothesis: Lower-leg-count K=2 and K=3 same-player `NO` bundles (`pts+tpm NO`, `pts+reb NO`, `pts+reb+tpm NO`) suffer 2x-4x LESS compounded ask-gap drag than K=4 while retaining strong lower-tail dependence! Fitting parametric lower-tail copulas (Clayton, Survival-Gumbel, Student-t) on train folds to predict pair-specific lift `L_hat` and solving for the exact break-even RFQ multiplier `H_crit` per pair/triple will isolate whether K=2/K=3 same-player `NO` pairs clear Kalshi's actual F3 real-ask + RFQ pricing where K=4 failed.
+
+## Data & Fixed Split
+- Read-only sources: `research/freebuff_runs/fbq248_same_player_sgp_ask_gap_capped_frontier.json`, `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_parlay_forward_legs.parquet`, `data/real_kalshi_combos.jsonl` (read-only).
+- Fixed walk-forward folds: F1 (2024-25), F2 (2025-26), zero `gid` overlap, Nov 28-29 excluded; F3 Dec 2026 real-ask forward execution check.
+
+## Concrete Research Plan
+1. Construct all same-player K=2 (`pts+reb`, `pts+ast`, `pts+tpm`, `reb+ast`, `reb+tpm`, `ast+tpm`) and K=3 aligned `NO` combinations in NBA across F1, F2, and F3 real asks.
+2. Fit Gaussian, Student-t, Clayton, and Survival-Gumbel copulas strictly on train folds (stratified by usage/minutes tier) to estimate joint hit probability `q_copula` vs independent product `prod(p_i)`.
+3. Compute exact break-even RFQ multiplier `H_crit` and fee-adjusted ROI under empirical `H=0.7705` AND observed K=2/K=3 ask-gaps, with game- and date-clustered 95% CIs (B>=1000) and BH + Holm correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq268_same_player_k2_k3_no_copula_vs_rfq_haircut.md`
+- JSON metrics: `research/freebuff_runs/fbq268_same_player_k2_k3_no_copula_vs_rfq_haircut.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: at least one train-selected K=2 or K=3 same-player `NO` pair/copula tier achieves post-fee ROI > 0 (date & game 95% CI > 0, BH q <= 0.05) in BOTH F1 and F2 under `H=0.7705` + injected ask-gap AND stays positive on F3 Dec 2026 real asks.
+- `DEPLOYABLE FIX`: parametric lower-tail copula beats independent product and crude bucket lift on joint Brier/log-loss in both folds (BH q <= 0.05).
+- `NO EDGE`: if ask-gap + RFQ haircut kills K=2 and K=3 on F3 just like K=4.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 2026 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Delete large intermediate prediction dumps after evaluation. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

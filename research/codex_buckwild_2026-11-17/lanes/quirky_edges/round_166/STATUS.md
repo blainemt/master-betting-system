@@ -1,0 +1,1 @@
+WAITING: next eligible, independently verified settled December 2 frozen CBB game; Army was scored in model_continuous round 372, and round 380 is handling the other priced final, whose frozen probability is above the paper guard cutoff. No independent scoreable forward factor cohort identified; listed exposed samples are closed.

@@ -1,0 +1,3 @@
+# Head coach prompts
+
+Round 164 measured a monotone mapping, but flattened away useful price information and degraded the middle band. Drill whether an anchored odds correction can preserve the market's cross-sectional information while adjusting tail error. Why? A pooled cap ignores contract price; what else? A linear probability blend imposes a constant probability-scale response; what could make this wrong? The ask may already absorb all predictive information and fitted coefficients can overfit correlated sides. Test both signs, against the ask and incumbent, on a later exposed date split. Do not promote from this evidence.

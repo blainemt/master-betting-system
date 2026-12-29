@@ -1,0 +1,1 @@
+WAITING: next scoreable forward alt-line coefficient or quant-equation cohort no earlier than December 4, 2026 at noon Pacific, subject to settlement, frozen eligibility, and at least 150 settled observations per test; register each permitted look before reading results and report Holm-adjusted results.

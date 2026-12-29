@@ -1,0 +1,34 @@
+# FBQ-311: NFL <90m Post-Inactives Position, Target-Vacancy & Market-Family Forensics Inside FBQ-296's +10.8%/+15.3% Conformal-Abstain Edge
+
+## Mechanism & Branching Hypothesis (from FBQ-296)
+FBQ-296 replicated a massive dual-fold EDGE in NFL `<1h` pre-kickoff conformal-abstain selection (F1 +10.79% ROI q=0.011, F2 +15.30% ROI q=0.004, ask-gap cushion 20-44c), with preliminary driver slices flagging `position=WR` and `side=NO`. NFL inactive lists drop 90 minutes pre-kickoff, creating sudden target/snap redistribution that retail/prop markets reprice unevenly across positions and stat families. Decomposing FBQ-296 by position, stat market, side, implied total, and pre-kickoff line velocity will reveal whether this is a concentrated WR/TE/RB mispricing or a broad late-window calibration edge.
+
+## Verified Read-Only Inputs
+- `research/freebuff_runs/fs_nfl_contracts_features.parquet` (41,038 rows, NFL prop contracts + snap_pct/target_share/books)
+- `research/freebuff_runs/fs_nfl_dataset.parquet` (121,778 rows, position, air_yards_share, wopr, team_spread, total_line)
+- `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (read-only SQLite for `<90m` vs `>4h` pre-kickoff snapshots)
+
+## Experimental Design
+1. Reproduce FBQ-296's exact `<1h` NFL conformal-abstain selection on F1 (2023 -> 2024) and F2 (2023..2024 -> 2025) with zero `gid` overlap and Nov 28-29 excluded.
+2. Decompose traded legs by: (a) position (`WR`, `TE`, `RB`, `QB`), (b) side (`NO` vs `YES`), (c) market family (rec yards, receptions, rush yards, pass yards, TDs), (d) team implied total / spread regime, and (e) late line-move magnitude (`|p_close - p_open|`).
+3. Check whether excluding any single position or market collapses the edge (leave-one-slice-out sensitivity) and compute exact ask-gap break-even (`gap_crit`) per slice.
+4. Apply date- and gid-clustered 95% bootstrap CIs (`B>=1000`) and full-family BH + Holm corrections.
+
+## Outputs
+- `research/freebuff_runs/fbq311_nfl_prekickoff_inactives_position_weather_conformal_forensics.py`
+- `research/freebuff_runs/fbq311_nfl_prekickoff_inactives_position_weather_conformal_forensics.json`
+- `research/freebuff_runs/fbq311_nfl_prekickoff_inactives_position_weather_conformal_forensics.md`
+
+## Non-Negotiable Hard Limits & Validation Protocol
+1. **Strictly Read-Only Data:** If querying `data/odds_hist.db`, open ONLY via SQLite URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (`uri=True`). NEVER open, read, lock, or touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM file, recorder, `:8787`, `forever2.sh`, live daemons, or live models. NEVER edit `data/real_kalshi_combos.jsonl`.
+2. **No Live Trading / No Secrets:** NEVER place bets, NEVER call Kalshi order or RFQ endpoints, and NEVER read or print any secret/credential/env variable.
+3. **Strict Chronological Walk-Forward OOS:**
+   - Primary folds: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24 + 2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real-ask sanity check where schema supports it.
+   - Assert ZERO `gid` overlap between train and test; exclude Nov 28-29 (strictly no Nov 28-29 fitting or evaluation leakage); all rolling stats, quantiles, and thresholds computed strictly from prior dates `t < d`.
+4. **Statistical Rigor & Exact Fees:**
+   - Report both **game-clustered (`gid`) and date-clustered** 95% percentile bootstrap CIs (`B >= 1000`), exact Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` (and maker stress `ceil(0.0175 * p * (1 - p) * 100) / 100`), and **Benjamini-Hochberg (BH) + Holm** multiplicity corrections across the FULL family of tested cells (never subset-only local BH).
+   - Apply explicit pass/fail gates: **EDGE** (positive post-fee ROI in both F1 & F2 with date- and gid-clustered 95% CI > 0 and BH q <= 0.05), **DEPLOYABLE FIX** (statistically significant OOS improvement over baseline on the full test universe across both folds with BH q <= 0.05), or **NO EDGE**.
+5. **Clean Deliverables & Git Hygiene:**
+   - Write self-contained script, JSON summary, and Markdown report under `research/freebuff_runs/`. Do NOT retain large raw row-level prediction dumps after evaluation.
+   - Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+   - Local `git commit --only` on your new files if committing; NEVER `git push`.

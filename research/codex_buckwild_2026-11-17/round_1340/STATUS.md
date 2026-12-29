@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-coefficient cohort no earlier than Dec 4, 2026 noon PT, subject to settlement and at least 150 eligible settled legs per factor and side. The Dec 2 priced CBB freeze is fully accounted for and its cumulative sample is closed; no eligible new look, preregistration, or commit.

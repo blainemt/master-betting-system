@@ -1,0 +1,7 @@
+# Formal dispositions, no outcome reads
+
+- **R137 O1, CLOSED — NON-INFORMATIVE for its one-shot coverage screen.** The frozen v3 correction specified a single Dec 10 ET capture and no follow-up or backfill. The published R137 report says the target had zero listed events and zero eligible prices at capture. The screen cannot deliver a price margin or economic test. This is an administrative close of that completed capture, not a null price effect, not a retrospective test, not a change to the preregistration, and not a reason to lift the Jan 6 noon PT embargo. No raw receipt, membership or outcomes were opened here. A different future study requires a distinct permitted preregistration and close-as-many-as-you-open compliance.
+- **R136 v1, OPEN and unscored.** Preserve January 5 noon PT embargo and original full finality requirements. Its 14-date maximum cannot meet the 15-date discovery gate, but does not itself invalidate the distinct ten-date / 30-game descriptive gate. No member, quotes or outcomes accessed.
+- **R141, RETIRED** by round 143 on feasibility and custody grounds; preserve the Dec 4 noon PT embargo. Retirement is not a loss or an outcome.
+
+Accounting: two prior studies formally reported (R137 and R136), one completed zero-observation screen administratively closed, zero studies newly scored, zero new economic preregs. R141 is listed for continuity and is not counted again as a new retirement.

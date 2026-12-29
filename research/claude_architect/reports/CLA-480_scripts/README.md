@@ -1,0 +1,82 @@
+# CLA-480 scripts: failure-mode and post-mortem review, harvest coverage
+
+Written Dec 27, 2026, 11:20 PM to about midnight PT, by Claude Architect worker 5. Report: `../cla-480_failure_mode_and_post_mortem_review_harvest_coverage.md`.
+
+- Every number came from a single-line inline `jq` program run from the repo root with absolute paths on both sides of each redirect. The runner refused `python3`. No Python was written or run for this brief.
+- No SQLite database, parquet file, network call, RFQ or order was used. The harvester source was read, not run.
+- Every placed or tracked leg is dated Dec 26, 2026 or earlier. No result for a game on Dec 27 or later was opened.
+
+`R` = `/workspace/master-betting/research/claude_architect/reports`, `O` = `R/CLA-480_scripts`. Type both out in full, because the runner refuses shell variables.
+
+## Inputs (re-used, not copied)
+
+| Input | Rows | What it is |
+|---|---:|---|
+| `R/CLA-473_scripts/pl473.jsonl` | 9,481 | placed ticket-legs Dec 3–26 with ask, bid, mid, sport, class, result, ticket, stake |
+| `R/CLA-291_scripts/stage_d_flag_history.jsonl` | 192 | as-of harvest coverage flag per sport on 32 run dates (Nov 9 – Dec 27) |
+| `R/CLA-291_scripts/stage_b_thread_tags.jsonl` | 3,122 | harvest threads mapped to core sport and market family, with date and score |
+| `R/CLA-286_scripts/s4_trk_flags.jsonl` | 26,977 | tracked legs with last pre-game quote and result |
+| `R/CLA-088_scripts/legs_u.jsonl` | 1,089 | graded Dabble slip legs |
+| `research/discovery/reddit_alpha/posts.jsonl`, `state.json`, `harvest.log` | 6,187 threads | the harvest as of Dec 27, 7:55 PM PT |
+
+## Programs
+
+**p0, harvest diff since the Dec 26 snapshot** (`p0_snapshot_diff.json`). Stage F of CLA-291 with defensive type guards on `alpha_score` and `top_comments` (see Traps met).
+
+```
+cat R/CLA-291_scripts/prev_snapshot_20261226.json research/discovery/reddit_alpha/posts.jsonl | jq -n -c 'reduce inputs as $r ({prev: null, cur: {}, n: 0, hi: 0}; if ($r | has("snap")) then .prev = $r else (.n += 1 | (if (($r.alpha_score // "0")|tonumber) >= 12 then .hi += 1 else . end) | .cur[$r.sport] = [((.cur[$r.sport] // [0,0,0])[0] + 1), ((.cur[$r.sport] // [0,0,0])[1] + (if (($r.alpha_score // "0")|tonumber) >= 12 then 1 else 0 end)), ((.cur[$r.sport] // [0,0,0])[2] + (if (($r.top_comments // "[]") | if type=="string" then (fromjson? // []) else . end | length) > 0 then 1 else 0 end))] ) end) | . as $S | {new_total: ($S.n - $S.prev.total), new_hi: ($S.hi - $S.prev.hi), total:$S.n, hi:$S.hi, by_sp: [ ("nba","nfl","nhl","ncaab","ncaaf","mlb") as $s | {sp: $s, now:$S.cur[$s], d_threads: ($S.cur[$s][0] - $S.prev.by_tag[$s][0]), d_hi: ($S.cur[$s][1] - $S.prev.by_tag[$s][1]), d_cm: ($S.cur[$s][2] - $S.prev.by_tag[$s][2])} ], other_tags: ($S.cur | to_entries | map(select(.key != "nba" and .key != "nfl" and .key != "nhl" and .key != "ncaab" and .key != "ncaaf" and .key != "mlb") | {k: .key, n: .value[0], hi:.value[1]}))}' > O/p0_snapshot_diff.json
+```
+
+Check: 6,187 threads, 474 at 12+, 1,085 new since the snapshot; nhl, ncaab and ncaaf each +0.
+
+**Join, `legs480.jsonl` (9,481 rows).** Adds to each placed leg: `fam` (prop / total / spread / moneyline from `cls`), `hcf` (the as-of flag, UNDER_COVERED or NO_COVERAGE, from the latest flag-history row dated on or before the leg date), `hcd` (that row's date), `cer` (coverage-to-miss ratio on that row), `nhc` (threads scoring 12+ for the leg's sport and family dated strictly before the leg date) and `s3` (the three standing research cuts: `*PROT` YES under 96c, standard YES props, NCAAB).
+
+```
+cat R/CLA-291_scripts/stage_d_flag_history.jsonl R/CLA-291_scripts/stage_b_thread_tags.jsonl R/CLA-473_scripts/pl473.jsonl | jq -c -n 'reduce inputs as $r ({F:{}, C:{}, L:[]}; if ($r|has("cer")) then .F[$r.sp] += [[$r.d, ($r.under or $r.nocov), $r.cer, $r.msh]] elif ($r|has("sps")) then (if (($r.sc // 0) >= 12 and $r.d != null) then reduce ($r.sps[] as $s | ($r.fg // [])[] as $f | $s+"|"+$f) as $k (.; .C[$k] += [$r.d]) else . end) else .L += [$r] end) | .F as $F | .C as $C | .L[] | . as $x | (if (.cls|test("PROP|PROT")) then "prop" elif (.cls|test("TOTAL")) then "total" elif (.cls|test("SPREAD")) then "spread" else "moneyline" end) as $fam | (($F[.sport] // []) | map(select(.[0] <= $x.d)) | max_by(.[0])) as $fl | (($C[.sport+"|"+$fam] // []) | map(select(. < $x.d)) | length) as $nc | . + {fam:$fam, hcf:(if $fl == null then false else $fl[1] end), hcd:(if $fl == null then null else $fl[0] end), cer:(if $fl == null then null else $fl[2] end), nhc:$nc, s3:((.cls=="PROT_FLOOR_YES" and .a < 0.96) or .cls=="STD_PROP_YES" or .sport=="ncaab")}' > O/legs480.jsonl
+```
+
+Check: `hcf` true on every nhl (1,838), ncaab (1,084) and ncaaf (6) row, and false on every nba and nfl row. No row lacks a flag date. Cells with `nhc == 0`: ncaab moneyline 99, ncaab spread 329, ncaab total 519, ncaaf moneyline 3, nhl moneyline 17.
+
+**p1, leg calibration at the mid** (`p1_flag_calibration.json`). Unique legs (`tk|sd`, earliest placement), two-sided books only (`b >= 0.30`). Helper `st`: n, games, hit, mid, ask, hit − mid, game-clustered SE, z, Brier against the mid, hit − ask.
+
+```
+jq -s -c 'def st: (length) as $n | if $n==0 then {n:0} else ((map(.y - .mid)|add)/$n) as $g | ((group_by(.game)|map(map(.y - .mid - $g)|add)|map(.*.)|add|sqrt)/$n) as $se | {n:$n, g:(map(.game)|unique|length), hit:((map(.y)|add/$n)*1000|round/10), mid:((map(.mid)|add/$n)*1000|round/10), ask:((map(.a)|add/$n)*1000|round/10), gap:($g*1000|round/10), se:($se*1000|round/10), z:(if $se>0 then ($g/$se*100|round/100) else null end), br:((map(pow(.y - .mid;2))|add/$n)*100000|round/100000), gapask:(((map(.y - .a)|add)/$n)*1000|round/10)} end; map(select(.mid != null and .b != null and .b >= 0.30)) | sort_by(.ts) | unique_by(.tk+"|"+.sd) as $U | {all:($U|st), flag:($U|map(select(.hcf))|st), unflag:($U|map(select(.hcf|not))|st), flag_x3:($U|map(select(.hcf and (.s3|not)))|st), unflag_x3:($U|map(select((.hcf|not) and (.s3|not)))|st), early_f:($U|map(select(.hcf and .d <= "2026-12-15"))|st), early_u:($U|map(select((.hcf|not) and .d <= "2026-12-15"))|st), late_f:($U|map(select(.hcf and .d > "2026-12-15"))|st), late_u:($U|map(select((.hcf|not) and .d > "2026-12-15"))|st), by_sport:($U|group_by(.sport)|map({s:.[0].sport} + st)), nhl_cls:($U|map(select(.sport=="nhl"))|group_by(.cls)|map({c:.[0].cls} + st)), nhl_x3_cls:($U|map(select(.sport=="nhl" and (.s3|not)))|group_by(.cls)|map({c:.[0].cls} + st)), nba_x3:($U|map(select(.sport=="nba" and (.s3|not)))|st), nfl_x3:($U|map(select(.sport=="nfl" and (.s3|not)))|st), cell0:($U|map(select(.nhc==0))|st), cell0_xncaab:($U|map(select(.nhc==0 and .sport != "ncaab"))|st), cellpos_flag:($U|map(select(.nhc > 0 and .hcf))|st)}' O/legs480.jsonl > O/p1_flag_calibration.json
+```
+
+Check: all 4,545 legs, hit 86.0, mid 86.1 (matches CLA-473 p1 ALL). Flag 1,218 legs, −0.3 pp, z −0.24.
+
+**p2, ticket counterfactuals with the exact random-drop null** (`p2_ticket_counterfactuals.json`). Tickets where every leg has a mid (223). For each rule: legs dropped, misses dropped, passed winners (dropped legs that hit), expected misses at the mid among dropped legs, excess (dropped misses − expected), rescued (non-empty kept set, all kept legs hit, a dropped leg missed), the random-drop null (sum over tickets of P(a random drop of the same size removes every miss) = Π_{i<m} (k−i)/(n−i)), rescued multipliers Π(1/ask) over kept legs, and rescued gross dollars = stake × kept multiplier × 0.881 (the CLA-473 credit share). `after_s3` applies each rule after the three standing cuts.
+
+```
+jq -s -c 'def prod: reduce .[] as $x (1; . * $x); def nullp($n;$m;$k): if $m==0 or $k < $m or $k >= $n then 0 else (reduce range(0;$m) as $i (1; . * ($k - $i)/($n - $i))) end; def s3: ((.cls=="PROT_FLOOR_YES" and .a < 0.96) or .cls=="STD_PROP_YES" or .sport=="ncaab"); def drop($r): if $r=="HC_FLAG" then .hcf elif $r=="HC_NHL" then (.sport=="nhl") elif $r=="HC_CELL0" then (.nhc==0) elif $r=="HC_CER10" then (.hcf and .cer != null and .cer < 0.10) elif $r=="NCAAB" then (.sport=="ncaab") elif $r=="P96" then (.cls=="PROT_FLOOR_YES" and .a < 0.96) elif $r=="STAND3" then s3 elif $r=="STAND3_HC" then (s3 or .hcf) else false end; def cf($T; $r): ($T|map(. as $L | ($L|map(select(drop($r)))) as $D | ($L|map(select(drop($r)|not))) as $K | ($L|length) as $n | ($L|map(1 - .y)|add) as $M | {nd:($D|length), dm:($D|map(1 - .y)|add // 0), dh:($D|map(.y)|add // 0), dE:($D|map(1 - .mid)|add // 0), resc:(($D|length)>0 and ($K|length)>0 and ($K|all(.y==1)) and ($D|any(.y==0))), nul:(if ($K|length)>0 then nullp($n;$M;($D|length)) else 0 end), emp:(($K|length)==0), aff:(($D|length)>0), gross:(if (($D|length)>0 and ($K|length)>0 and ($K|all(.y==1)) and ($D|any(.y==0))) then ($L[0].stake * ($K|map(1/.a)|prod) * 0.881) else 0 end), mk:(if ($K|length)>0 then ($K|map(1/.a)|prod) else null end), stake:$L[0].stake})) as $X | {rule:$r, tickets:($X|length), affected:($X|map(select(.aff))|length), emptied:($X|map(select(.emp))|length), legs_dropped:($X|map(.nd)|add), dropped_misses:($X|map(.dm)|add), passed_winners:($X|map(.dh)|add), exp_miss_mid:(($X|map(.dE)|add)*10|round/10), excess_miss:((($X|map(.dm)|add) - ($X|map(.dE)|add))*10|round/10), rescued:($X|map(select(.resc))|length), random_null:(($X|map(.nul)|add)*100|round/100), resc_mults:($X|map(select(.resc)|.mk*10|round/10)), resc_gross_usd:(($X|map(.gross)|add)*100|round/100), resc_stake_usd:(($X|map(select(.resc)|.stake)|add // 0)*100|round/100)}; group_by(.ticket) | map(select(all(.mid != null))) as $T | ($T|map(map(select(s3|not)))|map(select(length>0))) as $T3 | {full:(["HC_FLAG","HC_NHL","HC_CELL0","HC_CER10","NCAAB","P96","STAND3","STAND3_HC"]|map(cf($T; .))), after_s3:(["HC_FLAG","HC_NHL","HC_CELL0"]|map(cf($T3; .))), t3:($T3|length), t3_clean:($T3|map(select(all(.y==1)))|length)}' O/legs480.jsonl > O/p2_ticket_counterfactuals.json
+```
+
+Check: P96 rescued 23 against a null of 5.82, the same as CLA-473 p2.
+
+**p3, passed winners in the tracked universe** (`p3_universe_passed_winners.json`). Tracked legs with a tight quote, last pre-game ask 0.85 up to 0.98, result known, dated Dec 26 or earlier; `pl` marks legs we placed. Flagged sports are nhl, ncaab and ncaaf (the as-of flag is on for all three on every December date).
+
+```
+cat R/CLA-473_scripts/pl473.jsonl R/CLA-286_scripts/s4_trk_flags.jsonl | jq -c -n 'def st: (length) as $n | if $n==0 then {n:0} else ((map(.y - .lm)|add)/$n) as $g | ((group_by(.g)|map(map(.y - .lm - $g)|add)|map(.*.)|add|sqrt)/$n) as $se | {n:$n, g:(map(.g)|unique|length), hit:((map(.y)|add/$n)*1000|round/10), mid:((map(.lm)|add/$n)*1000|round/10), gap:($g*1000|round/10), se:($se*1000|round/10), z:(if $se>0 then ($g/$se*100|round/100) else null end), br:((map(pow(.y - .lm;2))|add/$n)*100000|round/100000)} end; reduce inputs as $r ({P:{}, O:[]}; if ($r|has("ticket")) then .P[$r.tk+"|"+$r.sd] = 1 else (if ($r.tight == true and $r.lm != null and $r.y != null and $r.la != null and $r.la >= 0.85 and $r.la < 0.98 and $r.d <= "2026-12-26") then .O += [$r] else . end) end) | .P as $P | .O | map(. + {pl:($P[.tk+"|"+.sd] != null), fl:(.sp=="nhl" or .sp=="ncaab" or .sp=="ncaaf")}) | {all:st, flag:(map(select(.fl))|st), unflag:(map(select(.fl|not))|st), flag_unplaced:(map(select(.fl and (.pl|not)))|st), flag_placed:(map(select(.fl and .pl))|st), by_sp:(group_by(.sp)|map({s:.[0].sp} + st)), nhl_fam:(map(select(.sp=="nhl"))|group_by(.fam)|map({f:.[0].fam} + st)), nhl_unplaced_fam:(map(select(.sp=="nhl" and (.pl|not)))|group_by(.fam)|map({f:.[0].fam} + st))}' > O/p3_universe_passed_winners.json
+```
+
+Check: 13,193 legs, hit 90.1, mid 90.0 (matches CLA-473 p11).
+
+**p4, walk-forward shrunk offset** (`p4_walkforward_offsets.jsonl`). For each placement date, shift = Σ(y − mid) / (n + 200) over legs of the same group placed on earlier dates (at least 100), applied to the date's legs and clipped to [0.01, 0.995]; ΔBrier against the raw mid, date-clustered SE.
+
+```
+jq -s -c 'map(select(.mid != null and .b != null and .b >= 0.30)) | sort_by(.ts) | unique_by(.tk+"|"+.sd) as $U | ($U|map(.d)|unique) as $D | [["FLAG",true,false],["FLAG_X3",true,true],["UNFLAG",false,false],["UNFLAG_X3",false,true]] | map(. as [$nm,$fv,$x3] | ($U|map(select(.hcf == $fv and (if $x3 then (.s3|not) else true end)))) as $F | [$D[] as $d | ($F|map(select(.d < $d))) as $tr | ($F|map(select(.d == $d))) as $te | select(($tr|length) >= 100 and ($te|length) > 0) | (($tr|map(.y - .mid)|add)/(($tr|length) + 200)) as $sh | $te[] | ([([.mid + $sh, 0.995]|min), 0.01]|max) as $p | {d:$d, dB:(pow(.y - $p;2) - pow(.y - .mid;2)), sh:$sh, bm:pow(.y - .mid;2), bp:pow(.y - $p;2)}] as $R | ($R|length) as $n | if $n == 0 then {nm:$nm, n:0} else (($R|map(.dB)|add)/$n) as $m | (($R|group_by(.d)|map(map(.dB - $m)|add)|map(.*.)|add|sqrt)/$n) as $se | {nm:$nm, n:$n, dates:($R|map(.d)|unique|length), brier_mid:(($R|map(.bm)|add/$n)*100000|round/100000), brier_shift:(($R|map(.bp)|add/$n)*100000|round/100000), dB:($m*100000|round/100000), se:($se*100000|round/100000), z:(if $se > 0 then ($m/$se*100|round/100) else null end), last_shift_pp:(($R|last|.sh)*1000|round/10)} end) | .[]' O/legs480.jsonl > O/p4_walkforward_offsets.jsonl
+```
+
+**p5, miss and dollar attribution** (`p5_miss_attribution.json`). Same 223-ticket base as p2. Ticket-leg misses against expected misses at the mid by sport, with and without the standing cuts; one-miss tickets and their killing leg; dollars lost on losing tickets split equally over missed legs; NHL-only-miss tickets and the multiplier left after removing NHL legs.
+
+```
+jq -s -c 'group_by(.ticket) | map(select(all(.mid != null))) as $T | {tickets:($T|length), legs:($T|map(length)|add), miss:($T|map(map(1 - .y)|add)|add), exp_all:(($T|map(map(1 - .mid)|add)|add)*10|round/10), flagged_legs:($T|map(map(select(.hcf))|length)|add), flagged_miss:($T|map(map(select(.hcf and .y==0))|length)|add), flagged_exp:(($T|map(map(select(.hcf)|1 - .mid)|add // 0)|add)*10|round/10), by_sp:($T|flatten|group_by(.sport)|map({sp:.[0].sport, legs:length, miss:(map(1 - .y)|add), exp:((map(1 - .mid)|add)*10|round/10), x3_legs:(map(select(.s3|not))|length), x3_miss:(map(select((.s3|not) and .y==0))|length), x3_exp:((map(select(.s3|not)|1 - .mid)|add // 0)*10|round/10)})), one_miss:($T|map(select(map(1 - .y)|add == 1))|length), one_miss_killers:($T|map(select(map(1 - .y)|add == 1))|map(map(select(.y==0))|.[0])|map({sport, cls, s3})|group_by([.sport, .cls, .s3])|map({k:(.[0].sport+"|"+.[0].cls+"|s3="+(.[0].s3|tostring)), n:length})), lost_usd_split:($T|map(select(any(.y==0))) | map((map(select(.y==0))|length) as $m | .[0].stake as $s | map(select(.y==0)|{sp:.sport, u:($s/$m)})) | flatten | group_by(.sp)|map({sp:.[0].sp, usd:((map(.u)|add)*100|round/100)})), stake_total:(($T|map(.[0].stake)|add)*100|round/100), nhl_tickets_any:($T|map(select(any(.sport=="nhl")))|length), nhl_only_miss_tickets:($T|map(select(any(.y==0) and all(.y==1 or .sport=="nhl")))|length), nhl_only_miss_mults:($T|map(select(any(.y==0) and all(.y==1 or .sport=="nhl")))|map({tag:.[0].tag, n:length, nhl:(map(select(.sport=="nhl"))|length), nm:(map(select(.y==0))|length), keep_mult:((reduce (map(select(.sport != "nhl"))|.[]) as $x (1; . / $x.a))*10|round/10)}))}' O/legs480.jsonl > O/p5_miss_attribution.json
+```
+
+**p6, Dabble legs by sport** (printed, in the report §3.5): `legs_u.jsonl` rows with `in16 == true` and a graded `hit`; probability = `pm`, else `book`, else `pf`.
+
+## Traps met
+
+- In `posts.jsonl`, `alpha_score` is a number on all 6,187 rows and `top_comments` is an array (78) or null (6,109). A first schema probe printed them as strings only because the probe itself applied `tostring`. The `tonumber` / `fromjson?` guards in p0 are therefore no-ops on this file; they are kept so the program also accepts a stringified export. p0 reproduces 474 threads at 12+, the same count a plain numeric filter gives.
+- A first p5 pass filtered rows with no mid before grouping into tickets and so kept 226 tickets with partial legs; the saved p5 groups first and drops any ticket with an unpriced leg (223), as p2 does.
+- The as-of flag is rebuilt from threads *dated* before each date, but the threads were *harvested* on Dec 26–27. A thread posted in November and first harvested on Dec 27 counts as known in November. That is a look-ahead on the harvest itself; it can only make the flag look better informed than it was, and the flag is still null.

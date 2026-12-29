@@ -1,0 +1,46 @@
+SLQ-057 -- FBQ-508 DEPLOYABLE FIX Halftime State Model as a Multi-Leg Parlay & Staggered-Rollover Live Hedge/Lock-In Controller: Log-Wealth, Drawdown & P(ruin) Frontier on Discrete $1 Bankrolls ($10-$250)
+
+CONTEXT & MOTIVATION:
+- FBQ-508 achieved Verdict=DEPLOYABLE FIX (EDGE=False, DEPLOYABLE_FIX=True, Holm q<=0.05 on 150/270 tests, tail-bust pass=True): its causal halftime state model (`HALF_BASIC` / `HALF_REGIME_STRONG`) slashed NCAAB/NBA total Brier from 0.1620 to 0.1165.
+- On single pregame positions (1-5% of bankroll), FBQ-508 found halftime cash-out/hedging failed to improve ROI or log-wealth because paying Kalshi's live halftime bid-ask spread (~1.5c-3c) + taker fee twice outweighs minor variance reduction.
+- First-principles strategy hypothesis: On a 2-leg or 3-leg staggered parlay / sequential rollover where earlier leg(s) ALREADY WON, the final live leg carries 15% to 60% of the entire discrete bankroll (deeply over-Kelly, concave log-wealth zone). Using FBQ-508's verified halftime state model to execute a Kelly-optimal partial hedge or principal-lock hedge on the final leg at halftime may strictly improve E[log W], slash P(ruin), and cut maxDD even after paying real live halftime spreads and exact Kalshi taker fees.
+
+STRONGEST COUNTERARGUMENTS (TEST HEAD-ON FIRST):
+1. Double-friction dominates log-wealth: Paying Kalshi's live halftime spread (~1.5c-3c) plus exact cent-rounded taker fee (~1c-2c) on the hedge leg may still cost more in expected log-wealth than simply holding to settlement -- OR any log-wealth gain from halftime hedging may be strictly dominated by simply betting a smaller pregame stake (ex-ante Kelly sizing) with ZERO live hedging.
+2. Discrete $1 rounding trap on small bankrolls ($10-$25): At $10-$25 bankrolls, the partial-hedge stake frequently rounds to $0 or $1 (over-hedging or under-hedging), breaking the continuous-Kelly log-wealth curve.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fbq508_fbq470_c2_halftime_conditional_cashout_hedge_log_wealth.json
+- research/freebuff_runs/slq042_fbq426_q3_blowout_pull_multileg_live_cashout_partial_hedge_frontier.json
+- research/freebuff_runs/slq051_real_et_tip_wave_sequential_kelly_principal_lock_discrete_bankroll_controller.json
+- data/cbb/closing_lines.parquet & data/cbb/games.parquet (19,140 NCAAB historical games with 1H scores, F1/F2 walk-forward)
+- research/model_continuous/quote_time_log/log (Dec-2026 pregame & live 2H Kalshi quotes, read-only)
+- research/forward_tracker/results.jsonl (settled outcomes, read-only)
+
+CONCRETE RESEARCH STEPS:
+1. Construct real staggered 2-leg & 3-leg rollover chains (final leg = live NBA/NCAAB total):
+   - Historical F1 (test 2024-25) & F2 (test 2025-26) using real-vig NCAAB closing totals + 1H scores, calibrated with exact empirical Dec-2026 Kalshi live halftime spread distribution (median 1c, mean 1.52c, and 3c wide-spread stress) and exact cent-rounded taker fees.
+   - Forward F3 on real Dec-2026 NBA live halftime quotes (15 ET dates, primary gate) and diagnostic NCAAB 2H quotes (11 ET dates, explicitly flagged `TOO SHORT`).
+2. Head-to-head live halftime policy shootout on the final live leg across exposure ratios `w = pending_payout / bankroll in {0.10, 0.20, 0.35, 0.50, 0.75}` and discrete bankrolls `B0 in {$10, $25, $50, $100, $250}`:
+   - `P0_HOLD`: Hold final leg to settlement (zero live friction).
+   - `P1_EX_ANTE_SCALED_HOLD`: No live hedge, but reduce initial pregame stake so max bankroll exposure never exceeds Kelly cap (critical counterargument baseline).
+   - `P2_FULL_CASHOUT`: Exit full position at halftime bid whenever `p_half_model < live_bid` or `w >= w_crit`.
+   - `P3_KELLY_PARTIAL_HEDGE`: Buy integer `h >= 1` opposite-side contracts at live halftime ask so residual exposure matches FBQ-508 `HALF_BASIC` Kelly-optimal fraction `f*(p_half, live_ask)`.
+   - `P4_PRINCIPAL_LOCK_HEDGE`: Buy minimal opposite-side contracts at halftime to guarantee recovery of original Stage-1 stake `S0` whenever live opposite ask permits.
+3. Real vs Synthetic Edge Geometry Stress: Evaluate all 5 policies under BOTH `REAL_ASK_edge0` (unshifted real asks -- primary truth gate) AND `SYNTHETIC_+2pp / +4pp / +6pp` (matched positive-EV pregame streams).
+4. Map the exact closed-form & empirical threshold surface `w*(live_spread, fee, p_half)` where `P3_KELLY_PARTIAL_HEDGE` beats BOTH `P0_HOLD` and `P1_EX_ANTE_SCALED_HOLD` on E[log W], maxDD, and P(ruin).
+5. Run paired circular 5-day block bootstrap (B=2,000), game- and date-clustered 95% CIs, full-grid BH/Holm correction, and XRES-033 noise-floor gate.
+
+DELIVERABLES:
+- research/freebuff_runs/slq057_fbq508_halftime_state_multileg_parlay_rollover_hedge_log_wealth_frontier.md
+- research/freebuff_runs/slq057_fbq508_halftime_state_multileg_parlay_rollover_hedge_log_wealth_frontier.json
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`research/model_continuous/quote_time_log/log` joined to `research/forward_tracker/results.jsonl`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection -- never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid, plus XRES-033 noise-floor check (`EV_variant - EV_control > 2 * Delta_control`).
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

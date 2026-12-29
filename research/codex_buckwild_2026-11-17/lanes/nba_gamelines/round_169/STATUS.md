@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final and exchange-settled eligible December 2 frozen CBB game; next recorded priced tip was 3:00 PM PT. Previously scored early game is not new; another early final failed its probability guard. Exposed ledger samples are closed and the alt-line forward holdout remains sealed. No score, preregistration, promotion, or commit.

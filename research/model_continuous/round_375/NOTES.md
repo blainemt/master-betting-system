@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, not-yet-scored priced December 2 frozen game with a terminal, rule-matched exchange settlement. No exchange scoring poll before 10:53:11 AM Pacific December 2.

@@ -1,0 +1,25 @@
+[
+  {
+    "slug": "kalshi_state_restriction_event_study",
+    "title": "Event study: state court/AG restrictions on Kalshi sports contracts vs liquidity, spread and our fill/fair ratio (2025-26)",
+    "hypothesis": "State restriction events reduce executable depth and widen real asks on affected sports series, so our RFQ fill/fair ratio falls on legs in restricted jurisdictions or series before and after the event date.",
+    "test_plan": "Build an event list from dated actions (MA 2026-12-14, NY under-21 2026-12-02, CA suit 2026-12-02, MI TRO 2026-06-29, WA and OH rulings) and verify each date in primary sources. Using existing read-only Kalshi tape/RFQ tables, compute per-series depth proxy, bid-ask spread and fill/fair ratio in event windows (-14d to +14d) vs matched control windows, two seasons minimum. Date-clustered bootstrap, BH across series; report CI. Pre-register that the verdict is NO EDGE unless the effect is a bankroll/sizing input.",
+    "source_urls": [
+      "https://abcnews.com/US/massachusetts-court-blocks-kalshi-offering-sports-betting-state/story?id=138913306",
+      "https://www.wgbh.org/news/local/2026-12-14/high-court-upholds-order-barring-kalshi-sports-event-contracts",
+      "https://www.reuters.com/legal/government/new-york-ag-says-court-bars-kalshi-offering-sports-bets-user-under-21-2026-12-02/",
+      "https://www.michigan.gov/ag/-/media/Project/Websites/AG/releases/2026/June/KalshiEX-Order-Granting-Temporary-Restraining-Order-06-29-2026.pdf"
+    ]
+  },
+  {
+    "slug": "venue_halt_kelly_drawdown_policy",
+    "title": "Venue-halt risk in fractional-Kelly sizing: how much bankroll drawdown does a sudden sports-contract shutoff add across $10-$1M ladders?",
+    "hypothesis": "Adding a Poisson-arrival venue-halt hazard (calibrated from 2026 state actions) to the bankroll simulator lowers the median terminal wealth and raises ruin probability for 250x-1000x ladders more than for singles, so an optimal stake cap exists below the current Kelly fraction.",
+    "test_plan": "Extend the existing compounding simulator (not a duplicate of its edge model) with a halt process: hazard per week estimated from the dated event list (count of restriction events per season, Bayesian prior). Simulate true-edge scenarios (0, +1, +2 pp on real asks) with forced flat-out at halt, across ticket architectures. Report median log-wealth, P(ruin), and 5th-percentile terminal wealth with bootstrap over seasons. Compare cap levels to find the stake fraction that maximizes 5th-percentile wealth. Verdict is a DEPLOYABLE FIX only if the cap is robust across edge scenarios.",
+    "source_urls": [
+      "https://www.cnbc.com/2026/12/08/sports-indexes-kalshi-cme-nba.html",
+      "https://hn.algolia.com/api/v1/search?query=kalshi%20sports&tags=story",
+      "https://www.reuters.com/legal/government/new-york-ag-says-court-bars-kalshi-offering-sports-bets-user-under-21-2026-12-02/"
+    ]
+  }
+]

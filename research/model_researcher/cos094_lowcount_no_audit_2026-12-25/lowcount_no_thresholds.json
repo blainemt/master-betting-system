@@ -1,0 +1,284 @@
+{
+ "spec_id": "cos094_lowcount_no_thresholds_v1",
+ "status": "PAPER_SPEC_NOT_WIRED",
+ "live_wiring": 0,
+ "applies_to": "Slate Planner and Bet Placer anchor pools (tickets with >= 8 legs), side = NO",
+ "decision_basis": "Preregistered rules in PREREG.md, Dataset A unique contracts, ask >= 0.85. Two overrides (KXNBA3PT, KXNHLPTS) are stricter than the preregistered class and are labeled as overrides.",
+ "global_rules": {
+  "unknown_low_count_no_series": "QUARANTINE (fail-closed) if a low-count NO series is not listed here",
+  "no_repeat_across_tickets": "Never place the same low-count NO contract (market_ticker, side) on more than one ticket on the same slate",
+  "max_low_count_no_per_ticket": 2,
+  "spread_max_when_bid_known": 0.04,
+  "market_fallback_legs": "Legs whose model_p equals the ask (has_model false) carry no independent estimate; treat them as market-priced only",
+  "missing_ask": "deny if side ask is missing"
+ },
+ "series": {
+  "KXNBA3PT": {
+   "recommended_class": "CAPPED",
+   "preregistered_class": "ALLOWED_STD",
+   "preregistered_reason": "passes hit bar",
+   "rule": "override of preregistered ALLOWED_STD: max 2 per ticket, min_ask 0.90, spread <= 0.04, no repeat of the same contract across tickets on a slate. Reason: >=0.90 is below ask on both datasets and B 0.95-0.99 is significantly below ask.",
+   "max_per_ticket": 2,
+   "min_ask": 0.9,
+   "dataset_a_ge085": {
+    "n_unique": 460,
+    "n_instances": 716,
+    "n_dates": 17,
+    "mean_ask": 0.9145,
+    "empirical_hit_rate": 0.9196,
+    "cal_err_vs_ask": 0.005,
+    "cal_err_vs_ask_cluster95": [
+     -0.0131,
+     0.0223
+    ],
+    "cluster_boot_95_lo": 0.9006
+   },
+   "dataset_b_ge085": {
+    "n_unique": 1362,
+    "n_dates": 16,
+    "mean_ask": 0.9137,
+    "empirical_hit_rate": 0.9046,
+    "cal_err_vs_ask": -0.0092,
+    "cal_err_vs_ask_cluster95": [
+     -0.0291,
+     0.0093
+    ]
+   },
+   "note": "Dataset A >=0.85 hit 0.9196 vs ask 0.9145. But A 0.90-0.95 hit 0.9035 vs ask 0.9206 (-1.71pp) and A >=0.90 -1.63pp [-3.72, +0.23]. Dataset B (full board) >=0.85 -0.92pp, >=0.90 -1.35pp, 0.95-0.99 -3.15pp [-5.71, -0.61]. 29/37 misses at ask>=0.85 landed exactly on the line. Recommend a cap rather than standard use in >=0.90 anchor pools."
+  },
+  "KXNBABLK": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=15 (<30) or n_dates=1 (<7)",
+   "rule": "deny in anchor pools (sparse)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 15,
+    "n_instances": 15,
+    "n_dates": 1,
+    "mean_ask": 0.906,
+    "empirical_hit_rate": 1.0,
+    "cal_err_vs_ask": 0.094,
+    "cal_err_vs_ask_cluster95": [
+     null,
+     null
+    ],
+    "cluster_boot_95_lo": null
+   },
+   "dataset_b_ge085": null,
+   "note": "15 unique, all on Dec 16 (D16_NOSTLBLK), 15/15 hit. No evidence either way."
+  },
+  "KXNBASTL": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=59 (<30) or n_dates=4 (<7)",
+   "rule": "deny in anchor pools (>=8 legs) until >=30 unique and >=7 ET dates with clustered hit-ask upper bound >= 0; if ever readmitted: max 1 per ticket, min_ask 0.92, no repeat across tickets",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 59,
+    "n_instances": 80,
+    "n_dates": 4,
+    "mean_ask": 0.9042,
+    "empirical_hit_rate": 0.9153,
+    "cal_err_vs_ask": 0.0111,
+    "cal_err_vs_ask_cluster95": [
+     -0.1011,
+     0.031
+    ],
+    "cluster_boot_95_lo": 0.7857
+   },
+   "dataset_b_ge085": null,
+   "note": "Incident series (Derrick Jones Jr. 3+ steals NO, ask 0.90, landed exactly on 3, sole miss on 3 cashed-out tickets). Point estimate is NOT below ask (hit 0.9153 vs ask 0.9042, n=59 unique, 4 dates), but 6 dates total and 50 of 68 unique contracts are from one ticket/date (D16_NOSTLBLK, Dec 16). All 5 priced misses at ask>=0.85 landed exactly on the line. Quarantine is fail-closed on sample, not proven miscalibration."
+  },
+  "KXNBASTOCK": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=8 (<30) or n_dates=1 (<7)",
+   "rule": "deny in anchor pools (sparse)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 8,
+    "n_instances": 8,
+    "n_dates": 1,
+    "mean_ask": 0.9112,
+    "empirical_hit_rate": 0.75,
+    "cal_err_vs_ask": -0.1613,
+    "cal_err_vs_ask_cluster95": [
+     null,
+     null
+    ],
+    "cluster_boot_95_lo": null
+   },
+   "dataset_b_ge085": null,
+   "note": "8 unique at ask>=0.85, 1 date, hit 0.75 vs ask 0.9112. Tiny."
+  },
+  "KXNFLPASSINT": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "no priced NO contracts at ask >= 0.85",
+   "rule": "deny in anchor pools (sparse)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": null,
+   "dataset_b_ge085": null,
+   "note": "2 instances, no ask recorded."
+  },
+  "KXNFLPASSTDS": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=1 (<30) or n_dates=1 (<7)",
+   "rule": "deny in anchor pools (sparse)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 1,
+    "n_instances": 2,
+    "n_dates": 1,
+    "mean_ask": 0.86,
+    "empirical_hit_rate": 1.0,
+    "cal_err_vs_ask": 0.14,
+    "cal_err_vs_ask_cluster95": [
+     null,
+     null
+    ],
+    "cluster_boot_95_lo": null
+   },
+   "dataset_b_ge085": null,
+   "note": "1 unique priced."
+  },
+  "KXNFLREC": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=31 (<30) or n_dates=3 (<7)",
+   "rule": "deny in anchor pools (3 dates)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 31,
+    "n_instances": 60,
+    "n_dates": 3,
+    "mean_ask": 0.9094,
+    "empirical_hit_rate": 0.9355,
+    "cal_err_vs_ask": 0.0261,
+    "cal_err_vs_ask_cluster95": [
+     0.0206,
+     0.09
+    ],
+    "cluster_boot_95_lo": 0.9286
+   },
+   "dataset_b_ge085": null,
+   "note": "3 dates. >=0.85 hit 0.9355 vs ask 0.9094."
+  },
+  "KXNFLTD": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=76 (<30) or n_dates=4 (<7)",
+   "rule": "deny in anchor pools (sparse, point -3.37pp vs ask)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 76,
+    "n_instances": 102,
+    "n_dates": 4,
+    "mean_ask": 0.889,
+    "empirical_hit_rate": 0.8553,
+    "cal_err_vs_ask": -0.0337,
+    "cal_err_vs_ask_cluster95": [
+     -0.0784,
+     0.0248
+    ],
+    "cluster_boot_95_lo": 0.7875
+   },
+   "dataset_b_ge085": null,
+   "note": "Anytime TD NO. >=0.85 hit 0.8553 vs ask 0.8890 (-3.37pp, clustered [-7.84, +2.48]), 4 dates. Point shortfall meets the -3pp size but CI crosses 0 and dates < 7."
+  },
+  "KXNHLAST": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=67 (<30) or n_dates=5 (<7)",
+   "rule": "deny in anchor pools (sparse and -6.70pp point vs ask)",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 67,
+    "n_instances": 227,
+    "n_dates": 5,
+    "mean_ask": 0.9178,
+    "empirical_hit_rate": 0.8507,
+    "cal_err_vs_ask": -0.067,
+    "cal_err_vs_ask_cluster95": [
+     -0.2006,
+     0.0109
+    ],
+    "cluster_boot_95_lo": 0.7097
+   },
+   "dataset_b_ge085": null,
+   "note": ">=0.85 hit 0.8507 vs ask 0.9178 (-6.70pp, clustered [-20.06, +1.09]), 5 dates. 0.85-0.90 band hit 0.7143 (n=14). 10/10 priced misses landed exactly on the line. Worst low-count point estimate."
+  },
+  "KXNHLGOAL": {
+   "recommended_class": "QUARANTINE",
+   "preregistered_class": "QUARANTINE",
+   "preregistered_reason": "sparse: n_unique=176 (<30) or n_dates=6 (<7)",
+   "rule": "deny in anchor pools under the preregistered 7-date floor (6 dates); calibration itself is not negative. Re-score when a 7th ET date exists.",
+   "max_per_ticket": 0,
+   "min_ask": null,
+   "dataset_a_ge085": {
+    "n_unique": 176,
+    "n_instances": 610,
+    "n_dates": 6,
+    "mean_ask": 0.9111,
+    "empirical_hit_rate": 0.9261,
+    "cal_err_vs_ask": 0.015,
+    "cal_err_vs_ask_cluster95": [
+     -0.0082,
+     0.0354
+    ],
+    "cluster_boot_95_lo": 0.9087
+   },
+   "dataset_b_ge085": null,
+   "note": ">=0.85 hit 0.9261 vs ask 0.9111 (+1.50pp), 176 unique but only 6 dates, one short of the 7-date floor. 287 unique goal NO contracts have no recorded ask (mostly October) and are excluded. 13/13 priced misses at ask>=0.85 landed exactly on the line."
+  },
+  "KXNHLPTS": {
+   "recommended_class": "CAPPED",
+   "preregistered_class": "ALLOWED_STD",
+   "preregistered_reason": "passes hit bar",
+   "rule": "override of preregistered ALLOWED_STD: max 2 per ticket, min_ask 0.90, spread <= 0.04, no repeat of the same contract across tickets on a slate. Reason: Dataset B >=0.90 is significantly below ask (-2.13pp).",
+   "max_per_ticket": 2,
+   "min_ask": 0.9,
+   "dataset_a_ge085": {
+    "n_unique": 472,
+    "n_instances": 935,
+    "n_dates": 13,
+    "mean_ask": 0.8912,
+    "empirical_hit_rate": 0.911,
+    "cal_err_vs_ask": 0.0198,
+    "cal_err_vs_ask_cluster95": [
+     -0.0068,
+     0.0387
+    ],
+    "cluster_boot_95_lo": 0.8818
+   },
+   "dataset_b_ge085": {
+    "n_unique": 1093,
+    "n_dates": 14,
+    "mean_ask": 0.9024,
+    "empirical_hit_rate": 0.8866,
+    "cal_err_vs_ask": -0.0158,
+    "cal_err_vs_ask_cluster95": [
+     -0.0341,
+     0.0035
+    ]
+   },
+   "note": "Dataset A >=0.85 hit 0.9110 vs ask 0.8912 (+1.98pp); A >=0.90 +2.69pp [+0.54, +5.72]. Dataset B >=0.85 -1.58pp [-3.41, +0.35]; B >=0.90 -2.13pp [-3.67, -0.47]; B 0.95-0.99 -8.60pp [-15.95, -0.91]. Placed legs look fine; full board is mildly below ask at >=0.90."
+  }
+ },
+ "absent_series_on_disk": [
+  "KXNHLSOG",
+  "KXNFLANYTD",
+  "KXNFL2TD",
+  "KXNHLATGS"
+ ]
+}

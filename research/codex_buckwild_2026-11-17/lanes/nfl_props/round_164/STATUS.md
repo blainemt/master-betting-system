@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college freeze finals after 8:00 AM PT first tip and required identity, start-time, settlement and seal checks; cap/shrink and coaching/fatigue/streak proxies already scored on available exposed dates.

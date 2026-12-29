@@ -1,0 +1,30 @@
+FBQ-381 — Cleanroom Live In-Game Competing-Risks Survival Cliffs: NBA Q3/Q4 Blowout Starter-Pull Prop-NO & NHL 3rd-Period 1-2 Goal Lead 6v5 ENG Total-Goals Hazard
+Pillar: environments_regimes | Priority: P1 | Created: 2026-12-23T13:55:00-0800
+Parent Studies: fbq375_live_ingame_state_cliffs.md
+
+BACKGROUND & DIAGNOSIS OF PARENT (FBQ-375):
+FBQ-375 returned NO EDGE on live state-transition cliffs, but forensic inspection revealed three critical implementation bugs that prevented a valid test: (1) Cliff 1 parsed 0/3392 Q2 games with 3+ fouls (schema mismatch); (2) unclipped probabilities produced LogLoss = nan; and (3) Cliff 3 compared a 4.2% NHL ENG rate against B1_live = 0.5220 (a mismatched game-win baseline instead of a matched total-goals/ENG contract). Meanwhile, Cliff 2 (NBA Q3 >=15pt lead starter pull) had 668/2335 valid events and +22.96% approx ROI!
+
+HYPOTHESIS TO TEST (BRANCHING EXTRAPOLATION):
+Conduct a rigorous, bug-free cleanroom survival/competing-risks hazard audit on the two verified live cliff mechanisms with strictly matched baselines and clipped probabilities [1e-4, 1-1e-4]:
+1. **NBA Q3/Q4 Blowout Starter-Pull Competing-Risks Hazard**: Using multi-season NBA PBP (data/nba_factors/summary_slim/, data/raw/nba_box/) and verified live quote logs (audit exact local live quote files in data/live_snipe/ and data/real_kalshi_combos.jsonl first; never assume schema), model remaining starter playing-time survival S(t_rem | quarter, clock, abs_margin, pregame_spread, starter_flag) and resulting remaining-stat NB2 distribution for starter PTS/REB/AST-NO props when |margin| crosses 14..20 pts in Q3/early Q4.
+2. **NHL 3rd-Period (<4m, 1-2 Goal Lead) 6v5 Empty-Net-Goal (ENG) Jump Hazard**: Using data/raw/nhl_pbp/ and data/raw/nhl_shifts/, model the exact Poisson/hazard rate jump when the trailing team pulls its goalie (exact matched outcome: >=1 additional goal scored in final 4 minutes -> matched live Over/Under total-goals market, NEVER game-win probability).
+3. Enforce strict >=5s quote latency (quote_ts >= event_ts + 5s), zero nan/inf log-loss, expanding walk-forward F1 (2024-25) & F2 (2025-26) + Dec-2026 real live quotes, game/date-clustered CIs, and BH/Holm correction.
+
+PASS/FAIL GATES:
+- DEPLOYABLE FIX: Zero schema/NaN bugs AND beats matched B1_live on OOS Brier AND log-loss in BOTH F1 and F2 (clustered 95% CI < 0, BH q <= 0.05).
+- EDGE: DEPLOYABLE FIX + positive post-ceil-fee ROI (clustered CI > 0) under >=5s latency on real live Kalshi quotes.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq381_cleanroom_live_ingame_blowout_eng_competing_risks_hazard.py
+- JSON summary: research/freebuff_runs/fbq381_cleanroom_live_ingame_blowout_eng_competing_risks_hazard.json
+- Markdown report: research/freebuff_runs/fbq381_cleanroom_live_ingame_blowout_eng_competing_risks_hazard.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (NEVER touch, open, or query master.db, pm.db, snapshots.db, game_lines.db, news_watch.db, any WAL/SHM file, recorder, :8787, forever2.sh, live daemons, or live models).
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only).
+3. NEVER place bets or call any Kalshi order/RFQ/live API endpoints.
+4. Strict chronological / season-by-season expanding walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real Kalshi asks (spread <= 0.05, non-live, DNP excluded, exact Kalshi ceil-fee ceil(0.07*p*(1-p)*100)/100). Zero gid/date overlap; exclude Nov 28-29 from any fitting or evaluation; game-clustered AND date-clustered 95% bootstrap CIs (B>=1000); pre-registered hypothesis family with Benjamini-Hochberg (BH) AND Holm multiplicity correction.
+5. NEVER print, echo, or log any secret or environment variable.
+6. Append a concise 5-line verified summary (exact OOS metrics, clustered CIs, BH/Holm q-values, and verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commit ONLY (git commit --only on your own created artifacts); NEVER git push.

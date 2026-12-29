@@ -1,0 +1,5 @@
+# Round 329 coaching note
+
+The timeout proxy is sparse and may depend on feed conventions. A timeout after a sequence of events is not proof the coach called it because of those second chances, and a made first recorded shot after any timeout is not a clean after-timeout possession. Do not repeat this proxy as evidence for the original claim.
+
+New, untested hypothesis: a team's earlier use of immediate substitutions after an offensive foul may interact with the opponent's earlier ability to score on the following inbound possession. Either sign is possible; coaches and opponents may anticipate one another. Authenticate dead-ball sequences, substitution lineups, inbound possessions, coaches and prequote custody; fit main effects and the interaction on strictly earlier games, then evaluate a separately frozen future exact-side cohort against timed, sized Kalshi asks after fees with game/date clustering and multiplicity control. This round measures neither that mechanism nor its market value.

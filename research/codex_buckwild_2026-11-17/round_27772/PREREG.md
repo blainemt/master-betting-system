@@ -1,0 +1,15 @@
+# Round 27772 — NFL linebacker tackle-count dispersion
+
+## Coach and selection
+
+R27771's quarterback gamma result used exposed history and a weak comparator, with no market price. Its overlapping sample is now closed. Earlier rounds also repeatedly reused outcomes and mistook status for progress. Drill a distinct target, fix every comparison first, and demand a later priced prospective test before any promotion.
+
+Six ideas considered: (1) negative-binomial tackle counts for linebackers; (2) clock-by-possession effects; (3) fatigue-by-coach rotations; (4) goalie workload by time zone; (5) injury-conditioned target concentration; (6) multi-leg payout dependence. Only (1) is tested. It implements the negative-binomial prop-distribution idea in IDEAS_BANK.md, external-models item 1, on a distinct defensive target; the exact dispersion below is a fixed research choice, not a known optimum.
+
+## Fixed study
+
+Use local historical NFL weekly files for 2020–2025 only; select regular-season records with position exactly LB, valid player and game IDs, finite nonnegative integer solo tackles and tackle assists, and valid season and week. Total tackles = solo + assists; keep rows with zero tackles. Exclude all rows with duplicated player/game or player/season/week identities. For each player, sort by season/week, and use the preceding eight recorded games' mean tackles, with at least five prior observations; no current or later observations enter forecasts. Test seasons 2024 and 2025 only. Records represent appearances and do not establish pregame availability, snap count, or settlement eligibility.
+
+Use the same prior mean mu in a Poisson baseline and fixed negative binomial candidate with variance mu + 0.15 mu²; for mu=0 both event probabilities are clipped to 0.001. Evaluate >=3 and >=6 tackles, Brier and binary log loss, clipping probabilities to [0.001, 0.999] for log loss. Prespecify four two-sided comparisons, candidate minus baseline, game-weighted by player-game observations. Use 5,000 whole-game bootstrap draws, seed 27772, percentile 95% intervals, and two-sided centered bootstrap p-values with finite-draw correction; Holm-adjust across all four. Report inclusive 70–90% candidate bands descriptively. No tuning or market claims. Historical archive was exposed; the equation is frozen before scoring, and the test is chronological but not a blinded prospective sample.
+
+Family `nfl|linebacker_total_tackles|fixed_nb_overdispersion_vs_poisson` and sample `NFL-LB-TACKLES-2024-2025-WEEKLY` have no identified scored entry in the shared ledgers. Check for conflicts before registration and scoring; any previously closed overlapping sample or family aborts the study. Register a planned look and commit this preregistration before reading 2024–25 target outcomes. The prepared lane R76 prereg was scored in R27771; no new forward cohort is opened. Do not check fwd_dec3 or inspect sealed outcomes. No live databases, protected processes, placement code or real-bet data.

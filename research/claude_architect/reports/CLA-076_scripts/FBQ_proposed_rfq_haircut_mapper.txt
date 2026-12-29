@@ -1,0 +1,51 @@
+# FBQ-NNN (id assigned at registration through queue_lock.py; replace NNN everywhere below): Offline Kalshi RFQ haircut mapper - same-second posted-product control, maker classifier, haircut table and collector spec generator
+
+done_file: fbq-NNN_rfq_haircut_mapper.md
+
+Source: Claude Architect CLA-076, research/claude_architect/reports/cla-076_kalshi_mve_rfq_haircut_arbitrage_mapper.md
+Parent studies: FBQ-821, FBQ-820, FBQ-780, KMS-14 (research/market_scout/combo_multiplier_mechanics_2026-12-26.md)
+
+## Objective / Hypothesis
+- Build an offline mapper that turns saved RFQ quote files into (a) one row per RFQ per maker, (b) a haircut table keyed by series, side, price band and same-game flag, (c) a maker profile table, and (d) a spec file for the next authorised collector session. Do not duplicate FBQ-821: that study estimates credit with time-interpolated bases; this one replaces the control and produces reusable tables.
+- Counterargument first: the only live sample is one base ticket, one evening, one same-game game (DET@CHI, which tipped at about 5:11 PM PT, mid-session; three of the four base legs went into play at that minute). Every result below may be specific to that hour. State this before any conclusion.
+- H1: on clean tickets with no same-game addition, the reference maker (3bfc7aa4) prices at the product of the displayed leg asks times 1.002, within 0.001.
+- H2: a same-game addition carries a surcharge of 5 to 6 percent of payout that does not depend on the added leg's ask.
+- H3: maker 6105863f gives no credit for NHL total legs (pass-through slope under 0.20, more than half of single NHL additions priced within one tick of its own base).
+- H4: maker classes (full, frozen, partial, entrant, abstainer, placeholder) repeat across sessions. Testable only if a second session is readable.
+
+## Data & Fixed Split
+- research/discovery/gb145_rfq_experiments/rfq_round1_results.json and rfq_round2_results.json (40 RFQs, 206 quotes, leg books read in the same second as each RFQ), rfq_analysis.json, rfq_spec.json, rfq_spec2.json, series_table.json.
+- /workspace/gb144_prot_eve/*_quotes.json if readable. The RFQ quote lists and nested pairs behind KMS-14. data/real_kalshi_combos.jsonl as a read-only file.
+- Game states for the live flag: research/live_game/capture/2026-12-26.jsonl (45-second tape; first in-play row per game gives the start to about a minute; NBA, NHL, NFL only).
+- Ready-made extracts: research/claude_architect/reports/CLA-076_scripts/rfq_flat.jsonl, var_maker.jsonl, haircut_seed_obs.jsonl, README.md (the jq programs).
+- Fixed split, chronological: FIT on every RFQ created before 2026-12-26 17:13:00 PT (GB-145 round 1 and any earlier session). TEST on every RFQ at or after that time (GB-145 round 2 and any later collector file). Fit the baseline ln(rho) and the same-game surcharge on FIT only; never refit on TEST. Group id for clustering is the session.
+- Definitions: yes_price = 1 - no_bid. rho = yes_price / product of displayed side asks of every leg on the ticket at the pre-RFQ book read. E1 haircut = ln(rho variant) - median ln(rho) of clean bases in the block. E2 haircut = sum ln(1/ask added) - ln(bracketed own-maker base price / variant price). A leg is stale if its displayed size is under 10 contracts or its spread is over 5 cents.
+
+## Method
+1. Parse every RFQ into rfq_obs rows (schema in section 5.1 of the CLA-076 report). Write maker_present = false rows for makers seen elsewhere in the session.
+2. Compute E1 and E2 per maker per variant; flag disagreements above 1 percent and stale legs.
+3. Classify makers per series family and relation with the rules in section 6 of the report.
+4. Aggregate to haircut_cell (section 5.2): medians, median absolute deviations, counts, share with negative lift, reference-maker abstention rate, best-maker mode.
+5. Join miss rates from graded-leg ledgers by series, side and band; compute lambda = net lift / miss rate, kappa = ln(net multiplier) / (-ln(1 - miss rate)) and kappa_lcb with the 95 percent upper bound on the miss rate. Leave cells without 150 graded legs as unrated. Beware the known ledger traps: legs_all.jsonl counts cash-outs as wins and unpriced tickets add phantom expected wins.
+6. Generate collector_spec_phaseA_<date>.json from the newest series table following research/claude_architect/reports/CLA-076_scripts/collector_spec_template.json: pre-game bases only, five calibration bases, blocks of base plus three shuffled variants, five observations per cell, about 150 RFQs per session at 5 dollars target cost. Generating the spec is in scope. Running it is not.
+7. Log every variant tried through frozen_evaluator.py where its inputs apply, and record all estimator variants (E1, E2, nearest-base, interpolated) with their errors, including the ones that lose.
+
+## Output Artifacts
+- research/freebuff_runs/fbq-NNN_rfq_haircut_mapper.md (report) and fbq-NNN_rfq_haircut_mapper.json (metrics, including the check values and the hold-out errors with n).
+- research/freebuff_runs/fbqNNN_work/rfq_obs.jsonl, haircut_cell.csv, maker_profile.csv, collector_spec_phaseA_<date>.json, and the mapper script.
+- A five-line summary for MASTER_FINDINGS.md, appended only by the findings owner after verification.
+
+## Pass/Fail Gate
+- PASS requires all of:
+  - Check values reproduced from the GB-145 files: 40 RFQs, 206 quotes, 15 makers; reference maker ln(rho) on the 20 independent variants has median +0.0020 (tolerance 0.0003) and median absolute deviation 0.0006 (tolerance 0.0003), 14 of 20 within 0.0010 of the median; same-game ln(rho), n = 8, median +0.0593 and mean +0.0516 (tolerance 0.001); reference maker absent on 6 of 34 variants and on 4 of 7 with an added ask of 0.99 or more; 6105863f NHL slope 0.047 (tolerance 0.01) with 6 ties of 11; contract-count fee formula floor(100 * 5 / (P + 0.07 * P * (1 - P))) / 100 exact on 192 of 206 quotes.
+  - Hold-out (TEST) median absolute price error of the FIT-only rule at most 0.25 percent on clean independent tickets and reported, whatever it is, for same-game tickets. CLA-076 measured 0.06 percent (n = 9) and 0.92 percent (n = 5).
+  - At least 50 RFQs parsed across at least two sessions, no NaN or Inf, every artifact present, python3 research/freebuff_runs/verify_study_evidence.py exit 0.
+- If fewer than two sessions are readable: deliver the mapper, tables and spec, mark H4 UNTESTED and the study BLOCKED_ON_DATA, and do not state any verdict on maker stability.
+- FAIL if any check value cannot be reproduced; report the diff instead of adjusting the method to match.
+
+## Hard Limits
+- Research only: never place bets; never create, send, accept or delete RFQs; never call quote, order or any live Kalshi endpoint; never import research.live_snipe.kq.
+- Never open, copy or query master.db, pm.db, snapshots.db, odds_hist.db, any -wal or -shm file, recorder processes, port 8787, live daemons or live models.
+- Never print or write secrets or API keys.
+- Protected Picks (*PROT) on for every Kalshi parlay; *PROT mandatory on every YES player prop, in recommendations and in generated collector specs. No NCAAB or WCBB legs in any Kalshi parlay recommendation or generated spec. Dabble slips exactly 16 legs. If a safer ceiling rung is capped, switch players, do not tighten the rung. Prioritise true leg hit probability over quote EV. Dollars, not units.
+- Local git commits only, with git commit --only on your own files; never git push.

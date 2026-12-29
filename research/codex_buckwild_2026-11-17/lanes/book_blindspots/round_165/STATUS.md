@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an identity- and settlement-verified final from the December 2 college freeze; at 9:07 AM PT both priced games with scheduled tips passed remained in progress. Earlier exposed tail-cap and human-factor proxy tests were already scored.

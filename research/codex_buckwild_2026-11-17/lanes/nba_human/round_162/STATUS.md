@@ -1,0 +1,1 @@
+WAITING: next scoreable December 2 college basketball freeze after the first scheduled 8:00 AM PT game is final and its Kalshi market settles, subject to the frozen identity and start checks. The cited player-line sample is one November 29 slate, so it cannot supply a held-out date split.

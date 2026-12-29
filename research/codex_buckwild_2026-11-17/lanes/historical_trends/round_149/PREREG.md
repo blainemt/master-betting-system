@@ -1,0 +1,5 @@
+# Continuation record — round 149
+
+This is not a new preregistration, hypothesis, test, capture, retirement, or protocol amendment. Formally report the existing R136–R139 NCAAB cohorts as WAITING: sealed through noon PT December 5, 2026 and until every exact selected contract in each cohort is final. The lane already has more than two unscored frozen cohorts. No new economic prereg may open; no new capture session under the Dec 1 6:20 AM fast-exit instruction. Do not inspect sealed selections or outcomes. Existing NFL09 stays under its original protocol and gate; no fresh capture or grade this round.
+
+The prior protocols govern their original discovery/validation windows, both directions, exact native-ask economics, game/date clustering, 0.07*P*(1-P) fee, contract rounding, +1c price stress, BH/BY and inferential minimums. No tests run here, so m=0 and no CI or q value can be calculated. This record has no power to change the original splits or seals. No model promotion. Paper only; no bets, orders, RFQs or tickets.

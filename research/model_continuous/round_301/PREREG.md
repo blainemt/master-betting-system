@@ -1,0 +1,7 @@
+# Round 301 — assigned paper checks
+
+The strongest counterargument is that an availability check cannot establish an edge. This round follows the fixed `../live_clock_2026-11-29/PREREG.md`: score only new authenticated, timestamped player states, pregame distributions and synchronized exact-side live asks with later outcomes. Report snapshots, games, timed asks and clock-minus-ignore and clock-minus-ask Brier and log loss; use game clusters when estimable. Do not re-score old snapshots, refit, or open November 29 live-ticket settlements to fit or choose a rule. The queue stops repeated clock-source checks until new timed asks exist.
+
+The December 2 printed reliability refresh already exists, so do not repeat it. The November 29 holdout is explicitly BLOCKED by the later queue direction; do not reopen it or label earlier or previously scored comparisons newly held out. CURRENT 6 is subject to its no-new-grades stop and the offload prohibition. CURRENT 9 waits for the separately produced fill-level union and reconciliation. The December 1 college cohort must not be polled before 2:32:10 AM Pacific December 2; if later polled, obey CURRENT 16 and preserve existing scores. Do not score other sealed cohorts or repeat exposed comparisons.
+
+Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes, live-database writes or promotion. If no new eligible data are established, say so and give zero newly scored comparisons; no inference of a market edge.

@@ -1,0 +1,11 @@
+# Exp 197 ADDENDUM 1 (Fri Dec 4 2026, written after the analysis run)
+Spec `exp197_SPEC_exploratory.md` (SHA 847f350b87e9942c30ea16466a3b830c2d89da64c42e8416cfd935c94178ceef) is unedited. Scripts hashed in `exp197_SHA256_scripts.txt` before each run.
+
+Disclosures (none change a number):
+1. **Spec header time slip.** The spec header says "claimed ~10:2x AM PT"; the claim and the spec hash were really at about 10:09 AM PT (box clock 10:09:57). The hash file carries the real time.
+2. **Lib edit before any analysis run.** The first `exp197_lib.py` smoke test left ticket 'Bd' (the 53-leg .85 ticket) unmatched: two receipt files (`dec03_Bd_85pct_250x_receipt.json`, `dec03_hp_85pct_53leg_Bd_receipt.json`) carry the same 53 legs. I added a rule: if candidate receipts have an identical (ticker, side) leg set, collapse to the one with model_floor (counted in the audit, 1 collapse). The lib was re-hashed before `exp197_analysis.py` ran. This is a spec deviation in the join (the spec said one receipt must match) and has no effect on the verdict: Bd adds 53 legs to the .85 MID group, which is outside D_adj (no .85 SHORT legs).
+3. **Tier 'none'.** Dec 1-2 tickets and the Dec 3 Q-series tickets have no model_floor and no slate_date. They are in the SECONDARY set only (descriptive, never a pass). The SECONDARY set mixes builder rules across days.
+4. **Pool rank is not logged.** No floor-tier receipt has a rank field. The 177 legs with `rank_p` are Dec 2 receipts and that field is a probability, not a pool position. The within-ticket cal tercile is a proxy only (it is not the builder's rank).
+5. **Duplicate legs.** Rows are ticket-legs. PRIMARY: SHORT 320 rows / 174 unique legs; LONGER 522 rows / 265 unique legs; 24.7% of LONGER legs also sit in a SHORT ticket. The game-clustered bootstrap handles the within-game correlation; it does not make 842 rows into 842 independent bets. I checked the SHORT-group gap CI with an independent re-implementation (-16.49, 11.41 vs reported -16.58, 11.56).
+6. **n_days.** PRIMARY has 1 day (Dec 3), 39 games. Max floor ticket length is 53, so LONG60 has 0 legs there. The only 60-leg ticket (Dec 2 'BBa', tier none, 60 legs) appears only in the SECONDARY set.
+7. **Timezone label** in ledger log rows is blank (box prints no zone name). All times are PT (box clock).

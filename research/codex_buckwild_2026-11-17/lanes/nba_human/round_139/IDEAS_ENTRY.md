@@ -1,0 +1,2 @@
+### NBA human round 139 — coaching board
+[Thirty-two two-direction prompts and five blind spots](lanes/nba_human/round_139/COACH_PROMPTS.md) prioritize overtime and prior blowout wins/losses against native winner prices. Four games are prospectively frozen and ungraded; no edge claim. Future work needs more independent dates and observed coach/rotation workload. [Report](lanes/nba_human/round_139/REPORT.md).

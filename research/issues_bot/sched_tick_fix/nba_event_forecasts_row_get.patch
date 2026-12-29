@@ -1,0 +1,10 @@
+--- a/models/nba_event_forecasts.py	2026-12-08 18:06:02.631188544 -0800
++++ b/models/nba_event_forecasts.py	2026-12-08 18:06:02.639188581 -0800
+@@ -128,6 +128,7 @@
+ 
+ def lock_set(event, prop_lines, shipped, model_ids):
+     """Discover each shipped market from the same checked source used to price it."""
++    event = dict(event)  # app.lock_forecasts passes a sqlite3.Row, which has no .get()
+     out = {}
+     considered = set()
+     payloads = [(day, runtime._load('nba', day)) for day in dates(event)]

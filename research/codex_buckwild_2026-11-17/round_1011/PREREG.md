@@ -1,0 +1,21 @@
+# Round 1011 — college spread selection audit before the sealed score
+
+Paper only. This registers a non-outcome assessment of an already-open study, not a new economic cohort, forecast, selection, or amendment to an earlier protocol. Commit this file before running the reconstruction below. The target-price universe and R790's reported summaries are already exposed: this cannot establish an edge, execution, calibration, or independent OOS performance.
+
+## Coach's hypothesis board
+
+1. **Chosen, highest-priority economic hypothesis:** NCAAB positive-margin YES prices may understate the probability forecast by R790's fixed 0.80-times-moneyline-midpoint model. The market may instead win; the coefficient is uncalibrated. Its complete prospectively captured real-ask cohort is embargoed until December 3 noon PT and all original finality/rule gates, and a one-date score cannot meet its ten-date promotion gate.
+2. A deep-favorite college reserve substitution may fatten the low-margin survival tail relative to the moneyline. Requires timestamped rotations and a separately frozen probability model.
+3. A slow college matchup with high late intentional-foul exposure may change alt-total upper-tail mass while leaving the median roughly fixed. Requires price-and-settlement forward cohorts and a tempo/foul model.
+4. A neutral-site team identity or court classification mismatch may produce false apparent spread/moneyline gaps. Independent identification matters before claiming a trade.
+5. A stale lineup scratch may reprice college team totals before player props; test only with independently timed news, synchronized asks and executable depth.
+6. Integer scoring thresholds and overtime may create ladder kinks or apparent cross-contract contradictions; native settlement compatibility and fees decide whether a gap exists.
+7. Conditional same-script correlation may increase a long-ticket joint probability, but requires an independently calibrated joint model and actual, authorized historical maker prices, not a hypothetical RFQ.
+
+## Work, before any outcomes
+
+The CBB lane already has at least two unscored cohorts. Open **zero** new economic cohorts; formally report R790 and R792 under their original gates. Assess the previously published R790 real-price capture by independently reconstructing its selection from the retained, pregame-only receipt: verify source hashes and pagination, parse the saved schedule and market pages, apply fixed event/date and quote filters, exact team/strike match, 95-minute cutoff, and the specified minimum distance to 50 cents then lower strike/ticker tie-break. Compare the complete selected game/ticker set, selection inputs, fixed forecasts, candidate flags and exclusion counts to the frozen cohort. Implement independently of the original selector; do not query ESPN or Kalshi, follow current external results, or access any other cohort's frozen records. The retained R790 pregame schedule is used only for status, IDs, names and start times; never read scores or outcome fields. Report mismatches rather than changing original data or selection. If the receipt cannot safely support a check, stop and record the limitation. This is a selection/custody test, not the requested outcome score.
+
+R790 and R792 outcomes stay sealed until **December 3 noon PT**, complete original-cohort terminality and rule authentication; R223 remains sealed until December 11 noon PT and the other named embargoes remain untouched. Do not access the H_SPREAD or R18F pools, invent the R119 audit, run a mixed-outcome grader, or infer seal-disjointness. Do not mark WAITING as scored or retired. No promotion, bets, orders, RFQs, venue tickets, portfolio APIs, pushes, protected-service changes or deletions. Preserve the shared index and scoreboard edits. Report current disk availability; compress only completed bulky derived files created by this invocation without deleting originals.
+
+Carry previously published selected/exposed/incomplete sport-market log loss, calibration and fee-proxy ROI with their limitations. Round 750x+ paper constructions, authenticated payouts, proven positive EV, settled long tickets and hits are tracked separately from unknown day-wide totals; 750x and 1000x gross break-even joint chances are 0.133333% and 0.100000%, respectively.

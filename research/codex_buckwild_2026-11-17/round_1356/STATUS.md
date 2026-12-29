@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient cohort no earlier than Dec 4, 2026 noon PT, subject to settlement, frozen eligibility gates and at least 150 eligible observations per factor/side; register the look and use Holm-adjusted inference. The Dec 2 priced CBB freeze is reconciled (20 previously scored, 34 excluded); ledger-listed exposed samples are closed.

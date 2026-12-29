@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, priced game from the sealed December 2 CBB freeze; the scoring poll must also satisfy the existing 30-minute gate and terminal Kalshi settlement checks.

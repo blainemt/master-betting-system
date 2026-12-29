@@ -1,0 +1,3 @@
+### Round 27763 — NFL RB rushing-yard thresholds, exposed history
+
+2,435 player-games / 544 games: gamma log loss 0.550360 / 0.585435 / 0.511988 versus normal 0.571763 / 0.621706 / 0.540579 at 20+ / 40+ / 60+ yards; Brier 0.175037 / 0.175800 / 0.148805 versus 0.177695 / 0.178155 / 0.149938. All three log-loss differences and first two Brier differences survive Holm; 60+ Brier Holm p=0.122376. Gamma [70%,90%) calibration: 20+ 80.82% predicted vs 68.95% hit (n=541); 40+ 78.73% vs 77.41% (n=540); 60+ 76.58% vs 69.07% (n=97). Matched market loss and paper ROI unavailable. No priced 750x+ tickets or paper hits; joint probability and fill unavailable. No promotion. [Full report](round_27763/REPORT.md).

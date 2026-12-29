@@ -1,0 +1,5 @@
+# Coach note
+
+A temporal split after everyone has seen the outcomes is still exposed. In this fixed one-night test, adding model-versus-ask disagreement did not help the joint forecasts, and the individual marginals were worse than the ask on the pooled sample. Neither result identifies the true dependence or prices an executable parlay. A player with many rungs can dominate the test.
+
+New lead: same-player component and aggregate-stat contracts can have logically constrained outcomes. If the exact rules use the same game and settlement, player points reaching a threshold at least as high as a PRA threshold implies PRA reaches that lower threshold. A YES-points/NO-PRA pair would then be impossible, including without estimating a correlation. Check exact thresholds, definitions, voids and settlement rules first; then test whether a preregistered constraint-aware joint model improves proper scores on untouched, settled pairs against an unconstrained baseline. Require actual joint quotes for any economic claim. Direction and size of improvement on admissible pairs are unknown; this is a lead, not a tested model or authorization to trade.

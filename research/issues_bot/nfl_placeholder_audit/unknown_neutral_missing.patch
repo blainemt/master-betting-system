@@ -1,0 +1,26 @@
+--- a/engine/leg_floor.py	2026-10-30 18:38:41.116701522 -0700
++++ b/engine/leg_floor.py	2026-12-08 16:32:21.705338316 -0800
+@@ -25,6 +25,10 @@
+ 
+ def probability(leg):
+     """Explicit model fields only; no ask/book/est fallback or percent guessing."""
++    # picks.true_prob returns 0.5 tagged 'unknown_neutral' when a leg has neither a model nor a
++    # market probability (e.g. Kalshi NFL alt spread/total). That is "no information", not a model p.
++    if leg.get('source') == 'unknown_neutral':
++        return None
+     for key in ('model_probability', 'model_prob', 'model', 'model_p', 'hit_prob', 'p_model'):
+         if key in leg:
+             value = leg[key]
+--- a/engine/parlay_rules.py	2026-11-10 00:28:37.261067934 -0800
++++ b/engine/parlay_rules.py	2026-12-08 16:32:21.705338316 -0800
+@@ -164,8 +164,9 @@
+ 
+ def model_probability(leg):
+     """Our model fields only, in canonical precedence; never mid/implied/blended."""
++    # 'p' from picks.rank_legs is the neutral 0.5 placeholder when source == 'unknown_neutral': missing, not a model p.
+     return next((leg[k] for k in ('model_p', 'p_model', 'model_prob', 'hit_prob', 'p')
+-                 if leg.get(k) is not None), None)
++                 if leg.get(k) is not None and not (k == 'p' and leg.get('source') == 'unknown_neutral')), None)
+ 
+ 
+ def normalize(leg):

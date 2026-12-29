@@ -1,0 +1,3 @@
+# Coaching note
+
+The feature with the most elaborate story is not necessarily the most useful one. Here the historical substitutions after an offensive rebound are so sparse that multiplying them by shot concentration makes the interaction tiny. The direction and size are invented for sensitivity only, not learned or validated. Stop repeating this event proxy on the same sides. For the original specialist hypothesis, first authenticate complete possession and lineup events, player defensive roles and coaching continuity; fit on earlier games and test a separately frozen, later cohort against timed, sized exact-side asks after fees. A candidate must beat both main effects and market with game/date uncertainty and multiplicity control before promotion.

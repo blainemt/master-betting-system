@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly settled, identity-verified priced December 2 CBB freeze game; the next remaining recorded tip is 3:00 PM PT. Ledger-listed exposed samples are closed, and no eligible coefficient forward holdout has been established.

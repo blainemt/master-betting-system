@@ -1,0 +1,10 @@
+
+## Off-feed edges round 69 — NHL shots and forward reconciliation
+
+| Sport / market | Model and market accuracy / calibration | Paper ROI at recorded ask |
+|---|---|---|
+| NHL visiting skater 2+ shots, exposed 2025–26 | n=896 player-games / 60 games: player-only LL .67614, rink-adjusted .66689, global-adjusted .66466; hit 41.63%, respectively forecast 51.50%, 48.90%, 48.53%. No native-ask LL or market calibration available. | Not available: no independent prequote forecast matched to native ask, verified size and settlement. |
+| NBA scorekeeper late rungs, provisional incomplete forward subset | 2,264 rungs / 24 games: model/mid LL .45974/.45955; hit/model/mid 41.96/41.27/41.41%. Midpoint is not an executable ask. | Separate S1P subset: 7/18 / 10 games, fee-proxy ROI −21.99%, 95% game CI [−50.72%, +15.01%]; +1¢ stress −23.60%. Displayed prices do not establish fills. |
+| NFL / CFB total, provisional W1m | 32 rungs / 2 NFL games and 36 / 2 CFB games, overlapping rungs. | Fee-proxy ROI +58.82% / +3.69%; +1¢ +55.85% / +1.52%. Not evidence of profitability: each sport needs 40 windy games and other frozen conditions. |
+
+Original player-rink study NOT_GO; global-calibration control NOT_GO, no feature promoted. Economic verdict NEEDS_FORWARD_DATA. Partial reconciliation through Nov 28 5:24 PM PT has 433 planned tickers not queried and unresolved outcomes; not an independent fresh cohort. N1b 0 signals / 0 verified follow-ups. No newly graded independent model legs in the 75–<85% or 85–<95% buckets. Round-built paper 750x+ combinations: 0; maker-priced 0, verified positive EV 0, settled 0/0. Day-wide totals, joint probability and fill haircut unknown. Gross 750x/1000x break-even chance .133333%/.100000% before costs; gap unknown. Earlier exposed mixed-sport Nov 13–15 reference: n=473, model/ask LL .375/.313, hit/ask 89.6%/90.6%. [Report](lanes/offfeed_edges/round_69/REPORT.md); [preregistration](lanes/offfeed_edges/round_69/PREREG.md) `ea5cc4b1b`, [global control](lanes/offfeed_edges/round_69/PREREG_v2.md) `7c9c24e66`.

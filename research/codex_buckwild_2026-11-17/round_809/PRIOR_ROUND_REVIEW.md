@@ -1,0 +1,813 @@
+# Round 809 film index: main-loop rounds 1–808
+
+Every available report was read in full and hashed. Notes below are mechanical verdict-based coaching triage, not independent replication; reports that are missing cannot be substantively critiqued. Sealed forward sets were not opened.
+
+Available: 717; missing: 91.
+- R1: missing report; evidence cannot be judged.
+- R2: missing report; evidence cannot be judged.
+- R3 `f2e84ce075f0`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R4 `b6c3fef214b1`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R5 `a108e370eb54`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R6 `1741fc8ffab5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R7 `4f33eb1f4019`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R8 `a0ea42693981`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R9 `79b600e626c0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R10: missing report; evidence cannot be judged.
+- R11 `0c4a326482a3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R12: missing report; evidence cannot be judged.
+- R13: missing report; evidence cannot be judged.
+- R14 `1e0d792be31b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R15: missing report; evidence cannot be judged.
+- R16: missing report; evidence cannot be judged.
+- R17 `1f7288f13d30`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R18 `96365dcffc1c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R19 `91a83c3a2c4c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R20: missing report; evidence cannot be judged.
+- R21: missing report; evidence cannot be judged.
+- R22 `4f1c5ec091e0`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R23 `c66504719d71`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R24 `73652c3357fc`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R25 `6a4df491f1db`: No standard verdict line. A skipped rep establishes no edge.
+- R26 `d81572434038`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R27 `297f7d53359d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R28 `461bc7a785c7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R29 `99578512d7c9`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R30 `69836d111448`: No standard verdict line. A skipped rep establishes no edge.
+- R31: missing report; evidence cannot be judged.
+- R32 `6e3ca9e5cb79`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R33 `96a23aab830f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R34 `208493b37377`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R35 `d003c38b3bdb`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R36: missing report; evidence cannot be judged.
+- R37 `c183f7a7c2fc`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R38 `7c76e7bcc92a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R39: missing report; evidence cannot be judged.
+- R40 `87eb82f72650`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R41 `78e47d4b093c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R42 `3267fcff9333`: No standard verdict line. A skipped rep establishes no edge.
+- R43 `e31766bbe015`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R44: missing report; evidence cannot be judged.
+- R45: missing report; evidence cannot be judged.
+- R46 `04c180df8972`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R47 `24b0497b37d9`: No standard verdict line. A skipped rep establishes no edge.
+- R48 `d9cdf9377a06`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R49 `a61b39b4ae0b`: No standard verdict line. A skipped rep establishes no edge.
+- R50 `61aea689e407`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R51 `f325704918ca`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R52 `2bee916ca2d8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R53 `61da84749b33`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R54 `99c74564d79e`: No standard verdict line. A skipped rep establishes no edge.
+- R55 `582a033b0808`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R56: missing report; evidence cannot be judged.
+- R57 `f7ebe330979f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R58 `7ba21ce4e0ae`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R59: missing report; evidence cannot be judged.
+- R60 `08c3eb8bc2ee`: No standard verdict line. A skipped rep establishes no edge.
+- R61 `cc0752b86437`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R62: missing report; evidence cannot be judged.
+- R63 `350194c257d6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R64: missing report; evidence cannot be judged.
+- R65 `8f2fc316f7b5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R66 `e9046c2aaa2c`: No standard verdict line. A skipped rep establishes no edge.
+- R67: missing report; evidence cannot be judged.
+- R68 `fddafbd9c55f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R69: missing report; evidence cannot be judged.
+- R70 `e982d56fe7fa`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R71 `01516d728575`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R72 `0e34e85baecd`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R73: missing report; evidence cannot be judged.
+- R74 `f06aa600a1a0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R75: missing report; evidence cannot be judged.
+- R76 `1291c5431674`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R77 `612cfc6b4811`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R78: missing report; evidence cannot be judged.
+- R79 `f69196b99183`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R80 `fc4ba1f5b4a1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R81: missing report; evidence cannot be judged.
+- R82: missing report; evidence cannot be judged.
+- R83 `1362eab75724`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R84 `2b1220827698`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R85 `11ba5e6b955e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R86 `181c29b030e6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R87 `d73ef8c43995`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R88 `2dbad71d1772`: No standard verdict line. A skipped rep establishes no edge.
+- R89 `ae3cbb124760`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R90 `1ce541a80e1d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R91 `9fd1bb7289f6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R92 `aaca2ac40795`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R93 `e2c65755adff`: No standard verdict line. A skipped rep establishes no edge.
+- R94 `b4bcff474859`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R95 `b6b2136ef3b0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R96 `64f982591fc5`: No standard verdict line. A skipped rep establishes no edge.
+- R97 `3a7674c34187`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R98 `29a72a9c2945`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R99 `cf063dbaf91d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R100 `56c02a936bd6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R101 `73102d8d3d52`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R102 `0225564bba44`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R103 `f93bdaafc532`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R104 `2f97a898f5a9`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R105 `85101f2fe689`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R106 `253ff6380a54`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R107: missing report; evidence cannot be judged.
+- R108 `88b6e06e88fa`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R109 `a0c3da10ff67`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R110 `facd9a738899`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R111 `68fd80ff50c2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R112 `7e4293be8443`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R113 `c0987fd842eb`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R114 `e69d9f83d4d0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R115 `d96997ab52ed`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R116: missing report; evidence cannot be judged.
+- R117 `1ed9f2712874`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R118 `5da9d388d262`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R119 `883afacbec8b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R120 `9c3f4bee916e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R121 `3b1136a07860`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R122 `661318c5944b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R123 `5ef5cdb232ee`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R124 `eae0bc781636`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R125 `81a9c5ed6c39`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R126 `db087609a039`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R127 `aff9e5d0b39f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R128 `38801ea6cee6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R129 `e82dfc236f54`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R130 `f39c732f0353`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R131 `e0a1c18fe539`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R132 `c7391c5a8bf1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R133 `c5d18f1f8807`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R134 `d95895c3af2f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R135 `9722b9bf3b1e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R136 `b72028cf79b9`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R137: missing report; evidence cannot be judged.
+- R138 `1f115346ecb3`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R139: missing report; evidence cannot be judged.
+- R140 `a5eabfc1fb72`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R141: missing report; evidence cannot be judged.
+- R142 `c980ead7a29c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R143 `8d96cdba5a26`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R144: missing report; evidence cannot be judged.
+- R145 `ffe06066d791`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R146 `2ff8be91c46f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R147 `5763526cbe94`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R148 `43111585c06c`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R149 `d48b774f4fa8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R150 `2863724caa6e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R151: missing report; evidence cannot be judged.
+- R152 `9ad990a234cb`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R153 `f30aee61f680`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R154 `5abd33c4e2ab`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R155 `3d4e26f461df`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R156 `16bf3e6f0819`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R157 `50af11047157`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R158: missing report; evidence cannot be judged.
+- R159: missing report; evidence cannot be judged.
+- R160 `d8a4542aa481`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R161 `8b80d7fd9ed2`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R162 `e8365f448542`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R163 `ae1a248e18e2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R164 `7460beb5c1ea`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R165 `286a04035777`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R166 `6710be0891cc`: No standard verdict line. A skipped rep establishes no edge.
+- R167 `f28289ed1fbe`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R168 `7dd755013ae7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R169 `47cf1ba07a7d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R170: missing report; evidence cannot be judged.
+- R171: missing report; evidence cannot be judged.
+- R172 `918a6e0139cb`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R173 `6239f33c37d5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R174 `86e2859d0fac`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R175 `f6417f973de2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R176 `2be139039aeb`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R177: missing report; evidence cannot be judged.
+- R178: missing report; evidence cannot be judged.
+- R179: missing report; evidence cannot be judged.
+- R180 `51c88297db1f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R181: missing report; evidence cannot be judged.
+- R182: missing report; evidence cannot be judged.
+- R183 `cff682a3de1c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R184: missing report; evidence cannot be judged.
+- R185: missing report; evidence cannot be judged.
+- R186 `65b7768c4299`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R187 `bb2b2e1d48f7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R188: missing report; evidence cannot be judged.
+- R189 `76682297a46b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R190 `f08668f23065`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R191 `aa813b9022b5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R192: missing report; evidence cannot be judged.
+- R193: missing report; evidence cannot be judged.
+- R194 `fa53fd64dea4`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R195 `88bc35b9a67f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R196 `081b656c73b1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R197 `f26c02743f2b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R198 `2e045055afbc`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R199: missing report; evidence cannot be judged.
+- R200 `62f4ba5d9e36`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R201 `61a49df90268`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R202 `0dcb5f3681f0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R203 `d0e43db3a2a9`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R204 `cbfa77e5715c`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R205 `69edd5e802cc`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R206 `afa1073187bd`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R207 `0dd7d946176e`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R208 `1b3ee53e2451`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R209 `316469cb42f7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R210 `b4b47ad01ba9`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R211 `9c03ce70261a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R212: missing report; evidence cannot be judged.
+- R213 `75890e41d4d2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R214 `9f9e6299254b`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R215: missing report; evidence cannot be judged.
+- R216 `577d77df73c1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R217 `000872940dab`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R218 `22ad478be68d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R219 `5b81042e7aaf`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R220 `253ecb053da7`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R221 `7d07561de50a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R222 `3eb67b2347a3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R223 `1d5475fdcdeb`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R224 `b7d262625f9b`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R225 `f06b03c4ce08`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R226 `fc9bacacfd37`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R227 `64ad7282dc69`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R228 `c9eb717fe8e5`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R229 `e5097436f7e9`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R230 `8cdc561466bb`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R231 `30ea97dca608`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R232 `b375ea36e1c4`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R233 `d3b762e28af3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R234: missing report; evidence cannot be judged.
+- R235 `91e1fc858e00`: No standard verdict line. A skipped rep establishes no edge.
+- R236 `a24d75dcac16`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R237 `25e9b6fa4ef6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R238 `3cdb493987b1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R239 `75954defac4c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R240 `ab7b79895c10`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R241 `8ef0a166cb63`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R242 `2f3e60e0675e`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R243 `7fb2e6bf1a0c`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R244 `1acdc60e9b79`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R245 `e0d4b47ee307`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R246 `3902d28cd5d9`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R247 `586425a0ac96`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R248 `86a09464ec5c`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R249 `fa5882e36927`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R250 `030eabf7bb1c`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R251 `f36539287423`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R252 `0d3bf27aa8f6`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R253 `2f8e2c48f3ad`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R254 `1306b11d1b17`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R255: missing report; evidence cannot be judged.
+- R256: missing report; evidence cannot be judged.
+- R257 `3d03e5edfe15`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R258 `a4e68dd97c50`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R259: missing report; evidence cannot be judged.
+- R260 `b7b5e43e3852`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R261 `ef1151adb430`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R262 `bf3b1dd6d392`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R263 `b7ad1294bed0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R264 `0d368d193c28`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R265 `f81e5453562d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R266 `788255a3f0d3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R267 `e7f970cdf7ee`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R268 `5850259cdb86`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R269 `69d816fd5125`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R270 `47464e4b6e8d`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R271 `12a4332aa932`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R272 `b10fd45d6ed6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R273 `079489e3c459`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R274 `0ae2fd42625f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R275 `21bb8d1ba4ac`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R276 `03872cdd9e8b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R277 `ea5c7fd06558`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R278 `323467d4f6f0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R279 `c9c13f5a911f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R280 `d62a96e405ab`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R281 `17e2db45758d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R282 `079182c60585`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R283 `c4e454652197`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R284 `1d1110873eec`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R285 `3c94b00b8820`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R286 `f23b48583f45`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R287 `7b00e4351c5d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R288 `6d3d8ab02373`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R289 `def04e3118fb`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R290 `8f3212aa3382`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R291 `9212637a27e2`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R292 `1cf71348bb85`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R293 `e03557e400a1`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R294 `ed5fc6474f02`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R295: missing report; evidence cannot be judged.
+- R296 `a398afcca713`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R297: missing report; evidence cannot be judged.
+- R298 `bfbd91d5fb99`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R299 `f34d6cd4924d`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R300 `6e4015ecabc6`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R301 `b5b492f98452`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R302 `1ad36b3c237c`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R303 `9e62253353e2`: No standard verdict line. A skipped rep establishes no edge.
+- R304 `d1d6953c2506`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R305 `5a9a1380a5cc`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R306 `dadac2d9654d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R307 `1ba3db5fcb0e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R308 `7929a1edabe0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R309: missing report; evidence cannot be judged.
+- R310: missing report; evidence cannot be judged.
+- R311 `1ebb51645ecf`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R312: missing report; evidence cannot be judged.
+- R313: missing report; evidence cannot be judged.
+- R314 `eb7c6cb95dba`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R315 `f83de06511a0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R316 `6af66ae9fecd`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R317 `cefaa3c5e644`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R318 `734f4a8dce79`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R319 `510fd7e85f09`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R320 `9adc23e46f85`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R321 `ccbbc0b0fbe5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R322: missing report; evidence cannot be judged.
+- R323: missing report; evidence cannot be judged.
+- R324 `29036d544f5f`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R325 `87677658baf3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R326 `ab882fdbbce6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R327 `3acdc4b596fa`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R328 `0d8bae518258`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R329 `dd9f5aa81017`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R330 `fc83a5b33cbe`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R331 `8323f338ffd2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R332 `471a36834107`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R333 `aa45613692f3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R334 `d0b0691e6a31`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R335 `a1e5d6b58d27`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R336 `e4a1b5371851`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R337 `e50be11c83c7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R338 `5002fd95836f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R339 `adde714b2480`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R340 `a8ac5a565509`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R341 `8c6551913bee`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R342: missing report; evidence cannot be judged.
+- R343 `36824ae31563`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R344 `badfd82f5a0e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R345 `5e47c53e1249`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R346: missing report; evidence cannot be judged.
+- R347 `84360d14b51b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R348 `e23263b08690`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R349 `69227297a695`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R350: missing report; evidence cannot be judged.
+- R351: missing report; evidence cannot be judged.
+- R352 `fa85d9057160`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R353 `d6024602b2b0`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R354: missing report; evidence cannot be judged.
+- R355 `a4ba62674d0b`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R356 `70cf4b51a54a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R357 `fcb42c23ef06`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R358 `3416ddb4b5b7`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R359 `82a768b10956`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R360 `49879f67f02a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R361 `70d0206c4a3a`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R362 `10e182433a42`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R363: missing report; evidence cannot be judged.
+- R364 `5733d53c0ed8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R365: missing report; evidence cannot be judged.
+- R366 `a3c966e148f7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R367 `7cac5066294a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R368 `f803fba7f7df`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R369 `04b0cec49c62`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R370 `8fa08733da98`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R371: missing report; evidence cannot be judged.
+- R372 `5e0a477fd53d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R373: missing report; evidence cannot be judged.
+- R374 `39fd6e6f6c25`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R375 `be24ba77ce29`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R376 `aabe74bd3552`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R377 `34a07689a85a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R378 `59124e3cb58b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R379 `155ef8198ec1`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R380 `ce07eb211fab`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R381 `72e4393d4b62`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R382: missing report; evidence cannot be judged.
+- R383: missing report; evidence cannot be judged.
+- R384 `ec82b1fb4083`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R385 `fa6c0ed6f82e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R386 `8d740f2f7396`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R387 `3c8f7c8a4bab`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R388 `bb08de27f807`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R389 `5a0ce643b892`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R390 `7ec18af5599b`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R391 `0c37b5f323e4`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R392 `47f915d782cd`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R393 `2fa9ba88039c`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R394 `2149f490eeac`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R395 `bb9ecdb148b5`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R396 `8172b70c1f72`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R397 `20f3d2e5b0cf`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R398 `966ee954abf9`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R399 `4e885642a8e8`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R400: missing report; evidence cannot be judged.
+- R401 `b54de3022064`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R402 `df5e17d8f38b`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R403 `43bc8ed6f787`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R404 `29eeb6962b63`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R405 `6b9e5c3fa64b`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R406 `66f9fbdea373`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R407 `63d7074b6cb3`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R408 `6c21f0189907`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R409 `d182b80f14af`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R410 `8301a681553f`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R411 `300c894f5ed2`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R412 `1a3e24945592`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R413 `261e677e0bf3`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R414 `aed9023de28a`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R415: missing report; evidence cannot be judged.
+- R416 `ed64d1e29140`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R417 `2b16f155e147`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R418 `e0b9b0c5a46b`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R419 `53a5cd0cbb57`: No standard verdict line. A skipped rep establishes no edge.
+- R420 `850e8e986258`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R421: missing report; evidence cannot be judged.
+- R422 `f24f325ba285`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R423 `2c3a5abb9456`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R424 `ad2746e56941`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R425 `af38ff41661e`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R426 `77de019125fb`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R427 `a21d1b2ec4f5`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R428 `294978e8b373`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R429 `025a518f73cb`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R430: missing report; evidence cannot be judged.
+- R431 `223db6544827`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R432: missing report; evidence cannot be judged.
+- R433 `bf957e94eb25`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R434 `fc9b49ac6b11`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R435: missing report; evidence cannot be judged.
+- R436 `e8c35bbfd466`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R437 `29835c132ba2`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R438 `36f2c076b97a`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R439 `07f4c082eab8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R440: missing report; evidence cannot be judged.
+- R441 `bb5ee8315502`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R442 `69c60a6d95fd`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R443 `0b650abf6958`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R444 `435a5dad2155`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R445 `19c17503ac41`: No standard verdict line. A skipped rep establishes no edge.
+- R446: missing report; evidence cannot be judged.
+- R447 `0fd19426e256`: No standard verdict line. A skipped rep establishes no edge.
+- R448 `6df4a0e92594`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R449 `37cf5d117053`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R450 `742d4c6fbe05`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R451 `434ecd4878a5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R452 `dea62df27694`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R453 `89434f1a61a5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R454 `8e179263413f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R455 `732143ce6b96`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R456 `7c83ea61f06c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R457 `0b08d675d9e9`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R458 `2be020dbdfc9`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R459 `fb29cdcbd7dd`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R460 `51177de3ff18`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R461 `2eecfe5b77ef`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R462 `dfb9dfc979d3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R463 `58cabe866979`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R464 `ffa9bc21582b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R465 `179e95d12f70`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R466 `1e1c172065b2`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R467 `81828863dc98`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R468 `c925bd066f31`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R469 `956f41c04634`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R470 `ba9b50e03c8d`: No standard verdict line. A skipped rep establishes no edge.
+- R471 `f4352c35192f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R472 `dd631737d8ab`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R473 `d29f9c67bc79`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R474 `71acabba840f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R475 `e5dc8ee8f5cf`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R476 `d0ce88f2ae00`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R477 `d8ea8e1b0757`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R478 `13634d2e3ec1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R479 `61aac47738cd`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R480 `38497e447a51`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R481 `97408df0f527`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R482 `54239af73b7f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R483 `e8c7a2a04f55`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R484 `56df11fd79fc`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R485 `f4a5516ef900`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R486 `0a113faf2f77`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R487 `daf77f0de8e5`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R488 `3301baad92fe`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R489 `1acfb87315a5`: No standard verdict line. A skipped rep establishes no edge.
+- R490 `21c53a54def8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R491 `5e438ddb06ba`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R492 `bf3d2bf2cb90`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R493 `d3ad0f4298ce`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R494 `b08f482bdc84`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R495 `e8f537e43505`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R496 `2f2516e964f1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R497 `13dca1f2dfc1`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R498 `06f5459c84ba`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R499 `ff376e43c79e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R500: missing report; evidence cannot be judged.
+- R501 `98b89914f6f7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R502 `9b24d8bc7b5d`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R503 `8051b24ee208`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R504 `01fcf8b5ad6b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R505 `74d4a4569114`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R506 `761ae732256a`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R507 `97d340d8a9aa`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R508 `3382bdb2170f`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R509 `80e69202be1d`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R510 `da9d33f7c8d6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R511 `36de3eebf4ce`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R512 `8aaf0db537e3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R513 `cbb275985a64`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R514 `0ec875522d25`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R515 `ab712ff58a1e`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R516 `b51c92ad5011`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R517 `835491e9e884`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R518 `88627f83cb27`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R519 `0bdcfdbd3087`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R520 `15ea6cff3879`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R521 `91e9e3414ccd`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R522 `7a61c9228362`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R523 `b47dfd9b8667`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R524 `615fe1067bd7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R525 `5fda26989f77`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R526 `a5bc8e655215`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R527 `cf62b35ed211`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R528 `4919cfd27d91`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R529: missing report; evidence cannot be judged.
+- R530 `9e34ec113fab`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R531 `716a3cbddfd7`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R532 `3dbfb6d83629`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R533 `bd7e90144f2e`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R534 `b243505696e0`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R535 `b82b377db2f4`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R536 `8fcce7e22560`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R537 `06daa5319fe4`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R538 `163630faabff`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R539: missing report; evidence cannot be judged.
+- R540 `11fc13096078`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R541 `40650e07eb5e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R542 `2e732572984b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R543 `7b83a0e3125b`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R544 `70dc59f0db42`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R545 `54a60fdc1384`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R546 `1f1a5db49323`: No standard verdict line. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R547 `672bd3b4ed60`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R548 `3fb6c929981c`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R549 `3aa731daa37e`: VERDICT_SUMMARY: Predictive NOT_GO: high-total pooled gain −.002676 [−.004377, −.000992], low-total gain −.000226 [−.001150, +.000711], n=2,143 each; economic NEEDS_FORWARD_DATA; confidence: moderate in the fixed replay, unknown f Finish the preregistered window and authenticate settlement before calling it progress.
+- R550 `e8a9652e486c`: VERDICT_SUMMARY: Developmental predictive gate passed for 5+ rebounds: pooled gain +.00001246 [+.00000422, +.00002058], n=31,061; economic NEEDS_FORWARD_DATA; confidence: limited by exposed data, clustering and microscopic effect; Finish the preregistered window and authenticate settlement before calling it progress.
+- R551 `bef2a8da8fff`: VERDICT_SUMMARY: P5 developmental predictive NOT_GO, pooled gain +.0000032 [−.0000340,+.0000412] / +.0000034 [−.0000192,+.0000260], n=40,282 per floor; economic NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R552 `612ce9ac4a1b`: VERDICT_SUMMARY: forward one-sweep cross-stat cover: 0/380 indicated below $1 after fees, minimum $1.05; nonbinary rule caveat; economic execution unproven. Nov 22 copied real-leg refresh 64/65, +4.17% fee-proxy ROI, 11 games, unv Check price custody, independent outcomes and complete results before relying on the claim.
+- R553 `92cf5e42754b`: VERDICT_SUMMARY: P12 opponent free-throw generation × player foul propensity failed both developmental gates on 30,387 exposed appearances; economic tests 0, promotion 0; confidence in live edge unknown. Check price custody, independent outcomes and complete results before relying on the claim.
+- R554 `6ac5ceb9e552`: VERDICT_SUMMARY: P4 previous-game lead-assister absence did not improve 1+ or 2+ teammate three-point floors under the fixed exposed-season gates; 0 exact-contract economic tests, no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R555 `fce9d2fa20d7`: VERDICT_SUMMARY: P17 extreme-margin feature beats a stronger historical baseline for both spread endpoints in exposed 2024–26, but +10.5 is overconfident and the exact spread economic gate is untested; saved winner asks beat the m Check price custody, independent outcomes and complete results before relying on the claim.
+- R556 `270ec329c862`: VERDICT_SUMMARY: P12 asymmetric lead/trail starter response loses to the pooled-state baseline in both exposed seasons; 391 evaluated team-games, pooled LL .68801 → .71242, BY q=.332; no priced test and no promotion. Bounded copie Check price custody, independent outcomes and complete results before relying on the claim.
+- R557 `3282e103d3b0`: VERDICT_SUMMARY: P5 compressed schedule × large standard time-zone shift failed both exposed two-season scoring-floor development gates, n=39,851 appearances, local BY q=1; native-priced tests 0 and promotion 0. Check price custody, independent outcomes and complete results before relying on the claim.
+- R558 `94de5e3720b0`: VERDICT_SUMMARY: P4 lagged leading-rebounder vacancy yields a microscopic 10+ scoring-floor developmental gain on 31,061 exposed appearances, q=.00375; 20+ fails, and authenticated native-price forward tests and promotions are zer Check price custody, independent outcomes and complete results before relying on the claim.
+- R559 `8c6f898dcc53`: VERDICT_SUMMARY: lagged opponent strength failed both fixed exposed-season NBA spread development gates on 2,138 games (local BY q=.782/1); a 28-game copied two-sided winner-price diagnostic is underpowered and unauthenticated; no Check price custody, independent outcomes and complete results before relying on the claim.
+- R560 `f52ec35bdc18`: VERDICT_SUMMARY: prior bench-player plus-minus fails both exposed-season NBA spread-tail development gates on 2,138 games, local BY q=1; the copied winner-price diagnostic is underpowered and favors the market on proper scores. No Check price custody, independent outcomes and complete results before relying on the claim.
+- R561 `51dccd4dffc1`: VERDICT_SUMMARY: tiny turnover-pressure developmental signal survives its local gate in exposed history; 28 copied same-game winner-price pairs favor the market and fail the economic sample gate. No independent tradable edge or mo Check price custody, independent outcomes and complete results before relying on the claim.
+- R562 `3a1e87a3eea9`: VERDICT_SUMMARY: perimeter volume × opponent forced-turnover interaction fails both exposed-season predictive gates on 2,138 games (local BY q=.167); the copied 28-game winner sample favors market proper scores and cannot establis Finish the preregistered window and authenticate settlement before calling it progress.
+- R563 `0b38e093e297`: VERDICT_SUMMARY: prior made-three volatility fails both exposed-season spread-tail gates on 2,138 games, local BY q=1; the small copied winner sample favors the market on proper scores and cannot establish executable economics. No Check price custody, independent outcomes and complete results before relying on the claim.
+- R564 `77b55b9509f5`: VERDICT_SUMMARY: asymmetric compressed-travel interaction failed both exposed NBA winner replay gates; native-ask forward economic evidence is missing, and bounded consolidation does not constitute a complete regrade. No promotion Check price custody, independent outcomes and complete results before relying on the claim.
+- R565 `89a925296a95`: VERDICT_SUMMARY: the lagged scoring-leader vacancy did not pass either exposed rebound-floor predictive gate; no native-priced forward economic result and no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R566 `5c7eed3defb0`: VERDICT_SUMMARY: shot-volume × team defensive-conversion interaction did not improve either exposed NHL scoring replay; no executable native-price forward evidence and no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R567 `384a4391bb25`: VERDICT_SUMMARY: close-game bench plus-minus did not meet either fixed predictive gate; copied winner asks favor the market and do not prove executable economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R568 `455deb7eb093`: VERDICT_SUMMARY: No significant paired side difference; exposed copied paper and real grades favor the market on log loss. Independent economics, complete regrade and mature forward coverage remain unproven; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R569 `273bfad00708`: VERDICT_SUMMARY: original altitude threshold impossible; separate one-hour supplementary interaction failed exposed-season predictive gates, with no authenticated native-price economics and no model promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R570 `bafbb228a262`: VERDICT_SUMMARY: Season sign reversal and a pooled interval crossing zero defeat the preregistered developmental gate; copied-price economics are underpowered and unauthenticated. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R571 `e3f438fbb80c`: VERDICT_SUMMARY: The two-season gain reversed and the pooled interval spans zero; copied-price economics lack sample size and authenticated execution. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R572 `078587c455b9`: VERDICT_SUMMARY: Both predictive gains were negative; the six-date copied-price comparison cannot establish an executable advantage. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R573 `f902194b57a0`: VERDICT_SUMMARY: Two scoring-floor pooled losses worsened and both intervals crossed zero; copied winner asks had no coded travel exposure and no authenticated execution. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R574 `e6d25d54774a`: VERDICT_SUMMARY: R555's spread-tail lead fails both prespecified tuned-baseline gates in exposed seasons; the executable economic test remains unavailable. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R575 `079352b62ccd`: VERDICT_SUMMARY: Exact primary-goalie specification untestable due to changed source definitions; mixed-definition exploratory replay misses both predictive gates and provides no executable-price evidence. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R576 `970b75363de6`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R577 `339709660086`: VERDICT_SUMMARY: R470 persistent-absence improvement does not clear the fairer baseline's fixed predictive gate; the small unauthenticated economic screen is fee-negative on both directions. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R578 `a6e0c5ec9b60`: VERDICT_SUMMARY: The workload-by-rotation proxy worsened both scoring-floor losses in both exposed evaluation seasons; economic evidence remains unavailable. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R579 `5ec1e4663a96`: VERDICT_SUMMARY: Opponent assisted-basket concession produces a small preregistered predictive lead on exposed seasons, weaker in 2025–26; no eligible economic observations and no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R580 `b739ca5fd88e`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R581 `1fd84c38fdc1`: VERDICT_SUMMARY: Eastward home return after three away games misses both predictive gates on reused seasons; one unauthenticated historical winner-price pair cannot support economics or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R582 `cc800218ac23`: VERDICT_SUMMARY: Opponent offensive-rebounding share produces small paired gains in two exposed NBA rebound-floor replays; no authenticated native-price economics or independent confirmation, and no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R583 `27d0b9f7af08`: VERDICT_SUMMARY: Prior decisive-versus-close-game player minute sensitivity fails both exposed-history NBA scoring-floor gates; no eligible native-price economics and no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R584 `1b2fe6487577`: VERDICT_SUMMARY: Opponent turnover share worsens NBA rebound-floor forecasts on both exposed evaluation seasons; no authenticated feature-specific economic test and no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R585 `ffdbfd6bf9c3`: No standard verdict line. Finish the preregistered window and authenticate settlement before calling it progress.
+- R586 `3f2838d26b08`: VERDICT_SUMMARY: Missing prior playmaking share fails the exposed NBA winner prediction gate; the 26-game copied-price diagnostic is underpowered and unauthenticated, with no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R587 `32c8e96788db`: VERDICT_SUMMARY: Opponent allowed-three conversion × player shooting reliance fails both exposed-development points-floor gates; the underpowered copied winner-price diagnostic is not execution proof. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R588 `d31c7d905713`: VERDICT_SUMMARY: Prior rotation concentration × next-day schedule fails both exposed NBA alt-spread gates; executable-price economics and independent calibration remain unresolved. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R589 `63428b6e20a7`: VERDICT_SUMMARY: Accumulated road-trip distance worsened both pooled scoring-floor replays; three unauthenticated winner-price games cannot prove an edge. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R590 `1d9d88b62503`: VERDICT_SUMMARY: Foul-rate interaction worsened both exposed spread replays, native-priced forward economics remain untested, and no promotion is warranted. Finish the preregistered window and authenticate settlement before calling it progress.
+- R591 `1dab238492f4`: VERDICT_SUMMARY: Lagged leading-scorer absence does not pass either exposed assist-floor gate; native-price forward economics remain untested. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R592 `b3328555a674`: VERDICT_SUMMARY: The selected concentration interaction passes its local −10.5 developmental gate on exposed seasons but remains weaker than an earlier model in an unpaired aggregate comparison; +10.5 fails and genuine forward eco Check price custody, independent outcomes and complete results before relying on the claim.
+- R593: missing report; evidence cannot be judged.
+- R594 `0760ed23d9d4`: VERDICT_SUMMARY: Both historical floor tests pass their narrow local gates by tiny margins on exposed seasons; native-price forward evidence is absent and nothing is promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R595 `64ef0e9c98b5`: VERDICT_SUMMARY: Compressed-schedule altitude interaction fails its preregistered developmental gate; copied winner prices provide no feature-specific economic test, so no model is promoted. Finish the preregistered window and authenticate settlement before calling it progress.
+- R596 `6ae3ffa366ff`: VERDICT_SUMMARY: The paired price-disagreement diagnostic is underpowered on exposed copied data; bounded reconciliation is unchanged and no edge or model is promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R597 `def1e21c21d4`: VERDICT_SUMMARY: Both interaction replays fail their fixed developmental gates on exposed seasons; copied winner-price results are underpowered and cannot establish execution or an edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R598 `dfa900206e4d`: VERDICT_SUMMARY: The referee × three-point interaction fails its fixed developmental gates; the copied winner-price screen does not price the hypothesis and cannot establish an edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R599 `728afe333365`: VERDICT_SUMMARY: The prior-game rebounder-vacancy proxy fails the preregistered predictive gates for teammate assist floors. Native-price economics and independent confirmation remain untested. Finish the preregistered window and authenticate settlement before calling it progress.
+- R600 `9ba4b6001a17`: VERDICT_SUMMARY: The receipt-age split is underpowered on already-exposed copied prices; bounded consolidation still favors the market and no independent edge is established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R601 `ce377cc3e525`: VERDICT_SUMMARY: The preregistered road-trip reversal feature worsens developmental scoring-floor forecasts and has no authenticated native-ask economic test; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R602 `c3de8f24a77e`: VERDICT_SUMMARY: The fixed rebounder-role interaction does not improve the equally tuned developmental baseline; executable-price economics and independent confirmation remain untested. Finish the preregistered window and authenticate settlement before calling it progress.
+- R603 `97271da57a75`: VERDICT_SUMMARY: The fixed P12 interaction did not meet either predictive gate; independent executable-price economics remain unknown, and there is no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R604 `80f6feb2801e`: VERDICT_SUMMARY: Opposite-side incoherence was absent in this source; bounded exposed reconciliation is unchanged and no independent profitable edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R605 `d91db44e4c76`: VERDICT_SUMMARY: The wide-book model-selected side showed opposite paired-return signs in two exposed, underpowered date splits; no executable or independent profitable edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R606 `bb0def9e9256`: VERDICT_SUMMARY: The fixed P5 altitude-by-back-to-back interaction failed both developmental scoring-floor gates; native-priced economics and independent confirmation remain unavailable. Finish the preregistered window and authenticate settlement before calling it progress.
+- R607 `14aea98abce6`: VERDICT_SUMMARY: Both fixed developmental endpoints pass on exposed seasons, but a duplicate-volume ridge control captures most of the gain and no native-price economic test or independent confirmation is available. Finish the preregistered window and authenticate settlement before calling it progress.
+- R608 `a7716c20e129`: VERDICT_SUMMARY: This fixed rebound-by-opponent-turnover total-points interaction failed both developmental gates; executable-price economics and fresh OOS validation remain untested. Finish the preregistered window and authenticate settlement before calling it progress.
+- R609 `14643ea5262a`: VERDICT_SUMMARY: A lagged missing-playmaking proxy passed the exposed historical predictive gate, but a stronger shooting-volume control captures much of the gain and the tiny saved-ask screen fails the economic gate; no edge esta Check price custody, independent outcomes and complete results before relying on the claim.
+- R610 `956e6639bdff`: VERDICT_SUMMARY: The fixed whistle × relative foul-drawing interaction failed its exposed historical predictive gate; the small unauthenticated same-market screen cannot establish economic value. Finish the preregistered window and authenticate settlement before calling it progress.
+- R611 `5fd8f82b329e`: VERDICT_SUMMARY: Close-game bench scoring worsened exposed pooled NBA winner log loss by 0.000406 over 2,120 games; 26 unauthenticated saved-price games cannot establish an edge, and nothing was promoted; confidence: moderate. Finish the preregistered window and authenticate settlement before calling it progress.
+- R612: missing report; evidence cannot be judged.
+- R613 `ed673004b44a`: VERDICT_SUMMARY: Foul-shot conversion × opponent foul propensity did not improve exposed NBA winner prediction; 26 unauthenticated saved-price games cannot establish economic edge. No promotion; confidence moderate for this narrow Finish the preregistered window and authenticate settlement before calling it progress.
+- R614 `1faf0159ef6f`: VERDICT_SUMMARY: Bench free-throw share × opposing fouls failed its fixed exposed-history predictive gate; 26 unauthenticated saved-price games cannot establish a market edge. No promotion; confidence moderate for this narrow spec Finish the preregistered window and authenticate settlement before calling it progress.
+- R615 `310e2e17bfc8`: VERDICT_SUMMARY: Prior-game missing-rebound share worsened the stronger model on both exposed historical seasons; saved-price economics were underpowered and unauthenticated. No independent forward edge or promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R616 `6c728f7fccef`: VERDICT_SUMMARY: The width-by-favorite comparison is underpowered and unauthenticated; bounded regrading reproduces the prior market advantage, with no independent OOS edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R617 `beef3cf6fddf`: VERDICT_SUMMARY: Road-distance × back-to-back failed both exposed-history predictive gates on 2,745 player appearances / 292 games; zero matched priced games, no promotion; confidence moderate for this narrow retrospective specifi Check price custody, independent outcomes and complete results before relying on the claim.
+- R618 `9cae4bc0db17`: VERDICT_SUMMARY: Three recorded goalie confirmations yielded zero preregistered, sized post-news player-points quotes; economic and predictive performance are unknown, and no model is promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R619 `d0021d24547f`: VERDICT_SUMMARY: The foul-pressure interaction failed the prespecified historical prediction gate; 28 saved winner-price games are underpowered and unauthenticated. No prospective market edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R620 `196494515d61`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA. The exposed, bounded replay favors the market; the full consolidation and independent OOS calibration remain unfinished, and no model or ticket has been certified. Finish the preregistered window and authenticate settlement before calling it progress.
+- R621 `ebf57fd014fd`: VERDICT_SUMMARY: NOT_GO for both historical missing-playmaker/rebound prediction endpoints; the separate 117-game copied-price diagnostic lost after fee proxies on both sides and is not independently executable evidence. No promot Honor the failure; seek a distinct hypothesis and an untouched test.
+- R622 `63c3b7f2292e`: VERDICT_SUMMARY: DEVELOPMENTAL LEAD ONLY on repeatedly exposed seasons and a close variation of R476; executable market economics and fresh forward validation are unavailable. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R623 `510cbd5ddcc4`: VERDICT_SUMMARY: NOT_GO for fixed historical steal-pressure feature; separately sampled assist prices favor the market, but executable feature economics remain unmeasured. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R624 `2830357edda1`: VERDICT_SUMMARY: NOT_GO for the altitude × road-sequence historical scoring-floor interaction; executable economics and a complete independent OOS consolidation remain unresolved. No promotion. Confidence: high in the reported gat Honor the failure; seek a distinct hypothesis and an untouched test.
+- R625 `d441cbb4229d`: VERDICT_SUMMARY: −10.5 developmental lead on repeatedly exposed data; +10.5 NOT_GO; native economics NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R626 `df059cd10fad`: VERDICT_SUMMARY: NOT_GO for the fixed scorer-vacancy × opponent-fouls interaction on exposed historical seasons; saved-price diagnostic favors the market but is not a feature-matched executable test; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R627 `c2d8ed46de90`: VERDICT_SUMMARY: DEVELOPMENTAL LEAD for the fixed prior-workload × lopsided-game next-appearance feature on exposed history; NEEDS_FORWARD_DATA for economics; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R628 `95990c5db355`: VERDICT_SUMMARY: DEVELOPMENTAL LEAD on exposed availability history; NEEDS_FORWARD_DATA for economic value. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R629 `359e22ef3044`: VERDICT_SUMMARY: NOT_GO for this fixed blocked-miss feature on exposed historical NBA rebound floors; NEEDS_FORWARD_DATA for its economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R630 `2864bcc0c1a6`: VERDICT_SUMMARY: NOT_GO for this specified pace-mismatch feature on exposed synthetic spread tails; NEEDS_FORWARD_DATA for economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R631 `3371fbee4f35`: VERDICT_SUMMARY: NOT_GO for this missing-scorer proxy on exposed historical assist floors; NEEDS_FORWARD_DATA for feature-matched economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R632 `2e9978dc1177`: VERDICT_SUMMARY: DEVELOPMENTAL_LEAD on exposed conditional minutes forecasts; NEEDS_FORWARD_DATA for feature-matched economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R633 `e8b8bf899b1c`: VERDICT_SUMMARY: NOT_GO for this P5 interaction on exposed conditional points floors; NEEDS_FORWARD_DATA for feature-matched economics. No promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R634 `26ecfdce3746`: VERDICT_SUMMARY: NOT_GO for the fixed historical quote-compression economics; independent executable OOS test NEEDS_FORWARD_DATA. Finish the preregistered window and authenticate settlement before calling it progress.
+- R635 `e8ef65ac89a3`: VERDICT_SUMMARY: NOT_GO for this fixed historical interaction; feature-matched independent economics NEEDS_FORWARD_DATA. Finish the preregistered window and authenticate settlement before calling it progress.
+- R636 `9a4b4b1ca75f`: VERDICT_SUMMARY: NOT_GO for this fixed developmental interaction; feature-matched economic test NEEDS_FORWARD_DATA. Consolidation incomplete; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R637 `d5b85ade5133`: VERDICT_SUMMARY: DEVELOPMENTAL_LEAD for a tiny exposed historical signal; independent native-price economics NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R638: missing report; evidence cannot be judged.
+- R639 `33761da5535e`: VERDICT_SUMMARY: Exact preregistered goalie-primary test UNTESTABLE due to a previously documented starter/primary source mismatch; mixed-source diagnostics only; economics NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R640 `db35607e950d`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; replicated existing pregame bridge audit and two exposed regrades; no independent economic test or promotion. Consolidation incomplete. Finish the preregistered window and authenticate settlement before calling it progress.
+- R641 `58e8a4d39cc7`: VERDICT_SUMMARY: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no independent priced economic endpoint and no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R642 `69abcac47743`: VERDICT_SUMMARY: four indicative NBA points quote-width comparisons fail the fixed lead gates; no authenticated economic edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R643: missing report; evidence cannot be judged.
+- R644 `0bc2ea8ca7f8`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; no eligible stale quotes, exposed paper model trails the ask on aggregate log loss, no edge or model change promoted. Finish the preregistered window and authenticate settlement before calling it progress.
+- R645 `6d3cec771afa`: VERDICT_SUMMARY: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R646 `9ad4c154a40f`: VERDICT_SUMMARY: predictive NOT_GO; economic NEEDS_FORWARD_DATA; failed economic round; no promotion. Confidence: moderate for the fixed predictive failure, high that no economic edge was established. Finish the preregistered window and authenticate settlement before calling it progress.
+- R647 `0b95ef608d0e`: VERDICT_SUMMARY: Predictive NOT_GO and executable economics NEEDS_FORWARD_DATA; 2,138 exposed evaluation games and 28 copied-price games establish no promotion; confidence: moderate. Finish the preregistered window and authenticate settlement before calling it progress.
+- R648 `dcb136658232`: VERDICT_SUMMARY: DEVELOPMENTAL_LEAD versus a weak exposed historical baseline; copied-price economics underpowered and unauthenticated; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R649 `24bec0a8680c`: VERDICT_SUMMARY: fixed predictive interaction NOT_GO on exposed chronological replay; copied-price economics NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R650 `e98da50e478a`: VERDICT_SUMMARY: P5 fixed predictive proxy NOT_GO on exposed replay; copied-price economics NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R651 `7dfc60e4bc7f`: VERDICT_SUMMARY: P7 matchup proxy NOT_GO in exposed historical replay; copied-price economics underpowered and unauthenticated; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R652 `e83f9935091c`: VERDICT_SUMMARY: exposed regrade confirms market advantage; paired spread screen underpowered and unauthenticated; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R653 `dadff908892d`: VERDICT_SUMMARY: P12 bench-share variability fails the preregistered exposed-replay gate; saved-price economics are underpowered and unauthenticated; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R654 `6200f307d3d6`: VERDICT_SUMMARY: P3 short-start interaction passes a small exposed predictive development gate but remains badly miscalibrated; priced economic test unavailable; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R655 `6e77c72e2445`: No standard verdict line. A skipped rep establishes no edge.
+- R656 `bbd2f3f19920`: VERDICT_SUMMARY: P9/P10 timing screen NEEDS_FORWARD_DATA; copied historical economic replay negative on both sides and underpowered; no model promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R657 `2d7c203b0a4c`: VERDICT_SUMMARY: P5 extra-period workload fails exposed historical predictive gate; copied native-price screen underpowered and unauthenticated; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R658 `1ee3ba9b0ed7`: VERDICT_SUMMARY: P4 missing-minutes developmental gain repeats a close R453 idea versus a weak baseline; saved-price economic diagnostic fails minimum coverage; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R659 `76bdc1b02474`: VERDICT_SUMMARY: P17 centered third-moment feature worsens both pooled spread-endpoint log losses against R555; native exact-spread forward economics unavailable; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R660 `398ed1a7484c`: VERDICT_SUMMARY: P9/P10 exposed wide-book replay fails the fixed developmental lead gate; executable and forward economic evidence remains unavailable; no model promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R661 `427be4ae8a37`: VERDICT_SUMMARY: P12 exposed historical predictive developmental lead; economic gate fails and executable forward evidence is absent; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R662 `b689bb96e639`: VERDICT_SUMMARY: P7 fixed perimeter mismatch NOT_GO on exposed historical prediction; copied-price economics underpowered and unauthenticated; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R663 `a46c1765fdf3`: VERDICT_SUMMARY: P5/P7 rapid venue displacement × opponent turnover pressure NOT_GO on exposed historical prediction; copied-price diagnostics are underpowered and unauthenticated; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R664: missing report; evidence cannot be judged.
+- R665 `6cec52862764`: VERDICT_SUMMARY: P4/P7 vacancy × opponent steals developmental predictive lead on repeatedly exposed seasons; copied-price economics underpowered and unauthenticated; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R666 `c1c3a04f3b56`: VERDICT_SUMMARY: P9/P10 paired forecast normalization has no effect in the exposed cohort; the copied-price economic test misses its date gate and gives no verified edge. Bounded consolidation only; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R667 `772d3b29c2b9`: VERDICT_SUMMARY: P17/P7 three-point reliance × opposing turnover pressure failed both exposed historical alternate-spread tests; copied winner prices favor the market and cannot establish an executable edge. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R668 `c7a20e36cd85`: VERDICT_SUMMARY: Pace-mismatch × three-point share fails both exposed total-model gates; exact native total economics are unavailable. A partial Nov 28 NHL archive match has positive but uncertain copied-price ROI and requires a n Check price custody, independent outcomes and complete results before relying on the claim.
+- R669 `a5c92d04f220`: VERDICT_SUMMARY: Concentrated rotation × opponent foul rate fails both preregistered exposed historical spread tests; copied winner-price samples are underpowered and unauthenticated. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R670 `9b1db9b626f4`: VERDICT_SUMMARY: P7/P17 passing dependence × opposing blocks fails both exposed spread predictive gates; copied-price economics are underpowered and unauthenticated; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R671 `20ca6a45035d`: VERDICT_SUMMARY: Vacancy × opponent fouls meets the exposed historical development gate; copied-price economics fail and independent forward market evidence is unavailable; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R672 `12521c2bdac6`: VERDICT_SUMMARY: Altitude × visitor pace fails both exposed historical development gates; priced totals unavailable. Market wins aggregate copied-paper log loss. No proven edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R673 `ed53cf7ade2c`: VERDICT_SUMMARY: Fixed referee whistle × turnovers fails both exposed developmental gates; its exact-line Kalshi economic test remains unavailable. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R674 `ba74f29b4d4a`: VERDICT_SUMMARY: Exposed historical interaction meets a narrow developmental gate; the 26-game copied-price diagnostic fails economic gates. No demonstrated executable edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R675: missing report; evidence cannot be judged.
+- R676 `623ce582a2ab`: VERDICT_SUMMARY: Shot-mix interaction fails both preregistered exposed-data gates; market economics unavailable. The market beats the model on aggregate copied-paper log loss; no proven edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R677 `6572fa818ca9`: VERDICT_SUMMARY: Vacancy × opponent block rate passes a narrow exposed-data developmental gate; both copied-price directions fail economic gates. No demonstrated executable edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R678 `d4cfb06ce7c6`: VERDICT_SUMMARY: Both pace × free-throw total tests fail their predictive gate; economic assessment requires independent forward data. No proven edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R679 `621deddf6c8e`: VERDICT_SUMMARY: Both NHL defensive-volatility tail tests failed the developmental gate; there is no verified native-price economic test or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R680 `7521827210b9`: VERDICT_SUMMARY: Rotation-instability YES/NO replay produced no qualifying lead, and bounded reconciliation still favors the market overall; no executable or OOS edge established. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R681 `a1e0c6f6e9a5`: VERDICT_SUMMARY: Fouls-per-minute economic screen fails the fixed lead gate, with only nine high-foul pairs; independently executable forward economics remain unknown and no feature was promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R682 `2f9d23326260`: VERDICT_SUMMARY: Accumulated venue mileage failed the predictive gate and its 28-game copied-price diagnostic failed the sample gate; no executable or independently validated edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R683 `38cc82de6484`: VERDICT_SUMMARY: Prior blowout exposure worsened the exposed-season winner forecast; the 28-game copied-ask screen failed its sample gate. No executable or independently validated edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R684 `9a758e75bbee`: VERDICT_SUMMARY: No near-tip pairs were available, so the timing hypothesis is untestable; the exposed early-side replays were negative after fees and do not establish an independent edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R685 `2415b49a1f78`: VERDICT_SUMMARY: Wind and recent kicking opportunity did not pass the historical prediction gate; no native-price forward evidence or profitable leg was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R686 `0521ffa42d05`: VERDICT_SUMMARY: Prior teammate target concentration did not pass the fixed historical receiving-floor prediction gate; no independent priced forward edge or profitable ticket was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R687 `8779793c1711`: VERDICT_SUMMARY: Rapid altitude arrival failed both exposed-season winner-prediction gates; one exposed copied-price match and no prospective native-price chain cannot establish an economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R688 `3d6ba5144fa6`: VERDICT_SUMMARY: Prior-goalie rotation × attack form did not clear either exposed-season predictive gate; missing confirmed-goalie and native-price custody prevents an economic edge claim. Check price custody, independent outcomes and complete results before relying on the claim.
+- R689 `923ba7e270be`: VERDICT_SUMMARY: The foul-pressure interaction showed a tiny exposed-season improvement but missed the preregistered BY gate; copied prices cannot establish executable OOS edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R690 `878b74477de9`: VERDICT_SUMMARY: Opponent block pressure produced a microscopic exposed-season 1+ developmental lead and a worse 2+ forecast; no native-price forward edge or model promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R691 `f5e5daf74861`: VERDICT_SUMMARY: Prior blowout-minute susceptibility improved 20-minute development forecasts modestly; the adapted copied-price screen has no statistically or economically qualified cell and cannot establish execution. Check price custody, independent outcomes and complete results before relying on the claim.
+- R692 `7f6557ca8139`: VERDICT_SUMMARY: The personal-foul exposure test found no qualified priced edge, and bounded consolidation shows the copied-ask benchmark still ahead of the model; independent forward proof remains outstanding. Check price custody, independent outcomes and complete results before relying on the claim.
+- R693 `c42caa79c8e8`: VERDICT_SUMMARY: The missing-teammate foul-burden specification did not pass either local gate; no independent native-price edge or model promotion was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R694 `175755130c23`: VERDICT_SUMMARY: The fixed matchup-dispersion split did not improve exposed total-tail forecasts; an unverified 26-game winner-price replay is too small to establish economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R695 `5fcb34963574`: VERDICT_SUMMARY: Repeat-arena status did not pass the preregistered historical gate, and zero exposed copied-price games prevent a native-price economic conclusion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R696 `ce1076945bc5`: VERDICT_SUMMARY: The four predeclared width/side cells do not meet the evidence gates; accessible copied-price calibration still favors the market overall, and complete settlement reconciliation remains open. Check price custody, independent outcomes and complete results before relying on the claim.
+- R697 `79d596ecbc94`: VERDICT_SUMMARY: The bench-share × opposing-steals proxy clears an exposed historical development screen, but 26 unauthenticated copied-price games favor the market on log loss and fail the economic gate. Check price custody, independent outcomes and complete results before relying on the claim.
+- R698 `b758bda87b6b`: VERDICT_SUMMARY: Signed prior win-versus-loss blowout minutes did not improve either exposed minutes-floor model; copied NBA points economics were negative after fee proxy and are not feature-matched or proof of execution. Check price custody, independent outcomes and complete results before relying on the claim.
+- R699 `a48f15a2c955`: VERDICT_SUMMARY: Opponent shot-allowed volatility × own shot pressure failed all four exposed hockey predictive gates; the separate copied NHL player-points diagnostic favored the market and had negative fee-proxy ROI on both side Check price custody, independent outcomes and complete results before relying on the claim.
+- R700 `9d11f19b93e9`: VERDICT_SUMMARY: The exposed copied regrade again favors the market overall; no independent OOS calibration refresh, comprehensive regrade, actual 750x fill or promotable edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R701 `48a2349aafec`: VERDICT_SUMMARY: Exposed alternate-spread replay worsened for both fixed tails; native-ask economics remain untested and nothing was promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R702 `66d28473c282`: VERDICT_SUMMARY: Cumulative scheduled travel under compressed rest failed the exposed winner-forecast gate; the small two-sided copied-price screen was negative after fee proxy and is not authenticated execution. Check price custody, independent outcomes and complete results before relying on the claim.
+- R703 `82bbad6586ec`: VERDICT_SUMMARY: Reserve scoring × opposing foul pressure improved the repeatedly exposed NBA winner replay, but the small copied-price economic test failed its sample and significance gates; no edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R704 `a767b2cf04a7`: VERDICT_SUMMARY: The reserve × opponent rebound feature is a small exposed-data predictive lead, but the priced sample fails preregistered gates and broad copied prop calibration still favors the market; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R705 `177fb0385658`: VERDICT_SUMMARY: Prior second-half margin swing failed both exposed alternate-spread development gates; no authenticated exact-rung forward economic test or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R706 `89505dbeef13`: VERDICT_SUMMARY: Prior halftime-blowout minute response gave a tiny gain in repeatedly exposed seasons; copied NBA points prices favored the market and do not authenticate a feature-specific economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R707 `b6c2c8dc1347`: VERDICT_SUMMARY: NHL team shooting-conversion × opposing concession failed the fixed two-season gates; a tighter post-hoc solver tolerance erased the apparent five-goal lift, and copied player-points prices are not a feature-match Check price custody, independent outcomes and complete results before relying on the claim.
+- R708 `61181adbe5a2`: VERDICT_SUMMARY: P12 signed halftime-blowout response 25+: NOT_GO, 30+: NOT_GO; copied prop prices still favor the market on the bounded replay and no independent economic edge is established. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R709 `8b14efde41cc`: VERDICT_SUMMARY: NHL own-miss × opponent-forced-miss interaction failed 4+ and 5+ goal replication; no executable OOS edge or model promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R710: missing report; evidence cannot be judged.
+- R711 `fcd10beae1a2`: VERDICT_SUMMARY: Reserve-turnover × opponent-steals joint addition passes a reused-season development gate; six-date copied-price screen fails its economic gate; no independent edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R712 `6cf0cad15484`: VERDICT_SUMMARY: Exposed paper replay remains fee-negative; zero late paired observations prevent a timing test; real-leg and forward-custody coverage remain incomplete. Check price custody, independent outcomes and complete results before relying on the claim.
+- R713 `69101bed0177`: VERDICT_SUMMARY: Physical-pressure/blocking hockey matchup failed both developmental predictive gates; no authenticated priced forward test or model promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R714 `761432199c76`: VERDICT_SUMMARY: Short-rest venue-distance and eastward-zone interactions worsened NBA winner log loss in both reused seasons; the copied price sample is too small and unauthenticated, and no forward edge is established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R715 `a6eb54d0fbba`: VERDICT_SUMMARY: NBA playmaking × steals matchup failed the preregistered developmental gate; the small copied price sample is unauthenticated, and no forward edge or model promotion is established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R716 `02bbd5d856ce`: VERDICT_SUMMARY: Both preregistered matchup specifications failed their developmental gates; exposed paper ROI remained negative, while independent calibration, full regrade, actual combo price and economic edge remain unproven. Check price custody, independent outcomes and complete results before relying on the claim.
+- R717 `cff157c5440b`: VERDICT_SUMMARY: Prior-absence × rest met a small, repeatedly exposed developmental prediction gate but failed the priced economic sample gate; market log loss was better and no forward edge or model promotion is established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R718 `eae030afa0e5`: VERDICT_SUMMARY: Tiny positive developmental prediction gain on reused seasons; priced economic gate failed and the market beat the model in the small unauthenticated sample. No promotion or proven positive-EV ticket. Check price custody, independent outcomes and complete results before relying on the claim.
+- R719 `9de930dd4ad5`: VERDICT_SUMMARY: The NHL attacking-hits × defensive-blocking interaction failed its fixed developmental gates. Exact-contract forward economics remain untested; no edge, model change or positive-EV parlay has been established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R720 `735cea773e3b`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R721 `2d6feb2431b4`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R722 `32dcfa2f494e`: VERDICT_SUMMARY: Compressed two-hop travel failed its developmental predictive gate; the copied-price sample was underpowered and unauthenticated. No model or ticket change promoted. Confidence: moderate in the replay, low in econ Check price custody, independent outcomes and complete results before relying on the claim.
+- R723 `671ebfde5b54`: VERDICT_SUMMARY: P12 blowout-margin minutes proxy is a developmental lead on exposed seasons; unconditional player-floor calibration and a native-price economic test are missing. No promotion. Confidence: moderate in the stated re Check price custody, independent outcomes and complete results before relying on the claim.
+- R724 `c554b6581c61`: VERDICT_SUMMARY: minuscule scoring-share gain passes the preregistered development screen on reused seasons; a stronger baseline makes it inconclusive and priced independent evidence is absent. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R725 `8cb721b9e6bf`: VERDICT_SUMMARY: NHL shot-volatility interaction fails both developmental goal-tail gates on reused seasons; feature-matched prospective economic evidence is absent. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R726 `bf4c428631e8`: VERDICT_SUMMARY: lagged NBA teammate absence burden fails the two-season prespecified BY gate on reused historical data; independent native-price economic evidence is absent. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R727 `5e3b3b4c1bfb`: VERDICT_SUMMARY: Prior long-catch share worsened both receiving-floor predictive scores in both previously exposed seasons; no matched independent economic test or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R728 `837b9f48199e`: VERDICT_SUMMARY: A nominal historical goalie-interaction gain largely vanishes under post-hoc equivalent-span centering; forecasts remain badly miscalibrated and no priced forward test or promotion exists. Check price custody, independent outcomes and complete results before relying on the claim.
+- R729 `d0c13d78ea59`: VERDICT_SUMMARY: Previous-three-game rival target concentration did not pass either multi-season receiving-floor gate; a one-day, two-game copied-price replay cannot demonstrate an executable edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R730 `f3809ba67883`: VERDICT_SUMMARY: The compressed timezone-reversal feature failed its historical gate; the small saved-price replay is not an edge. The matured R405 cohort has 50 binary pairs with negative descriptive returns and one scalar pair,  Check price custody, independent outcomes and complete results before relying on the claim.
+- R731 `cbf08b47e40d`: VERDICT_SUMMARY: The 10+ points proxy fails; a tiny exposed-season 20+ gain vanishes under a post-hoc rescaling of the feature's ridge penalty. Copied ask-side diagnostics are fee-negative and do not prove execution. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R732 `25d21cd4b4c3`: VERDICT_SUMMARY: Team goalie workload × short recovery failed both development gates; no matched native-price forward evaluation or promotion. Market beats model in the bounded copied-paper reconciliation. Check price custody, independent outcomes and complete results before relying on the claim.
+- R733 `7a5fb28d0a74`: VERDICT_SUMMARY: The rebound-share × missed-shot interaction failed both exposed-season gates; separate copied-price diagnostics are fee-negative on both sides. No promotion or validated edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R734 `1d4c5681efc8`: VERDICT_SUMMARY: The standardized bench-scoring × rotation-continuity interaction failed the exposed-season gate. No feature-matched independent price or positive-EV parlay was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R735 `540eb5a663c9`: VERDICT_SUMMARY: Altitude × compressed road recovery failed the preregistered developmental gate; the tiny reused copied-price replay is not evidence of an executable edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R736 `362ee5ba21e8`: VERDICT_SUMMARY: The three-point-reliance × opponent rebounding-weakness interaction worsened both exposed NBA total-tail forecasts; its executable economic test remains unmeasured. Check price custody, independent outcomes and complete results before relying on the claim.
+- R737 `0dc009ab2d2e`: VERDICT_SUMMARY: Standardized ridge creator-vacancy models fail both exposed-season robustness gates; the separately replayed copied assists asks are fee-negative on both sides and do not establish execution. Check price custody, independent outcomes and complete results before relying on the claim.
+- R738 `a46ccc56d6b8`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R739 `758fb22d9758`: VERDICT_SUMMARY: Player steal share × opponent turnovers worsened both steal-floor forecasts across exposed seasons; no authenticated Kalshi economics were measured. Check price custody, independent outcomes and complete results before relying on the claim.
+- R740 `66d495763c94`: VERDICT_SUMMARY: Fixed copied-price NBA YES and NO replays remain negative and unauthenticated; the matured R405 cohort still fails its complete-binary gate. No edge or model was promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R741 `4bbb4fc0b3f5`: VERDICT_SUMMARY: A preregistered 10+ rebound interaction passed its exposed developmental LL gate, but a post-hoc penalty geometry check reduced the gain nearly to zero; copied rebound-side ROI was negative and no priced OOS edge  Check price custody, independent outcomes and complete results before relying on the claim.
+- R742 `42127415cf24`: VERDICT_SUMMARY: Foul-rate × opponent free-throw pressure failed both residualized rebound-floor development gates; the repeated copied-price replay was negative after fee proxy and no independent priced edge was shown. Check price custody, independent outcomes and complete results before relying on the claim.
+- R743 `337be59b0baa`: VERDICT_SUMMARY: The three-point-style × opponent FTA-allowed interaction worsened pooled synthetic-total log loss at both fixed thresholds and failed the development gates; no feature-specific priced forward evidence was availabl Check price custody, independent outcomes and complete results before relying on the claim.
+- R744 `d53270352215`: VERDICT_SUMMARY: Both preselected copied-price sides had negative fee-proxy ROI; the market retained the lower pooled log loss. No independent priced edge was established and the full regrade remains incomplete. Check price custody, independent outcomes and complete results before relying on the claim.
+- R745 `3200add72f78`: VERDICT_SUMMARY: The first-home-game-after-three-road-games indicator worsened pooled developmental log loss and failed its prespecified gate. The six-date copied-price replay is too small and unauthenticated to establish an edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R746 `605422f5059d`: VERDICT_SUMMARY: Rebounder-vacancy × opponent missed-field-goal opportunity failed both exposed-season developmental gates; no feature-specific priced forward evidence is available. Check price custody, independent outcomes and complete results before relying on the claim.
+- R747 `48d38aaf5467`: VERDICT_SUMMARY: Player block share × opponent three-point attempt share worsened both exposed-season predictive comparisons and failed the preregistered lead gates; no feature-specific priced forward evidence was available. Check price custody, independent outcomes and complete results before relying on the claim.
+- R748 `b4e8a481d74e`: VERDICT_SUMMARY: A closely related respecification of R731's final-margin minutes response worsened both exposed-season points-floor comparisons; no feature-matched independent priced test or established market edge was available. Check price custody, independent outcomes and complete results before relying on the claim.
+- R749 `9a2fb2a07c99`: VERDICT_SUMMARY: Pair-specific shared-history creator/scorer dependence worsened both exposed seasonal joint-loss comparisons; the economic test was unavailable and no promotion is justified. Check price custody, independent outcomes and complete results before relying on the claim.
+- R750 `832e0572fdd3`: No standard verdict line. Check price custody, independent outcomes and complete results before relying on the claim.
+- R751 `bf99617a7ead`: VERDICT_SUMMARY: A small, exposed injury-news proxy produced a positive NO-side point ROI but no NO depth, negative later-slice ROI and failed all fixed lead gates; no promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R752 `241518316f86`: VERDICT_SUMMARY: No late pairs exist in the fixed replay, so the timing comparison is unavailable; both early sides have negative point ROI and unverified execution. No promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R753 `483875b99b74`: VERDICT_SUMMARY: Both fixed bench-rebounding interactions worsened exposed historical total-tail log loss; feature-specific native-price economics remain untested, and nothing is promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R754 `83a3ee6a6238`: VERDICT_SUMMARY: Prior-game extra-period workload × next-day venue travel worsened both exposed seasonal winner forecasts; no matched price replay had an active interaction and no feature-specific economic edge was established. Check price custody, independent outcomes and complete results before relying on the claim.
+- R755 `79049683db5f`: VERDICT_SUMMARY: Both fixed turnover-versus-block interaction total-tail gates failed on exposed seasons; the separate copied-price replay was fee-negative and feature-specific executable economics remain unknown. Check price custody, independent outcomes and complete results before relying on the claim.
+- R756 `677de6a28449`: VERDICT_SUMMARY: The fixed shot-mix × conceded-rebound interactions worsened both exposed synthetic total forecasts; copied ask-sum cells were fee-negative and feature-specific executable economics remain unknown. Check price custody, independent outcomes and complete results before relying on the claim.
+- R757 `0864b0382c03`: VERDICT_SUMMARY: Prior rotation concentration × compressed venue travel worsened NBA winner forecasts in both exposed seasons; the copied-price diagnostic is underpowered and unauthenticated, so no edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R758: missing report; evidence cannot be judged.
+- R759 `1e16c2b0fd07`: VERDICT_SUMMARY: Referee free-throw dispersion did not clear either exposed NBA total-tail predictive gate; exact-line priced forward economics remain unavailable and no model was promoted. Check price custody, independent outcomes and complete results before relying on the claim.
+- R760 `3a1b6fa2c272`: VERDICT_SUMMARY: Prior-ten foul-pressure × opponent-steal interactions worsened both exposed NBA synthetic total forecasts; native priced forward economics remain unavailable and the bounded regrade is not full coverage. Check price custody, independent outcomes and complete results before relying on the claim.
+- R761 `b3fc25bcd17b`: VERDICT_SUMMARY: Reserve-three reliance × opponent block-rate interactions worsened NBA home-winner forecasts in both exposed seasons; an underpowered copied-price screen is not an independently executable edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R762 `b2f3a7877f51`: VERDICT_SUMMARY: Opponent shots × team-goalie save efficiency failed both developmental replication gates; no feature-specific independently priced forward economics were available. Check price custody, independent outcomes and complete results before relying on the claim.
+- R763 `52538aae53a4`: VERDICT_SUMMARY: Previous-game rotation concentration × compressed venue travel failed the exposed historical prediction gate; copied prices were underpowered and unauthenticated, with no independently priced economic result. Check price custody, independent outcomes and complete results before relying on the claim.
+- R764 `5684b64dcc5a`: VERDICT_SUMMARY: Previous-game bench scoring share × opponent compressed travel failed the exposed historical prediction gate; bounded copied-price and leg reconciliation do not establish an independent economic edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R765 `faa34b1e7196`: VERDICT_SUMMARY: Goalie team save efficiency × opposing shot-volume volatility failed both exposed historical predictive gates; independent native-priced economics remain untested. Check price custody, independent outcomes and complete results before relying on the claim.
+- R766 `07de5f799eef`: VERDICT_SUMMARY: NBA prior scoring volatility × opponent turnovers worsened both synthetic total-tail forecasts in two exposed evaluation seasons; feature-specific native-priced economics were unavailable. Check price custody, independent outcomes and complete results before relying on the claim.
+- R767 `9b0d3c07a19a`: VERDICT_SUMMARY: Previous-game missing shot volume × reserve scoring share worsened both exposed NBA winner development seasons; saved-ask screen is too small and unauthenticated for an economic lead. Check price custody, independent outcomes and complete results before relying on the claim.
+- R768 `29064680cee2`: VERDICT_SUMMARY: The exposed 116-game model-edge paired screen is negative on both sides after fee proxy and lacks the preregistered date count; independent priced forward evidence remains unavailable. Check price custody, independent outcomes and complete results before relying on the claim.
+- R769 `58f8cc731a64`: VERDICT_SUMMARY: Offensive versus defensive rebounding interaction worsened both exposed NBA winner development seasons; 18 copied-price games do not establish an economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R770 `be27ad797fd5`: VERDICT_SUMMARY: NBA venue time-zone reversal had a small positive pooled development gain with CI crossing zero; three unauthenticated copied-price games cannot establish an economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R771 `62a98afbe425`: VERDICT_SUMMARY: Assisted-offense × lagged missing-shot-share gained .000039 log loss in exposed NBA development, but 18 unauthenticated copied-price games cannot establish an economic edge. Check price custody, independent outcomes and complete results before relying on the claim.
+- R772 `43368fa5306b`: VERDICT_SUMMARY: Exposed 75–85¢ NBA paired replay produced negative fee-proxy returns on both sides over 16 dates; it fails the sample gate and cannot establish an executable edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R773 `56fdd880fcaf`: VERDICT_SUMMARY: The rebounding interaction worsened pooled exposed-development log loss and failed the preregistered positive-gain gate; 18 copied-price games are too few and unauthenticated to establish an edge. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R774 `0052d22188d1`: VERDICT_SUMMARY: The ball-movement × opposing turnover-pressure feature slightly worsened exposed-development NBA winner log loss in both seasons; copied-price outcomes are underpowered and unauthenticated. No edge or promotion. Check price custody, independent outcomes and complete results before relying on the claim.
+- R775 `94cc01d36579`: VERDICT_SUMMARY: Foul-drawing × opponent rebound vulnerability had opposite seasonal predictive signs, a pooled interval crossing zero and an unauthenticated, underpowered price diagnostic; NOT_GO for promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R776 `b5ad196dadaa`: VERDICT_SUMMARY: Turnover × rebound-vulnerability interaction worsened pooled exposed-season log loss and flipped signs across seasons; copied-price sides were underpowered and unverified. NOT_GO. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R777 `bf451d769143`: VERDICT_SUMMARY: A small missing-rebounder interaction passed the local exposed-season developmental gate, but the tiny unauthenticated price sample cannot establish economics; NEEDS_FORWARD_DATA, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R778 `28be1749fcd3`: VERDICT_SUMMARY: Restricted three-in-four × long-road-trip interaction failed the exposed-season predictive gate; one copied-price game cannot establish economics. NOT_GO; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R779 `897ed1a2bbf4`: VERDICT_SUMMARY: Rotation-relief interaction failed its exposed-season predictive CI gate; copied-price observations cannot establish executable economics. NOT_GO; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R780 `751f06208744`: VERDICT_SUMMARY: Scoring HHI × opposing foul pressure failed both the season-consistency and pooled confidence gates on exposed development data. The 18-game copied-price comparison cannot establish executable economics. NOT_GO; n Honor the failure; seek a distinct hypothesis and an untouched test.
+- R781 `69905aa98aa7`: VERDICT_SUMMARY: Small positive developmental predictive gain on previously searched seasons; copied-price sample is underpowered and unauthenticated. NEEDS_FORWARD_DATA; no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R782 `d7ae77755147`: VERDICT_SUMMARY: Goalie rotation × opponent shot volume fails both searched-season predictive gates; real native-price economics are untested. NOT_GO, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R783 `f1200ee143e2`: VERDICT_SUMMARY: P5 homecoming × time-zone reversal misses the fixed developmental gates; no qualifying native-price economic observations. NOT_GO, no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R784 `d7516bbee7d6`: VERDICT_SUMMARY: The fixed three-point-volume × opposing-rebound-share interaction fails the exposed-development confidence gates; exact total-market economics remain untested. NOT_GO, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R785 `7e9c29de716d`: VERDICT_SUMMARY: P4/P7 rebound-absence interaction passes exposed-development predictive gates but the 18-game copied-price diagnostic fails the economic gate; NEEDS_FORWARD_DATA, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R786 `875179d8720e`: VERDICT_SUMMARY: The fixed P12/P7 scoring-rate interaction fails both exposed-development floor-prediction gates; feature-matched executable economics remain untested. NOT_GO, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R787 `c2e62c1674c7`: VERDICT_SUMMARY: Positive but tiny exposed-development predictive interaction; economic sample underpowered and unauthenticated, market LL better; NEEDS_FORWARD_DATA, no promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R788 `4b72a327ca40`: VERDICT_SUMMARY: Fixed P5/P12 rotation concentration × compressed schedule worsened exposed development prediction; copied-price economics were underpowered and unauthenticated. NOT_GO; no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R789 `d9e1ac5ae560`: VERDICT_SUMMARY: Original forward capture failed because the selector rejected native over-total subtitles; the separately preregistered next-date capture found no listed total events. A third, future-only cohort is scheduled and  Finish the preregistered window and authenticate settlement before calling it progress.
+- R790 `ff8d31b54bd5`: VERDICT_SUMMARY: WAITING on 43 prospective priced NCAAB spread contracts, including 12 unvalidated heuristic-gap candidates; 0 settled outcomes, no proven edge or promotion. Finish the preregistered window and authenticate settlement before calling it progress.
+- R791 `2b92eb0c6c1f`: VERDICT_SUMMARY: WAITING on 43 prospectively repriced but previously exposed-date NCAAB spread games; 0 of 86 directional screens met the five-point threshold, 0 outcomes were scored, and 0 models were promoted; confidence: high f Finish the preregistered window and authenticate settlement before calling it progress.
+- R792 `e3f58da88661`: VERDICT_SUMMARY: WAITING on 43 newly priced, exposed-slate college games; zero fee-proxy containment screens, no settled evidence or promotion; confidence high in replayed counts, low in claims of execution or edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R793 `c872e61aa2a9`: VERDICT_SUMMARY: WAITING on 21 freshly priced but previously exposed-slate college games, 0 five-point screens, 0 settled outcomes, and 0 promotions; confidence high in replayed counts, low in execution or edge claims. Finish the preregistered window and authenticate settlement before calling it progress.
+- R794 `e986bf48a713`: VERDICT_SUMMARY: WAITING with 15 forward priced games, 1 unvalidated screen, 0 settled games and 0 promotions; confidence high in replayed capture counts, unknown in execution or edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R795 `e0814989d325`: VERDICT_SUMMARY: WAITING: 43 priced NCAAB games, 0/43 fee-proxy screens, 0 settled outcomes and 0 promotions; confidence high in replayed counts, unknown in execution and edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R796 `10057f8af942`: VERDICT_SUMMARY: WAITING: 15 forward-priced NCAAB games, 3 close and 0 close-game screens, 0 settled outcomes and 0 promotions; confidence high in replayed counts, unknown in execution or edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R797 `de201ff69741`: VERDICT_SUMMARY: WAITING: 43 forward-priced NCAAB games, 4 unvalidated screens, 0 settled outcomes, 0 promotions; confidence high in saved arithmetic, unknown in edge or execution. Finish the preregistered window and authenticate settlement before calling it progress.
+- R798 `175a7179c30f`: VERDICT_SUMMARY: WAITING: 43 forward-priced NCAAB games, zero qualifying screens, zero settled outcomes, zero promotions; recorded arithmetic verified, execution and edge unknown. Finish the preregistered window and authenticate settlement before calling it progress.
+- R799 `c2ae595bf1a8`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; Dec 1 has 43 unscored games and 0/43 screens on each side, Dec 2 has 0 eligible spread events, and no edge is established; confidence: high. Finish the preregistered window and authenticate settlement before calling it progress.
+- R800 `1be05a849153`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; 41 previously exposed Dec 1 games, one NO screen reliant on an extremely wide lower-rung book, zero Dec 2 spread events, no settled evidence and no established edge. Finish the preregistered window and authenticate settlement before calling it progress.
+- R801 `fc466948ab89`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; 38 previously exposed Dec 1 games produced zero five-point screens, Dec 2–3 had no open spread coverage, no outcomes scored and no edge established. Finish the preregistered window and authenticate settlement before calling it progress.
+- R802 `5f2d16582575`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; 33 previously exposed December 1 games produced zero five-point screens, December 2–3 had no open spread coverage, no outcomes were scored and no edge was established. Finish the preregistered window and authenticate settlement before calling it progress.
+- R803 `adeb3e06083f`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; 0 eligible games in excluded feasibility pilot, fixed multi-date forward collection started, no independent settlement or edge established. Finish the preregistered window and authenticate settlement before calling it progress.
+- R804 `a51bc0128a71`: VERDICT_SUMMARY: NOT_GO for the Dec 1 price snapshot; zero positive conditional screens among 41 games, Dec 2 coverage failure, and no verified fills or new OOS outcomes. Consolidation remains incomplete. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R805 `3b5423f7a527`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; excluded pilot had 41 priced games and no five-point screens, forward collection scheduled, zero outcome tests and zero promotions. The actual priced and settled edge remains unproven. Finish the preregistered window and authenticate settlement before calling it progress.
+- R806 `a1966d61b049`: VERDICT_SUMMARY: NOT_GO for the 43-game indicative snapshot; Dec 2 spread coverage absent, zero newly eligible OOS tests, all-leg consolidation incomplete and no promotion. Honor the failure; seek a distinct hypothesis and an untouched test.
+- R807 `a917bd0658af`: VERDICT_SUMMARY: NEEDS_FORWARD_DATA; 11 excluded pilot pairs, one untrained YES indication with an old reported update time, zero scored outcomes and zero promotions. Finish the preregistered window and authenticate settlement before calling it progress.
+- R808 `b06a94c6e933`: VERDICT_SUMMARY: NOT_GO for this snapshot; 0 positive conditional floors across 40 selected Dec 1 games, Dec 2 coverage failure, 0 newly scored OOS legs and 0 promotions; consolidation remains incomplete; confidence: high for snap Honor the failure; seek a distinct hypothesis and an untouched test.

@@ -1,0 +1,5 @@
+# Administrative readiness check — no new economic preregistration
+
+Before any check, review only committed handoff metadata since round 150 for evidence that an already-open F2/F5 or F3 chain is ready to grade. Do not query sealed data, read prices or outcomes, start a collection session, alter the existing protocol, or open a cohort. Report each existing study as unscored unless its original gates are met. This plan opens zero studies; the close-as-many-as-you-open rule and two-unscored-cohort cap apply.
+
+The binding economic protocol is the pre-existing `research/firecrawl_sources/PREREG_FIRECRAWL.md`: both directions; discovery Oct 21–Nov 15, validation Nov 16–23, sealed forward Nov 25–Dec 21; native timed prices, game clusters, 2,000 bootstrap resamples, BY q=0.10 over all tests actually run, fee 0.07*P*(1-P), and +1 cent stress. It is not amended here. The F3 sign-flip concern documented in round 145 requires independent statistical review; a frozen invalid test cannot be fixed by BY or retroactive adjustment. No new claims or predictions are registered by this administrative check.

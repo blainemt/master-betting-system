@@ -1,0 +1,5 @@
+# Exp 180 Addendum 3 (wording correction; exp180_SUMMARY.txt is NOT edited). Written Fri Dec 4 2026 ~12:12 AM PT.
+exp180_SUMMARY.txt line 4 says "no 1000x or 750x payout was ever filled". That wording is wrong. Corrected:
+1. Inside the Dec 1-3 tickets Exp 180 analysed (54 placed, 51 filled), the highest fill is 778.85x (GJa, 39 legs, fair-at-ask about 1528x, aimed at 1000x). That is ABOVE 750x. No Dec 1-3 ticket filled at 1000x.
+2. Across ALL receipts since Oct 21 the statement "no 1000x fill ever" is also false: pregame fills of 1038x-1869x all-in exist in pre-Dec receipts (for example Nov 27 NBA PRA 68-leg 1869x, Nov 27 NBA 2DPROT 10-leg 1557x, Oct 29 C3 55-leg 1335x, Nov 28 BIG750 35-leg 1335x, Nov 29 NFL1000x T2 29-leg 1168x). Their stored fair-at-ask comes from older receipt fields (not v2-recomputed); see Exp 182.
+3. Unaffected: the 12 Dec 1-3 fills with fair-at-ask >780x filled at 334-779x (median 567x), and the min(M, 780) assumption was a Dec 1-3 observation, not a market law.

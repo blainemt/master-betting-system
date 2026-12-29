@@ -1,0 +1,1 @@
+WAITING: No newly scoreable, released lane cohort established; K2 closes Dec 21 and R136/R139 require their separately specified future-season outcomes. At least two frozen lane cohorts remain unscored; next project gate Dec 3 noon PT, subject to each protocol.

@@ -1,0 +1,54 @@
+{
+  "ran": "2026-12-27 about 3:05 to 3:12 PM PT (second pass), jq pasted inline; Python was not executed",
+  "why": "Stage C2 ranked the tight rungs of a ladder on p_use. The Protected band offset steps from 4.6c to 6.8c at a 90c ask, so p_use is not monotone along a Protected YES ladder and the riskier rung could be flagged is_safest_rung. The same stage stopped with 'Cannot iterate over null' when no row was tight.",
+  "fix": [
+    "stage_c2_build_v2.jq: rung ranks sort on [0 - mid, ticker] instead of [0 - p_use, ticker]",
+    "stage_c2_build_v2.jq: the rank table uses (add // []) so a slate with no tight row builds",
+    "stage_d2_picks_v2_1.jq: pick() takes only rows whose is_safest_rung is not false"
+  ],
+  "fixture": "tests/v2_rank_fixture_in.jsonl (two pool rows on one Protected YES ladder: 8+ rebounds at 0.89/0.86 and 6+ rebounds at 0.91/0.88)",
+  "output": "tests/v2_rank_fixture_out.jsonl (corrected stage C2 piped into stage C3)",
+  "cases": [
+    {
+      "id": "s",
+      "case": "two tight Protected YES rungs that straddle 90c",
+      "expected_by_hand": {"8+ rung": {"mid": 0.875, "p_use": 0.844, "rung_rank": 2, "is_safest_rung": false}, "6+ rung": {"mid": 0.895, "p_use": 0.842, "rung_rank": 1, "is_safest_rung": true}},
+      "observed_before_fix": {"8+ rung": {"rung_rank": 1, "is_safest_rung": true}, "6+ rung": {"rung_rank": 2, "is_safest_rung": false}},
+      "observed_after_fix": {"8+ rung": {"mid": 0.875, "p_use": 0.844, "rung_rank": 2, "is_safest_rung": false}, "6+ rung": {"mid": 0.895, "p_use": 0.842, "rung_rank": 1, "is_safest_rung": true}},
+      "pass": true
+    },
+    {
+      "id": "t",
+      "case": "one-per-game picker over those two rows (eligible = kalshi_parlay_ok)",
+      "expected_by_hand": "the 6+ rung",
+      "observed_saved_picker": "the 8+ rung (higher p_use, riskier)",
+      "observed_v2_1_picker": "the 6+ rung",
+      "pass": true
+    },
+    {
+      "id": "u",
+      "case": "the same rows with at_cap set on the safest rung",
+      "expected_by_hand": "no leg from this player (switch player, never the tighter rung)",
+      "observed_v2_1_picker": "no leg",
+      "pass": true
+    },
+    {
+      "id": "v",
+      "case": "a slate whose only row is out of band (spread NO at 0.99/0.98)",
+      "expected_by_hand": {"quote_class": "OUT_OF_BAND", "audit": "WARN", "rung_rank": null, "ladder_rungs": null, "is_safest_rung": null},
+      "observed_before_fix": "jq error: Cannot iterate over null (probe of the rank-table expression)",
+      "observed_after_fix": {"quote_class": "OUT_OF_BAND", "audit": "WARN", "blocks": ["quote_out_of_band"], "kalshi_parlay_ok": false, "rung_rank": null, "ladder_rungs": null, "is_safest_rung": null},
+      "pass": true
+    }
+  ],
+  "n": 4,
+  "pass": 4,
+  "regression": [
+    {"check": "corrected stage C2 plus C3 on the Dec 27 inputs, compared with shadow_series_tight_v2_2026-12-27.jsonl using cmp", "result": "byte-identical, 1,883 rows"},
+    {"check": "corrected stage C2 plus C3 on tests/v2_fixture_in.jsonl, compared with tests/v2_fixture_out.jsonl using cmp", "result": "byte-identical, so the 17 rows and 241 field checks stand"},
+    {"check": "corrected stage on tests/v2_nullstart_fixture_in.jsonl", "result": "both null-start cases give the values recorded in tests/v2_nullstart_results.json"},
+    {"check": "v2.1 picker on the Dec 27 shadow file against picks_shadow_v2_2026-12-27.json", "result": "the five lists hold the same legs and the same products; n_skipped is 0, 0, 0, 6, 0 against 0, 1, 1, 6, 1 because non-safest rungs are no longer candidates. Output in verify/picks_safest_filter.json"},
+    {"check": "v2.1 picker on tests/v2_fixture_out.jsonl against tests/v2_fixture_picks.json", "result": "same legs in all five lists"}
+  ],
+  "why_today_is_unchanged": "Every Protected ladder in the 8:05 AM pool has exactly one row (465 ladders, 465 rows), and p_use equals mid on every tight row that is not a Protected YES leg under 96c (the only tight rows where they differ are those 312 Protected rows)."
+}

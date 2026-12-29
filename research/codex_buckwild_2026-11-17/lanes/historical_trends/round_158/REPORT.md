@@ -1,0 +1,1 @@
+WAITING: historical-trends R136–R139 remain sealed until noon PT December 5, 2026 and all selected contracts are final; the lane exceeds its unscored-cohort cap, while the separate Dec 1 freeze is being scored by model_continuous.

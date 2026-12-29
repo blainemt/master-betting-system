@@ -1,0 +1,3 @@
+# Coach note
+
+A price-derived midpoint is a probability reference, not the cost of buying a YES contract. Width may interact with stale or asynchronous quote updates, but the seven very wide observations cannot distinguish that mechanism from chance. Original claim for later work: a quote-age-by-width interaction could predict the mismatch between last trade and midpoint more reliably than width alone; direction and profit implications are unknown. A proper test would prefreeze quote receipt times and book updates, compare synchronized snapshots and later settlements on a fresh cohort, and judge the exact executable ask with fees before any rule is considered. This is a methodological observation, not a policy or a scored result.

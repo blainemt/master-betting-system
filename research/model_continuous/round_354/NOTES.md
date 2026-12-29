@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity- and settlement-verified priced game from the sealed December 2 CBB cohort, subject to the 30-minute scoring-poll gate. No scoring poll or cumulative-score rewrite was performed.

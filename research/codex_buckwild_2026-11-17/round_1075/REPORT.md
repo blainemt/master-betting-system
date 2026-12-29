@@ -1,0 +1,1 @@
+WAITING: next identified scoreable event is the December 1 frozen-cohort poll no earlier than 9:32:13 PM PT, subject to newly final priced games, original eligibility and all overlapping seals; otherwise the next identified release gate is December 3 noon PT.

@@ -1,0 +1,23 @@
+# Round 131 preregistration — pooling for season-robust two-stage scoring
+
+## Hypothesis and chronology
+
+P4/P12: adding a second past season to the training sample might improve or worsen synthetic appearances and 20+ point marginal and opposing-player joint forecasts. More observations may stabilize estimation; a feed or basketball regime shift may make older-season pooling worse. Compare the round-130 one-season base to an identical specification trained on the union of two seasons, including its own training-only standardization. The comparison changes training sample, not just a calibrator, and does not isolate sample size from time regime.
+
+Use only the round-50 hash-verified 2022–23 through 2025–26 historical files, reconstruct using round 130's filters and past-five-team-box selected leader. Single-season baseline training: 2022-10-01–2023-06-30; extra pooled training: 2023-10-01–2024-06-30; validation: 2024-10-01–2026-06-30, separately reporting both seasons. All these data have been repeatedly exposed; this is chronological development, not untouched OOS certification. The 2026–27 current season, H_SPREAD, PREREG_R18F_NFL_QBREC and all other sealed pools are off limits. Promotional evaluation must use a future preregistered cohort with forecasts frozen before games.
+
+Reconstruct season-reset histories, exclude invalid/duplicate game and team-date source records as in round 130, choose previous-five-minute leader with at least three appearances, and code missing box as zero synthetic appearance and zero points. This is not verified availability, an injury, or a Kalshi contract/void outcome; completed-box selection can induce bias. Minutes encodings and historical completeness are not authenticated.
+
+## Fixed test
+
+Two logistic models per arm, C=1, lbfgs, max_iter=2000: appearance trained on all selected rows, 20+ conditional on appearance; features minutes5, points5, appearances5. Multiply the two forecast components for synthetic 20+. Joint endpoints require two distinct selected players in the same game; multiply marginal probabilities, explicitly assuming cross-team independence. Four fixed two-sided predictive comparisons: individual appearance, individual 20+, both opposing players appear, both opposing players score 20+. Evaluate identical target rows. Record predicted mean, actual hit rate, decile calibration, LL, Brier, and per-season losses. Gains = base minus pooled loss. Clip for LL to [1e-8,1-1e-8].
+
+For each endpoint use 5,000 game-cluster percentile bootstrap draws for paired LL and Brier 95% CIs, and date-cluster sensitivity intervals; use 10,000 game-cluster sign-flip two-sided tests with +1 correction and fixed seeds 13110, 13120, 13130, 13140. Apply BH and BY over exactly four local LL tests, with p=1 for uncomputable endpoints. This family does not account for previous adaptive rounds. Bootstrap conditions on trained models and does not fully cover recurring players, source errors or fitting uncertainty.
+
+A developmental candidate requires positive pooled LL and Brier gains, both game-CI lower bounds >0, positive LL gain in each validation season, BY q<0.05, and all simulation checks passing. Otherwise NOT_GO. Even a pass is not promotion. Any code correction after results must preserve this protocol and be documented.
+
+For simulation arithmetic choose 20 distinct validation games with seed 13100. Generate 100,000 independent Bernoulli paths for each player's appearance and conditional 20+; check each marginal appearance and score plus both-player appearance and score against analytic pooled probabilities within 5 binomial standard errors +0.0001. This checks implementation, not real-world dependence, calibration or statistical power. It is not a minutes/usage simulator; no claim of full rung coverage.
+
+## Market and parlay gate
+
+No matched timestamped pregame custodied probabilities, sized native mid/ask and contract outcomes are specified; market-comparison LL/Brier, blend weight, price-based calibration and executable ROI are unknown, not inferred. A future economic cohort must use exact side, authenticated pregame active ask/depth, settlement and timestamps; calculate fee proxy .07*q*(1-q), unit net y-q-fee and ROI divided by total q+fee, then stress ask by +.01 with fee recomputed and venue price constraints. Run both directions, specify the prospective date split, game clusters and BH/BY family in its own preregistration. No tickets or RFQs. Count only actual paper constructs and maker-priced/settled hits; a hypothetical joint is not an authenticated fill. Gross break-even 1/750 and 1/1000; actual fill haircut, fees and calibrated joint probability determine EV. No changes to deployed model.

@@ -1,0 +1,13 @@
+--- a/models/v2/nhl/predict_daily.py
++++ b/models/v2/nhl/predict_daily.py
+@@ -79,7 +79,9 @@
+     baseline=artifact.dist.export(float(incumbent_mu[i])) if not isinstance(artifact,dict) else count_distribution(float(incumbent_mu[i]),incumbent_a)
+     entry['markets'][key].update(split_toi_repaired=True,split_toi_fallback_used=bool(r['split_toi_fallback_used']),split_toi_fallback_games=int(r['split_toi_fallback_games']),model_incumbent=dict(baseline,family=family,features_asof=incumbent_players[i]['asof']))
+  output=dict(generated=datetime.now(timezone.utc).isoformat(),league='nhl',date=day,model_version='nhl-p0-cv-selected',players=out,notes='Season roster candidates, not confirmed active lineup; probabilities conditional on positive TOI. ESPN and NHL schedules checked. v3 goalie prior defaults to .900 without a cached pregame confirmation.')
+- path=ROOT/f'data/predictions/nhl_{day}.json';path.parent.mkdir(exist_ok=True,parents=True);path.write_text(json.dumps(output,indent=2));print(f'NHL {day}: {len(out)} roster skaters, 2 markets; wrote {path}')
++ path=ROOT/f'data/predictions/nhl_{day}.json';path.parent.mkdir(exist_ok=True,parents=True)
++ from models.v2.nhl.started_guard import destination;path=destination(path,scoreboard)  # BUG-044: never overwrite after puck drop
++ path.write_text(json.dumps(output,indent=2));print(f'NHL {day}: {len(out)} roster skaters, 2 markets; wrote {path}')
+ def count_distribution(mu,a):
+  upper=int(nbinom.ppf(.99995,1/a,(1/a)/(1/a+mu)) if a>.00001 else poisson.ppf(.99995,mu));counts=np.arange(upper+1)
+  pmf=nbinom.pmf(counts,1/a,(1/a)/(1/a+mu)) if a>.00001 else poisson.pmf(counts,mu)

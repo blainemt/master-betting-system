@@ -1,0 +1,3 @@
+### Round 27808 — NFL running-back rushing/receiving joint, exposed historical appearances
+
+2,826 player-games / 544 games: fixed FGM candidate Brier .151890 and log loss .467310 versus independent baseline .151219 / .465371; both Holm p=.0324 in the unfavorable direction. Candidate predicted 26.71%, observed 22.79%; 70–90% band n=50, predicted 75.85%, hit 60.00%. These are conditional on recorded appearances; market log loss, ask ROI, fee and fill information are unavailable. No promotion, priced 750x+ paper tickets or paper hits; joint payout and fill-adjusted EV unknown. [Report](round_27808/REPORT.md).

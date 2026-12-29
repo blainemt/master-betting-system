@@ -1,0 +1,63 @@
+Traceback (most recent call last):
+  File "/workspace/master-betting/app.py", line 941, in scheduler_loop
+    try: tick()
+         ~~~~^^
+  File "/workspace/master-betting/app.py", line 928, in tick
+    run_iteration(sys.modules[__name__])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/master-betting/models/iterate.py", line 119, in run_iteration
+    update(a,output_dir)
+    ~~~~~~^^^^^^^^^^^^^^
+  File "/workspace/master-betting/models/pick_tracking.py", line 164, in update
+    with a.db() as c:c.execute('INSERT OR REPLACE INTO pick_settlement VALUES(?,?)',(r['id'],json.dumps(details)))
+         ~~~~^^
+  File "/workspace/master-betting/app.py", line 47, in __exit__
+    try: return super().__exit__(*args)
+                ~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: database is locked
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/master-betting/app.py", line 943, in scheduler_loop
+    SCHED["last_error"] = str(ex); slog("tick-error", ex)
+                                   ~~~~^^^^^^^^^^^^^^^^^^
+  File "/workspace/master-betting/app.py", line 700, in slog
+    with db() as c: c.execute("INSERT INTO sched_log(at,job,detail) VALUES(?,?,?)", (datetime.now(timezone.utc).isoformat(), job, str(detail)[:500]))
+         ~~^^
+  File "/workspace/master-betting/app.py", line 47, in __exit__
+    try: return super().__exit__(*args)
+                ~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: database is locked
+Exception in thread Thread-2 (scheduler_loop):
+Traceback (most recent call last):
+  File "/workspace/master-betting/feeds/__init__.py", line 209, in scheduler_loop
+    try: tick(app)
+         ~~~~^^^^^
+  File "/workspace/master-betting/feeds/__init__.py", line 150, in tick
+    events=[dict(r) for r in c.execute('SELECT * FROM events WHERE completed=0') if now<datetime.fromisoformat(r['start_utc'])<=now+timedelta(hours=30)]
+                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/master-betting/feeds/__init__.py", line 211, in scheduler_loop
+    app.slog('direct-feed-error',type(ex).__name__)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/master-betting/app.py", line 700, in slog
+    with db() as c: c.execute("INSERT INTO sched_log(at,job,detail) VALUES(?,?,?)", (datetime.now(timezone.utc).isoformat(), job, str(detail)[:500]))
+                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked

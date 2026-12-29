@@ -1,0 +1,29 @@
+# FBQ-703: Scalar-Void DNP Fair-Price Tax & Pre-Tip Scratch-Risk Pricing Wedge (NBA & NHL)
+
+## Objective / Hypothesis
+Forward-tracker data through 2026-12-26 revealed 389 scalar-voided player-prop legs (363 NBA, 26 NHL) that settled at Kalshi's DNP fair-price scalar value rather than refunding, costing -13.95 per contract (~-3.6c/void). We hypothesize that:
+1. High-ask YES legs (75-95c) on players with elevated pre-tip DNP risk (Questionable/GTD tags, back-to-back second legs, low/volatile rotation minutes, or blowout spreads >= 10 pts) suffer systematic negative expected value from the asymmetric scalar-void tax: E[scalar_settle] - ask - fee < 0.
+2. Conversely, Kalshi's pre-tip YES/NO rungs on elevated-DNP-risk players may under-price DNP/limited-minute downside relative to sharp consensus, creating both (a) a positive-EV hard veto / scalar-tax haircut for YES legs and (b) a testable NO-leg pricing wedge when a player is GTD/B2B/minutes-capped.
+
+## Data & Fixed Split
+- **Data sources (read-only)**:
+  - `research/forward_tracker/results.jsonl` and `research/forward_tracker/report_2026-12-26.json` (point-in-time pre-tip snapshots, asks, scalar settlement values).
+  - Historical point-in-time injury/scratch logs and ESPN box scores under `data/` (read-only JSON/JSONL/Parquet only; NEVER open live SQLite DBs `master.db`, `pm.db`, `snapshots.db`).
+- **Fixed chronological walk-forward split**:
+  - Group strictly by ET slate date (never slice raw UTC timestamps).
+  - Expanding walk-forward: train DNP-risk & scalar-tax calibration on earlier ET slates (minimum 14 slates warm-up), evaluate strictly out-of-sample on subsequent ET slates, excluding the Dec 2 post-hoc seed rows (`seed_2026-12-02.jsonl`).
+
+## Output Artifacts
+- `research/freebuff_runs/fbq703_scalar_void_dnp_fair_price_tax_wedge.md` — full report with scalar-void anatomy by sport, price band, injury tag, B2B status, and YES/NO side; walk-forward OOS lift of the scalar-tax haircut & veto rule; NO-leg wedge evaluation.
+- `research/freebuff_runs/fbq703_scalar_void_dnp_fair_price_tax_wedge.json` — machine-readable metrics (n, games, void rate, mean scalar drag, OOS EV/contract before vs after veto/haircut, game-clustered 95% bootstrap CIs).
+
+## Pass/Fail Gate
+- **Verdict**: `EDGE / PROMOTE` if on strictly prospective (non-seed) walk-forward OOS slates:
+  - The pre-tip scalar-tax veto/haircut improves net after-fee EV/contract by >= +0.50 pp on targeted YES legs (or eliminates >= 50% of scalar-void dollar drag while sacrificing < 10% of positive-EV volume), with game-clustered 95% bootstrap CI > 0 across >= 15 games; OR
+  - The GTD/B2B NO-leg pricing wedge achieves game-clustered 95% CI > 0 after exact Kalshi ceil-fee `ceil(0.07 * p * (1 - p) * 100) / 100`.
+- Otherwise mark `NO EDGE / DIAGNOSTIC ONLY` and log in `research/NEGATIVE_RESULTS.md`.
+
+## Hard Limits
+- Read-only on all data files; NEVER open live databases (`master.db`, `pm.db`, `snapshots.db`).
+- No live orders, no secrets printed or logged, no `git push`, never enable live auto-cash-out.
+- Local research artifacts only.

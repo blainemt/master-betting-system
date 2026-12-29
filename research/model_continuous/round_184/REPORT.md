@@ -1,0 +1,22 @@
+The strongest counterargument is that this is an already-exposed, selected set of college games, using an unverified retrospective crowd proxy and a market-derived starting forecast. The candidate also lost to both the simpler crowd model and the Kalshi ask on both scores. **Verdict: do not promote; confidence high in the checked arithmetic, low in any general crowd effect or betting value.**
+
+I tested the [preregistered](PREREG.md) visitor-crowd interaction using the prior round's home-favorite spread cohort. The home feature is the mean attendance at up to three previous same-venue home games; the visitor feature is the mean attendance at up to three previous games at any venue. The model adds their interaction to a logistic forecast with the Kalshi midpoint as an offset. Both the interaction and additive comparator were fitted only on the earlier portion of this already-studied season. These are crowd-size proxies, not arena fill, venue familiarity, or measured officiating behavior; timestamps of historical feature receipt were not established.
+
+The fit used **390 games on 15 UTC dates**, with **177 YES wins**; six of the 396 source training games had no eligible prior visitor attendance. The signed penalized interaction coefficient was **+0.684255** in the specified units, with host and visitor coefficients **−0.624139** and **+0.202856**. The test used **178 exposed real-Kalshi home-spread YES comparisons across 178 games and 9 UTC dates**, with **82 YES wins**. Median host and visitor prior attendance were **2,551.33** and **2,433.67**, respectively. There were no test exclusions from the source cohort.
+
+| Forecast | Mean probability | Brier | Log loss |
+|---|---:|---:|---:|
+| Crowd interaction | 0.449823 | 0.253380 | 0.700108 |
+| Additive host and visitor crowd | 0.449150 | 0.252286 | 0.698018 |
+| Recorded midpoint | 0.473399 | 0.246146 | 0.685396 |
+| Recorded YES ask | 0.478708 | 0.246299 | 0.685643 |
+
+Interaction minus additive was **+0.001094 Brier and +0.002090 log loss**; interaction minus ask was **+0.007081 and +0.014465**, respectively. Lower is better. The preregistered date-cluster intervals are unavailable because there are fewer than 10 test dates. The observed ask is a pre-start hourly-candle observation, not a verified executable fill, and no fee-adjusted return is claimed. The candidate is not the production model.
+
+The [cohort](cohort.json), [analysis](analyze.py), [results and hashes](results.json), and [independent verification](verification.json) retain the calculations. The verifier checked each saved game's identity, the saved visitor feature inputs and dates, fit gradients and scoring arithmetic. It carried the host feature forward from round 183 and did not independently enumerate all possible prior games, reconstruct the earlier selection, authenticate point-in-time data custody or contract rules, or establish execution.
+
+The printed Model % [reliability report](../reliability_2026-11-29/REPORT.md) was already written. The frozen live-clock paper test has no authenticated live-ask score: the existing [corrected historical replay](../round_158/REPORT.md) contains **16,572 previously scored unpriced snapshots across 40 games**, with **0 live asks**. Independent [whole-sample verification](live_clock_verification.json) reproduced clock-minus-ignore Brier **−0.047079** and log loss **−0.118323**. These repeated historical snapshots are neither new comparisons nor authenticated contemporaneous live observations, and they cannot establish a market edge. The current queue marks the repeatedly checked Nov 29 holdout blocked and assigns live-clock model development to its owner; neither was reopened. No November 29 live-ticket settlements were opened to fit or select a rule.
+
+Next, retain the original promotion gates. A meaningful crowd test needs independently timed crowd inputs, compatible native asks and a newly frozen multi-date cohort; a meaningful live-clock market test needs synchronized player-state and native live-ask timestamps. No production model or policy was promoted, and no bets, orders, RFQs, spending, Firecrawl calls or live database writes occurred.
+
+VERDICT_SUMMARY: DONE with 178 exposed real-Kalshi comparisons across 178 games and 9 UTC dates, 390 earlier fit games, 16572 previously scored unpriced live-clock snapshots across 40 games, 0 new held-out OOS comparisons, 0 new timed live-ask comparisons, and 0 models or policies promoted; confidence: high

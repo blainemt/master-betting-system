@@ -1,0 +1,39 @@
+# 01_NFL-03 (NFL Specialist NS-9; Blaine Dec 24 "I can make a lot of money with getting nfl right and anytime touchdowns etc") — Anytime TD (ATTD) Full-Season Walk-Forward: Red-Zone / Inside-10 / Inside-5 Usage, Goal-Line Vulture Index, Implied Team Total [CoS-065 lineage]
+
+## Hypothesis
+ATTD is a discrete low-count market where strictly lagged red-zone role, goal-line usage and team scoring environment may price YES mispricings in the `0.35-0.65` ask band better than season TD averages. Hypothesis: a lagged ATTD model (usage x team implied TD expectation x opponent RZ TD rate) beats the real ATTD market price OOS in Brier, and some pre-registered YES subset in `0.35-0.65` asks clears ask + fee. NO-side ceilings are tested separately and must prove positive post-fee OOS ROI: Model Researcher found naive ATD NO at `ask >= 0.80` lost `-5.33%` OOS (Wk 12-15, n=9 kept) and `-5.39%` full-2026 (n=26) (`N-D`, `research/model_researcher/cos065_track2b_v2_unified_2026-12-23/REPORT.md`).
+
+## Data & Fixed Split
+- Kalshi ATTD series: **`KXNFLTD`** (verified from `/workspace/nfl_td_1217/kalshi_td4.json`, Dec 17 2026 capture: 635 markets, events `KXNFLTD-26DEC17SFLAC` ... `KXNFLTD-26DEC21NEKC`; `yes_sub_title` "Player: 1+" = anytime TD, 329 markets; also `2+` 247 and `3+` 59). ATTD = the `1+` strike only. NOTE: `KXNFLTD` is NOT captured by the recorder: `data/snapshots.db` `kalshi_ladder_snapshot` and `kalshi_offer_capture` hold only `KXNFLREC/RECYDS/RSHYDS/PASSYDS/SPREAD/TOTAL/COMBO`, and `research/model_continuous/quote_time_log/log/` has only `KXNFLGAME/SPREAD/TOTAL` for NFL. Real Dec-2026 Kalshi ATTD asks therefore exist only in the Dec 17 files `/workspace/nfl_td_1217/kalshi_td{,2,3,4}.json` unless a new capture is added by the recorder owner. Report F3 n honestly; if too small, say so.
+- `master.db` (`?mode=ro`) `pick_log`: `PROP:player_touchdowns` Kalshi rows = 11, all with `model_prob` NULL. `quotes`: Underdog `PROP:player_anytime_td` (28,407 rows) as a secondary book reference.
+- Labels: anytime TD = player scored a rushing or receiving TD (`td_player_id` on `rush_touchdown`/`pass_touchdown` plays); weekly proxy `rushing_tds + receiving_tds >= 1` from `data/raw/nfl_week_2023..2026.csv` (return TDs excluded, matching Kalshi rules; verify against `rules_primary` in the KXNFLTD file).
+- Features, all strictly `week < target_week`:
+  - Red-zone (`yardline_100 <= 20`), inside-10 (`<= 10`), inside-5 (`<= 5`) snap, carry and target shares from PBP + snap counts. Play-level source: CoS-061 cache `/workspace/nfl_cos050_051/raw/` is gone; `/workspace/nfl_td_1217/pbp2026.csv` has 2026 REG weeks 1-14 (`yardline_100`, `goal_to_go`, `rusher_player_id`, `receiver_player_id`, `td_player_id`, `qb_scramble`); `/workspace/nfl_td_1217/rz.json` has per-player red-zone counts by week. For 2023-2025 re-download free nflverse `pbp/play_by_play_{2023,2024,2025}.csv.gz` into `research/nfl_specialist/ns9_cos028/raw/`.
+  - Prior-only proxies already on disk: `research/matchup_features/cos061_tactical/nfl_tactical_features.parquet` (`ta_nfl_p_rz_touch_share`, `ta_nfl_p_gl_carry_share`, `ta_nfl_ix_total_x_rz_share`), `research/matchup_features/cos065_tail_hazard/nfl_tail_hazard.parquet` (`th_nfl_td_*`, `th_nfl_dc_is_rb2`, `th_nfl_rb1_out_prevg`).
+  - **Goal-line Vulture Index**: QB rush share inside-5 (sneaks / tush-push / scrambles), QB share of team rush TDs inside-5, RB2 share of inside-5 carries, all lagged.
+  - Implied team total from pregame spread + total (`data/raw/nfl_games.csv`; closing lines for history, timestamped pregame snapshot for live).
+  - Opponent red-zone TD rate allowed and opponent rush vs pass TD allowed split (lagged).
+  - Clean table from 01_NFL-01 where joinable. Never use same-game `wopr`/`target_share`/`snap_pct` etc.
+- Model: hierarchical Poisson/binomial for team TDs x multinomial player share (or logistic residual-over-market-logit), calibrated on prior weeks only.
+- Walk-forward: expanding by week; F1 train 2023 -> test 2024; F2 train 2023-2024 -> test 2025 (real book ATTD prices where available, e.g. Underdog `PROP:player_anytime_td` in `master.db` `quotes` if historical; otherwise score probability calibration vs base rate and report that ROI is not measurable); F3 = real Kalshi `KXNFLTD` `1+` asks (Dec 2026 captures available).
+
+## Output Artifacts
+- Script: `research/freebuff_runs/nfl-03_attd_walkforward_redzone_goal_line_vulture.py`
+- Report: `research/freebuff_runs/nfl-03_attd_walkforward_redzone_goal_line_vulture.md`
+- Metrics: `research/freebuff_runs/nfl-03_attd_walkforward_redzone_goal_line_vulture.json`
+- OOS predictions: `research/freebuff_runs/nfl-03_attd_oos_predictions.parquet`
+
+## Pass/Fail Gate
+- Report Brier/log-loss/ECE vs market and base rate, B=2000 game-clustered CIs, BH/Holm over pre-registered cells (<= 12).
+- `YES HIDDEN LOCK`: a pre-registered YES subset with `0.35 <= yes_ask <= 0.65` whose OOS hit rate exceeds mean(`yes_ask` + exact ceil fee `ceil(0.07*P*(1-P)*100)/100`) with game-clustered 95% CI > 0 on F3 and consistent sign on F1/F2, BH q <= 0.05, n >= 50.
+- `NO CEILING`: any NO subset must show positive post-fee OOS ROI with CI > 0; otherwise `AVOID ATD NO` stands.
+- `NO EDGE`: otherwise, with "Why it missed" and "Next hypothesis". Zero live wiring; CoS-028 stays in force.
+
+## Hard Limits
+- `nice -n 15`; column-projected, chunked PBP reads. DBs read-only (`?mode=ro`). Zero live wiring; zero tracked source edits; no recorder changes (flag the missing `KXNFLTD` capture to Grok Bot instead).
+- Ban synthetic asks from ROI claims; exact ceil fee; DNP/inactive excluded (void handling stated). No bets, orders, or external sends; never print secrets. Local `git commit --only` only; never push.
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (require real-vig `consensus_main`/`book_game_contract` or real Kalshi asks, exact ceil fees `ceil(0.07*P*(1-P)*100)/100` taker and `ceil(0.0175*P*(1-P)*100)/100` maker, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly fix ET `slate_date` vs UTC box-score date joins and require full multi-date Dec-2026 F3 from `research/model_continuous/quote_time_log/log/` + `research/forward_tracker/results.jsonl` where the series is captured (NFL props/ATTD ladders are only in `data/snapshots.db` `kalshi_ladder_snapshot` from Dec 23 and `/workspace/nfl_td_1217/kalshi_td*.json`; report actual date count and `n_excluded`, do not pad).
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `research/strategy_lab/shadow_quotes.db` (`?mode=ro`) fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]` via `research/freebuff_runs/maker_fill_simulator.py` / `fbq404_work/shadow_sim.parquet` when available), reporting adverse selection vs all and vs unfilled. Default evaluation here is taker at the ask.
+
+- Priority context: NFL CoS-028 unblock for Blaine's Dec 24 NFL push; builds on the CoS-065 NFL fat-tail autopsy (`research/nfl_specialist/cos065_nfl_fattail_spec.md`). Run order: 01_NFL-01 first (clean feature table), then 01_NFL-02..05.

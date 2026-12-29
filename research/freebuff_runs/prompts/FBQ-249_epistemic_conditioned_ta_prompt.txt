@@ -1,0 +1,34 @@
+# FBQ-249: Epistemic-Uncertainty-Conditioned Temperature & Venn-Abers Calibration T(sigma_ens, ask_band) on FBQ-220 Stack
+
+## Objective / Hypothesis
+Extrapolation from FBQ-220 (DEPLOYABLE FIX: convex simplex stack `XGB+LGBM+CatBoost+MLP` + epistemic disagreement `sigma_ens` beat CatBoost on Brier/LL in both folds and lifted gated taker ROI to +2.59%/+3.17%) and FBQ-231 (NO EDGE: global Beta/Spline calibration did not beat Platt/Isotonic on 90-99% tails, and F3 real-ask tail ECE jumped to 0.0149).
+Hypothesis: Global temperature/Beta calibration fails on real-ask tails because miscalibration scales with *epistemic model disagreement* (`sigma_ens`). Parameterizing post-hoc temperature scaling as `logit(p_cal) = a + (b0 + b1 * sigma_ens) * logit(p_stack) + c * logit(p_mkt)` (or shrinking high-`sigma_ens` legs monotonically toward `p_mkt` + Venn-Abers bounds) will slash F1/F2/F3 tail ECE (target F3 ECE < 0.008) and improve proper scoring rules and gated ROI over FBQ-220 and FBQ-231.
+
+## Data & Fixed Split
+- Read-only sources: `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_nhl_dataset.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet`, `research/freebuff_runs/fs_parlay_forward_legs.parquet`, `data/odds_hist.db` (`?mode=ro`).
+- Fixed chronological walk-forward folds: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec 2026 real-ask forward check. Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Fit the 4-family prior-fit stack (`XGB + LGBM + CatBoost + MLP`) strictly on training folds via nested date-blocked OOF, computing `p_stack` and cross-family std `sigma_ens`.
+2. Compare 5 post-hoc calibrators fit strictly on OOF training predictions: (a) Platt baseline, (b) Isotonic, (c) Beta (FBQ-231), (d) Epistemic-conditioned temperature `T(sigma_ens)`, and (e) Epistemic-shrunk market-logit blend `w(sigma_ens)*logit(p_stack) + (1-w(sigma_ens))*logit(p_mkt)` + Venn-Abers lower bound.
+3. Evaluate full-range and 90%-99% tail Brier, log-loss, ECE, worst-decile calibration error, and fee-adjusted taker/maker ROI with game- and date-clustered 95% bootstrap CIs (B>=1000) and BH + Holm correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq249_epistemic_conditioned_tail_calibration.md`
+- JSON metrics: `research/freebuff_runs/fbq249_epistemic_conditioned_tail_calibration.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `DEPLOYABLE FIX`: epistemic-conditioned calibrator beats Platt, Isotonic, and FBQ-220 raw stack on OOS tail Brier/LL AND tail ECE in BOTH F1 and F2 (date-clustered 95% CI < 0, BH q <= 0.05) and reduces F3 real-ask tail ECE below 0.010.
+- `EDGE`: additionally produces positive post-fee OOS ROI (CI > 0, BH q <= 0.05) in both folds and non-negative F3 real-ask ROI.
+- `NO EDGE`: if conditioning on `sigma_ens` does not beat Platt/Isotonic calibration.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 2026 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Delete large intermediate prediction dumps after evaluation. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

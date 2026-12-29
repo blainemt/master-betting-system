@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity-verified priced game in the sealed December 1 cohort. Poll no earlier than 1:58:04 AM Pacific December 2. No cumulative score was rewritten and no grade snapshot was created.

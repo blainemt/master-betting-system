@@ -1,0 +1,38 @@
+# FBQ-300: Extreme-Rung Alt-Line Teammate Pairs Away from Kalshi's 50/50 Max-Fee Zone
+
+## Mechanism & Branching Hypothesis (from FBQ-277)
+FBQ-277 tested teammate pairs exclusively at the **50/50 main line** (`p ~ 0.50`) and found real positive lift on `pg_ast_no x scorer_pts_no` (`L = 1.192` F1, `1.088` F2) and `big1_reb_yes x teammate_big2_reb_no` (`L = 1.217` F1), yet negative taker ROI (`-3.4%..-29.4%`). Why? Because at `p = 0.50`:
+1. Kalshi's parabolic taker fee `0.07 * p * (1 - p)` hits its **absolute maximum** (`1.75c` per leg), and
+2. Bivariate copula lift `L = C(p, p) / p^2` is mathematically compressed near `p = 0.50`, whereas in the lower tail (`p <= 0.30`) or upper tail (`p >= 0.70`), tail dependence produces dramatically larger relative lift `L` while the parabolic fee shrinks!
+
+**Hypothesis:** Moving FBQ-277's two positive-lift teammate mechanisms (`pg_ast_no x scorer_pts_no` and `big1_reb_yes x teammate_big2_reb_no`, plus `pg_ast_yes x scorer_pts_yes` high alt ladders) from `p ~ 0.50` to **extreme alt rungs** (`p_leg <= 0.30` longshots and `p_leg >= 0.75` cushions) increases `L / fee_drag` enough to cross Kalshi's empirical `h_emp = 0.9660` RFQ haircut.
+
+## Verified Read-Only Inputs
+- `research/freebuff_runs/fs_nba_base.parquet` (main + alt lines across PTS/REB/AST)
+- `research/freebuff_runs/fs_parlay_legs.parquet` (NBA alt rungs with `alt_dist, ask, fair, hit`)
+- `research/freebuff_runs/corr_legs.parquet` (Dec-2026 F3 zero-refit check)
+- `data/real_kalshi_combos.jsonl` (read-only, empirical RFQ haircut reference)
+
+## Experimental Design
+1. Using strictly causal lagged roles (`t < game_date`, W=10, min=3 apps: playmaker = max lag AST, scorer = max lag PTS distinct, big1/big2 = top-2 lag REB), pair alt-line rungs across 3 probability regimes: `extreme_low (p <= 0.30)`, `mid_50 (0.40 <= p <= 0.60)` (FBQ-277 baseline), and `cushion_high (p >= 0.75)`.
+2. Compute empirical joint hit rate `q`, independence product `prod(p)`, lift `L`, exact taker & maker ROI at `h_emp = 0.9660` (and stress `h = 0.85, 0.90`), and break-even `h_crit` across F1, F2, and F3.
+3. Explicitly test the **regime lift gradient** (`L_extreme - L_mid50`) and **ROI gradient** (`ROI_extreme - ROI_mid50`) with date- and gid-clustered CIs and BH + Holm across all tested cells.
+
+## Outputs
+- `research/freebuff_runs/fbq300_extreme_rung_alt_teammate_pairs_pg_ast_scorer_pts_reb_zerosum.py`
+- `research/freebuff_runs/fbq300_extreme_rung_alt_teammate_pairs_pg_ast_scorer_pts_reb_zerosum.json`
+- `research/freebuff_runs/fbq300_extreme_rung_alt_teammate_pairs_pg_ast_scorer_pts_reb_zerosum.md`
+
+## Non-Negotiable Hard Limits & Validation Protocol
+1. **Strictly Read-Only Data:** If querying `data/odds_hist.db`, open ONLY via SQLite URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (`uri=True`). NEVER open, read, lock, or touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM file, recorder, `:8787`, `forever2.sh`, live daemons, or live models. NEVER edit `data/real_kalshi_combos.jsonl`.
+2. **No Live Trading / No Secrets:** NEVER place bets, NEVER call Kalshi order or RFQ endpoints, and NEVER read or print any secret/credential/env variable.
+3. **Strict Chronological Walk-Forward OOS:**
+   - Primary folds: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24 + 2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real-ask sanity check where schema supports it.
+   - Assert ZERO `gid` overlap between train and test; exclude Nov 28-29 (strictly no Nov 28-29 fitting or evaluation leakage); all rolling stats / quantiles / thresholds computed strictly from prior dates `t < d`.
+4. **Statistical Rigor & Exact Fees:**
+   - Report both **game-clustered (`gid`) and date-clustered** 95% percentile bootstrap CIs (`B >= 1000`), exact Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` (and maker stress `ceil(0.0175 * p * (1 - p) * 100) / 100`), and **Benjamini-Hochberg (BH) + Holm** multiplicity corrections across the FULL family of tested cells (never subset-only local BH).
+   - Apply explicit pass/fail gates: **EDGE** (positive post-fee ROI in both F1 & F2 with date- and gid-clustered 95% CI > 0 and BH q <= 0.05), **DEPLOYABLE FIX** (statistically significant OOS improvement over baseline on the full test universe across both folds with BH q <= 0.05), or **NO EDGE**.
+5. **Clean Deliverables & Git Hygiene:**
+   - Write self-contained script, JSON summary, and Markdown report under `research/freebuff_runs/`. Do NOT retain large raw row-level prediction dumps after evaluation.
+   - Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+   - Local `git commit --only` on your new files if committing; NEVER `git push`.

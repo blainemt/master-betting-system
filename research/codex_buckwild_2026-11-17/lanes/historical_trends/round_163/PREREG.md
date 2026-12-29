@@ -1,0 +1,17 @@
+# R163: sport-adaptive player-prop tail shrink, exposed date split
+
+Paper only; protocol specified before this fit. This reuses published and examined dates and is not an untouched holdout or independent OOS proof. The rounds 1208 and NFL props 163 tests used, respectively, a pooled cap and pooled linear market shrink. We test a distinct fixed sport-adaptive extension; either improved or worsened loss is possible. No model deployment or promotion follows, regardless of outcome. This protocol is scored and closed within this round; no prospective cohort is opened.
+
+## Data and split
+
+Use only the paper-trial leg-grades files for Nov 21–27 2026 and the loader/filter/event-day key rules of `round_1208/score_cap.py`. Filter binary settled PROP sides with valid model p and exact-side ask; reject duplicate ticker/side within date. Train dates Nov 21–24; evaluate Nov 25–27. The entire period is exposed, and ticker-derived event-day is only a game proxy. Do not access other dates or embargoed cohorts. Venue rules, live quote size and execution are not authenticated.
+
+## Candidate
+
+On training sides with raw p > .90, fit pooled weight w in [0,1] on a grid of .001 by minimizing binary log loss for `q=ask + w*(clip(p,.001,.999)-ask)`; ties choose lower w. For each league separately, fit league weight v on the same grid minimizing mean league training log loss plus `0.05*(v-w)^2`; ties choose lower v. If a league has no training high-tail rows use pooled w. On test sides with p > .90 use the resulting league weight; on all other rows use the original raw p. This deliberately preserves the 70–90 band but can jump at 90%, and market anchoring does not guarantee monotonic ladders. Clipping for log loss is [.001,.999] for all predictions. This is one model family with league parameters, not a search over league results. Compare pooled and league-specific versions, raw p, same-side ask, and current `cal_prob` (on identical rows); report incumbent coverage. Freeze both-direction comparisons rather than selecting the better sport.
+
+## Score and decision
+
+Primary endpoint is mean candidate-minus-ask log loss on p > .90 (negative favors candidate). Give both candidate-minus-pooled and candidate-minus-incumbent paired comparisons and Brier. Cluster percentile intervals by entire ticker-derived event-day, 5,000 bootstrap replicates seed 163; also date clusters, with three test dates labeled unreliable. Report n, dates, proxy games, wins, mean p, calibration hit-minus-p, Brier and log loss for high tail, 70–<80 and 80–90 inclusive, overall and league/market as available. Report hypothetical one-contract-at-ask cost and net using fee `ceil(100*.07*ask*(1-ask))/100`, and +1c price stress (where ask=99c report ineligible rather than treating ask 1 as a valid quote). Include screen `q > ask + unrounded .07*ask*(1-ask)` selected only by this fixed fitted prediction, as exploratory, reporting 0 when empty. Rounded fee is a proxy; not actual fills. Small 750x ticket performance is not estimated.
+
+Multiplicity: one primary two-sided comparison (m=1, BH and BY q equal unadjusted p); use centered game-cluster bootstrap for a descriptive two-sided p when valid and report q_BH/q_BY without claiming confirmation, since sample and outcomes were previously exposed. Other comparisons, leagues, buckets, and screen are descriptive and not separate discoveries. P-values, intervals and prices are not evidence of independent opportunity. Need fresh precommitted forward data for any promotion.

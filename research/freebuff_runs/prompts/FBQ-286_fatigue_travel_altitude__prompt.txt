@@ -1,0 +1,34 @@
+# FBQ-286: Physical Environment & Script Regimes (B2B/3-in-4, Altitude/Timezone Travel, Heavy Favorite vs Underdog) Across NBA, NHL & NFL Mid-Band Props
+
+## Objective / Hypothesis
+FBQ-252's only 3 BH-significant cells occurred in NFL mid-probability props (`p0 in [0.35, 0.50)`), while high-tail (`p >= 0.85`) NBA/NHL markets are heavily arbitrated. Yet specific physical environment regimes — NBA/NHL road back-to-backs (0 rest days), 3-games-in-4-nights, high-altitude venues (Denver/Utah), 2+ timezone eastward travel, and extreme favorite/underdog game scripts (`|spread| >= 9.5`) — systematically shift player shooting efficiency, minutes distribution, and late-game pull rates.
+Hypothesis: Market makers under-adjust prop lines in extreme physical-fatigue + script regimes (especially on away B2B/3-in-4 legs and heavy-underdog road teams), creating persistent OOS taker ROI and calibration lift in both high-tail NO rungs and mid-band (`p in [0.35, 0.65]`) props.
+
+## Data & Fixed Split
+- Read-only sources: `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_nhl_dataset.parquet`, `research/freebuff_runs/fs_nfl_dataset.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet`, `research/freebuff_runs/fs_parlay_forward_legs.parquet`.
+- Fixed walk-forward folds: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26), zero `gid` overlap, Nov 28-29 excluded; zero-refit F3 Dec 2026 check.
+
+## Concrete Research Plan
+1. Compute strictly causal schedule/environment indicators from historical game dates & venues: `is_b2b`, `games_in_4d >= 3`, `is_road_b2b`, `altitude_venue` (DEN/UTA), `rest_diff = team_rest - opp_rest`, and `favorite_script` (`spread <= -8.5`, `|spread| < 4.5`, `spread >= +8.5`).
+2. Test whether adding explicit environment-regime interaction terms to a frozen market-prior baseline improves OOS log-loss, Brier, and post-fee taker ROI across (a) high-tail NO (`p >= 0.85`) and (b) mid-band (`p in [0.35, 0.65]`) props in NBA, NHL, and NFL.
+3. Run game- and date-clustered 95% bootstrap CIs (B>=1000) and BH + Holm corrections across all sport x regime x band cells.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq286_fatigue_travel_altitude_favorite_underdog_environment_regimes.md`
+- JSON metrics: `research/freebuff_runs/fbq286_fatigue_travel_altitude_favorite_underdog_environment_regimes.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: At least one physical-environment regime achieves positive post-fee taker ROI (95% date & game CI > 0, BH q <= 0.05) in BOTH F1 and F2 and non-negative on F3.
+- `DEPLOYABLE FIX`: Environment-regime features significantly cut OOS log-loss/Brier vs market-only baseline in both F1 and F2 (BH q <= 0.05).
+- `NO EDGE`: If books already fully price B2B/rest/altitude/script regimes across all bands.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 2026 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Delete large intermediate prediction dumps after evaluation. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

@@ -1,0 +1,33 @@
+# FBQ-328: Adverse-Selection-Capped Lower-Confidence-Bound (LCB) & Huberized Edge Ranking vs Naive Raw-Edge / KL Ranking (Fixing XRES-008's -41% Real-Ask Collapse)
+
+## Mechanism & Branching Hypothesis (from XRES-008, FBQ-304)
+XRES-008 proved that ranking legs by top-5% raw edge or KL-divergence suffered catastrophic adverse selection on Dec-2026 real Kalshi asks (-40.7% / -41.9% ROI), because maximum `p_model - ask` systematically selects **maximum model error, unmodeled injury/scratch news, or stale-line traps** rather than maximum true edge! Replacing naive argmax edge with (a) **Lower Confidence Bound (`p_VA_lower - ask_fee`)** using FBQ-304's Venn-Abers/ensemble lower bound and (b) **Divergence-Capped (`|p_model - fair| <= tau`)** ranking vetoes extreme model-vs-market traps while preserving genuine moderate edges.
+
+## Verified Read-Only Inputs
+- `research/freebuff_runs/fs_parlay_legs.parquet` (F1/F2 walk-forward)
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (F3 Dec-2026 real Kalshi asks, 55,569 scored rows)
+
+## Experimental Design
+1. Reproduce XRES-008's top-5% raw-edge and KL-divergence ranking baselines on F1, F2, and F3 Dec-2026 real asks.
+2. Test 4 adverse-selection-aware rankers (hyperparameters selected strictly on train/inner-val): (R1) Divergence-capped edge (`p - c` subject to `|p - fair| <= tau`, `tau in {0.05, 0.08, 0.12}`), (R2) Venn-Abers Lower Confidence Bound (`p_lo - c`), (R3) Ensemble-std penalized Sharpe-edge (`(p - c) / (sigma_ens + eps)`), and (R4) Joint LCB + divergence cap.
+3. Compare top-K (`K in {50, 100, 250}` per fold / matched-quantile top-5%) post-fee taker and maker ROI in F1, F2, and F3.
+4. Report paired difference vs raw-edge/KL with date- and gid-clustered 95% CIs (`B>=1000`) and full-family BH + Holm.
+
+## Outputs
+- `research/freebuff_runs/fbq328_adverse_selection_capped_lcb_edge_ranking_vs_raw_kl.py`
+- `research/freebuff_runs/fbq328_adverse_selection_capped_lcb_edge_ranking_vs_raw_kl.json`
+- `research/freebuff_runs/fbq328_adverse_selection_capped_lcb_edge_ranking_vs_raw_kl.md`
+
+## Non-Negotiable Hard Limits & Validation Protocol
+1. **Strictly Read-Only Data:** If querying `data/odds_hist.db`, open ONLY via SQLite URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (`uri=True`). NEVER open, read, lock, or touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM file, recorder, `:8787`, `forever2.sh`, live daemons, or live models. NEVER edit `data/real_kalshi_combos.jsonl`.
+2. **No Live Trading / No Secrets:** NEVER place bets, NEVER call Kalshi order or RFQ endpoints, and NEVER read or print any secret/credential/env variable.
+3. **Strict Chronological Walk-Forward OOS:**
+   - Primary folds: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24 + 2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real-ask sanity check where schema supports it.
+   - Assert ZERO `gid` overlap between train and test; exclude Nov 28-29 (strictly no Nov 28-29 fitting or evaluation leakage); all rolling stats, quantiles, and thresholds computed strictly from prior dates `t < d`.
+4. **Statistical Rigor & Exact Fees:**
+   - Report both **game-clustered (`gid`) and date-clustered** 95% percentile bootstrap CIs (`B >= 1000`), exact Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` (and maker stress `ceil(0.0175 * p * (1 - p) * 100) / 100`), and **Benjamini-Hochberg (BH) + Holm** multiplicity corrections across the FULL family of tested cells (never subset-only local BH).
+   - Apply explicit pass/fail gates: **EDGE** (positive post-fee ROI in both F1 & F2 with date- and gid-clustered 95% CI > 0 and BH q <= 0.05), **DEPLOYABLE FIX** (statistically significant OOS improvement over baseline on the full test universe across both folds with BH q <= 0.05), or **NO EDGE**.
+5. **Clean Deliverables & Git Hygiene:**
+   - Write self-contained script, JSON summary, and Markdown report under `research/freebuff_runs/`. Do NOT retain large raw row-level prediction dumps after evaluation.
+   - Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+   - Local `git commit --only` on your new files if committing; NEVER `git push`.

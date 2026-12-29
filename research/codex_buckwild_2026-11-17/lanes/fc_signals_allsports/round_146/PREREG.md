@@ -1,0 +1,15 @@
+# Round 146 protocol — existing CBB pilot safety wrapper, no new economic preregistration
+
+Commit this protocol and coaching before running any synthetic checks. This registers implementation work only: zero new economic hypotheses or frozen cohorts. Formally report existing R139 and R135/R136. Do not read any pilot outcomes before Dec 2 2026 noon PT or parent Firecrawl forward outcomes before Dec 22. Never alter prior preregs or frozen data.
+
+## Existing economic question and split
+
+R139 hypothesizes an early Eastern-tip total can be high or low, with fixed market-derived ±0.10 log-odds scenarios and YES/NO asks. The excluded Dec 1 ET pilot is descriptive; discovery Dec 2–9 PT, validation Dec 10–17 PT, sealed holdout Dec 18–24 PT, with holdout blocked until Dec 28 noon PT and other original conditions. The unaltered validation requirement of 10 dates in eight calendar dates makes GO impossible. R135/R136 NHL Nov 3 discovery tests YES and NO against exact captured Kalshi asks, requires original exact venue final and explicit independent actual puck drop; parent validation Nov 16–23 and Nov 25–Dec 21 forward seal remain unchanged. No target outcomes are accessed or tests scored in this round.
+
+## Safety drill (synthetic only)
+
+Create an opt-in offline wrapper for R140 that enforces its real wall-clock embargo before opening any source, reconstructs only the frozen R139 cohort using unchanged verifier, checks manifest, exact source URLs, byte hashes and receipt chronology using the original routines, calls both R140's validator and R143's stricter advisory preflight for every row before calling the original scorer, and requires independently supplied expected team IDs. A failure in any row blocks the entire score. IDs, source origin, team news, normal finality, actual tip, venue rule meaning and fill need independent authentication: the wrapper cannot establish them. It must not modify old files or contact any external endpoint. Test solely synthetic direct helper fixtures and an embargoed missing-file probe; do not open actual pilot outcomes. Challenge canceled game marked complete, wrong team, pre-tip settlement, nonfinal record, mismatched venue rules, duplicate/missing ticker, malformed or duplicate asserted team IDs, normal valid case, and time exactly before/at gate. Show that the paired validators reject known counterexamples; their acceptance is not proof of a real eligible record.
+
+## Unchanged planned metrics
+
+R139 planned four slots: two proper-score signs and two two-sided economic comparisons, BH/BY across m=4 including unestimable p=1 bookkeeping, game grouping and PT-date bootstrap 2,000 draws, seed 139, 95% percentile intervals, minimum 30 games on 10 dates. Report all signs, no result selection. Fee 0.07*P*(1-P); stress ask +1¢ and recompute fee. R135/R136 planned two directions, BH/BY m=2, game bootstrap 5,000 draws and 20-date inference gate. These tasks run 0 new statistical tests; no inferential p, CI, model vs ask performance or ROI can be asserted. The old selected 473-leg mixed-sport reference is exposed and not new OOS evidence. No promotion, bets, orders, RFQs or venue tickets.

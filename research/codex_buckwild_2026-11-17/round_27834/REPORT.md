@@ -1,0 +1,28 @@
+# Round 27834 — offensive-line snap continuity
+
+## Head-coach review
+
+R27833's college three-point/foul interaction did not improve either score, and repeated unpriced, exposed-history comparisons have not established a betting edge. Individual substantive critiques of every previous round remain unfinished. The [preregistration](PREREG.md) considered six ideas and selected one application of B-FORM-01: whether a half-life-four weighting of an offensive lineman's earlier snap shares improves a fixed equal-weight probability. The goal is a possible input to a future offensive-line continuity model; this study does not test its effect on sacks, football outcomes or a tradable contract.
+
+## Walk-forward historical result
+
+For offensive linemen recorded with positive offensive snaps, the event is playing at least 90% of the team's offensive snaps. Both forecasts use up to ten preceding qualifying appearances, at least five, with Beta(1,1) smoothing. The baseline weights prior binary events equally; the candidate weights them with a four-appearance half-life. **The weighting also reduces effective history relative to the fixed prior**, so these scores do not isolate recency from the resulting stronger shrinkage. Earlier evaluation-season appearances update later forecasts, with no current or same-week outcome used. The 2024 and 2025 seasons are chronologically out of fit for this fixed equation but were previously exposed and are not an independent blind holdout.
+
+The evaluation contains **5,211 appearances by 336 players in 540 games**: 3,070 appearances in 2024 and 2,141 in 2025. The source had 21,762 scope rows across all years; 3,896 invalid or zero-snap rows were excluded, with no duplicate-player or inconsistent-team-game rows. A post-run schema coverage check found that the source labels **1,386 regular-season rows as generic `OL` in 2025**, compared with none in 2024; the fixed protocol includes only `C`, `G` and `T`. The 2025 cohort therefore omits those generic-label rows, and position-label changes can also interrupt earlier histories. This limits comparability and represents a material selection problem. We did not alter the fixed scope or rescore after observing this.
+
+| Score | Equal-weight baseline | Recency-weighted candidate | Candidate − baseline | 95% game-cluster CI | Holm p |
+|---|---:|---:|---:|---|---:|
+| Brier | 0.145506 | 0.141547 | −0.003958 | [−0.005509, −0.002380] | 0.000400 |
+| Log loss | 0.458370 | 0.452408 | −0.005962 | [−0.010712, −0.001255] | 0.012797 |
+
+Both comparisons satisfy the registered negative-difference and two-test Holm 5% rule. Intervals are unadjusted percentiles from 5,000 whole-game resamples; they do not separately account for repeated players, common weeks, historical corrections or the broader adaptive research search. The baseline forecast averaged **71.02%** and the candidate **68.26%**, versus **75.49%** observed. The candidate's inclusive 70–90% band contained **3,302 appearances**, averaging **81.55%** versus **89.40%** observed. This model-selected correlated band is descriptive, not a validated calibration adjustment.
+
+The cohort is conditional on actual positive-snap participation; it cannot forecast availability, inactive status or zero-snap outcomes. Historical source receipt, corrections, roster identity and any settlement/void rules were not authenticated. There is no timestamp-matched Kalshi contract, ask, fee, depth or fill, so model-versus-market loss, ask-based ROI, executable edge and impact on parlays are unknown. No candidate is promoted or wired live.
+
+## Custody and verification
+
+The [protocol](PREREG.md) and [planned ledger record](../../codex_manager/look_ledger/NFL_R27834_OL_SNAP_RECENCY_LOOK.jsonl) were committed as `8d800fbbd` before selected outcomes were loaded; the [implementation](study.py) and synthetic checks were committed as `6008cba99` before scoring. Three synthetic tests passed for strictly previous histories, duplicate and invalid-share exclusion, game clusters and Holm bounds. An initial synthetic-only run exposed a leading-missing-value bug, corrected before scoring. All six registered source hashes matched before and after the single score. [Results](results.json) and the [scored ledger record](../../codex_manager/look_ledger/NFL_R27834_OL_SNAP_RECENCY_SCORED.jsonl) document the first identified family and sample look. Historical games and teams overlap other studies, and older unindexed research cannot be ruled out. The runner refuses a second score.
+
+The [scoreboard entry](SCOREBOARD_ENTRY.md) reports model-only scores; a copy was appended to the shared scoreboard without staging its unrelated existing changes. No priced 750x+ paper ticket, joint estimate, fill-adjusted EV or new paper hit was produced. Gross fair break-even probability before costs is 0.1333% at 750x and 0.1000% at 1000x. Broad regrading of all settled paper legs and individual reviews of all past reports were not completed in this single-item round.
+
+The prior clock test lacked reliable possession and authenticated pregame spread timing; NHL v2/v3 and the 70–90% player-line reliability proposal have existing reports. The as-of A1/A3/A4 preregistration remains formally unfit and unscored under its unchanged 30-slate and coverage gates; this does not waive or retire it. No fwd_dec3 gate check, sealed outcome, live database, real-bet data, placement code or protected process was accessed, and no bets or orders were placed. Free disk was about 24 GiB, below the 25 GiB trigger; this round created no bulky derived file to compress and deleted nothing.

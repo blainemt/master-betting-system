@@ -1,0 +1,1 @@
+Coach: Round 148 produced no scored games; drill the original frozen moneyline and totals tests after their windows end and outcome access is independently authorized. Can either direction beat native Kalshi asks after fees and +1c? Are the quotes and settlements verifiable? No new cohort while both remain unscored.

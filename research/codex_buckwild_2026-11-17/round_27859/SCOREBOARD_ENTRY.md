@@ -1,0 +1,3 @@
+# R27859 — NFL running-back snap share, model-only
+
+Historical 2024–25, 2,365 conditional appearances / 544 games: blended history log loss **0.419924** vs short-history **0.444787**; Brier **0.129709** vs **0.137099**. Both Holm p **0.000400**, favorable to the blend. Mean candidate **41.71%** vs **38.10%** observed; candidate 70–90% band n=543, **81.53%** predicted vs **85.08%** observed. These are snap-share observations conditional on appearance, not player-line calibration. Exposed and unpriced: market log loss, ask-based paper ROI, priced 750x+ tickets, fill-adjusted joint chance and hits unavailable. No promotion. See REPORT.md.

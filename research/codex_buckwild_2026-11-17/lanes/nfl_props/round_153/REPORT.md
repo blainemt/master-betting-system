@@ -1,0 +1,1 @@
+WAITING: next global gate Dec 3 noon PT; first reported NFL lane cohort gate Dec 9 noon PT, subject to its original finality requirements. Two or more frozen NFL cohorts remain unscored, so no new preregistration; the separate real-ticket calibration diagnostic already exists in main round 913. No sealed data accessed.

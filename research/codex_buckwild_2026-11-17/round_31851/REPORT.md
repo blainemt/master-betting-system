@@ -1,0 +1,19 @@
+# Round 31851 — Dec 10 queue closeout
+
+## Head-coach review
+
+R31850 identified the right constraint but stopped at a Dec 8 snapshot. This round checked the newer, permitted capture files and found 15 distinct sport-date slates for the coefficient capture, still only half of its 30-slate fit gate. The useful next drill is clear: wait for enough complete, timestamped capture coverage, then finish the registered forward analysis under its frozen protocol. Repeating a gate query against the settlement database would violate this round's no-live-database rule and would not create a valid score.
+
+## Five-item queue
+
+| Item | Status | Evidence and limits |
+|---|---|---|
+| Clock-aware live-game model | **Complete for authorized tests** | The NBA walk-forward study summarized in R31850 scored 156 chronological games / 1,248 states. Clock minus no-clock log-loss delta was −0.00815 (95% game-clustered CI [−0.01301, −0.00368]); Brier delta was −0.00284 ([−0.00453, −0.00125]); Holm-adjusted p=0.0014 for both. The possession input is a last-event proxy and the result does not establish a live-market edge. The separate Dec 9 college-total study is also closed; do not rescore either sample. |
+| Alt-line coaching, fatigue, hot-streak and matchup coefficients | **Blocked by frozen gates** | Current as-of capture files contain 15 distinct date/league pairs across Dec 3–10 (45 streams, three capture slots per pair), below the required 30 distinct slates; input coverage is not certified for all requested terms. A1 coaching, A3 hot streak and A4 matchup lack frozen timestamp-certified inputs in the Dec 3 forward protocol; only A2 had a frozen coefficient. The post-Dec-9 fwd_dec3 settled-count check would read `data/snapshots.db`, which this round's no-live-database rule prohibits. No eligible post-gate count, registration, coefficient effect, CI, or survivor flag is claimed. |
+| Quant equation test | **Complete; no promotion** | R31844 tested the preregistered NCAAB shared-score covariance equation, fit on 2024 and evaluated on held-out 2025–26. Candidate-minus-independence Brier was +0.00118 (95% game-bootstrap CI [−0.00013, +0.00245]); log loss was +0.00263 ([−0.00046, +0.00564]); Holm-adjusted p=0.143 for both. Point estimates favored independence. The Dec 10 quant round separately froze new forward equations for captures starting Dec 12; it has no eligible score yet. |
+| 70–90% player-line reliability | **Existing exposed analysis complete; forward look blocked** | R31850 reports 1,694 graded observations in the existing reliability study (mean forecast 78.2%, observed 69.5%) and a frozen correction that improved pooled log loss 0.6240→0.6195 and Brier 0.2150→0.2134, while worsening 80–90% subgroup ECE. The proposed haircut remains research-only. The separate Dec 10 forward look has 14 of 30 required sport-date slates and five games with outstanding captures, so its registered performance result is not available and was not opened. |
+| Price-free NHL game model | **Original frozen work complete; new forward cohort gated** | Original v1/v2 frozen forecasts have been graded, and the tested v3 workload and 5-on-5 attempt-share additions did not produce Holm-significant improvements. No original frozen forecast remains ungraded. The new NHL forward cohort requires at least 100 settled binary games, a closed cutoff and a separately registered look; its Dec 9–10 captures do not satisfy that gate. No new outcome score was read. |
+
+## Decision
+
+All five queue items are complete for their authorized samples or blocked by their frozen data and settlement gates. This round opened no outcomes, made no database connection, registered no look, and changed no model or production behavior. No `PREREG.md` was created because no eligible test could be run without violating the listed gates. No promotion, market edge, executable ROI, or 750x+ ticket evidence is established here.

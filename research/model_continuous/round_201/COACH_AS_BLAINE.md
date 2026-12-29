@@ -1,0 +1,5 @@
+# Round 201 coaching and new claim
+
+The tiny change from a sparse, smoothed prior team tendency is not evidence that fourth-down behavior is irrelevant; this selected 15-game sample cannot answer that question. It is also not evidence for a prop edge: the candidate trailed the ask and the estimates are exposed. The original scout hypothesis concerns kicker points and team totals and remains untested.
+
+New claim, OPEN: a team's prior fourth-down choice tendency near field-goal range may interact with its current kicker's independently measured long-distance accuracy when predicting team-total outcomes; either direction is possible. Compare the fixed interaction with both main effects using verified prior coach/team identity, kicker availability, forecast and native sized ask timestamps. Fit on earlier games and test a separately frozen future cohort after fees, with game/date clustering and multiple-test correction. No prospective capture is enrolled and this round did not test the interaction.

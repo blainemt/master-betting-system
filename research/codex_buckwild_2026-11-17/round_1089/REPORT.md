@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity-verified priced game in the December 1 frozen CBB cohort after the 10:36:55 PM PT permitted poll, or a settled December 2 frozen game after all original gates clear.

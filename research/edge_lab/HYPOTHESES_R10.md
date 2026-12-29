@@ -1,0 +1,23 @@
+# Edge R10 preregistration — 2026-10-31
+
+Commit before constructing features, fitting or testing. Offline local data only; zero network/Odds API calls/spend. All flags OFF unless separately certified for promotion. No frozen lists, real bets, placement paths or scheduled outputs changed.
+
+## Review and novelty
+Reviewed R5–R9 registrations, R8/R9 results, R5/R7/R8 survivor protocols, negative ledger, projection protocols/results, iteration scorecards/changelog, paper gates, news_lag/outside_models, plans, matchup FINAL_REPORT and gap register. Historical NHL points Under family has 66 bets/47 games, below 200/100; prospective ledger requires actual pregame capture and cannot backfill newly graded games. Other paper angles lack qualifying receipts/GO; no existing promotion authorization follows from a numeric paper score.
+
+Many suggested minutes/role/injury/rest/travel/intensity mechanisms already appear in negatives. Instead test **scheduled clock and weekly routine residuals** for six prop markets. Fixed cyclic clock/weekday features are not in the negative ledger's player-prop tests. Prior game-lines protocols include local start time, but target team game outcomes; R10 targets player count tails. This is one exploratory context mechanism, not six independent discoveries. It is weaker mechanistic evidence than a measured minutes intervention, but has broad timestamp coverage with no new acquisition. No early/late-season Under retest, rest/travel feature, menu feature, cross-stat price residual, or hours-to-tip movement feature. Clock is scheduled America/New_York time, not venue-local or player body clock; do not claim causal circadian, travel, broadcast or lineup effects.
+
+## Six fixed hypotheses
+R10-01 NBA points; R10-02 NBA rebounds; R10-03 NBA assists; R10-04 NBA threes; R10-05 NHL points; R10-06 NHL shots_on_goal. All use the same four new features: sin(2πh/24), cos(2πh/24), sin(2πw/7), cos(2πw/7), h=scheduled Eastern hour+minute/60, w=Eastern weekday Monday=0. No interactions or threshold search. Require all retained target books agree on scheduled start; conflicting/missing timestamps abstain. DST uses zoneinfo America/New_York.
+
+Reuse r5_run.panel with no auxiliary: certified regular seasons, original pre-outcome modal half-strike, conservative played join, >=2 valid actual sportsbook books, latest safe quote <=start−5min. Actual lower observed median decimal independently per side with alphabetical book tie break; paired multiplicative no-vig median p0. Outcomes never enter features/eligibility except played-grade joining. Retain timestamp/book/price receipts. Read shared SQLite mode=ro, no write locks.
+
+Fit once on season-start 2023/2024, test completed season-start 2025 only (July boundary). No October2026 outcome test, no holdout updating. Previously exposed history is chronological OOS, not blind confirmation. Base logit(p0) offset + intercept + standardized log(line+.5). Candidate adds four cyclic features, train-only means/scales (floor1e-6), z clipped ±5. Fixed summed logistic loss +10||beta||², L-BFGS-B r5 settings; p clipped [1e-6,1−1e-6]. No player effects. Minimum500 train rows/50 games; failed or unavailable fits get p=1 placeholders, no replacements.
+
+Exactly24 endpoints: A=LL(p0)−LL(candidate), B=LL(base)−LL(candidate), D=Brier(base)−Brier(candidate), all OOS contracts; C=flat-unit actual median-price ROI. Select highest candidate side EV (Over ties), EV>=.03 AND abs(candidate−p0)>=.03; one player/game/market/modal contract. No side filtering or best-book sensitivity.
+
+9999 PCG64 whole-game bootstrap draws sorted event IDs, ratio sampled sums/counts; seed20261031+100*h+endpoint_index (A1 B2 C3 D4). Marginal percentile95% CIs; centered one-sided p=(1+count(draw−observed>=observed))/10000. Empty/<30game/constant endpoints p=1. One BH q=.10 across ALL24 endpoints including placeholders. Fixed-fit bootstrap omits training uncertainty.
+
+Write every median ROI q<=.10 positive discovery to R10_SURVIVOR.md even if NOT_GO. Existing GO requires >=200 selected bets/100 selected games and all A/B/C/D q<=.10 and lower95%CI>0. Live promotion additionally needs paired timestamp-safe current-live OOS forecasts with positive LL/Brier CIs, side calibration and selector noninferiority; unavailable receipts fail promotion. Single archived snapshot is closing proxy only, no measured CLV. Log non-GO tests in NEGATIVE_RESULTS with flags OFF. No post-result retuning.
+
+Canonical artifact results_r10.json; requested results_r9.json written under research/loop_runs/edge_r9_2026-10-31/r10/ to preserve existing R9 evidence. Write requested STATUS.md only after full pytest and local commits; never push.

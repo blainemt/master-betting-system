@@ -1,0 +1,3 @@
+### R27779 — NHL starting-goalie saves, exposed historical 2024–25
+
+2,539 starts / 1,311 games. 25+ raw versus chronological Platt: log loss 0.694645 vs 0.695062, Brier 0.250534 vs 0.250905; calibrated mean 55.14% vs 49.98% hits. 30+: log loss 0.557201 vs 0.548473, Brier 0.185234 vs 0.181228; calibrated mean 28.40% vs 23.40% hits. The 30+ comparisons pass the four-test Holm correction; the 25+ comparisons do not. This is the third and final look on the overlapping historical goalie-start sample. No matched Kalshi ask, fees, fill or paper ROI; no model promotion. No new priced 750x+ paper ticket or hit; ticket joint chance and EV are unavailable.

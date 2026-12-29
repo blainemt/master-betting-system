@@ -1,0 +1,1 @@
+WAITING: next scoreable event is the Dec 3 forward alt-line fatigue cohort, no earlier than Dec 4 noon PT, subject to at least 150 settled observations per test and prior ledger registration; the Dec 2 CBB priced cohort is fully accounted for and all ledger-listed samples are closed.

@@ -1,0 +1,23 @@
+# Round 172 — component and aggregate logical constraints
+
+The strongest counterargument is that the sample was already studied, and the selected prices and grades have not been independently authenticated as pregame executable offers and final settlements. The proposed constraint changed no forecasts in this particular cohort, so this test does not demonstrate that a constraint-aware model improves prediction or beats Kalshi. **Verdict: DONE as an exposed diagnostic, no promotion. Confidence: high in the checked counts and arithmetic; low in generalizing to other thresholds or future markets.**
+
+The [preregistration](PREREG.md) first specified an impossible opposite-side pair test. It produced **0 eligible pairs**, so no pair score could be calculated. A separate same-threshold marginal test was then frozen in the addendum and committed as `6c631de56` before its outcomes were examined. It takes a player's points, rebounds or assists contract and their combined points-rebounds-assists (PRA) contract at the same numeric threshold. If both contracts resolve on the same official statistics, the component's YES probability cannot exceed PRA's. The fixed projection would correct any violation; side probabilities were converted to YES, projected together within a player-game-threshold group, and converted back to their original sides.
+
+The source was round 25's already-exposed paper-trial cohort, not an untouched or prospective test. It yielded **873 unique exposed real-Kalshi side comparisons across 435 player-game-threshold groups, 321 player-games, 33 games and 4 dates** (November 23, 24, 25 and 27). There were **435 points, 435 PRA, 2 rebounds and 1 assists sides**; 644 sides won. There were **0 ordering violations**, so **0 forecasts changed**. This mostly tests points versus PRA and says little about rebounds or assists. The real recorded individual-side asks are comparison prices, not combo quotes; their selection and execution were not independently verified.
+
+| Probability on the same 873 sides | Mean probability | Brier | Log loss |
+|---|---:|---:|---:|
+| Recorded model | 0.692306 | 0.193876 | 0.572146 |
+| Projected model | 0.692306 | 0.193876 | 0.572146 |
+| Recorded side ask | 0.732910 | 0.182650 | 0.544753 |
+
+Lower is better for each score. The recorded model and unchanged projection were **0.011226 worse in Brier and 0.027393 worse in log loss than the ask**. No confidence interval is reported: the frozen minimum was ten dates and only four were present. Side rows reuse games and players, and the original grades were taken as stored. These numbers are not evidence of a profitable policy or a fill.
+
+A public Kalshi market metadata request retrieved one contract example for each of the four series, including a matching points/PRA pair. The sampled rules support inclusive N+ thresholds, with fair-price resolution for inactive players and postponement/cancellation provisions. This is a sample of current metadata, not verification of every historical rule, final grade or the exact timing of every forecast and ask. See [contract examples](contract_examples.json), the [selected rows](marginal_cohort.json), [results](marginal_results.json), and [independent checks](verification.json). The checker rebuilt the cohort from the source, checked all inequalities and the empty impossible-pair selection, and independently recomputed scores.
+
+The November 29 [printed reliability report](../reliability_2026-11-29/REPORT.md) was already completed. The frozen [live-clock test](../live_clock_2026-11-29/PREREG.md) was previously run on exposed unpriced historical snapshots; [round 158](../round_158/REPORT.md) reports **16,572 corrected snapshots across 40 games and 0 live asks**, which cannot establish an edge over the live market. Those are previous observations, not new comparisons this round. The queue now marks the repeatedly checked November 29 holdout blocked and assigns clock-model development to its own bot, so neither was re-audited. No November 29 live-ticket settlements were opened.
+
+Next, investigate unequal thresholds and actual joint quotes only with a separately frozen, genuinely held-out cohort and verified contract timing; the equal-threshold result does not answer that question. No models or policies were promoted, and no production settings, live databases or daemons were changed. No bets, orders, RFQs or spending were made.
+
+VERDICT_SUMMARY: DONE with 873 exposed real-Kalshi comparisons across 33 games and 4 dates, 0 eligible impossible pairs, 0 ordering violations, 0 new held-out OOS comparisons, 0 new timed live-ask comparisons, and 0 models or policies promoted; confidence: high

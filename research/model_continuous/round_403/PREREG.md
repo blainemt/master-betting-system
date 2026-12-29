@@ -1,0 +1,7 @@
+# Round 403 preregistration — eligible increments and frozen paper work
+
+Before inspecting outcomes, hash the read-only CURRENT 6 grades and compare against the last scored round 310 fingerprint. If unchanged, do not reopen or rescore the sample; if changed, apply the frozen round 310 delta procedure, excluding saturated or masked model probabilities. Report newly scored exposed, prospective and qualifying November 29 holdout sides separately. Do not open sealed windows or November 29 live-ticket settlements.
+
+Follow the queue's skip rules when no new grade increment exists: check whether CURRENT 9's required saved fill-level historical/live union and pass evidence exist without using portfolio APIs; use only that artifact if it satisfies the queue. Respect CURRENT 16 and the saved next recorded priced tip before polling the December 1 or nightly freeze. Verify whether today's printed Model % reliability refresh exists and do not repeat it. Follow CURRENT 10d's instruction not to repeat clock source checks without new timed asks. Score the unchanged frozen live-clock protocol only on eligible synchronized observations. Do not repeat closed exposed samples, fit on evaluation games, invent prices, or claim out-of-sample results from exposed data.
+
+Paper only. Report exact incremental counts and limits. No bets, orders, RFQs, spending, Firecrawl, production changes, live database writes or promotion.

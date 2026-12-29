@@ -1,0 +1,157 @@
+{
+  "exp": 119,
+  "scout": "141",
+  "paper": "Yushkov SSRN 7550440 (hypothesis only; Polymarket tennis)",
+  "title": "Inventory existing model_p + price_t + later-price data for a thin-vs-active test",
+  "prereg": "exploratory/unregistered; declared in this docstring before looking",
+  "generated_at_pt": "2026-12-02T07:34:17.525956-08:00",
+  "inventory": {
+    "paper_trial": {
+      "path": "data/paper_trial_2026-11-06_to_2026-12-05/days",
+      "n_nights_with_grades": 21,
+      "nights": [
+        "2026-11-06",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "n_leg_rows": 74288,
+      "n_with_model_p": 70284,
+      "n_model_p_ge_0.999": 193,
+      "n_model_p_raw_ge_0.999": 193,
+      "n_model_p_raw_le_0.001": 281,
+      "n_with_ask": 74288,
+      "n_graded_win_loss": 71708,
+      "later_price": false,
+      "volume_or_activity": false,
+      "note": "One frozen pregame (or substitute) snapshot per night; filename is the grade-write time, not a second price."
+    },
+    "exp43_snapshots": {
+      "path": "research/strategy_lab/exp43_cache/snapshots.json",
+      "n_tickers": 71487,
+      "model_p": false,
+      "later_price": false,
+      "note": "One S-2h candle (bid/ask) per ticker; T is S-2h, c is a single candle in the hour before T."
+    },
+    "chalk_capture_data": {
+      "path": "research/strategy_lab/chalk_capture/data",
+      "n_files": 1,
+      "empty": false
+    },
+    "edge_watch_news_watch_scratch_copy": {
+      "path": "/workspace/scratch/market_scout_2026-12-02/nw.db",
+      "readable": true,
+      "tables": [
+        "news",
+        "news_state",
+        "quote",
+        "quote_state",
+        "poll"
+      ],
+      "columns": {
+        "news": [
+          "id",
+          "sport",
+          "team",
+          "player",
+          "athlete_id",
+          "status",
+          "espn_date",
+          "short_comment",
+          "prev_status",
+          "first_seen",
+          "prev_poll",
+          "h"
+        ],
+        "news_state": [
+          "athlete_key",
+          "status",
+          "espn_date",
+          "h",
+          "seen"
+        ],
+        "quote": [
+          "id",
+          "ticker",
+          "event_ticker",
+          "series",
+          "subtitle",
+          "yes_bid",
+          "yes_ask",
+          "no_bid",
+          "no_ask",
+          "last",
+          "close_time",
+          "fetched_at"
+        ],
+        "quote_state": [
+          "ticker",
+          "sig",
+          "fetched_at"
+        ],
+        "poll": [
+          "id",
+          "kind",
+          "at",
+          "n",
+          "err"
+        ]
+      },
+      "has_model_p": false,
+      "has_volume": false,
+      "has_outcome": false,
+      "has_quote_panel": true,
+      "note": "Quote rows are written when a quote changes (~17-min polls). This is a later-price source, but it has no model_p, no volume, and no outcome."
+    },
+    "exp39_cache": {
+      "path": "research/strategy_lab/exp39_cache",
+      "files": [
+        "grades_summary_2026-11-29.json",
+        "leg_grades_2026-11-29.json.gz",
+        "shadow_nba3pt_2026-11-30.json"
+      ],
+      "note": "Single-day shadow/grade captures, not a model_p + later-price panel."
+    }
+  },
+  "n_eligible_rows": 0,
+  "coefficients_fitted": false,
+  "thin_vs_active_split_run": false,
+  "fee_net_ROI_run": false,
+  "missing": [
+    "a single existing table or snapshot with model_p and traded-side price at a known time t",
+    "a later price on the same ticker/side at t' > t (already stored, not fetched this run)",
+    "an activity or volume marker to split thin/untraded vs actively traded",
+    "a settled outcome for fee-net ROI in each split",
+    "exclusion of model_p >= 0.999 (paper_trial has some saturated points, but no later price anyway)"
+  ],
+  "idea56": {
+    "date_min": null,
+    "date_max": null,
+    "n_days": 0,
+    "n_games": 0,
+    "too_short": true,
+    "TOO_SHORT_IDEA56": true,
+    "note": "No eligible set; IDEA-56 line is vacuous."
+  },
+  "verdict": "UNSCOREABLE",
+  "confidence": "high",
+  "verdict_reason": "No existing dataset has model_p and price at a known time and a later price on the same ticker, let alone an activity split and a settled outcome. paper_trial has model_p + ask + grade on 21 nights but only one snapshot. edge_watch (scratch copy of news_watch.db) has a quote time series (tables=['news', 'news_state', 'quote', 'quote_state', 'poll']) but no model_p, no volume, and no outcome. exp43 snapshots are one S-2h bid/ask with no model_p. chalk_capture/data is empty. A join of paper_trial model_p onto later edge_watch quotes was not built: the brief requires data that already exists with those fields together, and the thin-vs-active split still would not have a volume field. IDEA-56: no eligible set (n_days=0, TOO SHORT). No coefficients were fitted.",
+  "nov28_29": "Not applicable; no eligible rows on any night."
+}

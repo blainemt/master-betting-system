@@ -1,0 +1,46 @@
+STUDY ID: SLQ-062
+TITLE: Forensic audit & cross-league stress test of SLQ-059's isolated BH-passing NBA 1Q/1H high-price period-total arm (avg ask 0.85, +9.30% ROI, BH q=0.0129): LODO/LOGO stability, slippage/depth stress, rung decomposition & FBQ-461 cross-league check
+AUTHORED BY: Strategy Lab
+PARENT STUDIES:
+- research/freebuff_runs/slq059_fbq494_nba_1q_1h_variance_scaling_alt_ladder_correlation_early_settlement_velocity.json (NO EDGE overall, but surfaced isolated BH-passing arm: model_edge / z-1.5 / ALL high-price NBA period totals, n=83, 44 games, 15 ET dates, avg ask=0.850, hit=94.0%, ROI=+9.30%, gid CI [+7.57%, +12.57%], date CI [+7.41%, +13.61%], BH q=0.0129, Holm q=0.1679)
+- research/freebuff_runs/fbq494_nba_1q_1h_variance_scaling_ratio_alt_lines.json (DEPLOYABLE FIX NBA 1Q/1H non-sqrt(t) variance scaling)
+- research/freebuff_runs/fbq461_fbq457_c2_cross_league_student_t_alt_game_lines.json (DEPLOYABLE FIX cross-league heteroscedastic Student-t alt game lines)
+- research/freebuff_runs/slq056_fbq505_nba_pts_05_90_maker_edge_forensic_audit_price_mix_queue_ledger.json (forensic kill methodology)
+
+CORE HYPOTHESIS & STRONGEST COUNTERARGUMENT (TEST HEAD-ON):
+SLQ-059 rejected the overall NBA 1Q/1H strategy, yet flagged one isolated BH-passing cluster: high-price period totals (n=83, 44 games, 15 ET dates, avg ask=0.850, ROI=+9.30%, BH q=0.0129, Holm q=0.1679). Because periods/snapshots.json has no orderbook depth and SLQ-059 searched 168 arms, this arm MUST undergo a ruthless SLQ-056-grade forensic audit before anyone considers watching or expanding it. Could high-price 1Q/1H total floors genuinely combine FBQ-494's non-sqrt(t) variance mispricing with Kalshi's 1c taker-fee cliff (p>=0.82), OR is it a fragile artifact of 1-2 lucky slates, correlated multi-rung overlap on 44 games, or stale tip-2h asks?
+Strongest counterargument to test head-on: At avg ask=0.85, 78/83 hits (94.0%) is only +7.5 wins above break-even (70.5/83), with ~1.89 legs per game (83 legs / 44 games) creating heavy within-game correlation. Dropping 1-2 best dates, deduplicating to 1 leg per game, or applying realistic +1c/+2c depth slippage for unobserved orderbook size will collapse ROI below zero or destroy CI significance.
+
+VERIFIED READ-ONLY INPUT PATHS:
+- research/strategy_lab/leg_selection_grid_data/periods/snapshots.json (read-only period snapshots at tip-2h)
+- research/model_continuous/quote_time_log/log/ + research/forward_tracker/results.jsonl
+- data/odds_hist.db (read-only SQLite via ?mode=ro ONLY; historical F1/F2 NBA 1Q/FG lines + FBQ-461 cross-league alt-totals)
+- research/freebuff_runs/slq059_fbq494_nba_1q_1h_variance_scaling_alt_ladder_correlation_early_settlement_velocity.py and .json
+- research/freebuff_runs/fbq461_fbq457_c2_cross_league_student_t_alt_game_lines.json
+
+CONCRETE RESEARCH STEPS:
+1. Exactly reproduce SLQ-059's n=83 arm (model_edge / z-1.5 / ALL high-price NBA period totals) and audit every leg: count unique games, unique ET dates, legs per game, 1Q vs 1H split, OVER vs UNDER split, and exact ask/spread distribution.
+2. Run ruthless forensic stress tests:
+   - Leave-one-date-out (LODO) and leave-two-dates-out (L2DO) jackknife + leave-one-game-out (LOGO) stability.
+   - Strict deduplication to 1 leg per game (highest-edge rung only vs random rung) to eliminate within-game double counting.
+   - Narrow ask-band decomposition (70-80, 80-85, 85-90, 90-95) to check for price-mix distortion.
+   - Spread-cap sensitivity (spread <= 0.01, <= 0.02, <= 0.03, <= 0.05) AND unobserved-depth slippage stress (+1c, +2c, +3c ask penalty with exact ceil taker fee recalculated at ask + slip).
+3. Cross-validate the exact same high-price floor rule (p_ask in 0.75-0.92, z <= -1.5) out-of-sample on (a) historical F1/F2 NBA 1Q/FG real-vig totals and (b) FBQ-461's F3 cross-league high-price alt-totals (NBA FG, NCAAB, NHL, NFL) to test whether the mechanism generalizes or is isolated noise.
+4. Simulate discrete $1 bankroll trajectories (B0 in {$10, $50, $250}) under realistic correlated-bust stress (empirical game-clustered bootstrap B=2000, block=5 days) reporting E[log W], P(ruin), and max drawdown.
+5. Report full BH + Holm correction across all forensic slices, XRES-033 noise-floor check, and blunt verdict (REJECT / DIAGNOSTIC WATCH ONLY / DEPLOYABLE FIX / EDGE) with explicit confidence level.
+
+DELIVERABLES:
+- research/freebuff_runs/slq062_slq059_nba_period_totals_high_price_arm_forensic_audit_slippage_lodo.py
+- research/freebuff_runs/slq062_slq059_nba_period_totals_high_price_arm_forensic_audit_slippage_lodo.json
+- research/freebuff_runs/slq062_slq059_nba_period_totals_high_price_arm_forensic_audit_slippage_lodo.md
+- Append a concise 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on `data/odds_hist.db` via `?mode=ro` (and immutable parquet/JSONL files listed above). NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+2. NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log `n_excl`), ET slate dates only (never raw UTC `[:10]` slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`research/model_continuous/quote_time_log/log` joined to `research/forward_tracker/results.jsonl`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection -- never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (B=2000; paired circular block bootstrap block=5 days for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid, plus XRES-033 noise-floor check (`EV_variant - EV_control > 2 * Delta_control`).
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

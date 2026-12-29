@@ -1,0 +1,5 @@
+# R136 addendum: alternate capture date
+
+Before seeing any native target asks: the first Dec 1 ET schedule request failed the prereg's conservative all-events-pregame check. No Kalshi event page was requested and no game outcomes were inspected. The raw failure receipt may contain already-started game status or score fields; it is retained locally unexamined under the no-delete rule and excluded from any study and commit. Do not open it.
+
+For a separate prospective sample, capture Dec 2 ET instead on Dec 1 ET, before that date begins, using capture_dec2.py. The unchanged schedule check still rejects all if any returned event is not marked pregame. All other eligibility, calculations, embargo, costs and inference in the frozen v1 apply unchanged. Record the failure and this adaptation, with no substitution of an exposed event or outcome. Code and this addendum are committed before any Dec 2 target quote read. This is an additional capture attempt, not a new economic test or performance result.

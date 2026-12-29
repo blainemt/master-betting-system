@@ -1,0 +1,32 @@
+# FBQ-486 (t2735u Creative Sweeper) — Hidden Box-Score Luck, Backup-Center Rim Drop-Off, Post-Injury Silent Minutes Ramps & Ref-Crew Whistle Interactions
+
+## Hypothesis
+Per `t2735u` and Blaine's Dec 24 standing directive (*"advanced stats too, and maybe make new stats as you see fit, be very creative and intuitive"*), go far beyond basic minutes/blowout/foul-trouble to engineer and strictly WF-test **4 novel creative variable families** (plus 5–8 autonomous worker-invented custom stats from local parquets/DuckDB):
+1. **Opportunity Quality & Hidden Box-Score Luck:** Player trailing `realized_3P% - zone_expected_3P%` and `realized_eFG% - shot_diet_expected_eFG%` from `ppa001_cache/player_shot*.parquet` (mean-reversion of cold shooters with stable shot volume & quality).
+2. **Scheme & Backup-Center Rim-Protection Drop-Off:** Opponent starting-center absence or foul-rate spike x player's rim/paint FGA share (boosts paint `PTS` and opponent `REB`, shifts weakside corner `3PA`).
+3. **Post-Injury Silent Minutes Ramp & Schedule Physicality:** Games `1..3` returning from `>= 5` missed games (derived causally from `gh011_work/gh011_injury_snapshots.parquet` + box-score gaps) x `3-in-4` / `4-in-6` / altitude-travel fatigue interaction (targets silent UNDERs / avoids trap OVERs).
+4. **Foul-Drawing x Whistle-Happy Ref Crew:** Player trailing `FTA / 36` & drive/rim share x assigned crew's causal trailing `fouls_per_game` & `FTA_per_game` from `ppa003_cache/ppa003_officials.parquet` + `ppa003_game_crew.parquet`.
+5. **Autonomous Creative Discovery (`t2735u`):** Worker must invent and WF-test `>= 5` additional creative custom stats from local NBA box/shot/official/injury tables inside the same leak-free pipeline, strictly subject to global BH/Holm correction.
+
+## Data & Fixed Split
+- Read-only inputs: `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet` (real-vig `consensus_main` / `book_game_contract` only; ban `translated_main_fair`), `research/freebuff_runs/ppa001_cache/player_shot.parquet`, `research/freebuff_runs/ppa003_cache/ppa003_officials.parquet`, `research/freebuff_runs/ppa003_cache/ppa003_game_crew.parquet`, `research/freebuff_runs/gh011_work/gh011_injury_snapshots.parquet`, full Dec-2026 `quote_time_log` + `results.jsonl` (15+ ET `slate_date`s), and `fbq404_work/shadow_sim.parquet` via `maker_fill_simulator.py`.
+- Strict causal rolling features (shifted by >=1 game, zero future leakage). Walk-forward split: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (Dec-2026 real Kalshi asks, ET `slate_date`, exclude Nov 28-29).
+- Compare residual-over-market-logit GBDT/Ridge with creative features vs market-only + basic-box baseline (`B1`), reporting game- and ET-date-clustered 95% bootstrap CIs (B>=1000) and global BH/Holm q-values.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq486_creative_t2735u_hidden_luck_rim_dropoff_injury_ramp_ref_sweeper.py`
+- Report: `research/freebuff_runs/fbq486_creative_t2735u_hidden_luck_rim_dropoff_injury_ramp_ref_sweeper.md`
+- Metrics: `research/freebuff_runs/fbq486_creative_t2735u_hidden_luck_rim_dropoff_injury_ramp_ref_sweeper.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats `B1` on F1 & F2 OOS Brier/log-loss (BH `q <= 0.05`) AND delivers strictly positive net-of-fee real-ask taker or fill-conditional maker ROI on Dec-2026 F3 (both game- and date-clustered 95% CI > 0, BH `q <= 0.05`).
+- `DEPLOYABLE FIX`: Individual creative feature or family improves F1 & F2 OOS Brier/log-loss or reduces tail-bust rate vs `B1` with BH `q <= 0.05`.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula/ML fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`; use `research/freebuff_runs/fbq404_work/shadow_sim.parquet` + `research/freebuff_runs/maker_fill_simulator.py` when available). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, recorder, `:8787`, `forever2.sh`, live daemons, or live models; never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (require real-vig `consensus_main`/`book_game_contract` or real Kalshi asks, exact ceil fees `ceil(0.07*P*(1-P)*100)/100` taker and `ceil(0.0175*P*(1-P)*100)/100` maker, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly fix ET `slate_date` vs UTC box-score date joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3 (exclude Nov 28-29; report `n_excluded`).
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]` via `maker_fill_simulator.py` / `fbq404_work/shadow_sim.parquet`), reporting adverse selection vs all and vs unfilled.

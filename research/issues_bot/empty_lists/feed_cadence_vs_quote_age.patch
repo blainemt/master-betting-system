@@ -1,0 +1,54 @@
+diff --git a/feeds/__init__.py b/feeds/__init__.py
+index 1f1c71ed4..6b8719d83 100644
+--- a/feeds/__init__.py
++++ b/feeds/__init__.py
+@@ -139,6 +139,15 @@ def store(app,book,league,data,events,url,related=None):
+                 app.add_quote(c,e['event_id'],league,book,r['market'],r['selection'],r['line'],r['price'],receipt['fetched_at'],e['start_utc'],receipt['id'],r['player']);count+=1
+     return count
+ 
++# Pick builders (top_lists.DABBLE_MAX_AGE_H / VENUE_MAX_AGE_H) reject quotes older than 2h, so the idle cadence must stay
++# below that or every morning list is built from "older than 2h" quotes (Dec 8 2026 props50/unders were empty for that reason).
++NEAR_CADENCE_S=1800
++IDLE_CADENCE_S=5400
++
++def cadence_for(games,now):
++    near=any(datetime.fromisoformat(e['start_utc'])-now<=timedelta(hours=3) for e in games)
++    return NEAR_CADENCE_S if near else IDLE_CADENCE_S
++
+ def tick(app,client=None,now=None):
+     global _CLIENT
+     if not any(allowed(b) for b in HOSTS):return 0
+@@ -151,7 +160,7 @@ def tick(app,client=None,now=None):
+     for league in ('nba','nhl','nfl'):
+         games=[e for e in events if e['league']==league]
+         if not games:continue
+-        cadence=1800 if any(datetime.fromisoformat(e['start_utc'])-now<=timedelta(hours=3) for e in games) else 10800
++        cadence=cadence_for(games,now)
+         for book in HOSTS:
+             if not allowed(book):continue
+             with app.db() as c:
+diff --git b/tests/test_feed_cadence_vs_quote_age.py b/tests/test_feed_cadence_vs_quote_age.py
+new file mode 100644
+index 000000000..4db612ac7
+--- /dev/null
++++ b/tests/test_feed_cadence_vs_quote_age.py
+@@ -0,0 +1,19 @@
++from datetime import datetime, timedelta, timezone
++import feeds, top_lists
++
++
++def _g(h, now):
++    return [dict(start_utc=(now + timedelta(hours=h)).isoformat())]
++
++
++def test_idle_cadence_below_quote_max_age():
++    # A quote captured at the idle cadence must still be fresh enough for the list builders (2h) just before the next capture.
++    assert feeds.IDLE_CADENCE_S + 120 < top_lists.DABBLE_MAX_AGE_H * 3600
++    assert feeds.IDLE_CADENCE_S + 120 < top_lists.VENUE_MAX_AGE_H * 3600
++
++
++def test_cadence_for_near_and_far_games():
++    now = datetime(2026, 12, 8, 17, 0, tzinfo=timezone.utc)
++    assert feeds.cadence_for(_g(2.5, now), now) == feeds.NEAR_CADENCE_S
++    assert feeds.cadence_for(_g(6, now), now) == feeds.IDLE_CADENCE_S
++    assert feeds.cadence_for(_g(6, now) + _g(1, now), now) == feeds.NEAR_CADENCE_S

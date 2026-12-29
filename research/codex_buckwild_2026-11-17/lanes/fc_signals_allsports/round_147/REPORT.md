@@ -1,0 +1,1 @@
+WAITING: Round 146 left the CBB pilot sealed until Dec 2 noon PT and NHL discovery unscored without verified venue settlement and actual puck drop; no newly gradeable cohort or eligible new prereg was identified, so the Dec 1 6:20 AM PT fast-exit rule applies.

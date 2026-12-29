@@ -1,0 +1,33 @@
+diff --git a/models/nba_event_forecasts.py b/models/nba_event_forecasts.py
+index 2b7a152..00a9c1b 100644
+--- a/models/nba_event_forecasts.py
++++ b/models/nba_event_forecasts.py
+@@ -12,6 +12,12 @@ from .serve_cap import serve_p_or_none
+ from .v2 import runtime
+ 
+ 
++def _event_dict(event):
++    """Accept a mapping or a sqlite3.Row event (app.lock_forecasts passes Rows,
++    which support [] but have no .get()). CoS-063."""
++    return event if isinstance(event, dict) else dict(event)
++
++
+ def dates(event):
+     start = datetime.fromisoformat(event['start_utc'].replace('Z', '+00:00'))
+     if start.tzinfo is None:
+@@ -21,6 +27,7 @@ def dates(event):
+ 
+ 
+ def player_for_event(payload, event, day, name):
++    event = _event_dict(event)
+     if not isinstance(payload, dict) or payload.get('league') != 'nba' or payload.get('date') != day:
+         return None
+     players = payload.get('players')
+@@ -80,6 +87,7 @@ def probability(payload, day, player, market, line, side='over', strict_under=Tr
+ 
+ def participation_block(event, payloads, name, market):
+     """Preserve the registry's rejection across every tagged date candidate."""
++    event = _event_dict(event)
+     reviewer = getattr(runtime, 'participation_review', None)
+     for day, payload in payloads:
+         if not isinstance(payload, dict) or 'participation_schema' not in payload:

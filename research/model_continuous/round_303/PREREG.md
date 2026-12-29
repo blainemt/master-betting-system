@@ -1,0 +1,7 @@
+# Round 303 — assigned paper checks
+
+The main counterargument is that checking availability and repeating an old score cannot establish an edge. Follow the unchanged `../live_clock_2026-11-29/PREREG.md`: score genuinely new qualifying player snapshots only, with authenticated current stat and clock, pregame distribution, subsequent outcome and synchronized timed exact-side ask for the market comparison. Report snapshots, games and asks, clock-minus-ignore and clock-minus-ask Brier and clipped log loss, with game clustering when possible. Do not refit or select a rule on score games, re-score prior observations, or open November 29 live-ticket settlements to fit or choose the rule. The queue stops repeat source checks until new timed asks exist.
+
+Check whether today's printed Model % reliability report exists; if it does, do not repeat it. Do not reopen the queue's blocked CURRENT 4 or count an exposed score as a new November 29 holdout. CURRENT 6 has a no-new-grades stop and its source is in the offload-protected tree. CURRENT 9 awaits its independently produced union ledger. CURRENT 13's last check was at 2:02:09 AM Pacific; no next poll before 2:32:10 AM Pacific December 2, and CURRENT 16's zero-priced stop applies. Preserve cumulative scores and keep unpriced games separate.
+
+Paper only. No bets, orders, RFQs, spending, Firecrawl, production changes, promotions or live-database writes. If no new eligible evidence is available, state that the requested nonempty scoring work remains unfinished; do not claim a market edge or fabricate comparisons.

@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient or quant-equation cohort at the Dec 4, 2026 noon PT first-look gate, subject to settlement, frozen eligibility, at least 150 eligible observations per test, look-ledger registration, and Holm adjustment.

@@ -1,0 +1,3753 @@
+{
+  "study_id": "FBQ-183",
+  "script_sha256": "eb476ea7202401d53630a0ba13969f14867551d5f89510ffacb8623cbb0772f8",
+  "created_utc": "2026-12-21T22:12:42Z",
+  "hypothesis": "Season-phase calibration drift: phase-specific recalibration (early/mid/late defined by fixed calendar day-of-season) improves OOS Brier and log-loss vs a single global calibrator across sports.",
+  "preregistration": {
+    "panel": "fs_parlay_legs.parquet + fs_parlay_forward_legs.parquet",
+    "raw_signal": "logit(fair)",
+    "p_market": "ask",
+    "outcome": "hit",
+    "phase_params": {
+      "NBA": {
+        "earliest_season": "2023-24",
+        "first_date": "2023-10-24",
+        "last_date": "2024-04-14",
+        "anchor_month": 10,
+        "anchor_day": 24,
+        "span_days": 173.0,
+        "cut1": 57.666666666666664,
+        "cut2": 115.33333333333333,
+        "n_rows_earliest": 249041
+      },
+      "NCAAB": {
+        "earliest_season": "2024-25",
+        "first_date": "2024-11-04",
+        "last_date": "2025-04-07",
+        "anchor_month": 11,
+        "anchor_day": 4,
+        "span_days": 154.0,
+        "cut1": 51.333333333333336,
+        "cut2": 102.66666666666667,
+        "n_rows_earliest": 34342
+      },
+      "NFL": {
+        "earliest_season": "2023-24",
+        "first_date": "2023-09-07",
+        "last_date": "2024-01-07",
+        "anchor_month": 9,
+        "anchor_day": 7,
+        "span_days": 122.0,
+        "cut1": 40.666666666666664,
+        "cut2": 81.33333333333333,
+        "n_rows_earliest": 25258
+      },
+      "NHL": {
+        "earliest_season": "2023-24",
+        "first_date": "2023-10-10",
+        "last_date": "2024-04-18",
+        "anchor_month": 10,
+        "anchor_day": 10,
+        "span_days": 191.0,
+        "cut1": 63.666666666666664,
+        "cut2": 127.33333333333333,
+        "n_rows_earliest": 8046
+      }
+    },
+    "folds": [
+      {
+        "fold": "F1",
+        "train_seasons": [
+          "2023-24"
+        ],
+        "test_season": "2024-25",
+        "source": "hist"
+      },
+      {
+        "fold": "F2",
+        "train_seasons": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test_season": "2025-26",
+        "source": "hist"
+      },
+      {
+        "fold": "F3",
+        "train_seasons": [
+          "2023-24",
+          "2024-25",
+          "2025-26"
+        ],
+        "test_season": "2026-27",
+        "source": "fwd"
+      }
+    ],
+    "bad_dates": [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    "variants": [
+      "base",
+      "v_phase",
+      "v_phase_shift",
+      "v_sport_base",
+      "v_sport_phase"
+    ],
+    "headline_variant": "v_phase",
+    "baseline": "base",
+    "calibrator": "logistic regression on logit(fair), Newton/IRLS, L2=1e-6",
+    "seed": 20261221,
+    "bootstrap_draws": 1000,
+    "ci": "game(sport::gid)- and date(sport::date)-clustered 95% bootstrap, B=1000",
+    "multiplicity": "BH and Holm over every test including frozen-evaluator ROI and secondary panel",
+    "fee_formula": "ceil(7*a*(1-a))/100 per $1-face contract; ROI=sum(y-a-fee)/sum(a+fee)",
+    "deployable_gate": "Brier and log-loss improve in F1,F2,F3 and pooled; both clustered CI upper<0; BH q<=0.05",
+    "edge_gate": "additionally executable real-ask ROI>0 CI lower>0 n>=50 BH q<=0.05 and blind_recompute PROMOTE_OK"
+  },
+  "data_audit": {
+    "rows_raw": 1009785,
+    "rows_valid": 1008150,
+    "rows_dropped": 1635,
+    "bad_dates_dropped": 184,
+    "by_panel": {
+      "hist": 949971,
+      "fwd": 58179
+    },
+    "by_sport": {
+      "NBA": 786537,
+      "NCAAB": 118421,
+      "NFL": 82076,
+      "NHL": 21116
+    },
+    "by_season": {
+      "2023-24": 282345,
+      "2024-25": 338106,
+      "2025-26": 329520,
+      "2026-27": 58179
+    },
+    "by_sport_season": {
+      "NBA|2023-24": 249041,
+      "NBA|2024-25": 270044,
+      "NBA|2025-26": 260222,
+      "NBA|2026-27": 7230,
+      "NCAAB|2024-25": 34342,
+      "NCAAB|2025-26": 33944,
+      "NCAAB|2026-27": 50135,
+      "NFL|2023-24": 25258,
+      "NFL|2024-25": 27650,
+      "NFL|2025-26": 29168,
+      "NHL|2023-24": 8046,
+      "NHL|2024-25": 6070,
+      "NHL|2025-26": 6186,
+      "NHL|2026-27": 814
+    },
+    "date_range_hist": [
+      "2023-09-07",
+      "2026-04-16"
+    ],
+    "date_range_fwd": [
+      "2026-10-28",
+      "2026-12-16"
+    ],
+    "price_note": "historical ask is translated_main_fair/consensus_main/book_contract proxy; only forward-legs ask is an executable Kalshi ask",
+    "fair_note": "fair supplied per side; NBA consensus_main rows have fair=0.5 by construction; recalibrated signal is logit(fair)"
+  },
+  "fold_audit": {
+    "F1": {
+      "train_seasons": [
+        "2023-24"
+      ],
+      "test_season": "2024-25",
+      "source": "parlay_legs_hist",
+      "sports": [
+        "NBA",
+        "NFL",
+        "NHL"
+      ],
+      "n_train": 282345,
+      "n_test": 303764,
+      "train_max_date": "2024-04-18",
+      "test_min_date": "2024-09-05",
+      "gid_overlap": 0,
+      "train_phase_counts": {
+        "early": 77601,
+        "mid": 104050,
+        "late": 100694
+      },
+      "test_phase_counts": {
+        "early": 94590,
+        "mid": 102157,
+        "late": 107017
+      },
+      "train_sport_counts": {
+        "NBA": 249041,
+        "NFL": 25258,
+        "NHL": 8046
+      },
+      "test_sport_counts": {
+        "NBA": 270044,
+        "NFL": 27650,
+        "NHL": 6070
+      }
+    },
+    "F2": {
+      "train_seasons": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test_season": "2025-26",
+      "source": "parlay_legs_hist",
+      "sports": [
+        "NBA",
+        "NCAAB",
+        "NFL",
+        "NHL"
+      ],
+      "n_train": 620451,
+      "n_test": 329520,
+      "train_max_date": "2025-04-17",
+      "test_min_date": "2025-09-04",
+      "gid_overlap": 0,
+      "train_phase_counts": {
+        "early": 184159,
+        "mid": 219701,
+        "late": 216591
+      },
+      "test_phase_counts": {
+        "early": 112420,
+        "mid": 113919,
+        "late": 103181
+      },
+      "train_sport_counts": {
+        "NBA": 519085,
+        "NFL": 52908,
+        "NCAAB": 34342,
+        "NHL": 14116
+      },
+      "test_sport_counts": {
+        "NBA": 260222,
+        "NCAAB": 33944,
+        "NFL": 29168,
+        "NHL": 6186
+      }
+    },
+    "F3": {
+      "train_seasons": [
+        "2023-24",
+        "2024-25",
+        "2025-26"
+      ],
+      "test_season": "2026-27",
+      "source": "forward_legs_2026-27",
+      "sports": [
+        "NBA",
+        "NCAAB",
+        "NHL"
+      ],
+      "n_train": 867895,
+      "n_test": 58179,
+      "train_max_date": "2026-04-16",
+      "test_min_date": "2026-10-28",
+      "gid_overlap": 0,
+      "train_phase_counts": {
+        "early": 267619,
+        "mid": 305304,
+        "late": 294972
+      },
+      "test_phase_counts": {
+        "early": 53288,
+        "late": 4891
+      },
+      "train_sport_counts": {
+        "NBA": 779307,
+        "NCAAB": 68286,
+        "NHL": 20302
+      },
+      "test_sport_counts": {
+        "NCAAB": 50135,
+        "NBA": 7230,
+        "NHL": 814
+      }
+    }
+  },
+  "slices": {
+    "F1": {
+      "v_phase": {
+        "n": 303764,
+        "brier_model": 0.1693729678155131,
+        "brier_base": 0.16936119918482803,
+        "dBrier_model_minus_base": 1.1768630685050576e-05,
+        "log_loss_model": 0.5063678871710192,
+        "log_loss_base": 0.5063375261895448,
+        "dLogLoss_model_minus_base": 3.0360981474404442e-05,
+        "dBrier_ci95_game": [
+          -6.8131599528352785e-06,
+          3.0069911080975765e-05
+        ],
+        "dBrier_ci95_date": [
+          -1.0412336137763362e-05,
+          3.455366501676172e-05
+        ],
+        "dBrier_p_ge0_game": 0.8911088911088911,
+        "dBrier_p_ge0_date": 0.8661338661338661,
+        "dBrier_clusters_game": 728,
+        "dBrier_clusters_date": 309,
+        "dLogLoss_ci95_game": [
+          -3.968287153891199e-05,
+          0.00010381370094856281
+        ],
+        "dLogLoss_ci95_date": [
+          -5.1778012267683686e-05,
+          0.0001051515739767921
+        ],
+        "dLogLoss_p_ge0_game": 0.8041958041958042,
+        "dLogLoss_p_ge0_date": 0.7742257742257742,
+        "dLogLoss_clusters_game": 728,
+        "dLogLoss_clusters_date": 309
+      },
+      "v_phase_shift": {
+        "n": 303764,
+        "brier_model": 0.16936897108710303,
+        "brier_base": 0.16936119918482803,
+        "dBrier_model_minus_base": 7.771902274969119e-06,
+        "log_loss_model": 0.5063519842714065,
+        "log_loss_base": 0.5063375261895448,
+        "dLogLoss_model_minus_base": 1.4458081861731269e-05,
+        "dBrier_ci95_game": [
+          -2.9126852582856925e-06,
+          1.8473796133133235e-05
+        ],
+        "dBrier_ci95_date": [
+          -5.577800557656573e-06,
+          2.0478138780871092e-05
+        ],
+        "dBrier_p_ge0_game": 0.9200799200799201,
+        "dBrier_p_ge0_date": 0.8901098901098901,
+        "dBrier_clusters_game": 728,
+        "dBrier_clusters_date": 309,
+        "dLogLoss_ci95_game": [
+          -1.654536562109392e-05,
+          4.891762028944946e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -2.09696539190972e-05,
+          5.090239887393388e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.7922077922077922,
+        "dLogLoss_p_ge0_date": 0.7732267732267732,
+        "dLogLoss_clusters_game": 728,
+        "dLogLoss_clusters_date": 309
+      },
+      "v_sport_base": {
+        "n": 303764,
+        "brier_model": 0.16937235417673652,
+        "brier_base": 0.16936119918482803,
+        "dBrier_model_minus_base": 1.1154991908471097e-05,
+        "log_loss_model": 0.506340975878673,
+        "log_loss_base": 0.5063375261895448,
+        "dLogLoss_model_minus_base": 3.4496891282075863e-06,
+        "dBrier_ci95_game": [
+          -2.2888949154660893e-06,
+          2.4423604966983823e-05
+        ],
+        "dBrier_ci95_date": [
+          -3.1268807645344365e-06,
+          2.4736265180251078e-05
+        ],
+        "dBrier_p_ge0_game": 0.9430569430569431,
+        "dBrier_p_ge0_date": 0.936063936063936,
+        "dBrier_clusters_game": 728,
+        "dBrier_clusters_date": 309,
+        "dLogLoss_ci95_game": [
+          -2.6532630332213535e-05,
+          3.3934548341255334e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -2.7392524118411128e-05,
+          3.603278652690756e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.6113886113886113,
+        "dLogLoss_p_ge0_date": 0.6023976023976024,
+        "dLogLoss_clusters_game": 728,
+        "dLogLoss_clusters_date": 309
+      },
+      "v_sport_phase": {
+        "n": 303764,
+        "brier_model": 0.16938408751864353,
+        "brier_base": 0.16936119918482803,
+        "dBrier_model_minus_base": 2.2888333815484608e-05,
+        "log_loss_model": 0.5063765569112785,
+        "log_loss_base": 0.5063375261895448,
+        "dLogLoss_model_minus_base": 3.903072173365019e-05,
+        "dBrier_ci95_game": [
+          -2.112811816933436e-06,
+          4.624364302736628e-05
+        ],
+        "dBrier_ci95_date": [
+          -4.149315075085916e-06,
+          5.0390150316092375e-05
+        ],
+        "dBrier_p_ge0_game": 0.962037962037962,
+        "dBrier_p_ge0_date": 0.955044955044955,
+        "dBrier_clusters_game": 728,
+        "dBrier_clusters_date": 309,
+        "dLogLoss_ci95_game": [
+          -3.913054551773419e-05,
+          0.00012175818766772871
+        ],
+        "dLogLoss_ci95_date": [
+          -5.4826207654091527e-05,
+          0.00012666746245155227
+        ],
+        "dLogLoss_p_ge0_game": 0.8331668331668332,
+        "dLogLoss_p_ge0_date": 0.7882117882117882,
+        "dLogLoss_clusters_game": 728,
+        "dLogLoss_clusters_date": 309
+      }
+    },
+    "F2": {
+      "v_phase": {
+        "n": 329520,
+        "brier_model": 0.17625454690070236,
+        "brier_base": 0.17624015090303946,
+        "dBrier_model_minus_base": 1.439599766291479e-05,
+        "log_loss_model": 0.5223918709156765,
+        "log_loss_base": 0.5223322434225993,
+        "dLogLoss_model_minus_base": 5.962749307715627e-05,
+        "dBrier_ci95_game": [
+          4.7536727372273805e-06,
+          2.4301164031935394e-05
+        ],
+        "dBrier_ci95_date": [
+          3.4830779887737654e-06,
+          2.5718788188932056e-05
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 0.9920079920079921,
+        "dBrier_clusters_game": 6470,
+        "dBrier_clusters_date": 448,
+        "dLogLoss_ci95_game": [
+          2.0885179637111437e-05,
+          9.714755998148438e-05
+        ],
+        "dLogLoss_ci95_date": [
+          2.3262446095244113e-05,
+          9.80067557894879e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.997002997002997,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 6470,
+        "dLogLoss_clusters_date": 448
+      },
+      "v_phase_shift": {
+        "n": 329520,
+        "brier_model": 0.17624710045322609,
+        "brier_base": 0.17624015090303946,
+        "dBrier_model_minus_base": 6.949550186618688e-06,
+        "log_loss_model": 0.5223523043514198,
+        "log_loss_base": 0.5223322434225993,
+        "dLogLoss_model_minus_base": 2.006092882044173e-05,
+        "dBrier_ci95_game": [
+          1.910524203559667e-06,
+          1.227114248503932e-05
+        ],
+        "dBrier_ci95_date": [
+          1.074620881281305e-06,
+          1.3108450322407831e-05
+        ],
+        "dBrier_p_ge0_game": 0.996003996003996,
+        "dBrier_p_ge0_date": 0.993006993006993,
+        "dBrier_clusters_game": 6470,
+        "dBrier_clusters_date": 448,
+        "dLogLoss_ci95_game": [
+          3.951238982519354e-06,
+          3.4381017233144695e-05
+        ],
+        "dLogLoss_ci95_date": [
+          4.630566028243208e-06,
+          3.6201070890854474e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.991008991008991,
+        "dLogLoss_p_ge0_date": 0.996003996003996,
+        "dLogLoss_clusters_game": 6470,
+        "dLogLoss_clusters_date": 448
+      },
+      "v_sport_base": {
+        "n": 329520,
+        "brier_model": 0.17623152082416224,
+        "brier_base": 0.17624015090303946,
+        "dBrier_model_minus_base": -8.630078877235956e-06,
+        "log_loss_model": 0.522213726605162,
+        "log_loss_base": 0.5223322434225993,
+        "dLogLoss_model_minus_base": -0.00011851681743731136,
+        "dBrier_ci95_game": [
+          -3.51645040672201e-05,
+          1.967699275120358e-05
+        ],
+        "dBrier_ci95_date": [
+          -3.373323386683651e-05,
+          1.5937438407286917e-05
+        ],
+        "dBrier_p_ge0_game": 0.2727272727272727,
+        "dBrier_p_ge0_date": 0.25074925074925075,
+        "dBrier_clusters_game": 6470,
+        "dBrier_clusters_date": 448,
+        "dLogLoss_ci95_game": [
+          -0.00020293831546524705,
+          -3.1235085415648894e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -0.000201409621846499,
+          -3.960103313334463e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.005994005994005994,
+        "dLogLoss_p_ge0_date": 0.003996003996003996,
+        "dLogLoss_clusters_game": 6470,
+        "dLogLoss_clusters_date": 448
+      },
+      "v_sport_phase": {
+        "n": 329520,
+        "brier_model": 0.17624865258526176,
+        "brier_base": 0.17624015090303946,
+        "dBrier_model_minus_base": 8.501682222307442e-06,
+        "log_loss_model": 0.522284501560829,
+        "log_loss_base": 0.5223322434225993,
+        "dLogLoss_model_minus_base": -4.774186177043368e-05,
+        "dBrier_ci95_game": [
+          -2.105111029336592e-05,
+          4.0190536314281424e-05
+        ],
+        "dBrier_ci95_date": [
+          -2.2339375049765886e-05,
+          3.688715955979927e-05
+        ],
+        "dBrier_p_ge0_game": 0.7062937062937062,
+        "dBrier_p_ge0_date": 0.6983016983016983,
+        "dBrier_clusters_game": 6470,
+        "dBrier_clusters_date": 448,
+        "dLogLoss_ci95_game": [
+          -0.00014382605509480505,
+          5.5010481057349984e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -0.0001401567956114898,
+          5.109354254232955e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.17382617382617382,
+        "dLogLoss_p_ge0_date": 0.17582417582417584,
+        "dLogLoss_clusters_game": 6470,
+        "dLogLoss_clusters_date": 448
+      }
+    },
+    "F3": {
+      "v_phase": {
+        "n": 58179,
+        "brier_model": 0.15527683515195426,
+        "brier_base": 0.15527593218907834,
+        "dBrier_model_minus_base": 9.029628758724525e-07,
+        "log_loss_model": 0.47670657620826995,
+        "log_loss_base": 0.4767447900871094,
+        "dLogLoss_model_minus_base": -3.8213878839488035e-05,
+        "dBrier_ci95_game": [
+          -8.565829243319079e-06,
+          1.0543867217907234e-05
+        ],
+        "dBrier_ci95_date": [
+          -7.317640829198256e-06,
+          9.21173914542325e-06
+        ],
+        "dBrier_p_ge0_game": 0.5674325674325674,
+        "dBrier_p_ge0_date": 0.5794205794205795,
+        "dBrier_clusters_game": 1910,
+        "dBrier_clusters_date": 76,
+        "dLogLoss_ci95_game": [
+          -7.088094491886201e-05,
+          -4.763509265068006e-06
+        ],
+        "dLogLoss_ci95_date": [
+          -8.054730411775986e-05,
+          -3.6667271045923687e-06
+        ],
+        "dLogLoss_p_ge0_game": 0.011988011988011988,
+        "dLogLoss_p_ge0_date": 0.011988011988011988,
+        "dLogLoss_clusters_game": 1910,
+        "dLogLoss_clusters_date": 76
+      },
+      "v_phase_shift": {
+        "n": 58179,
+        "brier_model": 0.1552746082670182,
+        "brier_base": 0.15527593218907834,
+        "dBrier_model_minus_base": -1.3239220601457434e-06,
+        "log_loss_model": 0.4767355258864818,
+        "log_loss_base": 0.4767447900871094,
+        "dLogLoss_model_minus_base": -9.264200627656905e-06,
+        "dBrier_ci95_game": [
+          -9.26704074702769e-06,
+          6.257289931917665e-06
+        ],
+        "dBrier_ci95_date": [
+          -8.995654131845312e-06,
+          6.156096835399391e-06
+        ],
+        "dBrier_p_ge0_game": 0.3876123876123876,
+        "dBrier_p_ge0_date": 0.36863136863136864,
+        "dBrier_clusters_game": 1910,
+        "dBrier_clusters_date": 76,
+        "dLogLoss_ci95_game": [
+          -3.0710439255572375e-05,
+          1.3280716346176372e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -3.233973317141455e-05,
+          1.1644461042216488e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.2057942057942058,
+        "dLogLoss_p_ge0_date": 0.1918081918081918,
+        "dLogLoss_clusters_game": 1910,
+        "dLogLoss_clusters_date": 76
+      },
+      "v_sport_base": {
+        "n": 58179,
+        "brier_model": 0.15599491493358206,
+        "brier_base": 0.15527593218907834,
+        "dBrier_model_minus_base": 0.0007189827445037072,
+        "log_loss_model": 0.48250088703841226,
+        "log_loss_base": 0.4767447900871094,
+        "dLogLoss_model_minus_base": 0.005756096951302883,
+        "dBrier_ci95_game": [
+          0.00045267331205127193,
+          0.0009992026562550198
+        ],
+        "dBrier_ci95_date": [
+          0.0004043741491030559,
+          0.0010018849849362597
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 1.0,
+        "dBrier_clusters_game": 1910,
+        "dBrier_clusters_date": 76,
+        "dLogLoss_ci95_game": [
+          0.00430090145518065,
+          0.0072858422114692204
+        ],
+        "dLogLoss_ci95_date": [
+          0.0039535902295452586,
+          0.00782037278248749
+        ],
+        "dLogLoss_p_ge0_game": 1.0,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 1910,
+        "dLogLoss_clusters_date": 76
+      },
+      "v_sport_phase": {
+        "n": 58179,
+        "brier_model": 0.15604060912400847,
+        "brier_base": 0.15527593218907834,
+        "dBrier_model_minus_base": 0.0007646769349301235,
+        "log_loss_model": 0.48290103210147495,
+        "log_loss_base": 0.4767447900871094,
+        "dLogLoss_model_minus_base": 0.006156242014365613,
+        "dBrier_ci95_game": [
+          0.0005048728704526084,
+          0.0010552155290739457
+        ],
+        "dBrier_ci95_date": [
+          0.000395207460344838,
+          0.0011744445280321744
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 1.0,
+        "dBrier_clusters_game": 1910,
+        "dBrier_clusters_date": 76,
+        "dLogLoss_ci95_game": [
+          0.004630644904962449,
+          0.007775116444519732
+        ],
+        "dLogLoss_ci95_date": [
+          0.003778467573805779,
+          0.009308941669938356
+        ],
+        "dLogLoss_p_ge0_game": 1.0,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 1910,
+        "dLogLoss_clusters_date": 76
+      }
+    },
+    "pooled_primary": {
+      "v_phase": {
+        "n": 633284,
+        "brier_model": 0.17295369611458833,
+        "brier_base": 0.17294056037220218,
+        "dBrier_model_minus_base": 1.313574238619227e-05,
+        "log_loss_model": 0.5147057310507627,
+        "log_loss_base": 0.5146601416711235,
+        "dLogLoss_model_minus_base": 4.558937963911219e-05,
+        "dBrier_ci95_game": [
+          3.1380629357037903e-06,
+          2.347501529693246e-05
+        ],
+        "dBrier_ci95_date": [
+          9.975723956594606e-07,
+          2.482185561239468e-05
+        ],
+        "dBrier_p_ge0_game": 0.993006993006993,
+        "dBrier_p_ge0_date": 0.98001998001998,
+        "dBrier_clusters_game": 7198,
+        "dBrier_clusters_date": 757,
+        "dLogLoss_ci95_game": [
+          6.9425206674935065e-06,
+          8.319800580794981e-05
+        ],
+        "dLogLoss_ci95_date": [
+          3.444476416853721e-06,
+          9.169212328151704e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.986013986013986,
+        "dLogLoss_p_ge0_date": 0.984015984015984,
+        "dLogLoss_clusters_game": 7198,
+        "dLogLoss_clusters_date": 757
+      },
+      "v_phase_shift": {
+        "n": 633284,
+        "brier_model": 0.17294790437568267,
+        "brier_base": 0.17294056037220218,
+        "dBrier_model_minus_base": 7.344003480505285e-06,
+        "log_loss_model": 0.5146775151118603,
+        "log_loss_base": 0.5146601416711235,
+        "dLogLoss_model_minus_base": 1.7373440736792495e-05,
+        "dBrier_ci95_game": [
+          1.4166442151616595e-06,
+          1.3710071751986938e-05
+        ],
+        "dBrier_ci95_date": [
+          2.8202485888675273e-07,
+          1.3869499143386681e-05
+        ],
+        "dBrier_p_ge0_game": 0.993006993006993,
+        "dBrier_p_ge0_date": 0.98001998001998,
+        "dBrier_clusters_game": 7198,
+        "dBrier_clusters_date": 757,
+        "dLogLoss_ci95_game": [
+          -9.79420344851814e-07,
+          3.467069396935664e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -2.8309872743177283e-06,
+          3.868204457478294e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.9690309690309691,
+        "dLogLoss_p_ge0_date": 0.9630369630369631,
+        "dLogLoss_clusters_game": 7198,
+        "dLogLoss_clusters_date": 757
+      },
+      "v_sport_base": {
+        "n": 633284,
+        "brier_model": 0.17294142049399658,
+        "brier_base": 0.17294056037220218,
+        "dBrier_model_minus_base": 8.60121794420861e-07,
+        "log_loss_model": 0.514600127885344,
+        "log_loss_base": 0.5146601416711235,
+        "dLogLoss_model_minus_base": -6.001378577952703e-05,
+        "dBrier_ci95_game": [
+          -1.5739528126935884e-05,
+          1.6847225268948094e-05
+        ],
+        "dBrier_ci95_date": [
+          -1.3484655668384956e-05,
+          1.4934524258300395e-05
+        ],
+        "dBrier_p_ge0_game": 0.5274725274725275,
+        "dBrier_p_ge0_date": 0.5294705294705294,
+        "dBrier_clusters_game": 7198,
+        "dBrier_clusters_date": 757,
+        "dLogLoss_ci95_game": [
+          -0.00010566648454569182,
+          -1.5668092328044817e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -0.00010583895526527882,
+          -1.5668358432683148e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.004995004995004995,
+        "dLogLoss_p_ge0_date": 0.004995004995004995,
+        "dLogLoss_clusters_game": 7198,
+        "dLogLoss_clusters_date": 757
+      },
+      "v_sport_phase": {
+        "n": 633284,
+        "brier_model": 0.17295596282380213,
+        "brier_base": 0.17294056037220218,
+        "dBrier_model_minus_base": 1.540245159994823e-05,
+        "log_loss_model": 0.5146540215573453,
+        "log_loss_base": 0.5146601416711235,
+        "dLogLoss_model_minus_base": -6.1201137781671305e-06,
+        "dBrier_ci95_game": [
+          -5.322858393034596e-06,
+          3.5043977559000724e-05
+        ],
+        "dBrier_ci95_date": [
+          -4.795161846554034e-06,
+          3.504281893302451e-05
+        ],
+        "dBrier_p_ge0_game": 0.929070929070929,
+        "dBrier_p_ge0_date": 0.922077922077922,
+        "dBrier_clusters_game": 7198,
+        "dBrier_clusters_date": 757,
+        "dLogLoss_ci95_game": [
+          -7.20333879052954e-05,
+          5.621592828672305e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -7.232577538174131e-05,
+          6.272905337607122e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.4225774225774226,
+        "dLogLoss_p_ge0_date": 0.4405594405594406,
+        "dLogLoss_clusters_game": 7198,
+        "dLogLoss_clusters_date": 757
+      }
+    },
+    "pooled_primary|phase=early": {
+      "v_phase": {
+        "n": 207010,
+        "brier_model": 0.17325060652717394,
+        "brier_base": 0.17315769767051822,
+        "dBrier_model_minus_base": 9.290885665572318e-05,
+        "log_loss_model": 0.5149227502009016,
+        "log_loss_base": 0.5146820763521951,
+        "dLogLoss_model_minus_base": 0.00024067384870658546,
+        "dBrier_ci95_game": [
+          6.779837759601162e-05,
+          0.00011824148818152035
+        ],
+        "dBrier_ci95_date": [
+          6.837940644464097e-05,
+          0.0001214562904733115
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 1.0,
+        "dBrier_clusters_game": 2419,
+        "dBrier_clusters_date": 256,
+        "dLogLoss_ci95_game": [
+          0.00013983607339769163,
+          0.0003382182981781647
+        ],
+        "dLogLoss_ci95_date": [
+          0.00013768774878048014,
+          0.0003486573999353014
+        ],
+        "dLogLoss_p_ge0_game": 1.0,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 2419,
+        "dLogLoss_clusters_date": 256
+      }
+    },
+    "pooled_primary|phase=mid": {
+      "v_phase": {
+        "n": 216076,
+        "brier_model": 0.17325844664674478,
+        "brier_base": 0.17330913293108915,
+        "dBrier_model_minus_base": -5.068628434435387e-05,
+        "log_loss_model": 0.515353780713227,
+        "log_loss_base": 0.5154387496698515,
+        "dLogLoss_model_minus_base": -8.496895662451679e-05,
+        "dBrier_ci95_game": [
+          -6.329216783127354e-05,
+          -3.733557527448003e-05
+        ],
+        "dBrier_ci95_date": [
+          -6.45883579539143e-05,
+          -3.641063331051495e-05
+        ],
+        "dBrier_p_ge0_game": 0.000999000999000999,
+        "dBrier_p_ge0_date": 0.000999000999000999,
+        "dBrier_clusters_game": 2846,
+        "dBrier_clusters_date": 245,
+        "dLogLoss_ci95_game": [
+          -0.00014346360616825896,
+          -2.5737058438069743e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -0.0001523354573815437,
+          -2.416202480812942e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.003996003996003996,
+        "dLogLoss_p_ge0_date": 0.001998001998001998,
+        "dLogLoss_clusters_game": 2846,
+        "dLogLoss_clusters_date": 245
+      }
+    },
+    "pooled_primary|phase=late": {
+      "v_phase": {
+        "n": 210198,
+        "brier_model": 0.1723480162294535,
+        "brier_base": 0.1723478369573339,
+        "dBrier_model_minus_base": 1.7927211955745594e-07,
+        "log_loss_model": 0.5138258315601066,
+        "log_loss_base": 0.5138381585872609,
+        "dLogLoss_model_minus_base": -1.2327027154281403e-05,
+        "dBrier_ci95_game": [
+          -5.866206645178062e-06,
+          6.708313303698721e-06
+        ],
+        "dBrier_ci95_date": [
+          -7.114044939076992e-06,
+          6.801837921822878e-06
+        ],
+        "dBrier_p_ge0_game": 0.5084915084915085,
+        "dBrier_p_ge0_date": 0.5104895104895105,
+        "dBrier_clusters_game": 1933,
+        "dBrier_clusters_date": 256,
+        "dLogLoss_ci95_game": [
+          -2.8964034398597542e-05,
+          5.245388651994462e-06
+        ],
+        "dLogLoss_ci95_date": [
+          -3.163169189522532e-05,
+          6.469880578224538e-06
+        ],
+        "dLogLoss_p_ge0_game": 0.09290709290709291,
+        "dLogLoss_p_ge0_date": 0.09490509490509491,
+        "dLogLoss_clusters_game": 1933,
+        "dLogLoss_clusters_date": 256
+      }
+    },
+    "pooled_primary|sport=NBA": {
+      "v_phase": {
+        "n": 530266,
+        "brier_model": 0.16019642957032,
+        "brier_base": 0.16018218292909567,
+        "dBrier_model_minus_base": 1.4246641224351535e-05,
+        "log_loss_model": 0.4849257734919189,
+        "log_loss_base": 0.48487554552432316,
+        "dLogLoss_model_minus_base": 5.022796759574357e-05,
+        "dBrier_ci95_game": [
+          2.012061859637939e-06,
+          2.6378991842135387e-05
+        ],
+        "dBrier_ci95_date": [
+          9.832924118284688e-08,
+          2.8800904004135145e-05
+        ],
+        "dBrier_p_ge0_game": 0.991008991008991,
+        "dBrier_p_ge0_date": 0.9760239760239761,
+        "dBrier_clusters_game": 874,
+        "dBrier_clusters_date": 323,
+        "dLogLoss_ci95_game": [
+          5.700216128733741e-06,
+          9.881301583900123e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -9.473656326118816e-07,
+          0.00010367946984762539
+        ],
+        "dLogLoss_p_ge0_game": 0.984015984015984,
+        "dLogLoss_p_ge0_date": 0.973026973026973,
+        "dLogLoss_clusters_game": 874,
+        "dLogLoss_clusters_date": 323
+      }
+    },
+    "pooled_primary|sport=NCAAB": {
+      "v_phase": {
+        "n": 33944,
+        "brier_model": 0.2269434142037663,
+        "brier_base": 0.22693586143564665,
+        "dBrier_model_minus_base": 7.552768119664948e-06,
+        "log_loss_model": 0.6403482105856776,
+        "log_loss_base": 0.6403126275993776,
+        "dLogLoss_model_minus_base": 3.558298629987116e-05,
+        "dBrier_ci95_game": [
+          -9.659954830454147e-06,
+          2.5698105922481934e-05
+        ],
+        "dBrier_ci95_date": [
+          -1.1362958463400644e-05,
+          2.523702800639479e-05
+        ],
+        "dBrier_p_ge0_game": 0.8011988011988012,
+        "dBrier_p_ge0_date": 0.7872127872127872,
+        "dBrier_clusters_game": 5748,
+        "dBrier_clusters_date": 147,
+        "dLogLoss_ci95_game": [
+          -2.138247849350251e-05,
+          8.457772858761297e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -3.0350839780148638e-05,
+          9.496797646498102e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.903096903096903,
+        "dLogLoss_p_ge0_date": 0.8671328671328671,
+        "dLogLoss_clusters_game": 5748,
+        "dLogLoss_clusters_date": 147
+      }
+    },
+    "pooled_primary|sport=NFL": {
+      "v_phase": {
+        "n": 56818,
+        "brier_model": 0.2447275879477694,
+        "brier_base": 0.24472368729553184,
+        "dBrier_model_minus_base": 3.90065223751989e-06,
+        "log_loss_model": 0.682309042729413,
+        "log_loss_base": 0.6823012094548809,
+        "dLogLoss_model_minus_base": 7.833274532122788e-06,
+        "dBrier_ci95_game": [
+          -1.4338040293391762e-05,
+          2.1631092309033904e-05
+        ],
+        "dBrier_ci95_date": [
+          -1.4088782952181576e-05,
+          2.0027233178145287e-05
+        ],
+        "dBrier_p_ge0_game": 0.6423576423576424,
+        "dBrier_p_ge0_date": 0.6713286713286714,
+        "dBrier_clusters_game": 388,
+        "dBrier_clusters_date": 99,
+        "dLogLoss_ci95_game": [
+          -3.336212166858292e-05,
+          5.08816501078743e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -3.13765649382125e-05,
+          4.805446694515099e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.6483516483516484,
+        "dLogLoss_p_ge0_date": 0.6343656343656343,
+        "dLogLoss_clusters_game": 388,
+        "dLogLoss_clusters_date": 99
+      }
+    },
+    "pooled_primary|sport=NHL": {
+      "v_phase": {
+        "n": 12256,
+        "brier_model": 0.2426394601784154,
+        "brier_base": 0.24261611262571137,
+        "dBrier_model_minus_base": 2.3347552703988522e-05,
+        "log_loss_model": 0.6781853073078742,
+        "log_loss_base": 0.6781376619626621,
+        "dLogLoss_model_minus_base": 4.7645345212302885e-05,
+        "dBrier_ci95_game": [
+          -1.543975329588224e-05,
+          5.830297093250284e-05
+        ],
+        "dBrier_ci95_date": [
+          -1.332950694581476e-05,
+          5.992734047109818e-05
+        ],
+        "dBrier_p_ge0_game": 0.9000999000999002,
+        "dBrier_p_ge0_date": 0.8951048951048951,
+        "dBrier_clusters_game": 188,
+        "dBrier_clusters_date": 188,
+        "dLogLoss_ci95_game": [
+          -2.859759137307621e-05,
+          0.00012117195464311011
+        ],
+        "dLogLoss_ci95_date": [
+          -2.161451371894573e-05,
+          0.00011926325671334314
+        ],
+        "dLogLoss_p_ge0_game": 0.8891108891108891,
+        "dLogLoss_p_ge0_date": 0.8821178821178821,
+        "dLogLoss_clusters_game": 188,
+        "dLogLoss_clusters_date": 188
+      }
+    },
+    "pooled_all": {
+      "v_phase": {
+        "n": 691463,
+        "brier_model": 0.17146638284700197,
+        "brier_base": 0.1714542763583562,
+        "dBrier_model_minus_base": 1.2106488645744992e-05,
+        "log_loss_model": 0.5115085204558626,
+        "log_loss_base": 0.5114699821979393,
+        "dLogLoss_model_minus_base": 3.8538257923233704e-05,
+        "dBrier_ci95_game": [
+          2.399283003826069e-06,
+          2.1177005247829973e-05
+        ],
+        "dBrier_ci95_date": [
+          1.5806282869829752e-06,
+          2.3657608957023944e-05
+        ],
+        "dBrier_p_ge0_game": 0.994005994005994,
+        "dBrier_p_ge0_date": 0.988011988011988,
+        "dBrier_clusters_game": 9108,
+        "dBrier_clusters_date": 833,
+        "dLogLoss_ci95_game": [
+          3.1142625919105176e-06,
+          7.410475625467899e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -4.798186972033478e-07,
+          7.716300110123978e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.983016983016983,
+        "dLogLoss_p_ge0_date": 0.973026973026973,
+        "dLogLoss_clusters_game": 9108,
+        "dLogLoss_clusters_date": 833
+      },
+      "v_phase_shift": {
+        "n": 691463,
+        "brier_model": 0.1714608910513168,
+        "brier_base": 0.1714542763583562,
+        "dBrier_model_minus_base": 6.614692960593828e-06,
+        "log_loss_model": 0.5114851143743757,
+        "log_loss_base": 0.5114699821979393,
+        "dLogLoss_model_minus_base": 1.5132176436399989e-05,
+        "dBrier_ci95_game": [
+          7.012761849092497e-07,
+          1.1909897235296311e-05
+        ],
+        "dBrier_ci95_date": [
+          1.038640065773761e-06,
+          1.3182631055018882e-05
+        ],
+        "dBrier_p_ge0_game": 0.983016983016983,
+        "dBrier_p_ge0_date": 0.986013986013986,
+        "dBrier_clusters_game": 9108,
+        "dBrier_clusters_date": 833,
+        "dLogLoss_ci95_game": [
+          -7.477150744062139e-07,
+          3.114315300399666e-05
+        ],
+        "dLogLoss_ci95_date": [
+          -1.7677204379935537e-06,
+          3.296681482364664e-05
+        ],
+        "dLogLoss_p_ge0_game": 0.9690309690309691,
+        "dLogLoss_p_ge0_date": 0.9600399600399601,
+        "dLogLoss_clusters_game": 9108,
+        "dLogLoss_clusters_date": 833
+      },
+      "v_sport_base": {
+        "n": 691463,
+        "brier_model": 0.17151555859393922,
+        "brier_base": 0.1714542763583562,
+        "dBrier_model_minus_base": 6.12822355830163e-05,
+        "log_loss_model": 0.5118993301084078,
+        "log_loss_base": 0.5114699821979393,
+        "dLogLoss_model_minus_base": 0.00042934791046845373,
+        "dBrier_ci95_game": [
+          3.503317221516138e-05,
+          8.661258081757623e-05
+        ],
+        "dBrier_ci95_date": [
+          3.0402667969062113e-05,
+          9.899454822224338e-05
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 1.0,
+        "dBrier_clusters_game": 9108,
+        "dBrier_clusters_date": 833,
+        "dLogLoss_ci95_game": [
+          0.00030375416357254694,
+          0.0005681768171404422
+        ],
+        "dLogLoss_ci95_date": [
+          0.00022480497515325364,
+          0.0007301036309926828
+        ],
+        "dLogLoss_p_ge0_game": 1.0,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 9108,
+        "dLogLoss_clusters_date": 833
+      },
+      "v_sport_phase": {
+        "n": 691463,
+        "brier_model": 0.1715327220099042,
+        "brier_base": 0.1714542763583562,
+        "dBrier_model_minus_base": 7.844565154798056e-05,
+        "log_loss_model": 0.5119823570235191,
+        "log_loss_base": 0.5114699821979393,
+        "dLogLoss_model_minus_base": 0.0005123748255797985,
+        "dBrier_ci95_game": [
+          4.6536074402238476e-05,
+          0.00010533987058958579
+        ],
+        "dBrier_ci95_date": [
+          4.307941992970558e-05,
+          0.00012764439609445013
+        ],
+        "dBrier_p_ge0_game": 1.0,
+        "dBrier_p_ge0_date": 1.0,
+        "dBrier_clusters_game": 9108,
+        "dBrier_clusters_date": 833,
+        "dLogLoss_ci95_game": [
+          0.0003771322327066549,
+          0.0006684306784110594
+        ],
+        "dLogLoss_ci95_date": [
+          0.00026128991626862597,
+          0.0009145264804517803
+        ],
+        "dLogLoss_p_ge0_game": 1.0,
+        "dLogLoss_p_ge0_date": 1.0,
+        "dLogLoss_clusters_game": 9108,
+        "dLogLoss_clusters_date": 833
+      }
+    }
+  },
+  "frozen_evaluator": {
+    "pooled_primary": {
+      "pooled_primary|base": {
+        "rc": 0,
+        "n": 633284,
+        "brier": 0.17294056037220218,
+        "log_loss": 0.5146601416711235,
+        "ece_10bin": 0.010645029939653126,
+        "brier_market": 0.17316120100773053,
+        "brier_skill_vs_market": 0.001274192106801686,
+        "roi_pre_fee": -0.016787766855210676,
+        "roi_post_fee": -0.038972294200315206,
+        "roi_post_fee_boot95_cluster": [
+          -0.04087098662596497,
+          -0.03710912378727716
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00"
+      },
+      "pooled_primary|v_phase": {
+        "rc": 0,
+        "n": 633284,
+        "brier": 0.17295369611458833,
+        "log_loss": 0.5147057310507627,
+        "ece_10bin": 0.010660494283575378,
+        "brier_market": 0.17316120100773053,
+        "brier_skill_vs_market": 0.0011983336448038173,
+        "roi_pre_fee": -0.016787766855210676,
+        "roi_post_fee": -0.038972294200315206,
+        "roi_post_fee_boot95_cluster": [
+          -0.04087098662596497,
+          -0.03710912378727716
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00"
+      },
+      "pooled_primary|v_phase_shift": {
+        "rc": 0,
+        "n": 633284,
+        "brier": 0.17294790437568267,
+        "log_loss": 0.5146775151118603,
+        "ece_10bin": 0.010526152717385946,
+        "brier_market": 0.17316120100773053,
+        "brier_skill_vs_market": 0.001231780738448096,
+        "roi_pre_fee": -0.016787766855210676,
+        "roi_post_fee": -0.038972294200315206,
+        "roi_post_fee_boot95_cluster": [
+          -0.04087098662596497,
+          -0.03710912378727716
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00"
+      },
+      "pooled_primary|v_sport_base": {
+        "rc": 0,
+        "n": 633284,
+        "brier": 0.17294142049399658,
+        "log_loss": 0.514600127885344,
+        "ece_10bin": 0.009403697737810853,
+        "brier_market": 0.17316120100773053,
+        "brier_skill_vs_market": 0.001269224932923252,
+        "roi_pre_fee": -0.016787766855210676,
+        "roi_post_fee": -0.038972294200315206,
+        "roi_post_fee_boot95_cluster": [
+          -0.04087098662596497,
+          -0.03710912378727716
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00"
+      },
+      "pooled_primary|v_sport_phase": {
+        "rc": 0,
+        "n": 633284,
+        "brier": 0.1729559628238021,
+        "log_loss": 0.5146540215573453,
+        "ece_10bin": 0.009516740549555354,
+        "brier_market": 0.17316120100773053,
+        "brier_skill_vs_market": 0.0011852434767951614,
+        "roi_pre_fee": -0.016787766855210676,
+        "roi_post_fee": -0.038972294200315206,
+        "roi_post_fee_boot95_cluster": [
+          -0.04087098662596497,
+          -0.03710912378727716
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2024-09-05 00:00:00+00:00",
+        "date_max": "2026-04-16 00:00:00+00:00"
+      }
+    },
+    "f3_forward": {
+      "base": {
+        "rc": 0,
+        "n": 58179,
+        "brier": 0.15527593218907834,
+        "log_loss": 0.4767447900871094,
+        "ece_10bin": 0.008260653810283378,
+        "roi_pre_fee": -0.017817315989801262,
+        "roi_post_fee": -0.036924822996714464,
+        "roi_post_fee_boot95_cluster": [
+          -0.0439627446747206,
+          -0.0297872776912453
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2026-10-28 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00"
+      },
+      "v_phase": {
+        "rc": 0,
+        "n": 58179,
+        "brier": 0.15527683515195426,
+        "log_loss": 0.4767065762082699,
+        "ece_10bin": 0.0076965891451445945,
+        "roi_pre_fee": -0.017817315989801262,
+        "roi_post_fee": -0.036924822996714464,
+        "roi_post_fee_boot95_cluster": [
+          -0.0439627446747206,
+          -0.0297872776912453
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2026-10-28 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00"
+      },
+      "v_phase_shift": {
+        "rc": 0,
+        "n": 58179,
+        "brier": 0.1552746082670182,
+        "log_loss": 0.4767355258864817,
+        "ece_10bin": 0.007722102377123331,
+        "roi_pre_fee": -0.017817315989801262,
+        "roi_post_fee": -0.036924822996714464,
+        "roi_post_fee_boot95_cluster": [
+          -0.0439627446747206,
+          -0.0297872776912453
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2026-10-28 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00"
+      },
+      "v_sport_base": {
+        "rc": 0,
+        "n": 58179,
+        "brier": 0.15599491493358206,
+        "log_loss": 0.48250088703841226,
+        "ece_10bin": 0.026613791034595553,
+        "roi_pre_fee": -0.017817315989801262,
+        "roi_post_fee": -0.036924822996714464,
+        "roi_post_fee_boot95_cluster": [
+          -0.0439627446747206,
+          -0.0297872776912453
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2026-10-28 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00"
+      },
+      "v_sport_phase": {
+        "rc": 0,
+        "n": 58179,
+        "brier": 0.15604060912400847,
+        "log_loss": 0.48290103210147506,
+        "ece_10bin": 0.026540387873977632,
+        "roi_pre_fee": -0.017817315989801262,
+        "roi_post_fee": -0.036924822996714464,
+        "roi_post_fee_boot95_cluster": [
+          -0.0439627446747206,
+          -0.0297872776912453
+        ],
+        "p_value_roi_post_fee_le0": 1.0,
+        "date_min": "2026-10-28 00:00:00+00:00",
+        "date_max": "2026-12-16 00:00:00+00:00"
+      }
+    },
+    "dec_forward": {
+      "base": {
+        "rc": 0,
+        "n": 23049,
+        "brier": 0.14983426626258076,
+        "log_loss": 0.4645642648116967,
+        "roi_pre_fee": -0.010746693482263632,
+        "roi_post_fee": -0.029358092339922957,
+        "roi_post_fee_boot95_cluster": [
+          -0.0389930443250903,
+          -0.019076639410799758
+        ],
+        "p_value_roi_post_fee_le0": 1.0
+      },
+      "v_phase": {
+        "rc": 0,
+        "n": 23049,
+        "brier": 0.14983425562811842,
+        "log_loss": 0.4645569507088339,
+        "roi_pre_fee": -0.010746693482263632,
+        "roi_post_fee": -0.029358092339922957,
+        "roi_post_fee_boot95_cluster": [
+          -0.0389930443250903,
+          -0.019076639410799758
+        ],
+        "p_value_roi_post_fee_le0": 1.0
+      },
+      "v_phase_shift": {
+        "rc": 0,
+        "n": 23049,
+        "brier": 0.14983372052836771,
+        "log_loss": 0.464558594069729,
+        "roi_pre_fee": -0.010746693482263632,
+        "roi_post_fee": -0.029358092339922957,
+        "roi_post_fee_boot95_cluster": [
+          -0.0389930443250903,
+          -0.019076639410799758
+        ],
+        "p_value_roi_post_fee_le0": 1.0
+      },
+      "v_sport_phase": {
+        "rc": 0,
+        "n": 23049,
+        "brier": 0.15013908637628473,
+        "log_loss": 0.4672772229041891,
+        "roi_pre_fee": -0.010746693482263632,
+        "roi_post_fee": -0.029358092339922957,
+        "roi_post_fee_boot95_cluster": [
+          -0.0389930443250903,
+          -0.019076639410799758
+        ],
+        "p_value_roi_post_fee_le0": 1.0
+      }
+    }
+  },
+  "forward_value_bet": {
+    "rule": "p_model_headline > ask + kalshi_fee_taker",
+    "n": 179,
+    "rc": 0,
+    "brier": 0.17718513541793804,
+    "log_loss": 0.5368430314550743,
+    "roi_pre_fee": -0.11597558363284138,
+    "roi_post_fee": -0.1761475084320669,
+    "roi_post_fee_boot95_cluster": [
+      -0.3972692421599979,
+      0.08997481229861962
+    ],
+    "p_value_roi_post_fee_le0": 0.8981018981018981
+  },
+  "secondary_nba_mainline": {
+    "F1": {
+      "n": 50512,
+      "brier_model": 0.24469497608089158,
+      "brier_base": 0.24469201943036045,
+      "dBrier_model_minus_base": 2.9566505311620707e-06,
+      "log_loss_model": 0.6822674163635895,
+      "log_loss_base": 0.6822705624995348,
+      "dLogLoss_model_minus_base": -3.146135945328129e-06,
+      "dBrier_ci95_game": [
+        -5.235808113302045e-05,
+        6.044886324313545e-05
+      ],
+      "dBrier_ci95_date": [
+        -6.160732047834573e-05,
+        6.445531016058243e-05
+      ],
+      "dBrier_p_ge0_game": 0.5424575424575424,
+      "dBrier_p_ge0_date": 0.5314685314685315,
+      "dBrier_clusters_game": 439,
+      "dBrier_clusters_date": 162,
+      "dLogLoss_ci95_game": [
+        -0.00013630252600746673,
+        0.00012265800606014324
+      ],
+      "dLogLoss_ci95_date": [
+        -0.0001252059213716783,
+        0.00014125365468913676
+      ],
+      "dLogLoss_p_ge0_game": 0.4785214785214785,
+      "dLogLoss_p_ge0_date": 0.4785214785214785,
+      "dLogLoss_clusters_game": 439,
+      "dLogLoss_clusters_date": 162,
+      "n_train": 49424,
+      "gid_overlap": 0
+    },
+    "F2": {
+      "n": 47950,
+      "brier_model": 0.24530288959016194,
+      "brier_base": 0.2453418712269885,
+      "dBrier_model_minus_base": -3.898163682657224e-05,
+      "log_loss_model": 0.683636475872187,
+      "log_loss_base": 0.6837272212974564,
+      "dLogLoss_model_minus_base": -9.074542526938107e-05,
+      "dBrier_ci95_game": [
+        -8.847815173879884e-05,
+        1.2744876004389359e-05
+      ],
+      "dBrier_ci95_date": [
+        -8.454143789911285e-05,
+        9.020583251619246e-06
+      ],
+      "dBrier_p_ge0_game": 0.06593406593406594,
+      "dBrier_p_ge0_date": 0.058941058941058944,
+      "dBrier_clusters_game": 435,
+      "dBrier_clusters_date": 161,
+      "dLogLoss_ci95_game": [
+        -0.00020214794790355173,
+        2.13662529089366e-05
+      ],
+      "dLogLoss_ci95_date": [
+        -0.00019111525804583142,
+        1.089778023435655e-05
+      ],
+      "dLogLoss_p_ge0_game": 0.06493506493506493,
+      "dLogLoss_p_ge0_date": 0.03796203796203796,
+      "dLogLoss_clusters_game": 435,
+      "dLogLoss_clusters_date": 161,
+      "n_train": 99936,
+      "gid_overlap": 0
+    },
+    "pooled_primary": {
+      "n": 98462,
+      "brier_model": 0.2449910238228582,
+      "brier_base": 0.2450084906948921,
+      "dBrier_model_minus_base": -1.746687203392253e-05,
+      "log_loss_model": 0.6829341345232576,
+      "log_loss_base": 0.6829799406287658,
+      "dLogLoss_model_minus_base": -4.580610550808675e-05,
+      "dBrier_ci95_game": [
+        -5.6060229560460364e-05,
+        2.5737252788401954e-05
+      ],
+      "dBrier_ci95_date": [
+        -5.573275850805761e-05,
+        2.2140558256082808e-05
+      ],
+      "dBrier_p_ge0_game": 0.2017982017982018,
+      "dBrier_p_ge0_date": 0.20679320679320679,
+      "dBrier_clusters_game": 874,
+      "dBrier_clusters_date": 323,
+      "dLogLoss_ci95_game": [
+        -0.00012920048877656205,
+        4.6561923863232956e-05
+      ],
+      "dLogLoss_ci95_date": [
+        -0.00013492938778810902,
+        3.622092654197804e-05
+      ],
+      "dLogLoss_p_ge0_game": 0.15884115884115885,
+      "dLogLoss_p_ge0_date": 0.13386613386613386,
+      "dLogLoss_clusters_game": 874,
+      "dLogLoss_clusters_date": 323
+    }
+  },
+  "multiplicity": {
+    "n_tests": 135,
+    "n_brier_logloss_paired_tests": 108,
+    "n_roi_tests": 15,
+    "n_secondary_tests": 12,
+    "min_bh_q": 0.06743256743256744,
+    "min_holm_p": 0.13486513486513488,
+    "n_bh_le_005": 0,
+    "n_holm_le_005": 0,
+    "tests": [
+      {
+        "id": "paired|F1|v_phase|dBrier|game",
+        "p": 0.8911088911088911,
+        "estimate": 1.1768630685050576e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase|dBrier|date",
+        "p": 0.8661338661338661,
+        "estimate": 1.1768630685050576e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase|dLogLoss|game",
+        "p": 0.8041958041958042,
+        "estimate": 3.0360981474404442e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase|dLogLoss|date",
+        "p": 0.7742257742257742,
+        "estimate": 3.0360981474404442e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase_shift|dBrier|game",
+        "p": 0.9200799200799201,
+        "estimate": 7.771902274969119e-06,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase_shift|dBrier|date",
+        "p": 0.8901098901098901,
+        "estimate": 7.771902274969119e-06,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase_shift|dLogLoss|game",
+        "p": 0.7922077922077922,
+        "estimate": 1.4458081861731269e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_phase_shift|dLogLoss|date",
+        "p": 0.7732267732267732,
+        "estimate": 1.4458081861731269e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_base|dBrier|game",
+        "p": 0.9430569430569431,
+        "estimate": 1.1154991908471097e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_base|dBrier|date",
+        "p": 0.936063936063936,
+        "estimate": 1.1154991908471097e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_base|dLogLoss|game",
+        "p": 0.6113886113886113,
+        "estimate": 3.4496891282075863e-06,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_base|dLogLoss|date",
+        "p": 0.6023976023976024,
+        "estimate": 3.4496891282075863e-06,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_phase|dBrier|game",
+        "p": 0.962037962037962,
+        "estimate": 2.2888333815484608e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_phase|dBrier|date",
+        "p": 0.955044955044955,
+        "estimate": 2.2888333815484608e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_phase|dLogLoss|game",
+        "p": 0.8331668331668332,
+        "estimate": 3.903072173365019e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F1|v_sport_phase|dLogLoss|date",
+        "p": 0.7882117882117882,
+        "estimate": 3.903072173365019e-05,
+        "family": "paired",
+        "slice": "F1",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase|dBrier|game",
+        "p": 1.0,
+        "estimate": 1.439599766291479e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase|dBrier|date",
+        "p": 0.9920079920079921,
+        "estimate": 1.439599766291479e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase|dLogLoss|game",
+        "p": 0.997002997002997,
+        "estimate": 5.962749307715627e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 5.962749307715627e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase_shift|dBrier|game",
+        "p": 0.996003996003996,
+        "estimate": 6.949550186618688e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase_shift|dBrier|date",
+        "p": 0.993006993006993,
+        "estimate": 6.949550186618688e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase_shift|dLogLoss|game",
+        "p": 0.991008991008991,
+        "estimate": 2.006092882044173e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_phase_shift|dLogLoss|date",
+        "p": 0.996003996003996,
+        "estimate": 2.006092882044173e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_base|dBrier|game",
+        "p": 0.2727272727272727,
+        "estimate": -8.630078877235956e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_base|dBrier|date",
+        "p": 0.25074925074925075,
+        "estimate": -8.630078877235956e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_base|dLogLoss|game",
+        "p": 0.005994005994005994,
+        "estimate": -0.00011851681743731136,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 0.7672327672327672,
+        "bh_q": 0.10114885114885115
+      },
+      {
+        "id": "paired|F2|v_sport_base|dLogLoss|date",
+        "p": 0.003996003996003996,
+        "estimate": -0.00011851681743731136,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 0.5274725274725275,
+        "bh_q": 0.09633223918938205
+      },
+      {
+        "id": "paired|F2|v_sport_phase|dBrier|game",
+        "p": 0.7062937062937062,
+        "estimate": 8.501682222307442e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_phase|dBrier|date",
+        "p": 0.6983016983016983,
+        "estimate": 8.501682222307442e-06,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_phase|dLogLoss|game",
+        "p": 0.17382617382617382,
+        "estimate": -4.774186177043368e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F2|v_sport_phase|dLogLoss|date",
+        "p": 0.17582417582417584,
+        "estimate": -4.774186177043368e-05,
+        "family": "paired",
+        "slice": "F2",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase|dBrier|game",
+        "p": 0.5674325674325674,
+        "estimate": 9.029628758724525e-07,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase|dBrier|date",
+        "p": 0.5794205794205795,
+        "estimate": 9.029628758724525e-07,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase|dLogLoss|game",
+        "p": 0.011988011988011988,
+        "estimate": -3.8213878839488035e-05,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 0.16183816183816185
+      },
+      {
+        "id": "paired|F3|v_phase|dLogLoss|date",
+        "p": 0.011988011988011988,
+        "estimate": -3.8213878839488035e-05,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 0.16183816183816185
+      },
+      {
+        "id": "paired|F3|v_phase_shift|dBrier|game",
+        "p": 0.3876123876123876,
+        "estimate": -1.3239220601457434e-06,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase_shift|dBrier|date",
+        "p": 0.36863136863136864,
+        "estimate": -1.3239220601457434e-06,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase_shift|dLogLoss|game",
+        "p": 0.2057942057942058,
+        "estimate": -9.264200627656905e-06,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_phase_shift|dLogLoss|date",
+        "p": 0.1918081918081918,
+        "estimate": -9.264200627656905e-06,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_base|dBrier|game",
+        "p": 1.0,
+        "estimate": 0.0007189827445037072,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_base|dBrier|date",
+        "p": 1.0,
+        "estimate": 0.0007189827445037072,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_base|dLogLoss|game",
+        "p": 1.0,
+        "estimate": 0.005756096951302883,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_base|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 0.005756096951302883,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_phase|dBrier|game",
+        "p": 1.0,
+        "estimate": 0.0007646769349301235,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_phase|dBrier|date",
+        "p": 1.0,
+        "estimate": 0.0007646769349301235,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_phase|dLogLoss|game",
+        "p": 1.0,
+        "estimate": 0.006156242014365613,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|F3|v_sport_phase|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 0.006156242014365613,
+        "family": "paired",
+        "slice": "F3",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase|dBrier|game",
+        "p": 0.993006993006993,
+        "estimate": 1.313574238619227e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase|dBrier|date",
+        "p": 0.98001998001998,
+        "estimate": 1.313574238619227e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase|dLogLoss|game",
+        "p": 0.986013986013986,
+        "estimate": 4.558937963911219e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase|dLogLoss|date",
+        "p": 0.984015984015984,
+        "estimate": 4.558937963911219e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase_shift|dBrier|game",
+        "p": 0.993006993006993,
+        "estimate": 7.344003480505285e-06,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase_shift|dBrier|date",
+        "p": 0.98001998001998,
+        "estimate": 7.344003480505285e-06,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase_shift|dLogLoss|game",
+        "p": 0.9690309690309691,
+        "estimate": 1.7373440736792495e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_phase_shift|dLogLoss|date",
+        "p": 0.9630369630369631,
+        "estimate": 1.7373440736792495e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_base|dBrier|game",
+        "p": 0.5274725274725275,
+        "estimate": 8.60121794420861e-07,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_base|dBrier|date",
+        "p": 0.5294705294705294,
+        "estimate": 8.60121794420861e-07,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_base|dLogLoss|game",
+        "p": 0.004995004995004995,
+        "estimate": -6.001378577952703e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 0.6493506493506493,
+        "bh_q": 0.09633223918938205
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_base|dLogLoss|date",
+        "p": 0.004995004995004995,
+        "estimate": -6.001378577952703e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 0.6493506493506493,
+        "bh_q": 0.09633223918938205
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_phase|dBrier|game",
+        "p": 0.929070929070929,
+        "estimate": 1.540245159994823e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_phase|dBrier|date",
+        "p": 0.922077922077922,
+        "estimate": 1.540245159994823e-05,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_phase|dLogLoss|game",
+        "p": 0.4225774225774226,
+        "estimate": -6.1201137781671305e-06,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_primary|v_sport_phase|dLogLoss|date",
+        "p": 0.4405594405594406,
+        "estimate": -6.1201137781671305e-06,
+        "family": "paired",
+        "slice": "pooled_primary",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=early|v_phase|dBrier|game",
+        "p": 1.0,
+        "estimate": 9.290885665572318e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=early",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=early|v_phase|dBrier|date",
+        "p": 1.0,
+        "estimate": 9.290885665572318e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=early",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=early|v_phase|dLogLoss|game",
+        "p": 1.0,
+        "estimate": 0.00024067384870658546,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=early",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=early|v_phase|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 0.00024067384870658546,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=early",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=mid|v_phase|dBrier|game",
+        "p": 0.000999000999000999,
+        "estimate": -5.068628434435387e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=mid",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 0.13486513486513488,
+        "bh_q": 0.06743256743256744
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=mid|v_phase|dBrier|date",
+        "p": 0.000999000999000999,
+        "estimate": -5.068628434435387e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=mid",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 0.13486513486513488,
+        "bh_q": 0.06743256743256744
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=mid|v_phase|dLogLoss|game",
+        "p": 0.003996003996003996,
+        "estimate": -8.496895662451679e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=mid",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 0.5274725274725275,
+        "bh_q": 0.09633223918938205
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=mid|v_phase|dLogLoss|date",
+        "p": 0.001998001998001998,
+        "estimate": -8.496895662451679e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=mid",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 0.26573426573426573,
+        "bh_q": 0.08991008991008992
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=late|v_phase|dBrier|game",
+        "p": 0.5084915084915085,
+        "estimate": 1.7927211955745594e-07,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=late",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=late|v_phase|dBrier|date",
+        "p": 0.5104895104895105,
+        "estimate": 1.7927211955745594e-07,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=late",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=late|v_phase|dLogLoss|game",
+        "p": 0.09290709290709291,
+        "estimate": -1.2327027154281403e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=late",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 0.8007617382617384
+      },
+      {
+        "id": "phase_breakdown|pooled_primary|phase=late|v_phase|dLogLoss|date",
+        "p": 0.09490509490509491,
+        "estimate": -1.2327027154281403e-05,
+        "family": "phase_breakdown",
+        "slice": "pooled_primary|phase=late",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 0.8007617382617384
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NBA|v_phase|dBrier|game",
+        "p": 0.991008991008991,
+        "estimate": 1.4246641224351535e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NBA",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NBA|v_phase|dBrier|date",
+        "p": 0.9760239760239761,
+        "estimate": 1.4246641224351535e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NBA",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NBA|v_phase|dLogLoss|game",
+        "p": 0.984015984015984,
+        "estimate": 5.022796759574357e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NBA",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NBA|v_phase|dLogLoss|date",
+        "p": 0.973026973026973,
+        "estimate": 5.022796759574357e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NBA",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NCAAB|v_phase|dBrier|game",
+        "p": 0.8011988011988012,
+        "estimate": 7.552768119664948e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NCAAB",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NCAAB|v_phase|dBrier|date",
+        "p": 0.7872127872127872,
+        "estimate": 7.552768119664948e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NCAAB",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NCAAB|v_phase|dLogLoss|game",
+        "p": 0.903096903096903,
+        "estimate": 3.558298629987116e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NCAAB",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NCAAB|v_phase|dLogLoss|date",
+        "p": 0.8671328671328671,
+        "estimate": 3.558298629987116e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NCAAB",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NFL|v_phase|dBrier|game",
+        "p": 0.6423576423576424,
+        "estimate": 3.90065223751989e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NFL",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NFL|v_phase|dBrier|date",
+        "p": 0.6713286713286714,
+        "estimate": 3.90065223751989e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NFL",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NFL|v_phase|dLogLoss|game",
+        "p": 0.6483516483516484,
+        "estimate": 7.833274532122788e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NFL",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NFL|v_phase|dLogLoss|date",
+        "p": 0.6343656343656343,
+        "estimate": 7.833274532122788e-06,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NFL",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NHL|v_phase|dBrier|game",
+        "p": 0.9000999000999002,
+        "estimate": 2.3347552703988522e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NHL",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NHL|v_phase|dBrier|date",
+        "p": 0.8951048951048951,
+        "estimate": 2.3347552703988522e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NHL",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NHL|v_phase|dLogLoss|game",
+        "p": 0.8891108891108891,
+        "estimate": 4.7645345212302885e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NHL",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "sport_breakdown|pooled_primary|sport=NHL|v_phase|dLogLoss|date",
+        "p": 0.8821178821178821,
+        "estimate": 4.7645345212302885e-05,
+        "family": "sport_breakdown",
+        "slice": "pooled_primary|sport=NHL",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase|dBrier|game",
+        "p": 0.994005994005994,
+        "estimate": 1.2106488645744992e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase|dBrier|date",
+        "p": 0.988011988011988,
+        "estimate": 1.2106488645744992e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase|dLogLoss|game",
+        "p": 0.983016983016983,
+        "estimate": 3.8538257923233704e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase|dLogLoss|date",
+        "p": 0.973026973026973,
+        "estimate": 3.8538257923233704e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase_shift|dBrier|game",
+        "p": 0.983016983016983,
+        "estimate": 6.614692960593828e-06,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase_shift|dBrier|date",
+        "p": 0.986013986013986,
+        "estimate": 6.614692960593828e-06,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase_shift",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase_shift|dLogLoss|game",
+        "p": 0.9690309690309691,
+        "estimate": 1.5132176436399989e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_phase_shift|dLogLoss|date",
+        "p": 0.9600399600399601,
+        "estimate": 1.5132176436399989e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_phase_shift",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_base|dBrier|game",
+        "p": 1.0,
+        "estimate": 6.12822355830163e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_base|dBrier|date",
+        "p": 1.0,
+        "estimate": 6.12822355830163e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_base",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_base|dLogLoss|game",
+        "p": 1.0,
+        "estimate": 0.00042934791046845373,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_base|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 0.00042934791046845373,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_base",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_phase|dBrier|game",
+        "p": 1.0,
+        "estimate": 7.844565154798056e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_phase|dBrier|date",
+        "p": 1.0,
+        "estimate": 7.844565154798056e-05,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_phase|dLogLoss|game",
+        "p": 1.0,
+        "estimate": 0.0005123748255797985,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "paired|pooled_all|v_sport_phase|dLogLoss|date",
+        "p": 1.0,
+        "estimate": 0.0005123748255797985,
+        "family": "paired",
+        "slice": "pooled_all",
+        "variant": "v_sport_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|pooled_primary|base|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.038972294200315206,
+        "family": "frozen_eval_roi",
+        "slice": "pooled_primary",
+        "variant": "base",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|pooled_primary|v_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.038972294200315206,
+        "family": "frozen_eval_roi",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|pooled_primary|v_phase_shift|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.038972294200315206,
+        "family": "frozen_eval_roi",
+        "slice": "pooled_primary",
+        "variant": "v_phase_shift",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|pooled_primary|v_sport_base|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.038972294200315206,
+        "family": "frozen_eval_roi",
+        "slice": "pooled_primary",
+        "variant": "v_sport_base",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|pooled_primary|v_sport_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.038972294200315206,
+        "family": "frozen_eval_roi",
+        "slice": "pooled_primary",
+        "variant": "v_sport_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|f3_forward|base|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.036924822996714464,
+        "family": "frozen_eval_roi",
+        "slice": "f3_forward",
+        "variant": "base",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|f3_forward|v_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.036924822996714464,
+        "family": "frozen_eval_roi",
+        "slice": "f3_forward",
+        "variant": "v_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|f3_forward|v_phase_shift|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.036924822996714464,
+        "family": "frozen_eval_roi",
+        "slice": "f3_forward",
+        "variant": "v_phase_shift",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|f3_forward|v_sport_base|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.036924822996714464,
+        "family": "frozen_eval_roi",
+        "slice": "f3_forward",
+        "variant": "v_sport_base",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|f3_forward|v_sport_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.036924822996714464,
+        "family": "frozen_eval_roi",
+        "slice": "f3_forward",
+        "variant": "v_sport_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|dec_forward|base|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.029358092339922957,
+        "family": "frozen_eval_roi",
+        "slice": "dec_forward",
+        "variant": "base",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|dec_forward|v_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.029358092339922957,
+        "family": "frozen_eval_roi",
+        "slice": "dec_forward",
+        "variant": "v_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|dec_forward|v_phase_shift|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.029358092339922957,
+        "family": "frozen_eval_roi",
+        "slice": "dec_forward",
+        "variant": "v_phase_shift",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|dec_forward|v_sport_phase|roi_post_fee",
+        "p": 1.0,
+        "estimate": -0.029358092339922957,
+        "family": "frozen_eval_roi",
+        "slice": "dec_forward",
+        "variant": "v_sport_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "frozen_eval|dec_value_bet|v_phase|roi_post_fee",
+        "p": 0.8981018981018981,
+        "estimate": -0.1761475084320669,
+        "family": "frozen_eval_roi",
+        "slice": "dec_value_bet",
+        "variant": "v_phase",
+        "metric": "roi_post_fee",
+        "cluster": "gid",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|F1|mdBrier|game",
+        "p": 0.5424575424575424,
+        "estimate": 2.9566505311620707e-06,
+        "family": "nba_base_secondary",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|F1|mdBrier|date",
+        "p": 0.5314685314685315,
+        "estimate": 2.9566505311620707e-06,
+        "family": "nba_base_secondary",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|F1|mdLogLoss|game",
+        "p": 0.4785214785214785,
+        "estimate": -3.146135945328129e-06,
+        "family": "nba_base_secondary",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|F1|mdLogLoss|date",
+        "p": 0.4785214785214785,
+        "estimate": -3.146135945328129e-06,
+        "family": "nba_base_secondary",
+        "slice": "F1",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|F2|mdBrier|game",
+        "p": 0.06593406593406594,
+        "estimate": -3.898163682657224e-05,
+        "family": "nba_base_secondary",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 0.6357927786499216
+      },
+      {
+        "id": "nba_base_secondary|F2|mdBrier|date",
+        "p": 0.058941058941058944,
+        "estimate": -3.898163682657224e-05,
+        "family": "nba_base_secondary",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 0.6357927786499216
+      },
+      {
+        "id": "nba_base_secondary|F2|mdLogLoss|game",
+        "p": 0.06493506493506493,
+        "estimate": -9.074542526938107e-05,
+        "family": "nba_base_secondary",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 0.6357927786499216
+      },
+      {
+        "id": "nba_base_secondary|F2|mdLogLoss|date",
+        "p": 0.03796203796203796,
+        "estimate": -9.074542526938107e-05,
+        "family": "nba_base_secondary",
+        "slice": "F2",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 0.4658977386250113
+      },
+      {
+        "id": "nba_base_secondary|pooled_primary|mdBrier|game",
+        "p": 0.2017982017982018,
+        "estimate": -1.746687203392253e-05,
+        "family": "nba_base_secondary",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|pooled_primary|mdBrier|date",
+        "p": 0.20679320679320679,
+        "estimate": -1.746687203392253e-05,
+        "family": "nba_base_secondary",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dBrier",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|pooled_primary|mdLogLoss|game",
+        "p": 0.15884115884115885,
+        "estimate": -4.580610550808675e-05,
+        "family": "nba_base_secondary",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "game",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      },
+      {
+        "id": "nba_base_secondary|pooled_primary|mdLogLoss|date",
+        "p": 0.13386613386613386,
+        "estimate": -4.580610550808675e-05,
+        "family": "nba_base_secondary",
+        "slice": "pooled_primary",
+        "variant": "v_phase",
+        "metric": "dLogLoss",
+        "cluster": "date",
+        "holm_p": 1.0,
+        "bh_q": 1.0
+      }
+    ]
+  },
+  "gate": {
+    "v_phase": {
+      "deployable_fix": false,
+      "detail": {
+        "F1|dBrier": {
+          "diff": 1.1768630685050576e-05,
+          "ci_game": [
+            -6.8131599528352785e-06,
+            3.0069911080975765e-05
+          ],
+          "ci_date": [
+            -1.0412336137763362e-05,
+            3.455366501676172e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|dLogLoss": {
+          "diff": 3.0360981474404442e-05,
+          "ci_game": [
+            -3.968287153891199e-05,
+            0.00010381370094856281
+          ],
+          "ci_date": [
+            -5.1778012267683686e-05,
+            0.0001051515739767921
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|bh_q_ok": false,
+        "F2|dBrier": {
+          "diff": 1.439599766291479e-05,
+          "ci_game": [
+            4.7536727372273805e-06,
+            2.4301164031935394e-05
+          ],
+          "ci_date": [
+            3.4830779887737654e-06,
+            2.5718788188932056e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|dLogLoss": {
+          "diff": 5.962749307715627e-05,
+          "ci_game": [
+            2.0885179637111437e-05,
+            9.714755998148438e-05
+          ],
+          "ci_date": [
+            2.3262446095244113e-05,
+            9.80067557894879e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|bh_q_ok": false,
+        "F3|dBrier": {
+          "diff": 9.029628758724525e-07,
+          "ci_game": [
+            -8.565829243319079e-06,
+            1.0543867217907234e-05
+          ],
+          "ci_date": [
+            -7.317640829198256e-06,
+            9.21173914542325e-06
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|dLogLoss": {
+          "diff": -3.8213878839488035e-05,
+          "ci_game": [
+            -7.088094491886201e-05,
+            -4.763509265068006e-06
+          ],
+          "ci_date": [
+            -8.054730411775986e-05,
+            -3.6667271045923687e-06
+          ],
+          "upper_game_lt0": true,
+          "upper_date_lt0": true,
+          "bh_q_game": 0.16183816183816185,
+          "bh_q_date": 0.16183816183816185
+        },
+        "F3|bh_q_ok": false,
+        "pooled_primary|dBrier": {
+          "diff": 1.313574238619227e-05,
+          "ci_game": [
+            3.1380629357037903e-06,
+            2.347501529693246e-05
+          ],
+          "ci_date": [
+            9.975723956594606e-07,
+            2.482185561239468e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|dLogLoss": {
+          "diff": 4.558937963911219e-05,
+          "ci_game": [
+            6.9425206674935065e-06,
+            8.319800580794981e-05
+          ],
+          "ci_date": [
+            3.444476416853721e-06,
+            9.169212328151704e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|bh_q_ok": false
+      }
+    },
+    "v_phase_shift": {
+      "deployable_fix": false,
+      "detail": {
+        "F1|dBrier": {
+          "diff": 7.771902274969119e-06,
+          "ci_game": [
+            -2.9126852582856925e-06,
+            1.8473796133133235e-05
+          ],
+          "ci_date": [
+            -5.577800557656573e-06,
+            2.0478138780871092e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|dLogLoss": {
+          "diff": 1.4458081861731269e-05,
+          "ci_game": [
+            -1.654536562109392e-05,
+            4.891762028944946e-05
+          ],
+          "ci_date": [
+            -2.09696539190972e-05,
+            5.090239887393388e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|bh_q_ok": false,
+        "F2|dBrier": {
+          "diff": 6.949550186618688e-06,
+          "ci_game": [
+            1.910524203559667e-06,
+            1.227114248503932e-05
+          ],
+          "ci_date": [
+            1.074620881281305e-06,
+            1.3108450322407831e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|dLogLoss": {
+          "diff": 2.006092882044173e-05,
+          "ci_game": [
+            3.951238982519354e-06,
+            3.4381017233144695e-05
+          ],
+          "ci_date": [
+            4.630566028243208e-06,
+            3.6201070890854474e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|bh_q_ok": false,
+        "F3|dBrier": {
+          "diff": -1.3239220601457434e-06,
+          "ci_game": [
+            -9.26704074702769e-06,
+            6.257289931917665e-06
+          ],
+          "ci_date": [
+            -8.995654131845312e-06,
+            6.156096835399391e-06
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|dLogLoss": {
+          "diff": -9.264200627656905e-06,
+          "ci_game": [
+            -3.0710439255572375e-05,
+            1.3280716346176372e-05
+          ],
+          "ci_date": [
+            -3.233973317141455e-05,
+            1.1644461042216488e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|bh_q_ok": false,
+        "pooled_primary|dBrier": {
+          "diff": 7.344003480505285e-06,
+          "ci_game": [
+            1.4166442151616595e-06,
+            1.3710071751986938e-05
+          ],
+          "ci_date": [
+            2.8202485888675273e-07,
+            1.3869499143386681e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|dLogLoss": {
+          "diff": 1.7373440736792495e-05,
+          "ci_game": [
+            -9.79420344851814e-07,
+            3.467069396935664e-05
+          ],
+          "ci_date": [
+            -2.8309872743177283e-06,
+            3.868204457478294e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|bh_q_ok": false
+      }
+    },
+    "v_sport_base": {
+      "deployable_fix": false,
+      "detail": {
+        "F1|dBrier": {
+          "diff": 1.1154991908471097e-05,
+          "ci_game": [
+            -2.2888949154660893e-06,
+            2.4423604966983823e-05
+          ],
+          "ci_date": [
+            -3.1268807645344365e-06,
+            2.4736265180251078e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|dLogLoss": {
+          "diff": 3.4496891282075863e-06,
+          "ci_game": [
+            -2.6532630332213535e-05,
+            3.3934548341255334e-05
+          ],
+          "ci_date": [
+            -2.7392524118411128e-05,
+            3.603278652690756e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|bh_q_ok": false,
+        "F2|dBrier": {
+          "diff": -8.630078877235956e-06,
+          "ci_game": [
+            -3.51645040672201e-05,
+            1.967699275120358e-05
+          ],
+          "ci_date": [
+            -3.373323386683651e-05,
+            1.5937438407286917e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|dLogLoss": {
+          "diff": -0.00011851681743731136,
+          "ci_game": [
+            -0.00020293831546524705,
+            -3.1235085415648894e-05
+          ],
+          "ci_date": [
+            -0.000201409621846499,
+            -3.960103313334463e-05
+          ],
+          "upper_game_lt0": true,
+          "upper_date_lt0": true,
+          "bh_q_game": 0.10114885114885115,
+          "bh_q_date": 0.09633223918938205
+        },
+        "F2|bh_q_ok": false,
+        "F3|dBrier": {
+          "diff": 0.0007189827445037072,
+          "ci_game": [
+            0.00045267331205127193,
+            0.0009992026562550198
+          ],
+          "ci_date": [
+            0.0004043741491030559,
+            0.0010018849849362597
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|dLogLoss": {
+          "diff": 0.005756096951302883,
+          "ci_game": [
+            0.00430090145518065,
+            0.0072858422114692204
+          ],
+          "ci_date": [
+            0.0039535902295452586,
+            0.00782037278248749
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|bh_q_ok": false,
+        "pooled_primary|dBrier": {
+          "diff": 8.60121794420861e-07,
+          "ci_game": [
+            -1.5739528126935884e-05,
+            1.6847225268948094e-05
+          ],
+          "ci_date": [
+            -1.3484655668384956e-05,
+            1.4934524258300395e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|dLogLoss": {
+          "diff": -6.001378577952703e-05,
+          "ci_game": [
+            -0.00010566648454569182,
+            -1.5668092328044817e-05
+          ],
+          "ci_date": [
+            -0.00010583895526527882,
+            -1.5668358432683148e-05
+          ],
+          "upper_game_lt0": true,
+          "upper_date_lt0": true,
+          "bh_q_game": 0.09633223918938205,
+          "bh_q_date": 0.09633223918938205
+        },
+        "pooled_primary|bh_q_ok": false
+      }
+    },
+    "v_sport_phase": {
+      "deployable_fix": false,
+      "detail": {
+        "F1|dBrier": {
+          "diff": 2.2888333815484608e-05,
+          "ci_game": [
+            -2.112811816933436e-06,
+            4.624364302736628e-05
+          ],
+          "ci_date": [
+            -4.149315075085916e-06,
+            5.0390150316092375e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|dLogLoss": {
+          "diff": 3.903072173365019e-05,
+          "ci_game": [
+            -3.913054551773419e-05,
+            0.00012175818766772871
+          ],
+          "ci_date": [
+            -5.4826207654091527e-05,
+            0.00012666746245155227
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F1|bh_q_ok": false,
+        "F2|dBrier": {
+          "diff": 8.501682222307442e-06,
+          "ci_game": [
+            -2.105111029336592e-05,
+            4.0190536314281424e-05
+          ],
+          "ci_date": [
+            -2.2339375049765886e-05,
+            3.688715955979927e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|dLogLoss": {
+          "diff": -4.774186177043368e-05,
+          "ci_game": [
+            -0.00014382605509480505,
+            5.5010481057349984e-05
+          ],
+          "ci_date": [
+            -0.0001401567956114898,
+            5.109354254232955e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F2|bh_q_ok": false,
+        "F3|dBrier": {
+          "diff": 0.0007646769349301235,
+          "ci_game": [
+            0.0005048728704526084,
+            0.0010552155290739457
+          ],
+          "ci_date": [
+            0.000395207460344838,
+            0.0011744445280321744
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|dLogLoss": {
+          "diff": 0.006156242014365613,
+          "ci_game": [
+            0.004630644904962449,
+            0.007775116444519732
+          ],
+          "ci_date": [
+            0.003778467573805779,
+            0.009308941669938356
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "F3|bh_q_ok": false,
+        "pooled_primary|dBrier": {
+          "diff": 1.540245159994823e-05,
+          "ci_game": [
+            -5.322858393034596e-06,
+            3.5043977559000724e-05
+          ],
+          "ci_date": [
+            -4.795161846554034e-06,
+            3.504281893302451e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|dLogLoss": {
+          "diff": -6.1201137781671305e-06,
+          "ci_game": [
+            -7.20333879052954e-05,
+            5.621592828672305e-05
+          ],
+          "ci_date": [
+            -7.232577538174131e-05,
+            6.272905337607122e-05
+          ],
+          "upper_game_lt0": false,
+          "upper_date_lt0": false,
+          "bh_q_game": 1.0,
+          "bh_q_date": 1.0
+        },
+        "pooled_primary|bh_q_ok": false
+      }
+    }
+  },
+  "edge_roi": {
+    "headline_f3_forward_all_rows": {
+      "rc": 0,
+      "n": 58179,
+      "brier": 0.15527683515195426,
+      "log_loss": 0.4767065762082699,
+      "ece_10bin": 0.0076965891451445945,
+      "roi_pre_fee": -0.017817315989801262,
+      "roi_post_fee": -0.036924822996714464,
+      "roi_post_fee_boot95_cluster": [
+        -0.0439627446747206,
+        -0.0297872776912453
+      ],
+      "p_value_roi_post_fee_le0": 1.0,
+      "date_min": "2026-10-28 00:00:00+00:00",
+      "date_max": "2026-12-16 00:00:00+00:00"
+    },
+    "headline_dec_forward_all_rows": {
+      "rc": 0,
+      "n": 23049,
+      "brier": 0.14983425562811842,
+      "log_loss": 0.4645569507088339,
+      "roi_pre_fee": -0.010746693482263632,
+      "roi_post_fee": -0.029358092339922957,
+      "roi_post_fee_boot95_cluster": [
+        -0.0389930443250903,
+        -0.019076639410799758
+      ],
+      "p_value_roi_post_fee_le0": 1.0
+    },
+    "headline_dec_value_bet": {
+      "rule": "p_model_headline > ask + kalshi_fee_taker",
+      "n": 179,
+      "rc": 0,
+      "brier": 0.17718513541793804,
+      "log_loss": 0.5368430314550743,
+      "roi_pre_fee": -0.11597558363284138,
+      "roi_post_fee": -0.1761475084320669,
+      "roi_post_fee_boot95_cluster": [
+        -0.3972692421599979,
+        0.08997481229861962
+      ],
+      "p_value_roi_post_fee_le0": 0.8981018981018981
+    },
+    "historical_prices": "proxy/derived, not executable; cannot earn EDGE"
+  },
+  "blind_recompute_promote_ok": true,
+  "verdict": "NO EDGE",
+  "log": [
+    "[    0.6s] panel 1008150 valid rows; {'NBA': 786537, 'NCAAB': 118421, 'NFL': 82076, 'NHL': 21116}",
+    "[    0.8s] phase params (fixed from earliest training season per sport): {\"NBA\": {\"earliest_season\": \"2023-24\", \"first_date\": \"2023-10-24\", \"last_date\": \"2024-04-14\", \"anchor_month\": 10, \"anchor_day\": 24, \"span_days\": 173.0, \"cut1\": 57.666666666666664, \"cut2\": 115.33333333333333, \"n_rows_earliest\": 249041}, \"NCAAB\": {\"earliest_season\": \"2024-25\", \"first_date\": \"2024-11-04\", \"last_date\": \"2025-04-07\", \"anchor_month\": 11, \"anchor_day\": 4, \"span_days\": 154.0, \"cut1\": 51.333333333333336, \"cut2\": 102.66666666666667, \"n_rows_earliest\": 34342}, \"NFL\": {\"earliest_season\": \"2023-24\", \"first_date\": \"2023-09-07\", \"last_date\": \"2024-01-07\", \"anchor_month\": 9, \"anchor_day\": 7, \"span_days\": 122.0, \"cut1\": 40.666666666666664, \"cut2\": 81.33333333333333, \"n_rows_earliest\": 25258}, \"NHL\": {\"earliest_season\": \"2023-24\", \"first_date\": \"2023-10-10\", \"last_date\": \"2024-04-18\", \"anchor_month\": 10, \"anchor_day\": 10, \"span_days\": 191.0, \"cut1\": 63.666666666666664, \"cut2\": 127.33333333333333, \"n_rows_earliest\": 8046}}",
+    "[    1.1s] phase counts: {0: 349867, 1: 333620, 2: 324663}",
+    "[    1.4s] F1: train=282345 test=303764 sports=['NBA', 'NFL', 'NHL'] 2024-04-18 < 2024-09-05 gid_overlap=0",
+    "[    2.5s] F2: train=620451 test=329520 sports=['NBA', 'NCAAB', 'NFL', 'NHL'] 2025-04-17 < 2025-09-04 gid_overlap=0",
+    "[    4.4s] F3: train=867895 test=58179 sports=['NBA', 'NCAAB', 'NHL'] 2026-04-16 < 2026-10-28 gid_overlap=0",
+    "[   34.1s] frozen_eval pooled_primary base: rc=0 brier=0.17294056037220218 logloss=0.5146601416711235 roi_post=-0.038972294200315206",
+    "[   42.4s] frozen_eval pooled_primary v_phase: rc=0 brier=0.17295369611458833 logloss=0.5147057310507627 roi_post=-0.038972294200315206",
+    "[   50.2s] frozen_eval pooled_primary v_phase_shift: rc=0 brier=0.17294790437568267 logloss=0.5146775151118603 roi_post=-0.038972294200315206",
+    "[   57.8s] frozen_eval pooled_primary v_sport_base: rc=0 brier=0.17294142049399658 logloss=0.514600127885344 roi_post=-0.038972294200315206",
+    "[   65.1s] frozen_eval pooled_primary v_sport_phase: rc=0 brier=0.1729559628238021 logloss=0.5146540215573453 roi_post=-0.038972294200315206",
+    "[   74.2s] multiplicity: 135 tests, min BH q=0.06743256743256744, BH<=0.05: 0"
+  ],
+  "blind_recompute_result": "PROMOTE_OK"
+}

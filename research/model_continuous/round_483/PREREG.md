@@ -1,0 +1,7 @@
+# Round 483 preregistration
+
+2026-12-08 Pacific. Paper only. Registered before any new outcome scoring.
+
+CURRENT 10: the December 8 printed Model % reliability refresh already exists. Check its previously published aggregate arithmetic without reopening underlying outcomes; this is not a new score. The November 29 live-clock paper protocol is fixed in `../live_clock_2026-11-29/PREREG.md`. Only run it if an independently established new eligible capture exists; later coaching prohibits another screen for the same missing capture. Report clock snapshots, games, timed asks and differences; if no eligible capture is established, do not invent them.
+
+CURRENT 4 and P1 are blocked by the later repeated-blocker rule; do not re-audit. CURRENT 13's December 2 freeze was reconciled; retain exclusions. Do not open round 450 outcomes. Do not open November 29 live-ticket settlements to fit or select rules. Examine available recent research descriptions and queue leads for a genuinely new, scoreable scout factor without reopening closed families or samples. Before any newly scored look, establish a scoreable settled exact-side Kalshi cohort, its custody and family/sample look capacity; separately freeze and register the full protocol before reading its outcomes. Do not preregister an unscoreable future capture. Distinguish newly scored exposed, prospective, and qualifying November 29 held-out comparisons; no production promotion, bets, orders, RFQs, spending or live database writes.

@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test requires at least 150 eligible binary-settled observations; Dec 8 17:32 PT gate checks reported zero for every test, with potentially incomplete settlement-cache coverage. Next scheduled gate: Dec 9, 2026 6:00 AM PT, subject to its preregistration and seals.

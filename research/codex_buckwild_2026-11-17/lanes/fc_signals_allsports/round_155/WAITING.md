@@ -1,0 +1,1 @@
+WAITING: next manager gate Dec 3 noon PT; CBB R139 remains sealed until Dec 2 noon PT and all preregistered gates, and NHL R135/R136 lacks verified exact-contract settlement and actual puck-drop evidence; two unscored cohorts prohibit a new prereg.

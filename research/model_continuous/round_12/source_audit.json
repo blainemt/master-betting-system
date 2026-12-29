@@ -1,0 +1,36 @@
+{
+  "audited_utc": "2026-11-29T04:49:56.715729+00:00",
+  "databases": {
+    "data/lineups.db": {
+      "schemas": {
+        "dfo_lines": "CREATE TABLE dfo_lines (snapshot_day TEXT, captured_at TEXT, teamAbbreviation TEXT, sourceName TEXT, source TEXT, updatedAt TEXT, name TEXT, playerId TEXT, positionIdentifier TEXT, groupIdentifier TEXT, categoryIdentifier TEXT, injuryStatus TEXT, gameTimeDecision INTEGER)"
+      }
+    },
+    "data/snapshots.db": {
+      "schemas": {
+        "goalie_snapshot": "CREATE TABLE goalie_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, goalie TEXT, status TEXT CHECK(status IN ('confirmed','probable','unknown')), backup INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "line_snapshot": "CREATE TABLE line_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, market TEXT, player TEXT, selection TEXT, line REAL, price REAL, fetched_at TEXT, source_updated_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_event": "CREATE TABLE news_event(id INTEGER PRIMARY KEY, sport TEXT, event_id TEXT, team TEXT, player TEXT, kind TEXT, old_status TEXT, new_status TEXT, source TEXT, first_seen_at TEXT, prev_seen_at TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_lag": "CREATE TABLE news_lag(id INTEGER PRIMARY KEY, news_event_id INTEGER, book TEXT, player TEXT, market TEXT, selection TEXT, as_of TEXT, pre_quote_at TEXT, first_move_at TEXT, seconds REAL, line_move REAL, prob_move REAL, payload TEXT, payload_hash TEXT NOT NULL UNIQUE)"
+      }
+    },
+    "research/offfeed_edges/data/offfeed.db": {
+      "goalie_page_receipts": {
+        "count": 35,
+        "first_utc": "2026-11-25T15:04:31Z",
+        "last_utc": "2026-11-29T00:00:45Z"
+      },
+      "schemas": {
+        "fc_pages": "CREATE TABLE fc_pages(source text, slot text, url text, received_utc text, markdown text, meta text, hidden int, primary key(source, slot))",
+        "kalshi_ladder": "CREATE TABLE kalshi_ladder(captured_utc text, series text, event_ticker text, ticker text, sub_title text, strike real,\n  yes_bid real, yes_ask real, no_bid real, no_ask real, yes_bid_size real, yes_ask_size real, last real, volume real, close_time text, status text, result text,\n  primary key(ticker, captured_utc))"
+      }
+    }
+  },
+  "files": {
+    "models/lab/snapshots.py": "42f8458afd0fa838b2b8d7c8d6eaf92c31115c8fa34e4a92a7f4c8bbc0b98ed7",
+    "models/nhl_r2/capture.py": "b6a53f9a6ffcc3364881e106f57d57d6b3f3a8eb1ea41aa0852394587e65dc36",
+    "research/forecast_custody/2026-11-27_nba_nhl_r384.manifest.json": "84adeb3a6b69c7f67b5c730de52531dede0946ba0bd9adb68f3484a7d44f8e3e",
+    "research/offfeed_edges/fc_daily.py": "3ab1efdf48524e941d55edac7781bb21e1b9fa16af861653e46e17a4da52240c",
+    "research/offfeed_edges/kalshi_capture.py": "8593241d78a29f50b966a811e042de1f750a9134da2e815f466c3e17f246384c"
+  }
+}

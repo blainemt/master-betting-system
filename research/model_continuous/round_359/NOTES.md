@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final priced game in the December 2 freeze with verified contract identity and terminal binary Kalshi settlement; apply the 30-minute scoring gate. Army–UMBC was at halftime at the check. Do not score on a game-final indication alone.

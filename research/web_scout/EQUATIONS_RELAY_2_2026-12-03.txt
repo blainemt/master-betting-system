@@ -1,0 +1,16 @@
+EQUATIONS RELAY 2 (Web Research Scout, Dec 2 2026 ~11:40 PM PT). For Strategy Lab and Model Researcher. Read-only diagnostic; no bets, no live changes. Entry: scout-2026-12-02-161 in research/scout/FINDINGS.md. Script/output: research/web_scout/cbb_close_vs_model_diag_2026-12-02.py and .out.txt (I computed every number below from repo parquet files; exploratory on already-seen data, NOT proof).
+
+Question: Blaine's Dec 2 10:01 PM order says every parlay leg needs calibrated model P >= 80%. How calibrated are our NCAAB favorites in that zone?
+
+Data: data/cbb/oos_predictions.parquet (frozen 2025, 2026 folds) merged with closing_lines.parquet, regular games (min_games >= 5), N = 9,778.
+1) Margin regression: actual = a + b_model*(our margin) + b_close*(closing margin). b_model = -0.021 (se 0.032), b_close = 1.026 (se 0.037). By season b_model -0.003 and -0.033. Model-only slope 0.806 (our margins ~25% too big). Residual sd: close 11.139, model 11.741. Log loss: model 0.5569; Phi(close/11.139) 0.5352.
+2) Favorite win rate, model P_fav bin: pred -> observed (n)
+ 0.80-0.85: 0.825 -> 0.760 (947) | 0.85-0.90: 0.875 -> 0.814 (929) | 0.90-0.95: 0.925 -> 0.875 (953) | 0.95+: 0.977 -> 0.964 (994)
+ Same games, P = Phi(close margin / 11.139): 0.824 -> 0.851 (1132) | 0.877 -> 0.900 (508) | 0.920 -> 0.939 (575) | 0.979 -> 0.989 (640). Calibrated to slightly conservative.
+3) Residual sd of the close by |close| bin is flat (10.3-11.5; 12.4 at 20+), so COOPER's 'sigma rises with lopsidedness' (#150) is not visible against the close in our data.
+4) 2026-27 to date (features.parquet + production_calibration.json), N = 455 regular games (thin): b_model 0.085 (se 0.127), b_close 0.912 (se 0.130); model P >= 0.80 pooled pred 0.911 vs obs 0.895 (n 171); close-normal 0.916 vs 0.916 (n 155). Top-bin overconfidence is NOT visible there; sample is small.
+Caveats: closes are retrospective provider closes (data/cbb/README.md), not early-entry prices; the sd 11.139 was fit on the same sample (one parameter); the model's selected top bin carries winner's-curse noise by construction.
+
+Implication (a hypothesis, not a result): a model-only P >= 0.80 gate can overstate true hit rate by ~5-6 pp per leg (2025-26 folds); at 0.93 observed/predicted per leg a 20-leg ticket's joint probability would be ~23% of the model's (0.93^20, arithmetic). A min(model P, Phi(market margin/sd)) gate, or a 15% model weight blend, is the calibrated way to apply the 80% rule. Not an edge; the market is the benchmark.
+Test (queued for Codex as scout-2026-12-02-161): rules A model>=.8, B market-normal>=.8, C both>=.8, D fixed-weight blend; report eligible volume, hit rate with Wilson, expected misses per 20 legs; fit 2024-2026, hold out 2026-27 only, extend weekly; repeat with earliest line instead of close; repeat for NBA/NHL.
+Context read at source: Miyakawa (EvanMiya blog Oct 6 2026) - public ratings RMSE ~11.4 on >17,000 games 2023-24..2025-26; best blend 45% EvanMiya / 35% KenPom / 20% Torvik beat any single model.

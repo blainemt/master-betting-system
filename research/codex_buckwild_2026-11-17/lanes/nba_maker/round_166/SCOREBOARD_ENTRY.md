@@ -1,0 +1,3 @@
+# Exposed player-prop cap score — R166
+
+Nov 19–27; 731 high-tail sides, 608 wins, 124 unverified event proxies. Raw/candidate/ask/engine log loss .68481/.41122/.41116/.40970; Brier .15492/.12459/.12445/.12418. Candidate hit minus p +2.64 pp. Ask-plus-rounded-fee proxy net −$0.90 / $608.90 (−0.15%); +1 cent −$8.02 / $616.02. NBA 230/300, candidate/ask LL .47726/.47542, −$13.14/$243.14. NFL 214/256, .44320/.44074, +$4.02/$209.98. NHL 164/175, .25121/.25774, +$8.22/$155.78. Control 70–90%: 4,678/5,974, raw/ask LL .51881/.50309, −$137.38/$4,815.38. These are repeated exposed observations with unauthenticated quote chronology and fills, not new OOS results. Zero new independent legs or 750x+ ticket hits. Full detail and limits: [report](REPORT.md).

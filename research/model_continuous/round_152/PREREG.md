@@ -1,0 +1,7 @@
+# Round 152 preregistration
+
+Before checking outcomes, rerun the unchanged November 29 holdout schedule, saved-cohort and seal checks. Query only as needed for unscored included candidates in returned final games; independently recheck any unscored market results. Count only qualifying newly finalized binary sides, never previously scored sides or earlier dates. Record missing responses and incomplete schedule coverage. The prior reliability report was already written and will not be repeated.
+
+The frozen clock paper test was already scored in round 125 on exposed historical PBP without synchronized asks, and round 151 found many reconciliation-excluded records. Investigate the reconstruction mechanism: compare source PBP event accounting with final player-box totals for this same historical replay universe, identify reproducible structural causes of discrepancies, and quantify signed PBP-minus-box differences by market and game. Independently verify any proposed cause on sampled source events and aggregate counts. This is a diagnostic of already-exposed, retrospectively selected, unpriced records, not a new model, new factor, forward test, or comparison against a Kalshi ask. Do not choose a new estimator from outcomes or claim a corrected replay is a frozen test. If the evidence does not isolate causes, say so. Do not open November 29 live-ticket settlements. Do not alter frozen protocols, model, ranking or production.
+
+Paper only; no bets, RFQs, orders, spending, Firecrawl, or live database writes.

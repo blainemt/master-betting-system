@@ -1,0 +1,98 @@
+"""Dec 2 CBB/game-line candidate legs: forecasts (shadow capture, frozen travel_v1) x Kalshi NCAAMB ML / alt spread / alt total (YES side). p_cal = reliability-bucket-observed from the regular-season (non-early) cohort (research/cbb/reliability.csv 'all' minus early_min_games_lt5)."""
+import json,sys,re,math,difflib
+sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/tmp')
+import kq, pandas as pd
+from datetime import datetime,timezone,timedelta
+from zoneinfo import ZoneInfo
+from scipy.stats import norm
+from research.live_snipe.preplacement_check import kalshi_taker_fee
+NOW=datetime.now(timezone.utc); PT=ZoneInfo('America/Los_Angeles'); FETCH=datetime.now(PT).isoformat(timespec='seconds')
+rows=[json.loads(l) for l in open('/workspace/master-betting/research/cbb_track_2026-11-30/shadow/forecasts.jsonl')]
+last=max(r['run_id'] for r in rows)
+F=[r for r in rows if r['run_id']==last and r['pacific_date']=='2026-12-03' and datetime.fromisoformat(r['start_utc'])>NOW+timedelta(minutes=4)]
+from research.cbb.regular_cohort import regular_table, bucket_obs as bucket_obs_reg, bucket_obs_all
+# p_cal uses the regular-season (non-early) cohort: n-weighted 'all' minus early_min_games_lt5
+# (Blindspots 2026-12-03: the 'all' cohort overstates regular-season spread/ML by 5-10 pts).
+rel=regular_table(pd.read_csv('/workspace/master-betting/research/cbb/reliability.csv'))
+def bucket_obs(kind,p):
+    return bucket_obs_reg(kind,p,rel)
+
+if '--recalibrate' in sys.argv:
+    from research.cbb.regular_cohort import recalibrate_leg
+    i=sys.argv.index('--recalibrate')
+    src=sys.argv[i+1] if i+1 < len(sys.argv) and not sys.argv[i+1].startswith('-') else 'cbbpool.json'
+    C=[recalibrate_leg(c) for c in json.load(open(src))]
+    json.dump(C, open(src,'w'))
+    print('recalibrated', src, 'legs', len(C), 'p_cal None', sum(1 for c in C if c['p_cal'] is None))
+    sys.exit(0)
+def nt(s):
+    s=s.lower().replace('st.','state').replace('(fl)','').replace('&',' ').replace("'",'')
+    s=re.sub(r'[^a-z ]',' ',s); return ' '.join(s.split())
+def match(sub,g):
+    a=difflib.SequenceMatcher(None,nt(sub),nt(g['away'])).ratio(); h=difflib.SequenceMatcher(None,nt(sub),nt(g['home'])).ratio()
+    return ('away',a) if a>h else ('home',h)
+def fetch(ser):
+    cur='';ms=[]
+    while True:
+        s,j=kq.req('GET',f'/trade-api/v2/markets?series_ticker={ser}&status=open&limit=1000'+(f'&cursor={cur}' if cur else '')); b=j.get('markets',[]); ms+=b; cur=j.get('cursor')
+        if not cur or not b: break
+    return [m for m in ms if '26DEC03' in m['event_ticker']]
+G=fetch('KXNCAAMBGAME'); S=fetch('KXNCAAMBSPREAD'); T=fetch('KXNCAAMBTOTAL')
+# event -> forecast game
+ev={}
+for m in G: ev.setdefault(m['event_ticker'].split('-',1)[1],[]).append(m)
+EG={}
+for e,ms in ev.items():
+    best=None
+    for g in F:
+        sc=0;sides=[]
+        for m in ms:
+            side,r=match(m['yes_sub_title'],g); sc+=r; sides.append(side)
+        if len(ms)==2 and set(sides)=={'away','home'} and (best is None or sc>best[0]): best=(sc,g,{m['ticker']:sd for m,sd in zip(ms,sides)})
+    if best and best[0]>1.5: EG[e]=best
+print('events matched',len(EG),'of',len(ev),'forecast games',len(F))
+C=[]
+def add(m,kind,p,g,extra):
+    ya=float(m['yes_ask_dollars']); yb=float(m['yes_bid_dollars'] or 0)
+    na=float(m.get('no_ask_dollars') or 0); nb=float(m.get('no_bid_dollars') or 0)
+    obs,n=bucket_obs(kind,p)
+    if obs is None: return
+    base=dict(ev=m['event_ticker'],game=str(g['game_id']),teams=f"{g['away']}@{g['home']}",tip=g['start_utc'],kind=kind,n_bucket=n,title=m['title'],yes_sub=m.get('yes_sub_title'),yes_ask=ya,yes_bid=yb,no_ask=na,no_bid=nb,ask_size=float(m.get('yes_ask_size_fp') or 0),no_ask_size=float(m.get('yes_bid_size_fp') or 0),ts_quote=FETCH)
+    if 0.03<ya<0.97:
+        C.append(dict(base,t=m['ticker'],bet_side='yes',model_p=p,p_cal=obs,p_cal_regular=obs,p_cal_all=bucket_obs_all(kind,p)[0],cal_cohort='regular',ask=ya,bid=yb,fee=kalshi_taker_fee(ya,1),**extra))
+    if extra.get('mkt')!='ML' and 0.03<na<0.97:
+        obs_no,n_no=bucket_obs(kind,1-p); C.append(dict(base,t=m['ticker'],bet_side='no',model_p=1-p,p_cal=obs_no,p_cal_regular=obs_no,p_cal_all=bucket_obs_all(kind,1-p)[0],cal_cohort='regular',n_bucket=n_no,ask=na,bid=nb,fee=kalshi_taker_fee(na,1),**extra))
+for e,(sc,g,side_of) in EG.items():
+    for m in ev[e]:
+        side=side_of[m['ticker']]; ph=g['p_home_win']; p=ph if side=='home' else 1-ph
+        add(m,'moneyline',p,g,dict(side=side,mkt='ML'))
+for m in S:
+    e=m['event_ticker'].split('-',1)[1]
+    if e not in EG: continue
+    sc,g,side_of=EG[e]
+    code=m['ticker'].rsplit('-',1)[-1]; team=re.sub(r'\d+$','',code)
+    # which side: match yes_sub_title team name
+    nm=m['yes_sub_title'].split(' wins by')[0]; side,r=match(nm,g)
+    if r<0.6: continue
+    X=float(re.search(r'over ([\d.]+)',m['yes_sub_title']).group(1))
+    mu=g['mean_margin'] if side=='home' else -g['mean_margin']
+    p=1-norm.cdf((X-mu)/g['sd_margin'])
+    add(m,'synthetic_alt_spread',p,g,dict(side=side,mkt='SPREAD',X=X))
+for m in T:
+    e=m['event_ticker'].split('-',1)[1]
+    if e not in EG: continue
+    sc,g,side_of=EG[e]
+    X=float(re.search(r'Over ([\d.]+)',m['yes_sub_title']).group(1))
+    p=1-norm.cdf((X-g['mean_total'])/g['sd_total'])
+    add(m,'synthetic_alt_total',p,g,dict(side='over',mkt='TOTAL',X=X))
+try:
+    import leg_diag_log
+    for _c in C:
+        _c['lead_h']=leg_diag_log.lead_hours(_c.get('ts_quote'), _c.get('tip'))
+except Exception:
+    pass
+json.dump(C,open('cbbpool.json','w'))
+import collections
+print(len(C),collections.Counter(c['kind'] for c in C))
+for c in sorted(C,key=lambda c:-(c['p_cal']-c['ask']-c['fee']))[:25]: print(c['teams'],c['tip'][11:16],c['mkt'],c.get('X'),c['bet_side'],'ask',c['ask'],'model',round(c['model_p'],3),'pcal',round(c['p_cal'],3),'gap',round(c['p_cal']-c['ask']-c['fee'],3))
+print('gap>=0.01:',sum(1 for c in C if c['p_cal']>=c['ask']+c['fee']+0.01))

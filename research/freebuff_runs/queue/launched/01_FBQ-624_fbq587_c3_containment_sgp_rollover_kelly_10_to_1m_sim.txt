@@ -1,0 +1,33 @@
+# FBQ-624: Containment SGP Portfolio Sizing, 2-Stage Rollovers & Fractional Kelly ($10 -> $1M Sim)
+
+## Objective & Hypothesis
+**Parent diagnosis (FBQ-587 = EDGE):** `same_pts_tpm_oo` achieved +17.87% F3 ROI (n=938, 16 ET dates, mean cost 0.2325, hit rate 0.2740) under real Kalshi asks + 1.0854 RFQ cut + exact ceil fees. However, multiple players on the same slate/game share slate-level variance, and naive full-Kelly or mega-parlays risk ruin from a $10 starting bankroll.
+**Hypothesis:** Under date-clustered block bootstrap over F1/F2/F3 empirical joint outcomes and real Kalshi RFQ multipliers (`data/real_kalshi_combos.jsonl`), a fractional-Kelly (0.15x-0.35x) portfolio of uncorrelated-game 2-leg containment SGPs (or 2-stage rollovers of 2-leg containment SGPs) dominates single-leg betting and 4-8 leg mega-parlays on median log-wealth growth rate and P($10 -> $1k / $10k / $1M) at fixed P(ruin) <= 5%.
+
+## Data & Fixed Split
+- `research/freebuff_runs/fbq587_intellipickz_joint_pbp_10k_sim_correlated_sgp_nfl_nba.json`, `data/real_kalshi_combos.jsonl`, `research/freebuff_runs/slq037_pools.parquet`, `research/model_continuous/quote_time_log`, `research/forward_tracker/results.jsonl`.
+- **Fixed Chronological Walk-Forward Split:** Calibrate sizing/selection rules strictly on F1 (2024-25) & F2 (2025-26) real-vig pools; evaluate OOS on F3 Dec-2026 real Kalshi asks (>=15 ET dates) with ET-date block bootstrap (B=5,000 paths). Exclude Nov 28-29.
+
+## Method & Creative Variables (t2735u)
+1. Compare 6 ticket architectures from $10 starting bankroll with Kalshi $1 min ticket and exact ceil fees: (A) singles only, (B) 2-leg containment SGPs (1 per game, max 3/slate), (C) 2-stage rollover of 2-leg containment SGPs, (D) 4-leg (2 games x 2-leg containment), (E) fractional Kelly (0.10x, 0.25x, 0.50x) with intra-slate covariance haircut, (F) tiered bankroll ramp ($1 flat until $50 -> 0.25x Kelly).
+2. Stress-test sensitivity to RFQ cut (1.0854 vs empirical containment cut from `real_kalshi_combos.jsonl` vs 1.15 worst-case) and fill/liquidity caps ($25, $100, $500 max per leg).
+3. Invent >=3 portfolio-level risk controls (e.g., same-game exposure cap, drawdown throttle, edge-margin threshold).
+
+## Evaluation & Verdict Rules
+- Report median terminal wealth, geometric growth rate per slate, P(ruin), P(10x / 100x / 1000x), and OOS F3 realized bankroll curve vs `B1_market_close` & Kalshi-mid baseline sizing.
+- `EDGE`: OOS F3 log-wealth growth > 0 (date-clustered 95% CI > 0, BH q <= 0.05) and strictly dominates singles baseline under empirical RFQ cut. `DEPLOYABLE FIX`: strictly lowers P(ruin) or improves Sharpe/log-wealth over naive Kelly on F1/F2/F3 (BH q <= 0.05). Otherwise `NO EDGE`.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq624_containment_sgp_logwealth_sim.py`
+- Metrics JSON: `research/freebuff_runs/fbq624_containment_sgp_logwealth_sim.json`
+- Report MD: `research/freebuff_runs/fbq624_containment_sgp_logwealth_sim.md`
+- Per-row OOS predictions: `research/freebuff_runs/fbq624_containment_sgp_logwealth_sim_preds.parquet` (`p_model, p_market, outcome, date`)
+- Append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB/parquet joins, Monte Carlo sims, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Autonomously invent and WF-test at least 3 additional creative candidate variables from local PBP/DuckDB tables every sweep.
+- **Mandatory Dual Baseline (Blindspots Pass 178):** Any `EDGE` or `DEPLOYABLE FIX` claim MUST strictly beat BOTH `B1_market_close` (real-vig historical close) AND Kalshi mid OOS with game- and ET-date-clustered 95% bootstrap CIs and BH q <= 0.05 (also report Holm).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (use real-vig `consensus_main` / `book_contract` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly convert UTC timestamps to ET `slate_date` (`America/New_York`) before box/PBP joins; exclude Nov 28-29; require full 15+ ET-date `research/model_continuous/quote_time_log` + `research/forward_tracker/results.jsonl` Dec-2026 F3 coverage.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `research/freebuff_runs/maker_fill_simulator.py` / `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`); if shadow dates < 15, label diagnostic-only.
+- **Read-only & Safety:** Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm`, live daemons, `:8787`, `forever2.sh`, or live models. Never edit `data/real_kalshi_combos.jsonl`. Never place bets or call Kalshi order/RFQ endpoints. Never print secrets. Local `git commit --only` only, NEVER `git push`.

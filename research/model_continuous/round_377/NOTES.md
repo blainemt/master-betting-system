@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final priced December 2 frozen game with a terminal matching exchange settlement. Under CURRENT 16, first establish a new final; do not poll the exchange merely because time has passed.

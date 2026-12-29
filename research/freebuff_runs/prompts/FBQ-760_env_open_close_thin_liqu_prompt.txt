@@ -1,0 +1,45 @@
+# FBQ-760: Opening, closing and live prices in thin versus liquid markets
+
+## Objective / Hypothesis
+- **FBQ-719 diagnosis (inferred):** Cross-book dispersion could not be measured directly for most December F3 legs, and the filtered signal did not pass.
+  - H1: Historical opening-to-closing moves driven by many books agreeing are more informative than moves with high cross-book dispersion; test this on historical odds and separately test a Kalshi-only analogue.
+  - H2: Within Kalshi, disagreement across adjacent alternate lines at the first quote predicts later convergence toward the main line.
+- **DISC-007 diagnosis (inferred):** Volume weighting reversed the calibration-gap sign in only a few thin cells, with confidence intervals spanning zero.
+  - H1: Thin markets where quoted depth repeatedly disappears before tip have larger calibration errors than thin markets defined only by low volume.
+  - H2: Liquid live markets overreact less than thin live markets to a single scoring run; compare live and pregame calibration separately.
+- Expected result: the conditional hypotheses above improve OOS Brier/log-loss over the parent model and the market, and improve fee-adjusted ROI. Test each separately and compare against the strongest counterargument.
+
+## Data & Fixed Split
+- Parent reports: `research/freebuff_runs/fbq719_fbq686_c1_cross_book_dispersion_overround_sharp_steam_kalshi_filter.md`, `research/freebuff_runs/disc007_volume_weighted_vs_count_weighted_leg_ca.md`.
+- Read-only inputs: `research/freebuff_runs/fs_nba_base.parquet` (NBA: `gid`, `pid`, `date_et`, `season`, `stat`, `line`, `nv_over`, `po`, `pu`, `rest_days`, `b2b`, `travel_miles`, `tz_shift`, `altitude_visitor`, `min_mean`, `pace_game`); `research/freebuff_runs/fs_parlay_legs.parquet` (`price_source`, `ask`, `fair`, `hit`, `side`, `gid`); `research/freebuff_runs/fbq491_work/box_all.pkl` (NBA box scores including `fgm`, `fga`, `tpm`, `tpa`, `ftm`, `fta`, `oreb`, `dreb`, `pf`).
+- PBP: `data/nba_factors/summary_slim/*.json` and `data/raw/nba_v2/summary/*.json` (parser `parse_pbp_intervals` in `research/freebuff_runs/fbq658_fbq631_c1_same_team_star1_star2_usage_cannibalization_opposite_pairs.py`); `research/ideas/data_dig/clean/nba_espn_pbp_2026-10-21_2026-11-30.parquet` (`game_id`, `date_utc`, `period`, `clock_secs`, `type_text`, `text`, `wallclock`).
+- Market data: `data/odds_hist.db` tables `events` and `prop_lines`; `research/model_continuous/quote_time_log/log/*.parquet` joined by `ticker` to `research/forward_tracker/results.jsonl`.
+- Archived combos (read-only): `data/real_kalshi_combos.jsonl`.
+- Live state: `research/live_game/capture/*.jsonl` (`fetched_at`, `event_id`, `sec_remaining`, `margin_home`, `team_fouls_by_period`). The quote_time_log is pregame; reuse only verified live-price inputs from the FBQ-739 parent script, and make no live ROI claim without real executable live prices.
+- **Fixed split:** strict chronological season-by-season walk-forward OOS. F1: train 2023-24 -> test 2024-25; F2: train 2023-24 + 2024-25 -> test 2025-26; other sports use equivalent prior-season -> next-season folds. F3: frozen prior-season fit evaluated on Dec-2026 / 2026-27. Zero game overlap; no fitting on Nov 28-29. Full multi-season folds are primary; F3 is a secondary execution check. All features must use only information available before the decision; lag same-game box scores and PBP.
+
+## Concrete Research Plan
+1. Run all joins, feature aggregation, walk-forward sweeps, bootstrap and Monte Carlo locally. Select thresholds on training folds only.
+- **Feature discovery (t2735u):** Every sweep, autonomously invent and walk-forward-test at least 3 new candidate variables from local PBP and DuckDB tables, spanning relevant families: coach/rotation microstructure, scheme/shot-diet geometry, opportunity quality/hidden box-score luck, schedule/fatigue/physicality micro-contexts, and motivation/market microstructure. Use strict WF OOS and BH/Holm correction across every candidate.
+2. Benchmark against the parent model, real-vig B1_market_close (F1/F2), and Kalshi mid/ask (F3). Report dollar stakes and profit/loss. For combos, use actual archived RFQ prices where available; do not use independent products or nth-root markup smearing as a same-player SGP baseline. If required data are missing, report INCONCLUSIVE.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq760_env_open_close_thin_liquid_regimes.md`
+- Metrics: `research/freebuff_runs/fbq760_env_open_close_thin_liquid_regimes.json`
+- OOS predictions (`p_model`, `p_market`, `outcome`, `date`, `gid`): `research/freebuff_runs/fbq760_env_open_close_thin_liquid_regimes_preds.csv`
+- Script: `research/freebuff_runs/fbq760_env_open_close_thin_liquid_regimes.py`
+- Append a verified 5-line summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- Verdict: **EDGE**, **DEPLOYABLE FIX**, **NO EDGE**, or **INCONCLUSIVE**.
+- EDGE only if OOS Brier or log-loss improves over the parent and market baselines in both F1 and F2, and fee-adjusted ROI > 0 with both game- and date-clustered 95% CI lower bounds > 0, BH/Holm q <= 0.05, and at least 50 bets. DEPLOYABLE FIX requires a significant predictive or risk improvement without a profitable ROI claim. Otherwise NO EDGE, or INCONCLUSIVE if coverage is insufficient.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u):** Run heavy crunching, parquet/SQLite aggregation, walk-forward sweeps and Monte Carlo in local Python + NumPy + DuckDB scripts; print only compact JSON/Markdown summaries. Limit compute so the core model loop is not starved for more than 30 minutes.
+- **CoS-064 Guardrail 1:** BAN `translated_main_fair` (fair == ask) zero-vig synthetic rows from all ROI/EDGE claims. Require real-vig `consensus_main` or real Kalshi asks, exact ceil fees `ceil(7 * p * (1 - p)) / 100`, spread <= 0.05, and DNP excluded.
+- **CoS-064 Guardrail 2:** Fix ET `slate_date` vs UTC box-score date joins by converting UTC timestamps to America/New_York. Require the full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3 evaluation.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim must run the `research/strategy_lab/shadow_quotes.db` fill-conditional maker sim (E[y | ask_crosses_bid_pretip]). If that database is empty or unavailable, do not make a maker-ROI claim; cached simulations are diagnostic only.
+- Read-only SQLite only on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` via `?mode=ro`. Never touch `master.db`, `pm.db`, `snapshots.db`, WAL/SHM files, recorder, :8787, `forever2.sh`, live daemons or live models.
+- Never edit `data/real_kalshi_combos.jsonl`. Never place bets or call Kalshi order/RFQ endpoints. Cash-out and hedge tests are paper simulations only; never cash out big-upside tickets early in any recommended policy.
+- Strict chronological season-by-season walk-forward OOS (no Nov 28-29 fitting); report game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI, and BH/Holm corrections. NCAAB is research-only under the live placement exclusion.
+- Never print secrets. Append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`. Local git commits only, using `git commit --only` on your own files; never git push.

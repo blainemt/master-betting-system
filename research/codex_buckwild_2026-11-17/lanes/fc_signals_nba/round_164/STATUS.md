@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a verified final with unambiguous settlement from the December 2 college basketball freeze; earliest scheduled tip is 8:00 AM PT December 2, 2026. R1208–R1211 scored the exposed cap and coaching, fatigue, and streak proxies; the Firecrawl forward holdout remains sealed.

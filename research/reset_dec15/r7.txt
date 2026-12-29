@@ -1,0 +1,20 @@
+21:04 4198 research/prep/2026-12-16/run_predict_redirect.py
+=== guardian
+drwxr-xr-x 2 box box    4096 21:03:51 .
+drwxr-xr-x 3 box box    4096 21:03:51 ..
+-rw-r--r-- 1 box box 1108061 21:03:52 espn_nba_injuries_210351.json
+=== fwpool model usage
+72:        MOD[(x['t'],sd)]=dict(pre=pre,player=x.get('player'),tip=x.get('tip'),p_cal=(pre if f=='cbbpool.json' else None),p_raw=(x.get('model_p') if f=='cbbpool.json' else None))   # Bugs BUG-026: keep raw CBB model p (pre is the calibrated/anchored p_cal)   # Dec 9: carry CBB reliability p_cal for provenance (logging only)
+99:        _fp=next((f for f in (f'/workspace/master-betting/data/predictions/{_lg}_{SLATE}_rerun.json', f'/workspace/master-betting/data/predictions/{_lg}_{SLATE}.json') if os.path.exists(f)),None)
+100:        if _fp is None: print('rerun/predictions missing for',_lg,SLATE); continue
+114:    pmf=v['markets'][mk]['pmf']; k=int(mm.group(2)); py=sum(pmf[k:])
+154:                    src='model_derived(1-p_yes)' if mv.get('derived') else ('model_rerun_'+RRFILE.get(lg,'?') if mv.get('rerun') else 'model')
+159:                    src='market_fallback'
+160:                out.append(dict(t=t,ev=x['event_ticker'],ser=ser,side=sd,ask=a,bid=b,game=g,lg=lg,lad=list(lad),src=src,pre=pre,p_cal=((mv or {}).get('p_cal') if src.startswith('model') else None),p_raw=((mv or {}).get('p_raw') if src.startswith('model') else None),sub=sub,team=tm,prop=prop,total=istotal,
+162:# Routine rule (Dec 9): every leg needs a model probability. Default: drop src=market_fallback, and src=live_ingame with no live_p.
+163:# Opt-out: ALLOW_MKT_FALLBACK=1 (default off). Source field = leg 'src' (fwpool has no separate model_source).
+182:    _src=str(l.get('model_source') or l.get('src') or '')
+183:    if not ALLOW_MF and (_src=='market_fallback' or (_src=='live_ingame' and l.get('live_p') is None)):
+184:        mf_drop[(l.get('lg'),_src)]+=1; continue
+187:print('model-probability rule: ALLOW_MKT_FALLBACK=%s dropped %d by sport/src %s'%('1' if ALLOW_MF else '0',sum(mf_drop.values()),{'%s/%s'%k:v for k,v in mf_drop.items()}))
+199:c=collections.Counter((l['game'],l['src']) for l in final)

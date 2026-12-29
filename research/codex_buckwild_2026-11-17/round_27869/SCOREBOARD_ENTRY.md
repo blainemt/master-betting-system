@@ -1,0 +1,1 @@
+R27869 | soccer home −1.5 goals, exposed historical walk-forward n=592 | empirical residual log loss 0.534579, Brier 0.177672, mean p 20.51%, hit 25.68% | normal comparator log loss 0.531321, Brier 0.176164 | Holm p 0.2310 / 0.2072 | matched Kalshi ask and paper ROI unavailable | no priced 750x+ ticket, fill or hit | no promotion.

@@ -1,0 +1,28 @@
+# FBQ-031: Proxy-price to real Kalshi ask transfer gap (why historical alt-leg edges vanish on executable prices)
+
+## Objective
+Hypothesis: edges measured against translated main-line fair proxies (FBQ-002 NBA YES kept-10% +0.28% post-fee; MU-001 stat calibrator +2.09% post-fee OOS) do not transfer to real Kalshi asks because the proxy differs systematically from the executable ask by sport x stat x side x price band. Quantify the transfer gap `ask - proxy` and `hit - ask` vs `hit - proxy` on matched legs, and build a frozen proxy-to-ask correction that predicts the real ask from the proxy plus pregame features. Expected: REB/AST NBA YES premium vs proxy reverses vs ask (MU-001 forward: AST -2.59 pp, REB -1.57 pp vs ask).
+
+## Data & Fixed Split
+- Historical proxy legs: `research/freebuff_runs/fs_parlay_legs.parquet` (price_source translated_main_fair / consensus_main / book_*), `fbq002_oos_*.parquet`, `fs_nba_base.parquet` (read-only).
+- Real asks: `research/freebuff_runs/fs_parlay_forward_legs.parquet` (Dec 2026 Kalshi asks, NBA/NHL/NCAAB), `ncaab_legs.parquet` (Nov+Dec 2026 Kalshi legs) (read-only).
+- Match historical proxy rows to real-ask rows on sport/stat/side/line-distance/price band distributions (document match keys; forward lines are integer "N+" = historical N-0.5).
+- Fixed split: fit any correction on real asks dated 2026-12-01..2026-12-08 plus Nov 2026 NCAAB; test on 2026-12-10..2026-12-16. Historical seasons 2023-24..2025-26 are proxy-only reference. Exclude Nov 28-29 2026.
+
+## Output Artifacts
+- `research/freebuff_runs/fbq031_proxy_to_real_ask_transfer.md` and `.json`.
+- Raw prediction CSV `research/freebuff_runs/fbq031_forward_preds.csv` with canonical columns `outcome,date,gid,p_market,p_model` (p_market = real ask of the side bought; p_model = corrected probability), plus the selected-leg subset CSV.
+- Run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds research/freebuff_runs/fbq031_forward_preds.csv --study-id FBQ-031 --variant-id <variant>` for EVERY variant (including discards) and `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice.
+
+## Pass/Fail Gate
+PASS (EDGE) only if on the held-out real-ask test dates the corrected selection has exact post-fee ROI > 0 with game-clustered 95% CI lower bound > 0, n >= 50, BH q <= 0.05 over all variants logged, and blind_recompute.py exits PROMOTE_OK. A correction that only improves Brier vs the ask without post-fee profit is DEPLOYABLE FIX. Otherwise NO EDGE. Proxy-price ROI alone can never pass.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026)
+- **PRIMARY WINDOW (required):** Run strict multi-season walk-forward folds across ALL available full seasons (`2023-24` -> test `2024-25`; `2023-24..2024-25` -> test `2025-26`; plus `2026-27` YTD where available) using full-season parquets (`fs_parlay_legs.parquet`, `fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `fbq006_nfl_props_dataset.parquet`, `ncaab_legs.parquet`, plus any historical Kalshi settled datasets on disk), applying both exact cent-rounded Kalshi taker fees AND empirical spread/ask-transfer stress bands. Log full-season per-season AND pooled OOS results via `frozen_evaluator.py`.
+- **SECONDARY WINDOW (forward sanity check):** Evaluate the full Dec 1–16 2026 real-ask holdout (`fs_parlay_forward_legs.parquet`) as a zero-refit forward execution check (do NOT split Dec 1–16 into a tiny 7-day train/test gate). Report both full-season OOS and Dec forward sanity check side-by-side.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `file:/workspace/master-betting/data/odds_hist.db?mode=ro`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, kalshi_refresh_loop.sh, stall_watchdog, live daemons, production models, or fb_* sessions.
+- NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints. NEVER print or write secrets.
+- Do not edit frozen_evaluator.py, blind_recompute.py, queue.json directly (use queue_lock.py), or experiment_log.jsonl by hand.
+- Write only under research/freebuff_runs/. Local git commits only (never push).

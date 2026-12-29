@@ -1,0 +1,38 @@
+# FBQ-890: Child of FBQ-845: multi-task quantile network jointly predicting PTS/REB/AST distributions with monotone ladder coherence vs Kalshi ladder rung asks
+
+## Objective / Hypothesis
+- **Parent diagnosis:** Single-rung models produce incoherent rung probabilities; a coherent joint distribution may expose rung-to-rung mispricing the ask ladder carries.
+- **Hypothesis:** A coherent distributional net beats per-rung GBDT on ladder log-loss and finds rungs where ask deviates from the ladder-implied curve.
+- **Counterargument first:** Kalshi ladders may already be coherent; network may underfit small data.
+
+## Data & Fixed Split
+- Verified local data (read-only; verify row counts and columns before use): research/runpod_gpu/batch19_build/data/kalshi_pregame_snapshots.parquet, book_game_snapshots_dec.parquet, sharp_event_odds.parquet, kalshi_combo_legs.parquet, nba_games/nhl_games/nfl_games.parquet, nba_box_player_games/nhl_box_player_games.parquet, nba_injury_snapshots.parquet (same folder); research/model_continuous/quote_time_log; research/forward_tracker/results.jsonl; data/odds_hist.db (read-only, real-vig consensus_main only); data/real_kalshi_combos.jsonl (read-only).
+- Parent reports: research/freebuff_runs/ (see parent ids above) - read their .md/.json first and reuse verified builders.
+- **Fixed split:** historical seasons walk-forward (train seasons < test season, expanding, 2023-24..2025-26 minimum where data exists); Dec-2026 Kalshi: train 2026-12-03..2026-12-10, test 2026-12-11..latest settled ET date (need >= 15 ET dates), zero game overlap; no Nov 28-29 fitting.
+
+## Concrete Research Plan
+1. Train on nba_box_player_games 2023-24..2025-26 with season expanding WF; output full CDF per stat.
+2. Score Dec-2026 ladder rungs at real asks; compare to Kalshi mid curve and GBDT baseline.
+3. Report Brier/log-loss and fee-adjusted ROI of top-deviation rungs with placebo and BH.
+- **Feature discovery:** every sweep, invent and WF-test >= 2 new candidate variables from local box/PBP/DuckDB tables (coach/rotation microstructure, scheme/shot-diet geometry, opportunity quality/hidden luck, schedule/fatigue/physicality, motivation/market microstructure); strict WF OOS + BH/Holm.
+
+## Pass/Fail Gate
+- Verdict: **EDGE**, **DEPLOYABLE FIX**, **NO EDGE**, or **INCONCLUSIVE**; strongest counterargument first, explicit confidence level. If NO EDGE, say exactly why it missed and name 2 next branches.
+- EDGE only if OOS fee-adjusted ROI at real asks > 0 with game- and ET-date-clustered 95% CI lower bound > 0, BH q <= 0.05 and Holm, n >= 50 bets over >= 15 ET dates, and the model beats both B1_market_close and Kalshi mid on Brier/log-loss. Calibration/process wins with no ROI proof cap at DEPLOYABLE FIX. Compare every cell to a price-matched placebo.
+
+## Output Artifacts
+- Report: research/freebuff_runs/fbq890_ml_multitask_coherent_ladder_quantile_net.md
+- Metrics: research/freebuff_runs/fbq890_ml_multitask_coherent_ladder_quantile_net.json
+- Script: research/freebuff_runs/fbq890_ml_multitask_coherent_ladder_quantile_net.py
+- OOS predictions (p_model, p_market, ask, outcome, et_date, game_id, fold): research/freebuff_runs/fbq890_ml_multitask_coherent_ladder_quantile_net_preds.csv, kept only if EDGE or DEPLOYABLE FIX.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- **Local compute (t2729u):** do all joins, parquet/SQLite aggregation, walk-forward sweeps, bootstrap and Monte Carlo in local Python + NumPy/SciPy + DuckDB scripts; print only compact JSON/Markdown summary tables.
+- **CoS-064 Guardrail 1:** BAN translated_main_fair (fair == ask) zero-vig synthetic rows from every ROI/EDGE claim. Use real-vig consensus_main or real Kalshi asks, exact taker fee ceil(7*p*(1-p)*100)/100, spread <= 0.05, DNP excluded.
+- **CoS-064 Guardrail 2:** convert every timestamp to America/New_York ET slate_date before joining UTC box-score dates; F3 requires the full 15+ date research/model_continuous/quote_time_log joined to research/forward_tracker/results.jsonl (Dec 2026), else label F3 INCONCLUSIVE.
+- **CoS-064 Guardrail 3:** any maker-ROI claim must run a fill-conditional maker sim on research/strategy_lab/shadow_quotes.db (E[y | ask_crosses_bid_pretip]); if that file is empty, make no maker-ROI claim.
+- Never use a naive independent product as the SGP baseline; never nth-root smear a multi-leg RFQ price.
+- Read-only SQLite ONLY on data/odds_hist.db and research/strategy_lab/shadow_quotes.db via ?mode=ro. Never open master.db, pm.db, snapshots.db, any -wal/-shm, recorders, :8787, forever2.sh, live daemons or live models. Never edit data/real_kalshi_combos.jsonl. No recursive grep/find over data/ or *.db.
+- Never place bets, never send RFQs, never call Kalshi order/quote/RFQ endpoints. Never print or write secrets or API keys.
+- Strict chronological / season-by-season walk-forward OOS; never fit on Nov 28-29 2026; game- and ET-date-clustered 95% bootstrap CIs; fee-adjusted ROI in dollars; BH and Holm across every cell tested.
+- Local git commits only (git commit --only on your own files); never git push. Append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.

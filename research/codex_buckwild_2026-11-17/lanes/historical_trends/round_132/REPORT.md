@@ -1,0 +1,30 @@
+# Head-coach review — round 131
+
+Round 131 verified repeat forecasts and a native book, but it added no new independent game and established no pricing edge. Repeating the same six games is a custody drill, not model improvement. This round tested a different, fixed NBA travel-fatigue idea on real historical games. It still did not produce a settled native-Kalshi economic test; the next drill must close that gap without reusing a sealed cohort.
+
+**Verdict: NOT_GO for the tested Denver adjustment; NEEDS_FORWARD_DATA for priced wind and other Kalshi economics. Confidence: moderate that this particular adjustment failed the exposed development comparison; low on the general altitude hypothesis and unknown on a profitable Kalshi edge.** The [coaching and preregistration](PREREG.md) were committed as `8dd662b53` before the calculation. Nothing was promoted; no orders, RFQs or tickets were placed.
+
+## NBA: the adjustment made predictions worse
+
+The fixed hypothesis was that visiting teams on the second day of a back-to-back might underperform or overperform at Denver after accounting for the home/away closing moneylines. The discovery mean residual was learned from the 2021–22 and 2022–23 seasons, then applied unchanged to 2023–24 and 2024–25 games. The later seasons are **already exposed temporal validation**, not an independent holdout. The 2025–26 and current seasons and the named sealed pools were not accessed. Season labels use their starting year.
+
+After filtering, the archive yielded **9 discovery games** and **12 validation games on 12 dates**. Denver won 5/9 in discovery, producing an adjustment of **−14.51 percentage points** to the no-vig closing-book home probability. In validation Denver won **10/12 (83.33%)** versus a mean book probability of **75.46%** and adjusted prediction of **60.95%**. That is only 12 games, not proof of a Denver premium.
+
+| Validation metric | Closing-book baseline | Fixed adjusted model | Baseline minus adjustment [95% date-cluster CI] | Local BY q |
+|---|---:|---:|---:|---:|
+| Brier loss | 0.10343 | 0.14731 | −0.04388 [−0.08793, +0.01262] | 0.319 |
+| Log loss | 0.35812 | 0.47819 | −0.12008 [−0.21118, +0.00621] | 0.319 |
+
+The home-win residual Y−book was **+7.87 percentage points**, 95% date-cluster interval **−11.60 to +23.06 points**, approximate two-sided p=0.3746, BH q=0.3746, BY q=0.6868. Both model-score differences favor the book in point estimate, with intervals spanning both signs. The family contains **three** preregistered two-sided tests; BH q=0.174 for each score comparison, BY q=0.319. Bootstrap sign p-values are approximate; 10,000 seeded draws resampled dates with games kept intact. Intervals hold the nine-game fitted adjustment fixed and omit discovery uncertainty. The broader adaptive search has unknown multiplicity and cannot be corrected by these local q-values.
+
+The archive has 4,619 total games across the four seasons, 147 nonneutral Denver regular-season home games, 21 unique previous-day-match games, and 21 usable observations with two valid moneylines and scores. There were no multiple-prior-game exclusions. Counts by season were 4, 5, 5 and 7. Crucially, the underlying SBR 2022–23 archive is **partial**: omitted prior games can create false negatives in the back-to-back feature, and the resulting nine-game training fit may be biased. Sources also switch from SBR to ESPN between development and validation. Date-only schedules cannot establish travel time, time-zone movement, altitude acclimatization, injury status or the availability of a price before kickoff. Prices are recorded sportsbook closes, not Kalshi quotes. [Study](study.py), [small sample](sample.csv), [results](results.json), and [independent arithmetic verification](verification.json) preserve the calculation. The verification does not independently authenticate game history, prices or the bootstrap.
+
+## Economic and parlay readiness
+
+There are **zero new independently priced and settled paper legs**. NBA winner and NFL total model-versus-native-ask log loss, Brier, calibration, and fee-adjusted ROI at ask and at +1¢ remain **unknown**. Zero round-built 750x+ paper tickets, authenticated maker payouts, demonstrated positive-EV tickets, settled tickets or hits; whole-day counts, joint probability and fill haircut are unknown. Gross break-even is **0.133333% at 750x** and **0.100000% at 1000x**, before costs. See the [scoreboard entry](SCOREBOARD_ENTRY.md).
+
+## Next drill and uncompleted work
+
+Recover a complete pregame NBA schedule independent of score-and-odds coverage, validate team/date identities and prior-day matches, and compare altitude-plus-rest features against a properly calibrated baseline across multiple past seasons. Preregister a genuinely new forward cohort before its games and capture exact-side native sized asks, settlement terms, one-contract `ceil_to_cent(0.07 × P × (1−P))` fees and +1¢ stress. Do not treat sportsbook closes as Kalshi asks. For NFL09, collect previously unobserved outdoor games with forecasts and native books at least three hours pre-kick, then continue toward the stipulated ≥40 unique settled games and positive 90% lower bound after costs and stress.
+
+The requested **five new Firecrawl-sourced mechanically tested trends were not completed**. Its required credit-floor/daily accounting writes outside this round's authorized directory, so no unaccounted billed call was made. No fresh forecast or exact-side book was captured. Public historical splits, MLB stadium wind, independently authenticated forecast publication and verified Pinnacle closes remain missing; no [LIT→OURS] claim was confirmed. Five proposed blind spots and one original open hypothesis are in [coaching prompts](COACH_PROMPTS.md). Shared playbook and feature-universe files are outside this round's authorized write scope. The global scoreboard entry was appended without committing other lanes' staged changes; the full entry is also local. The 669 prior main-loop reports were read programmatically for archive coverage, not each manually reviewed; global novelty and multiplicity remain unverified.

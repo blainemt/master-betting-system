@@ -1,0 +1,29 @@
+# Head coach: a protected seal is not a market win
+
+R1054 correctly caught 20 exact first-half ticker overlaps with R223, but delivered no new price-outcome score. Too many preceding rounds have repeated WAITING, compared exposed data, or treated displayed quotes as fills. A whole, authenticated, seal-disjoint forward study against native asks is the next drill. R1055 identifies a separate seal collision; it still does not score a model or establish an edge.
+
+## Main test and formal report
+
+The [assessment preregistration](PREREG.md), committed as `1bc4ad4d4` before the search, lists seven two-sided hypotheses and chooses an existing forward college alt-line versus actual Kalshi ask test. It opens **zero new economic cohorts**. The R1054 college search found that R790/R793 share R223's sealed slate and other identified college cohorts remain embargoed or lack their original complete-cohort gates. A bounded check did not find a newly scoreable, seal-disjoint college study; it does not prove none exists. The requested college outcome test did **not** run.
+
+As the preregistered fallback, R279 is an existing November 25 NHL points-under forward shrinkage cohort: 165 sides across 14 games, frozen raw predictions and recorded asks; its original single-slate design fails the >=3-slate inferential gate and cannot promote a model. Its protocol also requires all selected games at least 12 hours past start and all exact tickers final. Its forecast and quote custody were not independently authenticated, and displayed asks did not establish fills.
+
+**R279 is formally reported: no new score; further outcome inspection WAITING on R191 and all applicable original gates.** The [outcome-free intersection](overlap.py), saved as [overlap.json](overlap.json), uses R279's committed gzip cohort and R191's Nov 25 capture summary. The latter's capture code records `settlement_read: false` and never calls settlement endpoints. It compares only pregame game ID, ticker and side:
+
+- R191 selected 22 NO sides across 11 games; R279 selected 165 sides across 14 games.
+- All 11 R191 game IDs occur in R279, with **13 exact game/ticker/NO-side matches**. An independent row-wise comparison also gives 13.
+- R279's gzip hash matches its prior published verification; R191's retained receipt hash matches its capture summary. These checks do not independently authenticate clock provenance, source completeness, market terms, settlement or fills.
+
+R191 prohibits reading its forward outcomes until its entire Nov 25–Dec 8 window is complete and every selected market is final, with settlement and void treatment authenticated. R279's original whole-cohort rule does not permit a conveniently selected disjoint subset. Therefore do not score or inspect its target outcomes until **every** applicable seal and original gate clears. R336 has an earlier commit whose subject says it graded R279 and has result-bearing artifacts; their file names and existence were checked, but their contents were **not** read this round. Those files and any derivatives may disclose R191-selected outcomes and must be quarantined while the R191 seal applies. The existence of a prior grading commit is not evidence that this round newly scored anything, nor does this metadata-only check determine the extent of any earlier disclosure.
+
+R790 and R793 also remain WAITING, with R223 sealed until at least noon PT Dec 11 and its complete-window/finality gates. R191/R202/R209/R213/R217, R101/R119, H_SPREAD and R18F remain protected; no R119 schedule audit is asserted. Zero new economic cohorts and zero newly scored cohorts satisfy the numerical close-as-many-as-open condition. A formal WAITING report is not a score, closure or retirement.
+
+## Scoreboard and remaining work
+
+The [sport and market scoreboard](SCOREBOARD_ENTRY.md) carries the previously published **selected, exposed, incomplete** 476-side NBA/NHL reference, not fresh independent OOS or verified execution: model/ask log loss **0.39956 / 0.37802**, hit/model/ask **85.92% / 84.59% / 85.80%**, and hypothetical recorded-ask plus unrounded fee-proxy ROI **−0.80%**. No new calibration or promotion. Round-built ≥750x paper constructions / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Day-wide totals, calibrated joint, actual payout-implied chance and fill haircut are unknown. Before costs 750x and 1000x need **0.133333%** and **0.100000%** joint chance. No executable 99%-versus-50% gap was established.
+
+The comprehensive settled-leg regrade, fresh independent OOS calibration, daily-grading repair, complete maturity census, and substantive individual critique of every prior round remain incomplete. Some result-bearing prior reports can expose sealed outcomes; we did not indiscriminately read them. No claim is made that every report was individually reviewed. Next: find a mature cohort with independently verified disjointness and original gates satisfied, or wait for the applicable seals; do not manufacture a result from historical replay.
+
+Available disk was **19,488,522,240 bytes** at one check, below 25 GB. This round created no bulky derived file eligible for space-saving compression without deleting an original; no space was freed. Active logs, raw files and others' files were left alone. No bets, orders, RFQs, venue tickets, account API calls, pushes, deletions, protected-service changes, or protected-outcome reads. The shared scoreboard contains pre-existing changes; this round appends its own entry but commits only its own files. Confidence is high in the bounded identity intersection and unknown in any economic edge.
+
+VERDICT_SUMMARY: R279 overlaps sealed R191 by 13 exact game/ticker/NO sides across 11 shared game IDs; 0 new economic cohorts, 0 newly scored cohorts, 0 model promotions and 0 authenticated ≥750x payouts; confidence high in the bounded intersection, unknown for economic edge.

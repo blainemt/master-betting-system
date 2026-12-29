@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen college game final and verified native settlement (Army–UMBC was at halftime at 8:58 AM PT); exposed player-line shrink and human-factor proxy scores already reported in round 164.

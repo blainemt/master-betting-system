@@ -1,0 +1,38 @@
+TASK: FBQ-389 — Bimodal Competing-Risks Survival/Hazard Minutes Mixture & Skellam/Normal Margin-Coupled ZINB vs Unimodal Gaussian M_rem (FBQ-361 Extension)
+
+PARENT DIAGNOSIS & BRANCHING RATIONALE:
+- FBQ-361 achieved DEPLOYABLE FIX by integrating an NB2 remaining-scoring distribution over a UNIMODAL Gaussian remaining-minutes distribution (sigma_R ~ 5.44 min), beating NB2_BASE by -0.0158 Brier.
+- FBQ-377 failed (NO EDGE) on pregame foul-trouble/ref-whistle joint pairs because pregame foul proxies had negligible marginal shift (dBrier ~ 1e-6) and continuous Gaussian approximations mis-specify the DISCRETE, BIMODAL nature of starter minutes truncation (a starter either plays normal 4Q crunch time ~24-28 rem min, OR gets pulled early in a Q3/Q4 blowout/foul-out cliff ~12-18 rem min).
+- HYPOTHESIS: Replacing unimodal Gaussian M_rem with an explicit 2-component competing-risks survival/hazard mixture — where P(early_pull | Q1_margin, pregame_spread, pace, foul_rate) is derived from a Skellam/Normal remaining-game-margin blowout hazard — and testing NB2 vs Zero-Inflated NB2 (ZINB) vs Generalized Poisson for remaining scoring will strictly improve tail calibration and log-loss over FBQ-361 M_HYB, especially on alt/wing lines and blowout-prone favorites.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fs_nba_base.parquet
+- data/nba_1q/player_q1.pkl
+- Reference script (read-only): research/freebuff_runs/fbq361_live_nba_two_regime_foul_blowout_hazard_two_sided_scan.py
+
+EXPERIMENTAL DESIGN:
+1. On FBQ-361's exact F1 (2023-24 -> 2024-25) and F2 (2023-24..2024-25 -> 2025-26) panel (Nov 28-29 excluded, zero gid/date overlap), first verify empirically whether actual remaining minutes M_rem exhibits bimodality / negative skewness in Q1-blowout vs close games (report skewness, excess kurtosis, P(M_rem < 16)).
+2. Fit 4 parametric probabilistic equations strictly on train per fold:
+   - M0: FBQ-361 unimodal Gaussian M_rem + NB2 (benchmark)
+   - M1: Two-component Mixture-of-Gaussians M_rem coupled to a Skellam/Normal remaining-margin blowout probability P(|FinalMargin| >= 15 | Q1_margin, pregame_spread, total) + NB2
+   - M2: Competing-risks discrete survival hazard (Q2/Q3/Q4 pull hazard h_q) + ZINB remaining scoring (capturing 0-point bench/early-exit spikes)
+   - M3: Hierarchical Empirical-Bayes player-rate shrinkage + M1/M2 hybrid ensemble
+3. Evaluate OOS Brier, log-loss, ECE, tail-bin (p < 0.25 and p > 0.75) log-loss, and counterfactual break-even live spread vs NB2_BASE, with game- and date-clustered 95% bootstrap CIs (B=1000) and BH+Holm correction.
+
+PASS/FAIL GATES:
+- DEPLOYABLE FIX: At least one bimodal survival/margin-coupled model (M1-M3) strictly beats FBQ-361 M0 on OOS log-loss AND Brier (overall OR in blowout/tail bins) in BOTH F1 and F2 (paired game- and date-clustered 95% CI < 0, BH q <= 0.05).
+- EDGE: Explicitly label any simulated live-ROI as counterfactual (no real live ask panel); certify EDGE=False unless real live asks exist, while certifying DEPLOYABLE FIX if probabilistic calibration beats M0 across both folds.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq389_bimodal_survival_hazard_skellam_margin_coupled_nb2_zinb_nba.py
+- JSON summary: research/freebuff_runs/fbq389_bimodal_survival_hazard_skellam_margin_coupled_nb2_zinb_nba.json
+- Markdown report: research/freebuff_runs/fbq389_bimodal_survival_hazard_skellam_margin_coupled_nb2_zinb_nba.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (NEVER touch, open, or query master.db, pm.db, snapshots.db, game_lines.db, news_watch.db, any WAL/SHM file, recorder, :8787, forever2.sh, live daemons, or live models).
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only).
+3. NEVER place bets or call any Kalshi order/RFQ/live API endpoints.
+4. Strict chronological / season-by-season expanding walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real Kalshi asks where available (spread <= 0.05, non-live, DNP excluded, exact Kalshi ceil-fee ceil(0.07*p*(1-p)*100)/100 for taker and ceil(0.0175*p*(1-p)*100)/100 for maker). Zero gid/date overlap; exclude Nov 28-29 from any fitting or evaluation; game-clustered AND date-clustered 95% bootstrap CIs (B>=1000); pre-registered hypothesis family with Benjamini-Hochberg (BH) AND Holm multiplicity correction.
+5. NEVER print, echo, or log any secret or environment variable.
+6. Append a concise 5-line verified summary (exact OOS metrics, clustered CIs, BH/Holm q-values, and verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commit ONLY (git commit --only on your own created artifacts); NEVER git push.

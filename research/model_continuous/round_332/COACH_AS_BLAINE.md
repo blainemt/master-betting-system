@@ -1,0 +1,5 @@
+# Round 332 coaching note
+
+Same-clock review labels do not measure interruption duration, and most players have only a few identified review-associated free throws. The selected sides have been studied repeatedly. These fixed coefficients are sensitivity probes; do not treat the result as a tested coaching or timing edge and do not repeat this sparse proxy.
+
+New untested idea: a defense's tendency to call a timeout just before opposing free throws might interact with a shooter's previous response to timeouts, affecting scoring tails. The apparent association might instead reflect selection by foul type, game state or shooter ability. Authenticate timeout ownership, the free-throw sequence, shooter, foul context, coach continuity and prequote custody. Fit main effects and interaction on earlier games, then evaluate a separately frozen future cohort against timed, sized exact-side Kalshi asks after fees, with game/date clustering and multiplicity control. This round gives no evidence for that hypothesis.

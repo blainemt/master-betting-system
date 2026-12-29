@@ -1,0 +1,21 @@
+STUDY ID: FBQ-667
+TITLE: FBQ-623 Follow-Up — Exact RFQ Cut-Price Frontier, Adverse-Selection Slippage & Maker-Fill Sensitivity on `same_pts_tpm_oo`
+
+HYPOTHESIS & GOAL:
+FBQ-623 certified `EDGE=True, DEPLOYABLE_FIX=True` on discrete decomposition PMF+copula `same_pts_tpm_oo` (`RFQ_ALL_YY` +17.87%, `RFQ_MODEL_EDGE_YY` +23.99% at canonical cut `1.0854`), whereas sibling FBQ-624 returned `NO EDGE` at the harsher proxy cut `1.1522`. Map the exact break-even RFQ cut frontier between `1.05` and `1.18`, decompose sensitivity by player archetype (high-3PA volume vs low-3PA, starter minutes, line gap `PTS - 3*3PM`), and test fill-conditional adverse selection on actual Dec-2026 F3 + historical RFQ quotes.
+
+KEY DELIVERABLES:
+1. Exact break-even cut multiplier (with game-cluster block bootstrap 95% CI) for `RFQ_ALL_YY` and `RFQ_MODEL_EDGE_YY`.
+2. Out-of-sample walk-forward ablation across line-gap buckets (`PTS - 3*3PM`), 3PA share, and player-team pace.
+3. Fill-conditional maker/RFQ execution check using `maker_fill_simulator.py` + `shadow_sim.parquet` and real Kalshi fee schedule.
+4. Report written to `fbq667_fbq623_rfq_cut_frontier_and_slippage_stress_same_pts_tpm.md`.
+
+STRICT EXECUTION & VALIDATION RULES (CoS-064 + Blaine Standing Directives):
+1. Push ALL heavy compute (joins, walk-forward sweeps, Monte Carlo, bootstrap CIs) into local Python + NumPy + DuckDB scripts; keep Freebuff focused on writing scripts and reading concise summaries.
+2. Strictly READ-ONLY `?mode=ro` on `data/odds_hist.db` only (and local parquets under `research/freebuff_runs/`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, WAL, `:8787`, `forever2.sh`, or live models. Never `git push`.
+3. Mandatory 3 Guardrails:
+   (a) NEVER claim ROI/EDGE using `translated_main_fair` or synthetic proxy prices without real executable Kalshi bid/ask/RFQ fills.
+   (b) Convert all UTC timestamps to `America/New_York` (ET) `slate_date` and require full multi-date Dec-2026 F3 coverage.
+   (c) Any maker/passive execution claim MUST run fill-conditional adverse-selection simulation via `research/freebuff_runs/maker_fill_simulator.py` + `research/freebuff_runs/fbq404_work/shadow_sim.parquet`.
+4. Delete any intermediate raw prediction CSV/parquet dumps (`*_preds.csv`, `*_oos_predictions.parquet`) before finishing.
+5. Write a crisp, self-contained Markdown report `<study_id>_<slug>.md` in `research/freebuff_runs/` with explicit `Verdict: EDGE | DEPLOYABLE FIX | NO EDGE` (`EDGE=True/False`, `DEPLOYABLE_FIX=True/False`), exact OOS N, date range, bootstrap 95% CI, and fee-adjusted net EV/ROI.

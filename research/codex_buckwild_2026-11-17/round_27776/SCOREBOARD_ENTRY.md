@@ -1,0 +1,3 @@
+### R27776 — NHL starter saves/goals charged joint, exposed history
+
+2023–24 and 2024–25: 5,063 starter-games / 2,621 games. Positive-copula joint log loss **0.604294** versus independence **0.601797**; Brier **0.207588** versus **0.206165**. Joint predicted **33.21%** versus **28.36%** observed; 70–90% band has 3 starts, mean **71.64%** versus 0 hits. Both deteriorations have Holm p=0.000400. No matched market asks, fills or fees: market log loss and paper ROI are unavailable. No priced 750x+ paper tickets or hits; ticket chance, fill and EV are unavailable. This historical, retrospectively selected candidate is not promoted. [Full report](round_27776/REPORT.md).

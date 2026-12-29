@@ -1,0 +1,949 @@
+{
+  "run_at_utc": "2026-12-01T05:30:22Z",
+  "paper_only": true,
+  "no_bets": true,
+  "excluded_settlement_dates_from_fit": [
+    "2026-11-29",
+    "2026-11-30"
+  ],
+  "sources": {
+    "rungs_scored": "/workspace/master-betting/research/grok_work/alt_ladder_2026-11-23/rungs_scored.parquet",
+    "nba_joined": "/workspace/master-betting/research/quirky_edges/data/nba_joined.parquet"
+  },
+  "experiments": {
+    "E1": {
+      "name": "E1_shrinkage_to_ask",
+      "weights_preregistered": [
+        0.0,
+        0.13,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "formula": "p_w = w * p_model + (1-w) * ask; score Brier and logloss vs y",
+      "note": "All weights reported. No winner is promoted. test_split n_days is expected TOO SHORT.",
+      "windows": {
+        "train_split": {
+          "n": 6692,
+          "n_games": 79,
+          "date_min": "2026-10-21",
+          "date_max": "2026-11-06",
+          "n_days": 12,
+          "flag": "TOO SHORT (n_days<14)",
+          "by_weight": {
+            "0.0": {
+              "brier": 0.16921033164741292,
+              "logloss": 0.5128273016605066
+            },
+            "0.13": {
+              "brier": 0.17018258371772305,
+              "logloss": 0.5152657819051958
+            },
+            "0.25": {
+              "brier": 0.17138507743275672,
+              "logloss": 0.518282450231408
+            },
+            "0.5": {
+              "brier": 0.17483078265775304,
+              "logloss": 0.5269890829665365
+            },
+            "1.0": {
+              "brier": 0.18553507142670292,
+              "logloss": 0.5570280304024604
+            }
+          },
+          "ask_only": {
+            "brier": 0.16921033164741292,
+            "logloss": 0.5128273016605066
+          },
+          "model_only": {
+            "brier": 0.18553507142670292,
+            "logloss": 0.5570280304024604
+          },
+          "hit_rate": 0.4490436341900777,
+          "mean_ask": 0.4660766779867687,
+          "mean_p_model": 0.4495505690799033
+        },
+        "test_split": {
+          "n": 3112,
+          "n_games": 42,
+          "date_min": "2026-11-09",
+          "date_max": "2026-11-22",
+          "n_days": 9,
+          "flag": "TOO SHORT (n_days<14)",
+          "by_weight": {
+            "0.0": {
+              "brier": 0.17202090376207743,
+              "logloss": 0.5193632842499704
+            },
+            "0.13": {
+              "brier": 0.17220875812429415,
+              "logloss": 0.5195734952839772
+            },
+            "0.25": {
+              "brier": 0.17257450916532838,
+              "logloss": 0.5203367507894091
+            },
+            "0.5": {
+              "brier": 0.17392956046179892,
+              "logloss": 0.5236251688954454
+            },
+            "1.0": {
+              "brier": 0.17904400073439905,
+              "logloss": 0.5376620382896362
+            }
+          },
+          "ask_only": {
+            "brier": 0.17202090376207743,
+            "logloss": 0.5193632842499704
+          },
+          "model_only": {
+            "brier": 0.17904400073439905,
+            "logloss": 0.5376620382896362
+          },
+          "hit_rate": 0.38817480719794345,
+          "mean_ask": 0.414144240681234,
+          "mean_p_model": 0.4008123388586786
+        },
+        "full_2026-10-21_2026-11-22": {
+          "n": 9804,
+          "n_games": 121,
+          "date_min": "2026-10-21",
+          "date_max": "2026-11-22",
+          "n_days": 21,
+          "flag": "ok",
+          "by_weight": {
+            "0.0": {
+              "brier": 0.17010246755325092,
+              "logloss": 0.5149019628006953
+            },
+            "0.13": {
+              "brier": 0.17082573495734457,
+              "logloss": 0.5166331425778566
+            },
+            "0.25": {
+              "brier": 0.17176262859062727,
+              "logloss": 0.5189345293150982
+            },
+            "0.5": {
+              "brier": 0.1745447153919626,
+              "logloss": 0.5259213044486627
+            },
+            "1.0": {
+              "brier": 0.1834746662865102,
+              "logloss": 0.5508808488994913
+            }
+          },
+          "ask_only": {
+            "brier": 0.17010246755325092,
+            "logloss": 0.5149019628006953
+          },
+          "model_only": {
+            "brier": 0.1834746662865102,
+            "logloss": 0.5508808488994913
+          },
+          "hit_rate": 0.4297225622195022,
+          "mean_ask": 0.44959220788325754,
+          "mean_p_model": 0.43408000885464315
+        }
+      }
+    },
+    "E2": {
+      "name": "E2_fractional_kelly_vs_flat_1",
+      "fractions_preregistered": [
+        0.25,
+        0.5,
+        1.0
+      ],
+      "start_bankroll": 1000.0,
+      "cost_formula": "cost = ask + 0.07*ask*(1-ask)",
+      "kelly_formula": "f_star = (p_model - cost)/(1-cost); stake = fraction * f_star * bankroll if f_star>0 else 0",
+      "windows": {
+        "train_split": {
+          "n": 6692,
+          "n_games": 79,
+          "date_min": "2026-10-21",
+          "date_max": "2026-11-06",
+          "n_days": 12,
+          "flag": "TOO SHORT (n_days<14)",
+          "n_plus_ev_rungs": 2312,
+          "independent_rungs_DIAGNOSTIC": {
+            "mode": "independent_rungs",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 2312,
+                "n_wins": 863,
+                "total_staked": 2312.0,
+                "pnl": -302.91237356464785,
+                "roi": -0.13101746261446706,
+                "terminal_if_start_1000_noncompounding": 697.0876264353521,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 2312,
+                "n_wins": 863,
+                "total_staked": 13495.512045759535,
+                "terminal_bankroll": 1.9281275120284604e-07,
+                "pnl": -999.9999998071872,
+                "roi_on_staked": -0.07409870751228,
+                "max_drawdown_frac": 0.999999999937856,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 2312,
+                "n_wins": 863,
+                "total_staked": 19619.950987395125,
+                "terminal_bankroll": 4.539233978852501e-20,
+                "pnl": -1000.0,
+                "roi_on_staked": -0.05096852691642563,
+                "max_drawdown_frac": 1.0,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 2312,
+                "n_wins": 863,
+                "total_staked": 65367.85929790121,
+                "terminal_bankroll": 2.7844495798108353e-57,
+                "pnl": -1000.0,
+                "roi_on_staked": -0.015298038068566631,
+                "max_drawdown_frac": 1.0,
+                "ruined": false
+              }
+            },
+            "warning": "Multiple rungs per game are correlated. Full-Kelly on all of them overbets. Diagnostic only."
+          },
+          "n_games_with_plus_ev": 79,
+          "one_rung_per_game_max_edge": {
+            "mode": "one_rung_per_game",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 79,
+                "n_wins": 25,
+                "total_staked": 79.0,
+                "pnl": -6.161651654890729,
+                "roi": -0.07799559056823707,
+                "terminal_if_start_1000_noncompounding": 993.8383483451092,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 79,
+                "n_wins": 25,
+                "total_staked": 1913.47025826106,
+                "terminal_bankroll": 234.384534640727,
+                "pnl": -765.615465359273,
+                "roi_on_staked": -0.4001188218389428,
+                "max_drawdown_frac": 0.792789736090445,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 79,
+                "n_wins": 25,
+                "total_staked": 2172.8316413016164,
+                "terminal_bankroll": 38.31435697689911,
+                "pnl": -961.6856430231009,
+                "roi_on_staked": -0.4425955627408901,
+                "max_drawdown_frac": 0.9696964335851492,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 79,
+                "n_wins": 25,
+                "total_staked": 2172.420644962803,
+                "terminal_bankroll": 0.25429046387571674,
+                "pnl": -999.7457095361243,
+                "roi_on_staked": -0.4601989544954091,
+                "max_drawdown_frac": 0.9998364438463155,
+                "ruined": false
+              }
+            }
+          }
+        },
+        "test_split": {
+          "n": 3112,
+          "n_games": 42,
+          "date_min": "2026-11-09",
+          "date_max": "2026-11-22",
+          "n_days": 9,
+          "flag": "TOO SHORT (n_days<14)",
+          "n_plus_ev_rungs": 1083,
+          "independent_rungs_DIAGNOSTIC": {
+            "mode": "independent_rungs",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 1083,
+                "n_wins": 358,
+                "total_staked": 1083.0,
+                "pnl": -96.01508548141564,
+                "roi": -0.0886565886254992,
+                "terminal_if_start_1000_noncompounding": 903.9849145185843,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 1083,
+                "n_wins": 358,
+                "total_staked": 3510.1286082266924,
+                "terminal_bankroll": 0.9974074485754926,
+                "pnl": -999.0025925514245,
+                "roi_on_staked": -0.2846056951332384,
+                "max_drawdown_frac": 0.9991544140021363,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 1083,
+                "n_wins": 358,
+                "total_staked": 2860.039682362605,
+                "terminal_bankroll": 0.0001843678342389978,
+                "pnl": -999.9998156321658,
+                "roi_on_staked": -0.349645433872474,
+                "max_drawdown_frac": 0.9999998601704355,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 1083,
+                "n_wins": 358,
+                "total_staked": 3235.911110135876,
+                "terminal_bankroll": 2.0721868342266256e-14,
+                "pnl": -1000.0,
+                "roi_on_staked": -0.3090319746014315,
+                "max_drawdown_frac": 1.0,
+                "ruined": false
+              }
+            },
+            "warning": "Multiple rungs per game are correlated. Full-Kelly on all of them overbets. Diagnostic only."
+          },
+          "n_games_with_plus_ev": 42,
+          "one_rung_per_game_max_edge": {
+            "mode": "one_rung_per_game",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 42,
+                "n_wins": 14,
+                "total_staked": 42.0,
+                "pnl": -0.5614122372140415,
+                "roi": -0.013366958028905751,
+                "terminal_if_start_1000_noncompounding": 999.4385877627859,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 42,
+                "n_wins": 14,
+                "total_staked": 1281.013756925655,
+                "terminal_bankroll": 751.6756408999613,
+                "pnl": -248.3243591000387,
+                "roi_on_staked": -0.19384987690998737,
+                "max_drawdown_frac": 0.29277648111662763,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 42,
+                "n_wins": 14,
+                "total_staked": 2045.1091033173734,
+                "terminal_bankroll": 504.41396946476823,
+                "pnl": -495.58603053523177,
+                "roi_on_staked": -0.2423274287573906,
+                "max_drawdown_frac": 0.5501469960845987,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 42,
+                "n_wins": 14,
+                "total_staked": 2345.896956344163,
+                "terminal_bankroll": 154.06394490757015,
+                "pnl": -845.9360550924298,
+                "roi_on_staked": -0.36060239253250637,
+                "max_drawdown_frac": 0.8760120998806955,
+                "ruined": false
+              }
+            }
+          }
+        },
+        "full_2026-10-21_2026-11-22": {
+          "n": 9804,
+          "n_games": 121,
+          "date_min": "2026-10-21",
+          "date_max": "2026-11-22",
+          "n_days": 21,
+          "flag": "ok",
+          "n_plus_ev_rungs": 3395,
+          "independent_rungs_DIAGNOSTIC": {
+            "mode": "independent_rungs",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 3395,
+                "n_wins": 1221,
+                "total_staked": 3395.0,
+                "pnl": -398.92745904606375,
+                "roi": -0.11750440619913513,
+                "terminal_if_start_1000_noncompounding": 601.0725409539363,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 3395,
+                "n_wins": 1221,
+                "total_staked": 13495.512046436315,
+                "terminal_bankroll": 1.9231287423005206e-10,
+                "pnl": -999.9999999998076,
+                "roi_on_staked": -0.07409870752283698,
+                "max_drawdown_frac": 0.9999999999999161,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 3395,
+                "n_wins": 1221,
+                "total_staked": 19619.950987395125,
+                "terminal_bankroll": 8.368887377851068e-27,
+                "pnl": -1000.0,
+                "roi_on_staked": -0.05096852691642563,
+                "max_drawdown_frac": 1.0,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 3395,
+                "n_wins": 1221,
+                "total_staked": 65367.85929790121,
+                "terminal_bankroll": 5.769899759851887e-74,
+                "pnl": -1000.0,
+                "roi_on_staked": -0.015298038068566631,
+                "max_drawdown_frac": 1.0,
+                "ruined": false
+              }
+            },
+            "warning": "Multiple rungs per game are correlated. Full-Kelly on all of them overbets. Diagnostic only."
+          },
+          "n_games_with_plus_ev": 121,
+          "one_rung_per_game_max_edge": {
+            "mode": "one_rung_per_game",
+            "start_bankroll": 1000.0,
+            "strategies": {
+              "flat_$1": {
+                "n_bets": 121,
+                "n_wins": 39,
+                "total_staked": 121.0,
+                "pnl": -6.723063892104771,
+                "roi": -0.05556251150499811,
+                "terminal_if_start_1000_noncompounding": 993.2769361078953,
+                "note": "Bets $1 on every +EV (p>cost) opportunity; does not compound."
+              },
+              "kelly_0.25": {
+                "fraction": 0.25,
+                "n_bets": 121,
+                "n_wins": 39,
+                "total_staked": 2213.72007154645,
+                "terminal_bankroll": 176.18114529310762,
+                "pnl": -823.8188547068924,
+                "roi_on_staked": -0.37214228903449065,
+                "max_drawdown_frac": 0.8474830537144845,
+                "ruined": false
+              },
+              "kelly_0.5": {
+                "fraction": 0.5,
+                "n_bets": 121,
+                "n_wins": 39,
+                "total_staked": 2251.1886815428234,
+                "terminal_bankroll": 19.32629689020782,
+                "pnl": -980.6737031097922,
+                "roi_on_staked": -0.4356248372916037,
+                "max_drawdown_frac": 0.9853713178353586,
+                "ruined": false
+              },
+              "kelly_1": {
+                "fraction": 1.0,
+                "n_bets": 121,
+                "n_wins": 39,
+                "total_staked": 2173.017184188036,
+                "terminal_bankroll": 0.039176992017068896,
+                "pnl": -999.960823007983,
+                "roi_on_staked": -0.4601716131304437,
+                "max_drawdown_frac": 0.9999767561642494,
+                "ruined": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "E3": {
+      "name": "E3_devig_method_comparison",
+      "methods_preregistered": [
+        "multiplicative",
+        "additive",
+        "power",
+        "shin"
+      ],
+      "note": "Methods are applied game-by-game with no global fit. Additive falls back to multiplicative if a probability would go negative.",
+      "windows": {
+        "prior_seasons_date_le_2026-04-20": {
+          "moneyline_home": {
+            "multiplicative": {
+              "n": 23508,
+              "skipped": 0,
+              "brier": 0.20157337670816866,
+              "logloss": 0.5874639073488974,
+              "mean_q1": 0.582383734328156,
+              "hit": 0.580653394589076
+            },
+            "additive": {
+              "n": 23508,
+              "skipped": 0,
+              "brier": 0.201622342978836,
+              "logloss": 0.5875829204261326,
+              "mean_q1": 0.5854883587421492,
+              "hit": 0.580653394589076
+            },
+            "power": {
+              "n": 23508,
+              "skipped": 0,
+              "brier": 0.20171513402162464,
+              "logloss": 0.5879602355684869,
+              "mean_q1": 0.5873016336335748,
+              "hit": 0.580653394589076
+            },
+            "shin": {
+              "n": 23508,
+              "skipped": 0,
+              "brier": 0.2016227893525387,
+              "logloss": 0.587583964036245,
+              "mean_q1": 0.5854880353185821,
+              "hit": 0.580653394589076
+            },
+            "raw_no_devig": {
+              "n": 23508,
+              "brier": 0.20215587473743915,
+              "logloss": 0.5892504849251462,
+              "mean_raw_p1": 0.6047446563293537,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 23508,
+              "n_games": 4350,
+              "date_min": "2007-10-30",
+              "date_max": "2026-04-12",
+              "n_days": 3632,
+              "flag": "ok",
+              "overround_mean": 1.038512595174409
+            },
+            "label": "home win, two-way ML"
+          },
+          "totals_over": {
+            "multiplicative": {
+              "n": 3691,
+              "skipped": 0,
+              "brier": 0.24971382890766483,
+              "logloss": 0.6925710861995042,
+              "mean_q1": 0.5000766801926508,
+              "hit": 0.5058249796803035
+            },
+            "additive": {
+              "n": 3691,
+              "skipped": 0,
+              "brier": 0.24970433238057568,
+              "logloss": 0.6925515032804195,
+              "mean_q1": 0.5000808283651945,
+              "hit": 0.5058249796803035
+            },
+            "power": {
+              "n": 3691,
+              "skipped": 0,
+              "brier": 0.24969961085354997,
+              "logloss": 0.6925417137814971,
+              "mean_q1": 0.5000830563439335,
+              "hit": 0.5058249796803035
+            },
+            "shin": {
+              "n": 3691,
+              "skipped": 0,
+              "brier": 0.24970433238057568,
+              "logloss": 0.6925515032804195,
+              "mean_q1": 0.5000808283651945,
+              "hit": 0.5058249796803035
+            },
+            "raw_no_devig": {
+              "n": 3691,
+              "brier": 0.25001213017237395,
+              "logloss": 0.6931650106550954,
+              "mean_raw_p1": 0.5239647165028525,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 3691,
+              "n_games": 3688,
+              "date_min": "2023-10-24",
+              "date_max": "2026-04-12",
+              "n_days": 490,
+              "flag": "ok",
+              "overround_mean": 1.0477677762753161
+            },
+            "label": "over, two-way total (pushes dropped)"
+          },
+          "n_rows_window": 23515,
+          "src_counts": {
+            "sbr": 19822,
+            "espn": 3693
+          }
+        },
+        "current_2026-10-21_2026-11-22": {
+          "moneyline_home": {
+            "multiplicative": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.19276426785104778,
+              "logloss": 0.5671195103450378,
+              "mean_q1": 0.5382177262921972,
+              "hit": 0.5224489795918368
+            },
+            "additive": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.19221739106738644,
+              "logloss": 0.5651342608410748,
+              "mean_q1": 0.5398006866529726,
+              "hit": 0.5224489795918368
+            },
+            "power": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.19196665622546333,
+              "logloss": 0.5641254000789933,
+              "mean_q1": 0.5407057768335674,
+              "hit": 0.5224489795918368
+            },
+            "shin": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.1922173910673865,
+              "logloss": 0.5651342608410748,
+              "mean_q1": 0.5398006866529729,
+              "hit": 0.5224489795918368
+            },
+            "raw_no_devig": {
+              "n": 245,
+              "brier": 0.19342167573749075,
+              "logloss": 0.5678031793191308,
+              "mean_raw_p1": 0.5607371897353446,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 245,
+              "n_games": 245,
+              "date_min": "2026-10-21",
+              "date_max": "2026-11-22",
+              "n_days": 32,
+              "flag": "ok",
+              "overround_mean": 1.0418730061647437,
+              "n_games_note": "n_games was 0 because game_id is null on 2026-27 nba_joined rows; verified unique date+away+home = 245 = n rows. Patched n_games to 245. Scores unchanged."
+            },
+            "label": "home win, two-way ML"
+          },
+          "totals_over": {
+            "multiplicative": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.24978673698298148,
+              "logloss": 0.692720706698625,
+              "mean_q1": 0.500299070182314,
+              "hit": 0.47346938775510206
+            },
+            "additive": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.24977897647287084,
+              "logloss": 0.6927051942527487,
+              "mean_q1": 0.5003137132207177,
+              "hit": 0.47346938775510206
+            },
+            "power": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.2497751047341832,
+              "logloss": 0.6926974555177369,
+              "mean_q1": 0.5003212226857395,
+              "hit": 0.47346938775510206
+            },
+            "shin": {
+              "n": 245,
+              "skipped": 0,
+              "brier": 0.24977897647287084,
+              "logloss": 0.6927051942527487,
+              "mean_q1": 0.5003137132207177,
+              "hit": 0.47346938775510206
+            },
+            "raw_no_devig": {
+              "n": 245,
+              "brier": 0.25164187121906845,
+              "logloss": 0.6964328448977937,
+              "mean_raw_p1": 0.5240594268514804,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 245,
+              "n_games": 245,
+              "date_min": "2026-10-21",
+              "date_max": "2026-11-22",
+              "n_days": 32,
+              "flag": "ok",
+              "overround_mean": 1.0474914272615257,
+              "n_games_note": "n_games was 0 because game_id is null on 2026-27 nba_joined rows; verified unique date+away+home = 245 = n rows. Patched n_games to 245. Scores unchanged."
+            },
+            "label": "over, two-way total (pushes dropped)"
+          },
+          "n_rows_window": 245,
+          "src_counts": {
+            "espn": 245
+          }
+        },
+        "espn_totals_only_all_dates": {
+          "moneyline_home": {
+            "multiplicative": {
+              "n": 3945,
+              "skipped": 0,
+              "brier": 0.19721245743697122,
+              "logloss": 0.5772112133578876,
+              "mean_q1": 0.5509802653459546,
+              "hit": 0.5457541191381495
+            },
+            "additive": {
+              "n": 3945,
+              "skipped": 0,
+              "brier": 0.19706572073505035,
+              "logloss": 0.5764639696449934,
+              "mean_q1": 0.553248625474701,
+              "hit": 0.5457541191381495
+            },
+            "power": {
+              "n": 3945,
+              "skipped": 0,
+              "brier": 0.1970604802609621,
+              "logloss": 0.5762589007432293,
+              "mean_q1": 0.5545949270041253,
+              "hit": 0.5457541191381495
+            },
+            "shin": {
+              "n": 3945,
+              "skipped": 0,
+              "brier": 0.19706572073505035,
+              "logloss": 0.5764639696449934,
+              "mean_q1": 0.553248625474701,
+              "hit": 0.5457541191381495
+            },
+            "raw_no_devig": {
+              "n": 3945,
+              "brier": 0.1979104205114991,
+              "logloss": 0.5787481141176595,
+              "mean_raw_p1": 0.5748401005719604,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 3945,
+              "n_games": 3684,
+              "date_min": "2023-10-24",
+              "date_max": "2026-11-23",
+              "n_days": 524,
+              "flag": "ok",
+              "overround_mean": 1.043182950194519
+            },
+            "label": "home win, two-way ML"
+          },
+          "totals_over": {
+            "multiplicative": {
+              "n": 3949,
+              "skipped": 0,
+              "brier": 0.24971893222861757,
+              "logloss": 0.6925815404545157,
+              "mean_q1": 0.5000907774802602,
+              "hit": 0.5041782729805014
+            },
+            "additive": {
+              "n": 3949,
+              "skipped": 0,
+              "brier": 0.24970956812541237,
+              "logloss": 0.6925622613440695,
+              "mean_q1": 0.5000955872681079,
+              "hit": 0.5041782729805014
+            },
+            "power": {
+              "n": 3949,
+              "skipped": 0,
+              "brier": 0.24970491192836794,
+              "logloss": 0.6925526253745794,
+              "mean_q1": 0.5000981477814811,
+              "hit": 0.5041782729805014
+            },
+            "shin": {
+              "n": 3949,
+              "skipped": 0,
+              "brier": 0.24970956812541237,
+              "logloss": 0.6925622613440695,
+              "mean_q1": 0.5000955872681079,
+              "hit": 0.5041782729805014
+            },
+            "raw_no_devig": {
+              "n": 3949,
+              "brier": 0.25009688634909993,
+              "logloss": 0.6933350157882392,
+              "mean_raw_p1": 0.523970223160122,
+              "note": "Raw implied probabilities still include overround; they should lose to a proper de-vig on logloss."
+            },
+            "meta": {
+              "n": 3949,
+              "n_games": 3688,
+              "date_min": "2023-10-24",
+              "date_max": "2026-11-23",
+              "n_days": 524,
+              "flag": "ok",
+              "overround_mean": 1.0477492717840287
+            },
+            "label": "over, two-way total (pushes dropped)"
+          },
+          "n_rows_window": 3949,
+          "src_counts": {
+            "espn": 3949
+          }
+        }
+      }
+    },
+    "E4": {
+      "name": "E4_gaussian_copula_vs_independence",
+      "rho_estimated_on": "nba_joined dates <= 2026-04-20, ESPN two-way ML+totals only",
+      "rho_pearson_binaries": 0.01179472633283368,
+      "rho_p11_inverted": 0.0,
+      "prior": {
+        "n": 3687,
+        "n_games": 3684,
+        "date_min": "2023-10-24",
+        "date_max": "2026-04-12",
+        "n_days": 490,
+        "flag": "ok",
+        "emp_p_home": 0.54759967453214,
+        "emp_p_over": 0.5052888527257934,
+        "emp_p11_home_and_over": 0.279631136425278
+      },
+      "holdout_2026-10-21_2026-11-22": {
+        "n": 245,
+        "n_games": 245,
+        "date_min": "2026-10-21",
+        "date_max": "2026-11-22",
+        "n_days": 32,
+        "flag": "ok",
+        "independence": {
+          "n": 245,
+          "logloss_4way_independence": 1.259840217043663,
+          "logloss_4way_copula": 1.259840217043663,
+          "brier_p11_independence": 0.16952078971215329,
+          "brier_p11_copula": 0.16952078971215329,
+          "mean_p11_independence": 0.2692452942519208,
+          "mean_p11_copula": 0.2692452942519208,
+          "emp_p11": 0.24897959183673468,
+          "delta_logloss_copula_minus_ind": 0.0
+        },
+        "copula_rho_p11_inverted": {
+          "n": 245,
+          "logloss_4way_independence": 1.259840217043663,
+          "logloss_4way_copula": 1.259840217043663,
+          "brier_p11_independence": 0.16952078971215329,
+          "brier_p11_copula": 0.16952078971215329,
+          "mean_p11_independence": 0.2692452942519208,
+          "mean_p11_copula": 0.2692452942519208,
+          "emp_p11": 0.24897959183673468,
+          "delta_logloss_copula_minus_ind": 0.0
+        },
+        "copula_rho_pearson": {
+          "n": 245,
+          "logloss_4way_independence": 1.259840217043663,
+          "logloss_4way_copula": 1.2598957808115643,
+          "brier_p11_independence": 0.16952078971215329,
+          "brier_p11_copula": 0.16958992936275236,
+          "mean_p11_independence": 0.2692452942519208,
+          "mean_p11_copula": 0.2708578602705922,
+          "emp_p11": 0.24897959183673468,
+          "delta_logloss_copula_minus_ind": 5.556376790138984e-05
+        },
+        "n_games_note": "n_games was 0 because game_id is null on 2026-27 nba_joined rows; verified unique date+away+home = 245 = n rows. Patched n_games to 245. Scores unchanged."
+      },
+      "prior_INSAMPLE_descriptive_only": {
+        "n": 3687,
+        "logloss_4way_independence": 1.2700811651096928,
+        "logloss_4way_copula": 1.2700811651096928,
+        "brier_p11_independence": 0.1871991371170342,
+        "brier_p11_copula": 0.1871991371170342,
+        "mean_p11_independence": 0.27593076243287545,
+        "mean_p11_copula": 0.27593076243287545,
+        "emp_p11": 0.279631136425278,
+        "delta_logloss_copula_minus_ind": 0.0
+      },
+      "verdict_rule": "Copula wins on the holdout if 4-way logloss is strictly below independence and the holdout flag is ok (n_days>=14). Otherwise report descriptive only; no promotion."
+    }
+  },
+  "verdicts": [
+    {
+      "experiment": "E1_shrinkage_to_ask",
+      "date_min": "2026-10-21",
+      "date_max": "2026-11-22",
+      "n_days": 21,
+      "n_games": 121,
+      "n": 9804,
+      "flag": "ok",
+      "confidence": "6/10 on the measurement, 3/10 that any w should be shipped \u2014 this is one scored file, 21 days, and weights were not locked to a single predeclared value for promotion.",
+      "finding": "On the full window, ask-only logloss=0.51490, model-only=0.55088. Lowest logloss among preregistered weights on the FULL window is w=0.0 (ll=0.51490). This is descriptive; we do not choose w from the same y. test_split flag=TOO SHORT (n_days<14) (n_days=9).",
+      "promote": false
+    },
+    {
+      "experiment": "E2_fractional_kelly_vs_flat_1",
+      "date_min": "2026-10-21",
+      "date_max": "2026-11-22",
+      "n_days": 21,
+      "n_games": 121,
+      "n": 9804,
+      "flag": "ok",
+      "confidence": "5/10 on the one-rung-per-game paper path on this file; 2/10 as a live sizing rule (p_model is not a proven OOS edge, and Kelly of a poorly calibrated p overbets).",
+      "finding": "one-rung-per-game +EV games=121. flat_$1 pnl=-6.72 on 121 bets, roi=-0.05556251150499811. half-Kelly terminal=19.33 (start 1000), full-Kelly terminal=0.04, quarter-Kelly terminal=176.18. Independent-rungs path is diagnostic only and was not used for this verdict.",
+      "promote": false
+    },
+    {
+      "experiment": "E3_devig_method_comparison",
+      "n": 23508,
+      "n_games": 4350,
+      "date_min": "2007-10-30",
+      "date_max": "2026-04-12",
+      "n_days": 3632,
+      "flag": "ok",
+      "overround_mean": 1.038512595174409,
+      "confidence": "7/10 on prior-season ML (large n, parameter-free methods); 4/10 on 2026-27 until n_days and n are checked. Totals two-way odds are sparse (ESPN subset).",
+      "finding": "Prior ML methods by logloss: [('multiplicative', 0.5874639073488974, 0.20157337670816866), ('additive', 0.5875829204261326, 0.201622342978836), ('shin', 0.587583964036245, 0.2016227893525387), ('power', 0.5879602355684869, 0.20171513402162464)]. Current-season ML: [('power', 0.5641254000789933, 0.19196665622546333), ('additive', 0.5651342608410748, 0.19221739106738644), ('shin', 0.5651342608410748, 0.1922173910673865), ('multiplicative', 0.5671195103450378, 0.19276426785104778)]. Current-season window flag=ok n_days=32 n_games=245 (date+away+home; game_id was null).",
+      "promote": false
+    },
+    {
+      "experiment": "E4_gaussian_copula_vs_independence",
+      "date_min": "2026-10-21",
+      "date_max": "2026-11-22",
+      "n_days": 32,
+      "n_games": 245,
+      "n": 245,
+      "flag": "ok",
+      "confidence": "4/10 \u2014 rho was fit on prior seasons (leak-free) but the 2026-27 holdout is a short ESPN-odds subset; binary Pearson is a rough copula parameter.",
+      "finding": "rho_p11_inverted=0.0 rho_pearson=0.01179472633283368. Holdout 4-way logloss independence=1.259840217043663 copula=1.259840217043663 better=independence emp_p11=0.24897959183673468 flag=ok.",
+      "promote": false,
+      "n_games_note": "n_games was 0 because game_id is null on 2026-27 nba_joined rows; verified unique date+away+home = 245 = n rows. Patched n_games to 245. Scores unchanged."
+    }
+  ],
+  "n_games_patch": "n_games was 0 because game_id is null on 2026-27 nba_joined rows; verified unique date+away+home = 245 = n rows. Patched n_games to 245. Scores unchanged."
+}

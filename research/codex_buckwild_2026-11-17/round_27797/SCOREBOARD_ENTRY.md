@@ -1,0 +1,3 @@
+## Round 27797 — college playing-time distribution, exposed historical appearances
+
+216,161 player-games / 12,587 games: 20+ minutes, logit-normal log loss .463795 vs normal .467425, Brier .144105 vs .142539; 30+ log loss .397569 vs .400374, Brier .126797 vs .126678. All four Holm p=.000800; Brier deteriorates while log loss improves. Candidate 70–90% band: 20+ predicted 80.79%, hit 81.64% (n=31,480); 30+ predicted 79.41%, hit 76.14% (n=12,315). No matched Kalshi ask, market loss, fee-adjusted ROI or priced 750x+ paper ticket, fill or hit; joint probability and EV unknown. No promotion. [Report](round_27797/REPORT.md).

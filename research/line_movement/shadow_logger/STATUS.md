@@ -1,0 +1,3 @@
+1. DOING: multi-night shadow logger (Dec 8-21 PT): Kalshi 60s quotes T-3h->tip (plus from news-window start for linked games, v2 Dec 10) + book odds around lineup/scratch releases; tracking 0 tickers; PID 3477842.
+2. LAST RESULT (2026-12-22 03:48 AM PT): last Kalshi poll 2026-12-21 07:30 PM PT (178 rows, 0.86s); kalshi_quotes=2694966 rows, book_quotes=12256035 rows, release windows=2169; window-start Kalshi extensions=115 games (4676 look-back rows); Firecrawl credits by night={'2026-12-08': 2.0, '2026-12-10': 1.0, '2026-12-11': 2.0, '2026-12-12': 9.0, '2026-12-13': 3.0, '2026-12-17': 1.0, '2026-12-18': 3.0, '2026-12-21': 1.0}.
+3. BLOCKERS: stopped. (Pinnacle guest feed is CDN-cached up to ~15 min; FanDuel/DraftKings are the 1-min book sources. See README.)

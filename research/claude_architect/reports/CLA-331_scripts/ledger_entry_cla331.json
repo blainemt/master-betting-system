@@ -1,0 +1,29 @@
+{
+  "brief": "CLA-331",
+  "title": "Leg-selection rules: foul-trouble rate (NBA-09)",
+  "run": "2026-12-27 16:09-16:40 PT, Claude Architect worker 2",
+  "data_cutoff": "NBA outcomes through 2026-12-26; NCAAB outcomes through 2026-12-23. No result for a game dated 2026-12-27 or later was used",
+  "holdout": "Dec 27+ results sealed. The NCAAB extraction pass wrote 107 box rows of the Dec 27 slate to an intermediate file; they were deleted before any feature or statistic was computed",
+  "executed_with": "inline jq only; python3 refused by the runner; no Python port written",
+  "tests": [
+    {"id": "T1", "what": "FT_HI against rest on real YES floors at 90c+, width under 5c, hit minus ask", "panel": "804 legs, 15 dates", "result": "+2.39 pp, date-clustered SE 2.32 (207 against 597)", "verdict": "null; re-run of CLA-146/236"},
+    {"id": "T2", "what": "flag x cushion (forecast mean / rung)", "contrasts": 5, "result": "thin FT_HI +3.63 SE 3.87; deep +1.65 SE 2.13; fitted p 0.17+ +2.07 SE 2.29; thin and fitted p 0.17+ +7.70 SE 3.72; rebounds +4.10 SE 3.28", "verdict": "no interaction; the one z above 2 points against a veto"},
+    {"id": "T3", "what": "other price classes", "contrasts": 3, "result": "YES 85-90c -2.61 SE 3.86; YES 96c+ -3.11 SE 5.02; NO 90c+ -0.78 SE 1.26", "verdict": "null"},
+    {"id": "T4", "what": "chronological halves", "contrasts": 2, "result": "first 8 dates +3.26 SE 4.78; last 7 +1.93 SE 2.75", "verdict": "same sign"},
+    {"id": "T5", "what": "expanding walk-forward shift and veto trigger against the mid", "contrasts": 2, "result": "Brier 0.07507 against 0.07501; veto never fired on 15 dates", "verdict": "rule rejected"},
+    {"id": "T6", "what": "same-game dependence of the event", "panel": "3,251 rotation player-games, 272 games", "contrasts": 2, "result": "teammates -0.008 SE 0.009; opponents +0.013 SE 0.011", "verdict": "independent"},
+    {"id": "T7", "what": "same-game floor co-miss by flagged count; same-player cross-market", "contrasts": 5, "result": "0 flagged -0.013 SE 0.020; 1 flagged -0.039 SE 0.027; 2 flagged +0.055 SE 0.060; same player unflagged +0.317 SE 0.150; same player flagged +0.007 SE 0.034", "verdict": "no foul-based dependence; one exposure per player stands"},
+    {"id": "T8", "what": "opposing star scoring by state of the opposing starting centre", "panel": "699 player-games", "contrasts": 6, "result": "pre-game flag: P90 tail -3.1 SE 2.8, points -0.75 SE 0.50; fitted p: +0.6 SE 3.2; realised event: tail +9.3 SE 4.6, points +1.88 SE 0.75; realised 4 through Q3 +0.86 SE 0.82", "verdict": "live-only effect; pre-game null"},
+    {"id": "T9", "what": "backup centre behind a flagged or foul-troubled starter", "panel": "94 player-games", "contrasts": 5, "result": "minutes +0.94 SE 1.15 (flag), -0.09 SE 1.30 (event), -1.25 SE 1.52 (4 through Q3); rebound P90 tail +17.8 SE 8.7 (flag, 59 against 17), +11.8 SE 18.0 (event)", "verdict": "exploratory; forward watch G4"},
+    {"id": "T10", "what": "Dec 26 forward day by flag and price band", "panel": "170 YES legs, 95 NO legs", "contrasts": 4, "result": "YES under 90c 12 of 14 against 48 of 62; 90-96c 10 of 11 against 39 of 45; 96c+ 10 of 10 against 28 of 28; NO 24 of 29 against 59 of 66", "role": "descriptive, one date"},
+    {"id": "T11", "what": "realised-state tables (minutes by class; event cost by cushion and shortfall)", "role": "mechanism, not a pre-game test", "result": "event: 6+ short 17.1% against 10.4%; floors with a 6+ shortfall 58 of 81, 74 of them without an event"},
+    {"id": "T12", "what": "NCAAB twin, box scores only", "panel": "6,075 regular-starter player-games, 30 slates", "contrasts": 31, "result": "e2 costs 2.29 min SE 0.24 and 3.7 pp of a synthetic floor SE 1.3; as-of flag: event +10.5 SE 1.0, 6+ short +1.6 SE 1.0, floor -1.7 SE 1.2; under 10 ppg -4.1 SE 1.8; 15+ ppg +3.4 SE 1.9; teammates +0.006 SE 0.011, opponents +0.019 SE 0.011", "verdict": "no rule; G5 registered"}
+  ],
+  "variants_counted": 70,
+  "variants_note": "about 39 NBA and 31 NCAAB contrasts, none corrected for multiplicity; no pre-game contrast on a leg outcome reaches 3.0 standard errors",
+  "promotions": 0,
+  "forward_registrations": [
+    {"file": "shadow_cla331_legrules_2026-12-27.jsonl", "rows": 1427, "status": "ungraded, sealed", "registered": "395 FT_HI, 552 FT_MID, 480 FT_LO leg slots; every decision NO_ACTION; candidates G1 to G4 in the report section 7"},
+    {"file": "shadow_cla331_ticketlint_2026-12-27.jsonl", "rows": 28, "status": "ungraded, sealed", "registered": "expected foul-trouble games per YES ticket 2.67 to 9.54; I_FT_GAME_STACK on 16 tickets; W_SAME_PLAYER_MULTI on 9"}
+  ]
+}

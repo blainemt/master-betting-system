@@ -1,0 +1,3 @@
+## R1463 — NBA game winner, exposed historical development (look 2)
+
+3,186 date-walk-forward games: possession-efficiency extension / R1462 / Elo log loss 0.60880 / 0.60819 / 0.61508 and Brier 0.21056 / 0.21035 / 0.21342. Holm-adjusted p for extension vs R1462 is 1.000 for both metrics; vs Elo 0.356 / 0.266. After adjusting for both looks, R1462 vs Elo p is 0.266 / 0.246. Both-side 70–80%: 520/718 wins, mean p 74.69%; 80–90%: 405/488, mean p 84.30%. Game-bootstrap simultaneous intervals include zero. De-vigged close, Kalshi ask, fees and paper ROI unavailable. Independent forward legs / 750x+ tickets / verified payouts / hits: 0 / 0 / 0 / 0. No promotion. [Report](round_1463/REPORT.md).

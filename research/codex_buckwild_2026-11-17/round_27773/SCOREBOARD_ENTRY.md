@@ -1,0 +1,3 @@
+### R27773 — NFL defensive-line joint sacks, historical conditional appearance sample
+
+2024–25, 1,085 team-game pairs / 544 games. Shared-opportunity candidate log loss **0.422565** versus independence **0.402550**; Brier **0.128192** versus **0.119700**. Candidate mean joint p **27.05%**, hit **9.77%**; first/second individual mean p **57.17% / 40.47%**, hits **31.80% / 25.81%**. No timed matched ask, fill or fee, so market log loss and paper ROI unavailable. No new priced 750x+ paper ticket, modeled joint ticket chance, fill or hit; gross fair chance before fees 0.1333% / 0.1000% for 750x / 1000x. This historical conditional model is not promoted. Other sports and markets retain their existing scoped results.

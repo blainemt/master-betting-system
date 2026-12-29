@@ -1,0 +1,13 @@
+# Superseded proposals — do not apply
+
+Final source recheck around18:43PT found concurrent M implementation of both proposed fixes and new tests in tests/test_gap_m_hooks.py. R did not apply them. R_SHARED_HOOK.diff is retained as the original review artifact; it no longer applies against current source and MUST NOT be applied again. Earlier `git apply --check` passed when prepared; final check failed because the code already changed. R repeated full pytest after detecting these changes. Q1 implementation additionally records capture/event/rejected row counts. Existing test-polluted calibration artifacts remain untrusted until authoritative refresh.
+
+# Proposed unowned hook — not applied
+
+R_SHARED_HOOK.diff is an exact proposed change to models/v2/nba_1q/predict.py for Q1-SLATE-DATE. R owns documentation only, so it was NOT applied and no code-fix/test success is claimed. `git apply --check` verifies patch shape only. The proposal filters inference to aware event start dates in America/Los_Angeles, leaving capture-day raw snapshots intact; missing/invalid/naive timestamps do not enter dated inference. It does not validate fixture identity, current roster, calibration or mean projections, and does not promote the research model.
+
+Before application, owner must add regression tests for UTC midnight mapping to previous PT date, Oct30 capture containing Oct31 events, Nov1 DST offset changes, naive/missing/bad timestamps, both sides, and empty matching slates. Verify existing research output behavior and document rejected/mismatched row counts. Preserve injury gate and research opt-in. No protected process restart is authorized here. The change prevents mixed inference on records already found in the selected file; it does not union prior capture-day files to find every contract for a future event date. A complete event-date indexing adapter remains a separate closure task.
+
+## Production calibration artifact isolation
+
+Second exact unapplied hunk targets daily_top50.py:grade. Code inspection found grade() publishes calibration under ROOT/data/iteration even when tests patch app.DB and MB_DATA_DIR. tests/test_top_lists.py:test_freeze_tags_changes_grading_and_page calls grade() against its temporary nba-test DB, so the repository report can be replaced by test rows. The proposed hunk uses the existing MB_DATA_DIR convention for output. Owner H must add a regression that calls grade with temporary DB/data root, verifies the temporary iteration report and asserts a sentinel repository report stays unchanged; then verify normal no-override production behavior. No existing report is restored/rewritten by R. This path needs fixing before future tests can be assumed free of artifact pollution.

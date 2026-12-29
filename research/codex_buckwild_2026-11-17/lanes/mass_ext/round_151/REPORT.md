@@ -1,0 +1,1 @@
+WAITING: Head coach: R150's synthetic guard did not demonstrate an economic edge; R141 and R138B remain sealed until Dec 3 and Dec 4 at noon PT respectively and require all original authentication gates; the two-cohort cap bars a new preregistration, no new settled results were scored, and no model or paper ticket was promoted.

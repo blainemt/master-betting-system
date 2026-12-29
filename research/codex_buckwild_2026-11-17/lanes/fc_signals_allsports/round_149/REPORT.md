@@ -1,0 +1,1 @@
+WAITING: Round 148 produced no scored edge; the CBB pilot remains sealed until Dec 2 noon PT, and NHL discovery still lacks verified native Kalshi settlement and actual puck-drop evidence. No new settled cohort was identified, so the Dec 1 6:20 AM PT fast-exit rule applies; zero tests, new preregs, model promotions or paper tickets this round.

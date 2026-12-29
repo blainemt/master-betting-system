@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college round 274 frozen cohort after finals, settlement, identity and applicable seal checks; NBA rounds 138 and 140 are eligible for consideration no earlier than Dec 2 10:00 AM PT, only after all enrolled games and markets are final. All four tracked exposed samples in the look ledger are CLOSED; no repeat analysis.

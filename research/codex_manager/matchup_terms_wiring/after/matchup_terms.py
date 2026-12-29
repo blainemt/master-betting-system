@@ -1,0 +1,44 @@
+"""Gated matchup terms (Matchup Engineer, research/matchup_features). Each term is a logistic layer on logit(raw model_prob):
+p = sigmoid(icpt + b*logit(p) + sum beta_k * x_k), REPLACING (not stacking on) the cal_blend Platt for its scope.
+Params: data/iteration/matchup_terms_v1.json. A term is used only when its 'live' flag is true (set only after the forward gate
+in research/matchup_features/PREREG_PHASE3.md passes). ctx keys: market, projected_stat, f_ewm3, b2b, opp_b2b."""
+import json, math, os
+PARAMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'iteration', 'matchup_terms_v1.json')
+_E = 1e-4
+
+def _lg(p):
+    p = min(1 - _E, max(_E, float(p))); return math.log(p / (1 - p))
+
+def _load(path=PARAMS):
+    try: return json.load(open(path))
+    except (OSError, ValueError): return None
+
+def _x(term, side, ctx):
+    s = 1.0 if side == 'over' else -1.0
+    if term == 'nba_form_ewm3':
+        if ctx.get('projected_stat') is None or ctx.get('f_ewm3') is None: return None
+        g = math.log((ctx['f_ewm3'] + .5) / (max(ctx['projected_stat'], 0) + .5)); return {'x_ewm': s * max(-1.5, min(1.5, g))}
+    if term == 'nba_b2b':
+        return {'x_b2b': s * float(ctx.get('b2b') or 0), 'x_opp_b2b': s * float(ctx.get('opp_b2b') or 0)}
+    if term == 'nhl_b2b_side':
+        b = float(ctx.get('b2b') or 0); return {'x_b2b_over': b * (side == 'over'), 'x_b2b_under': b * (side == 'under')}
+    if term == 'nhl_points_under_cal':
+        pu = float(ctx.get('market') == 'PROP:player_points' and side == 'under'); return {'x_pu': pu, 'x_pu_lp': None}
+    return None
+
+LEAGUE = {'nba_form_ewm3': 'nba', 'nba_b2b': 'nba', 'nhl_b2b_side': 'nhl', 'nhl_points_under_cal': 'nhl'}
+
+def adjust(p, side=None, league=None, ctx=None, path=PARAMS):
+    """Return the adjusted probability from the single live term for this league, or None (caller falls back to cal_blend)."""
+    P = _load(path)
+    if not P or ctx is None or p is None: return None
+    live = [(t, c) for t, c in P.get('terms', {}).items() if c.get('live') and LEAGUE.get(t) == str(league).lower()]
+    if len(live) != 1: return None  # fail closed: at most ONE live term per league (they are separate full recalibrations)
+    for term, cfg in live:
+        x = _x(term, side, ctx)
+        if x is None: continue
+        w = cfg['params']; lp = _lg(p); z = w['icpt'] + w['logit_model'] * lp
+        for k, v in x.items():
+            z += w[k] * (v if v is not None else x.get('x_pu', 0) * lp)
+        return 1 / (1 + math.exp(-max(-35, min(35, z))))
+    return None

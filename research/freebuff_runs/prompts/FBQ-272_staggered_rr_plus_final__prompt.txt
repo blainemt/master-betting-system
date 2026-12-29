@@ -1,0 +1,33 @@
+# FBQ-272: Staggered-Tip Partial-Hedge Round-Robin Hybrid: Combining FBQ-233 C(N,2) Staggered Round-Robins with FBQ-237 Final-Leg Hedging
+
+## Objective / Hypothesis
+Two of our strongest verified DEPLOYABLE FIXES live in complementary corners of ticket architecture: FBQ-233 proved staggered `C(N,2)` round-robins on conformal-gated slates posted +10.16% F1 / +13.63% F2 ROI with 0.0034 ruin, while FBQ-237 proved Kelly final-leg hedging on staggered tickets slashes drawdown and boosts log-wealth (+0.268..+0.339 dLogW).
+Hypothesis: When a staggered `C(N,2)` or `C(N,3)` round-robin has early-wave legs already settled as winners, **selectively applying FBQ-237's Kelly partial hedge to the surviving late-wave combinations** (when the combined live payout `x = payout/bankroll` crosses the closed-form threshold `x*(p_K, fee)`) strictly dominates BOTH unhedged `C(N,2)`/`C(N,3)` round-robins AND single-ticket hedged parlays on OOS daily log-growth, Sharpe, and tail drawdown!
+
+## Data & Fixed Split
+- Read-only sources: `research/freebuff_runs/fbq233_round_robin_vs_rollover_portfolios.json`, `research/freebuff_runs/fbq237_high_multiple_late_stage_hedge.json`, `research/freebuff_runs/fbq014_oos_selected.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet`, `data/odds_hist.db` (`?mode=ro` for tip-wave timestamps).
+- Fixed walk-forward folds: F1 (2024-25), F2 (2025-26), zero `gid` overlap, Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Construct multi-wave staggered slates (`N >= 4` conformal-gated legs across >=2 tip waves) matching FBQ-233's exact selection universe.
+2. Compare 4 portfolio architectures under exact Kalshi maker and taker fees: (a) Unhedged `C(N,2)` RR, (b) Unhedged `C(N,3)` RR, (c) Hybrid `C(N,2)` + FBQ-237 late-wave hedge on surviving pairs, (d) Hybrid `C(N,3)` + FBQ-237 late-wave hedge on surviving triples.
+3. Evaluate daily log-wealth growth, ROI, Sharpe, max drawdown, and $10/$100 ruin probability with date- and game-clustered 95% CIs (B>=1000) and BH + Holm correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq272_staggered_rr_plus_final_leg_hedge_hybrid.md`
+- JSON metrics: `research/freebuff_runs/fbq272_staggered_rr_plus_final_leg_hedge_hybrid.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `DEPLOYABLE FIX`: Hybrid RR + late-wave hedge beats unhedged FBQ-233 RR on OOS Sharpe AND max drawdown (or mean dLogW with 95% CI > 0, BH q <= 0.05) in BOTH F1 and F2 under maker and taker fees.
+- `NO EDGE`: if `C(N,2)`/`C(N,3)` payouts are too small relative to bankroll for late-wave hedging to overcome fee drag.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 2026 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Delete large intermediate prediction dumps after evaluation. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

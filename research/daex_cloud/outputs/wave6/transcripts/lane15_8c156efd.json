@@ -1,0 +1,54 @@
+{
+  "sessionId": "8c156efd-2cd4-4205-89a4-473528bd1540",
+  "entries": [
+    {
+      "role": "user",
+      "text": "DAEX note: this message came through DAEX from a terminal on another computer, not from the person in this chat.\n\nPlease execute Lane 15 NFL Skill Prototypes from the standalone brief below (core 6 sports only; zero DBs/secrets; NO git push; NO PRs).\n\nFirst: ensure you are on a new local branch 'daex/lane15-nfl-skill-prototypes' branched cleanly from local 'main' (do NOT push or touch origin). Save the brief text verbatim to 'bundles/LANE15_nfl_skill_usage_prototypes_cla223_227.md', build all requested Python stdlib deliverables under 'outputs/' using PYTHONDONTWRITEBYTECODE=1 python3 and LF line endings, run all requested unit tests and synthetic harness, remove any outputs/__pycache__ if created, and commit locally on 'daex/lane15-nfl-skill-prototypes' with a clean worktree.\n\n--- BRIEF ---\n# Lane 15 — NFL skill-position usage, box rate & route-role implementation prototypes: CLA-223..227\nRead COMMON_RULES.md first.\n\nScope: NFL only (core 6 sports only). Zero overlap with Lane 5 (PFF coverage/pressure splits), Lane 8 (general NFL WF audit), or Lane 14 (QB accuracy/pressure/scramble) — focus strictly on standalone implementation prototypes for WR/TE/RB opportunity quality and rushing-efficiency pre-game predictors.\n\nTarget CLA topics:\n- CLA-223: First-read target share (share of team designed first-read looks, separated from scramble-drill checkdowns)\n- CLA-224: Red-zone snap share (inside-20 and inside-10 snap/route/carry share with opponent RZ pace adjustment)\n- CLA-225: 8+ defender box rate (facing stacked boxes by personnel/formation & motion rate)\n- CLA-226: Yards before contact (YBC/attempt separated from yards after contact; OL-vs-RB attribution shrinkage)\n- CLA-227: Receiver drops, contested targets and route role (slot/wide/inline, aDOT tier, drop regression & contested-catch stability)\n\nWhat to build (Python stdlib only — no external installs required):\n1. `outputs/lane15_nfl_skill_prototypes.py`:\n   - Clean dataclass schemas and exact feature estimators for CLA-223..227 with explicit pre-game availability lags (`available_ts < kickoff_ts`, excluding target game and any unconfirmed injury/inactive status).\n   - Empirical-Bayes shrinkage toward position/role priors with minimum-route / minimum-carry gating; explicit OL-vs-RB decomposition helper for CLA-226 and personnel-adjusted residual for CLA-225.\n   - Strict PIT leakage assertions: fail closed on missing `available_ts`, `source_ts >= kickoff_ts`, post-game snap-count leakage, or unflagged garbage-time/blowout carry inflation.\n   - Split-half stability diagnostics (drop rate vs first-read share vs contested-catch rate) and tail-risk helpers linking these features to anytime-TD, rushing-yard 90%+ protected floors (`*PROT`), WR receiving-yard floors, and NO ceiling caps.\n2. `outputs/lane15_nfl_skill_harness.py`:\n   - Chronological expanding-window walk-forward evaluator (strictly pre-Dec-28-2026 dates, optional purge gap) scoring baseline market-implied probability vs baseline + CLA-223..227 features on Brier score, log-loss, ECE / reliability bins (90%+ legs, protected floors, extreme NO ceilings, breakout tails), and hit-rate lift with bootstrap CI.\n   - Deterministic synthetic NFL WR/RB/TE panel generator containing: (a) a deliberately future-dated snap-share row rejected by leakage guards, (b) a noisy raw-drop-rate trap that should shrink heavily toward league prior, (c) a garbage-time carry inflation trap, and (d) true first-read / RZ-snap / 8+ box / YBC signals.\n   - Export `outputs/lane15_synthetic_results.json` and `outputs/lane15_synthetic_slates.csv` (LF line endings only).\n3. `outputs/lane15_nfl_skill_audit.md`:\n   - Feature-by-feature table (CLA-223..227): exact formula, numerator/denominator, shrinkage prior & min sample, pre-game availability lag, expected failure mode (WR1 return shifting target share, backup RB vulture at GL, motion/play-action distorting box count, OL injury mid-week, wet weather drops), primary prop bucket affected, and promotion gate.\n   - Synthetic demo results table and preregistered real-data validation protocol (Dec 28, 2026 – Feb 25, 2027 holdout used once only).\n4. `outputs/lane15_test_nfl_skill.py`: unit tests passing under `python3 -m unittest discover -s outputs -p 'lane15_test_*.py' -v`, covering leakage rejection, OL/RB decomposition identity, shrinkage monotonicity, noisy-drop stabilization, garbage-time filtering, and null-vs-signal separation.\n\nRules specific to this lane:\n- Core 6 sports only (NFL here).\n- Stay strictly clear of the Dec 28, 2026 – Feb 25, 2027 holdout window; preregister that any real-data final check uses it once.\n- Skip the shelved slow-price / stale-price idea.\n- Use `python3` (no `python` binary) with `PYTHONDONTWRITEBYTECODE=1`. Write deliverables under `outputs/` with LF line endings.\n- Commit locally on branch `daex/lane15-nfl-skill-prototypes`. Never push. Never open a PR.",
+      "timestamp": "2026-12-27T10:53:11.881Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "91f0bcda-3248-48ac-b74c-54c97db8e8c3"
+    },
+    {
+      "role": "assistant",
+      "text": "I’ll first confirm the worktree/branch state and read the required common rules, then build and verify the requested artifacts before committing locally.",
+      "timestamp": "2026-12-27T10:53:21.652Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "026e7097-473e-438f-9952-b997470d3e85",
+      "itemId": "0cbbd205-9bff-4523-85b0-fd66d2108fe6"
+    },
+    {
+      "role": "assistant",
+      "text": "The worktree is clean and now on the requested branch, exactly at local `main`’s commit. I’m using the existing Lane 12 stdlib artifacts as the local style reference while implementing Lane 15’s independent feature and evaluation pipeline.",
+      "timestamp": "2026-12-27T12:17:46.338Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "f6481a61-c636-4f16-b6a9-fa1098fa8082",
+      "itemId": "afee8bc3-c018-4451-b7f3-e269b589bfac"
+    },
+    {
+      "role": "assistant",
+      "text": "Core estimators, PIT guards, synthetic evaluator, tests, and audit are in place. I’m running the requested unit suite and generating the JSON/CSV now; I’ll fix any failures and then replace the audit’s provisional demo row with measured synthetic output.",
+      "timestamp": "2026-12-27T12:21:06.646Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "349da020-e599-4d41-a88e-bc9beb014fa9",
+      "itemId": "6af30c82-5bea-4c96-8229-01c399cc5706"
+    },
+    {
+      "role": "assistant",
+      "text": "The evaluator and unit suite are passing; the synthetic outputs also confirm the leakage rejection and shrinkage trap. I’m checking deliverable integrity and the final diff, then I’ll make the requested local commit.",
+      "timestamp": "2026-12-27T12:28:00.293Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "ab5288c4-56bc-462f-bda3-e46a96eab90e",
+      "itemId": "6c088f00-9d78-4f01-adae-a44f375e9d79"
+    },
+    {
+      "role": "assistant",
+      "text": "Implemented Lane 15 on `daex/lane15-nfl-skill-prototypes`, branched from local `main`. Added the verbatim brief, PIT-safe CLA-223..227 estimators, synthetic walk-forward harness and exports, audit, and tests. The synthetic run evaluated 560 legs, rejected the future-dated row, and kept all dates before the holdout.\n\nAll 9 unit tests passed; outputs are LF-only and the worktree is clean. Committed locally as `ac4ad07` — not pushed.",
+      "timestamp": "2026-12-27T12:31:38.671Z",
+      "turnId": "b7753356-0687-4f8d-8cd0-35bdea5b7b64",
+      "messageId": "00d58494-85fc-4a0d-85fd-da263a4c7ef7",
+      "itemId": "98a16850-dde3-4aa4-9e0c-1278f6bf473e"
+    }
+  ],
+  "truncated": false,
+  "totalEntries": 6
+}

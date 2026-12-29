@@ -1,0 +1,3 @@
+# Proposed playbook claim — OPEN
+
+Market reaction to a public team-news correction should differ by derivative and market liquidity if attention is costly; common automation may instead erase or reverse the difference. This is a falsifiable mechanism, not a certified claim. Independently timestamp the announcement, freeze the comparison before quotes, identify contract rules and pregame starts, retain synchronized side-specific ask and depth, and evaluate later settlement after the applicable holdout release. Test both signs across at least 100 games and 10 dates with game/date dependence and all registered multiple-testing adjustments. Round-only scope prevents editing the shared playbook.

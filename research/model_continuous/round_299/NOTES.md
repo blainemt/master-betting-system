@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, identity-verified priced game in the sealed December 1 college cohort, or an eligible synchronized live player-state and exact-side ask with a prior-only distribution. The next college poll is no earlier than 1:58:04 AM Pacific December 2, 2026; apply CURRENT 16. This round did not poll or rewrite cumulative scores.

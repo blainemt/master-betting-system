@@ -1,0 +1,23 @@
+GH-028: Injury-report timing and late-scratch hazard conditioning for 80-98% NBA/NHL alt legs
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-27.md. Source repos: https://github.com/tanamsethi31/footymodel, https://github.com/StratNBA/StratNBA.github.io
+
+## Hypothesis
+High-probability alt-leg overconfidence and tail misses are concentrated when quote-time injury/lineup status is unresolved or a starter is a late scratch; conditioning calibration on availability timing reduces log-loss and improves post-fee EV versus status-blind conformal/market calibration.
+
+## Test plan
+Read-only data: data/odds_hist.db NBA/NHL player-prop alt legs for seasons 2023-24 through 2026-27; join time-stamped historical injury/lineup snapshots (external feed snapshotted pregame, plus StratNBA-style role/rotation fields) at quote time. Create status buckets (confirmed out, confirmed starter, questionable, status unknown, late scratch) and horizon bins (T-24h, T-1h, pre-tip). Evaluate 80-98% fair-prob legs. Walk-forward: fit status-conditioned logistic/isotonic recalibrators on 2023-24 and 2024-25, validate on 2025-26, final OOS on 2026-27. Metrics: Brier, log-loss, ECE, calibration slope, miss rate by bucket, and net EV/Kelly vs real-vig fair price with exact fees and RFQ haircut reported separately. Cluster bootstrap by game and ET slate date; BH/Holm across buckets. Report whether untiled/time-unknown rows remain excluded rather than imputed.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh028_gh_027.md
+- JSON metrics: research/freebuff_runs/gh028_gh_027.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

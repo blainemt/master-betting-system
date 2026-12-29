@@ -1,0 +1,30 @@
+# Head-coach review: round 133 traced the damage but did not establish the source
+
+Round 133 identified nine historical origins propagating to many game records, but no independent source or historical source version. This round preregistered the repair audit and checked all nine. **Verdict: NEEDS_FORWARD_DATA for model/price evidence; NOT_GO for any repair or promotion.** Confidence is high in the observed HTTP failures and reproduced arithmetic, and unknown in which feed was correct or what was available historically.
+
+## P17 source drill
+
+The [protocol](PREREG.md) and [coaching prompts](COACH_PROMPTS.md) were committed as `0873277b2` before the test. The fixed population was seven 2024–25 absent-player-box origins and two score-conflict origins (one in each of 2024–25 and 2025–26). Each official NBA CDN request returned **HTTP 403**. Thus 0/7 absent-box origins yielded a usable current official box; 7/7 were inaccessible and neither conflict was resolved. This is an access result, not seven verified absences or evidence against the existence of a box. The exact 0/7 binomial interval is 0%–40.96% under an independent, common-probability model; shared 403 failures make that interval a poor guide to source availability. The primary source-quality hypothesis was **not tested**. Zero of three planned hypotheses ran: one diagnostic and two prospective YES/NO economic slots. Placeholder BH/BY inputs are all 1; they are not evidence of a null result.
+
+An independent arithmetic check found that **each** of the two existing player-box versus period conflicts is exactly one point on one team, with the other team equal. Specifically, the first source says 104–140 versus period 104–139, and the other says 115–148 versus period 114–148. These are existing-feed discrepancies, not confirmation that either is right; regulation quarters were recorded for both. The 2024–25 missing-origin games separately affect 6–126 comparator targets each in the prior replay; target sets overlap. Neither arithmetic nor attribution establishes that replacing one record restores that many forecasts. See the [complete nine-game results](results.json), [reproducible audit](study.py), and [verification](verification.json); verification checks hashes, attribution counts and arithmetic, but does not reproduce the HTTP responses or independently rebuild the propagation. Because all requests failed, the successful-response validator was not exercised against a real box and must be verified before reuse.
+
+The selected local historical source manifest names mutable Hugging Face `main` URLs and hashes, but does not establish a release time for the versions used. No timestamped archival version was established in the inspected metadata, and the failed CDN requests provide none. Today's source, even if obtained, would not prove that those bytes existed before a past forecast. This audit does not fill any gap, measure predictive performance, or establish a Kalshi edge. A search found an ESPN box-score provider as a possible separately preregistered alternative; game ID mapping, provider lineage, source dates and completeness must be validated before its use. SportsDataIO [documents](https://sportsdata.io/developers/api-documentation/nba#box-score-final) that its own final boxes can change with stat corrections; that is a reason to require version evidence, not proof of the NBA CDN's revision history. Firecrawl balance was 51,885 credits before the two-credit search; its feedback reported one credit refunded.
+
+## Holdout integrity incident
+
+A broad Firecrawl search intended to find documentation returned a preview of the NBA stats site's default **2026–27** table, despite no request for that season. The search excerpt exposed current-season rows to the session; they were not incorporated into the protocol, feature, audit, or reported metrics. Treat analyst blindness to that season as compromised, preserve the sealed data untouched, and use a separately blinded analyst and a new prospective cohort for any final certification. The named H_SPREAD and PREREG_R18F_NFL_QBREC held-out sets were not opened.
+
+## Scoreboard and parlay readiness
+
+| Sport / market | Independently custodied, priced and settled forecasts | Model vs native mid / ask log loss, Brier and calibration | Fee-adjusted paper ROI at ask / +1¢ |
+|---|---:|---|---|
+| NBA moneyline, spread, total, team total; YES / NO | 0 | Unknown | Unknown / unknown |
+| Other sports / market types | Not evaluated | Unknown | Unknown |
+
+New graded 75–<85% / 85–<95% model legs: **0 / 0**; hit rates and ROI intervals unknown. Round-built ≥750x paper constructs / authenticated maker prices / proven positive EV / settled / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, joint chance against an actual fill, and fill haircut remain unknown. Gross 750x / 1000x break-even is **0.133333% / 0.100000%**, before fees. The previously selected mixed-sport Nov 13–15 reference is n=473, model / ask log loss .375 / .313, observed / model / ask 89.6% / 79.8% / 90.6%; this is not a new independent NBA result.
+
+The existing round 125 reconciliation script is not an autonomous complete all-rung paper watch: custody, full inventory, side-specific positive-size asks, time verification and settlement remain open. A Nov 25 freeze cannot be backdated. No quote, order, RFQ, bet or venue ticket was placed.
+
+## Next drill
+
+Preregister the ESPN provider or another genuinely accessible historical source as a new audit, map every fixed origin to a matching date, home and away, compare player fields and scores, and record origin, version and response times. Seek immutable dated archives that precede target forecasts; if none can be established, proceed to prospectively capture forecasts and prices without claiming a historical repair. In parallel, separately design a forward pregame all-rung paper watch with independent model custody, actual side-specific quote size and grade mapping; do not treat today's audit as that watch or as positive-EV evidence.

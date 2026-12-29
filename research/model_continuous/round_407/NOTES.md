@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely new eligible CURRENT 6 grade increment, a newly final eligible priced college game subject to CURRENT 16 and provenance, or a qualifying synchronized live-clock observation with a timed ask. The saved next priced college tip was 3:00 PM Pacific December 2, not an authenticated final.

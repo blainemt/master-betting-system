@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an independently verified newly final, eligible priced freeze game after CURRENT 16's polling gate, a genuinely new eligible CURRENT 6 grade increment, or a qualifying timed live-ask cohort. The saved next recorded priced college tip is 3:00 PM Pacific on December 2; that is not proof of a final. No freeze poll was made.

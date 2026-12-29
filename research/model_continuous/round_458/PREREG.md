@@ -1,0 +1,5 @@
+# Round 458 preregistration
+
+Written 2026-12-03 before any outcome testing. Paper only. Apply the queue's current scoring gates to the next eligible CURRENT work, without reopening any blocked item, sealed sample, repeatedly blocked source or previously closed sample. The December 3 reliability refresh already exists; do not repeat it. Apply the frozen live-clock protocol only if a genuinely new eligible synchronized capture exists; its prior sources are parked. Do not open November 29 live-ticket settlements to fit or choose a rule.
+
+The retained round 450 CBB capture is sealed until its first scheduled look of at least 14 Pacific dates; do not open its outcomes early. If no newly settled priced cohort is established, do not fit a factor, rescore old outcomes, invent an OOS score, or promote anything. Record exact newly scored exposed, prospective, qualifying November 29 held-out and live-ask counts, and the missing comparisons. No bets, orders, RFQs, spending, Firecrawl, production changes or live database writes.

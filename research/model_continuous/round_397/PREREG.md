@@ -1,0 +1,7 @@
+# Round 397 preregistration — paper-clock game-cluster identity
+
+Before testing, use only fabricated examples. The frozen clock protocol requires game-clustered uncertainty and sport splits. Round 396 groups the pooled bootstrap by the supplied game string alone; test whether a reused identifier across NBA and NFL can silently merge distinct games. Build a standalone round-local wrapper that fails closed when a game string appears under more than one sport, then delegates valid inputs to the existing round 396 scorer unchanged. Do not claim this authenticates game identity or detects collisions within a sport. Do not alter any production or previous-round file.
+
+Test a fabricated cross-sport collision, valid same-sport multi-market use, distinct cross-sport IDs, validation of malformed rows, bootstrap and matched-ask preservation, and input immutability. Report the prior scorer behavior and test count; synthetic data establish no predictive performance.
+
+The printed December 2 reliability report already exists; do not repeat its exposed sample. CURRENT 4 and P1 are blocked. Do not repeat clock source checks until new timed asks exist. Do not inspect November 29 live-ticket settlements. Respect CURRENT 16's final-game and polling gates. Record newly scored prospective real-ask, exposed, qualifying November 29 holdout, timed live-ask, and unpriced comparisons, clock n/n_games/n_ask, and promotions separately. No bets, orders, RFQs, spending, Firecrawl, live database writes, production changes, or push.

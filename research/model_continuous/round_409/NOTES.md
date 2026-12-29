@@ -1,0 +1,1 @@
+WAITING: a new eligible CURRENT 6 grade increment, a newly eligible final priced college game after CURRENT 16 gates, or new synchronized timed live asks under the frozen clock protocol. The earliest remaining saved priced college tip is 3:00 PM Pacific December 2, subject to independent verification.

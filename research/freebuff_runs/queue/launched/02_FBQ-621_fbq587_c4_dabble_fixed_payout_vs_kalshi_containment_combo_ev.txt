@@ -1,0 +1,33 @@
+# FBQ-621: Dabble Fixed-Multiplier / 16-Leg Hedge vs Kalshi Containment-Combo EV & Compounding Frontier
+
+## Objective & Hypothesis
+**Parent diagnosis (FBQ-587 = EDGE; GH-024 = -2.14 pp high-prob overconfidence):** Blaine's north-star is growing a small bankroll toward $1M+ across Kalshi combos and pick'em/hedge structures. Fixed-multiplier pick'em books (e.g., Dabble 2x-100x / hedge payouts) ignore leg-specific vig and correlation differently than Kalshi's dynamic RFQ multiplier + ceil fee.
+**Hypothesis:** Computing exact calibrated OOS leg probabilities (correcting GH-024's high-prob overconfidence) and comparing (A) Kalshi 2-leg containment SGPs (`same_pts_tpm_oo`), (B) Kalshi 35-65c singles, (C) Dabble-style fixed-multiplier 2/3/5/6-leg tickets, and (D) 16-leg hedged/insured ladders on the exact same OOS player-prop slates identifies the exact break-even per-leg win-rate threshold and optimal venue/ticket architecture at each bankroll tier ($10, $100, $1k, $10k, $100k).
+
+## Data & Fixed Split
+- `research/freebuff_runs/slq037_pools.parquet`, `data/real_kalshi_combos.jsonl`, `research/model_continuous/quote_time_log`, `research/forward_tracker/results.jsonl`, `data/odds_hist.db` (`?mode=ro`, real-vig `consensus_main` only).
+- **Fixed Chronological Walk-Forward Split:** Calibrate leg probabilities & correlation matrices on F1 (2024-25) & F2 (2025-26); evaluate venue/architecture EV and block-bootstrap compounding strictly OOS on F3 Dec-2026 real Kalshi asks (>=15 ET dates). Exclude Nov 28-29; ET `slate_date` joins.
+
+## Method & Creative Variables (t2735u)
+1. Parameterize exact payout schedules: Kalshi real ask + exact ceil taker fee + empirical RFQ cut (`real_kalshi_combos.jsonl`) vs fixed-multiplier pick'em payouts (standard 3x 2-leg, 6x 3-leg, 25x 5-leg, and insured/hedge 16-leg structures with realistic correlation caps).
+2. Run date-clustered Monte Carlo (B=5,000) measuring EV per $1, Sharpe, P(ruin), and median slates to reach $1k / $10k / $1M under realistic Kalshi per-market liquidity caps.
+3. Invent >=3 ticket-construction rules (e.g., vig-arbitrage leg selection where Kalshi ask < 0.50 vs fixed-payout 54.2% break-even, containment-pair boost, variance-capped multi-venue split).
+
+## Evaluation & Verdict Rules
+- Every EV and compounding claim MUST use calibrated OOS probabilities beating or anchored to `B1_market_close` & Kalshi mid (gid + ET-date clustered 95% CI, BH q <= 0.05).
+- `EDGE`: identifies a ticket architecture with strictly positive OOS post-fee F3 ROI (CI > 0, BH q <= 0.05) and superior log-wealth growth over naive singles. `DEPLOYABLE FIX`: proves a statistically significant EV/variance improvement across F1/F2/F3 (BH q <= 0.05). Otherwise `NO EDGE`.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq621_dabble_vs_kalshi_combo_ev.py`
+- Metrics JSON: `research/freebuff_runs/fbq621_dabble_vs_kalshi_combo_ev.json`
+- Report MD: `research/freebuff_runs/fbq621_dabble_vs_kalshi_combo_ev.md`
+- Per-row OOS predictions: `research/freebuff_runs/fbq621_dabble_vs_kalshi_combo_ev_preds.parquet` (`p_model, p_market, outcome, date`)
+- Append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB/parquet joins, Monte Carlo sims, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Autonomously invent and WF-test at least 3 additional creative candidate variables from local PBP/DuckDB tables every sweep.
+- **Mandatory Dual Baseline (Blindspots Pass 178):** Any `EDGE` or `DEPLOYABLE FIX` claim MUST strictly beat BOTH `B1_market_close` (real-vig historical close) AND Kalshi mid OOS with game- and ET-date-clustered 95% bootstrap CIs and BH q <= 0.05 (also report Holm).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (use real-vig `consensus_main` / `book_contract` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly convert UTC timestamps to ET `slate_date` (`America/New_York`) before box/PBP joins; exclude Nov 28-29; require full 15+ ET-date `research/model_continuous/quote_time_log` + `research/forward_tracker/results.jsonl` Dec-2026 F3 coverage.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `research/freebuff_runs/maker_fill_simulator.py` / `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`); if shadow dates < 15, label diagnostic-only.
+- **Read-only & Safety:** Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm`, live daemons, `:8787`, `forever2.sh`, or live models. Never edit `data/real_kalshi_combos.jsonl`. Never place bets or call Kalshi order/RFQ endpoints. Never print secrets. Local `git commit --only` only, NEVER `git push`.

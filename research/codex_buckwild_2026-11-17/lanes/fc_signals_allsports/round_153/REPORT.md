@@ -1,0 +1,1 @@
+WAITING: next manager gate Dec 3 noon PT; CBB R139 pilot is sealed until Dec 2 noon PT and all original gates, while NHL R135/R136 lacks verified native settlement and actual puck-drop evidence. Two open cohorts preclude a new prereg; no economic score, test, promotion, or paper ticket this round.

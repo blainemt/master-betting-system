@@ -1,0 +1,21 @@
+# EXT-002: DARKO-style per-stat decay half-lives (NBA) + MoneyPuck-style NHL starting-goalie probability prior
+
+Sources: https://www.darko.app/about (per-skill decay: minutes/role halves in ~2 games, blocks ~41, steals ~75); https://moneypuck.com/about.htm (starting-goalie prediction model). Audit: research/discovery/external_models_gap_audit_2026-12-23.md
+
+## Hypotheses
+A. Player skill/role components decay at different rates. Minutes/role shifts fast (~2-5 games), shot-blocking/steal rates slowly (40-75 games). Using one global recency window blurs role changes (the cause of several minutes/role busts). Per-stat learned half-lives should improve minutes and rate forecasts and, residually, prop calibration.
+B. NHL props list before goalies are confirmed. A pregame probability that each goalie starts (trained on prior starts, back-to-backs, rest, recent pulls) gives an earlier, probabilistic goalie adjustment than confirmed/backup flags (FBQ-178/FBQ-207 used flags).
+
+## Plan
+1. NBA: for each player-stat (MIN, PTS, REB, AST, 3PM, STL, BLK) fit exponential half-life h in {2,5,10,20,40,80} games on training folds only (per stat, optionally per role tier). Build decayed per-minute rate and minutes features; add as residual-over-market-logit features. Compare vs current global-recency features and market.
+2. Evaluate minutes MAE and prop Brier/log-loss, plus calibration on lowered YES alt rungs and tail NO rungs.
+3. NHL: build a starting-goalie probability model from prior-only data; compute expected goalie quality = sum p_start * goalie GSAx/SV proxy; test on NHL SOG/points/saves props at listing time vs market.
+4. Relate to held FBQ-368 (Kalman/HMM trajectory): if FBQ-368 runs, compare; otherwise this is the cheap deterministic version.
+
+## Rules
+- Full-season walk-forward only: F1 train 2023-24 -> test 2024-25; F2 train through 2024-25 -> test 2025-26; F3 2026-27 YTD / Dec-2026 real-ask forward as zero-refit check. Zero gid/date overlap; Nov 28-29 excluded. Short Dec windows are secondary only.
+- Read-only data access (parquet panels, JSONL, `?mode=ro` on research DBs). NEVER open master.db, pm.db, snapshots.db, -wal/-shm, recorder, :8787, or touch live orders. No secrets printed.
+- Score post-fee ROI on real asks where available, Brier/log-loss vs market, date- and game-clustered bootstrap CIs, BH/Holm multiplicity. Verdict must use the EDGE / DEPLOYABLE_FIX / NO EDGE labels.
+- Local git commit only, never push. Append a five-point summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+Outputs: research/freebuff_runs/ext002_darko_per_stat_halflife_and_nhl_starting_goalie_prior.{py,json,md}

@@ -1,0 +1,103 @@
+--- a/research/live_snipe/preplacement_check.py
++++ b/research/live_snipe/preplacement_check.py
+@@ -373,3 +373,40 @@
+ 
+ # Alias used in docs and by callers that want the longer name.
+ preplacement_check = check_ticket
++
++
++# ---------------------------------------------------------------------------
++# Minimum accepted RFQ quote floor (Issues Bot, Dec 9 2026; Blindspots passes 84/86)
++# Dec 2 2026 6:30 PM PT coaching order: placement scripts must enforce in code a minimum
++# accepted quote of >=60% of posted that no env override can bypass.
++# All-in basis: filled multiple = contracts / (cost + taker fee), the same basis as the
++# receipts' pct_of_posted. No env var, argument or waiver can lower QUOTE_FLOOR_PCT.
++# ---------------------------------------------------------------------------
++QUOTE_FLOOR_PCT = 0.60
++
++
++class QuoteFloorRefusal(ValueError):
++    """Raised by assert_quote_ok when a quote/fill pays < 60% of the posted multiple (all-in)."""
++
++
++def quote_floor_pct(posted_mult, allin_mult) -> float:
++    """All-in quote multiple as a fraction of the posted multiple (1/prod(leg asks))."""
++    try:
++        posted_mult = float(posted_mult); allin_mult = float(allin_mult)
++    except (TypeError, ValueError):
++        return 0.0
++    if not (posted_mult > 0) or not (allin_mult > 0):
++        return 0.0
++    return allin_mult / posted_mult
++
++
++def quote_meets_floor(posted_mult, allin_mult) -> bool:
++    return quote_floor_pct(posted_mult, allin_mult) >= QUOTE_FLOOR_PCT - 1e-12
++
++
++def assert_quote_ok(posted_mult, allin_mult) -> float:
++    """Return the all-in pct of posted, or raise QuoteFloorRefusal if it is below 0.60."""
++    pct = quote_floor_pct(posted_mult, allin_mult)
++    if pct < QUOTE_FLOOR_PCT - 1e-12:
++        raise QuoteFloorRefusal(f"quote floor: all-in {float(allin_mult or 0):.2f}x is {pct:.1%} of posted {float(posted_mult or 0):.2f}x (< {QUOTE_FLOOR_PCT:.0%})")
++    return pct
+--- a/research/live_snipe/dec08_hp/pp3.py
++++ b/research/live_snipe/dec08_hp/pp3.py
+@@ -4,7 +4,7 @@
+ import kq
+ from datetime import datetime,timezone,timedelta
+ from zoneinfo import ZoneInfo
+-from research.live_snipe.preplacement_check import kalshi_taker_fee
++from research.live_snipe.preplacement_check import kalshi_taker_fee, quote_meets_floor, assert_quote_ok, QuoteFloorRefusal  # quote floor (Issues, Dec 9)
+ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+ from leg_log_fields import leg_fields,script_name,ticket_model_floor  # logging only
+ P='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles')
+@@ -119,7 +119,7 @@
+ while time.time()-t0<WAIT:
+     Q=qlist()
+     for c in Q: SEEN[c['x']['id']]=c
+-    ok=[c for c in Q if 1.0<=c['allin']<=1.10 and c['mult']>=MINALLIN]
++    ok=[c for c in Q if 1.0<=c['allin']<=1.10 and c['mult']>=MINALLIN and quote_meets_floor(posted,c['mult'])]  # hard >=60% of posted, all-in; no env override
+     if ok and time.time()-t0>=int(os.environ.get('SHOP','20')): chosen=max(ok,key=lambda c:c['mult']); break
+     time.sleep(4)
+ best=max([c['mult'] for c in SEEN.values()] or [0])
+@@ -131,6 +131,9 @@
+ if ib: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'injury recheck: '+','.join(ib)); print('INJURY',ib); sys.exit(8)
+ inj_ts=now()
+ if bal().get(1,0)<chosen['allin']+0.01: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'cash short'); print('cash short'); sys.exit(12)
++try: assert_quote_ok(posted,chosen['mult'])
++except QuoteFloorRefusal as e:
++    kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'quote floor: '+str(e)); print('QUOTE FLOOR',e,flush=True); sys.exit(13)
+ x=chosen['x']; st,resp=kq.req('PUT',P+f"/communications/rfqs/{rid}/quotes/{x['id']}/accept",{'accepted_side':'no'}); print('ACCEPT',st,str(resp)[:200],flush=True)
+ F=[]
+ for i in range(12):
+--- a/research/live_snipe/dec08_hp/pp4.py
++++ b/research/live_snipe/dec08_hp/pp4.py
+@@ -4,7 +4,7 @@
+ import kq
+ from datetime import datetime,timezone,timedelta
+ from zoneinfo import ZoneInfo
+-from research.live_snipe.preplacement_check import kalshi_taker_fee
++from research.live_snipe.preplacement_check import kalshi_taker_fee, quote_meets_floor, assert_quote_ok, QuoteFloorRefusal  # quote floor (Issues, Dec 9)
+ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+ from leg_log_fields import leg_fields,script_name,ticket_model_floor  # logging only
+ P='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles')
+@@ -136,7 +136,7 @@
+ while time.time()-t0<WAIT:
+     Q=qlist()
+     for c in Q: SEEN[c['x']['id']]=c
+-    ok=[c for c in Q if float(os.environ.get('ALLIN_LO','1.0'))<=c['allin']<=float(os.environ.get('ALLIN_HI','1.10')) and c['mult']>=MINALLIN]
++    ok=[c for c in Q if float(os.environ.get('ALLIN_LO','1.0'))<=c['allin']<=float(os.environ.get('ALLIN_HI','1.10')) and c['mult']>=MINALLIN and quote_meets_floor(posted,c['mult'])]  # hard >=60% of posted, all-in; no env override
+     if ok and time.time()-t0>=int(os.environ.get('SHOP','20')): chosen=max(ok,key=lambda c:c['mult']); break
+     time.sleep(4)
+ best=max([c['mult'] for c in SEEN.values()] or [0])
+@@ -148,6 +148,9 @@
+ if ib: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'injury recheck: '+','.join(ib)); print('INJURY',ib); sys.exit(8)
+ inj_ts=now()
+ if bal().get(1,0)<chosen['allin']+0.01: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'cash short'); print('cash short'); sys.exit(12)
++try: assert_quote_ok(posted,chosen['mult'])
++except QuoteFloorRefusal as e:
++    kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'quote floor: '+str(e)); print('QUOTE FLOOR',e,flush=True); sys.exit(13)
+ x=chosen['x']; st,resp=kq.req('PUT',P+f"/communications/rfqs/{rid}/quotes/{x['id']}/accept",{'accepted_side':'no'}); print('ACCEPT',st,str(resp)[:200],flush=True)
+ F=[]
+ for i in range(12):

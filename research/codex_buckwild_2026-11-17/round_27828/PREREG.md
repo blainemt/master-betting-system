@@ -1,0 +1,20 @@
+# Round 27828 — fixed overdispersion for NHL assists
+
+## Coach and selection
+R27827 improved a weak scorer baseline but its source was exposed, three players needed quarantine, and it supplied no market evidence. Prior rounds repeatedly recycled historical samples or mistook status checks for progress; individual critique of every earlier report remains unfinished. Considered: clock/possession, coaching rotation under fatigue, goalie travel, shared team scoring opportunities, shot-to-goal conversion, and assist-count overdispersion. Only the last is selected, an application of IDEAS_BANK external-models scan item 1 (heteroscedastic count distributions). This is exploratory, not a validated edge.
+
+## Fixed protocol
+Use the prior R27827 source archive and three rink-study game-ID exclusion files with the SHA-256 hashes below. The 50 leaders were selected from 2022–23 points; quarantine the same three players as R27827 (8479343, 8470794, 8480800) because of impossible goal/shot records, even though this test concerns assists. This source-driven exclusion was chosen after inspecting outcomes and may bias results. Do not correct data. Validate 150 player-season responses, identity, season, unique player/game and player/date, regular-season game IDs, dates, nonnegative integral assists and the original goal/shot checks for retained players; stop on failure. Remove the rink-study game IDs from evaluation, retaining them for prior history. Archive already exposed; evaluation seasons are time-held-out per prediction, not blind. Recorded participation is retrospective, not a pregame lineup.
+
+Initialize on 2022–23; evaluate 2023–24 and 2024–25. For each recorded appearance use the most recent up to 20 strictly earlier appearances (minimum 10), including earlier games in evaluation years. Let A be prior assists and n the count; both distributions use fixed shrinkage mean mu=(A+1)/(n+2). Baseline Poisson(mu). Candidate negative binomial with fixed size r=2 and mean mu, hence variance mu+mu²/2. The fixed r is not a fitted dispersion estimate. Predict at least one and at least two assists. No grid search, alternate thresholds, subgroups, dates or sensitivities.
+
+Evaluate four paired differences, candidate minus baseline, for Brier and clipped log loss [.001,.999] at both thresholds. Whole-game clustered bootstrap, 5,000 draws with seed 27828, percentile 95% intervals and centered two-sided p with plus-one correction; Holm across all four comparisons. Improvement requires negative difference and Holm p<.05. Report n, games, per-season rows, predicted probabilities, hit rates and descriptive 70–90% band. Game clustering does not address repeated players, dates, source quarantine, participation selection, or wider adaptive search. Matched Kalshi asks, fees, fills and contract settlement are unavailable; no ROI, promotion or live wiring.
+
+## Custody
+Family `nhl|skater_assists_count|fixed_nb2_vs_poisson_prior20`, sample `NHL-TOP50-202223-NONRINK-ASSISTS-2023-2025`. First scored look. Goal observations in R27827 share games but are distinct target events; their dependence prevents interpreting studies as independent. Check manager and model-continuous ledgers for closure and stop on prior scored same family/sample. Commit prereg and planned look before calculating scores. The A1/A3/A4 as-of protocol remains unfit under its original gates, not retired. No fwd_dec3 check, sealed outcomes, live DB, protected process, real bets or placement code.
+
+## Input hashes
+cf37cd11982b0e4c7f891ff4da3b9a42268e6c76e3fa44011ed14cfe8311d54e  research/codex_buckwild_2026-11-17/round_27827/source_audit.json.gz
+ec1017579a4d8334b4ff1f4cf5cc482eb3536a455e65c70722120847c67d19ea  research/codex_buckwild_2026-11-17/lanes/offfeed_edges/round_69/players.csv.gz
+b0e50c1bde4dc974663c4c12e84574274b27bf8df2225e5aabfbf98f10eb816c  research/codex_buckwild_2026-11-17/lanes/offfeed_edges/round_73/players.csv.gz
+9202e87f35402724ffb52abf28b5ef70a201c5741834582021df89a7ad1632fb  research/codex_buckwild_2026-11-17/lanes/offfeed_edges/round_74/extra_players.csv.gz

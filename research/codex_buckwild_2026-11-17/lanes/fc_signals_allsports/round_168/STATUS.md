@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final and terminally settled, eligible priced game in the frozen December 2 CBB cohort; earliest remaining recorded tip 3:00 PM PT December 2 (schedule not independently verified).

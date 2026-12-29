@@ -1,0 +1,30 @@
+FBQ-334 — High-Spread Blowout Regime (|spread| >= 9.5) Starter-NO x Opponent-Starter-NO & Starter-NO x Bench-YES Correlation Shifts (Fixing FBQ-307's Unconditional Mixed-Direction Washout)
+Pillar: correlations | Priority: P2 | Created: 2026-12-23T07:56:00-0800
+Parent Studies: fbq307_heterogeneous_cvine_dvine_pair_copula_mixed_direction_parlays.json, fbq308_shooting_coupled_same_player_archetype_k2_k4_no_hcrit.json
+
+BACKGROUND & DIAGNOSIS:
+FBQ-307 tested mixed-direction C-vine/D-vine pair-copulas across ALL NBA games unconditionally and found NO EDGE (0/672 BH survivors, min q=1.0). WHY? Because in close games starters play 36-40 minutes while in blowouts 4th-quarter garbage time truncates BOTH teams' starters simultaneously and inflates secondary/bench usage — averaging across both regimes washes out the correlation signal.
+
+HYPOTHESIS TO TEST:
+Condition explicitly on pregame point-spread regimes in NBA (using research/freebuff_runs/fs_parlay_legs.parquet and read-only `file:data/odds_hist.db?mode=ro` if needed for pregame spreads; inspect available spread/total columns in fs_parlay_legs.parquet first):
+- Regimes: Close (|spread| < 4.5), Moderate (4.5 <= |spread| < 9.5), Blowout-Prone (|spread| >= 9.5).
+- Structures (all strictly cross-player same-game so Kalshi RFQ can quote them):
+  S1: Favorite Star Starter PTS NO + Underdog Star Starter PTS NO (mutual garbage-time sitting)
+  S2: Favorite Star Starter PTS NO + Same-team Secondary/Bench Player PTS YES (anti-correlated garbage-time usage transfer)
+  S3: Favorite Star Starter PTS+REB/AST NO + Underdog Star Starter PTS NO (K=3)
+- Measure regime-conditional correlation lift L, interaction delta (Blowout L minus Close L), break-even h_crit, and post-fee ROI across H in {0.618, 0.70, 0.7705, 0.85, 1.00}, with B=1000 date+gid clustered bootstrap and full-family BH/Holm.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq334_blowout_spread_conditioned_starter_bench_correlation.py
+- JSON summary: research/freebuff_runs/fbq334_blowout_spread_conditioned_starter_bench_correlation.json
+- Markdown report: research/freebuff_runs/fbq334_blowout_spread_conditioned_starter_bench_correlation.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g. fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths below, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

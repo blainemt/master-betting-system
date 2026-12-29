@@ -1,0 +1,32 @@
+[
+ {
+  "parent": "T8.2.1.1",
+  "title": "NCAAB 90%+ parlay legs: 0.945 cap vs ask, fee-adjusted ticket EV",
+  "idea": "Build the joint-math price for NCAAB 90%+ legs two ways (ask, or min(raw p, 0.945)) and compare the fee-adjusted EV of the resulting tickets, not only leg Brier.",
+  "why": "MASTER_FINDINGS NCAAB calibration: Dec 1-16 p>=0.90 claimed 0.952 vs hit 0.932 (-1.9pp); ask beats model Brier 0.1549 vs 0.1665; DEPLOYABLE FIX says use ask or 0.94-0.95 in parlay math. Full-season NCAAB: 2027 real Kalshi 90%+ legs overconfident (-2.35pp), fee ROI -2.41%. TREE T8.2.1: Dec 12 model-favored legs 7 misses vs 3.99 model-expected.",
+  "test": "Dec 1-16 NCAAB legs with p>=0.90. For each, price at ask and at min(p, 0.945). Simulate the ticket-level expected payout and fee-adjusted c/$ under each pricing rule, using the same leg set. Report n, mean (claimed - hit), and the fee-adjusted c/$ with a 95% CI by game cluster. Keep the 0.945 rule only if the CI lower bound is above the ask-priced rule.",
+  "evidence": "partly",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T3.4.2",
+  "title": "NHL points NO: shrinkage prior-strength sweep vs raw season rate",
+  "idea": "The shrunk-rate test in T3.4.2 needs a prior strength. Sweep the empirical-Bayes prior weight and check whether any setting beats the raw season rate out of sample.",
+  "why": "TREE T3.4: NHL players at 80% season rate hit 67%, at 90% hit 75%, so raw season rates look overstated. MASTER_FINDINGS C1: NHL points NO 3+ hit 93.9% vs ask 89.0% (n=98) but NHL points NO 2+ only +1.4pp (n=555). Small-sample buckets need shrinkage before they can be trusted.",
+  "test": "On graded NHL points NO legs (Dec 1-16 plus prior season where available), compute season rate with prior weights k = 5, 10, 20, 40 pseudo-games toward the league rate. Score Brier for each k against the raw rate and the ask. Report the best k, its Brier gain with a game-cluster CI, and whether the gain survives when k is picked on the earlier half and scored on the later half.",
+  "evidence": "hint",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T6.1.1",
+  "title": "Same-game NO leg cap at 3: RFQ fill/fair give-up avoided",
+  "idea": "Replay the Dec 9-16 RFQ fills with a rule that drops or splits the same-game NO legs beyond 3 per game, and measure how much fill/fair give-up that avoids versus how many legs it removes.",
+  "why": "MASTER_FINDINGS parlay correlation: RFQ fill/fair drops with same-game concentration (coef -0.124 per max legs/game, p<0.001; >=3 vs <3 legs/game median 0.545 vs 0.715). TREE T6.1: dispersion ratio 1.61 for same-game NO misses, no CI yet.",
+  "test": "On Dec 9-16 post-rule RFQ fills, tag each ticket by max same-game legs. Simulate capping at 3 per game (drop extra legs, then re-price fill/fair by the regression). Report EV given up avoided, legs removed, and the bootstrap CI of the difference by date cluster. Only proceed if give-up avoided is positive with the CI excluding zero after the dropped legs' own EV is counted.",
+  "evidence": "partly",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ }
+]

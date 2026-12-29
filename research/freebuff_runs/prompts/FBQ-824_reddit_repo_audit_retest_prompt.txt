@@ -1,0 +1,46 @@
+# FBQ-824: Reddit alpha repo audit: leakage-checked re-tests of thadhutch/sports-quant NFL totals ensemble, football market-residual and CLV samples, and pitcher suppression/deception metrics
+
+## Objective / Hypothesis
+- **Context:** The Reddit harvester (research/discovery/reddit_alpha/) collected 3,500 threads and 46 linked GitHub repos. Highest-ranked: github.com/thadhutch/sports-quant (50-model walk-forward NFL O/U ensemble; a commenter found same-day leakage in rankings.py and hindsight bin selection), github.com/enzo111-qcoder/football-market-residual-quant (zero-leakage market-residual soccer 1X2 on Pinnacle opening lines, 17,676 matches), github.com/celal-ay/oddsquant-football-clv-sample (85,018 matches, dropping-odds/CLV), github.com/Murray2061/Bernoullis-on-the-Mound (MLB pitcher suppression ranking with combinatorial entropy), github.com/pancaketoes/Pitcher-Deception-Score, github.com/isaac-ciravolo/fatigueDetector (pitcher degradation index).
+- **Hypothesis:** After fixing leakage, at least one idea (consensus-filtered NFL totals, market-residual modeling, pitcher suppression/deception, pitcher fatigue degradation) improves OOS calibration of high-probability legs or identifies fragile legs.
+- **Counterargument first:** self-reported Reddit ROI is often leakage or variance; assume no edge until a clean walk-forward shows it.
+
+## Data & Fixed Split
+- Clone public repos read-only into research/discovery/reddit_alpha/repos/ (no credentials, no execution of untrusted install scripts beyond reading code).
+- Market and outcome inputs: research/freebuff_runs/fs_parlay_legs.parquet (sport, season, date, gid, market, side, line, ask, fair, hit, price_source); data/odds_hist.db tables events and prop_lines, opened read-only with ?mode=ro only; The Odds API historical parquet under data/odds_api_historical/event_odds/sport=<sport>/kind=<open|close|close_alts>/; Dec-2026 Kalshi quotes in research/model_continuous/quote_time_log/log/*.parquet joined by ticker to research/forward_tracker/results.jsonl; archived ticket receipts read-only from data/real_kalshi_combos.jsonl.
+- Reddit discovery inputs (read-only): research/discovery/reddit_alpha/posts.jsonl, research/discovery/reddit_alpha/catalog.md, research/discovery/reddit_alpha/raw/ (thread dumps, linked READMEs).
+- Paid-feed snapshots under data/_guardian_paid_feeds/<source>/2026-12-26/ are ONE season-to-date snapshot captured 2026-12-26 09:25 PT. Never use them as a pregame feature for any game played before that capture (lookahead).
+- **Fixed split:** primary evaluation is the full multi-season chronological walk-forward. F1: train 2023-24 -> test 2024-25. F2: train 2023-24 + 2024-25 -> test 2025-26. F3: 2026-27 YTD with a frozen prior-season fit. Zero gid overlap between train and test. Exclude Nov 28-29 from fitting and scoring. Every feature uses only information available before the decision time; lag all same-game stats. If a sport or season lacks data, say so and report INCONCLUSIVE for that fold rather than substituting.
+
+## Concrete Research Plan
+1. Read each repo; write a leakage audit tracing every feature to its availability time; note hindsight selection.
+2. Re-implement the portable ideas on local data with strict pregame features: NFL totals consensus filter; market-implied baseline + residual model; MLB pitcher suppression / deception / fatigue features for K, hits-allowed and outs legs.
+3. Walk-forward evaluate vs market; report bust rates for 85%+ legs.
+4. Rank ideas by OOS improvement and implementation cost.
+- **Feature discovery:** every sweep, invent and walk-forward test at least 2 new candidate variables from local PBP, box and odds tables relevant to these mechanisms, with strict walk-forward OOS and BH/Holm correction.
+- Benchmark against B1_market_close (F1/F2) and Kalshi mid/ask (F3). Report stakes, profit and loss in dollars. If a repo is unavailable, note it and continue.
+
+## Output Artifacts
+- Report: research/freebuff_runs/fbq824_reddit_repo_audit_retests.md
+- Metrics: research/freebuff_runs/fbq824_reddit_repo_audit_retests.json
+- OOS predictions: research/freebuff_runs/fbq824_reddit_repo_audit_retests_preds.csv
+- Script: research/freebuff_runs/fbq824_reddit_repo_audit_retests.py
+- Append a verified 5-line summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+## Pass/Fail Gate
+- Verdict: **EDGE**, **DEPLOYABLE FIX**, **NO EDGE**, or **INCONCLUSIVE**.
+- EDGE only if the candidate beats BOTH B1_market_close (real-vig consensus_main, F1/F2) AND Kalshi mid (F3) out of sample on Brier or log-loss, AND fee-adjusted taker ROI at the real ask is > 0, with game- and date-clustered 95% CI lower bounds > 0 and Benjamini-Hochberg q <= 0.05 across every cell tested, with at least 50 bets.
+- DEPLOYABLE FIX requires a significant predictive, calibration or risk improvement under the same dual-baseline and multiplicity rules, without a profitable-ROI claim. For tail-leg filters, a DEPLOYABLE FIX can be a significant reduction in bust rate of 85%+ legs at equal or higher coverage.
+- Otherwise NO EDGE. INCONCLUSIVE if coverage is insufficient. Report the strongest counterargument first.
+
+## Hard Limits
+- **Local compute:** run joins, feature aggregation, walk-forward sweeps, bootstrap and Monte Carlo in local Python + NumPy/SciPy + DuckDB scripts; print only compact JSON/Markdown summaries.
+- **Dual baseline:** every DEPLOYABLE FIX and EDGE claim must beat BOTH B1_market_close AND Kalshi mid OOS (clustered 95% CI, BH q <= 0.05).
+- **CoS-064 Guardrail 1:** BAN translated_main_fair (fair == ask) zero-vig synthetic rows from all ROI/EDGE claims. Use real-vig consensus_main or real Kalshi asks, exact ceil fee ceil(7 * p * (1 - p)) / 100, spread <= 0.05-0.06, and exclude DNP scalar settlements.
+- **CoS-064 Guardrail 2:** align ET slate_date against UTC box-score dates by converting to America/New_York. F3 requires 15+ dates of quote_time_log joined to results.jsonl.
+- **CoS-064 Guardrail 3:** any maker-ROI claim needs a real fill-conditional maker simulation on research/strategy_lab/shadow_quotes.db (E[y | ask_crosses_bid_pretip]). That database is currently 0 bytes, so make no maker-ROI claim.
+- **SGP/RFQ guardrail:** never smear a multi-leg RFQ price with an nth root, and never use a naive independent pA*pB product as the baseline for same-player or same-game SGPs; use archived combo quotes or a dependence model fitted on prior seasons. No soft retail DK-vs-Kalshi triggers.
+- Target band for hidden-lock candidates is 35-70c asks. Research only: never place bets, never send RFQs, never call live Kalshi order or quote endpoints.
+- Read-only SQLite only on data/odds_hist.db and research/strategy_lab/shadow_quotes.db via ?mode=ro. Never open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons or live models (game_model.py, picks.py). Never edit data/real_kalshi_combos.jsonl. Never run recursive grep/find/rg over data/ or *.db.
+- Never print or write secrets or API keys. Cash-out studies are paper simulations only and must never recommend cashing out big-upside tickets early. NCAAB is research-only.
+- Local git commits only, with git commit --only on your own files; never git push.

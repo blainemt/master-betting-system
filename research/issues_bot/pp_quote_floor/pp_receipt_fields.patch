@@ -1,0 +1,104 @@
+--- a/research/live_snipe/dec08_hp/exec_log_fields.py
++++ b/research/live_snipe/dec08_hp/exec_log_fields.py
+@@ -19,6 +19,11 @@
+ _ESPN_SPORT = {'nba': 'basketball/nba', 'nhl': 'hockey/nhl', 'cbb': 'basketball/mens-college-basketball',
+                'wnba': 'basketball/wnba', 'nfl': 'football/nfl', 'cfb': 'football/college-football'}
+ _CACHE = {}
++# 0.85 requote rule cutover: TEAM_CHARTER 10.x "Grok Bot decisions on pass 2 (Dec 9 ~1:10 AM PT)": "Quote floor: no hard
++# floor, per Blaine's Dec 3 instruction. Bet Placer requotes toward a fill/fair ratio of 0.85 or better and logs it."
++# Same constant as research/execution_audit/execution_audit.py RULE_TS.
++REQUOTE_RULE_CUTOVER = datetime.fromisoformat('2026-12-09T01:10:00-08:00')
++REQUOTE_PATH_RAN = False  # pp3/pp4 open ONE RFQ per invocation and poll it; they never re-request quotes (no requote path)
+ 
+ 
+ def _pdt(s):
+@@ -36,6 +41,16 @@
+     def __init__(self):
+         self.polls = []
+         self.accept_utc = None
++        self.rx_ts = {}  # quote id -> UTC time of the first poll that saw it (received time), logging only
++
++    @staticmethod
++    def requote_rule_active(fill_time, requote_path_ran):
++        """True only if the fill is at/after the 0.85 requote-rule cutover AND the requote path actually ran."""
++        try:
++            ft = _pdt(fill_time)
++            return bool(ft is not None and ft >= REQUOTE_RULE_CUTOVER and requote_path_ran)
++        except Exception:
++            return False
+ 
+     def note_poll(self, Q, seen_quotes):
+         """Record this quote poll's best pct_of_posted_allin and the per-quote all-in pct. Call right after Q=qlist().
+@@ -44,7 +59,11 @@
+             pcts = lambda c: (round(c['pct_allin'], 4) if c.get('pct_allin') is not None else None)
+             cur = [pcts(c) for c in (Q or []) if pcts(c) is not None]
+             cum = [pcts(c) for c in (seen_quotes or {}).values() if pcts(c) is not None]
+-            self.polls.append(dict(poll=len(self.polls) + 1, ts_utc=datetime.now(timezone.utc).isoformat(),
++            _now = datetime.now(timezone.utc).isoformat()
++            for c in (Q or []):
++                try: self.rx_ts.setdefault(c['x']['id'], _now)
++                except Exception: pass
++            self.polls.append(dict(poll=len(self.polls) + 1, ts_utc=_now,
+                                    n_quotes_poll=len(Q or []), best_pct_of_posted_allin_poll=(max(cur) if cur else None),
+                                    n_quotes_seen=len(seen_quotes or {}), best_pct_of_posted_allin_seen=(max(cum) if cum else None)))
+         except Exception:
+@@ -61,6 +80,10 @@
+         try:
+             x = (chosen or {}).get('x') if isinstance(chosen, dict) else None
+             out['chosen_quote'] = {k: v for k, v in x.items() if 'creator' not in k} if isinstance(x, dict) else None
++            if isinstance(out['chosen_quote'], dict):  # Issues Dec 9: received time + all-in multiple of the chosen quote
++                out['chosen_quote'].setdefault('received_ts', self.rx_ts.get(out['chosen_quote'].get('id')))
++                if isinstance(chosen, dict) and chosen.get('mult') is not None:
++                    out['chosen_quote'].setdefault('allin_mult', round(chosen['mult'], 4))
+         except Exception: out['chosen_quote'] = None
+         try:
+             fills, src = None, None
+@@ -72,8 +95,16 @@
+             if not fills:
+                 fills, src = [z for z in (F or []) if not z.get('order_id') or z.get('order_id') == oid], 'GET /portfolio/fills?ticker (already fetched by placer)'
+             out['fills'] = fills; out['fills_source'] = src
++            # Issues Dec 9: per-fill requote_rule_active = fill time >= cutover AND requote path ran
++            for z in (fills or []):
++                if isinstance(z, dict): z.setdefault('requote_rule_active', self.requote_rule_active(z.get('created_time'), REQUOTE_PATH_RAN))
+         except Exception: out['fills'] = None; out['fills_source'] = None
+-        try: out['order'] = o.get('order') if isinstance(o, dict) and isinstance(o.get('order'), dict) else None
++        try:
++            out['order'] = o.get('order') if isinstance(o, dict) and isinstance(o.get('order'), dict) else None
++            if isinstance(out['order'], dict):  # Issues Dec 9: % filled = filled / requested contracts
++                _ic = float(out['order'].get('initial_count_fp') or 0); _fc = float(out['order'].get('fill_count_fp') or 0)
++                out['order'] = dict(out['order'])
++                out['order'].setdefault('pct_filled', round(_fc / _ic, 4) if _ic else None)
+         except Exception: out['order'] = None
+         try:
+             acc = self.accept_utc if isinstance(self.accept_utc, datetime) else datetime.now(timezone.utc)
+@@ -102,7 +133,16 @@
+             out['requote_round'] = 1; out['n_requotes'] = 0
+         except Exception: pass
+         out['fill_fair_target'] = 0.85
+-        out['requote_rule_active'] = True
++        # Issues Dec 9: was hard-coded True. Now: ticket fill time (earliest fill created_time, else accept ts) >= cutover
++        # AND the requote path ran. pp3/pp4 have no requote path (REQUOTE_PATH_RAN=False), so this is False.
++        try:
++            _fts = [_pdt(z.get('created_time')) for z in (out.get('fills') or []) if isinstance(z, dict) and z.get('created_time')]
++            _ft = min([t for t in _fts if t], default=None) or (self.accept_utc if isinstance(self.accept_utc, datetime) else None)
++        except Exception:
++            _ft = None
++        out['requote_rule_active'] = self.requote_rule_active(_ft, REQUOTE_PATH_RAN)
++        out['requote_rule_cutover'] = REQUOTE_RULE_CUTOVER.isoformat()
++        out['requote_path_ran'] = bool(REQUOTE_PATH_RAN)
+         try:
+             e = resolve_espn_legs(legs, sel, pool_file)
+             out['espn_lookup_errors'] = e or None
+@@ -253,6 +293,12 @@
+         try:
+             g['espn_game_id'] = eid
+             g['tip_time'] = tip
++            g.setdefault('source_game_id', g.get('game'))  # Issues Dec 9: keep the placer's own game id
++            try:
++                _t = _pdt(tip) if tip else None
++                g.setdefault('tip_time_utc', _t.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z') if _t else None)
++            except Exception:
++                g.setdefault('tip_time_utc', None)
+             g['espn_tip_source'] = src if (eid or tip) else None
+             if 'tip' not in g and tip: g['tip'] = tip  # execution_audit reads leg 'tip'
+         except Exception: pass

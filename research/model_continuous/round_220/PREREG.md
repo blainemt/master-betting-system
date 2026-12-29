@@ -1,0 +1,7 @@
+# Round 220 — CURRENT 10 stop check
+
+Recorded 2026-12-01 at 06:16 PT, before scoring any outcomes. CURRENT 10 calls for prospective forecasts, timestamped Kalshi asks and subsequent settlements on the December 1–2 Pacific NBA/NCAAB slate, and requires a WAITING exit within five minutes if this round would add no new held-out or timed-ask comparisons. The round is capped at roughly three hours from its 06:14 PT start.
+
+Read the locally saved December 1 and 2 NBA and NCAAB scoreboard schedules only for game IDs, names and scheduled start times, not outcomes or prices. Identify the earliest scheduled start in each file and compare it to the present time and the round deadline. These cached schedules do not establish market availability or settlement timing. An actual score would require a frozen model and separately timestamped exact-side native ask before tip, plus final settlement after tip; a retrospective forecast or a schedule entry is not such a comparison.
+
+If no game has yet begun and a qualifying settlement cannot be established within the round, record WAITING, zero new comparisons and no promotion. Do not construct or preregister a prospective cohort that cannot be scored this round. Do not score already-exposed rows, access sealed outcome files, or open November 29 live-ticket settlements. The printed reliability and live-clock paper test have already been reported; no repeat is authorized here. Paper only; no trading, RFQs, spending, live database writes, production changes or Firecrawl.

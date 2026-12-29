@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen college game with an eligible model probability, final result, and verified terminal market settlement; next permitted exchange poll after 12:03:51 PM PT and only when a new eligible final exists.

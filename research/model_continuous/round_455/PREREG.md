@@ -1,0 +1,5 @@
+# Round 455 preregistration — eligible CURRENT 10 work
+
+Before opening any new evaluation outcomes, identify a genuinely new factor and a distinct settled cohort with authenticated prior-only inputs, timed exact-side real Kalshi asks, and remaining capacity for every planned look across all overlapping samples. Before fitting or scoring, specify the feature, earlier training and later test split, model and baseline probabilities, metrics and all planned looks here, and preflight the look ledger. Existing exposed comparisons are not held-out OOS. If the necessary cohort cannot be established, do not score closed or sealed samples, invent prices or preregister an unscoreable prospective capture.
+
+The December 3 printed Model % refresh already exists. Apply the previously frozen live-clock protocol only if a genuinely new eligible synchronized capture exists; the queue parks repeated screens of the old sources. Do not open November 29 live-ticket settlements for fitting or rule selection. Respect the round 450 sealed window. Paper only; no bets, orders, RFQs, spending, promotion, production edits, live database writes or Firecrawl.

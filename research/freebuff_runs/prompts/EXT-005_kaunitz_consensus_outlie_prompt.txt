@@ -1,0 +1,13 @@
+STUDY_ID: EXT-005
+PRIORITY: 2
+TITLE: Kaunitz et al. (arXiv:1710.02824) Multi-Book Consensus Outlier Scanner on Kalshi Singles & Maker Orders
+SOURCE: Blaine t2773u/t2774u (@sopersone + https://arxiv.org/abs/1710.02824, Kaunitz, Zhong & Kreiner 2017)
+
+HYPOTHESIS:
+Kaunitz et al. (2017) achieved +3.5% ROI over 56,435 simulated bets and +8.5% ROI over 265 real-money bets by betting single outlier prices where consensus devigged probability p satisfies EV = (p - margin) * odds - 1 > alpha (optimal alpha = 0.05), without needing a better forecasting model than the books. Traditional soft books limit winners, whereas Kalshi is an exchange that does not limit winners — and single/maker Kalshi orders avoid the RFQ parlay fill haircut.
+
+TEST PLAN (strict full-season walk-forward, zero gid overlap, real Kalshi prices & fees):
+1. Join historical multi-book odds (devigged via Shin/power consensus + sharpness-weighted consensus) against real Kalshi single-market ask AND resting maker-bid prices across NBA, NHL, NFL (game markets + player props where book consensus exists).
+2. Sweep edge threshold alpha in {0.02, 0.03, 0.05, 0.07, 0.10} after exact Kalshi taker and maker fees, plus sensitivity to book count (>=3 vs >=5 books) and recency of book move.
+3. Compare (a) single-leg taker execution, (b) single-leg maker resting execution (incorporating realistic fill-rate proxy), and (c) 2-3 leg non-RFQ / low-haircut combos vs our current RFQ parlays.
+4. Report out-of-sample ROI, n_bets, bootstrap 95% CI, max drawdown, and per-sport/per-market breakdown. Do not wire live.

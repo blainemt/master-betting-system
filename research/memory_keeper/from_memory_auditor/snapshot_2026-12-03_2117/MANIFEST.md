@@ -1,0 +1,7 @@
+# Snapshot 2026-12-03_2117 PT
+Append-only. Never edit/delete. Sources copied from /workspace/master-betting at git 067df56b4. Change vs snapshot_2026-12-03_2056: COMPLIANCE.md updated (9:15 PM audit entry).
+d0d00c72ea34a83f34417adf33289a7e2ea27d324d3fa7ba1ea73fac97c816c9  BLAINE_INSTRUCTIONS.md
+2ecc0b368493a6fe6ba59b96586bdb530219a4932e215cde006481757dc91ada  BLAINE_STANDING_ORDERS.md
+db1055221e835cda657f4bedd62ddfc60b6eff3eec7a796dcb4f1a9693797cb9  COMPLIANCE.md
+4c30ba018bdf8c5ed3d365b8b700893665a3230f121493520e2fe56c63221244  MANIFEST.md
+99c9a4cfb79fe8ddca604c641a73f6a96f9d459752315097471b5943b8c7a4dc  USER_DIRECTIONS.md

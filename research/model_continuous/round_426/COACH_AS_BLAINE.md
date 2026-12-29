@@ -1,0 +1,5 @@
+# Coach idea — icing-induced mismatch × quick faceoff attack
+
+After an icing, the defending team may be unable to change players. A team's prior ability to turn offensive-zone faceoff wins immediately after icing into shots could interact with its next opponent's prior vulnerability in those constrained-lineup situations, potentially changing team scoring tails in either direction. The faceoff, tired players, score, opponent, goalie and market may explain any association. This round did not measure it or enroll a cohort.
+
+A later test would authenticate icing and faceoff events, eligible line changes, elapsed time to shot, lineups, goalie and coaching continuity, opportunity denominators, prequote custody and native market rules. Fit main effects and interaction on strictly earlier games, freeze forecasts before the later games, and compare with sized exact-side asks and binary settlements after fees using game/date uncertainty and multiplicity control. Do not infer this mechanism from an ordinary faceoff-win rate.

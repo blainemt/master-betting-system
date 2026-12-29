@@ -1,0 +1,2 @@
+### R27888 — NFL same-team receiver unders, exposed historical research
+1,088 team-game pairs / 544 games: prior-week joint correction log loss 0.228477 and Brier 0.059417 vs independent product 0.235735 / 0.059520 (Holm p 0.0416 / 0.4501); mean p 6.47% vs 6.62% hits, 70–90% band empty. Matched-market loss, ask ROI and fill-adjusted ticket EV unavailable; no priced 750x+ ticket, hit or promotion. Second broad family and sample look, previously exposed. See [report](round_27888/REPORT.md).

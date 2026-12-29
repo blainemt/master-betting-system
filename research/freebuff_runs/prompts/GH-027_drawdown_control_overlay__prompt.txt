@@ -1,0 +1,23 @@
+GH-027: Path-dependent drawdown controls for correlated fractional-Kelly parlay portfolios under RFQ haircuts and edge uncertainty
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-26.md. Source repos: https://github.com/punyamodi/binary_market_engine, https://github.com/EddieTGH/kalshi-weather-predictor
+
+## Hypothesis
+Under same-game/same-player correlation and uncertain edge estimates, adding explicit path-dependent risk controls (position caps, stop-loss, take-profit, max-hold, kill switch) to fractional-Kelly correlated ticket portfolios improves expected log-wealth and lowers ruin/max-drawdown versus uncontrolled fractional Kelly without sacrificing long-run growth, especially after exact fees and RFQ haircuts.
+
+## Test plan
+Use multi-season historical legs from read-only data/odds_hist.db and research/freebuff_runs/fs_*_dataset.parquet, with dependence estimates from research/freebuff_runs/corr_legs.parquet and dabble_hedge_legs.csv where present, to generate walk-forward candidate singles and parlays. Simulate correlated settlements from empirical same-game/same-player dependence, charge exact ceil taker fees, and draw RFQ fill/fair haircuts from real quote logs and data/real_kalshi_combos.jsonl. Grid over Kelly fractions (0.1, 0.25, 0.5) crossed with no-overlay versus max-position cap, stop-loss, take-profit, max-hold, and kill-switch rules adapted from binary_market_engine and kalshi-weather-predictor; evaluate out-of-season E[log W], max drawdown, ruin probability, and goal-arrival probability with B=5000 date/game-block bootstraps and BH/Holm correction.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh027_drawdown_control_overlay_correlated_kell.md
+- JSON metrics: research/freebuff_runs/gh027_drawdown_control_overlay_correlated_kell.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

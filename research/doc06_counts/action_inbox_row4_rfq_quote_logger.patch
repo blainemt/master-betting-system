@@ -1,0 +1,139 @@
+# DRAFT DIFF — Action Inbox Row 4 (DO NOT APPLY OR START WITHOUT BLAINE'S YES)
+# Target: /workspace/master-betting/scripts/place_combo.py
+# Goal: Append every RFQ quote received (accepted, declined_gate, declined_not_chosen,
+#       accept_failed, no_open_quotes) to data/rfq_quotes_log.jsonl with opaque maker_hash,
+#       UTC timestamps, and per-leg bid/ask + leg_quote_ts + leg_age_s captured at eval time.
+# Note: Also flush _append_rfq_quote_event(_rfq_log_rows) on early returns (no_open_quotes,
+#       chosen is None / all declined, dry_run, preplacement_gate receipt refuse).
+#       No live script modified and nothing started.
+#
+--- a/scripts/place_combo.py
++++ b/scripts/place_combo.py
+@@ -15,6 +15,7 @@
++import hashlib
+@@ -145,6 +146,56 @@
+ COMBOS_JSONL = ROOT / "data" / "real_kalshi_combos.jsonl"
++RFQ_QUOTES_LOG_JSONL = ROOT / "data" / "rfq_quotes_log.jsonl"  # Action Inbox row 4 (PROPOSAL — not enabled)
++
++def _append_rfq_quote_event(records: list[dict], *, log_path: Optional[Path] = None) -> None:
++    """Append-only RFQ quote logger (accepted + declined + unchosen + cancelled).
++    Never runs under pytest unless an explicit log_path is passed. Failures never block execution."""
++    if not records:
++        return
++    if log_path is None and os.environ.get("PYTEST_CURRENT_TEST"):
++        return
++    target = Path(log_path) if log_path is not None else RFQ_QUOTES_LOG_JSONL
++    try:
++        target.parent.mkdir(parents=True, exist_ok=True)
++        with target.open("a", encoding="utf-8") as fh:
++            for rec in records:
++                fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
++    except Exception:
++        pass
++
++def _snapshot_legs_for_rfq_log(enriched: list[Mapping[str, Any]], eval_ts: datetime) -> list[dict]:
++    """Capture per-leg bid/ask, game_key, live flag, and leg quote timestamp/age at RFQ eval time."""
++    out = []
++    for lg in enriched:
++        l_ts = lg.get("quote_ts") or lg.get("ts_quote") or lg.get("price_ts")
++        age_s = None
++        if l_ts is not None:
++            try:
++                age_s = round((eval_ts.astimezone(timezone.utc) - parse_ts(l_ts)).total_seconds(), 3)
++            except Exception:
++                age_s = None
++        out.append({
++            "ticker": lg.get("market_ticker") or lg.get("ticker"),
++            "event_ticker": lg.get("event_ticker"),
++            "game_key": lg.get("game_key") or lg.get("game"),
++            "side": leg_side(lg),
++            "protected": bool(lg.get("protected") or lg.get("protected_picks")),
++            "yes_bid": lg.get("yes_bid"),
++            "yes_ask": lg.get("yes_ask"),
++            "no_bid": lg.get("no_bid"),
++            "no_ask": lg.get("no_ask"),
++            "side_bid": lg.get("side_bid"),
++            "side_ask": lg.get("side_ask"),
++            "live": bool(lg.get("live") or lg.get("in_game")),
++            "leg_quote_ts": l_ts,
++            "leg_age_s": age_s,
++        })
++    return out
++
++def _maker_hash(creator_id: Any) -> Optional[str]:
++    if not creator_id:
++        return None
++    return hashlib.sha256(str(creator_id).encode("utf-8")).hexdigest()[:12]
+@@ -2377,6 +2428,9 @@
+             raw = (body or {}).get("quotes") or []
+             quotes = raw
+             result.notes.append(f"fetched {len(raw)} quotes status={status}")
++            # Ensure callers pass fresh per-leg yes_bid/yes_ask/no_bid/no_ask + quote_ts
++            # captured at or up to 60s before quote receipt (no post-quote prices).
+@@ -2423,6 +2477,9 @@
++    _rfq_eval_ts = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
++    _rfq_leg_snap = _snapshot_legs_for_rfq_log(enriched, _rfq_eval_ts)
++    _rfq_log_rows: list[dict] = []
+     for cand in candidates:
+         evl = evaluate_quote(
+             cand,
+@@ -2508,10 +2565,33 @@
+         last_eval = evl
++        _qid = cand.get("id") or cand.get("quote_id")
++        _rfq_log_rows.append({
++            "schema": "rfq_quote_log_v1",
++            "logged_at_utc": _rfq_eval_ts.isoformat(),
++            "live_mode": bool(live),
++            "dry_run": bool(dry_run),
++            "rfq_id": our_rfq_id,
++            "market_ticker": market_ticker,
++            "tag": combo_row.get("tag") if isinstance(combo_row, Mapping) else None,
++            "quote_id": _qid,
++            "maker_hash": _maker_hash(cand.get("creator_id")),
++            "quote_created_ts": cand.get("created_ts") or cand.get("created_time") or cand.get("ts"),
++            "quote_age_s": evl.get("quote_age_s"),
++            "yes_price": evl.get("yes_price"),
++            "contracts": evl.get("contracts"),
++            "all_in": evl.get("all_in"),
++            "posted_mult": posted,
++            "fill_fair_ratio": evl.get("fill_fair_ratio"),
++            "n_legs": len(_rfq_leg_snap),
++            "one_leg_per_game": len({l["game_key"] for l in _rfq_leg_snap if l["game_key"]}) == len(_rfq_leg_snap),
++            "ticket_live": bool(ticket_live),
++            "gate_allowed": bool(evl.get("allowed")),
++            "gate_reasons": list(evl.get("reasons") or []),
++            "decision": "candidate_allowed" if (chosen is None and evl["allowed"]) else ("declined_gate" if not evl["allowed"] else "declined_not_chosen"),
++            "legs": _rfq_leg_snap,
++        })
+         if evl["allowed"]:
+             chosen, chosen_eval = cand, evl
+-            break
++            # Keep scanning remaining candidates for logging only (chosen/chosen_eval unchanged).
+     evl = chosen_eval or last_eval or {}
+@@ -2579,6 +2659,10 @@
++            for _row in _rfq_log_rows:
++                if _row["quote_id"] == qid:
++                    _row["decision"] = "declined_receipt_schema"
++            _append_rfq_quote_event(_rfq_log_rows)
+             result.notes.append("preplacement_gate: receipt schema refused; quote not accepted")
+             return result
+@@ -2594,6 +2678,16 @@
+     # BUG-19: Kalshi's RFQ quote /accept returns HTTP 204 (No Content) on success.
+     if status not in (200, 201, 204):
++        for _row in _rfq_log_rows:
++            if _row["quote_id"] == qid:
++                _row["decision"] = "accept_failed"
++                _row["accept_http_status"] = status
++        _append_rfq_quote_event(_rfq_log_rows)
+         result.allowed = False
+         result.placed = False
+         result.reasons.append("accept_failed")
+         result.decision = "refuse"
+         return result
++    for _row in _rfq_log_rows:
++        if _row["quote_id"] == qid:
++            _row["decision"] = "accepted"
++            _row["accept_http_status"] = status
++    _append_rfq_quote_event(_rfq_log_rows)
+     result.placed = True
+     result.decision = "accepted"

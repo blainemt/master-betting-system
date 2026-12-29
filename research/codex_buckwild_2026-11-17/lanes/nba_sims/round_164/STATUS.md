@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college basketball round 274 freeze after finals and required identity and applicable seal checks; first tip 8:00 AM PT. Exposed cap and coaching, fatigue, hot-streak fits were scored in rounds 1208-1211; NBA lane rounds 138 and 140 remain gated until 10:00 AM PT.

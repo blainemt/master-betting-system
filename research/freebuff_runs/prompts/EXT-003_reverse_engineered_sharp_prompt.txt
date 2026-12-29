@@ -1,0 +1,23 @@
+# EXT-003: Reverse-engineered sharp prediction-market trader execution — probe-then-maker accumulation, 50-70c entry band, <30c exclusion, maker-NO tail vs YES-biased flow
+
+Sources: https://www.polyresearchrobotics.com/reports/88m (tennis wallet: taker probe then maker cascade; $0.50-0.70 profitable, <$0.30 loses); https://jbecker.dev/research/prediction-market-microstructure (takers -1.11% vs makers +1.12% in sports; makers buying NO > makers buying YES); https://cepr.org/voxeu/columns/economics-kalshi-prediction-market; https://www.predictengine.ai/blog/swisstony-strategy (devigged sportsbook % - PM price, edge > 3%). Audit: research/discovery/external_models_gap_audit_2026-12-23.md
+
+## Hypotheses
+1. Entering with a small taker probe only to confirm price, then resting maker bids 1-2c better, improves all-in entry vs pure taker on Kalshi sports props/game lines, net of maker fees and adverse selection.
+2. Restricting entries to the 50-70c (and our existing 45-80c maker zone, FBQ-217) band and excluding <30c longshots improves post-fee ROI and reduces tail busts.
+3. Resting NO bids against YES-biased taker flow in the tail (NO cost >= 80c) captures the maker "optimism tax".
+4. Signal = devigged sharp/consensus sportsbook fair minus Kalshi price; trade only when gap >= 3c (Swisstony threshold), compared with 1c/2c/5c.
+
+## Plan
+1. Use existing shadow quotes / trade-tape derived panels (read-only) and real-ask legs; simulate taker, maker-at-bid, maker-1c-improve, and probe(10%)+maker cascade fills with queue/adverse-selection haircuts from GH-014/FBQ-400.
+2. Grid: entry band {all, 50-70c, 45-80c, exclude <30c} x signal gap {1,2,3,5c} x side {YES, NO} x execution mode; by sport.
+3. Compare with FBQ-217, FBQ-344, XRES-029, SLQ-026 results to avoid duplication; report incremental effect.
+4. Translate survivors into $1 ticket rules (Protected Picks context), respecting Blaine's rules: no NO on low/mid rungs for rotation scorers; $1 stakes.
+
+## Rules
+- Full-season walk-forward only: F1 train 2023-24 -> test 2024-25; F2 train through 2024-25 -> test 2025-26; F3 2026-27 YTD / Dec-2026 real-ask forward as zero-refit check. Zero gid/date overlap; Nov 28-29 excluded. Short Dec windows are secondary only.
+- Read-only data access (parquet panels, JSONL, `?mode=ro` on research DBs). NEVER open master.db, pm.db, snapshots.db, -wal/-shm, recorder, :8787, or touch live orders. No secrets printed.
+- Score post-fee ROI on real asks where available, Brier/log-loss vs market, date- and game-clustered bootstrap CIs, BH/Holm multiplicity. Verdict must use the EDGE / DEPLOYABLE_FIX / NO EDGE labels.
+- Local git commit only, never push. Append a five-point summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+Outputs: research/freebuff_runs/ext003_reverse_engineered_sharp_trader_probe_maker_midband_no_tail.{py,json,md}

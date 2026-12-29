@@ -1,0 +1,3 @@
+## R1467 — older NBA game winner, exposed development, look 1
+
+5,224 date-walk-forward games: model / Elo log loss 0.635951 / 0.636714; Brier 0.222536 / 0.222926. Paired model-minus-Elo Holm p 1.000 for both, with simultaneous game-bootstrap intervals including zero. 70–80% model forecasts: mean 74.55%, 799/1,116 wins; 80–90%: mean 83.87%, 424/535. Thirteen mislabeled play-in games removed after first score; initial output retained. Market close, Kalshi ask, fees, paper ROI and injury inputs unavailable. New forward legs / 750x+ tickets / authenticated payouts / hits: 0 / 0 / 0 / 0. No promotion. [Report](round_1467/REPORT.md).

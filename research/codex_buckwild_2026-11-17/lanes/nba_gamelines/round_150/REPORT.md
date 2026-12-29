@@ -1,0 +1,1 @@
+WAITING: R137 (Dec 2–3 ET) and R139 (Dec 1–3 ET) remain unscored frozen cohorts; their validation windows are incomplete and their preregistrations prohibit current-season outcome access without separate authorization. No eligible new score or cohort; no new prereg, capture, or promotion.

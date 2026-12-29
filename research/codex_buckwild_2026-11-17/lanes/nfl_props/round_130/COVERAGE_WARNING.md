@@ -1,0 +1,3 @@
+# P4/P5 pregame coverage warning
+
+Metadata-only recheck of the archived Nov 26/29 schedule found pregame-named files with pre-kickoff modification times in each of the 13 archived games, in both streams. Thanksgiving games have 4, 6 and 7 empty half-hour bins of 12; Sunday games have 3 or 4. The archive may be incomplete, binning is phase-sensitive, and names and modification times do not establish usable prices, size, fill, continuous coverage or an outage. Both streams overlap. Preserve the original P4 and P5 definitions and at least the Dec 22, 08:00 PT embargo. No capture payload, protected selection or outcome was opened. Details: coverage_all.json.

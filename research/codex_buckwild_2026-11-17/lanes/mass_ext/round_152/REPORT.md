@@ -1,0 +1,1 @@
+WAITING: Head coach: R151 preserved the seals but scored no economics; R141 and R138B remain sealed until Dec 3 and Dec 4 at noon PT respectively and require all original authentication gates, so the two-cohort cap bars a new preregistration; 0 new settled tests, 0 retirements, 0 promotions and 0 paper tickets; score the original cohorts after release only if every gate passes.

@@ -1,0 +1,5 @@
+# Round 333 coaching note
+
+Same-clock timeout text does not establish which team called it, the timeout's length, or why it occurred; the selected ticket sides have already been studied. Small free-throw counts per player and arbitrary coefficients make this a sensitivity check, not evidence of a defensive coaching effect. Do not repeat this proxy as a test of the original claim.
+
+New untested idea: a team's prior tendency to substitute a rebounder before an opponent's final free throw may interact with the shooter's prior missed-final-free-throw rate when predicting opponent rebound or team scoring tails. Foul trouble, game state and lineup strength may explain any association, in either direction. Authenticate ordered substitutions, final attempt identity, possession, lineup and coaching continuity and prequote custody; estimate both main effects and interaction on earlier games, then evaluate a separately frozen future cohort against timed sized exact-side Kalshi asks after fees with game/date clustering and multiplicity control. No cohort is enrolled and this round supplies no evidence for the idea.

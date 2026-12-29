@@ -1,0 +1,10 @@
+*/10 * * * * cd /workspace/master-betting && /usr/bin/flock -n /tmp/master-betting-leg-prob-sidecar.lock /usr/bin/python3 -u research/model_upgrades_2026-12-04/leg_prob_sidecar.py >> /tmp/master-betting-leg-prob-sidecar.log 2>&1
+0,30 * * * * cd /workspace/master-betting && /usr/bin/flock -n /tmp/master-betting-chronos-sidecar.lock /bin/sh research/model_upgrades_2026-12-04/chronos_once.sh >> /tmp/master-betting-chronos-sidecar.log 2>&1
+45 7 5-12 12 * cd /workspace/master-betting && /usr/bin/flock -n /tmp/nhl-v1-dec03-assessment.lock /usr/bin/env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /usr/bin/python3 research/codex_manager/builds/2026-12-04_nhl_v2/score_v1_when_settled.py >> research/codex_manager/builds/2026-12-04_nhl_v2/deferred_score.log 2>&1 # nhl_v1_dec03_deferred_initial_assessment_2026
+# data_guardian near-tip close backup capture (ESPN, free; new-folder only)
+*/5 9-19 * * * cd /workspace/master-betting && for s in nba nhl ncaab; do /usr/bin/flock -n /tmp/guardian-close-capture-$s.lock /usr/bin/python3 research/data_guardian/nba_close_capture.py --sport $s --min-gap 3; done >> /tmp/guardian-close-capture.log 2>&1
+25 */4 * * * cd /workspace/master-betting && /usr/bin/flock -n /tmp/nfl-inputs-refresh.lock /usr/bin/nice -n 10 /usr/bin/ionice -c2 -n7 /usr/bin/python3 scripts/nfl_inputs_refresh.py --pbp >> data/logs/issues_nfl_gate.log 2>&1 # issues_bot: keep nfl_v2 snaps/pbp + nfl_v4 roster fresh (Dec 8 root-cause fix)
+# live_game capture keepalive + as-of Kalshi join (paper only; Live-Game Model lane, added 2026-12-09)
+*/5 * * * * /bin/bash /workspace/master-betting/research/live_game/capture/run.sh ensure >> /workspace/master-betting/research/live_game/capture/logs/cron_ensure.log 2>&1
+*/10 * * * * /usr/bin/flock -n /tmp/lg_capture_join.lock /bin/bash /workspace/master-betting/research/live_game/capture/run.sh join >> /workspace/master-betting/research/live_game/capture/logs/cron_join.log 2>&1
+*/5 * * * * cd /workspace/master-betting && /usr/bin/flock -n /tmp/lg_live_p_publish.lock /usr/bin/nice -n 10 /usr/bin/python3 research/live_game/live_p/publish_live_p.py >> research/live_game/live_p/publish.log 2>&1

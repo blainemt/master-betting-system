@@ -1,0 +1,18 @@
+# FBQ-872: Where is the ask-over-mid overpay smallest (sport, family, hour before start)?
+
+## Objective / Hypothesis
+- Tonight's finding: outcomes match the mid; the ask overpays about 1.7c. Map hit-minus-ask and ask-minus-mid by sport, stat_family, ask band and quote_minutes_before_start bucket (0-30, 30-60, 60-180, 180+).
+- Output: a cost table for picking where and when to take legs, plus whether any cell has hit-minus-ask > 0 at t >= 2 on train that holds on test and holdout. Counterargument first: cells will be thin; use the larger clustered SE.
+
+## Data & Fixed Split
+- Read-only inputs (verify row counts and columns first): research/daex_cloud/exports/kalshi_legs_85_95_pregame_2025-11-03_2026-12-26.jsonl (50,022 Kalshi legs at 85-95c with bid, ask, quote_minutes_before_start, outcome_hit), research/runpod_gpu/batch19_build/data/kalshi_pregame_snapshots.parquet, research/runpod_gpu/batch19_build/data/book_game_snapshots_dec.parquet (Pinnacle/Circa game lines), data/odds_hist.db read-only only (sqlite uri mode=ro, PRAGMA query_only=ON).
+- Split: train <= 2026-09-30, test 2026-10-01..2026-11-30, holdout 2026-12-01..2026-12-26. Choose rules on train only. Never read results for games on or after 2026-12-27.
+- Fee: taker 0.07*P*(1-P); maker stress 0.0175*P*(1-P). Cluster SE by game and by date, report the larger. Count every variant in a ledger table.
+- These dates were used before: results can only KILL or NOMINATE for a forward paper test. Say so in the first line.
+
+## Rules
+- Research only. No orders, no RFQs, no network, no protected DBs (master.db, pm.db, snapshots.db), no live code edits.
+- Deliverable: the report path below with the ledger and a KILL / NOMINATE verdict.
+
+## Report
+- Write research/freebuff_runs/fbqx872_ask_minus_mid_cost_map_report.md

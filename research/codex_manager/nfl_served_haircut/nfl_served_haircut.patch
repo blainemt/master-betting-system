@@ -1,0 +1,403 @@
+diff --git a/models/nfl_served_p.py b/models/nfl_served_p.py
+new file mode 100644
+index 0000000..56971c1
+--- /dev/null
++++ b/models/nfl_served_p.py
+@@ -0,0 +1,108 @@
++"""Single source of truth for the NFL served-p haircut (env NFL_FLOOR_HAIRCUT).
++
++Every NFL leg p that can reach a ticket -- daily_plan reception floors, the forecast
++PMF (receptions) and the forecast quantile path (yards) used by the weekend pool
++builders -- should be priced through ``serve_nfl_leg`` so the switch really covers
++Sunday's legs.  Before this module only scripts/daily_plan.py:list_a read the switch,
++and that path priced 14 of 558 NFL ticket-leg rows (Blindspots pass 75, IDEA-250).
++
++Design notes
++* Subtractive haircut on the FINAL side-specific p, default 0.02, 0 disables.  Same
++  semantics as the original daily_plan implementation (max(0, p - h)).
++* The uncut p is always kept (``model_pre_nfl_haircut``) and every leg carries
++  ``p_source`` so a guard can refuse NFL legs that were priced elsewhere.
++* ``p_ev_ask_capped`` = min(p, ask) is INFORMATIONAL only (Blindspots pass 75: served
++  p>=.80 legs hit at the Kalshi ask).  It is not applied to ``model_p``.
++"""
++import math
++import os
++
++NFL_FLOOR_HAIRCUT_DEFAULT = 0.02  # Exp 191 / MR-29; env NFL_FLOOR_HAIRCUT, 0 disables
++P_SOURCE_TAG = 'nfl_served_p_v1'
++
++
++def nfl_floor_haircut():
++    """Subtractive haircut on the final NFL model p. Default 0.02; 0 disables."""
++    raw = os.environ.get('NFL_FLOOR_HAIRCUT')
++    if raw is None or str(raw).strip() == '':
++        return NFL_FLOOR_HAIRCUT_DEFAULT
++    try:
++        h = float(raw)
++    except (TypeError, ValueError):
++        return NFL_FLOOR_HAIRCUT_DEFAULT
++    if not math.isfinite(h) or h < 0:
++        return NFL_FLOOR_HAIRCUT_DEFAULT
++    return h
++
++
++def nfl_haircut_flag(h):
++    pp = h * 100
++    label = f'{pp:.0f}' if abs(pp - round(pp)) < 1e-9 else f'{pp:g}'
++    return f'nfl haircut -{label}pp'
++
++
++def apply_nfl_haircut(p, h=None):
++    """Return (p_after, h_used).  None / non-finite p passes through unchanged."""
++    if h is None:
++        h = nfl_floor_haircut()
++    else:
++        h = float(h)
++        if not math.isfinite(h) or h < 0:
++            raise ValueError('explicit haircut must be finite and >= 0')
++    if p is None:
++        return None, h
++    p = float(p)
++    if not math.isfinite(p):
++        return p, h
++    return (max(0.0, p - h) if h else p), h
++
++
++def p_yes_from_quantiles(q, line):
++    """P(X > line) from equally weighted forecast quantiles (the nov29_live500x rule)."""
++    if not q:
++        return None
++    return sum(1 for x in q if x > line) / len(q)
++
++
++def p_yes_from_pmf(pmf, line):
++    """P(X >= floor(line)+1) from a count PMF (the models/v2/runtime.p_over rule)."""
++    if not pmf or line is None:
++        return None
++    k = math.floor(line) + 1
++    if k <= 0:
++        return None
++    return max(0.0, min(1.0, 1 - sum(pmf[:k])))
++
++
++def serve_nfl_leg(p_yes_raw, side='yes', ask=None, source='forecast', h=None):
++    """Price one NFL leg side.  p_yes_raw is the raw model P(YES).
++
++    Returns dict(model_p, model_pre_nfl_haircut, nfl_haircut, p_source, flags,
++    p_ev_ask_capped).  NO side uses 1 - p_yes_raw before the cut.
++    """
++    if side not in ('yes', 'no'):
++        raise ValueError('side must be yes or no')
++    if p_yes_raw is None:
++        return None
++    raw = float(p_yes_raw)
++    if not math.isfinite(raw) or not 0 <= raw <= 1:
++        raise ValueError('p_yes_raw must be finite and in [0, 1]')
++    pre = raw if side == 'yes' else 1.0 - raw
++    p, h = apply_nfl_haircut(pre, h)
++    out = dict(model_p=round(p, 6), model_pre_nfl_haircut=round(pre, 6), nfl_haircut=h,
++               p_source=f'{P_SOURCE_TAG}:{source}', flags=[nfl_haircut_flag(h)] if h else [])
++    out['p_ev_ask_capped'] = None if ask is None else round(min(p, float(ask)), 6)
++    return out
++
++
++def nfl_leg_problems(leg):
++    """Guard helper: reasons an NFL leg dict was NOT priced through serve_nfl_leg."""
++    tk = str(leg.get('ticker') or leg.get('t') or '')
++    if not tk.startswith('KXNFL'):
++        return []
++    out = []
++    if not str(leg.get('p_source', '')).startswith(P_SOURCE_TAG):
++        out.append('NFL leg p_source is not nfl_served_p_v1 (priced outside models/nfl_served_p.py)')
++    if 'nfl_haircut' not in leg:
++        out.append('NFL leg has no nfl_haircut field')
++    return out
+diff --git a/scripts/daily_plan.py b/scripts/daily_plan.py
+index c6aecd8..7999218 100644
+--- a/scripts/daily_plan.py
++++ b/scripts/daily_plan.py
+@@ -19,27 +19,8 @@ STATS = {'PROP:player_points': 'points', 'PROP:player_rebounds': 'rebounds', 'PR
+ MIN_EMIN = 28.0      # Reaves rule: soft floors only for players with stable 28+ expected minutes
+ MAX_SPREAD = 10.5    # blowout rule: skip games with |spread| > 10.5 (minutes cut in blowouts)
+ 
+-NFL_FLOOR_HAIRCUT_DEFAULT = 0.02  # Exp 191 / MR-29; env NFL_FLOOR_HAIRCUT, 0 disables
+-
+-
+-def nfl_floor_haircut():
+-    """Subtractive haircut on the final NFL model p. Default 0.02; 0 disables."""
+-    raw = os.environ.get('NFL_FLOOR_HAIRCUT')
+-    if raw is None or str(raw).strip() == '':
+-        return NFL_FLOOR_HAIRCUT_DEFAULT
+-    try:
+-        h = float(raw)
+-    except (TypeError, ValueError):
+-        return NFL_FLOOR_HAIRCUT_DEFAULT
+-    if not math.isfinite(h) or h < 0:
+-        return NFL_FLOOR_HAIRCUT_DEFAULT
+-    return h
+-
+-
+-def nfl_haircut_flag(h):
+-    pp = h * 100
+-    label = f'{pp:.0f}' if abs(pp - round(pp)) < 1e-9 else f'{pp:g}'
+-    return f'nfl haircut -{label}pp'
++# Single source of truth: models/nfl_served_p.py (also used by scripts/nfl_pool.py).
++from models.nfl_served_p import NFL_FLOOR_HAIRCUT_DEFAULT, nfl_floor_haircut, nfl_haircut_flag, apply_nfl_haircut  # noqa: F401
+ 
+ 
+ def blocking_flags(flags):
+@@ -174,9 +155,8 @@ def list_a(date, now):
+         extra={}
+         if r['league']=='nfl':
+             extra['model_pre_nfl_haircut']=p_live
+-            h=nfl_floor_haircut()
++            p_live,h=apply_nfl_haircut(p_live)
+             if h and p_live is not None:
+-                p_live=max(0.0, p_live-h)
+                 flags.append(nfl_haircut_flag(h))
+         rows.append(dict(player=r['player'], game=f"{e['away_abbr']}@{e['home_abbr']}", event_id=r['event_id'], start_pt=datetime.fromisoformat(e['start_utc']).astimezone(PT).strftime('%-I:%M %p PT'),
+                          **extra, **{k:v for k,v in injury_fields.items() if k != 'injury_status'}, league=r['league'], start_utc=e['start_utc'], spread=sp.get(r['event_id']), injury_status=status, warnings=(['moneyline unknown'] if favorites.get(r['event_id']) is None else []) if r['league']=='nhl' else (['spread unknown'] if sp.get(r['event_id']) is None else []), stat=stat, strike=f'{k}+ {stat.title()}', k=k, ticker=t, yes_ask=r['yes_ask'], yes_bid=r['yes_bid'], fetched_at=r['fetched_at'],
+diff --git a/scripts/nfl_pool.py b/scripts/nfl_pool.py
+new file mode 100644
+index 0000000..78a8e59
+--- /dev/null
++++ b/scripts/nfl_pool.py
+@@ -0,0 +1,102 @@
++#!/usr/bin/env python3
++"""One NFL leg-pool builder: Kalshi KXNFL* markets + forecast PMF/quantiles -> pool.json.
++
++Replaces the per-slate copies (nov28_scan/nfl1000x/cands.py, nov29_live500x/build.py)
++so every NFL leg p goes through models/nfl_served_p.serve_nfl_leg, which reads
++NFL_FLOOR_HAIRCUT (default 2pp, 0 disables).  Writes nothing but --out.  Places nothing.
++
++  python3 scripts/nfl_pool.py --mkts mkts.json --pred data/predictions/nfl_DATE_v4.json \
++      [--games data/predictions/games_DATE.json] [--sides yes|yes,no] --out pool.json
++
++With NFL_FLOOR_HAIRCUT=0 and --sides yes the model_p column equals the legacy
++nov29_live500x/build.py output (regression-tested).
++"""
++import argparse, json, os, re, sys
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++sys.path.insert(0, ROOT)
++from models.nfl_served_p import (serve_nfl_leg, p_yes_from_quantiles, p_yes_from_pmf, nfl_floor_haircut)
++
++SER = {'KXNFLRECYDS': 'player_reception_yds', 'KXNFLRSHYDS': 'player_rush_yds',
++       'KXNFLREC': 'player_receptions', 'KXNFLPASSYDS': 'player_pass_yds'}
++ABBR = {'WSH': 'WAS'}  # Kalshi tickers use WAS; the forecast games file uses WSH
++
++
++def canon(abbr):
++    return ABBR.get(abbr, abbr)
++
++
++def norm(n):
++    return re.sub(r'[^a-z ]', '', n.lower().replace(' jr.', '').replace(' sr.', '').replace(' iii', '').replace(' ii', '')).strip()
++
++
++def event_code(event_id):
++    """'2026_12_NE_LAC' -> 'NELAC' (Kalshi suffix)."""
++    return ''.join(canon(x) for x in event_id.split('_')[2:])
++
++
++def build_pool(markets, pred, games=None, sides=('yes',), h=None):
++    pl = {}
++    for v in pred['players'].values():
++        pl[(norm(v['display']), event_code(v['event_id']))] = v
++    rows = []
++    for m in markets:
++        if m.get('status') != 'active':
++            continue
++        ser, evc = m['event_ticker'].split('-')[0], m['event_ticker'].split('-')[1][7:]
++        ya = float(m['yes_ask_dollars']); na = float(m['no_ask_dollars'])
++        yb = float(m['yes_bid_dollars'])
++        base = dict(t=m['ticker'], ev=m['event_ticker'], ser=ser, game=evc)
++        if ser in SER:
++            name = m['yes_sub_title'].split(':')[0]
++            v = pl.get((norm(name), evc))
++            if not v or SER[ser] not in v['markets']:
++                continue
++            mk = v['markets'][SER[ser]]
++            line = m.get('floor_strike')
++            if line is None:
++                continue
++            if mk.get('quantiles'):
++                py, src = p_yes_from_quantiles(mk['quantiles'], line), 'quantiles'
++            elif mk.get('pmf'):
++                py, src = p_yes_from_pmf(mk['pmf'], line), 'pmf'
++            else:
++                continue
++            if py is None:
++                continue
++            base.update(player=name, team=v['team'], line=line, flags_src=list(mk.get('flags') or []),
++                        inj=(((mk.get('inputs') or {}).get('current_injuries') or {}).get('own') or {}).get('status'))
++        elif ser == 'KXNFLGAME' and games:
++            g = [x for x in games if x['league'] == 'NFL' and evc == canon(x['away_abbr']) + canon(x['home_abbr'])]
++            if not g:
++                continue
++            g = g[0]; team = m['ticker'].split('-')[-1]
++            py = g['p_home_win'] if canon(team) == canon(g['home_abbr']) else 1 - g['p_home_win']
++            src = 'game_moneyline'
++            base.update(player=team + ' ML', team=team, line=None)
++        else:
++            continue
++        for side in sides:
++            ask = ya if side == 'yes' else na
++            s = serve_nfl_leg(py, side, ask=ask, source=src, h=h)
++            row = dict(base, side=side, ask=ask, bid=yb if side == 'yes' else float(m['no_bid_dollars']),
++                       model_p=round(s['model_p'], 3), model_p_exact=s['model_p'])
++            row.update({k: s[k] for k in ('model_pre_nfl_haircut', 'nfl_haircut', 'p_source', 'p_ev_ask_capped')})
++            row['flags'] = list(base.get('flags_src') or []) + list(s['flags'])
++            rows.append(row)
++    return rows
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--mkts', required=True); ap.add_argument('--pred', required=True)
++    ap.add_argument('--games'); ap.add_argument('--sides', default='yes'); ap.add_argument('--out', required=True)
++    a = ap.parse_args(argv)
++    markets = json.load(open(a.mkts)); pred = json.load(open(a.pred))
++    games = json.load(open(a.games))['games'] if a.games else None
++    rows = build_pool(markets, pred, games, tuple(a.sides.split(',')))
++    json.dump(rows, open(a.out, 'w'), indent=0)
++    print(f'{len(rows)} NFL legs, haircut={nfl_floor_haircut():g}, out={a.out}')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tests/test_nfl_served_p.py b/tests/test_nfl_served_p.py
+new file mode 100644
+index 0000000..9044903
+--- /dev/null
++++ b/tests/test_nfl_served_p.py
+@@ -0,0 +1,130 @@
++import json, os, pytest
++from models import nfl_served_p as S
++from scripts import nfl_pool, daily_plan
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++def test_env_parsing_matches_original_daily_plan_semantics(monkeypatch):
++    monkeypatch.delenv('NFL_FLOOR_HAIRCUT', raising=False)
++    assert S.nfl_floor_haircut() == 0.02
++    for raw, want in [('', .02), ('0', 0.0), ('0.03', .03), ('-1', .02), ('nope', .02), ('nan', .02), ('inf', .02)]:
++        monkeypatch.setenv('NFL_FLOOR_HAIRCUT', raw)
++        got = S.nfl_floor_haircut()
++        assert got == want
++    assert S.nfl_haircut_flag(0.02) == 'nfl haircut -2pp' and S.nfl_haircut_flag(0.025) == 'nfl haircut -2.5pp'
++
++
++def test_daily_plan_shares_the_same_functions():
++    assert daily_plan.nfl_floor_haircut is S.nfl_floor_haircut
++    assert daily_plan.nfl_haircut_flag is S.nfl_haircut_flag
++    assert daily_plan.NFL_FLOOR_HAIRCUT_DEFAULT == S.NFL_FLOOR_HAIRCUT_DEFAULT == 0.02
++
++
++def test_apply_and_serve_leg(monkeypatch):
++    monkeypatch.delenv('NFL_FLOOR_HAIRCUT', raising=False)
++    assert S.apply_nfl_haircut(None) == (None, 0.02)
++    assert S.apply_nfl_haircut(0.01)[0] == 0.0           # floors at 0 like the original
++    y = S.serve_nfl_leg(0.85, 'yes', ask=0.80, source='quantiles')
++    assert y['model_p'] == pytest.approx(0.83) and y['model_pre_nfl_haircut'] == 0.85
++    assert y['p_source'] == 'nfl_served_p_v1:quantiles' and y['flags'] == ['nfl haircut -2pp']
++    assert y['p_ev_ask_capped'] == pytest.approx(0.80)
++    n = S.serve_nfl_leg(0.85, 'no', ask=0.2)
++    assert n['model_p'] == pytest.approx(0.13) and n['model_pre_nfl_haircut'] == pytest.approx(0.15)
++    off = S.serve_nfl_leg(0.85, 'yes', h=0)
++    assert off['model_p'] == 0.85 and off['flags'] == []
++    monkeypatch.setenv('NFL_FLOOR_HAIRCUT', '0')
++    assert S.serve_nfl_leg(0.85)['model_p'] == 0.85      # env read at call time
++    assert S.serve_nfl_leg(None) is None
++    with pytest.raises(ValueError):
++        S.serve_nfl_leg(1.2)
++    with pytest.raises(ValueError):
++        S.serve_nfl_leg(.5, 'maybe')
++
++
++def test_p_helpers():
++    q = [10, 20, 30, 40]
++    assert S.p_yes_from_quantiles(q, 25) == .5 and S.p_yes_from_quantiles(q, 30) == .25 and S.p_yes_from_quantiles([], 1) is None
++    pmf = [.1, .2, .3, .4]                               # line 1.5 -> k=2 -> P(X>=2)=.7
++    assert S.p_yes_from_pmf(pmf, 1.5) == pytest.approx(.7) and S.p_yes_from_pmf(pmf, -1.5) is None
++
++
++def test_guard_flags_unrouted_nfl_legs():
++    assert S.nfl_leg_problems({'ticker': 'KXNBAPTS-1'}) == []
++    assert len(S.nfl_leg_problems({'ticker': 'KXNFLRECYDS-X', 'model_p': .9})) == 2
++    ok = dict(S.serve_nfl_leg(.9), ticker='KXNFLRECYDS-X')
++    assert S.nfl_leg_problems(ok) == []
++
++
++def _fx():
++    mk = lambda tk, ser, line, ya, na, sub: dict(status='active', ticker=tk, event_ticker=f'{ser}-26DEC06AAABBB', floor_strike=line,
++        yes_ask_dollars=str(ya), no_ask_dollars=str(na), yes_bid_dollars=str(ya - .01), no_bid_dollars=str(na - .01), yes_sub_title=sub)
++    markets = [mk('KXNFLRECYDS-26DEC06AAABBB-X-20', 'KXNFLRECYDS', 19.5, .60, .41, 'Al Player: 20+'),
++               mk('KXNFLREC-26DEC06AAABBB-X-3', 'KXNFLREC', 2.5, .70, .31, 'Al Player: 3+'),
++               mk('KXNFLSPREAD-26DEC06AAABBB-X', 'KXNFLSPREAD', 3.5, .5, .5, 'AAA wins by over 3.5'),
++               dict(markets_inactive=1, status='closed', event_ticker='KXNFLREC-26DEC06AAABBB', ticker='z')]
++    pred = {'players': {'a': {'display': 'Al Player', 'team': 'AAA', 'event_id': '2026_14_AAA_BBB', 'markets': {
++        'player_reception_yds': {'quantiles': list(range(1, 100))}, 'player_receptions': {'pmf': [.05, .1, .15, .3, .4]}}}}}
++    return markets, pred
++
++
++def test_pool_routes_yards_and_receptions_through_one_haircut(monkeypatch):
++    monkeypatch.delenv('NFL_FLOOR_HAIRCUT', raising=False)
++    markets, pred = _fx()
++    rows = nfl_pool.build_pool(markets, pred)
++    assert {r['ser'] for r in rows} == {'KXNFLRECYDS', 'KXNFLREC'}   # spreads/unknowns are not priced here
++    y = next(r for r in rows if r['ser'] == 'KXNFLRECYDS')
++    assert y['model_pre_nfl_haircut'] == pytest.approx(80 / 99) and y['model_p_exact'] == pytest.approx(80 / 99 - .02, abs=1e-5)
++    r = next(r for r in rows if r['ser'] == 'KXNFLREC')
++    assert r['model_pre_nfl_haircut'] == pytest.approx(.7) and r['model_p_exact'] == pytest.approx(.68)
++    assert all(S.nfl_leg_problems(dict(x, ticker=x['t'])) == [] for x in rows)
++    monkeypatch.setenv('NFL_FLOOR_HAIRCUT', '0')
++    off = nfl_pool.build_pool(markets, pred, sides=('yes', 'no'))
++    assert len(off) == 4 and all(x['model_p_exact'] == x['model_pre_nfl_haircut'] for x in off)
++    no = next(x for x in off if x['ser'] == 'KXNFLREC' and x['side'] == 'no')
++    assert no['model_p_exact'] == pytest.approx(.3) and no['ask'] == .31
++
++
++LEG = os.path.join(ROOT, 'data', 'predictions', 'nfl_2026-11-29_v4.json')
++MK = os.path.join(ROOT, 'research', 'live_snipe', 'nov29_live500x', 'mkts.json')
++OLD = os.path.join(ROOT, 'research', 'live_snipe', 'nov29_live500x', 'pool.json')
++
++
++@pytest.mark.skipif(not all(os.path.exists(f) for f in (LEG, MK, OLD)), reason='Nov 29 slate inputs absent')
++def test_haircut_zero_reproduces_legacy_nov29_pool_exactly(monkeypatch):
++    monkeypatch.setenv('NFL_FLOOR_HAIRCUT', '0')
++    games = json.load(open(os.path.join(ROOT, 'data', 'predictions', 'games_2026-11-29.json')))['games']
++    new = {r['t']: r for r in nfl_pool.build_pool(json.load(open(MK)), json.load(open(LEG)), games)}
++    old = {r['t']: r for r in json.load(open(OLD))}
++    assert set(old) <= set(new)
++    assert all(new[t]['model_p'] == old[t]['model_p'] and new[t]['ask'] == old[t]['ask'] for t in old)
++
++
++def test_explicit_haircut_is_validated():
++    for bad in (-0.01, float('inf'), float('nan')):
++        with pytest.raises(ValueError):
++            S.apply_nfl_haircut(.9, bad)
++        with pytest.raises(ValueError):
++            S.serve_nfl_leg(.9, 'yes', h=bad)
++
++
++def test_wsh_was_mapping_in_both_positions_and_unknown_team():
++    assert nfl_pool.event_code('2026_12_WAS_ARI') == 'WASARI' == nfl_pool.event_code('2026_12_WSH_ARI')
++    assert nfl_pool.event_code('2026_12_ARI_WSH') == 'ARIWAS'
++    g = lambda home, away, p: dict(league='NFL', home_abbr=home, away_abbr=away, p_home_win=p)
++    mk = lambda ev, team, ya, na: dict(status='active', ticker=f'KXNFLGAME-26DEC06{ev}-{team}', event_ticker=f'KXNFLGAME-26DEC06{ev}',
++        yes_ask_dollars=str(ya), no_ask_dollars=str(na), yes_bid_dollars=str(ya - .01), no_bid_dollars=str(na - .01))
++    pred = {'players': {}}
++    games = [g('ARI', 'WSH', .7), g('WSH', 'DAL', .4)]
++    rows = nfl_pool.build_pool([mk('WASARI', 'ARI', .7, .31), mk('WASARI', 'WAS', .3, .71), mk('DALWAS', 'WAS', .4, .61),
++                                mk('XXXYYY', 'XXX', .5, .5)], pred, games, h=0.0)
++    by = {r['t'].split('-')[-2][7:] + '-' + r['t'].split('-')[-1]: r['model_p_exact'] for r in rows}
++    assert by == {'WASARI-ARI': pytest.approx(.7), 'WASARI-WAS': pytest.approx(.3), 'DALWAS-WAS': pytest.approx(.4)}
++
++
++def test_pool_keeps_forecast_flags_and_injury_status():
++    markets, pred = _fx()
++    mkt = pred['players']['a']['markets']['player_reception_yds']
++    mkt['flags'] = ['thin history']; mkt['inputs'] = {'current_injuries': {'own': {'status': 'Questionable'}}}
++    r = next(x for x in nfl_pool.build_pool(markets, pred, h=0.02) if x['ser'] == 'KXNFLRECYDS')
++    assert r['inj'] == 'Questionable' and r['flags'] == ['thin history', 'nfl haircut -2pp']

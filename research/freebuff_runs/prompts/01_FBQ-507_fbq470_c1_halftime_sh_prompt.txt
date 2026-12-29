@@ -1,0 +1,29 @@
+# FBQ-507: Halftime 1H Shock Decomposition (Structural Pace/FTr vs 1H 3P% Shooting Luck) & Live Repricing Lag
+
+## Objective / Hypothesis
+- **Parent diagnosis (FBQ-470 = DEPLOYABLE FIX):** `HALF_REGIME_FULL` strictly beat `B1_market_close` on F1/F2 NCAAB score & tail-bust (60/198 BH q<=0.05) and showed 1H scoring shock persists into 2H with slope ~1.0, yet live NBA halftime taker ROI bled -6.47% because aggregate 1H score shock mixes persistent pace/FTr shocks with mean-reverting 3P% shooting luck, and taker spread/fees ate the raw signal.
+- **Hypothesis:** Decomposing the 1H total shock (`1H_pts - 0.5*pregame_total`) into (a) **structural tempo/possession & free-throw-rate shock** (expected to persist into 2H) vs (b) **1H 3P%/FG% shooting-luck residual** (expected to mean-revert in 2H) strictly beats both `B1_market_close` and FBQ-470's aggregate `HALF_REGIME_FULL` on F1/F2 OOS Brier/log-loss, and yields positive F3 live halftime maker/taker ROI when Kalshi live halftime quotes over-regress structural pace shocks or under-regress 3P% luck.
+- **Autonomous t2735u feature sweep:** Also invent and WF-test >=8 creative halftime micro-features from local PBP/box data (e.g., 1H foul-trouble star benching carry-over, 1H pace deceleration Q2-vs-Q1, turnover-driven fastbreak spike vs half-court efficiency, coach 2H rotation tightening).
+
+## Data & Fixed Split
+- **Inputs (read-only):** `data/cbb/games.parquet`, `data/cbb/team_box_*.parquet`, `data/cbb/closing_lines.parquet`, `nba_espn_2023_2026.csv`, `data/nba_factors/team_games.pkl`, `data/nba_factors/summary_slim/*.json`, `research/freebuff_runs/fs_parlay_legs.parquet` (`book_game_contract` only; ban `translated_main_fair`), Dec-2026 `quote_time_log` + `results.jsonl` (live halftime windows), `fbq404_work/shadow_sim.parquet`, `maker_fill_simulator.py`, `data/odds_hist.db` (`?mode=ro` audit).
+- **Fixed chronological WF OOS:** F1 `2023-24 -> 2024-25`; F2 `2023-24..2024-25 -> 2025-26`; F3 Dec-2026 real Kalshi live/halftime asks (15+ ET `slate_date`, Nov 28-29 excluded). Zero leakage; all pace/3P% shock baselines fit strictly on training folds.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq507_fbq470_c1_halftime_shock_pace_vs_3pt_luck_repricing_lag.py`
+- Report: `research/freebuff_runs/fbq507_fbq470_c1_halftime_shock_pace_vs_3pt_luck_repricing_lag.md`
+- Metrics: `research/freebuff_runs/fbq507_fbq470_c1_halftime_shock_pace_vs_3pt_luck_repricing_lag.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats `B1_market_close` on F1 & F2 OOS Brier/log-loss (game- and ET-date-clustered 95% bootstrap CI, `B=2000`, BH q <= 0.05) AND achieves positive net-of-fee real-ask taker or fill-conditional maker ROI on 15+ ET `slate_date` Dec-2026 F3 (both gid- and ET-date-clustered 95% CI > 0, BH q <= 0.05).
+- `DEPLOYABLE FIX`: Strictly beats `B1_market_close` / real Kalshi ask OOS on both F1 & F2 Brier/log-loss OR reduces fill-conditional adverse selection (`|Delta_AS|`, `n_fill >= 20`) with BH q <= 0.05 across all formal tests.
+- `NO EDGE`: Otherwise (report exact diagnosis of why it failed and next testable mechanism).
+
+## Hard Limits
+- **Mandatory B1_market_close Baseline (89b878857):** Every `DEPLOYABLE FIX` and `EDGE` claim MUST beat `B1_market_close` / real Kalshi ask OOS (clustered 95% CI, BH q <= 0.05). Beating a Gaussian strawman (`B1_cont`) or tautological `bust_reduction` without beating `B1_market_close` is `NO EDGE`.
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, parquet/SQLite/DuckDB joins, distribution/ML fits, walk-forward sweeps, and Monte Carlo sims into a local Python + NumPy/SciPy + DuckDB script; print only compact JSON/Markdown summary tables.
+- **CoS-064 Guardrail 1 (No Synthetic Zero-Vig):** Strictly BAN `translated_main_fair` (`fair == ask`) rows from all ROI/EDGE/FIX claims; use real-vig `consensus_main` / `book_contract` / `book_game_contract` or real Kalshi asks only, exact ceil taker/maker fees, `spread <= 0.05`, DNP/void excluded.
+- **CoS-064 Guardrail 2 (ET Dates & Full F3):** Convert UTC timestamps to `America/New_York` ET `slate_date` before every join; exclude Nov 28-29; require full 15+ ET date Dec-2026 `quote_time_log` + `results.jsonl` F3 coverage.
+- **CoS-064 Guardrail 3 (Maker Sim):** Any maker-ROI or `|Delta_AS|` claim MUST run `maker_fill_simulator.py` on `fbq404_work/shadow_sim.parquet` or read-only `shadow_quotes.db` (`E[y | ask_crosses_bid_pretip]`); report shadow ET date count explicitly (diagnostic only if <14 dates).
+- **Safety & Hygiene:** Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` via `?mode=ro`. NEVER touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM, recorder, `:8787`, `forever2.sh`, live daemons, live models, or `data/real_kalshi_combos.jsonl`. Never place bets, call Kalshi order/RFQ endpoints, print secrets, or `git push` (local git commits only). Run `frozen_evaluator.py` + `blind_recompute.py` on primary OOS predictions then delete temp prediction dumps. Append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.

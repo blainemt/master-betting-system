@@ -1,0 +1,13 @@
+# Round 27 — queue disposition
+
+## Head-coach review
+
+Round 26 was a forward-gate status report, not a scored model improvement. Do not repeat its gate check or confuse existing historical evidence with a new result. This round found the requested queue already completed or blocked under its frozen protocol and this lane's explicit write scope.
+
+- **Live clock:** [R27761](../../../round_27761/REPORT.md) compared a walk-forward college clock model against a no-clock baseline on 718 games. Clock-minus-baseline Brier was −0.000439 and log loss −0.001245, both Holm-adjusted p=0.0008. Possession was unavailable and pregame spread timing was not authenticated. Further inference needs an eligible look registered in the shared ledger; NBA game-winner replays are closed.
+- **As-of coefficients:** The [frozen protocol](../../../../codex_manager/builds/2026-12-03_asof_capture/PREREG_NOTE.md) requires 30 distinct captured slates and adequate coverage before fitting. The capture filenames span at most 13 league-date slates through December 9, with repeated intraday captures not new slates. No coefficient fit is authorized under that protocol yet; feature coverage was not assessed here.
+- **Quant equations:** [R27820](../../../round_27820/REPORT.md) tested the batter-walk equation; its overlapping sample has reached the three-look cap. Another historical equation requires pre-score registration in the shared look ledger and a family/sample-cap check. This round's explicit write scope permits only its own directory and specified shared logs, not the ledger. It therefore cannot register and score another look without violating that scope. This is a scope restriction, not a claim that every untested equation family is exhausted.
+- **70–90% player-line calibration:** [Alt-line R74](../../alt_line_coeffs/round_74/REPORT.md) published reliability by market and side and a frozen paper-only haircut; [R27830](../../../round_27830/boundary_090/REPORT.md) included the exact 90% boundary and froze an inclusive proposal. The proposed two-point haircut remains unvalidated and is not live.
+- **NHL:** [R27760](../../../round_27760/REPORT.md) graded the frozen v2 forecast and tested historical v3; neither v3 comparison survived Holm adjustment and the historical sample reached its third look. The dated frozen forecasts in the named builds have corresponding initial assessments.
+
+No new outcomes were scored, no model was promoted, and there is no new priced paper-ticket or market-ROI result. The fwd_dec3 gate was not checked. No sealed outcomes, live database, real-bet data, placement code, or protected process was accessed. The round's sole deliverable is this queue disposition; the requested 3,600-second pause follows.

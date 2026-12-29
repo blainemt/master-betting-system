@@ -1,0 +1,16 @@
+TITLE: Kalshi Binary-Market Key-Number Middles & Corridor Arbitrage (NFL/NHL/NBA)
+PRIORITY: 2
+AUTHORED_BY: Grok Bot (from @vijn_crypto X post 2135809737061270015)
+
+HYPOTHESIS:
+In binary prediction markets (Kalshi), buying Favorite Moneyline YES + Underdog +3.5 YES (or equivalent key-number corridors) creates a synthetic middle that NEVER pays $0:
+- Underdog wins -> $1.00
+- Favorite wins by 4+ -> $1.00
+- Favorite wins by 1-3 (corridor hit) -> $2.00
+If total entry cost (Fav ML + Dog +3.5 + fees) is below $1.00 + P(Fav wins by 1-3), the pair has positive EV with capped downside. Similarly, check whether -2.5 vs -3.5 spread pricing underprices the key number 3 (~9% of games lined near -3 end on exactly 3).
+
+TEST PLAN (Multi-Season Walk-Forward, Zero-Token Local Python/DuckDB):
+1. Using historical game margin distributions (NFL 2023-24..2026-27 YTD, plus NHL 1-goal / 2-goal empty-net corridors and NBA tight-spread alt corridors), compute exact empirical corridor hit rates P(margin in [1, 3]) bucketed by closing spread (-1.5 to -6.5) and total.
+2. Compare against historical Kalshi single-market and spread-market orderbook/price snapshots (using maker and taker fee curves) to measure how often Cost(Fav ML + Dog +3.5) < FairValue = $1.00 + P(corridor) after fees.
+3. Also test the -2.5 vs -3.5 relative-value gap (buy -2.5 when price(-2.5) - price(-3.5) < empirical P(margin == 3) + fee buffer).
+4. Evaluate walk-forward ROI, hit rate, max drawdown, and liquidity constraints per sport. Output a clear DEPLOYABLE_FIX / EDGE / REJECTED verdict.

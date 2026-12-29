@@ -1,0 +1,55 @@
+# Bowl/CFP shadow run — Dec 8 2026 (NCAAF Specialist)
+
+**SHADOW / NOT ADMITTED. Nothing promoted. Not a pick source.** Model: `cfb-c-games-research-v1` (models/v2/cfb/games.py ridge on lagged scoring/margin/pace/rest, `artifacts/games.pkl`, train_max_date 2026-10-24). Run by `research/ncaaf_specialist/run_bowl_shadow.py` (wrapper; no tracked source edited) → `data/predictions/cfb_games_bowls_shadow_2026-12-08.json` (new file, 42 games, every record `shadow:true, admitted_to_picks:false, not_admitted:true`). Comparison: `compare_bowl_shadow.py` → `bowl_shadow_vs_kalshi_games.csv`, `bowl_shadow_vs_kalshi_ladders.csv`. Inputs snapshot (Kalshi public API ladders ~3 PM PT Dec 8, ESPN boards, ESPN summaries for 26 games absent from games.jsonl): `bowl_shadow_inputs_2026-12-08/`.
+
+## Coverage
+- 42 games = 16 already in data/raw/cfb/games.jsonl (through Dec 22) + 26 added in-memory from ESPN. All 42 matched to a Kalshi KXNCAAFGAME event (after two name aliases).
+- Not modeled: 4 CFP quarterfinals + 2 semifinals with TBD opponents (ids 401874299, 401874320, 401874342, 401874321, 401874300, 401874301).
+- Spread/total ladders: 206 Kalshi rungs compared; 158 have a tight market (ask-bid <= 8c). Total ladders exist for only a few games.
+
+## Big caveat: the model is not credible (read before the gap table)
+- games.jsonl only contains the 2026 season from Oct 2026 on, so each team's features are built from only 4-6 games (3-game default shrink toward 28 pts / 65 plays). No preseason rating, no opponent adjustment, no injuries/opt-outs/portal/coach inputs.
+- Model margin vs ESPN spread: correlation 0.23; it picks the opposite favorite in 14 of 41 games; mean |model margin - ESPN line| = 5.7 pts. Model total vs ESPN total corr 0.68.
+- Mean |gap| to Kalshi winner mid = 13.3 pts; 26 of 42 games have a gap >= 8 pts. That is noise, not edge. The Nov 28 replay lost to the Kalshi mid in every cell (do not promote).
+- No gap here should be bet. Where tracker availability news exists, it mostly points toward Kalshi being right and the model blind.
+
+## Gaps >= 8 points vs Kalshi winner mid (model P(home) minus Kalshi home mid; home = ESPN home)
+| ESPN id | Date PT | Game (away @ home) | Model P(home) | Kalshi mid | Gap pts | Model margin | Availability explanation (bowl_tracker.md) |
+|---|---|---|---|---|---|---|---|
+| 401874404 | 2026-12-15 | Buffalo Bulls @ North Texas Mean Green | 0.406 | 0.790 | -38.4 | -4.4 vs ESPN home line -11.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874405 | 2026-12-18 | UConn Huskies @ Florida Atlantic Owls | 0.756 | 0.420 | +33.6 | +12.9 vs ESPN home line 3.0 | Tracker: FAU interim HC Brett Dewhurst (Kittley left). Model is bullish FAU (76%) vs Kalshi 42%; the FAU coaching change argues against the model. |
+| 401874421 | 2026-12-12 | Prairie View A&M @ South Carolina State | 0.477 | 0.805 | -32.8 | -1.1 vs ESPN home line nan | FCS Celebration Bowl; not in model history (0 games); tracker: PVAMU QB Tevin Carter injured. Ignore. |
+| 401874432 | 2027-01-02 | Oklahoma Sooners @ Wisconsin Badgers | 0.628 | 0.335 | +29.3 | +6.1 vs ESPN home line 4.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874424 | 2026-12-29 | East Carolina Pirates @ South Carolina Gamecocks | 0.534 | 0.805 | -27.1 | +1.6 vs ESPN home line -11.5 | Tracker: SC RB Fuller unlikely, WR Harbor out, QB Sellers will play. Minor; does not explain a -27 gap. |
+| 401874407 | 2026-12-21 | App State Mountaineers @ Middle Tennessee Blue Raiders | 0.646 | 0.395 | +25.1 | +7.0 vs ESPN home line 3.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874420 | 2026-12-26 | Marshall Thundering Herd @ Central Michigan Chippewas | 0.710 | 0.460 | +25.0 | +10.3 vs ESPN home line 2.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874427 | 2026-12-30 | Louisville Cardinals @ Auburn Tigers | 0.485 | 0.725 | -24.0 | -0.7 vs ESPN home line -7.5 | Tracker: Louisville QB Kienholz OUT, RB Brown OUT. Supports Kalshi's Auburn 72.5%; model (Auburn 51.5%) cannot see it. |
+| 401874428 | 2026-12-30 | Penn State Nittany Lions @ Kentucky Wildcats | 0.357 | 0.595 | -23.8 | -6.8 vs ESPN home line -3.0 | Tracker: Kentucky key players still weighing opt-outs; PSU TE Rappleyea opted out. Partial; the tracker does not resolve which side it favors. |
+| 401874408 | 2026-12-21 | Western Michigan Broncos @ Texas State Bobcats | 0.528 | 0.750 | -22.2 | +1.3 vs ESPN home line -10.0 | Tracker: Western Michigan interim HC Walt Bell. Supports Kalshi (WMU underdog) only weakly. |
+| 401874297 | 2026-12-19 | Boise State Broncos @ Texas Longhorns | 0.682 | 0.895 | -21.3 | +8.8 vs ESPN home line -20.5 | Tracker: Texas OL/DT/RB/TE out (Arch Manning ok). Market already discounts; model's 68% is just thin-sample scoring averages (Boise unrated). |
+| 401932016 | 2026-12-16 | South Alabama Jaguars @ Fresno State Bulldogs | 0.476 | 0.660 | -18.4 | -1.1 vs ESPN home line -5.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874409 | 2026-12-22 | Delaware Blue Hens @ Miami (OH) RedHawks | 0.606 | 0.425 | +18.1 | +5.0 vs ESPN home line 3.0 | Tracker: Miami (OH) DL Andrews -> portal. Minor. |
+| 401874429 | 2026-12-31 | Florida Gators @ Nebraska Cornhuskers | 0.599 | 0.425 | +17.4 | +4.6 vs ESPN home line 3.0 | Tracker: Nebraska CB/DT out, new OC start unknown. Minor; does not support model's Florida 60%. |
+| 401874423 | 2026-12-28 | Army Black Knights @ Virginia Tech Hokies | 0.438 | 0.600 | -16.2 | -2.9 vs ESPN home line -3.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874425 | 2026-12-29 | Oklahoma State Cowboys @ Clemson Tigers | 0.601 | 0.450 | +15.1 | +4.7 vs ESPN home line 2.5 | Tracker: Clemson QB Tait Reynolds OUT (Pearman starts), several Clemson skill/DB uncertain; OSU QB Mestemaker decision pending, HC Morris calling plays. Availability supports Kalshi (Clemson 45%); model (Clemson 60%) is blind. |
+| 401874395 | 2027-01-02 | Iowa State Cyclones @ LSU Tigers | 0.554 | 0.690 | -13.6 | +2.5 vs ESPN home line -6.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401915453 | 2026-12-28 | Duke Blue Devils @ Arizona Wildcats | 0.522 | 0.655 | -13.3 | +1.0 vs ESPN home line -5.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874426 | 2026-12-29 | Houston Cougars @ Oregon Ducks | 0.744 | 0.620 | +12.4 | +12.2 vs ESPN home line -4.0 | Tracker: Oregon QB Dante Moore (concussion) not expected to play; Houston QB Weigman status open. Model is blind to it and is MORE bullish on Oregon than Kalshi, so availability argues the model is wrong here (and Kalshi ~62% may still be stale-high). |
+| 401874418 | 2026-12-26 | James Madison Dukes @ Pittsburgh Panthers | 0.302 | 0.425 | -12.3 | -9.6 vs ESPN home line 2.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874295 | 2026-12-18 | Indiana Hoosiers @ BYU Cougars | 0.636 | 0.530 | +10.6 | +6.5 vs ESPN home line -1.5 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874403 | 2026-12-15 | Kennesaw State Owls @ Tulsa Golden Hurricane | 0.619 | 0.725 | -10.6 | +5.6 vs ESPN home line -7.0 | No availability item. |
+| 401874298 | 2026-12-19 | Texas Tech Red Raiders @ Miami Hurricanes | 0.600 | 0.695 | -9.5 | +4.7 vs ESPN home line -7.0 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401923399 | 2027-01-02 | Ohio Bobcats @ North Dakota State Bison | 0.713 | 0.795 | -8.2 | +10.4 vs ESPN home line -10.0 | No availability item in tracker as of Dec 8 -> unexplained by availability; treat as model noise (thin-sample, no opponent adjustment). |
+| 401874422 | 2026-12-26 | Minnesota Golden Gophers @ UCF Knights | 0.682 | 0.600 | +8.2 | +8.8 vs ESPN home line -3.5 | Tracker: Minnesota QB Drake Lindsey -> portal (Nov 30). Model is more bullish on UCF (68%) than Kalshi (60%); losing the Minnesota QB would favor UCF, so it partly explains the gap, but Kalshi likely already prices it. |
+| 401874430 | 2026-12-31 | USC Trojans @ Ole Miss Rebels | 0.577 | 0.495 | +8.2 | +3.6 vs ESPN home line -1.5 | No availability item. Gap is model noise. |
+
+**Moore (Oregon) / Simmons (Missouri):** Alamo (401874426) model has Oregon 74.4% vs Kalshi 62%: the model does not know Moore is out, which is exactly why it is more bullish than Kalshi; the stale-line concern is Kalshi's 62% itself (recheck daily). Texas Bowl (401874431) model Missouri 55.9% vs Kalshi 56.0% (gap -0.1): no gap. The model is blind to Simmons opting out, so this agreement is coincidence and gives no support for the stale-line flag either way.
+
+## Out-of-sample evaluation plan (no promotion)
+1. Freeze: the JSON above (generated Dec 8 ~3:25 PM PT, prior to all kickoffs) and the Kalshi ladder snapshot are the pregame record. Do not edit. Refreshed forward snapshots (logger) are separate files; earliest capture wins.
+2. Grade after each game (ESPN final scores; margin = home - away). Outcomes: home win, cover of each ladder rung, over/under each total rung. Treat pushes as excluded.
+3. Metrics, per game and market: Brier and log loss of (a) model P, (b) Kalshi mid (de-vig the two-sided winner pair; mid of bid/ask for rungs), (c) 50/50 blend. Report model-minus-Kalshi Brier/log-loss differences with a game-clustered bootstrap CI (games are the unit; ladder rungs within a game are not independent).
+4. Slices: gap >= 8 vs < 8; with vs without tracker availability news; spread vs total ladders; favorite-sign disagreement games (14). Also pace/total error (model total vs actual) vs ESPN total.
+5. Bar to even propose promotion: n >= ~40 games (this slate has 42 + any CFP), model Brier <= Kalshi mid Brier with the CI excluding zero, no worse in the large-gap slice. With n=42 power is tiny; expected verdict is "keep shadow". A second independent look (e.g. 2027 early season) would be required.
+6. Corrections to track after grading (not applied to the frozen file): add availability overrides (Moore, Simmons, Kienholz, Reynolds) as a separate shadow variant, and a variant refit with preseason/prior-season ratings once 2025 data is restored; each judged only on later games.
+7. Record whether Kalshi moved on the Moore/Simmons news before kickoff (compare ladder_log snapshots) as a separate stale-line study.

@@ -1,0 +1,1 @@
+WAITING: R150 produced no economic score; R137–R140 remain frozen and unscored, so the lane cap bars a new preregistration. Grade R138 no earlier than Dec 2 1:30 AM PT and R137/R139/R140 no earlier than Dec 2 4:00 AM PT, only after finality, identity and rule checks; no outcomes scored, promotion, or paper tickets this round.

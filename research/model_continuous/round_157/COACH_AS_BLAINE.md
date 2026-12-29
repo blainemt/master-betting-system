@@ -1,0 +1,3 @@
+# Coach note
+
+An eventual final-box match can conceal timing and event-order errors. Working claim, OPEN: replacing description-parsed shot values with structured event values reduces final-box reconciliation failures, but does not by itself yield trustworthy live prefixes. The first part is supported only for the exposed same-source 40-game sample in this round; the second is a limitation, not a measured edge. A future test should freeze the event-value and order rules, compare against independently received, contemporaneous player states, and evaluate recorded native asks and later settlements on a fresh live cohort. Do not promote from this check.

@@ -1,0 +1,11 @@
+You are working for Blaine (read research/self_loop/BLAINE.md first: north star, coaching, hard rules — commit locally only, never push, no real bets, never alter frozen lists or data/real_bets except new receipts, don't restart :8787 or the recorder, never delete).
+
+Blaine (2026-11-02 8:43 PM PT): "think about the 100 things [later: have codex write out 1000 things to think about... or maybe 3000] that could make this model better and then investigate and analyze it and i bet we'll get better."
+
+Task:
+1. Write IDEAS.md: 2500 concrete (Blaine asked for 2500 things to think about, make better and analyze; grouped by theme, deduplicated), grouped by theme, deduplicated), distinct, testable improvements across NBA/NHL/NFL/CFB props AND game lines (ML/spread/total/team totals), pregame and live. Cover: data (priors for rookies/new players, prior seasons, college/draft, injuries/lineups, minutes restrictions, travel/rest, refs, pace, altitude, home/away), modeling (distributions per stat, minutes model, blowout/game-state, correlation/same-game joint probs, shrinkage, calibration per bucket, ensembles, market-blend), selection (near-miss forensics, leg-type bust rates, market-disagreement filters, CLV, line-move signals), combo construction (correlated stacks, game-line + prop mixes, payout targets 250-1000x, normal lines), bankroll/scaling (Kelly fractions, ruin risk, stake ladder), and unconventional ideas.
+2. Rank by expected impact x ease. Test as many as you can (aim 60+, prioritizing the top-ranked; run long, use parallel scripts) out-of-sample on our graded history (strict real-line gate), reporting Brier/logloss/calibration by bucket and combo hit rate vs baseline. Keep only changes that improve OOS; implement them in the production model behind a version flag.
+3. Write REPORT.md: tested ideas table (idea, metric delta, keep/drop), what's now in production, which leg/bet types (incl. game lines) are trustworthy at 80%+, and a concrete plan for tomorrow's Kalshi (normal-line 250-1000x combos) and Dabble slips.
+Commit locally when done.
+
+4. Blaine: 'run it all in codex as much as you can'. Do all analysis yourself in this session; you may spawn parallel 'codex exec' sub-runs (same flags, xhigh) for independent idea batches if helpful (max 3 at once). Budget: run until done or ~6 hours.

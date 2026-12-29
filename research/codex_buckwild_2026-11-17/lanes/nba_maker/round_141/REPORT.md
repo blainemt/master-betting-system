@@ -1,0 +1,39 @@
+# Head coach: round 140 got the ball in the gym, but did not prove the play
+
+Round 140 preserved seven real quote frames and checked retained-price arithmetic, but did not independently reconstruct its game selection or full two-market paths. This round closes that evidence gap for the existing capture. It still does not establish a fill or an edge. Next, preserve the embargo and acquire defensible arrival, queue and trade-order evidence before interpreting a future settled result. Do not confuse sampled crossings, college markets or price savings with NBA maker profit.
+
+## Verdict: NEEDS_FORWARD_DATA
+
+**No economic test was scored, no fill was established and no model was promoted.** Confidence is high that the archived R140 selection and sampled paths reproduce under the checked rules; confidence in actual execution, adverse selection and profitability is unknown. The new analysis used only the prior pregame archive. It adds no new economic preregistration or frozen cohort, in accordance with the Dec 1 close-as-many-as-you-open rule: R139 and R140 are already open, unscored cohorts. Both are formally reported below, not retired or scored. [Audit plan and coaching prompts](PREREG.md) were committed as `99187f06b` before this audit; the plan changes neither earlier protocol.
+
+| Previously registered study | Formal status and available evidence | Economic tests |
+|---|---|---:|
+| [R139 college price-grid](../round_139/REPORT.md) | Dec 1 capture: 43 games, 86 markets, 172 sides and 532 overlapping rule labels; 0 sampled strict-through indications. All paths have an unobserved interval. No actual fill or settlement established. | 0 / 8 fixed slots |
+| [R140 college depth/path](../round_140/REPORT.md) | Dec 1 capture: 42 games, 84 markets, 168 sides and 512 overlapping rule labels; 0 sampled strict-through indications in seven frames. All paths remain censored; the present audit independently reconstructs their selection and recorded paths. | 0 / 16 fixed slots |
+
+The R139 and R140 economic outcomes remain embargoed until **noon PT Dec 11, 2026**, and are subject to any later applicable seal and each protocol's final-settlement and grader requirements. The R140 discovery, validation and final windows cannot supply the required 20 independent dates as written; no extension is authorized by this report. The R37 NBA 2026–27 season seal and other named holdouts were not accessed. Neither zero observed crossings nor missing fills is a negative EV estimate. Hit rate, fill rate, time to fill, injury association, adverse-selection effect, per-contract EV, confidence interval, corrected p-value, model log loss and paper ROI are **not estimable** here. No GO or adverse-selection NOT_GO is justified.
+
+## Outcome-blind selection and path audit
+
+[Independent audit code](audit.py) reads the captured schedule, event-page identities and prices, orderbooks and stored intentions; it does not access settlement outcomes or make network requests. [Results](audit_results.json) pin the compressed source receipt by SHA-256. It does not reproduce the original selector's code and does not change the earlier archive.
+
+- A single event page was captured with a terminal pagination cursor. The archive contained **65** qualifying pregame schedule entries and **56** date-coded college-game events. **9** events failed the two-priced-team/identity test and **5** lacked a unique schedule match, leaving **42** candidate games with **84** unique team markets. All selected games had exactly one reconstructed two-team orientation; the identity comparison checks source fields, not independent truth.
+- Candidate-stage time was not recorded. The audit bounds it between the event response end and first book request start. No selected case straddled the one-hour cutoff in that interval. All **21** book batch responses returned exactly the requested ticker sets; all **588** market-book frames were valid two-sided books and both markets had seven frames for every selected game.
+- The smallest request-end-to-scheduled-tip margin was **17,776.753 seconds** (~4 h 56 m); the largest adjacent per-market observation gap was **31.987 seconds**, with **0** gaps over 45 seconds. The maximum difference between recorded wall and monotonic request durations was **0.000062 seconds**. This does not establish venue-clock synchronization or observe intervening events.
+- Reconstructed ticker/side/rule identities, paper bid, associated game, captured ask-path endpoints, receipt hashes and censor classification matched all **512** stored intentions. Labels, complementary sides and related team contracts overlap; these are not independent games, orders or trades. The audit verified receipt hashes and the checked request sets; it cannot prove completeness upstream of the source responses or actual venue activity.
+
+This audit checks existing capture integrity, not a fresh observation or an independent economic sample. R140's previous arithmetic verification remains the source for the price, depth and fee-stress calculations; no new confidence interval is claimed. Sparse polling cannot establish priority, order arrival, actual fill, a complete order lifetime, game identity beyond the two sources' recorded fields, injury news, the venue's time, settlement, or counterfactual execution.
+
+## Fees and next drill
+
+The current published [Kalshi fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf), last updated July 7, 2026, states a **default maker multiplier of zero**, with listed exceptions, and specifies `0.0175 × multiplier × contracts × P × (1−P)` subject to its rounding. The general taker multiplier uses `0.07`. Kalshi's [fee page](https://kalshi.com/fee-schedule) lists maker charges for most combos; the dynamic non-standard-series list was not independently recovered. Exact market series, account, execution date, quantity and rounding must be authenticated. The requested unrounded `0.07 × P × (1−P)` is a stress, not an asserted maker fee.
+
+After all applicable embargoes and finality gates, use an independently committed settlement grader and retain the original 8- and 16-slot families with BY correction, game/date clustering, both sides, both fee and +1¢ stresses and original sample minima. The extra +1¢ changes passivity and queue, so it needs its own evidence. Any future approved collection needs timestamped, nonconflated book and aggressor-trade streams, sequence gaps, bounded hypothetical arrival and queue-ahead, market halts and independent injury receipt times. If these cannot substantiate execution, keep the fills unidentified. Apply no invented queue haircut. This round does not authorize a new cohort, order, RFQ or ticket.
+
+## Scoreboard and ticket readiness
+
+[Sport/market scoreboard entry](SCOREBOARD_ENTRY.md) carries previously exposed R812 results explicitly labeled as such; no new forward legs were graded. The exposed selected Nov 13–15 mixed-sport reference remains **n=473**, model/ask log loss **0.375 / 0.313**, hit/model/ask **89.6% / 79.8% / 90.6%**. It is not this audit or an NBA maker estimate.
+
+Round-built 750x+ paper tickets / authenticated combo payouts / proven +EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**. Daily totals, calibrated model joint, fill haircut and actual payout-implied chance are unknown. Gross 750x and 1000x break-even probabilities are **0.133333%** and **0.100000%** before costs. No ticket joint, return or EV can be inferred from single-leg quote paths.
+
+[OURS, OPEN] A complete match between sampled paper paths and their source bytes can coexist with completely unidentified queue-selected profitability. Falsify for an independently registered future cohort only by showing defensible arrival and queue evidence and a positive or negative fee-adjusted, game/date-clustered outcome estimate; this round provides no such result.

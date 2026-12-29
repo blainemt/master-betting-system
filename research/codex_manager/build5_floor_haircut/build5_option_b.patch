@@ -1,0 +1,49 @@
+--- a/research/live_snipe/dec03_hp/build5.py
++++ b/research/live_snipe/dec03_hp/build5.py
+@@ -1,7 +1,7 @@
+ """Dec 3 2026 floor-test ticket builder (NBA/NHL props from pool.json with per-family shrink p_adj; NCAAB alt spread/total/ML from cbbpool.json, reliability p_cal).
+ usage: FLOOR=0.80 TARGET=100 POSTED=150 [NMIN=..] [NMAX=..] [MAXPG=99] [EXGAMES=a,b] [ONLY=nba,nhl,cbb] build5.py TAG [--dry]
+ Per (market group) ladder: among rungs not used by other dec03 tickets, keep the rung with highest model p (>= FLOOR), ties -> higher ask.
+-cal_use = probability policy (NBA YES .973*ask, NBA NO ask-.015, NHL NO ask-.015 / ask-.105 if ask>=.90, NCAAB min(ask, p_cal_regular) for ML, min(ask, p_cal_regular)-0.02 for spread/total). Floor gate: NBA/NHL on p_adj (floor_rule='p_adj_ge_floor'); CBB on cal_use (floor_rule='cal_use_ge_floor'). Model p never used as cal_use. Do not rewrite historical floor_rule labels."""
++cal_use = probability policy (NBA YES .973*ask, NBA NO ask-.015, NHL NO ask-.015 / ask-.105 if ask>=.90, NCAAB min(ask, p_cal_regular) for ML, min(ask-0.02, p_cal_regular) for spread/total). Floor gate: NBA/NHL on p_adj (floor_rule='p_adj_ge_floor'); CBB on cal_use (floor_rule='cal_use_ge_floor'). Model p never used as cal_use. Do not rewrite historical floor_rule labels."""
+ import json,sys,os,math,collections,glob
+ from datetime import datetime,timezone,timedelta
+ from zoneinfo import ZoneInfo
+@@ -22,6 +22,8 @@
+     if lg=='nba': return a*0.973 if side=='yes' else a-0.015
+     if lg=='nhl': return a-0.105 if (side=='no' and a>=0.90) else a-0.015
+     return a
++CBB_SPREAD_TOTAL_HAIRCUT=float(os.environ.get('CBB_SPREAD_TOTAL_HAIRCUT','0.02'))
++if not 0 <= CBB_SPREAD_TOTAL_HAIRCUT <= 0.02: raise ValueError('CBB_SPREAD_TOTAL_HAIRCUT must be between 0 and 0.02')
+ MINRAW={('nba','KXNBA3PT','no'):0.85,('nba','KXNBAAST','no'):0.83}
+ BADT=set(x.strip() for x in open('bad_teams.txt')) if os.path.exists('bad_teams.txt') else set()   # NBA teams with forecast-vs-fresh injury disagreement (e.g. CLE: Mobley Q->Out)
+ U=[]
+@@ -49,9 +51,7 @@
+     a=c['ask']; b=c['bid'] or 0; sd=c['bet_side']
+     # Blindspots 2026-12-03: CBB cal_use is min(ask, p_cal_regular), not the ask. Floor still applies to cal_use.
+     # Haircut (conservative; Exp 166 decides after Dec 4): spread and total get 0.02 off; moneylines stay at min(ask, p_cal).
+-    cal_use=min(a, c['p_cal'])
+-    if c['mkt'] in ('SPREAD','TOTAL'):
+-        cal_use=cal_use-0.02
++    cal_use=min(a - (CBB_SPREAD_TOTAL_HAIRCUT if c['mkt'] in ('SPREAD','TOTAL') else 0), c['p_cal'])
+     if c['model_p']>=0.999 or cal_use<F or a>0.94 or a<0.50 or not b or a-b>0.03: continue
+     if c['p_cal']-a>0.15: continue   # model far above market on a game line = known overconfidence (research/cbb/reliability.csv spread/total rows)
+     grp='ST' if c['mkt'] in('ML','SPREAD') else 'TOT'
+@@ -77,7 +77,7 @@
+ for k,g in G.items():
+     best=max(g,key=lambda u:(round(u['p_adj'],3),u['ask']))
+     lad.append(dict(best,rungs_considered=[(u['ticker'].rsplit('-',1)[-1],u['side'],round(u['p_adj'],3),u['ask'],u['spread'],u['ask_size']) for u in sorted(g,key=lambda u:-u['p_adj'])],
+-                    rung_why=f"highest model p_adj {best['p_adj']:.3f} >= floor {F} among {len(g)} unused rungs (ask {best['ask']}, spread {best['spread']}, size {best['ask_size']})"))
++                    rung_why=f"highest model p_adj {best['p_adj']:.3f}; {best['floor_rule']} at floor {F} among {len(g)} unused rungs (ask {best['ask']}, spread {best['spread']}, size {best['ask_size']})"))
+ def score(u): return (u['ask']>=0.825, u['spread']<=0.02, round(u['cal_use']/u['ask'],3), u['p_adj']-u['ask']-u['fee'], u['ask'])
+ lad=sorted(lad,key=lambda u:(u['ticker'] in USED|PEND,)+tuple(-x if isinstance(x,(int,float)) else x for x in score(u))) if os.environ.get('SORT','gate')!='cheap' else sorted(lad,key=lambda u:(u['ticker'] in USED|PEND,u['ask'],-(u['spread']<=0.02),-u['p_adj']))   # cheap = fewest legs (Strategy Lab Exp153)
+ sel=[];pg=collections.Counter();pc=collections.Counter();sides={}
+@@ -111,7 +111,7 @@
+ if s not in(200,201): print('rfq fail',s,r); sys.exit(3)
+ R=json.load(open('rfqs.json')) if os.path.exists('rfqs.json') else {}
+ legs=[dict({k:v for k,v in l.items() if k not in('grp','pkey')},live_ask=l['ask'],live_bid=l['bid']) for l in sel]
+-R[TAG]=dict(reuse=REUSE,reused_legs=[l['ticker'] for l in sel if l['ticker'] in USED|PEND],reuse_note=('REUSE=1: distinct-leg pool exhausted for this cell, legs reused from filled tickets' if REUSE else None),build_env={k:os.environ.get(k) for k in ('MINTIP_PT','REUSE','MODEL_FLOOR','TARGET_MULT','NHLMAXASK','CUTS','MAXPG','SORT','FLOOR','TARGET','POSTED','NMIN','NMAX','EXGAMES','ONLY','AVOID_PENDING','MINLEAD','PLACER_ID')},model_floor=F,target_multiple=TGT,floor_test=int(round(F*100)),slate_date='2026-12-03',floor_rule=FLOOR_RULE,paper=False,tag=TAG,base=TAG[:-1],n_legs=len(sel),games=sorted({l['game'] for l in sel}),legs=legs,mve=mt,rfq=r['id'],tc=TC,
++R[TAG]=dict(reuse=REUSE,reused_legs=[l['ticker'] for l in sel if l['ticker'] in USED|PEND],reuse_note=('REUSE=1: distinct-leg pool exhausted for this cell, legs reused from filled tickets' if REUSE else None),build_env={k:os.environ.get(k) for k in ('MINTIP_PT','REUSE','MODEL_FLOOR','TARGET_MULT','NHLMAXASK','CUTS','MAXPG','SORT','FLOOR','TARGET','POSTED','NMIN','NMAX','EXGAMES','ONLY','AVOID_PENDING','MINLEAD','PLACER_ID','CBB_SPREAD_TOTAL_HAIRCUT')},model_floor=F,target_multiple=TGT,floor_test=int(round(F*100)),slate_date='2026-12-03',floor_rule=FLOOR_RULE,paper=False,tag=TAG,base=TAG[:-1],n_legs=len(sel),games=sorted({l['game'] for l in sel}),legs=legs,mve=mt,rfq=r['id'],tc=TC,
+   posted_mult=round(1/pa,2),ask_joint=pa,cal_joint=cj,bias_joint=cj,model_joint=mj,raw_joint=mj,adj_model_joint=aj,joint_at_ask_minus_001=a1,outside_risk_gate=outside,exp_miss=round(sum(1-l['p_adj'] for l in sel),3),
+   inj_base=(_gpull['status'] if _gpull else {}),leg_set_hash=guards.leg_set_hash(sel),max_overlap_filled=_grep['overlap'],ts_rfq=datetime.now(PT).isoformat(timespec='seconds'),label='forced attempt (uncalibrated joint; corrected EV<1)',pool_built=NB['built_pt'],official_pdf=NB['rep'],snap=NB['snap'])
+ json.dump(R,open('rfqs.json','w'),default=str)

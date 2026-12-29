@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college finals after the 8:00 AM PT first tip and applicable identity and seal gates; R1208-R1211 already scored the cap and exposed feature proxies, while this lane retains multiple unscored frozen cohorts.

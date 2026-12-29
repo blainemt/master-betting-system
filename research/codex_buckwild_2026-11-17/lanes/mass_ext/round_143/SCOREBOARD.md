@@ -1,0 +1,21 @@
+# R143 scoreboard — exposed diagnostic and sealed forward cohorts
+
+The NBA diagnostic below was previously exposed and has no authenticated fill; it is not new independent OOS performance. Each row is YES calibration (hit / original model / ask); selected-side ROI uses the unrounded fee proxy. Results from R140 are descriptive, not multiplicity-adjusted discoveries.
+
+| Sport / market | Paired rows; selected positions | Model / ask log loss | Hit / model / ask | Paper ROI at ask plus fee |
+|---|---:|---|---|---:|
+| NBA assists | 1,449; 781 | .57932 / .55884 | 46.72% / 43.10% / 46.41% | −8.06% |
+| NBA points | 2,140; 1,171 | .56491 / .56028 | 45.23% / 42.80% / 47.50% | +2.83% |
+| NBA points + rebounds + assists | 1,844; 999 | .63173 / .60085 | 49.30% / 48.31% / 50.99% | −6.23% |
+| NBA rebounds | 2,108; 942 | .56549 / .55853 | 48.24% / 44.67% / 48.31% | +0.08% |
+| NBA threes | 2,075; 1,096 | .57248 / .57175 | 43.37% / 42.93% / 46.03% | +0.69% |
+| NBA total | 9,616; 4,989 | .58166 / .56993 | 46.50% / 44.34% / 47.87% | −1.65% |
+| NCAAB winner + spread R141 | 43 frozen games | Unknown | Unknown | Unknown: sealed |
+| NCAAB winner R138B | 51 frozen games | Unknown | Unknown | Unknown: sealed |
+| NFL / NHL / other | No new graded legs | Unknown | Unknown | Unknown |
+
+NBA total selected ROI game-bootstrap 95% CI [−5.69%, +2.94%], +1¢ stress −3.75%, from [R140](../round_140/REPORT.md). Price/settlement, size and fill custody remain unverified. Mixed-sport Nov 13–15 selected reference n=473: model/ask log loss .375/.313 and hit/model/ask 89.6%/79.8%/90.6%, from a different exposed sample.
+
+R143 constructions ≥750x / maker-priced / proven positive EV / settled / hits: **0 / 0 / 0 / 0 / 0**. System-wide day count and actual fill haircut unknown; no calibrated model joint available. Gross payout-implied break-even is **0.133333% at 750x**, **0.100000% at 1000x**, before costs; model-to-breakeven gap unknown.
+
+**R143 update:** no outcomes opened, no new graded legs, no model or market scores computed. Synthetic fixtures are not sports observations. R141 and R138B remain sealed; cohort counts above are capture counts, not outcomes.

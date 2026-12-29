@@ -1,0 +1,26 @@
+STUDY ID: XRES-038
+TITLE: Kalshi Maker vs. Taker Fee Swing Against Sharp Consensus & Resting-Leg Adverse Repricing Stress Test (Walk-Forward)
+AUTHORED BY: X Alpha Scanner
+SOURCE: https://x.com/PinacleTerminal/status/2136571539885625795 | https://x.com/HiddenTerps/status/2136639630455763397
+OUTPUT REPORT: research/freebuff_runs/xres038_kalshi_maker_vs_taker_fee_edge_and_leg_risk.md
+OUTPUT JSON: research/freebuff_runs/xres038_kalshi_maker_vs_taker_fee_edge_and_leg_risk.json
+
+OBJECTIVE:
+Quantify the exact multi-season out-of-sample ROI and EV swing between Kalshi taker execution (~1.6c-1.75c fee) and Kalshi maker execution (~0.40c-0.44c fee) relative to sharp sportsbook consensus across NBA/NFL/NHL moneylines and player props, while explicitly modeling resting-leg fill probability and adverse repricing risk when a resting maker bid fails to fill before the consensus line moves.
+
+SAFETY & DATA RULES:
+- Read-only access ONLY to local databases (master.db, odds_hist.db, snapshots.db, pm.db). NEVER write to or modify any protected DB or WAL file.
+- Strict chronological walk-forward split (calibrate consensus weights & fill-risk parameters on earlier seasons/months; evaluate strictly out-of-sample on later seasons/months with zero lookahead).
+
+METHODOLOGY:
+1. Universe: All historical NBA, NFL, and NHL moneylines and player-prop markets with both Kalshi bid/ask snapshots (or implied Kalshi quotes) and multi-book sportsbook consensus (Pinnacle/DK/FD/Caesars/BetRivers where present). Document exact sample coverage per sport and market type.
+2. Fee Schedule Comparison:
+   - Taker fee: ceil_cent(0.07 * P * (1 - P)) per contract.
+   - Maker fee: ceil_cent(0.0175 * P * (1 - P)) per contract.
+   - Compute fee-adjusted implied edge vs de-vigged sharp consensus (Shin/Power de-vig) for Taker (crossing the ask) vs Maker (joining best bid / improving bid by 1c).
+3. Resting-Leg Risk & Adverse Repricing Model (inspired by @HiddenTerps):
+   - Measure empirical fill-through rate and post-quote adverse price drift over {30s, 60s, 120s, 300s} windows where L1/L2 snapshots exist; where tick history is sparse, run a parametric sensitivity grid: fill_rate in {0.30, 0.50, 0.70, 0.85} and adverse_drift_on_unfilled in {0c, 1c, 2c, 3c, 4c} under two policies: (a) Cancel-on-timeout (no chase), (b) Chase-as-taker-on-timeout.
+4. Simple Baseline Gate (per QuantModelBench):
+   - Compare full maker-routing policy against (i) naive taker execution on the same signals, and (ii) simple shrunk market-consensus prior.
+5. Metrics & Promotion Gate:
+   - Net OOS ROI%, Sharpe, max drawdown, realized fee drag (bps), break-even fill rate as a function of edge bucket (1c, 2c, 3c, 5c+), bootstrap 95% CI, t-statistic, and fold-level pass^k consistency (must be positive net ROI in every OOS fold with t >= 2.0 and >= 200 qualifying trades to PASS).

@@ -1,0 +1,3 @@
+# Coach's note
+
+The highest-value question is whether simultaneous routes change a same-team receiver pair's actual joint floor probability, not whether a recent target-share split looks interesting. Shared pass plays can create common opportunity and competition at once. The idea is untested; target covariance and concentration already have weak exposed replays and do not answer it. A calculator and six synthetic tests do not make this a forecasting model. Demand authenticated historical routes and pregame eligibility, independent prediction custody, actual venue rules and a native joint quote before making a joint-economic claim. A prior quote is not evidence that a later order could fill. Do not request RFQs during this paper-only round.

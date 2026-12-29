@@ -1,0 +1,12 @@
+# IDEA-246 / V-246a FROZEN forward rule: NBA 1Q total NO at ask .65-.85 (market-type test only; NEVER admitted to tickets). Frozen Fri Dec 4 2026 ~5:10 AM PT by Strategy Lab (Exp 189). This file is not edited after its SHA is recorded in exp189_SHA256_v246.txt; changes go in exp189_v246_ADDENDUM*.md.
+Source cell: Exp 143 grid NBA 1Q total NO .65-.85 r +7.43 [+2.14, +12.28] (Nov 6-27, n_days>=14); forward Nov 30+ -8.57 on 2 days; Exp 149 not replicated; Bonferroni p 1.0 at m=3,198. This rule exists to take ONE clean forward look.
+RULE
+- Universe: Kalshi NBA first-quarter total markets (series KXNBA1QTOTAL, every strike), loaded by the U1 loader (leg_selection_grid.load_u1, the public S-2h hourly candle, bid/ask) as fam '1Q_TOTAL', lg 'nba', blk 'period'.
+- Leg: NO side, executable NO ask a = 1 - bid at the S-2h candle. Keep 0.65 <= a < 0.85. Control V-246a: YES side, ask a (yes ask), same band 0.65 <= a < 0.85.
+- Forward only: event date (the date in the Kalshi event ticker, PT) >= 2026-12-05. Nothing earlier is ever included in the look.
+- Outcome: y = 1 if the leg settles in the money (NO leg: 1 - YES settlement value); only binary settlements (result yes/no) are used; scalar/void rows are excluded and counted.
+- Metric: r = (y - a - 0.07 a (1 - a)) * 100 pp per leg (per-leg fee deducted, as the grid), and gross hit - ask in pp. Game-clustered bootstrap, B = 2000, seed 246, 95% CI.
+- LOOK: exactly one, written once to exp189_v246_look.json, at the FIRST of: n >= 300 forward NO legs in band, or 30 forward nights with at least one such leg. A second look is refused by the ledger script. Nothing is reported as a verdict before the look (status WAITING with counts only).
+- PASS (primary, NO): r >= +2.0pp AND CI lower > 0 on the look data. The YES control is reported beside it (it is the market-type contrast, not a pass test). Print date_min, date_max, n_days, n_games, n_legs with the verdict; n_days < 14 = TOO SHORT.
+- No daemon; exp189_v246_ledger.py is run by the cycle routine (it is idempotent and appends only new forward settled legs keyed (ticker, side)). It reads the candle caches only, so it needs the Data Guardian refresh (research/data_guardian/refresh_exp43_cache.py) and leg_selection_ingest_periods.py to have run for the period (1Q) series; days not yet fetched simply do not appear.
+- Never admitted to tickets, no engine/builder/live change, no RFQs. m stays 331 (exploratory).

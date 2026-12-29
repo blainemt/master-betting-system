@@ -1,0 +1,8 @@
+# Round 489 preregistration
+
+Written 2026-12-08T23:19:15-08:00, before any round-489 outcome scoring. Paper only.
+
+- Carry out the assigned CURRENT 10 checks: use the existing December 8 printed-probability reliability refresh without rescoring; apply the frozen live-clock test only if a separately established eligible new capture is available. Do not repeat a live-clock source screen, reuse historical clock outcomes, or open November 29 live-ticket settlements to fit or choose a rule.
+- CURRENT 4 and P1 are repeatedly blocked and must not be re-audited. Count any qualifying November 29 held-out increments only under its frozen protocol; do not score earlier dates. Keep the round 450 CBB capture sealed until at least 14 Pacific dates after freeze.
+- Pursue only a scoreable OPEN scout hypothesis with authenticated prequote feature inputs, recorded own probability, exact-side real-Kalshi ask, terminal outcome, and available capacity across every overlapping sample and family. Examine prior published and unregistered analyses before any outcome access. Before any exposed scoring, preflight all planned looks through `check_planned_looks`; coordinate, register the looks, and record a reproducible extract. Existing closed or compromised samples cannot be reused. Do not preregister an unscoreable future capture. A newly scored historical leg is exposed, not held-out.
+- No coefficient fit, look, or outcome scoring is authorized by this generic work plan alone: a scoreable cohort, exact hypothesis, frozen rule, split, overlap accounting and metrics must be specified before any such work. Do not loosen promotion gates or change production; no bets, orders, RFQs, spending, Firecrawl or live-database writes.

@@ -1,0 +1,23 @@
+GH-033: Cross-venue Kalshi-vs-Polymarket same-outcome spread and lead-lag after fees (Tabularium books, walk-forward)
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-28.md. Source repos: https://github.com/GuoweiWu4279/tabularium-examples, https://github.com/akhan280/event-contract-arbitrage, https://github.com/TopTrenDev/polymarket-kalshi-arbitrage-bot
+
+## Hypothesis
+For identical sports outcomes listed on both Kalshi and Polymarket, the fee-adjusted cross-venue spread is not constant: it widens in thin/late windows, and the leading venue's move predicts the lagging venue's subsequent ask drift — giving an executable fair-reference benchmark that can (a) explain part of the RFQ fill/fair haircut and (b) supply a closing-line proxy for legs where our B1 book coverage is thin.
+
+## Test plan
+Using GuoweiWu4279/tabularium-examples client code, pull historical Kalshi and Polymarket order books/trades + sportsbook closing lines (Parquet/JSONL) for NBA/NHL/NFL/CFB player-prop and game markets 2023-2026, matched on Tabularium's unified game ID; port binary YES+NO and multi-option YES-everything/NO-everything fee arithmetic from akhan280 FEE_RULES (and TopTrenDev's event-matching similarity logic for venue pairing) to compute round-trip fee-adjusted spreads. Walk-forward: fit any spread model on 2023-24..2024-25, test 2025-26..2026-27; separately evaluate Dec-2026 by joining our F3 quote_time_log snapshots (train 12-03..10, test 12-11..27, >=15 ET dates gate). Tests: spread distribution by sport x price band x hours-to-tip; lead-lag Granger-style direction hit rate with date-clustered CIs; whether adding the cross-venue mid as a feature improves Brier over Kalshi ask alone (BH/Holm over the pre-registered grid); placebo = time-shuffled venue pairing. Guardrails: read-only inputs (data/odds_hist.db only read), no trading/bets/RFQs/API keys, no maker-ROI claim, exact taker fee on any Kalshi leg evaluation, preds_csv_kept=False, artifacts research/freebuff_runs/scout003_*.{py,json,md}, no git commit/push.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh033_scout_003.md
+- JSON metrics: research/freebuff_runs/gh033_scout_003.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

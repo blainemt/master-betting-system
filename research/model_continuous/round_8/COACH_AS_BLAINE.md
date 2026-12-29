@@ -1,0 +1,5 @@
+# Round 8: reasoning about the selected claim
+
+A quote that grows faster than the inverse of the added leg's ask is not by itself an economic edge. For equal dollar stakes and gross payout pricing, the ratio of expected payouts between a one-leg variant and its base is `P(added leg wins | base wins) * q_base / q_variant`. The recorded quote residual instead uses the added-leg ask in place of that conditional probability. Fees, void terms and whether the quotes were executable at the same time still matter. This is an algebraic implication of the selected scout claim, not a new empirical result.
+
+Playbook claim status for this round: **OPEN** — the selected safe-leg residual predicts no gain without independently established conditional probability and executable quote custody. Test the quote residual with the fixed inclusion and missing-data rules in `PREREG.md`; only then test settled value in a separate preregistration. The existing playbook files contain unrelated staged and unstaged changes from other work, so this round records its claim and test here rather than overwriting those changes.

@@ -1,0 +1,3 @@
+# New lead: after-sack tempo × pass-rush substitution
+
+A team's tendency to hurry to the next snap after a sack may interact with the defense's prior pass-rusher substitution patterns to affect subsequent passing-volume or sack tails. Either sign is possible; prices may already incorporate it. Authenticate consecutive snaps, substitutions, coaching continuity, timestamped input availability and exact market rules. Fit the interaction with both main effects on prior games, then test a separately frozen later cohort against timed, sized same-side Kalshi asks after fees, clustered by game and date. Round 284 supplies no evidence for this claim.

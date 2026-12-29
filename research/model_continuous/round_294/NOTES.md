@@ -1,0 +1,1 @@
+WAITING: the next scoreable event is a newly final, identity-verified priced game in the sealed December 1 cohort; the next permitted poll is no earlier than 12:47:36 AM Pacific December 2, 2026. This round did not poll or rewrite scores.

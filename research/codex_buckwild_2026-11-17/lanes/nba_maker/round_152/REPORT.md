@@ -1,0 +1,1 @@
+WAITING: R139 and R140 remain open and outcome-embargoed until at least Dec 11 noon PT and all later applicable gates; the two-cohort cap and fast-exit rule preclude a new preregistration or capture, with no new economic score or promotion.

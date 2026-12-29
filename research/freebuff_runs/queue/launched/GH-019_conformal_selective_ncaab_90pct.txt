@@ -1,0 +1,23 @@
+GH-019: Conformal Selective Pricing and Abstention for 90%+ NCAAB/NBA Alt Legs
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-24.md. Source repos: https://github.com/scikit-learn-contrib/MAPIE, https://github.com/DaneshSelwal/Regression-UQ-Benchmark
+
+## Hypothesis
+Ask-anchored probabilities at >=0.90 are overconfident and non-exchangeable across seasons/slates; season-forward conformal intervals using CV+/jackknife+/adaptive conformal methods will detect ambiguous legs and improve OOS selective Brier/log-loss and post-fee/RFQ ROI by abstaining or shrinking only when interval/date risk exceeds a calibration-set threshold, versus static leave-one-season shrinkage, Platt, or isotonic calibration.
+
+## Test plan
+Assemble settled NBA/NCAAB alt legs from `research/freebuff_runs/fs_*_dataset.parquet` and read-only `data/odds_hist.db`, preserving real Kalshi ask, ET game/date, sport/stat/side, hours-to-start, rung distance, and settlement. Recreate the DISC-005 2024-25<->2025-26 two-fold walk-forward setup and treat 2026-27 as a non-promotable F3 diagnostic. Fit the base ask-anchored fair/calibrator on one season only; split that fit season by ET date into proper-train and calibration; compute MAPIE and Regression-UQ-Benchmark conformal/adaptive scores per date and choose abstention thresholds only on calibration dates. Evaluate selective Brier, log-loss, empirical coverage, abstention rate, price-band/sport calibration, and fee+RFQ-haircut ROI; use game/ET-date clustered bootstrap, BH/Holm over sport×price-band cells, and require both historical folds plus F3 coverage before promotion.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh019_conformal_selective_ncaab_90pct.md
+- JSON metrics: research/freebuff_runs/gh019_conformal_selective_ncaab_90pct.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

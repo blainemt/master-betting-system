@@ -1,0 +1,214 @@
+{
+ "audit": [
+  {
+   "item": "alt_ladder_v1 leg_prob (nba|prop w=.13, nhl|prop w=.35, others ask-only, model>=.95 -> ask)",
+   "when": "2026-11-28",
+   "src": "research/calib_replication_2026-11-28/REPORT.md",
+   "tag": "single-look (one replication pass: expanding window + one 70/30 chrono split + Codex rebuild, all on data <= Nov 27)",
+   "direction": "toward the ask (hygiene, stated \"not an edge\")",
+   "prereg_n": null,
+   "rescore": "not possible (no preregistered n); forward re-score already done in Exp 39 C: leg_prob ~ ask, no harm"
+  },
+  {
+   "item": "haircut model ln(ratio)=1.035-0.329 ln(posted)",
+   "when": "2026-11-28",
+   "src": "same REPORT",
+   "tag": "single pass but several split points tried (50-80% cuts) = mild forking, not nightly re-reads",
+   "direction": "lowers expected fills (defensive)",
+   "prereg_n": null,
+   "rescore": "not possible (no prereg n)"
+  },
+  {
+   "item": "alt_ladder cell gate (ROI>0 at ask+fee+1c, Bonferroni p<.0083, Brier beats ask, >=20 games)",
+   "when": "2026-11-23",
+   "src": "MODEL_INTEGRATION.md line 11; commit 64f60d121",
+   "tag": "none-promoted (promoted list is [] in alt_ladder_v1.json)",
+   "direction": "n/a",
+   "prereg_n": 20,
+   "rescore": "nothing to re-score"
+  },
+  {
+   "item": "forward sizing gate (>=40 games, 90% LCB>0) = Exp 39 Gate A",
+   "when": "GROWTH_PLAN",
+   "src": "MODEL_INTEGRATION.md line 11",
+   "tag": "repeated-look BY DESIGN but never passed for any cell",
+   "direction": "would add stake",
+   "prereg_n": 40,
+   "rescore": "nothing passed, so no false promotion has happened yet; future reads need a declared schedule"
+  },
+  {
+   "item": "MIN_P .75 / leg floor 75% (80% preferred)",
+   "when": "Oct 29 owner order; builder constant since 2026-11-23",
+   "src": "BLAINE_STANDING_ORDERS.md line 35; engine/alt_ladder.py line 15",
+   "tag": "owner-rule (no statistical gate)",
+   "direction": "risk preference",
+   "prereg_n": null,
+   "rescore": "n/a; Exp 38/39 D: >=.80 legs lose ~1-3c after fees"
+  },
+  {
+   "item": "C2.2 gap >= 8 pts above market -> FADE/drop (gap_trust)",
+   "when": "before 11-23",
+   "src": "PLAYBOOK line 82 / MODEL_INTEGRATION line 30 [HYPLEDGER: 286 legs/24 games, 4/4 dates]",
+   "tag": "repeated-look (accumulated over dates, \"same direction on 4/4 dates\")",
+   "direction": "defensive (drops legs)",
+   "prereg_n": null,
+   "rescore": "no prereg n; descriptive re-check below"
+  },
+  {
+   "item": "C2.1/C2.4/C1.1 market-anchored, model weight ~0",
+   "when": "various",
+   "src": "MODEL_INTEGRATION lines 21, 29, 32",
+   "tag": "multiple analyses (repeated) but all point to \"trust the ask\"",
+   "direction": "defensive",
+   "prereg_n": null,
+   "rescore": "n/a; consistent with Exp 39 C and Exp 41"
+  },
+  {
+   "item": "C5.5 risk rule: drop threes rung if model >= 5 pts below ask",
+   "when": "?",
+   "src": "MODEL_INTEGRATION line 56",
+   "tag": "unknown look history (claim still OPEN; rule LIVE as risk control)",
+   "direction": "defensive",
+   "prereg_n": null,
+   "rescore": "descriptive re-check below"
+  },
+  {
+   "item": "AUTO-PLACE 90/90 bar incl. \"no NBA model >= .95 with far lower ask\" (that bucket hits ~60%)",
+   "when": "2026-11-28 7:00 PM",
+   "src": "BLAINE_STANDING_ORDERS.md line 44; calib REPORT (n=179, 14 nights)",
+   "tag": "owner-rule built on one analysis (single look)",
+   "direction": "defensive",
+   "prereg_n": null,
+   "rescore": "descriptive re-check below"
+  },
+  {
+   "item": "Nov 25 early-entry order",
+   "when": "2026-11-25",
+   "src": "BLAINE_STANDING_ORDERS.md line 22",
+   "tag": "owner-rule (\"test whether early entry helps\"; no gate declared)",
+   "direction": "timing",
+   "prereg_n": null,
+   "rescore": "n/a (Exp 29: no evidence for a time-to-start wedge at 1-9 h)"
+  },
+  {
+   "item": "Nov 28 safe-leg requote rule",
+   "when": "2026-11-28 3:08 PM",
+   "src": "BLAINE_STANDING_ORDERS.md line 29; IDEA-2026-11-28-01",
+   "tag": "owner-rule; IDEA-01 bar (>=40 safe variants, >=10 nights) = single declared look",
+   "direction": "construction",
+   "prereg_n": 40,
+   "rescore": "bar not reached (Exp 31/35: 0 controlled safe-leg pairs)"
+  },
+  {
+   "item": "P5 NFL prop NO 15-60c (T-C6.4)",
+   "when": "R127 db2e401a",
+   "src": "PLAYBOOK line 258",
+   "tag": "single-look (sealed until Dec 22 8:00 AM PT)",
+   "direction": "would add a cell",
+   "prereg_n": 40,
+   "rescore": "sealed; not looked at"
+  },
+  {
+   "item": "Strategy Lab Cycles 1-25 (EXPERIMENT_LOG.md)",
+   "when": "Nov 28-30",
+   "src": "EXPERIMENT_LOG.md (grep promot/adopt)",
+   "tag": "none-promoted (every cycle: \"nothing changes how real bets are built\")",
+   "direction": "n/a",
+   "prereg_n": null,
+   "rescore": "interim reads of IDEA-35 / EXP21 / IDEA-28 / IDEA-44 were printed as \"no verdict\""
+  }
+ ],
+ "descriptive_rechecks": {
+  "C22_gap_ge_8": {
+   "n": 4914,
+   "n_games": 140,
+   "hit": 0.3913,
+   "mean_ask": 0.4016,
+   "mean_model": 0.5318,
+   "hit_minus_ask_pts": -1.03,
+   "ci_vs_ask": [
+    -2.97,
+    0.91
+   ],
+   "hit_minus_model_pts": -14.04,
+   "ci_vs_model": [
+    -16.09,
+    -12.07
+   ],
+   "date_min": "2026-11-06",
+   "date_max": "2026-11-29",
+   "n_days": 19,
+   "flag": "ok"
+  },
+  "bar_model_ge_095": {
+   "n": 229,
+   "n_games": 48,
+   "hit": 0.5895,
+   "mean_ask": 0.601,
+   "mean_model": 0.9919,
+   "hit_minus_ask_pts": -1.15,
+   "ci_vs_ask": [
+    -12.4,
+    10.11
+   ],
+   "hit_minus_model_pts": -40.23,
+   "ci_vs_model": [
+    -51.41,
+    -27.51
+   ],
+   "date_min": "2026-11-06",
+   "date_max": "2026-11-29",
+   "n_days": 16,
+   "flag": "ok"
+  },
+  "C55_threes_model_5_below": {
+   "n": 2790,
+   "n_games": 140,
+   "hit": 0.5032,
+   "mean_ask": 0.5176,
+   "mean_model": 0.4218,
+   "hit_minus_ask_pts": -1.43,
+   "ci_vs_ask": [
+    -4.03,
+    1.19
+   ],
+   "hit_minus_model_pts": 8.14,
+   "ci_vs_model": [
+    5.54,
+    10.71
+   ],
+   "date_min": "2026-11-06",
+   "date_max": "2026-11-29",
+   "n_days": 19,
+   "flag": "ok"
+  },
+  "all_nba": {
+   "n": 51144,
+   "n_games": 140,
+   "hit": 0.4513,
+   "mean_ask": 0.4675,
+   "mean_model": 0.4533,
+   "hit_minus_ask_pts": -1.62,
+   "ci_vs_ask": [
+    -1.73,
+    -1.5
+   ],
+   "hit_minus_model_pts": -0.2,
+   "ci_vs_model": [
+    -0.27,
+    -0.13
+   ],
+   "date_min": "2026-11-06",
+   "date_max": "2026-11-29",
+   "n_days": 19,
+   "flag": "ok"
+  }
+ },
+ "two_look_false_alarm": {
+  "single_final_alpha10": 0.1,
+  "interim_99LCB_final_90LCB": 0.1021,
+  "interim_995LCB_final_90LCB": 0.1007,
+  "interim_90LCB_final_90LCB": 0.1526,
+  "power_note": "power cost of a 99% interim is small at the final look (final bar unchanged); exact power not simulated here"
+ }
+}

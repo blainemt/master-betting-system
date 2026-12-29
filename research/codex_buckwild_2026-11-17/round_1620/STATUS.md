@@ -1,0 +1,1 @@
+WAITING: next scoreable event is at least 150 eligible binary-settled observations in a permitted Dec 3 forward test; gate-only checks on Dec 4 PT returned zero for every altcoef and quant test, subject to incomplete settlement-cache coverage. No look registered or scored.

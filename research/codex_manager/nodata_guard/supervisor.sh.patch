@@ -1,0 +1,172 @@
+--- /workspace/master-betting/research/model_continuous/supervisor.sh	2026-12-02 18:19:18.437542072 -0800
++++ /workspace/master-betting/research/model_continuous/supervisor.sh.new	2026-12-03 18:30:40.768058622 -0800
+@@ -3,8 +3,135 @@
+ # Modeled on research/overnight_nov3.sh and research/codex_buckwild_2026-11-17/forever2.sh.
+ # Starts the next round as soon as the previous ends. One live round at a time.
+ # Never touches live daemons or live DBs. Paper only. Local commits only.
++#
++# Dec 3 6:30 PM PT (Grok Bot coaching review, 7th coaching miss, rounds 454-469
++# scored 0 newly scored comparisons): before each Codex launch, hash scoreable
++# settled-grade and capture inputs. If the hash matches the one stored after the
++# last 0-score round, log "NO_NEW_DATA skip" and sleep 3h instead of launching.
++# Round 450's CBB capture stays sealed until about 2026-12-14; this supervisor
++# and its prompt must not score or unseal it. An earlier "score after Dec 3
++# finals" request is retracted.
+ set -u
+ 
++# Paths are overridable so research/codex_manager/nodata_guard/test_guard.sh
++# can source the helpers in a temp directory.
++REPO=${REPO:-/workspace/master-betting}
++D=${D:-$REPO/research/model_continuous}
++NO_NEW_DATA_STATE=${NO_NEW_DATA_STATE:-$D/no_new_data_state}
++NO_NEW_DATA_SLEEP=${NO_NEW_DATA_SLEEP:-10800}
++
++# Inputs a round can actually score from:
++#   - CURRENT 6 settled grades: lanes/nba_gamelines/round_6/grades.jsonl
++#   - freeze_* capture artifacts under research/model_continuous/ (ls of those
++#     dirs only; one level; no recursive find/rg over data/ or *.db*)
++# Intentionally excluded, because a change would launch a round that still
++# cannot score:
++#   - forecasts.jsonl (can change without new settled grades; r468)
++#   - quote_time_log/log snaps (update ~every 30m; live-clock re-screens are
++#     waiting and have been scoring 0)
++#   - round_450/data (sealed until about 2026-12-14)
++# If a live DB path is ever added to this list, it is stat-only (size+mtime);
++# contents are never hashed.
++score_input_files() {
++  printf '%s\n' \
++    "$REPO/research/codex_buckwild_2026-11-17/lanes/nba_gamelines/round_6/grades.jsonl"
++}
++
++score_input_dirs() {
++  if [ -d "$D" ]; then
++    ls -1d "$D"/freeze_* 2>/dev/null || true
++  fi
++}
++
++_is_db_path() {
++  case "$1" in
++    *.db|*.db.*|*.sqlite|*.sqlite3|*.box-store-snap-*) return 0 ;;
++    *) return 1 ;;
++  esac
++}
++
++# One manifest line: path, size, mtime, kind. DBs are tagged db-stat (no content).
++_manifest_one() {
++  local p=$1 kind
++  if [ ! -e "$p" ]; then
++    printf 'MISSING\t%s\n' "$p"
++    return
++  fi
++  if [ -d "$p" ]; then
++    kind=dir
++  elif _is_db_path "$p"; then
++    kind=db-stat
++  else
++    kind=file
++  fi
++  printf '%s\t%s\t%s\t%s\n' "$p" "$(stat -c '%s' "$p")" "$(stat -c '%Y' "$p")" "$kind"
++}
++
++emit_score_input_manifest() {
++  local f dir ent
++  while IFS= read -r f; do
++    [ -n "$f" ] || continue
++    _manifest_one "$f"
++  done < <(score_input_files)
++  while IFS= read -r dir; do
++    [ -n "$dir" ] || continue
++    _manifest_one "$dir"
++    if [ -d "$dir" ]; then
++      # ls only, one level; no find/rg over data/ or *.db*
++      ls -1A "$dir" 2>/dev/null | while IFS= read -r ent; do
++        [ -n "$ent" ] || continue
++        _manifest_one "$dir/$ent"
++      done
++    fi
++  done < <(score_input_dirs)
++}
++
++hash_score_inputs() {
++  emit_score_input_manifest | LC_ALL=C sort | sha256sum | awk '{print $1}'
++}
++
++read_stored_zero_hash() {
++  [ -s "$NO_NEW_DATA_STATE" ] || { echo ""; return; }
++  awk -F= '/^HASH=/{print $2; exit}' "$NO_NEW_DATA_STATE"
++}
++
++record_zero_score_hash() {
++  local n=${1:-} h
++  h=$(hash_score_inputs)
++  mkdir -p "$(dirname "$NO_NEW_DATA_STATE")"
++  cat > "$NO_NEW_DATA_STATE" <<EOF
++HASH=$h
++ROUND=$n
++WHEN=$(date '+%F %T %Z')
++EOF
++}
++
++clear_zero_score_hash() {
++  # Overwrite rather than delete: keep a trace that a >0 round cleared the skip.
++  if [ -e "$NO_NEW_DATA_STATE" ] || [ -n "${1:-}" ]; then
++    mkdir -p "$(dirname "$NO_NEW_DATA_STATE")"
++    cat > "$NO_NEW_DATA_STATE" <<EOF
++HASH=
++ROUND=${1:-}
++WHEN=$(date '+%F %T %Z')
++REASON=scored_positive
++EOF
++  fi
++}
++
++# Return 0 if we should skip the launch (hash equals last 0-score hash).
++no_new_data_should_skip() {
++  local stored current
++  stored=$(read_stored_zero_hash)
++  [ -n "$stored" ] || return 1
++  current=$(hash_score_inputs)
++  [ "$current" = "$stored" ]
++}
++
++if [ "${MODEL_CONTINUOUS_LIB_ONLY:-0}" = "1" ]; then
++  return 0 2>/dev/null || exit 0
++fi
++
+ export PATH="/home/box/.local/bin:/usr/local/bin:${PATH:-/usr/bin}"
+ REPO=/workspace/master-betting
+ D=$REPO/research/model_continuous
+@@ -88,6 +215,7 @@
+ 
+ HARD RULES:
+ - Paper only. Place NO bets, orders, RFQs, or any spending.
++- Round 450's CBB p+ask capture stays sealed until about December 14 2026 (at least 14 Pacific dates from the freeze). Do not score, unseal, or open its outcomes before then. An earlier request to score it after December 3 finals is retracted.
+ - Commit locally only with \`git commit --only <your paths>\`. Never \`git add -A\`. Never \`git push\`. If .git/index.lock exists, wait 20s and retry.
+ - Never touch: the recorder, stall_watchdog, the :8787 app, Codex forever2.sh or its watchdog, the mass_search daemon (research/mass_search/daemon.sh and its PID), Firecrawl run_loop.sh, or \`*.box-store-snap-*\` files.
+ - Never touch live daemons or live databases except through those tools' own scripts. Open live DBs read-only (\`file:...?mode=ro\`, uri=True) unless a documented registry/promotion script must write, and then use only that script.
+@@ -120,6 +248,12 @@
+     continue
+   fi
+ 
++  if no_new_data_should_skip; then
++    log "NO_NEW_DATA skip hash=$(hash_score_inputs); sleeping ${NO_NEW_DATA_SLEEP}s instead of launching"
++    sleep "$NO_NEW_DATA_SLEEP"
++    continue
++  fi
++
+   n=$(next_round)
+   R=$D/round_$n
+   mkdir -p "$R"
+@@ -173,8 +307,11 @@
+       sleep_zero=0
+     fi
+     if [ "$sleep_zero" -eq 1 ]; then
+-      log "round scored 0 new real-Kalshi comparisons; sleeping 1800s before the next round"
++      record_zero_score_hash "$n"
++      log "round scored 0 new real-Kalshi comparisons; stored input hash $(read_stored_zero_hash); sleeping 1800s before the next round"
+       sleep 1800
++    else
++      clear_zero_score_hash "$n"
+     fi
+   else
+     log "round $n ended without REPORT.md rc=$rc ${elapsed}s; retrying after 120s"

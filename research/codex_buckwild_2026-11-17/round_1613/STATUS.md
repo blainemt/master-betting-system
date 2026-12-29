@@ -1,0 +1,1 @@
+WAITING: next scoreable event is at least 150 eligible binary-settled observations in a preregistered Dec 3 forward test; the Dec 4 7:12 PM PT gate-only checks returned 0 for every altcoef and quant test (settlement cache coverage may be incomplete).

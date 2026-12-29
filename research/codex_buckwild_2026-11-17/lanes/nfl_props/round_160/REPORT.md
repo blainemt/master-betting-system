@@ -1,0 +1,1 @@
+WAITING: next scoreable NFL cohort is R137 on Dec 9, 2026 at noon PT, subject to its original gates and complete compatible finality; at least two lane cohorts are unscored, so no new preregistration or capture.

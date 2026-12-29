@@ -1,0 +1,11 @@
+# Round 1596 — prepare the Dec 3 scorers
+
+Head coach: R1595 fixed the stalled NCAAB capture pipeline, but it did not make the next forward decision executable. The next drill is a gated scorer that cannot mistake a software test for an economic result or peek before registration.
+
+Prepared `research/codex_manager/forward_prereg_dec3/score_forward.py`, its synthetic unit tests, and `CHECKLIST.md`. The scorer locks both families until Dec 4 noon PT, counts binary-settled availability without returning outcome directions, requires a registered current family look before reading individual outcomes, enforces the per-test 150 minimum, and reports paired Brier/log loss, fee-inclusive paper ROI, +1c stress, game-clustered normal-approximation inference and Holm-adjusted results. It uses the recorded A2 frozen beta hash and validates the calculated prediction and timing. Seven/eight-test multiplicity is retained even when tests are unavailable. Tests: nine passed with synthetic captures and an in-memory synthetic settlement database; the real pre-noon CLI also refused to open inputs.
+
+Ledger check at preparation: neither `fwd_dec3_altcoef` nor `fwd_dec3_quant` occurs in the model-continuous exposure ledger, its generated ledger, or the manager frozen-look ledger. The prereg exists; neither scoring look is registered. At noon recheck the family cap and concurrent registrations, count eligible settled observations, and register only a gate-met family before reading results. No look was registered or scored here; no real forward outcome was opened.
+
+Limitations: A1/A3/A4 were never fitted. Quant B1/B4/B5/B6 lack certified inputs or prespecified rules; B2/B3 can be computed, but quant ROI selection remains undefined and the repeated-quote earliest-capture interpretation was not explicitly frozen. Quant GO is therefore unavailable. The checklist explains missing/voids, cache coverage, approximations and the all-decision paper-fill assumption. No evidence of an edge, ticket result, or scoreboard change was produced.
+
+The next engineering queue item is the NHL frozen-forecast grader; the existing NHL file grades v1, not the Dec 4 v2 forecast. The NCAAB runner from R1595 remains unstarted. No historical replay, new forecast capture, or scoring was run.

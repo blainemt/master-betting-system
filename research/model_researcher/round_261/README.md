@@ -1,0 +1,3 @@
+# Round 261 false-Out teammate diagnostic
+
+The complete plain-English results, limitations and frozen rules are in `../../model_continuous/round_261/REPORT.md` and `../../model_continuous/round_261/PREREG.md`. This directory holds the saved selected-ticket extracts, source fingerprints, public ESPN box receipts, public Kalshi settlement receipts, paper-only analysis and independent verification. Run `python3 research/model_researcher/round_261/verify.py` for the saved-output checks and `python3 research/model_researcher/round_261/dec1.py --offline` to reproduce the Dec 1 analysis from saved receipts. The latter also re-runs the earlier bounded analysis. Nothing here authorizes a production change.

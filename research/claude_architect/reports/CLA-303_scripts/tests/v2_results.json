@@ -1,0 +1,34 @@
+{
+  "ran": "2026-12-27 about 2:41 PM PT, jq pasted inline (stage_c2_build_v2.jq piped into stage_c3_evidence_tier.jq); Python was not executed",
+  "fixture": "tests/v2_fixture_in.jsonl (8 tracker-style rows, 9 pool-style rows)",
+  "expected": "tests/v2_expected.json (hand-derived from the rules before the stage was run; no expectation had to be changed)",
+  "output": "tests/v2_fixture_out.jsonl (17 rows)",
+  "v2_build": {"n": 17, "field_checks": 241, "pass": 17, "fail": []},
+  "cases_covered": {
+    "a": "pool start 10 min after tracker start: start_src tracker, conflict 10, not blocked, lead from tracker start (465)",
+    "b": "pool start 180 min after tracker start: start_time_conflict, audit FAIL, kalshi_parlay_ok false, lead 225 from tracker start",
+    "c": "no tracker start, odds_api_commence: start_src odds_api, not blocked, lead 105",
+    "d": "no tracker start, kalshi_occurrence_datetime(unreliable): start_time_unverified, audit FAIL",
+    "e": "no tracker start, start_source key absent: start_time_unverified, audit FAIL",
+    "f": "tracker start 3 min after the as-of: IN_PLAY_OR_AT_START, audit FAIL",
+    "g": "standard YES prop with a tight protected twin: twin ask, bid, width_c, mid, quote_class",
+    "h": "standard YES prop with a 6c protected twin: twin.quote_class WIDE_5_7C",
+    "i": "protected twin absent from the pool: twin.found false",
+    "j": "protected YES with a tight standard twin: prot_premium_c 2.5, p_twin 0.915",
+    "k": "protected YES whose standard twin is WIDE_5_7C: p_twin null, prot_premium_c 9.5",
+    "l": "protected YES 0.94/0.91: p_use 0.872, prot_band_offset, prot_yes_below_96c",
+    "m": "protected YES 0.97/0.94: p_use 0.955, no shadow flag",
+    "n": "two tight rungs on one ladder: ranks 1 and 2, ladder_rungs 2, safest flag true and false",
+    "o": "non-tight rows (tracker and pool): rung_rank, ladder_rungs, is_safest_rung all null",
+    "p": "SPREAD NO pool row: family SPREAD, entity_key game|SPREAD, evidence_tier C_LINE"
+  },
+  "v1_vectors_on_c2_classify": {"n": 40, "pass": 40, "fail": [], "note": "CLA-264 tests/vectors.json run against the classify definition embedded in stage C2; that definition omits schema and rule_version, which no vector checks"},
+  "stage_defects": [
+    {"id": "S1", "severity": "latent crash", "case": "a pool row whose start is null (prewarm_pool.py base_leg writes start_utc None when Kalshi gives no occurrence_datetime)", "what_happens": "the expression (start[0:16] + \":00Z\") | fromdateiso8601 raises 'date \":00Z\" does not match format', which aborts the whole build instead of failing that one row closed", "evidence": "one-line jq probe on {\"start\": null}, exit code 5; none of the 588 rows of the 8:05 AM snapshot has a null start, so the Dec 27 file is unaffected", "stage_changed": "not by this test run. The main thread saved a null-guarded stage_c2_build_v2.jq at 2:45 PM PT (start null -> start from the tracker if it has one, else start_src unverified, lead_min null, start_ts null). The 17-row fixture was re-run on that guarded text at about 2:49 PM PT: 17 of 17 rows, 241 field checks pass (tests/v2_fixture_out_guarded.jsonl). The Dec 27 shadow file was built with the unguarded text; it has no null start, so its rows do not depend on the guard.", "port": "cla303_series_tight_v2.py treats a missing start as start_src unverified with block start_time_unverified and lead_min null"}
+  ],
+  "design_notes_not_defects": [
+    "A row blocked only for its start time keeps quote_class TIGHT, so it still takes a rung_rank and can carry is_safest_rung true. All rungs of a ladder share one game, so the ranking inside the ladder is unaffected; consumers must still filter on kalshi_parlay_ok.",
+    "The twin object carries the twin quote (ask, bid, width_c, mid, quote_class) but not the twin row's blocks; a consumer following prot_twin_ticker must read the twin's own row for eligibility.",
+    "slate_date for pool rows hardcodes month 12 and the tracker start conversion hardcodes the Pacific standard offset (28800 s); both are correct for this slate only."
+  ]
+}

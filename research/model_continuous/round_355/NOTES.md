@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely newly final priced game in the sealed cohort, subject to the 30-minute scoring-poll gate and full identity, timing and terminal settlement checks. No scoring poll or cumulative-score rewrite was performed.

@@ -1,0 +1,933 @@
+{
+  "study": "FBQ-212",
+  "title": "Optimal Live Cash-Out / Early-Exit Threshold on Multi-Leg Tickets When K-1 Legs Have Already Hit",
+  "seed": 2122026,
+  "bootstrap_replicates": 1000,
+  "sources": {
+    "nba": "research/freebuff_runs/fs_nba_base.parquet",
+    "nhl": "research/freebuff_runs/fs_nhl_dataset.parquet",
+    "rfq_fills": "research/freebuff_runs/rfq_fills.csv",
+    "odds_hist_sqlite": "file:/workspace/master-betting/data/odds_hist.db?mode=ro (events.commence_time only)"
+  },
+  "fixed_folds": {
+    "F1": {
+      "train": [
+        "2023-24"
+      ],
+      "test": "2024-25"
+    },
+    "F2": {
+      "train": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test": "2025-26"
+    },
+    "excluded_mmdd": [
+      "11-28",
+      "11-29"
+    ],
+    "zero_gid_overlap": true
+  },
+  "fee_formula": "taker ceil(0.07*p*(1-p)*100)/100; maker stress ceil(0.0175*p*(1-p)*100)/100",
+  "simulation_spec": {
+    "stagger_gap_hours": 2.5,
+    "K_range": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "tickets_per_final_game_per_K": 200,
+    "n_tickets_total": 9600,
+    "stake_units": 10.0,
+    "initial_bankroll": 100.0,
+    "ticket_payout_odds": "product of no-vig book implied odds 1/q_i (legs 1..K-1 conditioned on won)",
+    "hedge_price": "raw book opposite-side implied probability p_opp (includes vig), plus exact fee",
+    "kelly_formula": "s* = [(1-p)(1-c)(1+x) - p*c] / [x*c*(1-c)], clamped [0, min(1, 1/(x*c))], applied when x>=threshold else 0",
+    "x_definition": "ticket payout / bankroll after stake on reference ride path (fixed stake 10 on 100 initial)",
+    "thresholds": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "primary_fee": "maker (single-leg maker order); taker as stress"
+  },
+  "limitations": {
+    "nhl": {
+      "rows": 161297,
+      "seasons": {
+        "2025-26": 47231,
+        "2024-25": 47225,
+        "2023-24": 47221,
+        "2026-27": 19620
+      },
+      "name_nonempty_frac": 0.08860673168130839,
+      "has_prop_line_or_price": false,
+      "note": "fs_nhl_dataset has outcomes (y_points/y_sog) and start_dt but no prop line, price or usable player name for odds_hist join; no priced NHL legs can be constructed."
+    },
+    "k_max_observed": 5,
+    "k6_note": "K=6 requires 5 distinct earlier games ending >=2.5h before leg K; no NBA date has >=5 such games, so K=6 cannot be formed.",
+    "f3_2026_27": "NBA fs_nba_base has no 2026-27 rows; odds_hist NBA ends 2026-04-13. No priced F3 2026-27 legs available.",
+    "dec_2026_real_ask": "rfq_fills.csv has Dec 1-21 real combo fills (165 rows) but no per-leg single-market hedge ask; treated as inventory/context only, not scored."
+  },
+  "rfq_context": {
+    "n_rows": 165,
+    "date_min": "2026-11-25",
+    "date_max": "2026-12-16",
+    "n_dates": 16,
+    "n_legs_median": 34.0,
+    "won_true": 1,
+    "won_false": 135,
+    "won_missing": 29,
+    "note": "Real RFQ combo fills are multi-leg tickets without per-leg single-market hedge quotes; inventory/context only."
+  },
+  "train_threshold_selection": {
+    "F1|maker": {
+      "threshold": 0.0,
+      "train_mean_dlogw": -0.00012699929417883622
+    },
+    "F1|taker": {
+      "threshold": 0.0,
+      "train_mean_dlogw": -0.00010128640940206732
+    },
+    "F2|maker": {
+      "threshold": 0.0,
+      "train_mean_dlogw": -6.803533616723485e-05
+    },
+    "F2|taker": {
+      "threshold": 0.0,
+      "train_mean_dlogw": -5.426057646539437e-05
+    }
+  },
+  "folds": {
+    "F1": {
+      "train_n": 3000,
+      "test_n": 2600,
+      "fee": {
+        "maker": {
+          "thresholds": {
+            "0.00": {
+              "n": 2600,
+              "dlogw_kelly_minus_ride": 3.88699300825066e-05,
+              "dlogw_date_ci": [
+                -3.3071215579418e-18,
+                0.00013781157029252138
+              ],
+              "dlogw_date_p": 0.296,
+              "dlogw_date_nclusters": 9,
+              "dlogw_game_ci": [
+                -2.716327805380426e-18,
+                0.00011660979024752124
+              ],
+              "dlogw_game_p": 0.288,
+              "dlogw_game_nclusters": 13,
+              "dsharpe_kelly_minus_ride": 2.353945906125368,
+              "dsharpe_date_ci": [
+                -3.5615954629975017e-14,
+                3.307803611928609
+              ],
+              "dsharpe_date_p": 0.19,
+              "dsharpe_game_ci": [
+                -1.4210854715202004e-14,
+                3.296087499902484
+              ],
+              "dsharpe_game_p": 0.096,
+              "kelly_minus_full_dlogw": 9.213903170592449e-05,
+              "policy_subset": {
+                "ride": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.655793257187132,
+                  "sharpe": 7.134255768824861,
+                  "max_drawdown": 0.13260843172691605,
+                  "final_wealth_multiple": 777.2742569894741
+                },
+                "full": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.51729359296626,
+                  "sharpe": 12.303981586524843,
+                  "max_drawdown": 0.001100516086754988,
+                  "final_wealth_multiple": 676.7443589548344
+                },
+                "kelly": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.7568550754016545,
+                  "sharpe": 9.48820167495023,
+                  "max_drawdown": 0.061003260892922295,
+                  "final_wealth_multiple": 859.9335126627559
+                }
+              },
+              "mean_x": 0.008157963221683572,
+              "mean_s_kelly": 0.0021217118585598383,
+              "mean_fee_per_contract": 0.009999999999999997,
+              "mean_hedge_cost_c": 0.5428769128440245,
+              "mean_p_final": 0.5011388705123084,
+              "mean_K": 3.0,
+              "win_rate_legK": 0.5069230769230769
+            },
+            "0.25": {
+              "n": 10
+            },
+            "0.50": {
+              "n": 5
+            },
+            "0.75": {
+              "n": 2
+            },
+            "1.00": {
+              "n": 0
+            },
+            "1.50": {
+              "n": 0
+            },
+            "2.00": {
+              "n": 0
+            }
+          },
+          "selected_threshold": 0.0,
+          "selected_cell": {
+            "n": 2600,
+            "dlogw_kelly_minus_ride": 3.88699300825066e-05,
+            "dlogw_date_ci": [
+              -3.3071215579418e-18,
+              0.00013781157029252138
+            ],
+            "dlogw_date_p": 0.296,
+            "dlogw_date_nclusters": 9,
+            "dlogw_game_ci": [
+              -2.716327805380426e-18,
+              0.00011660979024752124
+            ],
+            "dlogw_game_p": 0.288,
+            "dlogw_game_nclusters": 13,
+            "dsharpe_kelly_minus_ride": 2.353945906125368,
+            "dsharpe_date_ci": [
+              -3.5615954629975017e-14,
+              3.307803611928609
+            ],
+            "dsharpe_date_p": 0.19,
+            "dsharpe_game_ci": [
+              -1.4210854715202004e-14,
+              3.296087499902484
+            ],
+            "dsharpe_game_p": 0.096,
+            "kelly_minus_full_dlogw": 9.213903170592449e-05,
+            "policy_subset": {
+              "ride": {
+                "n": 2600,
+                "log_wealth_growth": 6.655793257187132,
+                "sharpe": 7.134255768824861,
+                "max_drawdown": 0.13260843172691605,
+                "final_wealth_multiple": 777.2742569894741
+              },
+              "full": {
+                "n": 2600,
+                "log_wealth_growth": 6.51729359296626,
+                "sharpe": 12.303981586524843,
+                "max_drawdown": 0.001100516086754988,
+                "final_wealth_multiple": 676.7443589548344
+              },
+              "kelly": {
+                "n": 2600,
+                "log_wealth_growth": 6.7568550754016545,
+                "sharpe": 9.48820167495023,
+                "max_drawdown": 0.061003260892922295,
+                "final_wealth_multiple": 859.9335126627559
+              }
+            },
+            "mean_x": 0.008157963221683572,
+            "mean_s_kelly": 0.0021217118585598383,
+            "mean_fee_per_contract": 0.009999999999999997,
+            "mean_hedge_cost_c": 0.5428769128440245,
+            "mean_p_final": 0.5011388705123084,
+            "mean_K": 3.0,
+            "win_rate_legK": 0.5069230769230769
+          },
+          "full_path": {
+            "ride": {
+              "n": 2600,
+              "log_wealth_growth": 6.655793257187132,
+              "sharpe": 7.134255768824861,
+              "max_drawdown": 0.13260843172691605,
+              "final_wealth_multiple": 777.2742569894741
+            },
+            "full_hedge": {
+              "n": 2600,
+              "log_wealth_growth": 6.51729359296626,
+              "sharpe": 12.303981586524843,
+              "max_drawdown": 0.001100516086754988,
+              "final_wealth_multiple": 676.7443589548344
+            },
+            "kelly": {
+              "n": 2600,
+              "log_wealth_growth": 6.7568550754016545,
+              "sharpe": 9.48820167495023,
+              "max_drawdown": 0.061003260892922295,
+              "final_wealth_multiple": 859.9335126627559
+            },
+            "ruin_mc_ride": 0.0016666666666666668,
+            "ruin_mc_full": 0.0,
+            "ruin_mc_kelly": 0.0
+          }
+        },
+        "taker": {
+          "thresholds": {
+            "0.00": {
+              "n": 2600,
+              "dlogw_kelly_minus_ride": 2.684190083646795e-05,
+              "dlogw_date_ci": [
+                -3.1117575668193365e-18,
+                9.516673932929406e-05
+              ],
+              "dlogw_date_p": 0.284,
+              "dlogw_date_nclusters": 9,
+              "dlogw_game_ci": [
+                -2.6383100765512935e-18,
+                8.052570250940386e-05
+              ],
+              "dlogw_game_p": 0.28,
+              "dlogw_game_nclusters": 13,
+              "dsharpe_kelly_minus_ride": 1.9809252827285118,
+              "dsharpe_date_ci": [
+                -3.907985046680551e-14,
+                2.7149124068802526
+              ],
+              "dsharpe_date_p": 0.246,
+              "dsharpe_game_ci": [
+                -1.0658141036401503e-14,
+                2.6957660104626413
+              ],
+              "dsharpe_game_p": 0.106,
+              "kelly_minus_full_dlogw": 0.0001550598262955716,
+              "policy_subset": {
+                "ride": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.655793257187132,
+                  "sharpe": 7.134255768824861,
+                  "max_drawdown": 0.13260843172691605,
+                  "final_wealth_multiple": 777.2742569894741
+                },
+                "full": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.322426650993469,
+                  "sharpe": 12.292438242795127,
+                  "max_drawdown": 0.001100516086755099,
+                  "final_wealth_multiple": 556.9228113127375
+                },
+                "kelly": {
+                  "n": 2600,
+                  "log_wealth_growth": 6.725582199361954,
+                  "sharpe": 9.115181051553373,
+                  "max_drawdown": 0.09913603778166835,
+                  "final_wealth_multiple": 833.4570734975438
+                }
+              },
+              "mean_x": 0.008157963221683572,
+              "mean_s_kelly": 0.0015123511879641747,
+              "mean_fee_per_contract": 0.01995384615384615,
+              "mean_hedge_cost_c": 0.5528307589978707,
+              "mean_p_final": 0.5011388705123084,
+              "mean_K": 3.0,
+              "win_rate_legK": 0.5069230769230769
+            },
+            "0.25": {
+              "n": 10
+            },
+            "0.50": {
+              "n": 5
+            },
+            "0.75": {
+              "n": 2
+            },
+            "1.00": {
+              "n": 0
+            },
+            "1.50": {
+              "n": 0
+            },
+            "2.00": {
+              "n": 0
+            }
+          },
+          "selected_threshold": 0.0,
+          "selected_cell": {
+            "n": 2600,
+            "dlogw_kelly_minus_ride": 2.684190083646795e-05,
+            "dlogw_date_ci": [
+              -3.1117575668193365e-18,
+              9.516673932929406e-05
+            ],
+            "dlogw_date_p": 0.284,
+            "dlogw_date_nclusters": 9,
+            "dlogw_game_ci": [
+              -2.6383100765512935e-18,
+              8.052570250940386e-05
+            ],
+            "dlogw_game_p": 0.28,
+            "dlogw_game_nclusters": 13,
+            "dsharpe_kelly_minus_ride": 1.9809252827285118,
+            "dsharpe_date_ci": [
+              -3.907985046680551e-14,
+              2.7149124068802526
+            ],
+            "dsharpe_date_p": 0.246,
+            "dsharpe_game_ci": [
+              -1.0658141036401503e-14,
+              2.6957660104626413
+            ],
+            "dsharpe_game_p": 0.106,
+            "kelly_minus_full_dlogw": 0.0001550598262955716,
+            "policy_subset": {
+              "ride": {
+                "n": 2600,
+                "log_wealth_growth": 6.655793257187132,
+                "sharpe": 7.134255768824861,
+                "max_drawdown": 0.13260843172691605,
+                "final_wealth_multiple": 777.2742569894741
+              },
+              "full": {
+                "n": 2600,
+                "log_wealth_growth": 6.322426650993469,
+                "sharpe": 12.292438242795127,
+                "max_drawdown": 0.001100516086755099,
+                "final_wealth_multiple": 556.9228113127375
+              },
+              "kelly": {
+                "n": 2600,
+                "log_wealth_growth": 6.725582199361954,
+                "sharpe": 9.115181051553373,
+                "max_drawdown": 0.09913603778166835,
+                "final_wealth_multiple": 833.4570734975438
+              }
+            },
+            "mean_x": 0.008157963221683572,
+            "mean_s_kelly": 0.0015123511879641747,
+            "mean_fee_per_contract": 0.01995384615384615,
+            "mean_hedge_cost_c": 0.5528307589978707,
+            "mean_p_final": 0.5011388705123084,
+            "mean_K": 3.0,
+            "win_rate_legK": 0.5069230769230769
+          },
+          "full_path": {
+            "ride": {
+              "n": 2600,
+              "log_wealth_growth": 6.655793257187132,
+              "sharpe": 7.134255768824861,
+              "max_drawdown": 0.13260843172691605,
+              "final_wealth_multiple": 777.2742569894741
+            },
+            "full_hedge": {
+              "n": 2600,
+              "log_wealth_growth": 6.322426650993469,
+              "sharpe": 12.292438242795127,
+              "max_drawdown": 0.001100516086755099,
+              "final_wealth_multiple": 556.9228113127375
+            },
+            "kelly": {
+              "n": 2600,
+              "log_wealth_growth": 6.725582199361954,
+              "sharpe": 9.115181051553373,
+              "max_drawdown": 0.09913603778166835,
+              "final_wealth_multiple": 833.4570734975438
+            },
+            "ruin_mc_ride": 0.001,
+            "ruin_mc_full": 0.0,
+            "ruin_mc_kelly": 0.0
+          }
+        }
+      }
+    },
+    "F2": {
+      "train_n": 5600,
+      "test_n": 4000,
+      "fee": {
+        "maker": {
+          "thresholds": {
+            "0.00": {
+              "n": 4000,
+              "dlogw_kelly_minus_ride": -4.5006490204169766e-05,
+              "dlogw_date_ci": [
+                -0.00015002163401389614,
+                1.3553927583874923e-18
+              ],
+              "dlogw_date_p": 0.284,
+              "dlogw_date_nclusters": 16,
+              "dlogw_game_ci": [
+                -0.00014212575853948442,
+                1.1651658613294882e-18
+              ],
+              "dlogw_game_p": 0.226,
+              "dlogw_game_nclusters": 18,
+              "dsharpe_kelly_minus_ride": 1.8179006764969916,
+              "dsharpe_date_ci": [
+                -1.5631940186722204e-13,
+                2.460007536145587
+              ],
+              "dsharpe_date_p": 0.486,
+              "dsharpe_game_ci": [
+                -1.4921397450962104e-13,
+                2.5104674800985354
+              ],
+              "dsharpe_game_p": 0.516,
+              "kelly_minus_full_dlogw": 8.871734268866591e-05,
+              "policy_subset": {
+                "ride": {
+                  "n": 4000,
+                  "log_wealth_growth": 7.1916164420072946,
+                  "sharpe": 8.228669705158735,
+                  "max_drawdown": 0.11114561356594788,
+                  "final_wealth_multiple": 1328.2485079460564
+                },
+                "full": {
+                  "n": 4000,
+                  "log_wealth_growth": 6.656721110435988,
+                  "sharpe": 14.520638482375414,
+                  "max_drawdown": 0.0,
+                  "final_wealth_multiple": 777.9957881198106
+                },
+                "kelly": {
+                  "n": 4000,
+                  "log_wealth_growth": 7.011590481190605,
+                  "sharpe": 10.046570381655727,
+                  "max_drawdown": 0.11114561356594788,
+                  "final_wealth_multiple": 1109.4176102777392
+                }
+              },
+              "mean_x": 0.005232759203239952,
+              "mean_s_kelly": 0.0007968627143003764,
+              "mean_fee_per_contract": 0.01,
+              "mean_hedge_cost_c": 0.5426136622857889,
+              "mean_p_final": 0.5013425697841278,
+              "mean_K": 3.1,
+              "win_rate_legK": 0.49675
+            },
+            "0.25": {
+              "n": 6
+            },
+            "0.50": {
+              "n": 2
+            },
+            "0.75": {
+              "n": 1
+            },
+            "1.00": {
+              "n": 1
+            },
+            "1.50": {
+              "n": 0
+            },
+            "2.00": {
+              "n": 0
+            }
+          },
+          "selected_threshold": 0.0,
+          "selected_cell": {
+            "n": 4000,
+            "dlogw_kelly_minus_ride": -4.5006490204169766e-05,
+            "dlogw_date_ci": [
+              -0.00015002163401389614,
+              1.3553927583874923e-18
+            ],
+            "dlogw_date_p": 0.284,
+            "dlogw_date_nclusters": 16,
+            "dlogw_game_ci": [
+              -0.00014212575853948442,
+              1.1651658613294882e-18
+            ],
+            "dlogw_game_p": 0.226,
+            "dlogw_game_nclusters": 18,
+            "dsharpe_kelly_minus_ride": 1.8179006764969916,
+            "dsharpe_date_ci": [
+              -1.5631940186722204e-13,
+              2.460007536145587
+            ],
+            "dsharpe_date_p": 0.486,
+            "dsharpe_game_ci": [
+              -1.4921397450962104e-13,
+              2.5104674800985354
+            ],
+            "dsharpe_game_p": 0.516,
+            "kelly_minus_full_dlogw": 8.871734268866591e-05,
+            "policy_subset": {
+              "ride": {
+                "n": 4000,
+                "log_wealth_growth": 7.1916164420072946,
+                "sharpe": 8.228669705158735,
+                "max_drawdown": 0.11114561356594788,
+                "final_wealth_multiple": 1328.2485079460564
+              },
+              "full": {
+                "n": 4000,
+                "log_wealth_growth": 6.656721110435988,
+                "sharpe": 14.520638482375414,
+                "max_drawdown": 0.0,
+                "final_wealth_multiple": 777.9957881198106
+              },
+              "kelly": {
+                "n": 4000,
+                "log_wealth_growth": 7.011590481190605,
+                "sharpe": 10.046570381655727,
+                "max_drawdown": 0.11114561356594788,
+                "final_wealth_multiple": 1109.4176102777392
+              }
+            },
+            "mean_x": 0.005232759203239952,
+            "mean_s_kelly": 0.0007968627143003764,
+            "mean_fee_per_contract": 0.01,
+            "mean_hedge_cost_c": 0.5426136622857889,
+            "mean_p_final": 0.5013425697841278,
+            "mean_K": 3.1,
+            "win_rate_legK": 0.49675
+          },
+          "full_path": {
+            "ride": {
+              "n": 4000,
+              "log_wealth_growth": 7.1916164420072946,
+              "sharpe": 8.228669705158735,
+              "max_drawdown": 0.11114561356594788,
+              "final_wealth_multiple": 1328.2485079460564
+            },
+            "full_hedge": {
+              "n": 4000,
+              "log_wealth_growth": 6.656721110435988,
+              "sharpe": 14.520638482375414,
+              "max_drawdown": 0.0,
+              "final_wealth_multiple": 777.9957881198106
+            },
+            "kelly": {
+              "n": 4000,
+              "log_wealth_growth": 7.011590481190605,
+              "sharpe": 10.046570381655727,
+              "max_drawdown": 0.11114561356594788,
+              "final_wealth_multiple": 1109.4176102777392
+            },
+            "ruin_mc_ride": 0.0016666666666666668,
+            "ruin_mc_full": 0.0,
+            "ruin_mc_kelly": 0.0
+          }
+        },
+        "taker": {
+          "thresholds": {
+            "0.00": {
+              "n": 4000,
+              "dlogw_kelly_minus_ride": -3.466274794433478e-05,
+              "dlogw_date_ci": [
+                -0.00011554249314778147,
+                1.3687042764356362e-18
+              ],
+              "dlogw_date_p": 0.22,
+              "dlogw_date_nclusters": 16,
+              "dlogw_game_ci": [
+                -0.00010961333889414702,
+                1.3854792557362398e-18
+              ],
+              "dlogw_game_p": 0.232,
+              "dlogw_game_nclusters": 18,
+              "dsharpe_kelly_minus_ride": 1.5114120055808566,
+              "dsharpe_date_ci": [
+                -1.5631940186722204e-13,
+                2.0644939525674966
+              ],
+              "dsharpe_date_p": 0.526,
+              "dsharpe_game_ci": [
+                -1.4921397450962104e-13,
+                2.08838448736212
+              ],
+              "dsharpe_game_p": 0.516,
+              "kelly_minus_full_dlogw": 0.00014887308260226376,
+              "policy_subset": {
+                "ride": {
+                  "n": 4000,
+                  "log_wealth_growth": 7.1916164420072946,
+                  "sharpe": 8.228669705158735,
+                  "max_drawdown": 0.11114561356594788,
+                  "final_wealth_multiple": 1328.2485079460564
+                },
+                "full": {
+                  "n": 4000,
+                  "log_wealth_growth": 6.457473119820916,
+                  "sharpe": 14.499893421262005,
+                  "max_drawdown": 0.0,
+                  "final_wealth_multiple": 637.4482643769513
+                },
+                "kelly": {
+                  "n": 4000,
+                  "log_wealth_growth": 7.052965450229945,
+                  "sharpe": 9.740081710739592,
+                  "max_drawdown": 0.11114561356594799,
+                  "final_wealth_multiple": 1156.2825620810722
+                }
+              },
+              "mean_x": 0.005232759203239952,
+              "mean_s_kelly": 0.0005055168742000184,
+              "mean_fee_per_contract": 0.02,
+              "mean_hedge_cost_c": 0.5526136622857889,
+              "mean_p_final": 0.5013425697841278,
+              "mean_K": 3.1,
+              "win_rate_legK": 0.49675
+            },
+            "0.25": {
+              "n": 6
+            },
+            "0.50": {
+              "n": 2
+            },
+            "0.75": {
+              "n": 1
+            },
+            "1.00": {
+              "n": 1
+            },
+            "1.50": {
+              "n": 0
+            },
+            "2.00": {
+              "n": 0
+            }
+          },
+          "selected_threshold": 0.0,
+          "selected_cell": {
+            "n": 4000,
+            "dlogw_kelly_minus_ride": -3.466274794433478e-05,
+            "dlogw_date_ci": [
+              -0.00011554249314778147,
+              1.3687042764356362e-18
+            ],
+            "dlogw_date_p": 0.22,
+            "dlogw_date_nclusters": 16,
+            "dlogw_game_ci": [
+              -0.00010961333889414702,
+              1.3854792557362398e-18
+            ],
+            "dlogw_game_p": 0.232,
+            "dlogw_game_nclusters": 18,
+            "dsharpe_kelly_minus_ride": 1.5114120055808566,
+            "dsharpe_date_ci": [
+              -1.5631940186722204e-13,
+              2.0644939525674966
+            ],
+            "dsharpe_date_p": 0.526,
+            "dsharpe_game_ci": [
+              -1.4921397450962104e-13,
+              2.08838448736212
+            ],
+            "dsharpe_game_p": 0.516,
+            "kelly_minus_full_dlogw": 0.00014887308260226376,
+            "policy_subset": {
+              "ride": {
+                "n": 4000,
+                "log_wealth_growth": 7.1916164420072946,
+                "sharpe": 8.228669705158735,
+                "max_drawdown": 0.11114561356594788,
+                "final_wealth_multiple": 1328.2485079460564
+              },
+              "full": {
+                "n": 4000,
+                "log_wealth_growth": 6.457473119820916,
+                "sharpe": 14.499893421262005,
+                "max_drawdown": 0.0,
+                "final_wealth_multiple": 637.4482643769513
+              },
+              "kelly": {
+                "n": 4000,
+                "log_wealth_growth": 7.052965450229945,
+                "sharpe": 9.740081710739592,
+                "max_drawdown": 0.11114561356594799,
+                "final_wealth_multiple": 1156.2825620810722
+              }
+            },
+            "mean_x": 0.005232759203239952,
+            "mean_s_kelly": 0.0005055168742000184,
+            "mean_fee_per_contract": 0.02,
+            "mean_hedge_cost_c": 0.5526136622857889,
+            "mean_p_final": 0.5013425697841278,
+            "mean_K": 3.1,
+            "win_rate_legK": 0.49675
+          },
+          "full_path": {
+            "ride": {
+              "n": 4000,
+              "log_wealth_growth": 7.1916164420072946,
+              "sharpe": 8.228669705158735,
+              "max_drawdown": 0.11114561356594788,
+              "final_wealth_multiple": 1328.2485079460564
+            },
+            "full_hedge": {
+              "n": 4000,
+              "log_wealth_growth": 6.457473119820916,
+              "sharpe": 14.499893421262005,
+              "max_drawdown": 0.0,
+              "final_wealth_multiple": 637.4482643769513
+            },
+            "kelly": {
+              "n": 4000,
+              "log_wealth_growth": 7.052965450229945,
+              "sharpe": 9.740081710739592,
+              "max_drawdown": 0.11114561356594799,
+              "final_wealth_multiple": 1156.2825620810722
+            },
+            "ruin_mc_ride": 0.0006666666666666666,
+            "ruin_mc_full": 0.0,
+            "ruin_mc_kelly": 0.0
+          }
+        }
+      }
+    }
+  },
+  "multiplicity": {
+    "n_tests": 8,
+    "n_bh_le_005": 0,
+    "n_holm_le_005": 0,
+    "min_bh_q": 0.39466666666666667,
+    "min_holm_q": 1.0,
+    "tests": [
+      {
+        "fold": "F1",
+        "fee": "maker",
+        "threshold": 0.0,
+        "metric": "dlogw",
+        "p": 0.296,
+        "est": 3.88699300825066e-05,
+        "lo": -3.3071215579418e-18,
+        "hi": 0.00013781157029252138,
+        "n": 2600,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F1",
+        "fee": "maker",
+        "threshold": 0.0,
+        "metric": "dsharpe",
+        "p": 0.19,
+        "est": 2.353945906125368,
+        "lo": -3.5615954629975017e-14,
+        "hi": 3.307803611928609,
+        "n": 2600,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F1",
+        "fee": "taker",
+        "threshold": 0.0,
+        "metric": "dlogw",
+        "p": 0.284,
+        "est": 2.684190083646795e-05,
+        "lo": -3.1117575668193365e-18,
+        "hi": 9.516673932929406e-05,
+        "n": 2600,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F1",
+        "fee": "taker",
+        "threshold": 0.0,
+        "metric": "dsharpe",
+        "p": 0.246,
+        "est": 1.9809252827285118,
+        "lo": -3.907985046680551e-14,
+        "hi": 2.7149124068802526,
+        "n": 2600,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F2",
+        "fee": "maker",
+        "threshold": 0.0,
+        "metric": "dlogw",
+        "p": 0.284,
+        "est": -4.5006490204169766e-05,
+        "lo": -0.00015002163401389614,
+        "hi": 1.3553927583874923e-18,
+        "n": 4000,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F2",
+        "fee": "maker",
+        "threshold": 0.0,
+        "metric": "dsharpe",
+        "p": 0.486,
+        "est": 1.8179006764969916,
+        "lo": -1.5631940186722204e-13,
+        "hi": 2.460007536145587,
+        "n": 4000,
+        "bh_q": 0.526,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F2",
+        "fee": "taker",
+        "threshold": 0.0,
+        "metric": "dlogw",
+        "p": 0.22,
+        "est": -3.466274794433478e-05,
+        "lo": -0.00011554249314778147,
+        "hi": 1.3687042764356362e-18,
+        "n": 4000,
+        "bh_q": 0.39466666666666667,
+        "holm_q": 1.0
+      },
+      {
+        "fold": "F2",
+        "fee": "taker",
+        "threshold": 0.0,
+        "metric": "dsharpe",
+        "p": 0.526,
+        "est": 1.5114120055808566,
+        "lo": -1.5631940186722204e-13,
+        "hi": 2.0644939525674966,
+        "n": 4000,
+        "bh_q": 0.526,
+        "holm_q": 1.0
+      }
+    ]
+  },
+  "gate": {
+    "primary_fee": "maker",
+    "fold_checks": {
+      "F1": {
+        "threshold": 0.0,
+        "n": 2600,
+        "dlogw_ci_lo_gt0": false,
+        "dsharpe_ci_lo_gt0": false,
+        "bh_q_dlogw": 0.39466666666666667,
+        "holm_q_dlogw": 1.0,
+        "bh_q_dsharpe": 0.39466666666666667,
+        "holm_q_dsharpe": 1.0,
+        "pass": false
+      },
+      "F2": {
+        "threshold": 0.0,
+        "n": 4000,
+        "dlogw_ci_lo_gt0": false,
+        "dsharpe_ci_lo_gt0": false,
+        "bh_q_dlogw": 0.39466666666666667,
+        "holm_q_dlogw": 1.0,
+        "bh_q_dsharpe": 0.526,
+        "holm_q_dsharpe": 1.0,
+        "pass": false
+      }
+    },
+    "fee_drag_worse_all_ratios": {
+      "maker": false,
+      "taker": false
+    },
+    "taker_stress_pass_both_folds": false,
+    "taker_fold_pass": {
+      "F1": false,
+      "F2": false
+    },
+    "EDGE": false,
+    "DEPLOYABLE_FIX": false
+  },
+  "verdict": "NO EDGE"
+}

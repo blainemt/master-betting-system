@@ -1,0 +1,2 @@
+### NBA human round 145 — middle and human-factor prompts
+[32 two-sided coaching questions](lanes/nba_human/round_145/COACH_PROMPTS.md) include a future score-key middle-mass model, time-varying depth and substitution-related feature missingness. The existing ladder screen's break-even hurdles are descriptive; do not claim a priced edge without a fixed independent forecast, actual compatible settlement and execution. A fresh study must wait until the lane's frozen-cohort cap permits it.

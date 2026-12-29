@@ -1,0 +1,3 @@
+### R27821 — MLB nonstarter 1+ hit, exposed historical appearances
+
+9,029 appearances / 3,990 games in 2024–25, conditional on actual appearance: fixed-shrinkage log loss / Brier **0.569963 / 0.188853**, versus lightly smoothed historical rate **0.602593 / 0.200813**. Both differences favor fixed shrinkage (Holm p=0.000400). Candidate p **22.49%**, observed hits **24.37%**; 70–90% band n=0. The data were previously exposed in an all-batter study; Kalshi ask log loss, fees and paper ROI are unavailable. No priced 750x+ paper ticket or paper hit, fill-adjusted EV or promotion. Gross break-even before costs is 0.1333% at 750x and 0.1000% at 1000x. [Report](round_27821/REPORT.md).

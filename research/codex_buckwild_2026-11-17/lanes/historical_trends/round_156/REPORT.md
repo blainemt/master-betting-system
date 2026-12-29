@@ -1,0 +1,1 @@
+WAITING: Round 155 scored nothing; drill the existing R136–R139 cohorts after noon PT Dec 5 and final settlement of every selected contract; four sealed cohorts preclude a new prereg, and the fast-exit rule bars new capture or a status-only commit.

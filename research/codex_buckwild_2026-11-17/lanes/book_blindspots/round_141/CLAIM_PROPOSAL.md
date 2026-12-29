@@ -1,0 +1,3 @@
+# Original proposed claim — OPEN, not a playbook registration
+
+A sparse alternate ladder can look arithmetically coherent while delayed venue correction leaves all its rungs coherently wrong together; ladder-coherence checks therefore cannot detect common-mode probability error. Falsify if, on a separately frozen future cohort with independently timed venue corrections, all-rung repricing and settlement, the correction has no predictive or economic association, or its opposite exceeds the fee and 1-cent-stress threshold. This is a proposed mechanism, not a finding. A complete two-sided design and multiplicity registry must be committed when a cohort can lawfully be opened.

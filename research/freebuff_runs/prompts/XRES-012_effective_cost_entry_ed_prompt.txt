@@ -1,0 +1,46 @@
+# XRES-012: Effective-cost entry test: ask + slippage + fees vs true probability (hit rate is not edge)
+
+Pillar: betting_strategies | Runtime budget: 60 min wall clock
+
+## Source
+X post shared by Blaine (Dec 18 2026): @0xTengen_ "How Quants Win on Sports Prediction Markets" https://x.com/0xTengen_/status/2133918404218360029
+
+## Hypothesis
+Many of our high-hit-rate legs and tickets look good on hit rate but are not +EV once the entry is priced at its effective cost (ask + slippage + fees). Re-grading every candidate leg and ticket by effective cost vs calibrated true probability separates real edges from expensive favourites, and an effective-cost filter (model p - effective cost > margin) improves post-fee ROI vs hit-rate or raw-edge selection.
+
+## Test plan
+1. Build per-leg effective cost = ask + estimated slippage (from trade-tape price impact by size, ess001 trades) + Kalshi taker fee. Where only book prices exist, label them proxies.
+2. Calibrate true probability walk-forward (prior seasons only) for legs by sport/stat/side/rung.
+3. Compare selection rules: hit-rate floor (e.g. >= 80%), raw model edge, and effective-cost edge (p_cal - effective_cost > m, m pre-registered). Report hit rate, mean effective cost, post-fee ROI, and calibration gap per rule, per season and pooled.
+4. Extend to multi-leg tickets: ticket effective cost = product of leg asks plus per-leg fees/slippage vs joint hit probability (with correlation where same game).
+
+
+## Data & Fixed Split (Local Data) (verify paths/columns before use; all read-only)
+- `research/freebuff_runs/ess001_trades.parquet` (733,561 Kalshi trades Apr 2025 - Dec 17 2026; series KXNBAGAME, KXNHLGAME, KXNCAAMBGAME, KXNFLGAME, KXNBAPTS, KXNBAREB, KXNBA1H; columns include ticker, gid, trade_ts, minutes_to_close, time_bucket, price_band, side, p_maker, p_taker, outcome, count, volume, taker_fee_pc, maker_fee_pc) and raw per-market trade files in `research/freebuff_runs/ess001_cache/trades/<series>/`.
+- `research/freebuff_runs/fs_parlay_legs.parquet`, `research/freebuff_runs/fs_parlay_forward_legs.parquet` (Dec 2026 real Kalshi asks), `research/freebuff_runs/fbq137_book_time_to_tip_calibration_consensus_export.csv` (142,658 time-to-tip sportsbook consensus snapshots), `research/freebuff_runs/fs_nba_base.parquet`, `data/real_kalshi_combos.jsonl` (READ-ONLY), `data/odds_hist.db` (READ-ONLY mode=ro).
+
+## Output Artifacts
+- Report: `research/freebuff_runs/xres012_effective_cost_entry_edge.md` (sections: hypothesis, data, folds, results per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, why it worked/failed, next hypothesis, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/xres012_effective_cost_entry_edge.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/xres012_effective_cost_entry_edge.py`; predictions CSV `research/freebuff_runs/xres012_effective_cost_entry_edge_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available). Zero `gid` overlap between train and test; no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (report separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Judge every entry by its effective cost: ask + slippage + fees. Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). A high hit rate is not an edge if the price is above the true probability. Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id XRES-012 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE. Close the verdict with "Why it missed:" and "Next hypothesis:". Never invent numbers; every number in the report must come from your own run output. If a required input does not exist locally, say so and use the closest local proxy, clearly labelled.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, *.box-store-snap-* files, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- No PyTorch / statsmodels on this box: use numpy, pandas, scipy, scikit-learn, LightGBM, XGBoost, CatBoost only.
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- DISK HYGIENE: delete intermediate raw prediction dumps after evaluation; keep compact eval JSONs, reports and scripts.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

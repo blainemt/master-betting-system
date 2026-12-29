@@ -1,0 +1,3 @@
+# Coaching note
+
+A product of returning-minute shares assumes uniform mixing and can be small even when a returning starter repeatedly guarded a returning opponent. Untested claim: prior direct contests between the same player pairs may predict matchup familiarity beyond both team continuity and simple shared-court overlap. Authenticate prior play-by-play event and stint identities and projected pregame availability, fit the incremental direct-contest interaction on strictly earlier games, then score a freshly frozen cohort against native sized asks after fees with date/game clustering. Either direction is possible; no edge is established.

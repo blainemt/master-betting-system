@@ -1,0 +1,3 @@
+# Outside collection status
+
+No new source claims. The credit-floor guard passed; however, `harvest.py` and `fc_common` necessarily modify the shared credit ledger, live-balance cache and potentially hidden-instructions log outside round 128. A private credit ledger would not enforce the shared daily budget during concurrent work. Thus the collector, including required podcast/video transcript and paper intake, was not run; this is incomplete, not a negative finding. `fc_guard.py` itself refreshed the shared live-balance cache before this conflict was noticed; it did not place a wager or issue a billed search. No hidden instructions were retrieved or followed.

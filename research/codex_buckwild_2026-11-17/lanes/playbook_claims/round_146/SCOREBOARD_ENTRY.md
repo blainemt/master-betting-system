@@ -1,0 +1,3 @@
+# Round 146 — Dec 1 PT
+
+CBB spreads and totals: 0 newly settled independent contracts; independent model and ask log loss, calibration, ask-plus-fee ROI and +1¢ ROI unknown. Other sports and markets not assessed. R137 94/94 archived pregame metadata checks passed across 47 games, but official rules, identity and fills remain uncertified; no overtime wording in the checked rule fields. R137/R138/R139 V3: 10 economic slots unscored. ≥750x paper constructs / authenticated payouts / proven positive EV / newly settled / hits = 0 / 0 / 0 / 0 / 0 in this round; day-wide totals and model joint are unknown. 750x/1000x gross break-even = 0.133333%/0.100000% before extra costs. [Report](REPORT.md).

@@ -1,0 +1,16 @@
+# Round 90 — college as-of feature extraction
+
+## Head coach
+Round 89 correctly refused to claim progress from status reports, but produced no new modeling capability. This round adds a tested, reusable feature extractor. It does not yet deliver the requested historical coefficient fit: a synthetic test is not a historical model result.
+
+## What was built
+
+[asof_features.py](asof_features.py) computes conservative NCAAB team-side inputs from caller-supplied completed games and timestamped coach observations: prior-game back-to-back and six-day counts, rolling-five minus rolling-30 points, prior-only EWM3 points, opponent rolling points allowed, and latest known coach ID. It excludes the target calendar date and future dates even when an alleged observation time is earlier, requires timezone-aware observation times no later than the decision, and fails on ambiguous duplicates or within-day game ordering. Unknown form and coach identity remain missing. The features are historical proxies, not the frozen Family A formulas or validated coaching coefficients. A latest coach observation may have become stale; it is not proof of current assignment. Last-six-day counts require a complete source history; absence from the supplied data does not establish a complete schedule.
+
+The [test suite](test_asof_features.py) passed **6 synthetic tests**, covering same-day and future outcomes, late observations, coach timestamps and conflicts, missing history, prior-only EWM and matchup computations, duplicate games, and naive timestamps. The [engineering protocol](PREREG.md) was committed as `dd3b7d0ac` before the tests. No historical outcome or closed sample was scored.
+
+## What remains
+
+The four-family NCAAB walk-forward has **not** been run: no coefficient, effect size, confidence interval, Holm-adjusted p-value, market comparison, or paper ROI is available. The team-box schema examined for 2023–26 contains game dates and scores but no observation or correction `known_at` field, and no authenticated historical coaching record is established here. File modification times on retrospective archives cannot supply historical knowledge times. A future source must provide a defensible as-of convention, coach history and sufficient prior team games, or explicitly label an unauthenticated retrospective proxy. Player-box samples from rounds 27787–27789 and NBA player appearances from rounds 27783, 27784 and 27786 were reported as closed; they cannot be reused as a new sample window.
+
+A scored look also requires prior registration in `research/codex_manager/look_ledger/FROZEN_LOOKS.jsonl`, while the round's explicit write scope permits only this directory and the three named shared logs. This round therefore does not add a local stand-in or register after scoring. A separately authorized process must first check family and sample caps, register the exact eligible study, and freeze its baseline, alt thresholds, folds and inference. No new scored preregistration was opened. The as-of forward fit and fwd_dec3 look remain untouched; no sealed outcomes, live databases, placement code, protected processes or real bets were accessed. No ticket was constructed; no live change was made.

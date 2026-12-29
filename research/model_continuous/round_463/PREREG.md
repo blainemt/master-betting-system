@@ -1,0 +1,5 @@
+# Round 463 preregistration — assigned paper tests
+
+Written before any outcome testing. Follow the unchanged `../live_clock_2026-11-29/PREREG.md` for any newly established eligible player-state, clock, pregame-distribution and synchronized live-ask capture. Do not rescreen previously checked sources, fit or choose a rule from November 29 live-ticket settlements, or claim a priced comparison without an authenticated timed ask. Report clock-minus-ignore and clock-minus-ask Brier and log-loss only if eligible observations can be scored.
+
+The December 3 printed reliability refresh already exists; do not repeat it. CURRENT 4 is marked BLOCKED after repeated checks; do not reopen it or score earlier dates as November 29 held-out OOS. Preserve the first-look seal in `../round_450/PREREG.md`, the look ledger and all cohort exclusions. If no new eligible data is established, report zero newly scored comparisons and no inference; do not invent a result or conduct another repeated source audit. Paper only: no bets, orders, RFQs, spending, model promotion, production changes, Firecrawl or live database writes.

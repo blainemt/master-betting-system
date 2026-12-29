@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant look requires at least 150 eligible binary-settled legs/games per test; all gate-only counts were zero on Dec 4 after noon PT, subject to settlement-cache coverage.

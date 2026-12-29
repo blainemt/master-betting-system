@@ -1,0 +1,1 @@
+CURRENT 13 not polled: next permitted poll is no earlier than 6:24:15 AM Pacific December 2, subject to subsequent polling and the newly final priced-game gate. The first, strictly preregistered NBA screen found no qualifying sides; the separate NFL exposed diagnostic was scored and verified.

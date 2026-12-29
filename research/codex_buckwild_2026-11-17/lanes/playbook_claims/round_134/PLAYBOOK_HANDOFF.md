@@ -1,0 +1,6 @@
+# Handoff for shared-playbook editor
+
+- **C3.2 and C3.4: OPEN / SPEC.** No frozen claim test was performed. The exposed R96 selected sample produced four exploratory same-game pair hit-minus-product comparisons. All game-block 95% intervals cross zero; local BY q=1 for m=4. Refer to [report](REPORT.md) and prereg commit `ea3010705578d39824b5e3fda449a1a85aa29b65`. The measure mixes marginal calibration with joint dependence and provides no evidence of actual execution or an economically viable same-game bonus.
+- **[OURS] roster concentration × same-team NO pair dependence:** OPEN, unfiled, untested and unenrolled; see [preregistration](PREREG.md) for opposing mechanisms and a prospective sketch. Novelty has not been checked archive-wide. An operational prereg with fully specified model and fixed date blocks is required before enrollment.
+- No evidence here supports an integration state change or a class-outline change. Literature and other lanes' findings are context, not new independent evidence from this study.
+- This round's permitted write scope excludes all shared playbook files, engine and feature universe. Shared playbook statuses, claims.json, class outline, counts, inbox filing and integration map require a later appropriately scoped editor under the playbook lock.

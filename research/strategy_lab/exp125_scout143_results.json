@@ -1,0 +1,419 @@
+{
+  "preregistration": {
+    "experiment": "Exp 125 / scout-2026-12-02-143",
+    "paper_only": true,
+    "registered_before_outcome_loading": true,
+    "split": "train 2026-11-06..20; held-out 11-21..27; 11-28..29 barred descriptive only; no true 2021+ OOS",
+    "eligibility": "Exp80/122 paper trial grade/candidate join; win/loss; exclude if any available raw model_p or model_p_raw >=0.999, or invalid probability or ask. No imputation of raw saturation. Candidate absent permitted per Exp80, market ask fallback.",
+    "regimes": "fixed side ask bands [0,.20), [.20,.50), [.50,.80), [.80,1]; proxy for price level only, NOT actual liquidity; adjacent train bands with <500 rows merged based only on train counts. No volume fabricated.",
+    "model": "logit pooled p = a_r + b_r logit(devigged ask) + c_r logit(model); global logistic fit; regime coefficients penalized toward global fit by lambda/2 sum squared parameter differences, with loss averaged per regime. lambda in [0, .001, .01, .1, 1], selected by pooled chronological expanding train CV (first 4 train dates initial, subsequent dates in 3 contiguous blocks); smallest lambda on ties. Refit global separately inside every fold.",
+    "comparators": "devigged price = side ask / (yes ask + no ask) if available else side ask; global affine logit pool; Exp83 beta-transformed linear pool fit on train; raw model alone. All probabilities clipped to [0.001,0.999] for scoring.",
+    "metrics": "log loss, Brier. Held-out delta LL regime minus price and regime minus global; game-cluster percentile bootstrap B=2000 seed=125, fixed fitted models. Per-regime b,c 95% game-cluster sandwich Wald intervals conditional on fitted global and selected lambda; no multiplicity adjustment; intervals omit global-fit and selection uncertainty.",
+    "roi": "hypothetical each eligible quoted side with pooled p - side ask > .03, one $1 stake per side, fractional contracts 1/ask, profit (outcome - ask - .07*ask*(1-ask))/ask, game-cluster percentile bootstrap B=2000 seed 125; quoted ask assumed fully executable, no rounding; ROI=sum P&L / total stakes. Not an order or execution claim.",
+    "kill_rule": "KILL if held-out regime-minus-global LL CI upper >= 0 OR every regime c interval includes zero. Otherwise LEAD on proxies only. Actual thin/untraded claim UNSCOREABLE without verified activity.",
+    "limits": "Exposed/in-season data already studied; <14-day held-out window; mirrored correlated sides; no genuine prior-season training/current-season final OOS; preregistration is retrospective, not frozen before games."
+  },
+  "sources": {
+    "2026-11-06": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-06/leg_grades_20261110T1105PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-06/candidates.json.gz",
+      "raw_grades": 3647,
+      "eligible": 3447
+    },
+    "2026-11-10": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-10/leg_grades_20261111T1100PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-10/candidates.json.gz",
+      "raw_grades": 2905,
+      "eligible": 2812
+    },
+    "2026-11-11": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-11/leg_grades_20261112T1102PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-11/candidates.json.gz",
+      "raw_grades": 4003,
+      "eligible": 3795
+    },
+    "2026-11-12": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-12/leg_grades_20261113T1059PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-12/candidates.json.gz",
+      "raw_grades": 2136,
+      "eligible": 2126
+    },
+    "2026-11-13": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-13/leg_grades_20261114T1107PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-13/candidates.json.gz",
+      "raw_grades": 3812,
+      "eligible": 3673
+    },
+    "2026-11-14": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-14/leg_grades_20261115T1105PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-14/candidates.json.gz",
+      "raw_grades": 2666,
+      "eligible": 2375
+    },
+    "2026-11-15": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-15/leg_grades_20261117T1058PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-15/candidates.json.gz",
+      "raw_grades": 5111,
+      "eligible": 4902
+    },
+    "2026-11-17": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-17/leg_grades_20261118T1056PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-17/candidates.json.gz",
+      "raw_grades": 2820,
+      "eligible": 2733
+    },
+    "2026-11-18": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-18/leg_grades_20261119T1103PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-18/candidates.json.gz",
+      "raw_grades": 4300,
+      "eligible": 4035
+    },
+    "2026-11-19": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-19/leg_grades_20261120T1057PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-19/candidates.json.gz",
+      "raw_grades": 2857,
+      "eligible": 2722
+    },
+    "2026-11-20": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-20/leg_grades_20261121T1055PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-20/candidates.json.gz",
+      "raw_grades": 3591,
+      "eligible": 3513
+    },
+    "2026-11-21": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-21/leg_grades_20261122T1058PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-21/candidates.json.gz",
+      "raw_grades": 2667,
+      "eligible": 2462
+    },
+    "2026-11-22": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-22/leg_grades_20261123T1053PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-22/candidates.json.gz",
+      "raw_grades": 4391,
+      "eligible": 4289
+    },
+    "2026-11-23": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-23/leg_grades_20261124T1101PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-23/candidates.json.gz",
+      "raw_grades": 4456,
+      "eligible": 4293
+    },
+    "2026-11-24": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-24/leg_grades_20261125T1056PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-24/candidates.json.gz",
+      "raw_grades": 1318,
+      "eligible": 1274
+    },
+    "2026-11-25": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-25/leg_grades_20261126T1055PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-25/candidates.json.gz",
+      "raw_grades": 4902,
+      "eligible": 4783
+    },
+    "2026-11-26": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-26/leg_grades_20261127T1101PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-26/candidates.json.gz",
+      "raw_grades": 826,
+      "eligible": 826
+    },
+    "2026-11-27": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-27/leg_grades_20261128T1101PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-27/candidates.json.gz",
+      "raw_grades": 5792,
+      "eligible": 5670
+    },
+    "2026-11-28": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-28/leg_grades_20261129T1100PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-28/candidates.json.gz",
+      "raw_grades": 2822,
+      "eligible": 2558
+    },
+    "2026-11-29": {
+      "grades": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-29/leg_grades_20261201T181604PT.json.gz",
+      "candidates": "data/paper_trial_2026-11-06_to_2026-12-05/days/2026-11-29/candidates.json.gz",
+      "raw_grades": 5262,
+      "eligible": 5232
+    }
+  },
+  "cohorts": {
+    "all": {
+      "n": 67520,
+      "date_min": "2026-11-06",
+      "date_max": "2026-11-29",
+      "n_days": 20,
+      "n_games": 295,
+      "IDEA-56": "not too short",
+      "paired_devig_n": 64073
+    },
+    "train": {
+      "n": 36133,
+      "date_min": "2026-11-06",
+      "date_max": "2026-11-20",
+      "n_days": 11,
+      "n_games": 157,
+      "IDEA-56": "TOO SHORT",
+      "paired_devig_n": 32686
+    },
+    "test": {
+      "n": 23597,
+      "date_min": "2026-11-21",
+      "date_max": "2026-11-27",
+      "n_days": 7,
+      "n_games": 104,
+      "IDEA-56": "TOO SHORT",
+      "paired_devig_n": 23597
+    },
+    "barred": {
+      "n": 7790,
+      "date_min": "2026-11-28",
+      "date_max": "2026-11-29",
+      "n_days": 2,
+      "n_games": 34,
+      "IDEA-56": "TOO SHORT",
+      "paired_devig_n": 7790
+    }
+  },
+  "saturated_or_invalid_model_exclusions_by_day": {
+    "2026-11-11": 26,
+    "2026-11-13": 14,
+    "2026-11-15": 17,
+    "2026-11-18": 26,
+    "2026-11-20": 10,
+    "2026-11-21": 20,
+    "2026-11-22": 1,
+    "2026-11-23": 15,
+    "2026-11-27": 15,
+    "2026-11-28": 10,
+    "2026-11-29": 30
+  },
+  "regime_bounds": [
+    0,
+    0.2,
+    0.5,
+    0.8,
+    1.00001
+  ],
+  "chronological_cv": {
+    "lambda_grid": [
+      0,
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "weighted_log_loss": [
+      0.5352951388810494,
+      0.5352558725837442,
+      0.5351385953342003,
+      0.5350090465614884,
+      0.5349674911501037
+    ],
+    "lambda_selected": 1.0,
+    "validation_dates": [
+      [
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15"
+      ],
+      [
+        "2026-11-17",
+        "2026-11-18"
+      ],
+      [
+        "2026-11-19",
+        "2026-11-20"
+      ]
+    ]
+  },
+  "global_coefficients": [
+    -0.01485325839931122,
+    0.9942868159622228,
+    0.050296025893913264
+  ],
+  "regimes": [
+    {
+      "band": "[0.00,0.20)",
+      "n_train": 7695,
+      "n_games_train": 157,
+      "a": -0.015044498970333267,
+      "b": 0.9959092166169333,
+      "c": 0.05149316491082372,
+      "b_ci95": [
+        0.9873373618447717,
+        1.0044810713890948
+      ],
+      "c_ci95": [
+        0.041081800803335365,
+        0.06190452901831208
+      ]
+    },
+    {
+      "band": "[0.20,0.50)",
+      "n_train": 11999,
+      "n_games_train": 157,
+      "a": -0.012689794709233584,
+      "b": 0.9947142427509298,
+      "c": 0.051610491818019195,
+      "b_ci95": [
+        0.990299532045115,
+        0.9991289534567446
+      ],
+      "c_ci95": [
+        0.04257947019339632,
+        0.06064151344264207
+      ]
+    },
+    {
+      "band": "[0.50,0.80)",
+      "n_train": 11042,
+      "n_games_train": 157,
+      "a": -0.015526221069161919,
+      "b": 0.9949806892653074,
+      "c": 0.04959839351653677,
+      "b_ci95": [
+        0.9910593389410105,
+        0.9989020395896042
+      ],
+      "c_ci95": [
+        0.04046386899422453,
+        0.05873291803884901
+      ]
+    },
+    {
+      "band": "[0.80,1.00)",
+      "n_train": 5397,
+      "n_games_train": 157,
+      "a": -0.016006100998845987,
+      "b": 0.9906187198169859,
+      "c": 0.04791408486685003,
+      "b_ci95": [
+        0.980729499673346,
+        1.0005079399606258
+      ],
+      "c_ci95": [
+        0.037474273661317836,
+        0.05835389607238223
+      ]
+    }
+  ],
+  "beta_pool_parameters": {
+    "weight_model": 0.06443859177447153,
+    "alpha": 1.0795595604469646,
+    "beta": 1.068262815993246
+  },
+  "held_out": {
+    "n": 23597,
+    "n_games": 104,
+    "methods": {
+      "price": {
+        "log_loss": 0.5288161188979514,
+        "brier": 0.17662883793878328
+      },
+      "global_pool": {
+        "log_loss": 0.5280904207213144,
+        "brier": 0.17643768039226532
+      },
+      "regime_pool": {
+        "log_loss": 0.5280918195783737,
+        "brier": 0.1764397393926467
+      },
+      "beta_pool": {
+        "log_loss": 0.5280197085477625,
+        "brier": 0.17642139844997703
+      },
+      "model": {
+        "log_loss": 0.553084863906978,
+        "brier": 0.18431300651795388
+      }
+    },
+    "regime_minus_price": {
+      "point": -0.0007242993195776373,
+      "ci95": [
+        -0.001424911843775082,
+        -2.7289346596065815e-05
+      ]
+    },
+    "regime_minus_global_pool": {
+      "point": 1.3988570594496674e-06,
+      "ci95": [
+        -1.651365138699156e-05,
+        2.0092733555297753e-05
+      ]
+    },
+    "paper_roi": {
+      "selected_sides": 3,
+      "games": 1,
+      "stake_dollars": 3,
+      "pnl_dollars": 0.22654008714596913,
+      "roi": 0.0755133623819897,
+      "ci95": [
+        0.0755133623819897,
+        0.07551336238198972
+      ],
+      "zero_selection_bootstraps": 718,
+      "ci_interpretation": "UNINFORMATIVE: selected positions are concentrated in fewer than two games"
+    }
+  },
+  "barred_descriptive": {
+    "n": 7790,
+    "n_games": 34,
+    "methods": {
+      "price": {
+        "log_loss": 0.5112852276715172,
+        "brier": 0.1694456875576066
+      },
+      "global_pool": {
+        "log_loss": 0.5103917219017682,
+        "brier": 0.16928009866818228
+      },
+      "regime_pool": {
+        "log_loss": 0.5104076076690495,
+        "brier": 0.16928884077120535
+      },
+      "beta_pool": {
+        "log_loss": 0.5104885461267975,
+        "brier": 0.16930665809992573
+      },
+      "model": {
+        "log_loss": 0.5500988990283233,
+        "brier": 0.18178141161746467
+      }
+    },
+    "regime_minus_price": {
+      "point": -0.0008776200024677293,
+      "ci95": [
+        -0.0019362354931605607,
+        0.00031530908473337765
+      ]
+    },
+    "regime_minus_global_pool": {
+      "point": 1.588576728122151e-05,
+      "ci95": [
+        -1.3870738798900212e-05,
+        4.439957126404407e-05
+      ]
+    },
+    "paper_roi": {
+      "selected_sides": 0,
+      "games": 0,
+      "stake_dollars": 0,
+      "pnl_dollars": 0.0,
+      "roi": null,
+      "ci95": null,
+      "zero_selection_bootstraps": 2000,
+      "ci_interpretation": "UNINFORMATIVE: selected positions are concentrated in fewer than two games"
+    }
+  },
+  "kill_rule": {
+    "ci_clear_gain_over_global": false,
+    "c_ci_includes_zero_every_regime": false,
+    "outcome": "KILL_ON_PROXIES",
+    "actual_liquidity_hypothesis": "UNSCOREABLE: no verified activity tag at snapshot"
+  },
+  "limitations": [
+    "Price bands are not measures of liquidity or untraded status.",
+    "Conditional coefficient intervals ignore uncertainty of global center and CV selection and are not simultaneous.",
+    "Ask and model may be stale; execution, depth and independent decisions are not established.",
+    "Retrospective exposed/in-season analysis; no true 2021+ OOS."
+  ]
+}

@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test requires 150 eligible binary-settled observations per test; Dec 5 12:18 PM PT gate-only checks returned zero for all tests. Capture eligibility and settlement-cache coverage may be incomplete. No look registered or scored. NHL v2 remains sealed until Dec 6 noon PT.

@@ -1,0 +1,1 @@
+WAITING: R139 and R140 remain unscored and embargoed until at least Dec 11 noon PT and applicable later gates; the two-cohort limit and Dec 1 fast-exit rule prevent another prereg or capture, so no economic test or promotion was made.

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an eligible verified final and settlement from the Dec 2 college basketball freeze after the 8:00 AM PT first tip; rounds 1208–1211 already scored the requested cap and factor proxies on exposed data.

@@ -1,0 +1,147 @@
+{
+  "version": "AFL-9",
+  "cutoff_inclusive": "2026-12-26",
+  "sources": {
+    "NBA_history": {
+      "rows": 9943,
+      "min_date": "2026-10-20",
+      "max_date": "2026-12-23",
+      "season": "2026-27"
+    },
+    "NHL_history": {
+      "rows": 19620,
+      "min_date": "2026-09-29",
+      "max_date": "2026-12-15",
+      "season": "2026-27"
+    },
+    "NFL_history": {
+      "rows": 15916,
+      "min_date": "2026-09-09",
+      "max_date": "2026-12-26",
+      "season": "2026"
+    }
+  },
+  "dropped": {
+    "quote_stage": 0,
+    "research/agent37_fleet/jobs/afl4_priced_inputs/track_c/box_pg.parquet": 0,
+    "research/agent37_fleet/jobs/afl4_priced_inputs/track_c/fs_nhl_dataset.parquet": 0,
+    "research/agent37_fleet/jobs/afl4_priced_inputs/track_c/nhl_pid_names.parquet": 0,
+    "data/raw/nfl_games.csv": 42,
+    "data/raw/nfl_week_2026.csv": 0,
+    "data/raw/nfl_v2/snap_counts_2026.csv": 0,
+    "research/agent37_fleet/jobs/afl7_inputs/closing_games.parquet": 0,
+    "research/agent37_fleet/jobs/afl7_inputs/game_context.parquet": 0,
+    "research/agent37_fleet/jobs/afl4_priced_inputs/track_c/box_team.parquet": 0,
+    "research/agent37_fleet/jobs/afl8_inputs/rfq_fills.parquet": 0
+  },
+  "coverage": {
+    "NBA": {
+      "rows": 18590,
+      "games": 376,
+      "dates": 52,
+      "props": 9398,
+      "player_history": 9363,
+      "closing_spread": 18526,
+      "closing_total": 18526,
+      "injury_known": 9398,
+      "opposite_ask": 18472,
+      "line_z_score": 9372,
+      "kalshi_pregame_abs_spread": 9584
+    },
+    "NCAAB": {
+      "rows": 29137,
+      "games": 1907,
+      "dates": 47,
+      "props": 0,
+      "player_history": 0,
+      "closing_spread": 3240,
+      "closing_total": 3240,
+      "injury_known": 0,
+      "opposite_ask": 29137,
+      "line_z_score": 0,
+      "kalshi_pregame_abs_spread": 26072
+    },
+    "NCAAF": {
+      "rows": 17007,
+      "games": 1412,
+      "dates": 58,
+      "props": 0,
+      "player_history": 0,
+      "closing_spread": 0,
+      "closing_total": 0,
+      "injury_known": 0,
+      "opposite_ask": 17007,
+      "line_z_score": 0,
+      "kalshi_pregame_abs_spread": 16596
+    },
+    "NFL": {
+      "rows": 9596,
+      "games": 75,
+      "dates": 29,
+      "props": 9596,
+      "player_history": 8982,
+      "closing_spread": 9596,
+      "closing_total": 9596,
+      "injury_known": 9596,
+      "opposite_ask": 9596,
+      "line_z_score": 9018,
+      "kalshi_pregame_abs_spread": 0
+    },
+    "NHL": {
+      "rows": 3540,
+      "games": 349,
+      "dates": 49,
+      "props": 1433,
+      "player_history": 1431,
+      "closing_spread": 3517,
+      "closing_total": 3517,
+      "injury_known": 0,
+      "opposite_ask": 3537,
+      "line_z_score": 1431,
+      "kalshi_pregame_abs_spread": 2594
+    }
+  },
+  "verification": {
+    "fullboard_features.parquet": {
+      "rows": 77870,
+      "bytes": 2500140,
+      "dates": {
+        "game_date": {
+          "max": "2026-12-25",
+          "rows_ge_2026_12_27": 0
+        },
+        "history_date": {
+          "max": "2026-12-23",
+          "rows_ge_2026_12_27": 0
+        }
+      },
+      "sha256": "ea215924252ee3f50cb0e29e1c866f5079035dcc89428a806f4b12db13310fed"
+    },
+    "rfq_fills.parquet": {
+      "rows": 431,
+      "bytes": 33654,
+      "dates": {
+        "date": {
+          "max": "2026-12-26",
+          "rows_ge_2026_12_27": 0
+        },
+        "max_game_date": {
+          "max": "2026-12-26",
+          "rows_ge_2026_12_27": 0
+        }
+      },
+      "sha256": "241ad6c6ab153899242492e4427ab18582637c076e72d3bfd0895302fe9638a3"
+    }
+  },
+  "protected_databases_staged": 0,
+  "notes": [
+    "Only confirmed-pregame real Kalshi asks >=0.80 retained; unknown-timing fs_forward rows excluded.",
+    "Player histories restricted to current season and strictly earlier dates.",
+    "NBA box_pg records dnp=0 throughout; dnp_rate10 is inferred from missed prior team games.",
+    "NFL minutes use offensive snaps; NFL starter_rate10 uses prior offensive snap share >=50%.",
+    "NFL weekly injury reports have no publication timestamp; joined to the same scheduled week as pregame reports.",
+    "Closing lines are the last pregame lines and may postdate an earlier Kalshi quote.",
+    "NFL and college candles record yes bid and yes ask. Kalshi opposite ask is the exchange-equivalent complement of the observed bid, never 1 minus the favorite ask.",
+    "College closing-line export does not overlap NCAAF board dates; separate Kalshi pregame market context added."
+  ]
+}

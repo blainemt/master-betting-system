@@ -1,0 +1,3 @@
+# Candidate blind spots — round 133
+
+Unvalidated hypotheses for future testing, not established novel claims: (1) source correction latency vs quote depth withdrawal, (2) schedule revision vintage vs apparent lead, (3) same-name collision after a midseason roster change, (4) lineup restriction language changing between original and syndicated repost, (5) clock uncertainty interacting with short 5-minute decision windows, (6) snapshot persistence vs exchange pause, (7) assertion subject scope across multi-game podcasts. Each can move a forecast or apparent edge either way; require actual independently timestamped data to test.

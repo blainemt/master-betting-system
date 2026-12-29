@@ -1,0 +1,29 @@
+# Head coach: R1021 protected the seal, but the team still has not scored an edge
+
+R1021 found unresolved custody and possible overlap, then stopped without a price-and-settlement test. That was defensible, but the repeated WAITING rounds have not improved a model, produced a verified payout, or reconciled the entire paper ledger. The drill now is to stop unsafe overlap from contaminating a prospectively frozen test, then score complete, seal-disjoint native-price cohorts with independently frozen forecasts. One day of data cannot prove a system.
+
+## Outcome-blind college collision: 21 shared games
+
+The [assessment preregistration](PREREG.md) was committed as `8e9ed185a` before this check. It sets out seven hypotheses, selects the existing college shadow-model versus native-ask study, and opens **zero economic cohorts**. We compared only pregame identifiers and scheduled times from the Dec 1 shadow-model freeze and R223's Dec 1 pregame selection, with no outcomes, result-bearing API, mixed cache, or scored-row membership access.
+
+- The freeze has **62 included CBB games**; the R223 capture has **21 selected games**; **21 game IDs match**. All 21 matching scheduled starts agree. All 62 frozen starts have December 1 Eastern dates. [Aggregate evidence](overlap.json); [reproducible check](overlap.py). An independent set calculation reproduced 62/21/21 and the compressed receipt hash.
+- The freeze CSV and its manifest match their locally committed SHA seal; R223's captured cohort names the retained compressed receipt's actual SHA-256. The R223 cohort and receipt are not currently tracked in Git, and that hash relationship does not independently authenticate capture chronology, game identity, or venue execution. We did not decompress the receipt.
+- The overlap is at **physical-game ID** level, not a comparison of selected sides or a finding that a particular shared game's result was disclosed. Model Continuous has already published aggregate scores for some frozen games. We did **not** inspect which games were graded or query their results; we therefore cannot determine whether any R223-selected outcome was exposed, or infer its value. Further broad grading of the freeze may reveal a sealed game's full-game result.
+
+**R223 remains WAITING** until December 11 noon PT, its full collection window, terminality and original rules gates. The shadow study is **not cleared for broad outcome grading** while it can disclose R223 outcomes; any narrower work needs its own independently demonstrated outcome-free disjointness and all original gates. R790 remains **WAITING** at least until December 3 noon PT, original whole-cohort finality and rule gates, and resolution of its separate potential R223 overlap. No protected H_SPREAD, R18F, R191/R202/R209/R213/R217, R101/R119 or R223 outcome was read; no R119 schedule audit was invented. This is a bounded identity check, not a claim that every other cohort is blocked.
+
+## Honest score and next rep
+
+**Zero new economic cohorts, newly scored legs, fresh independent OOS calibration, model promotions, or authenticated maker payouts.** This safety check is not the requested economic test. The most important next rep is to locate and score a complete, independently custody-verified, seal-disjoint frozen real-price cohort; college remains the priority when its original gates permit. The comprehensive settled real/paper-leg regrade, daily-grader repair, full maturity census, and authenticated positive-EV 750x+ system remain unfinished. Do not use previously published CBB results from this overlapping universe to decide R223's direction or tune its models.
+
+[Scoreboard details](SCOREBOARD_ENTRY.md) carry the earlier **selected, exposed and incomplete** 476-side reference, not fresh independent OOS evidence or verified execution: model/ask log loss **0.39956 / 0.37802**, hit/model/ask **85.92% / 84.59% / 85.80%**, hypothetical ask-plus-unrounded-fee-proxy ROI **−0.80%**. **Live-tier only, understates historical loss (−$2.8k lifetime).**
+
+Round-built ≥750x paper constructions / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, calibrated joint, payout-implied chance and actual haircut remain unknown. Gross pre-cost breakeven joint probability is **0.133333% at 750x** and **0.100000% at 1000x**. No executable 99%-versus-50% gap is established.
+
+## Film and disk
+
+An earlier byte-stream pass read **921** accessible direct numbered prior reports, SHA-256 `865baf0302d59ab746701a4d7d84c6801ee56536d7fa8af17eeaa394493ba533` (numeric path/NUL/content/NUL); this is an inventory read, not a substantive individual critique or replication of each report. The inherited [R1002 film index](../round_1002/PRIOR_ROUND_REVIEW.md), if available, is mechanical triage, not a substitute for the requested independent critique. A later check found only **52** numbered prior reports accessible, while other workspace activity was in progress; this round did not remove or move any files. The requested substantive individual critique remains incomplete, and some earlier links may no longer resolve locally.
+
+Initial free space was approximately **16 GiB**, below the 25 GB trigger; a later check showed approximately **34 GiB**, with shared activity changing disk use. This round created no completed bulky derived files to compress. The active log, raw data and other workers' files were left alone. No bets, orders, RFQs, venue tickets, account calls, pushes, deletions, frozen-data changes or protected-service edits were made.
+
+VERDICT_SUMMARY: 21/21 R223 Dec 1 selected game IDs overlap the 62-game shadow freeze; no outcome disclosure established; R223 and R790 WAITING; 0 new economic cohorts, settled scores, promotions or authenticated 750x payouts; confidence high in the scoped ID arithmetic, unknown in outcome exposure and economic edge.

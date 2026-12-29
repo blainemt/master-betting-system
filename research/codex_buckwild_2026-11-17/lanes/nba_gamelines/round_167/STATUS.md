@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final and settled eligible Dec 2 frozen CBB game; next recorded priced tip 3:00 PM PT. Prior priced finals were scored or excluded; NBA coefficient validation remains sealed.

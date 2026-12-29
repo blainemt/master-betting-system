@@ -1,0 +1,51 @@
+# FBQ-041: Model-family error decorrelation & stacked blend: do ZINB, offset-GBDT, monotone LGB and calibrated priors make different mistakes than the market?
+
+Pillar: models_features | Parent studies: FBQ-025, FBQ-023, FBQ-002, FBQ-029 | Runtime budget: 45 min wall clock
+
+## Hypothesis
+Individual families lose narrowly to the market OOS (FBQ-001 offset GBDT, FBQ-004 residual ensemble Brier +0.00087 vs ask, FBQ-025 linear fallback) or win only on proxy prices (FBQ-023 ZINB BSS +1.48% REB; FBQ-002 mono-LGB kept-10% +0.28% post-fee at proxy). Hypothesis: if their errors relative to the market are weakly correlated with each other, a walk-forward stacked blend (constrained logistic stacking on logit(p_market) + family residuals) beats every single family and the market on the overlapping legs.
+
+## Mechanism from parents
+Different inductive biases (count distribution vs tree residual vs isotonic calibration) capture different signals; decorrelated residuals average out noise. If residual correlations are > 0.8, stacking cannot help — this study quantifies that first.
+
+## Data (verified paths/columns; use saved OOS predictions only — no refits needed for step 1)
+- `fbq023_nba_2025_26_tail_predictions.parquet` (gid, pid, date, season, stat, side, alt_k, strike, hit, p_market, p_quantile, p_zinb, p_hurdle, p_binary).
+- `fbq002_oos_NBA_YES.parquet`, `fbq002_oos_NBA_NO.parquet`, `fbq002_oos_NBA_3PT_*.parquet` (sport, side, season, date, gid, market, line, hit, p_market, p_raw, pred_mono_lgb, pred_mono_xgb, pred_unconstrained_lgb, pred_logistic, kept_mono_lgb_*).
+- `fbq029_oos_predictions.parquet` (sport, season, date, gid, market, side, hit, p_raw, market_fair, ask, fold, platt, temperature, beta, isotonic, isotonic_laplace, venn_p0, venn_p1).
+- Join keys: gid + player/market/side/line must be verified; report match rates and drop ambiguous joins.
+
+## Method
+1. On the intersection panel, compute residual correlations (logit(p_family) - logit(p_market)) and error correlations (p - hit).
+2. Walk-forward stacking: fit stack weights on earlier dates/seasons only (expanding window by date within 2025-26 for families that only have 2025-26 OOS, and season-level where available); constraint weights >= 0 with market weight free.
+3. Compare stack vs best single family vs market: Brier/log-loss deltas, tail (p >= 0.80) calibration, fee ROI at proxy and (where joinable) Dec real asks.
+
+## Success metric
+Stack improves log loss vs market and vs best family with clustered CI excluding 0 in held-out dates; DEPLOYABLE FIX if calibration improves without ROI edge.
+
+## Risks
+Panels overlap only partially; within-season expanding stacking is secondary to full-season folds — state clearly which windows are full-season.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq041_family_stack.md` (sections: hypothesis, data, folds, results table per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/fbq041_family_stack.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/fbq041_family_stack.py`; predictions CSV `research/freebuff_runs/fbq041_family_stack_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available), zero `gid` overlap between train and test, no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (and report it separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id FBQ-041 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE (post-fee ROI > 0 with game- and date-clustered CI lower bound > 0 on executable prices, n >= 50, BH q <= 0.05, blind_recompute PROMOTE_OK) / DEPLOYABLE FIX (supported calibration/pricing/execution/risk change, no standalone edge) / NO EDGE. Never invent numbers; every number in the report must come from your own run output.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Strict chronological season-by-season walk-forward OOS validation only; no fitting on Nov 28-29 2026 rows; no peeking at test seasons.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

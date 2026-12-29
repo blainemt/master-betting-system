@@ -1,0 +1,38 @@
+--- a/research/live_snipe/dec10_hp/pp3.py
++++ b/research/live_snipe/dec10_hp/pp3.py
+@@ -6,7 +6,7 @@
+ from zoneinfo import ZoneInfo
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+-from leg_log_fields import leg_fields,script_name,ticket_model_floor  # logging only
++from leg_log_fields import leg_fields,script_name,ticket_model_floor,finalize_ticket_floor  # logging only
+ from slate_of import receipt_slate  # Bugs BUG-012: receipt slate_date from placed leg tickers
+ import guards  # correlation firm-avoid (Correlation Analyst v2)
+ from slate_of import slate_date, kalshi_token, espn_dates  # Dec 9 2026: slate date from --date / SLATE_DATE / today PT
+@@ -257,6 +257,7 @@
+     if XL:
+         for _k,_v in XL.ticket_fields(kq,P,chosen,SEEN,oid,F,o,posted,rec.get('legs'),sel,POOLFILE_USED).items(): rec.setdefault(_k,_v)
+ except Exception as _e: print('exec-log fields error (ignored)',type(_e).__name__,flush=True)
++finalize_ticket_floor(rec)  # LOG-ONLY (Bugs BUG-034): model_floor = min(model_p), source 'realized_min', when MODEL_FLOOR is unset
+ json.dump(rec,open(f'placed_{TAG}.json','w'),indent=1,default=str); logq(True,'accepted')
+ print('FILLED',{k:rec[k] for k in('order_id','contracts','stake_allin','filled_allin_mult','order_status','cash_after')},flush=True)
+ open('/workspace/master-betting/data/real_kalshi_combos.jsonl','a').write(json.dumps(dict(rec,ticket_id=TAG,placer=script_name(__file__)),default=str)+'\n')
+--- a/research/live_snipe/dec10_hp/pp4.py
++++ b/research/live_snipe/dec10_hp/pp4.py
+@@ -6,7 +6,7 @@
+ from zoneinfo import ZoneInfo
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+-from leg_log_fields import leg_fields,script_name,ticket_model_floor  # logging only
++from leg_log_fields import leg_fields,script_name,ticket_model_floor,finalize_ticket_floor  # logging only
+ from slate_of import receipt_slate  # Bugs BUG-012: receipt slate_date from placed leg tickers
+ import guards  # correlation firm-avoid (Correlation Analyst v2)
+ from slate_of import slate_date, kalshi_token, espn_dates  # Dec 9 2026: slate date from --date / SLATE_DATE / today PT
+@@ -271,6 +271,7 @@
+     if XL:
+         for _k,_v in XL.ticket_fields(kq,P,chosen,SEEN,oid,F,o,posted,rec.get('legs'),sel,POOLFILE_USED).items(): rec.setdefault(_k,_v)
+ except Exception as _e: print('exec-log fields error (ignored)',type(_e).__name__,flush=True)
++finalize_ticket_floor(rec)  # LOG-ONLY (Bugs BUG-034): model_floor = min(model_p), source 'realized_min', when MODEL_FLOOR is unset
+ json.dump(rec,open(f'placed_{TAG}.json','w'),indent=1,default=str); logq(True,'accepted')
+ print('FILLED',{k:rec[k] for k in('order_id','contracts','stake_allin','filled_allin_mult','order_status','cash_after')},flush=True)
+ open('/workspace/master-betting/data/real_kalshi_combos.jsonl','a').write(json.dumps(dict(rec,ticket_id=TAG,placer=script_name(__file__)),default=str)+'\n')

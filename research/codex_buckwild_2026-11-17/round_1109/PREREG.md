@@ -1,0 +1,18 @@
+# Round 1109 protocol — existing CBB freeze, loss and tail risk
+
+## Head coach
+R1108 has no main report; R1106 improved an audit but scored no economic edge. Opening more forward studies while old ones are waiting cannot prove profit. Drill a fixed real-price cohort and state what its cost and uncertainty permit. Missing reports cannot be assessed.
+
+## Candidate board (two-sided, unproven)
+1. **Selected: frozen CBB home-winner model versus actual indicative Kalshi ask.** Model skill and fee-adjusted return may be positive or negative. Existing Dec 1 freeze is the highest-priority accessible college-price cohort; its results have been published and are therefore exposed to this round. No new forward economic cohort is opened.
+2. End-game intentional-foul intensity might thicken or thin college alternate-total tails; requires fixed eligible real-price forward cohort and coaching data.
+3. Bench substitution speed after a favorite's large lead might make the favorite's alternate spread fatter or thinner than market quotes imply.
+4. Late scratches might propagate faster or slower into college winner prices than alternate spreads, conditional on synchronized depth and independent news timestamps.
+5. Asymmetric travel and early starts might alter first-half versus full-game winner pricing in either direction.
+6. Correlated late-game foul and margin states might increase or decrease maker-price parlay EV; native terms, synchronized single quotes and an authenticated combo fill are prerequisites.
+7. A named college game and team total may imply settlement-bounded inconsistencies or may differ because of overtime, cancellations or stale books; authenticate both contracts and depth.
+
+## Fixed drill before analysis
+Formally report the already-open December 1 CBB home-winner freeze and R803 under their existing rules. No new economic cohort, target set or modified selection; the CBB owner's published cumulative score can be read without polling or changing its files. Independently use frozen rows and published result file from R1105's audit, execute the existing audit and preserve its timestamp/hash. Estimate two-sided paired model-minus-ask log-loss uncertainty with the owner's original 2,000 whole-game bootstrap samples and seed 20261201; calculate a separate 10,000 game-bootstrap percentile interval for hypothetical ask plus unrounded fee-proxy ROI with seed 1109. One physical game is one row. Both intervals are descriptive for this exposed, partial single date; none captures day-to-day variation, research selection, execution or true fee uncertainty. ROI is sum(y - q - .07q(1-q)) / sum(q + .07q(1-q)). Report both point estimates and CI, the original frozen probability buckets, sample size and provenance; invalid inputs mean report failure. Do not fit, optimize, modify, or promote anything. The CBB freeze remains OPEN until its own original 400-priced-game target; never score protected/embargoed cohorts early. R803 remains sealed until its original December 18 noon PT and all finality/rules/overlap gates. This drill is a reanalysis of published prospective forecasts, not a newly blind OOS test or a qualified edge.
+
+Paper only; no orders, tickets, RFQs, account calls, pushes, protected service edits, data edits or deletions. Report 750x and 1000x gross break-even and distinguish this round's count from unknown daily totals. Carry the last available sport/market scoreboard as selected, exposed and incomplete; preserve unrelated pre-existing shared-scoreboard edits. Read prior available reports, and distinguish a mechanical inventory from individual substantive review.

@@ -1,0 +1,675 @@
+# Prior research film index
+
+Read and fingerprinted 671 root-round reports; headings and selected verdict lines are navigational, not a replacement for their contents.
+
+- round_3 `f2e84ce075f0`: # Head-coach review: finish the rep, stop multiplying unfinished attempts | model comparison. Neither earns a pass or a numerical NOT_GO by inference.
+- round_4 `b6c3fef214b1`: # Head-coach review: a finished measurement beats another unfinished attempt | ## Decision: NOT_GO; no change promoted
+- round_5 `a108e370eb54`: # Head-coach review: stop asking marginal signals to solve a joint-pricing problem
+- round_6 `1741fc8ffab5`: # Head-coach review: finish the scoreboard, then test a real scoring pathway
+- round_7 `4f33eb1f4019`: # Head-coach review: stop leaving reps unfinished, and fix the joint calibration | ## Result: research signal, NOT_GO for strategy or production
+- round_8 `a0ea42693981`: # Head coach: the joint model looked sharp on its practice film; it did not win the next drill | ## Result: NOT_GO, no change promoted
+- round_9 `79b600e626c0`: # Head coach: the last rep did not prove the play works | ## Result: structural research gate passes; no promotion
+- round_11 `0c4a326482a3`: # Head-coach review: the scoreboard is not a maker quote | ## Result: structural research gates pass; NOT_GO for promotion
+- round_14 `1e0d792be31b`: # Head-coach review: stop counting unfinished reps and unpriced math | ## Decision: NOT_GO, no change promoted
+- round_17 `1f7288f13d30`: # Head coach: stop calling an order ID a fill | ## Decision: NOT_GO for a fill model or strategy
+- round_18 `96365dcffc1c`: # Head coach: find the actual price chain, not another impressive multiple | ## Decision: NOT_GO for a haircut estimator or strategy
+- round_19 `91a83c3a2c4c`: # Head coach: stop choosing a drill shorter than the capture cadence | ## Result: uninformative coverage failure; no promotion
+- round_22 `4f1c5ec091e0`: # Head coach: stop running drills without coverage or a final score | ## Result: no fee-positive indication in this limited prospective screen
+- round_23 `c66504719d71`: # Head coach: we have been practicing without closing the scorecard | ## Decision: no promotion; latest paper candidates still trail the ask
+- round_24 `73652c3357fc`: # Head coach: the ledger still isn't the whole game | ## Decision: no promotion; market still leads the scoped grades
+- round_25 `6a4df491f1db`: # Head-coach review: skipped: duplicate
+- round_26 `d81572434038`: # Head coach: a requested hour is not an hour of market coverage | ## Result: coverage failure; no promotion
+- round_27 `297f7d53359d`: # Head-coach review: a planned hour is not a completed rep | ## Round status: forward collection pending; no promotion
+- round_28 `461bc7a785c7`: # Head coach: the scoreboard is still incomplete | ## Decision: no promotion; consolidation remains incomplete
+- round_29 `99578512d7c9`: # Head coach: stop polishing a scorecard that cannot price the ticket | ## Result: coverage failure; no haircut or promotion
+- round_30 `69836d111448`: # Round 30 — skipped: duplicate
+- round_32 `6e3ca9e5cb79`: # Head coach: a repeated scoreboard is not a complete ledger | ## Result: no stale-grade disagreement found in the fixed scope; no promotion
+- round_33 `96a23aab830f`: # Head coach: stop rechecking the same box scores and start timing a real signal | ## Result: prospective watch launched; observation pending
+- round_34 `208493b37377`: # Head coach: a running collector is not a working collector | ## Result: coverage failure, no latency estimate
+- round_35 `d003c38b3bdb`: # Head coach: the watch missed almost everything, and we still cannot call a quote executable | ## Decision: future identity test undercovered; no promotion
+- round_37 `c183f7a7c2fc`: # Head coach: round 36 left the report on the field; fix the feed and finish the rep | ## Decision: forward coverage pending; no promotion
+- round_38 `7c76e7bcc92a`: # Head coach: the feed has to show up before the model gets to claim a win | ## Forward coverage: pending, no promotion
+- round_40 `87eb82f72650`: # Head coach: the clock is running; a pending watch is not evidence | ## Result: NBA snapshot identity matched; two-sport readiness failed
+- round_41 `78e47d4b093c`: # Head coach: one clean snapshot is not a working game plan | ## Result: ask-depth feasibility passes on 11 NBA markets; no model promotion
+- round_42 `3267fcff9333`: # Head-coach review: skipped: duplicate
+- round_43 `e31766bbe015`: # Head coach: round 42 delivered a duplicate marker, not a rep | ## Result: source feasibility fails; no edge established
+- round_46 `04c180df8972`: # Head coach: a scheduled watch is not a working watch | ## Official NBA source: useful snapshots, no observed change
+- round_47 `24b0497b37d9`: # Head-coach review: skipped: duplicate
+- round_48 `d9cdf9377a06`: # Head-coach review: stop treating a scheduled drill as a win | ## Decision: forward source-feasibility test pending
+- round_49 `a61b39b4ae0b`: # Head-coach review: skipped: duplicate
+- round_50 `61aea689e407`: # Head coach: stop running away from the work and finish the rep | ## Decision: identity snapshot passes; strategy remains unproven
+- round_51 `f325704918ca`: # Head coach: identity is not a price edge; finish the next rep | ## Result: offline tooling gate passes; prospective result pending
+- round_52 `2bee916ca2d8`: # Head coach: round 51 built the stopwatch; it has not timed a play | ## Result: market leads on a later scoped slate; no promotion
+- round_53 `61da84749b33`: # Head coach: round 52 scored a slate, not a winning ticket | ## Decision: forward test pending; no promotion
+- round_54 `99c74564d79e`: # Head-coach review: skipped: duplicate
+- round_55 `582a033b0808`: # Head coach: another placeholder is not a rep | ## Result: no five-cent indication in one pregame snapshot
+- round_57 `f7ebe330979f`: # Head coach: round 56 registered a drill and walked off before the whistle | ## Completed test: both paper illustrations failed the native-book check
+- round_58 `7ba21ce4e0ae`: # Head coach: round 57 found the price problem; now prove exactly where it is | ## The source-to-book test failed both candidates
+- round_60 `08c3eb8bc2ee`: # Round 60 — duplicate worker
+- round_61 `cc0752b86437`: # Head coach: stop letting placeholders and mismatched prices pass as progress | ## Result: one paper illustration passed a sequential price check, the other did not
+- round_63 `350194c257d6`: # Head coach: stop calling an available price an edge | ## Result — NO quote feasibility passes; profitability unproved
+- round_65 `8f2fc316f7b5`: # Head coach: close the drill before calling a result | ## Result: diagnostic only; forward watch pending
+- round_66 `e9046c2aaa2c`: # Head-coach review: skipped: duplicate
+- round_68 `fddafbd9c55f`: # Head coach: stop declaring the drill won before the ball lands | ## Prospective test: pending, not a win
+- round_70 `e982d56fe7fa`: # Head coach: make the next test earn its keep | ## Cross-stat implication drill: no positive indication
+- round_71 `01516d728575`: # Head coach: close the price gap before calling a play | ## Result: no indication, no promotion
+- round_72 `0e34e85baecd`: # Head coach: another clean snapshot is not a winning ticket | ## Consolidation: no new binary settlements, no promotion
+- round_74 `f06aa600a1a0`: # Head coach: a watch without coverage and a report is a missed rep | ## Preregistered screen: no qualifying indication
+- round_76 `1291c5431674`: # Head coach: unfinished rounds do not win games | ## Selected real-leg reconciliation: discovery, not a new edge
+- round_77 `612cfc6b4811`: # Head coach: close the rep, then demand coverage | ## The completed injury-hour watch failed its coverage gate
+- round_79 `f69196b99183`: # Head coach: finish the rep and measure the actual play | ## Registered live milestone screen: coverage failure
+- round_80 `fc4ba1f5b4a1`: # Head coach: incomplete execution is not an edge | ## Consolidation: 96 distinct real legs settled, market ahead
+- round_83 `1362eab75724`: # Head coach: finish the play, then prove the price | ## Registered Sunday ladder test: no indication in this snapshot
+- round_84 `2b1220827698`: # Head coach: a clean count is not a winning ticket | ## Drill: NHL under misses cluster, but that is not a ticket strategy
+- round_85 `11ba5e6b955e`: # Head coach: a cluster count does not buy an edge | ## Forward live NHL milestone drill: registered and pending
+- round_86 `181c29b030e6`: # Head coach: a launched watch is not a model improvement | ## Forward NHL shrink: registered, not yet scored
+- round_87 `d73ef8c43995`: # Head coach: a scheduled comparison cannot fix missing inputs | ## NFL live milestone watch: registered and pending
+- round_88 `2dbad71d1772`: # Head coach: duplicate round
+- round_89 `ae3cbb124760`: # Head coach: a duplicate rep does not move the score | ## Settled real receipts: market ahead, no promotion
+- round_90 `1ce541a80e1d`: # Head coach: a settled count is not a working forward test | ## The NHL test has a real input and identity problem
+- round_91 `9fd1bb7289f6`: # Head coach: round 90 diagnosed the hole, but did not fill it | ## Result: forecast coverage failed; no model result
+- round_92 `aaca2ac40795`: # Head coach: round 91 stopped safely, but still delivered no forecast | ## Consolidation: the market still leads on the scoped paper records
+- round_93 `e2c65755adff`: # Round 93 duplicate
+- round_94 `b4bcff474859`: # Head coach: we got the forecast out, but we still have no edge | ## NHL forecast coverage result
+- round_95 `b6b2136ef3b0`: # Head coach: a forecast without a verifiable history is not a model win | ## Registered provenance gate: failed, not proven contaminated
+- round_96 `64f982591fc5`: # Head coach: do not run two agents on one round
+- round_97 `3a7674c34187`: # Head coach: a duplicate report and an unpriced forecast do not score | ## Original screen failed coverage; separately registered follow-up found no indication
+- round_98 `29a72a9c2945`: # Head coach: another clean snapshot is not a winning play | ## Agenda (a), R98-P3 and R98-P3B — pending, no edge or promotion
+- round_99 `cf063dbaf91d`: # Head coach: round 98 bought time, not an edge | ## R99-B1: team pass-rush adjustment — NOT_GO
+- round_100 `56c02a936bd6`: # Head coach: round 99 lost to its own baseline | ## R100-MILESTONE — coverage failure, no edge claim
+- round_101 `73102d8d3d52`: # Head coach: stop calling unfinished coverage an edge | ## R101-P4 — registered forward NFL NO study: PENDING / no promotion
+- round_102 `0225564bba44`: # Head coach: a registered drill is not a winning play | ## R102-NFL-LINES — NOT_GO; no promotion
+- round_103 `f93bdaafc532`: # Head coach: a broken game-line screen does not earn a starting spot | ## R103-SNAPS — predictive discovery LEAD; NOT_GO for promotion
+- round_104 `2f97a898f5a9`: # Head coach: a better practice score still has to beat the price | ## R104-CONSOL — selected receipt consolidation, NOT_GO
+- round_105 `85101f2fe689`: # Head coach: a better score on the practice squad still has to survive selection | ## R105-SNAP-UNIVERSE: NOT_GO
+- round_106 `253ff6380a54`: # Head coach: a historical gain that misses its gate cannot earn the starting job | ## R106-P4-COVERAGE — schedule diagnostic; edge verdict PENDING
+- round_108 `88b6e06e88fa`: # Head coach: a one-slate hot streak is not an edge | ## R108-CONSOL — scoped NFL calibration; NOT_GO for promotion
+- round_109 `a0c3da10ff67`: # Head coach: finish the rep before counting the yards | ## R109-P4-CHRONO — top-priority P4 integrity drill; PENDING, no promotion
+- round_110 `facd9a738899`: # Head coach: a stopwatch that has not timed a game does not win one | ## R110-SCRIPT-NO — coverage failure; NOT_GO
+- round_111 `68fd80ff50c2`: # Head coach: round 110 had no priced NO legs, so it proved no game-script edge | ## R111-BYE-TOTAL — UNDERPOWERED; no promotion
+- round_112 `7e4293be8443`: # Head coach: one bye game is not an edge | ## R112-CONSOL — NBA points paper-leg accounting; UNDERPOWERED, no promotion
+- round_113 `c0987fd842eb`: # Head coach: seven legs and an unpriced paper combo are not progress toward a winning system | ## R113-NFL-TOTAL-ECDF: UNDERPOWERED, no promotion
+- round_114 `e69d9f83d4d0`: # Head coach: round 113's cleaner curve still found no winning play | ## R114-NFL-TOTAL-SLOPE: UNDERPOWERED, no promotion
+- round_115 `d96997ab52ed`: # Head coach: the total-line tweak lost the drill and selected nothing | ## R115-NFL-MARGIN-ECDF — UNDERPOWERED; no promotion
+- round_117 `1ed9f2712874`: # Head coach: an absent report is a missed rep; a recycled sample is not a win | ## R117-NFL-ATOM-TILT — UNDERPOWERED; no promotion
+- round_118 `5da9d388d262`: # Head coach: round 117's new curve still lost to the market | ## R118-NHL-PAIR — descriptive, NOT_GO for promotion
+- round_119 `883afacbec8b`: # Head coach: round 118 measured a warning, not a winning combo | ## R119-LIT-NO — forward NFL over-premium and NO price bands: PENDING
+- round_120 `9c3f4bee916e`: # Head coach: round 119 set up a drill; it has not scored | ## R120-CONSOL — early NFL yardage receipt consolidation: NOT_GO
+- round_121 `3b1136a07860`: # Head coach: stop replaying the same seven games | ## R121-LIT-DEVIG — NFL book probability extraction: NOT_GO
+- round_122 `661318c5944b`: # Head coach: the last drill did not reach the tail | ## R122-LIT-PAIR — forward NFL NO pair calibration: PENDING
+- round_123 `5ef5cdb232ee`: # Head coach: a scheduled drill has not won a game | ## R123-LIT-17 — sportsbook de-vig sensitivity: COVERAGE FAILURE
+- round_124 `eae0bc781636`: # Head coach: round 123 found no data, not a winning method | ## R124-CONSOL — paper NBA points accounting: UNDERPOWERED
+- round_125 `81a9c5ed6c39`: # Head coach: three binary legs did not move the scoreboard | ## R125-WIND-TOTAL — coverage failure; UNDERPOWERED
+- round_126 `db087609a039`: # Head coach: the wind drill never reached the field | ## R126-NFL-SHORTREST-TOTAL — UNDERPOWERED, no promotion
+- round_127 `aff9e5d0b39f`: # Head coach: round 126 had one game, not a winning model | ## R127-P5 — NFL NO 15–60c prospective pooled test: PENDING
+- round_128 `38801ea6cee6`: # Head coach: a scheduled test is not a win | ## R128-CONSOL — fixed settled Dabble ledger: COVERAGE FAILURE for calibration
+- round_129 `e82dfc236f54`: # Head coach: fourteen checked boxes did not fix the model | ## R129-NFL-WIND-MAIN — NOT_GO
+- round_130 `f39c732f0353`: # Head coach: another weather drill must earn its place | ## R130-NFL-TEMP-MAIN — NOT_GO
+- round_131 `e0a1c18fe539`: # Head coach: weather practice did not beat the market | ## R131-SACK-HISTORY — conditional historical lead; NOT_GO for promotion
+- round_132 `c7391c5a8bf1`: # Head coach: the last win rested on an answer we supplied ourselves | ## R132-SACK-ZERO — source consistency, INCONCLUSIVE for complete validation; NOT_GO for promotion
+- round_133 `c5d18f1f8807`: # Head coach: checking the label is not beating the market | ## R133-SACK-SHARE — historical screen NOT_GO
+- round_134 `d95895c3af2f`: # Head coach: round 133 did not earn the starting job | ## R134-REC-NO — prospective trial running, results PENDING
+- round_135 `9722b9bf3b1e`: # Head coach: round 134 registered a drill; it did not win one | ## R135-DIV-TOTAL — division familiarity worsened prediction; NOT_GO
+- round_136 `b72028cf79b9`: # Head coach: round 135 lost the drill; stop promoting practice reps | ## R136-CONSOL — selected NBA double-double paper grades: 12/12 match, no demonstrated edge
+- round_138 `1f115346ecb3`: # Head coach: round 137 left the field without a report | ## R138-R98-MATURE — one-game forward diagnostic; UNDERPOWERED, NOT_GO
+- round_140 `a5eabfc1fb72`: # Head coach: round 139 never came back from practice | ## R140-CONSOL-3PT — underpowered historical accounting, NOT_GO
+- round_142 `c980ead7a29c`: # Head coach: finish the drill, then prove it against a real price | ## R142-NFL-REST-SPREAD — NOT_GO
+- round_143 `8d96cdba5a26`: # Head coach: a tiny rest improvement is not a win | ## R143-CBB-COMPLEMENT — no fee-positive indication, NOT_GO
+- round_145 `ffe06066d791`: # Head coach: an empty report doesn't win, and a snapshot isn't an edge | ## R145-CBB-MIDDLE-FLOOR — NOT_GO for this snapshot
+- round_146 `2ff8be91c46f`: # Head coach: the market is still ahead | ## R146-NFL-REST-SCRIPT — NOT_GO
+- round_147 `5763526cbe94`: # Head coach: a tiny practice gain does not beat the book | ## R147-NFL-TOTAL-SCALE — NOT_GO
+- round_148 `43111585c06c`: # Head coach: round 147 still lost to the book | ## R148-CONSOL-NBA — scoped reconciliation, NOT_GO for promotion
+- round_149 `d48b774f4fa8`: # Head coach: ledger accuracy is not an edge | ## R149-NFL-BOOK-REST — NOT_GO
+- round_150 `2863724caa6e`: # Head coach: stop losing to the book and calling practice progress | ## R150-CBB-WIN-MARGIN — NOT_GO for this snapshot
+- round_152 `9ad990a234cb`: # Head coach: a failed handoff and a tiny audit do not beat the market | ## R152-CONSOL-NBA22 — limited reconciliation, NOT_GO for promotion
+- round_153 `f30aee61f680`: # Head coach: four ledger rows do not beat the market | ## R153-NFL-DIV-SPREAD — NOT_GO
+- round_154 `5abd33c4e2ab`: # Head coach: stop rerunning the same tape and calling it a win | ## R154-NFL-TOTAL-SPREAD — NOT_GO
+- round_155 `3d4e26f461df`: # Head coach: stop replaying losses and call the price what it is | ## R155-NBA-PRA-THREE — NOT_GO for this snapshot
+- round_156 `16bf3e6f0819`: # Head coach: fixing one missed grade is not a winning model | ## R156-CONSOL-NBA-DD-TD — historical accounting; no promotion
+- round_157 `50af11047157`: # Head coach: fixing grades is practice, not a win | ## R157-NHL-GOAL-SOG — coverage failure, no promotion
+- round_160 `d8a4542aa481`: # Head coach: the last two rounds left the field without a score | ## R160-CONSOL-ITERATE — daily grading diagnosis
+- round_161 `8b80d7fd9ed2`: # Head coach: a lock diagnosis does not beat the book | ## R161-POWER-NFL-ML — NOT_GO
+- round_162 `e8365f448542`: # Head coach: a clean null and an unexplained timeout do not beat the book | ## R162-STAGE-REPLAY — synthetic operational PASS; no model promotion
+- round_163 `ae1a248e18e2`: # Head coach: instrumentation did not beat the market | ## R163-NBA-THREES-REB-PRA — NOT_GO for this snapshot
+- round_164 `7460beb5c1ea`: # Head coach: 754 unpriced triples still did not beat the book | ## R164-CONSOL-NBA19 — bounded historical accounting, NOT_GO for promotion
+- round_165 `286a04035777`: # Head coach: three old grades did not get us closer to beating the market | ## R165-NBA-INJURY-TAPE — coverage failure for news-lag measurement
+- round_166 `6710be0891cc`: # Head coach: the last watch counted a two-minute hole as coverage | ## R166-NBA-INJURY-SLOTS — COVERAGE_FAILURE
+- round_167 `f28289ed1fbe`: # Head coach: the stopwatch still failed before the market could be tested | ## R167-INJURY-DUAL-CLOCK — COVERAGE_FAILURE
+- round_168 `7dd755013ae7`: # Head coach: 167 rounds and we still cannot price a winning ticket | ## R168-CONSOL-NBA-HIST — historical grade reconciliation; no model promotion
+- round_169 `47cf1ba07a7d`: # Head coach: round 168 checked old boxes; it did not build a winner | ## R169-NFL-MAKER-TAPE — coverage failure, no edge test
+- round_172 `918a6e0139cb`: # Head coach: round 171 missed kickoff and left no report | ## R172-CONSOL-3PT-HIST — accounting only, NOT_GO for promotion
+- round_173 `6239f33c37d5`: # Head coach: old grades are not a winning model | ## R173-NBA-PAGED-TAPE — coverage only; NOT_GO for promotion
+- round_174 `86e2859d0fac`: # Head coach: tape coverage is not a winning system | ## R174-NFL-ROOF-SPREAD — NOT_GO
+- round_175 `f6417f973de2`: # Head coach: a weaker model and no price do not win | ## R175-SACKS-CAL — retrospective modeling lead, NOT promoted
+- round_176 `2be139039aeb`: # Head coach: promising practice is still not a priced win | ## R176-CONSOL-NHL-HIST — accounting only; no model promotion
+- round_180 `51c88297db1f`: # Head coach: three empty rounds and another narrow regrade are not the breakthrough | ## R180-CONSOL-NFL-HIST — bounded historical accounting; NOT_GO for promotion
+- round_183 `cff682a3de1c`: # Head coach: round 182 left the field without a score | ## Decision: NO_GO for promotion; one narrow forward market screen
+- round_186 `65b7768c4299`: # Head coach: four games and an unpriced scenario are not a winning ticket | ## R186-SAMEGAME-SENS — scenario captured; NOT_GO for promotion
+- round_187 `bb2b2e1d48f7`: # Head coach: scenario math is not a calibrated winner | ## R187-NHL-PAIR-SHRINK — prospective single-pair pilot; NOT_GO
+- round_189 `76682297a46b`: # Head coach: a corrected pair is still not a winning ticket | ## R189-NHL-MARGINAL-JOINT — NOT_GO
+- round_190 `f08668f23065`: # Head coach: a corrected pair is not a winning model | ## R190-NHL-MULTIGAME — pilot, NOT_GO for promotion
+- round_191 `aa813b9022b5`: # Head coach: repeating the same game is not forward progress
+- round_194 `fa53fd64dea4`: # Head coach: stop counting the same game as a breakthrough | ## R194-NATIVE-NEARTIP: paper watch running; no promotion
+- round_195 `88bc35b9a67f`: # Head coach: a timed watch is not a price or a proven edge | ## R195-CROSSSTAT: zero indications; NOT_GO for promotion
+- round_196 `081b656c73b1`: # Head coach: we repeated a drill and still cannot price the ticket | ## R196-CONSOL-SACKS — duplicate accounting, NOT_GO
+- round_197 `f26c02743f2b`: # Head coach: we still have no priced joint | ## R197-CROSSGAME-SENS — feasibility failure, no promotion
+- round_198 `2e045055afbc`: # Head coach: we chose a bigger slate without checking when inventory opens | ## R198-NEXTDAY-CROSSGAME: inventory failure; no promotion
+- round_200 `62f4ba5d9e36`: # Head coach: an illustration without a fill still cannot win the drill | ## R200: historical CFB paper-grade consolidation
+- round_201 `61a49df90268`: # Head coach: one reconciled leg does not price the ticket | ## R201: common forecast error and cross-game dependence
+- round_202 `0dcb5f3681f0`: # Head coach: scenario math is not a winning ticket | ## R202-NHL-PAIR-HETEROGENEITY: constant versus price-disparate pair dependence
+- round_203 `d0e43db3a2a9`: # Head coach: the last challenger lost, and this rep never got a book | ## R203-PRA-COMPONENT-COVER: incomplete capture, no promotion
+- round_204 `cbfa77e5715c`: # Head coach: a 400 and no error body are not a market test | ## R204-CONSOL-OCT-NBA: saved-grade reconciliation
+- round_205 `69edd5e802cc`: # Head coach: clean old grades do not price the ticket | ## Pairwise calibration cannot identify the tail
+- round_206 `afa1073187bd`: # Head coach: bounds are not a betting model | ## NBA component-cover test
+- round_207 `0dd7d946176e`: # Head coach: another snapshot is not a model that beats the market | ## R207-NBA-BOOK-MOVE: one selected game's pregame book change
+- round_208 `1b3ee53e2451`: # Head coach: a completed watch has no value if nobody scores it | ## Completed R194 near-tip watch: INSUFFICIENT COVERAGE
+- round_209 `316469cb42f7`: # Head coach: a scored watch that missed most of its cycles is not an edge | ## R209-NBA-PAIR — prospective, PENDING / NOT_GO
+- round_210 `b4b47ad01ba9`: # Head coach: a scheduled pair study still needs prices and results | ## R210-NBA-DEPTH — pregame displayed cost by size
+- round_211 `9c03ce70261a`: # Head coach: depth isn't an edge, and this forecast lost the drill | ## R211-NBA-MICROPRICE — NOT_GO, one-game forward quote pilot
+- round_213 `75890e41d4d2`: # Head coach: round 212 never finished, and another pilot is not a win | ## R213-NBA opposite-side points pairs — PENDING / NOT_GO for promotion
+- round_214 `9f9e6299254b`: # Head coach: one pair is not a joint model, and an unfinished round is not a score | ## R214 early-November NBA paper-grade reconciliation
+- round_216 `577d77df73c1`: # Head coach: unfinished work is not a win
+- round_217 `000872940dab`: # Head coach: unfinished accounting and pair forecasts do not price a parlay | ## R217-NBA-FOUR-GAME-JOINT — pilot only; NOT_GO
+- round_218 `22ad478be68d`: # Head coach: zero coverage is not a joint forecast | ## R218-NBA-LISTING — INSUFFICIENT / no promotion
+- round_219 `5b81042e7aaf`: # Head coach: an empty pilot and another price screen do not win the game | ## First-half NO-pair cover: NOT_GO for this snapshot
+- round_220 `253ecb053da7`: # Head coach: a negative screen and another unfinished scorecard do not win | ## Consolidation drill: R220-CONSOL-NBA-1106-1110
+- round_221 `7d07561de50a`: # Head coach: clean old grades still do not price a winning ticket | ## R221-CBB-HALF-FULL — NEEDS_FORWARD_DATA / INSUFFICIENT
+- round_222 `3eb67b2347a3`: # Head coach: six comeback pairs are a drill, not a calibrated joint | ## R222-CBB-COMEBACK — insufficient, no promotion
+- round_223 `1d5475fdcdeb`: # Head coach: six comeback pairs are not a calibrated joint | ## R223-CBB-HALF-FULL-MULTISLATE — NEEDS_FORWARD_DATA
+- round_224 `b7d262625f9b`: # Head coach: R223 froze a drill, not a winning joint | ## Consolidation: R224-CONSOL-NBA-1111-1115
+- round_225 `f06b03c4ce08`: # Head coach: another partial regrade will not get us a winning ticket | ## Fresh complete-set screen — no displayed positive margin
+- round_226 `fc9bacacfd37`: # Head coach: R225 screened quotes, but we still cannot price a winning ticket | ## Preregistered drill: R226 forward joint scorer
+- round_227 `64ad7282dc69`: # Head coach: the scorer is safer, but we still have no joint edge | ## R227-CBB-INVERT — invalid hypothesis; NOT_GO
+- round_228 `c9eb717fe8e5`: # Head coach: R227 got the payoff backwards; stop passing arithmetic as an edge | ## R228-CONSOL-NHL-SHOTS — protocol deviation; no valid formal regrades
+- round_229 `e5097436f7e9`: # Head coach: R228 caught a failure but did not identify the shot column | ## R229-CONSOL-NHL-SHOTS: schema gate failed
+- round_230 `8cdc561466bb`: # Head coach: stop scoring uncertain labels as progress | ## R230-NHL-LADDER: NOT_GO for promotion; descriptive quote pilot
+- round_231 `30ea97dca608`: # Head coach: the last round saw no edge; fix the scoreboard before claiming one | ## R231-SHOTS-SOURCE: 21 source comparisons; no economic test
+- round_232 `b375ea36e1c4`: # Head coach: R231 checked 21 shots, but we still cannot prove an edge | ## R232-CONSOL-NHL-POINTS: bounded reconciliation
+- round_233 `d3b762e28af3`: # Head coach: R232 cleaned the film, but clean film does not price a parlay | ## Verdict: NOT_GO for the fitted challenger; forward study not operational
+- round_235 `91e1fc858e00`: # Head coach review: duplicate round skipped
+- round_236 `a24d75dcac16`: # Head coach: another duplicate round and another missing joint are not progress | ## Consolidation — selected NHL accounting, not a forecast test
+- round_237 `25e9b6fa4ef6`: # Head coach: a narrow reconciliation is not a winning model | ## R237-GAME-TEAM: no positive displayed guaranteed-floor margin
+- round_238 `3cdb493987b1`: # Head coach: stop counting hypothetical floors as wins | ## R238-WIN-SPREAD: no positive displayed conditional-floor margin
+- round_239 `75954defac4c`: # Head coach: a payoff floor is not a winning joint | ## Result: the rare-tail precision guard works on synthetic paths, not yet on sports
+- round_240 `ab7b79895c10`: # Head coach: simulation precision is not a winning ticket | ## Selected accounting reconciliation — no model promotion
+- round_241 `8ef0a166cb63`: # Head coach: checking 48 boxes did not fix the scoreboard | ## Grading guard replay — operational pass, no betting edge
+- round_242 `2f3e60e0675e`: # Head coach: R241 checked the guards, but left the live scoreboard empty | ## NFL receptions: 20/23, one game; no promotion
+- round_243 `7fb2e6bf1a0c`: # Head coach: one settled game exposed a weakness, but still does not build a winner | ## R243 total + spread ⇒ team score: no positive displayed floor
+- round_244 `1acdc60e9b79`: # Head coach: round 243 counted prices, not wins | ## NBA saved-box reconciliation: 61 checked, 1 unresolved
+- round_245 `e0d4b47ee307`: # Head coach: R244 counted grades; it still did not price a winner | ## Recovered a game, found no positive displayed floor
+- round_246 `3902d28cd5d9`: # Head coach: R245 got its missing game back, but still did not score a winner | ## Economic drill: no promotion
+- round_247 `586425a0ac96`: # Head coach: R246 scored an exposed drill, not an edge | ## Two-sided economic test: no promotion
+- round_248 `86a09464ec5c`: # Head coach: R247 gave us another retrospective, not a priced winner | ## Exposed selections: grades reconcile, neither price bucket passes
+- round_249 `fa5882e36927`: # Head coach: R248 cleaned old film but still did not find a winner | ## Moneyline test: no demonstrated edge
+- round_250 `030eabf7bb1c`: # Head coach: R249 secured prices but not a model or an edge | ## The first test had an outcome-selection error
+- round_251 `f36539287423`: # Head coach: R250 still failed the fundamentals | ## Real economic screen: no positive joint return
+- round_252 `0d3bf27aa8f6`: # Head coach: R251 counted historical pairs but still did not price a winning ticket | ## NHL shrink: closed but unscorable
+- round_253 `2f8e2c48f3ad`: # Head coach: another reconciliation is not a winning model | ## NFL Thanksgiving totals: exposed screen, NOT_GO
+- round_254 `1306b11d1b17`: # Head coach: R253 tested a tiny holiday sample, not an edge | ## NFL opening versus closing totals: NOT_GO
+- round_257 `3d03e5edfe15`: # Head coach: unfinished work is not progress | ## Pre-Thanksgiving NBA totals: NEEDS_FORWARD_DATA
+- round_258 `a4e68dd97c50`: # Head coach: stop mistaking a tiny holiday sample for an edge | ## NFL Thanksgiving home versus away spread: NOT_GO
+- round_260 `b7b5e43e3852`: # Head coach: a two-game winner in the leg table is not a winning system | ## November 24 routine 50–100x track: paper ticket lost
+- round_261 `ef1151adb430`: # Head coach: 18 of 20 is still a losing ticket; price the whole play | ## NBA favorite plus total: no positive-priced screen
+- round_262 `bf3b1dd6d392`: # Head coach: a paper winner is not a winning system | ## Four-cell holiday moneyline drill: NOT_GO
+- round_263 `b7ad1294bed0`: # Head coach: a tiny positive leg sample is not a winning model | ## Fixed 50/50 model–ask blend: NOT_GO for promotion
+- round_264 `0d368d193c28`: # Head coach: the wider tape erased most of the apparent gain | ## Consolidation verdict: NOT_GO for promotion
+- round_265 `f81e5453562d`: # Head coach: the correction made the forecast worse | ## Result: no promotion
+- round_266 `788255a3f0d3`: # Head coach: round 265's 60 exposed legs are not a winning system | ## Game concentration: NEEDS FORWARD DATA
+- round_267 `e7f970cdf7ee`: # Head coach: the portfolio replay did not price a parlay | ## Two-sided joint-price diagnostic: NOT_GO
+- round_268 `5850259cdb86`: # Head coach: R267 priced an invented pair and called a pile of overlaps a drill | ## Consolidation: negative descriptive paper economics; NOT_GO
+- round_269 `69d816fd5125`: # Head coach: R268 exposed ledger weakness but did not deliver an edge | ## NBA Cup group-stage spreads: NOT_GO
+- round_270 `47464e4b6e8d`: # Head coach: R269 lost the spread drill and still did not price a ticket | ## NBA Cup group-stage totals: NOT_GO
+- round_271 `12a4332aa932`: # Head coach: R270 measured totals but did not price a parlay | ## Cup favorite spread × total: NOT_GO
+- round_272 `b10fd45d6ed6`: # Head coach: R271 still cannot price the parlay | ## Nov 24 daily paper ticket: NEEDS_FORWARD_DATA
+- round_273 `079489e3c459`: # Head coach: R272 graded one ticket, but still cannot price the parlay | ## NBA cross-game totals: NOT_GO
+- round_274 `0ae2fd42625f`: # Head coach: the last round still did not price a parlay | ## Favorite win with game total: NOT_GO for promotion
+- round_275 `21bb8d1ba4ac`: # Head coach: stop calling a price product a ticket | ## Upset × total: NOT_GO for promotion
+- round_276 `03872cdd9e8b`: # Head coach: a losing proxy is not a winning parlay | ## Consolidation: selected paper legs lose to the recorded ask
+- round_277 `ea5c7fd06558`: # Head coach: 398 legs lost to the ask; stop dressing up weak prices | ## The drill: current NBA points ladders
+- round_278 `323467d4f6f0`: # Head coach: stop confusing a screen with an edge | ## Cross-stat price-constraint screen: no positive floor found
+- round_279 `c9c13f5a911f`: # Head coach: a price screen is not a winning model | ## Frozen forward drill
+- round_280 `d62a96e405ab`: # Head coach: R279 froze a slate, but a freeze is not a win | ## Consolidation: market wins this comparison
+- round_281 `17e2db45758d`: # Head coach: stop confusing a regrade with a winning model | ## Verdict: no positive displayed cover; forward settlement pending
+- round_282 `079182c60585`: # Head coach: the cheap side is not the edge | ## Forward economic test: no positive conditional cover
+- round_283 `c4e454652197`: # Head coach: another cheap reverse does not win a parlay | ## Price drill: no fee-positive conditional cover
+- round_284 `1d1110873eec`: # Head coach: more cheap displays still have not beaten the book | ## Mature daily paper regrade: market leads, fee-proxy return negative
+- round_285 `3c94b00b8820`: # Head coach: the model is still not earning its place | ## Chronological blend: better point estimate, no significant win and no selected legs
+- round_286 `f23b48583f45`: # Head coach: better-looking loss is still a loss | ## Economic drill: selected NBA threes vs other selected NBA props
+- round_287 `7b00e4351c5d`: # Head coach: a losing YES is not a winning NO | ## R287 — lowest NBA threes rung, both sides frozen
+- round_288 `6d3d8ab02373`: # Head coach: three paper losses and an exposed leg average are not a winning system | ## Completed follow-up: missing November 21 grade
+- round_289 `def04e3118fb`: # Head coach: the fourth day erased the easy story | ## Thanksgiving rushing-ladder middle
+- round_290 `8f3212aa3382`: # Head coach: two drills, no scorable reps | ## NHL goal versus shots: no target series
+- round_291 `9212637a27e2`: # Head coach: stop running drills with no eligible reps | ## NBA head-to-head scoring surprise
+- round_292 `1cf71348bb85`: # Head coach: a historical loss is not a winning model | ## NBA rematches after a blowout: no economic lead
+- round_293 `e03557e400a1`: # Head coach: another losing replay cannot earn a promotion | ## Sunday rushing-yard intervals: frozen, not yet graded
+- round_294 `ed5fc6474f02`: # Head coach: another unproven under is not a winning system | ## NBA mismatched prior scoring environments
+- round_296 `a398afcca713`: # Head coach: we repeated a drill and still have no ticket | ## Previously exposed paper records: expanding-date blend
+- round_298 `bfbd91d5fb99`: # Head coach: stop calling our own loop a duplicate | ## Two-team scoring surprises: no corrected edge
+- round_299 `f34d6cd4924d`: # Head coach: quit mistaking a plausible story for a priced play | ## Two-sided player-ladder study
+- round_300 `6e4015ecabc6`: # Head coach: no edge until the price and grade survive contact | ## Selected ask-bucket economics
+- round_301 `b5b492f98452`: # Head coach: stop paying for unproven protection | ## NBA team totals versus game totals: no fee-clear indication
+- round_302 `1ad36b3c237c`: # Head coach: we are still grading film instead of proving a winner | ## Consolidation: latest retained paper-candidate grades
+- round_303 `9e62253353e2`: # Head coach: avoid duplicating work
+- round_304 `d1d6953c2506`: # Head coach: a duplicate notice is not a completed rep | ## Paired-side economic test: improvement is uncertain and both sides lost
+- round_305 `5a9a1380a5cc`: # Head coach: direction alone still loses; verify the price before calling a play | ## Points and made threes: no fee-clear cover in the snapshot
+- round_306 `dadac2d9654d`: # Head coach: we found a price shape, not a winner
+- round_307 `1ba3db5fcb0e`: # Head coach: the forward freeze is only the first half of the drill | ## R307: NBA points/threes pair, exposed replay — NOT_GO
+- round_308 `7929a1edabe0`: # Head coach: R307 replayed old film and still has no winning play | ## Round 308: consolidation and blend diagnostic — NOT_GO
+- round_311 `1ebb51645ecf`: # Head coach: the last drill still has not earned a play | ## R311: points versus points + rebounds + assists — NOT_GO
+- round_314 `eb7c6cb95dba`: # Head coach: the last rounds still have not earned a winning play | ## Round 314 — real alt-ticket audit: NOT_GO
+- round_315 `f83de06511a0`: # Head coach: a partial scoreboard is not a winning model | ## Round 315: finality-selected audit — NOT_GO
+- round_316 `6af66ae9fecd`: # Head coach: quit grading a moving target | ## Consolidation: still no validated edge
+- round_317 `cefaa3c5e644`: # Head coach: we are still losing to the price, and more slices will not make it a win | ## R317: two-sided ask-band replay — NOT_GO for promotion
+- round_318 `734f4a8dce79`: # Head coach: the scoreboard is still partial, and partial winners do not prove an edge | The [preregistration](PREREG.md) was committed as `5b2462611` before this round's settlement request, and the 
+- round_319 `510fd7e85f09`: # Head coach: complete the drill, but do not confuse practice film with a winning system | ## R319: cross-game paper diagnostics — NOT_GO for promotion
+- round_320 `9adc23e46f85`: # Head coach: close the evidence gap, not just the tickets | ## Consolidation and side drill — NOT_GO for promotion
+- round_321 `ccbbc0b0fbe5`: # Head coach: stop mistaking a recycled score for a winning play | ## Thanksgiving NFL ladder drill — no fee-clearing hedge in this snapshot
+- round_324 `29036d544f5f`: # Head coach: finish the last rep and stop confusing saved prices with winners | ## Consolidation: disagreement is not a proven edge
+- round_325 `87677658baf3`: # Head coach: round 324 found a warning, not an edge | ## R325: rebound versus three-point economics — NOT_GO for promotion
+- round_326 `ab882fdbbce6`: # Head coach: round 325 saw a gap on practice film, not a winning play | ## Price-bucket drill — NOT_GO for promotion
+- round_327 `3acdc4b596fa`: # Head coach: round 326 still practiced on old tape | ## Nov 25 alt-parlay audit — NEEDS_FORWARD_DATA
+- round_328 `0d8bae518258`: # Head coach: round 327 missed the test and exposed the wrong film | ## Short-week total drill — NOT_GO
+- round_329 `dd9f5aa81017`: # Head coach: round 328 captured prices, but still did not price a winner | ## Thanksgiving total ladder — no captured cover below cost
+- round_330 `fc83a5b33cbe`: # Head coach: round 329 found no cheap cover and still cannot price a winner | ## Short-rest road itinerary — NOT_GO
+- round_331 `8323f338ffd2`: # Head coach: R330's exposed, tiny replay did not find a Kalshi edge | ## Opposing spread YES offers: no cover and no proven edge
+- round_332 `471a36834107`: # Head coach: R331 found a mathematical dead end, not a winning ticket | ## Mature reception replay — NOT_GO
+- round_333 `aa45613692f3`: # Head coach: R332 checked old arithmetic; it did not earn a new edge | ## NFL spread × total: NOT_GO for a model or edge
+- round_334 `d0b0691e6a31`: # Head coach: R333 ran real plays, but still did not price a winner | ## NFL adjacent spread ladders: no positive quoted payout floor
+- round_335 `a1e5d6b58d27`: # Head coach: R334 found a clean bound, but it did not score a play | ## NFL scoring-script screen: NOT_GO
+- round_336 `e4a1b5371851`: # Head coach: R335 ran old plays; now grade the frozen ones | ## R279: shrinkage is closer to the ask, but does not beat it
+- round_337 `e50be11c83c7`: # Head coach: R336 finally scored some plays, but one slate does not win the season | ## NFL short-recovery totals: NOT_GO; key comparison has no coverage
+- round_338 `5002fd95836f`: # Head coach: R337 picked a matchup that never showed up | ## Short-week spread screen: NOT_GO for promotion
+- round_339 `adde714b2480`: # Head coach: R338 froze a slate but still could not price the play | ## Short-week spread × total: NOT_GO for promotion
+- round_340 `a8ac5a565509`: # Head coach: R339 studied a script without pricing the play | ## Result: time gates passed; economic scores blocked
+- round_341 `8c6551913bee`: # Head coach: R340 checked the rules but did not put an economic test on the board | ## Historical short-rest joint screen: NOT_GO for promotion
+- round_343 `36824ae31563`: # Head coach: the last completed round still did not price the play | ## NFL game winner × total: NOT_GO for promotion
+- round_344 `badfd82f5a0e`: # Head coach: R343 measured an old proxy and still did not price the play | ## Reconciliation: market ahead, selected paper cohort loses at the fee proxy
+- round_345 `5e47c53e1249`: # Head coach: R344 replayed the scoreboard but did not find the winning price | ## NFL winner × total by pregame scoring environment: NOT_GO
+- round_347 `84360d14b51b`: # Head coach: the last drill still did not find a price we can win | ## R347 rushing-yard ladder screen: no fee-clearing cover
+- round_348 `e23263b08690`: # Head coach: R347 checked a quote but left the actual scoring undone | ## Boundary correction and amended drill
+- round_349 `69227297a695`: # Head coach: R348 found no edge and crossed a boundary | ## Favorite strength × winner/total: no corrected contrast
+- round_352 `fa85d9057160`: # Head coach: no report means no score; stop mistaking old prices for a winning play | ## Historical game-script economics: NOT_GO
+- round_353 `d6024602b2b0`: # Head coach: R352 ran four old proxy contrasts and still could not price the play | ## Wind and game script: NOT_GO, no validated edge
+- round_355 `a4ba62674d0b`: # Head coach: unfinished drills and practice prices do not win tickets | ## Fresh ladder screen: no fee-clearing indication in one receiving receipt
+- round_356 `70cf4b51a54a`: # Head coach: R355 repeated a coverage error; this round repeated an audit | ## Selected Nov 25 real tickets: reproducible, but exposed and not a new edge
+- round_357 `fcb42c23ef06`: # Head coach: stop replaying old tape and calling it new evidence | ## Outdoor visitors at fixed-roof venues: NOT_GO for promotion
+- round_358 `3416ddb4b5b7`: # Head coach: stop calling old practice tape a winning ticket | ## NFL early-start coast-to-coast spreads: NOT_GO for promotion
+- round_359 `82a768b10956`: # Head coach: round 358 was a proxy screen; this round failed the holdout check | ## Scoreboard and next drill
+- round_360 `49879f67f02a`: # Head coach: R359 looked before checking the seal; this time check custody first | ## Rolling-paper reconciliation: NOT_GO for promotion
+- round_361 `70d0206c4a3a`: # Head coach: four practice dates are not a winning system | ## Economic test: the apparent bucket gap is inconclusive
+- round_362 `10e182433a42`: # Head coach: R361 saw a promising bucket, but still had one game and no depth | ## Economic replay: NOT_GO for promotion
+- round_364 `5733d53c0ed8`: # Head coach: round 363 left the drill without a scorecard | ## Real-game joint diagnostic: NOT_GO
+- round_366 `a3c966e148f7`: # Head coach: no scorecard means no completed rep | ## Result: NOT_GO; prospective data needed
+- round_367 `7cac5066294a`: # Head coach: R366 proved we need better data, not another story | ## Verdict: NOT_GO; independent forward prices needed
+- round_368 `f803fba7f7df`: # Head coach: R367 produced another story, not a priced edge | ## Fixed economic test: NOT_GO for promotion
+- round_369 `04b0cec49c62`: # Head coach: R368 found another weak model, not a winning ticket | ## Result: NOT_GO for promotion; investigate with fresh forward data
+- round_370 `8fa08733da98`: # Head coach: R369 had a possible signal and no control | ## Result: NOT_GO for promotion or preregistered historical lead
+- round_372 `5e0a477fd53d`: # Head coach: a missing report and another replay do not move the scoreboard | ## Grading diagnostic: bottleneck not isolated
+- round_374 `39fd6e6f6c25`: # Head coach: a fast lookup is not a repaired grader | ## Result: the suspected cost is real in a fixture; the actual timeout remains unproven
+- round_375 `be24ba77ce29`: # Head coach: stop mistaking diagnostics for wins | ## Outcome: NOT_GO; no corrected historical lead
+- round_376 `aabe74bd3552`: # Head coach: R375 found a data hole and then another weak slice | ## Result: NOT_GO for promotion; concentration contrast is underpowered
+- round_377 `34a07689a85a`: # Head coach: round 376 still did not prove an edge | ## Result: COVERAGE_FAILURE, no economic conclusion
+- round_378 `59124e3cb58b`: # Head coach: empty markets do not make a model | ## Result: NOT_GO — prior NFL rematch totals
+- round_379 `155ef8198ec1`: # Head coach: practice film still has to beat a real price | ## R379 paired scoring surprise: NOT_GO
+- round_380 `ce07eb211fab`: # Head coach: R379 found another story, not a winning price | ## Result: NOT_GO — selected raw-score bucket contrast
+- round_381 `72e4393d4b62`: # Head coach: quit mistaking a price-proxy replay for a winning play | ## R381: NOT_GO / UNDERPOWERED — NFL paired prior margins
+- round_384 `ec82b1fb4083`: # Head coach: an unfinished ledger is not a model edge | ## Result: NEEDS_FORWARD_DATA; forecast custody improved, economic gate failed
+- round_385 `fa6c0ed6f82e`: # Head coach: a preserved forecast is still not a priced, gradeable leg | ## Result: NEEDS_FORWARD_DATA — zero enrolled sides
+- round_386 `8d740f2f7396`: # Head coach: preserving forecasts without a usable identity join is not a graded edge | ## Preregistered result: diagnostic progress, no production repair
+- round_387 `3c8f7c8a4bab`: # Head coach: a quick synthetic fix is not a priced edge | ## Result: NEEDS_FORWARD_DATA — identity coverage improved; no edge established
+- round_388 `bb08de27f807`: # Head coach: the identity bridge is progress, but we still cannot grade a bet | ## Result: NOT_GO — model-versus-price comparison remains inconclusive
+- round_389 `5a0ce643b892`: # Head coach: a tidy reconciliation still has not beaten a price | ## Result: NOT_GO — target concentration did not clear the historical lead gate
+- round_390 `7ec18af5599b`: # Head coach: we still do not know where the grader stopped | ## Diagnostic result: timeout still unattributed
+- round_391 `0c37b5f323e4`: # Head coach: R390 diagnosed nothing about the real timeout | ## Result: identity coverage improved; economic outcome still unavailable
+- round_392 `47f915d782cd`: # Head coach: R391 found players, not a winning play | ## Selected drill: actual grading function, synthetic inputs
+- round_393 `2fa9ba88039c`: # Head coach: R392 counted the same film and timed a fake | ## Real adapter replay and a fail-closed gap
+- round_394 `2149f490eeac`: # Head coach: R393 counted the old tape again; fix the custody gap | ## Result: fail-closed guard prototype passes; no production change
+- round_395 `bb9ecdb148b5`: # Head coach: a safe guard is not a price edge | ## NFL mature cohort: 124/134; negative fee-adjusted return
+- round_396 `8172b70c1f72`: # Head coach: R395 scored a screen, not a model edge | ## All-final gate failed: no grades
+- round_397 `20f3d2e5b0cf`: # Head coach: close the whole rep, then prove it on new games | ## Thanksgiving: entire fixed cohort final, three-game screen loses after fees
+- round_398 `966ee954abf9`: # Head coach: R397 finished a score, but three games and no model are not a winning play | ## Result: raw NFL forecast trailed the ask in this one game
+- round_399 `4e885642a8e8`: # Head coach: R398 finished one game, not the model | ## Result: entire fixed spread cohort final; no promotion
+- round_401 `b54de3022064`: # Head coach: R400 did not finish the rep | ## Forward result: prices captured; economic test still pending
+- round_402 `df5e17d8f38b`: # Head coach: R401 got prices, but cannot score the play | ## Audit result: no-entry can pay a fraction
+- round_403 `43bc8ed6f787`: # Head coach: R402 protected the score, but did not finish the game | ## Real-data diagnostic: this subset is fast; the timeout is still unresolved
+- round_404 `29eeb6962b63`: # Head coach: R403 timed a drill but still did not score the game | ## R289: mature two-sided portfolio score, not a promotion
+- round_405 `6b9e5c3fa64b`: # Head coach: a three-game win is a lead, not a winning system | ## Sunday replication frozen; economics pending
+- round_406 `66f9fbdea373`: # Head coach: R405 captured the next game; we still cannot grade the season | ## Result: real quote volume is substantial; timeout cause remains unproven
+- round_407 `63d7074b6cb3`: # Head coach: stop calling a stalled drill a repaired grader | ## Result: this proposed optimization did not win
+- round_408 `6c21f0189907`: # Head coach: R407 measured a slow query, but still didn't grade the game | ## R328: complete finality, descriptive economics
+- round_409 `d182b80f14af`: # Head coach: one game is feedback, not a winning playbook | ## Preregistered R361 cohort: descriptive, NOT_GO for promotion
+- round_410 `8301a681553f`: # Head coach: one game is not a system, and conditional forecasts cannot score themselves | ## Result: settlement accounting is frozen; economic test is still pending
+- round_411 `300c894f5ed2`: # Head coach: stop calling a partial rep a win | ## Exact-key filtering: candidate rejected
+- round_412 `1a3e24945592`: # Head coach: R411 caught the fumble but didn't finish the play | ## Order-preserving filter: useful prototype, not a repair
+- round_413 `261e677e0bf3`: # Head coach: R412 made a promising cut, but still hasn't fixed the grader | ## Actual pick-log comparison: stopped before the first quote
+- round_414 `aed9023de28a`: # Head coach: R413 timed out before the first quote; finish the actual rep | ## Indexed pick selection: matched here, not safe to deploy yet
+- round_416 `ed64d1e29140`: # Head coach: R415 has no report, and R414 still has not fixed the grader | ## The replay reproduces negative aggregate returns
+- round_417 `2b16f155e147`: # Head coach: R416 checked the arithmetic, but still left the team without a gradeable forecast chain | ## Result: frozen participation adapter, forward economics still pending
+- round_418 `e0b9b0c5a46b`: # Head coach: R417 still has no gradeable forward economics | ## Result: recorded-grade accounting reconciles; both sides lose at ask plus fees
+- round_419 `53a5cd0cbb57`: # Round 419 — duplicate worker status
+- round_420 `850e8e986258`: # Head coach: R419 left only a duplicate marker; the chain still is not fixed | ## Nov 18 paper reconcilation: both sides negative at saved ask plus fees
+- round_422 `f24f325ba285`: # Head coach: R421 left no report; R420 still hasn't fixed the grader | ## Result: market wins this exposed NBA replay; grader remains unresolved
+- round_423 `2c3a5abb9456`: # Head coach: R422 counted the same losses; it still did not find a new edge | ## Preregistered drill
+- round_424 `ad2746e56941`: # Head coach: R423 froze a clever feature and enrolled nothing | ## New test: rotation instability and the high end of points
+- round_425 `af38ff41661e`: # Head coach: R424 froze a feature but put no priced legs on the field | ## Shot-volume change, fixed before testing
+- round_426 `77de019125fb`: # Head coach: R425 had seven pairs and no clean shot at the market | ## Two-sided prospective test
+- round_427 `a21d1b2ec4f5`: # Head coach: R426 built a drill but never got a shot on goal | ## Offensive rebounds as scoring opportunity
+- round_428 `294978e8b373`: # Head coach: R427 had four pairs, not a market edge | ## Test: turnovers as a change in on-ball responsibility
+- round_429 `025a518f73cb`: # Head coach: R428 never got a shot off | ## Drill: scorer-to-facilitator share
+- round_431 `223db6544827`: # Head coach: R430 did not finish the drill | ## Drill and result
+- round_433 `bf957e94eb25`: # Head coach: R432 left the drill unfinished | ## Drill and result
+- round_434 `fc9b49ac6b11`: # Head coach: R433 needs a result, not another trophy for a freeze | ## Forward drill: NEEDS_FORWARD_DATA
+- round_436 `e8c35bbfd466`: # Head coach: R435 missed the shot | ## Test: prior team margin volatility
+- round_437 `29835c132ba2`: # Head coach: R436 missed the market, and the team keeps mistaking replays for wins | ## P4 verdict: 10+ points historical lead; no economic edge or promotion
+- round_438 `36f2c076b97a`: # Head coach: R437 found a lead, not a market edge | ## P5: consecutive-day venue travel — NOT_GO
+- round_439 `07f4c082eab8`: # Head coach: R438's travel drill did not move the model | ## P12: lopsided-game minutes sensitivity — NOT_GO
+- round_441 `bb5ee8315502`: # Head coach: another weak model is not a winning ticket | **P17 verdict: NOT_GO.** Replacing the inherited Gaussian NBA margin distribution with the empirical distribution of earlier standardized res
+- round_442 `69c60a6d95fd`: # Head coach: the tail model lost; stop mistaking replays for an edge | **P8 verdict: NOT_GO on the registered predictive interaction; no economic edge or model promotion.** The fixed crew × team foul
+- round_443 `0b650abf6958`: # Head coach: the last drill missed the market again | ## Economic test and execution
+- round_444 `435a5dad2155`: # Head coach: round 443 produced a sliver, not a price advantage | **Round 444 verdict: NEEDS_FORWARD_DATA; no promotion.** The chosen R363 lowest-three-rung prospective capture was complete but **sel
+- round_445 `19c17503ac41`: # Head coach: round 444 did not deliver fresh economic evidence
+- round_447 `0fd19426e256`: # Head coach review
+- round_448 `6df4a0e92594`: # Head coach: we are still failing the handoff | **Round 448 verdict: UNDERPOWERED / NEEDS_FORWARD_DATA; no promotion.** We completed the first settlement score of the frozen round 431 NBA points pilo
+- round_449 `37cf5d117053`: # Head coach: the last handoff scored a pilot, not an edge | **R449 P5/X-02 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model or selection rule was promoted.** Preregistration was loca
+- round_450 `742d4c6fbe05`: # Head coach: round 449 didn't move the score | **Round 450 verdict: P17 historical prediction NOT_GO; economics NEEDS_FORWARD_DATA. No model or selection rule promoted.** The [preregistration](PREREG
+- round_451 `434ecd4878a5`: # Head coach: a synthetic tail is not a priced edge | **Round 451 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md), including six competing
+- round_452 `dea62df27694`: # Head coach: another unpriced model replay is not a win | **Verdict: P7 NHL opponent-block feature NOT_GO for prediction; economics NEEDS_FORWARD_DATA.** The [preregistration](PREREG.md) chose from e
+- round_453 `89434f1a61a5`: # Head coach: the last round left the market unchallenged | **Verdict: P4 historical predictive lead; economic NEEDS_FORWARD_DATA. No feature or betting rule promoted.** The [preregistration](PREREG.m
+- round_454 `8e179263413f`: # Head coach: a tiny baseline win is not a market win | **Verdict: P12 historical predictive lead; economic NEEDS_FORWARD_DATA. No model or rule promoted.** The [preregistration](PREREG.md), committed
+- round_455 `732143ce6b96`: # Head coach: a baseline win is not a market edge | **P7 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model or selection rule promoted.** The [preregistration](PREREG.md), committed loc
+- round_456 `7c83ea61f06c`: # Head coach: stop calling a weak baseline a market win | **P5 verdict: predictive NOT_GO; economics NEEDS_FORWARD_DATA. No model, pick or sizing change promoted.** The [preregistration](PREREG.md), c
+- round_457 `0b08d675d9e9`: # Head coach: quit mistaking repeat replays for a market edge | **P17 verdict: predictive NOT_GO; total-market economics NEEDS_FORWARD_DATA. No model, ticket, or sizing rule promoted.** The [preregist
+- round_458 `2be020dbdfc9`: # Head coach: quit awarding points for another tiny exposed replay | **P8 predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md), committed as `1022322c1`
+- round_459 `fb29cdcbd7dd`: # Head coach: another tiny price replay is not an edge | **P4 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** [Preregistration](PREREG.md) was locally committed as `1f2df6
+- round_460 `51177de3ff18`: # Head coach: stop confusing repetition with proof | **Verdict: descriptive exposure-weighting effect; economic edge NEEDS_FORWARD_DATA. Nothing promoted.** [Preregistration](PREREG.md) was committed 
+- round_461 `2eecfe5b77ef`: # Head coach: the last round counted overlap, but we still have no edge | **P12: predictive NOT_GO; economics NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was committed as 
+- round_462 `dfb9dfc979d3`: # Head coach: a better story is still not a better market | **P17 venue-specific form: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was committe
+- round_463 `58cabe866979`: # Head coach: stop mistaking a better story for a better ticket | **P4 absent-creator feature: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was 
+- round_464 `ffa9bc21582b`: # Head coach: the last round still did not beat a price | **P9 result: NEEDS_FORWARD_DATA; no model or ticket rule promoted.** [Preregistration](PREREG.md), committed as `3cef0230a` before loading tar
+- round_465 `179e95d12f70`: # Head coach: stop confusing a lead with a priced edge | **P7 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model or ticket rule promoted.** The [preregistration](PREREG.md) was committe
+- round_466 `1e1c172065b2`: # Head coach: the last matchup still did not beat the market | **P5 workload × travel: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was committe
+- round_467 `81828863dc98`: # Head coach: stop calling a tiny replay gain a winning ticket | **P12 result: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was committed as `3b
+- round_468 `c925bd066f31`: # Head coach: the last round didn't earn a ticket | ## Consolidation and calibration
+- round_469 `956f41c04634`: # Head coach: another unpriced replay cannot win a ticket | **P17 predictive NOT_GO; economics NEEDS_FORWARD_DATA. Nothing promoted.** [Preregistration](PREREG.md) committed as `2fbba185f` before extr
+- round_470 `ba9b50e03c8d`: # Head coach: a model lead is not a winning ticket | **P4 predictive developmental lead; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was committed as `21bb7430194f089
+- round_471 `f4352c35192f`: # Head coach: stop mistaking a proxy for a priced edge | **P5 predictive NOT_GO; economic NEEDS_FORWARD_DATA; nothing promoted.** The [preregistration](PREREG.md), committed as `bba6c5e03` before feat
+- round_472 `dd631737d8ab`: # Head coach: we still have no priced edge | **P17 matchup dispersion: predictive NOT_GO; economic NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PREREG.md) was committed at `a233338c3`
+- round_473 `d29f9c67bc79`: # Head coach: stop treating a rotation story as an edge | **P12 predictive NOT_GO; economics NEEDS_FORWARD_DATA. No model or selection rule promoted.** The [preregistration](PREREG.md), committed as `
+- round_474 `71acabba840f`: # Head coach: an absence story is not a market edge | **P4 predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model or selection rule promoted.** The [preregistration](PREREG.md), locally committed as
+- round_475 `e5dc8ee8f5cf`: # Head coach: stop counting small, exposed signals as edges | **P5 predictive NOT_GO; economics NEEDS_FORWARD_DATA. No model or rule promoted.** The [preregistration](PREREG.md), locally committed as 
+- round_476 `d0ce88f2ae00`: # Head coach: stop running winner proxies for a player-floor problem | **P12 predictive NOT_GO; economic NOT TESTABLE; nothing promoted.** The [preregistration](PREREG.md), committed locally as `9cd10
+- round_477 `d8ea8e1b0757`: # Head coach: a clean player-floor test that fails still doesn't win | **P17 turnover-pressure interaction: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PRERE
+- round_478 `13634d2e3ec1`: # Head coach: pooled significance is not replication | **P7 predictive NOT_GO; economic evidence NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed as `83c896953` before t
+- round_479 `61aac47738cd`: # Head coach: a price-shaped lead is not a win | **P7 predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed before feature construction as `57115
+- round_480 `38497e447a51`: # Head coach: a plausible matchup is not a priced edge | **P12 developmental predictive lead; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was committed as `8535af7d0
+- round_481 `97408df0f527`: # Head coach: stop giving weak baselines medals | **P5 interaction: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), locally committed as `d702e483db9
+- round_482 `54239af73b7f`: # Head coach: the last drill missed the target | **P4 predictive developmental lead; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) and [26-idea board](IDEAS.md) were co
+- round_483 `e8c7a2a04f55`: # Head coach: a small historical gain is not a betting edge | ## Market and 750x readiness
+- round_484 `56df11fd79fc`: # Head coach: quit mistaking a proxy for a priced edge | **Verdict: P17 predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) and [two-sided idea board](IDEA
+- round_485 `f4a5516ef900`: # Head coach: a story and a weak price sample are not a winning model | **P8 predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion. Confidence: moderate in this replay, low in its applicability
+- round_486 `0a113faf2f77`: # Head coach: stop calling a tiny historical replay a priced edge | **P5 predictive NOT_GO; economic NEEDS_FORWARD_DATA. Confidence: moderate in the reported replay, low in its ability to resolve an a
+- round_487 `daf77f0de8e5`: # Head coach: stop replaying thin stories and call missing execution what it is | **P12 predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model or ticket rule promoted.** We tested whether prior reco
+- round_488 `3301baad92fe`: # Head coach: a historical lead is not a market-beating model | **Developmental lead; economics NEEDS_FORWARD_DATA; no model or ticket rule promoted. Confidence: low for a future market edge.** The [p
+- round_489 `1acfb87315a5`: # Head coach: a small replay gain is not a winning ticket | **P17 predictive NOT_GO; native alternate-total economics NEEDS_FORWARD_DATA. No model, calibration or ticket rule promoted.** The [preregis
+- round_490 `21c53a54def8`: # Head coach: quit calling an unpriced proxy a winning leg | **P12 predictive NOT_GO; exact player-floor economics NEEDS_FORWARD_DATA. No model, calibration or ticket rule promoted.** The [eight-hypot
+- round_491 `5e438ddb06ba`: # Head coach: the model still hasn't earned a ticket | **P5 predictive NOT_GO; scoring-floor economics NEEDS_FORWARD_DATA. No model or ticket rule promoted.** The [preregistration](PREREG.md), contain
+- round_492 `bf3d2bf2cb90`: # Head coach: R491 still did not earn a ticket | **Verdict: the fixed free-throw/foul interaction is NOT_GO for its developmental gate; the independent economic question NEEDS_FORWARD_DATA. R434's nin
+- round_493 `d3ad0f4298ce`: # Head coach: R492 still didn't produce a priced edge | **Verdict: predictive NOT_GO; economics NEEDS_FORWARD_DATA. No model, calibration, selection or ticket rule promoted.** The [preregistration](PR
+- round_494 `b08f482bdc84`: # Head coach: R493 still did not beat a price | **Verdict: predictive NOT_GO; economics NEEDS_FORWARD_DATA. No model, calibration, selection or ticket rule promoted.** The [preregistration](PREREG.md)
+- round_495 `e8f537e43505`: # Head coach: R494 still didn't beat a price | **P5 predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model, calibration, selection or ticket rule promoted.** The [preregistration and eight two-sided
+- round_496 `2f2516e964f1`: # Head coach: R495 still did not beat a price | **P7/B-MAT-02 fixed predictive specification: NOT_GO. Native-price economic test: NEEDS_FORWARD_DATA and not completed. No model, calibration, pick or t
+- round_497 `13dca1f2dfc1`: # Head coach: R496 still did not beat a price | **P12 / B-FORM-05 predictive NOT_GO; exact player-floor economics NEEDS_FORWARD_DATA. No model, calibration, selection or ticket rule promoted.** The [p
+- round_498 `06f5459c84ba`: # Head coach: R497 drilled a weak floor proxy and never priced it | **P17 / B-DAT-07 predictive NOT_GO; exact total economics NEEDS_FORWARD_DATA. No model, calibration, selection or ticket rule promot
+- round_499 `ff376e43c79e`: # Head coach: R498's pace drill missed, and it still did not price a total | **P8 verdict: NOT_GO for the fixed predictive interaction; exact economic validation NEEDS_FORWARD_DATA.** No model, calibr
+- round_501 `98b89914f6f7`: # Head coach: R500 left no report; R499's referee drill did not earn a ticket | **P4 verdict: 3+ assists NOT_GO; 5+ assists passes the preregistered developmental screen by a very small margin. Econom
+- round_502 `9b24d8bc7b5d`: # Head coach: R501 found a tiny signal but still did not beat a price | **P5 fixed interaction: NOT_GO on the developmental predictive gate. Economic test: NEEDS_FORWARD_DATA. No model or ticket rule 
+- round_503 `8051b24ee208`: # Head coach: R502 did not earn its next repetition | **P12 / prior blowout-win rest interaction: NOT_GO for both registered predictive endpoints. Exact player-contract economics: NEEDS_FORWARD_DATA. 
+- round_504 `01fcf8b5ad6b`: # Head coach: R503 found no edge and left the economic chain open | **P7: developmental predictive lead, not a proven edge; exact native-price economic test NEEDS_FORWARD_DATA; no promotion.** The [pr
+- round_505 `74d4a4569114`: # Head coach: R504 found a lead, but it still has not beaten an executable price | **P17 recent margin volatility × strength: predictive NOT_GO; independent exact-price economics NEEDS_FORWARD_DATA. N
+- round_506 `761ae732256a`: # Head coach: R505 still did not price its idea | **P4 rebound-leader vacancy: developmental predictive LEAD; exact-price economics NEEDS_FORWARD_DATA. No model, calibration or ticket rule promoted.**
+- round_507 `97d340d8a9aa`: # Head coach: R506 found a microscopic signal and still could not price it | **P8 referee tendency × player foul-drawing: predictive NOT_GO for both fixed endpoints; native economics NEEDS_FORWARD_DAT
+- round_508 `3382bdb2170f`: # Head coach: R507 failed to beat a price, and we nearly repeated R496 | **Opponent turnover × player steals: predictive NOT_GO; native economics NEEDS_FORWARD_DATA.** The [separate protocol](PREREG_N
+- round_509 `80e69202be1d`: # Head coach: R508 repeated a drill and still did not beat a price | **P4 missing shot-block share: developmental predictive lead; economic test NOT_GO, independent executable economics NEEDS_FORWARD_
+- round_510 `da9d33f7c8d6`: # Head coach: R509 found a story, not a priced advantage | **P5 road-trip sequence × eastward time-zone shift: predictive NOT_GO; saved-price winner diagnostic NOT_GO for its minimum-sample gate; inde
+- round_511 `36de3eebf4ce`: # Head coach: R510 had one priced game; that is not an edge | **P12 recent rotation concentration: exposed historical predictive gate passed; saved-price economic gate NOT_GO; independent forward evid
+- round_512 `8aaf0db537e3`: # Head coach: R511 put up a better decimal and still lost to the market | **P17 recent win fraction beyond recent margin: developmental predictive gate PASS; price gate NOT_GO / independent economics 
+- round_513 `cbb275985a64`: # Head coach: R512 beat a weak baseline, not the market | **P4 turnover-producer vacancy: exposed replay meets numerical predictive thresholds, but full prereg eligibility is unverified; native-price 
+- round_514 `0ec875522d25`: # Head coach: R513 found another decimal, not a market advantage | **P3 expected-goalie save-rate adjustment: preregistered two-season evaluation UNTESTABLE; exploratory 2023–24 persistence NOT_GO and
+- round_515 `ab712ff58a1e`: # Head coach: R514 had the wrong data and still no price | **P5 post-altitude × consecutive-day recovery: predictive NOT_GO; priced test NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](P
+- round_516 `b51c92ad5011`: # Head coach: R515 missed the basket, and the ledger is still incomplete | **Decision: disagreement screen NOT_GO for its sample gate; no strategy promoted. Consolidation remains partial.** The [proto
+- round_517 `835491e9e884`: # Head coach: R516 confirmed the deficit but did not find an edge | **P17 second-chance possession advantage: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model change or edge promoted.** The [p
+- round_518 `88627f83cb27`: # Head coach: R517 showed a price-shaped mirage, not a win | **P7 pressure-versus-ball-security matchup: predictive NOT_GO; economics NEEDS_FORWARD_DATA. Nothing promoted.** The [preregistration](PRER
+- round_519 `0bdcfdbd3087`: # Head coach: stop confusing a promising story with a priced edge | **P12 player-specific historical blowout minutes: predictive NOT_GO; economic test UNTESTABLE. No change promoted.** The [preregistr
+- round_520 `15ea6cff3879`: # Head coach: R519 did not prove a priced advantage, and the ledger is still incomplete | **P7 missed-free-throw × offensive-rebound-share matchup: predictive NOT_GO; native-price economic test UNTEST
+- round_521 `91e9e3414ccd`: # Head coach: R520 had no priced edge; stop mistaking a tiny replay effect for progress | **P8 crew free-throw tendency × team free-throw reliance: predictive NOT_GO; historical matched-price screen u
+- round_522 `7a61c9228362`: # Head coach: R521 did not beat a price; quit treating tiny replay gains as an edge | **P4 offensive-rebound contributor vacancy: developmental predictive lead; economic NOT_GO / NEEDS_FORWARD_DATA; n
+- round_523 `b47dfd9b8667`: # Head coach: R522's lead is not an edge; stop counting tiny replays as market wins | **P5 compressed travel × prior rotation concentration: developmental predictive lead; economic NOT_GO / NEEDS_FORW
+- round_524 `615fe1067bd7`: # Head coach: R523 barely moved the needle, and the pricing chain is still broken | **P7 opponent foul pressure × free-throw reliance: predictive NOT_GO; copied-price economics underpowered and unauth
+- round_525 `5fda26989f77`: # Head coach: R524 didn't find an edge; stop polishing proxies and prove a price | **P17 three-point shooting residual: predictive NOT_GO; economic diagnostic underpowered and unauthenticated. No prom
+- round_526 `a5bc8e655215`: # Head coach: R525 lost accuracy and still never proved a price
+- round_527 `cf62b35ed211`: # Head coach: R526 found a proxy, not a price | **P5 circuitous venue route × schedule compression: predictive NOT_GO; economic diagnostic underpowered and unauthenticated; no promotion.** The [prereg
+- round_528 `4919cfd27d91`: # Head coach: R527 missed the target, and R528 still has not priced it | **P12 rotation concentration × strength: predictive NOT_GO; economics underpowered; no promotion.** The [preregistration](PRERE
+- round_530 `9e34ec113fab`: # Head coach: R529 has no score; R528 did not clear the bar | **P17 passing dependence × opposing steal pressure: predictive NOT_GO; executable economics NEEDS_FORWARD_DATA; no model promotion.** The 
+- round_531 `716a3cbddfd7`: # Head coach: stop mistaking a weak replay for a win | **P4/P12 projected rotation concentration: primary COVERAGE_FAILURE; YES-depth fallback NOT_GO for a developmental lead. No promotion.** A concen
+- round_532 `3dbfb6d83629`: # Head coach: stop celebrating uncovered prices and microscopic improvements | **P7 two-point dependence × opponent block rate: NOT_GO; executable economics NEEDS_FORWARD_DATA; no promotion.** The [pr
+- round_533 `bd7e90144f2e`: # Head coach: stop dressing up weak controls as an edge | **P4 absence × prior-game margin shock: NOT_GO; executable economics NEEDS_FORWARD_DATA. No promotion.** The [protocol](PREREG.md), committed 
+- round_534 `b243505696e0`: # Head coach: stop treating microscopic replay gains as an edge | **P5 compressed travel × rotation: NOT_GO on the prespecified developmental test; executable economics NEEDS_FORWARD_DATA. No promotio
+- round_535 `b82b377db2f4`: # Head coach: a tiny score improvement is not a winning floor | **P12 rotation contrast: 10+ scoring floor NOT_GO on the prespecified development gate; 20+ clears that narrow historical gate but is on
+- round_536 `8fcce7e22560`: # Head coach: stop calling a microscopic, unpriced replay a breakthrough | **P8 crew whistle × player foul propensity: NOT_GO on both developmental endpoints; economics NEEDS_FORWARD_DATA; no promotio
+- round_537 `06daa5319fe4`: # Head coach: a better decimal without a price still cannot win a parlay | **P17 recent win fraction beyond margin: both alternate-spread endpoints pass the narrow historical development gate; economi
+- round_538 `163630faabff`: # Head coach: a better decimal without a market price does not win | **P4 creator absence → teammate rebound floor: NOT_GO on the preregistered developmental gate; economic test NEEDS_FORWARD_DATA. No
+- round_540 `11fc13096078`: # Head coach: no report and no priced edge is not progress | **P5 compressed venue travel × prior three-point attempt share: predictive NOT_GO; price diagnostic underpowered and unauthenticated; no pr
+- round_541 `40650e07eb5e`: # Head coach: a microscopic model gain is not a priced edge | **P12 rotation contrast × offensive-rebound role: two tiny developmental predictive leads; economics NEEDS_FORWARD_DATA; no promotion.** T
+- round_542 `2e732572984b`: # Head coach: microscopic gains do not buy a winning ticket | **P7, perimeter matchup × assist floors: 3+ developmental gate passed by a negligible amount; 5+ NOT_GO; market economics NEEDS_FORWARD_DA
+- round_543 `7b83a0e3125b`: # Head coach: the last round didn't find a priced edge | **P17 result: two predictive development gates passed; economic test NEEDS_FORWARD_DATA; no promotion.** [Preregistration](PREREG.md) was commi
+- round_544 `70dc59f0db42`: # Head coach: another unpriced gain is not a winning play | **P4/B-INJ-01 scorer vacancy vs 3+ teammate assists: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No promotion.** The [preregistration](P
+- round_545 `54a60fdc1384`: # Head coach: stop confusing a stronger replay with a priced edge | **P12 bench scoring in blowouts: predictive NOT_GO; saved-price screen underpowered and unauthenticated; no promotion.** The [prereg
+- round_546 `1f1a5db49323`: # Head coach: nine copied prices are not a betting edge | **P5 travel compression × ball-movement dependence: predictive NOT_GO; saved-price test underpowered; no promotion.** The [preregistration](PR
+- round_547 `672bd3b4ed60`: # Head coach: nine copied prices and a microscopic gain do not build a winner | **P8 referee free-throw tendency × player rebound composition: predictive NOT_GO; native-price economics NEEDS_FORWARD_D
+- round_548 `3fb6c929981c`: # Head coach: a third microscopic replay does not put a priced edge on the board | ## Nov 28 settlement recovered; no independent OOS edge
+- round_549 `3aa731daa37e`: # Head coach: settlement recovery is not a priced advantage | **P17 NBA total tails: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was locally commit
+- round_550 `e8a9652e486c`: # Head coach: a worse forecast and a missing price are not progress | **P4 teammate rebounder vacancy: developmental predictive gate passed, economic NEEDS_FORWARD_DATA; no model promotion.** The [pre
+- round_551 `bef2a8da8fff`: # Head coach: round 550 found a decimal, not a winner | **P5 return-home clock shift: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No promotion.** [Preregistration](PREREG.md) was committed at `1b0
+- round_552 `612ce9ac4a1b`: # Head coach: a microscopic travel replay is not a priced advantage | ## Scheduled consolidation
+- round_553 `92cf5e42754b`: # Head coach: another unpriced replay is not a winning edge | **Verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA; confidence high in failure of this fixed developmental gate, unknown for live e
+- round_554 `6ac5ceb9e552`: # Head coach: stop mistaking a microscopic replay for an edge | **Verdict: P4 creator-absence proxy, predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [protocol and seven hypotheses]
+- round_555 `fce9d2fa20d7`: # Head coach: stop calling an unpriced decimal a winner | ## Separate native winner-price diagnostic
+- round_556 `270ec329c862`: # Head coach: another unpriced historical gain is not a win | **P12 result: predictive NOT_GO; economic test unavailable; no promotion.** The [preregistration](PREREG.md), locally committed at `df88a5
+- round_557 `3282e103d3b0`: # Head coach: another unpriced proxy is not a winning system | **P5 predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed as `f140d6caefb01d3e1814
+- round_558 `94de5e3720b0`: # Head coach: the last drill didn't reach the market | **P4 / B-INJ-01: 10+ developmental lead, 20+ NOT_GO; economic NEEDS_FORWARD_DATA. No promotion.** The [preregistration](PREREG.md) was committed 
+- round_559 `8c6f898dcc53`: # Head coach: a tiny replay gain is not a market win | **P17 / B-MAT-06: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was committed as `32103ea71` 
+- round_560 `f52ec35bdc18`: # Head coach: another decimal does not beat the market | **P12 bench plus-minus: predictive NOT_GO; exact-spread economics NEEDS_FORWARD_DATA. No promotion.** The [preregistration](PREREG.md) was comm
+- round_561 `51dccd4dffc1`: # Head coach: a tiny improvement is not a market edge | **P7 turnover pressure: tiny exposed-history developmental lead; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), 
+- round_562 `3a1e87a3eea9`: # Head coach: stop mistaking old decimals for a market advantage | **P7 perimeter volume × opposing turnover pressure: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistra
+- round_563 `0b38e093e297`: # Head coach: tail stories are cheap; beat a price | **P17 three-point makes volatility: predictive NOT_GO; exact-spread economic test NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.
+- round_564 `77b55b9509f5`: # Head coach: a recycled decimal still isn't a winning price | **P5 asymmetric compressed travel: predictive NOT_GO; economic evidence insufficient; no promotion.** The [preregistration](PREREG.md), c
+- round_565 `89a925296a95`: # Head coach: a historical proxy still hasn't beaten a price | **P4/B-INJ-01: predictive NOT_GO; exact-ask economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), locally commi
+- round_566 `5c7eed3defb0`: # Head coach: another interaction cannot rescue missing prices | **P3/X-06 proxy: predictive NOT_GO; native-price economics NEEDS_FORWARD_DATA; no promotion.** [Preregistration](PREREG.md) `126353609`
+- round_567 `384a4391bb25`: # Head coach: stop calling unpriced decimals progress | **P12 close-game bench signal: predictive NOT_GO; executable economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was 
+- round_568 `455deb7eb093`: # Head coach: the scoreboard still isn't a trading edge | **Consolidation verdict: NEEDS_FORWARD_DATA; paired side comparison NOT_GO; no promotion.** The [preregistration](PREREG.md), committed as `a9
+- round_569 `273bfad00708`: # Head coach: R568 counted the losses; it still didn't find a price edge | **P5/X-02: original test UNTESTABLE; supplementary predictive NOT_GO; economic NEEDS_FORWARD_DATA. No promotion.** The origin
+- round_570 `bafbb228a262`: # Head coach: the last round failed the geometry test, and this one failed replication | **P7 turnover exposure × opposing made-three rate: predictive NOT_GO; executable economics NEEDS_FORWARD_DATA; 
+- round_571 `e3f438fbb80c`: # Head coach: another interaction without a price is not a winning play | **P8 / B-ENV-01: predictive NOT_GO; executable economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md),
+- round_572 `078587c455b9`: # Head coach: another exposed replay is not an edge | **P7 rebound pressure × opponent three-point production: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** [Preregistration](PREREG.
+- round_573 `f902194b57a0`: # Head coach: recycled prices and weak interactions are not a winning play | **P5 / B-TRAV-01/02: predictive NOT_GO; travel-specific economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration]
+- round_574 `e6d25d54774a`: # Head coach: an impressive decimal fell apart against a fairer baseline | **P17 / B-GL: predictive NOT_GO; executable economics NEEDS_FORWARD_DATA; no promotion.** [Preregistration](PREREG.md) was co
+- round_575 `079352b62ccd`: # Head coach: stop congratulating ourselves for fragile decimals | **P3 / B-INJ-02: exact preregistered predictive test UNTESTABLE; exploratory mixed-source replay below fails its developmental gate; 
+- round_576 `970b75363de6`: # Head coach: stop calling a mismatched replay a breakthrough | **Verdict: NEEDS_FORWARD_DATA; paired diagnostic does not meet its inference gate; no promotion.** This consolidation is bounded, not th
+- round_577 `339709660086`: # Head coach: stop mistaking a lopsided baseline for an edge | **P4: NOT_GO for this fixed developmental predictive test; economic evidence NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PR
+- round_578 `a6e0c5ec9b60`: # Head coach: another pretty backtest is not a winning ticket | **P12 rotation concentration × workload: predictive NOT_GO; exact-contract economics NEEDS_FORWARD_DATA; no promotion.** The [preregistr
+- round_579 `5ec1e4663a96`: # Head coach: a statistical lead is not a ticket | **P7 / B-MAT-02: developmental predictive lead; economic NEEDS_FORWARD_DATA; no promotion.** [Preregistration](PREREG.md) was committed as `7a6d36c1d
+- round_580 `b739ca5fd88e`: # Head coach: a nice historical lead still cannot buy a ticket | **Verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was committed as `13a6d7d99
+- round_581 `1fd84c38fdc1`: # Head coach: stop mistaking faint historical lift for a winning play | **P5 / B-TRAV-01/02: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was locall
+- round_582 `cc800218ac23`: # Head coach: stop calling an old replay a winning play | **P7 matchup: two small developmental leads; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed as `c168
+- round_583 `27d0b9f7af08`: # Head coach: another tiny replay cannot buy a winning ticket | **P12 player blowout-minute sensitivity: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.m
+- round_584 `1b2fe6487577`: # Head coach: another unpriced decimal is not a win | **Opponent turnover share, predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed locally as
+- round_585 `ffdbfd6bf9c3`: # Head coach: no trophy for a rebound proxy | **P17 / P7 verdict: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The preregistration was committed as `9e29a855680327c98870041ee9c0ade0
+- round_586 `3f2838d26b08`: # Head coach: the last drill still did not meet the price | **P4 / B-INJ-01: predictive NOT_GO; priced replay inconclusive; no promotion.** The [preregistration](PREREG.md), committed `7a7f19e8ccf6c58
+- round_587 `32c8e96788db`: # Head coach: stop mistaking another proxy for an edge | **P7 / B-MAT-02: predictive NOT_GO; economics NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md), committed as `c240affe762d6
+- round_588 `d31c7d905713`: # Head coach: more exposed history is not a market edge | **P12 rotation-load × next-day: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [preregistration](PREREG.md) was committed
+- round_589 `63428b6e20a7`: # Head coach: stop mistaking another old replay for an edge | **P5 accumulated road-trip distance: predictive NOT_GO; executable economic test NEEDS_FORWARD_DATA. No promotion.** [Preregistration](PRE
+- round_590 `1d9d88b62503`: # Head coach: the last drill did not beat the market | **P7/P17 foul-drawing × opponent concession: predictive NOT_GO; economic NEEDS_FORWARD_DATA; no promotion.** The [protocol](PREREG.md) was commit
+- round_591 `1dab238492f4`: # Head coach: another tiny replay improvement is not a winning leg | **P4 missing scorer → teammate assists: predictive NOT_GO; economic NEEDS_FORWARD_DATA. No model promotion.** The [protocol](PREREG
+- round_592 `b3328555a674`: # Head coach: another unpriced decimal is not a winning parlay | **P17 scoring concentration × recent margin volatility: −10.5 developmental lead; +10.5 NOT_GO; native economics NEEDS_FORWARD_DATA. No
+- round_594 `0760ed23d9d4`: # Head coach: a missing handoff and another unpriced model do not win parlays | **P12 blowout-minutes vulnerability: two developmental leads; native economics NEEDS_FORWARD_DATA; no promotion.** The [
+- round_595 `64ef0e9c98b5`: # Head coach: R594's tiny replay gains are not winning prices | ## P5/P17 compressed schedule at altitude — NOT_GO
+- round_596 `6ae3ffa366ff`: # Head coach: R595 found no edge and we still cannot prove execution | ## Cheap-side disagreement (P2-adjacent) — underpowered; no promotion
+- round_597 `def1e21c21d4`: # Head coach: R596 did not put a winning price on the board | ## P7/P17 team perimeter matchup — NOT_GO on developmental replay
+- round_598 `dfa900206e4d`: # Head coach: R597 swung at an exposed season and missed the price | ## P8 referee whistle × three-point reliance — NOT_GO
+- round_599 `728afe333365`: # Head coach: R598 found no edge and failed to price its own hypothesis | ## P4: absent rebound leader and teammate assist floors — NOT_GO
+- round_600 `9ba4b6001a17`: # Head coach: R599 missed the gate and still did not reach a real ask | ## Receipt-age diagnostic — NOT_GO as a developmental lead
+- round_601 `ce377cc3e525`: # Head coach: R600 measured receipt age, not a tradable stale quote | ## P5: road-trip time-zone reversal — NOT_GO
+- round_602 `c3de8f24a77e`: # Head coach: R601 made the forecast worse and still never faced a price | ## P7: rebounder role × opponent second chances — NOT_GO
+- round_603 `97271da57a75`: # Head coach: R602 still did not get to a price | ## P12: historical blowout-minute sensitivity × mismatch — NOT_GO
+- round_604 `80f6feb2801e`: # Head coach: R603 failed the forecast and still did not face an executable price | ## Opposite-side coherence — NOT TESTABLE
+- round_605 `d91db44e4c76`: # Head coach: R604 failed to design an estimable test | ## P9/P10 wide-book model direction — NOT_GO
+- round_606 `bb0def9e9256`: # Head coach: R605 still has no repeatable edge | ## P5: altitude × back-to-back scoring floors — NOT_GO
+- round_607 `14aea98abce6`: # Head coach: R606 found no edge and never faced a price | ## P7 shooter volume × opposing three-point opportunities — developmental lead, NOT READY
+- round_608 `a7716c20e129`: # Head coach: R607 found a statistical lead, not a betting edge | ## P17: offensive rebounds × opponent turnovers — NOT_GO
+- round_609 `14643ea5262a`: # Head coach: R608 still didn't reach a price | ## P4 missing playmaking — historical lead, economic NOT_GO
+- round_610 `956e6639bdff`: # Head coach: R609 found a feature lead, not a price edge | ## P8 whistle intensity × relative foul drawing — NOT_GO
+- round_611 `5fd8f82b329e`: # Head coach: R610 missed, and we still need prices we can trust | ## P12 close-game bench scoring — NOT_GO, confidence moderate for this specification
+- round_613 `ed673004b44a`: # Head coach: stop repeating drills and stop calling thin receipts an edge | ## P7: foul-shot accuracy × opponent fouls — NOT_GO
+- round_614 `1faf0159ef6f`: # Head coach: another recycled decimal is not a ticket | ## P12/P7 bench free-throw share × opposing fouls — NOT_GO
+- round_615 `310e2e17bfc8`: # Head coach: another unpriced feature is not an edge | ## P4 missing rebounding — NOT_GO
+- round_616 `6c728f7fccef`: # Head coach: recycled tape is not a winning play | ## P9/P10: width-dependent favorite/longshot returns — INCONCLUSIVE
+- round_617 `beef3cf6fddf`: # Head coach: four wide pairs do not win a championship | ## P5: cumulative road travel × back-to-back — NOT_GO
+- round_618 `9cae4bc0db17`: # Head coach: another zero is a failed offensive possession | ## P3/B-INJ-04: goalie confirmation and post-news player-point quotes — UNTESTABLE
+- round_619 `d0021d24547f`: # Head coach: stop mistaking more features for an edge | ## P17/P7: free-throw pressure × opponent fouls — NOT_GO
+- round_620 `196494515d61`: # Head coach: we are still running the same film | ## Consolidation: market still ahead on the bounded replay
+- round_621 `ebf57fd014fd`: # Head coach: the tape still does not prove a winner | ## P4: missing playmaker and teammate rebounds — NOT_GO
+- round_622 `63c3b7f2292e`: # Head coach: stop rerunning nearly the same drill and calling it discovery | ## P12 prior blowout minutes — developmental lead, NO ECONOMIC TEST
+- round_623 `510cbd5ddcc4`: # Round 623 — coach's review: P7 opposing steal pressure | ## Verdict: NOT_GO for this fixed predictive feature; economic proof NEEDS_FORWARD_DATA
+- round_624 `2830357edda1`: # Head coach: stop calling recycled film a win | ## P5: altitude × third-or-later road game — NOT_GO
+- round_625 `d441cbb4229d`: # Head coach: another recycled decimal does not beat the market | ## P17: rebound matchup × alternate spreads — historical lead, no economic test
+- round_626 `df059cd10fad`: # Head coach: the decimals are not a price | ## P4 missing scorer × opposing foul pressure — NOT_GO for this fixed model
+- round_627 `c2d8ed46de90`: # Head coach: the price is still missing | ## Developmental lead, not a betting model
+- round_628 `95990c5db355`: # Head coach: a small model gain is not an edge | ## P5 short turnaround × previous workload: developmental lead
+- round_629 `359e22ef3044`: # Head coach: a decimal without a price does not win | ## P7: blocked-shot composition versus rebound floors — NOT_GO
+- round_630 `2864bcc0c1a6`: # Head coach: stop confusing an unpriced idea with progress | ## P17: pace mismatch versus NBA alternate spread tails — NOT_GO
+- round_631 `3371fbee4f35`: # Head coach: another unpriced decimal is not a win | ## P4: missing scorer and teammate assists — NOT_GO
+- round_632 `2e9978dc1177`: # Head coach: another decimal is not a winning ticket | ## P12 prior blowout-minute response — developmental lead
+- round_633 `e8b8bf899b1c`: # Head coach: stop calling an unpriced decimal progress | ## P5: compressed eastward travel and points floors — NOT_GO
+- round_634 `26ecfdce3746`: # Head coach: stop rewarding unpriced decimals | ## P10 — one-sided pregame quote compression: NOT_GO
+- round_635 `e8ef65ac89a3`: # Head coach: a game-total idea still has to beat the market | ## P17 — turnover pressure and synthetic NBA totals: NOT_GO
+- round_636 `9a4b4b1ca75f`: # Head coach: another model-only result is not a priced edge | ## P7 perimeter matchup — NOT_GO
+- round_637 `d5b85ade5133`: # Head coach: stop mistaking tiny historical gains for a priced edge | ## P4: opposing shot-block leader's recent absence and NBA points floors
+- round_639 `33761da5535e`: # Head coach: we ignored a known source error and learned nothing tradable | ## P3 goalie rotation × opponent shooting: exact test UNTESTABLE
+- round_640 `db35607e950d`: # Head coach: R639 repeated a known source error; R640 repeated an old audit | ## NHL points bridge: NEEDS_FORWARD_DATA; no target outcomes opened
+- round_641 `58e8a4d39cc7`: # Head coach: stop mistaking recycled film for a priced edge | ## P7 opposing blocker vacancy × rebound floors
+- round_642 `69abcac47743`: # Head coach: stop confusing a priced replay with a proven edge | ## NBA points: width shock at a stationary midpoint
+- round_644 `0bc2ea8ca7f8`: # Head coach: stop handing off incomplete work | ## Near-tip receipt age: NEEDS_FORWARD_DATA
+- round_645 `6d3cec771afa`: # Head coach: an empty stale cohort is not progress toward a price | ## Predictive test: NOT_GO on this specification
+- round_646 `9ad4c154a40f`: # Head coach: a tiny unpriced signal is not a win | ## Predictive result: NOT_GO; confidence moderate
+- round_647 `0b95ef608d0e`: # Head coach: unpriced progress is not a winning model | ## Predictive result: NOT_GO, confidence moderate
+- round_648 `dcb136658232`: # Head coach: a tiny historical gain is not a priced edge | ## Historical prediction: developmental lead, not a promoted feature
+- round_649 `24bec0a8680c`: # Head coach: the last round found a weak-baseline gain, not a winning system | ## P8 free-throw pressure matchup: developmental NOT_GO
+- round_650 `e98da50e478a`: # Head coach: another weak-baseline replay is not a winning price | ## Predictive test: NOT_GO
+- round_651 `7dfc60e4bc7f`: # Head coach: stop mistaking replay profits for executable edge | ## Predictive replay: NOT_GO
+- round_652 `e83f9935091c`: # Head coach: replaying the same tape does not win the game | ## Regrade: the market remains ahead on this copied sample
+- round_653 `dadff908892d`: # Head coach: stop calling an exposed replay a victory | ## Historical development: NOT_GO
+- round_654 `6200f307d3d6`: # Head coach: a tiny gain cannot cover a broken save forecast | ## Chronological development: tiny gain, unacceptable calibration
+- round_655 `6e77c72e2445`: # Head coach: duplicate round
+- round_656 `bbd2f3f19920`: # Head coach: the last substantive drill missed the market again | ## Two-sided timing screen: NEEDS_FORWARD_DATA
+- round_657 `2d7c203b0a4c`: # Head coach: the last drill couldn't even reach the news hour | ## Historical development: NOT_GO
+- round_658 `1ee3ba9b0ed7`: # Head coach: we beat a weak model, not the market | The [film review](PRIOR_ROUND_REVIEW.md) read and fingerprinted 570 available R1–R657 reports; 87 were absent from the working tree and pinned HEAD
+- round_659 `76bdc1b02474`: # Head coach: beating a weak model is not beating the market | The [individual film review](PRIOR_ROUND_REVIEW.md) read and fingerprinted 571 available R1–R658 reports; 87 had no report in the working
+- round_660 `398ed1a7484c`: # Head coach: stop calling a weak baseline progress | The [film review](PRIOR_ROUND_REVIEW.md) read and fingerprinted 572 available R1–R659 reports; 87 were absent from both working tree and the then-
+- round_661 `427be4ae8a37`: # Head coach: stop treating more replays as a proven edge | ## Historical development: small predictive lead, no promotion
+- round_662 `b689bb96e639`: # Head coach: the last round still did not beat a real price | **P7 perimeter mismatch: NOT_GO for the fixed developmental predictive gate; NEEDS_FORWARD_DATA for executable economics. No promotion.**
+- round_663 `a46c1765fdf3`: # Head coach: another historical tweak is not an edge | ## Historical replay: NOT_GO
+- round_665 `6cec52862764`: # Head coach: a statistical gain still does not beat the market | ## Chronological development: small lead against a nonmarket model
+- round_666 `c1c3a04f3b56`: # Head coach: stop mistaking a marginal signal for a market edge | ## Paired-side economic replay
+- round_667 `772d3b29c2b9`: # Head coach: stop polishing models that lose to the market | **P17/P7 developmental NOT_GO; market economics remain unverified; no promotion.** The [preregistration](PREREG.md) was committed as `1c8e
+- round_668 `c7a20e36cd85`: # Head coach: stop celebrating forecasts that cannot beat a priced market | ## New drill: pace mismatch × three-point reliance
+- round_669 `a5c92d04f220`: # Head coach: another tiny replay is not a winning ticket | **P12/P7 minute-concentration × opponent fouls: NOT_GO for the fixed predictive test; executable exact-spread economics unavailable; no prom
+- round_670 `9b1db9b626f4`: # Head coach: another unpriced signal does not beat the book | **Predictive NOT_GO; executable market evidence NEEDS_FORWARD_DATA; no promotion.** Both 2024–26 seasons have already been searched repea
+- round_671 `20ca6a45035d`: # Head coach: stop mistaking a marginal model gain for a market win | ## Historical predictive development
+- round_672 `12521c2bdac6`: # Head coach: stop claiming a replay beats the market | **P5/P17 altitude × visiting pace: NOT_GO on both developmental tests; exact-line economic tests unavailable; no promotion.** [Preregistration](
+- round_673 `ed53cf7ade2c`: # Head coach: one more weak replay does not build a winning ticket | **P8/P17 referee whistle × team turnover environment: predictive NOT_GO; native-price economics NEEDS_FORWARD_DATA.** The [preregis
+- round_674 `ba74f29b4d4a`: # Head coach: a tiny replay gain is not a winning ticket | **P4/P7 shooter vacancy × opponent offensive rebounding: developmental lead, economic NOT_GO, forward evidence needed; no promotion.** Eight 
+- round_676 `623ce582a2ab`: # Head coach: finish the play, don't celebrate a replay | **P5/P17 altitude × visiting three-point share: NOT_GO on both developmental tests; no promotion.** The [preregistration](PREREG.md), committe
+- round_677 `6572fa818ca9`: # Head coach: finish the attack at a real price | **P4/P7 sustained shooter vacancy × opponent blocks: developmental lead; economic NOT_GO; no promotion.** Seven two-sided alternatives and the [fixed 
+- round_678 `d4cfb06ce7c6`: # Head coach: no edge until the price is beaten | **P7/P17: NOT_GO on the preregistered developmental gate; NEEDS_FORWARD_DATA for economic assessment.** The [preregistration](PREREG.md) lists 25 two-
+- round_679 `621deddf6c8e`: # Head coach: a tail model still has to beat a real price | **P3 / B-INJ-02 proxy: NOT_GO on both preregistered developmental tests; economic assessment NEEDS_FORWARD_DATA.** The [preregistration](PRE
+- round_680 `7521827210b9`: # Head coach: stop confusing a drill with an edge | ## Rotation instability: no economic lead
+- round_681 `a1e0c6f6e9a5`: # Head coach: nine high-risk players is not a discovery | **Verdict: NOT_GO** for the preregistered historical lead gate; **NEEDS_FORWARD_DATA** for executable economics. No feature promoted. The [pre
+- round_682 `2f9d23326260`: # Head coach: nine players and copied quotes do not win a parlay | **P5/B-TRAV-01–02: NOT_GO on the preregistered predictive and economic lead gates; no model promotion.** The [preregistration](PREREG
+- round_683 `38cc82de6484`: # Head coach: another proxy is not a winning ticket | **P17/P12: NOT_GO on the fixed predictive and economic lead gates; no model promotion.** The [preregistration](PREREG.md) was committed as `99b929
+- round_684 `9a758e75bbee`: # Head coach: stop calling a replay progress toward a priced edge | **NEEDS_FORWARD_DATA; no model promotion.** The [preregistration](PREREG.md) was committed as `09ed3e529` before the replays. It spe
+- round_685 `2415b49a1f78`: # Head coach: a clean drill is not a priced edge | **P11/P7: NOT_GO for the fixed historical predictive gate; NEEDS_FORWARD_DATA for economics. No model or ticket rule promoted.** The [preregistration
+- round_686 `0521ffa42d05`: # Head coach: the wind drill missed, and another unpriced replay is not a win | **P4/X-11: NOT_GO for the preregistered developmental gate; NEEDS_FORWARD_DATA for economics. No model or ticket rule pr
+- round_687 `8779793c1711`: # Head coach: we are still practicing without a priced win | **P5 / X-02: NOT_GO for this fixed developmental specification; NEEDS_FORWARD_DATA for executable economics. Nothing promoted.** The [prere
+- round_688 `3d6ba5144fa6`: # Head coach: the market is still beating us; stop confusing another replay with a win | **NOT_GO on the fixed historical predictive gate; executable economics NEEDS_FORWARD_DATA. No model or ticket r
+- round_689 `923ba7e270be`: # Head coach: stop turning tiny replay wins into a ticket strategy | **NOT_GO at the fixed predictive gate; native-price OOS economics NEEDS_FORWARD_DATA. No model or ticket rule promoted.** The [prer
+- round_690 `878b74477de9`: # Head coach: another tiny replay gain is not a parlay edge | **P7, 1+ three-pointers: DEVELOPMENTAL_LEAD only; 2+: NOT_GO. Both actual-ask economic tests NEED_FORWARD_DATA. No model, ticket rule or b
+- round_691 `f5e5daf74861`: # Head coach: stop mistaking microscopic historical gains for a market edge | **Verdict: developmental lead for 20+ minutes; NOT_GO for 30+ minutes and the adaptive copied-price screen; independent na
+- round_692 `7f6557ca8139`: # Head coach: the minutes lead did not beat the market; tighten the drill | **NOT_GO for the preregistered foul-exposure lead; NEEDS_FORWARD_DATA for execution and promotion.** The [preregistration](P
+- round_693 `c42caa79c8e8`: # Head coach: a noisy subset is not a winning ticket | **P4 missing teammate foul burden: NOT_GO on the fixed developmental and copied-price gates; NEEDS_FORWARD_DATA for independently executable econ
+- round_694 `175755130c23`: # Head coach: we still have no priced win | **P17 matchup-dependent total dispersion: NOT_GO on the fixed developmental test; real total-market economics NEEDS_FORWARD_DATA. Nothing promoted.** The [p
+- round_695 `5fcb34963574`: # Head coach: stop mistaking a repeat venue for an edge | **P5 consecutive away games in the same arena: NOT_GO on the fixed historical gate; NEEDS_FORWARD_DATA for native-price economics. No model or
+- round_696 `ce1076945bc5`: # Head coach: the team still has no authenticated win | **Round 696: NOT_GO on the preregistered two-sided width screen; comprehensive consolidation INCOMPLETE. Nothing promoted.** [Preregistration](P
+- round_697 `79d596ecbc94`: # Head coach: stop calling recycled regressions a win | **Round 697: P4/P7 historical developmental lead; economic test underpowered and NEEDS_FORWARD_DATA. No model, builder or betting rule promoted.
+- round_698 `b758bda87b6b`: # Head coach: stop grading a decimal like it is a ticket | **Round 698, P12: NOT_GO on the fixed signed-blowout development test; feature-matched economics NEEDS_FORWARD_DATA.** No model or betting ru
+- round_699 `a48f15a2c955`: # Head coach: stop polishing models without a priced edge | **Round 699, P3/P7: NOT_GO on the preregistered shot-pressure interaction; feature-matched market economics NEEDS_FORWARD_DATA. No model or 
+- round_700 `9d11f19b93e9`: # Head coach: another exposed replay is not a breakthrough | ## Regrade and calibration
+- round_701 `48a2349aafec`: # Head coach: a reconciliation is not a winning model | **P17 verdict: NOT_GO for this fixed margin-asymmetry specification; feature-matched economics NEEDS_FORWARD_DATA.** No model or builder changed
+- round_702 `66d28473c282`: # Head coach: another tiny backtest is not a ticket edge | **P5 verdict: NOT_GO for this fixed cumulative-travel specification; feature-matched economics NEEDS_FORWARD_DATA.** No model, builder, froze
+- round_703 `82bbad6586ec`: # Head coach: a better backtest still isn't a winning ticket | **P4/P7 verdict: developmental predictive lead; economic NOT_GO; independent forward economics NEEDS_FORWARD_DATA. No model or builder wa
+- round_704 `a767b2cf04a7`: # Head coach: don't confuse a tiny replay gain with a winning ticket | **P4/P7 verdict: developmental predictive lead; economic NOT_GO; independent forward economics unknown. No model or builder promo
+- round_705 `177fb0385658`: # Head coach: stop mistaking another replay for a winning ticket | **P17 half-margin swing: NOT_GO on the fixed development gate; market economics NEEDS_FORWARD_DATA. No model, selection or ticket rul
+- round_706 `89505dbeef13`: # Head coach: a better replay is still not a winning ticket | **P12 verdict: tiny developmental predictive lead; feature-specific economics NEEDS_FORWARD_DATA. No model, selection rule or ticket promo
+- round_707 `b6c2c8dc1347`: # Head coach: a tiny gain is worthless if the solver manufactures it | **Round 707, P3/P7: NOT_GO for the fixed developmental gate; feature-specific economics NEEDS_FORWARD_DATA. No model, rule or tic
+- round_708 `61181adbe5a2`: # Head coach: stop celebrating numbers the market cannot price | **P12 developmental verdict: 25+: NOT_GO, 30+: NOT_GO. Feature-specific economic verdict: NEEDS_FORWARD_DATA. No model, rule or ticket 
+- round_709 `8b14efde41cc`: # Head coach: stop mistaking repeated replays for a market edge | **Verdict: P7 missed-shot matchup NOT_GO on both historical scoring thresholds; economics NEEDS_FORWARD_DATA. No model, rule or ticket
+- round_711 `fcd10beae1a2`: # Head coach: quit confusing a replay win with an edge | **Verdict: P4/P7 historical predictive development lead; feature-specific executable economic test NEEDS_FORWARD_DATA. No model or ticket promo
+- round_712 `6cf0cad15484`: # Head coach: a replay gain is not a winning ticket | ## Paper regrade and calibration
+- round_713 `69101bed0177`: # Head coach: the market still wins; stop calling a replay an edge | **Verdict: NHL physical-pressure/blocking interaction NOT_GO at both scoring thresholds; native-price economics NEEDS_FORWARD_DATA.
+- round_714 `761432199c76`: # Head coach: the travel story lost the drill | **P5 verdict: NOT_GO on this specification; native-price forward economics UNTESTED.** No model, rule or ticket is promoted. Seven two-sided ideas and t
+- round_715 `a6eb54d0fbba`: # Head coach: the matchup story did not beat the drill | **P7 verdict: NOT_GO for this specification; native-price forward economics UNTESTED.** No model, rule or ticket is promoted. Seven two-sided h
+- round_716 `02bbd5d856ce`: # Head coach: stop replaying the same matchup and calling it progress | **Verdict: both specifications NOT_GO; no promotion or established economic edge.** The first protocol was committed locally as 
+- round_717 `cff157c5440b`: # Head coach: quit mistaking replays for a priced edge | ## Copied winner-price diagnostic
+- round_718 `eae030afa0e5`: # Head coach: a tiny replay gain is not a ticket | ## Copied winner-price diagnostic
+- round_719 `9de930dd4ad5`: # Head coach: stop confusing replay progress with a priced edge | **P7 NHL attacking hits × opponent blocking: developmental NOT_GO; priced economics untested; no model promotion.** The [preregistrati
+- round_720 `735cea773e3b`: # Head coach: stop replaying the same tape and calling it progress | **Verdict: NOT_GO.** The preregistered favorite-versus-opposite diagnostic failed its minimum 30-date and profitability gates. Both
+- round_721 `2d6feb2431b4`: # Head coach: stop mistaking a replay for a winning ticket | **Verdict: developmental predictive lead; economic gate NOT_GO; no promotion.** P4/P7's sustained missing-shot share × opposing turnover ra
+- round_722 `32dcfa2f494e`: # Head coach: a small replay gain is not a priced edge | **Verdict: P5 compressed two-hop travel NOT_GO in development; economic evidence insufficient; nothing promoted. Confidence: moderate in the st
+- round_723 `671ebfde5b54`: # Head coach: quit grading our own practice film as a win | ## Fixed historical predictive drill
+- round_724 `c554b6581c61`: # Head coach: the model still has not earned the ticket | ## New feature: player scoring-share volatility
+- round_725 `8cb721b9e6bf`: # Head coach: stop calling tiny practice gains progress | **Verdict: NOT_GO for both historical thresholds; no economic edge tested or model change promoted.** The [preregistration](PREREG.md), commit
+- round_726 `bf4c428631e8`: # Head coach: stop mistaking tiny gains for an edge | **Verdict: NOT_GO.** P4's lagged teammate absence burden improved historical scoring-floor log loss slightly in both chronological seasons, but th
+- round_727 `5e3b3b4c1bfb`: # Head coach: the priced proof is still missing | **Verdict: NOT_GO.** Recent long-catch share did not improve either NFL receiving-floor forecast in either exposed season; no economic edge was tested
+- round_728 `837b9f48199e`: # Head coach: the model still has not earned the price | ## P3 goalie efficiency × opponent shot volume
+- round_729 `d0c13d78ea59`: # Head coach: another tiny historical signal is not a winning ticket | **Verdict: NOT_GO; no model or ticket rule promoted.** Round 729 tests P4/X-11, the recent concentration of targets among a recei
+- round_730 `f3809ba67883`: # Head coach: the scoreboard still demands executable proof | **Verdict: NOT_GO.** This round tested P5's compressed NBA itinerary time-zone reversal. The [preregistration](PREREG.md) was committed as
+- round_731 `cbf08b47e40d`: # Head coach: we are still practicing, not beating the market | **Verdict: 10+ NOT_GO; 20+ passes the fixed developmental numerical gate but is penalty-sensitive, economically untested and NOT PROMOTE
+- round_732 `25d21cd4b4c3`: # Head coach: tiny gains do not pay for missing prices | **Verdict: NOT_GO.** The P3 team-goalie workload × short-recovery interaction missed both preregistered development gates. The [protocol](PRERE
+- round_733 `7a5fb28d0a74`: # Head coach: another tiny historical signal cannot substitute for a market edge | **Verdict: NOT_GO; no model or ticket change.** Round 733 tested P7, an NBA player defensive-rebound share × opposing
+- round_734 `1d4c5681efc8`: # Head coach: a plausible rotation story still has to beat a real baseline | **Verdict: NOT_GO for the rotation feature; economic evaluation NEEDS_FORWARD_DATA. No promotion.** The [preregistration](P
+- round_735 `540eb5a663c9`: # Head coach: quit mistaking a story for a priced edge | **Verdict: NOT_GO for the developmental P5 interaction; NEEDS_FORWARD_DATA for the economic question. No promotion.** The [preregistration](PRE
+- round_736 `362ee5ba21e8`: # Head coach: stop passing off more history as a winning ticket | **Verdict: NOT_GO for both P17 developmental endpoints; feature-matched market test NEEDS_FORWARD_DATA. No model or ticket change.** T
+- round_737 `0dc009ab2d2e`: # Head coach: stop celebrating a tiny number that changes when the ruler changes | **Verdict: NOT_GO for the 3+ and 5+ developmental robustness screens; feature-specific market test NEEDS_FORWARD_DATA
+- round_738 `a46ccc56d6b8`: # Head coach: tiny historical effects still are not priced edges | **Verdict: NOT_GO for both P3 developmental screens; NEEDS_FORWARD_DATA for the economic claim.** No model or ticket change. The [pre
+- round_739 `758fb22d9758`: # Head coach: the last drill failed; a sharper story is still not an edge | **Verdict: NOT_GO for both P7 developmental screens; NEEDS_FORWARD_DATA for their economic test. No model, calibrator, or ti
+- round_740 `66d495763c94`: # Head coach: the tape is honest, but we still have no priced winner | **Verdict: NOT_GO for a proven priced edge; NEEDS_FORWARD_DATA for execution and promotion.** This is the requested scheduled con
+- round_741 `4bbb4fc0b3f5`: # Head coach: a better story is not a priced winner | **Verdict: NOT_GO for promotion; 10+ rebounds passed the originally preregistered developmental gate, but a post-hoc penalty sensitivity almost el
+- round_742 `42127415cf24`: # Head coach: the last result looked promising until we checked the mechanics | **Verdict: NOT_GO for this fixed developmental model; NEEDS_FORWARD_DATA for its feature-matched economics.** [Preregist
+- round_743 `337be59b0baa`: # Head coach: the last drill was clean, but clean losses do not win | **Verdict: NOT_GO for the fixed development test; NEEDS_FORWARD_DATA for feature-matched Kalshi economics.** The [preregistration]
+- round_744 `d53270352215`: # Head coach: stop calling repeated paper prices a winner | **Verdict: NOT_GO for promotion; no independent executable edge established.** The requested scheduled consolidation and a fixed complementa
+- round_745 `3200add72f78`: # Head coach: a winning-looking replay is not a winning system | **Verdict: NOT_GO for the preregistered developmental gate; NEEDS_FORWARD_DATA for feature-matched economics.** The [protocol](PREREG.m
+- round_746 `605422f5059d`: # Head coach: another unpriced backtest is not progress against the market | **Verdict: NOT_GO for both prespecified development gates; NEEDS_FORWARD_DATA for feature-specific economics.** The [prereg
+- round_747 `48d38aaf5467`: # Head coach: another microscopic feature is not a winning ticket | **Verdict: NOT_GO on both developmental tests; NEEDS_FORWARD_DATA on economics.** The [preregistration](PREREG.md), committed as `79
+- round_748 `b4e8a481d74e`: # Head coach: stop confusing another replay with a market edge | **Verdict: NOT_GO on both prespecified developmental gates; NEEDS_FORWARD_DATA on economics.** [Preregistration](PREREG.md) was committ
+- round_749 `9a2fb2a07c99`: # Head coach: stop mistaking a different replay for a market edge | **Verdict: NOT_GO for this fixed developmental rule; NEEDS_FORWARD_DATA for economics.** [Preregistration](PREREG.md) was committed 
+- round_750 `832e0572fdd3`: # Head coach: a clever correlation without a price is not a winning ticket | **Verdict: NOT_GO for both fixed developmental comparisons; feature-specific economics NEEDS_FORWARD_DATA.** The [preregist
+- round_751 `bf99617a7ead`: # Head coach: stop calling unpriced backtests progress | **P4/X-05 verdict: NOT_GO for a developmental lead or model change; independent executable economics NEEDS_FORWARD_DATA.** [Preregistration](PR
+- round_752 `241518316f86`: # Head coach: stop putting a number where proof should be | ## Two-sided NBA timing drill
+- round_753 `483875b99b74`: # Head coach: a timing test without late quotes cannot win | **Verdict: NOT_GO on both registered developmental gates; feature-specific economics NEEDS_FORWARD_DATA.** The [preregistration](PREREG.md)
+- round_754 `83a3ee6a6238`: # Head coach: a better story still needs a priced, independent win | **P5 verdict: NOT_GO for the fixed historical developmental gate; feature-specific economics NEEDS_FORWARD_DATA.** [Preregistration
+- round_755 `79049683db5f`: # Head coach: stop running an unpriced story through old tape | **Verdict: NOT_GO on both fixed predictive gates; feature-specific economics NEEDS_FORWARD_DATA.** The [preregistration](PREREG.md), inc
+- round_756 `677de6a28449`: # Head coach: stop calling recycled tape an edge | **Verdict: NOT_GO on both fixed predictive gates.** The separate copied-price screen is fee-negative in all four cells and **does not test the new fe
+- round_757 `0864b0382c03`: # Head coach: the scoreboard needs a priced winner, not another story | **P5/P12 verdict: NOT_GO.** [The protocol](PREREG.md) was committed as `39ebb9851d78b19cd40fd08809c035b2988cf1b8` before the stu
+- round_759 `1e16c2b0fd07`: # Head coach: stop confusing another historical story with a priced edge | **P8 verdict: NOT_GO for both predictive gates; feature-specific economics NEEDS_FORWARD_DATA.** The [preregistration](PREREG
+- round_760 `3a1b6fa2c272`: # Head coach: stop mistaking volume for proof | **P7/P17 verdict: NOT_GO on both developmental tests; feature-specific economics NEEDS_FORWARD_DATA.** The [preregistration](PREREG.md) was committed as
+- round_761 `b3fc25bcd17b`: # Head coach: another story lost to the baseline | **P7/P12 verdict: NOT_GO.** The two-sided [preregistration](PREREG.md) was committed as `5455c711ec9b3f02e76286367c32b4b99fb6a7f9` before feature con
+- round_762 `b2f3a7877f51`: # Head coach: another matchup story, still no priced edge | **P3 verdict: NOT_GO on both developmental tests; priced economics NEEDS_FORWARD_DATA.** [Preregistration](PREREG.md) was committed as `3519

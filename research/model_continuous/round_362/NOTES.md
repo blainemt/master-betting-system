@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final priced game in the sealed December 2 CBB cohort, followed by a terminal binary exchange settlement and the existing identity and timing checks. At the 9:15:47 AM PT status check, both priced games past recorded start were in progress. No scoring poll or cumulative-score rewrite was made.

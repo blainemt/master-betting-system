@@ -1,0 +1,11 @@
+# Off-feed next ideas — round 93
+
+Qualitative ordering by possible edge × frequency ÷ collection cost; these are hypotheses, not measured profits, and prior novelty is unverified. The shared catalog and playbook are outside this round's explicitly permitted write scope.
+
+1. **Practice status correction lag × frozen prop depth.** Capture an original team report, correction time and separate player/side ask and size; compare price and depth responses in either direction. Frequent, low-to-moderate capture cost. Actual feed correction timestamps may be unavailable.
+2. **Estimated walkthrough versus real practice.** Compare inactive rates conditional on the same reported DNP designation when an official team report says participation was estimated versus observed. Moderate frequency; cost is extraction and team-report matching. Either direction may hold.
+3. **Unexpected active declaration after Friday DNP.** Compare surprise activation's player-prop repricing with no-surprise controls, using an independent, pre-announcement market expectation and live same-side quote custody. Timing and price availability are the limiting costs.
+4. **Late official injury-report change × alternate-rung depth.** Test whether soft floors lose depth faster or slower than main rungs, with exact timestamp ordering, one game clustered, and +1¢ cost stress. Frequency and source coverage unknown.
+5. **Quarterback scratch × opposing defense player floors.** Test whether prospectively authenticated inactive announcements alter opponent sack-related or defensive volume props beyond the shared market; both directions allowed, settlement and price conditions required. Sparse and higher effort.
+
+Open claim: report corrections change market depth faster than the displayed ask after an unanticipated late NFL availability change. Falsifier: a pre-registered future sample with independent news time, game identity and both repeated size and ask, game-clustered inference and BH/BY correction finds equal or slower size change; either direction matters. Historical construction 2021–24, exposed 2025 validation, 2026–27 sealed; future captures prospective. This round collected no evidence for the claim. Fee = 0.07*p*(1-p), +1¢ adverse stress when an actual economic test exists.

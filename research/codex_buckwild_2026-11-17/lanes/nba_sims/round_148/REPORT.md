@@ -1,0 +1,1 @@
+WAITING: R147 produced no new scored evidence; NBA sims R137, R138 and R140 remain unscored until Dec 2, 10:00 AM PT and complete finality, exceeding the two-cohort cap; no new prereg, capture, outcome access, score or promotion; next drill is to score the original cohorts after their gates.

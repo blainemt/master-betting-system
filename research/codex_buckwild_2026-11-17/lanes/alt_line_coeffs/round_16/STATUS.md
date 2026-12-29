@@ -1,0 +1,5 @@
+BLOCKED: A1/A3/A4 cannot yet be fitted without a complete, decision-time training panel; no coefficient or economic test was produced.
+Captured public NBA responses for 277 scoreboard dates and 815 final-event summaries, all timestamped at observation; a separate hash inventory and source reader were added in this round. The 36 MB archive is uncommitted and is not proof of feed completeness.
+Five synthetic guard tests passed; all 815 archived summaries were accepted as of the check and rejected for a decision one second before their observation. These are provenance checks, not performance results.
+Still missing: verified team-specific coach tenure and 20-game close-rotation plus 30 comparable-close history; certified complete 30-appearance player histories and pregame team ratings; and certified 15-game position-defense histories plus dated league pace/rating baselines. The new captures cannot be backdated for historical training decisions.
+No new preregistration, logger extension, fit, look, promotion, or commit; frozen A2 remains untouched. Its first scoring gate is Dec 4 noon PT with at least 150 settled legs per test and prior ledger registration.

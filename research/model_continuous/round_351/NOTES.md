@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely newly final, priced game in the frozen cohort, followed by independent identity, timing and settlement checks and the 30-minute polling gate. No such new final was established in this round. The previously rejected December 1 identities were not repolled, no scoring poll was made, and no cumulative file was rewritten.

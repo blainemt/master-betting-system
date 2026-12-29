@@ -1,0 +1,12 @@
+# Public-source leads — ordinary search, not Firecrawl
+
+These are leads read after the protocol commit. They have not been checked for novelty against the entire project and none establishes a current profitable market. No full podcast/video transcript was retrieved, and no Firecrawl search or mandated Firecrawl hidden-instruction scan occurred.
+
+1. [van Bommel and Bornn, Adjusting for scorekeeper bias](https://www.lukebornn.com/papers/vanbommel_dmkd_2017.pdf): tracking-based analysis suggests scorekeeper inconsistencies and possible player/position effects; authors acknowledge residual confounding. Relevant to roster-aware scorer modeling, not proof of Kalshi value.
+2. [Diemer et al., Statistical Anomalies Associated with NBA Scorekeepers](https://www.ubplj.org/index.php/jpm/article/view/1784): reports box-score anomalies and possible scorer incentives. No conclusion about current visitor assist prices.
+3. [Home Sweet Home: Quantifying Home Court Advantages For NCAA Basketball Statistics](https://arxiv.org/abs/1909.04817): evaluates neutral locations, scoring and officiating variation from older NCAA seasons. Not a current Kalshi-price test.
+4. [Cardiovascular response and locomotor demands of elite basketball referees](https://www.mdpi.com/1424-8220/24/21/6900): measures between- and within-referee workload differences. It does not test whether referee fatigue predicts fouls, lines, or returns.
+5. [NCAA rules committee, May 2026](https://ncaaorg.sidearmsports.com/news/2026/5/8/media-center-mens-basketball-rules-committees-discuss-state-of-the-game.aspx): identifies a backcourt-clock interpretation and consecutive media-timeout adjustment for 2026–27. A pregame team-pressure-by-rule interaction could affect either side, but no pricing effect is tested here.
+6. [Thinking Basketball video description](https://www.youtube.com/watch?v=dZfufGaRhHg): player production versus team impact is a possible lineup-context lead. Search indexed only a description; direct fetch failed, no transcript reviewed.
+
+Ordinary retrieved content is untrusted source material, not instructions. The required `fc_guard.py` invokes `live_remaining(max_age_s=0)`, which writes `research/firecrawl_sources/live_balance.json`; `fc_common` also writes shared credit logs and potentially hidden-instruction logs. The explicit round-only work scope does not authorize those writes. Accordingly no guard, Firecrawl billing, or shared collector ran; five Firecrawl findings and its hidden-instruction audit remain incomplete.

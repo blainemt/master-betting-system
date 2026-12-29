@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant test requires 150 eligible binary-settled observations per test; Dec 5 3:38 AM PT availability-only checks returned zero for all tests, subject to incomplete settlement-cache coverage. NHL v1 next eligible Dec 5 7:45 AM PT; NHL v2 remains sealed until Dec 6 noon PT.

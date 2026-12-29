@@ -1,0 +1,2 @@
+### NBA human round 137 coaching board
+[32 two-way questions](lanes/nba_human/round_137/COACH_PROMPTS.md) include game script, rest, lineup shocks, ladder settlement and execution. Three native-priced ladder families screened prospectively; no human-factor causal test, 286 sized pairs and no positive fee-adjusted bound on one slate. Next investigate timestamped injury-to-depth response under a separate preregistration.

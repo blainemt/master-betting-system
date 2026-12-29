@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, previously unscored priced game under CURRENT 16, or a newly available authenticated synchronized player-state and exact-side live ask. Earliest remaining recorded priced tip: 3:00 PM Pacific December 2, subject to actual schedule and status. No exchange scoring poll was made.

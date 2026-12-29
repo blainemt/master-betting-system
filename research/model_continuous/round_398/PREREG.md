@@ -1,0 +1,7 @@
+# Round 398 preregistration — CURRENT 6 increment gate
+
+Paper only. Before opening any new outcomes, compare the read-only settled-grade file's SHA-256 to the last scored increment in CURRENT 6, round 310. If identical, do not rerun calibration, reuse exposed scores, or claim a result; leave CURRENT 6 OPEN / WAITING. If different, identify previously unscored settled tickers, join to their recorded exact-side pre-start model probability and ask, exclude saturated or capped model opinions under CURRENT 18, and report exposed comparisons separately from genuinely qualifying held-out OOS. Apply the queue's look-count closure and Holm rule before making any exposed beats-ask claim; preserve protected windows. No promotion is authorized by a single exposed increment.
+
+Check whether today's printed reliability refresh already exists. Respect CURRENT 10d: do not repeat live-clock source checks without new timed asks; the frozen clock protocol remains waiting unless an eligible cohort is independently established. CURRENT 4 and P1 are blocked and will not be reopened. Respect CURRENT 16 and do not poll the frozen college cohort in the absence of a newly eligible final. No bets, orders, RFQs, spending, production writes, live database writes, or November 29 live-ticket settlement inspection to fit or choose a rule.
+
+If no scoreable increment exists, report zero newly scored comparisons and the evidence and limits of the checks. This gate check is not a research score or evidence of a betting edge.

@@ -1,0 +1,49 @@
+SLQ-054 — Monetizing FBQ-474's DEPLOYABLE FIX Student-t (mu, sigma, nu_df) Model: 2D (sigma, nu_df) Alt-Rung Regime Routing & Tail-df-Discounted Discrete $1 Kelly Compounding vs Flat Staking
+
+CONTEXT & MOTIVATION:
+- FBQ-474 achieved **DEPLOYABLE FIX** (24 matched historical F1/F2 specs, tail-bust matched=True, 182/444 BH<=0.05) using a three-head distributional GBDT predicting `(mu_residual, log_sigma, nu_df)` of a Student-t distribution anchored to market consensus. However, FBQ-474 only scored flat-stake F3 taker ROI (which failed), never testing how predicted scale `sigma` and tail-heaviness `nu_df` should route bet types and size stakes.
+- Meanwhile, GH-020 showed simultaneous Kelly with raw uncalibrated `model_p` ruined in both F1 and F2.
+- First-principles strategy hypothesis: a distributional Student-t model gives two distinct structural edges that flat point-probability betting ignores:
+  1. **Rung-Regime Routing:** in predicted *thin-tail / low-sigma* regimes (high `nu_df`, low `sigma`), market alt-line cushions overprice tail risk -> favor safe NO / high-prob alt singles & 2-leg sub-25x combos; in *fat-tail / high-sigma* regimes (low `nu_df`, high `sigma`), veto NO legs (avoiding tail busts) and test deep alt-YES convexity ladders (3x–10x).
+  2. **Tail-Discounted Kelly Sizing:** discounting fractional Kelly by Student-t tail risk `f_eff = f_kelly * g(nu_df, sigma)` should prevent overbetting fat-tailed slates and strictly dominate standard fractional Kelly on maxDD and log-wealth.
+
+STRONGEST COUNTERARGUMENT (TEST HEAD-ON FIRST):
+Better F1/F2 Brier/log-loss (`DEPLOYABLE FIX`) does NOT imply positive net-of-fee ROI on Dec-2026 Kalshi real asks (where 3.5%–5.5% spread + taker fee drag kills small calibration gains). Furthermore, out-of-sample `nu_df` estimates from noisy sports box scores may have too little cross-sectional stability to separate truly fat-tailed games from noise, causing 2D regime routing to overfit and underperform simple market-anchored baselines.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fbq474_ml_distributional_ngboost_student_t_residual.json
+- research/freebuff_runs/fbq474_ml_distributional_ngboost_student_t_residual.py (reference implementation, read-only)
+- research/freebuff_runs/gh020_overlapping_ticket_simultaneous_kelly.json
+- research/freebuff_runs/fs_parlay_legs.parquet (F1/F2 real-vig `consensus_main` / `book_contract` ONLY; exclude `translated_main_fair`)
+- research/freebuff_runs/fs_parlay_forward_legs.parquet (F3 Dec-2026 real Kalshi asks, excl. Nov 28-29)
+- research/model_continuous/quote_time_log/ & research/forward_tracker/results.jsonl (full 23-date F3 real-ask panel)
+- research/freebuff_runs/fbq404_work/shadow_sim.parquet & research/freebuff_runs/maker_fill_simulator.py (maker sensitivity)
+- data/real_kalshi_combos.jsonl (read-only H29 RFQ cuts for 2-leg combo stress)
+
+CONCRETE RESEARCH STEPS:
+1. Reproduce FBQ-474's strictly causal F1/F2/F3 three-head Student-t `(mu_residual, log_sigma, nu_df)` predictions (verify exact train/test zero-overlap and check OOS rank-correlation/stability of `sigma` and `nu_df` deciles vs realized squared/quartic residuals).
+2. Build a **2D `(sigma, nu_df)` Regime x Ticket-Architecture Matrix** (strictly training-fold tercile/median cutoffs, zero leakage):
+   - Thin-tail / low-sigma (`high nu_df, low sigma`): high-prob alt singles (`p >= 0.70`) & 2-leg sub-25x combos (H29 cut).
+   - Fat-tail / high-sigma (`low nu_df, high sigma`): alt-YES longshot convexity singles (`ask in [0.10, 0.35]`) + NO-side tail-bust veto.
+   - Benchmark every cell against B1 (closing-market fair) and unconditioned FBQ-474 flat staking on F1, F2 (real-vig) and F3 (real Kalshi asks, exact ceil 0.07 taker fee; plus maker sensitivity via `maker_fill_simulator.py`).
+3. Run a **Tail-Aware Discrete $1 Bankroll Compounding Shootout** (`B0 in {$10, $25, $50, $100, $250}`, paired circular 5-date block bootstrap B=2,000):
+   - S0: Flat $1 on FBQ-474 positive-EV legs.
+   - S1: Standard 0.25x Fractional Kelly.
+   - S2: Tail-df-Discounted Kelly `f_eff = 0.25 * f_kelly * clip((nu_df - 2) / nu_df, 0.1, 1.0)`.
+   - S3: Scale- & Tail-Discounted Kelly with `(sigma, nu_df)` regime-routed NO-veto.
+   Evaluate BOTH on real OOS asks (`edge_shift=0.0`) AND matched-drawdown synthetic positive-EV stress (`+3% edge_shift`, explicitly labeled synthetic) to separate sizing-geometry gains from edge existence.
+4. Report game- and date-clustered 95% CIs, full-grid BH/Holm correction, and XRES-033 `2 * Delta_control` noise-floor test. Run `frozen_evaluator.py` on primary F3 diagnostic and clean up temp files.
+
+DELIVERABLES:
+- research/freebuff_runs/slq054_fbq474_student_t_sigma_nu_regime_alt_rung_routing_and_tail_aware_kelly.md
+- research/freebuff_runs/slq054_fbq474_student_t_sigma_nu_regime_alt_rung_routing_and_tail_aware_kelly.json
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`research/freebuff_runs/fs_parlay_forward_legs.parquet` / `research/model_continuous/quote_time_log/` joined to `research/forward_tracker/results.jsonl`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection — never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid, plus XRES-033 noise-floor check (`EV_variant - EV_control > 2 * Delta_control`).
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

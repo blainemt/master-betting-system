@@ -1,0 +1,1419 @@
+{
+  "study": "FBQ-277",
+  "title": "Same-player & cross-team zero-sum negative-correlation pairs",
+  "generated_at": "2026-12-23T02:10:14-0800",
+  "seed": 2772026,
+  "B": 1000,
+  "read_only": true,
+  "data": {
+    "sources": [
+      "fs_nba_base.parquet",
+      "corr_legs.parquet",
+      "fs_parlay_forward_legs.parquet",
+      "rfq_fills.csv",
+      "data/real_kalshi_combos.jsonl"
+    ],
+    "historical": {
+      "legs_rows": 56073,
+      "nov2829_excluded_rows": 797,
+      "player_games": 19265,
+      "rows_by_season": {
+        "2023-24": 18864,
+        "2024-25": 19145,
+        "2025-26": 18064
+      },
+      "unique_gid": 1284,
+      "calibration": {
+        "F1": {
+          "a": 0.0,
+          "b": 1.0915067771157174,
+          "n_train_sides": 37728,
+          "train_hit_rate": 0.5,
+          "train_mean_fair": 0.5,
+          "gid_overlap_train_test": 0,
+          "n_train_gid": 421,
+          "n_test_gid": 435
+        },
+        "F2": {
+          "a": 0.0,
+          "b": 1.1017610880436943,
+          "n_train_sides": 76018,
+          "train_hit_rate": 0.5,
+          "train_mean_fair": 0.5,
+          "gid_overlap_train_test": 0,
+          "n_train_gid": 856,
+          "n_test_gid": 428
+        }
+      }
+    },
+    "f3": {
+      "nba_rows": 3701,
+      "games": 78,
+      "dates": 13,
+      "players_matched_prior_share": 0.9016482031883275
+    },
+    "excluded_dates": [
+      "11-28",
+      "11-29"
+    ],
+    "folds": {
+      "F1": {
+        "train": [
+          "2023-24"
+        ],
+        "test": "2024-25"
+      },
+      "F2": {
+        "train": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test": "2025-26"
+      }
+    }
+  },
+  "rfq_haircut": {
+    "n_valid_fills": 135,
+    "n_small_le10": 10,
+    "n_k2_fills": 1,
+    "h_emp_partialfill_fair_le10": 0.9660454582842902,
+    "h_emp_all": 0.6292045917019518,
+    "h_emp_k2_only": 0.982554128699368,
+    "tax_multiplier_le10": 1.035147975102552,
+    "pricing_rule": "combo_price = clip(ask_prod / h, 0.01, 0.99)",
+    "combo_ledger_context": {
+      "file": "/workspace/master-betting/data/real_kalshi_combos.jsonl",
+      "n_lines": 1547,
+      "n_with_legs_file": 96
+    }
+  },
+  "fee_formulas": {
+    "taker": "ceil(0.07*p*(1-p)*100)/100",
+    "maker": "ceil(0.0175*p*(1-p)*100)/100",
+    "price_rule": "combo_price = clip(ask_prod / h, 0.01, 0.99)"
+  },
+  "families": {
+    "pg_ast_yes_scorer_pts_yes": {
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "definition": "playmaker_ast_yes x scorer_pts_yes",
+      "rows_all_seasons": 2462,
+      "rows_by_season": {
+        "2023-24": 751,
+        "2024-25": 864,
+        "2025-26": 847
+      },
+      "folds": {
+        "F1": {
+          "n": 864,
+          "games": 433,
+          "dates": 160,
+          "obs_joint_hit_rate": 0.2361111111111111,
+          "expected_independent_joint": 0.24742778033866544,
+          "raw_fair_independent_joint": 0.2476423413097801,
+          "lift": 0.9542627379509904,
+          "lift_raw_fair": 0.9534359506630395,
+          "mean_marginal_p1": 0.494501624132494,
+          "mean_marginal_p2": 0.5003918636348132,
+          "hit_rate_marginal_1": 0.4664351851851852,
+          "hit_rate_marginal_2": 0.46875,
+          "mean_ask_prod": 0.28207868577226064,
+          "mean_combo_price_h_emp": 0.29199318039674466,
+          "roi_taker_h_emp": -0.24321707669744094,
+          "roi_maker_h_emp": -0.2181574736193736,
+          "h_crit_taker": 1.3048989907759982,
+          "h_crit_maker": 1.247522443218843,
+          "tax_multiplier_crit_taker": 0.7663428411461329,
+          "tax_multiplier_crit_maker": 0.8015887853847435,
+          "lift_ci_gid": [
+            0.8334024404440715,
+            1.0670399283227183
+          ],
+          "p_lift_gid": 0.7832167832167832,
+          "lift_ci_date": [
+            0.8308204020020676,
+            1.0730592191683617
+          ],
+          "p_lift_date": 0.7702297702297702,
+          "roi_taker_ci_gid": [
+            -0.3390607331923315,
+            -0.15436712478949502
+          ],
+          "p_roi_taker_gid": 1.0,
+          "roi_taker_ci_date": [
+            -0.34113088214802695,
+            -0.14874234666831948
+          ],
+          "p_roi_taker_date": 1.0,
+          "roi_maker_ci_gid": [
+            -0.317277235963888,
+            -0.12625062318248223
+          ],
+          "p_roi_maker_gid": 1.0,
+          "roi_maker_ci_date": [
+            -0.31926393701736744,
+            -0.12049698463473366
+          ],
+          "p_roi_maker_date": 1.0,
+          "evaluated": true
+        },
+        "F2": {
+          "n": 847,
+          "games": 427,
+          "dates": 159,
+          "obs_joint_hit_rate": 0.24321133412042503,
+          "expected_independent_joint": 0.24808535401344184,
+          "raw_fair_independent_joint": 0.2482602078298435,
+          "lift": 0.9803534557193057,
+          "lift_raw_fair": 0.9796629763845242,
+          "mean_marginal_p1": 0.49713832839416244,
+          "mean_marginal_p2": 0.4990724243383558,
+          "hit_rate_marginal_1": 0.46989374262101535,
+          "hit_rate_marginal_2": 0.49940968122786306,
+          "mean_ask_prod": 0.28288764274046807,
+          "mean_combo_price_h_emp": 0.2928305705643297,
+          "roi_taker_h_emp": -0.22254614156894986,
+          "roi_maker_h_emp": -0.19687324279316737,
+          "h_crit_taker": 1.267152326411637,
+          "h_crit_maker": 1.2130098385114993,
+          "tax_multiplier_crit_taker": 0.7891711037076594,
+          "tax_multiplier_crit_maker": 0.8243956217429477,
+          "lift_ci_gid": [
+            0.8611326649816882,
+            1.0985213713502433
+          ],
+          "p_lift_gid": 0.6363636363636364,
+          "lift_ci_date": [
+            0.8641823044825652,
+            1.101034426718048
+          ],
+          "p_lift_date": 0.6713286713286714,
+          "roi_taker_ci_gid": [
+            -0.31746709318893546,
+            -0.12875683134633187
+          ],
+          "p_roi_taker_gid": 1.0,
+          "roi_taker_ci_date": [
+            -0.3145070844095573,
+            -0.1267215458689538
+          ],
+          "p_roi_taker_date": 1.0,
+          "roi_maker_ci_gid": [
+            -0.294848977760427,
+            -0.1000083300596263
+          ],
+          "p_roi_maker_gid": 1.0,
+          "roi_maker_ci_date": [
+            -0.2919076290763577,
+            -0.0979230264144792
+          ],
+          "p_roi_maker_date": 1.0,
+          "evaluated": true
+        }
+      }
+    },
+    "pg_ast_no_scorer_pts_no": {
+      "family": "pg_ast_no_scorer_pts_no",
+      "definition": "playmaker_ast_no x scorer_pts_no",
+      "rows_all_seasons": 2462,
+      "rows_by_season": {
+        "2023-24": 751,
+        "2024-25": 864,
+        "2025-26": 847
+      },
+      "folds": {
+        "F1": {
+          "n": 864,
+          "games": 433,
+          "dates": 160,
+          "obs_joint_hit_rate": 0.30092592592592593,
+          "expected_independent_joint": 0.2525342925713583,
+          "raw_fair_independent_joint": 0.2523257485531647,
+          "lift": 1.1916240082162057,
+          "lift_raw_fair": 1.1926088702854725,
+          "mean_marginal_p1": 0.505498375867506,
+          "mean_marginal_p2": 0.49960813636518675,
+          "hit_rate_marginal_1": 0.5335648148148148,
+          "hit_rate_marginal_2": 0.53125,
+          "mean_ask_prod": 0.2873879421519359,
+          "mean_combo_price_h_emp": 0.2974890463874658,
+          "roi_taker_h_emp": -0.052169108351934015,
+          "roi_maker_h_emp": -0.021344241489726877,
+          "h_crit_taker": 1.023002562703002,
+          "h_crit_maker": 0.9878388845451647,
+          "tax_multiplier_crit_taker": 0.9775146577910577,
+          "tax_multiplier_crit_maker": 1.0123108288660196,
+          "lift_ci_gid": [
+            1.0630962471068015,
+            1.316383024153364
+          ],
+          "p_lift_gid": 0.003996003996003996,
+          "lift_ci_date": [
+            1.0694421113201305,
+            1.318868253444104
+          ],
+          "p_lift_date": 0.001998001998001998,
+          "roi_taker_ci_gid": [
+            -0.1543906475891519,
+            0.0467293775912463
+          ],
+          "p_roi_taker_gid": 0.8721278721278721,
+          "roi_taker_ci_date": [
+            -0.1498674816867814,
+            0.04975599226688325
+          ],
+          "p_roi_taker_date": 0.8391608391608392,
+          "roi_maker_ci_gid": [
+            -0.12697894812019023,
+            0.08086233803675781
+          ],
+          "p_roi_maker_gid": 0.6863136863136863,
+          "roi_maker_ci_date": [
+            -0.12214007958147459,
+            0.08385355073158611
+          ],
+          "p_roi_maker_date": 0.6683316683316683,
+          "evaluated": true
+        },
+        "F2": {
+          "n": 847,
+          "games": 427,
+          "dates": 159,
+          "obs_joint_hit_rate": 0.27390791027154665,
+          "expected_independent_joint": 0.2518746012809236,
+          "raw_fair_independent_joint": 0.251706812325989,
+          "lift": 1.0874772957597603,
+          "lift_raw_fair": 1.088202213282987,
+          "mean_marginal_p1": 0.5028616716058376,
+          "mean_marginal_p2": 0.5009275756616443,
+          "hit_rate_marginal_1": 0.5301062573789846,
+          "hit_rate_marginal_2": 0.500590318772137,
+          "mean_ask_prod": 0.286795288556062,
+          "mean_combo_price_h_emp": 0.29687556221775974,
+          "roi_taker_h_emp": -0.13559787206526627,
+          "roi_maker_h_emp": -0.10743003355483598,
+          "h_crit_taker": 1.1295248275224798,
+          "h_crit_maker": 1.086724866492124,
+          "tax_multiplier_crit_taker": 0.8853280385110419,
+          "tax_multiplier_crit_maker": 0.9201961147976063,
+          "lift_ci_gid": [
+            0.9618635796614637,
+            1.2079173730083699
+          ],
+          "p_lift_gid": 0.08291708291708291,
+          "lift_ci_date": [
+            0.9648943873212239,
+            1.2065254267682328
+          ],
+          "p_lift_date": 0.07692307692307693,
+          "roi_taker_ci_gid": [
+            -0.2361978396335518,
+            -0.04038919496591177
+          ],
+          "p_roi_taker_gid": 0.996003996003996,
+          "roi_taker_ci_date": [
+            -0.23234111173883482,
+            -0.04137176977726257
+          ],
+          "p_roi_taker_date": 0.994005994005994,
+          "roi_maker_ci_gid": [
+            -0.211158772621128,
+            -0.009014647764397251
+          ],
+          "p_roi_maker_gid": 0.981018981018981,
+          "roi_maker_ci_date": [
+            -0.20744708241743318,
+            -0.010052155529630274
+          ],
+          "p_roi_maker_date": 0.9820179820179821,
+          "evaluated": true
+        }
+      }
+    },
+    "big1_reb_yes_teammate_big2_reb_no": {
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "definition": "big1_reb_yes x big2_reb_no",
+      "rows_all_seasons": 2449,
+      "rows_by_season": {
+        "2023-24": 751,
+        "2024-25": 857,
+        "2025-26": 841
+      },
+      "folds": {
+        "F1": {
+          "n": 857,
+          "games": 432,
+          "dates": 160,
+          "obs_joint_hit_rate": 0.30221703617269546,
+          "expected_independent_joint": 0.24833517732049412,
+          "raw_fair_independent_joint": 0.24847041919848872,
+          "lift": 1.2169723171464468,
+          "lift_raw_fair": 1.2163099219117575,
+          "mean_marginal_p1": 0.49541427960416967,
+          "mean_marginal_p2": 0.5011946237900925,
+          "hit_rate_marginal_1": 0.5250875145857643,
+          "hit_rate_marginal_2": 0.5169194865810969,
+          "mean_ask_prod": 0.28296242271994476,
+          "mean_combo_price_h_emp": 0.29290797890866316,
+          "roi_taker_h_emp": -0.03416641139434922,
+          "roi_maker_h_emp": -0.002281031811895803,
+          "h_crit_taker": 1.0026411819688774,
+          "h_crit_maker": 0.9683296580720866,
+          "tax_multiplier_crit_taker": 0.9973657754973809,
+          "tax_multiplier_crit_maker": 1.0327061571066283,
+          "lift_ci_gid": [
+            1.098180089844474,
+            1.3444257136051407
+          ],
+          "p_lift_gid": 0.000999000999000999,
+          "lift_ci_date": [
+            1.079108834000373,
+            1.371044814633366
+          ],
+          "p_lift_date": 0.002997002997002997,
+          "roi_taker_ci_gid": [
+            -0.1278103765826521,
+            0.0668868177836207
+          ],
+          "p_roi_taker_gid": 0.7462537462537463,
+          "roi_taker_ci_date": [
+            -0.14326449192366475,
+            0.08766055296086807
+          ],
+          "p_roi_taker_date": 0.7272727272727273,
+          "roi_maker_ci_gid": [
+            -0.09909764917594188,
+            0.10232382135500061
+          ],
+          "p_roi_maker_gid": 0.5024975024975025,
+          "roi_maker_ci_date": [
+            -0.11498785925353716,
+            0.1237467771990951
+          ],
+          "p_roi_maker_date": 0.5014985014985015,
+          "evaluated": true
+        },
+        "F2": {
+          "n": 841,
+          "games": 427,
+          "dates": 159,
+          "obs_joint_hit_rate": 0.2544589774078478,
+          "expected_independent_joint": 0.2509752794669015,
+          "raw_fair_independent_joint": 0.2509061655253951,
+          "lift": 1.0138806417442627,
+          "lift_raw_fair": 1.0141599225950193,
+          "mean_marginal_p1": 0.494670648140284,
+          "mean_marginal_p2": 0.5076685108320977,
+          "hit_rate_marginal_1": 0.4875148632580262,
+          "hit_rate_marginal_2": 0.5196195005945303,
+          "mean_ask_prod": 0.2863261960606229,
+          "mean_combo_price_h_emp": 0.2963899820709701,
+          "roi_taker_h_emp": -0.19574262199373443,
+          "roi_maker_h_emp": -0.16949315480913268,
+          "h_crit_taker": 1.2210970126114797,
+          "h_crit_maker": 1.1712648031858741,
+          "tax_multiplier_crit_taker": 0.8189357517641992,
+          "tax_multiplier_crit_maker": 0.8537778965781018,
+          "lift_ci_gid": [
+            0.887683365656784,
+            1.1350585315552555
+          ],
+          "p_lift_gid": 0.4245754245754246,
+          "lift_ci_date": [
+            0.8942703708330995,
+            1.1330824481577522
+          ],
+          "p_lift_date": 0.3806193806193806,
+          "roi_taker_ci_gid": [
+            -0.2955274843658695,
+            -0.09954424168314388
+          ],
+          "p_roi_taker_gid": 1.0,
+          "roi_taker_ci_date": [
+            -0.2908148903623593,
+            -0.10142664995840756
+          ],
+          "p_roi_taker_date": 1.0,
+          "roi_maker_ci_gid": [
+            -0.2725854793991638,
+            -0.07020691545590407
+          ],
+          "p_roi_maker_gid": 0.999000999000999,
+          "roi_maker_ci_date": [
+            -0.26765151523240643,
+            -0.0720872873637233
+          ],
+          "p_roi_maker_date": 0.999000999000999,
+          "evaluated": true
+        }
+      }
+    },
+    "big1_reb_yes_opp_big_reb_no": {
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "definition": "big1_reb_yes x opp_big_reb_no",
+      "rows_all_seasons": 2422,
+      "rows_by_season": {
+        "2023-24": 722,
+        "2024-25": 860,
+        "2025-26": 840
+      },
+      "folds": {
+        "F1": {
+          "n": 860,
+          "games": 430,
+          "dates": 160,
+          "obs_joint_hit_rate": 0.25116279069767444,
+          "expected_independent_joint": 0.25004295051741643,
+          "raw_fair_independent_joint": 0.25003605113350885,
+          "lift": 1.0044785912897793,
+          "lift_raw_fair": 1.0045063084265555,
+          "mean_marginal_p1": 0.4953264334839081,
+          "mean_marginal_p2": 0.5046735665160919,
+          "hit_rate_marginal_1": 0.5232558139534884,
+          "hit_rate_marginal_2": 0.47674418604651164,
+          "mean_ask_prod": 0.2847955443982717,
+          "mean_combo_price_h_emp": 0.2948055311020999,
+          "roi_taker_h_emp": -0.20216525478958136,
+          "roi_maker_h_emp": -0.17599004916500985,
+          "h_crit_taker": 1.2319509490594722,
+          "h_crit_maker": 1.1809265582570574,
+          "tax_multiplier_crit_taker": 0.8117206295944216,
+          "tax_multiplier_crit_maker": 0.8467927095110056,
+          "lift_ci_gid": [
+            0.9069523050693068,
+            1.1024735358331377
+          ],
+          "p_lift_gid": 0.46153846153846156,
+          "lift_ci_date": [
+            0.9278256244668427,
+            1.089036927994929
+          ],
+          "p_lift_date": 0.43156843156843155,
+          "roi_taker_ci_gid": [
+            -0.2796617025436804,
+            -0.12440834610038051
+          ],
+          "p_roi_taker_gid": 1.0,
+          "roi_taker_ci_date": [
+            -0.26296052253378743,
+            -0.13501132370478483
+          ],
+          "p_roi_taker_date": 1.0,
+          "roi_maker_ci_gid": [
+            -0.2560265852608007,
+            -0.09567880969089085
+          ],
+          "p_roi_maker_gid": 1.0,
+          "roi_maker_ci_date": [
+            -0.2387699383435617,
+            -0.10663146178651052
+          ],
+          "p_roi_maker_date": 1.0,
+          "evaluated": true
+        },
+        "F2": {
+          "n": 840,
+          "games": 420,
+          "dates": 158,
+          "obs_joint_hit_rate": 0.2226190476190476,
+          "expected_independent_joint": 0.24997869560987906,
+          "raw_fair_independent_joint": 0.24998239954316567,
+          "lift": 0.8905520811520299,
+          "lift_raw_fair": 0.8905388860410827,
+          "mean_marginal_p1": 0.494959343127805,
+          "mean_marginal_p2": 0.505040656872195,
+          "hit_rate_marginal_1": 0.48928571428571427,
+          "hit_rate_marginal_2": 0.5107142857142857,
+          "mean_ask_prod": 0.28531363738734095,
+          "mean_combo_price_h_emp": 0.2953418340106498,
+          "roi_taker_h_emp": -0.2940389646762526,
+          "roi_maker_h_emp": -0.27091861375509035,
+          "h_crit_taker": 1.4049091705572798,
+          "h_crit_maker": 1.341900646166665,
+          "tax_multiplier_crit_taker": 0.7117897875229428,
+          "tax_multiplier_crit_maker": 0.7452116539750137,
+          "lift_ci_gid": [
+            0.7950564114179397,
+            0.9814278434568723
+          ],
+          "p_lift_gid": 0.99000999000999,
+          "lift_ci_date": [
+            0.7920521811861033,
+            0.9874438564133439
+          ],
+          "p_lift_date": 0.985014985014985,
+          "roi_taker_ci_gid": [
+            -0.36969010900605037,
+            -0.22209300382872085
+          ],
+          "p_roi_taker_gid": 1.0,
+          "roi_taker_ci_date": [
+            -0.37203224367121146,
+            -0.21727771700648774
+          ],
+          "p_roi_taker_date": 1.0,
+          "roi_maker_ci_gid": [
+            -0.34905232722967033,
+            -0.1966090579464089
+          ],
+          "p_roi_maker_gid": 1.0,
+          "roi_maker_ci_date": [
+            -0.3514604896927483,
+            -0.1916486297553327
+          ],
+          "p_roi_maker_date": 1.0,
+          "evaluated": true
+        }
+      }
+    }
+  },
+  "f3_dec2026_secondary": {
+    "pg_ast_yes_scorer_pts_yes": {
+      "n": 90,
+      "games": 52,
+      "dates": 12,
+      "obs_joint_hit_rate": 0.7333333333333333,
+      "expected_independent_joint": 0.6768618852225027,
+      "raw_fair_independent_joint": 0.6449079762130546,
+      "lift": 1.0834312720862793,
+      "lift_raw_fair": 1.1371131392102152,
+      "mean_marginal_p1": 0.8378734312047188,
+      "mean_marginal_p2": 0.8072040627143298,
+      "hit_rate_marginal_1": 0.8666666666666667,
+      "hit_rate_marginal_2": 0.8444444444444444,
+      "mean_ask_prod": 0.6608255555555556,
+      "mean_combo_price_h_emp": 0.6840522357293524,
+      "roi_taker_h_emp": 0.04241193171254971,
+      "roi_maker_h_emp": 0.05659674529065088,
+      "h_crit_taker": 0.9248064064686674,
+      "h_crit_maker": 0.9135837173579109,
+      "tax_multiplier_crit_taker": 1.081307388233237,
+      "tax_multiplier_crit_maker": 1.0945904365414978,
+      "lift_ci_gid": [
+        0.9577356121077849,
+        1.2027209804391112
+      ],
+      "p_lift_gid": 0.10789210789210789,
+      "lift_ci_date": [
+        0.9140683681466143,
+        1.2538051520160025
+      ],
+      "p_lift_date": 0.11888111888111888,
+      "roi_taker_ci_gid": [
+        -0.07810040120558509,
+        0.15831761112686316
+      ],
+      "p_roi_taker_gid": 0.26373626373626374,
+      "roi_taker_ci_date": [
+        -0.12242102623357569,
+        0.2096565393956666
+      ],
+      "p_roi_taker_date": 0.2777222777222777,
+      "roi_maker_ci_gid": [
+        -0.06618826618542104,
+        0.1743976640680399
+      ],
+      "p_roi_maker_gid": 0.1958041958041958,
+      "roi_maker_ci_date": [
+        -0.11040840447118437,
+        0.22523096529703815
+      ],
+      "p_roi_maker_date": 0.2087912087912088,
+      "evaluated": true
+    },
+    "pg_ast_no_scorer_pts_no": {
+      "n": 103,
+      "games": 54,
+      "dates": 12,
+      "obs_joint_hit_rate": 0.5922330097087378,
+      "expected_independent_joint": 0.6148289074395279,
+      "raw_fair_independent_joint": 0.5855044541019974,
+      "lift": 0.9632484786297845,
+      "lift_raw_fair": 1.0114918948260783,
+      "mean_marginal_p1": 0.7786327347709915,
+      "mean_marginal_p2": 0.7885630522726218,
+      "hit_rate_marginal_1": 0.7669902912621359,
+      "hit_rate_marginal_2": 0.7184466019417476,
+      "mean_ask_prod": 0.5805776699029126,
+      "mean_combo_price_h_emp": 0.6009837993897579,
+      "roi_taker_h_emp": -0.046000470675786144,
+      "roi_maker_h_emp": -0.03068950387841394,
+      "h_crit_taker": 1.0144105173876166,
+      "h_crit_maker": 0.997156911789228,
+      "tax_multiplier_crit_taker": 0.9857941956036422,
+      "tax_multiplier_crit_maker": 1.0028511944079799,
+      "lift_ci_gid": [
+        0.8313602443000453,
+        1.09372376676962
+      ],
+      "p_lift_gid": 0.6923076923076923,
+      "lift_ci_date": [
+        0.8244704635744576,
+        1.1698365405827955
+      ],
+      "p_lift_date": 0.6433566433566433,
+      "roi_taker_ci_gid": [
+        -0.17794189665889495,
+        0.08421225026798769
+      ],
+      "p_roi_taker_gid": 0.7442557442557443,
+      "roi_taker_ci_date": [
+        -0.18435466956513408,
+        0.15088024180723061
+      ],
+      "p_roi_taker_date": 0.6773226773226774,
+      "roi_maker_ci_gid": [
+        -0.16447211618301807,
+        0.10137337817368927
+      ],
+      "p_roi_maker_gid": 0.6503496503496503,
+      "roi_maker_ci_date": [
+        -0.17100527855480024,
+        0.16971182952052616
+      ],
+      "p_roi_maker_date": 0.6193806193806194,
+      "evaluated": true
+    },
+    "big1_reb_yes_teammate_big2_reb_no": {
+      "n": 99,
+      "games": 52,
+      "dates": 12,
+      "obs_joint_hit_rate": 0.5858585858585859,
+      "expected_independent_joint": 0.6316603648834201,
+      "raw_fair_independent_joint": 0.6010797626652865,
+      "lift": 0.9274898639029101,
+      "lift_raw_fair": 0.9746769434738454,
+      "mean_marginal_p1": 0.8140408088501074,
+      "mean_marginal_p2": 0.7747610367910591,
+      "hit_rate_marginal_1": 0.8383838383838383,
+      "hit_rate_marginal_2": 0.6868686868686869,
+      "mean_ask_prod": 0.6057444444444444,
+      "mean_combo_price_h_emp": 0.627035135096287,
+      "roi_taker_h_emp": -0.09412478286373391,
+      "roi_maker_h_emp": -0.08033552063021755,
+      "h_crit_taker": 1.0704873259550163,
+      "h_crit_maker": 1.0518979126469041,
+      "tax_multiplier_crit_taker": 0.9341539836614765,
+      "tax_multiplier_crit_maker": 0.9506625956540661,
+      "lift_ci_gid": [
+        0.779634261965082,
+        1.0727705825148632
+      ],
+      "p_lift_gid": 0.8421578421578422,
+      "lift_ci_date": [
+        0.7360067266289844,
+        1.0650664631401603
+      ],
+      "p_lift_date": 0.8171828171828172,
+      "roi_taker_ci_gid": [
+        -0.2395194198157558,
+        0.046807348963540385
+      ],
+      "p_roi_taker_gid": 0.9120879120879121,
+      "roi_taker_ci_date": [
+        -0.27680685281799705,
+        0.038552618870527466
+      ],
+      "p_roi_taker_date": 0.9070929070929071,
+      "roi_maker_ci_gid": [
+        -0.22789043379251664,
+        0.06282061214999883
+      ],
+      "p_roi_maker_gid": 0.8751248751248751,
+      "roi_maker_ci_date": [
+        -0.26600306903590504,
+        0.054006043918499724
+      ],
+      "p_roi_maker_date": 0.8601398601398601,
+      "evaluated": true
+    },
+    "big1_reb_yes_opp_big_reb_no": {
+      "n": 101,
+      "games": 54,
+      "dates": 12,
+      "obs_joint_hit_rate": 0.6039603960396039,
+      "expected_independent_joint": 0.632533570850312,
+      "raw_fair_independent_joint": 0.6019267492838971,
+      "lift": 0.9548274176621214,
+      "lift_raw_fair": 1.0033785618567812,
+      "mean_marginal_p1": 0.8201346488405578,
+      "mean_marginal_p2": 0.7694566637088976,
+      "hit_rate_marginal_1": 0.8514851485148515,
+      "hit_rate_marginal_2": 0.7029702970297029,
+      "mean_ask_prod": 0.6063762376237624,
+      "mean_combo_price_h_emp": 0.6276891345265416,
+      "roi_taker_h_emp": -0.06665895127228083,
+      "roi_maker_h_emp": -0.0528921329543742,
+      "h_crit_taker": 1.0383858935232282,
+      "h_crit_maker": 1.0209034839139859,
+      "tax_multiplier_crit_taker": 0.9630331134478479,
+      "tax_multiplier_crit_maker": 0.9795245248514138,
+      "lift_ci_gid": [
+        0.8400482426405242,
+        1.0647161941496166
+      ],
+      "p_lift_gid": 0.8011988011988012,
+      "lift_ci_date": [
+        0.8223169121838543,
+        1.0432411602668525
+      ],
+      "p_lift_date": 0.8141858141858141,
+      "roi_taker_ci_gid": [
+        -0.1765756925266297,
+        0.04264010546634747
+      ],
+      "p_roi_taker_gid": 0.8981018981018981,
+      "roi_taker_ci_date": [
+        -0.1944998619954282,
+        0.020268863946004582
+      ],
+      "p_roi_taker_date": 0.919080919080919,
+      "roi_maker_ci_gid": [
+        -0.16443652775255702,
+        0.05806256933923028
+      ],
+      "p_roi_maker_gid": 0.8411588411588412,
+      "roi_maker_ci_date": [
+        -0.18412317356052646,
+        0.035368934680803314
+      ],
+      "p_roi_maker_date": 0.8541458541458542,
+      "evaluated": true
+    }
+  },
+  "multiplicity": {
+    "n_tests": 48,
+    "min_bh_q": 0.04795204795204795,
+    "min_holm_p": 0.04795204795204795,
+    "n_bh_le_0.05": 4,
+    "n_holm_le_0.05": 1
+  },
+  "gates": {
+    "pg_ast_yes_scorer_pts_yes": {
+      "pass": false,
+      "reasons": [
+        "F1:lift<=1",
+        "F1:roi<=0",
+        "F1:ci_not>0",
+        "F1:bh>0.05",
+        "F2:lift<=1",
+        "F2:roi<=0",
+        "F2:ci_not>0",
+        "F2:bh>0.05"
+      ]
+    },
+    "pg_ast_no_scorer_pts_no": {
+      "pass": false,
+      "reasons": [
+        "F1:roi<=0",
+        "F1:ci_not>0",
+        "F1:bh>0.05",
+        "F2:roi<=0",
+        "F2:ci_not>0",
+        "F2:bh>0.05"
+      ]
+    },
+    "big1_reb_yes_teammate_big2_reb_no": {
+      "pass": false,
+      "reasons": [
+        "F1:roi<=0",
+        "F1:ci_not>0",
+        "F1:bh>0.05",
+        "F2:roi<=0",
+        "F2:ci_not>0",
+        "F2:bh>0.05"
+      ]
+    },
+    "big1_reb_yes_opp_big_reb_no": {
+      "pass": false,
+      "reasons": [
+        "F1:roi<=0",
+        "F1:ci_not>0",
+        "F1:bh>0.05",
+        "F2:lift<=1",
+        "F2:roi<=0",
+        "F2:ci_not>0",
+        "F2:bh>0.05"
+      ]
+    }
+  },
+  "EDGE": false,
+  "verdict": "NO EDGE",
+  "all_tests": [
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|lift>1|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 0.9542627379509904,
+      "p": 0.7832167832167832,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|taker_roi>0|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|maker_roi>0|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|lift>1|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 0.9542627379509904,
+      "p": 0.7702297702297702,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|taker_roi>0|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F1|maker_roi>0|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|lift>1|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 0.9803534557193057,
+      "p": 0.6363636363636364,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|taker_roi>0|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|maker_roi>0|gid",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|lift>1|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 0.9803534557193057,
+      "p": 0.6713286713286714,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|taker_roi>0|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_yes_scorer_pts_yes|F2|maker_roi>0|date",
+      "family": "pg_ast_yes_scorer_pts_yes",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|lift>1|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 1.1916240082162057,
+      "p": 0.003996003996003996,
+      "null": 1.0,
+      "q_bh": 0.04795204795204795,
+      "p_holm": 0.1798201798201798
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|taker_roi>0|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.8721278721278721,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|maker_roi>0|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.6863136863136863,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|lift>1|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 1.1916240082162057,
+      "p": 0.001998001998001998,
+      "null": 1.0,
+      "q_bh": 0.04795204795204795,
+      "p_holm": 0.0939060939060939
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|taker_roi>0|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.8391608391608392,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F1|maker_roi>0|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.6683316683316683,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|lift>1|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 1.0874772957597603,
+      "p": 0.08291708291708291,
+      "null": 1.0,
+      "q_bh": 0.6633366633366633,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|taker_roi>0|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.996003996003996,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|maker_roi>0|gid",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.981018981018981,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|lift>1|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 1.0874772957597603,
+      "p": 0.07692307692307693,
+      "null": 1.0,
+      "q_bh": 0.6633366633366633,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|taker_roi>0|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.994005994005994,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "pg_ast_no_scorer_pts_no|F2|maker_roi>0|date",
+      "family": "pg_ast_no_scorer_pts_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.9820179820179821,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|lift>1|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 1.2169723171464468,
+      "p": 0.000999000999000999,
+      "null": 1.0,
+      "q_bh": 0.04795204795204795,
+      "p_holm": 0.04795204795204795
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|taker_roi>0|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.7462537462537463,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|maker_roi>0|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.5024975024975025,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|lift>1|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 1.2169723171464468,
+      "p": 0.002997002997002997,
+      "null": 1.0,
+      "q_bh": 0.04795204795204795,
+      "p_holm": 0.13786213786213786
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|taker_roi>0|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.7272727272727273,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F1|maker_roi>0|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.5014985014985015,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|lift>1|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 1.0138806417442627,
+      "p": 0.4245754245754246,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|taker_roi>0|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|maker_roi>0|gid",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 0.999000999000999,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|lift>1|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 1.0138806417442627,
+      "p": 0.3806193806193806,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|taker_roi>0|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_teammate_big2_reb_no|F2|maker_roi>0|date",
+      "family": "big1_reb_yes_teammate_big2_reb_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 0.999000999000999,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|lift>1|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 1.0044785912897793,
+      "p": 0.46153846153846156,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|taker_roi>0|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|maker_roi>0|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|lift>1|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 1.0044785912897793,
+      "p": 0.43156843156843155,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|taker_roi>0|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F1|maker_roi>0|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F1",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|lift>1|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "gid",
+      "estimate": 0.8905520811520299,
+      "p": 0.99000999000999,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|taker_roi>0|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|maker_roi>0|gid",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "gid",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|lift>1|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "lift",
+      "cluster": "date",
+      "estimate": 0.8905520811520299,
+      "p": 0.985014985014985,
+      "null": 1.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|taker_roi>0|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "roi_taker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "test_id": "big1_reb_yes_opp_big_reb_no|F2|maker_roi>0|date",
+      "family": "big1_reb_yes_opp_big_reb_no",
+      "fold": "F2",
+      "metric": "roi_maker",
+      "cluster": "date",
+      "estimate": null,
+      "p": 1.0,
+      "null": 0.0,
+      "q_bh": 1.0,
+      "p_holm": 1.0
+    }
+  ]
+}

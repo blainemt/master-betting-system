@@ -1,0 +1,3 @@
+# Coach as Blaine — round 215
+
+Two selected old legs cannot support a contract-year adjustment, even when both happened to hit and the recorded model scores beat the asks. A curated free-agent list also cannot supply the negative class. The first panel failed its target-game requirement; the separately frozen recovery used another historical box source without changing the factor. A credible future test needs independently verified contract and option status as of each quote, complete appearances, a broad comparison population, a frozen forward sample, timed sized native asks and later settlement. Keep this paper-only and preserve the existing probability and promotion gates.

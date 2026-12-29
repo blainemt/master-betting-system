@@ -1,0 +1,3 @@
+# Round 163 — exposed NFL alt totals, December 2 PT
+
+Later Nov 25–27: **130 sides, four games, three dates, 59 hits (45.38%)**. Raw/ask/rest/form mean p **49.70%/45.24%/49.73%/49.49%**, Brier **.25184/.19445/.26033/.21261**, log loss **.69684/.58229/.71386/.61788**. Hypothetical fixed-side ask plus rounded fee: **−$2.05 on $61.05, −3.36%**; +1 cent **−$3.36/$62.36, −5.39%**. Raw 70–90% bucket: **n=0**. Quotes are not verified fills and all dates are exposed. Coaching unmeasured. No new independent forward legs or promotions; **0** new 750x+ paper constructions, authenticated maker prices, settled tickets, or hits. Full-day totals, ticket joint chance, and actual fill haircut unknown. See [report](REPORT.md).

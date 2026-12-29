@@ -1,0 +1,2 @@
+# CoS-024 eval set ADDENDUM 1 (after the build): case count
+SELECTION_SPEC.md says "20 cases = 6 forced + 14 drawn", but its own stratum quotas (2 + 1 + 1 misses and 4 + 4 + 3 hits) sum to 15 drawn, so the built set has 21 cases (6 forced + 15 drawn): 10 misses (48%) and 11 hits. The quotas were followed exactly as written and the spec text is not edited; 21 is "about 20". No case was added or removed after seeing results.

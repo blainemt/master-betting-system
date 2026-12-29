@@ -1,0 +1,169 @@
+{
+ "altitude_host_teams": [
+  "Air Force Falcons",
+  "BYU Cougars",
+  "Colorado Buffaloes",
+  "Colorado State Rams",
+  "Denver Pioneers",
+  "Idaho State Bengals",
+  "New Mexico Lobos",
+  "Northern Arizona Lumberjacks",
+  "Northern Colorado Bears",
+  "Southern Utah Thunderbirds",
+  "Utah State Aggies",
+  "Utah Utes",
+  "Utah Valley Wolverines",
+  "Weber State Wildcats",
+  "Wyoming Cowboys"
+ ],
+ "discovery_evidence": {
+  "ci95": [
+   0.0317,
+   0.1066
+  ],
+  "n_altitude_games": 686,
+  "note": "in-sample / post-hoc; NOT forward evidence",
+  "over_minus_close": 0.07,
+  "per_team": {
+   "Air Force Falcons": {
+    "close_p": 0.5,
+    "n": 55,
+    "over_minus_close": 0.1364,
+    "over_rate": 0.6364
+   },
+   "BYU Cougars": {
+    "close_p": 0.4984,
+    "n": 57,
+    "over_minus_close": 0.0279,
+    "over_rate": 0.5263
+   },
+   "Colorado Buffaloes": {
+    "close_p": 0.5006,
+    "n": 58,
+    "over_minus_close": 0.0339,
+    "over_rate": 0.5345
+   },
+   "Colorado State Rams": {
+    "close_p": 0.4999,
+    "n": 55,
+    "over_minus_close": 0.0638,
+    "over_rate": 0.5636
+   },
+   "Denver Pioneers": {
+    "close_p": 0.4986,
+    "n": 33,
+    "over_minus_close": 0.1681,
+    "over_rate": 0.6667
+   },
+   "Idaho State Bengals": {
+    "close_p": 0.5001,
+    "n": 34,
+    "over_minus_close": 0.1763,
+    "over_rate": 0.6765
+   },
+   "New Mexico Lobos": {
+    "close_p": 0.5012,
+    "n": 55,
+    "over_minus_close": 0.0806,
+    "over_rate": 0.5818
+   },
+   "Northern Arizona Lumberjacks": {
+    "close_p": 0.5006,
+    "n": 36,
+    "over_minus_close": 0.1105,
+    "over_rate": 0.6111
+   },
+   "Northern Colorado Bears": {
+    "close_p": 0.5002,
+    "n": 36,
+    "over_minus_close": 0.0275,
+    "over_rate": 0.5278
+   },
+   "Southern Utah Thunderbirds": {
+    "close_p": 0.5002,
+    "n": 36,
+    "over_minus_close": -0.028,
+    "over_rate": 0.4722
+   },
+   "Utah State Aggies": {
+    "close_p": 0.5005,
+    "n": 49,
+    "over_minus_close": 0.0505,
+    "over_rate": 0.551
+   },
+   "Utah Utes": {
+    "close_p": 0.4995,
+    "n": 62,
+    "over_minus_close": 0.0167,
+    "over_rate": 0.5161
+   },
+   "Utah Valley Wolverines": {
+    "close_p": 0.5001,
+    "n": 37,
+    "over_minus_close": 0.0135,
+    "over_rate": 0.5135
+   },
+   "Weber State Wildcats": {
+    "close_p": 0.5003,
+    "n": 41,
+    "over_minus_close": 0.1095,
+    "over_rate": 0.6098
+   },
+   "Wyoming Cowboys": {
+    "close_p": 0.4995,
+    "n": 42,
+    "over_minus_close": 0.1195,
+    "over_rate": 0.619
+   }
+  }
+ },
+ "evaluation_rule": {
+  "bettable": "never on this test alone: even a forward pass only makes it a candidate; it is bettable only if it also beats our own Kalshi prices on the same games (mean(over_hit - Kalshi OVER ask) > 0 with bootstrap 95% CI lower bound > 0, >= 30 games with a usable Kalshi ask); if no Kalshi asks exist, it is not bettable",
+  "checkpoints": "interim looks are descriptive only; the single confirmatory look is when >= 150 settled forward altitude-host games AND >= 25 distinct PT game dates are available; if not reached by 2027-03-31, take the look on the data then (still requires the minimums below, else INCONCLUSIVE)",
+  "forward_fail": "S1 bootstrap 95% CI upper bound <= 0, or S2 bootstrap 95% CI lower bound >= 0",
+  "forward_pass": "S1 bootstrap 95% CI lower bound > 0 AND S2 bootstrap 95% CI upper bound < 0",
+  "minimum": ">= 150 settled forward altitude-host games and >= 25 distinct PT game dates",
+  "multiplicity": "single pre-registered hypothesis; no Holm needed, no other factors are added to this watch",
+  "otherwise": "INCONCLUSIVE (continue collecting only if minimums not met; otherwise stop)"
+ },
+ "forward_start_date_pt": "2026-12-10",
+ "frozen_models": {
+  "B1": {
+   "b0": 0.000148,
+   "b_lp": 0.494453,
+   "form": "logit(p_B1) = b0 + b_lp * logit(p_close_over)"
+  },
+  "adjusted": {
+   "b0": -0.01048,
+   "b_alt": 0.290551,
+   "b_lp": 0.49682,
+   "form": "logit(p_adj) = b0 + b_lp * logit(p_close_over) + b_alt * 1[altitude host game]"
+  },
+  "note": "ridge logistic (l2=1 on slopes), fitted on graded NCAAB totals with PT date < 2026-12-10 (all seasons in data/cbb)",
+  "training_altitude_games": 686,
+  "training_pt_range": [
+   "2023-11-06",
+   "2026-12-09"
+  ],
+  "training_rows": 18638
+ },
+ "inclusion": {
+  "closing_line_source": "data/cbb/closing_lines.parquet: one row per game, lowest priority number wins (0 DraftKings, 1 ESPN BET, then Caesars etc.); explicit two-sided total close required",
+  "date_basis": "PT calendar date of start_utc; forward games are those with PT date >= 2026-12-10",
+  "devig": "p_close_over = imp(over_odds) / (imp(over_odds) + imp(under_odds)), American-odds implied probability",
+  "league": "NCAAB (men)",
+  "market": "full-game total, OVER side",
+  "results_source": "data/cbb/games.parquet final == True, total points = home_score + away_score; pushes (total points == line) excluded",
+  "venue": "home team (ESPN home label) is one of the 15 altitude hosts and the game is NOT at a neutral site"
+ },
+ "n_teams": 15,
+ "name": "phase4_ncaab_altitude_total_over_forward_watch",
+ "registered_at": "2026-12-10 09:09 PST",
+ "sha256_of_content_without_hash": "04e5be3bf419647f1374e3039d25b6bdb7b2f60ba4435d0756b1b51b1ba17116",
+ "statistics": {
+  "descriptive": "per-night and per-team S1, number of settled games, nights, and (if available) Kalshi-price comparison",
+  "primary": "S1 = mean(over_hit - p_close_over) over forward altitude-host games (over rate minus de-vigged close), with bootstrap 95% CI over games, 4000 draws, seed 11",
+  "secondary_brier": "S2 = Brier(p_adj) - Brier(p_B1) on forward altitude-host games; p_B1 and p_adj use the frozen coefficients below (no refit); bootstrap 95% CI over games"
+ },
+ "status": "PRE-REGISTERED: rule fixed at registration; no changes to teams, market, close source, statistic, thresholds or model coefficients"
+}

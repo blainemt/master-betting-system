@@ -1,0 +1,97 @@
+Exp 147 — STRUCTURAL large-parlay tests (Blaine 10:29 PM PT Dec 2 via Grok Bot). Written Dec 2 2026 ~10:50 PM PT.
+PAPER / READ-ONLY / OFFLINE. No RFQ, no order, no network call (only caches already on disk), no DB write, no daemon. Nothing pushed.
+Files: exp147_struct_build.py -> exp147_ticket_legs.json; exp147_struct_analyze.py -> exp147_struct_results.json;
+exp147_struct_addendum.py -> exp147_struct_addendum_results.json (regression table WITHDRAWN, see A1c);
+exp147_struct_addendum2.py -> exp147_struct_addendum2_results.json (empirical PCT by posted multiplier).
+
+DATA (real quotes): 550 real filled combos (Blaine's book, Exp 67/130 sources, settled, non-barred) with every leg ask at fill
+(last 1-min candle <= 30 min before first fill) and every leg's own settlement; 10,036 legs. IDEA-56 for the book:
+date_min 2025-11-26, date_max 2026-11-30, n_days 199, n_games 3,597. Holdout = LATE half (nights >= 2026-06-23):
+254 tickets, n_days 95, n_games 1,617. Barred Nov 28-29: 10 tickets, shown only. Drift/DNP: exp43_cache (NBA+NHL props,
+hourly S-5h..S-2h candles + settlements), Nov 6-27, n_days 21, n_games 311; halves Nov 6-15 (10 d) / Nov 16-27 (11 d) are TOO SHORT
+alone. RFQ rounds (lpe_rfq_dataset 202 rounds; Market Scout 188 rounds, 157 of them barred Nov 29) used for leg order + show-only.
+Definitions: PCT = prod(leg asks)/all-in fill price (after-fee). Leg h = sum(settled value)/sum(ask) (ex-fee).
+EV_hat = PCT x h^n (independence). m_struct (this experiment) = 38 cells (28 main + 4 addendum + 6 addendum 2); Bonferroni alpha .0013.
+Leg-grid m (3,954) is separate and unchanged.
+
+STRONGEST COUNTERARGUMENT FIRST: the book is Blaine's own historic tickets (mostly 7-15 legs, mean ask ~.6, only 20 tickets >= 26 legs),
+not the 15-60 leg chalk tickets we build now, and only 3 of 550 won. Long-ticket cells are thin (26-40: 13 tickets, 9 days;
+41-60: 7 tickets, 5 days). The direction of every result is the same as the RFQ-round work (Exps 94/109/114/120/124), though.
+
+VERDICT: NO STRUCTURAL LEAD. Nothing has a fee-adjusted EV CI above breakeven out of sample. Confidence 90%.
+
+ANGLE 1 — combo price vs product of leg asks.
+ * PCT < 1 everywhere: all 550 tickets geo-mean PCT .554 [.500, .608]; only 3.45% of fills had PCT >= 1 (19/550).
+   By legs: 2-3 .882 [.795,.949] (11 t, 7 d); 4-6 .672 [.515,.818]; 7-10 .687 [.642,.733] (218 t, 127 d); 11-15 .513 [.465,.563] (226 t, 119 d);
+   16-25 .289 [.146,.506] (51 t, 32 d); 26-40 .477 [.217,.789] (13 t, 9 d, TOO SHORT); 41-60 .299 [.076,.572] (7 t, 5 d, TOO SHORT); 61+ none.
+ * What the maker charges for is the posted multiplier, not the leg count: log PCT = 1.49 - 0.311 log(posted) - 0.012 n_legs - 0.295 sg_frac.
+   Empirical PCT by posted multiplier (A1c): 1-30x .875 [.794,.959] (31 t, 20 d); 30-100x .824 [.758,.883] (39 t, 30 d); 100-300x .779
+   [.707,.848] (75 t, 58 d); 300-1000x .655 [.623,.686] (280 t, 150 d); 1000-3000x .355 [.304,.415] (98 t, 61 d); 3000x+ .064 [.031,.126] (27 t, 16 d).
+   Both halves agree in sign and size (e.g. 300-1000x early .632, late .710).
+ * Leg haircut on these same tickets h = .9846 [.957, 1.010] (matches Exp 87 .9841).
+ * EV_hat all tickets .549 [.402, .748]; EARLY .594 [.392, .894]; LATE .512 [.323, .778]. Best bins: 100-300x .745 [.454, 1.239],
+   1-30x .643 [.371, 1.104] — both CIs touch 1 only from below-mean noise, P(EV>=1) .12 / .05, not significant at alpha .0013.
+   Realized: 3 wins vs 7.77 expected at fill price, 5.53 at ask x h; return -89.8% [-100%, -68.7%] on $ staked.
+ * A1c what-if at the measured PCT and h: best possible EV per $ by target payout = ~.84 (20x, 3 legs at .55), ~.74 (50x, 7 legs at .55),
+   ~.68 (100-300x, 9 legs at .55; .36 with 49 legs at .90), ~.56 (500x, 10 legs at .55; .26 with 60 legs at .90). Even at the PCT CI upper,
+   no cell reaches 1 (max .92 at 20x). Fewer, cheaper legs always win; chalk-stacked 15-60 leg tickets are the worst structure.
+ * A1b split vs one big ticket (at .90 legs): EV/$ 1x60 .049 [.005,.377] (extrapolated past 56 legs) vs 3x20 .317 [.160,.578] vs 4x15 .400.
+   But at EQUAL target payout every ticket needs the same multiplier, so P(hit) per $ = EV/multiplier and one ticket beats k split
+   tickets (each split ticket needs ~k x the multiplier). Splitting raises EV/$ only by accepting a smaller payout.
+ * Leg order shopping: 17 identical leg sets were requoted in the RFQ logs, 0 in a different order -> not computable from recorded data.
+   Leg-count shopping / multiple makers: Exp 120 (best quote after fee >= 1 in 2/65 rounds) and Exp 124 (n_quotes slope CI spans 0) stand.
+ VERDICT A1: NO EDGE (95% confidence the maker's after-fee combo price is below the ask product at every size; 90% that EV < 1 at every
+ size and leg ask). Cells 9 + 1 + 6.
+
+ANGLE 2 — correlated legs priced as independent?
+ * The maker does NOT price same-game sets as independent; it charges MORE: PCT ratio all-same-game vs no-same-game .744 [.555, 1.016]
+   (550 t, 199 d). Realized same-game cluster lift on these tickets 1.075 [.959, 1.188] (378 clusters, 237 games); Exp 132 c' 1.05-1.18 at 15-40 legs.
+   Net = .744 x 1.075 ~ .80: same-game stacking loses ~20% vs cross-game at equal posted. Sign is unstable across halves (sg coef early +.68,
+   late -.47), so call the overcharge uncertain; there is no sign of an undercharge.
+ * Market Scout RFQ rounds (show only): cross-game median PCT .793 (31 non-barred rounds) vs .330 (157 barred Nov 29 rounds).
+ VERDICT A2: NO EDGE (85%). Cells 2.
+
+ANGLE 3 — price drift / timing.
+ * S-5h/S-4h vs S-2h on 106,109 sides (21 d, 311 g): prices fall into S-2h; buying early costs -0.19c per leg [-0.22, -0.16]
+   (both halves negative: -0.21 / -0.16). Chalk .85-.99: -0.04c [-0.09, +0.004]; chalk NO: -0.035c [-0.09, +0.02]; coinflip .40-.65 -0.13c.
+   Agrees with Market Scout H4 (early-minus-close ROI -1.00 pp from T-6h). Timing is a tiny cost cut (enter late), never positive.
+ * Momentum (chalk .85-.99 at S-2h): legs whose ask ROSE >= 2c in the prior 2-3 h return -5.05c [-6.83, -3.39] vs flat -1.68c;
+   rose-minus-flat -3.37c [-5.26, -1.62], CI excludes 0 in both halves (early -3.35 [-5.76, -1.10], late -3.39 [-6.35, -0.61]);
+   bootstrap p < 0.0005 (0 of 2,000 resamples >= 0): survives the 38-cell correction, not resolvable at leg-grid m 3,992. Skipping them lifts the chalk pool only
+   from -1.96c to -1.75c (6.3% of legs). Mid .40-.85: -1.60c [-3.46, +0.19]. A COST CUT, NOT AN EDGE (every bucket negative).
+ * Combo repricing after leg moves: not computable from recorded data (no identical leg set re-quoted after a recorded leg move;
+   Exp 131 hourly snaps start Dec 2 with no grades yet).
+ VERDICT A3: NO EDGE (90%); "skip chalk legs whose ask jumped >= 2c in the last 2-3 h" is a candidate cost filter (halves are 10/11 days, TOO SHORT
+ for promotion; one cell of 38). Cells 4 + 6 + 4.
+
+ANGLE 4 — in-game legs / quote lag.
+ * Legs filled <= 1.5 h before their expected expiration (game very likely underway): 290 legs, 83 tickets, 190 games, 40 days
+   (2026-02-03..2026-11-02): h .990 [.891, 1.087] vs pregame h .985 [.967, 1.004]. Early 1.026 [.860, 1.183] / late .957 [.828, 1.061] (10 days). jsonl-flagged in-game
+   tickets (Oct 21-29): 82 legs, 3 days, h .946 [.795, 1.107]. No sign that quotes lag the game. Start time is a proxy (expected expiration
+   minus ~2.5-3 h); no ESPN start join for the book. New live checks would need public GETs on live games; not done (paper rule).
+ VERDICT A4: NO EDGE in recorded data (70%; small and proxied). Cells 4.
+
+ANGLE 5 — DNP / void settlement.
+ * .90-.99 props at S-2h (16,657 sides, 21 d, 311 g): 3.43% settle scalar (DNP fair price). Highest: NBA PRA YES 18.8%, PRA NO 13.1%,
+   PTS YES 9.5%, STL NO 8.9%, 3PT YES 7.3%; NBA NO 3PT/AST/PTS/REB 3.6-4.3%; NHL 0.8-2.0%.
+ * Scalar is UNFAVORABLE: value/ask .919 [.901, .935] (572 legs, 134 games) vs binary .985 [.981, .990]. NO side .909 [.889, .928] (420)
+   vs binary NO .986; YES side .946 [.914, .974]. For a .90+ NO leg a DNP returns -9.1c per $1 (ex-fee) vs -1.4c when settled binary.
+   Expected cost of DNP risk ~3.4% x 7.7c = ~0.26c per chalk leg (~17% of the ~1.5c ex-fee haircut). Ticket book: 49 of 10,036 legs scalar (0.49%),
+   value/ask .966; 25 tickets held one; 1 combo settled scalar.
+ * Implication: void/DNP is not a free option and not an edge; a "drop legs with injury-tagged players" check is a small cost cut. Not
+   computable here: which players were questionable pre-game (no injury-status join in exp43).
+ VERDICT A5: NO EDGE; DNP settlement costs money (95%). Cells 4.
+
+ANGLE 6 — fee schedule.
+ * Real fills: fee = 0.07 x (1-P) of premium, actual/formula 1.0004 (268 orders); 6.8% of premium on average and ~6.9-7.0% at 26+ legs.
+ * Paid once per combo, so fee per unit of log-payout = ln(1+0.07(1-P))/ln(1/P) FALLS with the multiplier: at .90 legs .034 (15 legs) ->
+   .011 (60 legs); at .80 legs .020 -> .005. Charging 0.07a(1-a) on every leg (as the per-leg r tables do) overstates it 2-6x
+   (.066 per log-mult at .90). The leg haircut (.152 per log-mult at .90, .072 at .80, .045 at .70, .027 at .55) and above all the maker PCT
+   (~.31 per log-mult of posted) are the binding costs.
+ VERDICT A6: NO EDGE; the fee is a small, falling cost; the PCT haircut is ~10-30x larger at large payouts (95%). Cells 0 (arithmetic).
+
+BOTTOM LINE: the structural problem is the maker, not the legs. After fees a combo pays .88 of the leg-ask product at <=30x, .65 at
+300-1000x and .36 at 1000-3000x. With legs that are also ~1.5% overpriced each, no size, leg count, leg price, same-game mix, timing,
+in-game use or settlement quirk in the recorded data reaches EV 1. The least-bad large-payout structure is a few cheap legs
+(~.55) in one ticket at the lowest posted multiplier that meets the target.
+m_struct 38; leg-grid m 3,954 (unchanged). Nothing survives Bonferroni; no promotion; nothing sent to Bet Placer/Codex Manager.

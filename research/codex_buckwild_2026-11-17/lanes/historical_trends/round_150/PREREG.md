@@ -1,0 +1,5 @@
+# Continuation record — round 150
+
+This is not a new economic preregistration, capture, test, amendment, retirement, or opening of a cohort. Formally report the original R136–R139 NCAAB total cohorts WAITING: their existing protocols forbid outcome inspection before noon PT December 5, 2026 and require all selected contracts in the cohort to be final. The lane has four unscored frozen cohorts; the Dec 1 close-as-many-as-you-open rule prohibits opening a new one. The Dec 1 6:20 AM PT fast-exit rule prohibits new capture sessions when no new settled rows or eligible preregistered score is available. Do not inspect selections or outcomes. NFL09 remains under its original forecast and sample gates.
+
+The original protocols alone govern both directions, discovery/validation/forward dates, native asks, actual contract terms, fee 0.07*P*(1-P), any required rounding, +1c stress, game/date clustering, and BH/BY test family and minimums. This continuation changes none of those definitions. Tests actually run this cycle: m=0; effect, CI, and corrected p-values are unavailable. No promotion. Paper only; no bets, orders, RFQs or tickets.

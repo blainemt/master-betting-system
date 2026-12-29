@@ -1,0 +1,15 @@
+# Round 462 — no new score
+
+The strongest counterargument is decisive: **this round scored no predictions and fitted no factor**, so it supplies no evidence of predictive improvement or an edge over Kalshi. The repeated unchanged-source check is not research progress. **Verdict: PARTIAL; confidence high in this round's zero counts and the checked hashes, unknown in predictive benefit.**
+
+After the [preregistration](PREREG.md), CURRENT 6's grade and forecast files had SHA-256 `7c4b10e73cb90bf42eede3c4d8fd1c39f31eaff5bcd5be72e8a88a363c262563` and `8999cb27bc3a1c596ffa272e306641eb2df4dd531fd85ab93405faadbb427001`. Both match the [round 440 manifest](../round_440/snapshot_manifest.json), so no outcomes were reopened or rescored. The queue's stop rule leaves CURRENT 6 OPEN / WAITING. Repeating the fingerprint check despite the later coaching to stop zero-score rounds did not make it a new result.
+
+The [December 3 printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) already exists and was not repeated. The November 29 holdout is marked BLOCKED in the queue after repeated checks; it was not re-audited, so this round adds **0 qualifying held-out OOS comparisons**. This is a count of work in this round, not a finding that no qualifying games ever settled. No earlier dates were counted as holdout.
+
+The frozen [live-clock paper test](../live_clock_2026-11-29/PREREG.md) remains waiting for a newly established synchronized player-state, pregame-distribution and timed live-ask capture. The queue prohibits repeating earlier screens; no new eligible capture was established here. This was not an exhaustive search. **0 snapshots, 0 games and 0 timed live-ask comparisons** were scored; Brier and log-loss differences are unavailable. No November 29 live-ticket settlements were opened to fit or choose a rule.
+
+The [round 450 CBB capture](../round_450/PREREG.md) is sealed until its preregistered first look after at least 14 Pacific dates, approximately December 14 at the earliest. Later coaching requests an earlier score after December 3 finals, but scoring before the frozen first look would break the protocol. At the check, 21:56 UTC on December 3, the earliest paired tip previously verified in [round 459](../round_459/REPORT.md) was still ahead at 23:00 UTC. No capture outcomes were opened. No model or policy was promoted.
+
+Next, stop repeating zero-score checks; score genuinely new eligible settled and priced data under its existing freeze and look limits. Run the clock test once an eligible synchronized capture is established, and preserve the CBB first-look seal. No bets, orders, RFQs, spending, Firecrawl use, production changes or live-database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

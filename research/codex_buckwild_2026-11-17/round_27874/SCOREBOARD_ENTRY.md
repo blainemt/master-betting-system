@@ -1,0 +1,1 @@
+- R27874 | soccer home team ≥2 goals, exposed historical walk-forward | 746 matches | negative-binomial log loss 0.666682, Brier 0.232458; mean p 35.25%, observed 39.81% | same-mean Poisson 0.668925 / 0.232912; Holm p 0.3731 / 0.5477 | matched Kalshi score, paper ROI, joint ticket EV and fills unavailable | no priced 750x+ ticket or hit; no promotion.

@@ -1,0 +1,26 @@
+FBQ-357 — Mixed-Direction (YES + NO) Teammate Usage & Target-Share Substitution Bundles (NBA Assists/Rebounds/Points & NFL WR1-vs-WR2)
+Pillar: correlations | Priority: P2 | Created: 2026-12-23T10:02:00-0800
+Parent Studies: FBQ-331, FBQ-330, FBQ-307
+
+BACKGROUND & DIAGNOSIS:
+FBQ-331 found NFL WR/TE same-direction NO bundles had 0 BH-positive lift families and 1 negative-CI family — exposing that teammate target-share substitution (negative correlation when WR1/WR2 compete for finite targets) offsets QB-collapse positive correlation. FBQ-330 also showed cross-player same-direction shooting-NO pairs failed F2 CIs at H=0.618.
+
+HYPOTHESIS TO TEST:
+Directly exploit zero-sum teammate usage/target competition via mixed-direction (Player-A YES + Player-B NO) K=2 bundles across NBA (fs_nba_base.parquet / fs_parlay_legs.parquet) and NFL (fs_nfl_dataset.parquet / fs_parlay_scored_nfl.parquet):
+- Pre-register 4 physical zero-sum substitution families: (1) NBA same-team top-2 rebounders (Big-A REB YES + Big-B REB NO), (2) NBA same-team co-primary ballhandlers (Guard-A AST YES + Guard-B AST NO), (3) NBA same-team top-2 scorers in tight-spread games (Scorer-A PTS YES + Scorer-B PTS NO), and (4) NFL same-team WR1/WR2 or WR1/TE receiving yards/receptions (Player-A YES + Player-B NO).
+- Measure train-shrunk and OOS realized lift `L = P(A=YES, B=NO) / (P(A=YES)*P(B=NO))` with B=1000 gid/date-clustered CIs, evaluate post-fee ROI across RFQ haircut grid H in {0.618, 0.7705, 0.90, 0.966}, and test whether Kalshi's cross-player RFQ pricing underprices negative-correlation substitution.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq357_mixed_direction_usage_target_substitution_yes_no_bundles.py
+- JSON summary: research/freebuff_runs/fbq357_mixed_direction_usage_target_substitution_yes_no_bundles.json
+- Markdown report: research/freebuff_runs/fbq357_mixed_direction_usage_target_substitution_yes_no_bundles.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g., fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_nba_base.parquet, fs_nhl_dataset.parquet, fs_nfl_dataset.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths above, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

@@ -1,0 +1,1 @@
+CURRENT 13 was not polled: next permitted poll is no earlier than 6:24:15 AM Pacific December 2, subject to later polls and the newly final priced-game gate. WAITING: next genuinely new identity-verified priced final. The exposed scout diagnostic was independently reconstructed; no cumulative score was rewritten.

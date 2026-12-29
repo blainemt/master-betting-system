@@ -1,0 +1,11 @@
+# New off-feed ideas and testable claim
+
+Ranked by subjective edge × frequency ÷ cost. Novelty against all previous research is unverified; none is an established edge.
+
+1. **NHL camera replacement and shot categories** — dated arena camera or tracking-system changes could cause common misclassification; archive team and venue press releases, compare home/away shots and misses around a change against unaffected rinks, in both directions. High frequency after change, moderate collection cost; verify that the recorded date precedes capture.
+2. **NFL practice report correction lag** — time a corrected participation designation from independently captured versions, match it to inactive outcomes and exact-side quote/size before and after the correction. Corrections could inform or merely restate old news; moderate frequency and cost.
+3. **NHL scorer shift handoff** — when a documented change of official scorer occurs, ask whether both teams' recorded shots/misses move together compared with stable arenas. Could also reflect schedule and lineup differences; lower frequency and costly identity collection.
+4. **Stadium open-end crosswind exposure** — map bowl openings and forecast wind direction before kickoff, then compare both passing and kicking tails with matched actual prices. Could increase or shelter wind; moderate frequency, higher validation cost.
+5. **Arena clock corrections near period ends** — archive official timing corrections and test whether late-period event attribution or shots change asymmetrically for home and visitors. Frequency and economic relevance unknown.
+
+**[OURS, OPEN]** A prior-season away-only rink residual calculated after removing each team's visits to that rink might improve conditional shot classification beyond a recent team baseline; it can also reflect defense, shot mix or data-system shifts. Falsifier: a precommitted independent prospective cohort with the same feature and both signs has zero or negative paired game-clustered log-loss gain with suitable date/rink dependence checks. Economic extension requires a pregame player forecast and exact native ask, positive size, timing and settlement; charge .07P(1−P), stress +1¢, and correct all attempted tests with BY. Historical results from this lane cannot certify the claim.

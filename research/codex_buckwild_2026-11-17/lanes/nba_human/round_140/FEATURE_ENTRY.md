@@ -1,0 +1,2 @@
+### NBA human round 140 — prior starters' workload and native total asks
+NEEDS_FORWARD_DATA. Prereg `54aa6ba10`, frozen cohort `f6ad092ab`: five prospective Dec 1 games with sized YES/NO books; either team >=170 prior starter minutes: 2; either <=145: 3; both >=165: 0. Twelve planned two-sided economic/model slots, none settled or scored. No ROI, CI, calibrated edge or promotion. See [report](lanes/nba_human/round_140/REPORT.md).

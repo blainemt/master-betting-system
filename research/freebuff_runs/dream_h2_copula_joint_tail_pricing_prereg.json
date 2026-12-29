@@ -1,0 +1,81 @@
+{
+  "study_id": "00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing",
+  "short_id": "DREAM-H2-COPULA",
+  "family": "dream_h2_copula_joint_tail_pricing",
+  "title": "Copula joint-tail pricing for same-game pairs under the real RFQ envelope",
+  "registered_pt_date": "2026-12-28",
+  "hypothesis": "A frozen empirical copula dependence model (Gaussian and upper-tail Gumbel fits on 2023-24..2025-26 same-player cross-market pair outcomes) beats the product of real-quote marginals for same-game pair legs, and keeps positive net fee-adjusted EV under the empirical RFQ envelope on Dec-2026 F3 real Kalshi asks.",
+  "fixed_split": {
+    "fit": "fs_parlay_legs.parquet main lines (alt_dist==0), NBA, seasons 2023-24..2025-26, outcomes only (hit); no price used from fs_parlay_legs for ROI",
+    "test": "F3 real Kalshi quotes 2026-12-03..2026-12-26 ET slate dates; max_date <= 2026-12-26; sealed 2026-12-27+ excluded",
+    "sealed_min_date_et": "2026-12-27",
+    "et_date_basis": "f3_panel date = America/New_York game_start_utc slate date; no raw UTC [:10] slicing"
+  },
+  "data_sources": [
+    "research/freebuff_runs/_fbq711_work/f3_panel.parquet (57,566 side-legs, 18 ET dates 2026-12-03..2026-12-25)",
+    "research/freebuff_runs/fbq795_work/f3_panel.parquet (NBA prop cross-check panel)",
+    "research/runpod_gpu/batch16_build/data/fs_parlay_legs.parquet (outcomes only; main-line NBA 2023-24..2025-26)",
+    "research/freebuff_runs/fbq404_work/shadow_sim.parquet (maker diagnostic only; no maker-priced ROI/EDGE claim)",
+    "research/freebuff_runs/fbq795_work/f3_coverage_audit.json and research/freebuff_runs/gc006_f3_coverage_audit.json (multi-date quote_time_log + results.jsonl coverage audit)"
+  ],
+  "pair_universe": {
+    "scope": "NBA same-player cross-market same-game pairs (the historical dependence archetype): markets in {pts,reb,ast,tpm} mapped from {KXNBAPTS,KXNBAREB,KXNBAAST,KXNBA3PT}; 6 unordered market pairs",
+    "side": "both yes and no side-legs, evaluated pooled and separately",
+    "leg_filter": "0 < bid < ask < 1, ask in [0.65,0.95], spread=ask-bid <= 0.05, date 2026-12-03..2026-12-26",
+    "floor_selection": "one leg per (date, game_key, player, series, side) with minimum abs(ask-0.85), tie-break ticker; pairs join on (date, game_key, player, side) for two different series",
+    "pair_outcome": "both legs win = hit_a * hit_b from F3 settled results (side-specific hit)",
+    "non_archetype_availability_note": "NCAAB game spread+total historical main-line lift ~0.995; F3 NHL has only KXNHLPTS (no same-player cross-market pairs); not primary test cells"
+  },
+  "copula_models": {
+    "fit_data": "historical NBA same-player cross-market pair 2x2 outcome tables per (side, market pair); only hit outcomes; seasons 2023-24..2025-26",
+    "gaussian": "latent Gaussian copula correlation rho solved so C(p_a_hist,p_b_hist;rho)=p_joint_hist",
+    "gumbel_tail": "Gumbel upper-tail copula theta>=1 solved so C(p_a_hist,p_b_hist;theta)=p_joint_hist (tail-dependence model; upper-tail co-hit)",
+    "test_marginals": "real Kalshi side mid from f3_panel for each leg; product of marginals baseline = mid_a * mid_b",
+    "freeze": "all copula parameters estimated on historical outcomes only and frozen before F3 scoring"
+  },
+  "rfq_envelope": {
+    "base_cost": "prod_ask = real Kalshi side ask_a * ask_b",
+    "primary_haircut_h0862": "price = min(prod_ask / 0.862, 0.99) (empirical RFQ payout haircut anchor h=0.862; optimistic envelope)",
+    "stress_haircut_h0834": "price = min(prod_ask / 0.834, 0.99) (empirical RFQ stress haircut anchor h=0.834)",
+    "diagnostic_prodask": "price = min(prod_ask, 0.99) (no RFQ premium; lower-bound diagnostic only, NOT EDGE-eligible)",
+    "exact_fee": "frozen_evaluator taker standard fee ceil(0.07*C*P*(1-P)*100)/100, flat $1 stake, liquidity=taker, fee_series=standard, cluster=ET date",
+    "m1_regression_note": "FBQ-853 M1 regression is reported as sensitivity only, not an EDGE-eligible cell: for high-ask legs (>0.868 mean leg ask) it extrapolates to a price below product of asks (negative haircut), outside its 3 small-K fills"
+  },
+  "selection_rules": {
+    "all_bet": "keep every pair in the universe",
+    "top_decile": "per ET date, rank all universe pairs by model expected edge = p_model - (price + taker_fee_1(price)) descending (tie-break pair_id); keep top max(1, floor(0.10 * n_date))",
+    "positive_edge": "keep pairs with model expected edge > 0 under the cell's family and price scenario",
+    "high_dep": "universe restricted to pts+tpm both sides, all pairs"
+  },
+  "pre_registered_cells": [
+    {"id": "G_ALL_ALLBET_H0862", "family": "gaussian", "rule": "all_bet", "envelope": "h0862", "edge_eligible": true},
+    {"id": "G_ALL_ALLBET_H0834", "family": "gaussian", "rule": "all_bet", "envelope": "h0834", "edge_eligible": true},
+    {"id": "G_ALL_TOPDECILE_H0862", "family": "gaussian", "rule": "top_decile", "envelope": "h0862", "edge_eligible": true},
+    {"id": "G_ALL_POSEDGE_H0862", "family": "gaussian", "rule": "positive_edge", "envelope": "h0862", "edge_eligible": true},
+    {"id": "G_HIGHDEP_ALLBET_H0862", "family": "gaussian", "rule": "high_dep_all_bet", "envelope": "h0862", "edge_eligible": true},
+    {"id": "U_ALL_ALLBET_H0862", "family": "gumbel_tail", "rule": "all_bet", "envelope": "h0862", "edge_eligible": true},
+    {"id": "U_ALL_ALLBET_H0834", "family": "gumbel_tail", "rule": "all_bet", "envelope": "h0834", "edge_eligible": true},
+    {"id": "U_ALL_TOPDECILE_H0862", "family": "gumbel_tail", "rule": "top_decile", "envelope": "h0862", "edge_eligible": true},
+    {"id": "U_ALL_POSEDGE_H0862", "family": "gumbel_tail", "rule": "positive_edge", "envelope": "h0862", "edge_eligible": true},
+    {"id": "U_HIGHDEP_ALLBET_H0862", "family": "gumbel_tail", "rule": "high_dep_all_bet", "envelope": "h0862", "edge_eligible": true},
+    {"id": "G_ALL_ALLBET_PRODASK", "family": "gaussian", "rule": "all_bet", "envelope": "prodask", "edge_eligible": false},
+    {"id": "U_ALL_ALLBET_PRODASK", "family": "gumbel_tail", "rule": "all_bet", "envelope": "prodask", "edge_eligible": false}
+  ],
+  "primary_variant": "U_ALL_TOPDECILE_H0862",
+  "pass_gate": {
+    "oos_net_roi_post_fee_gt_0": true,
+    "date_cluster_ci95_lower_gt_0": true,
+    "bh_q_le_0_05_over_pre_registered_cells": true,
+    "n_ge_50": true,
+    "blind_recompute_promote_ok": true,
+    "edge_eligible_cell_required": true,
+    "otherwise": "NO EDGE / INCONCLUSIVE"
+  },
+  "guardrails": {
+    "synthetic_ask_ban": "translated_main_fair excluded; fs_parlay_legs prices never used for ROI; F3 real Kalshi quotes only",
+    "f3_coverage_gate": "multi-date quote_time_log + results.jsonl audit required (15+ ET dates, 23k+ legs); f3_panel 57,566 side-legs / 18 ET dates",
+    "maker_priced_claim": "none; taker/RFQ combo pricing only; shadow_sim simulator diagnostic reported separately",
+    "read_only_sqlite": "no SQLite databases opened",
+    "no_live_actions": true
+  }
+}

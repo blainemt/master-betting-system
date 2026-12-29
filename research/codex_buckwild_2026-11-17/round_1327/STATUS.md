@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-coefficient or quant-equation cohort at its first-look gate, Dec 4, 2026, 12:00 PM PT, subject to settlement and at least 150 eligible legs or games per test.

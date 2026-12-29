@@ -1,0 +1,43 @@
+# FBQ-297: Pre-Tip Early-CLV Capture (>4h NBA/NHL) + Close-Window Exit/Scalp Policy vs Hold-to-Settlement
+
+## Mechanism & Branching Hypothesis (from FBQ-285)
+FBQ-285 demonstrated massive, statistically significant closing-line value (CLV) when the conformal abstain rule fires in early pre-tip windows:
+- NBA `>12h`: **+5.31c CLV** (CI `[+4.51c, +6.12c]`), NBA `4-12h`: **+4.49c CLV** (CI `[+3.61c, +5.49c]`).
+- NHL `>12h`: **+8.61c CLV** (CI `[+5.65c, +10.90c]`), NHL `4-12h`: **+6.18c CLV** (CI `[+4.82c, +8.08c]`).
+Yet holding those early entries to settlement suffers high outcome variance (binary 0/1 payout).
+
+**Hypothesis:** Converting early `>4h` CLV directly into locked pre-tip profit - by entering at `>12h` or `4-12h` and exiting (selling YES / buying NO) at the `<1h` closing snapshot whenever `p_close - p_entry` exceeds round-trip fees + spread - dramatically reduces variance (higher Sharpe & log-wealth) compared to hold-to-settlement, and we can determine the exact round-trip spread/fee threshold where pre-tip scalping turns strictly positive EV.
+
+## Verified Read-Only Inputs
+- `data/odds_hist.db` (strictly read-only `?mode=ro`, `prop_lines` with `snapshot_ts` and `commence_time`)
+- `research/freebuff_runs/fs_parlay_legs.parquet` (NBA, NHL, NFL zone legs)
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (empirical Kalshi bid-ask spread / ask-over-fair calibration)
+
+## Experimental Design
+1. Match all NBA, NHL, and NFL zone legs having both an early snapshot (`>12h` or `4-12h`) and a closing `<1h` snapshot in `odds_hist.db`.
+2. Audit whether the `+4.5c..+8.6c` CLV is genuine forward line movement vs selection bias (regression to the mean when filtering on `p_low > ask_early`) by comparing against a placebo out-of-sample price-only filter.
+3. Simulate 4 execution policies under exact Kalshi round-trip fees (taker-taker, maker-taker, maker-maker) across bid-ask half-spreads `s in {0c, 1c, 2c, 3c, 5c}`:
+   - (a) Hold to settlement,
+   - (b) Unconditional pre-tip close-out at `<1h`,
+   - (c) Thresholded scalp (exit at `<1h` iff `p_close - p_entry > tau_exit`, else hold),
+   - (d) Partial lock-in (lock original stake at `<1h` when `p_close > p_entry + tau`, freeroll profit).
+4. Evaluate F1 and F2 OOS ROI, Sharpe, max drawdown, and break-even half-spread `s_crit` with date- and gid-clustered CIs and BH/Holm corrections.
+
+## Outputs
+- `research/freebuff_runs/fbq297_early_clv_capture_pretip_scalp_exit_vs_hold_to_settlement.py`
+- `research/freebuff_runs/fbq297_early_clv_capture_pretip_scalp_exit_vs_hold_to_settlement.json`
+- `research/freebuff_runs/fbq297_early_clv_capture_pretip_scalp_exit_vs_hold_to_settlement.md`
+
+## Non-Negotiable Hard Limits & Validation Protocol
+1. **Strictly Read-Only Data:** If querying `data/odds_hist.db`, open ONLY via SQLite URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (`uri=True`). NEVER open, read, lock, or touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM file, recorder, `:8787`, `forever2.sh`, live daemons, or live models. NEVER edit `data/real_kalshi_combos.jsonl`.
+2. **No Live Trading / No Secrets:** NEVER place bets, NEVER call Kalshi order or RFQ endpoints, and NEVER read or print any secret/credential/env variable.
+3. **Strict Chronological Walk-Forward OOS:**
+   - Primary folds: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24 + 2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real-ask sanity check where schema supports it.
+   - Assert ZERO `gid` overlap between train and test; exclude Nov 28-29 (strictly no Nov 28-29 fitting or evaluation leakage); all rolling stats / quantiles / thresholds computed strictly from prior dates `t < d`.
+4. **Statistical Rigor & Exact Fees:**
+   - Report both **game-clustered (`gid`) and date-clustered** 95% percentile bootstrap CIs (`B >= 1000`), exact Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` (and maker stress `ceil(0.0175 * p * (1 - p) * 100) / 100`), and **Benjamini-Hochberg (BH) + Holm** multiplicity corrections across the FULL family of tested cells (never subset-only local BH).
+   - Apply explicit pass/fail gates: **EDGE** (positive post-fee ROI in both F1 & F2 with date- and gid-clustered 95% CI > 0 and BH q <= 0.05), **DEPLOYABLE FIX** (statistically significant OOS improvement over baseline on the full test universe across both folds with BH q <= 0.05), or **NO EDGE**.
+5. **Clean Deliverables & Git Hygiene:**
+   - Write self-contained script, JSON summary, and Markdown report under `research/freebuff_runs/`. Do NOT retain large raw row-level prediction dumps after evaluation.
+   - Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+   - Local `git commit --only` on your new files if committing; NEVER `git push`.

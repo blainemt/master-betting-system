@@ -1,0 +1,5 @@
+# Collection status
+
+No new online quirks were collected this round. The explicitly requested Firecrawl collector and `fc_common` write shared raw data, credit logs and hidden-instruction logs outside the allowed round folder; this round's path restriction authorizes changes only in its folder plus appends to three named shared logs. Running a billed one-off without the collector's accounting would evade that constraint. Thus the five new found-online leads, including a paper and transcript, and hidden-instruction inspection remain incomplete. No Firecrawl search or scrape was run.
+
+Before noticing that the guard itself writes a cache, I ran `python3 research/firecrawl_sources/fc_guard.py 10`: it reported remaining 52,063 and floor 15,000, and refreshed `research/firecrawl_sources/live_balance.json` outside the permitted round folder. That was an unintended scope violation. The pre-existing cache was not restored or deleted because other agents share the file and deletion is forbidden. This observation is not permission to incur credits, and it says nothing about the daily budget.

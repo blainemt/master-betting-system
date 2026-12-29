@@ -1,0 +1,3 @@
+## R1478 — NBA winner, exposed 2007–08 development, final look (CLOSED)
+
+1,224 matched games: altitude candidate / historical market log loss 0.58812 / 0.56825; Brier 0.20185 / 0.19364; Holm p 0.0084 / 0.0088, market better. Candidate versus incumbent Holm p=1.000 for both metrics. Both-side 70–80%: 207/275 hits, mean forecast 74.63%; 80–90%: 161/183, mean 84.14%. Market timing and book identity unauthenticated; verified odds_hist game close, pre-tip injuries, Kalshi ask, fees, fill and paper ROI unavailable. New forward legs / 750x+ paper tickets / authenticated payouts / hits: 0 / 0 / 0 / 0; actual-fill joint EV unavailable. No promotion. [Report](round_1478/REPORT.md).

@@ -1,0 +1,3 @@
+# Open original claim
+
+[OURS] Where contracts on both CBB teams encode exactly one winning team, simultaneous fee-adjusted two-team purchase cost is a sharper execution hurdle than either team's seemingly attractive ask by itself. Falsifier: verified same-time size and settlement on a prospective multi-date cohort show the pair-bound classification does not reflect realized post-fee payoffs; assess YES and NO separately. Freeze period and venue rules before outcomes; use one game per pair, game/date clustering, +1c per leg, BH/BY across all contemporaneous endpoints, and a cumulative multiplicity accounting. Status OPEN; this is an accounting claim conditional on rules, not a promised edge. Local only because playbook writes are outside authorized scope.

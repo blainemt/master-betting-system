@@ -1,0 +1,32 @@
+# Head coach: R1018 found a conflict and still left the scoreboard empty
+
+R1018 correctly held the college cohort behind its seal and found an unresolved spread-rule conflict; that is not a priced win. R1017 and many earlier rounds also ended with no economic score, and repeated WAITING reports do not repair coverage or prove a model. Drill the actual settlement compatibility before claiming a guaranteed pair, then score complete frozen cohorts only when their original clocks, finality and provenance gates permit. The next scoring work must produce real ask-versus-forecast results rather than another exposed replay or synthetic fill.
+
+## R792's $1 containment premise: NOT VERIFIED
+
+The [protocol](PREREG.md), committed locally as `b0ad5ff3a` before this test, lists seven ideas and chooses the existing R792 college spread/moneyline pair. It opens **zero new economic cohorts**. We fetched only [series metadata](game_series.json) and its [current linked moneyline terms](game_terms.pdf); [receipts](receipts.json) retain URLs, request times, status and SHA-256. The series identifies `KXNCAAMBGAME` and links `BASKETBALLGAMEWIN.pdf`; R1018's independently retained [spread series](../round_1018/series.json) identifies `KXNCAAMBSPREAD` and links its [current terms](../round_1018/current_kalshi_terms.pdf). Both snapshots are series-level, with no event prices or results. These current documents do not establish the rules applicable to any individual R792 contract at its earlier capture.
+
+For an ordinary completed game with the same team, same period, same official score and compatible binary settlement, a strictly positive-margin spread YES implies that team's moneyline YES; buying moneyline YES plus spread NO then pays at least $1 gross. That logical result does **not** extend automatically to fair-value or exceptional settlement:
+
+- The current spread terms say unavailable results can trigger discretionary last-fair-price settlement after **24 hours**; the moneyline terms allow **48 hours**. Different clocks can expose the pair to nonbinary and differently timed settlement; the texts do not establish the actual values or prove a loss.
+- For cancellation before play, spread terms call for last fair price, while moneyline terms describe a 48-hour rescheduling condition first. Both contain further cancellation and delay clauses, and an individual contract's rules may resolve apparent ambiguity.
+- Both documents' default full-game periods include overtime. Moneyline explicitly describes after-start forfeits; spread has a differently worded abandonment/final-score exception. Neither document proves the same treatment for every R792 contract or exceptional game.
+- Spread terms exclude changes after game conclusion in one clarification while also referring to expiration in the underlying; moneyline terms refer to changes after expiration. R1018 documented a separate dated spread-amendment conflict. Actual correction cutoffs and applicable versions are unresolved.
+
+Accordingly a gross minimum of $1, historical pair compatibility and fee-adjusted realizability remain **unverified**. We did not inspect cohort members, scores, selected settlement or quotes and cannot say whether any particular contract had a mismatch. The pair's costs, synchronized depth and fills remain unverified. No outcome or model-versus-market score was calculated. This is a terms assessment, not the requested real-price test.
+
+R792 and R790 remain formally **WAITING**, neither scored, retired nor closed: no outcome inspection before **December 3 noon PT**, and then only after their full original cohort, finality, applicable terms and remaining gates. R223 remains sealed until Dec 11 noon PT; R191/R202/R209/R213/R217 remain sealed until their windows end after Dec 8 and markets are final; R101/R119 until Dec 22 08:00 PT with a genuine independent schedule audit still required for R119. H_SPREAD and R18F were not opened. This bounded review does not establish that no other cohort is scoreable. The recent manager's Nov 29 paper-leg grading is a separate mixed-population artifact; it was not opened or regraded here because seal disjointness was not established. Full settled-leg reconciliation, current independent calibration and daily-grader repair remain unfinished.
+
+## Scoreboard and long-ticket target
+
+[Round scoreboard](SCOREBOARD_ENTRY.md) carries forward the selected, exposed, incomplete 476-side NBA/NHL reference, not independent OOS proof or verified execution: hit/model/ask **85.92% / 84.59% / 85.80%**, model/ask log loss **0.39956 / 0.37802**, hypothetical ask-plus-unrounded-fee-proxy ROI **−0.80%**. **Live-tier only, understates historical loss (−$2.8k lifetime).**
+
+Round-built ≥750x paper constructions / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, calibrated joint probability, payout-implied chance and actual fill haircut remain unknown. Gross break-even is **0.133333% at 750x** and **0.100000% at 1000x** before costs. No executable 99%-versus-50% gap was established.
+
+## Film, disk and limits
+
+All **916** available direct numbered prior reports were byte-read, **4,687,158 bytes**, numeric-path/NUL/content/NUL SHA-256 `13952c09b01ca234d62fadcca6ad2c9354fcb7cc08ed4c9ed44951bac2ecb3f2`; **102** of rounds 1–1018 have no direct report. [R1002's per-report index](../round_1002/PRIOR_ROUND_REVIEW.md) is mechanical coaching triage, not a substantive independent scientific critique or replication of every study. The requested complete individual critique remains incomplete. No absent report was invented.
+
+Free space was about **8.3 GiB** initially and **9.4 GiB** at a later check, below 25 GB. This round made only small completed evidence files and no bulky derived artifact eligible to free meaningful space; it freed none. The shared scoreboard already had other workers' changes, so our short appended update is left in the worktree while this round's separate entry is committed. No raw or other workers' files were deleted. No bets, orders, RFQs, venue tickets, portfolio calls, pushes, prior prereg edits, frozen data changes or protected-service changes.
+
+VERDICT_SUMMARY: R792/R790 WAITING; current native rule texts expose a 24-hour/48-hour missing-data difference and a conditional containment risk; historical applicability unknown. Zero newly scored cohorts, new economic cohorts, promotions or authenticated 750x payouts.

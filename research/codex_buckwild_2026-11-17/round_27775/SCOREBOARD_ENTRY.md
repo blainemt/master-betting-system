@@ -1,0 +1,3 @@
+### R27775 — NFL same-team receiver unders, exposed historical sample
+
+2024–25: 1,088 team-game pairs / 544 games. Negative-copula candidate log loss **0.243792** versus independence **0.235735**; Brier **0.059736** versus **0.059520**. Candidate joint probability averaged **4.59%** versus **6.62%** observed; no observations in its 70–90% band. No matched market asks, fills or fees: market log loss and paper ROI unavailable. No priced 750x+ paper tickets or hits, nor joint ticket chance or fill; gross fair chances before costs are 0.1333% at 750x and 0.1000% at 1000x. The historical candidate is not promoted. Other sports and markets retain their prior scopes.

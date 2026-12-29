@@ -1,0 +1,58 @@
+Exp 130 = IDEA-2026-12-02-166 "build on winners" autopsy. PAPER, read-only. Descriptive / hypothesis generator. No rule adopted.
+Run 2026-12-02 ~2:30 PM PT. Script exp130_idea166_win_autopsy.py -> exp130_idea166_results.json (includes per-ticket feature table).
+Exp 67 files read only, not edited.
+
+STRONGEST COUNTERARGUMENT FIRST: n = 8 wins (7 on sports nights with other tickets). With 22 features and 3 tests each, chance
+alone produces "differences". And most raw win-vs-loser gaps just restate price: cheap (short-multiple) tickets win more often
+by construction. The only question that bears on edge is whether winners differ from what their own fill prices predict
+(calibrated null). On that test nothing clears Bonferroni.
+
+BOOK: Exp 67 all_excl_barred, 703 settled tickets, 209 nights 2024-11-25..2026-11-30, 8 wins / 15.0393 expected, A/E 0.5319 (matches).
+Legs: Kalshi public market data mve_selected_legs for all 702 tickers (window tier reused from Market Scout sweep-2 cache,
+historical tier via /historical/markets); 10,656 legs, 619 without a candle ask. Leg ask = last 1-min candle in the 30 min
+before first fill (sweep-2 rule). Public GETs only, no auth, no orders.
+
+8 WINS (night = Exp 67 PT night)
+ 1 2026-10-21 KXMVECROSSCATEGORY-...RPYB4H3EQEOZLVQZ-XNM7W2ECX  4 legs NBA props (2 SG pairs: SACLAC x2, GSWLAL x2), in-game,
+   candle asks 0.69/0.73/0.79/0.74, all-in 3.58x, stake $8.597, payout $30.74, pnl +$22.143. Fill vs posted: unavailable.
+ 2 2026-10-29 ...2DPLG2GD2OPEYEIH-QOQU5M375  17 legs (NBA 12 / NHL 3 / NFL 2; 20 SG pairs; receipt asks 0.88-0.97), pregame,
+   3.54x, $1.3884 -> $4.91, +$3.0216. Fill/posted 1.0316 (c1_rfq_quotes). Entry-to-start: unavailable (receipt has no tip times).
+ 3 2026-11-21 ...OBMGQ4NOQKZPIJUJ-VZ67EOOLA  22 legs NFL yardage props (mostly NO/unders), 10 games, 19 SG pairs,
+   receipt asks 0.82-0.97, 4.16x, $1.4973 -> $6.23, +$4.7327. Fill/posted 1.042. Entry-to-first-start 756 min (receipt tips).
+ 4 2026-11-21 ...HLMDQD5LW3MIC42X-GRBIQHIAX  22 legs NFL yardage props, 11 games, 16 SG pairs, receipt asks 0.84-0.97,
+   4.33x, $1.4991 -> $6.49, +$4.9909. Fill/posted 1.031. Entry-to-first-start 756 min.
+ 5 2026-11-23 KXNFLRECYDS-26NOV23CINWAS-CINJCHASE1-60 (single, NO at 0.19), 4.98x, $0.2008 -> $1.00, +$0.7992.
+   Not in fill pulls; jsonl placed_at used. Fill vs posted / entry-to-start: unavailable.
+ 6 2026-11-14 ...GF3O6JT2A42N26WN-LNKOA6JIM  2 legs NHL PHI@CBJ spread NO + total NO (1 SG pair), asks 0.79/0.79,
+   1.54x, $1.3937 -> $2.14, +$0.7463. No receipt (API backfill). Fill vs posted / entry-to-start: unavailable.
+ 7 2026-03-11 ...208B4DE8568-A31F584BCD9  11 legs NBA spreads 4 + NCAAMB 7 (spreads + 1 ML), 0 SG pairs, candle asks
+   0.43-0.93, 66.67x, $3.00 -> $200, +$197. Filled 18:58 PT, first leg expected expiry +1.0 h, so some games were likely
+   live (proxy only). Candle-ask product is 0.087x the fill price (ask product 0.0013 vs fill 0.015): inconsistent, probably
+   stale/in-play candles; treat leg asks on this row as low confidence. No receipt; fill vs posted unavailable.
+ 8 2024-11-25 BTCMINY-24DEC31-50000 single NO at 0.95, crypto (no sport fields), 1.05x, $9.54 -> $10, +$0.46.
+   Only ticket that night (dropped from within-night test). Fill vs posted / entry-to-start: n/a.
+
+FLAG RULE (>= 6 wins and >= 75% outside book-loser [q05,q95] same side, or win median outside): 2 flagged, both price.
+ - log_allin_mult: 7 of 8 wins below loser q05 (12.5x). Win median 3.86x vs loser median 465x. Within-night p 0.0002,
+   across-book p 0.0002 (both Bonferroni-significant), calibrated null p 0.172 (as expected from price). Mechanical.
+ - min_leg_ask: win median 0.79 vs loser q95 0.77 (4 of 7 above). Across-book p 0.0012 (Bonferroni), within-night p 0.386,
+   calibrated p 0.437. Same thing as price.
+Bonferroni alpha 0.05/22 = 0.00227. Calibrated-null p < 0.05 (unadjusted only): frac_NFL 0.0116, entry_hour_pt 0.0236.
+ Near: frac_props 0.052, hours_to_first_leg_exp 0.054, log_prodask_over_pfill 0.057, stake 0.064. None survive Bonferroni.
+ frac_NFL = the 3 NFL wins are all on one weekend (Nov 21-23), so they are one cluster, not three draws.
+Same-game: 5 of 8 wins had an SG pair vs 26% of book losers; across-book p 0.034, calibrated p 0.340, within-night p 0.742.
+ Same-night losers had SG pairs at 81%. No signal.
+Fill vs posted: only 3 wins have it (1.03, 1.04, 1.03) and 49 book tickets. Too thin.
+
+CHRONOLOGICAL (early nights 2024-11-25..2026-06-22 (105), late 2026-06-23..2026-11-30 (104); night bootstrap B 2000):
+ all-in < 12.5x: early 1 / 3.114, A/E 0.32 [0, 1.05] (7 tickets, 3 nights, TOO SHORT); late 6 / 7.681, A/E 0.78 [0.31, 1.19].
+   rest: early 1 / 1.681 = 0.60 [0, 2.12]; late 0 / 2.564 = 0 [0, 0].
+ min_leg_ask > 0.77: early 1 / 0.954 = 1.05 (1 ticket, TOO SHORT); late 3 / 4.073 = 0.74 [0, 1.08] (13 nights, TOO SHORT).
+ Neither trait has A/E > 1 in either half. The trait tells you where wins happen (cheap tickets), not where the edge is.
+
+VERDICT: NO_SHARED_TRAIT. Confidence: high that no trait clears multiple-comparison correction; high that the two flags are
+price restated; moderate that there is no real shared trait (n = 8 has little power: a true 2x effect could hide here).
+No frozen forward spec written: nothing passed the bar. Weakest lead, unadjusted only: all-NFL prop slates (frac_NFL
+calibrated p 0.012, one weekend). Low confidence. If anyone pursues it, it rides on existing NFL forward tests, not a new rule.
+Missing / unavailable: true posted multiple for 5 of 8 wins; entry-to-start for 6 of 8 (proxy = first leg expected
+expiration, ~start + 2.5-3 h); receipt legs for wins 5-8; candle asks for 619 legs (incl. 14 of 22 legs on win 4).

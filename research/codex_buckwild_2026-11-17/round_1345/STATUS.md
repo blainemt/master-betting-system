@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-coefficient or quant-equation cohort no earlier than Dec 4, 2026 noon PT, subject to settlement and at least 150 eligible observations per test; the Dec 2 priced CBB freeze has 20 previously scored and 34 excluded, and all ledger-listed exposed samples are closed.

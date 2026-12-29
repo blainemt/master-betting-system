@@ -1,0 +1,1112 @@
+diff --git a/research/live_snipe/fast_parlay_placer.py b/research/live_snipe/fast_parlay_placer.py
+index 7d1f687..c535a88 100644
+--- a/research/live_snipe/fast_parlay_placer.py
++++ b/research/live_snipe/fast_parlay_placer.py
+@@ -40,7 +40,7 @@ import tempfile
+ import threading
+ import time
+ from concurrent.futures import ThreadPoolExecutor
+-from datetime import datetime
++from datetime import datetime, timezone
+ from pathlib import Path
+ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
+ from zoneinfo import ZoneInfo
+@@ -292,7 +292,9 @@ def fetch_markets(transport, tickers: Iterable[str], *, workers: int = 16, retri
+             except Exception as exc:
+                 s, b = 0, {"error": str(exc)}
+             if s == 200 and isinstance(b, Mapping) and isinstance(b.get("market"), Mapping):
+-                return t, dict(b["market"]), None
++                m_copy = dict(b["market"])
++                m_copy["_fetched_at_utc"] = datetime.now(timezone.utc).isoformat()
++                return t, m_copy, None
+             last = "http %s" % s
+             if s in (400, 401, 403, 404):
+                 break
+@@ -322,6 +324,8 @@ def refresh_leg(leg: Mapping[str, Any], m: Optional[Mapping[str, Any]]) -> dict:
+     ya, yb = _f(m.get("yes_ask_dollars")), _f(m.get("yes_bid_dollars"))
+     na, nb = _f(m.get("no_ask_dollars")), _f(m.get("no_bid_dollars"))
+     ask, bid = (ya, yb) if side == "yes" else (na, nb)
++    fetched_ts = m.get("_fetched_at_utc") or m.get("fetched_at_utc") or m.get("quote_ts")
++    start_utc = m.get("occurrence_datetime") or rec.get("start_utc")
+     rec.update(
+         fetch_ok=True,
+         market_ticker=rec["ticker"],
+@@ -331,6 +335,10 @@ def refresh_leg(leg: Mapping[str, Any], m: Optional[Mapping[str, Any]]) -> dict:
+         yes_ask=ya, yes_bid=yb, no_ask=na, no_bid=nb,
+         side_ask=ask, side_bid=bid, spread=round(ask - bid, 4),
+         floor_strike=m.get("floor_strike"),
++        fetched_at_utc=fetched_ts,
++        quote_ts=fetched_ts,
++        leg_quote_ts=fetched_ts,
++        start_utc=start_utc,
+     )
+     if not rec.get("title"):
+         rec["title"] = (m.get("no_sub_title") if side == "no" else None) or m.get("yes_sub_title") or m.get("title")
+@@ -784,11 +792,20 @@ def place_rung_live(transport, res: dict, *, stake: float, quote_wait_s: float,
+     res["rfq_id"] = rid
+     start = time.monotonic()
+     qs: list = []
++    first_seen_by_qid: dict = {}
+     while True:
+         sleep(1.5)
+         s, b = transport("GET", "%s/communications/quotes?rfq_creator_user_id=%s&rfq_id=%s&limit=100"
+                          % (TRADE, OUR_USER_ID, rid))
++        seen_now = datetime.now(timezone.utc).isoformat()
+         qs = open_quotes(b)
++        for q in qs:
++            qid_seen = q.get("id") or q.get("quote_id")
++            if qid_seen is not None:
++                first_seen_by_qid.setdefault(str(qid_seen), seen_now)
++                q["first_seen_ts"] = first_seen_by_qid[str(qid_seen)]
++            else:
++                q.setdefault("first_seen_ts", seen_now)
+         el = time.monotonic() - start
+         if (qs and el >= min(5.0, quote_wait_s)) or el >= quote_wait_s or transport.remaining() < 8:
+             break
+diff --git a/research/live_snipe/prewarm_pool.py b/research/live_snipe/prewarm_pool.py
+index f71b4f8..ddf0f06 100644
+--- a/research/live_snipe/prewarm_pool.py
++++ b/research/live_snipe/prewarm_pool.py
+@@ -198,7 +198,14 @@ def fetch_series_markets(transport, series: str) -> list:
+         if cur:
+             path += "&cursor=" + cur
+         b = get_json(transport, path)
+-        out.extend(b.get("markets") or [])
++        fetched_at_utc = datetime.now(timezone.utc).isoformat()
++        for m in (b.get("markets") or []):
++            if isinstance(m, Mapping):
++                m_copy = dict(m)
++                m_copy["_fetched_at_utc"] = fetched_at_utc
++                out.append(m_copy)
++            else:
++                out.append(m)
+         cur = b.get("cursor")
+         if not cur:
+             break
+@@ -263,6 +270,9 @@ def base_leg(m: Mapping[str, Any], side: str, kind: str, sport: str, now: dateti
+         "floor_strike": m.get("floor_strike"), "status": m.get("status"),
+         "rules_secondary": m.get("rules_secondary") or "",
+         "start_utc": start.isoformat() if start else None,
++        "fetched_at_utc": m.get("_fetched_at_utc") or m.get("fetched_at_utc") or m.get("quote_ts"),
++        "quote_ts": m.get("_fetched_at_utc") or m.get("fetched_at_utc") or m.get("quote_ts"),
++        "leg_quote_ts": m.get("_fetched_at_utc") or m.get("fetched_at_utc") or m.get("quote_ts"),
+         "phase": ("live" if start and start <= now else "pregame"),
+         "protected": "PROT" in fp.series_of(t),
+         "fetch_ok": True,
+diff --git a/scripts/place_combo.py b/scripts/place_combo.py
+index 42b5d96..9f4d575 100644
+--- a/scripts/place_combo.py
++++ b/scripts/place_combo.py
+@@ -39,6 +39,7 @@ scanner, the auto-placer, the 90/90 standing bar, or its registry.
+ """
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import math
+ import os
+@@ -128,6 +129,348 @@ TRADE = "/trade-api/v2"
+ 
+ REPO_ROOT = Path(__file__).resolve().parents[1]
+ COMBOS_JSONL = REPO_ROOT / "data" / "real_kalshi_combos.jsonl"
++_DEFAULT_RFQ_QUOTES_LOG_JSONL = REPO_ROOT / "data" / "rfq_quotes_log.jsonl"
++RFQ_QUOTES_LOG_JSONL = _DEFAULT_RFQ_QUOTES_LOG_JSONL  # Action Inbox row 4 v2 (DRAFT — do not enable without Blaine's yes)
++
++
++def _maker_hash(creator_id: Any) -> Optional[str]:
++    if not creator_id:
++        return None
++    return hashlib.sha256(str(creator_id).encode("utf-8")).hexdigest()[:12]
++
++
++def _iso_utc_or_none(value: Any) -> Optional[str]:
++    if value is None or value == "":
++        return None
++    try:
++        return parse_ts(value).isoformat()
++    except Exception:
++        return str(value)
++
++
++def _leg_quote_ts_of(leg: Mapping[str, Any]) -> Optional[str]:
++    for key in ("quote_ts", "leg_quote_ts", "ts_quote", "price_ts", "fetched_at_utc", "fetched_at"):
++        val = leg.get(key)
++        if val is not None and val != "":
++            return str(val)
++    return None
++
++
++def _leg_scheduled_start_of(leg: Mapping[str, Any]) -> Optional[str]:
++    for key in ("start_utc", "scheduled_start", "tip", "start_time", "occurrence_datetime", "commence_time"):
++        val = leg.get(key)
++        if val is not None and val != "":
++            return _iso_utc_or_none(val)
++    return None
++
++
++def _snapshot_legs_for_rfq_log(
++    enriched: Sequence[Mapping[str, Any]],
++    *,
++    quote_created_ts: Any = None,
++    quote_first_seen_ts: Any = None,
++) -> list[dict]:
++    """Capture per-leg bid/ask, game_key, scheduled_start, and leg quote timestamp/age.
++
++    leg_age_s is measured strictly against the quote's own created timestamp (never a shared
++    evaluation timestamp). When either timestamp is missing or unparseable, leg_age_s is None.
++    """
++    q_dt: Optional[datetime] = None
++    if quote_created_ts is not None and quote_created_ts != "":
++        try:
++            q_dt = parse_ts(quote_created_ts)
++        except Exception:
++            q_dt = None
++    fs_dt: Optional[datetime] = None
++    if quote_first_seen_ts is not None and quote_first_seen_ts != "":
++        try:
++            fs_dt = parse_ts(quote_first_seen_ts)
++        except Exception:
++            fs_dt = None
++    out: list[dict] = []
++    for lg in enriched:
++        raw_lts = _leg_quote_ts_of(lg)
++        l_dt: Optional[datetime] = None
++        if raw_lts is not None:
++            try:
++                l_dt = parse_ts(raw_lts)
++            except Exception:
++                l_dt = None
++        age_vs_quote = round((q_dt - l_dt).total_seconds(), 3) if (q_dt is not None and l_dt is not None) else None
++        age_vs_seen = round((fs_dt - l_dt).total_seconds(), 3) if (fs_dt is not None and l_dt is not None) else None
++        gk = lg.get("game_key") or lg.get("game")
++        out.append({
++            "ticker": lg.get("market_ticker") or lg.get("ticker"),
++            "event_ticker": lg.get("event_ticker"),
++            "game_key": str(gk) if gk else None,
++            "side": leg_side(lg),
++            "protected": bool(lg.get("protected") or lg.get("protected_picks")),
++            "yes_bid": lg.get("yes_bid"),
++            "yes_ask": lg.get("yes_ask"),
++            "no_bid": lg.get("no_bid"),
++            "no_ask": lg.get("no_ask"),
++            "side_bid": lg.get("side_bid"),
++            "side_ask": lg.get("side_ask"),
++            "live": bool(lg.get("live") or lg.get("in_game")),
++            "scheduled_start": _leg_scheduled_start_of(lg),
++            "leg_quote_ts": l_dt.isoformat() if l_dt is not None else raw_lts,
++            "leg_age_s": age_vs_quote,
++            "leg_age_ref": "quote_created_ts" if age_vs_quote is not None else None,
++            "leg_age_vs_first_seen_s": age_vs_seen,
++        })
++    return out
++
++
++def _one_leg_per_game_or_none(legs_snap: Sequence[Mapping[str, Any]]) -> Optional[bool]:
++    """Return None (blank) if legs are empty or any leg is missing a game_key."""
++    if not legs_snap:
++        return None
++    gks = [lg.get("game_key") for lg in legs_snap]
++    if any(not gk for gk in gks):
++        return None
++    return len(set(gks)) == len(gks)
++
++
++def _quote_fee_for_log(yes_price: Any, contracts: Any) -> tuple[Optional[float], Optional[str]]:
++    if yes_price is None or contracts is None:
++        return None, None
++    try:
++        y = float(yes_price)
++        n = float(contracts)
++        if not (0.0 < y < 1.0 and n > 0.0 and math.isfinite(y) and math.isfinite(n)):
++            return None, None
++        return round(float(kalshi_taker_fee(y, n)), 6), "kalshi_taker_fee"
++    except Exception:
++        return None, None
++
++
++def _quote_filter_reason(
++    raw_q: Mapping[str, Any],
++    our_rfq_id: str,
++    self_creator_prefix: Optional[str],
++) -> str:
++    if str(raw_q.get("rfq_id") or "") != str(our_rfq_id):
++        return "filtered_foreign_rfq"
++    if raw_q.get("status") not in (None, "open"):
++        return "filtered_not_open"
++    creator = str(raw_q.get("creator_id") or "")
++    if self_creator_prefix and creator.startswith(str(self_creator_prefix)):
++        return "filtered_own_maker"
++    if quote_yes_price(raw_q) is None or quote_contracts(raw_q) is None:
++        return "filtered_missing_price_or_contracts"
++    return "filtered_pre_eval"
++
++
++def _quote_first_seen_iso(q: Mapping[str, Any], fallback: datetime) -> str:
++    for key in ("first_seen_ts", "seen_ts", "received_ts", "fetched_at_utc", "fetched_at"):
++        val = q.get(key)
++        if val is not None and val != "":
++            return _iso_utc_or_none(val) or fallback.isoformat()
++    return fallback.isoformat()
++
++
++def _quote_match_key(q: Mapping[str, Any]) -> str:
++    return json.dumps(
++        {
++            "id": q.get("id") or q.get("quote_id"),
++            "rfq_id": q.get("rfq_id"),
++            "creator_id": q.get("creator_id"),
++            "created_ts": q.get("created_ts") or q.get("created_time") or q.get("ts"),
++            "yes_price": q.get("yes_price"),
++            "no_bid_dollars": q.get("no_bid_dollars"),
++            "no_contracts_fp": q.get("no_contracts_fp"),
++            "contracts": q.get("contracts"),
++            "count_fp": q.get("count_fp"),
++            "status": q.get("status"),
++        },
++        sort_keys=True,
++        default=str,
++    )
++
++
++def _append_rfq_quote_event(records: Sequence[Mapping[str, Any]], *, log_path: Optional[Path] = None) -> bool:
++    """Append-only RFQ quote logger. Never writes to the real path under pytest.
++
++    Returns True if written, False if skipped. Caller wraps all errors so logging never affects orders.
++    """
++    if not records:
++        return False
++    target = Path(log_path) if log_path is not None else Path(RFQ_QUOTES_LOG_JSONL)
++    if log_path is None and os.environ.get("PYTEST_CURRENT_TEST") and target == _DEFAULT_RFQ_QUOTES_LOG_JSONL:
++        return False
++    target.parent.mkdir(parents=True, exist_ok=True)
++    with target.open("a", encoding="utf-8") as fh:
++        for rec in records:
++            fh.write(json.dumps(dict(rec), sort_keys=True, default=str) + "\n")
++    return True
++
++
++def _finalize_rfq_quote_log(
++    *,
++    result: "PlaceComboResult",
++    rfq_id: Optional[str],
++    market_ticker: Optional[str],
++    combo_row: Optional[Mapping[str, Any]],
++    enriched: Sequence[Mapping[str, Any]],
++    raw_quotes: Sequence[Mapping[str, Any]],
++    candidates: Sequence[Mapping[str, Any]],
++    eval_pairs: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
++    chosen: Optional[Mapping[str, Any]],
++    accept_status: Optional[int],
++    outcome: Optional[str],
++    error: Optional[str],
++    first_seen_fallback: datetime,
++    self_creator_prefix: Optional[str],
++    live: bool,
++    dry_run: bool,
++    ticket_live: bool,
++    posted_mult: Optional[float],
++    log_path: Optional[Path] = None,
++) -> None:
++    """Build and write RFQ quote log rows ONCE after decision/accept completes.
++
++    All row building, fee math, timestamp math, serialization, and file I/O are wrapped so a
++    logging failure is noted on result.notes and never affects the order or masks an exception.
++    """
++    try:
++        logged_at_utc = datetime.now(timezone.utc).isoformat()
++        tag = combo_row.get("tag") if isinstance(combo_row, Mapping) else None
++        rfq_outcome = outcome or (result.decision if result.decision else "unknown")
++
++        def _base_row(
++            *,
++            q: Optional[Mapping[str, Any]],
++            evl: Optional[Mapping[str, Any]],
++            decision: str,
++            evaluated: bool,
++            not_evaluated_reason: Optional[str],
++            is_chosen: bool,
++        ) -> dict:
++            q_created = None if q is None else (q.get("created_ts") or q.get("created_time") or q.get("ts"))
++            q_first_seen = first_seen_fallback.isoformat() if q is None else _quote_first_seen_iso(q, first_seen_fallback)
++            leg_snap = _snapshot_legs_for_rfq_log(
++                enriched,
++                quote_created_ts=q_created,
++                quote_first_seen_ts=q_first_seen,
++            )
++            y_px = evl.get("yes_price") if evl is not None else (None if q is None else quote_yes_price(q))
++            n_ct = evl.get("contracts") if evl is not None else (None if q is None else quote_contracts(q))
++            all_in_val = evl.get("all_in") if evl is not None else None
++            if all_in_val is None and y_px is not None and n_ct is not None:
++                try:
++                    all_in_val = combo_all_in(y_px, n_ct)
++                except Exception:
++                    all_in_val = None
++            fee_val, fee_source = _quote_fee_for_log(y_px, n_ct)
++            return {
++                "schema": "rfq_quote_log_v2",
++                "logged_at_utc": logged_at_utc,
++                "live_mode": bool(live),
++                "dry_run": bool(dry_run),
++                "rfq_id": rfq_id,
++                "rfq_outcome": rfq_outcome,
++                "market_ticker": market_ticker,
++                "tag": tag,
++                "quote_id": None if q is None else (q.get("id") or q.get("quote_id")),
++                "maker_hash": None if q is None else _maker_hash(q.get("creator_id")),
++                "quote_created_ts": q_created,
++                "quote_first_seen_ts": q_first_seen,
++                "quote_age_s": None if evl is None else evl.get("quote_age_s"),
++                "yes_price": y_px,
++                "contracts": n_ct,
++                "fee": fee_val,
++                "fee_source": fee_source,
++                "all_in": all_in_val,
++                "posted_mult": posted_mult,
++                "fill_fair_ratio": None if evl is None else evl.get("fill_fair_ratio"),
++                "n_legs": len(leg_snap),
++                "one_leg_per_game": _one_leg_per_game_or_none(leg_snap),
++                "ticket_live": bool(ticket_live),
++                "evaluated": bool(evaluated),
++                "gate_allowed": None if evl is None else bool(evl.get("allowed")),
++                "gate_reasons": [] if evl is None else list(evl.get("reasons") or []),
++                "decision": decision,
++                "not_evaluated_reason": not_evaluated_reason,
++                "accept_http_status": accept_status if is_chosen else None,
++                "error": error,
++                "legs": leg_snap,
++            }
++
++        rows_out: list[dict] = []
++        chosen_id = id(chosen) if chosen is not None else None
++
++        for cand, evl in eval_pairs:
++            is_chosen = chosen_id is not None and id(cand) == chosen_id
++            if is_chosen:
++                if rfq_outcome == "accepted":
++                    dec = "accepted"
++                elif rfq_outcome == "accept_failed":
++                    dec = "accept_failed"
++                elif rfq_outcome == "declined_receipt_schema":
++                    dec = "declined_receipt_schema"
++                elif rfq_outcome == "missing_quote_id":
++                    dec = "missing_quote_id"
++                elif rfq_outcome == "dry_run_accept":
++                    dec = "dry_run_would_accept"
++                elif rfq_outcome == "error":
++                    dec = "error_after_select"
++                else:
++                    dec = rfq_outcome
++            else:
++                dec = "declined_gate"
++            rows_out.append(_base_row(
++                q=cand,
++                evl=evl,
++                decision=dec,
++                evaluated=True,
++                not_evaluated_reason=None,
++                is_chosen=is_chosen,
++            ))
++
++        for cand in candidates[len(eval_pairs):]:
++            rows_out.append(_base_row(
++                q=cand,
++                evl=None,
++                decision="not_evaluated",
++                evaluated=False,
++                not_evaluated_reason="loop_stopped_at_earlier_passing_quote",
++                is_chosen=False,
++            ))
++
++        remaining_cand_counts: dict[str, int] = {}
++        for cand in candidates:
++            k = _quote_match_key(cand)
++            remaining_cand_counts[k] = remaining_cand_counts.get(k, 0) + 1
++        for raw_q in raw_quotes:
++            k = _quote_match_key(raw_q)
++            if remaining_cand_counts.get(k, 0) > 0:
++                remaining_cand_counts[k] -= 1
++                continue
++            rows_out.append(_base_row(
++                q=raw_q,
++                evl=None,
++                decision="not_evaluated",
++                evaluated=False,
++                not_evaluated_reason=_quote_filter_reason(raw_q, rfq_id or "", self_creator_prefix),
++                is_chosen=False,
++            ))
++
++        if not rows_out or not candidates:
++            summary_row = _base_row(
++                q=None,
++                evl=None,
++                decision="no_open_quotes" if not candidates else (rfq_outcome or "no_quotes"),
++                evaluated=False,
++                not_evaluated_reason="no_open_quotes" if not candidates else None,
++                is_chosen=False,
++            )
++            summary_row["n_raw_quotes"] = len(raw_quotes)
++            summary_row["n_candidates"] = len(candidates)
++            rows_out.append(summary_row)
++
++        _append_rfq_quote_event(rows_out, log_path=log_path)
++    except Exception as exc:  # noqa: BLE001
++        result.notes.append(f"rfq_quote_log failed: {type(exc).__name__}: {exc}")
+ MAX_LEG_P = 0.999  # reject legs whose model/cal p is >= this (Blindspots 2026-12-01)
+ NO_INJURY_PULL = "no fresh injury pull supplied"
+ MAX_FORECAST_AGE_BEFORE_TIP_S = 90 * 60  # Blindspots pass 19: forecast must be <= 90 min before the leg's tip
+@@ -2391,310 +2734,365 @@ def place_combo(
+         return result
+     result.rfq_id = our_rfq_id
+ 
+-    candidates: list[dict]
+-    if quote is not None:
+-        candidates = [dict(quote)]
+-    else:
+-        candidates = _select_open_quotes(quotes or [], our_rfq_id, self_creator_prefix)
+-    if not candidates:
+-        result.reasons.append("no_open_quotes")
+-        result.decision = "dry_run_refuse" if dry_run else "refuse"
+-        result.writes = writes
+-        return result
++    _rfq_seen_ts = now or datetime.now(timezone.utc)
++    if _rfq_seen_ts.tzinfo is None:
++        _rfq_seen_ts = _rfq_seen_ts.replace(tzinfo=timezone.utc)
++    _rfq_seen_ts = _rfq_seen_ts.astimezone(timezone.utc)
++    _rfq_raw_quotes: list[dict] = (
++        [dict(quote)] if quote is not None else [dict(q) for q in (quotes or [])]
++    )
++    _rfq_candidates: list[dict] = []
++    _rfq_eval_pairs: list[tuple[dict, dict]] = []
++    _rfq_chosen: Optional[dict] = None
++    _rfq_accept_status: Optional[int] = None
++    _rfq_outcome: Optional[str] = None
++    _rfq_error: Optional[str] = None
++    _rfq_log_written = False
+ 
+-    chosen = None
+-    chosen_eval = None
+-    last_eval = None
+-    # BUG-059 / CoS-101: owner_requested=True uses a tiered fill/fair floor (0.80 < 100x, 0.60 >= 100x).
+-    # A caller-raised min_fill_fair above the default is kept. No path goes below 0.60.
+-    _ff_floor = min_fill_fair
+-    if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
+-        raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
+-    if owner_requested and min_fill_fair is not None and float(min_fill_fair) <= MIN_FILL_FAIR:
+-        _tier, _mult, _msrc = owner_fill_fair_floor(combo_row, posted)
+-        _ff_floor = max(ABSOLUTE_MIN_FILL_FAIR, min(float(min_fill_fair), _tier))
+-        result.notes.append(
+-            "owner_requested: true; fill/fair floor %.2f (multiple=%s from %s)" % (_ff_floor, _mult, _msrc))
+-    if _ff_floor is None or float(_ff_floor) < ABSOLUTE_MIN_FILL_FAIR:
+-        result.notes.append(
+-            "CoS-101: requested min_fill_fair %s raised to absolute fill/fair floor %.2f"
+-            % (_ff_floor, ABSOLUTE_MIN_FILL_FAIR))
+-        _ff_floor = ABSOLUTE_MIN_FILL_FAIR
+-    for cand in candidates:
+-        evl = evaluate_quote(
+-            cand,
+-            cal_joint=cal_joint,
+-            posted_mult=posted,
+-            our_rfq_id=our_rfq_id,
+-            self_creator_prefix=self_creator_prefix,
+-            ev_min=ev_min,
+-            max_quote_age_s=max_quote_age_s,
+-            min_pct_of_posted=min_pct_of_posted,
+-            min_all_in=min_all_in,
+-            tick_buffer=tick_buffer,
+-            now=now,
+-        )
+-        # CoS-101: owner_requested and best_effort_fill no longer relax fill/fair or quote EV.
+-        if evl.get("contracts") and evl.get("all_in"):
+-            # CoS-039 / QA-0757: fill/fair floor. fill/fair = (contracts / all_in) * prod(leg side asks).
+-            # Lower bound only: no upper target-multiple cap (Pass 173).
+-            _ff = _validator_fill_fair_ratio(evl["contracts"], evl["all_in"],
+-                                            [_validator_side_ask_of(l) for l in enriched])
+-            evl["fill_fair_ratio"] = _ff
+-            if _ff is not None and _ff < float(_ff_floor) - 1e-12:
+-                evl["reasons"] = list(evl["reasons"]) + ["fill_fair_below_min"]
+-                evl["allowed"] = False
+-            elif _ff is None or not math.isfinite(float(_ff)):
+-                evl["reasons"] = list(evl["reasons"]) + ["fill_fair_unavailable"]
+-                evl["allowed"] = False
+-        if evl.get("contracts") and evl.get("all_in"):
+-            _q = dict(cand)
+-            _q["contracts"] = evl["contracts"]
+-            _q["all_in"] = evl["all_in"]
+-            if evl.get("yes_price") is not None:
+-                _q["yes_price"] = evl["yes_price"]
+-            _rq = _ppg_rfq(
+-                _q,
+-                legs=enriched,
+-                **({"alt_ladder_params": alt_ladder_params} if alt_ladder_params is not None else {}),
++    try:
++        candidates: list[dict]
++        if quote is not None:
++            candidates = [dict(quote)]
++        else:
++            candidates = _select_open_quotes(quotes or [], our_rfq_id, self_creator_prefix)
++        _rfq_candidates = candidates
++        if not candidates:
++            _rfq_outcome = "no_open_quotes"
++            result.reasons.append("no_open_quotes")
++            result.decision = "dry_run_refuse" if dry_run else "refuse"
++            result.writes = writes
++            return result
++
++        chosen = None
++        chosen_eval = None
++        last_eval = None
++        # BUG-059 / CoS-101: owner_requested=True uses a tiered fill/fair floor (0.80 < 100x, 0.60 >= 100x).
++        # A caller-raised min_fill_fair above the default is kept. No path goes below 0.60.
++        _ff_floor = min_fill_fair
++        if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
++            raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
++        if owner_requested and min_fill_fair is not None and float(min_fill_fair) <= MIN_FILL_FAIR:
++            _tier, _mult, _msrc = owner_fill_fair_floor(combo_row, posted)
++            _ff_floor = max(ABSOLUTE_MIN_FILL_FAIR, min(float(min_fill_fair), _tier))
++            result.notes.append(
++                "owner_requested: true; fill/fair floor %.2f (multiple=%s from %s)" % (_ff_floor, _mult, _msrc))
++        if _ff_floor is None or float(_ff_floor) < ABSOLUTE_MIN_FILL_FAIR:
++            result.notes.append(
++                "CoS-101: requested min_fill_fair %s raised to absolute fill/fair floor %.2f"
++                % (_ff_floor, ABSOLUTE_MIN_FILL_FAIR))
++            _ff_floor = ABSOLUTE_MIN_FILL_FAIR
++        for cand in candidates:
++            evl = evaluate_quote(
++                cand,
+                 cal_joint=cal_joint,
+                 posted_mult=posted,
+-                # CoS-086: live-mix tickets (some legs live) and legs tagged "live": true
+-                # were classified live=False by all(... is_live), skipping the live rules.
+-                live=bool(ticket_live) or _ppg_ticket_has_live_legs(
+-                    combo_row if isinstance(combo_row, Mapping) else None, enriched or rows),
+-                min_fill_to_fair=float(_ff_floor) if _ff_floor is not None else 0.85,
++                our_rfq_id=our_rfq_id,
++                self_creator_prefix=self_creator_prefix,
++                ev_min=ev_min,
++                max_quote_age_s=max_quote_age_s,
++                min_pct_of_posted=min_pct_of_posted,
++                min_all_in=min_all_in,
++                tick_buffer=tick_buffer,
++                now=now,
+             )
+-            evl["preplacement_rfq"] = _rq.to_dict()
+-            _rq_reasons = list(_rq.reasons)
+-            if owner_requested:
+-                # Same tier as fill_fair_below_min; every other preplacement RFQ reason still refuses.
+-                _rq_ftf = (_rq.metrics or {}).get("fill_to_fair")
+-                _rq_aj = (_rq.metrics or {}).get("ask_joint")
+-                _rq_fm = (_rq.metrics or {}).get("filled_mult")
+-                _absolute_ok = (
+-                    _rq_ftf is not None and _rq_ftf >= ABSOLUTE_MIN_FILL_FAIR - 1e-9
+-                    and (_rq_aj is None or _rq_fm is None
+-                         or _rq_fm * _rq_aj >= ABSOLUTE_MIN_FILL_FAIR - 1e-9)
++            # CoS-101: owner_requested and best_effort_fill no longer relax fill/fair or quote EV.
++            if evl.get("contracts") and evl.get("all_in"):
++                # CoS-039 / QA-0757: fill/fair floor. fill/fair = (contracts / all_in) * prod(leg side asks).
++                # Lower bound only: no upper target-multiple cap (Pass 173).
++                _ff = _validator_fill_fair_ratio(evl["contracts"], evl["all_in"],
++                                                [_validator_side_ask_of(l) for l in enriched])
++                evl["fill_fair_ratio"] = _ff
++                if _ff is not None and _ff < float(_ff_floor) - 1e-12:
++                    evl["reasons"] = list(evl["reasons"]) + ["fill_fair_below_min"]
++                    evl["allowed"] = False
++                elif _ff is None or not math.isfinite(float(_ff)):
++                    evl["reasons"] = list(evl["reasons"]) + ["fill_fair_unavailable"]
++                    evl["allowed"] = False
++            if evl.get("contracts") and evl.get("all_in"):
++                _q = dict(cand)
++                _q["contracts"] = evl["contracts"]
++                _q["all_in"] = evl["all_in"]
++                if evl.get("yes_price") is not None:
++                    _q["yes_price"] = evl["yes_price"]
++                _rq = _ppg_rfq(
++                    _q,
++                    legs=enriched,
++                    **({"alt_ladder_params": alt_ladder_params} if alt_ladder_params is not None else {}),
++                    cal_joint=cal_joint,
++                    posted_mult=posted,
++                    # CoS-086: live-mix tickets (some legs live) and legs tagged "live": true
++                    # were classified live=False by all(... is_live), skipping the live rules.
++                    live=bool(ticket_live) or _ppg_ticket_has_live_legs(
++                        combo_row if isinstance(combo_row, Mapping) else None, enriched or rows),
++                    min_fill_to_fair=float(_ff_floor) if _ff_floor is not None else 0.85,
+                 )
+-                _rq_reasons = [r for r in _rq_reasons if not (
+-                    r.startswith("fill_to_fair_below_floor") and _absolute_ok
+-                    and evl.get("fill_fair_ratio") is not None
+-                    and evl["fill_fair_ratio"] >= float(_ff_floor) - 1e-12)]
+-            if _rq_reasons or (not _rq.allowed and not owner_requested):
+-                evl["reasons"] = list(evl["reasons"]) + [f"preplacement_gate:{r}" for r in _rq_reasons]
+-                evl["allowed"] = False
+-        # BP-64: minimum-multiple abort guard (Dec 25 Wave 1 filled 2.57x-8.41x on 50x-1000x targets).
+-        if _target_multiple_guard is not None and evl.get("contracts") and evl.get("all_in"):
+-            try:
+-                _fm = float(evl["contracts"]) / float(evl["all_in"])
+-            except (TypeError, ValueError, ZeroDivisionError):
+-                _fm = None
+-            if _fm is not None and math.isfinite(_fm):
+-                evl["filled_mult"] = _fm
+-                _min_mult = float(min_target_ratio) * _target_multiple_guard
+-                if _fm < _min_mult - 1e-12:
+-                    if _under_target_override_ok:
+-                        evl["under_target_override"] = {
+-                            "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
+-                            "min_multiple": round(_min_mult, 4),
+-                            "reason": under_target_override_reason.strip()}
+-                    else:
+-                        evl["reasons"] = list(evl["reasons"]) + [QUOTE_FAR_BELOW_TARGET]
+-                        evl["allowed"] = False
+-                        evl["far_below_target"] = {
+-                            "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
+-                            "min_multiple": round(_min_mult, 4)}
+-        last_eval = evl
+-        if evl["allowed"]:
+-            chosen, chosen_eval = cand, evl
+-            break
+-    evl = chosen_eval or last_eval or {}
+-    result.quote = None if chosen is None else {k: v for k, v in chosen.items() if k != "creator_id"}
+-    result.quote_age_s = evl.get("quote_age_s")
+-    result.pct_of_posted = evl.get("pct_of_posted")
+-    result.all_in = evl.get("all_in")
+-    result.all_in_tick_buffer = evl.get("all_in_tick_buffer")
+-    result.contracts = evl.get("contracts")
+-    result.yes_price = evl.get("yes_price")
+-    result.quote_ev = evl.get("quote_ev")
+-    if evl.get("owner_cal_joint_relaxed"):
+-        result.notes.append(
+-            "owner_requested: true; preplacement_gate cal_joint_not_above_price_paid relaxed (%s)"
+-            % (evl.get("owner_cal_joint_relaxed"),))
+-    if evl.get("best_effort_pct_relaxed"):
+-        result.notes.append(
+-            "best_effort_fill: true; owner_requested: true; pct_of_posted_below_40 relaxed (pct_of_posted=%s)"
+-            % (evl.get("pct_of_posted"),))
+-    if evl.get("owner_quote_ev_relaxed"):
+-        result.notes.append(
+-            "owner_requested: true; quote_ev_below_min relaxed (cal_ev/quote_ev=%s)" % (evl.get("quote_ev"),))
+-    if evl.get("far_below_target"):
+-        _fb = evl["far_below_target"]
+-        result.notes.append(
+-            "quote_far_below_target_multiple: filled %.4gx vs target %.4gx (min %.4gx = %.2f x target); "
+-            "owner_requested/best_effort_fill do not relax this; needs allow_under_target=True plus a "
+-            "non-empty under_target_override_reason" % (
+-                _fb["filled_mult"], _fb["target_multiple"], _fb["min_multiple"], float(min_target_ratio)))
+-        if allow_under_target and not _under_target_override_ok:
+-            result.notes.append("allow_under_target: true ignored; under_target_override_reason is empty")
+-    if evl.get("under_target_override"):
+-        _uo = evl["under_target_override"]
+-        result.notes.append(
+-            "under_target_override: allow_under_target=True; filled %.4gx vs target %.4gx (min %.4gx); reason: %s"
+-            % (_uo["filled_mult"], _uo["target_multiple"], _uo["min_multiple"], _uo["reason"]))
+-    _prm = (evl.get("preplacement_rfq") or {}).get("metrics") or {}
+-    if _prm:
+-        result.notes.append(
+-            "preplacement_gate rfq: fill_to_fair=%s cal_ev=%s ask_ev=%s cal_joint=%s price_paid=%s" % (
+-                _prm.get("fill_to_fair"), _prm.get("cal_ev"), _prm.get("ask_ev"),
+-                _prm.get("cal_joint"), _prm.get("price_paid")))
+-    if chosen is None:
+-        result.reasons.extend(evl.get("reasons") or ["no_passing_quote"])
+-        result.decision = "dry_run_refuse" if dry_run else "refuse"
+-        result.writes = writes
+-        return result
++                evl["preplacement_rfq"] = _rq.to_dict()
++                _rq_reasons = list(_rq.reasons)
++                if owner_requested:
++                    # Same tier as fill_fair_below_min; every other preplacement RFQ reason still refuses.
++                    _rq_ftf = (_rq.metrics or {}).get("fill_to_fair")
++                    _rq_aj = (_rq.metrics or {}).get("ask_joint")
++                    _rq_fm = (_rq.metrics or {}).get("filled_mult")
++                    _absolute_ok = (
++                        _rq_ftf is not None and _rq_ftf >= ABSOLUTE_MIN_FILL_FAIR - 1e-9
++                        and (_rq_aj is None or _rq_fm is None
++                             or _rq_fm * _rq_aj >= ABSOLUTE_MIN_FILL_FAIR - 1e-9)
++                    )
++                    _rq_reasons = [r for r in _rq_reasons if not (
++                        r.startswith("fill_to_fair_below_floor") and _absolute_ok
++                        and evl.get("fill_fair_ratio") is not None
++                        and evl["fill_fair_ratio"] >= float(_ff_floor) - 1e-12)]
++                if _rq_reasons or (not _rq.allowed and not owner_requested):
++                    evl["reasons"] = list(evl["reasons"]) + [f"preplacement_gate:{r}" for r in _rq_reasons]
++                    evl["allowed"] = False
++            # BP-64: minimum-multiple abort guard (Dec 25 Wave 1 filled 2.57x-8.41x on 50x-1000x targets).
++            if _target_multiple_guard is not None and evl.get("contracts") and evl.get("all_in"):
++                try:
++                    _fm = float(evl["contracts"]) / float(evl["all_in"])
++                except (TypeError, ValueError, ZeroDivisionError):
++                    _fm = None
++                if _fm is not None and math.isfinite(_fm):
++                    evl["filled_mult"] = _fm
++                    _min_mult = float(min_target_ratio) * _target_multiple_guard
++                    if _fm < _min_mult - 1e-12:
++                        if _under_target_override_ok:
++                            evl["under_target_override"] = {
++                                "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
++                                "min_multiple": round(_min_mult, 4),
++                                "reason": under_target_override_reason.strip()}
++                        else:
++                            evl["reasons"] = list(evl["reasons"]) + [QUOTE_FAR_BELOW_TARGET]
++                            evl["allowed"] = False
++                            evl["far_below_target"] = {
++                                "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
++                                "min_multiple": round(_min_mult, 4)}
++            last_eval = evl
++            _rfq_eval_pairs.append((cand, evl))
++            if evl["allowed"]:
++                chosen, chosen_eval = cand, evl
++                _rfq_chosen = cand
++                break
++        evl = chosen_eval or last_eval or {}
++        result.quote = None if chosen is None else {k: v for k, v in chosen.items() if k != "creator_id"}
++        result.quote_age_s = evl.get("quote_age_s")
++        result.pct_of_posted = evl.get("pct_of_posted")
++        result.all_in = evl.get("all_in")
++        result.all_in_tick_buffer = evl.get("all_in_tick_buffer")
++        result.contracts = evl.get("contracts")
++        result.yes_price = evl.get("yes_price")
++        result.quote_ev = evl.get("quote_ev")
++        if evl.get("owner_cal_joint_relaxed"):
++            result.notes.append(
++                "owner_requested: true; preplacement_gate cal_joint_not_above_price_paid relaxed (%s)"
++                % (evl.get("owner_cal_joint_relaxed"),))
++        if evl.get("best_effort_pct_relaxed"):
++            result.notes.append(
++                "best_effort_fill: true; owner_requested: true; pct_of_posted_below_40 relaxed (pct_of_posted=%s)"
++                % (evl.get("pct_of_posted"),))
++        if evl.get("owner_quote_ev_relaxed"):
++            result.notes.append(
++                "owner_requested: true; quote_ev_below_min relaxed (cal_ev/quote_ev=%s)" % (evl.get("quote_ev"),))
++        if evl.get("far_below_target"):
++            _fb = evl["far_below_target"]
++            result.notes.append(
++                "quote_far_below_target_multiple: filled %.4gx vs target %.4gx (min %.4gx = %.2f x target); "
++                "owner_requested/best_effort_fill do not relax this; needs allow_under_target=True plus a "
++                "non-empty under_target_override_reason" % (
++                    _fb["filled_mult"], _fb["target_multiple"], _fb["min_multiple"], float(min_target_ratio)))
++            if allow_under_target and not _under_target_override_ok:
++                result.notes.append("allow_under_target: true ignored; under_target_override_reason is empty")
++        if evl.get("under_target_override"):
++            _uo = evl["under_target_override"]
++            result.notes.append(
++                "under_target_override: allow_under_target=True; filled %.4gx vs target %.4gx (min %.4gx); reason: %s"
++                % (_uo["filled_mult"], _uo["target_multiple"], _uo["min_multiple"], _uo["reason"]))
++        _prm = (evl.get("preplacement_rfq") or {}).get("metrics") or {}
++        if _prm:
++            result.notes.append(
++                "preplacement_gate rfq: fill_to_fair=%s cal_ev=%s ask_ev=%s cal_joint=%s price_paid=%s" % (
++                    _prm.get("fill_to_fair"), _prm.get("cal_ev"), _prm.get("ask_ev"),
++                    _prm.get("cal_joint"), _prm.get("price_paid")))
++        if chosen is None:
++            _rfq_outcome = "all_declined"
++            result.reasons.extend(evl.get("reasons") or ["no_passing_quote"])
++            result.decision = "dry_run_refuse" if dry_run else "refuse"
++            result.writes = writes
++            return result
+ 
+-    result.allowed = True
+-    result.reasons = []
+-    if dry_run:
+-        result.decision = "dry_run_accept"
+-        result.placed = False
+-        result.writes = writes
+-        result.notes.append("dry_run: would accept this quote, no Kalshi write")
+-        return result
++        result.allowed = True
++        result.reasons = []
++        if dry_run:
++            _rfq_outcome = "dry_run_accept"
++            result.decision = "dry_run_accept"
++            result.placed = False
++            result.writes = writes
++            result.notes.append("dry_run: would accept this quote, no Kalshi write")
++            return result
+ 
+-    # live accept
+-    if preplacement_gate and receipt_schema_gate and combo_row is not None:
+-        _rs = _ppg_receipt(_receipt_preflight_copy(
+-            combo_row, owner_requested=owner_requested,
+-            override_reason=under_target_override_reason if _under_target_override_ok else None,
+-            min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
+-            evaluation=evl))
+-        if not _rs.allowed:
++        # live accept
++        if preplacement_gate and receipt_schema_gate and combo_row is not None:
++            _rs = _ppg_receipt(_receipt_preflight_copy(
++                combo_row, owner_requested=owner_requested,
++                override_reason=under_target_override_reason if _under_target_override_ok else None,
++                min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
++                evaluation=evl))
++            if not _rs.allowed:
++                result.allowed = False
++                result.placed = False
++                result.reasons = [f"preplacement_gate:receipt:{r}" for r in _rs.reasons]
++                result.decision = "refuse"
++                result.writes = writes
++                _rfq_outcome = "declined_receipt_schema"
++                result.notes.append("preplacement_gate: receipt schema refused; quote not accepted")
++                return result
++            result.notes.append("preplacement_gate: receipt schema passed")
++        qid = chosen.get("id") or chosen.get("quote_id")
++        if not qid:
++            _rfq_outcome = "missing_quote_id"
+             result.allowed = False
+-            result.placed = False
+-            result.reasons = [f"preplacement_gate:receipt:{r}" for r in _rs.reasons]
++            result.reasons.append("missing_quote_id")
+             result.decision = "refuse"
+             result.writes = writes
+-            result.notes.append("preplacement_gate: receipt schema refused; quote not accepted")
+             return result
+-        result.notes.append("preplacement_gate: receipt schema passed")
+-    qid = chosen.get("id") or chosen.get("quote_id")
+-    if not qid:
+-        result.allowed = False
+-        result.reasons.append("missing_quote_id")
+-        result.decision = "refuse"
++        path = f"{TRADE}/communications/rfqs/{our_rfq_id}/quotes/{qid}/accept"
++        status, body = _client_req(client, "PUT", path, {"accepted_side": accepted_side})
++        _rfq_accept_status = status
++        writes.append(f"PUT accept {status}")
+         result.writes = writes
++        result.notes.append(f"accept status={status}")
++        # BUG-19: Kalshi's RFQ quote /accept returns HTTP 204 (No Content) on success.
++        if status not in (200, 201, 204):
++            _rfq_outcome = "accept_failed"
++            result.allowed = False
++            result.placed = False
++            result.reasons.append("accept_failed")
++            result.decision = "refuse"
++            return result
++        result.placed = True
++        result.decision = "accepted"
++        _rfq_outcome = "accepted"
++        if combo_row is not None:
++            # The bet is already placed; a write failure here must not mask that.
++            try:
++                # BP-59: never log the caller's pre-fill stub. Complete the row with the placed
++                # legs, chosen quote, and (read-only) executed order/fills before appending.
++                _order_obj, _fills_list = (None, [])
++                _caller_order_fill_shaped = False
++                _needs_order = not (isinstance(combo_row.get("order"), Mapping)
++                                    and combo_row["order"].get("initial_count_fp") is not None
++                                    and combo_row.get("order_id"))
++                if _needs_order:
++                    _order_obj, _fills_list = fetch_post_fill_records(client, market_ticker or combo_row.get("ticker")
++                                                                     or combo_row.get("mve"))
++                    if (isinstance(combo_row.get("order"), Mapping) and _order_obj is not None
++                            and combo_row["order"].get("initial_count_fp") is None
++                            and _order_obj.get("initial_count_fp") is not None
++                            and (not combo_row.get("order_id") or _order_obj.get("order_id") == combo_row.get("order_id"))):
++                        # caller stored the fill record as 'order'; keep it, log the real order object.
++                        _caller_order_fill_shaped = True
++                _log_source = dict(combo_row)
++                if evl.get("under_target_override"):
++                    _log_source["under_target_override"] = True
++                    _log_source["under_target_override_reason"] = evl["under_target_override"]["reason"]
++                if min_target_ratio < 0.50:
++                    _log_source["min_target_ratio"] = min_target_ratio
++                if _best_effort_active:
++                    _log_source["best_effort_fill"] = True
++                _log_details = _receipt_under_target_details(_receipt_preflight_copy(
++                    combo_row, owner_requested=owner_requested, override_reason=None,
++                    min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
++                    evaluation=evl))
++                _row_to_write = build_combo_fill_row(
++                    _log_source,
++                    override_reason=under_target_override_reason if _under_target_override_ok else None,
++                    accepted_reason=("Accepted quote passed placement checks with " + "; ".join(_log_details)
++                                     if _log_details else "Accepted quote recorded below BP-64 0.50 ratio"),
++                    legs=enriched or rows,
++                    ticket_id=ticket_id,
++                    placer=placer,
++                    chosen_quote=chosen,
++                    order=_order_obj,
++                    fills=_fills_list or None,
++                    fill_fair_ratio=evl.get("fill_fair_ratio"),
++                    fill_fair_floor=_ff_floor,
++                    owner_requested=bool(owner_requested),
++                    protected_picks=bool(result.protected_picks),
++                    contracts=result.contracts,
++                    all_in=result.all_in,
++                )
++                if _caller_order_fill_shaped and _order_obj is not None:
++                    _row_to_write.setdefault("order_fill_record", combo_row.get("order"))
++                    _row_to_write["order"] = dict(_order_obj)
++                    if not _row_to_write.get("order_id") and _order_obj.get("order_id"):
++                        _row_to_write["order_id"] = _order_obj["order_id"]
++                _rq_record = evl.get("preplacement_rfq") or {}
++                _row_to_write["rfq_validation"] = {
++                    "validator": "preplacement_gate.validate_rfq_quote",
++                    "allowed": bool(evl.get("allowed")),
++                    "rfq_id": our_rfq_id,
++                    "quote_id": qid,
++                    "quote_ev": evl.get("quote_ev"),
++                    "ev_min": float(ev_min),
++                    "fill_fair_ratio": evl.get("fill_fair_ratio"),
++                    "fill_fair_floor": float(_ff_floor),
++                    "reasons": list(_rq_record.get("reasons") or []),
++                }
++                if owner_requested:
++                    _row_to_write["owner_requested"] = True
++                if evl.get("under_target_override"):
++                    _uo = evl["under_target_override"]
++                    _row_to_write["under_target_override"] = True
++                    _row_to_write["under_target_override_reason"] = _uo["reason"]
++                    _row_to_write["under_target"] = True
++                _row_to_write["prebet_receipt_path"] = result.prebet_receipt_path
++                _row_to_write["prebet_audit"] = dict(result.prebet_audit or {})
++                _problems = _combo_fill_row_problems(_row_to_write)
++                if _problems:
++                    _append_ledger(
++                        [_refusal_row("combo_fill_row_incomplete_not_written:" + ",".join(_problems),
++                                      ticket_id=ticket_id, placer=placer,
++                                      extra={"target": "real_kalshi_combos.jsonl", "order_placed": True,
++                                             "market_ticker": market_ticker})],
++                        ledger_path,
++                    )
++                    result.notes.append(
++                        "combo row NOT appended: pre-fill/incomplete combo_fill row (" + ",".join(_problems)
++                        + "); bet is placed, write the full receipt manually")
++                else:
++                    append_combo_row(_row_to_write, path=combos_path, ledger_path=ledger_path,
++                                     ticket_id=ticket_id, placer=placer)
++                    result.notes.append("combo row appended")
++            except Exception as exc:  # noqa: BLE001
++                result.notes.append(f"combo row append failed: {exc}")
+         return result
+-    path = f"{TRADE}/communications/rfqs/{our_rfq_id}/quotes/{qid}/accept"
+-    status, body = _client_req(client, "PUT", path, {"accepted_side": accepted_side})
+-    writes.append(f"PUT accept {status}")
+-    result.writes = writes
+-    result.notes.append(f"accept status={status}")
+-    # BUG-19: Kalshi's RFQ quote /accept returns HTTP 204 (No Content) on success.
+-    if status not in (200, 201, 204):
+-        result.allowed = False
+-        result.placed = False
+-        result.reasons.append("accept_failed")
+-        result.decision = "refuse"
+-        return result
+-    result.placed = True
+-    result.decision = "accepted"
+-    if combo_row is not None:
+-        # The bet is already placed; a write failure here must not mask that.
+-        try:
+-            # BP-59: never log the caller's pre-fill stub. Complete the row with the placed
+-            # legs, chosen quote, and (read-only) executed order/fills before appending.
+-            _order_obj, _fills_list = (None, [])
+-            _caller_order_fill_shaped = False
+-            _needs_order = not (isinstance(combo_row.get("order"), Mapping)
+-                                and combo_row["order"].get("initial_count_fp") is not None
+-                                and combo_row.get("order_id"))
+-            if _needs_order:
+-                _order_obj, _fills_list = fetch_post_fill_records(client, market_ticker or combo_row.get("ticker")
+-                                                                 or combo_row.get("mve"))
+-                if (isinstance(combo_row.get("order"), Mapping) and _order_obj is not None
+-                        and combo_row["order"].get("initial_count_fp") is None
+-                        and _order_obj.get("initial_count_fp") is not None
+-                        and (not combo_row.get("order_id") or _order_obj.get("order_id") == combo_row.get("order_id"))):
+-                    # caller stored the fill record as 'order'; keep it, log the real order object.
+-                    _caller_order_fill_shaped = True
+-            _log_source = dict(combo_row)
+-            if evl.get("under_target_override"):
+-                _log_source["under_target_override"] = True
+-                _log_source["under_target_override_reason"] = evl["under_target_override"]["reason"]
+-            if min_target_ratio < 0.50:
+-                _log_source["min_target_ratio"] = min_target_ratio
+-            if _best_effort_active:
+-                _log_source["best_effort_fill"] = True
+-            _log_details = _receipt_under_target_details(_receipt_preflight_copy(
+-                combo_row, owner_requested=owner_requested, override_reason=None,
+-                min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
+-                evaluation=evl))
+-            _row_to_write = build_combo_fill_row(
+-                _log_source,
+-                override_reason=under_target_override_reason if _under_target_override_ok else None,
+-                accepted_reason=("Accepted quote passed placement checks with " + "; ".join(_log_details)
+-                                 if _log_details else "Accepted quote recorded below BP-64 0.50 ratio"),
+-                legs=enriched or rows,
+-                ticket_id=ticket_id,
+-                placer=placer,
+-                chosen_quote=chosen,
+-                order=_order_obj,
+-                fills=_fills_list or None,
+-                fill_fair_ratio=evl.get("fill_fair_ratio"),
+-                fill_fair_floor=_ff_floor,
+-                owner_requested=bool(owner_requested),
+-                protected_picks=bool(result.protected_picks),
+-                contracts=result.contracts,
+-                all_in=result.all_in,
++
++    except Exception as _rfq_exc:
++        _rfq_outcome = "error"
++        _rfq_error = f"{type(_rfq_exc).__name__}: {_rfq_exc}"
++        raise
++    finally:
++        if not _rfq_log_written:
++            _rfq_log_written = True
++            _finalize_rfq_quote_log(
++                result=result,
++                rfq_id=our_rfq_id,
++                market_ticker=market_ticker,
++                combo_row=combo_row,
++                enriched=enriched,
++                raw_quotes=_rfq_raw_quotes,
++                candidates=_rfq_candidates,
++                eval_pairs=_rfq_eval_pairs,
++                chosen=_rfq_chosen,
++                accept_status=_rfq_accept_status,
++                outcome=_rfq_outcome,
++                error=_rfq_error,
++                first_seen_fallback=_rfq_seen_ts,
++                self_creator_prefix=self_creator_prefix,
++                live=live,
++                dry_run=bool(dry_run),
++                ticket_live=bool(ticket_live),
++                posted_mult=posted,
+             )
+-            if _caller_order_fill_shaped and _order_obj is not None:
+-                _row_to_write.setdefault("order_fill_record", combo_row.get("order"))
+-                _row_to_write["order"] = dict(_order_obj)
+-                if not _row_to_write.get("order_id") and _order_obj.get("order_id"):
+-                    _row_to_write["order_id"] = _order_obj["order_id"]
+-            _rq_record = evl.get("preplacement_rfq") or {}
+-            _row_to_write["rfq_validation"] = {
+-                "validator": "preplacement_gate.validate_rfq_quote",
+-                "allowed": bool(evl.get("allowed")),
+-                "rfq_id": our_rfq_id,
+-                "quote_id": qid,
+-                "quote_ev": evl.get("quote_ev"),
+-                "ev_min": float(ev_min),
+-                "fill_fair_ratio": evl.get("fill_fair_ratio"),
+-                "fill_fair_floor": float(_ff_floor),
+-                "reasons": list(_rq_record.get("reasons") or []),
+-            }
+-            if owner_requested:
+-                _row_to_write["owner_requested"] = True
+-            if evl.get("under_target_override"):
+-                _uo = evl["under_target_override"]
+-                _row_to_write["under_target_override"] = True
+-                _row_to_write["under_target_override_reason"] = _uo["reason"]
+-                _row_to_write["under_target"] = True
+-            _row_to_write["prebet_receipt_path"] = result.prebet_receipt_path
+-            _row_to_write["prebet_audit"] = dict(result.prebet_audit or {})
+-            _problems = _combo_fill_row_problems(_row_to_write)
+-            if _problems:
+-                _append_ledger(
+-                    [_refusal_row("combo_fill_row_incomplete_not_written:" + ",".join(_problems),
+-                                  ticket_id=ticket_id, placer=placer,
+-                                  extra={"target": "real_kalshi_combos.jsonl", "order_placed": True,
+-                                         "market_ticker": market_ticker})],
+-                    ledger_path,
+-                )
+-                result.notes.append(
+-                    "combo row NOT appended: pre-fill/incomplete combo_fill row (" + ",".join(_problems)
+-                    + "); bet is placed, write the full receipt manually")
+-            else:
+-                append_combo_row(_row_to_write, path=combos_path, ledger_path=ledger_path,
+-                                 ticket_id=ticket_id, placer=placer)
+-                result.notes.append("combo row appended")
+-        except Exception as exc:  # noqa: BLE001
+-            result.notes.append(f"combo row append failed: {exc}")
+-    return result
+ 
+ 
+ def build_arg_parser():

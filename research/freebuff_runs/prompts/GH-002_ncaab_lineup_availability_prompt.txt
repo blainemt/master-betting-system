@@ -1,0 +1,23 @@
+GH-002: Lineup-availability-adjusted calibration of NCAAB 90%+ legs and joint parlay pricing
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-16.md. Source repos: https://github.com/mkearney/hoop2vec, https://github.com/shufinskiy/sport_analytics_tools, https://github.com/Seb943/NBA_injuries_report
+
+## Hypothesis
+Adding point-in-time roster availability and likely-to-sit signals to NCAAB high-probability legs removes part of the 90%+ overconfidence (claimed ~0.952 vs hit ~0.932) and improves the joint parlay probability estimate used for combo construction.
+
+## Test plan
+Join multi-season NCAAB leg data (research/freebuff_runs fs_ncaab dataset, as used in ncaab_calibration_study.md) to hoop2vec point-in-time player value and roster-strength-minus-likely-to-sit features, with player-ID joins from sport_analytics_tools and injury/status feeds. Walk forward season by season: fit calibration on prior seasons, predict 90%+ legs, and compare Brier and reliability against the raw p, the ask, and the current 0.94-0.95 fix. Evaluate joint 60-leg parlay calibration and the fee-adjusted NO-alt subset, holding out Dec 2026.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh002_ncaab_lineup_availability_calibration.md
+- JSON metrics: research/freebuff_runs/gh002_ncaab_lineup_availability_calibration.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

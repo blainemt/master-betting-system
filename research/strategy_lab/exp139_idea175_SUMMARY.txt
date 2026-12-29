@@ -1,0 +1,67 @@
+Exp 139 — IDEA-175 NHL linemate YES stacks vs Exp 132 same-team lift
+PAPER, read-only, one exposed look. No new RFQs. Generated 2026-12-02T18:32:22-08:00 PT.
+
+DEFINITION (locked before lifts): linemates = both forwards, same implied line from the
+most recent prior box game's total TOI (ranks 1-3 / 4-6 / 7-9 / 10-12). PP units UNAVAILABLE
+(nhl_box has no PP TOI). Unknown = missing prior assignment. Other = same-team but not linemates.
+Sensitivity: same rule on mean prior TOI (all prior box games).
+
+COVERAGE: NHL pts rows 9709, box team parsed 1.000, sweater 1.000, prior line assigned 0.982.
+  Boxes: 326 files, 326 games, 2026-10-16..2026-12-01. Oct 7-15 2026 games absent; no PP TOI in these files so PP units are UNAVAILABLE.
+
+CHECKSUM vs Exp 132 NHL YY same-team ask [0.50,0.94] primary (B=1000 seed 132):
+  this run n_pairs=1728 L_corr 1.127 [1.004, 1.256] L_vs_ask 0.984
+  Exp 132   n_pairs=1728 L_corr 1.127 [1.007, 1.254] L_vs_ask 0.984
+  n_pairs match=True  L_corr 3 d.p. match=True
+
+PRIMARY ask [0.50, 0.94] Nov 6-27 (B=10000 seed 175)  IDEA-56 2026-11-06..2026-11-27 n_days=16 n_games=122 ok
+  last-game all: L_corr 1.127 [1.001, 1.254], n_pairs=1728, n_games=122, L_vs_ask_product 0.984
+  last-game linemate: L_corr 1.186 [1.028, 1.344], n_pairs=457, n_games=121, L_vs_ask_product 1.036
+  last-game other: L_corr 1.093 [0.952, 1.24], n_pairs=1201, n_games=121, L_vs_ask_product 0.954
+  last-game unknown: L_corr 1.285 [0.762, 1.822], n_pairs=70, n_games=19, L_vs_ask_product 1.122
+  last-game linemate minus other: {'diff': 0.093, 'ci95': [-0.084, 0.27], 'n_games_a': 121, 'n_games_b': 121, 'L_a': 1.186, 'L_b': 1.093}
+  mean-TOI sensitivity linemate: L_corr 1.173 [1.02, 1.324], n_pairs=515, n_games=122, L_vs_ask_product 1.024  other: L_corr 1.092 [0.944, 1.243], n_pairs=1182, n_games=121, L_vs_ask_product 0.954
+BAND ask [0.65, 0.80] Nov 6-27  IDEA-56 2026-11-06..2026-11-27 n_days=16 n_games=122 ok
+  last-game all: L_corr 1.125 [0.909, 1.336], n_pairs=98, n_games=53, L_vs_ask_product 1.186
+  last-game linemate: L_corr 1.175 [0.905, 1.419], n_pairs=57, n_games=45, L_vs_ask_product 1.239
+  last-game other: L_corr 1.08 [0.716, 1.447], n_pairs=40, n_games=23, L_vs_ask_product 1.139
+  last-game unknown: L_corr 0.0 [0.0, 0.0], n_pairs=1, n_games=1, L_vs_ask_product 0.0
+  last-game linemate minus other: {'diff': 0.095, 'ci95': [-0.341, 0.545], 'n_games_a': 45, 'n_games_b': 23, 'L_a': 1.175, 'L_b': 1.08}
+  mean-TOI sensitivity linemate: L_corr 1.01 [0.737, 1.28], n_pairs=65, n_games=47, L_vs_ask_product 1.065  other: L_corr 1.353 [0.984, 1.697], n_pairs=33, n_games=19, L_vs_ask_product 1.427
+ALL asks Nov 6-27  IDEA-56 2026-11-06..2026-11-27 n_days=16 n_games=122 ok
+  last-game all: L_corr 1.19 [1.042, 1.341], n_pairs=47467, n_games=122, L_vs_ask_product 1.05
+  last-game linemate: L_corr 1.333 [1.124, 1.556], n_pairs=7350, n_games=122, L_vs_ask_product 1.175
+  last-game other: L_corr 1.161 [1.01, 1.315], n_pairs=38356, n_games=122, L_vs_ask_product 1.023
+  last-game unknown: L_corr 1.153 [0.712, 1.655], n_pairs=1761, n_games=39, L_vs_ask_product 1.017
+  last-game linemate minus other: {'diff': 0.172, 'ci95': [0.007, 0.353], 'n_games_a': 122, 'n_games_b': 122, 'L_a': 1.333, 'L_b': 1.161}
+BARRED Nov 28-29 ask [0.50, 0.94] (descriptive, TOO SHORT)  IDEA-56 2026-11-28..2026-11-29 n_days=2 n_games=15 TOO SHORT
+  last-game all: L_corr 1.111 [0.736, 1.469], n_pairs=233, n_games=15, L_vs_ask_product 0.738
+  last-game linemate: L_corr 1.18 [0.646, 1.847], n_pairs=57, n_games=15, L_vs_ask_product 0.784
+  last-game other: L_corr 1.145 [0.765, 1.503], n_pairs=167, n_games=15, L_vs_ask_product 0.761
+  last-game unknown: L_corr 0.0 [0.0, 0.0], n_pairs=9, n_games=2, L_vs_ask_product 0.0
+  last-game linemate minus other: {'diff': 0.036, 'ci95': [-0.471, 0.626], 'n_games_a': 15, 'n_games_b': 15, 'L_a': 1.18, 'L_b': 1.145}
+
+EXCESS SHARE (calibrated, (L-1)*E_cohits), last-game TOI, primary window:
+  ask_050_094|primary_nov06_27: {'excess_cohits_all': 67.25, 'excess_cohits_linemate': 27.82, 'share_of_excess_from_linemates': 0.414, 'n_pairs_linemate': 457, 'n_pairs_other': 1201, 'n_pairs_unknown': 70, 'n_pairs_all': 1728}
+  ask_065_080|primary_nov06_27: {'excess_cohits_all': 6.33, 'excess_cohits_linemate': 5.22, 'share_of_excess_from_linemates': 0.824, 'n_pairs_linemate': 57, 'n_pairs_other': 40, 'n_pairs_unknown': 1, 'n_pairs_all': 98}
+
+RFQ MARKUP (already-captured lpe_rfq_dataset; no new RFQs):
+  Markup is the already-captured quote/posted ratio on the FULL ticket (lpe_rfq_dataset.ratios). Almost all RFQs are mixed-sport. This is not a maker quote for an isolated 2-3 linemate stack. Cross-game NHL-only comparison set is whatever the log already contains (no new RFQs).
+  same-team NHL stack RFQs: 30; NHL cross-game (no two NHL legs in one game): 9
+  nhl_same_team_stack: n=30 quotes=30 mean best_ratio=0.4058 mean markup=0.5942 median markup=0.6315
+  nhl_cross_game: n=9 quotes=9 mean best_ratio=0.4602 mean markup=0.5398 median markup=0.575
+  nhl_same_game_opp_or_unteamed: n=19 quotes=19 mean best_ratio=0.6098 mean markup=0.3902 median markup=0.387
+  nhl_present_no_stack: n=0 quotes=None mean best_ratio=None mean markup=None median markup=None
+  no_nhl: n=144 quotes=144 mean best_ratio=0.4449 mean markup=0.5551 median markup=0.6038
+  Matched n_legs buckets:
+    2-10: same_team {'label': 'same_team', 'n': 1, 'n_with_quote': 1, 'mean_best_ratio': 0.7244, 'median_best_ratio': 0.7244, 'mean_markup': 0.2756, 'median_markup': 0.2756} | cross {'label': 'cross_game', 'n': 0} | same_team_markup_higher=None
+    11-20: same_team {'label': 'same_team', 'n': 4, 'n_with_quote': 4, 'mean_best_ratio': 0.6686, 'median_best_ratio': 0.6438, 'mean_markup': 0.3314, 'median_markup': 0.3562} | cross {'label': 'cross_game', 'n': 4, 'n_with_quote': 4, 'mean_best_ratio': 0.6426, 'median_best_ratio': 0.7615, 'mean_markup': 0.3574, 'median_markup': 0.2385} | same_team_markup_higher=False
+    21-30: same_team {'label': 'same_team', 'n': 11, 'n_with_quote': 11, 'mean_best_ratio': 0.4265, 'median_best_ratio': 0.377, 'mean_markup': 0.5735, 'median_markup': 0.623} | cross {'label': 'cross_game', 'n': 2, 'n_with_quote': 2, 'mean_best_ratio': 0.0476, 'median_best_ratio': 0.0476, 'mean_markup': 0.9525, 'median_markup': 0.9525} | same_team_markup_higher=False
+    31-50: same_team {'label': 'same_team', 'n': 9, 'n_with_quote': 9, 'mean_best_ratio': 0.3834, 'median_best_ratio': 0.36, 'mean_markup': 0.6166, 'median_markup': 0.64} | cross {'label': 'cross_game', 'n': 0} | same_team_markup_higher=None
+    51-80: same_team {'label': 'same_team', 'n': 4, 'n_with_quote': 4, 'mean_best_ratio': 0.1583, 'median_best_ratio': 0.1525, 'mean_markup': 0.8417, 'median_markup': 0.8475} | cross {'label': 'cross_game', 'n': 3, 'n_with_quote': 3, 'mean_best_ratio': 0.492, 'median_best_ratio': 0.425, 'mean_markup': 0.508, 'median_markup': 0.575} | same_team_markup_higher=True
+    2-plus: same_team {'label': 'same_team', 'n': 30, 'n_with_quote': 30, 'mean_best_ratio': 0.4058, 'median_best_ratio': 0.3685, 'mean_markup': 0.5942, 'median_markup': 0.6315} | cross {'label': 'cross_game', 'n': 9, 'n_with_quote': 9, 'mean_best_ratio': 0.4602, 'median_best_ratio': 0.425, 'mean_markup': 0.5398, 'median_markup': 0.575} | same_team_markup_higher=True
+
+SUCCESS METRIC: linemate YY LCB > 1.10 (0.50-0.94 primary) AND same-team markup not higher than cross-game.
+  linemate LCB=1.028 > 1.10? False; .65-.80 LCB=0.905; RFQ scoreable=True; markup not higher=False; MET=False
+
+VERDICT: Checksum matched Exp 132 NHL YY same-team (n=1728, L_corr 1.127). Primary [0.50,0.94] Nov 6-27 last-game TOI: linemate L_corr 1.186 [1.028, 1.344], n_pairs=457, n_games=121, L_vs_ask_product 1.036; other L_corr 1.093 [0.952, 1.24], n_pairs=1201, n_games=121, L_vs_ask_product 0.954; unknown L_corr 1.285 [0.762, 1.822], n_pairs=70, n_games=19, L_vs_ask_product 1.122; linemate-minus-other {'diff': 0.093, 'ci95': [-0.084, 0.27], 'n_games_a': 121, 'n_games_b': 121, 'L_a': 1.186, 'L_b': 1.093}. .65-.80 band: linemate L_corr 1.175 [0.905, 1.419], n_pairs=57, n_games=45, L_vs_ask_product 1.239; other L_corr 1.08 [0.716, 1.447], n_pairs=40, n_games=23, L_vs_ask_product 1.139. Share of calibrated excess co-hits from linemate pairs (0.50-0.94): 0.414. SUCCESS METRIC NOT MET: linemate LCB 1.028 is not > 1.10; same-team stack mean markup is higher than cross-game (or incomparable).

@@ -1,0 +1,1 @@
+WAITING: R139 and R140 remain open, unscored and under outcome embargo until at least Dec 11 noon PT and later applicable gates; the two-cohort limit and fast-exit rule prevent another prereg or capture. No economic test or promotion.

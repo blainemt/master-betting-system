@@ -1,0 +1,3 @@
+### R27774 — NFL team defense sacks-and-interceptions joint, exposed historical sample
+
+2024–25: 1,088 team-games / 544 games. Fixed positive-dependence candidate log loss **0.544134** versus independence **0.544552**; Brier **0.178955** versus **0.178361**. Joint predicted **24.50%** versus **22.24%** observed (242 hits). No synchronized market ask, fill or fee was joined, so market log loss and paper ROI are unavailable. No priced 750x+ paper ticket, joint ticket forecast or paper hit was produced; gross fair probability before costs is 0.1333% / 0.1000% at 750x / 1000x. This exposed historical model is not promoted. Other sports and markets retain their existing scopes.

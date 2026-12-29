@@ -1,0 +1,29 @@
+# Exp 267/268 (2026-12-09T16:19:04-08:00)
+- spec: "exp267_SPEC_book_agree.md"
+- run_at: "2026-12-09T16:19:04-08:00"
+- sbr_coverage: {"totals_sbr_games": 477, "totals_joined": 399, "totals_books_ge4": 337, "totals_tag_SPLIT": 244, "totals_tag_lt4books": 62, "totals_unjoined_or_ambiguous": 78, "totals_tag_AGREE": 93, "totals_joined_swapped": 1, "spread_sbr_games": 477, "spread_joined": 399, "spread_books_ge4": 337, "spread_tag_AGREE": 89, "spread_tag_lt4books": 62, "spread_unjoined_or_ambiguous": 78, "spread_tag_SPLIT": 248, "spread_joined_swapped": 1}
+- sbr_books_seen: ["bet365", "bet_rivers_co", "betmgm", "caesars", "draftkings", "fanatics", "fanduel", "hardrock"]
+- n_books_dist_totals: {"8": 329, "0": 62, "7": 8}
+- n_books_dist_spread: {"8": 329, "0": 62, "7": 8}
+- exp267_totals|coverage: {"kalshi_fit": 403, "tag_SPLIT": 241, "tag_lt4books": 9, "no_sbr_join": 61, "tag_AGREE": 92, "far_ticket_unsettled_or_void": 3}
+- exp267_totals|sd: {"label": "total fitted sd AGREE - SPLIT", "n_agree": 92, "n_split": 241, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "sd_agree_mean": 16.242, "sd_split_mean": 16.247, "sd_agree_median": 16.197, "sd_split_median": 16.244, "diff": -0.005, "CI95_event": [-0.133, 0.127]}
+- exp267_totals|far_pooled: {"label": "total far-rung e AGREE - SPLIT", "n": 7084, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 2015, "n_b": 5069, "games_a": 92, "games_b": 241, "e_a_c": -2.09, "e_b_c": -2.08, "diff_c": -0.01, "CI95_game": [-0.13, 0.14]}
+- exp267_totals|far_side_yes: {"label": "total far yes AGREE - SPLIT", "n": 3542, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 1007, "n_b": 2535, "games_a": 92, "games_b": 241, "e_a_c": -5.31, "e_b_c": -4.36, "diff_c": -0.95, "CI95_game": [-6.54, 4.88]}
+- exp267_totals|far_side_no: {"label": "total far no AGREE - SPLIT", "n": 3542, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 1008, "n_b": 2534, "games_a": 92, "games_b": 241, "e_a_c": 1.13, "e_b_c": 0.2, "diff_c": 0.93, "CI95_game": [-4.87, 6.46]}
+- exp267_totals|far_above: {"label": "total far above AGREE - SPLIT", "n": 3632, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 1014, "n_b": 2618, "games_a": 92, "games_b": 241, "e_a_c": -2.1, "e_b_c": -2.19, "diff_c": 0.09, "CI95_game": [-0.1, 0.37]}
+- exp267_totals|far_below: {"label": "total far below AGREE - SPLIT", "n": 3452, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 1001, "n_b": 2451, "games_a": 92, "games_b": 241, "e_a_c": -2.08, "e_b_c": -1.96, "diff_c": -0.12, "CI95_game": [-0.25, -0.01]}
+- exp267_totals|far_arm_means|agree: {"n": 2015, "n_games": 92, "date_min": "2026-12-01", "date_max": "2026-12-08", "n_days": 8, "flag": "TOO SHORT", "e_c": -2.09, "ask": 0.5104}
+- exp267_totals|far_arm_means|split: {"n": 5069, "n_games": 241, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "e_c": -2.08, "ask": 0.5103}
+- exp267_totals|verdict: "KILL (far-rung contrast <= 0) / TOO SHORT"
+- exp267_totals|m_cells: 8
+- exp268_spreads|coverage: {"kalshi_fit": 403, "tag_AGREE": 89, "tag_lt4books": 9, "no_sbr_join": 61, "tag_SPLIT": 244, "far_ticket_unsettled_or_void": 1}
+- exp268_spreads|sd: {"label": "spread fitted sd AGREE - SPLIT", "n_agree": 89, "n_split": 244, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "sd_agree_mean": 11.544, "sd_split_mean": 11.638, "sd_agree_median": 11.367, "sd_split_median": 11.424, "diff": -0.094, "CI95_event": [-0.241, 0.068]}
+- exp268_spreads|far_pooled: {"label": "spread far-rung e AGREE - SPLIT", "n": 3970, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 1030, "n_b": 2940, "games_a": 89, "games_b": 244, "e_a_c": -1.59, "e_b_c": -1.73, "diff_c": 0.14, "CI95_game": [-0.02, 0.37]}
+- exp268_spreads|far_side_yes: {"label": "spread far yes AGREE - SPLIT", "n": 1996, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 518, "n_b": 1478, "games_a": 89, "games_b": 244, "e_a_c": 2.17, "e_b_c": -1.77, "diff_c": 3.94, "CI95_game": [-0.34, 8.28]}
+- exp268_spreads|far_side_no: {"label": "spread far no AGREE - SPLIT", "n": 1974, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 512, "n_b": 1462, "games_a": 89, "games_b": 244, "e_a_c": -5.4, "e_b_c": -1.69, "diff_c": -3.71, "CI95_game": [-8.09, 0.58]}
+- exp268_spreads|far_dog_ticket: {"label": "spread far dog_ticket AGREE - SPLIT", "n": 1388, "n_games": 271, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 374, "n_b": 1014, "games_a": 76, "games_b": 195, "e_a_c": -1.66, "e_b_c": -1.74, "diff_c": 0.08, "CI95_game": [-0.01, 0.17]}
+- exp268_spreads|far_fav_ticket: {"label": "spread far fav_ticket AGREE - SPLIT", "n": 2582, "n_games": 333, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 656, "n_b": 1926, "games_a": 89, "games_b": 244, "e_a_c": -1.56, "e_b_c": -1.72, "diff_c": 0.17, "CI95_game": [-0.07, 0.54]}
+- exp268_spreads|far_arm_means|agree: {"n": 1030, "n_games": 89, "date_min": "2026-12-01", "date_max": "2026-12-08", "n_days": 8, "flag": "TOO SHORT", "e_c": -1.59, "ask": 0.5034}
+- exp268_spreads|far_arm_means|split: {"n": 2940, "n_games": 244, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "e_c": -1.73, "ask": 0.5034}
+- exp268_spreads|verdict: "INCONCLUSIVE / TOO SHORT"
+- exp268_spreads|m_cells: 8

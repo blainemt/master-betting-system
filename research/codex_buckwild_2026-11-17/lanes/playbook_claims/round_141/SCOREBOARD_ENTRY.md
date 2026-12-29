@@ -1,0 +1,3 @@
+### playbook_claims round 141 — 2026-12-01 PT
+
+CBB spread / total: 0 newly settled independent legs; model/ask log loss, calibration and net paper ROI at ask or +1¢ unknown. The three frozen R137/R138/R139 V3 cohorts share all 47 recorded games on one date; 10 settlement slots are unscored. No model forecast or edge established. Earlier selected mixed-sport reference (not this sample): n=473, model/ask log loss .375/.313; hit/model/ask 89.6%/79.8%/90.6%. This round: 0 750x+ constructs, 0 authenticated maker payouts, 0 settled and 0 hits; day totals unknown. Gross break-even .133333% at 750x and .100000% at 1000x; calibrated joint, actual haircut and EV gap unknown. See [report](REPORT.md).

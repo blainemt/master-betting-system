@@ -1,0 +1,34 @@
+--- a/models/v2/nfl/core.py	2026-11-05 12:32:09.553884444 -0800
++++ b/models/v2/nfl/core.py	2026-12-09 00:50:31.745824504 -0800
+@@ -18,6 +18,19 @@
+ HERE=Path(__file__).parent
+ MARKETS={'targets6':('targets',['WR'],5.5),'player_receptions':('receptions',['WR','TE'],3.5),'player_reception_yds':('receiving_yards',['WR','TE'],49.5),'player_pass_yds':('passing_yards',['QB'],224.5),'player_rush_yds':('rushing_yards',['RB'],49.5)}
+ STATS=['targets','receptions','receiving_yards','attempts','passing_yards','carries','rushing_yards','target_share','air_yards_share','wopr','receiving_air_yards','snap']
++def _abbr(full):
++ parts=str(full).replace('.',' ').split()
++ return (parts[0][0]+'.'+' '.join(parts[1:])).lower() if len(parts)>1 else str(full).lower()
++def _snap_abbrev_fallback(d,snaps_raw):
++ """Fill snap for rows the full-name join missed, matching game_id+team+'F.Last' (nflverse player_name) when unique."""
++ g=snaps_raw.assign(abbr=snaps_raw.player.map(_abbr)).groupby(['game_id','team','namekey'],as_index=False).agg(snap_fb=('offense_pct','max'),abbr=('abbr','first'))
++ used=d.loc[d.snap.notna(),['game_id','team','namekey']].drop_duplicates()
++ g=g.merge(used,on=['game_id','team','namekey'],how='left',indicator=True);g=g[g._merge=='left_only']
++ g=g[~g.duplicated(['game_id','team','abbr'],keep=False)][['game_id','team','abbr','snap_fb']]
++ d=d.copy();d['_abbr']=d.player_name.astype(str).str.replace(' ','').str.lower()
++ d=d.merge(g.rename(columns={'abbr':'_abbr'}),on=['game_id','team','_abbr'],how='left')
++ d['snap']=d.snap.fillna(d.snap_fb)
++ return d.drop(columns=['_abbr','snap_fb'])
+ def load():
+  games=pd.read_csv(ROOT/'data/raw/nfl_games.csv').set_index('game_id',drop=False)
+  d=pd.concat([pd.read_csv(ROOT/f'data/raw/nfl_week_{s}.csv',low_memory=False) for s in range(2020,2027)],ignore_index=True)
+@@ -25,9 +38,10 @@
+  d['date']=d.game_id.map(games.gameday); d=d[d.date.notna()]
+  d['namekey']=d.player_display_name.map(norm_name)
+  snaps=pd.concat([pd.read_csv(ROOT/f'data/raw/nfl_v2/snap_counts_{s}.csv') for s in range(2020,2027)])
+- snaps['namekey']=snaps.player.map(norm_name)
++ snaps['namekey']=snaps.player.map(norm_name); snaps_raw=snaps
+  snaps=snaps.groupby(['game_id','team','namekey'],as_index=False).offense_pct.max().rename(columns={'offense_pct':'snap'})
+  d=d.merge(snaps,on=['game_id','team','namekey'],how='left')
++ d=_snap_abbrev_fallback(d,snaps_raw)  # Bugs Dec 9: Kenny/Kenneth Gainwell, Bam/Zonovan Knight never matched -> snap 0
+  for c in STATS:d[c]=pd.to_numeric(d[c],errors='coerce').fillna(0)
+  return d.sort_values(['date','game_id','player_id']),games
+ 

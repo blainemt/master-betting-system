@@ -1,0 +1,30 @@
+{
+  "brief": "CLA-324",
+  "title": "Leg-selection rules: contested vs uncontested rebound share (NBA-02)",
+  "run": "2026-12-27 15:34-16:20 PT, Claude Architect worker 5",
+  "data_cutoff": "2026-12-26 (no result for a game dated 2026-12-27 or later was read)",
+  "holdout": "Dec 27+ results sealed; final holdout untouched",
+  "executed_with": "inline jq only; python3 refused by the runner, Python port unexecuted",
+  "tests": [
+    {"id": "T1", "what": "placed protected rebounds YES floors by price class, hit minus ask", "panel": "254 unique legs, Dec 20-26, 5 dates", "result": "A (ask 0.96+) 48 of 48; B (0.90-0.96) 97 of 113, -6.51 pp, game-clustered SE 2.71, 35 games; C (0.80-0.90) 74 of 86, +0.52 pp, SE 4.43", "role": "descriptive; 0.90 and 0.80 cuts chosen in this run, 0.96 cut carried from CLA-229"},
+    {"id": "T2", "what": "walk-forward flat class probability against the ask, Brier", "panel": "125 sub-96c legs on 4 scored dates", "result": "all +0.0037 SE 0.0031; B +0.0069 SE 0.0048; C -0.0019 SE 0.0026", "verdict": "not established"},
+    {"id": "T3", "what": "tracked standard-market YES legs by ask band and quote width", "panel": "1,534 YES legs, 17 dates", "cells": 12, "result": "tight 0.90-0.96 calibrated (+1.4, +0.7 pp); wide 90c+ 26 of 33"},
+    {"id": "T4", "what": "rung 3+ against rung 2 at ask 0.90+, tight quotes", "panel": "418 tracked YES legs", "estimate_pp": 6.07, "se_pp_date": 1.81, "se_pp_player": 2.15, "verdict": "post hoc; not confirmed on placed protected legs (B band 86.7% against 85.3%); forward test P5"},
+    {"id": "T5", "what": "position, minutes and cushion cells at ask 0.90+", "cells": 10, "verdict": "no monotone pattern"},
+    {"id": "T6", "what": "player share flags (CTW_HI, CTW_LO) on 90%+ YES legs", "panel": "442 tracked legs; 60 placed protected legs on Dec 26", "result": "CTW_LO against rest +1.82 pp, SE 2.23 by date and 2.53 by player; Dec 26 17 of 18, 11 of 14, 25 of 27 (high, middle, low)", "sub_cells": 12, "verdict": "null; no dose-response"},
+    {"id": "T7", "what": "opponent flag (OPP_CRASH) on Dec 26 placed legs, frozen cut 0.2936", "panel": "60 protected YES legs, 4 flagged opponents", "result": "18 of 20 flagged, 36 of 40 unflagged", "verdict": "no information; CLA-229 gate G1 strict count still 0"},
+    {"id": "T8", "what": "pair dependence of 90%+ rebounds floors", "panel": "tracked 7,385 pairs; box panel 23,706 pairs", "cells": 6, "result": "residual correlation -0.058 to +0.033; both-miss counts at or below independence", "verdict": "independent"},
+    {"id": "T9", "what": "rebounds-block survival on real tickets by leg count", "panel": "110 tickets Dec 20-26", "result": "20 clean against 34.97 from asks; misses 174 against 149.4", "role": "descriptive"},
+    {"id": "T10", "what": "copies of one leg per slate against hit rate", "panel": "303 YES legs", "cells": 5, "verdict": "no accuracy effect"},
+    {"id": "T11", "what": "ticket-lint replay, compliant subset (A up to 8, C up to 4)", "panel": "72 tickets with a kept leg", "result": "59 clean against 50.45 by rule and 14 for the same tickets' full blocks; Dec 26: 14 of 14 against 3", "role": "in-sample replay except the 0.96 cut on Dec 26"},
+    {"id": "T12", "what": "breakout rungs on the box panel by flag", "panel": "6,460 rung rows", "cells": 9, "result": "CTW_HI +1.38 pp SE 0.67; soft opponent +1.45 pp SE 0.69", "verdict": "z near 2 among about 45 contrasts; not acted on"},
+    {"id": "T13", "what": "Dabble rebounds-family legs by market and side", "panel": "103 graded legs", "role": "descriptive"}
+  ],
+  "variants_counted": 45,
+  "variants_note": "about 45 contrasts over about 130 table cells; none corrected for multiplicity; one superseded Dec 26 table (asks averaged over null rows) is not counted as a result",
+  "promotions": 0,
+  "forward_registrations": [
+    {"file": "shadow_cla324_legrules_2026-12-27.jsonl", "rows": 108, "status": "ungraded, sealed", "registered": "106 pre-game protected rebounds floors at the 1:52 PM PT pool snapshot: class A 23 legs, expected hits 22.34 from asks and 22.23 from p_rule; class B 54 legs, 49.89 and 46.44; class C 29 legs, 24.88 and 24.88"},
+    {"file": "shadow_cla324_picks_2026-12-27.jsonl", "rows": 4, "status": "ungraded, sealed", "registered": "block survival by rule 0.646 (100x), 0.580 (250x), 0.573 (500x), 0.499 (1000x)"}
+  ]
+}

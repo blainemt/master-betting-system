@@ -1,0 +1,7 @@
+# Round 73 preregistration — November 29 frozen holdout
+
+Before checking current game statuses or settlements, continue CURRENT 4 under the unchanged [holdout rule](../holdout_2026-11-29/PREREG.md). Verify T0 and frozen code/configuration hashes. Require game start strictly after T0; model probability and same-side real Kalshi ask recorded at or after T0 and strictly before start; final binary settlement after T0; and unchanged rule. Exclude untimed sides, voids from scores, and ticker-side pairs scored in earlier rounds. Count voids separately. Do not score earlier dates or exposed diagnostics.
+
+Check the returned November 29 schedules and included paper candidates in final games, comparing ticker-side keys with earlier saved cohorts. Check the status and settlement of unscored candidates and preserve evidence for newly eligible sides. Report preregistered slices, sample sizes, games, hits, mean model p, production p and native ask, and model-minus-ask and production-minus-ask Brier and clipped log loss. Report paper and ticket-associated sides separately; a recorded ask is not a fill. Verify cohort eligibility, prior-score exclusions, settlements and arithmetic independently. Date-clustered intervals are unavailable for one date. If no new eligible sides are found, report WAITING, state the scope of the check, and leave CURRENT 4 OPEN.
+
+No refitting, production changes, promotion, bets, orders, RFQs, spending, Firecrawl, or live database writes.

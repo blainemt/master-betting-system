@@ -1,0 +1,6 @@
+# Handoff
+
+- Next round: define a measurable quote-freshness rule *before* capturing any new prices, build a frozen roster-aware calibrated visiting-assist forecast, and enroll enough dates for the existing >=150-leg and 90% LCB gate. Authenticate exact DNP/OT/void terms and displayed side size, and keep the present outcome embargo. Do not revisit R141 prices to invent a freshness cutoff or report a result before Dec 4 noon PT.
+- R136 v1 stays open through its original Jan 5 noon PT embargo; R136 v2 and R137 stay under Jan 6 embargoes. R140 stays under its Dec 4 embargo. Do not refetch the retired one-shot cohorts.
+- MLB 2022–23 `games_mlb.parquet` totals corruption and the historical_trends MLB07 concern are already documented in the lane mission; this round did not send a message or inspect the MLB holdout.
+- Proposed open claim [OURS]: Publicly predictable scorer effects need not yield a visitor-assist trading edge once market pricing and roster/void information are included. Falsify with a separately committed, date- and game-clustered prospective test using native asks and 150+ qualified legs, 90% LCB > 0 hit−mid/no-vig, +1c and fee stress, recent-season sign consistency, and independent replication. No shared playbook write authorized within this round-only scope.

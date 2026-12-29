@@ -1,0 +1,15 @@
+--- a/scripts/kalshi_refresh_loop.sh
++++ b/scripts/kalshi_refresh_loop.sh
+@@ -17,7 +17,11 @@ while true; do
+         python3 -m recorder.kalshi_refresh --candidate-points --budget 8 || true
+         if (( SECONDS >= next_full )); then
+             python3 -m recorder.kalshi_refresh --budget 60 || true
+-            SCHEDULER=0 python3 -m scripts.rebuild_freezes || true
++            # BUG-037: rebuild in the background (own singleton lock, lifetime lock fd 8
++            # closed) so a slow or busy-locked rebuild no longer stalls the refresh loop.
++            ( flock -n 9 || exit 0; echo "rebuild_freezes start $(date -Is)"
++              SCHEDULER=0 python3 -m scripts.rebuild_freezes || true
++              echo "rebuild_freezes end $(date -Is)" ) 9>data/rebuild_freezes.lock 8>&- &
+             next_full=$((SECONDS + 900))
+         fi
+     fi

@@ -1,0 +1,31 @@
+[
+ {
+  "parent": "T5.3.3",
+  "title": "Forward paper-log of 0.85 fill/fair floor blocks (no orders placed)",
+  "idea": "The 0.85 floor avoided about 97% of Dec 1-16 give-up in backtest, but it was never run forward. Log every future RFQ quote that the floor would refuse, with its posted multiple and posted EV, without placing or cancelling anything live.",
+  "why": "MASTER_FINDINGS RFQ study: floor avoids $55.01 (97.4%) of give-up in Dec 1-16 fills, but the report says the hard floor must be tested forward before scaling. Pre/post-rule medians were 0.589 vs 0.722, so the floor was not binding in Dec 9-16.",
+  "test": "Paper-only log from 2026-12-29 onward: for each RFQ quote, record fill/fair, posted multiple, posted EV, and whether the 0.85 floor would block it. After n>=30 blocked quotes, report EV given up vs posted by posted-multiple bucket (<25x, >=1000x). Do not place or cancel any order.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md"]
+ },
+ {
+  "parent": "T5.3.2.2",
+  "title": "Is the post-rule haircut drift driven by the 3-sport mix?",
+  "idea": "The Dec 9-16 fill/fair rise may come from a change in sport mix, not from posted multiple. Compare Dec 1-8 and Dec 9-16 fills within each sport-mix group.",
+  "why": "MASTER_FINDINGS FBQ-016: 3-sport median fill/fair 0.514 vs 1-sport 0.860; the 3-sport coefficient (-0.497) explains 81% of the raw gap. The pre/post drift (0.589 to 0.722) was never split by mix.",
+  "test": "On the 123 Dec 1-16 fills, compare pre (Dec 1-8) vs post (Dec 9-16) fill/fair within 1-sport and 3-sport groups separately, and within posted-multiple buckets. Report the median change per group with a date-clustered bootstrap CI. If the drift disappears inside each mix group, attribute it to mix, not to the rule."
+ },
+ {
+  "parent": "T8.2.1.1",
+  "title": "Sensitivity of NCAAB 90%+ ticket EV to the 0.94 vs 0.945 vs 0.95 cap",
+  "idea": "The 0.945 cap is a point choice. Check whether fee-adjusted ticket EV on NCAAB 90%+ legs changes sign across the plausible cap range (0.94 to 0.95), or stays negative at all caps.",
+  "why": "MASTER_FINDINGS NCAAB calibration: Dec 1-16 p>=0.90 claimed 0.952 vs hit 0.932 (-1.9 pp); the filtered NO-alt subset was -1.25 c/$ fee-adjusted (CI [-2.55, -0.07]). The same report recommends ask or 0.94-0.95, without picking one.",
+  "test": "Dec 1-16 NCAAB legs with p>=0.90, same leg set. Price each leg at ask, at 0.94, at 0.945, and at 0.95. Compute fee-adjusted c/$ per ticket and per leg, with a game-cluster bootstrap CI for each rule. Report whether any capped rule has a CI lower bound above zero. If none does, the cap is not a fix."
+ },
+ {
+  "parent": "T1.3.1",
+  "title": "Red-team: does NHL points 3+ NO hold outside the Dec 1-16 window?",
+  "idea": "The NHL points 3+ NO gain (+5.3 pp vs ask on n=98) comes from one short window. A same-sport leg type that looked good in one window failed forward in FBQ-013, so test it on data outside that window before any build uses it.",
+  "why": "TREE T1.3.1 C1: 92/98 hit vs mean ask 89.0%, not game-cluster tested. MASTER_FINDINGS FBQ-013: an NHL leg selected in train (+11.0%) lost -6.7% [-14.3, +1.2] in 2026-27. The FBQ-001/002 NHL results also showed no positive after-fee edge.",
+  "test": "Pull all graded NHL points NO 3+ legs from any date before Dec 1 2026 and after Dec 16 2026 that have a recorded ask. Compare hit rate minus ask in each window, with a game-cluster bootstrap CI. Keep the leg type as a build candidate only if both windows have a positive difference; otherwise mark it inconclusive."
+ }
+]

@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college frozen-cohort final with independently verified identity, pregame timing and unambiguous native settlement; first three games in progress at 9:15 AM PT. Cap/shrink and coaching, fatigue and streak proxies have already been scored on exposed data (R1208-R1211, R1240-R1242); no new seal-disjoint scored cohort identified.

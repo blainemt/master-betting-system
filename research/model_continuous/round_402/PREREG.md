@@ -1,0 +1,5 @@
+# Round 402 preregistration — CURRENT 6 increment gate
+
+Paper only. Before opening outcomes, hash the read-only CURRENT 6 settled-grade file and compare with round 310's last scored fingerprint. If unchanged, do not reopen or rescore outcomes. If changed, score only genuinely new eligible exact-side joins using the fixed protocol, excluding saturated/masked model probabilities and closed exposed samples; distinguish exposed, prospective and qualifying held-out counts. Do not use embargoed outcomes or fit a rule to evaluation results.
+
+Check whether the current Pacific date's printed Model % reliability refresh exists; do not repeat it if present. Honor CURRENT 10d: do not repeat live-clock source checks until new timed asks exist. Score the frozen clock protocol only on eligible synchronized observations; do not open November 29 live-ticket settlements to fit or select rules. CURRENT 4 and P1 remain blocked and are not re-audited. Honor CURRENT 16's final-game and polling gates. Record exact incremental counts and limitations; no bets, orders, RFQs, spending, production changes or live-database writes.

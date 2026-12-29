@@ -1,0 +1,9 @@
+# Round 272 — frozen December 1 settlement score
+
+The strongest counterargument is that this is a small, selected, single-date paper cohort; a recorded ask is not a fill. The result cannot establish a deployable edge. Use the unchanged December 1 freeze and round 246 grader. Do not promote or kill before approximately 400 priced games are pooled.
+
+The CURRENT 6 source is in a directory that standing orders say not to touch while Backup Bot offloads it. Do not access that source without evidence the offload is complete. Skip its score rather than alter or re-audit it. CURRENT 4 is marked BLOCKED by the queue; do not revisit its outcomes. The December 1 printed reliability refresh already exists. The live-clock test is stopped until new synchronized timed asks are available. Do not open November 29 live-ticket settlements to fit or select a rule.
+
+After 9:00:34 PM Pacific, first count newly final, identity-matched and terminal priced games absent from the cumulative score. If none qualify, record WAITING and do not rewrite the cumulative score or commit a bulk grade. Otherwise score the unchanged frozen cohort, retaining every prior row, and report newly priced and unpriced games separately. Calculate paired model versus exact-side ask Brier and log loss, hit minus model p, fixed buckets including 70–90%, 2,000 whole-game bootstrap draws with seed 20261201, and the fixed one-contract fee sensitivity. Independently verify both seals, prior retention, timing, identities, terminal market results and arithmetic from the saved receipts. Do not change rules or select a factor after inspecting outcomes. The prospective December 1 cohort is distinct from the November 29 holdout.
+
+Paper only: no bets, orders, RFQs, spending, Firecrawl, live database writes, production changes or promotion.

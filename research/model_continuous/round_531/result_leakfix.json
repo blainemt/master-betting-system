@@ -1,0 +1,523 @@
+{
+  "round": 531,
+  "kind": "leakfix_addendum",
+  "generated_utc": "2026-12-26T09:36:59.919657+00:00",
+  "factor": "Leak-corrected non-linear LightGBM residual challenger (route_proxy_prior removed; fixed hyperparameters) vs calibrated closing-market logistic baseline, walk-forward train 2023 -> test 2024 and 2023-24 -> test 2025",
+  "sample_id": "nfl_gbdt_nonlinear_residual_fs_wf_2023_2025_leakfix",
+  "seed": 20261235,
+  "bootstrap_draws": 2000,
+  "lgb_params": {
+    "objective": "binary",
+    "num_leaves": 15,
+    "learning_rate": 0.02,
+    "n_estimators": 300,
+    "min_child_samples": 100,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.7,
+    "reg_lambda": 10.0,
+    "min_split_gain": 0.0,
+    "random_state": 20261235,
+    "bagging_seed": 20261235,
+    "feature_fraction_seed": 20261235,
+    "n_jobs": 1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbose": -1
+  },
+  "prior_form_features": [
+    "targets_last",
+    "targets_ewm5",
+    "targets_ewm10",
+    "targets_ma3",
+    "carries_last",
+    "carries_ewm5",
+    "carries_ewm10",
+    "carries_ma3",
+    "receptions_last",
+    "receptions_ewm5",
+    "receptions_ewm10",
+    "receptions_ma3",
+    "receiving_yards_last",
+    "receiving_yards_ewm5",
+    "receiving_yards_ewm10",
+    "receiving_yards_ma3",
+    "rushing_yards_last",
+    "rushing_yards_ewm5",
+    "rushing_yards_ewm10",
+    "rushing_yards_ma3",
+    "snap_pct_last",
+    "snap_pct_ewm5",
+    "snap_pct_ewm10",
+    "snap_pct_ma3",
+    "offense_snaps_last",
+    "offense_snaps_ewm5",
+    "offense_snaps_ewm10",
+    "offense_snaps_ma3",
+    "target_share_last",
+    "target_share_ewm5",
+    "target_share_ewm10",
+    "target_share_ma3",
+    "air_yards_share_last",
+    "air_yards_share_ewm5",
+    "air_yards_share_ewm10",
+    "air_yards_share_ma3",
+    "wopr_last",
+    "wopr_ewm5",
+    "wopr_ewm10",
+    "wopr_ma3",
+    "receiving_air_yards_last",
+    "receiving_air_yards_ewm5",
+    "receiving_air_yards_ewm10",
+    "receiving_air_yards_ma3",
+    "route_proxy_last",
+    "route_proxy_ewm5",
+    "route_proxy_ewm10",
+    "route_proxy_ma3"
+  ],
+  "prior_ctx_features": [
+    "games_played_prior",
+    "season_game_num",
+    "team_pass_rate_ewm5",
+    "team_pass_rate_ewm10",
+    "home_flag",
+    "team_spread",
+    "total_line",
+    "team_implied_total",
+    "abs_spread",
+    "abs_spread_ge7",
+    "abs_spread_ge10",
+    "is_favorite",
+    "dome",
+    "temp_f",
+    "wind_mph",
+    "wind_ge10",
+    "cold_le32",
+    "bad_weather",
+    "div_game",
+    "weekday_night",
+    "team_rest",
+    "player_rest_days",
+    "short_week",
+    "long_rest",
+    "is_qb",
+    "is_rb",
+    "is_wr",
+    "is_te"
+  ],
+  "bin_features": [
+    "modal",
+    "alt_low",
+    "alt_high"
+  ],
+  "leak_diagnostic": {
+    "route_proxy_prior_equals_current_snap_x_pass_frac": 1.0,
+    "route_proxy_prior_equals_last_frac": 4.8735318485306304e-05,
+    "corr_route_proxy_prior_with_y": 0.11141794927465098,
+    "corr_route_proxy_last_with_y": 0.008330315867251402
+  },
+  "data_meta": {
+    "panel_rows": 41038,
+    "panel_games": 561,
+    "seasons": {
+      "2023": 12629,
+      "2024": 13825,
+      "2025": 14584
+    },
+    "market_rows": {
+      "player_reception_yds": 21145,
+      "player_rush_yds": 10105,
+      "player_receptions": 9788
+    }
+  },
+  "receptions": {
+    "name": "receptions",
+    "market": "player_receptions",
+    "n_rows_usable": 9788,
+    "n_games_usable": 561,
+    "n_rows_test": 6634,
+    "n_games_test": 388,
+    "folds": [
+      {
+        "test_season": 2024,
+        "train_seasons": [
+          2023
+        ],
+        "n_rows": 3658,
+        "n_games": 193,
+        "y_mean": 0.4740295243302351,
+        "market_p_mean": 0.48002778888852465,
+        "brier_raw_market": 0.23185205359903552,
+        "brier_baseline": 0.23328826258142113,
+        "brier_challenger": 0.23890910694207437,
+        "delta_brier": 0.0056208443606532345,
+        "delta_brier_ci": [
+          0.0024492317096758477,
+          0.008905038197577658
+        ],
+        "p_norm": 0.0005625709345415667
+      },
+      {
+        "test_season": 2025,
+        "train_seasons": [
+          2023,
+          2024
+        ],
+        "n_rows": 2976,
+        "n_games": 195,
+        "y_mean": 0.4627016129032258,
+        "market_p_mean": 0.48381675106066774,
+        "brier_raw_market": 0.2414346962800033,
+        "brier_baseline": 0.2424322953543652,
+        "brier_challenger": 0.2453321779195474,
+        "delta_brier": 0.0028998825651822217,
+        "delta_brier_ci": [
+          1.482383068498941e-06,
+          0.006095141591574977
+        ],
+        "p_norm": 0.06423676526983631
+      }
+    ],
+    "pooled": {
+      "n_rows": 6634,
+      "n_games": 388,
+      "delta_brier": 0.004400225985114836,
+      "delta_brier_ci": [
+        0.002082645696103087,
+        0.0066706926771071635
+      ],
+      "boot_sd": 0.0011692955285307876,
+      "p_norm": 0.00016779136258025535,
+      "brier_raw_market": 0.23615080919423603,
+      "brier_baseline": 0.2373902585917138,
+      "brier_challenger": 0.2417904845768286
+    },
+    "mainline_descriptive": {
+      "n_rows": 4519,
+      "n_games": 388,
+      "delta_brier": 0.005146635947893089,
+      "ci": [
+        0.0024609910559534455,
+        0.007820114283778915
+      ],
+      "p_norm": 0.00017524000924532866,
+      "brier_raw_market": 0.2437694159086836,
+      "brier_baseline": 0.2450820351909117,
+      "brier_challenger": 0.2502286711388048
+    },
+    "by_position_descriptive": {
+      "WR": {
+        "n_rows": 3586,
+        "n_games": 388,
+        "delta_brier": 0.003106723726050564,
+        "ci": [
+          0.0003033645241121859,
+          0.005978758536765177
+        ],
+        "p_norm": 0.03298662717308979,
+        "hit": 0.4676519799219186,
+        "market_p_mean": 0.48260374324739685
+      },
+      "TE": {
+        "n_rows": 1519,
+        "n_games": 386,
+        "delta_brier": 0.007266174781402919,
+        "ci": [
+          0.0021684453796141172,
+          0.012483357241579845
+        ],
+        "p_norm": 0.006587061522686892,
+        "hit": 0.48650427913100724,
+        "market_p_mean": 0.48189758772452684
+      },
+      "RB": {
+        "n_rows": 1521,
+        "n_games": 386,
+        "delta_brier": 0.006240604624684554,
+        "ci": [
+          0.0007555884576536728,
+          0.011538593771110947
+        ],
+        "p_norm": 0.020288944788282644,
+        "hit": 0.4543063773833005,
+        "market_p_mean": 0.4794052718168461
+      }
+    }
+  },
+  "rec_yds": {
+    "name": "rec_yds",
+    "market": "player_reception_yds",
+    "n_rows_usable": 21145,
+    "n_games_usable": 561,
+    "n_rows_test": 14671,
+    "n_games_test": 388,
+    "folds": [
+      {
+        "test_season": 2024,
+        "train_seasons": [
+          2023
+        ],
+        "n_rows": 6847,
+        "n_games": 193,
+        "y_mean": 0.4932087045421352,
+        "market_p_mean": 0.4909951997207035,
+        "brier_raw_market": 0.24595644077854217,
+        "brier_baseline": 0.246313844594701,
+        "brier_challenger": 0.25313501517545306,
+        "delta_brier": 0.006821170580752054,
+        "delta_brier_ci": [
+          0.0032971101379757894,
+          0.010448206304866738
+        ],
+        "p_norm": 0.00019802845218342178
+      },
+      {
+        "test_season": 2025,
+        "train_seasons": [
+          2023,
+          2024
+        ],
+        "n_rows": 7824,
+        "n_games": 195,
+        "y_mean": 0.47443762781186094,
+        "market_p_mean": 0.5001063357889163,
+        "brier_raw_market": 0.24913900590875876,
+        "brier_baseline": 0.2500461611405648,
+        "brier_challenger": 0.2513837731434701,
+        "delta_brier": 0.001337612002905296,
+        "delta_brier_ci": [
+          -0.0018679149202926125,
+          0.004596918859415046
+        ],
+        "p_norm": 0.4182758084031326
+      }
+    ],
+    "pooled": {
+      "n_rows": 14671,
+      "n_games": 388,
+      "delta_brier": 0.003896805349133689,
+      "delta_brier_ci": [
+        0.0014119811284121501,
+        0.006468248295129783
+      ],
+      "boot_sd": 0.0012625413831562032,
+      "p_norm": 0.0020254339493905376,
+      "brier_raw_market": 0.24765369315253266,
+      "brier_baseline": 0.24830427773864747,
+      "brier_challenger": 0.2522010830877811
+    },
+    "mainline_descriptive": {
+      "n_rows": 4755,
+      "n_games": 388,
+      "delta_brier": 0.0034604841627650907,
+      "ci": [
+        0.0010790025573758537,
+        0.005884923599872876
+      ],
+      "p_norm": 0.004394490335682559,
+      "brier_raw_market": 0.2497448236553036,
+      "brier_baseline": 0.25018524846254775,
+      "brier_challenger": 0.25364573262531287
+    },
+    "by_position_descriptive": {
+      "WR": {
+        "n_rows": 8226,
+        "n_games": 388,
+        "delta_brier": 0.005970594328969602,
+        "ci": [
+          0.0024649805618118976,
+          0.009586790006397682
+        ],
+        "p_norm": 0.0009908777274390862,
+        "hit": 0.4867493313882811,
+        "market_p_mean": 0.49739404808666415
+      },
+      "TE": {
+        "n_rows": 3284,
+        "n_games": 386,
+        "delta_brier": 0.004998358092104744,
+        "ci": [
+          -0.00036720231742917936,
+          0.010297807642651155
+        ],
+        "p_norm": 0.061411881642713426,
+        "hit": 0.4878197320341047,
+        "market_p_mean": 0.4958249263736164
+      },
+      "RB": {
+        "n_rows": 3131,
+        "n_games": 386,
+        "delta_brier": -0.0016107040790038897,
+        "ci": [
+          -0.005542368567045698,
+          0.002526723653404782
+        ],
+        "p_norm": 0.424446770774326,
+        "hit": 0.47013733631427657,
+        "market_p_mean": 0.491720690482625
+      }
+    }
+  },
+  "rush_yds": {
+    "name": "rush_yds",
+    "market": "player_rush_yds",
+    "n_rows_usable": 10105,
+    "n_games_usable": 559,
+    "n_rows_test": 7104,
+    "n_games_test": 386,
+    "folds": [
+      {
+        "test_season": 2024,
+        "train_seasons": [
+          2023
+        ],
+        "n_rows": 3320,
+        "n_games": 192,
+        "y_mean": 0.4677710843373494,
+        "market_p_mean": 0.484216344929467,
+        "brier_raw_market": 0.24221242796731962,
+        "brier_baseline": 0.24489353028799538,
+        "brier_challenger": 0.25628861410460546,
+        "delta_brier": 0.011395083816610087,
+        "delta_brier_ci": [
+          0.004025369697212372,
+          0.01879899452901542
+        ],
+        "p_norm": 0.0023090806124090022
+      },
+      {
+        "test_season": 2025,
+        "train_seasons": [
+          2023,
+          2024
+        ],
+        "n_rows": 3784,
+        "n_games": 194,
+        "y_mean": 0.48625792811839325,
+        "market_p_mean": 0.5008089853200636,
+        "brier_raw_market": 0.24957648557427498,
+        "brier_baseline": 0.2502059890676166,
+        "brier_challenger": 0.26017182531874183,
+        "delta_brier": 0.009965836251125272,
+        "delta_brier_ci": [
+          0.0035164230807877995,
+          0.01655339300483912
+        ],
+        "p_norm": 0.0029960132717777237
+      }
+    ],
+    "pooled": {
+      "n_rows": 7104,
+      "n_games": 386,
+      "delta_brier": 0.010633784156166035,
+      "delta_brier_ci": [
+        0.005449935699403169,
+        0.01552928371244573
+      ],
+      "boot_sd": 0.002557044544503504,
+      "p_norm": 3.20171869897457e-05,
+      "brier_raw_market": 0.2461349496430965,
+      "brier_baseline": 0.2477232521379513,
+      "brier_challenger": 0.2583570362941173
+    },
+    "mainline_descriptive": {
+      "n_rows": 2296,
+      "n_games": 386,
+      "delta_brier": 0.011926680595757777,
+      "ci": [
+        0.006959039303442316,
+        0.017008078826835516
+      ],
+      "p_norm": 1.3602770783222935e-06,
+      "brier_raw_market": 0.24680078857252258,
+      "brier_baseline": 0.24750460575570368,
+      "brier_challenger": 0.25943128635146145
+    },
+    "by_position_descriptive": {
+      "WR": {
+        "n_rows": 204,
+        "n_games": 111,
+        "delta_brier": 0.008350133805028104,
+        "ci": [
+          -0.008656042001223028,
+          0.026140086256016055
+        ],
+        "p_norm": 0.35468737790904914,
+        "hit": 0.36764705882352944,
+        "market_p_mean": 0.4376420484068107
+      },
+      "RB": {
+        "n_rows": 4778,
+        "n_games": 386,
+        "delta_brier": 0.010675599349399833,
+        "ci": [
+          0.004235400862071161,
+          0.01700289518050447
+        ],
+        "p_norm": 0.001021480498119986,
+        "hit": 0.4805357890330682,
+        "market_p_mean": 0.497129610408625
+      },
+      "other": {
+        "n_rows": 2073,
+        "n_games": 385,
+        "delta_brier": 0.011095485622757903,
+        "ci": [
+          0.0025950102295535273,
+          0.019834782219560844
+        ],
+        "p_norm": 0.010613817355192078,
+        "hit": 0.482392667631452,
+        "market_p_mean": 0.4902000268603334
+      }
+    }
+  },
+  "looks_registered": [
+    {
+      "sample_id": "nfl_gbdt_nonlinear_residual_fs_wf_2023_2025_leakfix",
+      "round": "531",
+      "variant": "leakfix_receptions_dBrier_vs_cal_market",
+      "effect": 0.004400225985114836,
+      "ci": [
+        0.002082645696103087,
+        0.0066706926771071635
+      ],
+      "n": 6634
+    },
+    {
+      "sample_id": "nfl_gbdt_nonlinear_residual_fs_wf_2023_2025_leakfix",
+      "round": "531",
+      "variant": "leakfix_rec_yds_dBrier_vs_cal_market",
+      "effect": 0.003896805349133689,
+      "ci": [
+        0.0014119811284121501,
+        0.006468248295129783
+      ],
+      "n": 14671
+    },
+    {
+      "sample_id": "nfl_gbdt_nonlinear_residual_fs_wf_2023_2025_leakfix",
+      "round": "531",
+      "variant": "leakfix_rush_yds_dBrier_vs_cal_market",
+      "effect": 0.010633784156166035,
+      "ci": [
+        0.005449935699403169,
+        0.01552928371244573
+      ],
+      "n": 7104
+    }
+  ],
+  "multiplicity": {
+    "raw_p_norm": {
+      "receptions": 0.00016779136258025535,
+      "rec_yds": 0.0020254339493905376,
+      "rush_yds": 3.20171869897457e-05
+    },
+    "holm_p": {
+      "receptions": 0.0003355827251605107,
+      "rec_yds": 0.0020254339493905376,
+      "rush_yds": 9.605156096923709e-05
+    },
+    "family_size": 3
+  }
+}

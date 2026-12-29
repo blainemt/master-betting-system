@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final, identity-verified priced game in the sealed December 1 cohort. CURRENT 13's next permitted poll is no earlier than December 1, 10:36:55 PM Pacific; no poll or cumulative score rewrite was performed this round.

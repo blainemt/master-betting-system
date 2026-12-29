@@ -1,0 +1,45 @@
+SLQ-086 — Empirical 2-8 leg Kalshi RFQ haircut curve from real fills (fill price vs time-matched leg-ask product) and the break-even haircut frontier for FBQ-836's RT2/RT3/RT4 cross-game combos
+Authored by Strategy Lab, 2026-12-26 21:20 PT. Parent studies: fbq836_rt_parlay_right_tail_breakout_yes_legs_ticket_architecture_rfq_haircut.json, fbq778_strat_model_optimism_ratio_guard.json, fbq706_slq074_c1_pair_type_copula_sgpx_vs_exact_rfq_haircut_curve.json
+
+OBJECTIVE & MOTIVATION:
+FBQ-836 had to ASSUME 5%/10% RFQ haircuts for 2-4 leg combos because Exp335 only measured 9-12/13-17/29+ legs (17.27%/24.85%/66.51%) and receipts had n=1 for 2-leg and n=0 for 3-4 leg. FBQ-778 then found the stored posted_mult equals the leg-ask product exactly (median ratio 1.0000), i.e. no real haircut is embedded in that field — so every study that read posted_mult as a fill price understated drag. This study measures the haircut directly: realized combo fill multiplier (1/yes_price from combo_fill rows) divided by the product of 1/leg YES ask from the quote_time_log snapshot nearest BEFORE ts_pt for each leg, by leg count, sport mix, same-game vs cross-game, and price band.
+
+STRONGEST COUNTERARGUMENT TO TEST HEAD-ON:
+(a) Fill rows are Blaine's own selected tickets (selection bias: he may accept only good quotes), so the measured haircut is a lower bound on the quote haircut; (b) leg asks in the quote log may be stale relative to fill time (timestamp mismatch inflates/deflates the ratio); (c) small n per leg-count bucket — the curve may be indistinguishable from a single constant.
+
+CONCRETE RESEARCH STEPS:
+1. Parse combo_fill rows; for each leg join market_ticker to the latest quote_time_log row with snapshot time <= fill ts (convert ts_pt to UTC properly); require snapshot age <= 10 min (sensitivity 2/5/10/30 min). Report match rate and drop reasons.
+2. Haircut h = 1 - (fill_multiplier / prod(1/ask_i)); also vs prod(1/mid_i). Fit h(K) with monotone isotonic + hierarchical shrinkage across K=2..8+ and same-game flag; clustered bootstrap CIs by fill date and by event.
+3. Stale-timestamp placebo: recompute with snapshot lagged 30/60 min; if h moves more than its CI half-width, flag timing contamination.
+4. Break-even frontier: re-price FBQ-836's RT2/RT3/RT4 combo sets (regenerate from research/freebuff_runs/fbq836_*.py inputs, fbq825_work/panel.parquet) under h in a 0-30% grid and report h* where point ROI = 0 and where the slate-clustered 95% CI lower bound = 0; compare h* to the measured h(K) with its CI.
+5. Write a replacement haircut table (K -> h, CI, n, n_days) that later studies can consume, flagged TOO SHORT where n_days < 14.
+
+VERIFIED READ-ONLY INPUT PATHS (verified to exist 2026-12-26 21:17 PT; inspect schemas yourself before use, schemas are heterogeneous):
+- data/real_kalshi_combos.jsonl (2,110 rows; mixed schemas: older rows id/owner/tag/venue/mode/market_ticker/rfq_id/quote_id/side/contracts/cost/fees/stake/max_payout/placed_at/legs_file; newer combo_fill rows have slate_date, ts_pt, yes_price, cost, fee, all_in, payout_if_won, n_legs, legs[] with market_ticker/event_ticker/side/title). READ-ONLY.
+- research/model_continuous/quote_time_log/log/*.parquet (543 files; Dec-2026 F3 real two-sided Kalshi quotes: yes_ask, no_ask, yes_ask_size, ask, mid, model_p, minutes_to_tip, game_start_utc, ticker, game_key)
+- research/forward_tracker/results.jsonl (31,540 rows; settled outcomes: ticker, result, status, settled [UTC ISO], fetched_at)
+- research/freebuff_runs/fs_parlay_legs.parquet (real-vig consensus/book rows for F1/F2)
+- data/odds_hist.db (ONLY via sqlite3 URI file:data/odds_hist.db?mode=ro; tables events, prop_lines, ledger, runs)
+- research/freebuff_runs/fbq836_rt_parlay_right_tail_breakout_yes_legs_ticket_architecture_rfq_haircut.{json,md,py}
+- research/freebuff_runs/fbq825_work/panel.parquet (FBQ-825 NFL RB rush-yards real-vig panel used by FBQ-836)
+- research/freebuff_runs/fbq778_strat_model_optimism_ratio_guard.json; research/freebuff_runs/fbq706_slq074_c1_pair_type_copula_sgpx_vs_exact_rfq_haircut_curve.json (exact 2-leg haircut curve to cross-check)
+
+DELIVERABLES:
+- research/freebuff_runs/slq086_empirical_multileg_rfq_haircut_curve_2_to_8_legs_breakeven_frontier.md
+- research/freebuff_runs/slq086_empirical_multileg_rfq_haircut_curve_2_to_8_legs_breakeven_frontier.json
+- research/freebuff_runs/slq086_empirical_multileg_rfq_haircut_curve_2_to_8_legs_breakeven_frontier.py
+Report date_min, date_max, n_days, n for every cell; explicit verdict (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE / TOO SHORT / INVALID) and confidence level (high/moderate/low/unknown).
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via ?mode=ro (if needed; prefer parquet/jsonl read-only files). NEVER open, copy, touch, or query data/master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. CoS-064 & strict walk-forward OOS guardrails:
+   - Zero synthetic zero-vig / translated_main_fair rows (report translated_main_fair_used = 0). Use ONLY real two-sided Kalshi asks/mids from research/model_continuous/quote_time_log/log/*.parquet joined to research/forward_tracker/results.jsonl for Dec-2026 F3, and real-vig consensus_main/book rows in research/freebuff_runs/fs_parlay_legs.parquet for F1/F2.
+   - Strict chronological walk-forward: every parameter, threshold or policy is fit only on dates strictly before the evaluation date; zero fitting on Nov 28-29; zero leakage.
+   - ET slate_date strictly from game_start_utc converted to America/New_York (NEVER raw UTC [:10] slicing).
+   - Exclude Nov 28-29, Out/DNP, void/scalar legs; report date_min, date_max, n_days, n, and F3 coverage gate (>=15 ET dates, >=23k legs); flag any cell with n_days < 14 as TOO SHORT (TOO SHORT cells can never be EDGE).
+   - Exact Kalshi taker fee ceil(0.07 * p * (1 - p) * 100) / 100 (and exact CoS-093A RFQ exit fee floor_to_centicent(C * g - 0.07 * C * g * (1 - g)) where applicable); empirical H29 RFQ cut 1.0854x sub-25x where RFQ is used. Zero maker-priced ROI/EDGE claims.
+   - Paired game- and ET-date-clustered bootstrap (B=5000, 95% CIs) + 5-day circular block bootstrap for multi-slate wealth paths; BH AND Holm multiplicity correction across the FULL tested grid. EDGE requires CI>0 in both clusterings AND Holm q<0.05 AND n_days>=14 AND fee/haircut survival.
+4. NEVER print, log, or write any environment variable secrets or API keys.
+5. Research-only: write ONLY under research/freebuff_runs/ (do NOT overwrite any git-tracked file; do NOT run git commit or git push; keep output JSON/MD concise and <5 MB).
+6. Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers. Append a concise 5-point summary to research/freebuff_runs/MASTER_FINDINGS.md.

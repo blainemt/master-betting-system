@@ -1,0 +1,24 @@
+legs 6775 train [np.str_('2026-12-04'), np.str_('2026-12-05'), np.str_('2026-12-06')] 4122 test [np.str_('2026-12-07'), np.str_('2026-12-08'), np.str_('2026-12-09')] 2653 top markets ['total', 'spread', 'player_points', 'player_rebounds', 'player_threes', 'player_assists']
+weights (offset logit mid; slope term is extra on top of 1):
+  intercept 0.536
+  slope_logit_mid          +0.002
+  yes_side                 -0.010
+  wide>=2.5c               +0.183
+  nba                      +0.033
+  nhl                      -0.110
+  favside(mid>=.5)         -0.474
+  yes_x_fav                -0.205
+  mkt=spread               -0.061
+  mkt=player_points        +0.061
+  mkt=player_rebounds      -0.174
+  mkt=player_threes        +0.141
+  mkt=player_assists       -0.105
+test LL mid 0.4147 | mid_adj #238 0.4138 | residual model 0.4140
+  LL diff model-mid -0.0008, game-boot 90% CI [-0.0029,+0.0014] over 93 test games
+selection on test: legs with p>=0.80 (hit - ask):
+  mid              n= 1779 hit  90.0 ask  89.8 mid  88.6 hit-ask  +0.2
+  residual model   n= 1802 hit  89.6 ask  89.5 mid  88.4 hit-ask  +0.0
+  mid>=0.75, top quartile residual      n= 532 hit  89.5 mid  85.4 ask  86.9 hit-ask  +2.5
+  mid>=0.75, bottom quartile residual   n= 526 hit  84.2 mid  85.4 ask  86.3 hit-ask  -2.1
+  top quartile hit-ask game-clustered se 1.3 pp, games 64
+  bottom quartile hit-ask game-clustered se 2.0 pp, games 68

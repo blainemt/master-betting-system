@@ -1,0 +1,114 @@
+diff --git a/research/live_snipe/dec03_hp/build5.py b/research/live_snipe/dec03_hp/build5.py
+index 948774938..da462421d 100644
+--- a/research/live_snipe/dec03_hp/build5.py
++++ b/research/live_snipe/dec03_hp/build5.py
+@@ -2,7 +2,7 @@
+ usage: FLOOR=0.80 TARGET=100 POSTED=150 [NMIN=..] [NMAX=..] [MAXPG=99] [EXGAMES=a,b] [ONLY=nba,nhl,cbb] build5.py TAG [--dry]
+ When the 40% quote floor is waived (MINPCT<0.40 or QUOTE_FLOOR_WAIVED=1), default POSTED is 1.4x TARGET (band WAIVED_POSTED_LO/HI=1.0-1.4, close to the maker cap) and a POSTED above the band is refused unless WAIVED_POSTED_OK=1.
+ Per (market group) ladder: among rungs not used by other dec03 tickets, keep the rung with highest model p (>= FLOOR), ties -> higher ask.
+-cal_use = probability policy (NBA YES .973*ask, NBA NO ask-.015, NHL NO ask-.015 / ask-.105 if ask>=.90, NCAAB min(ask, p_cal_regular) for ML, min(ask, p_cal_regular)-0.02 for spread/total). Floor gate: NBA/NHL on p_adj (floor_rule='p_adj_ge_floor'); CBB on cal_use (floor_rule='cal_use_ge_floor'). Model p never used as cal_use. Do not rewrite historical floor_rule labels."""
++cal_use = probability policy (NBA YES .973*ask, NBA NO ask-.015, NHL NO ask-.015 / ask-.105 if ask>=.90, NCAAB min(ask, p_cal_regular) for ML, min(ask-h, p_cal_regular) for spread/total (provisional side-aware h)). Floor gate: NBA/NHL on p_adj (floor_rule='p_adj_ge_floor'); CBB on cal_use (floor_rule='cal_use_ge_floor'). Model p never used as cal_use. Do not rewrite historical floor_rule labels."""
+ import json,sys,os,math,collections,glob
+ from datetime import datetime,timezone,timedelta
+ from zoneinfo import ZoneInfo
+@@ -28,6 +28,12 @@ NOW=datetime.now(timezone.utc); MINLEAD=timedelta(minutes=int(os.environ.get('MI
+ _h,_m=[int(x) for x in os.environ.get('MINTIP_PT','00:00').split(':')]; TIPFLOOR=datetime.now(PT).replace(hour=_h,minute=_m,second=0,microsecond=0).astimezone(timezone.utc)   # legs from games tipping before this PT clock time are skipped
+ REUSE=os.environ.get('REUSE','0')=='1'
+ NB=json.load(open('pool.json')); CB=json.load(open('cbbpool.json'))
++from cbb_haircut import favourites, classification, haircut
++CBB_HAIRCUT_MODE=os.environ.get('CBB_HAIRCUT_MODE','sideaware')
++CBB_SPREAD_TOTAL_HAIRCUT=float(os.environ.get('CBB_SPREAD_TOTAL_HAIRCUT','0.02'))
++CBB_DOG_NO_HAIRCUT=float(os.environ.get('CBB_DOG_NO_HAIRCUT','0.035'))
++CBB_FAV_NO_HAIRCUT=float(os.environ.get('CBB_FAV_NO_HAIRCUT','0'))
++CBB_FAVOURITES=favourites(CB)
+ import livegate
+ LIVEBAD,_LIVEINFO=livegate.blocked(10)   # Dec 3 4:10 PM: real ESPN game state; drop any game not 'pre' or tipping within 10 min
+ EXG=EXG|LIVEBAD
+@@ -61,10 +67,10 @@ for c in CB:
+     if datetime.fromisoformat(c['tip'])<NOW+MINLEAD or datetime.fromisoformat(c['tip'])<TIPFLOOR: continue
+     a=c['ask']; b=c['bid'] or 0; sd=c['bet_side']
+     # Blindspots 2026-12-03: CBB cal_use is min(ask, p_cal_regular), not the ask. Floor still applies to cal_use.
+-    # Haircut (conservative; Exp 166 decides after Dec 4): spread and total get 0.02 off; moneylines stay at min(ask, p_cal).
+-    cal_use=min(a, c['p_cal'])
+-    if c['mkt'] in ('SPREAD','TOTAL'):
+-        cal_use=cal_use-0.02
++    # Provisional: Exp 177 IDEA-226 forward look decides the split.
++    cbb_class=classification(c, CBB_FAVOURITES)
++    h=haircut(c['mkt'], sd, cbb_class, CBB_HAIRCUT_MODE, CBB_SPREAD_TOTAL_HAIRCUT, CBB_DOG_NO_HAIRCUT, CBB_FAV_NO_HAIRCUT)
++    cal_use=min(a-h, c['p_cal'])
+     if c['model_p']>=0.999 or cal_use<F or a>0.94 or a<0.50 or not b or a-b>0.03: continue
+     if c['p_cal']-a>0.15: continue   # model far above market on a game line = known overconfidence (research/cbb/reliability.csv spread/total rows)
+     grp='ST' if c['mkt'] in('ML','SPREAD') else 'TOT'
+@@ -124,7 +130,7 @@ mt=j['market_ticker']; s,r=kq.req('POST',P+'/communications/rfqs',dict(market_ti
+ if s not in(200,201): print('rfq fail',s,r); sys.exit(3)
+ R=json.load(open('rfqs.json')) if os.path.exists('rfqs.json') else {}
+ legs=[dict({k:v for k,v in l.items() if k not in('grp','pkey')},live_ask=l['ask'],live_bid=l['bid']) for l in sel]
+-R[TAG]=dict(reuse=REUSE,reused_legs=[l['ticker'] for l in sel if l['ticker'] in USED|PEND],reuse_note=('REUSE=1: distinct-leg pool exhausted for this cell, legs reused from filled tickets' if REUSE else None),build_env={k:os.environ.get(k) for k in ('MINTIP_PT','REUSE','MODEL_FLOOR','TARGET_MULT','NHLMAXASK','CUTS','MAXPG','SORT','FLOOR','TARGET','POSTED','NMIN','NMAX','EXGAMES','ONLY','AVOID_PENDING','MINLEAD','PLACER_ID')},model_floor=F,target_multiple=TGT,floor_test=int(round(F*100)),slate_date='2026-12-03',floor_rule=FLOOR_RULE,paper=False,tag=TAG,base=TAG[:-1],n_legs=len(sel),games=sorted({l['game'] for l in sel}),legs=legs,mve=mt,rfq=r['id'],tc=TC,
++R[TAG]=dict(reuse=REUSE,reused_legs=[l['ticker'] for l in sel if l['ticker'] in USED|PEND],reuse_note=('REUSE=1: distinct-leg pool exhausted for this cell, legs reused from filled tickets' if REUSE else None),build_env={k:os.environ.get(k) for k in ('MINTIP_PT','REUSE','MODEL_FLOOR','TARGET_MULT','NHLMAXASK','CUTS','MAXPG','SORT','FLOOR','TARGET','POSTED','NMIN','NMAX','EXGAMES','ONLY','AVOID_PENDING','MINLEAD','PLACER_ID','CBB_HAIRCUT_MODE','CBB_SPREAD_TOTAL_HAIRCUT','CBB_DOG_NO_HAIRCUT','CBB_FAV_NO_HAIRCUT')},model_floor=F,target_multiple=TGT,floor_test=int(round(F*100)),slate_date='2026-12-03',floor_rule=FLOOR_RULE,paper=False,tag=TAG,base=TAG[:-1],n_legs=len(sel),games=sorted({l['game'] for l in sel}),legs=legs,mve=mt,rfq=r['id'],tc=TC,
+   posted_mult=round(1/pa,2),ask_joint=pa,cal_joint=cj,bias_joint=cj,model_joint=mj,raw_joint=mj,adj_model_joint=aj,joint_at_ask_minus_001=a1,outside_risk_gate=outside,exp_miss=round(sum(1-l['p_adj'] for l in sel),3),
+   inj_base=(_gpull['status'] if _gpull else {}),leg_set_hash=guards.leg_set_hash(sel),max_overlap_filled=_grep['overlap'],ts_rfq=datetime.now(PT).isoformat(timespec='seconds'),label='forced attempt (uncalibrated joint; corrected EV<1)',pool_built=NB['built_pt'],official_pdf=NB['rep'],snap=NB['snap'])
+ json.dump(R,open('rfqs.json','w'),default=str)
+diff --git a/tmp/tmp.HtltxbcnZq/research/live_snipe/dec03_hp/cbb_haircut.py b/research/live_snipe/dec03_hp/cbb_haircut.py
+new file mode 100644
+index 000000000..fbc458656
+--- /dev/null
++++ b/research/live_snipe/dec03_hp/cbb_haircut.py
+@@ -0,0 +1,58 @@
++"""Provisional offline CBB policy; classification uses only supplied pool quotes."""
++import math
++import re
++from collections import defaultdict
++
++
++def _team(ticker):
++    match = re.fullmatch(r'([A-Za-z]+)(\d+)', ticker.rsplit('-', 1)[-1])
++    return (match.group(1), int(match.group(2))) if match else (None, None)
++
++
++def favourites(pool):
++    games = defaultdict(dict)
++    for r in pool:
++        if r.get('mkt') not in ('SPREAD', 'ML') or r.get('status', 'active') != 'active':
++            continue
++        bid, ask = r.get('yes_bid'), r.get('yes_ask')
++        if bid is None or ask is None or not (0 < bid <= ask < 1 and ask - bid <= .1000000001):
++            continue
++        games[r['game']][r['t']] = r
++    out = {}
++    for game, records in games.items():
++        spreads = [r for r in records.values() if r['mkt'] == 'SPREAD' and _team(r['t'])[0]]
++        teams = sorted({_team(r['t'])[0] for r in spreads})
++        if len(teams) == 2:
++            a, b = teams
++            points = sorted(((k-.5 if team == a else -(k-.5)), (r['yes_bid']+r['yes_ask'])/2 if team == a else 1-(r['yes_bid']+r['yes_ask'])/2) for r in spreads for team,k in [_team(r['t'])])
++            for (x,p), (xx,pp) in zip(points, points[1:]):
++                if (p-.5)*(pp-.5) <= 0 and p != pp:
++                    margin = x + (p-.5)/(p-pp)*(xx-x)
++                    out[game] = a if margin > 0 else b
++                    break
++        if game not in out:
++            ml = [r for r in records.values() if r['mkt'] == 'ML']
++            if len(ml) == 2:
++                mids = [(r['yes_bid']+r['yes_ask'])/2 for r in ml]
++                codes = [r['t'].rsplit('-',1)[-1] for r in ml]
++                if codes[0] != codes[1] and mids[0] != mids[1]:
++                    out[game] = codes[0] if mids[0] > mids[1] else codes[1]
++    return out
++
++
++def classification(leg, favs):
++    if leg['mkt'] != 'SPREAD': return 'unclassified'
++    team, _ = _team(leg['t'])
++    fav = favs.get(leg['game'])
++    if not team or not fav: return 'unclassified'
++    return 'fav' if team == fav else 'dog'
++
++
++def haircut(mkt, side, cls, mode='sideaware', flat=.02, dog_no=.035, fav_no=0.):
++    if mode not in ('sideaware', 'flat'): raise ValueError('invalid CBB_HAIRCUT_MODE')
++    if not all(math.isfinite(x) and 0 <= x <= 1 for x in (flat, dog_no, fav_no)): raise ValueError('invalid CBB haircut')
++    if mkt == 'ML': return 0.
++    if mkt == 'TOTAL': return flat
++    if mkt != 'SPREAD': return 0.
++    if mode == 'flat' or side.lower() != 'no' or cls not in ('dog', 'fav'): return flat
++    return dog_no if cls == 'dog' else fav_no

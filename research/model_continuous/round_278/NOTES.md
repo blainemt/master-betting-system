@@ -1,0 +1,1 @@
+CURRENT 13: WAITING: next scoreable identity-verified final priced game, with no poll before 10:06:46 PM Pacific December 1. The round finished before that time; no poll or cumulative-score write was made.

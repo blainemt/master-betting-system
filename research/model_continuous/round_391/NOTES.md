@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final eligible priced frozen college game, subject to CURRENT 16, or a genuinely new synchronized player state with a timed exact-side live ask and a subsequent final under the unchanged clock protocol. The next saved recorded priced tip is 3:00 PM Pacific December 2; this is not an independent status or schedule check.

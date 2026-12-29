@@ -1,0 +1,11 @@
+XRES-LIVE-2136952075145838812 — Cross-venue live lead-lag audit: Kalshi vs Polymarket vs sharp sportsbooks
+Source: https://x.com/i/status/2136952075145838812 (author_id 2103106161549422592). Claim: minute data for Rams vs Seahawks — Kalshi and Polymarket sat within 1c most of the game; the widest gaps happened when Kalshi repriced first and Polymarket matched ~1 minute later; never the reverse.
+
+GOAL: Measure lead-lag across venues for live in-game win/spread/total markets, multi-season/multi-sport where data exists, and decide how it should feed our live betting, live leg-selection and cash-out logic.
+DATA (read-only): existing Kalshi live snapshots and Polymarket captures already on disk (read-only copies only; NEVER open master.db, pm.db, snapshots.db or WAL files directly — use exported CSV/parquet or make a copy via existing export tools), plus The Odds API live/historical odds (ODDS_API_KEY) for sharp books (Pinnacle, Circa, BetOnline) as a third reference.
+METHOD:
+1. Align per-minute (and finer where available) mid-prices for the same event; compute cross-correlation at lags -5..+5 min, Granger/Hasbrouck information share, and directional counts of >=2c gap episodes (which venue moves first, how long until convergence).
+2. Split by sport (NFL, NBA, NHL, NCAAB/NCAAF), game state (scoring plays, timeouts, injuries), liquidity, and season; walk-forward by week/season so no lookahead.
+3. Test whether sharp books lead Kalshi (i.e. stale Kalshi quotes after big moves elsewhere) — quantify realistic fillable edge after spread/fees and latency (>=30s, 60s, 120s).
+4. Test whether a lead-lag stale-quote flag improves our live leg-hit accuracy and cash-out decisions (never earlier cash-outs on big-upside tickets; only as an input).
+OUTPUT: research/freebuff_runs/xres_live_2136952075145838812_cross_venue_leadlag.md + .json with lead venue by sport, info share, gap episode stats, fillable-edge estimate with CIs, and a GO/NO-GO recommendation for a live stale-quote feature. No live orders, no :8787, no fb_* sessions.

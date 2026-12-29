@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely new authenticated synchronized player-state and exact-side live ask with subsequent final, or a newly final eligible priced frozen college game under CURRENT 16. No status or exchange poll was made this round.

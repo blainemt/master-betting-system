@@ -1,0 +1,1 @@
+A filter that discards a protected contract after loading a mixed outcome file is not a seal. For this monitor, require an independently attested source boundary before opening any mixed grade file; then check the weekly gate-pass calculation against its actual target population. This is a source-access lesson, not a new betting factor or a claim of edge.

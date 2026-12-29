@@ -1,0 +1,3 @@
+# Proposed original claim (OPEN; local record)
+
+A separately modeled appearance probability multiplied by a conditional-performance forecast can beat a direct unconditional player-stat forecast; the opposite is equally possible. Falsifier: fixed-model paired log-loss gain fails the preregistered seasonal, interval and multiplicity gates. The test uses the exposed 2022–23/2023–24 training and 2024–25/2025–26 development/holdback histories, date clusters, both endpoints, BH/BY and fee/+1c requirements as specified in PREREG.md. Passing this retrospective test does not confirm an economic or playbook claim. A separate prospective, native-price, settlement-aware test is required.

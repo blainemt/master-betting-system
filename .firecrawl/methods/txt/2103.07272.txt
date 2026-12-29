@@ -1,0 +1,1003 @@
+                                          On the dependence in football match outcomes: traditional
+                                               model assumptions and an alternative proposal
+                                                           Marco Petretta, Lorenzo Schiavon∗ , Jacopo Diquigiovanni
+                                                     ∗
+                                                         Department of Statistical Sciences, University of Padova, Padova, 35121, Italy.
+
+                                                                                    December 6, 2022
+arXiv:2103.07272v2 [stat.ME] 5 Dec 2022
+
+
+
+
+                                                                                          Abstract
+                                                   The approaches routinely used to model the outcomes of football matches are charac-
+                                               terised by strong assumptions about the dependence between the number of goals scored by
+                                               the two competing teams and their marginal distribution. In this work, we argue that the
+                                               assumptions traditionally made are not always based on solid arguments. Although most of
+                                               these assumptions have been relaxed in the recent literature, the model introduced by Dixon
+                                               and Coles in 1997 still represents a point of reference in the betting industry. While main-
+                                               taining its conceptual simplicity, we propose a modification of the dependence structure. A
+                                               real data application suggests that our model, named Mar-Co, outperforms the Dixon and
+                                               Coles one in several betting scenarios, and parameter interpretation provides key insights
+                                               on league dynamics.
+                                          Betting; Dixon and Coles model; Football prediction; Marginal distribution; Poisson distribution;
+                                          Under/Over
+
+
+                                          1    Introduction
+                                          Modelling match outcomes in association football (referred to simply as ”football” hereafter)
+                                          undoubtedly represents an element of primary interest in the field of sports analysis. In order
+                                          to do this, two different but interconnected strategies can be considered: the results-based (or
+                                          direct) approach and the goals-based (or indirect) approach. Given a specific match between
+                                          two competing teams, the former focuses on modelling the categorical ordinal variable taking
+                                          the three possible result values (home win-draw-away win) typically through a regression model
+                                          in which the probabilities of the three final outcomes are estimated on the basis of some external
+                                          variables (see, e.g., Koning, 2000; Goddard and Asimakopoulos, 2004; Schauberger and Groll,
+                                          2018; Carpita et al., 2019; Groll et al., 2019). Instead, the goals-based approach considers a
+                                          broader framework in which the purpose is to model the number of goals scored by the two
+                                          teams during that specific match. Since estimating the probability of each possible combination
+                                          of home goal and away goal allows the estimate of the probability of home win-draw-away win to
+                                          be consequently obtained, the two approaches are nested. The goals-based approach, being more
+                                          general, has also some intriguing practical consequences, such as allowing types of bet different
+                                          from traditional 1-X-2 (e.g. Under/Over). In addition, the difference in terms of performance
+                                          between the two strategies is investigated by Goddard (2005) and Koopman and Lit (2019):
+                                          whereas the former highlights no relevant differences between them, the latter finds evidence
+                                          that the goals-based approach provides more precise forecasts. In light of all these reasons, in
+                                          the rest of the paper we will focus on the goals-based strategy.
+
+
+                                                                                               1
+    The first articles in this field are Moroney (1956) and Reep et al. (1971), in which the Poisson
+distribution and the negative binomial distribution are proposed to model the aggregated number
+of goals scored per game. To the best of our knowledge, Maher (1982) represents the first work
+aimed at modelling the number of goals scored by individual teams: specifically, the number
+of goals scored by the home team and the away team defines two independent Poisson random
+variables whose parameters depend on the attack and defence skills of the two teams. In the
+same paper, the author also carries out a bivariate Poisson model which keeps the two marginal
+distributions unchanged, driven by the fact that the initial proposal tends to underestimate the
+proportion of draws. In the nineteen-nineties two different models were proposed in the same
+year: Lee (1997) keeps the general structure of Maher (1982) assuming independence between
+the two Poisson random variables, whereas the article of Dixon and Coles (1997) moves from
+the pioneering work of Maher by introducing some crucial innovations. First of all, the authors
+introduce a specific dependence structure by specifying a parameter ρ which allows the joint
+probability to be different from the product of the marginal probabilities. Secondly, they include
+a weighting function φ which down-weights old matches in the likelihood in order to obtain
+estimates of the parameters that are mainly based on recent performances of the teams. In order
+to improve the aspect just mentioned, Rue and Salvesen (2000) propose a Bayesian dynamic
+generalized linear model leaving the attack and defence parameters free to change randomly
+over time, while the aforementioned bivariate Poisson model is reconsidered and extended by
+Karlis and Ntzoufras (2003). A completely different approach is the one developed by Baio and
+Blangiardo (2010): in this case, their Bayesian hierarchical model considers two conditionally
+independent Poisson random variables for the numbers of goal scored, but the dependence is
+introduced through a careful choice of the hyper-parameters. A recent development of this
+approach is given by Egidi et al. (2018), where the betting odds are included in the model
+specification together with other modifications. Owen (2011) implements a dynamic generalized
+linear model whose evolution component is specified as a random walk for the attack and defence
+parameters, whereas McHale and Scarf (2011) use copulas to allow dependence between the two
+Poisson random variables under the assumption that the dependence parameter can be expressed
+as a linear function of the rank difference of the two teams. As argued by the two authors, the
+copula model represents a more flexible solution than the bivariate Poisson since it also permits
+negative correlation. Another interesting proposal able to capture the main features mentioned
+so far is the one provided by Koopman and Lit (2015), where a non-Gaussian state space model
+assumes a bivariate Poisson distribution whose attack and defence parameters are allowed to
+vary stochastically over time.
+    Taking into account the variety of approaches presented in the literature, it is evident that
+the definition of a proper dependence structure between the goals scored by the two teams
+represents an essential issue in modelling the final outcome of a football game. The aim of
+this work is to enrich the current literature presenting a discussion of the common dependence
+assumptions of the models for football match outcomes and introducing an innovative method
+able to balance flexibility and conceptual simplicity. Specifically, moving from the Dixon and
+Coles approach, which still represents a point of reference in the betting industry (see, e.g.,
+the methodology used at Mercurius BI Srl) due to its conceptual simplicity, we introduce a
+more comprehensive dependence structure to improve the overall forecasting performance, while
+maintaining the easiness in the parameter interpretation and data generator process definition.
+In order to do that, we define the joint probability mass function describing the number of goals
+scored by the two teams by means of carefully chosen marginal probability mass functions (Mar-)
+and conditional probability mass functions (-Co). In so doing, the resulting model (Mar-Co) still
+manages the dependence between the home and the away goals by using an univariate parameter
+as in the Dixon and Coles approach.
+
+
+                                                 2
+   The article is organised as follows: in Section 2 a broad discussion about the aforementioned
+dependence structure (focusing in particular on the one proposed by Dixon and Coles) is pro-
+posed; we present our adjustments to the Dixon and Coles model in Section 3, whereas in Section
+4 an application compares our proposal with the Dixon and Coles approach. Finally, Section 5
+provides some concluding remarks.
+
+
+2     The dependence assumption
+2.1    On the existence of dependence
+Differently from the results-based strategy, the goals-based one requires a careful management of
+the dependence between the number of goals scored by the two competing teams, a notoriously
+tough task (Karlis and Ntzoufras, 2009). Indeed, different studies draw very different conclusions
+depending on the championship, period of time and statistical tool considered. For example,
+Karlis and Ntzoufras (2000) highlight a small positive correlation combining the evidence from
+24 championships of different European countries by means of the method proposed by Hasselblad
+(1994). In McHale and Scarf (2007), the correlations computed on the English Premier League
+data from August 2003 to March 2006 suggest that, in contrast to shots, the goals scored by the
+two teams show only slight positive or no correlation, whereas the work of McHale and Scarf
+(2011) shows statistically significant negative correlation considering matches between national
+teams.
+    In this regard, a fundamental aspect needs to be clarified. Let x be the number of goals
+scored by the home team in a generic match of a given championship and let y be the number
+of goals scored by the opposing team (i.e. the away team). Similarly, let us define xij and
+yij the number of goals scored by teams i and j respectively in the specific match in which i
+plays at home and j plays away. Variables x and y are different random objects from xij and
+yij (although they are interconnected somehow), and so the development of an empirical study
+assessing the dependence between x and y is of limited practical use since the purpose is to
+model the team-specific variables xij and yij . For instance, one is justified in expecting a team
+scoring many goals during a game to concede a low number of goals (i.e. negative correlation
+between x and y) since in that specific occasion it totally outclasses the opposing team. On the
+other hand, a different dynamic can occur when two specific teams - characterised by specific
+attack and defence skills - play against each other: for example, a strong team playing against a
+weak one may score less goals than those expected since it mainly focuses on conserving energy
+for future more challenging matches. A discussion on the topic is also provided by Dixon and
+Robinson (1998) and Rue and Salvesen (2000).
+    However, the crucial empirical study of the dependence between xij and yij is practically
+unfeasible since each couple of teams plays against just twice during a season (and only once
+team i plays at home and team j away). Considering more than one season represents an intuitive
+solution, but it seems to be unsuitable since the strength of a team can vary widely from season
+to season (due to newly signed players, the sacking of a manager, etc. . . ). In view of this, in the
+rest of Section 2.1 we will focus on the dependence between the aggregated variables x and y in
+order to have an indication about the general behaviour, but all the results provided should be
+approached with particular caution in light of the considerations just expressed.
+    In order to investigate the dependence, the data we consider—obtained from http://www.
+football-data.co.uk/—refers to the 9130 matches of the English Premier League, the French
+Ligue 1, the German Bundesliga, the Italian Serie A and the Spanish La Liga played between the
+2014-2015 season and the 2018-2019 season. A first, fundamental study concerns the existence of
+the most familiar kind of dependence—i.e. correlation—between x and y. To do so, we consider
+
+
+                                                 3
+a bootstrap test aimed at evaluating the Pearson correlation coefficient with the samples drawn
+under the hypothesis of independence. One may argue that Pearson correlation is specific to
+investigate linear correlation and it could be not suitable with count data with possible zero
+inflation presence. However, testing the Pearson coefficient value is sufficient to have indication
+against independence if linear correlation is observed in the data. The observed value of the
+Pearson correlation coefficient (computed considering all the 9130 matches) is −0.085 and the p-
+value is < 0.001. The same strong evidence against the hypothesis of independence can be found
+considering each championship separately, with the only small exception of the Italian Serie A,
+whose p-value is equal to 0.026. This result confirms the evidence provided by McHale and Scarf
+(2011) and consequently the importance of a proper modelling of the dependence between the
+number of goals scored during a match.
+
+2.2    The Dixon and Coles dependence structure
+Among the various goals-based approaches proposed in this field, the model introduced by Dixon
+and Coles (1997) represents one of the most famous, innovative and performing. Since the model
+proposed in this paper moves from it, an overview of the Dixon and Coles approach is provided
+as follows.
+    Let xkij be the number of goals scored by the home team i against the away team j in match
+     k
+k, yij be the number of goals scored by the away team j on the same occasion and let m be the
+total number of teams considered. In order not to overcomplicate the notation, hereafter xk (yk
+respectively) will be used instead of xkij (yij
+                                             k
+                                                respectively) with the home team i and the away
+team j implicitly assigned to every match k. First of all, the two authors define xk and yk as
+follows:
+
+                                              xk     ∼     Pois(λk ),
+                                              yk     ∼     Pois(µk ),
+                                        log(λk )     =     γ + αi(k) + βj(k) ,
+                                        log(µk )     =     αj(k) + βi(k) ,
+
+with Pois(λ) denoting a Poisson distribution with mean λ, i(k) and j(k) indices which identify
+the home and away teams playing match k, and where α, β, γ are the attack, defence and home
+effect parameter, respectively. By considering the matches chronologically, the two authors divide
+the seasons into a series of half-weekly time points and construct the following function for each
+time point t:
+
+                                                   Y                                                   e−ξ (t−tk )
+         Lt (αi , βi , ρ, γ; i = 1, . . . , m) =          τλk ,µk (xk , yk ) e   −λk
+                                                                                       λxkk e−µk µykk                  ,   (1)
+                                                   k∈At
+
+                                         At = {k : tk < t},
+
+with tk the time that game k is played, τλk ,µk (x, y) the function depending on parameter ρ which
+manages the dependence between xk and yk , and ξ ≥ 0 the parameter that regulates the down-
+weighting
+Pm         of old matches. Consistently with the notation of the original paper, the constraint
+   i=1 αi = m is included for identifiability.
+    Hence, the two authors obtain the estimates of the parameters by numerically maximising
+the function in Equation (1) at each time point t after choosing ξ. The choice of ξ is particularly
+tough because Equation (1) defines a sequence of non-independent functions that makes difficult
+to obtain the value of ξ that maximises the overall predictive capability of the model. In order to
+
+
+                                                            4
+overcome this problem, the two authors focus on the prediction of match outcomes rather than
+match scores and define the value of ξ as the value maximising
+                               X
+                                     δkH log pH    D      D    A      A
+                                                                        
+                        S(ξ) =                k + δk log pk + δk log pk
+                                     k
+
+with                                       X
+                                  prk =            pr (xk = h, yk = a) ,
+                                          h,a∈Br
+
+which is implicitly a function of ξ since the score probabilities pr (xk = h, yk = a) are estimated
+from the maximisation of the function in (1) at tk with weighting parameter set at ξ and with
+r = {H, D, A}, BH = {(h, a) : h > a}, BD = {(h, a) : h = a}, BA = {(h, a) : h < a}, and δkH (δkD ,
+δkA respectively) the delta function equal to 1 if the final result of game k is a home win (draw,
+away win respectively).
+    The last, fundamental aspect introduced by Dixon and Coles concerns the description of the
+dependence structure, that is defined by means of the function
+                                            
+                                            
+                                            
+                                             1 − λk µk ρ if x = 0, y = 0
+                                            1 + λk ρ     if x = 0, y = 1
+                                            
+                                            
+                                            
+                            τλk ,µk (x, y) = 1 + µk ρ     if x = 1, y = 0                       (2)
+                                            
+                                              1 − ρ       if x = 1, y = 1
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            1            otherwise
+
+subject to                                                             
+                                    1     1                         1
+                              max −    ,−              ≤ ρ ≤ min        ,1 .
+                                    λk    µk                      λk µk
+By using function (2), the marginal distributions of xk and yk are Poisson with means λk and
+µk respectively and the independence between xk and yk is obtained when ρ = 0.
+    Figure 1 provides an intuitive representation of the dependence structure, highlighting the
+difference between the joint probability mass functions of the goals scored assuming independence
+and dependence. The only outcomes affected by a change in probability, when ρ varies, are those
+in the black boxes of the picture. This means that the probability that one team scores at least
+two goals does not depend on the number of goals scored by the opposing team in the same
+match, since
+                    X1 X 1                       X 1 X1
+                            pr(xk = h, yk = a) =         pr(xk = h)pr(yk = a)
+                    h=0 a=0                             h=0 a=0
+
+holds. In other terms, the Dixon and Coles model is based on the strong assumption that the
+number of goals scored by the home team is independent of the number of goals scored by the away
+team, conditionally on observing an outcome not included in the set {(0, 0), (1, 0), (0, 1), (1, 1)}.
+Looking at the 9130 matches played during the period from August 2014 to May 2019 in the
+top five European championships, this assumption seems no longer reasonable, as suggested by
+testing it as null hypothesis in the following bootstrap procedure. Let x̃k and ỹk denote the
+home and away number of goals considering scoring either zero or one goal as unique event—i.e.
+x̃k = max(1, xk ), ỹk = max(1, yk ). Hence, under the null hypothesis, the variables x̃k and x̃k are
+independent. To perform the test, we generated 1000 data sets with x̃k and ỹk independently
+re-sampled and we computed the sample correlation between the two variables in each data set.
+The negative correlation computed on the observed data set lies in the left tail of the bootstrap
+correlation distribution, encouraging the rejection of the null hypothesis with a p-value < 0.001.
+
+
+                                                       5
+                                                            Away goals
+                  0     1      2        3      4       0   1    2     3     4      0   1     2       3     4
+
+              0
+
+              1
+ Home goals
+
+
+
+
+              2
+
+              3
+
+              4
+
+                            ρ = − 0.1                         ρ=0                          ρ = 0.1
+
+                  Variation in probability
+                                            Negative                      Absent                         Positive
+
+
+Figure 1: Each panel shows, under the Dixon and Coles model, the difference between the
+probability of the exact outcomes in match k, given a certain value of ρ (equal to -0.1 on the
+left, 0 in the middle and 0.1 on the right), and the probability of the exact outcomes in match k
+in case of independence (i.e. ρ = 0). The marginal means λk and µk are set equal to 1 and 1.5,
+respectively.
+
+
+
+
+Table 1: Ratios between the observed frequencies of 25 possible match outcomes and the joint
+probability function obtained by multiplying the observed marginal probability functions of home
+and away scores. Bootstrap standard errors are reported in parentheses, while grey cells indicate
+ratios that are significantly different from 100 at level 0.05. To facilitate the reading, the numbers
+are multiplied by 100.
+  Home                                         Away goals
+   goals                  0                1                2                 3                4
+     0        99.47 (2.25)     92.95 (2.02) 100.68 (3.10)        114.96 (5.13)     139.57 (9.53)
+     1        94.46 (1.77) 102.11 (1.65) 102.75 (2.35)           103.21 (3.91)     107.72 (6.86)
+     2        99.01 (2.10) 103.40 (1.98) 102.69 (2.92)            89.23 (4.55)      84.39 (7.75)
+     3      108.13 (3.18) 101.23 (2.95)        91.24 (4.12)       99.11 (7.13)     59.27 (10.11)
+     4      121.20 (5.29)      98.78 (4.73)    88.63 (6.65)       68.19 (9.49)     52.58 (14.97)
+
+
+
+
+                                                              6
+As a further evidence against the Dixon and Coles dependence structure, we replicated on the
+above mentioned recent data the study reported in Section 3 of Dixon and Coles (1997). Table
+1 reports the ratio fx,y (xk , yk )/{fx (xk )fy (yk )}, where fx,y (xk , yk ), fx (xk ), and fy (yk ) are the
+joint and marginal observed probability mass functions for the home and away number of goals,
+respectively. We notice that nowadays, unlike what observed by Dixon and Coles at the time,
+the frequency fx,y (xk , yk ) of several match outcomes is significantly different from the product
+of the marginal frequencies of goals scored by home and away teams fx (xk )fy (yk ).
+    These empirical results, together with the evidence that a kind of dependence between the
+home and away goals exists, suggest that a new, more complex dependence structure should be
+considered. Furthermore, the Dixon and Coles model aims to properly estimate the probabilities
+of home win-draw-away win, which are directly influenced by the dependence structure proposed,
+since each of these three probabilities changes according to ρ. Vice versa, such dependence
+structure cannot adjust the probability of events defined by other types of bet, as we will see in
+details in Section 4. Motivated by these considerations, in the next section, starting from the
+Dixon and Coles model, we propose a new model characterised by a more general dependence
+structure, such that the induced joint probability mass function is different from the product of
+the marginal probability mass functions for each possible match outcome.
+
+
+3     The Mar-Co model
+Inspired by Berkhout and Plug (2004) and moving from the considerations discussed in the
+previous section, we propose a new model which differs from the Dixon and Coles one by the
+choice of the dependence structure between xk and yk .
+    Given a certain marginal distribution of xk , an intuitive approach to allow the specifica-
+tion of a sufficiently general dependence structure consists in modelling the conditional dis-
+tribution yk | xk . By indicating, with a slight abuse of notation, Fµk (x) as the cumula-
+tive distribution function
+                     Px     evaluated at x of a Poisson random variable with mean µk —i.e.
+Fµk (x) = exp{−µk } i=0 (µik /i!) ∀ x ∈ N0 —we specify
+                      (yk | xk = h) ∼       Pois{ψy (µk , h)},      with
+                         ψY (µk , h)    =   exp[θ1 + θ2 log µk + θ3 logit{Fµk (h)}],
+where logit(p) = log{p/(1 − p)} and θ = (θ1 , θ2 , θ3 )> ∈ R3 . From an interpretative point of view,
+the mean of yk | xk depends on the ability of the away team, characterized by µk , to score no
+more goals than those scored in that occasion by the home team.
+    As in the Dixon and Coles model, an univariate parameter (θ3 in this case) regulates the
+dependence between xk and yk , where θ3 6= 0 implies dependence existence. In addition, it is
+possible to obtain the above mentioned independence case corresponding to the Dixon and Coles
+model with ρ = 0 by assuming θ = (0, 1, 0)> and by modelling xk as the Poisson random variable
+defined in (1).
+    Hence, assuming xk ∼ Pois(λk ), we can exploit the definition of joint probability mass func-
+tion as product of conditional and marginal probability mass functions to define
+                                            e−ψy (µk ,h) ψy (µk , h)a e−λk λhk
+                        prA (xk = h, yk = a) =                                 .                         (3)
+                                                       a!               h!
+On the other hand, if we follow symmetrical steps specifying
+                                  yk    ∼ Pois(µk ),
+                      (xk | yk = a) ∼ Pois{ψx (λk , a)},
+                          ψx (λk , a)   =   exp[θ1 + θ2 log λk + θ3 logit{Fλk (a)}],
+
+
+                                                     7
+                                                             Away goals
+                  0     1       2         3   4        0    1    2     3         4        0      1      2        3       4
+
+              0
+
+              1
+ Home goals
+
+
+
+
+              2
+
+              3
+
+              4
+
+                            θ3 = − 0.05                          θ3 = 0                              θ3 = 0.05
+
+                  Variation in probability
+                                              Negative                                   Absent                      Positive
+
+
+Figure 2: Each panel shows, under the Mar-Co model, the difference between the probability
+of the exact outcomes in match k, given a certain value of θ3 (equal to -0.05 on the left, 0 in
+the middle and 0.05 on the right), and the probability of the exact outcomes in match k in
+case of independence (i.e. θ3 = 0). The marginal means λk and µk are set equal to 1 and 1.5,
+respectively, while θ1 = 0 and θ2 = 1.
+
+
+we can define the symmetrical joint probability mass function
+
+                                                              e−ψx (λk ,a) ψx (λk , a)h e−µk µak
+                                    prB (xk = h, yk = a) =                                       .                           (4)
+                                                                         h!               a!
+As we do not have formal reasons to favour one of the two specifications, we define the distribution
+of the joint outcome (xk , yk ) as an equally weighted mixture of the two distributions defined by
+prA and prB . Therefore, under the Mar-Co model, the likelihood related to the k-th match can
+be expressed as
+
+                       LM
+                        k (αi , βi , αj , βj , γ, θ)   ∝   prA (xk = h, yk = a; αi , βi , αj , βj , θ, γ)
+                                                           +prB (xk = h, yk = a, αi , βi , αj , βj , θ, γ).
+
+As a merely football-based argument in favour of this model construction, the presence of two
+symmetrical data generation processes appears to be plausible, since one is justified in expecting
+sometimes the away team to react to the performance of the home team, sometimes vice versa.
+    The key difference between the Mar-Co model and the Dixon and Coles one lies in the spec-
+ification of a joint distribution that permits xk and yk to be dependent also conditionally on
+observing an outcome not included in the set {(0, 0), (1, 0), (0, 1), (1, 1)}. This aspect is clearly
+displayed in Figure 2, where the grey scale identifies the difference between the Mar-Co joint
+probability mass function considering three possible values of θ3 and the probability mass func-
+tion obtained when θ3 = 0. A comparison of the left and right panels of Figure 2 with the
+corresponding panels in Figure 1 immediately highlights the discrepancy between the two mod-
+
+
+                                                                 8
+els in terms of outcomes affected by the introduction of dependence. Formally,
+        1 X
+          1                              1 X
+                                           1
+        X                                X   pr (xk = h, yk = a) + pr (xk = h, yk = a)
+                                                     A                     B
+                  pr(xk = h, yk = a) =
+                                                                       2
+        h=0 a=0                          h=0 a=0
+                                         1 X
+                                         X 1
+                                    6=             pr(xk = h)pr(yk = a),
+                                         h=0 a=0
+
+when θ3 6= 0. The parameter θ3 presents also an immediate interpretation, which can be easily
+described through well known team behaviours unlike the parameter ρ in the Dixon-Coles models
+or other complicate dependence structures. Indeed, θ3 > 0 means that teams tend to adapt
+their attacking performance to the opponent performance such that several tight matches are
+generated. In other words, teams tend to increase their attacking level against well-performing
+teams and to lower it when big attacking efforts are not necessary to win. Vice versa, if θ3 < 0,
+teams tend to have better (worse) performance than their marginal behaviour when they face
+teams playing poorly (very well). In fact, both these behaviours are likely and they generally
+depend on the football culture of a team or, more often, of a country, as will be discussed in
+Section 4. Relying on distinct parameter estimation processes for the different leagues, one may
+interpret the estimates of θ3 as an average league measure of the competitive balance within the
+matches, with θ3 positive indicating a league where matches are often tighter than what expected
+by looking at the marginal strength of the teams involved. A careful analysis of the properties
+and a proper definition of θ3 as an index of competitiveness may lead to the inclusion of a further
+dimension in the framework of competitive balance measurements, a field that is gaining large
+attention from researchers in recent years (Manasis and Ntzoufras, 2014; Manasis et al., 2022).
+Although the latter objective is beyond the aim of this work, the potentialities of our proposed
+dependence structure in terms of interpretation represent a further distinct and interesting trait
+with respect to other more complex models.
+    On the face of a more comprehensive dependence structure, the Mar-Co model does not
+present the desired properties in terms of marginal distributions that characterise the Dixon
+and Coles model. Indeed, in case of dependence under the Mar-Co model, both the conditional
+and the marginal distributions of xk and yk are not Poisson, since each of these distributions
+can be described as the mixture between a Poisson and a non-Poisson distribution. When
+θ3 6= 0, the marginal distributions xk and yk are characterised by non finite moments, since they
+linearly depends on the non finite expected values E([Fλk (y)/{1 − Fλk (y)}]θ3 ) or E([Fµk (y)/{1 −
+Fµk (x)}]θ3 ), where Fλk (y) and Fµk (x) are uniformly distributed in (0, 1). Although this fact is
+not appealing in terms of property demonstrations, it suggests a robust behaviour of the marginal
+distributions with respect to large results, due to the fat tails. The non finite first moments of the
+marginal distributions does not allow one to analytically recover the correlation between home
+and away goals. Then, the induced correlation between xk and yk at varying of θ3 is reported in
+Figure 3 via Monte Carlo estimates of the Spearman correlation coefficient, which is robust to
+non finite moments.
+    The lack of Poisson marginal distributions appears in contrast with one of the most widely
+accepted assumptions in the literature. As mentioned in the Introduction, several authors assume
+Poisson marginal distributions on the basis of the empirical behaviour of the marginal home and
+away number of goals in a championship (see, e.g., Dixon and Coles, 1997). Nevertheless,
+a parametric bootstrap test conducted on the same data presented in Section 2.1 questions
+the validity of this assumption, suggesting to reject the null hypothesis of Poisson-distributed
+variables x and y. In details, we compared the ratio between the sample variance and the
+sample mean—i.e. an estimate of the dispersion parameter—computed on the observed data
+with those computed on 1000 data sets drawn from the Poisson distribution with mean equal
+
+
+                                                     9
+ Spearman correlation coefficient
+
+
+
+
+                                     0.4
+
+
+
+
+                                     0.0
+
+
+
+
+                                    −0.4
+
+
+
+
+                                    −0.8
+                                           −2   −1        0             1                    2
+                                                          θ3
+
+
+Figure 3: Monte Carlo estimates of the Spearman correlation coefficient at varying of θ3 , with
+θ1 = 0, θ2 = 1, µk = 1.75, and λk = 1.25. The estimates are based on 250 computations of
+sample Spearman coefficient of 1000-large samples of possible match outcomes.
+
+
+to the observed sample mean. In so doing, we observed a p-value < 0.001 both for the home
+and the away number of goals. By replicating the test on each championship separately, we
+obtained similar strong indications against the null hypothesis for each marginal distribution
+considered. In addition, the same evidence, although slighter, was obtained by performing an
+alternative parametric bootstrap test. This later test is based again on 1000 data sets drawn
+from the Poisson distribution with mean equal to the observed sample mean and it considers as
+test statistic the Kullback-Leibler divergence between the empirical distribution of each sample
+and the theoretical Poisson distribution used to generate the samples.
+    Following the considerations discussed in Section 2.1, a further crucial element should be
+taken into account. The studies of the marginal behaviour of the number of goals, such as that
+reported above, generally investigate the properties of the distributions of x and y, i.e. the
+number of goals observed in a generic match of a championship, while the goals-based models
+usually make assumptions on the distributions of xij and yij , i.e. the number of goals scored
+in a match between two specific teams i and j. The article of Karlis and Ntzoufras (2000)
+represents a progress in this discussion, since the authors analyse the dispersion parameter of the
+distribution of the number of goals in matches played by a given team i, i.e. xi and yi , providing
+an evidence that we can expect to be more similar to that we could obtain by analysing the
+distribution of xij and yij . The study, conducted on 456 teams in 24 different European leagues,
+suggests the presence of overdispersion, providing a further element against the hypothesis of
+Poisson-distributed variables xij and yij . Therefore, although we cannot conclude that xij and
+yij are undoubtedly non-Poisson random variables, it is hard to argue that the assumption of
+marginal Poisson distributions is usually a convenient choice in terms of modelling, rather than a
+consequence of well established behaviours. In view of this perspective, it could be worth having
+non-Poisson marginal distributions, if it allows to include a more flexible dependence structure
+able to improve the overall predictive capability of the model, as we try to demonstrate via an
+
+
+                                                     10
+Table 2: Values of ξ maximising S(ξ) for each combination of league (columns) and model (rows).
+           argmaxξ S(ξ)                  England      France      Germany        Italy        Spain
+           Dixon and Coles Model            0           0          0.0046       0.0053        0.0021
+           Mar-Co Model                     0           0          0.0025       0.0045        0.0021
+
+
+application study reported in the next section.
+   As regards the estimation process, let α and β denote the vectors including the parameters
+αi and βi for i = 1, . . . , m. The estimates of the parameters at time point t are obtained by
+maximising the function
+
+                            Y                                                               e−ξ (t−tk )
+        LM
+         t (α, β, γ, θ) =          prA (xk , yk ; α, β, γ, θ) + prB (xk , yk ; α, β, γ, θ)                  ,
+                            k∈At
+
+where prA and prB refer to the functions in (3) and (4) respectively, while the set At and the
+parameter ξ are defined consistently with the notation of the Dixon and Coles model presented
+in Section 2.2. Given the shape of the mixture distribution, the presence of local modes cannot
+be excluded and, at the same time, the maximisation algorithms could encounter computational
+troubles in evaluating LMt at points that are far from the mode. However, empirical results
+suggest that the maximisation procedure followed in this work generally leads to stable and
+satisfying results.
+
+
+4    An application to European leagues
+In this section, a detailed comparison between the model presented in Section 3 and the Dixon
+and Coles one is provided. The two models are evaluated on a real data application which
+considers the five most important European leagues (the English Premier League, the French
+Ligue 1, the German Bundesliga, the Italian Serie A, the Spanish La Liga) and different betting
+types. Although sports betting is not the primary tool to assess the performance of a model, in
+this specific case it is particularly useful since it allows to compare the two models in different
+frameworks and to highlight strengths and weaknesses of each approach.
+    First of all, we focus on the most famous betting type, i.e. Home Win-Draw-Away Win
+(known simply as 1-X-2). In order to compare the two models, the first step is the choice of the
+parameter ξ, that is made for each combination of league and model separately by means of the
+procedure proposed by Dixon and Coles and described in Section 2.2. In fact, consistently with
+the work of Diquigiovanni and Scarpa (2019), hereafter the time point t will refer to the specific
+day of the year on which a given match takes place. This is due to the fact that nowadays,
+unlike when Dixon and Coles carried out the study, the teams play almost every day and so a
+more precise subdivision of the season is required. Specifically, the matches of three consecutive
+seasons (2012-2013, 2013-2014, 2014-2015) are used to choose ξ and the probabilities of home
+win-draw-away win are not estimated for matches played between May and September in order
+to include promoted teams and to avoid misleading results due to lack of effort of some teams in
+the final part of the season. In so doing, the estimates of the probabilities are obtained starting
+from the first game played in October 2013 on the basis of all the information available at that
+time and S(ξ) is computed considering that game together with all the subsequent matches.
+    Table 2 displays the values of ξ maximising S(ξ) based on a grid search, with ξ > 0 indicating
+exponentially decreasing importance of a match over the time. The results seem to show on the
+
+
+                                                     11
+                                                                                            1−X−2
+                                         2016/2017                        2017/2018                       2018/2019                         2019/2020
+
+                                        League                                                                                     Mar−Co RPS < Dixon−Coles RPS
+
+                                            All
+
+                                            England
+                             2
+                                            France
+Cumulative RPS difference
+
+
+
+
+                                            Germany
+
+                                            Italy
+                             1              Spain
+
+
+
+
+                             0
+
+
+
+
+                                                                                                                                   Mar−Co RPS > Dixon−Coles RPS
+                            −1
+                             Oct−2016    Jan−2017     Apr−2017 Oct−2017   Jan−2018    Apr−2018 Oct−2018   Jan−2019    Apr−2019 Oct−2019     Jan−2020     Apr−2020
+                                                                                             Date
+
+
+
+Figure 4: Cumulative difference between the RPSs computed for the two competing models.
+Betting type: 1-X-2.
+
+one hand no relevant dissimilarities between the two models, and on the other different dynamics
+in the leagues considered. Although it is not an aspect of primary interest, this evidence suggests
+a fascinating insight into European leagues: as the greater the value of ξ, the less importance
+is given to the oldest matches, then the current physical and psychological condition of the two
+competing teams seems to particularly affect the outcome of a match in the German Bundesliga
+and the Italian Serie A.
+    Once the value of ξ is set, we use the Ranked Probability Score (or RPS; Epstein, 1969) to
+compare the performance of the two models. Despite the well known limitations of it (Wheatcroft,
+2019), RPS still represents one of the most famous and used scoring rules in this field due to its
+conceptual simplicity and easiness of implementation. Formally, the RPS related to a specific
+match and betting type is defined as
+                                                             2
+                                          r−1    i
+                                      1   X    X
+                                                  (p̂j − ej )
+                                    r − 1 i=1 j=1
+
+with p̂j the estimate of the probability of the j-th possible betting outcome and ej = 1 if the
+outcome j is observed and 0 otherwise. In the 1-X-2 framework, we therefore obtain: r = 3, p̂1
+(p̂2 , respectively) equal to the estimate of the probability of home win (draw, respectively) and
+e1 = 1 (e2 = 1, respectively) if the final result of the match is a home win (draw, respectively)
+and 0 otherwise. A detailed description of the RPS and its properties can be found in Constanti-
+nou and Fenton (2012) and references therein. We compute the RPSs for the matches of the
+2015-2016, 2016-2017, 2017-2018, 2018-2019, 2019-2020 (until interruption due to the COVID-19
+outbreak) seasons. As for the choice of ξ, the first RPSs are obtained starting from the second
+season and they are computed only for matches played between October and April.
+      Figure 4 shows the cumulative difference over time between the RPSs computed for the Dixon
+and Coles model and the RPSs computed for the Mar-Co model considering the matches of all
+
+
+                                                                                           12
+Table 3: Estimates θ̂3 for each league and the related bootstrap 95% confidence intervals (CI)
+based on 250 replications.
+                             Ligue           θ̂3     95% CI
+                             England     −0.013      (−0.038, 0.015)
+                             France      −0.027      (−0.051, 0.000)
+                             Germany     −0.078      (−0.119, −0.040)
+                             Italy        0.003      (−0.044, 0.043)
+                             Spain        0.015      (−0.011, 0.046)
+
+
+the leagues (solid blue line) and considering each league separately (dashed coloured lines). Since
+a smaller RPS indicates better predictive performance, values above the horizontal white line
+suggest that the Mar-Co model outperforms the Dixon and Coles one, and vice versa. The
+trend over time seems to be quite promising: after an initial period characterised by some
+fluctuations, the Mar-Co model provides more accurate predictions than those outputted by the
+Dixon and Coles one considering both all the leagues together and each league separately, with
+the sole exception of the French Ligue 1. Although the overall evidence seems to suggest that
+the modification introduced by the Mar-Co model can be used profitably in the long run, the
+analysis of Figure 4 should be accompanied by a study that verifies whether the two models are
+statistically different or not. To do that, for every match considered, the RPS computed for the
+Mar-Co model and the RPS computed for the Dixon and Coles one are switched with probability
+0.5 in order to obtain a new sample. By replicating this procedure nb times, it is possible to
+compute the nb mean differences of the reshuffled samples: in so doing, if the evidence in favour
+of the Mar-Co model is frequently stronger than the observed one, we conclude that the observed
+difference between the two models is mainly due to chance. By applying this procedure with
+nb = 10000, we obtain that 14% of the time a stronger evidence is obtained: we conclude that,
+although it cannot be excluded that the two models are identical in terms of performance, the
+Mar-Co model seems to represent a promising modification of the starting model.
+    Since the two models differ with regard to their dependence structure, parameter θ represents
+the key element in determining the satisfactory results obtained by the Mar-Co model. As a
+consequence, the estimate θ̂3 is a quantity of deep interest that allows to discover fundamental
+league-specific dynamics. In Table 3, we report for every league the estimates obtained at the end
+of the period considered and the related bootstrap 95% confidence intervals. The estimate for the
+Italian Serie A seems to indicate independent behaviours of home and away team performances.
+On the other hand, the Spanish La Liga is characterised by a positive value of θ̂3 . This evidence
+seems to confirm the hypothesis made in Section 2.1, namely that the home (away) team tends to
+underperform when it plays against a team able to score less goals y than a median performance
+of the home (away) team (i.e., Fλk (y) < 0.5). Correspondingly, a home (away) team tends to
+overperform when it plays against a team able to score many goals (e.g., Fλk (y) > 0.5), thus
+creating a more balanced match. Conversely, the opposite dynamics characterise the French
+Ligue 1, the German Bundesliga, and partially the English Premier League. Such dynamics
+seem to be mirrored in the common opinion according to which is easy to observe in the French
+Ligue 1 and the German Bundesliga more unbalanced matches than what expected by looking at
+the marginal value of the teams. In view of this, the ability to properly manage these different
+behaviours according to the specific league considered seems to represent the key feature of the
+Mar-Co model.
+    Another betting type able to highlight the differences in terms of dependence modelling
+between the two approaches is the so-called Under/Over bet. In this case, the aim is to predict
+
+
+                                                13
+                                                 Away goals
+                 0   1     2     3   4   0      1    2     3   4      0     1     2     3    4
+
+             0
+
+
+             1
+Home goals
+
+
+
+
+             2
+
+
+             3
+
+
+             4
+
+                         1−X−2               Under/Over 1.5                Under/Over 2.5
+
+                          Home win       Draw           Away win          Under          Over
+
+
+Figure 5: Combinations of home and away goals characterising each betting outcome. The black
+boxes highlight the four match outcomes whose probabilities depend on ρ in the Dixon and Coles
+model.
+
+
+whether the overall number of goals scored during a game will be less (Under) or greater than
+(Over) a certain threshold. For the sake of clarity, Figure 5 shows the combinations of home and
+away goals characterising the two possible betting outcomes when the threshold is set equal to
+1.5 (in the middle) and 2.5 (on the right). This type of bet is particularly interesting since, as
+noted in Section 2.2, the Dixon and Coles parameter ρ allows only the probabilities of the results
+(0,0), (1,0), (0,1), (1,1) to be reshuffled. Conversely, the newly introduced parameter θ3 allows
+also the probabilities of the other results to vary. As a result, assuming the other parameters
+as known, one is justified in expecting both dependence structures to have an impact on the
+prediction of 1-X-2 (see the left of Figure 5) and Under/Over 1.5, while only the dependence
+structure of the Mar-Co model is supposed to affect the prediction of Under/Over 2.5 since in
+that specific case the four cells contained in the black boxes in Figure 5 belong to just one of the
+two possible events, i.e. Under 2.5.
+    Figure 6 and Figure 7 show the cumulative difference between the RPSs for Under/Over 1.5
+and Under/Over 2.5, respectively. Focusing on Figure 6, the Dixon and Coles model appears to
+outperform the Mar-Co one, with the sole exception of the Italian Serie A. However, the difference
+seems to be mainly due to chance: indeed, more than 40% of the time the reshuffled samples
+obtained by replicating the aforementioned procedure provide a stronger evidence in favour of
+the Dixon and Coles model than the observed one. In view of this, the observed difference is not
+sufficient to draw conclusions about the Under/Over 1.5 framework.
+    As regards the Under/Over 2.5 betting type, Figure 7 highlights a totally different behaviour
+as the Mar-Co model largely outperforms the Dixon and Coles one, again with the sole exception
+of the French Ligue 1. The scale fixed scale of the y-axis in graphs 4–7 helps in showing the
+magnitude of the difference between the two models in this betting type, with respect to the
+others. In this case, only ∼ 2% of the time the reshuffled samples provide a stronger evidence in
+favour of the Mar-Co model than the observed one, and so the Mar-Co model seems to represent
+
+
+                                                   14
+                                                                                      Under/Over 1.5
+                                         2016/2017                        2017/2018                       2018/2019                         2019/2020
+
+                                        League                                                                                     Mar−Co RPS < Dixon−Coles RPS
+
+                                            All
+
+                                            England
+                             2
+                                            France
+Cumulative RPS difference
+
+
+
+
+                                            Germany
+
+                                            Italy
+                             1              Spain
+
+
+
+
+                             0
+
+
+
+
+                                                                                                                                   Mar−Co RPS > Dixon−Coles RPS
+                            −1
+                             Oct−2016    Jan−2017     Apr−2017 Oct−2017   Jan−2018    Apr−2018 Oct−2018   Jan−2019    Apr−2019 Oct−2019     Jan−2020     Apr−2020
+                                                                                             Date
+
+
+
+Figure 6: Cumulative difference between the RPSs computed for the two competing models.
+Betting type: Under/Over 1.5.
+
+
+
+
+                                                                                      Under/Over 2.5
+                                         2016/2017                        2017/2018                       2018/2019                         2019/2020
+
+                                        League                                                                                     Mar−Co RPS < Dixon−Coles RPS
+
+                                            All
+
+                                            England
+                             2
+                                            France
+Cumulative RPS difference
+
+
+
+
+                                            Germany
+
+                                            Italy
+                             1              Spain
+
+
+
+
+                             0
+
+
+
+
+                                                                                                                                   Mar−Co RPS > Dixon−Coles RPS
+                            −1
+                             Oct−2016    Jan−2017     Apr−2017 Oct−2017   Jan−2018    Apr−2018 Oct−2018   Jan−2019    Apr−2019 Oct−2019     Jan−2020     Apr−2020
+                                                                                             Date
+
+
+
+Figure 7: Cumulative difference between the RPSs computed for the two competing models.
+Betting type: Under/Over 2.5.
+
+
+
+                                                                                           15
+an interesting improvement of the Dixon and Coles model in the Under/Over 2.5 framework.
+This evidence is not entirely surprising given the specific betting type taken into account as any
+value of ρ does not modify the probability of the event Under 2.5 (and consequently also of the
+event Over 2.5 ) obtained with ρ = 0. As a consequence, the fact that, given the estimates of the
+fixed effects and of γ, the estimates of the probabilities of Under 2.5 and Over 2.5 obtained by the
+Dixon and Coles model are equal to the estimates obtained assuming independence regardless
+the value of ρ̂ represents ad undeniable limit in the Dixon and Coles procedure that may explain
+the improved performance obtained by the newly introduced Mar-Co model.
+
+
+5    Final remarks
+This work aimed to enrich the literature debate about goals-based models, by providing in-depth
+analyses on the distribution of the number of goals and by proposing an innovative adjustment
+of a classic and widely used model.
+    According to our contribution, nowadays the structure of the dependence between the number
+of goals scored by two competing teams in a match cannot be simplified to an adjustment of
+the probabilities of the outcomes 0-0, 1-0, 0-1, 1-1. This finding, jointly with the necessity of
+keeping a simple interpretation of the marginal distribution and their relation, motivates the
+alternative model proposed in this paper, which, moving from the Dixon and Coles approach,
+presents a more flexible and comprehensive representation of the dependence structure. The
+particular specification of the term regulating the dependence, which is related to the conditional
+strength of the two competing teams, also plays a key role in providing interesting insights and
+interpretations of league dynamics. Despite the lack of a full formalized protocol of comparison,
+the first encouraging results in terms of absolute predictive capability and further highlighted by
+the comparison between the Mar-Co model and the Dixon and Coles one confirm the validity of
+our proposal. This is particularly true in case of the Under/Over 2.5 bet, where the probability of
+the two betting outcomes, under the Dixon and Coles model, is not influenced by the dependence
+parameter.
+    However, some aspects must be pointed out. First of all, alternative types of bet (e.g. Asian
+Handicap bet) are worth exploring in order to obtain further evidences about the relation between
+dependence structure and prediction effectiveness. Secondly, the inclusion of external covariates,
+such as information on the players conditions or on the teams motivations, should be considered
+to make the model even more attractive for an effective use in the world of betting. Finally, the
+lack of a recursive estimation process represents an undeniable limit in terms of computational
+effort required, since new crucial information is provided after each match.
+    However, although an extended analysis on a longer period and on more leagues would be
+desirable, the promising results achieved shed new light on the importance of properly choosing
+a suitable dependence structure to model the number of goals in a football match.
+
+
+Declarations
+Funding
+Not applicable.
+
+Conflicts of interest
+The authors declare that they have no conflict of interest.
+
+
+                                                16
+Availability of data and material
+Data are publicly available at http://www.football-data.co.uk/.
+
+Code availability
+The R code used in this study is available from the corresponding author upon reasonable request.
+
+
+References
+Baio, G. and Blangiardo, M. (2010). Bayesian hierarchical model for the prediction of football
+  results. J. Appl. Stat., 37(2):253–264.
+Berkhout, P. and Plug, E. (2004). A bivariate poisson count data model using conditional
+  probabilities. Stat. Neerl., 58(3):349–364.
+
+Carpita, M., Ciavolino, E., and Pasca, P. (2019). Exploring and modelling team performances
+  of the kaggle european soccer database. Stat. Model., 19(1):74–101.
+Constantinou, A. C. and Fenton, N. E. (2012). Solving the problem of inadequate scoring rules
+  for assessing probabilistic football forecast models. J. Quant. Anal. Sports, 8(1).
+Diquigiovanni, J. and Scarpa, B. (2019). Analysis of association football playing styles: An
+  innovative method to cluster networks. Stat. Model., 19(1):28–54.
+Dixon, M. and Robinson, M. (1998). A birth process model for association football matches. J.
+  Roy. Statist. Soc. Ser. D, 47(3):523–538.
+Dixon, M. J. and Coles, S. G. (1997). Modelling association football scores and inefficiencies in
+  the football betting market. J. R. Stat. Soc. Ser. C. Appl. Stat., 46(2):265–280.
+Egidi, L., Pauli, F., and Torelli, N. (2018). Combining historical data and bookmakers’ odds in
+  modelling football scores. Stat. Model., 18(5-6):436–459.
+Epstein, E. S. (1969). A scoring system for probability forecasts of ranked categories. J. Appl.
+  Meteorol., 8(6):985–987.
+
+Goddard, J. (2005). Regression models for forecasting goals and match results in association
+ football. Int. J. Forecast., 21(2):331–340.
+Goddard, J. and Asimakopoulos, I. (2004). Forecasting football results and the efficiency of
+ fixed-odds betting. J. Forecast., 23(1):51–66.
+
+Groll, A., Ley, C., Schauberger, G., and Van Eetvelde, H. (2019). A hybrid random forest to
+  predict soccer matches in international tournaments. J. Quant. Anal. Sports, 15(4):271–287.
+Hasselblad, V. (1994). Meta-analysis in environmental statistics. In Patil, G. P. and Rao, C. R.,
+  editors, Handbook of Statist., volume 12, pages 691–716. North Holland/Elsevier, New York.
+
+Karlis, D. and Ntzoufras, I. (2000). On modelling soccer data. Student, 3(4):229–244.
+Karlis, D. and Ntzoufras, I. (2003). Analysis of sports data by using bivariate poisson models.
+ J. Roy. Statist. Soc. Ser. D, 52(3):381–393.
+
+
+
+                                               17
+Karlis, D. and Ntzoufras, I. (2009). Bayesian modelling of football outcomes: using the skellam’s
+ distribution for the goal difference. IMA J. Manag. Math., 20(2):133–145.
+Koning, R. H. (2000). Balance in competition in dutch soccer. J. Roy. Statist. Soc. Ser. D,
+ 49(3):419–431.
+
+Koopman, S. J. and Lit, R. (2015). A dynamic bivariate poisson model for analysing and
+ forecasting match results in the english premier league. J. Roy. Statist. Soc. Ser. A, 178(1):167–
+ 186.
+Koopman, S. J. and Lit, R. (2019). Forecasting football match results in national league com-
+ petitions using score-driven time series models. Int. J. Forecast., 35(2):797–809.
+
+Lee, A. J. (1997). Modeling scores in the premier league: is manchester united really the best?
+  Chance, 10(1):15–19.
+Maher, M. J. (1982). Modelling association football scores. Stat. Neerl., 36(3):109–118.
+Manasis, V. and Ntzoufras, I. (2014). Between-seasons competitive balance in european football:
+ review of existing and development of specially designed indices. Journal of Quantitative
+ Analysis in Sports, 10(2):139–152.
+Manasis, V., Ntzoufras, I., and Reade, J. (2022). Competitive balance measures and the uncer-
+ tainty of outcome hypothesis in european football. IMA Journal of Management Mathematics,
+ 33(1):19–52.
+
+McHale, I. and Scarf, P. (2007). Modelling soccer matches using bivariate discrete distributions
+ with general dependence structure. Stat. Neerl., 61(4):432–445.
+McHale, I. and Scarf, P. (2011). Modelling the dependence of goals scored by opposing teams in
+ international soccer matches. Stat. Model., 11(3):219–236.
+
+Mercurius BI Srl. Mercurius Sports Trading Methodology.
+Moroney, M. J. (1956). Facts from Figures. London: Penguin, 3rd edition.
+Owen, A. (2011). Dynamic bayesian forecasting models of football match outcomes with estima-
+ tion of the evolution variance parameter. IMA J. Manag. Math., 22(2):99–113.
+
+Reep, C., Pollard, R., and Benjamin, B. (1971). Skill and chance in ball games. J. Roy. Statist.
+  Soc. Ser. A, 134(4):623–629.
+Rue, H. and Salvesen, O. (2000). Prediction and retrospective analysis of soccer matches in a
+ league. J. R. Stat. Soc. Ser. D. The Statistician, 49(3):399–418.
+Schauberger, G. and Groll, A. (2018). Predicting matches in international football tournaments
+  with random forests. Stat. Model., 18(5-6):460–482.
+Wheatcroft, E. (2019). Evaluating probabilistic forecasts of football matches: The case against
+ the ranked probability score. arXiv preprint arXiv:1908.08980.
+
+
+
+
+                                                18
+

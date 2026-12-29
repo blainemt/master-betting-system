@@ -1,0 +1,7 @@
+# Round 294 — frozen cohort eligibility and assigned paper checks
+
+The strongest counterargument is that a waiting check scores no games and cannot establish an edge. CURRENT 13's last recorded poll was at 12:17:35 AM Pacific December 2; CURRENT 16 forbids another before 12:47:36 AM. Before that time, do not poll, count finals, open a new grade snapshot, or rewrite cumulative scores. The next scoreable event is a newly final, identity-verified priced game. If the permitted time arrives within the round, follow the sealed round 293 protocol and the unchanged grader; stop after a zero-priced check. Keep priced and unpriced rows separate and defer promote-or-kill until about 400 priced games are pooled.
+
+Check whether today's printed reliability report has already been written. Apply the frozen live-clock protocol only if a new synchronized timed-ask source exists; the later queue direction stops repeated source checks until one exists. Do not open November 29 live-ticket settlements. The November 29 holdout and P1 are blocked by the queue and must not be re-audited. CURRENT 6's source is in the standing-order offload-protected directory. CURRENT 9 awaits its owned unioned ledger. Do not repeat exposed-only scores prohibited by CURRENT 10. These prior reports are evidence of what was previously checked, not proof of current absence of all possible data.
+
+Paper only. No bets, RFQs, orders, spending, Firecrawl, production change, promotion, live-database write, or change to a frozen rule.

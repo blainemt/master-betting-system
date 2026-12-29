@@ -1,0 +1,3 @@
+## Round 27889 — NFL opposing RB carries 15+ / QB pass attempts under 30
+
+Exposed archived 2024–25 NFL history; 1,033 paired observations, 544 games. Independence baseline Brier 0.149581 / log loss 0.476305; fixed negative-dependence candidate 0.148154 / 0.477133. Candidate − baseline Brier −0.001428 (game-cluster 95% CI [−0.002501, −0.000320], Holm p=0.0164); log loss +0.000828 ([−0.003509, +0.005312], Holm p=0.7181). Candidate mean joint 18.44% vs 16.94% observed. Four candidate probabilities in 70–90% (mean 71.28%, 0/4 hit); too sparse for inference. Market log loss, matched asks and paper ROI unavailable. No 750x+ paper tickets built or graded; joint ticket probability, payout and realized hits unavailable. No promotion. See [round report](round_27889/REPORT.md).

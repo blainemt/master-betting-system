@@ -1,0 +1,12 @@
+# Exp 238 SPEC (hash-locked in exp238_SHA256.txt BEFORE the first freeze): forward-only shadows for Scout #245 (half-shrink) and Scout #246 (near-tip mid vs cal_p)
+Paper only, forward only: legs dated >= 2026-12-09, frozen BEFORE tip from the forward tracker (research/forward_tracker/log.jsonl read-only, results via public GET). No in-sample claims beyond the scouts' own. Script exp238_shadows.py (`freeze --date D`, `score`). Ledger exp238_forward/frozen.jsonl (append-only, revision rows when a later near-tip snapshot appears; score uses the latest revision logged before tip), freeze_log.jsonl, score_log.jsonl, LOOK_245.json, LOOK_246.json.
+Near-tip row = last tracker row per (ticker, side) with 0 < lead <= 3h (exp228 rule), ask > bid > 0, cal_p present, tip in the future at freeze time. Leg date = ticker date. Legs on Dec 9 whose tip passed before the first freeze cannot be frozen (not look-ahead safe) and are excluded; coverage reported.
+## S245: half-shrink rule (frozen)
+p_half = model_p + 0.5*(cal_p - model_p) if |cal_p - model_p| > 0.03 else cal_p. Universe: near-tip legs with cal_p >= .80 and model_p present. big-move = |cal_p - model_p| > .03; direction RAISED (cal_p > model_p) or LOWERED. Log loss clip [.005,.995] (scout #246 convention). Paired d = LL(cal_p) - LL(p_half) per leg (positive = half-shrink better). Game-clustered bootstrap (2000, seed 20261209).
+KEEP-RULE (one-shot look at >= 1,000 settled big-move legs AND >= 10 dates, else refused): KEEP iff pooled mean d > 0 with CI lower > 0 AND mean d > 0 in BOTH directions (direction CIs reported). Second look refused. Cells counted in m when the look is taken: pooled, RAISED, LOWERED (3).
+## S246: near-tip mid vs cal_p (frozen)
+Universe A (primary): near-tip legs with cal_p >= .80 and spread <= 6c. Universe B (secondary): mid >= .80 and spread <= 6c. mid = (ask+bid)/2, clipped as above. Paired d = LL(cal_p) - LL(mid) (positive = mid better). By league = tracker sport field. Pooled and each sport with >= 50 legs.
+KEEP-RULE (one-shot look at >= 1,000 settled universe-A legs AND >= 10 dates): "mid beats cal_p" iff pooled mean d > 0 with CI lower > 0 AND mean d > 0 in every sport with >= 200 legs. Cells counted when the look is taken: pooled + each reported sport on A, pooled on B. Second look refused.
+Until the looks, `score` prints only descriptive counts, date coverage and n_days (TOO SHORT < 14), no keep/kill call.
+## m
+No cells now (freeze only). Forward-look cells counted when taken.

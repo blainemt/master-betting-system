@@ -1,0 +1,1 @@
+WAITING: next scoreable seal-disjoint frozen settlement or gate; Dec 1 CBB freeze is being graded in model_continuous and its overlap with R223 has not been cleared; next identified gate Dec 3 noon PT subject to all original and overlapping seals.

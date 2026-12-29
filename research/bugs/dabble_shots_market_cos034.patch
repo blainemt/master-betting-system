@@ -1,0 +1,17 @@
+--- a/research/dabble_tracking/common.py
++++ b/research/dabble_tracking/common.py
+@@ -18,6 +18,14 @@
+              'passing_touchdowns': 'pass_tds', 'sacks': 'sacks', 'double_double': 'double_double',
+              'triple_double': 'triple_double'}
+     if s.replace('-', '_') in alias: return alias[s.replace('-', '_')]
++    # CoS-034 (Bugs, Dec 16 2026): Dec 11 slip files 1142_A/1142_B store the Dabble feed stat keys
++    # 'shots' (NHL, stat_label 'shots on goal'), 'three-made' (NBA), 'assists_points' and
++    # 'assists_rebounds'. The nightly grader turns stat into 'PROP:player_<stat>'; 'shots' and
++    # 'three-made' raised ValueError and aborted the whole run, while the assists_* combos fell
++    # through to the single-stat regexes ('assists' / 'rebounds') and would grade the wrong stat.
++    feed_alias = {'shots': 'shots_on_goal', 'three_made': 'threes',
++                  'assists_points': 'points_assists', 'assists_rebounds': 'rebounds_assists'}
++    if s.replace('-', '_') in feed_alias: return feed_alias[s.replace('-', '_')]
+     for pat, name in MARKETS:
+         if re.search(pat, s): return name
+     raise ValueError(f'unknown market {s!r}')

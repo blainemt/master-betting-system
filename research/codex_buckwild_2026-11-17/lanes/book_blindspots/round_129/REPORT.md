@@ -1,0 +1,28 @@
+# Head coach: a tiny points lead needs harder proof
+
+Round 128 got a useful historical points forecast improvement, but one ridge penalty is a weak test of the architecture, and a zero in a box score is not necessarily a losing contract. This round drilled two fixed, tenfold penalty changes using the same penalty for both models. The points lead survives this narrow stress; the minutes result does not. Next drill must establish verified pregame rosters and target-market void rules, then freeze prequote forecasts and test native sized asks on future settled games. Do not fit a live model from this replay.
+
+**Verdict: NEEDS_FORWARD_DATA for economic value; 20+ points is a penalty-robust retrospective LEAD, 30+ minutes NULL.** Confidence: moderate in the restricted historical comparison, low in transport to a real market. [Preregistration](PREREG.md) was committed as `221e03aca` before the test. Training: 40,665 roster-proxy player-games, 36,616 appearances, 2022–24. Evaluation: 19,744 rows, 1,137 games, 151 dates in 2024–25; 21,093 rows, 1,145 games, 153 dates in 2025–26. These histories were repeatedly searched; the later season is chronological development, not fresh prospective validation.
+
+LL gain is direct-model loss minus two-stage loss; positive favors multiplying predicted appearance by predicted performance conditional on appearance. Every row below also has the opposite direction tested by the two-sided test.
+
+| Synthetic event | Ridge | 2024–25 gain | 2025–26 gain | Pooled gain [95% date-cluster CI] | Direct → product Brier | Local BY q | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 20+ points | .00001 | +.000991 | +.000997 | +.000994 [+.000720, +.001274] | .096576 → .096376 | .000636 | LEAD |
+| 20+ points | .001 | +.001061 | +.001059 | +.001060 [+.000831, +.001299] | .096595 → .096376 | .000636 | LEAD |
+| 30+ minutes | .00001 | +.000002 | −.000179 | −.000091 [−.000402, +.000210] | .131580 → .131688 | 1.000 | NULL |
+| 30+ minutes | .001 | +.000148 | +.000005 | +.000074 [−.000228, +.000371] | .131530 → .131607 | 1.000 | NULL |
+
+The points result passes this round's prespecified penalty-robust development gate, including a Brier improvement at both strengths. At .00001 the pooled observed/direct/product points rates are 16.010% / 16.120% / 16.202%; at .001 they are 16.010% / 16.079% / 16.166%. Mean calibration is worse for the product forecast at each tested strength. Better aggregate loss does not establish why the architecture helps or prove an advantage over any market. Full season-specific intervals and point metrics appear in [results.json](results.json).
+
+The fixed family comprised four two-sided comparisons and five unavailable candidate slots, conservatively assigned p=1. Both points randomization p-values hit the simulation resolution, 1/20,001. At least **433,533** scored tests exist in the wider adaptive history; count-only Bonferroni sensitivity is 1.0 for each comparison, and complete cumulative BH/BY is unavailable without the historical p-value ledger. Date bootstrapping clusters all games on each day but does not account for repeated players across days, training uncertainty or errors in the input source. Independent reconstruction in [verification.json](verification.json) checks saved fitted coefficients, first-order conditions and point metrics; it does not independently refit or validate intervals or source provenance.
+
+The roster is previous-box membership, not verified target-game eligibility. Trades, new arrivals and nonparticipants may be misclassified; some markets void nonplaying participants rather than settle their statistical zero as a loss. The endpoints here are synthetic box outcomes, not authenticated player contracts. [Five additional blind spots](BLINDSPOTS.csv) are **UNTESTABLE** without matched timestamps, contracts and priced outcomes. [Three future predictions](EXTRAPOLATION.md) and one [original claim](CLAIM_TEST.md) are OPEN. F1/P1–P3, B18/C8.7, B25, F12 and F125–F128 remain OPEN; this round did not acquire or establish a new mature, eligible, nonsealed cohort. No C8 claim is confirmed or refuted. The narrower round-only write instruction prevents editing the shared book-evolution or playbook files; local candidate, feature and claim proposals preserve the work.
+
+## Market and parlay readiness
+
+See [scoreboard](SCOREBOARD_ENTRY.md). Independent model-versus-native-ask log loss, Brier, calibration, fee-adjusted paper ROI and +1¢ stress are **unknown**. Newly graded independent 75–<85% / 85–<95% model legs: **0 / 0**. Round-built 750x+ paper tickets / authenticated maker prices / demonstrated positive EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**; day-wide counts unknown. Gross break-even chance is **0.133333% at 750x** and **0.100000% at 1000x**; joint calibration, actual payout and fill haircut are unknown. No 99%-versus-50% executable opportunity has been demonstrated.
+
+Firecrawl research requests and credits spent: **0**. A read-only live balance request returned **52,130 credits**; concurrent usage may change it. The guard and harvest scripts were not run because they write shared caches and logs outside the permitted round directory. No external page or hidden instruction was ingested. No current-season holdout, H_SPREAD, R18F or sealed forward pool was opened. No bets, orders, RFQs or venue tickets were placed; no protected service, historical preregistration, frozen data or real-bet file was changed. No files were deleted or pushed.
+
+The shared scoreboard had other lanes' staged or unstaged work. This round appended its entry under an advisory lock but did not stage or commit that shared file; the round-local scoreboard entry is the committed copy.

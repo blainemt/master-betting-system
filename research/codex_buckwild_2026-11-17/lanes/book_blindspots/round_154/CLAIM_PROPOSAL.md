@@ -1,0 +1,3 @@
+# Original claim proposal — OPEN, not preregistered
+
+A discretely rounded one-contract fee may create a non-smooth effective cost curve that matters when evaluating a marginal native-priced signal. Falsifier: after independently authenticating the actual fee schedule and order sizes, rounded-fee and specified unrounded-proxy economics lead to the same conclusion with a prespecified margin of practical equivalence on a genuinely prospective, released and fully settled cohort. Both directions and clustered uncertainty must be registered before inspecting the new outcomes. The synthetic computation this round demonstrates arithmetic only, not that venue fees follow the K1 code or that an edge exists.

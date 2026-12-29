@@ -1,0 +1,1 @@
+WAITING: R148 produced no settled economic result; drill R137–R140 after their Dec 2 gates and finality checks. Four cohorts remain unscored, so the lane cap bars a new prereg; no score, new cohort, or promotion this round.

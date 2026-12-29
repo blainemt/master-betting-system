@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2, 2026 at 4:00 AM PT for NBA rounds 138–140, subject to their original settlement, identity and rule gates; the Dec 2 college freeze begins at 8:00 AM PT and requires final results.

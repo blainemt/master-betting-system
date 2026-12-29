@@ -1,0 +1,103 @@
+--- a/research/live_tracker/compute.py
++++ b/research/live_tracker/compute.py
+@@ -324,6 +324,22 @@
+     return out
+ 
+ 
++def cashout_settlement(sx):
++    """BUG-047: a YES position sold before settlement shows up in Kalshi's settlement record as equal (or partial) NO contracts,
++    because the sale is booked as a NO buy. Each matched YES+NO pair paid $1 at settlement, but revenue_dollars is 0.
++    Returns (offset_contracts, pnl) when the record has such an offset, else None.
++    pnl = revenue + min(yes, no) - yes_cost - no_cost - fees.  proceeds = offset - no_cost - sell fees (sell fees are not
++    separable from fee_cost, so proceeds are computed from the sell fills by the caller when available)."""
++    y = float(sx.get('yes_count_fp') or 0)
++    n = float(sx.get('no_count_fp') or 0)
++    off = min(y, n)
++    if off <= 0:
++        return None
++    rev = float(sx.get('revenue_dollars') or 0)
++    pnl = rev + off - float(sx['yes_total_cost_dollars']) - float(sx['no_total_cost_dollars']) - float(sx.get('fee_cost') or 0)
++    return off, pnl
++
++
+ def closed_row(t, lg, date):
+     """A ticket placed today that has no open position any more: settled (won/lost), sold, or closed. Never gets a live chance."""
+     c = (kget('/trade-api/v2/markets/' + t) or {}).get('market') or {}
+@@ -343,13 +359,26 @@
+     sx = settlements_by_ticker().get(t)
+     res = c.get('result') or ''
+     kind, rev, when = None, 0.0, None
+-    if sx:
++    buy_allin = cost   # BUG-047: what the buys cost incl. buy fees, before the settlement record overwrites cost
++    co = cashout_settlement(sx) if sx else None
++    if co:
++        # BUG-047: sold before settlement. Realized result is the cash-out, not a loss and not the later market result.
++        off, pnl_co = co
++        res = sx.get('market_result') or res
++        when = dt.datetime.fromisoformat(sx['settled_time'].replace('Z', '+00:00')).astimezone(PT)
++        contracts = buy_n or float(sx['yes_count_fp']) or contracts
++        cost = buy_allin
++        rev = sell_rev - sell_fee if sell_n > 0 else pnl_co + cost
++        kind = 'sold'
++    elif sx:
+         res = sx.get('market_result') or res
+         rev = float(sx.get('revenue_dollars') or 0)
+         cost = float(sx['yes_total_cost_dollars']) + float(sx['no_total_cost_dollars']) + float(sx.get('fee_cost') or 0)
+         contracts = float(sx['yes_count_fp']) + float(sx['no_count_fp']) or contracts
+         when = dt.datetime.fromisoformat(sx['settled_time'].replace('Z', '+00:00')).astimezone(PT)
+         kind = 'won' if rev > 0 and res == 'yes' else 'lost'
++    elif sell_n > 0 and res in ('yes', 'no'):
++        kind, rev = 'sold', sell_rev - sell_fee   # BUG-047: sold early; market decided but settlement record not posted yet
+     elif res in ('yes', 'no'):
+         kind = 'won' if res == 'yes' else 'lost'   # market decided, Kalshi settlement record not posted yet
+         rev = contracts if kind == 'won' else 0.0
+@@ -357,9 +386,11 @@
+         kind, rev = 'sold', sell_rev - sell_fee
+     else:
+         kind = 'closed'   # no open position, no settlement, no sale on record: shown as closed, never as a live chance
+-    pnl = round(rev - cost, 2) if kind != 'closed' else 0.0   # a closed ticket with no record of its outcome adds nothing to P&L until Kalshi shows it
++    pnl = round(pnl_co, 2) if co else (round(rev - cost, 2) if kind != 'closed' else 0.0)   # BUG-047: cash-out P&L from the settlement record
+     tag = lg.get('tag') or t[-6:]
+     detail = {'won': 'settled: won', 'lost': 'settled: lost (one leg missed)', 'sold': f'sold {sell_n:g} of {buy_n:g} contracts early', 'closed': 'no open position and no settlement or sale on record yet'}[kind]
++    if kind == 'sold' and res in ('yes', 'no'):
++        detail += f'; market later settled {res.upper()}'
+     mult = round(contracts / cost, 2) if cost > 0 and contracts > 0 else None
+     return {'name': f"{tag} · {str(lg.get('order_id') or '')[:8]}", 'platform': 'Kalshi', 'stake': round(cost, 4), 'payout': round(contracts, 2) if contracts else None,
+             'payout_multiple': mult, 'n_legs': len(lg.get('legs') or []) or int(rc.get('n_legs') or rcn.get('n_legs') or 0) or (c.get('mve_selected_legs') and len(c['mve_selected_legs'])) or 0,
+@@ -569,6 +600,26 @@
+         contracts = float(x['yes_count_fp']) + float(x['no_count_fp'])
+         lg = logs.get(tk) or {}
+         info = cache.get(tk, {})
++        co = cashout_settlement(x)   # BUG-047: sold before settlement -> the sale is booked as NO contracts, revenue 0
++        if co:
++            off, pnl_co = co
++            fl_ = (kget('/trade-api/v2/portfolio/fills?ticker=' + tk + '&limit=200') or {}).get('fills', [])
++            buys = [f for f in fl_ if f.get('action') == 'buy']
++            sells = [f for f in fl_ if f.get('action') == 'sell']
++            if buys:
++                stake_allin = sum(float(f['count_fp']) * float(f.get('yes_price_dollars') or 0) + float(f.get('fee_cost') or 0) for f in buys)
++            else:   # fills unavailable: ledger stake if logged, else the YES cost (fees unknown)
++                rc_ = lg.get('recon') or {}
++                stake_allin = float(rc_.get('stake_allin') or 0) or float(x['yes_total_cost_dollars'])
++            proceeds = (sum(float(f['count_fp']) * float(f.get('yes_price_dollars') or 0) - float(f.get('fee_cost') or 0) for f in sells)
++                        if sells else stake_allin + pnl_co)
++            tickets.append({'name': lg.get('tag') or tk[-6:], 'ticker': tk, 'settled_pt': t.strftime('%-I:%M %p'),
++                            'cost': round(stake_allin, 4), 'fee': 0.0, 'revenue': round(proceeds, 2),
++                            'pnl': round(pnl_co, 2), 'won': pnl_co > 0, 'payout_if_won': round(float(x['yes_count_fp']), 2),
++                            'sold_early': True, 'market_result': x.get('market_result'),
++                            'legs': info.get('legs', lg.get('n_legs') or 0), 'missed': info.get('missed', []),
++                            'missed_n': len(info.get('missed', []))})
++            continue
+         tickets.append({'name': lg.get('tag') or tk[-6:], 'ticker': tk, 'settled_pt': t.strftime('%-I:%M %p'),
+                         'cost': round(cost, 4), 'fee': round(fee, 4), 'revenue': round(rev, 2), 'pnl': round(rev - cost - fee, 2),
+                         'won': rev > cost + fee, 'payout_if_won': round(contracts, 2),
+@@ -891,7 +942,8 @@
+     seen_tk = {z.get('ticker') for z in ksettled}
+     extra_settled = [z for z in closed_rows if z['status'] in ('won', 'lost') and z.get('ticker') not in seen_tk]
+     sold_rows = [z for z in closed_rows if z['status'] in ('sold', 'closed')]
+-    sold_pnl = round(sum(z['pnl'] for z in sold_rows if z['status'] == 'sold'), 2)
++    # BUG-047: a cash-out whose market settled the same day is already in ksettled (with its cash-out P&L); count it once
++    sold_pnl = round(sum(z['pnl'] for z in sold_rows if z['status'] == 'sold' and z.get('ticker') not in seen_tk), 2)
+     dsettled = [o for o in out_rows if o['platform'] == 'Dabble' and o['bucket'] in ('lost', 'won', 'even')]
+     best_full = max(alive, key=lambda o: o['hit'], default=None)
+     best_back = max(alive, key=lambda o: o['back'], default=None)

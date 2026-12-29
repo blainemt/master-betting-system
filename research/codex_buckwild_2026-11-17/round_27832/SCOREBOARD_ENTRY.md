@@ -1,0 +1,3 @@
+# R27832 scoreboard — college team points ≥70, exposed historical seasons
+
+11,362 games / 22,724 team-games. Turnover-by-steal interaction model: log loss **0.602536**, Brier **0.208171**, mean forecast **63.41%**, hit rate **62.13%**. Baseline log loss **0.602525**, Brier **0.208166**; interaction minus baseline is +0.000011 and +0.000004, Holm p **0.751** for each. Inclusive model 70–90% band: **7,907** team-games, 78.63% forecast vs 76.97% hits; descriptive, dependent and selected. Matched Kalshi market score, ask ROI and fee data unavailable. No new priced 750x+ paper tickets, joint estimate, fill-adjusted EV, or paper hits; fair pre-fee break-even probabilities are 0.1333% at 750x and 0.1000% at 1000x. No promotion.

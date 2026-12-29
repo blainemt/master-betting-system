@@ -1,0 +1,28 @@
+# Edge R9 preregistration — 2026-10-31
+
+Commit before feature construction, fitting or R9 tests. Offline cached data only; zero network/Odds API calls, zero spend. Six hypotheses and exactly 24 endpoints in one BH family. No live, frozen-list, bet-file or placement changes.
+
+Reviewed HYPOTHESES R5–R8, RESULTS_R8, R5/R7/R8 survivors, NEGATIVE_RESULTS, projection protocols/results (including void leak report), iteration scorecards/CHANGELOG, news_lag/outside_models, research/plans, matchup FINAL_REPORT and gap_register. No certified new paper GO: news consumption/forward provenance absent; numeric gap GO lacks verified payout/close integrity. Matchup improvements fail current-incumbent/provenance/sample/calibration gates. Frozen R5 grader reports WAITING_FUTURE_CAPTURES, zero settled/new grades. Newly graded Oct30 games cannot be retrospectively captured. Do not retune that family.
+
+Novel mechanism: other-player **cross-stat menu composition conditional on same-stat context**. R7 measured only same-stat other-player sum/HHI/count; R5/R6 used the target player's own cross-stat prices. Here remove the target name from BOTH menus, never require other-player outcomes, and control for R7's entire feature vector on the identical cohort. This exact different-stat leave-one-player-out conditional estimand is absent from the negative registry. No injury/role/box/game-line/movement/book-agreement or new devig features. Six targets share a mechanism, not six independent discoveries.
+
+| ID | Sport | Target | Other-player auxiliary menu | Interpretation |
+|---|---|---|---|---|
+| R9-01 | basketball_nba | player_points | player_assists | Creation depth conditional on scoring depth |
+| R9-02 | basketball_nba | player_rebounds | player_points | Scoring depth conditional on rebound competition |
+| R9-03 | basketball_nba | player_assists | player_threes | Shooting depth conditional on creation depth |
+| R9-04 | basketball_nba | player_threes | player_rebounds | Interior depth conditional on perimeter depth |
+| R9-05 | icehockey_nhl | player_points | player_shots_on_goal | Shot depth conditional on scoring depth |
+| R9-06 | icehockey_nhl | player_shots_on_goal | player_points | Scoring depth conditional on shooting depth |
+
+Population/settlement: inherit unchanged R5 target modal contract, conservative played identity/outcome join, certified regular seasons, half-integer target strike, >=2 valid actual sportsbook books, latest safe per-book quotes at least5min before scheduled start. Read odds_hist.db mode=ro. Train once season-start2023/2024; completed2025 test only (July boundary). No October2026 outcome fits/tests. Minimum500 training contracts/50games; failures abstain, no replacement. Exposed history is chronological OOS, not blind confirmation.
+
+Build R7 raw menus at each target book's EXACT target snapshot/event, separately for target and auxiliary market. Exclude target normalized name in both. One strike per other normalized name: paired no-vig closest to.5, tie lower strike. Same valid-price/nonnegative finite-strike/safe-time filters as R7. Require >=4 others in EACH menu and >=2 qualified books; recompute target p0 and observed prices on qualified books only. For each menu w=line+.5, S=sum(w), H=sum((w/S)^2), n=count. Base features: log(target_line+.5), median_book(log S_target), median_book(H_target), median_book(log n_target). Candidate adds median_book(log(S_aux/S_target)), median_book(H_aux-H_target), median_book(log(n_aux/n_target)). No target player's auxiliary quotes or outcome-dependent membership. Save complete book/menu/price receipts and exclusions.
+
+Both fits: unit logit(p0) offset, intercept plus specified features, ridge20 on ALL coefficients, summed logloss+10*||beta||², train-only standardization SD floor1e-6/clipped +/-5, fixed L-BFGS-B maxiter2000 ftol1e-12 gtol1e-7, predicted p clipped[1e-6,1-1e-6]. Base and candidate use identical cohorts. No player effects, tuning, refits, thresholds or side variants.
+
+p0=median paired multiplicative no-vig Over. Actual side payout=lower observed median offered decimal independently per side, alphabetical book tie-break. Policy choose highest candidate side EV (tie Over), enter iff EV>=.03 AND abs(candidate-p0)>=.03. One player/event/target bet. No synthetic -110 or averaged payout.
+
+Four endpoints per hypothesis: A=LL(p0)-LL(candidate); B=LL(same-stat-menu base)-LL(candidate); C=flat-unit selected median-price ROI; D=Brier(base)-Brier(candidate). All proper scores on full identical OOS cohort. Report raw/base/candidate scores, coefficients/scaling, dates, N/games, W/L, exclusions and hashes. Bootstrap 9999 whole-game draws (sorted sport,event_id, retaining all within-game rows), ratio sampled sums/counts. Seed20261031+100*(40+h)+e, h1..6,eA1/B2/C3/D4. Marginal95% percentile CI, one-sided centered p=(1+count(draw-observed>=observed))/10000. Empty/failed/<30games/constant contributions p=1. ONE BH q=.10 across all24 including placeholders. Fixed-fit bootstrap omits training uncertainty. No post-outcome variants.
+
+Write survivor for any positive median-price C q<=.10. GO requires >=200 selected bets/100games AND A/B/C/D q<=.10 and all lower95% CIs>0. Promotion additionally requires timestamp-safe archived CURRENT-LIVE comparison on the same OOS cohort, both LL/Brier positive lower CIs, More/Less calibration/decile checks and selector noninferiority under gap-register gate. Missing live receipts fail closed: base is not live. No later-close archive means no measured CLV claim. Historical NHL family overlaps must be reported descriptively, never counted as independent replication. Every non-GO appended to NEGATIVE_RESULTS with flags OFF. No promotion without full gate; no push.

@@ -1,0 +1,20 @@
+# Historical closing player-prop odds search
+
+Checked 2026-10-20. No usable, clearly licensed, no-login historical NBA/NHL/NFL closing-player-prop dataset was obtainable. This is a documented search outcome, not evidence that none exists. No odds were synthesized, no login was used, and no betting result or sportsbook superiority is claimed.
+
+All direct HTTP responses, including errors, are cached under `data/raw/market_v2/sources/`. Each SHA256-named JSON manifest records URL, HTTP status, retrieval time, byte count and response-body path. `fetch_sources.py` never downloads an already cached URL again. Search-engine snippets were treated as leads, not proof of downloadable data.
+
+| Source | What was checked | Result / exclusion |
+|---|---|---|
+| [ParlayAPI datasets](https://parlay-api.com/datasets) | Page, API subdomain mirror, `/v1/historical/closing-lines.csv?date=2025-11-01` | Page advertises no-auth 2026 NFL Week 1 game moneyline/spread/total sample, outside the NFL 2025 holdout and not player props. Closing CSV costs a credit; direct unauthenticated request returned 401. |
+| [ParlayAPI students](https://parlay-api.com/students) | Explicit link to `https://github.com/JacobiusMakes/sports-odds-datasets`, advertised 50,000 prop-close rows and CC BY 4.0 | Linked GitHub page, GitHub repo metadata/tree, and raw `main/README.md` each returned 404. Could not retrieve the claimed sample, inspect season coverage, verify the license file, or obtain prices. This advertised sample was specifically pursued; the datasets landing page alone is not a sufficient reason to stop searching. |
+| [wippa NBA data](https://github.com/wippa-studios/wippa-nba-data) | Search result, GitHub repository metadata | Search description lists game moneylines/spreads/totals and player box scores, not historical player-prop lines. Direct GitHub API metadata returned 404. |
+| [NBA Player Prop Model](https://github.com/tredaman5/NBA-Player-Prop-Model) | GitHub tree, README, LICENSE and `bets.csv` | Three manually configured NBA examples with lines and prices, but no bookmaker or closing timestamp/provenance. LICENSE is an empty 0-byte file (GitHub `NOASSERTION`). Not a clearly licensed historical closing-price dataset. |
+| [NBA-Betting](https://github.com/mostgood1/NBA-Betting) | Repository metadata and published description | Ingestion/backfill tooling, not a verified public historical prop archive; no declared license in metadata. |
+| [nba-props-app](https://github.com/ANickFlower/nba-props-app) | Repository metadata and published description | API-key-based live ingestion tooling; no declared license in metadata. |
+| GitHub repository search | `nba player props historical data`, `nhl player props odds data`, `nfl player props historical csv`, `NBA props odds csv`, `NFL props dataset`, `NHL props dataset`, `sports-odds-datasets` | Cached complete search responses. Found tools, unrelated game-level datasets and repositories without a clear data license. No eligible closing-prop archive established. |
+| [PropLine SDK](https://github.com/proplineapi/propline-python) / [Owls Insight](https://owlsinsight.com/historical-data) | Public product descriptions | Historical exports require a commercial plan or purchase; excluded without creating accounts. |
+
+Accordingly, stop the market experiment here, as requested when no usable free source is found. Power de-vig, market/model/blend losses, blend-weight intervals, date-clustered improvement intervals and actual-price flat-stake returns are **not available**, not zero. Pseudo and fixed diagnostic lines in league backtests are not sportsbook closing lines. Any future eligible data needs both over/under prices at the same line, book, event/player identity, pregame close provenance and a clear reuse license. Restrict settlement to the designated holdout seasons; fit each blend only on earlier dates and cluster uncertainty by event date.
+
+Attribution for the ParlayAPI source pages: Data/service documentation: [ParlayAPI](https://parlay-api.com). No ParlayAPI closing-price dataset was downloaded or used.

@@ -1,0 +1,3 @@
+## R1470 — NBA game winner, exposed historical replication
+
+5,636 date-walk-forward games: model/Elo log loss 0.605461/0.605382, Brier 0.209315/0.209260; both Holm p=1.000 within the four-test family. Simultaneous 95% game-bootstrap intervals on model minus Elo: log loss [−0.003955, +0.004295], Brier [−0.001590, +0.001798]. Both-side 70–80%: 945/1,298, mean p 74.83%; 80–90%: 724/871, mean p 84.45%. De-vigged close, Kalshi ask, fees, actual-fill joint chance and paper ROI unavailable. New forward legs / 750x+ tickets / verified payouts / hits: 0 / 0 / 0 / 0. No promotion. [Report](round_1470/REPORT.md).

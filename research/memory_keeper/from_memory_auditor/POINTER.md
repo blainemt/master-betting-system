@@ -1,0 +1,1 @@
+Memory Auditor merged into Memory Keeper (Blaine approved Dec 8 2026 3:34 PM PT). Files COPIED here Dec 9 2026 ~00:10 PT; originals untouched at /workspace/memory-archive (still the live append-only archive). See HANDOFF.md and ROUTINE_PROMPT.md.

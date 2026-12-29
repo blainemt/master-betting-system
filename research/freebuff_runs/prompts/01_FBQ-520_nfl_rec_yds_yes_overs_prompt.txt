@@ -1,0 +1,32 @@
+# FBQ-520: NFL Receiving Yards YES Overs: WR/TE Target-Share Concentration x Trailing-Script Pass Volume x Man-vs-Zone Coverage
+
+## Objective / Hypothesis
+On clean leak-free multi-season NFL parquet (2018-2025 WF OOS + Dec-2026 F3), model causal WR/TE target-share concentration (especially with WR1/WR2 OUT cascades), yards-per-route-run / ADOT proxies, underdog trailing-script pass volume (spread >= +4.5), and opponent man/zone coverage vulnerability to isolate high-conviction Receiving Yards YES overs (35-65c & 75-89c) strictly vs B1_market_close.
+
+## Data & Fixed Split
+- Read-only: local multi-season NBA/NCAAB/NHL/NFL/MLB parquets & box scores (`fs_nba_base.parquet`, `fs_nhl_base.parquet`, `fs_nfl_base.parquet`, `data/raw/`, `research/matchup_features/`), `data/odds_hist.db` (`?mode=ro`), `research/strategy_lab/shadow_quotes.db` (`?mode=ro`), `fbq404_work/shadow_sim.parquet` & `maker_fill_simulator.py`, `quote_time_log` + `results.jsonl` (15+ ET `slate_date` Dec-2026 F3).
+- Expanding WF: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (full 15+ ET `slate_date` Dec-2026 real Kalshi asks; NFL/MLB use full multi-season chronological expanding WF folds). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Build a fast, leak-free local **Python + NumPy/SciPy + DuckDB** script (`research/freebuff_runs/fbq520_nfl_rec_yds_yes_overs_target_concentration_trailing_script.py`, zero runtime tokens, zero live wiring) extracting strictly pre-tip causal features + autonomously inventing & WF-testing additional creative PBP/DuckDB candidate variables (`t2735u`).
+2. Benchmark head-to-head strictly against **`B1_market_close` / real Kalshi ask** (never a Gaussian strawman alone) across F1, F2 (real-vig `consensus_main` only — zero `translated_main_fair`), and full 15+ ET-date Dec-2026 F3 real Kalshi asks (`spread <= 0.05`, exact ceil taker fees, DNP excluded).
+3. Run `shadow_quotes.db` / `maker_fill_simulator.py` fill-conditional maker simulation (`E[y | ask_crosses_bid_pretip]`) for any maker arm, with `B=2000` game- and ET-date-clustered 95% bootstrap CIs and BH/Holm multiplicity control across all formal cells.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq520_nfl_rec_yds_yes_overs_target_concentration_trailing_script.py` (0 live wiring)
+- Report: `research/freebuff_runs/fbq520_nfl_rec_yds_yes_overs_target_concentration_trailing_script.md`
+- Metrics: `research/freebuff_runs/fbq520_nfl_rec_yds_yes_overs_target_concentration_trailing_script.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats `B1_market_close` on F1 & F2 OOS Brier/log-loss (clustered CI, BH q <= 0.05) AND delivers positive net-of-fee real-ask taker or fill-conditional maker ROI on 15+ ET `slate_date` Dec-2026 F3 (clustered 95% CI > 0, BH q <= 0.05).
+- `DEPLOYABLE FIX`: Strictly beats `B1_market_close` / real Kalshi ask OOS on F1 & F2 Brier/log-loss or fill-conditional adverse-selection reduction (`|Delta_AS|`) with BH q <= 0.05 (beating `B1_cont` alone or tautological bust-reduction does NOT qualify).
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Mandatory B1_market_close Baseline (89b878857):** Every `DEPLOYABLE FIX` and `EDGE` claim MUST beat `B1_market_close` / real Kalshi ask OOS (clustered 95% CI, BH q <= 0.05). Beating a Gaussian strawman (`B1_cont`) or tautological `bust_reduction` without beating `B1_market_close` is `NO EDGE`.
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, live daemons, or live models. Zero live wiring; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (real-vig `consensus_main` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Fix ET `slate_date` vs UTC joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` / `maker_fill_simulator.py` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`).

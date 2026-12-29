@@ -1,0 +1,15 @@
+# NHL v2 forward runner — December 9, 2026 PT
+
+Paper research only. The Dec 9 snapshot contains all three eligible games, frozen at 00:17:55 PT before their scheduled starts (16:00, 16:30 and 18:30 PT). It carries code, coefficient, history and schedule hashes. The loop is running with its own PID and log; see START.md. Its first start did not survive the launcher, so it was restarted and verified running under a retained session.
+
+The Dec 3 v1 16-game initial assessment and Dec 4 v2 four-game initial assessment were already scored, registered, and preserved; the four v2 games overlap v1. Git commit 6fa08f0da recorded the v2 score. The existing graders are one-shot, and there are no other frozen NHL game forecasts in the two requested original builds, so there are no ungraded original forecasts and no new scored look was registered or repeated. The v2 first-look time gate was Dec 6 noon PT; its existing look was already consumed. The planned NBA seals in FROZEN_LOOKS do not cover these NHL game samples. The original v1/v2 preregistrations do not specify a minimum sample for their first assessments.
+
+For context only, the existing v1 initial assessment reports home-win Brier 0.24171 and log loss 0.67728 versus historical home-rate 0.25574 and 0.70466 (16 games). The existing v2 assessment reports Brier 0.21821 and log loss 0.62619 versus v1 on the four overlapping games 0.22458 and 0.64228. These are previously published point estimates, not a new look; no game-cluster intervals were published by the existing graders, and no new intervals have been computed. Four or 16 games are far too few to establish an edge. Verified matched market comparisons were unavailable.
+
+The new forward cohort has a separate preregistration: the first performance look requires at least 100 settled binary games, all games through the chosen cutoff settled or excluded, applicable seals expired, and a separately registered look before outcome scoring. The exact date is not yet knowable; it depends on capture and settlement. No new cohort performance was inspected. Reconstructed coefficients reproduce each original Dec 4 forecast within 1e-12; daily execution does not fit a model. Three unit tests pass, covering frozen predictions, started/duplicate game rejection, and overwrite refusal before network access. Public completed prior-game scores and boxes update lagged team features, as required for forward forecasting; they are not a performance grade.
+
+The runner fails closed if prior slates remain unsettled or frozen dependencies change. It does not backfill a partly started slate, so missed dates remain missed. It uses the prior starter as a proxy and does not confirm starting goaltenders. Only the specific created source, documentation, frozen coefficient and forecast files are committed; runtime logs, lock, and PID are intentionally local.
+
+Disk guard: forward loop stopped at 2026-12-10T02:57:53+00:00 because / fell below 3 GiB free.
+
+Disk guard: forward loop stopped at 2026-12-13T14:27:31+00:00 because / fell below 3 GiB free.

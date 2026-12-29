@@ -1,0 +1,8 @@
+# Exp 282 — V-332a: the Exp 278 cell (NO at ask .85-.95) on Kalshi CBB TOTAL ladders (exploratory spec, NOT a formal prereg)
+Hash-locked before any outcome is read. PAPER ONLY. Nothing live.
+- Ladders: KXNCAAMBTOTAL, per event the latest recorder run with 0 < lead <= 3h and >= 3 valid quotes = exp278_veto.extract(). In-sample input: exp281_data/extract_since_dec1.json (built by the routine's Exp 281 with the same extract(), read-only; tip dates Dec 1-9 PT, IN-SAMPLE, TOO SHORT). Forward input: exp281_forward/frozen.jsonl TOTAL runs (read-only; tip >= 2026-12-10). Fit: exp267 fit_total (normal) on mids -> T_fit, sd.
+- Legs: NO side (ask = 1 - yb, bid = 1 - ya) with ask in [.85, .95], 0 < bid < ask < 1, .03 < mid < .97. dist = X - T_fit (NO on "over X" at .85-.95 sits above T). YES control: YES side (ask = ya) at [.85, .95] (over legs on rungs below T).
+- y from Kalshi settlement (settle_status caches + public GETs; exp265 results); unsettled excluded, never void; no leg_grades rows. e = y - ask - .07*ask*(1-ask). Mean e, 95% game-cluster bootstrap CI (M.mean_cell).
+- Cells (6): C1 PRIMARY NO .85-.95 all; C2 NO dist < 20; C3 NO dist >= 20; C4 YES .85-.95 control; C5 NO ask .85-.90; C6 NO ask .90-.95. Same 6 at the forward look.
+- Forward gate (one look, LOOK.json): >= 14 tip dates AND >= 300 games in C1. CONFIRM VETO iff C1 CI upper < 0; DROP iff C1 mean >= 0; else CONTINUE (one extension to 28 dates), same rule as Exp 278.
+- Strongest counterargument stated up front: Exp 253 / Scout #271-#273 already show CBB total sides are mispriced in opposite directions (unders hit above price); NO-at-.85-.95 on totals is an UNDER leg, so this cell may simply be positive and not a veto at all.

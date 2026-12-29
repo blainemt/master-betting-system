@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Round 573: light, read-only extraction of the NBA closing no-vig main-line
+prop panel joined to three team style-rate factors (`t_oreb_pct`,
+`t_tov_forced`, `t_fta_drawn`) from data/nba_factors/player_features.pkl.
+
+Reads the byte-identical Agent37 build copy
+research/runpod_gpu/batch14_build/data/fs_nba_base.parquet
+(sha256 c19cd1c2...).
+
+Writes only research/model_continuous/round_573/nba_team_style_rates_panel.csv
+and extract_meta.json (outcome-free counts/distributions only; no model fit,
+no outcome-conditioned statistic; CoS-108).
+"""
+from __future__ import annotations
+
+import gc
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path("/workspace/master-betting")
+ROUND = Path(__file__).resolve().parent
+SRC = ROOT / "research/runpod_gpu/batch14_build/data/fs_nba_base.parquet"
+PF = ROOT / "data/nba_factors/player_features.pkl"
+EXPECTED_SHA = "c19cd1c262c41a56a3c8ba1a50432c3805b70bd526dcd621ae429879d9366c07"
+EXPECTED_PF_SHA = "d9ee10f73a9ca5bad466bce5736a772fb3855dcb8844ed084068811dcb8f9c53"
+
+FACTORS = ["t_oreb_pct", "t_tov_forced", "t_fta_drawn"]
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def main():
+    fb_sha = sha256(SRC)
+    pf_sha = sha256(PF)
+    assert fb_sha == EXPECTED_SHA, f"unexpected fs_nba_base sha256 {fb_sha}"
+    assert pf_sha == EXPECTED_PF_SHA, f"unexpected player_features sha256 {pf_sha}"
+
+    cols = ["gid", "pid", "season", "market", "line", "nv_over", "actual", "over"]
+    d = pd.read_parquet(SRC, columns=cols)
+    raw_rows = int(len(d))
+    d = d.dropna(subset=["line", "nv_over", "actual"])
+    dropped_missing = raw_rows - int(len(d))
+    d = d[(d["nv_over"] > 0) & (d["nv_over"] < 1)].copy()
+    ties = int((d["actual"] == d["line"]).sum())
+    assert ties == 0
+    d = d[d["actual"] != d["line"]].copy()
+    assert ((d["actual"] > d["line"]).astype(int) == d["over"].astype(int)).all()
+    assert int(d.duplicated(["gid", "pid", "market"]).sum()) == 0
+    d["gid"] = d["gid"].astype(str)
+    d["pid"] = d["pid"].astype(str)
+    d["season"] = d["season"].astype(str)
+    d["market"] = d["market"].astype(str)
+    assert (d.groupby("gid")["season"].nunique() == 1).all()
+    assert set(d["market"].unique()) == {
+        "player_points", "player_rebounds", "player_assists", "player_threes"
+    }
+
+    pf = pd.read_pickle(PF)
+    pf["gid"] = pf["gid"].astype(str)
+    pf["pid"] = pf["pid"].astype(str)
+    pfs = pf[["gid", "pid"] + FACTORS].drop_duplicates(["gid", "pid"])
+    assert len(pfs) == pf[["gid", "pid"]].drop_duplicates().shape[0]
+    del pf
+    gc.collect()
+
+    m = d.merge(pfs, on=["gid", "pid"], how="left", validate="many_to_one")
+    del pfs, d
+    gc.collect()
+    assert len(m) == 73943
+
+    out = pd.DataFrame({
+        "gid": m["gid"],
+        "pid": m["pid"],
+        "season": m["season"],
+        "market": m["market"],
+        "line": m["line"].astype(float),
+        "p_raw": m["nv_over"].astype(float),
+        "y": m["over"].astype(int),
+        "t_oreb_pct": m["t_oreb_pct"].astype(float),
+        "t_tov_forced": m["t_tov_forced"].astype(float),
+        "t_fta_drawn": m["t_fta_drawn"].astype(float),
+    })
+    out.to_csv(ROUND / "nba_team_style_rates_panel.csv", index=False)
+
+    meta = {
+        "src": str(SRC),
+        "sha256_src": fb_sha,
+        "sha256_player_features": pf_sha,
+        "raw_rows": raw_rows,
+        "dropped_missing": dropped_missing,
+        "rows": int(len(out)),
+        "games": int(out["gid"].nunique()),
+        "seasons": {str(k): int(v) for k, v in out["season"].value_counts().sort_index().items()},
+        "games_by_season": {
+            str(k): int(v) for k, v in out.groupby("season")["gid"].nunique().sort_index().items()
+        },
+        "markets": {str(k): int(v) for k, v in out["market"].value_counts().sort_index().items()},
+        "factors": {},
+        "corr_with_p_raw": {},
+        "corr_with_line": {},
+        "season_stats": {},
+    }
+    for c in FACTORS:
+        s = pd.to_numeric(out[c], errors="coerce")
+        meta["factors"][c] = {
+            "missing_pct": float(100.0 * s.isna().mean()),
+            "min": float(s.min()),
+            "median": float(s.median()),
+            "max": float(s.max()),
+            "mean": float(s.mean()),
+            "std": float(s.std()),
+        }
+        meta["corr_with_p_raw"][c] = float(s.corr(out["p_raw"]))
+        meta["corr_with_line"][c] = float(s.corr(out["line"]))
+    for season, g in out.groupby("season"):
+        st = {"rows": int(len(g)), "games": int(g["gid"].nunique()), "factors": {}}
+        for c in FACTORS:
+            s = pd.to_numeric(g[c], errors="coerce")
+            st["factors"][c] = {
+                "missing_pct": float(100.0 * s.isna().mean()),
+                "min": float(s.min()),
+                "median": float(s.median()),
+                "max": float(s.max()),
+                "mean": float(s.mean()),
+                "std": float(s.std()),
+            }
+        meta["season_stats"][season] = st
+
+    (ROUND / "extract_meta.json").write_text(json.dumps(meta, indent=2))
+    print(json.dumps({k: meta[k] for k in ("rows", "games", "seasons", "markets", "factors")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,49 @@
+# FBQ-774: Same-player cross-stat dependence by usage role: points, assists and rebounds joint tails for combo-stat and multi-rung legs
+
+## Objective / Hypothesis
+- **Context:** FBQ-707 (hierarchical LKJ cross-stat covariance) and FBQ-749 (teammate shot allocation) were NO EDGE / INCONCLUSIVE, and exact same-player combo quotes were scarce. The dependence structure itself can still be measured on settled box scores.
+- **Hypothesis H1:** For the same player, points and assists are positively dependent for primary ball-handlers (high assist share) but weakly or negatively dependent for off-ball scorers; points and rebounds are near independent for guards and positively dependent for bigs. A role-conditional joint model beats a role-pooled joint model on joint log-loss.
+- **Hypothesis H2:** Upper-tail dependence (both stats clearing high rungs) differs from lower-tail dependence, which matters for PRA/PR/PA combo legs and for tickets holding two rungs of the same player.
+- **Counterargument first:** role splits may be noise once minutes are controlled; minutes drive all three stats and could explain any apparent role effect. Control for minutes and test the residual dependence.
+
+## Data & Fixed Split
+- NBA box scores: research/freebuff_runs/fbq491_work/box_all.pkl (season_label, gid, date_et, pid, min, pts, reb, ast, fga, fta, starter, dnp), seasons 2023-24 through 2026-27.
+- NBA prop legs: research/freebuff_runs/fs_nba_base.parquet (stat, line, nv_over, min_mean, pace_game).
+- Market and outcome inputs: research/freebuff_runs/fs_parlay_legs.parquet (sport, season, date, gid, market, side, line, ask, fair, hit, price_source); data/odds_hist.db tables events and prop_lines, opened read-only with ?mode=ro only; The Odds API historical parquet under data/odds_api_historical/event_odds/sport=<sport>/kind=<open|close|close_alts>/ (multi-book, includes pinnacle where listed); Dec-2026 Kalshi quotes in research/model_continuous/quote_time_log/log/*.parquet joined by ticker to research/forward_tracker/results.jsonl; archived ticket receipts read-only from data/real_kalshi_combos.jsonl.
+- Paid-feed snapshots (Cleaning the Glass, Basketball Index, KenPom, Evolving-Hockey, PFF) under data/_guardian_paid_feeds/<source>/2026-12-26/ are ONE season-to-date snapshot captured 2026-12-26 09:25 PT. Never use them as a pregame feature for any game played before that capture (lookahead). Use them only for forward games after the capture, or rebuild the same statistic from strictly prior local box/PBP rows.
+- **Fixed split:** primary evaluation is the full multi-season chronological walk-forward. F1: train 2023-24 -> test 2024-25. F2: train 2023-24 + 2024-25 -> test 2025-26. F3: 2026-27 YTD with a frozen prior-season fit. Zero gid overlap between train and test. Exclude Nov 28-29 from fitting and scoring. Dec-2026 real-ask legs are a zero-refit secondary forward check. Every feature uses only information available before the decision time; lag all same-game box and PBP stats. If a sport lacks a season, say so and report INCONCLUSIVE for that fold rather than substituting.
+
+## Concrete Research Plan
+1. Label each player-game with a strictly prior role: prior assist share, usage, position group, starter flag. Use only games before the target game.
+2. Fit role-conditional bivariate count models (bivariate Poisson or Gaussian/Frank/Clayton copula on NB2 margins) for (PTS, AST), (PTS, REB), (AST, REB) on training seasons; evaluate joint log-loss and joint tail hit rates on the next season.
+3. Derive combo-stat (PRA, PR, PA, RA) PMFs from the joint model and compare rung calibration with a minutes-only joint model and with real-vig combo lines where available.
+4. For same-player multi-rung tickets, measure how often both rungs settle together versus the dependence model; do not price them with pA*pB.
+5. Invent and walk-forward test at least 2 new role or opportunity variables (for example potential-assist proxy from teammate assisted-shot share, rebound-chance share).
+- **Feature discovery:** every sweep, invent and walk-forward test at least 2 new candidate variables from local PBP, box and DuckDB tables relevant to the mechanism (coach/rotation microstructure, scheme/shot-diet geometry, opportunity quality/hidden luck, schedule/fatigue/physicality, or motivation/market microstructure), with strict walk-forward OOS and BH/Holm correction.
+- Benchmark against the parent study, real-vig B1_market_close (F1/F2) and Kalshi mid/ask (F3). Report stakes, profit and loss in dollars. If required data are missing, report INCONCLUSIVE.
+
+## Output Artifacts
+- Report: research/freebuff_runs/fbq774_corr_same_player_pts_ast_reb_usage_role.md
+- Metrics: research/freebuff_runs/fbq774_corr_same_player_pts_ast_reb_usage_role.json
+- OOS predictions (p_model, p_market or p_b1, kalshi_mid where available, ask, outcome, date, gid, fold): research/freebuff_runs/fbq774_corr_same_player_pts_ast_reb_usage_role_preds.csv
+- Script: research/freebuff_runs/fbq774_corr_same_player_pts_ast_reb_usage_role.py
+- FBQ-667 hygiene: if the verdict is EDGE or DEPLOYABLE FIX, retain the compact OOS prediction panel until triage closes. If an upstream panel needed here is missing, regenerate it deterministically from its prior script before computing any frontier.
+- Append a verified 5-line summary to research/freebuff_runs/MASTER_FINDINGS.md.
+
+## Pass/Fail Gate
+- Verdict: **EDGE**, **DEPLOYABLE FIX**, **NO EDGE**, or **INCONCLUSIVE**.
+- EDGE only if the candidate beats BOTH B1_market_close (real-vig consensus_main, F1/F2) AND Kalshi mid (F3) out of sample on Brier or log-loss, AND fee-adjusted taker ROI at the real ask is > 0, with game- and date-clustered 95% CI lower bounds > 0 and Benjamini-Hochberg q <= 0.05 across every cell tested, with at least 50 bets.
+- DEPLOYABLE FIX requires a significant predictive, calibration or risk improvement under the same dual-baseline and multiplicity rules, without a profitable-ROI claim.
+- Otherwise NO EDGE. INCONCLUSIVE if coverage is insufficient (for example F3 with fewer than 15 ET dates, or a required field absent). Report the strongest counterargument first.
+
+## Hard Limits
+- **Local compute:** run joins, feature aggregation, walk-forward sweeps, bootstrap and Monte Carlo in local Python + NumPy/SciPy + DuckDB scripts; print only compact JSON/Markdown summaries.
+- **Dual baseline:** every DEPLOYABLE FIX and EDGE claim must beat BOTH B1_market_close AND Kalshi mid OOS (clustered 95% CI, BH q <= 0.05).
+- **CoS-064 Guardrail 1:** BAN translated_main_fair (fair == ask) zero-vig synthetic rows from all ROI/EDGE claims. Use real-vig consensus_main or real Kalshi asks, exact ceil fee ceil(7 * p * (1 - p)) / 100, spread <= 0.05-0.06, and exclude DNP scalar settlements.
+- **CoS-064 Guardrail 2:** align ET slate_date against UTC box-score dates by converting to America/New_York. F3 requires 15+ dates of quote_time_log joined to results.jsonl.
+- **CoS-064 Guardrail 3:** any maker-ROI claim needs a real fill-conditional maker simulation on research/strategy_lab/shadow_quotes.db (E[y | ask_crosses_bid_pretip]). That database is currently 0 bytes, so make no maker-ROI claim.
+- **SGP/RFQ guardrail:** never smear a multi-leg RFQ price with an nth root, and never use a naive independent pA*pB product as the baseline for same-player or same-game SGPs; use archived combo quotes or a dependence model fitted on prior seasons. No soft retail DK-vs-Kalshi triggers.
+- Target band for hidden-lock candidates is 35-70c asks. Research only: never place bets, never send RFQs, never call live Kalshi order or quote endpoints.
+- Read-only SQLite only on data/odds_hist.db and research/strategy_lab/shadow_quotes.db via ?mode=ro. Never open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons or live models (game_model.py, picks.py). Never edit data/real_kalshi_combos.jsonl. Never run recursive grep/find/rg over data/ or *.db.
+- Never print or write secrets or API keys. Cash-out studies are paper simulations only and must never recommend cashing out big-upside tickets early. NCAAB is research-only.
+- Local git commits only, with git commit --only on your own files; never git push.

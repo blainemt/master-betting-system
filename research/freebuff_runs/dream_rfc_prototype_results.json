@@ -1,0 +1,1645 @@
+{
+  "study": "RFC-DREAM-20261227-01 prototype benchmark",
+  "title": "Unified Real-Fill Cost Envelope (exact fee + RFQ premium + maker adverse selection)",
+  "generated_utc": "2026-12-28T09:08:57.415253+00:00",
+  "mode": "full",
+  "verdict": "PASS",
+  "gate": {
+    "all_previously_failing_panels_net_real_fill_le_0": true,
+    "at_least_one_study_fee_only_flagging": true,
+    "fee_only_flag_panels": [
+      "P02_GC006_E1_PTS_REB_pair",
+      "P06_MA02_basis_1H_vs_Q12_delta0.25",
+      "P08_MA03_1Htot_2Htot_YES_80_95"
+    ],
+    "translated_main_fair_rows_used": 0,
+    "synthetic_ask_roi_claims": false,
+    "protected_live_files_touched": false,
+    "passed": true
+  },
+  "fixed_split": {
+    "calibrate_through": "2026-12-02",
+    "evaluate_min": "2026-12-03",
+    "evaluate_max": "2026-12-26",
+    "max_slate_date": "2026-12-26",
+    "note": "Envelope cost parameters are deterministic/external (exact fee formula, FBQ-853 RFQ regression + empirical haircut anchor, FBQ-400 shadow sim); no panel outcomes are fit. Evaluation restricted to ET slate_date 2026-12-03..2026-12-26."
+  },
+  "guardrails": {
+    "research_only": true,
+    "sqlite_opened": false,
+    "live_models_recorders_8787_touched": false,
+    "trading_apis_called": false,
+    "credentials_read_or_printed": false,
+    "real_ask_only": true,
+    "translated_main_fair_rows_used": 0,
+    "synthetic_ask_roi_claims": false,
+    "et_slate_date_conversion": "f3_panel date is ET slate_date derived from game_start_utc -> America/New_York; period_panel et_date is close_time UTC -> America/New_York; FBQ-870 dates are snapshot-aligned ET dates from source v5 export",
+    "f3_coverage": {
+      "rows": 57566,
+      "n_dates": 18,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "et_dates_ge_15": true,
+      "legs_ge_23k": true,
+      "max_date_le_2026_12_26": true,
+      "gate_15_dates_23k_legs_pass": true
+    },
+    "period_coverage": {
+      "rows": 79340,
+      "n_dates": 49,
+      "date_min": "2026-11-06",
+      "date_max": "2026-12-26",
+      "eval_dates_dec03_26": 24,
+      "max_date_le_2026_12_26": true,
+      "nov2829_excluded": true
+    },
+    "fbq870_coverage": {
+      "rows": 1536,
+      "n_dates": 234,
+      "date_min": "2025-11-03",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "holdout_dec03_26_dates": 22,
+      "note": "v5 source export: 49,981 legs / 234 dates real Kalshi asks 0.85-0.95; candidate panel held out Dec-2026"
+    },
+    "audits": [
+      {
+        "label": "f3_panel_when_real_ask",
+        "rows": 57566,
+        "valid_real_ask_prices": 57566,
+        "translated_main_fair_rows_used": 0,
+        "synthetic_ask_rows_used": 0,
+        "price_eq_fair_zero_vig_rows": 0,
+        "real_ask_only": true
+      },
+      {
+        "label": "period_panel_real_ask",
+        "rows": 79340,
+        "valid_real_ask_prices": 79340,
+        "translated_main_fair_rows_used": 0,
+        "synthetic_ask_rows_used": 0,
+        "price_eq_fair_zero_vig_rows": 0,
+        "real_ask_only": true
+      }
+    ],
+    "maker_adverse_selection": {
+      "run": true,
+      "source": "shadow_sim.parquet",
+      "n_rows": 9989,
+      "n_dates": 10,
+      "overall_adverse_vs_all": {
+        "L_bid": 0.021327905140098524,
+        "L_1c_passive_capped": 0.004710604312271327,
+        "L_1c_raw": -0.003263161718392804
+      },
+      "band_adverse_vs_all_min": -0.08545045045045041,
+      "band_adverse_vs_all_max": 0.03061175304017305,
+      "note": "Raw shadow_quotes.db was offloaded by Backup Bot; this runs maker_fill_simulator.py on fbq404_work/shadow_sim.parquet as required. Adverse selection is priced into maker execution; the 10 benchmark candidate panels are taker/combo execution class, so no maker-priced ROI is claimed for them."
+    }
+  },
+  "panels": [
+    {
+      "gross": {
+        "roi": 0.036345454154853477,
+        "n": 3147,
+        "n_dates": 17,
+        "cluster_t": 1.0787663301681125,
+        "p_one_sided": 0.14834349570666178
+      },
+      "fee_only": {
+        "roi": 0.009624257953720522,
+        "n": 3147,
+        "n_dates": 17,
+        "cluster_t": -0.15740425211819323,
+        "p_one_sided": 0.5615522389632208,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.18350349451768488,
+        "n": 3147,
+        "n_dates": 17,
+        "cluster_t": -11.979118809596397,
+        "p_one_sided": 0.999999998944985,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.036345454154853477,
+      "roi_fee_only": 0.009624257953720522,
+      "roi_net_real_fill": -0.18350349451768488,
+      "fee_only_flag": false,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 3147,
+      "n_dates": 17,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 109,
+      "mean_prod_ask": 0.6958781696854147,
+      "joint_hit_rate": 0.7187797902764538,
+      "mean_leg_ask": 0.8338338099777566,
+      "rfq_multiplier_mean": 1.2591600455380898,
+      "price_eff_mean": 0.8669233921457191,
+      "panel_id": "P01_GC006_E1_pooled_same_player",
+      "study": "GC-006 E1",
+      "description": "Pooled NBA same-player F3 pair combos (4 market pairs, real asks)",
+      "execution_class": "taker_combo_product_of_asks",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": 0.005771835379629875,
+        "n": 1006,
+        "n_dates": 17,
+        "cluster_t": 0.6663574694013434,
+        "p_one_sided": 0.257338426114295
+      },
+      "fee_only": {
+        "roi": -0.02040269306027067,
+        "n": 1006,
+        "n_dates": 17,
+        "cluster_t": -0.596158322474566,
+        "p_one_sided": 0.7202950490462532,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.20643587494485427,
+        "n": 1006,
+        "n_dates": 17,
+        "cluster_t": -12.100706513166354,
+        "p_one_sided": 0.999999999088667,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.005771835379629875,
+      "roi_fee_only": -0.02040269306027067,
+      "roi_net_real_fill": -0.20643587494485427,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": true,
+      "label": "panel_dates",
+      "n_rows": 1006,
+      "n_dates": 17,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 109,
+      "mean_prod_ask": 0.6913824055666005,
+      "joint_hit_rate": 0.694831013916501,
+      "mean_leg_ask": 0.8312773359840954,
+      "rfq_multiplier_mean": 1.2585506095720465,
+      "price_eff_mean": 0.8615273328094102,
+      "panel_id": "P02_GC006_E1_PTS_REB_pair",
+      "study": "GC-006 E1",
+      "description": "NBA PTS+REB same-player F3 pair combos (fee-only flagging case)",
+      "execution_class": "taker_combo_product_of_asks",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": -0.2897102328223732,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -0.7941071269846093,
+        "p_one_sided": 0.7809607916194844
+      },
+      "fee_only": {
+        "roi": -0.3361777876844609,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -0.9859798763431195,
+        "p_one_sided": 0.8310154238437846,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.8275700572240676,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -9.561001968730196,
+        "p_one_sided": 0.9999999851129125,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": -0.2897102328223732,
+      "roi_fee_only": -0.3361777876844609,
+      "roi_net_real_fill": -0.8275700572240676,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 9000,
+      "n_dates": 18,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_ticket_draws": 9000,
+      "n_seeds": 100,
+      "mean_combo_price": 0.006992230681746192,
+      "hit_rate_ticket": 0.004333333333333333,
+      "mean_legs_per_ticket": 52.696222222222225,
+      "mean_leg_ask": 0.9014037680990378,
+      "rfq_multiplier_mean": 3.836491327139926,
+      "price_eff_mean": 0.025091852368491614,
+      "f3_legs_rows": 12168,
+      "f3_dates": 18,
+      "panel_id": "P03_GC006_E6_shared_anchor",
+      "study": "GC-006 E6",
+      "description": "5-ticket daily ladder portfolio (shared_anchor), real F3 85-95c asks",
+      "execution_class": "taker_multi_leg_rfq",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": -0.27353644706187036,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -0.8329637805777161,
+        "p_one_sided": 0.7917926322247636
+      },
+      "fee_only": {
+        "roi": -0.3210621000578229,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -1.0461253729970688,
+        "p_one_sided": 0.8449247524067569,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.820311202878026,
+        "n": 9000,
+        "n_dates": 18,
+        "cluster_t": -10.61575257981113,
+        "p_one_sided": 0.9999999967980554,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": -0.27353644706187036,
+      "roi_fee_only": -0.3210621000578229,
+      "roi_net_real_fill": -0.820311202878026,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 9000,
+      "n_dates": 18,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_ticket_draws": 9000,
+      "n_seeds": 100,
+      "mean_combo_price": 0.00758875236903123,
+      "hit_rate_ticket": 0.0057777777777777775,
+      "mean_legs_per_ticket": 52.274,
+      "mean_leg_ask": 0.9014069555200779,
+      "rfq_multiplier_mean": 3.8240884357557094,
+      "price_eff_mean": 0.026903264533108415,
+      "f3_legs_rows": 12168,
+      "f3_dates": 18,
+      "panel_id": "P04_GC006_E6_diversified",
+      "study": "GC-006 E6",
+      "description": "5-ticket daily ladder portfolio (diversified), real F3 85-95c asks",
+      "execution_class": "taker_multi_leg_rfq",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": 0.21499020070957064,
+        "n": 31,
+        "n_dates": 14,
+        "cluster_t": 0.6972161313741262,
+        "p_one_sided": 0.2489736686998099
+      },
+      "fee_only": {
+        "roi": 0.14656609503795098,
+        "n": 31,
+        "n_dates": 14,
+        "cluster_t": 0.4118319318134166,
+        "p_one_sided": 0.3435860961240338,
+        "bh_q": 0.9592341681136207
+      },
+      "net_real_fill": {
+        "roi": -0.03465406732805046,
+        "n": 31,
+        "n_dates": 14,
+        "cluster_t": -0.569755673581117,
+        "p_one_sided": 0.7107216145471325,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.21499020070957064,
+      "roi_fee_only": 0.14656609503795098,
+      "roi_net_real_fill": -0.03465406732805046,
+      "fee_only_flag": false,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 31,
+      "n_dates": 14,
+      "date_min": "2026-12-06",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 31,
+      "mean_cost_real_ask": 0.5306451612903227,
+      "mean_payoff": 0.6451612903225806,
+      "gross_edge_no_fee": 0.11451612903225807,
+      "mean_leg_ask": 0.26532258064516134,
+      "rfq_multiplier_mean": 1.1990407673860912,
+      "price_eff_mean": 0.6362651814032645,
+      "cost_lt_1_share": 1.0,
+      "panel_id": "P05_MA02_overlay_NBA_1Q_12.5",
+      "study": "MA-02",
+      "description": "Short-middle overlay NBA 1Q spread YES 12.5 + winner NO (real asks)",
+      "execution_class": "taker_two_leg_synthetic_rfq",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": 0.022693074353760365,
+        "n": 51,
+        "n_dates": 19,
+        "cluster_t": 0.5131715709969833,
+        "p_one_sided": 0.3070361085077694
+      },
+      "fee_only": {
+        "roi": -0.01664127465984582,
+        "n": 51,
+        "n_dates": 19,
+        "cluster_t": 0.30030220716981726,
+        "p_one_sided": 0.3836936672454483,
+        "bh_q": 0.9592341681136207
+      },
+      "net_real_fill": {
+        "roi": -0.01664127465984582,
+        "n": 51,
+        "n_dates": 19,
+        "cluster_t": 0.30030220716981726,
+        "p_one_sided": 0.3836936672454483,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.022693074353760365,
+      "roi_fee_only": -0.01664127465984582,
+      "roi_net_real_fill": -0.01664127465984582,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": true,
+      "label": "panel_dates",
+      "n_rows": 51,
+      "n_dates": 19,
+      "date_min": "2026-12-04",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 51,
+      "mean_price": 0.505686274509804,
+      "hit_rate": 0.5098039215686274,
+      "execution_note": "single-leg taker trade; no RFQ combo premium",
+      "rfq_multiplier_mean": 1.0,
+      "price_eff_mean": 0.505686274509804,
+      "panel_id": "P06_MA02_basis_1H_vs_Q12_delta0.25",
+      "study": "MA-02",
+      "description": "Cross-period total basis 1H vs Q1+Q2, delta=0.25, ~50c main rung",
+      "execution_class": "taker_single_leg",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": 0.08842980362425958,
+        "n": 137,
+        "n_dates": 22,
+        "cluster_t": 1.3803051643087796,
+        "p_one_sided": 0.09100520880538138
+      },
+      "fee_only": {
+        "roi": 0.06708804276888194,
+        "n": 137,
+        "n_dates": 22,
+        "cluster_t": 1.0722681572150632,
+        "p_one_sided": 0.14788401429184903,
+        "bh_q": 0.7394200714592452
+      },
+      "net_real_fill": {
+        "roi": -0.10123717205679957,
+        "n": 137,
+        "n_dates": 22,
+        "cluster_t": -1.869965414138113,
+        "p_one_sided": 0.9622524869838742,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.08842980362425958,
+      "roi_fee_only": 0.06708804276888194,
+      "roi_net_real_fill": -0.10123717205679957,
+      "fee_only_flag": false,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 137,
+      "n_dates": 22,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 137,
+      "mean_pa": 0.8768613138686131,
+      "mean_pb": 0.8794160583941606,
+      "mean_product": 0.7711255474452554,
+      "joint_hit": 0.8394160583941606,
+      "mean_leg_ask": 0.8781386861313869,
+      "rfq_multiplier_mean": 1.199040767386091,
+      "price_eff_mean": 0.924610968159779,
+      "panel_id": "P07_MA03_1Htot_1Qtot_NO_85_95",
+      "study": "MA-03",
+      "description": "Same-game period pair stack 1H total + 1Q total NO, 85-95c legs",
+      "execution_class": "taker_combo_product_of_asks",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": 0.0033126065595415685,
+        "n": 115,
+        "n_dates": 20,
+        "cluster_t": 1.7047256685452292,
+        "p_one_sided": 0.05227170223477582
+      },
+      "fee_only": {
+        "roi": -0.01636018964750828,
+        "n": 115,
+        "n_dates": 20,
+        "cluster_t": 1.32277193779013,
+        "p_one_sided": 0.10080610740156407,
+        "bh_q": 0.7394200714592452
+      },
+      "net_real_fill": {
+        "roi": -0.1713518491288728,
+        "n": 115,
+        "n_dates": 20,
+        "cluster_t": -2.322354625321177,
+        "p_one_sided": 0.9842627174262315,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": 0.0033126065595415685,
+      "roi_fee_only": -0.01636018964750828,
+      "roi_net_real_fill": -0.1713518491288728,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": true,
+      "label": "panel_dates",
+      "n_rows": 115,
+      "n_dates": 20,
+      "date_min": "2026-12-05",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_games": 115,
+      "mean_pa": 0.8826956521739132,
+      "mean_pb": 0.8825217391304349,
+      "mean_product": 0.779035652173913,
+      "joint_hit": 0.782608695652174,
+      "mean_leg_ask": 0.8826086956521739,
+      "rfq_multiplier_mean": 1.1990407673860912,
+      "price_eff_mean": 0.9338859138775936,
+      "panel_id": "P08_MA03_1Htot_2Htot_YES_80_95",
+      "study": "MA-03",
+      "description": "Same-game period pair stack 1H total + 2H total YES, 80-95c sensitivity (fee-only flagging case)",
+      "execution_class": "taker_combo_product_of_asks",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": -0.12473060671513707,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -2.9033829474125517,
+        "p_one_sided": 0.9954446482847009
+      },
+      "fee_only": {
+        "roi": -0.16641010163346384,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -4.067244418095274,
+        "p_one_sided": 0.9996714478365786,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.62615968431793,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -34.12494783599889,
+        "p_one_sided": 1.0,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": -0.12473060671513707,
+      "roi_fee_only": -0.16641010163346384,
+      "roi_net_real_fill": -0.62615968431793,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 20,
+      "n_dates": 20,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_draws_per_date": 1000,
+      "n_ticket_draws_proxy": 20000,
+      "k": 12,
+      "mean_prod_ask": 0.29617247885674897,
+      "hit_rate": 0.259,
+      "mean_leg_ask": 0.9035,
+      "rfq_multiplier_mean": 2.2730991665114857,
+      "price_eff_mean": 0.6732294148329168,
+      "aggregation_note": "per-date 1000-draw candidate panel aggregates from FBQ-870 v5 real-ask export; E[hit/P] approximated by hit_rate/mean_prod per date",
+      "panel_id": "P09_FBQ870_anti_k12_holdout",
+      "study": "FBQ-870",
+      "description": "Anti-correlated 12-leg tickets, all pool, Dec-2026 holdout (real asks 0.85-0.95)",
+      "execution_class": "taker_multi_leg_rfq",
+      "certified_winner": false
+    },
+    {
+      "gross": {
+        "roi": -0.18494696303959896,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -3.3794941454488954,
+        "p_one_sided": 0.9984264780974031
+      },
+      "fee_only": {
+        "roi": -0.23108204060339535,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -4.475860613945698,
+        "p_one_sided": 0.9998705031297239,
+        "bh_q": 0.9998705031297239
+      },
+      "net_real_fill": {
+        "roi": -0.6888759971119488,
+        "n": 20,
+        "n_dates": 20,
+        "cluster_t": -32.97599427242582,
+        "p_one_sided": 1.0,
+        "bh_q": 1.0
+      },
+      "roi_gross_pre_fee": -0.18494696303959896,
+      "roi_fee_only": -0.23108204060339535,
+      "roi_net_real_fill": -0.6888759971119488,
+      "fee_only_flag": true,
+      "net_real_fill_flag": true,
+      "fee_only_kill_demonstrated": false,
+      "label": "panel_dates",
+      "n_rows": 20,
+      "n_dates": 20,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-26",
+      "max_date_le_2026_12_26": true,
+      "eval_min_ge_2026_12_03": true,
+      "nov2829_excluded": true,
+      "n_draws_per_date": 1000,
+      "n_ticket_draws_proxy": 20000,
+      "k": 16,
+      "mean_prod_ask": 0.19726534774468613,
+      "hit_rate": 0.16049999999999998,
+      "mean_leg_ask": 0.9035,
+      "rfq_multiplier_mean": 2.5189469020593296,
+      "price_eff_mean": 0.49690093658513346,
+      "aggregation_note": "per-date 1000-draw candidate panel aggregates from FBQ-870 v5 real-ask export; E[hit/P] approximated by hit_rate/mean_prod per date",
+      "panel_id": "P10_FBQ870_anti_k16_holdout",
+      "study": "FBQ-870",
+      "description": "Anti-correlated 16-leg tickets, all pool, Dec-2026 holdout (real asks 0.85-0.95)",
+      "execution_class": "taker_multi_leg_rfq",
+      "certified_winner": false
+    }
+  ],
+  "multiplicity": {
+    "n_pre_registered_panels": 10,
+    "bh_q_net_real_fill": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bh_q_fee_only": [
+      0.9998705031297239,
+      0.9998705031297239,
+      0.9998705031297239,
+      0.9998705031297239,
+      0.9592341681136207,
+      0.9592341681136207,
+      0.7394200714592452,
+      0.7394200714592452,
+      0.9998705031297239,
+      0.9998705031297239
+    ],
+    "certified_winners": [],
+    "n_certified": 0
+  },
+  "maker_adverse_selection": {
+    "source": "/home/node/agent37-job/job/input/shadow_sim.parquet",
+    "simulator_module": "/home/node/agent37-job/job/input/maker_fill_simulator.py",
+    "n_rows": 9989,
+    "n_dates": 10,
+    "date_min": "2026-12-08",
+    "date_max": "2026-12-21",
+    "strict_crossing_rule": "fill iff future/pretip min ask <= L (strict min ask <= L at bid and bid+1c)",
+    "maker_fee_rate": 0.0175,
+    "taker_stress_rate": 0.07,
+    "B_overall": 1000,
+    "B_bands": 500,
+    "seed": 404,
+    "modes": {
+      "L_bid": {
+        "limit_col": "L_bid",
+        "fill_col": "fill_bid",
+        "label": "bid",
+        "overall": {
+          "n": 9989,
+          "n_fill": 1260,
+          "fill_rate": 0.12613875262789068,
+          "y_all": 0.5056562218440285,
+          "y_fill": 0.526984126984127,
+          "y_unfilled": 0.5025776148470615,
+          "adverse_vs_all": 0.021327905140098524,
+          "adverse_vs_unfilled": 0.02440651213706546,
+          "mean_ask": 0.5140915006507158,
+          "roi_uncond_ceil": -0.002454857675528264,
+          "roi_fill_ceil": -0.009738565015733835,
+          "roi_fill_ceil_taker07": -0.022767745448658536,
+          "n_dates": 10,
+          "n_games": 435,
+          "ci_date": {
+            "fill_rate": [
+              0.11352205389911206,
+              0.14724807522379296
+            ],
+            "y_fill": [
+              0.5003853013485402,
+              0.5567637329252649
+            ],
+            "adverse_vs_all": [
+              -0.005091704478591393,
+              0.052266915120227284
+            ],
+            "roi_fill_ceil": [
+              -0.05087637841756831,
+              0.03457908322461102
+            ]
+          },
+          "ci_gid": {
+            "fill_rate": [
+              0.11615985671901266,
+              0.1367157211749881
+            ],
+            "y_fill": [
+              0.49336862775296475,
+              0.5626931696883603
+            ],
+            "adverse_vs_all": [
+              -0.012654906303215323,
+              0.05638525775156128
+            ],
+            "roi_fill_ceil": [
+              -0.05968385832554694,
+              0.04030123252218838
+            ]
+          }
+        },
+        "bands": {
+          "35-65": {
+            "n": 1735,
+            "n_fill": 351,
+            "fill_rate": 0.20230547550432276,
+            "y_all": 0.4968299711815562,
+            "y_fill": 0.49572649572649574,
+            "y_unfilled": 0.49710982658959535,
+            "adverse_vs_all": -0.0011034754550604542,
+            "adverse_vs_unfilled": -0.0013833308630996077,
+            "mean_ask": 0.5036657060518732,
+            "roi_uncond_ceil": -0.007449883127799467,
+            "roi_fill_ceil": -0.004063877282353609,
+            "roi_fill_ceil_taker07": -0.023678599483784087,
+            "n_dates": 10,
+            "n_games": 312,
+            "ci_date": {
+              "fill_rate": [
+                0.18262766743448217,
+                0.22491044743319266
+              ],
+              "y_fill": [
+                0.43599101149163727,
+                0.5678836718004634
+              ],
+              "adverse_vs_all": [
+                -0.06206808662134121,
+                0.07203151755963316
+              ],
+              "roi_fill_ceil": [
+                -0.1253462983050913,
+                0.1377886477912662
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.18095504363521334,
+                0.22439348175052184
+              ],
+              "y_fill": [
+                0.42998671028419544,
+                0.5563669966169653
+              ],
+              "adverse_vs_all": [
+                -0.06704854667968611,
+                0.05920459355636803
+              ],
+              "roi_fill_ceil": [
+                -0.14121323818293927,
+                0.12516000520393708
+              ]
+            }
+          },
+          "65-80": {
+            "n": 1482,
+            "n_fill": 266,
+            "fill_rate": 0.1794871794871795,
+            "y_all": 0.7422402159244265,
+            "y_fill": 0.7368421052631579,
+            "y_unfilled": 0.743421052631579,
+            "adverse_vs_all": -0.005398110661268607,
+            "adverse_vs_unfilled": -0.006578947368421129,
+            "mean_ask": 0.7307557354925777,
+            "roi_uncond_ceil": 0.024046473090851537,
+            "roi_fill_ceil": 0.012396694214876025,
+            "roi_fill_ceil_taker07": -0.0013247732599612884,
+            "n_dates": 10,
+            "n_games": 339,
+            "ci_date": {
+              "fill_rate": [
+                0.164365847368303,
+                0.19971407072987207
+              ],
+              "y_fill": [
+                0.6962515469906296,
+                0.7786356209150327
+              ],
+              "adverse_vs_all": [
+                -0.040650751865599875,
+                0.02706590501156476
+              ],
+              "roi_fill_ceil": [
+                -0.04194737381411606,
+                0.06758873494522996
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.1583619053850684,
+                0.20109634501799284
+              ],
+              "y_fill": [
+                0.6875864872344841,
+                0.781236563654686
+              ],
+              "adverse_vs_all": [
+                -0.04800909345758046,
+                0.04170367234102017
+              ],
+              "roi_fill_ceil": [
+                -0.05529670701294519,
+                0.07259040096299806
+              ]
+            }
+          },
+          "80-95": {
+            "n": 2371,
+            "n_fill": 238,
+            "fill_rate": 0.10037958667229017,
+            "y_all": 0.8768452129902995,
+            "y_fill": 0.865546218487395,
+            "y_unfilled": 0.8781059540553211,
+            "adverse_vs_all": -0.011298994502904502,
+            "adverse_vs_unfilled": -0.012559735567926111,
+            "mean_ask": 0.8850021088148461,
+            "roi_uncond_ceil": 0.0007027542189319898,
+            "roi_fill_ceil": -0.008423586040914572,
+            "roi_fill_ceil_taker07": -0.010471707176481904,
+            "n_dates": 10,
+            "n_games": 318,
+            "ci_date": {
+              "fill_rate": [
+                0.07980788959653327,
+                0.13031915238048986
+              ],
+              "y_fill": [
+                0.8475343018563357,
+                0.8850913999479573
+              ],
+              "adverse_vs_all": [
+                -0.030561127284474746,
+                0.01231504814189155
+              ],
+              "roi_fill_ceil": [
+                -0.028543910971521737,
+                0.011700393760045268
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.08086191833065065,
+                0.11945625727282343
+              ],
+              "y_fill": [
+                0.817818873142067,
+                0.9097329800244598
+              ],
+              "adverse_vs_all": [
+                -0.055820967527695095,
+                0.029552712281564253
+              ],
+              "roi_fill_ceil": [
+                -0.062382571945042306,
+                0.03998615016674665
+              ]
+            }
+          },
+          "80-85": {
+            "n": 600,
+            "n_fill": 74,
+            "fill_rate": 0.12333333333333334,
+            "y_all": 0.8016666666666666,
+            "y_fill": 0.7162162162162162,
+            "y_unfilled": 0.8136882129277566,
+            "adverse_vs_all": -0.08545045045045041,
+            "adverse_vs_unfilled": -0.09747199671154039,
+            "mean_ask": 0.8314833333333334,
+            "roi_uncond_ceil": -0.02698547558360644,
+            "roi_fill_ceil": -0.13525860662424538,
+            "roi_fill_ceil_taker07": -0.14128321451717432,
+            "n_dates": 10,
+            "n_games": 186,
+            "ci_date": {
+              "fill_rate": [
+                0.0805809155451204,
+                0.1754302261983826
+              ],
+              "y_fill": [
+                0.5979807692307693,
+                0.7733498023715415
+              ],
+              "adverse_vs_all": [
+                -0.17343128457882992,
+                -0.043709709679640996
+              ],
+              "roi_fill_ceil": [
+                -0.27506410615839655,
+                -0.06805342694531541
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.09044345433340623,
+                0.15458639557670387
+              ],
+              "y_fill": [
+                0.6197183098591549,
+                0.8076085481682496
+              ],
+              "adverse_vs_all": [
+                -0.17366648476288302,
+                0.0026568930727041886
+              ],
+              "roi_fill_ceil": [
+                -0.25357561210069907,
+                -0.024952521603779806
+              ]
+            }
+          },
+          "85-95": {
+            "n": 1771,
+            "n_fill": 164,
+            "fill_rate": 0.09260304912478826,
+            "y_all": 0.9023150762281197,
+            "y_fill": 0.9329268292682927,
+            "y_unfilled": 0.8991910392034848,
+            "adverse_vs_all": 0.03061175304017305,
+            "adverse_vs_unfilled": 0.03373579006480798,
+            "mean_ask": 0.90313382269904,
+            "roi_uncond_ceil": 0.009348155634158651,
+            "roi_fill_ceil": 0.044653830397378094,
+            "roi_fill_ceil_taker07": 0.044653830397378094,
+            "n_dates": 10,
+            "n_games": 285,
+            "ci_date": {
+              "fill_rate": [
+                0.07838739591447934,
+                0.11680397404703967
+              ],
+              "y_fill": [
+                0.917659935037424,
+                0.9540311215502055
+              ],
+              "adverse_vs_all": [
+                0.017427295335190184,
+                0.04989755054053503
+              ],
+              "roi_fill_ceil": [
+                0.028486946606088626,
+                0.06719617663540574
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.0742369305102432,
+                0.11084092570547935
+              ],
+              "y_fill": [
+                0.8927313039309684,
+                0.9670017863367026
+              ],
+              "adverse_vs_all": [
+                -0.006100739387029702,
+                0.06244513652456932
+              ],
+              "roi_fill_ceil": [
+                0.0007869620235507054,
+                0.08309038312497527
+              ]
+            }
+          }
+        }
+      },
+      "L_1c_passive_capped": {
+        "limit_col": "L_1c",
+        "fill_col": "fill_1c",
+        "label": "bid1c",
+        "overall": {
+          "n": 9989,
+          "n_fill": 2508,
+          "fill_rate": 0.2510761838021824,
+          "y_all": 0.5056562218440285,
+          "y_fill": 0.5103668261562998,
+          "y_unfilled": 0.5040769950541372,
+          "adverse_vs_all": 0.004710604312271327,
+          "adverse_vs_unfilled": 0.006289831102162635,
+          "mean_ask": 0.5140915006507158,
+          "roi_uncond_ceil": -0.011569199940510212,
+          "roi_fill_ceil": -0.017817406117155973,
+          "roi_fill_ceil_taker07": -0.028942077912225486,
+          "n_dates": 10,
+          "n_games": 435,
+          "ci_date": {
+            "fill_rate": [
+              0.23625050280516272,
+              0.2734561052026887
+            ],
+            "y_fill": [
+              0.4859502795619426,
+              0.5342473206433438
+            ],
+            "adverse_vs_all": [
+              -0.01814825240542999,
+              0.02893250862590268
+            ],
+            "roi_fill_ceil": [
+              -0.04657587297353375,
+              0.011252157074807432
+            ]
+          },
+          "ci_gid": {
+            "fill_rate": [
+              0.23850184349417083,
+              0.2632858760746099
+            ],
+            "y_fill": [
+              0.48772232635259083,
+              0.533563304390269
+            ],
+            "adverse_vs_all": [
+              -0.017846054692651415,
+              0.027553154970241175
+            ],
+            "roi_fill_ceil": [
+              -0.05112691797604255,
+              0.014622886269708476
+            ]
+          }
+        },
+        "bands": {
+          "35-65": {
+            "n": 1735,
+            "n_fill": 516,
+            "fill_rate": 0.2974063400576369,
+            "y_all": 0.4968299711815562,
+            "y_fill": 0.48255813953488375,
+            "y_unfilled": 0.5028712059064807,
+            "adverse_vs_all": -0.01427183164667245,
+            "adverse_vs_unfilled": -0.020313066371596966,
+            "mean_ask": 0.5036657060518732,
+            "roi_uncond_ceil": -0.012215524946714636,
+            "roi_fill_ceil": -0.03109070391844039,
+            "roi_fill_ceil_taker07": -0.05016212092313562,
+            "n_dates": 10,
+            "n_games": 312,
+            "ci_date": {
+              "fill_rate": [
+                0.2743153431978343,
+                0.326170486851457
+              ],
+              "y_fill": [
+                0.4369605939509177,
+                0.5264856557377049
+              ],
+              "adverse_vs_all": [
+                -0.060970075284081875,
+                0.03147755186087323
+              ],
+              "roi_fill_ceil": [
+                -0.12057759649869511,
+                0.05724836534754248
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.2731679778360025,
+                0.32232951069381843
+              ],
+              "y_fill": [
+                0.44059954130376666,
+                0.5280407523510972
+              ],
+              "adverse_vs_all": [
+                -0.05763686411776836,
+                0.03161170911723003
+              ],
+              "roi_fill_ceil": [
+                -0.1195047553950721,
+                0.06141897106088949
+              ]
+            }
+          },
+          "65-80": {
+            "n": 1482,
+            "n_fill": 427,
+            "fill_rate": 0.2881241565452092,
+            "y_all": 0.7422402159244265,
+            "y_fill": 0.7423887587822015,
+            "y_unfilled": 0.7421800947867299,
+            "adverse_vs_all": 0.00014854285777499143,
+            "adverse_vs_unfilled": 0.00020866399547159187,
+            "mean_ask": 0.7307557354925777,
+            "roi_uncond_ceil": 0.01842421997963151,
+            "roi_fill_ceil": 0.014952133960874707,
+            "roi_fill_ceil_taker07": 0.001263423878711292,
+            "n_dates": 10,
+            "n_games": 339,
+            "ci_date": {
+              "fill_rate": [
+                0.25941660052671456,
+                0.31370043887354937
+              ],
+              "y_fill": [
+                0.7073609104596797,
+                0.7785809167867435
+              ],
+              "adverse_vs_all": [
+                -0.01875477523592995,
+                0.021900202877633144
+              ],
+              "roi_fill_ceil": [
+                -0.03142215898987321,
+                0.06268250079997609
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.2624823566931402,
+                0.3161276740572751
+              ],
+              "y_fill": [
+                0.7030862586017619,
+                0.7804878048780488
+              ],
+              "adverse_vs_all": [
+                -0.030057621125501942,
+                0.032725283407488155
+              ],
+              "roi_fill_ceil": [
+                -0.03733629636587872,
+                0.06597904981649684
+              ]
+            }
+          },
+          "80-95": {
+            "n": 2371,
+            "n_fill": 590,
+            "fill_rate": 0.24884015183466893,
+            "y_all": 0.8768452129902995,
+            "y_fill": 0.8711864406779661,
+            "y_unfilled": 0.8787198203256598,
+            "adverse_vs_all": -0.00565877231233336,
+            "adverse_vs_unfilled": -0.007533379647693628,
+            "mean_ask": 0.8850021088148461,
+            "roi_uncond_ceil": -0.005729370916986304,
+            "roi_fill_ceil": -0.009309407705799598,
+            "roi_fill_ceil_taker07": -0.01096786607658265,
+            "n_dates": 10,
+            "n_games": 318,
+            "ci_date": {
+              "fill_rate": [
+                0.21769947708849027,
+                0.28246858150266335
+              ],
+              "y_fill": [
+                0.8551157680945347,
+                0.8846813775824537
+              ],
+              "adverse_vs_all": [
+                -0.02204090030285221,
+                0.012358295342998104
+              ],
+              "roi_fill_ceil": [
+                -0.028434311915970196,
+                0.00821685524592114
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.2226081104193747,
+                0.2741329479768786
+              ],
+              "y_fill": [
+                0.8431240966013022,
+                0.8968240955266441
+              ],
+              "adverse_vs_all": [
+                -0.031024637741975676,
+                0.01765165934607964
+              ],
+              "roi_fill_ceil": [
+                -0.04016341688561982,
+                0.0196177117183487
+              ]
+            }
+          },
+          "80-85": {
+            "n": 600,
+            "n_fill": 161,
+            "fill_rate": 0.2683333333333333,
+            "y_all": 0.8016666666666666,
+            "y_fill": 0.782608695652174,
+            "y_unfilled": 0.8086560364464692,
+            "adverse_vs_all": -0.01905797101449269,
+            "adverse_vs_unfilled": -0.02604734079429527,
+            "mean_ask": 0.8314833333333334,
+            "roi_uncond_ceil": -0.03258246178600159,
+            "roi_fill_ceil": -0.05723905723905724,
+            "roi_fill_ceil_taker07": -0.06333630686886708,
+            "n_dates": 10,
+            "n_games": 186,
+            "ci_date": {
+              "fill_rate": [
+                0.2230118636334007,
+                0.3118929213246733
+              ],
+              "y_fill": [
+                0.7256971677559912,
+                0.8202102245580506
+              ],
+              "adverse_vs_all": [
+                -0.06552516901261095,
+                0.02127013718635757
+              ],
+              "roi_fill_ceil": [
+                -0.12446530811825356,
+                -0.010856744399036998
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.22557543990305723,
+                0.31045649997957264
+              ],
+              "y_fill": [
+                0.7180594405594406,
+                0.840588785046729
+              ],
+              "adverse_vs_all": [
+                -0.0711678144677816,
+                0.03379426540896989
+              ],
+              "roi_fill_ceil": [
+                -0.13481004849230105,
+                0.013975407333203101
+              ]
+            }
+          },
+          "85-95": {
+            "n": 1771,
+            "n_fill": 429,
+            "fill_rate": 0.2422360248447205,
+            "y_all": 0.9023150762281197,
+            "y_fill": 0.9044289044289044,
+            "y_unfilled": 0.9016393442622951,
+            "adverse_vs_all": 0.002113828200784762,
+            "adverse_vs_unfilled": 0.0027895601666093617,
+            "mean_ask": 0.90313382269904,
+            "roi_uncond_ceil": 0.002647793296439895,
+            "roi_fill_ceil": 0.007321252401474626,
+            "roi_fill_ceil_taker07": 0.007321252401474626,
+            "n_dates": 10,
+            "n_games": 285,
+            "ci_date": {
+              "fill_rate": [
+                0.21003144024586978,
+                0.2788457259158752
+              ],
+              "y_fill": [
+                0.8839863760043944,
+                0.9253099609005945
+              ],
+              "adverse_vs_all": [
+                -0.018051996044443647,
+                0.020393017271647298
+              ],
+              "roi_fill_ceil": [
+                -0.015412037601742158,
+                0.031203910415401576
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.21836596421359417,
+                0.2683018328912184
+              ],
+              "y_fill": [
+                0.8787684726149768,
+                0.9328014628744609
+              ],
+              "adverse_vs_all": [
+                -0.020496474696147408,
+                0.026807515713215397
+              ],
+              "roi_fill_ceil": [
+                -0.021387726301484476,
+                0.038637387986939914
+              ]
+            }
+          }
+        }
+      },
+      "L_1c_raw": {
+        "limit_col": "L_1c_raw",
+        "fill_col": "fill_1c_raw",
+        "label": "bid1c_raw",
+        "overall": {
+          "n": 9989,
+          "n_fill": 6686,
+          "fill_rate": 0.6693362698968865,
+          "y_all": 0.5056562218440285,
+          "y_fill": 0.5023930601256357,
+          "y_unfilled": 0.5122615803814714,
+          "adverse_vs_all": -0.003263161718392804,
+          "adverse_vs_unfilled": -0.009868520255835733,
+          "mean_ask": 0.5140915006507158,
+          "roi_uncond_ceil": -0.021753445457573843,
+          "roi_fill_ceil": -0.029950530076154256,
+          "roi_fill_ceil_taker07": -0.04124720637303736,
+          "n_dates": 10,
+          "n_games": 435,
+          "ci_date": {
+            "fill_rate": [
+              0.6303992884481034,
+              0.714850065415658
+            ],
+            "y_fill": [
+              0.49646900953791445,
+              0.5081183673839506
+            ],
+            "adverse_vs_all": [
+              -0.009297504638437617,
+              0.0022382768677245922
+            ],
+            "roi_fill_ceil": [
+              -0.03590861137473296,
+              -0.02449374494204972
+            ]
+          },
+          "ci_gid": {
+            "fill_rate": [
+              0.6471858098838175,
+              0.6925126542214539
+            ],
+            "y_fill": [
+              0.4960812296005097,
+              0.5082386985036732
+            ],
+            "adverse_vs_all": [
+              -0.009803833197282086,
+              0.002767649035909677
+            ],
+            "roi_fill_ceil": [
+              -0.038845220570148796,
+              -0.02160525657686803
+            ]
+          }
+        },
+        "bands": {
+          "35-65": {
+            "n": 1735,
+            "n_fill": 1491,
+            "fill_rate": 0.8593659942363112,
+            "y_all": 0.4968299711815562,
+            "y_fill": 0.49765258215962443,
+            "y_unfilled": 0.4918032786885246,
+            "adverse_vs_all": 0.0008226109780682389,
+            "adverse_vs_unfilled": 0.005849303471099854,
+            "mean_ask": 0.5036657060518732,
+            "roi_uncond_ceil": -0.026890338895035136,
+            "roi_fill_ceil": -0.027140422184345116,
+            "roi_fill_ceil_taker07": -0.04579416416969949,
+            "n_dates": 10,
+            "n_games": 312,
+            "ci_date": {
+              "fill_rate": [
+                0.8191591757540033,
+                0.8915973201986025
+              ],
+              "y_fill": [
+                0.49253845155428644,
+                0.5034034683431835
+              ],
+              "adverse_vs_all": [
+                -0.0042266650100991,
+                0.008081851562093774
+              ],
+              "roi_fill_ceil": [
+                -0.036847972252200954,
+                -0.014823606870768275
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.8387185344023868,
+                0.8789178000423282
+              ],
+              "y_fill": [
+                0.4886115514290304,
+                0.506321824443676
+              ],
+              "adverse_vs_all": [
+                -0.008199808452656212,
+                0.009691434660042002
+              ],
+              "roi_fill_ceil": [
+                -0.045227940590935836,
+                -0.010937950324896318
+              ]
+            }
+          },
+          "65-80": {
+            "n": 1482,
+            "n_fill": 1097,
+            "fill_rate": 0.7402159244264508,
+            "y_all": 0.7422402159244265,
+            "y_fill": 0.7383773928896992,
+            "y_unfilled": 0.7532467532467533,
+            "adverse_vs_all": -0.003862823034727292,
+            "adverse_vs_unfilled": -0.014869360357054107,
+            "mean_ask": 0.7307557354925777,
+            "roi_uncond_ceil": 0.010110285677554407,
+            "roi_fill_ceil": 0.0032699167657550317,
+            "roi_fill_ceil_taker07": -0.010179267532658009,
+            "n_dates": 10,
+            "n_games": 339,
+            "ci_date": {
+              "fill_rate": [
+                0.6965784432586495,
+                0.7869068497934888
+              ],
+              "y_fill": [
+                0.7185944330841912,
+                0.7579333611574847
+              ],
+              "adverse_vs_all": [
+                -0.013512913992734523,
+                0.006090378794401831
+              ],
+              "roi_fill_ceil": [
+                -0.022660904840385913,
+                0.03082691417744973
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.7129219543946274,
+                0.7682451136257364
+              ],
+              "y_fill": [
+                0.7109088863072957,
+                0.7648508990626349
+              ],
+              "adverse_vs_all": [
+                -0.01535690099104708,
+                0.008801748538821045
+              ],
+              "roi_fill_ceil": [
+                -0.033955563159856816,
+                0.037670287498777766
+              ]
+            }
+          },
+          "80-95": {
+            "n": 2371,
+            "n_fill": 1409,
+            "fill_rate": 0.5942640236187263,
+            "y_all": 0.8768452129902995,
+            "y_fill": 0.879347054648687,
+            "y_unfilled": 0.8731808731808732,
+            "adverse_vs_all": 0.002501841658387516,
+            "adverse_vs_unfilled": 0.0061661814678137805,
+            "mean_ask": 0.8850021088148461,
+            "roi_uncond_ceil": -0.010588935157644287,
+            "roi_fill_ceil": -0.008387489195505353,
+            "roi_fill_ceil_taker07": -0.009806037066340626,
+            "n_dates": 10,
+            "n_games": 318,
+            "ci_date": {
+              "fill_rate": [
+                0.542541217257319,
+                0.6476489214957186
+              ],
+              "y_fill": [
+                0.8637203749557836,
+                0.8883750229519234
+              ],
+              "adverse_vs_all": [
+                -0.010341461704538837,
+                0.013043749602293053
+              ],
+              "roi_fill_ceil": [
+                -0.026120185579666753,
+                0.003023359941683675
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.5583211317631642,
+                0.6299729010531077
+              ],
+              "y_fill": [
+                0.8637071072424285,
+                0.8967003728811506
+              ],
+              "adverse_vs_all": [
+                -0.008453339370061805,
+                0.013871121967207724
+              ],
+              "roi_fill_ceil": [
+                -0.025497515212666702,
+                0.009845008574594107
+              ]
+            }
+          },
+          "80-85": {
+            "n": 600,
+            "n_fill": 413,
+            "fill_rate": 0.6883333333333334,
+            "y_all": 0.8016666666666666,
+            "y_fill": 0.8159806295399515,
+            "y_unfilled": 0.7700534759358288,
+            "adverse_vs_all": 0.014313962873284902,
+            "adverse_vs_unfilled": 0.045927153604122695,
+            "mean_ask": 0.8314833333333334,
+            "roi_uncond_ceil": -0.038653715473478054,
+            "roi_fill_ceil": -0.026461751791079277,
+            "roi_fill_ceil_taker07": -0.03147003879867799,
+            "n_dates": 10,
+            "n_games": 186,
+            "ci_date": {
+              "fill_rate": [
+                0.6173441604759999,
+                0.7522656068693432
+              ],
+              "y_fill": [
+                0.7740811808118081,
+                0.8445749120366581
+              ],
+              "adverse_vs_all": [
+                -0.015092203747024108,
+                0.03633875046150465
+              ],
+              "roi_fill_ceil": [
+                -0.07648777479822244,
+                0.0072376353159762825
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.6359970911441499,
+                0.7434485138280117
+              ],
+              "y_fill": [
+                0.7770875800815376,
+                0.85605690560508
+              ],
+              "adverse_vs_all": [
+                -0.008941053609692762,
+                0.04050555580849466
+              ],
+              "roi_fill_ceil": [
+                -0.07358081422202843,
+                0.020781199309835206
+              ]
+            }
+          },
+          "85-95": {
+            "n": 1771,
+            "n_fill": 996,
+            "fill_rate": 0.562394127611519,
+            "y_all": 0.9023150762281197,
+            "y_fill": 0.9056224899598394,
+            "y_unfilled": 0.8980645161290323,
+            "adverse_vs_all": 0.0033074137317197216,
+            "adverse_vs_unfilled": 0.007557973830807141,
+            "mean_ask": 0.90313382269904,
+            "roi_uncond_ceil": -0.0018177161739261081,
+            "roi_fill_ceil": -0.0014612761811982756,
+            "roi_fill_ceil_taker07": -0.0014612761811982756,
+            "n_dates": 10,
+            "n_games": 285,
+            "ci_date": {
+              "fill_rate": [
+                0.5179288798730881,
+                0.6116930647096
+              ],
+              "y_fill": [
+                0.8918822428299291,
+                0.9157070699317645
+              ],
+              "adverse_vs_all": [
+                -0.010307168962651325,
+                0.013382718123779322
+              ],
+              "roi_fill_ceil": [
+                -0.014899981433089926,
+                0.01016498280957835
+              ]
+            },
+            "ci_gid": {
+              "fill_rate": [
+                0.5284433133526251,
+                0.5991180479277216
+              ],
+              "y_fill": [
+                0.886215040347409,
+                0.9237523754168184
+              ],
+              "adverse_vs_all": [
+                -0.011310581014301416,
+                0.016036620158441806
+              ],
+              "roi_fill_ceil": [
+                -0.022085760148865197,
+                0.018745670557722072
+              ]
+            }
+          }
+        }
+      }
+    },
+    "overall_adverse_vs_all": {
+      "L_bid": 0.021327905140098524,
+      "L_1c_passive_capped": 0.004710604312271327,
+      "L_1c_raw": -0.003263161718392804
+    },
+    "band_adverse_vs_all_min": -0.08545045045045041,
+    "band_adverse_vs_all_max": 0.03061175304017305,
+    "note": "Raw shadow_quotes.db was offloaded by Backup Bot; this runs maker_fill_simulator.py on fbq404_work/shadow_sim.parquet as required. Adverse selection is priced into maker execution; the 10 benchmark candidate panels are taker/combo execution class, so no maker-priced ROI is claimed for them."
+  },
+  "artifacts": {
+    "script": "research/freebuff_runs/dream_rfc_work/dream_rfc_benchmark.py",
+    "module": "research/freebuff_runs/dream_rfc_work/execution_cost_envelope.py",
+    "evaluator": "research/freebuff_runs/dream_rfc_work/envelope_evaluator.py",
+    "results": "research/freebuff_runs/dream_rfc_prototype_results.json",
+    "report": "research/freebuff_runs/dream_rfc_prototype_report.md"
+  },
+  "limitations": [
+    "FBQ-870 candidate panels are re-priced from published per-date 1000-draw aggregates (mean_prod, hit_rate) because raw draw matrices were not stored; hit_rate/mean_prod matches published 1000-draw fee-adjusted ROI within ~0.2 pp.",
+    "RFQ M1 regression was fit on 98 quote-matched Dec-2026 fills (mostly selected long-shot combos, 3 fills with 2-8 legs); for high-price multi-leg products the envelope uses the larger of M1 and the empirical W4/DISC-002 haircut floor h=0.834, which is conservative.",
+    "shadow_sim covers 10 ET dates (below the 15-date F3 gate) and is the FBQ-400 maker adverse-selection anchor, not an F3 strategy panel.",
+    "MA-02 overlay trades are 2-leg synthetic positions; the envelope applies the empirical 2-leg RFQ haircut anchor to their combined real-ask cost."
+  ]
+}

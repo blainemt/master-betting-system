@@ -1,0 +1,5 @@
+# Coach note — cross-sport optimizer displacement
+
+An individual probability adjustment also changes which other games compete for shared ticket targets. A better score on common NBA legs therefore does not prove that the entire switched ticket policy improved. Round 24 is exposed and demonstrates different selected sets; it does not establish an independent cross-sport effect.
+
+**Original claim MC24-DISPLACEMENT — OPEN.** A sport-specific probability switch may change the selection mix and model-versus-ask calibration of another sport through shared optimizer constraints, in either direction. On a later untouched set of frozen pools, compare the fixed switch on and off by date, quantify sport and market displacement, and score common exact-side probabilities against the recorded asks and grades, accounting for game and date dependence. Define inclusion and decision criteria before testing. This is a research lead, not a new preregistration, capture, promoted feature or recommendation to bet.

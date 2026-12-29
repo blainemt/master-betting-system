@@ -1,0 +1,9 @@
+# Forward ideas — round 152
+
+These are **unregistered proposals**, not opened cohorts, preregistered economic tests, established discoveries or evidence. The two-open-cohort limit blocks a new registration in this lane. Novelty across the full registry is unverified.
+
+- F152-1: After an official scoring correction, automated common-feed books may revise a narrow alternate stat rung before a thin exchange quote, or the exchange may lead. Cheap public feed access drives convergence; latency and fixed attention can sustain a lag. A future fixed design needs first-receipt timestamps at each venue, synchronized executable depth and exact settlement semantics, both directions, game clustering, fees, +1c, and prospective independent outcomes after the holdout release.
+- F152-2: If several books receive the same corrected lineup feed, their quote moves may become more synchronous than an independently sourced venue's; a common shock may instead synchronize all venues. Feed provenance and cheap distribution are the mechanism. Future design needs verified vendor dependencies, received-news clocks, precommitted latency bins and game-clustered two-sided inference; synchronized moves alone do not establish causation or profit.
+- F152-3: Fee-adjusted CBB adjacent-rung price gaps around frequently occurring margins may converge sooner at high-handle schools; the opposite could follow from heterogeneous game uncertainty. Thin-market fixed costs suggest unequal attention. A future design must preregister comparable strikes, pregame native asks/depth, team and game identity, settlement, game-clustered two-sided inference and holdout controls. A price difference is not itself a mispricing.
+
+Earlier F1/P1–P3, C8.7/B18, B25/F6 and F12: OPEN, no newly established eligible evidence. K2 is ungraded; see REPORT. No C8 claim was confirmed or refuted this round.

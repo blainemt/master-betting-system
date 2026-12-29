@@ -1,0 +1,22 @@
+The strongest counterargument is that the 82 selected player-prop comparisons were already exposed and do not test the proposed kicker or team-total outcome. The game folds can train on later games, and the tiny interaction effect is not evidence of an edge. **Verdict: keep the model unchanged and promote nothing. Confidence: high in the checked arithmetic, low in generalizing the factor.**
+
+The [scout protocol](SCOUT_PREREG.md) was committed as `e42181890` before calculating this factor. It tested whether a team's earlier field-goal choice, adjusted for the score and yards-to-go situations it faced, interacted with its opponent's earlier short-yardage conversion allowance. Historical decisions precede each target date, but their original receipt times, coach continuity, prequote availability and individual ask timing are not authenticated. These are retrospective team proxies. The asks are recorded ticket-leg asks, not proven individual fills.
+
+The test scored **82 reused exposed real-Kalshi comparisons across 14 games and 5 dates**, with **78 hits**. Of the 94 previously scored sides, 12 lacked the required offensive history. All 82 were included in the fitted comparison; the interaction was nonzero on all 82. Earlier team histories contained 3–10 qualifying decisions and opposing defense histories 89–142 plays. Folds hold out whole games, but can use later games to fit; these are not chronological OOS forecasts.
+
+| Forecast | Brier | Log loss |
+|---|---:|---:|
+| Recorded model | 0.08350 | 0.33890 |
+| Recorded Kalshi ask | 0.03696 | 0.14942 |
+| Additive fitted model | 0.04948 | 0.24757 |
+| Fitted model with interaction | 0.04948 | 0.24757 |
+
+Interaction minus additive was **+0.0000000846 Brier** and **+0.000001405 log loss**; the largest individual probability change was **0.000003696**. Interaction minus ask was **+0.01252 Brier** (game-cluster 95% interval **[−0.00642, +0.05405]**) and **+0.09815 log loss** (**[−0.03074, +0.39640]**). The intervals resample games 5,000 times with seed 281 and hold forecasts fixed; they omit refitting, date dependence, repeated research and input uncertainty. They do not justify treating the minute interaction difference as a meaningful effect. The [analysis](scout_analyze.py), [side-level evidence](scout_rows.jsonl), [results](scout_results.json), and independent [verification](scout_verification.json) preserve the calculation; the verifier reconstructed the historical joins and folds as well as losses and intervals, but did not authenticate the source receipts or settlement.
+
+CURRENT 6 supplied **25 newly graded NBA tickers from one game**, but both sides of every ticker lack a model probability: **50 missing-model sides and 0 new scoreable comparisons**. The saved source hashes and [independent check](new_grade_verification.json) document this. All **7,956** previously eligible sides matched round 280, with **0 missing and 0 changed**. The item remains OPEN / WAITING for new eligible grades.
+
+At **10:06:55 PM Pacific**, the permitted CURRENT 13 check found **0 newly priced and 0 newly unpriced prospective games**; two candidates failed away-team identity and one failed home-team identity. The cumulative file was not rewritten. Next poll is no earlier than **10:36:55 PM Pacific**, and requires a newly final, identity-verified priced game before scoring. The December 1 printed reliability refresh already exists. The frozen live-clock test is stopped pending new synchronized timed asks; this round made **0 timed live-ask comparisons**. The November 29 holdout remains BLOCKED by the later queue instruction, with **0 newly qualifying November 29 held-out OOS comparisons**. No November 29 live-ticket settlement was opened to fit or choose a rule.
+
+Next, find authenticated kicker and coach identities, complete prior decision context, and separately frozen priced kicker or team-total outcomes before testing the original claim; continue the existing freezes only when eligible new data arrive. The CBB cohort remains too small for a promote or kill decision; its standing target is approximately 400 priced games. No models or policies were promoted. No bets, orders, RFQs, spending, Firecrawl calls, production changes or live-database writes occurred.
+
+VERDICT_SUMMARY: DONE with 82 reused exposed real-Kalshi comparisons across 14 games, 0 newly scored exposed comparisons, 0 newly scored prospective comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, and 0 models or policies promoted; confidence: high

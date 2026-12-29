@@ -1,0 +1,47 @@
+SLQ-055 — Cross-Day Multi-Slate Settlement-Gated Rollover Chains (2-5 Days) with Principal-Lock Ratchets vs Same-Night H29 RFQ Combos: Exact Fee-vs-Haircut Frontier, Correlation Elimination & Capital-Velocity Trade-Off
+
+CONTEXT & MOTIVATION:
+- SLQ-051 proved that *same-night* settlement-gated Wave-1 -> Wave-2 sequential re-sizing is impossible on **0/19** actual F3 dates (7 PM ET games settle ~9:30 PM ET, after 8 PM ET tips), leaving only a narrow late-night W1->W3 slice (14/19 dates).
+- Meanwhile, SLQ-028 proved Kalshi RFQ combos charge severe empirical H29 haircuts (~1.085x sub-25x base cut, up to ~1.43x with all-NO `no_share=1.0` penalty), and SLQ-044 showed $10 small-bankroll integer Kelly suffers severe discrete overbetting.
+- First-principles ticket-architecture question: if same-night rollovers can't settle in time and same-night RFQ combos charge 8%–43% haircuts + suffer same-night slate correlation, what happens when we construct **Cross-Day Multi-Slate Sequential Rollover Chains** (picking the single highest-edge leg on Day 1, waiting for true settlement, rolling into Day 2, ..., Day K for `K in {2, 3, 4, 5}`) with optional **Principal-Lock Ratchets** (banking original stake after Stage 1/2)?
+
+STRONGEST COUNTERARGUMENT (TEST HEAD-ON FIRST):
+1. **Martingale EV conservation:** Chaining K negative-EV taker legs across K days cannot flip EV positive — in fact, paying K separate cent-rounded taker fees (`K * ceil(0.07*p*(1-p)*100)/100`) can exceed a single sub-25x RFQ haircut when `p` is near 0.50!
+2. **Capital-velocity drag:** Even if a genuine positive edge exists, tying a rollover chain across 3–5 calendar days slashes bet turnover by 3x–5x compared to daily Kelly singles, potentially reducing annualized log-wealth and delaying $10->$1M escape.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/slq051_real_et_tip_wave_sequential_kelly_principal_lock_discrete_bankroll_controller.json
+- research/freebuff_runs/slq044_deposit_floor_frontier_phase1_bootstrap_escape_after_slq034_slq035.json
+- research/freebuff_runs/slq028_h29_empirical_posted_mult_no_share_rfq_cut_sub25x_decomposition.json
+- research/freebuff_runs/fs_parlay_legs.parquet (F1/F2 real-vig `consensus_main` / `book_contract` ONLY; exclude `translated_main_fair`)
+- research/freebuff_runs/fs_parlay_forward_legs.parquet (F3 Dec-2026 real Kalshi asks, excl. Nov 28-29)
+- research/model_continuous/quote_time_log/ & research/forward_tracker/results.jsonl (full 19–23 ET-date F3 real-ask panel)
+- data/real_kalshi_combos.jsonl (read-only empirical H29 RFQ cuts)
+
+CONCRETE RESEARCH STEPS:
+1. **Exact Closed-Form + Empirical Fee-vs-RFQ-Haircut Frontier:** algebraically and empirically map the exact `(p_leg, K, no_share, rfq_cut)` surface comparing:
+   - Total friction of a K-leg same-night RFQ combo (1 taker fee + H29 empirical `posted_mult`/`no_share` cut) vs
+   - Total friction of a K-day sequential singles rollover (K exact ceil 0.07 taker fees, zero RFQ cut, discrete $1 integer contract rounding at each stage!).
+   Identify the exact `(p_leg, K)` region where cross-day rollover strictly beats RFQ combo on net payout multiplier.
+2. **Empirical OOS Head-to-Head on F1 (2024-25), F2 (2025-26), and F3 (Dec-2026, 19–23 ET dates):** on strictly causal top-ranked daily legs (NBA, NCAAB, NHL), compare 5 architectures on identical discrete `$1` ledgers (`B0 in {$10, $25, $50, $100}`):
+   - A0: Daily pure taker singles (0.25x fractional Kelly / $1 floor).
+   - A1: Same-night K-leg RFQ combo (`K in {2, 3, 4}`, H29 empirical cuts).
+   - A2: Cross-day K-stage full-rollover chain (`K in {2, 3, 4, 5}`, 100% settlement-gated across consecutive ET dates, zero same-night correlation).
+   - A3: Cross-day K-stage **Principal-Lock Ratchet** (after Stage 1 win, withdraw original stake `S0` back to reserve and roll only net profit through Stages 2..K).
+   - A4: **Overlapping Staggered Chains** (start one new $1 cross-day chain each ET date up to max `M in {2, 3, 5}` concurrent chains, recovering capital velocity while preserving cross-day settlement gating!).
+3. **Real vs Synthetic Geometry Stress:** evaluate all 5 architectures BOTH on real unshifted OOS asks (`edge_shift = 0.0`, primary truth gate) AND on matched synthetic positive-EV stress (`edge_shift in {+0.02, +0.04, +0.06}`, explicitly labeled synthetic) via paired circular 5-day block bootstrap (B=2,000), reporting log-wealth, annualized growth rate, maxDD, P(ruin), P(2x), P(10x), and exact same-night vs cross-day realized ticket-return variance ratio.
+4. Apply game- and date-clustered 95% CIs, full-grid BH and Holm multiplicity correction, and XRES-033 `2 * Delta_control` noise-floor gate.
+
+DELIVERABLES:
+- research/freebuff_runs/slq055_cross_day_multi_slate_rollover_chains_vs_same_night_h29_rfq_combos.md
+- research/freebuff_runs/slq055_cross_day_multi_slate_rollover_chains_vs_same_night_h29_rfq_combos.json
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`research/freebuff_runs/fs_parlay_forward_legs.parquet` / `research/model_continuous/quote_time_log/` joined to `research/forward_tracker/results.jsonl`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection — never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid, plus XRES-033 noise-floor check (`EV_variant - EV_control > 2 * Delta_control`).
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

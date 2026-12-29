@@ -1,0 +1,268 @@
+
+FINE=np.array([b[0] for b in PRE['track3']['rfq_bands']],float)
+FIXED=np.array([b[1] for b in PRE['track3']['rfq_bands']],float)
+def band(m):return int(np.clip(np.searchsorted(FINE,m,side='right')-1,0,len(FINE)-1))
+
+def tsetup():
+ if 't17' in CACHE:return CACHE['t17']
+ L,T,F,groups,ids,masks=ticket_setup()
+ W=pd.read_parquet(find('forward_tickets.parquet'))
+ assert len(W)==265 and W.combo.nunique()==265
+ assert set(W.combo)<=set(T.combo)
+ R=data('rfq_fills.parquet').copy()
+ RF=data('rfq_features.parquet').copy()
+ rfmap={}
+ for r in RF.itertuples():
+  gs=set()
+  if isinstance(r.game_keys,str) and r.game_keys:
+   try:
+    v=json.loads(r.game_keys)
+    gs=set(map(str,v)) if isinstance(v,list) else {str(v)}
+   except Exception:gs=set(re.split(r'[,|;]',r.game_keys))
+  rfmap[str(r.key)]=gs
+ R['games']=[rfmap.get(str(k),set()) for k in R.key]
+ R['band']=[band(float(m)) for m in R.posted_mult]
+ CACHE['t17']=(L,T,F,groups,ids,masks,set(W.combo),R)
+ return CACHE['t17']
+
+def ratio17(m,ticket,pricing):
+ b=band(m)
+ if pricing=='fixed':return float(FIXED[b]),'fixed_band'
+ if pricing=='rfq097':return .97,'fixed'
+ if pricing=='rfq095':return .95,'fixed'
+ L,T,F,groups,ids,masks,W,R=tsetup()
+ day=str(ticket.game_date)
+ prior=R[(R.date.astype(str)<day)&(R.max_game_date.astype(str)<day)&(R.key.astype(str)!=str(ticket.combo))]
+ test=ids[str(ticket.combo)]
+ prior=prior[[not bool(g&test) for g in prior.games]]
+ if len(prior):
+  z=prior[prior.band==b]
+  if len(z)>=3:return float(z.ratio.median()),'prior_band'
+  # Use the nearest earlier-observed band with at least three fills.
+  counts=prior.band.value_counts()
+  avail=[int(k) for k,v in counts.items() if v>=3]
+  if avail:
+   k=min(avail,key=lambda k:(abs(k-b),k))
+   return float(prior.loc[prior.band==k,'ratio'].median()),'prior_nearest_band'
+  return float(prior.ratio.median()),'prior_pooled'
+ return np.nan,'no_prior_rfq'
+
+def simulate(rule='ABCD',action='prune',pricing='fixed',missing='skip'):
+ key=('sim',rule,action,pricing,missing)
+ if key in CACHE:return CACHE[key]
+ L,T,F,groups,ids,masks,W,R=tsetup()
+ A=F['A_2.0'];BB=F['B'];C=F['C'];DD=F['D']
+ rules={'ABCD':A|BB|C|DD,'A':A,'B':BB,'C':C,'D':DD,'BCD':BB|C|DD,'AB':A|BB,'AC':A|C,'CD':C|DD}
+ rows=[]
+ learned={}
+ if rule=='walkforward':
+  learned={d['date']:d['chosen'] for d in CACHE.get('wfinfo',{}).get('daily',[])}
+ for ti,t in enumerate(T.itertuples(index=False)):
+  ix=np.asarray(groups.get(str(t.combo),[]),int)
+  if rule=='walkforward':
+   f=np.zeros(len(ix),bool)
+   for n in learned.get(str(t.game_date),[]):
+    f|=F[n][ix]
+  else:f=np.asarray(rules[rule][ix],bool)
+  legs=L.iloc[ix]
+  flagged=bool(f.any())
+  pnl=float(t.pnl);stake=float(t.stake)
+  status='unchanged';keep=np.ones(len(ix),bool)
+  mult=np.nan;ratio=np.nan;source=''
+  if flagged and action=='skip':
+   status='skipped';pnl=0.;keep[:]=False
+  elif flagged and action=='prune':
+   keep=~f
+   rem=legs.iloc[np.flatnonzero(keep)]
+   if not len(rem):
+    status='skipped';pnl=0.
+   else:
+    asks=pd.to_numeric(rem.ask,errors='coerce').to_numpy(float)
+    complete=len(legs)==int(t.n_legs)
+    valid=complete and np.isfinite(asks).all() and (asks>0).all() and (asks<1).all()
+    if valid:
+     posted=float(1/np.prod(asks))
+     if len(rem)==1:
+      a=float(asks[0]);ratio=float(a/(a+.07*a*(1-a)));source='single_taker_fee'
+     else:ratio,source=ratio17(posted,t,pricing)
+     valid=np.isfinite(ratio) and ratio>0
+    if not valid:
+     if missing=='retain':
+      status='unpriceable_retained';pnl=float(t.pnl);keep[:]=True
+     else:
+      status='unpriceable_skipped';pnl=0.;keep[:]=False
+    else:
+     hits=pd.to_numeric(rem.hit,errors='coerce').to_numpy(float)
+     status='pruned'
+     mult=posted*ratio
+     if np.any(hits==0):pnl=-stake
+     elif np.all(~np.isfinite(hits)):pnl=0.
+     else:
+      voids=~np.isfinite(hits)
+      settled=mult*float(np.prod(asks[voids])) if voids.any() else mult
+      pnl=stake*settled-stake
+  rows.append(dict(combo=str(t.combo),new_pnl=float(pnl),new_stake=0. if status in ['skipped','unpriceable_skipped'] else stake,
+    status=status,flagged=flagged,removed=int((~keep).sum()),remaining=int(keep.sum()),
+    new_multiplier=mult,rfq_ratio=ratio,rfq_source=source,keep=keep.tolist()))
+ S=pd.DataFrame(rows)
+ CACHE[key]=S
+ return S
+
+def cohort(name):
+ L,T,F,groups,ids,masks,W,R=tsetup()
+ if name=='all574':m=np.ones(len(T),bool)
+ elif name=='forward265':m=T.combo.isin(W).to_numpy()
+ elif name=='dec26':
+  dec=set(L.loc[L.game_date=='2026-12-26','combo']);m=T.combo.isin(dec).to_numpy()
+ elif name=='dec26_core5':
+  dec=set(L.loc[L.game_date=='2026-12-26','combo']);m=T.combo.isin(dec).to_numpy()&(T.sport!='NCAAB').to_numpy()
+ elif name=='all_core5':m=(T.sport!='NCAAB').to_numpy()
+ elif name=='ncaab':m=(T.sport=='NCAAB').to_numpy()
+ elif name=='confirmed_pregame':m=(T.all_pregame&(T.sport!='NCAAB')).to_numpy()
+ else:raise ValueError(name)
+ return np.asarray(m,bool)
+
+def trec(co,rule='ABCD',action='prune',compare='original',pricing='fixed',missing='skip',fold=None):
+ L,T,F,groups,ids,masks,W,R=tsetup()
+ m=cohort(co)
+ if fold is not None:
+  m&=((T.game_date>=fold['start'])&(T.game_date<=fold['end'])).to_numpy()
+ S=simulate(rule,action,pricing,missing)
+ Z=T.loc[m].copy().reset_index(drop=True);X=S.loc[m].reset_index(drop=True)
+ st=Z.stake.to_numpy(float);orig=Z.pnl.to_numpy(float);new=X.new_pnl.to_numpy(float)
+ if compare=='original':ref=orig
+ else:
+  other=simulate(rule,'skip' if compare=='skip' else 'prune',pricing,missing).loc[m]
+  ref=other.new_pnl.to_numpy(float)
+ gain=new-ref
+ label=f'{co}|{rule}|{action}|vs_{compare}'
+ if pricing!='fixed':label+='|'+pricing
+ if missing!='skip':label+='|missing_'+missing
+ if fold is not None:label+=f"|fold{fold['fold']}"
+ pid=PMAP.get(('T3',label))
+ shadow=bool((Z.sport=='NCAAB').any())
+ row=dict(version='AFL-17',track='T3',shard=SHARD,hypothesis='T3|'+label,primary=bool(pid),primary_id=pid,
+  testing_family='primary_preregistered' if pid else 'exploratory_diagnostic',description=label,
+  sport='NCAAB' if shadow else 'CORE5',market='Tickets',kind='ticket_intervention',shadow=shadow,
+  forward=bool(co=='forward265' and fold is None),n=int(len(Z)),games=0,dates=0,roi=None,effect=None,
+  t_game=None,t_date=None,p_game=None,p_date=None,p_conservative=None,ex_top=None,lodo_min=None,lodo_max=None,
+  profit=None,stake=None,max_game_date=None)
+ if not len(Z):
+  LEDGER.append(clean(row));return row
+ row.update(ratio_stats(Z,gain,st))
+ ns=X.new_stake.to_numpy(float);surv=ns>0
+ pay=np.maximum(orig+st,new+ns)
+ top=int(np.argmax(pay));k=np.ones(len(Z),bool);k[top]=False
+ agg=pd.DataFrame({'d':Z.game_date,'g':gain,'s':st}).groupby('d').sum()
+ den=st.sum()-agg.s
+ lo=((gain.sum()-agg.g)/den.where(den>0)).replace([np.inf,-np.inf],np.nan).dropna()
+ games=set();orig_n=orig_b=ret_n=ret_b=rem_n=rem_b=0
+ orig_ex=ret_ex=0.;orig_priced=ret_priced=0
+ for t,x in zip(Z.itertuples(index=False),X.itertuples(index=False)):
+  ix=np.asarray(groups.get(str(t.combo),[]),int);legs=L.iloc[ix]
+  games.update(legs.game_key.astype(str))
+  keep=np.asarray(x.keep,bool)
+  h=pd.to_numeric(legs.hit,errors='coerce').to_numpy(float)
+  a=pd.to_numeric(legs.ask,errors='coerce').to_numpy(float)
+  ok=np.isin(h,[0,1]);b=ok&(h==0)
+  orig_n+=int(ok.sum());orig_b+=int(b.sum())
+  ret_n+=int((ok&keep).sum());ret_b+=int((b&keep).sum())
+  rem_n+=int((ok&~keep).sum());rem_b+=int((b&~keep).sum())
+  priced=ok&np.isfinite(a)
+  orig_ex+=float(((h[priced]==0).astype(float)-(1-a[priced])).sum());orig_priced+=int(priced.sum())
+  p2=priced&keep
+  ret_ex+=float(((h[p2]==0).astype(float)-(1-a[p2])).sum());ret_priced+=int(p2.sum())
+ ob=orig_b/orig_n if orig_n else None;rb=ret_b/ret_n if ret_n else None
+ ns_ex=float(ns[k].sum())
+ row.update(games=len(games),game_clusters=int(Z.game_key.nunique()),dates=int(Z.game_date.nunique()),
+  max_game_date=str(max(Z.date_max.astype(str).max(),Z.game_date.max())),
+  profit=float(gain.sum()),stake=float(st.sum()),baseline_pnl=float(orig.sum()),reference_pnl=float(ref.sum()),
+  retained_pnl=float(new.sum()),retained_stake=float(ns.sum()),
+  baseline_roi=float(orig.sum()/st.sum()),roi=float(new.sum()/ns.sum()) if ns.sum()>0 else None,
+  retained_roi=float(new.sum()/ns.sum()) if ns.sum()>0 else None,
+  surviving_tickets=int(surv.sum()),survival_rate=float(surv.mean()),
+  winning_tickets=int((new>0).sum()),original_winning_tickets=int((orig>0).sum()),
+  flagged=int(X.flagged.sum()),status_counts={str(a):int(b) for a,b in X.status.value_counts().items()},
+  original_settled_legs=orig_n,retained_settled_legs=ret_n,removed_settled_legs=rem_n,
+  original_leg_bust_rate=ob,retained_leg_bust_rate=rb,
+  removed_leg_bust_rate=rem_b/rem_n if rem_n else None,
+  leg_bust_reduction_pp=100*(ob-rb) if ob is not None and rb is not None else None,
+  original_excess_bust_pp=100*orig_ex/orig_priced if orig_priced else None,
+  retained_excess_bust_pp=100*ret_ex/ret_priced if ret_priced else None,
+  ex_top=float(gain[k].sum()/st[k].sum()) if k.any() else None,
+  portfolio_ex_top=float(new[k].sum()/ns_ex) if ns_ex>0 else None,
+  lodo_min=float(lo.min()) if len(lo) else None,lodo_max=float(lo.max()) if len(lo) else None,
+  rfq_sources={str(a):int(b) for a,b in X.loc[X.rfq_source!='','rfq_source'].value_counts().items()})
+ LEDGER.append(clean(row));return row
+
+def track3(s):
+ L,T,F,groups,ids,masks,W,R=tsetup()
+ if s in [26,27,28,29,30,33]:
+  co={26:'all574',27:'forward265',28:'dec26',29:'all_core5',30:'ncaab',33:'confirmed_pregame'}[s]
+  for rule in ['ABCD','A','B','C','D','BCD']:
+   for action in ['skip','prune']:trec(co,rule,action)
+   trec(co,rule,'prune','skip')
+  if s==27:
+   out=T[['combo','game_date','sport','stake','pnl']].copy()
+   for action in ['skip','prune']:
+    S=simulate('ABCD',action)
+    for c in ['new_pnl','new_stake','status','removed','remaining','new_multiplier','rfq_ratio']:
+     out[action+'_'+c]=S[c].to_numpy()
+   out['forward']=out.combo.isin(W)
+   out.to_parquet(OUT/'ticket_comparison.parquet',index=False,compression='zstd')
+   seen=set();overlap=0
+   for day in sorted(T.loc[T.combo.isin(W),'game_date'].unique()):
+    cur=set()
+    for c in T.loc[T.combo.isin(W)&(T.game_date==day),'combo']:cur|=ids[c]
+    overlap+=len(cur&seen);seen|=cur
+   assert overlap==0
+   return dict(forward_tickets=len(W),cross_date_game_overlap=overlap)
+  if s==28:
+   for action in ['skip','prune']:trec('dec26_core5','ABCD',action)
+   trec('dec26_core5','ABCD','prune','skip')
+  return {}
+ if s==31:
+  for co in ['all574','forward265','dec26']:
+   for pricing in ['walkforward','rfq097','rfq095']:
+    trec(co,'ABCD','prune','original',pricing)
+    trec(co,'ABCD','prune','skip',pricing)
+   trec(co,'ABCD','prune','original','fixed','retain')
+   trec(co,'ABCD','prune','original','walkforward','retain')
+  return {}
+ if s==32:
+  ds=sorted(T.loc[T.combo.isin(W),'game_date'].unique())
+  folds=[]
+  for j,ch in enumerate(np.array_split(np.array(ds,dtype=object),min(6,len(ds)))):
+   fold=dict(fold=j+1,start=str(ch[0]),end=str(ch[-1]));folds.append(fold)
+   for action in ['skip','prune']:trec('forward265','ABCD',action,fold=fold)
+   trec('forward265','ABCD','prune','skip',fold=fold)
+  return dict(folds=folds)
+ if s==34:
+  for co in ['all574','forward265','dec26']:
+   for rule in ['AB','AC','CD']:
+    for action in ['skip','prune']:trec(co,rule,action)
+    trec(co,rule,'prune','skip')
+  return {}
+ if s==35:
+  learned,eligible,wf=walkforward()
+  CACHE['wfinfo']=wf
+  for co in ['forward265','dec26']:
+   for action in ['skip','prune']:trec(co,'walkforward',action)
+   trec(co,'walkforward','prune','skip')
+  return dict(walkforward=wf)
+ raise ValueError(s)
+
+if __name__=='__main__':
+ start=time.time()
+ if 0<=SHARD<16:details=track1(SHARD)
+ elif 16<=SHARD<26:details=track2(SHARD)
+ elif 26<=SHARD<36:details=track3(SHARD)
+ else:raise ValueError(SHARD)
+ names=[r['hypothesis'] for r in LEDGER]
+ assert len(names)==len(set(names)),[n for n,c in collections.Counter(names).items() if c>1][:10]
+ dump(OUT/'ledger.json',LEDGER);dump(OUT/'details.json',details)
+ dump(OUT/'verification.json',dict(shard=SHARD,version='AFL-17',seconds=time.time()-start,
+  preregistration_sha256=hashlib.sha256(PREPATH.read_bytes()).hexdigest(),checks=CHECKS,
+  max_game_date=max([v['max'] for v in CHECKS.values() if v.get('max')] or [MAX]),
+  rows_ge_2026_12_27=sum(v['rows_ge_2026_12_27'] for v in CHECKS.values()),tests=len(LEDGER)))
+ print('AFL-17 shard',SHARD,'tests',len(LEDGER),'seconds',round(time.time()-start,1),flush=True)

@@ -1,0 +1,1 @@
+WAITING: next scoreable final from the December 2 frozen college basketball cohort; no finals at 9:01 AM PT. Tail-cap/shrink tests were already scored in rounds 1208 and 1218–1239; exposed coaching, fatigue and hot-streak proxies were scored in rounds 1209–1211. No new independent forward coefficient holdout identified.

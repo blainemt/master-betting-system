@@ -1,0 +1,7 @@
+# Coach as Blaine — a testable custody lead
+
+A price can be current as a receipt yet economically old: an unchanged order book may have been posted before a material teammate availability revision. That does not establish a mispricing; participants may already have anticipated the news, and book-change timestamps may be incomplete.
+
+**Original claim, OPEN:** The interaction between a verified teammate availability-status revision and the duration for which the exact player-points order book has remained unchanged may change calibrated remaining-teammate points probabilities in either direction, beyond additive revision, book-age and baseline model terms.
+
+**Test:** Before looking at outcomes, define material official revisions, team/player eligibility, continuous sequence coverage, book-age calculation and an additive baseline; separately fit a signed interaction using only earlier games. Seal the implementation and forecasts before each quote and compare the two models and exact-side native Kalshi asks in a fresh settled cohort. Require independent prequote report receipts, continuously sequenced order-book updates (gaps make age unknown), displayed size, exact settlement, date/game clustered uncertainty, multiple-test correction and unchanged promotion gates. Report missingness and do not infer a fill. This is an untested research idea, not a P1 certificate, an edge, or permission to create a live collector.

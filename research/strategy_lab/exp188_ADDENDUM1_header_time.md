@@ -1,0 +1,2 @@
+# Exp 188 Addendum 1 (header time correction; exp188_SPEC_exploratory.md is NOT edited). Written Fri Dec 4 2026 4:25 AM PT.
+The spec header says "Written ~4:48 AM PT" and "re-verified free at 4:47 AM PT". Those times were mis-estimated. The box clock read 04:23:42 AM PT when the spec was hashed (SHA f87fb7e32646b014aa1a68bd0e24cb874a0032411574c071f5c969b778b94064) and no Exp 188 analysis script had run. The Exp 188 number was verified free at 04:23 AM PT by `rg '^### Exp 18[7-9]'` (last entry Exp 187). Nothing else in the spec depends on those times.

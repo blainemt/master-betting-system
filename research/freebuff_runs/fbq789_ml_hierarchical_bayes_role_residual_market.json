@@ -1,0 +1,2300 @@
+{
+  "study_id": "FBQ-789",
+  "verdict": "NO EDGE",
+  "seed": 789,
+  "bootstrap_reps": 1000,
+  "data": {
+    "historical": {
+      "rows": 73146,
+      "seasons": {
+        "2023-24": 24582,
+        "2024-25": 25016,
+        "2025-26": 23548
+      },
+      "markets": {
+        "ast": 17994,
+        "pts": 19141,
+        "reb": 18938,
+        "tpm": 17073
+      },
+      "sources": {
+        "consensus_main": 73146
+      },
+      "translated_main_fair_used": 0,
+      "nov_28_29_excluded": 1,
+      "date_range": [
+        "2023-10-24",
+        "2026-04-12"
+      ],
+      "box_matched_rows_share": 1.0,
+      "oppdef_matched_rows_share": 1.0,
+      "opppace_matched_rows_share": 1.0,
+      "matchup_matched_rows_share": 0.5353539496349766,
+      "odds_matched_rows_share": 1.0,
+      "gid_overlap": {
+        "F1": 0,
+        "F2": 0
+      }
+    },
+    "f3": {
+      "quote_rows": 3125146,
+      "quote_unique_tickers": 69693,
+      "quote_et_dates": 26,
+      "quote_et_min": "2026-12-03 00:00:00",
+      "quote_et_max": "2026-12-28 00:00:00",
+      "results_rows": 31141,
+      "settled_quote_tickers": 30952,
+      "settled_quote_et_dates": 20,
+      "coverage_gate_15_dates_23k_legs": 1,
+      "date_definition": "game_start_utc converted to America/New_York before slate_date grouping",
+      "nba_prop_quotes_paired": 13981,
+      "nba_prop_quote_tickers": 13981,
+      "nba_prop_et_dates": 17,
+      "nba_prop_pid_match_share": 1.0,
+      "nba_prop_date_min": "2026-12-03",
+      "nba_prop_date_max": "2026-12-25",
+      "nba_prop_scored_rows": 13981,
+      "nba_prop_scored_dates": 17,
+      "nba_prop_box_match_share": 1.0,
+      "nba_prop_oppdef_match_share": 1.0,
+      "nba_prop_matchup_match_share": 0.6426578928545884
+    },
+    "historical_kalshi_mid_available": 0
+  },
+  "design": {
+    "offset": "market logit (real-vig consensus_main F1/F2; Kalshi quote mid F3)",
+    "fixed_features_numeric": [
+      "market_width",
+      "log_abs_line",
+      "logit_sq",
+      "log_nprior",
+      "min_last10",
+      "min_sd10",
+      "st_last10",
+      "role_change"
+    ],
+    "fixed_features_categorical": [
+      "market_onehot"
+    ],
+    "random_effects": {
+      "role_by_market": "u_role[role,market] ~ N(0, tau_role_market^2)",
+      "player_within_role": "u_pr[pid,role] ~ N(0, tau_pr_role^2)",
+      "opponent_by_market": "u_opp[opp,market] ~ N(0, tau_opp_market^2)"
+    },
+    "inference": "Laplace approximation + empirical-Bayes variance component EM",
+    "abstention_rule": "abstain when 95% posterior interval of residual includes zero (|eta_res| <= 1.96*sd_res)",
+    "lam_grid": [
+      0.0,
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      2.0
+    ],
+    "candidates": [
+      [
+        "c_opp_pos_def_box",
+        "schedule_opponent_defense_box"
+      ],
+      [
+        "c_player_opp_matchup",
+        "opponent_matchup_history"
+      ],
+      [
+        "c_opp_pace_box",
+        "schedule_pace_geometry_box"
+      ],
+      [
+        "c_mkt_move",
+        "market_microstructure_line_movement"
+      ]
+    ]
+  },
+  "folds": {
+    "F1": {
+      "metrics": {
+        "market": {
+          "brier": 0.24476541799506257,
+          "logloss": 0.6824450639961666,
+          "n": 25016,
+          "directional_hit_rate_all": 0.5315797889350815
+        },
+        "parent": {
+          "brier": 0.2446516386787029,
+          "logloss": 0.6821861627180773,
+          "n": 25016
+        },
+        "role_specific": {
+          "brier": 0.24556711576054432,
+          "logloss": 0.6842038656407448,
+          "n": 25016
+        },
+        "hb": {
+          "brier": 0.24474761446844026,
+          "logloss": 0.6823768930658,
+          "n": 25016
+        },
+        "hb_kept_subset": {
+          "n": 2571,
+          "brier": 0.2472710933809439,
+          "logloss": 0.6875942450104817,
+          "market_brier": 0.24571779411317032,
+          "market_logloss": 0.6844980156640179,
+          "parent_brier": 0.24632860629932513,
+          "role_specific_brier": 0.24649631337901573,
+          "directional_hit_rate": 0.5371450797355115
+        },
+        "abstained_subset": {
+          "n": 22445,
+          "brier": 0.24445855836311406,
+          "market_brier": 0.2446563264824916
+        }
+      },
+      "hit_diag": {
+        "all_hit_rate": 0.5315797889350815,
+        "kept_hit_rate": 0.5371450797355115,
+        "abstained_hit_rate": 0.5309423034083315,
+        "n_kept": 2571,
+        "n_abstained": 22445,
+        "abstain_share": 0.8972257755036777,
+        "directional_yes_share": 0.13891109689798528
+      },
+      "role_info": {
+        "roles_fitted": [
+          "CB",
+          "CS",
+          "FB",
+          "FS",
+          "GB",
+          "GS"
+        ],
+        "roles_fallback_to_parent": [],
+        "role_train_rows": {
+          "CB": 662,
+          "CS": 1995,
+          "FB": 2978,
+          "FS": 4407,
+          "GB": 3976,
+          "GS": 5684
+        }
+      },
+      "hb_info": {
+        "n_role_levels": 24,
+        "n_pr_levels": 542,
+        "n_opp_levels": 120,
+        "tau_role_by_market": {
+          "ast": 0.0017351018477922756,
+          "pts": 0.009465027595531457,
+          "reb": 0.0009394748343733438,
+          "tpm": 0.0012887805143470194
+        },
+        "tau_player_role_by_role": {
+          "CB": 0.0025948062289966613,
+          "CS": 0.002441904341998179,
+          "FB": 0.0026902340955811763,
+          "FS": 0.0025918663061901197,
+          "GB": 0.002688997041712225,
+          "GS": 0.0026137963972135926
+        },
+        "tau_opp_by_market": {
+          "ast": 0.004040706254582119,
+          "pts": 0.0021886417943847167,
+          "reb": 0.001816459196054107,
+          "tpm": 0.003687093751752049
+        },
+        "posterior_sd_residual_mean": 0.09316531266574447,
+        "posterior_sd_residual_median": 0.09269975214593751,
+        "abs_residual_mean": 0.09739783652101039,
+        "abstain_share": 0.8972257755036777
+      },
+      "candidate_info": {
+        "c_opp_pos_def_box": {
+          "family": "schedule_opponent_defense_box",
+          "beta": -0.008166636585793533,
+          "scale": 0.14853538002625225,
+          "train_rows": 24582,
+          "test_coverage": 1.0,
+          "brier": 0.244576974275146,
+          "logloss": 0.6820581683720749,
+          "market_brier": 0.24476541799506257,
+          "market_logloss": 0.6824450639961666
+        },
+        "c_player_opp_matchup": {
+          "family": "opponent_matchup_history",
+          "beta": 0.00035478950444804626,
+          "scale": 0.08887233979199385,
+          "train_rows": 6507,
+          "test_coverage": 0.6511432683082827,
+          "brier": 0.2447661982563527,
+          "logloss": 0.6824466404347688,
+          "market_brier": 0.24476541799506257,
+          "market_logloss": 0.6824450639961666
+        },
+        "c_opp_pace_box": {
+          "family": "schedule_pace_geometry_box",
+          "beta": -0.0023104187267035496,
+          "scale": 3.2707898814384713,
+          "train_rows": 24582,
+          "test_coverage": 1.0,
+          "brier": 0.24455856775806484,
+          "logloss": 0.6820178296182213,
+          "market_brier": 0.24476541799506257,
+          "market_logloss": 0.6824450639961666
+        },
+        "c_mkt_move": {
+          "family": "market_microstructure_line_movement",
+          "beta": 0.0006240417390350943,
+          "scale": 0.003391839271921252,
+          "train_rows": 24582,
+          "test_coverage": 1.0,
+          "brier": 0.24476878439945313,
+          "logloss": 0.6824523149391784,
+          "market_brier": 0.24476541799506257,
+          "market_logloss": 0.6824450639961666
+        }
+      },
+      "lambda_per_obs": 0.01
+    },
+    "F2": {
+      "metrics": {
+        "market": {
+          "brier": 0.24538144276425336,
+          "logloss": 0.6838068077616163,
+          "n": 23548,
+          "directional_hit_rate_all": 0.5316799728214711
+        },
+        "parent": {
+          "brier": 0.245097822853549,
+          "logloss": 0.6832325790669456,
+          "n": 23548
+        },
+        "role_specific": {
+          "brier": 0.24534655115417223,
+          "logloss": 0.6837631613121223,
+          "n": 23548
+        },
+        "hb": {
+          "brier": 0.2451411449049662,
+          "logloss": 0.683320771465036,
+          "n": 23548
+        },
+        "hb_kept_subset": {
+          "n": 823,
+          "brier": 0.24136892722396933,
+          "logloss": 0.6760649485406843,
+          "market_brier": 0.24136074100570332,
+          "market_logloss": 0.6758046617156301,
+          "parent_brier": 0.24087195150628618,
+          "role_specific_brier": 0.24170277932467238,
+          "directional_hit_rate": 0.5844471445929527
+        },
+        "abstained_subset": {
+          "n": 22725,
+          "brier": 0.24527775811295124,
+          "market_brier": 0.24552705497755525
+        }
+      },
+      "hit_diag": {
+        "all_hit_rate": 0.5316799728214711,
+        "kept_hit_rate": 0.5844471445929527,
+        "abstained_hit_rate": 0.5297689768976898,
+        "n_kept": 823,
+        "n_abstained": 22725,
+        "abstain_share": 0.9650501104127739,
+        "directional_yes_share": 0.14689145574995754
+      },
+      "role_info": {
+        "roles_fitted": [
+          "CB",
+          "CS",
+          "FB",
+          "FS",
+          "GB",
+          "GS"
+        ],
+        "roles_fallback_to_parent": [],
+        "role_train_rows": {
+          "CB": 1438,
+          "CS": 4059,
+          "FB": 6459,
+          "FS": 8556,
+          "GB": 7632,
+          "GS": 12075
+        }
+      },
+      "hb_info": {
+        "n_role_levels": 24,
+        "n_pr_levels": 725,
+        "n_opp_levels": 120,
+        "tau_role_by_market": {
+          "ast": 0.002119236135131259,
+          "pts": 0.0018098289275186158,
+          "reb": 0.0009694144159264161,
+          "tpm": 0.0007486744444403494
+        },
+        "tau_player_role_by_role": {
+          "CB": 0.0025626579249358253,
+          "CS": 0.002919610830550019,
+          "FB": 0.0029186030583504357,
+          "FS": 0.00258660903790646,
+          "GB": 0.0026850037714092508,
+          "GS": 0.002750069121402873
+        },
+        "tau_opp_by_market": {
+          "ast": 0.004665592567267922,
+          "pts": 0.002147484937463611,
+          "reb": 0.0013591207820923593,
+          "tpm": 0.003597282876091767
+        },
+        "posterior_sd_residual_mean": 0.08006199037303273,
+        "posterior_sd_residual_median": 0.07943385509852324,
+        "abs_residual_mean": 0.06998916682466837,
+        "abstain_share": 0.9650501104127739
+      },
+      "candidate_info": {
+        "c_opp_pos_def_box": {
+          "family": "schedule_opponent_defense_box",
+          "beta": -0.007188892490455025,
+          "scale": 0.15371101733229336,
+          "train_rows": 49598,
+          "test_coverage": 1.0,
+          "brier": 0.24515474452124394,
+          "logloss": 0.6833437867644442,
+          "market_brier": 0.24538144276425336,
+          "market_logloss": 0.6838068077616163
+        },
+        "c_player_opp_matchup": {
+          "family": "opponent_matchup_history",
+          "beta": -0.0010431424802776928,
+          "scale": 0.09316360520577772,
+          "train_rows": 22796,
+          "test_coverage": 0.6948785459487006,
+          "brier": 0.24538287137464948,
+          "logloss": 0.6838095994809835,
+          "market_brier": 0.24538144276425336,
+          "market_logloss": 0.6838068077616163
+        },
+        "c_opp_pace_box": {
+          "family": "schedule_pace_geometry_box",
+          "beta": -0.001953923085064355,
+          "scale": 3.132021464127611,
+          "train_rows": 49598,
+          "test_coverage": 1.0,
+          "brier": 0.2451187025455484,
+          "logloss": 0.6832675350613528,
+          "market_brier": 0.24538144276425336,
+          "market_logloss": 0.6838068077616163
+        },
+        "c_mkt_move": {
+          "family": "market_microstructure_line_movement",
+          "beta": -0.000605676178149085,
+          "scale": 0.005777658842067726,
+          "train_rows": 49598,
+          "test_coverage": 1.0,
+          "brier": 0.2453834730273031,
+          "logloss": 0.6838108755259338,
+          "market_brier": 0.24538144276425336,
+          "market_logloss": 0.6838068077616163
+        }
+      },
+      "lambda_per_obs": 0.01
+    },
+    "F3": {
+      "metrics": {
+        "market": {
+          "brier": 0.13498932926829268,
+          "logloss": 0.43204404565692783,
+          "n": 13981
+        },
+        "parent": {
+          "brier": 0.1353689838896645,
+          "logloss": 0.433308520480069,
+          "n": 13981
+        },
+        "role_specific": {
+          "brier": 0.13634388728880933,
+          "logloss": 0.43659216311018706,
+          "n": 13981
+        },
+        "hb": {
+          "brier": 0.13534052150388853,
+          "logloss": 0.43319125983809365,
+          "n": 13981
+        },
+        "hb_kept_subset": {
+          "n": 1451,
+          "brier": 0.18723637676796895,
+          "logloss": 0.5536632822693619,
+          "market_brier": 0.18688116815988973,
+          "market_logloss": 0.5527686064001378,
+          "parent_brier": 0.18728586458087412,
+          "role_specific_brier": 0.1873623694134592
+        },
+        "abstained_subset": {
+          "n": 12530,
+          "brier": 0.1293308737793729,
+          "market_brier": 0.12898014664804472
+        }
+      },
+      "hit_diag": {
+        "all_hit_rate": 0.6048923539088763,
+        "kept_hit_rate": 0.6581667815299793,
+        "abstained_hit_rate": 0.5987230646448524,
+        "n_kept": 1451,
+        "n_abstained": 12530,
+        "abstain_share": 0.8962162935412346,
+        "directional_yes_share": 0.026607538802660754
+      },
+      "role_info": {
+        "roles_fitted": [
+          "CB",
+          "CS",
+          "FB",
+          "FS",
+          "GB",
+          "GS"
+        ],
+        "roles_fallback_to_parent": [],
+        "role_train_rows": {
+          "CB": 3030,
+          "CS": 7360,
+          "FB": 10716,
+          "FS": 15396,
+          "GB": 14549,
+          "GS": 22095
+        }
+      },
+      "hb_info": {
+        "n_role_levels": 24,
+        "n_pr_levels": 918,
+        "n_opp_levels": 120,
+        "tau_role_by_market": {
+          "ast": 0.0013555594295801782,
+          "pts": 0.0009229189960985574,
+          "reb": 0.0003828474340165344,
+          "tpm": 0.00042985426408928703
+        },
+        "tau_player_role_by_role": {
+          "CB": 0.002564556135400667,
+          "CS": 0.0023485294041639044,
+          "FB": 0.002989053406230555,
+          "FS": 0.002522426186291811,
+          "GB": 0.0028431665196867787,
+          "GS": 0.0027675512238164433
+        },
+        "tau_opp_by_market": {
+          "ast": 0.004649684884217384,
+          "pts": 0.0012866718597105123,
+          "reb": 0.001346407909493663,
+          "tpm": 0.003003466401166557
+        },
+        "posterior_sd_residual_mean": 0.11641611266455076,
+        "posterior_sd_residual_median": 0.12166434485278961,
+        "abs_residual_mean": 0.13985306145463913,
+        "abstain_share": 0.8962162935412346
+      },
+      "candidate_info": {
+        "c_opp_pos_def_box": {
+          "family": "schedule_opponent_defense_box",
+          "beta": -0.007105103568208791,
+          "scale": 0.15325955587904694,
+          "train_rows": 73146,
+          "test_coverage": 1.0,
+          "brier": 0.13501181972212523,
+          "logloss": 0.43213192769798575,
+          "market_brier": 0.13498932926829268,
+          "market_logloss": 0.43204404565692783
+        },
+        "c_player_opp_matchup": {
+          "family": "opponent_matchup_history",
+          "beta": -0.00026915683154801816,
+          "scale": 0.09493198212567418,
+          "train_rows": 39159,
+          "test_coverage": 0.6426578928545884,
+          "brier": 0.13498937218674661,
+          "logloss": 0.4320438972062938,
+          "market_brier": 0.13498932926829268,
+          "market_logloss": 0.43204404565692783
+        },
+        "c_opp_pace_box": {
+          "family": "schedule_pace_geometry_box",
+          "beta": -0.0019350665557418812,
+          "scale": 3.1778715001962166,
+          "train_rows": 73146,
+          "test_coverage": 1.0,
+          "brier": 0.13506899503177358,
+          "logloss": 0.432316616183762,
+          "market_brier": 0.13498932926829268,
+          "market_logloss": 0.43204404565692783
+        },
+        "c_mkt_move": {
+          "skipped": "insufficient coverage",
+          "train_cov": 1.0,
+          "test_cov": 0.0
+        }
+      },
+      "lambda_per_obs": 0.001
+    }
+  },
+  "roi_fee_adjusted": {
+    "F1": {
+      "n": 0,
+      "roi": null,
+      "ci_gid": null,
+      "ci_date": null,
+      "profit_dollars": 0.0,
+      "staked_dollars": 0.0,
+      "p_raw": null,
+      "threshold": 0.02,
+      "price_source": "real-vig consensus_main ask",
+      "hb_abstain_gated": {
+        "n": 0,
+        "roi": null,
+        "ci_gid": null,
+        "ci_date": null,
+        "profit_dollars": 0.0,
+        "staked_dollars": 0.0,
+        "p_raw": null,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      },
+      "parent_model": {
+        "n": 0,
+        "roi": null,
+        "ci_gid": null,
+        "ci_date": null,
+        "profit_dollars": 0.0,
+        "staked_dollars": 0.0,
+        "p_raw": null,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      },
+      "role_specific_model": {
+        "n": 115,
+        "roi": 0.004028716370543543,
+        "profit_dollars": 0.2608158111572245,
+        "staked_dollars": 64.73918418884276,
+        "games": 92,
+        "dates": 75,
+        "gid": {
+          "ci": [
+            -0.15542931373089633,
+            0.1712669647591568
+          ],
+          "p_two_sided": 0.929070929070929
+        },
+        "date": {
+          "ci": [
+            -0.1582846637996923,
+            0.1677331009679715
+          ],
+          "p_two_sided": 0.973026973026973
+        },
+        "ci_gid": [
+          -0.15542931373089633,
+          0.1712669647591568
+        ],
+        "ci_date": [
+          -0.1582846637996923,
+          0.1677331009679715
+        ],
+        "p_raw": 0.973026973026973,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      }
+    },
+    "F2": {
+      "n": 0,
+      "roi": null,
+      "ci_gid": null,
+      "ci_date": null,
+      "profit_dollars": 0.0,
+      "staked_dollars": 0.0,
+      "p_raw": null,
+      "threshold": 0.02,
+      "price_source": "real-vig consensus_main ask",
+      "hb_abstain_gated": {
+        "n": 0,
+        "roi": null,
+        "ci_gid": null,
+        "ci_date": null,
+        "profit_dollars": 0.0,
+        "staked_dollars": 0.0,
+        "p_raw": null,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      },
+      "parent_model": {
+        "n": 0,
+        "roi": null,
+        "ci_gid": null,
+        "ci_date": null,
+        "profit_dollars": 0.0,
+        "staked_dollars": 0.0,
+        "p_raw": null,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      },
+      "role_specific_model": {
+        "n": 4,
+        "roi": -0.5616348706296618,
+        "profit_dollars": -1.2812033462524415,
+        "staked_dollars": 2.2812033462524415,
+        "games": 4,
+        "dates": 4,
+        "gid": {
+          "ci": [
+            -1.0,
+            0.33357740277380654
+          ],
+          "p_two_sided": 0.0999000999000999
+        },
+        "date": {
+          "ci": [
+            -1.0,
+            0.33357740277380654
+          ],
+          "p_two_sided": 0.08391608391608392
+        },
+        "ci_gid": [
+          -1.0,
+          0.33357740277380654
+        ],
+        "ci_date": [
+          -1.0,
+          0.33357740277380654
+        ],
+        "p_raw": 0.0999000999000999,
+        "threshold": 0.02,
+        "price_source": "real-vig consensus_main ask"
+      }
+    },
+    "F3": {
+      "n": 460,
+      "roi": 0.014175840748001795,
+      "profit_dollars": 3.7599999999999962,
+      "staked_dollars": 265.24,
+      "games": 102,
+      "dates": 17,
+      "gid": {
+        "ci": [
+          -0.057498469205244554,
+          0.09383846294339408
+        ],
+        "p_two_sided": 0.7072927072927073
+      },
+      "date": {
+        "ci": [
+          -0.065549766194329,
+          0.1133031638104825
+        ],
+        "p_two_sided": 0.7632367632367633
+      },
+      "ci_gid": [
+        -0.057498469205244554,
+        0.09383846294339408
+      ],
+      "ci_date": [
+        -0.065549766194329,
+        0.1133031638104825
+      ],
+      "p_raw": 0.7632367632367633,
+      "threshold": 0.02,
+      "price_source": "real Kalshi yes/no asks",
+      "hb_abstain_gated": {
+        "n": 455,
+        "roi": 0.015613157495831422,
+        "profit_dollars": 4.119999999999996,
+        "staked_dollars": 263.88,
+        "games": 102,
+        "dates": 17,
+        "gid": {
+          "ci": [
+            -0.057594828954465944,
+            0.09634982796078076
+          ],
+          "p_two_sided": 0.6093906093906094
+        },
+        "date": {
+          "ci": [
+            -0.07410400308514122,
+            0.11594003775134883
+          ],
+          "p_two_sided": 0.7712287712287712
+        },
+        "ci_gid": [
+          -0.057594828954465944,
+          0.09634982796078076
+        ],
+        "ci_date": [
+          -0.07410400308514122,
+          0.11594003775134883
+        ],
+        "p_raw": 0.7712287712287712,
+        "threshold": 0.02,
+        "price_source": "real Kalshi yes/no asks"
+      },
+      "parent_model": {
+        "n": 415,
+        "roi": 0.02523659305993687,
+        "profit_dollars": 6.079999999999991,
+        "staked_dollars": 240.92000000000002,
+        "games": 95,
+        "dates": 17,
+        "gid": {
+          "ci": [
+            -0.05688026104149298,
+            0.10891533425487368
+          ],
+          "p_two_sided": 0.5314685314685315
+        },
+        "date": {
+          "ci": [
+            -0.056651880499380206,
+            0.1086298907856355
+          ],
+          "p_two_sided": 0.5854145854145855
+        },
+        "ci_gid": [
+          -0.05688026104149298,
+          0.10891533425487368
+        ],
+        "ci_date": [
+          -0.056651880499380206,
+          0.1086298907856355
+        ],
+        "p_raw": 0.5854145854145855,
+        "threshold": 0.02,
+        "price_source": "real Kalshi yes/no asks"
+      },
+      "role_specific_model": {
+        "n": 3947,
+        "roi": -0.02861745383264274,
+        "profit_dollars": -58.98000000000003,
+        "staked_dollars": 2060.98,
+        "games": 109,
+        "dates": 17,
+        "gid": {
+          "ci": [
+            -0.05597838179736761,
+            -0.0018274776610581608
+          ],
+          "p_two_sided": 0.03596403596403597
+        },
+        "date": {
+          "ci": [
+            -0.053616565727580556,
+            -0.00934543351087532
+          ],
+          "p_two_sided": 0.007992007992007992
+        },
+        "ci_gid": [
+          -0.05597838179736761,
+          -0.0018274776610581608
+        ],
+        "ci_date": [
+          -0.053616565727580556,
+          -0.00934543351087532
+        ],
+        "p_raw": 0.03596403596403597,
+        "threshold": 0.02,
+        "price_source": "real Kalshi yes/no asks"
+      }
+    }
+  },
+  "roi_threshold": 0.02,
+  "fee_formula": "ceil(0.07*p*(1-p)*100)/100",
+  "multiplicity": {
+    "n_formal_tests": 72,
+    "method": "global Benjamini-Hochberg and Holm over all fold/model/candidate/abstention/ROI tests",
+    "tests": [
+      {
+        "key": "F1:hb_vs_market:brier",
+        "fold": "F1",
+        "family": "hb_vs_market",
+        "metric": "brier",
+        "d": -1.7803526622316015e-05,
+        "n": 25016,
+        "ci_gid": [
+          -0.00038106394885662213,
+          0.00036184209620069256
+        ],
+        "ci_date": [
+          -0.0003802056087578536,
+          0.0003425054978139183
+        ],
+        "p_raw": 0.9690309690309691,
+        "direction": "lower_better",
+        "q_bh_global": 0.981018981018981,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:hb_vs_parent:brier",
+        "fold": "F1",
+        "family": "hb_vs_parent",
+        "metric": "brier",
+        "d": 9.597578973731324e-05,
+        "n": 25016,
+        "ci_gid": [
+          -4.697557496018289e-05,
+          0.0002523420627668921
+        ],
+        "ci_date": [
+          -7.25949564912559e-05,
+          0.0002746995544571222
+        ],
+        "p_raw": 0.25574425574425574,
+        "direction": "lower_better",
+        "q_bh_global": 0.4976644976644977,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:hb_vs_role_specific:brier",
+        "fold": "F1",
+        "family": "hb_vs_role_specific",
+        "metric": "brier",
+        "d": -0.0008195012921040543,
+        "n": 25016,
+        "ci_gid": [
+          -0.001263672055216627,
+          -0.0003700681832019892
+        ],
+        "ci_date": [
+          -0.0012198948615043592,
+          -0.0004041153436168702
+        ],
+        "p_raw": 0.001998001998001998,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.14385614385614387
+      },
+      {
+        "key": "F1:parent_vs_market:brier",
+        "fold": "F1",
+        "family": "parent_vs_market",
+        "metric": "brier",
+        "d": -0.0001137793163596293,
+        "n": 25016,
+        "ci_gid": [
+          -0.0004049805296340752,
+          0.00021176893806025104
+        ],
+        "ci_date": [
+          -0.00040252191174911835,
+          0.00018033599318662276
+        ],
+        "p_raw": 0.48151848151848153,
+        "direction": "lower_better",
+        "q_bh_global": 0.704895104895105,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:role_specific_vs_market:brier",
+        "fold": "F1",
+        "family": "role_specific_vs_market",
+        "metric": "brier",
+        "d": 0.0008016977654817382,
+        "n": 25016,
+        "ci_gid": [
+          0.000309185614302464,
+          0.0013284946794607363
+        ],
+        "ci_date": [
+          0.0002836662305358976,
+          0.0013023249930748362
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F1:hb_kept_vs_market_kept:brier",
+        "fold": "F1",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 0.0015532992677735704,
+        "n": 2571,
+        "ci_gid": [
+          -0.000451258162098719,
+          0.0036176734853359312
+        ],
+        "ci_date": [
+          -0.0005958562379817095,
+          0.003585894991200372
+        ],
+        "p_raw": 0.12987012987012986,
+        "direction": "lower_better",
+        "q_bh_global": 0.3016338500209468,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:role_kept_vs_market_kept:brier",
+        "fold": "F1",
+        "family": "role_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 0.0007785192658454036,
+        "n": 2571,
+        "ci_gid": [
+          -0.0009696934949235994,
+          0.0025025289576389434
+        ],
+        "ci_date": [
+          -0.000897352619894379,
+          0.002640967035651841
+        ],
+        "p_raw": 0.4195804195804196,
+        "direction": "lower_better",
+        "q_bh_global": 0.6733691840074819,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:hb_vs_market:logloss",
+        "fold": "F1",
+        "family": "hb_vs_market",
+        "metric": "logloss",
+        "d": -6.817093036632637e-05,
+        "n": 25016,
+        "ci_gid": [
+          -0.0008154915354987429,
+          0.0007055386865429448
+        ],
+        "ci_date": [
+          -0.0008102657442565376,
+          0.0006731570213057445
+        ],
+        "p_raw": 0.9150849150849151,
+        "direction": "lower_better",
+        "q_bh_global": 0.9715501889414934,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:hb_vs_parent:logloss",
+        "fold": "F1",
+        "family": "hb_vs_parent",
+        "metric": "logloss",
+        "d": 0.00019073034772287478,
+        "n": 25016,
+        "ci_gid": [
+          -9.832026553544976e-05,
+          0.0005064803308358974
+        ],
+        "ci_date": [
+          -0.00015091429894342152,
+          0.0005566092651578796
+        ],
+        "p_raw": 0.26373626373626374,
+        "direction": "lower_better",
+        "q_bh_global": 0.4997108155002892,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:hb_vs_role_specific:logloss",
+        "fold": "F1",
+        "family": "hb_vs_role_specific",
+        "metric": "logloss",
+        "d": -0.0018269725749447074,
+        "n": 25016,
+        "ci_gid": [
+          -0.002750352970303315,
+          -0.0008539539765096983
+        ],
+        "ci_date": [
+          -0.0027075919122862167,
+          -0.0008943749648761479
+        ],
+        "p_raw": 0.001998001998001998,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.14385614385614387
+      },
+      {
+        "key": "F1:parent_vs_market:logloss",
+        "fold": "F1",
+        "family": "parent_vs_market",
+        "metric": "logloss",
+        "d": -0.00025890127808920105,
+        "n": 25016,
+        "ci_gid": [
+          -0.0008618776782973356,
+          0.0003956672108029094
+        ],
+        "ci_date": [
+          -0.0008436722336505707,
+          0.0003485107028054226
+        ],
+        "p_raw": 0.43956043956043955,
+        "direction": "lower_better",
+        "q_bh_global": 0.6733691840074819,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:role_specific_vs_market:logloss",
+        "fold": "F1",
+        "family": "role_specific_vs_market",
+        "metric": "logloss",
+        "d": 0.001758801644578381,
+        "n": 25016,
+        "ci_gid": [
+          0.0006680722974003886,
+          0.0029028014837878926
+        ],
+        "ci_date": [
+          0.0006174150730405846,
+          0.0028579394325081897
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F1:hb_kept_vs_market_kept:logloss",
+        "fold": "F1",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.003096229346463714,
+        "n": 2571,
+        "ci_gid": [
+          -0.0009763115389885899,
+          0.007312961336664985
+        ],
+        "ci_date": [
+          -0.0013583679189918857,
+          0.007233364758000057
+        ],
+        "p_raw": 0.14785214785214784,
+        "direction": "lower_better",
+        "q_bh_global": 0.31648351648351647,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:role_kept_vs_market_kept:logloss",
+        "fold": "F1",
+        "family": "role_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.0015520455887012541,
+        "n": 2571,
+        "ci_gid": [
+          -0.002028847624876086,
+          0.005070276053951357
+        ],
+        "ci_date": [
+          -0.0018825536311820382,
+          0.005338457024017275
+        ],
+        "p_raw": 0.4355644355644356,
+        "direction": "lower_better",
+        "q_bh_global": 0.6733691840074819,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:h2_hit_kept_vs_abstained:hit_rate",
+        "fold": "F1",
+        "family": "h2_hit_kept_vs_abstained",
+        "metric": "hit_rate",
+        "d": 0.006202776327180026,
+        "n": 2571,
+        "ci_gid": [
+          -0.01405460499017982,
+          0.02543834926726361
+        ],
+        "ci_date": [
+          -0.014078153497261247,
+          0.02736242749220404
+        ],
+        "p_raw": 0.5694305694305695,
+        "direction": "higher_better",
+        "q_bh_global": 0.7592407592407592,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:h2_hit_kept_vs_all:hit_rate",
+        "fold": "F1",
+        "family": "h2_hit_kept_vs_all",
+        "metric": "hit_rate",
+        "d": 0.005565290800430001,
+        "n": 2571,
+        "ci_gid": [
+          -0.01260338226128017,
+          0.02283316826998324
+        ],
+        "ci_date": [
+          -0.012654967118301696,
+          0.02451684160777374
+        ],
+        "p_raw": 0.5694305694305695,
+        "direction": "higher_better",
+        "q_bh_global": 0.7592407592407592,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_opp_pos_def_box:brier",
+        "fold": "F1",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "brier",
+        "d": -0.00018844371991660614,
+        "n": 25016,
+        "ci_gid": [
+          -0.00035095058161150846,
+          -3.697766373072376e-06
+        ],
+        "ci_date": [
+          -0.0003678644177384457,
+          -2.2316488283074287e-05
+        ],
+        "p_raw": 0.04595404595404595,
+        "direction": "lower_better",
+        "q_bh_global": 0.17414164782585834,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_opp_pos_def_box:logloss",
+        "fold": "F1",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "logloss",
+        "d": -0.0003868956240914694,
+        "n": 25016,
+        "ci_gid": [
+          -0.000744029280850218,
+          -1.2185447801152053e-05
+        ],
+        "ci_date": [
+          -0.000702407262790215,
+          -5.1131004097039354e-05
+        ],
+        "p_raw": 0.04195804195804196,
+        "direction": "lower_better",
+        "q_bh_global": 0.16783216783216784,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_player_opp_matchup:brier",
+        "fold": "F1",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "brier",
+        "d": 7.802612901594931e-07,
+        "n": 25016,
+        "ci_gid": [
+          -2.346376349451458e-07,
+          1.8745691117896815e-06
+        ],
+        "ci_date": [
+          -1.8163065267402245e-07,
+          1.8615901076327515e-06
+        ],
+        "p_raw": 0.13786213786213786,
+        "direction": "lower_better",
+        "q_bh_global": 0.3101898101898102,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_player_opp_matchup:logloss",
+        "fold": "F1",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "logloss",
+        "d": 1.5764386023522608e-06,
+        "n": 25016,
+        "ci_gid": [
+          -3.695149990406396e-07,
+          3.391161419332063e-06
+        ],
+        "ci_date": [
+          -6.017891014035589e-07,
+          3.7286056166258657e-06
+        ],
+        "p_raw": 0.15184815184815184,
+        "direction": "lower_better",
+        "q_bh_global": 0.31648351648351647,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_opp_pace_box:brier",
+        "fold": "F1",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "brier",
+        "d": -0.0002068502369977146,
+        "n": 25016,
+        "ci_gid": [
+          -0.0004588651980415436,
+          5.3111242914113703e-05
+        ],
+        "ci_date": [
+          -0.00043407231874146494,
+          3.5601701882192754e-05
+        ],
+        "p_raw": 0.12787212787212787,
+        "direction": "lower_better",
+        "q_bh_global": 0.3016338500209468,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_opp_pace_box:logloss",
+        "fold": "F1",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "logloss",
+        "d": -0.00042723437794522397,
+        "n": 25016,
+        "ci_gid": [
+          -0.0009408112156732352,
+          0.00011030731721387394
+        ],
+        "ci_date": [
+          -0.000886022682793221,
+          4.1099331644184074e-05
+        ],
+        "p_raw": 0.10989010989010989,
+        "direction": "lower_better",
+        "q_bh_global": 0.28771228771228774,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_mkt_move:brier",
+        "fold": "F1",
+        "family": "candidate_c_mkt_move_market_microstructure_line_movement",
+        "metric": "brier",
+        "d": 3.366404390549125e-06,
+        "n": 25016,
+        "ci_gid": [
+          -5.326333432897851e-07,
+          6.9770724739536685e-06
+        ],
+        "ci_date": [
+          -1.283092033456245e-07,
+          7.048233246639698e-06
+        ],
+        "p_raw": 0.0899100899100899,
+        "direction": "lower_better",
+        "q_bh_global": 0.265580573272881,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F1:candidate_c_mkt_move:logloss",
+        "fold": "F1",
+        "family": "candidate_c_mkt_move_market_microstructure_line_movement",
+        "metric": "logloss",
+        "d": 7.25094301181311e-06,
+        "n": 25016,
+        "ci_gid": [
+          -3.1301380397293047e-07,
+          1.4887107611998048e-05
+        ],
+        "ci_date": [
+          -2.6339106128593563e-07,
+          1.4805388515148646e-05
+        ],
+        "p_raw": 0.06993006993006994,
+        "direction": "lower_better",
+        "q_bh_global": 0.23976023976023977,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_market:brier",
+        "fold": "F2",
+        "family": "hb_vs_market",
+        "metric": "brier",
+        "d": -0.00024029785928715268,
+        "n": 23548,
+        "ci_gid": [
+          -0.0005096527774099757,
+          3.3115104274063915e-05
+        ],
+        "ci_date": [
+          -0.0004844537110923782,
+          1.4002083706833509e-05
+        ],
+        "p_raw": 0.0919080919080919,
+        "direction": "lower_better",
+        "q_bh_global": 0.265580573272881,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_parent:brier",
+        "fold": "F2",
+        "family": "hb_vs_parent",
+        "metric": "brier",
+        "d": 4.332205141717439e-05,
+        "n": 23548,
+        "ci_gid": [
+          -8.0437954298149e-05,
+          0.00017332781882105399
+        ],
+        "ci_date": [
+          -8.26023423997878e-05,
+          0.00015559509544470755
+        ],
+        "p_raw": 0.5274725274725275,
+        "direction": "lower_better",
+        "q_bh_global": 0.7331130408053484,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_role_specific:brier",
+        "fold": "F2",
+        "family": "hb_vs_role_specific",
+        "metric": "brier",
+        "d": -0.00020540624920608428,
+        "n": 23548,
+        "ci_gid": [
+          -0.000507480081665739,
+          9.080481535293024e-05
+        ],
+        "ci_date": [
+          -0.0004973542874302312,
+          8.843801930940715e-05
+        ],
+        "p_raw": 0.1878121878121878,
+        "direction": "lower_better",
+        "q_bh_global": 0.3756243756243756,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:parent_vs_market:brier",
+        "fold": "F2",
+        "family": "parent_vs_market",
+        "metric": "brier",
+        "d": -0.00028361991070432704,
+        "n": 23548,
+        "ci_gid": [
+          -0.0005252162328971929,
+          -2.8536366597372944e-05
+        ],
+        "ci_date": [
+          -0.0005216691538712917,
+          -3.909414405967009e-05
+        ],
+        "p_raw": 0.03196803196803197,
+        "direction": "lower_better",
+        "q_bh_global": 0.15344655344655347,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:role_specific_vs_market:brier",
+        "fold": "F2",
+        "family": "role_specific_vs_market",
+        "metric": "brier",
+        "d": -3.489161008106837e-05,
+        "n": 23548,
+        "ci_gid": [
+          -0.0003740490238102698,
+          0.0003177721379070798
+        ],
+        "ci_date": [
+          -0.00041640326626751485,
+          0.00034623788103785405
+        ],
+        "p_raw": 0.8711288711288712,
+        "direction": "lower_better",
+        "q_bh_global": 0.9649427495581342,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_kept_vs_market_kept:brier",
+        "fold": "F2",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 8.186218265982859e-06,
+        "n": 823,
+        "ci_gid": [
+          -0.0027297253624153656,
+          0.002786581284759985
+        ],
+        "ci_date": [
+          -0.0027679434963977056,
+          0.0027896289433913994
+        ],
+        "p_raw": 0.981018981018981,
+        "direction": "lower_better",
+        "q_bh_global": 0.981018981018981,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:role_kept_vs_market_kept:brier",
+        "fold": "F2",
+        "family": "role_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 0.0003420383189690242,
+        "n": 823,
+        "ci_gid": [
+          -0.002010461409471465,
+          0.0027429589564751957
+        ],
+        "ci_date": [
+          -0.001976166729720106,
+          0.0029052239282069173
+        ],
+        "p_raw": 0.7932067932067932,
+        "direction": "lower_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_market:logloss",
+        "fold": "F2",
+        "family": "hb_vs_market",
+        "metric": "logloss",
+        "d": -0.0004860362965802634,
+        "n": 23548,
+        "ci_gid": [
+          -0.0010428916513826455,
+          7.541002923402396e-05
+        ],
+        "ci_date": [
+          -0.0009817981951289957,
+          3.1823650691417635e-05
+        ],
+        "p_raw": 0.0959040959040959,
+        "direction": "lower_better",
+        "q_bh_global": 0.265580573272881,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_parent:logloss",
+        "fold": "F2",
+        "family": "hb_vs_parent",
+        "metric": "logloss",
+        "d": 8.819239809054375e-05,
+        "n": 23548,
+        "ci_gid": [
+          -0.0001660909752994216,
+          0.0003545493488378286
+        ],
+        "ci_date": [
+          -0.00016442791133578755,
+          0.0003172093566872127
+        ],
+        "p_raw": 0.5294705294705294,
+        "direction": "lower_better",
+        "q_bh_global": 0.7331130408053484,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_vs_role_specific:logloss",
+        "fold": "F2",
+        "family": "hb_vs_role_specific",
+        "metric": "logloss",
+        "d": -0.00044238984708629034,
+        "n": 23548,
+        "ci_gid": [
+          -0.0010666959152952893,
+          0.00017767742534371197
+        ],
+        "ci_date": [
+          -0.0010487328647733397,
+          0.00015761712589159698
+        ],
+        "p_raw": 0.15384615384615385,
+        "direction": "lower_better",
+        "q_bh_global": 0.31648351648351647,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:parent_vs_market:logloss",
+        "fold": "F2",
+        "family": "parent_vs_market",
+        "metric": "logloss",
+        "d": -0.0005742286946708072,
+        "n": 23548,
+        "ci_gid": [
+          -0.0010679832495496479,
+          -4.5607401431198726e-05
+        ],
+        "ci_date": [
+          -0.001057780360559615,
+          -6.982502243518566e-05
+        ],
+        "p_raw": 0.03796203796203796,
+        "direction": "lower_better",
+        "q_bh_global": 0.16078039607451372,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:role_specific_vs_market:logloss",
+        "fold": "F2",
+        "family": "role_specific_vs_market",
+        "metric": "logloss",
+        "d": -4.3646449493973e-05,
+        "n": 23548,
+        "ci_gid": [
+          -0.0007263971403247887,
+          0.0006813671373827224
+        ],
+        "ci_date": [
+          -0.0008434972797813755,
+          0.000720361970470428
+        ],
+        "p_raw": 0.9310689310689311,
+        "direction": "lower_better",
+        "q_bh_global": 0.9715501889414934,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:hb_kept_vs_market_kept:logloss",
+        "fold": "F2",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.0002602868250542018,
+        "n": 823,
+        "ci_gid": [
+          -0.005599170751015779,
+          0.006087387360011286
+        ],
+        "ci_date": [
+          -0.005527098458692909,
+          0.006278250717893392
+        ],
+        "p_raw": 0.955044955044955,
+        "direction": "lower_better",
+        "q_bh_global": 0.981018981018981,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:role_kept_vs_market_kept:logloss",
+        "fold": "F2",
+        "family": "role_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.0012762386129136947,
+        "n": 823,
+        "ci_gid": [
+          -0.0037333306690246824,
+          0.006641155923647674
+        ],
+        "ci_date": [
+          -0.0034918351147358107,
+          0.006875621100428948
+        ],
+        "p_raw": 0.6613386613386614,
+        "direction": "lower_better",
+        "q_bh_global": 0.8502925645782788,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:h2_hit_kept_vs_abstained:hit_rate",
+        "fold": "F2",
+        "family": "h2_hit_kept_vs_abstained",
+        "metric": "hit_rate",
+        "d": 0.0546781676952629,
+        "n": 823,
+        "ci_gid": [
+          0.0223439135402923,
+          0.08777231682854911
+        ],
+        "ci_date": [
+          0.018314132207196823,
+          0.08821347016306426
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "higher_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F2:h2_hit_kept_vs_all:hit_rate",
+        "fold": "F2",
+        "family": "h2_hit_kept_vs_all",
+        "metric": "hit_rate",
+        "d": 0.0527671717714816,
+        "n": 823,
+        "ci_gid": [
+          0.02156443708031338,
+          0.08471438260304184
+        ],
+        "ci_date": [
+          0.017668459368509384,
+          0.08512804324886393
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "higher_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F2:candidate_c_opp_pos_def_box:brier",
+        "fold": "F2",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "brier",
+        "d": -0.0002266982430093671,
+        "n": 23548,
+        "ci_gid": [
+          -0.00039616694700845444,
+          -5.365072617959581e-05
+        ],
+        "ci_date": [
+          -0.0003732426144905943,
+          -4.948399949825828e-05
+        ],
+        "p_raw": 0.013986013986013986,
+        "direction": "lower_better",
+        "q_bh_global": 0.07192807192807193,
+        "p_holm_global": 0.8251748251748252
+      },
+      {
+        "key": "F2:candidate_c_opp_pos_def_box:logloss",
+        "fold": "F2",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "logloss",
+        "d": -0.0004630209971720676,
+        "n": 23548,
+        "ci_gid": [
+          -0.0007869859335855976,
+          -0.0001310566376135083
+        ],
+        "ci_date": [
+          -0.0008028028296432877,
+          -0.00013765378473533268
+        ],
+        "p_raw": 0.011988011988011988,
+        "direction": "lower_better",
+        "q_bh_global": 0.06639514331822025,
+        "p_holm_global": 0.7192807192807192
+      },
+      {
+        "key": "F2:candidate_c_player_opp_matchup:brier",
+        "fold": "F2",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "brier",
+        "d": 1.4286103961260357e-06,
+        "n": 23548,
+        "ci_gid": [
+          -1.6641949492642055e-06,
+          4.562100310165239e-06
+        ],
+        "ci_date": [
+          -1.6524294695712023e-06,
+          4.497215265771906e-06
+        ],
+        "p_raw": 0.4255744255744256,
+        "direction": "lower_better",
+        "q_bh_global": 0.6733691840074819,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:candidate_c_player_opp_matchup:logloss",
+        "fold": "F2",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "logloss",
+        "d": 2.791719367112541e-06,
+        "n": 23548,
+        "ci_gid": [
+          -3.2238746001225275e-06,
+          9.164287620468294e-06
+        ],
+        "ci_date": [
+          -3.497597981399358e-06,
+          8.793015766481144e-06
+        ],
+        "p_raw": 0.38961038961038963,
+        "direction": "lower_better",
+        "q_bh_global": 0.6679035250463822,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:candidate_c_opp_pace_box:brier",
+        "fold": "F2",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "brier",
+        "d": -0.0002627402187049036,
+        "n": 23548,
+        "ci_gid": [
+          -0.0004984541794830239,
+          -3.080247470388003e-05
+        ],
+        "ci_date": [
+          -0.000504602831760353,
+          -2.3085799956490277e-05
+        ],
+        "p_raw": 0.03596403596403597,
+        "direction": "lower_better",
+        "q_bh_global": 0.16078039607451372,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:candidate_c_opp_pace_box:logloss",
+        "fold": "F2",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "logloss",
+        "d": -0.0005392727002634463,
+        "n": 23548,
+        "ci_gid": [
+          -0.001038390270413666,
+          -8.207427115031738e-05
+        ],
+        "ci_date": [
+          -0.001017355438304188,
+          -1.0152414626693163e-05
+        ],
+        "p_raw": 0.04995004995004995,
+        "direction": "lower_better",
+        "q_bh_global": 0.1798201798201798,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:candidate_c_mkt_move:brier",
+        "fold": "F2",
+        "family": "candidate_c_mkt_move_market_microstructure_line_movement",
+        "metric": "brier",
+        "d": 2.030263049774164e-06,
+        "n": 23548,
+        "ci_gid": [
+          -1.661895607674145e-06,
+          5.43912924264398e-06
+        ],
+        "ci_date": [
+          -1.8605530170415255e-06,
+          5.7086910904634775e-06
+        ],
+        "p_raw": 0.3116883116883117,
+        "direction": "lower_better",
+        "q_bh_global": 0.561038961038961,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F2:candidate_c_mkt_move:logloss",
+        "fold": "F2",
+        "family": "candidate_c_mkt_move_market_microstructure_line_movement",
+        "metric": "logloss",
+        "d": 4.06776431741026e-06,
+        "n": 23548,
+        "ci_gid": [
+          -3.894536546433801e-06,
+          1.28455554778512e-05
+        ],
+        "ci_date": [
+          -4.092491073054132e-06,
+          1.1331696067038452e-05
+        ],
+        "p_raw": 0.2937062937062937,
+        "direction": "lower_better",
+        "q_bh_global": 0.5422270037654653,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_market:brier",
+        "fold": "F3",
+        "family": "hb_vs_market",
+        "metric": "brier",
+        "d": 0.0003511922355958421,
+        "n": 13981,
+        "ci_gid": [
+          -7.944027981250282e-05,
+          0.0007849110406849241
+        ],
+        "ci_date": [
+          -2.6018619383587917e-05,
+          0.0007454746509489801
+        ],
+        "p_raw": 0.11188811188811189,
+        "direction": "lower_better",
+        "q_bh_global": 0.28771228771228774,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_parent:brier",
+        "fold": "F3",
+        "family": "hb_vs_parent",
+        "metric": "brier",
+        "d": -2.8462385775976986e-05,
+        "n": 13981,
+        "ci_gid": [
+          -0.00011872580036077375,
+          5.774366961361543e-05
+        ],
+        "ci_date": [
+          -0.00010219309101409028,
+          4.5938896619708593e-05
+        ],
+        "p_raw": 0.48951048951048953,
+        "direction": "lower_better",
+        "q_bh_global": 0.704895104895105,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_role_specific:brier",
+        "fold": "F3",
+        "family": "hb_vs_role_specific",
+        "metric": "brier",
+        "d": -0.0010033657849208267,
+        "n": 13981,
+        "ci_gid": [
+          -0.0016085350531326388,
+          -0.0004106090465932862
+        ],
+        "ci_date": [
+          -0.0016977929470640685,
+          -0.00034317100407174557
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F3:parent_vs_market:brier",
+        "fold": "F3",
+        "family": "parent_vs_market",
+        "metric": "brier",
+        "d": 0.00037965462137181906,
+        "n": 13981,
+        "ci_gid": [
+          -7.741267832142301e-05,
+          0.0008356511749187089
+        ],
+        "ci_date": [
+          -2.203929371484171e-05,
+          0.0008153387182316587
+        ],
+        "p_raw": 0.11988011988011989,
+        "direction": "lower_better",
+        "q_bh_global": 0.29763340108167696,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:role_specific_vs_market:brier",
+        "fold": "F3",
+        "family": "role_specific_vs_market",
+        "metric": "brier",
+        "d": 0.0013545580205166687,
+        "n": 13981,
+        "ci_gid": [
+          0.0006212581567403478,
+          0.0020872881019995126
+        ],
+        "ci_date": [
+          0.0008214557945059467,
+          0.0019760364355073316
+        ],
+        "p_raw": 0.001998001998001998,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.14385614385614387
+      },
+      {
+        "key": "F3:hb_kept_vs_market_kept:brier",
+        "fold": "F3",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 0.0003552086080791839,
+        "n": 1451,
+        "ci_gid": [
+          -0.0019084590567035105,
+          0.0026513786913472054
+        ],
+        "ci_date": [
+          -0.0024993171811499475,
+          0.002948257946021645
+        ],
+        "p_raw": 0.7972027972027972,
+        "direction": "lower_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:role_kept_vs_market_kept:brier",
+        "fold": "F3",
+        "family": "role_kept_vs_market_kept",
+        "metric": "brier",
+        "d": 0.000481201253569469,
+        "n": 1451,
+        "ci_gid": [
+          -0.002032084887411117,
+          0.0030752467528950673
+        ],
+        "ci_date": [
+          -0.002776177618070977,
+          0.0031694687975930514
+        ],
+        "p_raw": 0.7832167832167832,
+        "direction": "lower_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_market:logloss",
+        "fold": "F3",
+        "family": "hb_vs_market",
+        "metric": "logloss",
+        "d": 0.0011472141811658407,
+        "n": 13981,
+        "ci_gid": [
+          -0.00018313844589518631,
+          0.0024991726262174273
+        ],
+        "ci_date": [
+          6.939312270514287e-05,
+          0.0024450884136465413
+        ],
+        "p_raw": 0.0939060939060939,
+        "direction": "lower_better",
+        "q_bh_global": 0.265580573272881,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_parent:logloss",
+        "fold": "F3",
+        "family": "hb_vs_parent",
+        "metric": "logloss",
+        "d": -0.00011726064197537012,
+        "n": 13981,
+        "ci_gid": [
+          -0.0004083417321973832,
+          0.00014917832329813495
+        ],
+        "ci_date": [
+          -0.00034442939732229474,
+          0.00015679969249174106
+        ],
+        "p_raw": 0.4195804195804196,
+        "direction": "lower_better",
+        "q_bh_global": 0.6733691840074819,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:hb_vs_role_specific:logloss",
+        "fold": "F3",
+        "family": "hb_vs_role_specific",
+        "metric": "logloss",
+        "d": -0.0034009032720933524,
+        "n": 13981,
+        "ci_gid": [
+          -0.005455752670577317,
+          -0.0012832852042516613
+        ],
+        "ci_date": [
+          -0.005735928912179817,
+          -0.0011488545497830862
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F3:parent_vs_market:logloss",
+        "fold": "F3",
+        "family": "parent_vs_market",
+        "metric": "logloss",
+        "d": 0.0012644748231412104,
+        "n": 13981,
+        "ci_gid": [
+          -0.0001137693907942822,
+          0.002669853752708868
+        ],
+        "ci_date": [
+          6.185861835204999e-05,
+          0.002623223712281868
+        ],
+        "p_raw": 0.07992007992007992,
+        "direction": "lower_better",
+        "q_bh_global": 0.26155662519298883,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:role_specific_vs_market:logloss",
+        "fold": "F3",
+        "family": "role_specific_vs_market",
+        "metric": "logloss",
+        "d": 0.004548117453259193,
+        "n": 13981,
+        "ci_gid": [
+          0.0021405854172952,
+          0.006875279234950794
+        ],
+        "ci_date": [
+          0.0027673762407232952,
+          0.0065001093238056164
+        ],
+        "p_raw": 0.001998001998001998,
+        "direction": "lower_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.14385614385614387
+      },
+      {
+        "key": "F3:hb_kept_vs_market_kept:logloss",
+        "fold": "F3",
+        "family": "hb_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.0008946758692241333,
+        "n": 1451,
+        "ci_gid": [
+          -0.005050618001127947,
+          0.00718763249159558
+        ],
+        "ci_date": [
+          -0.006623902087437677,
+          0.008100537772013828
+        ],
+        "p_raw": 0.8571428571428571,
+        "direction": "lower_better",
+        "q_bh_global": 0.9642857142857142,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:role_kept_vs_market_kept:logloss",
+        "fold": "F3",
+        "family": "role_kept_vs_market_kept",
+        "metric": "logloss",
+        "d": 0.0018028742018373002,
+        "n": 1451,
+        "ci_gid": [
+          -0.004752817563161251,
+          0.008663001614751045
+        ],
+        "ci_date": [
+          -0.007501067227969315,
+          0.009762234704439307
+        ],
+        "p_raw": 0.7392607392607392,
+        "direction": "lower_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:h2_hit_kept_vs_abstained:hit_rate",
+        "fold": "F3",
+        "family": "h2_hit_kept_vs_abstained",
+        "metric": "hit_rate",
+        "d": 0.05944371688512695,
+        "n": 1451,
+        "ci_gid": [
+          0.03215646758789967,
+          0.08869346118555617
+        ],
+        "ci_date": [
+          0.026426045109144397,
+          0.09102987988796903
+        ],
+        "p_raw": 0.003996003996003996,
+        "direction": "higher_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.2677322677322677
+      },
+      {
+        "key": "F3:h2_hit_kept_vs_all:hit_rate",
+        "fold": "F3",
+        "family": "h2_hit_kept_vs_all",
+        "metric": "hit_rate",
+        "d": 0.053274427621103015,
+        "n": 1451,
+        "ci_gid": [
+          0.02691469265809471,
+          0.07796432673785106
+        ],
+        "ci_date": [
+          0.02390656113617955,
+          0.08437649618481365
+        ],
+        "p_raw": 0.001998001998001998,
+        "direction": "higher_better",
+        "q_bh_global": 0.02397602397602398,
+        "p_holm_global": 0.14385614385614387
+      },
+      {
+        "key": "F3:candidate_c_opp_pos_def_box:brier",
+        "fold": "F3",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "brier",
+        "d": 2.2490453832544312e-05,
+        "n": 13981,
+        "ci_gid": [
+          -8.996048029503061e-05,
+          0.00013698755169411672
+        ],
+        "ci_date": [
+          -5.920602875646704e-05,
+          0.00011261312007530807
+        ],
+        "p_raw": 0.6773226773226774,
+        "direction": "lower_better",
+        "q_bh_global": 0.8555654871444346,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:candidate_c_opp_pos_def_box:logloss",
+        "fold": "F3",
+        "family": "candidate_c_opp_pos_def_box_schedule_opponent_defense_box",
+        "metric": "logloss",
+        "d": 8.788204105796918e-05,
+        "n": 13981,
+        "ci_gid": [
+          -0.0002573790023352236,
+          0.00043418664856090266
+        ],
+        "ci_date": [
+          -0.00020304592971766576,
+          0.00036198222714253276
+        ],
+        "p_raw": 0.6273726273726273,
+        "direction": "lower_better",
+        "q_bh_global": 0.8212878031059848,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:candidate_c_player_opp_matchup:brier",
+        "fold": "F3",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "brier",
+        "d": 4.291845394488726e-08,
+        "n": 13981,
+        "ci_gid": [
+          -4.7297478809107593e-07,
+          5.336845276115285e-07
+        ],
+        "ci_date": [
+          -4.1904783629115336e-07,
+          6.062795124975501e-07
+        ],
+        "p_raw": 0.903096903096903,
+        "direction": "lower_better",
+        "q_bh_global": 0.9715501889414934,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:candidate_c_player_opp_matchup:logloss",
+        "fold": "F3",
+        "family": "candidate_c_player_opp_matchup_opponent_matchup_history",
+        "metric": "logloss",
+        "d": -1.484506339725333e-07,
+        "n": 13981,
+        "ci_gid": [
+          -1.755478205666118e-06,
+          1.5044743164118494e-06
+        ],
+        "ci_date": [
+          -1.5023037463681703e-06,
+          1.3662238816101145e-06
+        ],
+        "p_raw": 0.9270729270729271,
+        "direction": "lower_better",
+        "q_bh_global": 0.9715501889414934,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:candidate_c_opp_pace_box:brier",
+        "fold": "F3",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "brier",
+        "d": 7.966576348089093e-05,
+        "n": 13981,
+        "ci_gid": [
+          -0.00013078055426911806,
+          0.0002701350102025783
+        ],
+        "ci_date": [
+          -6.702272937078584e-05,
+          0.0002493500461144401
+        ],
+        "p_raw": 0.47352647352647353,
+        "direction": "lower_better",
+        "q_bh_global": 0.704895104895105,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:candidate_c_opp_pace_box:logloss",
+        "fold": "F3",
+        "family": "candidate_c_opp_pace_box_schedule_pace_geometry_box",
+        "metric": "logloss",
+        "d": 0.0002725705268342041,
+        "n": 13981,
+        "ci_gid": [
+          -0.0003208707787003019,
+          0.0008458114832319061
+        ],
+        "ci_date": [
+          -0.00019589396393310287,
+          0.0007741521630188551
+        ],
+        "p_raw": 0.36563436563436563,
+        "direction": "lower_better",
+        "q_bh_global": 0.6420896176993738,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:roi_all:roi",
+        "fold": "F3",
+        "family": "roi_all",
+        "metric": "roi",
+        "d": 0.014175840748001795,
+        "n": 460,
+        "ci_gid": [
+          -0.057498469205244554,
+          0.09383846294339408
+        ],
+        "ci_date": [
+          -0.065549766194329,
+          0.1133031638104825
+        ],
+        "p_raw": 0.7632367632367633,
+        "direction": "higher_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      },
+      {
+        "key": "F3:roi_abstain_gated:roi",
+        "fold": "F3",
+        "family": "roi_abstain_gated",
+        "metric": "roi",
+        "d": 0.015613157495831422,
+        "n": 455,
+        "ci_gid": [
+          -0.057594828954465944,
+          0.09634982796078076
+        ],
+        "ci_date": [
+          -0.07410400308514122,
+          0.11594003775134883
+        ],
+        "p_raw": 0.7712287712287712,
+        "direction": "higher_better",
+        "q_bh_global": 0.9110889110889111,
+        "p_holm_global": 1.0
+      }
+    ]
+  },
+  "gate": {
+    "historical_dual_baseline_available": 0,
+    "coverage_pass": 1,
+    "hb_improves_vs_market_all_folds": {
+      "brier": 0,
+      "logloss": 0
+    },
+    "hb_significant_vs_market_all_folds": {
+      "brier": 0,
+      "logloss": 0
+    },
+    "hb_significant_vs_role_specific_all_folds": {
+      "brier": 0,
+      "logloss": 0
+    },
+    "dual_baseline_improvement_any_metric": 0,
+    "strong_predictive_significance": 0,
+    "abstention_hit_rate_significant_all_folds": 0,
+    "f3_roi_positive_both_ci_ge_50_bets": 0,
+    "roi_bh_holm_significant": 0,
+    "EDGE": 0,
+    "DEPLOYABLE_FIX": 0
+  },
+  "guardrails": {
+    "translated_main_fair_used": 0,
+    "historical_real_vig_sources": [
+      "consensus_main"
+    ],
+    "F3_real_kalshi_asks_only_for_ROI": 1,
+    "exact_taker_fee": "ceil(0.07*p*(1-p)*100)/100",
+    "F3_spread_max": 0.05,
+    "maker_roi_claimed": 0,
+    "maker_fill_sim_required_for_maker_claim": 1,
+    "quote_dates_are_ET_slate_dates": 1,
+    "box_stats_lagged_same_game": 1,
+    "nov_28_29_excluded": 1,
+    "sqlite_read_only_uri": "file:data/odds_hist.db?mode=ro",
+    "compute_offload": "Agent37 cloud sandbox for model fitting/bootstrap"
+  },
+  "artifacts": {
+    "script": "fbq789_ml_hierarchical_bayes_role_residual_market.py",
+    "report": "fbq789_ml_hierarchical_bayes_role_residual_market.md",
+    "metrics": "fbq789_ml_hierarchical_bayes_role_residual_market.json",
+    "preds": "fbq789_ml_hierarchical_bayes_role_residual_market_preds.csv",
+    "preds_removed_for_hygiene": 1
+  },
+  "work_dir": "/home/node/agent37-job/job/fbq789_inputs"
+}

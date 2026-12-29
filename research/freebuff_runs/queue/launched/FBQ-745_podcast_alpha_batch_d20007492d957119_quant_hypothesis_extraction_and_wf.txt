@@ -1,0 +1,37 @@
+# FBQ-745: Podcast Alpha Batch d20007492d957119: Automated Hypothesis Extraction & Multi-Season WF Screening
+
+## Objective / Hypothesis
+- **Podcast Alpha Continuous Extraction (`cd7e4f82f`)**: First 5-episode transcript batch at `research/discovery/podcast_alpha/freebuff_batches/batch_d20007492d957119.{md,json}` produced by `bulk_transcript_miner.py`.
+- **Hypothesis**: Extracting every concrete, falsifiable pricing/feature/execution claim from this 5-episode batch, deduplicating against `MASTER_FINDINGS.md` and `STRATEGY_CONCLUSIONS.md`, and immediately running fast local DuckDB/Python walk-forward kill tests separates real quantitative edges from podcast folklore.
+
+## Data & Fixed Split
+- **Read-only local inputs**: `research/discovery/podcast_alpha/2026-12-26_podcast_ideas_triage.json`, `research/forward_tracker/results.jsonl`, `research/forward_tracker/log.jsonl`, `research/model_continuous/quote_time_log/`, `data/odds_hist.db` (?mode=ro), `research/strategy_lab/shadow_quotes.db` (?mode=ro), and local DuckDB/PBP caches under `data/` and `research/`.
+- **Fixed chronological expanding walk-forward split**: F1 (train `2023-24` -> test `2024-25`), F2 (train `2023-24..2024-25` -> test `2025-26`), F3 (zero-refit Dec-2026 / 2026-27 holdout real Kalshi asks across full 15+ ET `slate_date` coverage from `research/model_continuous/quote_time_log/` + `research/forward_tracker/results.jsonl`). Zero `gid` overlap across folds; Nov 28-29 excluded.
+- **CoS-064 Guardrail 1**: Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims. Require real-vig `consensus_main` (F1/F2) or real Kalshi asks (F3), exact Kalshi ceil fees `ceil(7 * p * (1 - p)) / 100`, `spread <= 0.05`, and DNP/scalar-void excluded (unless explicitly scoring Protected vs Standard injury exits in FBQ-742).
+- **CoS-064 Guardrail 2**: Explicitly align ET `slate_date` vs UTC box-score dates on all joins and verify full 15+ ET-date F3 coverage before any F3 claim.
+- **CoS-064 Guardrail 3**: Any maker-ROI claim MUST run fill-conditional maker simulation (`E[y | ask_crosses_bid_pretip]`) on `research/strategy_lab/shadow_quotes.db` (`?mode=ro`) / `research/freebuff_runs/fbq404_work/shadow_sim.parquet` + `maker_fill_simulator.py` across >=15 ET dates.
+- **07007884a SGP/RFQ Guardrail**: Strictly BAN nth-root multi-leg RFQ smearing (`1.029x`/`1.0854x`) and naive independent `pA * pB` baselines for same-player SGPs; require true 2-leg/3-leg RFQ quotes or fair-correlation markup.
+
+## Concrete Research Plan
+1. **Local Compute Efficiency (t2729u)**: Write a fast, leak-free local Python + NumPy/SciPy + DuckDB script (`research/freebuff_runs/fbq745_podcast_alpha_batch_d20007492d957119_quant_hypothesis_extraction_and_wf.py`) to perform all data joins, feature aggregation, walk-forward sweeps, and bootstrap/Monte Carlo simulations locally (zero runtime tokens); print only compact JSON/Markdown summary tables.
+2. **Core Test**: Parse `research/discovery/podcast_alpha/freebuff_batches/batch_d20007492d957119.json`, extract up to 5 non-duplicate testable hypotheses with exact mathematical definitions, and run vectorized chronological WF kill tests (F1/F2 + F3 real Kalshi asks) on every hypothesis testable with local data, applying global BH/Holm correction.
+3. **Creative Variable Expansion (t2735u)**: Autonomously invent and walk-forward test 2-3 additional creative candidate variables from local PBP/DuckDB tables relevant to this mechanism, applying strict chronological OOS + global Benjamini-Hochberg (BH) / Holm multiplicity correction.
+4. **Dual-Baseline & Uncertainty**: Benchmark head-to-head against BOTH `B1_market_close` (F1/F2) AND Kalshi mid/ask (F3) with game- and ET-date-clustered 95% bootstrap CIs (B=2000), exact ceil taker fee-adjusted ROI, and strongest counterargument tested head-on.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq745_podcast_alpha_batch_d20007492d957119_quant_hypothesis_extraction_and_wf.md`
+- Machine-readable metrics: `research/freebuff_runs/fbq745_podcast_alpha_batch_d20007492d957119_quant_hypothesis_extraction_and_wf.json`
+- Per-row OOS predictions CSV (`p_model, p_market, outcome, date, gid`, retained per FBQ-667 hygiene): `research/freebuff_runs/fbq745_podcast_alpha_batch_d20007492d957119_quant_hypothesis_extraction_and_wf_preds.csv`
+- Reproducible script: `research/freebuff_runs/fbq745_podcast_alpha_batch_d20007492d957119_quant_hypothesis_extraction_and_wf.py`
+- Append a verified 5-line summary (OOS metric, clustered 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- **Verdict labels**: `EDGE`, `DEPLOYABLE FIX`, `NO EDGE`, or `INCONCLUSIVE`.
+- **Promotion bar**: EDGE / DEPLOYABLE FIX only for extracted hypotheses that strictly beat BOTH `B1_market_close` AND Kalshi mid/ask (95% game/date-clustered CI > 0, BH/Holm q <= 0.05); classify all folklore/null claims cleanly as NO EDGE.
+- Must pass BH/Holm multiplicity correction across all tested arms/slices; fail-closed to `NO EDGE` if CIs cross 0 or F3 coverage gate (<15 ET dates) fails.
+
+## Hard Limits
+- **Read-only SQLite ONLY** on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` via `?mode=ro`. NEVER touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM files, recorder, `:8787`, `forever2.sh`, live daemons, or live models (`game_model.py`, `picks.py`).
+- **FBQ-667 Artifact Retention Hygiene**: Retain compact OOS prediction panels (`_preds.csv` / `.parquet`) for every `EDGE` or `DEPLOYABLE FIX` run until triage closes.
+- Never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; never print or access secrets/env keys.
+- Local `git commit --only` of research artifacts is allowed; **NEVER `git push`**.

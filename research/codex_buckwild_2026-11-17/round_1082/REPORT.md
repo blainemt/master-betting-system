@@ -1,0 +1,1 @@
+WAITING: next scoreable event is settlement of the December 2 CBB frozen cohort (earliest scheduled tip 8:00 AM PT December 2), subject to independent identity, timing, rules, settlement and seal checks.

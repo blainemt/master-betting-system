@@ -1,0 +1,5 @@
+# Round 467 preregistration
+
+Paper only. Before scoring any outcomes, follow the unchanged clock-aware protocol in `research/model_continuous/live_clock_2026-11-29/PREREG.md`. Score only a newly established eligible capture using that protocol. The queue prohibits rescreening the live-clock sources until a new eligible capture exists. Do not open Nov 29 live-ticket settlements to fit or choose a rule. If no eligible capture is established, leave the underlying test waiting and report no newly scored observations; do not invent Brier or log-loss differences.
+
+The Dec 3 printed Model % reliability refresh already exists; do not repeat it. CURRENT 4 and P1 are locked BLOCKED; do not reopen them. The round 450 CBB capture is sealed to the first look after at least 14 Pacific dates, no earlier than approximately Dec 14. Do not open its outcomes early. Count exposed real-Kalshi comparisons, prospective real-Kalshi comparisons and qualifying Nov 29 held-out comparisons separately. No production changes or promotions, bets, orders, RFQs, spending, or live-database writes.

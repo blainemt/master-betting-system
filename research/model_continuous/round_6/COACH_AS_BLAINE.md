@@ -1,0 +1,3 @@
+# Coach's note — college travel
+
+A nominal away-team distance can misstate travel on neutral courts, because both teams may travel. The signed campus-to-site difference is a falsifiable input, not proof of actual travel, fatigue, a pricing mistake or causal disadvantage. The fixed two-sided test is in [PREREG.md](PREREG.md); its status is OPEN until a real independently custodied cohort exists. The strongest alternative is that the market already prices travel and the proxy adds noise, so improving a baseline alone is insufficient. No claim is confirmed or rejected by this round's synthetic geometry checks.

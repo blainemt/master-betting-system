@@ -1,0 +1,7 @@
+# Round 482 preregistration
+
+Registered December 8, 2026 Pacific, before any new outcome analysis. Paper only.
+
+The assigned CURRENT 10 work is the dated printed-Model-% reliability refresh and the frozen November 29 clock-paper protocol. Reproduce the previously published December 5 fixed reliability table without reopening outcomes or adding statistical looks; independently check its row counts and arithmetic against the published December 4 table. Report this as previously scored, selected and correlated data, with zero newly scored observations. If an independently established eligible clock capture is already documented, use the unchanged live-clock preregistration and its existing look rules; otherwise leave it waiting and do not repeat prohibited source screens. Report clock, timed-ask and held-out counts separately.
+
+CURRENT 4 and P1 are locked by repeated-blocker instructions. Do not re-audit either, use November 29 live-ticket settlements to choose or fit a rule, or open round 450 CBB outcomes before its seal expires. Inspect queue and existing source descriptions, without settlement outcomes, for an OPEN new factor that can actually be scored this round against real Kalshi asks and with family and overlapping-sample look capacity. Any eligible new analysis needs a separate complete freeze and registration before its outcomes are read; otherwise report the gap without inventing scores. No new prospective capture preregistration without a scoreable cohort this round. No promotion, trades, orders, RFQs, spending or production changes.

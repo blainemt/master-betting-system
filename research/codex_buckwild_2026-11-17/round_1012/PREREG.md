@@ -1,0 +1,19 @@
+# R1012 — consolidation and real-ticket game-cluster validity
+
+R1011 reconstructed college selections but did not score outcomes. Too many reports have confused frozen quotes, repeated exposed data or synthetic success with an edge. The drill is a complete, independently cleared, settled native-price cohort and a defensible uncertainty estimate.
+
+## Hypotheses considered before testing
+
+1. **Highest-value open economic hypothesis (R790):** the fixed 0.8-times-moneyline college spread forecast may beat or lose to real Kalshi asks. Its December 3 noon PT embargo and all finality/rule gates remain binding; no new CBB cohort may be opened while this lane has multiple unscored cohorts.
+2. **Chosen eligible diagnostic of R929:** the real-ticket gate's game-cluster intervals may falsely treat players in one game as independent because its loader derives keys from ticker suffixes; alternatively the gate could suppress them correctly. R1006 identified this risk but did not test the real-ticket path. This is a synthetic validation of an existing real-price study, not a new economic cohort or a market score.
+3. College neutral-site fatigue may widen or narrow spread tails; it needs independently timed schedules and native asks.
+4. Alt-total and winner markets may update at different speeds after scratch news; it needs synchronized size, authenticated timestamps and settlement.
+5. Late intentional fouls and early matinees may interact to alter upper-total tails in either direction; it needs prospective multi-date validation.
+6. Maker pricing of same-script legs may under- or overstate correlation; paper observation of actual payout and a calibrated joint are mandatory.
+7. Sparse high-alt rungs may appear to violate monotonicity when asynchronous books are stale; native terms and contemporaneous asks decide.
+
+## Fixed test and boundaries
+
+Before running, commit this protocol. Use only invented values: exercise `scripts.real_kalshi_leg_loader.game_of` and `scripts.daily_model_reliability_20261115.gate_pass_table` in isolation, not main/load, database, real ticket, settlement or protected datasets. Construct two NBA player-specific point tickers explicitly described as one fictional physical game; supply equal pregame timestamps, valid fictional model/ask, opposite outcomes and loader-generated game keys. Compare against the same rows with one shared physical-game key and a separate two-physical-game control. Invoke real fee and calibrator with fixed synthetic parameters; compare group counts and intervals, record exact inputs/results. If parameters cannot be supplied without reading data, stub calibration and fee deterministically and disclose. Hypothesis is supported only if two same-game player keys produce a nominal game-cluster interval while the shared key suppresses it; this says nothing about prevalence in real receipts or profitability. Do not change a shared monitor, disabled guard, production policy, or original protocol.
+
+Formally report R929 and R790, neither scored/closed merely by reporting. Open zero new economic cohorts. Do not run a status-only regrade of old rows, open mixed archives, named holdouts, or any embargoed outcome. Comprehensive regrading, independent OOS calibration and actual score remain pending unless a distinct source is independently proven safe and eligible. Report published reference separately from this diagnostic, no counterfeit fills or ticket values. Write scoreboard entry and append to shared scoreboard without staging other people's changes. Avoid protected services, bets, orders, RFQs, tickets, account calls, pushes, deletions and sealed sets. Do not claim that a snapshot is a fill. The 750x/1000x gross break-even joint chances are 0.133333%/0.100000% before costs. Compress only bulky completed derived files belonging to this round without deleting originals.

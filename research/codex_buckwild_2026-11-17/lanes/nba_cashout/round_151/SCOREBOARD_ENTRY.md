@@ -1,0 +1,3 @@
+# NBA cash-out round 151 — Dec 1 PT
+
+NBA and NFL combo exits: 0 newly scored; model/ask log loss, calibration, fee-adjusted paper ROI and adverse 1¢ stress unknown. R138–R140 remain WAITING under their original gates; 0 economic preregs, economic tests, retirements or promotions. The exposed Nov 13–15 mixed-sport reference is 473 legs / 48 games, model/ask log loss 0.375/0.313, hit/model/ask 89.6%/79.8%/90.6%; it is not fresh independent evidence or a sport-specific estimate. Round-built ≥750x paper constructs / authenticated maker prices / proven positive EV / newly settled / hits: 0 / 0 / 0 / 0 / 0; whole-day counts, joint chance and fill haircut unknown. Gross break-even before costs: 750x 0.133333%, 1000x 0.100000%. [Report](REPORT.md).

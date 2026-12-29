@@ -1,0 +1,12 @@
+# Round 138 paper observer
+
+The roster is fixed by [candidate_roster.json](candidate_roster.json), league-document mappings are in [forward_roster.json](forward_roster.json), and the preregistration is commit `141c653ea`. Roster commit `9bd91ca84d0a0c0bebab229b83ad8e435fba20f9` precedes the baseline. [schedule_fetch.py](schedule_fetch.py) and [discover.py](discover.py) are bounded public GETs; saved receipts and hashes are local. `verify_listing.py` and `audit_capture.py` read those receipts without network access; they refuse to overwrite their outputs. The official NBA injury report also lists the future games and Eastern tip times; the NFL's published weekly schedule lists the two games. Both are schedule evidence, not a guarantee of unchanged starts.
+
+`collector.py` makes no authenticated request and cannot send orders or RFQs. The exact fixed slots in [PREREG.md](PREREG.md) are 2026-12-02 03:00:00 UTC for NBA and 2026-12-07 00:30:00 UTC for NFL. It refuses an early slot, records a miss if started more than ten seconds late, and refuses to overwrite captures. At the exact slot, invoke, respectively:
+
+```
+python3 research/codex_buckwild_2026-11-17/lanes/nba_cashout/round_138/collector.py --sport NBA --phase slot --roster-commit 9bd91ca84d0a0c0bebab229b83ad8e435fba20f9
+python3 research/codex_buckwild_2026-11-17/lanes/nba_cashout/round_138/collector.py --sport NFL --phase slot --roster-commit 9bd91ca84d0a0c0bebab229b83ad8e435fba20f9
+```
+
+The collector is **not scheduled or running**: the available user systemd manager reports offline and `at`/`crontab` are unavailable. No future captures are claimed. No process was left sleeping. Even if invoked on time, the collector gathers raw metadata/books only: it does not verify game start changes, current schedule, finality, current selected-side settlement, leg rule compatibility, source authenticity, fill, or compute an independently issued forecast. Its two-thread, sequential-per-worker design took 14.166 seconds across NBA baseline reads, violating the whole-set 10-second limit; future NBA capture may fail it too. The NFL roster has both games scheduled for the same early window, which makes the much later slot a poor opportunity for a partially settled survivor. There is no settlement grader or independently witnessed clock; future users must implement and preregister any new scorer before looking at the outcomes. No changes to protected services were made.

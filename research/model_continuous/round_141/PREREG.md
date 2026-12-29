@@ -1,0 +1,7 @@
+# Round 141 preregistration
+
+Before checking new settlements: apply the unchanged November 29 holdout protocol to the included paper-candidate ticker-sides in returned final-game schedules; exclude all previously scored ticker-side pairs. Check the original freeze, rule and forecast hashes, times, binary settlement, and overlap. Independently recheck all newly considered markets. Distinguish held-out sides from exposed comparisons; native asks are recorded prices, not fills. Leave CURRENT 4 open for later eligible settlements.
+
+The printed Model % reliability report already exists; cite it without redoing it. The frozen live-clock test was scored in round 125 on exposed historical PBP replays, not authenticated live receipts, with no synchronized asks. As an independent integrity audit, reconstruct the strictly prior-date player appearance count and market-specific prior mean from the saved player feature panel for every unique scored player-game-market in the existing replay; compare against the saved prior counts and means. Report missing keys, mismatches and numerical tolerance, and separately verify that same-date games do not enter prior history. This is an audit of existing rows, not a new factor, new observation, new market comparison, or a rule change. Cite the frozen replay results with its limitations; do not open November 29 live ticket settlements.
+
+Paper only. No fitting on score-game outcomes, production changes, promotion, bets, orders, RFQs, spending, Firecrawl or live database writes.

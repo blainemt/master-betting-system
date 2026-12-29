@@ -1,0 +1,3 @@
+## R1462 — NBA game winner, exposed historical development
+
+3,186 date-walk-forward games: model/Elo log loss 0.60819/0.61508 and Brier 0.21035/0.21342; both Holm-adjusted p=0.0984 in the four-test family. Game-cluster simultaneous 95% intervals for model minus Elo include zero. Both-side model bins 70–80%: 535/719, mean p 74.77%; 80–90%: 399/487, mean p 84.49%. De-vigged game close, Kalshi ask, fees and paper ROI unavailable; the database contains NBA player props, not game moneyline prices. New forward legs / 750x+ tickets / verified payouts / hits: 0 / 0 / 0 / 0. Joint probability and fill haircut unavailable. No promotion. [Report](round_1462/REPORT.md).

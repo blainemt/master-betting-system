@@ -1,0 +1,3 @@
+## Round 27835 — NFL offensive-line shared snap research
+
+Previously exposed 2024–25 history, 11,857 same-team player pairs / 534 games, conditional on both players appearing: joint candidate Brier **0.193231**, log loss **0.575109**, baseline **0.193698 / 0.576664**; differences **−0.000467 / −0.001555**, two-test Holm p **0.000400** for each. Candidate 70–90% band n=2,501, mean p **79.60%**, observed **81.57%**. No timestamp-matched market or execution: market loss and paper ROI unavailable, and this is not a direct priced prop. No priced 750x+ tickets, modeled fill-adjusted chance, or new paper hits. Fair gross break-even before costs: 750x **0.1333%**, 1000x **0.1000%**. See [report](REPORT.md) for data-selection and causal limitations.

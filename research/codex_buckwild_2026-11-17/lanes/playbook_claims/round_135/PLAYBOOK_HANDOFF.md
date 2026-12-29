@@ -1,0 +1,6 @@
+# Handoff to an authorized shared-playbook editor
+
+- **C5.5 remains OPEN / SPEC.** T-C5.5-v-R135 tested a distinct historical predictive precursor, not the frozen YES-rung price claim. Do not call the old claim confirmed or refuted. Developmental gain was +0.00000500 [0.00000358, 0.00000638] LL for 1+ and +0.00000726 [0.00000525, 0.00000927] for 2+; BY q=.000208 across four local slots, 31,061 selected appearances / 2,163 games / 290 dates. See [report](REPORT.md) and prereg commit `424276955`.
+- **New [OURS] teammate-attempt concentration interaction:** OPEN / unfiled / not operationally enrolled. Its prospective falsifier and required timestamp, roster and economics work are in [PREREG.md](PREREG.md). Novelty across the archive is not established. Independent forward OOS and separate promotion tests are required.
+- No engine integration is justified. Shared status counts, JSON registry, integration mapping, inbox filing and class-outline updates remain pending because this round is restricted to its directory and append-only logs. Use the playbook lock if those edits are authorized later.
+- Literature context only: historical NFL wind-under findings in `research/historical_trends/REPORT.md` use kickoff-measured wind and sportsbook prices; they are not a new prospective Kalshi finding here. No new [LIT→OURS] evidence is asserted.

@@ -1,0 +1,3 @@
+# Coach's drill — round 95
+
+Round 94 built interaction fits but did not calculate loss comparisons or valid uncertainty, and it did not produce the requested historical result. We must not mistake synthetic tests for evidence. Drill the missing full-walk-forward resampling and correction while respecting the closed samples and the round's narrow write scope. What changes when whole games are resampled, including their appearances in later training folds? Can the implementation reject degenerate draws rather than quietly manufacture intervals? Does the interaction beat base predictions and the corresponding main-effects model on identical synthetic rows? Real research still needs eligible data, complete preregistration and shared-ledger registration before scoring.

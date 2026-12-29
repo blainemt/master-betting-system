@@ -1,0 +1,1 @@
+The result looks favorable on both scores, but three games cannot validate an edge; related strikes must not be counted as independent games. Continue the unchanged paper protocol on genuinely new grades and demand a clean prospective, priced test before considering promotion.

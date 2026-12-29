@@ -1,0 +1,128 @@
+{
+  "version": "AFL-16",
+  "created_pt": "12/27/2026, 5:04:33 AM PT",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "sports": [
+    "NBA",
+    "NFL",
+    "NHL",
+    "NCAAF",
+    "MLB"
+  ],
+  "shadow": [
+    "NCAAB"
+  ],
+  "odds_api_credits": 0,
+  "track1": {
+    "timing": "Sportsbook snapshot and underlying update must be strictly before the Kalshi quote or ticket placement, and before canonical tipoff. December 26 tickets may use staged sportsbook start times.",
+    "A": "Adverse sharp steam >=1.5, 2, or 3 percentage points, from first to latest available sharp observation. Player props use same-book, same-player, same-stat, same-line two-sided sharp odds.",
+    "B": "Maximum one leg per player per ticket; keep the highest pre-placement ask, ties by original leg order. Board diagnostic: one leg per player per game, earliest quote first.",
+    "C": "Player YES and absolute pregame spread >=10.",
+    "D": "Player YES and (starter rate over prior 10 games <0.5 or back-to-back). Separate intersection diagnostic.",
+    "tickets": "Skip the entire ticket if any pregame leg triggers a veto. A, C and D apply to high-probability legs (ask >=0.80); B applies to all player legs. No replacement price assumed.",
+    "walkforward": "Daily chronological folds. Train on earlier-date board legs only; purge overlapping games. Select up to two components with >=30 flagged training legs, >=10 games, excess bust >1 pp and negative ROI, ranked by excess bust. If none qualify, do not veto."
+  },
+  "track2": {
+    "signal": "All pregame snapshots, including openings. Sharp de-vigged probability translated to the soft line minus soft implied price. First qualifying timestamp per game and market; highest edge at that timestamp, then book name.",
+    "freshness": "Market update, fallback bookmaker update. Absolute difference and age <=10 minutes; missing or future updates excluded.",
+    "anomalies": "Primary tests exclude AFL-15 pre-outcome anomalies; unfiltered results are exploratory.",
+    "delayed": "Same book and side at the first subsequent game-market snapshot, or first snapshot at least 30 minutes later, before tipoff. Unconditional fill if that soft quote is present and fresh; conditional fill additionally requires the edge to persist. No skipping to later snapshots.",
+    "lag": "Lag categories partition the first selected bet; separate first-per-category tests are exploratory."
+  },
+  "track3": {
+    "signal": "First pregame Kalshi quote for each ticker and side at which favorable sharp steam already exceeds the threshold and ask and spread qualify. Strict t_sb < t_kalshi < canonical tipoff.",
+    "fees": "Actual ask plus 0.07*ask*(1-ask); ROI = payout/total cost - 1.",
+    "delayed": "+5m and +15m: first actual Kalshi quote at or after the delay; next: first strictly later quote. Same contract and side, before tipoff, ask 0.05-0.95 and same spread filter at that quote. No skipping an ineligible quote."
+  },
+  "forward": "For tracks 2 and 3 and track 1 board, the earliest 20% of distinct dates in that track are warm-up; primary tests use the remaining later dates. Track 1 ticket primary tests use walk-forward dates. All-history results are exploratory.",
+  "inference": "Two-sided p-values; conservative p=max(game-clustered,date-clustered). BH and Bonferroni within the 12 primary hypotheses and across the full ledger.",
+  "promotion": "Primary preregistered; non-shadow; >=30 forward games; >=5 dates; both clustered t>=3; BH q<=0.05 and Bonferroni p<=0.05 in both families; positive net ROI/EV; positive excluding top payout and positive LODO. Veto promotion additionally requires retained portfolio net ROI >0; loss-reducing vetoes that leave a negative retained ROI are reported separately.",
+  "primary_hypotheses": [
+    {
+      "id": "P01",
+      "track": "T1",
+      "rule": "walkforward",
+      "dataset": "tickets"
+    },
+    {
+      "id": "P02",
+      "track": "T1",
+      "rule": "A_2.0",
+      "dataset": "tickets"
+    },
+    {
+      "id": "P03",
+      "track": "T1",
+      "rule": "ABCD_2.0",
+      "dataset": "tickets"
+    },
+    {
+      "id": "P04",
+      "track": "T1",
+      "rule": "A_2.0",
+      "dataset": "board"
+    },
+    {
+      "id": "P05",
+      "track": "T2",
+      "market": "Total",
+      "edge": 0.03,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P06",
+      "track": "T2",
+      "market": "Total",
+      "edge": 0.03,
+      "execution": "next"
+    },
+    {
+      "id": "P07",
+      "track": "T2",
+      "market": "Spread",
+      "edge": 0.03,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P08",
+      "track": "T2",
+      "market": "Total+Spread",
+      "edge": 0.02,
+      "execution": "delay30"
+    },
+    {
+      "id": "P09",
+      "track": "T3",
+      "bucket": "all",
+      "steam": 0.02,
+      "spread": 0.03,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P10",
+      "track": "T3",
+      "bucket": "all",
+      "steam": 0.03,
+      "spread": 0.05,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P11",
+      "track": "T3",
+      "bucket": "all",
+      "steam": 0.02,
+      "spread": 0.05,
+      "execution": "next"
+    },
+    {
+      "id": "P12",
+      "track": "T3",
+      "bucket": "0.05-0.25",
+      "steam": 0.02,
+      "spread": 0.05,
+      "execution": "contemporaneous"
+    }
+  ],
+  "caveat": "Retrospective study on historical data previously examined in AFL-15; not an untouched prospective holdout."
+}

@@ -1,0 +1,1 @@
+WAITING: next newly eligible identity-verified priced final in the sealed December 1 cohort. The poll began at 6:24:26 AM Pacific on December 2; the next poll is no earlier than 6:54:27 AM Pacific. The cumulative score was not rewritten.

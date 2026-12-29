@@ -1,0 +1,1 @@
+CURRENT 13: WAITING: next scoreable event is a newly final, identity-verified priced game in the frozen cohort; do not poll before 3:34:41 AM Pacific December 2 or within 30 minutes of the latest check. No poll, grade snapshot or cumulative-score rewrite in this round.

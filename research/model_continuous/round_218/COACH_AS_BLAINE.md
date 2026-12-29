@@ -1,0 +1,3 @@
+# Coaching note
+
+A team kicking more often near field-goal range may simply face longer fourth downs. Treating that rate as a coach preference can mistake the situation for the decision. The exposed player-prop sensitivity did not beat the ask and says nothing reliable about field-goal-range discontinuities. A new idea lead compares historical kicking choices after conditioning on yards to gain and prior opposing short-yardage defense; either sign is possible. Test the fixed interaction against both main effects using only earlier authenticated decisions and then a separately frozen kicker or team-total cohort with timed native asks, settlements, costs and clustered uncertainty. No cohort is enrolled and no edge is claimed.

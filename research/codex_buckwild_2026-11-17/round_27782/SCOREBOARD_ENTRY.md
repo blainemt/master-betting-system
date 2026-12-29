@@ -1,0 +1,3 @@
+## R27782 — NFL player receptions, exposed historical walk-forward calibration
+
+For 9,634 recorded player-games (544 games), calibrated versus raw NB log loss: 1+ **0.442292 vs 0.449555**, 3+ **0.484320 vs 0.488611**, 5+ **0.315836 vs 0.317684**. Holm-adjusted p values are 0.0080, 0.0072 and 0.1312 respectively across the six Brier/log-loss comparisons. Calibrated mean versus hit rate: 1+ **74.30% vs 73.69%**, 3+ **36.39% vs 36.01%**, 5+ **15.93% vs 15.61%**. Market log loss and paper ROI at ask unavailable; no priced 750x+ paper tickets, joint probabilities, fills or hits. Exposed data and recorded appearances only; no promotion.

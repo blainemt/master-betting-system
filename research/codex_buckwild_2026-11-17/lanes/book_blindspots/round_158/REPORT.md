@@ -1,0 +1,1 @@
+WAITING: No completed, released lane cohort was established; K2 remains open through Dec 21 and the 2026–27 holdout is sealed, while R136/R139 require their separately specified future-season outcomes. At least two frozen lane cohorts remain unscored; next identified project gate is Dec 3 noon PT, subject to each protocol. No new preregistration, score, promotion, or commit.

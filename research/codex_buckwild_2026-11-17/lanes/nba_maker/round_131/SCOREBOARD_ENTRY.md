@@ -1,0 +1,4 @@
+
+### NBA maker lane round 131 — synthetic replay integrity
+
+**NEEDS_FORWARD_DATA.** 26/26 synthetic path cases and 80,800 synthetic cent-grid cases passed; **0 economic tests, 0/32 cells tested**, no inference on fills, adverse selection, maker net or ROI. No promotion. NBA props: 0 new independent priced model legs; model vs ask log loss, calibration and paper ROI unavailable. Other sports/markets not studied. Previously exposed selected mixed-sport reference n=473: model/ask LL .375/.313; hit/model/ask 89.6%/79.8%/90.6%, not new independent evidence. New 75–<85% / 85–<95% graded forward legs 0/0. This round built 0 paper 750x+ tickets, priced 0 and settled 0/0 hits; day-wide totals and joint model probability vs actual fill are unknown. Gross 750x/1000x break-even .133333%/.100000% before costs. [Report](lanes/nba_maker/round_131/REPORT.md).

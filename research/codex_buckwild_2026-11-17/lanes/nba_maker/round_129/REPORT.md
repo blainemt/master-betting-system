@@ -1,0 +1,32 @@
+# Head coach: round 128 found the tip cutoff but did not clear the placement clock
+
+Round 128 showed the archived replay had no post-tip data, but its crossing counts still started from quotes up to 30 minutes old. That is too weak for a two-minute forward protocol. This round drills the placement freshness gate; next, get independently timestamped and sequenced books, not another profitability ranking from this exposed slice.
+
+## Verdict: NEEDS_FORWARD_DATA
+
+**No maker edge or model improvement is established. Confidence is high in the archived timestamp audit, low in any economic inference.** The [preregistration](PREREG.md) and [coaching prompts](COACH_PROMPTS.md) were committed as `9c87c99e8` before replay. We used only the already-exposed Nov 17–19, 2026 development slice, not fresh OOS evidence, and did not open sealed pools. No orders, RFQs or tickets were placed.
+
+The replay reconstructed **14,246 YES-side decisions** in **16 games**, from **30,650 quote rows**, with **zero reconstruction mismatches**. Decisions repeat markets across prices and times and are not independent contracts. The naive rule sees **1,029 strict-through crossings**, matching round 128. However, **0/14,246 decisions** have a placement quote at most 120 seconds old, so none is eligible for the frozen forward protocol. The freshest was **242.45 seconds** old; median age **471.81 seconds**, maximum **1,387.13 seconds**. These are observed quote ages, not estimated execution latency. Six-hour / two-hour / one-hour decisions numbered **5,472 / 4,397 / 4,377**, with **506 / 415 / 108** naive crossings; the inherited slice contains no 15-minute decisions. NO-side depth is unavailable.
+
+The fresh-eligible denominator is **zero**, so the strict crossing rate, fill rate, time to fill, fill-versus-nonfill adverse selection, fee-adjusted maker EV and its confidence interval are **not estimable**. Zero eligible observations does not mean a zero fill rate. The +1¢ stress also has zero fresh-eligible observations; actual stress eligibility cannot be established from stale quotes. Injury-news timing is unavailable. The two-sided before-gap vs after-gap residual contrast could not run in **all 32 prespecified slots**; bookkeeping p=1 yields local BH/BY q=1, not evidence of a null. The nominal 32-cell correction does not cover prior adaptive searches.
+
+For context only, the previously reported YES T−2h mid−1¢ cell has **84** naive proxies in **6 games**, hit **48.81%** versus midpoint **51.93%**, and hypothetical `Y−limit−0.07P(1−P)` of **−3.11¢** [**−11.13¢, +12.59¢**] per proxy (unadjusted 10,000-draw game bootstrap); zero-fee net is **−1.83¢**. This uses inherited labels and stale placements, ignores queue and gaps, and is neither an estimate of actual maker return nor a test of a forward edge. The CI is descriptive and fragile. The same limited prior slice cannot authenticate actual tip times, order-book sequences, depth throughout the path, fills or settlement.
+
+[Kalshi's published fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf), effective July 7, 2026, states a default maker multiplier of zero with exceptions; the general taker stress is `0.07 × C × P × (1−P)` before rounding. Its [fee page](https://kalshi.com/fee-schedule) lists maker fees for most combos. The 0.07 term here is a conservative **unrounded stress**, not a verified NBA maker fee. Verify the exact series, account terms, quantity, rounding and effective date before any prospective fee calculation; combo fees are separate.
+
+## Next drill
+
+Follow the unchanged [round 37 forward protocol](../round_37/FORWARD_PREREG.md): prospectively freeze paper intentions, obtain as-known and actual tips, both sides and depth, exchange and receipt sequencing, trade prints, queue priority, halts, feed gaps, independent injury receipt times and official settlement including voids. Do not call timestamp spacing alone an authenticated continuous feed. Preserve the 32 cells, game/date dependence, multiple-test correction, zero-to-all proxy bounds when queue is unknown, +1¢ path replay and independent validation. Discovery is Oct 2027–Jan 2028, validation Feb–Apr 2028; the separately gated final cohort is Oct 2028–Jan 2029 PT. Do not inspect the final cohort without its separate authorization and committed analysis plan. This lane audit does not perform the multi-season predictive factor work in NEXT_FOCUS.
+
+An original **open** hypothesis: stale placements can both create and conceal apparent crossing opportunities because the ask may move before the intended decision. Falsify in either direction using fresh, sequenced quotes paired with intentionally aged quotes on the same prospective intentions, with both sides, fixed cells, game/date clusters and independent validation. This study measures freshness availability, not that paired effect. Five candidate blind spots are retained in [coaching prompts](COACH_PROMPTS.md); lane-only scope prevents editing shared playbook or feature-universe files.
+
+[study.py](study.py) implements the frozen replay, with all cells in [results.json](results.json). An independent [verification](verification.json) checks the 14,246 ages and 1,029 naive crossing counts, using [verify.py](verify.py); it does not authenticate the sources, queue, economics or strict-path implementation. SHA-256: quotes `7b9dffc66c405d4336cded168580809c83b07cdf8f77b8046eaea35fe0c856c2`; decisions `370c8d44831dbd4d713cad8768a92edb2c0ae0ef9bcb1d0c71432a8fdb140e95`.
+
+## Scoreboard and parlay readiness
+
+| Sport / market | New independent priced legs | Model vs ask log loss and calibration | Paper ROI at authenticated ask |
+|---|---:|---|---|
+| NBA player props | 0 | unavailable; no independent custodied model forecasts | unavailable |
+| Other sports and market types | not studied | unavailable | unavailable |
+
+New independently graded 75–<85% / 85–<95% model legs: **0 / 0**. This round built **0** 750x+ paper tickets, **0** authenticated maker-priced tickets, **0** proven +EV tickets; **0 / 0** settled / hit. Whole-day totals, model joint chance and actual fill haircut are unknown. Gross payout-implied probability is **0.133333% at 750x**, **0.100000% at 1000x** before fees; gap to a calibrated joint forecast is unknown. Previously exposed selected mixed-sport Nov 13–15 background is n=473, model/ask log loss .375/.313, hit/model/ask 89.6%/79.8%/90.6%; it is not independent NBA maker evidence.

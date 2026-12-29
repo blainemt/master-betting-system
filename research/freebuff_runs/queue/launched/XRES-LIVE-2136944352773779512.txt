@@ -1,0 +1,15 @@
+XRES-LIVE-2136944352773779512 — External Sim-vs-Market Prop Signal Calibration Audit (X author_id 1774195640240947200)
+
+SOURCE: https://x.com/i/status/2136944352773779512 (+ same-thread posts 2136944324860641660, 2136944299094999338), posted 2026-12-26 ~13:56 PT.
+Claims (Commanders vs Vikings, NFL): Stefon Diggs o41.5 rec yds 62% sims vs market 50%; Jayden Daniels o17.5 completions 78% vs 52%; Vikings win 70%, avg 27-19, 23% decided by <=3; conditional swings (Croskey-Merritt 60+ rush yds -> WAS 51%; Cousins 2+ INT -> MIN 70%->43%).
+
+GOAL: Decide whether this account's published sim-vs-market prop gaps carry real out-of-sample signal we can use as (a) an external consensus feature / disagreement flag in our NFL prop + Kalshi leg-probability model, or (b) a pure noise/marketing source to ignore.
+
+TASKS (zero Grok tokens; read-only on protected DBs master.db/pm.db/snapshots.db/WAL — do NOT open them for write, never touch fb_* sessions, :8787, or live orders):
+1. Harvest this author's historical "Sims vs the market" posts (public X search from the author id, all available seasons) into research/discovery/x_research/ext_sim_claims_1774195640240947200.csv: date, player, market, line, sim_p, market_p, side.
+2. Grade each claim against actual results (nflverse box scores). Compute Brier/log-loss of sim_p vs market_p (de-vigged), calibration by sim-minus-market gap bucket (<10pp, 10-20pp, >20pp), and flat-$1 ROI of betting the sim side at the posted market price. Walk-forward by season; bootstrap 95% CI.
+3. Sanity-check extreme gaps (e.g., 78% vs 52% completions) — large claimed gaps are usually model miscalibration; test whether hit rate in >20pp bucket is closer to sim_p or market_p.
+4. If (and only if) sim_p beats de-vigged market log-loss OOS with CI excluding zero, propose a feature spec: shrink-weighted blend into our leg probability and a "core-leg veto" when our model and this sim disagree on side. Otherwise document NO EDGE.
+5. Also note the conditional "what swings it" stats as a candidate correlation input for same-game parlay leg correlation (Cousins INT vs MIN ML) — compare against our own empirical correlations.
+
+OUTPUT: research/freebuff_runs/xres_live_2136944352773779512_ext_sim_calibration.md and .json with verdict EDGE / NO EDGE / DEPLOYABLE FEATURE.

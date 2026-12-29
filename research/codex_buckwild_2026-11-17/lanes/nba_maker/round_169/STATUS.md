@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 frozen college game with an eligible probability, verified final, and terminal Kalshi settlement; the only eligible final has already been scored. Closed exposed samples remain off limits.

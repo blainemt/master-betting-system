@@ -1,0 +1,78 @@
+{
+  "study_id": "SLQ-080",
+  "title": "Pre-registered forward-only confirmation of SLQ-077's lone conditional winner (Regime A H2_seq vs H2_wait1 at r=5) + concentration reality check on real tickets",
+  "authored": "2026-12-26 12:18 PT",
+  "parent_studies": [
+    "slq077_slq073_k_minus_2_two_remaining_legs_sequential_dp_hedge_vs_cashout_frontier",
+    "slq073_cos093_live_combo_cashout_rfq_vs_single_leg_hedge_vs_hold_frontier"
+  ],
+  "frozen_policy": {
+    "script": "research/freebuff_runs/slq077_slq073_k_minus_2_two_remaining_legs_sequential_dp_hedge_vs_cashout_frontier.py",
+    "script_sha256": "2541b7c0c88e17d13de182a914b8347d9edade6f9ecee3dda0c5e25c393fffc2",
+    "metrics_json_sha256": "6bcecf12d0ba2e7924dda87bb717ea844325744b143b6b22231480cb0b7cfe5e",
+    "policy": "Regime A (staggered waves: settled_A < game_start_B), exact 2-step Bellman DP sequential hedge H2_seq vs wait-for-K-1 H2_wait1",
+    "h_exit": 0.06,
+    "spread_band": "ALL",
+    "r_grids": [0.25, 0.5, 1.0, 2.0, 5.0],
+    "K_grid": [3, 4, 6],
+    "B_PER_DATE": 450,
+    "MAX_VARIANTS": 2,
+    "seed_panel": 7701,
+    "fee_spec": {
+      "single_leg_no_taker": "ceil(0.07*q*(1-q)*100)/100 per contract",
+      "cos093a_rfq_exit": "net=floor_to_centicent(C*g - 0.07*C*g*(1-g)); g=p_A*p_B*(1-h_exit)"
+    },
+    "no_retune": "No parameter, threshold, h_exit, spread band, or regime definition may be re-tuned. All values copied verbatim from the frozen SLQ-077 script above."
+  },
+  "hypotheses": {
+    "primary": {
+      "contrast": "H2_seq minus H2_wait1, delta E[log W] (nats per ticket)",
+      "cell": "Regime A, spread_band=ALL, r=5.0, h_exit=6%",
+      "direction": "> 0 (one-sided)",
+      "in_sample_point": "+0.01962",
+      "in_sample_ci_gid": "[+0.01137, +0.02814]",
+      "in_sample_p": "0.0009",
+      "in_sample_q_bh": "0.0024",
+      "in_sample_q_holm": "0.4984"
+    },
+    "secondary": {
+      "contrast": "H2_seq minus H2_wait1, delta E[log W] (nats per ticket)",
+      "cell": "Regime A, spread_band=ALL, r=2.0, h_exit=6%",
+      "direction": "> 0 (one-sided)",
+      "in_sample_note": "r=2.0 CI crossed zero in SLQ-077"
+    }
+  },
+  "inference": {
+    "alpha": 0.05,
+    "type": "one-sided",
+    "multiplicity": "Holm over the 2 pre-registered contrasts (primary r=5.0, secondary r=2.0)",
+    "requirements_for_EDGE": ["forward CI>0 in game-clustered and ET-date-clustered paired bootstrap", "Holm q<0.05 over the 2 contrasts", "forward n_days>=14", "fee/haircut survival per exact CoS-093A/taker fee algebra"]
+  },
+  "evaluation_window": {
+    "rule": "ET slate dates >= 2026-12-26 only (strictly forward from the Dec 3-25 discovery window)",
+    "et_conversion": "game_start_utc -> America/New_York; no raw UTC [:10] slicing",
+    "exclusions": "Nov 28-29, Out/DNP, void/scalar legs",
+    "forward_fallback_rule": "If forward n_days < 14, verdict = INSUFFICIENT_FORWARD_DATES (TOO SHORT); report interim point estimate + CI; never fall back to in-sample dates for the verdict; state the date on which n_days reaches 14"
+  },
+  "data_inputs_read_only": [
+    "research/model_continuous/quote_time_log/log/snap_*.parquet (real two-sided Kalshi quotes)",
+    "research/forward_tracker/results.jsonl (settled F3 outcomes)",
+    "data/real_kalshi_combos.jsonl (real ticket receipts; concentration reality check only)",
+    "research/freebuff_runs/slq077_slq073_*.json/.py (frozen reference; read-only)"
+  ],
+  "guardrails": {
+    "translated_main_fair_used": 0,
+    "maker_priced_roi_or_edge_claims": false,
+    "sqlite_writes": 0,
+    "live_orders_rfq_api_calls": 0,
+    "no_git_commit_or_push": true,
+    "outputs_dir": "research/freebuff_runs/"
+  },
+  "deliverables": [
+    "slq080_preregistration.json",
+    "slq080_slq077_h2seq_r5_preregistered_forward_confirmation_and_concentration_reality_check.py",
+    "slq080_slq077_h2seq_r5_preregistered_forward_confirmation_and_concentration_reality_check.json",
+    "slq080_slq077_h2seq_r5_preregistered_forward_confirmation_and_concentration_reality_check.md",
+    "5-point summary appended to research/freebuff_runs/MASTER_FINDINGS.md"
+  ]
+}

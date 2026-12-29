@@ -1,0 +1,3 @@
+### NBA sims round 150 — Dec 1, 2026 PT
+
+NBA points: 0 newly scored; model/ask log loss, calibration, paper ROI at ask plus fee and +1c stress unknown. Other sports and market types not assessed. R137, R138 and R140 remain WAITING under their original embargo and complete-finality gates; zero new economic preregs, scores, retirements or promotions. Round-built 750x+ paper constructions / maker-priced / proven positive EV / newly settled / hits: 0 / 0 / 0 / 0 / 0; day-wide totals, calibrated joint and fill haircut unknown. Gross break-even before costs: 750x 0.133333%; 1000x 0.100000%. See [report](REPORT.md).

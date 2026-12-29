@@ -1,0 +1,1 @@
+WAITING: next identified gate December 3, 2026 noon PT; no safely scoreable, seal-disjoint unscored cohort established in bounded review, and the original settlement, rule, and custody gates still apply.

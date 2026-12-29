@@ -1,0 +1,3 @@
+# Coaching note
+
+This diagnostic cannot establish the original foul-to-give and inbound-design claim. The strict, preregistered treatment of unrecognized foul events discarded too many historical quarters, so no side met the minimum-history requirements. Zero eligible sides is a data-coverage result, not evidence for or against a betting edge. Do not lower the thresholds or select a different event rule after seeing this result and call it a validation. A later attempt needs an independently documented penalty-state and event taxonomy, earlier-game custody and an unexposed, separately frozen exact-side cohort with sized asks and settlements. Do not treat post-timeout three-point attempts as identified inbound designs.

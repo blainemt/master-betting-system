@@ -1,0 +1,35 @@
+FBQ-382 — Market-Anchored Residual Coach-Rotation Blowout-Mixture Model (logit(B1) + delta_MIX) Across 4 ML Families with Asymmetric Tail-Miss & Fee-Adjusted EV Loss
+Pillar: ml_methods_equations | Priority: P1 | Created: 2026-12-23T13:55:00-0800
+Parent Studies: fbq363_trackA_coach_stint_blowout_mixture.md
+
+BACKGROUND & DIAGNOSIS OF PARENT (FBQ-363):
+FBQ-363's structural 3-component coach-rotation minutes mixture (normal / blowout pull-or-garbage / OT) beat the rolling-average baseline (MIX 0.13813 vs RA 0.13826 Brier in F1), confirming that bimodal blowout minutes-truncation carries real distributional information. However, because FBQ-363 ran unanchored without closing market B1, it trailed B1 by +86 to +127 bps Brier and returned NO EDGE.
+
+HYPOTHESIS TO TEST (BRANCHING EXTRAPOLATION):
+Anchor the structural blowout-mixture signal directly onto logit(B1) so the ML models learn ONLY the market-unpriced bimodal blowout skew, especially on high-spread (|spread| >= 9.5) starter alt-lines:
+1. Using verified read-only inputs (research/freebuff_runs/fs_parlay_legs.parquet, data/nba_factors/, data/raw/nba_box/), compute strictly-prior structural features from FBQ-363: delta_mix = logit(P_MIX) - logit(P_RA), p_blowout_prior, p_ot_prior, coach_pull_margin_z, starter_flag, and alt_rung_z = (line - mu_market) / sigma_player.
+2. Train 4 diverse ML families with fixed offset = logit(B1) on expanding walk-forward F1 (2024-25) and F2 (2025-26):
+   - Model 1: L2-regularized Residual Logistic (linear baseline)
+   - Model 2: Monotonic-Constrained LightGBM (enforcing monotonic blowout-truncation direction on starter overs)
+   - Model 3: CatBoost oblivious trees
+   - Model 4: Residual Tabular MLP (LayerNorm + SiLU + weight decay + early stopping on chronological val split)
+3. Compare standard BCE vs Asymmetric Tail-Miss / Direct Fee-Adjusted EV surrogate loss, with post-hoc Beta and Venn-Abers calibration.
+4. Report overall OOS dBrier/dLogLoss vs B1 AND pre-registered subgroup results for High-Spread Starters (|spread| >= 9.5) and Alt-Line Rungs, plus zero-refit Dec-2026 real Kalshi asks (data/real_kalshi_combos.jsonl).
+
+PASS/FAIL GATES:
+- DEPLOYABLE FIX: Any model beats B1 on OOS Brier AND log-loss in BOTH F1 and F2 (game- and date-clustered 95% CI < 0, BH q <= 0.05).
+- EDGE: DEPLOYABLE FIX + positive real-ask taker or maker ROI (clustered CI > 0) replicated in F1/F2 and non-negative in Dec-2026.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq382_market_anchored_residual_coach_blowout_mixture_4ml_families.py
+- JSON summary: research/freebuff_runs/fbq382_market_anchored_residual_coach_blowout_mixture_4ml_families.json
+- Markdown report: research/freebuff_runs/fbq382_market_anchored_residual_coach_blowout_mixture_4ml_families.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (NEVER touch, open, or query master.db, pm.db, snapshots.db, game_lines.db, news_watch.db, any WAL/SHM file, recorder, :8787, forever2.sh, live daemons, or live models).
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only).
+3. NEVER place bets or call any Kalshi order/RFQ/live API endpoints.
+4. Strict chronological / season-by-season expanding walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real Kalshi asks (spread <= 0.05, non-live, DNP excluded, exact Kalshi ceil-fee ceil(0.07*p*(1-p)*100)/100). Zero gid/date overlap; exclude Nov 28-29 from any fitting or evaluation; game-clustered AND date-clustered 95% bootstrap CIs (B>=1000); pre-registered hypothesis family with Benjamini-Hochberg (BH) AND Holm multiplicity correction.
+5. NEVER print, echo, or log any secret or environment variable.
+6. Append a concise 5-line verified summary (exact OOS metrics, clustered CIs, BH/Holm q-values, and verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commit ONLY (git commit --only on your own created artifacts); NEVER git push.

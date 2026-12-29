@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2, 2026 10:00 AM PT; NBA sims R137, R138 and R140 require their original identity, finality and complete-settlement gates, and three unscored cohorts prohibit a new preregistration.

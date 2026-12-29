@@ -1,0 +1,35 @@
+--- a/research/live_snipe/dec10_gb_fun/build.py
++++ b/research/live_snipe/dec10_gb_fun/build.py
+@@ -1,5 +1,5 @@
+ """Dec 10 3:52 PM Bet Placer: FUN tickets builder (fresh prices). pre>ask preferred, cap 6/game, unique legs across tickets."""
+-import json,urllib.request,collections,re,sys,math
++import os,json,urllib.request,collections,re,sys,math
+ from datetime import datetime
+ from zoneinfo import ZoneInfo
+ PT=ZoneInfo('America/Los_Angeles')
+@@ -46,18 +46,13 @@
+     C.append(dict(l,ask=a,bid=b,ask_pool=l['ask'],start=gs[0].strftime('%-I:%M %p PT'),start_iso=gs[0].isoformat(),game_name=gs[2]))
+ print(now.strftime('%H:%M:%S'),'cands',len(C),dict(drops)); print(collections.Counter(c['game'] for c in C))
+ print('p>ask',sum(c['pre']>c['ask'] for c in C))
+-pl=lambda c: c['t'].rsplit('-',2)[1]
++# Bugs BUG-033: rungs are built ONLY from legs with raw p - ask > taker fee (dec10_hp fee screen) and a rung is SKIPPED,
++# never padded with negative-edge legs, when that pool cannot reach the target. place.py refuses skipped rungs.
++sys.path.insert(0,'/workspace/master-betting/research/live_snipe/dec10_gb_fun'); import ladder_rules
+ used=set(); out={}
+ for name,tgt in (('GB50',50),('GB100',100),('GB250',250),('GB500',500),('GB1000',1000)):
+-    for cap in range(6,14):
+-        sel=[];prod=1;pg=collections.Counter();pls=set()
+-        # p>ask legs first, then highest ask (fewest legs)... high ask = most hit chance
+-        for c in sorted(C,key=lambda c:(c['pre']<=c['ask'],-c['ask'],-(c['pre']-c['ask']))):
+-            if c['t'] in used or pg[c['game']]>=cap or pl(c) in pls: continue
+-            sel.append(c);pg[c['game']]+=1;pls.add(pl(c));prod/=c['ask']
+-            if prod>=tgt*1.08: break
+-        if prod>=tgt*1.08: break
+-    used|={c['t'] for c in sel}
+-    out[name]=dict(target=tgt,cap=cap,posted=prod,legs=sel)
+-    print(name,'legs',len(sel),'posted %.1f'%prod,'cap',cap,'p<=ask',sum(c['pre']<=c['ask'] for c in sel),dict(pg))
++    R=ladder_rules.build_rung(C,tgt,used,pad_negative=(os.environ.get('LADDER_PAD_NEG')=='1'))  # explicit owner override only; labelled in the ticket
++    sel=R['legs']; used|={c['t'] for c in sel}
++    out[name]=dict(target=tgt,cap=R['cap'],posted=R['posted'],legs=sel,status=R['status'],skipped=(R['status']=='skipped_pool_exhausted'),n_fee_fail=R.get('n_fee_fail'),reason=R.get('reason'))
++    print(name,R['status'],'legs',len(sel),'posted %.1f'%R['posted'],'cap',R['cap'],'fee-fail',sum(not ladder_rules.fee_ok(c) for c in sel),R.get('reason') or '')
+ json.dump(dict(ts=now.isoformat(timespec='seconds'),drops=dict(drops),tickets=out),open('/workspace/gb_fun/gb_tickets.json','w'),indent=1)

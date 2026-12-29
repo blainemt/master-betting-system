@@ -1,0 +1,7 @@
+# Round 80 preregistration — November 29 frozen holdout
+
+Before checking game status or settlement, continue CURRENT 4 using the unchanged [November 29 holdout](../holdout_2026-11-29/PREREG.md). Verify the original freeze time, frozen code and configuration hashes, and paper capture seal. Include only November 29 games starting strictly after T0, with model probability and same-side recorded Kalshi ask observed at or after T0 and before scheduled start, and binary final settlement after T0. Exclude untimed sides and ticker-side pairs previously scored. Count voids separately. Do not score earlier dates or exposed diagnostics.
+
+Check returned schedules and included paper candidates for final games against all saved prior cohorts, then check remaining sides for final settlement. Preserve evidence. For qualifying sides report the original preregistered slices, counts, games, dates, hits, mean model probability, production probability and native ask, model-minus-ask and production-minus-ask Brier and clipped log loss. Keep paper and ticket-associated legs separate; a recorded ask is not a fill. Verify eligibility, overlap, settlement, and arithmetic. A single date cannot support a date-clustered interval. If no new eligible sides are found, report WAITING, describe the checked scope and leave CURRENT 4 OPEN.
+
+No refitting, promotion, production changes, bets, orders, RFQs, spending, Firecrawl, or live database writes.

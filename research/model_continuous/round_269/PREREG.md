@@ -1,0 +1,9 @@
+# Round 269 — newly arrived NBA game-line grades
+
+The strongest counterargument is that these games have already started, the sample is exposed to prior research, and multiple strikes and opposite sides share outcomes. Recorded asks do not prove fills. No result here can certify or promote a model.
+
+Before opening added outcomes, source metadata showed 4,255 grade records and SHA-256 `ef6dae0b2f0755a9abf52a5e298695ab282d55194ab254d2349e83f6559348df`, compared with 4,230 in round 267. Freeze a stable source snapshot and use the unchanged round 192 and 267 procedures: unique exact ticker and side, valid p and same-side recorded Kalshi ask, prestart issuance and quote receipt, matching event, and binary terminal settlement after start. Fail closed on changed or missing previously scored rows. Count only sides absent from round 267 as newly scored; label all exposed. Do not re-score player props.
+
+Use the existing date split (training through November 27; later slice from November 28), fixed buckets including 70–90% and 95%+, Brier and log loss against the ask, and 10,000 whole-game and whole-date bootstrap draws with seed 192 where possible. Fit the unchanged shrinkage candidate only if the earlier slice has at least 30 games. Report new sides and retained prior sides; independently verify source hashes, timing, joins, scores, buckets, and intervals. Do not select rules after seeing results.
+
+The queue marks CURRENT 4 blocked; do not reopen it. The December 1 printed reliability refresh exists. CURRENT 10c stops repeated clock paper checks until new synchronized timed asks exist; do not open November 29 live-ticket settlements to fit or choose a rule. CURRENT 13's next permitted poll is 9:00:34 PM Pacific and only after new priced finals; do not poll early. Paper only; no bets, orders, RFQs, spending, Firecrawl, live database writes, production changes, or promotions.

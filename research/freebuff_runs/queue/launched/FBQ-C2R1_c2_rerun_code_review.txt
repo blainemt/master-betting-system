@@ -1,0 +1,11 @@
+FBQ-C2R1 — Code review of the C2 Step 2 collection-only rerun against the frozen spec (research only)
+
+LIMITS: Research only. Do not place, change or cancel any bet. Do not run any trading or order API. Do not read or print any key or env var. Do not open master.db, pm.db, snapshots.db or any -wal/-shm file, and do not touch port 8787. Do not edit any existing file; write new files only, inside research/freebuff_runs/. Do not read settlements or market results, and do not use any data from Dec 27, 2026 onward. Do not score C2. Do not run the scripts (a run is already in progress on Agent37). No git push.
+
+TASK: Read research/freebuff_runs/c2_step2_collect_rerun.py and research/freebuff_runs/c2_step2_resting_limit.py, plus research/claude_architect/C2_STEP2_FROZEN_SPEC.md. Check that the rerun:
+1. reuses the frozen universe, T-60 candle pick (including the tie-break), qualifies(), fill rules and closing-quote rule unchanged;
+2. applies order_start_ts = max(T0, quote_candle_end_ts) correctly, and that trades at or before it are excluded from the corrected fills;
+3. saves every non-block trade in [T0-2, tip+2], deduplicated by trade id, so a recount needs no new download;
+4. computes closing quotes strictly after each fill and strictly before the scheduled start, for both the as-run and the corrected fills;
+5. never reads settlement/result fields and asserts dates <= 2026-12-26.
+List every discrepancy with file:line and a concrete failing case. Write the findings to research/freebuff_runs/fbq_c2r1_rerun_code_review.md. Done when that file exists.

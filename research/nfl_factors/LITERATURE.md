@@ -1,0 +1,16 @@
+# NFL player-prop literature and missing-factor map
+
+Public web search and fetch used; Firecrawl was not used. These sources motivate hypotheses, not claims of profitable closing-price edges. No external effect sizes are adopted.
+
+- [nflfastR player-stat implementation](https://github.com/nflverse/nflfastR/blob/master/R/calculate_stats.R): authoritative target-share, air-yard-share and WOPR definitions. Receiving opportunity combines frequency and depth; test lagged air share, aDOT and WOPR separately against receptions and receiving-yard closes. Targets alone omit downfield intent.
+- [NFL Next Gen Stats](https://operations.nfl.com/gameday/technology/nfl-next-gen-stats): tracking separates participation and expected rushing/receiving performance. Snap share measures presence; routes require actual route-running participation, not snaps multiplied by pass rate.
+- [nflverse participation dictionary](https://nflreadr.nflverse.com/articles/dictionary_participation.html): players on field and targeted route labels do not establish every receiver's routes. Route-participation tests must abstain without a complete route denominator. Prior-season man/zone interaction already tested in nfl_situ; do not repeat it.
+- [NFL fantasy statistics primer](https://football.pitcherlist.com/wp-content/uploads/2020/08/QB_List_eBook-2.pdf): air yards describe offensive intent even on incomplete passes. This is fantasy evidence, not a controlled betting study.
+- [Advanced-stat definitions](https://www.pro-football-reference.com/about/advanced_stats.htm): distinguish intended air yards, realized yards after catch and target quality. Never use current-game production as a pregame feature.
+- [Weather study](https://heatradar.app/research/weather): motivates separate wind and precipitation treatment and passing/rushing substitution; observational realized weather is not a forecast archive. Prior round already tested weather; no re-test here.
+
+Market map: receptions depend on routes and targets; receiving yards additionally depend on depth and air-yard opportunity; rushing yards depend on carry opportunity and game script. Red-zone target/carry shares characterize concentrated scoring-area usage but may add little to yardage closes. Touchdown and passing-yard markets lack graded matched contracts in the selected R2 panel and are not silently substituted with synthetic prices.
+
+Already examined: snap/target/carry share trends and defensive production by position in edge_lab R2; injury-vacated usage, pace/PROE, defensive scheme, rest/travel and realized weather in nfl_situ. This round adds depth/air-share, weighted opportunity and red-zone role. Implied team total is a closing-context diagnostic with unresolved quote-time availability. Teammate absence must be known before the quote; current-game missing boxes cannot identify injuries.
+
+Calibration: compare earlier-data fitted probability mappings to later-season outcomes, on identical contracts and excluding pushes. Research projection-cache C1 is explicitly distinct from archived production Model %. A missing vintage production prediction cannot be reconstructed by calling today's model or renamed from market probability.

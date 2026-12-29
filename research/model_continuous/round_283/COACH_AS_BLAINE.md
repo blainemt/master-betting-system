@@ -1,0 +1,3 @@
+# New lead: first-down clock stoppage × defensive timeout use
+
+A team's prior propensity to retain no-huddle immediately after a clock-stopping first down may interact with an opponent's prior defensive timeout use in close late halves when forecasting passing-volume tails. Either sign is possible and market prices may already reflect it. Authenticate sequential plays, exact clock-stoppage and timeout timing, coaching continuity and prequote availability; fit an interaction with its main effects on earlier games. Score a separately frozen later passing-prop cohort against exact-side, timed, sized Kalshi asks, with game/date clustering and unchanged gates. Round 283's exposed diagnostic supplies no evidence about this new claim.

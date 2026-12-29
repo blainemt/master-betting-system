@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a verified final for a priced game in the frozen Dec 2 college basketball cohort; at 8:36 AM PT Army–UMBC was in progress and the scoreboard had no finals. Tail-cap studies through R1237 and coefficient proxies R1209–R1211 already scored exposed data; no new eligible independent score is established.

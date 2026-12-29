@@ -1,0 +1,3 @@
+# Pre-test correction: confidence-bound direction
+
+The fixed-k sample-size wording in the initial round protocol was incorrect: with k fixed, the binomial survival under the fair null increases as n increases, so the *smallest* n is trivially k. Before any numerical test, replace that one calculation with the **largest** integer n for which P[X >= k | n, p=1/M] is strictly below 0.05, verifying n and n+1. This answers how many tickets can lose while exactly k hits still clear the one-sided bound. All assumptions, other computations, controls and the R790 waiting status are unchanged. The original protocol is preserved for audit.

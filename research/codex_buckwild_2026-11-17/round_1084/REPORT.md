@@ -1,0 +1,1 @@
+WAITING: next scoreable December 1 frozen CBB cohort poll at 10:06:46 PM PT, conditional on a newly final, identity-verified priced game; December 2 frozen games start no earlier than 8:00 AM PT December 2.

@@ -1,0 +1,35 @@
+# Exp 258b (Exp 248 no-LG V1) results: Scout #251 leg reuse, independent backfill legs (n 3578)
+VERDICT: INCONCLUSIVE
+
+- A: {"label": "A ask<.80 reuse>=3", "n": 172, "games": 142, "dates": 24, "date_min": "2026-10-04", "date_max": "2026-11-29", "hit": 65.7, "ask": 68.58, "hit_minus_ask_pp": -2.88, "ci95_game": [-10.34, 4.28], "ci95_date": [-10.82, 4.49], "e_ask_c": -4.33}
+- A_ref_reuse1: {"label": "ref ask<.80 reuse=1", "n": 897, "games": 387, "dates": 47, "date_min": "2026-10-03", "date_max": "2026-12-01", "hit": 63.88, "ask": 64.91, "hit_minus_ask_pp": -1.03, "ci95_game": [-4.27, 2.25], "ci95_date": [-5.01, 2.82], "e_ask_c": -2.52}
+- B: {"label": "B contrast reuse>=3 - reuse=1, ask<.80", "n_a": 172, "n_b": 897, "contrast_pp": -1.85, "ci95_game": [-10.01, 5.98], "ci95_date": [-9.54, 6.74]}
+- C: {"label": "C ask<.80 reuse>=4 (scout cell)", "n": 67, "games": 59, "dates": 15, "date_min": "2026-10-17", "date_max": "2026-11-29", "hit": 68.66, "ask": 72.3, "hit_minus_ask_pp": -3.64, "ci95_game": [-14.97, 7.71], "ci95_date": [-13.69, 6.95], "e_ask_c": -5.01}
+- descriptive:
+  - {"label": "lt80 reuse=1", "n": 897, "games": 387, "dates": 47, "date_min": "2026-10-03", "date_max": "2026-12-01", "hit": 63.88, "ask": 64.91, "hit_minus_ask_pp": -1.03, "ci95_game": [-4.45, 2.5], "ci95_date": [-5.0, 3.0], "e_ask_c": -2.52}
+  - {"label": "lt80 reuse=2", "n": 238, "games": 181, "dates": 34, "date_min": "2026-10-04", "date_max": "2026-11-29", "hit": 62.61, "ask": 68.38, "hit_minus_ask_pp": -5.78, "ci95_game": [-12.11, 0.41], "ci95_date": [-13.27, 0.21], "e_ask_c": -7.22}
+  - {"label": "lt80 reuse=3", "n": 105, "games": 90, "dates": 22, "date_min": "2026-10-04", "date_max": "2026-11-29", "hit": 63.81, "ask": 66.2, "hit_minus_ask_pp": -2.39, "ci95_game": [-11.66, 7.26], "ci95_date": [-13.71, 8.17], "e_ask_c": -3.9}
+  - {"label": "lt80 reuse=4+", "n": 67, "games": 59, "dates": 15, "date_min": "2026-10-17", "date_max": "2026-11-29", "hit": 68.66, "ask": 72.3, "hit_minus_ask_pp": -3.64, "ci95_game": [-15.09, 7.76], "ci95_date": [-13.76, 7.39], "e_ask_c": -5.01}
+  - {"label": "ge80 reuse=1", "n": 1332, "games": 366, "dates": 39, "date_min": "2026-10-03", "date_max": "2026-11-29", "hit": 87.84, "ask": 88.99, "hit_minus_ask_pp": -1.15, "ci95_game": [-3.0, 0.7], "ci95_date": [-3.14, 0.77], "e_ask_c": -1.82}
+  - {"label": "ge80 reuse=2", "n": 609, "games": 195, "dates": 27, "date_min": "2026-10-10", "date_max": "2026-11-29", "hit": 89.16, "ask": 88.82, "hit_minus_ask_pp": 0.34, "ci95_game": [-2.34, 2.9], "ci95_date": [-1.87, 2.4], "e_ask_c": -0.34}
+  - {"label": "ge80 reuse=3", "n": 153, "games": 94, "dates": 21, "date_min": "2026-10-16", "date_max": "2026-11-28", "hit": 92.16, "ask": 88.07, "hit_minus_ask_pp": 4.09, "ci95_game": [-0.01, 7.69], "ci95_date": [0.06, 7.57], "e_ask_c": 3.37}
+  - {"label": "ge80 reuse=4+", "n": 177, "games": 96, "dates": 15, "date_min": "2026-10-16", "date_max": "2026-11-29", "hit": 87.57, "ask": 87.12, "hit_minus_ask_pp": 0.45, "ci95_game": [-4.48, 4.98], "ci95_date": [-3.17, 4.26], "e_ask_c": -0.32}
+- spec curve: {"n": 18, "neg": 9, "neg_ci_clear": 0, "rng": [-3.73, 6.69]}
+  - k>=2 cut<0.75 all: -3.73 [-10.79, 3.49] n_a 255
+  - k>=2 cut<0.75 exNFLCFB: 3.7 [-5.31, 13.05] n_a 126
+  - k>=2 cut<0.8 all: -3.53 [-9.15, 2.13] n_a 410
+  - k>=2 cut<0.8 exNFLCFB: 0.94 [-6.46, 8.02] n_a 232
+  - k>=2 cut<0.85 all: -1.99 [-6.46, 2.22] n_a 657
+  - k>=2 cut<0.85 exNFLCFB: 1.46 [-3.64, 6.36] n_a 435
+  - k>=3 cut<0.75 all: -0.64 [-11.04, 9.05] n_a 109
+  - k>=3 cut<0.75 exNFLCFB: 6.69 [-7.29, 19.15] n_a 52
+  - k>=3 cut<0.8 all: -1.85 [-9.97, 6.0] n_a 172
+  - k>=3 cut<0.8 exNFLCFB: 5.18 [-5.33, 14.99] n_a 89
+  - k>=3 cut<0.85 all: -0.48 [-6.48, 5.09] n_a 277
+  - k>=3 cut<0.85 exNFLCFB: 5.56 [-1.61, 12.7] n_a 167
+  - k>=4 cut<0.75 all: 0.28 [-17.6, 17.62] n_a 29
+  - k>=4 cut<0.75 exNFLCFB: -0.15 [-32.22, 28.15] n_a 11
+  - k>=4 cut<0.8 all: -2.61 [-14.58, 8.99] n_a 67
+  - k>=4 cut<0.8 exNFLCFB: 1.06 [-18.64, 18.91] n_a 30
+  - k>=4 cut<0.85 all: -0.96 [-9.23, 7.27] n_a 126
+  - k>=4 cut<0.85 exNFLCFB: 3.96 [-7.46, 14.34] n_a 67

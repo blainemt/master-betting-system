@@ -1,0 +1,1 @@
+Fifty sides from one game are one game of new evidence, not fifty independent trials. A big favorable model-versus-ask gap in that game does not establish a repeatable edge. Freeze the next cohort before tip, preserve the unpriced games separately, and authenticate team identity and start time before scoring.

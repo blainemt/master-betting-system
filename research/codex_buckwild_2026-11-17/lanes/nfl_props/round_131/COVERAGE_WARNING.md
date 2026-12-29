@@ -1,0 +1,3 @@
+# P4/P5 capture coverage warning — Nov 30, 5:27 PM PT
+
+Metadata only: both streams have pregame-named files for all 13 games in the archived Nov 26/29 schedule, with zero mtimes at or after kickoff. Thanksgiving games show 4, 6 and 7 empty half-hour bins out of 12; Sunday games show 3 or 4. Phase-sensitive empty bins are gaps in file naming, not proof of a recorder outage. The archived schedule may be incomplete or revised. Filenames and mtimes do not prove eligible quotes, size, execution, provenance or continuous coverage. Streams overlap. Do not open protected capture payloads, selections or results. P4/P5 rules remain unchanged; keep at least the Dec 22, 08:00 PT embargo. Details: coverage_all.json.

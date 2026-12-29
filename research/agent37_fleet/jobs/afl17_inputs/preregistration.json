@@ -1,0 +1,128 @@
+{
+  "version": "AFL-17",
+  "created_pt": "12/27/2026, 5:36:08 AM PT",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "odds_api_credits": 0,
+  "sports": [
+    "NBA",
+    "NFL",
+    "NHL",
+    "NCAAF",
+    "MLB"
+  ],
+  "shadow": [
+    "NCAAB"
+  ],
+  "forward": "Tracks 1 and 2: earliest 20% of distinct CORE5 dates are warm-up; remaining dates are forward. Track 3: exact AFL-16 265 forward CORE5 tickets. All historical data were previously examined.",
+  "track1": {
+    "signal": "Favorable sharp steam >=2 or >=3 pp strictly before Kalshi quote and canonical tipoff; post-steam sharp fair minus ask and full taker fee >=0, .02, .03, or .04.",
+    "selection": "At the first timestamp a game has any qualifying contract, buy one contract of the highest-edge qualifying contract. Ties by ticker and side. Spread <=.03 or <=.05. Buckets: all asks .05-.95, asks .25-.85, NO asks .50-.80.",
+    "delayed": "Same contract and side at the first strictly later pregame quote; fill only if ask remains .05-.95 and spread qualifies. No replacement contract. Conditional persistence is exploratory.",
+    "returns": "One contract per game; ROI = total net profit / total fee-inclusive cost.",
+    "combos": "Disjoint chronological groups of 2 or 3 distinct games on the same date, $1 per combo. All legs must still be pregame when the last leg executes. All-in multiplier = RFQ ratio / product of leg asks. Ratios .983, .97, .95; no additional fee."
+  },
+  "track2": {
+    "signal": "Favorable line lag >=1.0 point, edge >=.03, soft and sharp updates <=10 minutes old and within 10 minutes of each other. Exclude pre-outcome anomalies. First qualifying bet per game and market, independently selected for overall, DraftKings, and non-DraftKings.",
+    "opening": "Opening-only uses recorded open, open_earliest and open_multi snapshots. All-pregame uses every recorded pregame snapshot.",
+    "delayed": "Same book and side at first subsequent game-market snapshot or first snapshot >=30 minutes later. Fill if fresh and pregame; no skipping unavailable snapshots."
+  },
+  "track3": {
+    "rules": "A: adverse sharp steam >=2 pp; B: same-player duplicates, retaining highest ask; C: player YES and absolute spread >=10; D: player YES bench or back-to-back. A, C, D require ask >=.80. Only confirmed pregame legs are flagged.",
+    "pruning": "Remove only flagged legs. Unchanged tickets retain actual results. Pruned tickets keep original dollar stake. Zero remaining legs: skip. One remaining leg: direct purchase with taker fee. Two or more: product of remaining recorded asks and AFL-7 median all-in RFQ ratio for resulting payout band. Missing prices or incomplete reconstruction: skip, with retain-original sensitivity.",
+    "settlement": "Any remaining losing leg loses. Void legs are removed at settlement by adjusting the multiplier. All remaining legs void: refund.",
+    "rfq_bands": [
+      [
+        1.1,
+        0.984
+      ],
+      [
+        2,
+        0.966
+      ],
+      [
+        3,
+        0.977
+      ],
+      [
+        5,
+        0.846
+      ],
+      [
+        10,
+        0.94
+      ],
+      [
+        20,
+        0.744
+      ],
+      [
+        50,
+        0.724
+      ],
+      [
+        100,
+        0.648
+      ],
+      [
+        250,
+        0.442
+      ]
+    ],
+    "walkforward": "Fixed rules evaluated on chronological forward tickets; RFQ sensitivity estimates band ratios only from earlier dates and excludes overlapping games."
+  },
+  "inference": "Two-sided p-values; conservative p = max(game-clustered p, date-clustered p). BH and Bonferroni within primary family and across full ledger.",
+  "promotion": "Preregistered primary, non-shadow core sport, >=30 forward games, >=5 dates, game and date clustered t>=3, BH q<=.05 and Bonferroni p<=.05 in both families, positive net ROI/EV, positive excluding single top payout. Ticket interventions must also improve on original tickets and leave positive portfolio ROI.",
+  "primary_hypotheses": [
+    {
+      "id": "P01",
+      "track": "T1",
+      "description": "s0.02|e0.00|sp0.03|all|forward|contemporaneous"
+    },
+    {
+      "id": "P02",
+      "track": "T1",
+      "description": "s0.02|e0.00|sp0.03|all|forward|next"
+    },
+    {
+      "id": "P03",
+      "track": "T1",
+      "description": "s0.03|e0.02|sp0.05|mid|forward|contemporaneous"
+    },
+    {
+      "id": "P04",
+      "track": "T1",
+      "description": "combo2|s0.02|e0.00|sp0.03|all|forward|contemporaneous|rfq0.983"
+    },
+    {
+      "id": "P05",
+      "track": "T2",
+      "description": "CORE5|Total|opening|overall|forward|contemporaneous"
+    },
+    {
+      "id": "P06",
+      "track": "T2",
+      "description": "CORE5|Total|all_pregame|overall|forward|next"
+    },
+    {
+      "id": "P07",
+      "track": "T2",
+      "description": "CORE5|Total|all_pregame|non_draftkings|forward|contemporaneous"
+    },
+    {
+      "id": "P08",
+      "track": "T2",
+      "description": "CORE5|Spread|all_pregame|overall|forward|contemporaneous"
+    },
+    {
+      "id": "P09",
+      "track": "T3",
+      "description": "forward265|ABCD|prune|vs_original"
+    },
+    {
+      "id": "P10",
+      "track": "T3",
+      "description": "forward265|ABCD|prune|vs_skip"
+    }
+  ]
+}

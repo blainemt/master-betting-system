@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient or quant-equation cohort no earlier than Dec 4, 2026 noon PT, subject to settlement, frozen eligibility and applicable minimum-sample gates; register each permitted look and report Holm-adjusted results. The Dec 2 CBB freeze has already been reconciled, and all four ledger-listed exposed samples are closed.

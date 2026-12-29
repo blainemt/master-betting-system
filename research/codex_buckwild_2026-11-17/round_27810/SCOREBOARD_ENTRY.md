@@ -1,0 +1,3 @@
+### R27810 — NBA missed-three / opposing-center defensive-rebound joint, exposed history
+
+2,245 games, encoded 2024–25. Candidate Brier/log loss .185373/.554466 versus independent baseline .186028/.558034; Brier difference −.000655 (Holm p=.0900), log-loss difference −.003568 (Holm p=.0096). Joint candidate predicted 27.89%, observed 28.60%; candidate 70–90% band n=23, mean 76.22%, hit 73.91% (descriptive). Selection conditions on recorded participation. No matched Kalshi market score, ask ROI, fees, depth or fills; no promotion. No priced 750x+ paper ticket or paper hit produced; maker-priced joint EV unavailable. [Report](round_27810/REPORT.md).

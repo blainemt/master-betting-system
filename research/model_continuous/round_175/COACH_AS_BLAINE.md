@@ -1,0 +1,3 @@
+# Coach as Blaine — round 175
+
+A mathematical bound can improve a score while its marginals lose to executable-side asks. Do not equate a good-looking hypothetical joint forecast with a tradable edge, and do not count reused rungs as independent games. The test's clipped endpoint transform preserved order but stayed close to the original forecast; it did not address the gap to the asks. A new idea to test later is whether a joint model that uses a forecast of the interval mass between two component thresholds can avoid the gap compression induced by a uniform 50% shrink; its direction is unknown and it needs independent forecasts, settlements and native joint asks.

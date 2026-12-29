@@ -1,0 +1,20 @@
+--- a/research/cbb/evaluate.py
++++ b/research/cbb/evaluate.py
+@@ -128,7 +128,7 @@
+ def reliability(frame):
+     rows = []
+     bounds = [(0, .5), (.5, .6), (.6, .7), (.7, .75), (.75, .8), (.8, .85), (.85, .9), (.9, .95), (.95, 1.000001)]
+-    for cohort, base in [('all', frame), ('early_min_games_lt5', frame[frame.early])]:
++    for cohort, base in [('all', frame), ('early_min_games_lt5', frame[frame.early]), ('regular', frame[~frame.early])]:
+         for kind, g in base.groupby('kind'):
+             for lo, hi in bounds:
+                 b = g[(g.p >= lo) & (g.p < hi)]
+@@ -147,7 +147,7 @@
+     rows = []
+     for season in ['pooled', 2025, 2026]:
+         subset = frame if season == 'pooled' else frame[frame.season == season]
+-        for cohort, base in [('all', subset), ('early_min_games_lt5', subset[subset.early])]:
++        for cohort, base in [('all', subset), ('early_min_games_lt5', subset[subset.early]), ('regular', subset[~subset.early])]:
+             for kind, g in base.groupby('kind'):
+                 stats = dict(season=season, cohort=cohort, kind=kind, model=score_metrics(g.p, g.y))
+                 paired = g[g.market_p.notna()].copy()

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cla288.v1",
+  "title": "CLA-288 shadow rows (EXT-001/002/003 implementation prototype). Shadow only: no row changes a ticket.",
+  "oneOf": [
+    {"$ref": "#/$defs/game_line_leg"},
+    {"$ref": "#/$defs/prebet_audit"}
+  ],
+  "$defs": {
+    "game_line_leg": {
+      "type": "object",
+      "required": ["schema", "row_type", "ts_utc", "slate_date", "sport", "market", "ticker", "side", "leg_class",
+                   "line", "center", "center_source", "dist", "p_leg_shadow", "p_engine", "p_engine_symmetric",
+                   "side_active", "engine_n", "engine_n_eff", "engine_reliable", "flags", "dabble_applicable",
+                   "shadow_only", "shadow_stake_usd"],
+      "properties": {
+        "schema": {"const": "cla288.v1"},
+        "row_type": {"const": "game_line_leg"},
+        "ts_utc": {"type": "string", "description": "quote capture time (snapshot fetched_at)"},
+        "slate_date": {"type": "string", "format": "date"},
+        "sport": {"enum": ["nfl", "mlb", "nba", "ncaab", "ncaaf", "nhl"]},
+        "market": {"enum": ["total", "spread"]},
+        "ticker": {"type": "string"},
+        "event_ticker": {"type": "string"},
+        "side": {"enum": ["yes", "no"]},
+        "leg_class": {"enum": ["ceiling", "floor"],
+                      "description": "ceiling = outcome stays below line (NO on over / NO on favourite wins by over); floor = outcome stays above line"},
+        "line": {"type": "number", "description": "rung on the leg's axis: total points, or favourite margin (negative = underdog wins by -line)"},
+        "center": {"type": "number", "description": "line the tail is measured from"},
+        "center_source": {"enum": ["kalshi_ladder_50pct", "closing_consensus", "sharp_consensus"]},
+        "dist": {"type": "number", "minimum": 0},
+        "ask": {"type": ["number", "null"]}, "bid": {"type": ["number", "null"]}, "mid": {"type": ["number", "null"]},
+        "price_band": {"enum": ["lt30", "30_50", "50_70", "70_90", "90_95", "95_plus", null]},
+        "p_leg_shadow": {"type": "number", "description": "leg probability for ranking: the tight mid when quoted, else p_engine"},
+        "p_engine": {"type": "number", "description": "side-specific engine when side_active, else symmetric engine"},
+        "p_engine_symmetric": {"type": "number"},
+        "p_engine_side": {"type": ["number", "null"]},
+        "side_active": {"type": "boolean", "description": "true only for (total, nfl) and (total, mlb) with n_eff >= 1000"},
+        "p_live_formula": {"type": ["number", "null"], "description": "prewarm_pool.normal_tail_under (totals) or its spread analogue"},
+        "gap_formula_minus_engine_pp": {"type": ["number", "null"]},
+        "gap_mid_minus_engine_pp": {"type": ["number", "null"]},
+        "engine_n": {"type": "integer"}, "engine_n_eff": {"type": "number"}, "engine_reliable": {"type": "boolean"},
+        "flags": {"type": "array", "items": {"enum": ["formula_overrates_leg", "formula_underrates_leg",
+                                                       "mid_engine_disagree_3pp", "wide_quote_gt5c", "engine_sample_small"]}},
+        "dabble_applicable": {"const": false},
+        "shadow_only": {"const": true},
+        "shadow_stake_usd": {"const": 0.0}
+      }
+    },
+    "prebet_audit": {
+      "type": "object",
+      "required": ["schema", "row_type", "n_legs", "rule_issues", "legs", "ticket_value", "n_formula_misgrades",
+                   "shadow_only", "shadow_stake_usd"],
+      "properties": {
+        "schema": {"const": "cla288.v1"},
+        "row_type": {"const": "prebet_audit"},
+        "n_legs": {"type": "integer"},
+        "rule_issues": {"type": "array", "items": {"type": "string"},
+                        "description": "protected_picks_off; yes_player_prop_without_PROT:<ticker>"},
+        "legs": {"type": "array", "items": {"type": "object", "properties": {
+          "ticker": {"type": "string"}, "side": {"type": "string"}, "ask": {"type": ["number", "null"]},
+          "mid": {"type": ["number", "null"]}, "price_band": {"type": ["string", "null"]},
+          "goalie_start_bucket": {"enum": ["backup_likely", "uncertain", "no1_likely", "unknown", null]},
+          "cla288": {"type": ["object", "null"]}}}},
+        "ticket_value": {"type": ["object", "null"], "properties": {
+          "n_legs": {"type": "integer"}, "p_all_hit_at_mid": {"type": "number"}, "multiplier_at_ask": {"type": "number"},
+          "fair_multiplier_at_mid": {"type": ["number", "null"]}, "stake_usd": {"type": "number"},
+          "payout_if_all_hit_usd": {"type": "number"}, "expected_return_usd": {"type": "number"},
+          "half_spread_cost_usd": {"type": "number"}}},
+        "n_formula_misgrades": {"type": "integer"},
+        "shadow_only": {"const": true},
+        "shadow_stake_usd": {"const": 0.0}
+      }
+    }
+  }
+}

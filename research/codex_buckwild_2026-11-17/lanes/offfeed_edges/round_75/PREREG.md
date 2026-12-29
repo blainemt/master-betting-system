@@ -1,0 +1,19 @@
+# Round 75 preregistration — repair the NHL player baseline
+
+Paper only. This is a new, descriptive replay on previously exposed data, NOT independent confirmation or promotion. R74's 2025–26 observed vs predicted rates motivated the fixed correction below; neither year is a blind test. Do not open the 2026–27 historical holdout, H_SPREAD, or PREREG_R18F_NFL_QBREC. Do not change any prior preregistration or existing data.
+
+## Question and sample
+
+Does a fixed downward calibration of the already-frozen R74 player-only baseline improve or worsen visiting skaters' 2+ and 3+ shots forecasts? Both directions count. Use exactly R74's 2021–22 through 2025–26 game and player slices, strict venue-label eligibility, active skaters, three prior sampled appearances, fixed player prior and chronological date-batched updates. The cohort conditions on actual participation and is not selectable at game time. Reuse the same rows; no new data fetching, feature search or fit. Discovery history is 2021–22 through 2023–24, exposed development replay 2024–25, exposed validation replay 2025–26. 2026–27 stays sealed. Forward paper receipts from Nov 25 are a separate preregistered operational cohort, not a historical holdout.
+
+R74's baseline for k+ is clipped Poisson survival at mean (prior skater shots + 3.6)/(prior sampled appearances + 2); clip probabilities to [0.005, 0.995]. Challenger is logistic(logit(baseline) - 0.25), then clip to the same bounds. The -0.25 was chosen after seeing R74's aggregate calibration (not optimized in this test), so the replay is an exposed sensitivity check. No same-date outcomes enter the forecast. Both 2+ and 3+ use this identical adjustment. Do not incorporate rink multipliers in the challenger.
+
+## Scoring and decision
+
+Four predeclared comparisons: 2+ and 3+ for 2024–25 and 2025–26. Report game count, skater appearances, observed and predicted probabilities, paired log loss and Brier, and baseline-minus-challenger log loss; positive favors correction. Bootstrap physical games as clusters, 5,000 resamples, fixed seed 750075, and report percentile 95% intervals and centered two-sided p values with +1 correction. Apply both BH and BY to the two 2025–26 p values (family size 2; missing tests p=1). Count all four tests; intervals and q values do not account for the full prior search, player/arena/date dependence, and the exposed choice of correction. There are no subgroup searches.
+
+Descriptive lead only if each replay has at least 1,000 appearances and 100 games, both 2025–26 threshold gains are positive with lower 95% bounds above zero and BY q<0.10, and 2024–25 gains are positive for both. Otherwise NOT_GO for this fixed correction if the sample minimums are met; NEEDS_FORWARD_DATA if they are not. Even a descriptive lead cannot be promoted: a separately preregistered prospective test with pregame-available players and frozen forecasts, real matched executable Kalshi asks/depth, settlement and the model-integration gate must succeed. No native asks are assumed; if none are independently matched, all market log loss, fees, +1 cent stress and ROI are unknown. For any genuinely available economic data apply fee 0.07*p*(1-p), +1 cent ask stress, game clustering and the frozen settlement rules.
+
+## Existing paper and north star
+
+Refresh status using the unmodified report_status.py with a read-only database and round-local output. Do not present its generic price movement as verified CLV. W1/W1e/W1a2/W1m require at least 40 windy games per sport and their other frozen gates; S1L/S1P 150 legs plus their respective full gates; N1b 100 signals; N1c 60 signals per its own plan. Historical public-settlement reconciliation is overlapping and not proof of executable fills. Never invent results, fills or joint probabilities. Keep the existing 750x and 1000x breakeven benchmarks; do not place or request any bets, orders, tickets or RFQs.

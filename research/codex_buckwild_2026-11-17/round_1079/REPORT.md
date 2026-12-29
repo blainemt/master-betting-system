@@ -1,0 +1,1 @@
+WAITING: next scoreable event is the December 1 frozen-cohort poll no earlier than 9:32:13 PM PT, only for newly final priced games satisfying the original protocol and all overlapping seals; the separate model_continuous worker owns that poll. The December 2 cohort becomes scoreable after its games settle and eligibility is verified.

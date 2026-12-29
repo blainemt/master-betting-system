@@ -1,0 +1,26 @@
+# Head coach: we have been replaying pictures, not orders
+
+Round 130 showed that the saved placement quotes were stale and that a later book can change passive-order classification. It had no validated queue, no executable fill and no measurable maker EV. The next drill is to enforce those distinctions mechanically before collecting an independent sample. Replaying the same exposed books again would not prove the edge.
+
+## Verdict: NEEDS_FORWARD_DATA
+
+This round built a small offline paper replay and tested it on **26 hand-built synthetic cases: 26 passed**. A separate synthetic grid checked **80,800** side, book, rule and stress combinations against cent arithmetic; none failed. It also checked that a strict crossing returns a 0–1 possible-fill bound, not a fill. These are software checks, not market observations or statistical tests. The grid uses the same specification and is not an independent authentication of exchange data.
+
+The replay rejects stale or invalid placement books and initially marketable orders, uses both YES and NO bids and depth, applies cent rounding, reclassifies a +1¢ stressed order, censors sequence gaps, missing coverage and halts, and requires the ask to go **strictly below** a passive bid for a crossing proxy. A noncrossing path needs an observation through expiry. No quote is used for initial classification after the decision time. The code never creates actual orders and has no exchange connection. It cannot establish queue-supported fills, injury timing, authenticated tip times, settlements, actual fee schedules, or whether the input stream is complete and genuine; it does not implement a prospective collector, 32-cell economic analysis or a deployment-ready integration. Conservative halting and invalid data are censored, including uncertain cases after expiry. The replay assumes a single contiguous per-ticker sequence, which a real feed must independently substantiate.
+
+[Preregistration](PREREG.md) and [coach prompts](COACH_PROMPTS.md) were committed as `05dcda69b` before running the cases. [Replay](replay.py), [fixtures](test_replay.py), [fixture results](results.json), [grid check](check_grid.py) and [grid results](grid_results.json) are reproducible with Python 3 and require no database or network. No prior-season or current-season game, quote, injury, settlement or sealed holdout data was read for this test. There are **0 economic tests**, **0/32** tested economic cells, and no valid effect size, game-clustered confidence interval, BY/BH q-value, fill rate, time-to-fill, adverse-selection estimate, net EV or ROI. The synthetic result cannot establish whether adverse selection exceeds the spread; no model or strategy is promoted.
+
+The [official Kalshi fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf), effective July 7, 2026, gives a default maker multiplier of zero with specified exceptions and a taker formula based on `0.07 × P × (1−P)` before rounding. The [fee page](https://kalshi.com/fee-schedule) also identifies maker fees for most combos. A live future study must verify the exact series, date, account, quantity and rounding; the unrounded 0.07 expression is a conservative stress, not a verified maker fee.
+
+## Next drill
+
+Keep the existing [round 37 forward preregistration](../round_37/FORWARD_PREREG.md) unchanged: discovery Oct 2027–Jan 2028, validation Feb–Apr 2028, and a separately gated, sealed Oct 2028–Jan 2029 final cohort. Build a separate, immutable paper decision and receipt ledger in an authorized future round, with authenticated feed sequence and exchange/receipt clocks, as-known tip, both depths, halts, queue and trades, independently timestamped injury news, official payouts and contemporaneous fees. First establish that the proposed real feed's sequence semantics match the replay. Expand the replay to queue-supported executions, exact expiry/halt behavior and economic analysis, with independent verification before using it on the prospective discovery cohort. Follow the locked per-cell sample gates, date-clustered inference, 32-test BY family and +1¢ fee stress. Until then neither a crossing nor this program proves a fill.
+
+| Sport / market | New independent priced model legs | Model vs market log loss / calibration | Paper ROI at authenticated ask |
+|---|---:|---|---|
+| NBA player props | 0 | unavailable | unavailable |
+| Other sports and market types | not studied | unavailable | unavailable |
+
+The existing selected, mixed-sport 473-leg reference remains model/ask log loss **0.375 / 0.313** and hit/model/ask **89.6% / 79.8% / 90.6%**; it is not new independent data. Newly graded forward legs in 75–<85% / 85–<95% buckets: **0 / 0**. This round built **0** 750x+ paper tickets, priced **0**, and recorded **0/0** newly settled hits; full-day totals and actual fill haircuts are unknown. The gross 750x / 1000x payout-implied joint chances are **0.133333% / 0.100000%** before costs; model-to-fill gaps are unknown. These single-leg mechanics do not establish correlation-aware combo pricing or positive parlay EV.
+
+No bets, orders, RFQs or tickets were placed. No recorder, watchdog, application, daemon, frozen list, prior preregistration or real-bet data was modified; commits are local only.

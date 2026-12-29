@@ -1,0 +1,2 @@
+### R27887 — soccer second-half goals, exposed historical research
+612 matches: first-half-goal-group log loss 0.690325 and Brier 0.248584 vs pooled baseline 0.690068 / 0.248459, both Holm p=1.000. Candidate mean 45.13% vs 45.59% observed; 70–90% band empty. Matched-market loss, ask ROI and fill-adjusted ticket EV unavailable; no priced 750x+ ticket or paper hit, no promotion. Third and final sample look. See [report](round_27887/REPORT.md).

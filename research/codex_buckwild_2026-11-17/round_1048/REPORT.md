@@ -1,0 +1,1 @@
+WAITING: next scoreable seal-disjoint, newly settled frozen cohort; Dec 1 college freeze overlaps the R223 seal, NBA totals lack model probabilities, and previously graded paper cohorts are not new scores.

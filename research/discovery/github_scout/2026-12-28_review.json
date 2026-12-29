@@ -1,0 +1,109 @@
+{
+ "repos": [
+  {
+   "full_name": "GuoweiWu4279/tabularium-examples",
+   "relevance": "high",
+   "implements": "Client code + counted tables for the Tabularium market-data service: Kalshi and Polymarket order books/trades, multi-book sportsbook odds and closing lines (NFL back to 1952, NBA/NHL/CFB to mid-2000s), injuries, line-ups, referees, weather, rest/travel, news timestamps, results, and a model table, unified per game via REST API, Parquet/JSONL, and an MCP server; plus CSVs behind published answer pages.",
+   "maps_to": "Primary new data source for the injury/lineup-signal gap (starter-out churn, news-arrival vs quote timing \u2014 feeds FBQ-886's stated next step), for closing-line/CLV benchmarks needed to attack the 'no model beats close after fees' gap, for cross-venue Kalshi\u2194Polymarket books, and as an independent multi-book reference for FBQ-011/FBQ-031-style leave-one-book-out and ask-vs-book calibration panels."
+  },
+  {
+   "full_name": "dilligak2362/Nba_Player_NextGame_Prizepicks_Model",
+   "relevance": "medium",
+   "implements": "NBA prop pipeline: Random Forest per-stat regressors (PTS/REB/AST/STL/BLK/TO/minutes), combo projections (PR/PA/RA/PRA), minutes-adjusted and star-correction layers, rolling-window features, live PrizePicks/Underdog/Sleeper line scraping, edge scoring, a secondary gradient-boosting calibration model that learns sportsbook and model bias, and win/ROI tracking by prop type, direction, and edge bucket.",
+   "maps_to": "Reusable pattern for a book-bias meta-calibrator (model-vs-line bias correction layer) and per-direction/per-price-bucket ROI ledgers \u2014 but substantially overlaps queued FBQ-029 (calibration sweep), FBQ-043 (calibrator regime drift), and FBQ-011 (under-bias), so only the bias-decomposition bookkeeping and edge-bucket reporting are worth porting."
+  },
+  {
+   "full_name": "kai-ion/sports-betting",
+   "relevance": "low",
+   "implements": "NBA/WNBA props pipeline: ESPN game-log projections as a 45/35/20 L5/L10/season weighted average, a 0-100 edge score (edge size, hit rate, consistency, trend), Claude-as-filter pick validation, daily markdown/blog reports, and pick grading/tracker; Underdog lines with PrizePicks blocked.",
+   "maps_to": "Only the recency-weighted hit-rate/consistency feature recipe (L5/L10/season blend, H2H hit rate) is a candidate feature family for the features-that-beat-close gate (branch 1 of FBQ-089/FBQ-040 follow-ups); the Claude-filter and blog layers are not relevant."
+  },
+  {
+   "full_name": "pranavcheedalla/propsim",
+   "relevance": "medium",
+   "implements": "Full-stack NBA prop system: C++ pybind11 Monte Carlo engine, Python rolling/matchup/availability feature pipeline with pytest, SQLite storage, multi-season (2023-24..2025-26) backtest CLI reporting hit rate, ROI, calibration and season-by-season consistency, FastAPI backend with ESPN live odds/injuries, bet tracker, Docker compose.",
+   "maps_to": "Monte-Carlo joint simulation of same-player combo props (PRA/PA/RA) is a direct alternative to the copula route for the same-player cross-stat correlation gap (FBQ-013/FBQ-026/FBQ-036); the season-by-season consistency breakdown and per-stat calibration reporting are reusable audit templates. Avoid duplicating FBQ-026 by positioning MC as the independent joint-probability engine."
+  },
+  {
+   "full_name": "TopTrenDev/polymarket-kalshi-arbitrage-bot",
+   "relevance": "medium",
+   "implements": "Rust bot for cross-platform Polymarket\u2194Kalshi arbitrage: event matching across venues, real-time price monitoring, simultaneous execution, Polygon/USDC + Kalshi REST (RSA) integration, fee-aware EV checks, plus a single-platform Gabagool hedge strategy and a Kalshi order-book monitor; explicitly non-production/educational.",
+   "maps_to": "Event-matching logic and cross-venue spread detection are reusable (read-only, no trading) for a Kalshi-vs-Polymarket same-outcome study on the executable-edge/CLV gap (XRES-003 adjacency) and for calibrating our RFQ haircut vs cross-venue fair references. Trading/auth code must not be wired in (HARD RULES: no live bets, no APIs)."
+  },
+  {
+   "full_name": "AKCodez/prediction-market-alpha-playbook",
+   "relevance": "high",
+   "implements": "Methodology reference, not a bot: PLAYBOOK/EDGES/APIS/ARCHITECTURE/ANTIPATTERNS/METHODOLOGY/NEG_RISK_NO_CARRY docs covering ~20 edge types with evidence levels, ~25 APIs, paper-to-live graduation pipelines, Wilson-lb95 small-N confidence, exhaustive cohort search before killing a strategy ('retarget don't amputate'), fee floors (~400bps cross-exchange), journal-PnL fiction warnings, and structural NEG_RISK long-tail NO carry.",
+   "maps_to": "Directly upgrades our gate methodology: Wilson lower bounds instead of point WR for small filter cells, exhaustive price-bucket/cohort search before declaring null (complements FBQ-038 power analysis and FBQ-039 EB shrinkage), and honest fee-floor arithmetic for RFQ/combo viability (complements GH-001, FBQ-005, SLQ-002 edge-uncertainty Kelly). Also a checklist source for the sealed-harness/ledger hygiene already in XRES-004/XRES-005."
+  },
+  {
+   "full_name": "akhan280/event-contract-arbitrage",
+   "relevance": "medium",
+   "implements": "TypeScript arbitrage calculator for binary and multiple-choice event contracts (Kalshi, Polymarket, Robinhood): paste-market URL price entry, FEE_RULES in src/lib/arbitrage.ts covering per-venue fees, YES+NO and YES-on-every-option / NO-on-every-option sum checks, position sizing, payout/return math, and tests via node --test.",
+   "maps_to": "Port FEE_RULES and multi-choice YES-everything/NO-everything sum arithmetic to validate no-arbitrage bands on Kalshi combo tickets and Dabble multi-leg slips against posted leg asks \u2014 a cross-check on the RFQ haircut gap (GH-001, FBQ-005, SLQ-003) using real settled slips (dabble_hedge_legs.csv) rather than synthetic asks."
+  },
+  {
+   "full_name": "Razzleberryss/AstroTick",
+   "relevance": "low",
+   "implements": "Python Kalshi bot for 15-min BTC/ETH/SOL up/down contracts: settlement-index momentum from Kalshi live_data candles, orderbook-skew signals, fee-aware EV gate plus risk manager, IOC limit orders via Trade API v2 RSA, paper/demo-first two-gate runner, decision JSONL logging for Brier/log loss, and a historical backtest with conservative/optimistic fill models and OOS split.",
+   "maps_to": "Only the orderbook-skew + fee-aware-EV-gate + decision-journal patterns transfer (to pregame Kalshi quote snapshots, not crypto); fill-model conservatism is a useful template for RFQ haircut sensitivity. Live trading/keys are out of scope per HARD RULES; crypto series irrelevant to our slates."
+  },
+  {
+   "full_name": "Shrey6876/nba-quant-engine",
+   "relevance": "high",
+   "implements": "NBA prop engine: nba_api + Odds API + Playwright injury scraper; feature engine (EMA 3/7/15, volatility, rest days, career baseline, minutes ratio, opponent DRTG, pace, opponent FTA rate, referee whistle modifier, jet-lag miles+tz, shot-chart spatial matchup); Optuna-tuned XGBoost+LightGBM stacked ensemble; live modifiers (blowout penalty, usage redistribution); claims 64% WR / +22% ROI over 7,743 bets across 2024-25+2025-26.",
+   "maps_to": "Concrete, largely unqueued feature families (referee whistle tendencies, shot-chart spatial matchup, jet-lag) for the 'find features that beat Kalshi mid and B1 close' branch; stacked-ensemble + Optuna sweep methodology mirrors queued FBQ-001/FBQ-040, so reuse only the feature recipes and injury-scraper design \u2014 not the ROI claims (must be re-gated with date-clustered CIs, BH/Holm, exact taker fee)."
+  },
+  {
+   "full_name": "Sharp-API/n8n-nodes-sharp-api",
+   "relevance": "low",
+   "implements": "Official n8n community node wrapping the SharpAPI SaaS: sportsbook odds (DK/FD free tier; Pinnacle/Circa on paid), player props, best-odds/compare/odds-delta, +EV/arb/middle/low-hold opportunity finders, live game state, Polymarket/Kalshi prediction markets, futures, pagination/delta-cursor handling, and workflow templates.",
+   "maps_to": "Potential external data source only (multi-book mids, middles, low-holds) to cross-check odds_hist-derived consensuses for FBQ-011/XRES-003-style benchmarks; no math to reuse, requires a paid key, and its +EV/arb finders duplicate our internal edge logic \u2014 lowest priority."
+  },
+  {
+   "full_name": "AnthusAI/Jev-Calibration",
+   "relevance": "low",
+   "implements": "Platt scaling and isotonic regression applied to an LLM's confidence probabilities: reliability diagrams, ECE (0.117\u21920.052 Platt, \u21920.008 isotonic), AUROC of confidence as correctness predictor, calibration-dataset-size ablations (20\u2013100 examples sufficed for isotonic), and an analysis of how question phrasing affects calibration.",
+   "maps_to": "Validates that isotonic beats Platt when miscalibration is non-sigmoid \u2014 relevant as prior evidence for FBQ-029/FBQ-043 calibrator choice on 80\u201398% legs, but the sentiment/LLM domain means almost no code or data transfers; cite as reference only."
+  },
+  {
+   "full_name": "martex-dev/calibrate",
+   "relevance": "medium",
+   "implements": "Thin opinionated sklearn layer for binary probability calibration: reliability diagrams, ECE/MCE/Brier, Platt scaling, isotonic regression, plus a band_report() that requires explicitly stated probability-band claims and splits findings into ordering (label-based) vs calibration (claim-conditional), demonstrated on a scam-score case study.",
+   "maps_to": "band_report's ordering-vs-claim-conditional split is exactly the audit we need for NCAAB 90%+ / 80\u201398% parlay legs (GH-002 gap): report whether high-price bands at least order correctly before claiming calibration. Complements \u2014 but must be framed as a band-claim audit, not a duplicate of FBQ-029's calibrator sweep or FBQ-033's ask-anchored shrinkage map."
+  }
+ ],
+ "experiments": [
+  {
+   "slug": "SCOUT-001",
+   "title": "Injury status-change and news-arrival features vs Kalshi ask drift (Tabularium + F3 quote_time_log, walk-forward)",
+   "hypothesis": "Quote snapshots taken after a starter is ruled out or after a news timestamp lands carry systematically different (more drift-prone / better-calibrated) Kalshi ask probabilities than quotes taken before the information arrives; encoding injury_churn, starter_out, and news_time-to-quote_time delta as features reduces Brier/logloss vs the ask-anchored baseline OOS and identifies short windows where ask-side drift is predictable (direct attack on the injury/lineup-signal gap and FBQ-886's stated next step).",
+   "test_plan": "Build an ET-dated panel joining Tabularium injuries + line-ups + news_times (Parquet/REST exports) to (a) Dec-2026 F3 quote_time_log files joined to results.jsonl (train 12-03..10, test 12-11..27, require >=15 settled ET dates before any deployable claim; spread<=0.05, ask 0.05-0.97, exact ceil taker fee, DNP excluded, no translated_main_fair) and (b) kalshi_pregame_snapshots settled legs for pregame windows; extend features walk-forward over 2023-26 seasons using read-only data/odds_hist.db prop_lines joins where book odds exist for validation. Pre-register features: injury_churn_6h, any_starter_out_at_quote, news_to_quote_minutes, lineup_confirmed_flag. Compare ask-only vs ask+features on Brier/logloss/spread/drift with game- and ET-date-clustered 95% CIs, global BH<=0.05 and Holm<=0.05 over the feature grid, time-matched staleness placebo, and negative-ROI cells disqualified. Artifacts to research/freebuff_runs/scout001_*.{py,json,md}; preds_csv_kept=False; no SQLite writes, no bets/RFQs/APIs/secrets, no git commit/push.",
+   "source_repos": [
+    "https://github.com/GuoweiWu4279/tabularium-examples",
+    "https://github.com/kai-ion/sports-betting"
+   ]
+  },
+  {
+   "slug": "SCOUT-002",
+   "title": "Referee-whistle and shot-chart spatial-matchup features for NBA props: can any feature family beat market close after fees?",
+   "hypothesis": "Referee whistle-tendency modifiers and shot-chart spatial matchup features (both largely absent from our current feature grid) add OOS Brier/logloss skill over a market-close-anchored GBDT baseline and over our existing box/rolling features, producing at least one filter cell whose fee-adjusted, date-clustered lower CI is positive after global BH/Holm \u2014 the prerequisite gate before any maker-ROI or conformal-coverage claim.",
+   "test_plan": "Port the feature recipes (referee FT/whistle rate per crew, opponent positional defense mapping, shot-chart spatial matchup distance, jet-lag miles+tz as a secondary ablation) into our pipeline on research/freebuff_runs/fs_*_dataset.parquet and corr_legs.parquet (NBA, seasons 2022-23 through 2025-26), joined to read-only data/odds_hist.db (real-vig consensus, books>=2, overround>1.02) and to Dec-2026 Kalshi asks via quote_time_log for the executable-price transfer check (FBQ-031 adjacency). Walk-forward: train seasons <=2023-24, test 2024-25; train <=2024-25, test 2025-26; Dec-2026 F3 fixed split 12-03..10 vs 12-11..27. Baselines: B1 market close, Kalshi mid, and our current best variant; ablate each new feature family alone and combined; grid multiplicity handled with one global BH/Holm ledger (target <100 cells), game- and date-clustered CIs, price-matched placebo, exact taker fee, no translated_main_fair, no Nov 28-29 fit. Artifacts research/freebuff_runs/scout002_*.{py,json,md}; preds_csv_kept=False; read-only inputs only.",
+   "source_repos": [
+    "https://github.com/Shrey6876/nba-quant-engine",
+    "https://github.com/AKCodez/prediction-market-alpha-playbook"
+   ]
+  },
+  {
+   "slug": "SCOUT-003",
+   "title": "Cross-venue Kalshi-vs-Polymarket same-outcome spread and lead-lag after fees (Tabularium books, walk-forward)",
+   "hypothesis": "For identical sports outcomes listed on both Kalshi and Polymarket, the fee-adjusted cross-venue spread is not constant: it widens in thin/late windows, and the leading venue's move predicts the lagging venue's subsequent ask drift \u2014 giving an executable fair-reference benchmark that can (a) explain part of the RFQ fill/fair haircut and (b) supply a closing-line proxy for legs where our B1 book coverage is thin.",
+   "test_plan": "Using GuoweiWu4279/tabularium-examples client code, pull historical Kalshi and Polymarket order books/trades + sportsbook closing lines (Parquet/JSONL) for NBA/NHL/NFL/CFB player-prop and game markets 2023-2026, matched on Tabularium's unified game ID; port binary YES+NO and multi-option YES-everything/NO-everything fee arithmetic from akhan280 FEE_RULES (and TopTrenDev's event-matching similarity logic for venue pairing) to compute round-trip fee-adjusted spreads. Walk-forward: fit any spread model on 2023-24..2024-25, test 2025-26..2026-27; separately evaluate Dec-2026 by joining our F3 quote_time_log snapshots (train 12-03..10, test 12-11..27, >=15 ET dates gate). Tests: spread distribution by sport x price band x hours-to-tip; lead-lag Granger-style direction hit rate with date-clustered CIs; whether adding the cross-venue mid as a feature improves Brier over Kalshi ask alone (BH/Holm over the pre-registered grid); placebo = time-shuffled venue pairing. Guardrails: read-only inputs (data/odds_hist.db only read), no trading/bets/RFQs/API keys, no maker-ROI claim, exact taker fee on any Kalshi leg evaluation, preds_csv_kept=False, artifacts research/freebuff_runs/scout003_*.{py,json,md}, no git commit/push.",
+   "source_repos": [
+    "https://github.com/GuoweiWu4279/tabularium-examples",
+    "https://github.com/akhan280/event-contract-arbitrage",
+    "https://github.com/TopTrenDev/polymarket-kalshi-arbitrage-bot"
+   ]
+  }
+ ]
+}

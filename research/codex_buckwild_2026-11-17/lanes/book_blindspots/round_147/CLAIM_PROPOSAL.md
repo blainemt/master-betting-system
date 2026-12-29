@@ -1,0 +1,3 @@
+# Original claim proposal — OPEN
+
+A reverse ladder pair's fee-adjusted discount is an upper bound on the middle-event probability compatible with positive expected return, not an observed edge. This follows only when both contracts have matching binary settlement and one unit of each fills at the stated costs. Matched nonbinary settlement and execution would need separate accounting. A future pregame frozen cohort may test whether realized middle frequency is below **or above** the threshold; first release or close an existing cohort slot, then preregister one selection per game, forward dates, native quotes and final settlement, 1c stress, game/date clustering and BH/BY. This is not a test of a 750x combo fill or joint model. Current study observes no outcomes.

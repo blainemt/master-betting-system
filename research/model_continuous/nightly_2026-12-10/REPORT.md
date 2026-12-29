@@ -1,0 +1,32 @@
+# Nightly deep pass — Thu Dec 10 2026 (run by Grok; Codex CLI out of usage until Dec 15 9:53 PM, per its error on supervisor round 494)
+Written 2026-12-10 1:07 AM PST. Scratch: /workspace/overnight_dec10 (scripts ran there; copies here). Negative model-minus-ask = model better. CIs 95%; tracker CIs are game- or date-cluster bootstraps as stated.
+Strongest counterargument to everything below: every tracker number is on SELECTED candidate rows over only 6-7 dates (Dec 3-9), already looked at by other bots. None of it is certification.
+
+## (a) PROMOTED
+None. No live model, calibrator, or kill-switch default changed.
+
+## (b) ROLLED BACK / FLAGGED
+- Rolled back: none. The Dec 8 CBB market anchor (research/cbb/market_anchor.py, 1545a8b78) on its first post-promotion date (Dec 9, last pre-tip tracker quotes, anchor replayed from same-snapshot tracker mids): vs the pre-anchor cal p, spread Brier -0.0133 [-0.0432, +0.0111] (272 sides / 33 games), total +0.0012 [-0.0073, +0.0084] (377 / 39). No degradation, so no rollback. vs the ask it is still not better: spread +0.0069 [-0.0048, +0.0202]; on Dec 3-8 (exposed) +0.0063 [+0.0034, +0.0094] (1,463 / 182 games).
+- FLAG: on LAST pre-tip quotes (health_last.json, Holm over 32 tests), the served CBB tracker p is worse than the ask. Moneyline: Brier +0.0197 [+0.0097, +0.0333], Holm p .036 (172 sides / 171 games / 7 dates). Spread: log loss +0.0346 [+0.0178, +0.0545], Holm p .046, Brier +0.0095 [+0.0039, +0.0160] (2,366 / 283). Total: Brier +0.0061 [+0.0008, +0.0102], Holm p .62.
+- FLAG (method): Dec 9's health check and V2 CBB refit used the EARLIEST tracker quote. On that quote CBB totals look like a big model win (Brier -0.0110 [-0.0166, -0.0075], LL -0.143, Holm .003), but the early books are absurdly wide (for example ask .98 / bid .06). On the last quote the result flips to model worse. Stop citing earliest-quote CBB "edges".
+- FLAG (high band): CBB total legs with served p >= .95 hit 91.5% vs p 98.8% and ask 96.2%. That is 223 sides / 126 games, hit minus ask -4.75pp [-10.4, +0.2]. The .90-.95 band hit 90.2% vs ask 93.0%, -2.9pp [-6.1, -0.0] (711 / 282). NBA points .90-.95 hit 88.8% vs ask 92.8% (107 / 20 games; CI crosses 0).
+
+## (c) LEARNED
+- Walk-forward OOS (expanding window, shrink-to-ask weight fit on strictly earlier dates, scored on the next date, last pre-tip quotes): the fitted CBB weight collapses toward the ask. Spread w went .23 -> .03, moneyline 0, total ~.12-.17. The OOS shrunk q still sits a hair above ask (spread Brier +0.00096 [+0.0002, +0.0018], 1,144 / 130 games), and the served p is far worse (spread +0.0167 [+0.0076, +0.0267], ML +0.0302 [+0.0101, +0.0522]). Plainly: the CBB game-line model adds nothing over the last Kalshi price. NBA assists/rebounds kept w=1 and beat the ask OOS: assists Brier -0.0029 [-0.0058, -0.0007] (344 / 13 games / 3 dates), rebounds -0.0027 [-0.0066, -0.0001] (494 / 13). These are small and selected. NBA points/threes and NHL points: about equal to the ask.
+- Experiment (new factor, prereg ea91f54a1, frozen 1:01 AM PT before scoring): **CBB travel distance / time-zone shift / body-clock tip time** (venues geocoded with GeoNames; 13 features; ridge fit on 2024-26, 16,934 games; 2026-27 held out). Result: **null.**
+  - Held-out 2026-27, vs the closing line: total squared error -0.38 [-1.35, +0.46], margin +0.11 [-0.30, +0.57] (1,701 games / 39 dates).
+  - vs real Kalshi CBB ladders (shift applied conservatively to the market anchor): total Brier -0.000078 [-0.000213, +0.000055] (5,923 sides / 355 games / 9 dates), spread -0.000027 [-0.000156, +0.000122] (8,862 / 348). Holm p = 1.0 on all six tests.
+  - The shift is tiny (sd 0.69 points on totals, 0.47 on margins), so the close already prices travel. The with-intercept variant is worse on totals (LL +0.00054), consistent with MR-50's level-shift finding.
+  - In training only, the road team's body-clock and time-zone terms were nominally nonzero on totals (away_clock -0.19/sd [-0.34, -0.04], away_tz -0.26/sd [-0.44, -0.03]), but they did not carry forward. Not promoted; logged as a negative result.
+- Side result again: the replayed anchored CBB p is much worse than the ask on the archived shadow ladders (spread Brier 0.1723 vs ask 0.1382; total 0.1614 vs 0.1567). The caveat from Dec 9 stands (reconstructed, regular-cohort calibration).
+
+## (d) Prereg status and calibration
+- Dec 9 V2 CBB candidates (ddd785e90) on Dec 9 post-freeze YES legs (1 date, so not gate-eligible; gate needs >=100 games and 30 dates): spread w=.33 vs tracker production Brier -0.0226 [-0.0487, -0.0012] (79 / 25 games), vs ask +0.0065 [-0.0042, +0.0191]; total w=1.0 vs production -0.0011 [-0.0024, +0.0003], vs ask -0.0081 [-0.0244, +0.0071] (220 / 39). V1 NBA/NHL game lines, Dec 1-4 sets: no eligible new games (0 NBA on Dec 9, 3 NHL).
+- New freeze: CALIBRATION_PREREG_V3 (87121901d, 1:06 AM PT, before Dec 10 tips): CBB on last quotes, spread w=.01, total .19, ML .00; NHL points .39.
+- Not refit: NBA/NHL alt spreads/totals (no new NBA games; 3 NHL), NBA raw >=.95 (0 rows with raw >=.95; calibrated .95+ bucket hit 96.3% vs p 96.4% vs ask 97.0%, 190 / 20 games), NFL .80-.90 and CFB (the tracker has 0 NFL or CFB rows; no other new graded paper data found). CFB and NFL walk-forward: no data to score.
+- Dec 9 graded results (from research/model_continuous/grok_dec09_scoring): DEC09A lost (6 of 7 CBB spread-NO legs hit, -$1.0476; Marquette 49.5 NO missed). The tracker's 796 legs hit 85.8% vs mean ask 85.5% vs model p 85.3%, model-minus-ask Brier +0.0063.
+
+## (e) Notable?
+Yes, but mostly negative: CBB served p is worse than the last Kalshi price (moneyline and spread Holm < .05), the earliest-quote "CBB totals edge" is a stale-book artifact, and travel/time-zone adds nothing beyond the close. Confidence: high on the travel null and on the earliest-vs-last flip; moderate on the CBB-worse-than-ask flags (selected rows, 7 dates); low on the NBA assists/rebounds edge (13-20 games).
+COMMITS: ea91f54a1 (experiment prereg), 87121901d (calibration V3 prereg), plus this report commit.
+NIGHTLY_SUMMARY: promoted=none; rolled_back=none; flagged=CBB moneyline/spread served p worse than last ask (Holm .036/.046), CBB total p>=.95 band hit .915 vs ask .962, earliest-quote CBB edge is a stale-quote artifact; key_learning=CBB travel/time-zone factor null on 1,701 held-out games and 5,923/8,862 Kalshi sides (Brier -0.000078/-0.000027, Holm 1.0); confidence=moderate

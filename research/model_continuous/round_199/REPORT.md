@@ -1,0 +1,26 @@
+The strongest counterargument is that these are selected, already-seen ticket legs from a handful of games, with retrospective inputs and uncertain quote timing. Training folds also use games later than the game being predicted. This cannot establish a fatigue effect or a real betting edge. **Verdict: DONE as an exposed paper diagnostic; confidence: high in the checked arithmetic, low in generalization, and unknown for a deployable edge. No model or policy was promoted.**
+
+We tested the queued NFL workload × recent short-rest interaction under the [protocol](PREREG.md), committed as `d34325cff` before this round scored outcomes. The source is round 194's already graded real-ticket legs; all November 29 event settlements and sealed research captures were excluded. The real Kalshi asks are recorded ticket-leg asks, not authenticated synchronized quotes or individual fills. These observations overlap prior reports and are not new independent evidence.
+
+The frozen screen found **142 paired ticket-leg occurrences**, or **98 distinct ticket-date/ticker/sides**. Four had no unique prior-only player match, leaving **94 exposed model-versus-ask comparisons** across **15 games and 5 game dates**: 70 receiving-yard sides, 21 rushing-yard sides and 3 reception sides. There were 81 NO and 13 YES sides, with **88 hits**. Mean recorded model probability was **0.79536**, mean recorded ask **0.91628**, and hit rate **0.93617**. Seventy-nine sides came from games on November 22, so this is not a balanced 15-game league sample. Four sides arose on each of November 25, 26 and 27, and three on October 29.
+
+The factor is the player's share of their team's targets or carries over its previous three games multiplied by the fraction of those games played on five or fewer days' rest. It is a workload proxy, not measured fatigue. Of the 94 sides, **62** had no short-rest games in that three-game history and **32** had one; the latter cover **4 games** and all 32 hit. Recorded weekly statistics were acquired retrospectively, historical availability at quote time is unverified, missing player boxes were treated as zero prior usage, and player identity does not prove pregame availability. The sides are heavily correlated within game and across related player thresholds.
+
+We fitted a fixed, strongly regularized logistic candidate and the same model without the interaction, holding out each game in turn. This is game cross-validation on exposed data, not chronological OOS. Both models were evaluated on all 94 matched sides; the raw model and recorded ask use those same sides. Lower is better:
+
+| Forecast | Brier | Log loss |
+|---|---:|---:|
+| Recorded model | 0.09004 | 0.35091 |
+| Recorded Kalshi ask | 0.04923 | 0.19157 |
+| Additive fit | 0.06205486 | 0.25989705 |
+| Fit with interaction | 0.06205480 | 0.25989633 |
+
+Interaction minus additive was **−0.0000000593 Brier** and **−0.0000007243 log loss**; game-clustered 95% intervals were **[−0.0000002031, +0.0000000739]** and **[−0.0000021155, +0.0000004545]**. The maximum individual probability change was **0.00002917**. The interaction was practically inert in this specification and the intervals include zero. Interaction minus ask was **+0.01282 Brier** and **+0.06833 log loss**, with game-clustered intervals **[−0.00264, +0.04415]** and **[−0.01389, +0.23098]**. These descriptive intervals resample games while treating fitted predictions as fixed; they do not account for refitting, date dependence, data exposure or selection. They do not prove that short rest is harmless or that the ask always wins.
+
+[Results](results.json), [side-level matching and predictions](rows.jsonl), and [analysis](analyze.py) retain source hashes and the frozen computation. An independent [verification](verify.py) checked the 94 saved joins, earlier-game schedules, target/carry totals, loss arithmetic, fold refits and bootstrap, with [output](verification.json). It does not independently authenticate old market snapshots, historical receipt times, or every excluded identity. No model or rule was fitted on November 29 live-ticket settlements.
+
+CURRENT 6 remains OPEN / WAITING: its 4,080-row grade file has SHA-256 `5c9318ba835c830c894798a75aa2a7e9d1d66c23bfd9964041904247800f15f1`, unchanged since round 192, so it was not rescored. CURRENT 9 remains OPEN / WAITING: the checked local filename patterns did not reveal the owned unioned historical-tier ledger or its pass-test deliverable; no portfolio API was called. CURRENT 4 remains BLOCKED by the later queue instruction; the assigned reliability report and frozen clock-paper replay were already completed and were not rerun.
+
+Next, retain the interaction as an unconfirmed hypothesis: any meaningful follow-up needs authenticated prequote availability and workload, a fixed candidate trained before a separate future cohort, same-side timed and sized asks, settlements and independent replication. No bets, orders, RFQs, spending, live-database writes, production changes or promotion-gate changes occurred.
+
+VERDICT_SUMMARY: DONE with 94 reused exposed real-Kalshi model-versus-ask comparisons across 15 games and 5 game dates, 0 new held-out OOS comparisons, 0 timed live-ask comparisons, and 0 models or policies promoted; confidence: high

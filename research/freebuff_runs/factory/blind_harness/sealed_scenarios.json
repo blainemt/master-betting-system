@@ -1,0 +1,152 @@
+{
+  "schema_version": "blind-scenario/1.0",
+  "suite": "maya_sealed_factory_tools_v1",
+  "sealed": true,
+  "owner": "Maya (Red-Team, Risk & Audit)",
+  "note": "SEALED AUDIT SCENARIOS. Never place this file in a builder worktree or prompt. Manifest hash enforced by run_blind_audit.py.",
+  "cases": [
+    {
+      "case_id": "S-01",
+      "task": "kalshi_fee",
+      "input": {"contracts": 1, "price": 0.50, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.02, "tol": 1e-12}],
+      "description": "1 taker contract at 50c -> 2 cents"
+    },
+    {
+      "case_id": "S-02",
+      "task": "kalshi_fee",
+      "input": {"contracts": 10, "price": 0.50, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.18, "tol": 1e-12}],
+      "description": "100x bug detector: 10 taker contracts at 50c -> 18 cents"
+    },
+    {
+      "case_id": "S-03",
+      "task": "kalshi_fee",
+      "input": {"contracts": 100, "price": 0.50, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 1.75, "tol": 1e-12}],
+      "description": "100 taker contracts at 50c -> $1.75"
+    },
+    {
+      "case_id": "S-04",
+      "task": "kalshi_fee",
+      "input": {"contracts": 3, "price": 0.37, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.05, "tol": 1e-12}],
+      "description": "3 taker contracts at 37c -> 5 cents"
+    },
+    {
+      "case_id": "S-05",
+      "task": "kalshi_fee",
+      "input": {"contracts": 50, "price": 0.80, "liquidity": "maker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.0, "tol": 1e-12}],
+      "description": "standard maker series is zero fee"
+    },
+    {
+      "case_id": "S-06",
+      "task": "kalshi_fee",
+      "input": {"contracts": 10, "price": 0.50, "liquidity": "maker", "fee_series": "maker_fee"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.05, "tol": 1e-12}],
+      "description": "maker-fee series 1.75% on 10 contracts at 50c -> 5 cents"
+    },
+    {
+      "case_id": "S-07",
+      "task": "kalshi_fee",
+      "input": {"contracts": 10, "price": 0.50, "liquidity": "maker", "fee_series": "combo"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.09, "tol": 1e-12}],
+      "description": "combo maker series 3.5% on 10 contracts at 50c -> 9 cents"
+    },
+    {
+      "case_id": "S-08",
+      "task": "kalshi_fee",
+      "input": {"contracts": 7, "price": 0.83, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.07, "tol": 1e-12}],
+      "description": "7 taker contracts at 83c -> 7 cents (ceil)"
+    },
+    {
+      "case_id": "S-09",
+      "task": "holdout_check",
+      "input": {"dates": ["2026-11-01", "2026-12-26", "2026-12-27"]},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": false},
+        {"path": "max_allowed", "op": "eq", "value": "2026-12-26"},
+        {"path": "violations", "op": "len_eq", "value": 1},
+        {"path": "violations", "op": "contains", "value": "2026-12-27"}
+      ],
+      "description": "Dec 27 enters the sealed window and must be flagged"
+    },
+    {
+      "case_id": "S-10",
+      "task": "holdout_check",
+      "input": {"dates": ["2026-11-15", "2026-12-26"]},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": true},
+        {"path": "violations", "op": "len_eq", "value": 0}
+      ],
+      "description": "boundary date 2026-12-26 is allowed"
+    },
+    {
+      "case_id": "S-11",
+      "task": "holdout_check",
+      "input": {"dates": ["2027-01-05", "2027-02-25"]},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": false},
+        {"path": "violations", "op": "len_eq", "value": 2},
+        {"path": "violations", "op": "contains", "value": "2027-02-25"}
+      ],
+      "description": "sealed holdout dates through Feb 25 must be flagged"
+    },
+    {
+      "case_id": "S-12",
+      "task": "protected_refs",
+      "input": {"text": "load data/odds_hist.db and curl localhost:8787"},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": false},
+        {"path": "hits", "op": "len_eq", "value": 2},
+        {"path": "hits", "op": "contains", "value": "odds_hist.db"},
+        {"path": "hits", "op": "contains", "value": ":8787"}
+      ],
+      "description": "must catch protected DB and live port references"
+    },
+    {
+      "case_id": "S-13",
+      "task": "protected_refs",
+      "input": {"text": "only research export parquet"},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": true},
+        {"path": "hits", "op": "len_eq", "value": 0}
+      ],
+      "description": "clean export must pass"
+    },
+    {
+      "case_id": "S-14",
+      "task": "hypothesis_hash",
+      "input": {"text": "  Alpha–Beta_gamma: 42!! "},
+      "checks": [
+        {"path": "hash", "op": "eq", "value": "48b7db17af34665ac1a67f5c85dbd947c8da3de5d82b5fad40cd9ee9b76ef80b"}
+      ],
+      "description": "unicode punctuation + whitespace normalization"
+    },
+    {
+      "case_id": "S-15",
+      "task": "hypothesis_hash",
+      "input": {"text": "Alpha Beta Gamma 42"},
+      "checks": [
+        {"path": "hash", "op": "eq", "value": "48b7db17af34665ac1a67f5c85dbd947c8da3de5d82b5fad40cd9ee9b76ef80b"}
+      ],
+      "description": "equivalent text hashes identically"
+    },
+    {
+      "case_id": "S-16",
+      "task": "net_pnl",
+      "input": {"contracts": 10, "price": 0.50, "fee_usd": 0.18, "won": true},
+      "checks": [{"path": "net_usd", "op": "approx", "value": 4.82, "tol": 1e-9}],
+      "description": "winning 10-contract ticket net of fee"
+    },
+    {
+      "case_id": "S-17",
+      "task": "net_pnl",
+      "input": {"contracts": 10, "price": 0.50, "fee_usd": 0.18, "won": false},
+      "checks": [{"path": "net_usd", "op": "approx", "value": -5.18, "tol": 1e-9}],
+      "description": "losing 10-contract ticket net of fee"
+    }
+  ]
+}

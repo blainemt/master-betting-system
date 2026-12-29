@@ -1,0 +1,3 @@
+### NBA human round 134 — recorded clock and rotation share
+
+**NOT_GO for promotion; NEEDS_FORWARD_DATA for matched economics.** Synthetic flooring of later recorded minute:second clocks, exposed 2025–26 validation 1,157 games: absolute top-five-share reconstruction error was +0.082 percentage points [game CI +0.050,+0.113] in blowouts vs close games, −0.020 [−0.056,+0.017] for back-to-backs vs ≥3 observed days rest, and −0.132 [−0.161,−0.103] for fifth/sixth floored ties vs ≥3-minute gaps. BY q=.000735, 1, .000735 across six planned slots; source roster completeness, true clocks and schedule not independently authenticated. No prospective native-price economics. [Report](lanes/nba_human/round_134/REPORT.md), prereg `b770d64b6`.

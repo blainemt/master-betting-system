@@ -1,0 +1,80 @@
+
+def sdata():
+ if 's17' not in CACHE:
+  D=data('sports17.parquet').copy()
+  assert (D.t<D.canonical_start).all()
+  assert (np.isfinite(D.u)&(D.u<=D.t)&((D.t-D.u)<=600)).all()
+  c=D.execution=='contemporaneous'
+  assert (np.isfinite(D.loc[c,'ref_u'])&(D.loc[c,'ref_u']<=D.loc[c,'t'])&((D.loc[c,'t']-D.loc[c,'ref_u'])<=600)).all()
+  assert ((D.loc[c,'u']-D.loc[c,'ref_u']).abs()<=600).all()
+  assert (D.loc[D.execution=='delay30','t']>=D.loc[D.execution=='delay30','signal_t']+1800).all()
+  assert (D.loc[D.execution!='contemporaneous','t']>D.loc[D.execution!='contemporaneous','signal_t']).all()
+  CACHE['s17']=D
+ return CACHE['s17']
+
+def srec(mk,window,book,ex,period='forward',sp='CORE5',mode='clean',suffix='',maskfun=None):
+ D=sdata();cut=forward_cut(D)
+ z=D[(D.selection==f'{window}|{book}|{mode}')]
+ z=scope(z,sp)
+ if mk!='Total+Spread':z=z[z.market==mk]
+ if period=='forward':z=z[z.game_date>=cut]
+ if maskfun is not None:z=z[maskfun(z)]
+ sig=z[z.execution=='contemporaneous']
+ base=ex.replace('_conditional','')
+ x=z[z.execution==base].copy()
+ if ex.endswith('_conditional'):
+  lag=np.where(x.market=='Total',x.ref_line-x.line,x.line-x.ref_line)
+  lag=np.where(x['first'].to_numpy(bool),lag,-lag)
+  x=x[(x.delayed_edge>=.03-1e-12)&(x.delayed_edge<=.15)&(lag>=1-1e-8)].copy()
+ assert not x.duplicated(['sport','gid','market']).any()
+ if mode in ['clean','including_anomalies'] and len(sig):assert (sig.line_lag>=1-1e-8).all()
+ label=f'{sp}|{mk}|{window}|{book}|{period}|{ex}'
+ if mode!='clean':label+='|'+mode
+ if suffix:label+='|'+suffix
+ return metrics(x,'T2',label,sp,mk,extra=dict(signals=int(len(sig)),fill_rate=float(len(x)/len(sig)) if len(sig) else None))
+
+def track2(s):
+ D=sdata();books=['overall','draftkings','non_draftkings'];exs=['contemporaneous','next','delay30']
+ if 16<=s<=20:
+  mk,window={16:('Total','opening'),17:('Total','all_pregame'),18:('Spread','opening'),19:('Spread','all_pregame'),20:('Total+Spread',None)}[s]
+  windows=[window] if window else ['opening','all_pregame']
+  for w in windows:
+   for b in books:
+    for p in ['forward','all']:
+     for ex in exs+['next_conditional','delay30_conditional']:
+      srec(mk,w,b,ex,p)
+  return dict(forward_start=forward_cut(D))
+ if s in [21,22]:
+  w='opening' if s==21 else 'all_pregame'
+  for mk in ['Total','Spread']:
+   for b in books:
+    for season in sorted(D.season.dropna().astype(int).unique()):
+     for ex in exs:
+      srec(mk,w,b,ex,'all',suffix=f'season={season}',maskfun=lambda x,v=season:x.season==v)
+  return {}
+ if s==23:
+  for sp in NONSHADOW:
+   for mk in ['Total','Spread']:
+    for w in ['opening','all_pregame']:
+     for ex in exs:
+      srec(mk,w,'overall',ex,'forward',sp)
+  return {}
+ if s==24:
+  for mk in ['Total','Spread']:
+   for w in ['opening','all_pregame','earliest_opening']:
+    for b in books:
+     modes=['clean'] if w=='earliest_opening' else ['including_anomalies','absolute']
+     for mode in modes:
+      for ex in exs:srec(mk,w,b,ex,'forward',mode=mode)
+   for w in ['opening','all_pregame']:
+    for ex in ['next','delay30']:
+     srec(mk,w,'overall',ex,'forward',suffix='exclude_closing_fill',
+       maskfun=lambda x:(x.execution=='contemporaneous')|x.close_t.isna()|(x.t<x.close_t))
+  return {}
+ if s==25:
+  for mk in ['Total','Spread']:
+   for w in ['opening','all_pregame']:
+    for b in books:
+     for ex in exs:srec(mk,w,b,ex,'forward','NCAAB')
+  return {}
+ raise ValueError(s)

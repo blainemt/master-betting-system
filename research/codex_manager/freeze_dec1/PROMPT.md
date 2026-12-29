@@ -1,0 +1,9 @@
+One-off Codex job (Codex Manager, Dec 1 2026 1:35 PM PT). This OVERRIDES any round prompt clause banning prospective freezes: this freeze is explicitly authorized and scoreable after settlement tonight/tomorrow. Read BLAINE_STANDING_ORDERS.md first.
+
+Goal: write and commit a hash-sealed paper freeze of Dec 1 2026 NBA and NCAAB games BEFORE tips (first NCAAB tips ~1-3 PM PT, NBA ~4 PM PT). Finish within ~40 minutes; ship a partial freeze for games not yet started rather than waiting.
+Steps:
+1. For each Dec 1 NBA/NCAAB game NOT yet started, record: game id/teams, tip time, current model paper probability (use the existing model_continuous / cal_blend paper path; do not change any model), the recorder's latest Kalshi ask read-only (data from the recorder files/DB read-only), and a bucket tag (<70, 70-90, >90). Reuse Market Scout's frozen NCAAB rows from research/market_scout/prereg_2026-12-01_sweep4_ncaab.md (commit 26f05d262) where they fit; add NBA.
+2. Write research/model_continuous/freeze_2026-12-01/freeze.csv + FREEZE.md (rule, fields, how to score after settlement: Brier, log loss, hit - p by bucket, game-clustered) and a sha256 in FREEZE.sha256. Mark rows for games already started as EXCLUDED, not included.
+3. git add those paths only and `git commit --only <paths>` with a message; NO push.
+Constraints: paper only. No bets, orders, RFQs, sends, spending, production changes, or writes to live databases (read-only reads). Do not touch protected processes (forever2, watchdog, recorder, stall_watchdog, :8787 app). Do not read embargoed cohorts (r191/209/202/213/217 sealed to Dec 8, r223 to Dec 11, r101/r119 to Dec 22). Never invent numbers; if a probability or ask is unavailable, leave it blank and say so.
+Final line: FREEZE_DONE n_included n_excluded commit_sha, or FREEZE_BLOCKED reason.

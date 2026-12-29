@@ -1,0 +1,74 @@
+Exp 146 — Blindspots 80% floor when ask < .80, independently reproduced; max(cal, ask) vs min/AND vs calibrated-only. Paper/offline. Dec 2 2026 ~10:35 PM PT.
+Source of the claim (read-only): research/blindspots/2026-12-02_80pct-floor-rule-gap-selection.md, commit 9e365d99b. Blindspots folder was not written.
+
+=== (1) Reproduction (k_legs, NBA+NHL, Nov 6-27, served model_p >= .80, saturated rows dropped, game-clustered bootstrap) ===
+Rule case (model >= .80 and ask < .80): CONFIRMED.
+  n 824, 187 games, 17 days, 2026-11-06..2026-11-27 (IDEA-56: n_days 17, n_games 187).
+  mean model 0.833, mean ask 0.749, hit 0.734 (exact 0.734223).
+  hit - ask -0.0145, B=2000 CI [-0.047, +0.017]; B=1000 CI [-0.047, +0.018]. Blindspots B=1000: [-0.048, +0.015]. Point estimates match the reported digits; the CI upper bound differs by ~0.003 because of an independent RNG seed. Same conclusion (CI includes 0).
+  hit - model -0.099 [-0.132, -0.066] (excludes 0).
+  fee-adjusted r (new, they did not report it): -2.75c/$1 [-5.97, +0.22].
+  Holdout LATE Nov 17-27: n 537, 121 games, 10 days (TOO SHORT as a 14-day holdout; shown, not used to pick), hit 0.741 vs ask 0.750 vs model 0.834, r -2.16 [-5.99, +1.60].
+  EARLY Nov 6-15: n 287, 66 games, 7 days, hit 0.721 vs ask 0.747, r -3.84 [-9.86, +2.08].
+  BARRED Nov 28-29 (shown only): n 135, 29 games, 2 days, hit 0.681 vs ask 0.748, r -7.98 [-16.88, +0.18].
+  Saturation sensitivity: n 933, hit 0.700 vs ask 0.712 vs model 0.853, r -2.56 [-6.50, +1.24]. Same pattern.
+  All leagues including NFL: n 1,164, 201 games, 18 days, hit 0.710 vs ask 0.721 vs model 0.843, r -2.41 [-5.75, +1.00].
+
+Gap bins (served model >= .80, n / games / mean model / mean ask / hit / hit-ask [B=2000 CI]; all n and means match Blindspots exactly):
+  <= -0.05:     504 / 137 / .819 / .885 / .851 / -0.033 [-0.066, -0.000]
+  -0.05 to 0:  2293 / 234 / .844 / .866 / .858 / -0.008 [-0.022, +0.006]
+  0 to 0.03:   1648 / 240 / .866 / .851 / .843 / -0.009 [-0.026, +0.008]
+  0.03 to 0.05: 722 / 220 / .870 / .831 / .812 / -0.020 [-0.048, +0.008]
+  0.05 to 0.10: 667 / 183 / .867 / .799 / .777 / -0.022 [-0.057, +0.012]
+  > 0.10:       260 / 110 / .857 / .705 / .704 / -0.001 [-0.060, +0.056]
+Hit tracks the ask in every bin. hit-model grows from +0.032 (model below ask) to -0.153 (gap > .10), and the CI on hit-model excludes 0 in every bin with model > ask.
+
+By family, rule case, n>=40 (hit vs ask; r [CI]):
+  NBA assists NO:     n 105, 66 g, hit 0.686 vs ask 0.748, r -7.49 [-16.70, +0.70]
+  NBA threes NO:      n 101, 69 g, hit 0.683 vs ask 0.765, r -9.42 [-18.88, +0.59]
+  NBA PRA NO:         n 152, 81 g, hit 0.697 vs ask 0.720, r -3.63 [-11.95, +4.23]
+  NBA PRA YES:        n  77, 51 g, hit 0.701 vs ask 0.737, r -4.90 [-15.21, +5.36]
+  NBA points NO:      n 134, 82 g, hit 0.754 vs ask 0.747, r -0.66 [-8.30, +6.44]
+  NHL points NO:      n  93, 63 g, hit 0.753 vs ask 0.765, r -2.49 [-12.20, +6.62]
+  NBA rebounds NO:    n  88, 67 g, hit 0.830 vs ask 0.760, r +5.71 [-3.06, +13.44]  (the only family that beat its ask; CI includes 0, thin)
+All seven match Blindspots' reported hits and asks to the reported precision.
+
+2.4x claim: CONFIRMED as arithmetic, with two caveats.
+  0.80^10 = 0.10737, 0.734^10 = 0.04539, ratio 2.37x (they said 0.107 vs 0.045, about 2.4x). Exact hit 0.734223 gives 0.04553, ratio 2.36x.
+  20 legs: 0.80^20 = 0.01153 vs 0.734^20 = 0.00206, ratio 5.56x (they said 0.0115 vs 0.0020, about 5.7x; 5.6x is the exact figure).
+  Caveat 1: the market would price these legs at mean ask 0.749, not at 0.80. 0.80^10 / 0.749^10 = 1.94x over the ask product; the ask product is itself 1.22x the realised-mean joint (0.0553 / 0.0455). The 2.4x is the model's implied 80% floor vs the realised hit, not vs the Kalshi ticket price.
+  Caveat 2: (mean hit)^N assumes identical independent legs. On the actual 17 nights, the elementary-symmetric mean over every 10-subset of that night's rule-case pool is realised all-hit 0.0348 vs 0.80^10 = 0.1074, ratio 3.08x; vs the model-p product 0.1618 the overstatement is 4.65x. So 2.4x is a lower bound on the ticket-level overstatement.
+  Per-leg r on these 824 legs is -2.75 [-5.97, +0.22], CI includes 0: they are not a clearly worse EV set than other legs in the same ask region (Exp 145). The damage is labelling them 80% for combo math, not the per-leg price.
+
+=== (2) Floor rules compared, same k_legs, primary Nov 6-27 (18 days, 260-261 games; holdout late Nov 17-27, 11 days, 160 games; barred Nov 28-29 shown only) ===
+Definitions (missing calibrated p does not pass min; it can pass max via ask):
+  cal-only:           cal >= .80                         (standing rule as Exp 144 implemented it)
+  max(cal, ask):      cal >= .80 OR  ask >= .80          (literal Blindspots wording)
+  min(cal, ask) / AND: cal >= .80 AND ask >= .80          (the rule that actually drops 0.75-ask legs)
+  ask-only:           ask >= .80
+
+ALL leagues, primary, r [game-clustered 95% CI]:
+  cal-only:   n 7,735 / 260 g / 18 d, mean cal .856, ask .839, hit .827, r -2.17 [-3.15, -1.18]  (late -2.21 [-3.43, -1.06], n 4,842)
+  max:        n 9,857 / 261 g / 18 d, cal .832, ask .838, hit .824, r -2.27 [-3.17, -1.36]  (late -2.06 [-3.18, -0.95], n 6,053)
+  min / AND:  n 6,751 / 260 g / 18 d, cal .857, ask .857, hit .844, r -2.20 [-3.12, -1.30]  (late -2.51 [-3.72, -1.29], n 4,205)
+  ask-only:   n 8,873 / 261 g / 18 d, cal .831, ask .851, hit .837, r -2.31 [-3.10, -1.43]  (late -2.28 [-3.38, -1.16], n 5,416)
+  dropped by AND (cal>=.80, ask<.80): n 984 / 194 g / 18 d, cal .845, ask .717, hit .711, r -1.94 [-5.73, +1.62]  (late n 637, 128 g, 11 d, r -0.23 [-4.54, +4.40]; early n 347, r -5.08; barred n 128, r -8.05)
+Overlaps: AND is a strict subset of cal-only (drops 984, 12.7%; 87.3% of cal>=.80 legs also have ask>=.80). AND is 76.1% of ask>=.80. Literal max is the union of cal-only and ask-only (9,857 = 7,735 ∪ 8,873).
+
+By group, AND vs cal-only vs the dropped set (primary r):
+  NBA YES: cal n 2,308 r -2.44; AND n 2,306 r -2.37; dropped n 2. Almost identical to cal-only. ask-only is 2,658.
+  NBA NO:  cal n 3,558 r -2.77; AND n 2,978 r -2.68; dropped n 580, ask .745, hit .726, r -3.23 [-7.25, +0.78]. This is where the constraint bites.
+  NHL NO:  cal n 1,110 r -0.39; AND n 1,017 r -0.20; dropped n 93 (the Blindspots NHL family cell).
+  NHL YES: n 3, untestable.
+  NFL YES: all four rules are the same n 209 (7 days, TOO SHORT), r -8.68 (cal = ask for NFL YES).
+  NFL NO:  cal n 547 r +1.66; AND n 238 r +2.31; dropped n 309, ask .650, hit .676 (tracks ask, not model .869); 7 days.
+
+Grid: U2k now has max(cal,ask) and min(cal,ask) at floors .75/.80, same family and ask-band slices as cal/raw. 362 new cells (45 DEAD, 0 LEAD). Grid run 22:34 PT: 2,821 own cells, grid m 3,564, WINNER 0 / LEAD 18 (none new) / DEAD 515 / open 2,288. ALL-family ask-any at .80: NBA YES min DEAD n 2,306 r -2.37 (late -1.43 [-3.14, +0.49]); NBA NO min DEAD n 2,978 r -2.68 (late -3.77 [-5.80, -1.69]).
+
+=== (3) Plain reading ===
+The literal rule max(calibrated, ask) >= .80 is NOT a tightening. It is a loosening: it keeps every current 80% floor leg, including the 0.75-ask ones, and adds every ask>=.80 leg with cal < .80. That is the opposite of "don't count 0.75-ask legs as 80% legs."
+The rule that matches the Blindspots instruction is min(cal, ask) >= .80, i.e. calibrated p >= .80 AND ask >= .80.
+Is that just ask >= .80? No, not on the full book (AND 6,751 vs ask-only 8,873). On NBA YES only, it is almost the current cal floor (drops 2 of 2,308) and a bit tighter than ask >= .80 (2,658). On NO legs it is a real extra constraint.
+Does it change per-leg EV? No. All four filters lose about 2.2c per $1 with overlapping CIs. The 984 dropped legs are fairly priced against their asks (hit 0.711 vs ask 0.717); they are simply not 80% legs. The constraint matters for ticket-probability math (the 2.4x / 3.1x overstatement), not for per-leg r.
+
+Confidence: HIGH (95%) on the reproduction of n, hit, and means; HIGH that hit tracks the ask once the model is above it (all six bins); HIGH that the 2.4x arithmetic is right and that 2.4x is a lower bound (nightly 10-subsets: 3.08x); HIGH that literal max() is the wrong formalization; HIGH that AND is a real constraint for NO legs and nearly vacuous for NBA YES; MODERATE that late-window (10-11 days) would look the same in a 14-day holdout; LOW on single-family r (CIs all include 0 except the overall hit-model gap).

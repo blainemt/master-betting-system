@@ -1,0 +1,1 @@
+Three related games and both sides of many strikes cannot establish a market edge. Continue the unchanged paper protocol on genuinely new grades and require a clean prospective priced test before promotion.

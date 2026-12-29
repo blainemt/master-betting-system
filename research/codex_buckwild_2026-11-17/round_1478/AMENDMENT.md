@@ -1,0 +1,3 @@
+# Pre-score implementation clarification
+
+The first run stopped at the source's date assertion before computing predictions or scores: R1475's wrapper imports a base restricted to 2008–13. Use R1476's identical 12-feature implementation and adapt R1475's unchanged altitude state logic to it. The test compares the adapted features exactly with R1475's implementation on a synthetic 2008 fixture and checks same-date isolation and the back-to-back interaction. This fixes compatibility only; it does not change the hypothesis, cohort, comparisons, or inference plan. Registered before the successful score.

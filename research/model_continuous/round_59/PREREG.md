@@ -1,0 +1,7 @@
+# Round 59 preregistration — November 29 frozen holdout
+
+Before checking current statuses or settlements, continue CURRENT 4 under the unchanged [holdout preregistration](../holdout_2026-11-29/PREREG.md). Confirm first-commit T0 and frozen engine and configuration hashes. Include only November 29 games scheduled strictly after T0, with recorded model probability and same-side real Kalshi ask each observed at or after T0 and strictly before start, and binary contract settlement after T0. Exclude untimed legs and sides scored in prior rounds; count voids separately and exclude them from metrics. Do not score earlier dates or exposed diagnostics.
+
+Check existing paper candidates against current final-game statuses and public final contract settlements; identify and exclude all previously scored ticker-side pairs. Keep ticket-associated and paper candidates separate. Save eligible rows and timestamps, and calculate the frozen slices, means, hits, Brier and clipped log-loss differences against recorded native asks. One date cannot support a date-clustered confidence interval. A recorded ask is not a fill. Independently verify arithmetic and timing. If no additional eligible sides are identified, report WAITING and zero new held-out comparisons; leave CURRENT 4 OPEN. State search limitations.
+
+Do not refit, change production or the rule, promote, bet, order, RFQ, spend, use Firecrawl, or write to live databases.

@@ -1,0 +1,34 @@
+# FBQ-185: Combined Edge Stack: GH-008 Venn-Abers Conformal Gate + GH-010 Prior-Fit Calibration + FBQ-159 Correlation + Maker Execution
+
+## Objective / Hypothesis
+Hypothesis: Unfiltered legs lose under the ~0.75 RFQ combo tax and -0.97c/leg taker markout (FBQ-160/GH-009/XRES-010), whereas combining GH-008's replicated Venn-Abers conformal gate (NBA AST/REB 95%+), GH-010's zero-refit prior-fit calibration, FBQ-159's positive same-player correlation stacks, and passive maker/limit execution flips net OOS post-fee ROI strictly positive on real Kalshi asks.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nba_base.parquet`, `fs_nfl_dataset.parquet`, `corr_legs.parquet`, `rfq_fills.csv`, `data/odds_hist.db` (`?mode=ro`), `data/real_kalshi_combos.jsonl` (read-only).
+- Fixed chronological walk-forward folds: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26), plus zero-refit secondary forward check on Dec 2026 real Kalshi asks. Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Reproduce GH-008's Venn-Abers IVAP/CVAP gate on NBA AST & REB 95%+ alt rungs and layer GH-010's prior-fit LGBM/CatBoost/XGB calibrator on earlier-season folds.
+2. Pair gated legs with FBQ-159-style same-player positive-correlation cores (NBA AST+REB/PTS+3PT, NFL Rec+RecYds) and test singles vs K=2/3/4 maker-priced tickets.
+3. Compare 4 execution regimes: (a) RFQ taker (~0.75 haircut), (b) orderbook taker ask + full Kalshi taker fee, (c) passive maker limit at ask-1c / mid with realistic fill probability & XRES-010 adverse-selection sensitivity (-0.5c, -1.0c, -1.5c), (d) 2-stage rollover.
+4. Run ablation isolating marginal ROI contribution of each component (conformal gate, prior-fit cal, correlation core, maker execution).
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq185_combined_conformal_corr_maker_stack.md`
+- JSON metrics: `research/freebuff_runs/fbq185_combined_conformal_corr_maker_stack.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: combined stack delivers positive post-fee ROI with date-clustered 95% CI > 0 across BOTH F1 and F2, BH q <= 0.05, and positive or break-even forward real-ask execution.
+- `DEPLOYABLE FIX`: improves post-fee ROI or Brier significantly over baseline across both folds without clearing full maker-adverse-selection break-even.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line (never double-count YES+NO of the same market). Treat Dec 1-16/21 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` or 0 maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

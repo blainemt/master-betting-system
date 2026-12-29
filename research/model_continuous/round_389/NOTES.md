@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final, eligible priced frozen game, or a new authenticated synchronized live-player snapshot with the required pregame inputs and final. No settlement poll was made.

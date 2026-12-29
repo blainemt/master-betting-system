@@ -1,0 +1,1 @@
+WAITING: next identified gate December 3, 2026 noon PT, subject to original settlement and rules conditions; no newly eligible cohort established in bounded checks, and the real-ticket monitor remains guarded pending independent source and seal clearance.

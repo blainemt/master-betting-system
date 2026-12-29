@@ -1,0 +1,7 @@
+# Round 248 protocol
+
+The strongest counterargument is that even a fully scored first night is underpowered, the CBB probability source is an uncertified shadow model, and recorded asks are not fills. Do not promote or kill until approximately 400 priced games are pooled.
+
+For CURRENT 13, score additional eligible settlements in the unmodified December 1 freeze (commit 669514fd0) using the existing round 246 fail-closed grader. Verify both seals, pre-start freeze and input timing, identity, finality and exact-side terminal exchange settlement. Save source receipts and reproduce scores independently. Separate priced and unpriced games, include frozen probability buckets, paired model-minus-ask Brier and log loss, hit minus p, and game-clustered percentile intervals for at least 10 games (2,000 draws, seed 20261201). Count newly scored games separately from the previously scored round 247 games; update the cumulative score without double counting. Do not fit or modify the forecast or inclusion rule after viewing outcomes. The Dec 1 prospective cohort is distinct from the Nov 29 held-out production-rule cohort: report its counts separately, not as Nov 29 held-out OOS.
+
+The printed reliability refresh for today already exists. The later queue instruction stops repeated live-clock checks until new timed asks exist; do not reopen Nov 29 live-ticket settlements to fit or choose a rule. CURRENT 4 and all other blocked items remain untouched. Paper only; no bets, orders, RFQs, spending, Firecrawl, production modifications or live database writes.

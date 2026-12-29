@@ -1,0 +1,6 @@
+import json
+from pathlib import Path
+import pandas as pd
+O=Path(__file__).resolve().parent;R=O.parents[2];r=pd.concat([pd.read_csv(O/(x+'_rows.csv')) for x in ('training','standalone','market')]);keys=pd.concat([r[[g,t]].set_axis(['game_id','team_id'],axis=1) for g,t in [('home_prev1','home_id'),('home_prev2','home_id'),('away_prev1','away_id'),('away_prev2','away_id')]]).drop_duplicates()
+b=pd.concat([pd.read_parquet(R/'data/cbb'/f'player_box_{y}.parquet',columns=['game_id','team_id','athlete_id','minutes']) for y in (2025,2026)]).merge(keys,on=['game_id','team_id']);p=pd.read_parquet(R/'data/cbb/participation.parquet').merge(keys,on=['game_id','team_id']);
+keyscols=['game_id','team_id','athlete_id'];bp=b[b.minutes.gt(0)][keyscols+['minutes']];pp=p[p.minutes.gt(0)][keyscols+['minutes']];j=bp.merge(pp,on=keyscols,how='outer',suffixes=('_box','_participation'),indicator=True);bad=j[(j._merge!='both')|((j.minutes_box-j.minutes_participation).abs()>1e-9)];q=b[b.minutes.isna()];out={'prior_team_games':len(keys),'missing_minute_records':len(q),'prior_team_games_with_missing_minutes':len(q[['game_id','team_id']].drop_duplicates()),'positive_minute_mismatch_team_games':len(bad[['game_id','team_id']].drop_duplicates()),'positive_minute_mismatch_rows':len(bad)};(O/'participation_check.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

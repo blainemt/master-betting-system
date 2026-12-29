@@ -1,0 +1,390 @@
+# New literature candidates (weekly refresh; Codex lane literature_ideas reads, catalogs and deletes nothing)
+
+## Refresh 2026-11-24 21:25 PT (184 new, OpenAlex noise removed)
+- [Prediction market efficiency: evidence from Kalshi on pricing accuracy, forecasting, and risk](https://ideas.repec.org/a/ids/ijfmkd/v10y2026i4p333-359.html) — query: Kalshi prediction market paper
+- [Kalshi Prediction Markets | Orthogonal](https://www.orthogonal.com/publisher/kalshi) — query: Kalshi prediction market paper
+- [Prediction Markets 101 | Trading the Odds](https://tradingtheodds.com/learn/) — query: Kalshi prediction market paper
+- [What Are Prediction Markets? How They Work & Business Uses](https://online.hbs.edu/blog/post/prediction-markets) — query: Kalshi prediction market paper
+- [Apps Like Polymarket in 2026 | Best Prediction Market Alternatives](https://www.si.com/prediction-markets/reviews/apps-like-polymarket) — query: Kalshi prediction market paper
+- [Texas A&M-Corpus Christi vs. Wichita State Odds & Prediction, Nov 23](https://kalshi.com/markets/kxncaambgame/texas-amcorpus-christi-vs-wichita-state/kxncaambgame-26nov23amccwich) — query: Kalshi prediction market paper
+- [btc-market](https://github.com/topics/btc-market) — query: Kalshi prediction market paper
+- [Kalshi arbitrage explained: How it works in 2026](https://www.al.com/prediction-markets/guides/kalshi-arbitrage/) — query: Kalshi prediction market paper
+- [Why Kalshi Pulled Its Trump Mention Markets](https://ncfacanada.org/kalshi-trump-mention-markets-cftc-prediction-markets/) — query: Kalshi prediction market paper
+- [Polymarket | Founding, Growth, Investors, & Top Prediction Markets](https://www.britannica.com/money/Polymarket) — query: Kalshi prediction market paper
+- [Cryptocurrency prediction markets through the derivatives lens: Evidence from Kalshi and Polymarket](https://www.sciencedirect.com/science/article/abs/pii/S1057521926003601) — query: Polymarket microstructure paper
+- [Political Orientation and Participation in Prediction Markets: Large Stakes Converge, Small Stakes Diverge](https://arxiv.org/html/2611.29576v1) — query: Polymarket microstructure paper
+- [[2611.29576] Political Orientation and Participation in Prediction Markets: Large Stakes Converge, Small Stakes Diverge](https://arxiv.org/abs/2611.29576) — query: Polymarket microstructure paper
+- [Leverage as a Game: Complexity, Incentive Limits in Trading by Vijay Lakshminarayanan](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7683440) — query: Polymarket microstructure paper
+- [Polymarket Wallets a Win Rate Can't See | by OrcaLayer | Coinmonks](https://medium.com/coinmonks/polymarket-wallets-a-win-rate-cant-see-34bb2242b665) — query: Polymarket microstructure paper
+- [Daily Papers](https://huggingface.co/papers?q=market%20factor) — query: Polymarket microstructure paper
+- [Leverage in Prediction Markets - kris paruch](https://www.paruch.at/projects/leverage-in-pm/) — query: Polymarket microstructure paper
+- [Information Diffusion around US Macroeconomic Releases: Epidemic, Influence and Predictive Models, with an Application t](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7715658) — query: Polymarket microstructure paper
+- [financial-economics · GitHub Topics](https://github.com/topics/financial-economics?o=desc&s=forks) — query: Polymarket microstructure paper
+- [#predictionmarkets #kalshi #highfrequencytrading](https://www.instagram.com/reel/DgHeoiSBbiW/) — query: Polymarket microstructure paper
+- [Miami University Prof Examines Momentum's Impact on NFL Betting](https://www.covers.com/industry/nfl-betting-behavior-miami-university-professor-examines-the-role-of-momentum-nov-23-2026) — query: sports betting market efficiency paper
+- [UK Sports Betting Market Size, Share & Forecast 2034](https://www.marketdataforecast.com/market-reports/united-kingdom-sports-betting-market) — query: sports betting market efficiency paper
+- [leveraging blockchain technology for a transparent and inclusive future](https://link.springer.com/article/10.1007/s42786-026-00066-9) — query: sports betting market efficiency paper
+- [CONGRESSIONAL RECORD—SENATE S5795](https://www.congress.gov/119/crec/2026/11/19/172/176/CREC-2026-11-19-pt1-PgS5795.pdf) — query: sports betting market efficiency paper
+- [New legislation drafted by the Riigikogu's Finance Committee will ...](https://www.facebook.com/ERRNews/posts/new-legislation-drafted-by-the-riigikogus-finance-committee-will-cancel-future-r/1601532211991473/) — query: sports betting market efficiency paper
+- [Light & Wonder's iGaming CFO on carve-outs and COVID](https://aurum.solutions/resources/light--wonders-igaming-cfo-on-prediction-markets-carve-outs-and-covid) — query: sports betting market efficiency paper
+- [Historical evolution of betting companies.](https://www.facebook.com/agboa.kisoya/posts/historical-evolution-of-betting-companies/1788070259995995/) — query: sports betting market efficiency paper
+- [Packers-Rams Thanksgiving Eve betting odds, picks and predictions](https://sports.yahoo.com/nfl/betting/article/packers-rams-thanksgiving-eve-betting-odds-picks-and-predictions-best-bets-player-props-164608365.html) — query: sports betting market efficiency paper
+- [Kalshi promo code NYPMAX55: Trade $25, get up to $55 bonus for St. John's ...](https://nypost.com/2026/11/24/betting/kalshi-promo-code-nypmax55-trade-25-get-up-to-55-bonus-for-st-johns-vs-oregon/) — query: sports betting market efficiency paper
+- [Expert Picks & Betting Splits for Ole Miss vs BYU on Nov 24](https://www.sportsbettingdime.com/news/college-basketball/expert-picks-betting-splits-ole-miss-byu-nov-24/) — query: sports betting market efficiency paper
+- [Primaries versus General Elections on Kalshi and Polymarket, with a Pre- ...](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7701120) — query: favorite longshot bias paper
+- [November 18, 2026 By Electronic Submission to www.regulations.gov ...](https://oag.maryland.gov/News/Documents/pdfs/Binder38.pdf) — query: favorite longshot bias paper
+- [6 Straight Win Market Selection Logic: Secrets, Strategies & ...](https://pukatips.com/blog/6-straight-win-market-selection-logic/) — query: favorite longshot bias paper
+- [How much should you put into a Kalshi trade? Never trade more than you're ...](https://www.facebook.com/OppTrader/posts/how-much-should-you-put-into-a-kalshi-trade-never-trade-more-than-youre-willing-/1828235142635028/) — query: favorite longshot bias paper
+- [The Edge - Private Lines](https://www.privateliness.com/edge) — query: favorite longshot bias paper
+- [Why the 'good old days' of American manufacturing are long gone](https://www.reddit.com/r/Economics/comments/1y09ddm/why_the_good_old_days_of_american_manufacturing/) — query: favorite longshot bias paper
+- [How 6 Friends Turned Horse Racing Into a Trading Empire 🏇](https://www.instagram.com/reel/Df611AajqTP/) — query: favorite longshot bias paper
+- [Best Prediction Market Apps & Sites (November 2026)](https://oddsassist.com/prediction-markets/best-prediction-markets/) — query: favorite longshot bias paper
+- [The sports betting model finding hidden value in "boring" player prop markets](https://www.dimers.com/nba/news/profitable-sports-betting-systems-for-nba-nfl-props-public-record) — query: player props betting model
+- [NFL Player Prop Research Tools: Hit Rates, Streaks and Matchups](https://statz.ai/nfl/betting/nfl-player-prop-research-tools) — query: player props betting model
+- [Nba player-prop model — basically tied with kalshi, losing on points. what am i missing?](https://www.covers.com/forum/nba-betting-22/nba-player-prop-model---basically-tied-with-kalshi-losing-on-points-what-am-i-missing-104062572) — query: player props betting model
+- [Best Player Prop Tools (2026): The AI Prop Research Apps, Graded](https://playerprops.ai/best-player-prop-tools) — query: player props betting model
+- [My Models: Build & Backtest Your Own Betting Model | Stat Sniper Ultimate](https://statsniper.com/ultimate/my-models/) — query: player props betting model
+- [PickLabs: FantasyLabs' New Tool for Player Props and DFS Pick'em Edges](https://www.fantasylabs.com/articles/picklabs-fantasylabs-new-tool-for-player-props-and-dfs-pickem-edges/) — query: player props betting model
+- [What prompts do you use with AI for sports betting research?](https://www.facebook.com/groups/343426587072894/posts/1763395688409303/) — query: player props betting model
+- [NBA Player Props Over/Under Trends (Nov 24, 2026)](https://www.bettingpros.com/nba/props/over-under-trends/) — query: player props betting model
+- [NFL Player Props, Explained - Betting Guides](https://statz.ai/nfl/betting/nfl-player-props-explained) — query: player props betting model
+- [Best SGP Sites (Nov 2026): Same Game Parlay Odds Tested](https://www.sharpfootballanalysis.com/sportsbook/same-game-parlay-sites/) — query: same game parlay correlation pricing
+- [How Sportsbooks Price Same Game Parlays: SGP API](https://odds-api.io/blog/how-sportsbooks-price-same-game-parlays) — query: same game parlay correlation pricing
+- [AccuScore Parlay Index — what parlays really cost](https://www.accuscore.com/ratings/parlays) — query: same game parlay correlation pricing
+- [Can You Parlay on Polymarket? Combos Explained (2026)](https://startpolymarket.com/learn/polymarket-combos/) — query: same game parlay correlation pricing
+- [NFL Same Game Parlay Builder (DK) | FTA](https://fantasyteamadvice.com/nfl/same-game-parlay-builder) — query: same game parlay correlation pricing
+- [Best Parlay Betting Apps and Sites for November 2026](https://www.legalsportsreport.com/sports-betting/parlays/) — query: same game parlay correlation pricing
+- [Parlay Calculator: Parlay Odds, Payout and the Book's Share](https://sportsbettinginontario.ca/tools/parlay-calculator/) — query: same game parlay correlation pricing
+- [Free AI Parlay Generator (2026): Why Most Fail + 3 Free Questions to Try](https://www.parlaysavant.com/insights/free-ai-parlay-generator-2026) — query: same game parlay correlation pricing
+- [Vikings vs 49ers Same-Game Parlay for SNF - Get a +340 SGP for Mexico City](https://www.sportsbettingdime.com/news/nfl/vikings-vs-49ers-same-game-parlay-snf-340-sgp-mexico-city/) — query: same game parlay correlation pricing
+- [Easiest Way to Make a High Probability Parlay with Player Props](https://www.facebook.com/linemakersports/videos/easiest-way-to-make-a-high-probability-parlay/1179226905054569/) — query: same game parlay correlation pricing
+- [Introducing Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) — query: closing line value research
+- [953 Behind close). NBA since 10/20: over 6 of 10 (69.2% of 308 moved lines).](https://www.instagram.com/p/Df7TzeoCYVj/) — query: closing line value research
+- [Research Isn't a Straight Line: How CLAS Faculty Turn Ideas Into ...](https://clas.ucdenver.edu/newsroom/2026/11/19/research-isnt-straight-line-how-clas-faculty-turn-ideas-opportunity) — query: closing line value research
+- [Business & Finance | Johnson County ...](https://www.jocolibrary.org/elearning-research/business-finance/) — query: closing line value research
+- [Research acceleration: The jagged frontier](https://openai.com/index/research-acceleration-jagged-frontier/) — query: closing line value research
+- [Aruoba-Diebold-Scotti Business Conditions Index](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ads) — query: closing line value research
+- [Open, Closed, Restricted or Embargoed Data](https://lancaster.libguides.com/rdm/closed-restricted-embargoed) — query: closing line value research
+- [The New England Journal of Medicine | Research & Review Articles on ...](http://www.nejm.org/) — query: closing line value research
+- [Research and Partnerships Homepage | Research and ...](https://research.arizona.edu/) — query: closing line value research
+- [University of Minnesota research shows community pharmacy access ...](https://twin-cities.umn.edu/news-events/university-minnesota-research-shows-community-pharmacy-access-risk) — query: closing line value research
+- [Fitting Models to Data: Generalized Linear Least Squares and Error ...](https://people.duke.edu/~hpgavin/SystemID/CourseNotes/linear-least-squares.pdf) — query: Kelly criterion estimation error
+- [Robust estimation and inference for high-dimensional panel data models](https://www.sciencedirect.com/science/article/pii/S0304407626001624) — query: Kelly criterion estimation error
+- [Modern portfolio theory](https://en.wikipedia.org/wiki/Modern_portfolio_theory) — query: Kelly criterion estimation error
+- [Martingale and Progressive Betting Systems: Do They Work?](https://betstrategytips.com/martingale-betting-system/) — query: Kelly criterion estimation error
+- [Probability](https://arxiv.org/list/math.PR/new) — query: Kelly criterion estimation error
+- [PrizePicks EV Calculator: How to Estimate Profit & ROI | Outlier](https://help.outlier.bet/en/articles/12674224-prizepicks-ev-calculator-how-to-estimate-profit-roi) — query: Kelly criterion estimation error
+- [San Antonio - Kelly Field](https://www.weather.gov/wrh/timeseries?site=KSKF) — query: Kelly criterion estimation error
+- [Harlow Greyhound Betting Odds: Markets, Value and Staking Methods](https://harlowgreyhound.com/harlow-greyhound-betting-odds/) — query: Kelly criterion estimation error
+- [Twenty years of microplastic pollution research—what have we learned?](https://www.science.org/doi/10.1126/science.adl2746) — query: Kelly criterion estimation error
+- [An experimental campaign to measure turbulence in the marine ...](https://orbit.dtu.dk/files/462221329/wes-11-3153-2026.pdf) — query: Kelly criterion estimation error
+- [Backtesting Bias - ETFpickz Learn](https://etfpickz.com/learn/backtesting) — query: probability of backtest overfitting sports
+- [How do you make sure your sports prediction model isn't leaking future ...](https://www.reddit.com/r/algobetting/comments/1y246a2/how_do_you_make_sure_your_sports_prediction_model/) — query: probability of backtest overfitting sports
+- [Did anyone manged to use Claude to code profitable strategies](https://www.reddit.com/r/algobetting/comments/1y1x07j/did_anyone_manged_to_use_claude_to_code/) — query: probability of backtest overfitting sports
+- [Achha Backtest, Future Profit Ka Proof Kyun Nahi? | Chart Ki Paathshala](https://www.youtube.com/watch?v=Z-pow7V88LI) — query: probability of backtest overfitting sports
+- [Sports Betting System Explained with Maths and Risks - Bookies Reviews](https://bookiesreviews.co.uk/what-is-a-sports-betting-system-explained/) — query: probability of backtest overfitting sports
+- [AI Horse Racing — Machine Learning for Racing Predictions](https://robopunter.io/guides/ai-horse-racing/) — query: probability of backtest overfitting sports
+- [Win 55% of the Time and Still Go Broke? The Coin Flip | Financial AI](https://www.youtube.com/watch?v=83f0MLj7Z3w) — query: probability of backtest overfitting sports
+- [One Strategy Group (OSG) Develops Proprietary Quant Training](https://www.openpr.com/news/4693555/one-strategy-group-osg-develops-proprietary-quant-training) — query: probability of backtest overfitting sports
+- [I Tested ChatGPT's EUR/USD 4H Breakout Forex Strategy Backtest](https://www.facebook.com/FXstreet/posts/i-gave-chatgpt-astra-one-challenge-build-a-forex-trading-strategy-i-could-follow/1771590568306531/) — query: probability of backtest overfitting sports
+- [Probability Calibration, Validation and Common Errors | eng-betclic.com](https://eng-betclic.com/betting-strategy/betting-predictions/) — query: calibration sports forecasting
+- [How NBA Predictions Are Built and What They Can Tell You](https://www.wboc.com/online_features/press_releases/how-nba-predictions-are-built-and-what-they-can-tell-you/article_61cc7c22-6a90-58cd-a9dd-7a9a33ba5e48.html) — query: calibration sports forecasting
+- [MechaPip  Live Sports Predictions | NBA NFL MLB NHL](https://www.youtube.com/watch?v=NI3rmVbuDvw) — query: calibration sports forecasting
+- [I built a sports predictions site where the AI agents' losses stay on the page](https://www.reddit.com/r/SideProject/comments/1xzwqn5/i_built_a_sports_predictions_site_where_the_ai/) — query: calibration sports forecasting
+- [Could you pull up what your model predicted before the game? Save ...](https://www.instagram.com/p/DgB0RvziJrm/) — query: calibration sports forecasting
+- [Past predictions and results — checking our work | The Open Model](https://theopenmodel.com/record/) — query: calibration sports forecasting
+- [Calibration inversion and data-freshness characterize AI reliability ...](https://www.nature.com/articles/s41598-026-80543-9) — query: calibration sports forecasting
+- [Abstract](https://arxiv.org/html/2611.26716v1) — query: calibration sports forecasting
+- [Implementation readiness of artificial intelligence models for predicting ...](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1954540/pdf) — query: calibration sports forecasting
+- [NHL Analytics Guide | Corsi, xG & Hockey Stats Explained](https://nhlforecasts.com/guide/nhl-analytics) — query: calibration sports forecasting
+- [NBA Betting Market Report November 22, 2026 | SharpPicks](https://sharppicks.ai/market-report/2026-11-22?sport=nba) — query: NBA betting market study
+- [Spurs vs. Trail Blazers early predictions: Model projects a 120- ...](https://www.oregonlive.com/betting/2026/11/spurs-vs-trail-blazers-early-predictions-model-projects-a-120-116-san-antonio-win-plus-kalshi-odds-for-the-nba-cup-game.html) — query: NBA betting market study
+- [NBA Prediction Markets: Best Sites & Promos (2026)](https://www.covers.com/betting/prediction-sites/nba-prediction-markets) — query: NBA betting market study
+- [Best NBA Prediction Market Apps for Trading in November 2026](https://www.si.com/prediction-markets/usa/apps/nba) — query: NBA betting market study
+- [GoldSheet NBA Market Report | November 19](https://www.wagertalk.com/news/nba/goldsheet-nba-market-report-nov-19/) — query: NBA betting market study
+- [In NBA Games, Do Teams the Live Odds Give a 90% Chance Really Win ...](https://mysports.ai/en/research/nba-live-odds-90-percent/) — query: NBA betting market study
+- [Best Sports Betting App? What 2026 Data Reveals About Leading Brands](https://www.actionnetwork.com/news/best-sports-betting-app-data) — query: NBA betting market study
+- [NBA Prop Bet Analyzer (11/23/2026)](https://www.bettingpros.com/nba/props//) — query: NBA betting market study
+- [1 Trade Every NBA Team Would Make If the Trade Deadline Were Today](https://bleacherreport.com/articles/25535651-1-trade-every-nba-team-would-make-if-trade-deadline-were-today) — query: NBA betting market study
+- [NBA Betting Market Report November 21, 2026 | SharpPicks](https://sharppicks.ai/market-report/2026-11-21?sport=nba) — query: NBA betting market study
+- [Who Really Moves an NFL Line?](https://www.smartstake.app/learn/sharpest-sportsbooks-nfl-mainlines) — query: NFL betting market study
+- [NFL Prediction Markets: Best Apps & Sites Ranked (Nov 2026)](https://www.si.com/prediction-markets/usa/apps/nfl) — query: NFL betting market study
+- [Ravens Were Most-Traded Team on NFL Prediction Markets in Week 10](https://www.rotowire.com/article/which-nfl-teams-are-prediction-markets-betting-on-weekly-kalshi-and-polymarket-volume-rankings-130263) — query: NFL betting market study
+- [NFL Week 11: Matchups to target for betting](https://www.pff.com/news/nfl-week-11-matchups-to-target-for-betting) — query: NFL betting market study
+- [NFL Prediction Market Sites: Best Platforms for Football Trading in 2026](https://www.covers.com/betting/prediction-sites/nfl-prediction-markets) — query: NFL betting market study
+- [Best Prediction Market Sites in Nov 2026: Top 9 Platforms Ranked and ...](https://www.sharpfootballanalysis.com/prediction-markets/best-prediction-market-sites/) — query: NFL betting market study
+- [Bengals vs. Commanders MNF predictions: Model projects a 30-24 ...](https://www.oregonlive.com/betting/2026/11/bengals-vs-commanders-mnf-predictions-model-projects-a-30-24-cincinnati-win-plus-kalshi-odds-and-best-bets.html) — query: NFL betting market study
+- [DraftKings short interest up 17% this NFL season](https://polymarkets.co.il/en/news/draftkings-short-interest-up-17-prediction-markets-bet/) — query: NFL betting market study
+- [How likely are you to bet on your favourite sports team? Can ...](https://www.instagram.com/p/Df-x4hWH1Id/) — query: NHL betting market study
+- [How To Bet NHL On Kalshi And Win (Step-by-Step)](https://www.facebook.com/linemakersports/posts/how-to-bet-nhl-on-kalshi-and-win-step-by-step/1591810236306173/) — query: NHL betting market study
+- [Prediction Markets vs Sports Betting: Key Differences (2026)](https://www.si.com/prediction-markets/guides/prediction-markets-vs-sports-betting) — query: NHL betting market study
+- [Global Field Hockey Equipment Market Report 2026-2035](https://finance.yahoo.com/small-business/articles/global-field-hockey-equipment-market-145200680.html) — query: NHL betting market study
+- [America's top 10 sports betting and prediction market brands ranked for ...](https://www.dimers.com/industry/news/top-10-sports-betting-brands-2026) — query: NHL betting market study
+- [Sports betting](https://en.wikipedia.org/wiki/Sports_betting) — query: NHL betting market study
+- [NFL Thanksgiving ATS Picks: Lions, Cowboys & Chiefs Best Bets](https://www.lineups.com/articles/nfl-thanksgiving-ats-picks-lions-cowboys-chiefs-best-bets/) — query: NHL betting market study
+- [Are sports prediction markets legal? Status of Kalshi and Polymarket in all ...](https://www.cbssports.com/prediction/news/prediction-market-legal-states/) — query: NHL betting market study
+- [Edge Lab Sports Betting Models (@edgelabsports)](https://substack.com/@edgelabsports/note/c-395888832) — query: college basketball betting market study
+- [Watching a lot of college basketball during your Thanksgiving prep? If ...](https://www.facebook.com/NewJerseyOAG/posts/watching-a-lot-of-college-basketball-during-your-thanksgiving-prep-if-youre-bett/1614671647372584/) — query: college basketball betting market study
+- [College Basketball Betting Preview 11-20-26 | Model vs. Market Blame ...](https://www.youtube.com/watch?v=07mRb_87zLs) — query: college basketball betting market study
+- [Can a Bet Pay for Books? What Prediction Markets Could Cost Black ...](https://jointcenter.org/can-a-bet-pay-for-books-what-prediction-markets-could-cost-black-college-students/) — query: college basketball betting market study
+- [How to Bet on College Basketball: Best Sportsbooks, Promos & Complete ...](https://sports.yahoo.com/betting/article/how-to-bet-on-college-basketball-174132896.html) — query: college basketball betting market study
+- [College Basketball Betting Power Ratings for Feast Week (Week 4)](https://www.actionnetwork.com/ncaab/college-basketball-betting-power-ratings) — query: college basketball betting market study
+- [College Basketball Consensus Picks | NCAAB Public Picks](https://betql.co/ncaab/public-betting) — query: college basketball betting market study
+- [college basketball against the spread stats - INMET](https://portal.inmet.gov.br/store/apps/details/?id=college-basketball-against-the-spread-stats/en) — query: college basketball betting market study
+- [NBA, NFL & College Basketball Betting Models: What's Working?](https://www.youtube.com/watch?v=Q46E94CUVhU) — query: college basketball betting market study
+- [Gambling](https://www.pewresearch.org/topic/other-topics/leisure/gambling/) — query: college basketball betting market study
+- [Intramuscular Olanzapine or Droperidol for Acute Behavioral ...](https://jamanetwork.com/journals/jama/fullarticle/2857276) — query: bettor behavioral bias study
+- [I've been thinking about the excerpts I saw of Debbie Allen's remarks at ...](https://www.instagram.com/p/DgDN_-uGriF/) — query: bettor behavioral bias study
+- [Sophie Cunningham speaks out on sports betting harassment](https://www.facebook.com/anuruddha.vibash/posts/sophie-cunningham-isnt-holding-back-about-the-downside-of-sports-betting-on-her-/10241800708306203/) — query: bettor behavioral bias study
+- [Insights - Viamagus Research](https://viamagus.com/insights) — query: bettor behavioral bias study
+- [Why Your Anytime TD Bets Keep Losing](https://www.facebook.com/linemakersports/posts/this-is-why-your-anytime-td-bets-keep-losing/1589707513183112/) — query: bettor behavioral bias study
+- [Society for Judgment and Decision Making Annual Conference 2026](https://sjdm.org/programs/2026-program.pdf) — query: bettor behavioral bias study
+- [Prediction Markets Comment Letter 7.27.26](https://ago.nebraska.gov/sites/default/files/doc/States%20CFTC%20IFR%20Comment%20Letter%20Final.pdf) — query: bettor behavioral bias study
+- [After suffering a career-ending knee injury, a former college football star ...](https://www.instagram.com/reel/DgBAzWcuq_P/) — query: bettor behavioral bias study
+- [DraftKings AI Targets Gamblers Likely to Lose, Skips Problem Gambling ...](https://www.facebook.com/cory.bittner.75/videos/according-to-the-new-york-times-draftkings-used-ai-to-target-customers-likely-to/2104954203688152/) — query: bettor behavioral bias study
+- [NBA Referee Bias Statistical Research and Betting Data](https://nbarefbetting.com/nba-referee-bias/) — query: referee bias betting study
+- [College football is rigged? Examining fan complaints about officiating](https://www.tiktok.com/@deepshotsports/video/7710296299492478239) — query: referee bias betting study
+- [The Buffalo Bills (9-1) and Kansas City Chiefs (8-2) will have a combined record of 17-3 ...](https://www.reddit.com/r/nfl/comments/1y3nji8/the_buffalo_bills_91_and_kansas_city_chiefs_82/) — query: referee bias betting study
+- [Home-Field Advantage and Kickoff Deferral in Football](https://edgeinducedcohesion.blog/2026/11/24/home-ground-and-the-second-half-ball-measuring-two-structural-advantages-in-american-football/) — query: referee bias betting study
+- [NBA L2M Report Officiating Betting Data](https://nbarefbetting.com/nba-last-two-minute-report/) — query: referee bias betting study
+- [Sophie Cunningham said people who lost money betting on her have sent her thousands of ...](https://www.facebook.com/BucketsAndDrama/posts/sophie-cunningham-said-people-who-lost-money-betting-on-her-have-sent-her-thousa/122112708285535220/) — query: referee bias betting study
+- [The psychological comfort of betting on a team expected to win is deeply human. But in ...](https://www.instagram.com/p/Df7gq9zmuzp/) — query: referee bias betting study
+- [Okan Buruk (Galatasaray Coach) got 2nd yellow because he did not shake hands with the referee](https://www.reddit.com/r/soccer/comments/1y21vnu/okan_buruk_galatasaray_coach_got_2nd_yellow/) — query: referee bias betting study
+- ['Always the same with this referee' – Hansi Flick complains after Barcelona beat Villarreal](https://sports.yahoo.com/articles/always-same-referee-hansi-flick-160210324.html) — query: referee bias betting study
+- [Freeze it at any frame you want — it's a touchdown in all of them… The Washington goes up over the Giants defender at th](https://www.instagram.com/p/DgEPSwHDsQ3/) — query: referee bias betting study
+- [Early Arrival or Short Stay? Utah Study Compares NFL Travel Strategies](https://health.utah.edu/news/2026/11/early-arrival-or-short-stay-utah-study-compares-nfl-travel-strategies) — query: travel fatigue circadian sports performance study
+- [Circadian Jet Lag in Global Sports: How NBA and Formula 1 Teams ...](https://mymmanews.com/circadian-jet-lag-in-global-sports-how-nba-and-formula-1-teams-hack-biological-clocks/) — query: travel fatigue circadian sports performance study
+- [Optimizing sleep for female athletes](https://blogs.bcm.edu/2026/11/19/optimizing-sleep-for-female-athletes/) — query: travel fatigue circadian sports performance study
+- [Georgios Kakavas shared a memory.](https://www.facebook.com/georgios.kakavas.5/posts/3608328252678684/) — query: travel fatigue circadian sports performance study
+- [We just launched HERO, our new app from HERO Lab. Flying across time ...](https://www.instagram.com/reel/Df-8L0pPZZb/) — query: travel fatigue circadian sports performance study
+- [(PDF) Effect of transmeridian jet lag on the cognitive functions ...](https://www.researchgate.net/publication/418015190_Effect_of_transmeridian_jet_lag_on_the_cognitive_functions_of_commercial_and_military_aircrew_compared_with_minimal_or_no_exposure_a_systematic_review_and_meta-analysis) — query: travel fatigue circadian sports performance study
+- [The Invisible Clock in Formula 1: Is a Driver's Body Ready When the Race ...](https://www.linkedin.com/pulse/invisible-clock-formula-1-drivers-body-ready-when-kunorozva-phd-jmgkf) — query: travel fatigue circadian sports performance study
+- [Multi-Night Sleep Heart Rate and Vigilance During Summer Antarctic ...](https://www.nature.com/articles/s41598-026-74113-2) — query: travel fatigue circadian sports performance study
+- [WHOOP Jet Coach | Harshit Chaudhari](https://www.harshitchaudhari.com/whoop) — query: travel fatigue circadian sports performance study
+- [Sleep is the beginning of tomorrow, not the end of today. Hear from ...](https://www.facebook.com/Seahawks/posts/sleep-is-the-beginning-of-tomorrow-not-the-end-of-today-hear-from-seahawks-direc/1721319766020355/) — query: travel fatigue circadian sports performance study
+- [Groundbreaking Study Reveals a Troubling Trend for the Colorado ...](https://sports.yahoo.com/articles/groundbreaking-study-reveals-troubling-trend-191233487.html) — query: weather sports scoring totals study
+- [Winner winner 💰 Bengals at Commanders 1st Half Under 27.5 ...](https://x.com/WizardOddsShow/status/2125064149978018065) — query: weather sports scoring totals study
+- [Minot State's upset bid falls short in 70-67 loss to No. 25 Mary](https://msubeavers.com/news/2026/11/24/womens-basketball-minot-state-loses-to-mary-70-67-after-halftime-lead.aspx) — query: weather sports scoring totals study
+- [Orange County scores and player stats for Tuesday, Nov. 24](https://www.ocregister.com/2026/11/24/orange-county-scores-and-player-stats-for-tuesday-nov-24/) — query: weather sports scoring totals study
+- [Bulls Defeated at Florida Atlantic, 35-14, in Weather-Delayed Contest](https://gousfbulls.com/news/2026/11/21/football-bulls-fall-at-florida-atlantic-35-14-in-weather-delayed-contest) — query: weather sports scoring totals study
+- [Mountain Cats to Host D'Youville, Wednesday at Noon in Sports Center](https://pittjohnstownathletics.com/news/2026/11/24/mens-basketball-mountain-cats-to-host-d-youville-wednesday-at-noon-in-sports-center.aspx) — query: weather sports scoring totals study
+- [Bronco Basketball - New Mexico Military Institute](https://www.nmmiathletics.com/sports/mbkb/2026-27/boxscores/20261120_2oni.xml) — query: weather sports scoring totals study
+- [Oxford Hills vs Bonny Eagle 'A' Championship at Fitzpatrick ...](https://www.facebook.com/TravisLeeWMTW/videos/oxford-hills-looks-to-win-its-second-title-in-the-last-five-years-when-it-plays-/2097849904936749/) — query: weather sports scoring totals study
+- [Herd Plays Host to Prairie View A&M in First Matchup](https://www.marshall.edu/wmul/2026/11/24/herd-plays-host-to-prairie-view-am-in-first-matchup/) — query: weather sports scoring totals study
+- [Dzepina, Watts help Washington weather late Clemson push in 64-63 ...](https://www.seattlepi.com/sports/dzepina-watts-help-washington-weather-late-a22549122) — query: weather sports scoring totals study
+- [The line between sports hero and gambling shill is fast disappearing](https://www.theguardian.com/sport/2026/nov/24/prediction-markets-sports-gambling) — query: sportsbook line setting market maker
+- [Best prediction market platforms ranked & reviewed for November 2026](https://www.freep.com/story/prediction-markets/2026/11/24/best-prediction-market-platforms-apps/92575630007/) — query: sportsbook line setting market maker
+- [Best prediction market apps 2026: Reviews of Kalshi, Polymarket, ...](https://www.cbssports.com/prediction/news/best-prediction-market-apps/) — query: sportsbook line setting market maker
+- [Best Prediction Market Apps (2026): Top Platforms Compared](https://www.foxsports.com/stories/betting/best-prediction-markets) — query: sportsbook line setting market maker
+- ['Is It Investing, Trading Or Gambling?' Misses The Point - The Closing Line](https://closingline.substack.com/p/is-it-investing-trading-or-gambling) — query: sportsbook line setting market maker
+- [Polymarket's CEO says sportsbooks profit when customers lose. He ...](https://www.instagram.com/p/DgGAPNfEZQG/) — query: sportsbook line setting market maker
+- [Best Prediction Markets in November 2026: Top Prediction Market Apps](https://www.legalsportsreport.com/prediction-markets/) — query: sportsbook line setting market maker
+- [5 most bet NFL spreads go 1-4 ATS](https://www.facebook.com/ActionNetworkHQ/posts/tough-week-for-the-betting-public-betting-sportsbetting-nflbetting-nflweek11-nfl/1769313241869503/) — query: in-play betting market efficiency
+- [How to Calculate Odds in Soccer Betting](https://www.lsports.eu/blog/how-to-calculate-odds-in-soccer-betting) — query: in-play betting market efficiency
+- [Online Sports Betting Market Demand Forecast and Industry Developments](https://www.linkedin.com/pulse/online-sports-betting-market-demand-forecast-industry-ext5f) — query: in-play betting market efficiency
+- [THE GAME NEVER STANDS STILL. The action never stops — and neither ...](https://www.instagram.com/p/DgFFeiqReNy/) — query: in-play betting market efficiency
+- [Live betting, explained: A complete guide to in-play sports wagering ...](https://www.sportingnews.com/us/betting/news/live-betting-explained-guide-play-wagering/wfkvwqryt737vaqkp6nocqhe) — query: in-play betting market efficiency
+- [Live betting at 10bet™ UK 10/10 in-play sports betting](https://www.10bet.co.uk/sports/live-betting) — query: in-play betting market efficiency
+
+## Refresh 2026-12-06 03:01 PT (201 new)
+- [The Tragedy of Prediction Markets](https://www.theatlantic.com/ideas/2026/11/prediction-markets-economics-gambling/689543/) — query: Kalshi prediction market paper
+- [Sports betting or investing? A Hawaii resident is suing Kalshi after saying he lost ...](https://www.facebook.com/HawaiiNewsNow/videos/sports-prediction-markets-face-legal-challenges/1936910393944102/) — query: Kalshi prediction market paper
+- [Salience, Calibration, and Taker Returns in Kalshi's Mention Markets](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7746178) — query: Kalshi prediction market paper
+- [Prediction Markets | Meaning, Growth, Betting, & Top Platforms](https://www.britannica.com/money/prediction-markets) — query: Kalshi prediction market paper
+- [The original proponents of prediction markets would hardly recognize the industry today ...](https://www.instagram.com/p/DgYuh7RjdSb/) — query: Kalshi prediction market paper
+- [How Does Kalshi Make Money? A Hidden 5% Edge](https://www.oddsshopper.com/articles/prediction-markets/how-does-kalshi-make-money) — query: Kalshi prediction market paper
+- [The golden state says Kalshi's prediction market is gambling by another name.](https://www.facebook.com/Engadget/posts/the-golden-state-says-kalshis-prediction-market-is-gambling-by-another-name/1698913995236622/) — query: Kalshi prediction market paper
+- [Kalshi Launches Prediction Markets for UChicago's, Other Top Universities' Acceptance Rates](https://chicagomaroon.com/55098/news/kalshi-launches-prediction-market-for-uchicago-other-top-universities-acceptance-rates/) — query: Kalshi prediction market paper
+- [I tested selling Kalshi 15 minute BTC contracts when an 85c bid faded : r/algotrading](https://www.reddit.com/r/algotrading/comments/1ya77d1/i_tested_selling_kalshi_15_minute_btc_contracts/) — query: Kalshi prediction market paper
+- [Testing Market Efficiency and Market Selection: Evidence from Prediction Markets](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7745681) — query: Polymarket microstructure paper
+- [Multi-platform prediction market trading bot: - Trades weather temperature markets on Kalshi ...](https://www.threads.com/@quantscience_/post/DgiMx5WiTEM) — query: Polymarket microstructure paper
+- [Who Profits from Prediction? Execution, not Information](https://reason.com/wp-content/uploads/2026/11/ssrn-6191618.pdf) — query: Polymarket microstructure paper
+- [This describes a high-frequency Polymarket trading bot that combines three strategies: * Market making / arbitrage](https://www.instagram.com/reel/DgU8d1pu2Ve/) — query: Polymarket microstructure paper
+- [This guy built a prediction market trading bot Then he open-sourced it to us for free:](https://www.threads.com/@quantscience_/post/DgiMquJIFSr/this-guy-built-a-prediction-market-trading-bot-then-he-open-sourced-it-to-us/) — query: Polymarket microstructure paper
+- [Recent Trends in Capital Markets and Their Impact on the Exchange Moat](https://tabbforum.com/opinions/recent-trends-in-capital-markets-and-their-impact-on-the-exchange-moat/) — query: Polymarket microstructure paper
+- [Polymarket Nex launches Dec 14 with 10x throughput](https://www.facebook.com/kcexglobal/posts/kcexpressdaily-polymarkets-new-matching-engine-nex-launches-on-dec-14-utc-0600-0/122329482110249312/) — query: Polymarket microstructure paper
+- [Prediction Market Academic Research Tracker (2026) - PredictionScout](https://predictionscout.com/research/prediction-market-academic-research/) — query: Polymarket microstructure paper
+- [Research & Intelligence - Dubstrata Causal Market Analysis](https://dubstrata.com/research) — query: Polymarket microstructure paper
+- [Oxford Business Law Blog](https://blogs.law.ox.ac.uk/oblb) — query: Polymarket microstructure paper
+- [Prediction markets are booming, but nearly 4 in 5 surveyed users lost money. Financial advisers warn that borrowing to b](https://www.facebook.com/usatodaymoney/posts/prediction-markets-are-booming-but-nearly-4-in-5-surveyed-users-lost-money-finan/1517071866962273/) — query: sports betting market efficiency paper
+- [How confidence hurts you (in sports betting)](https://www.npr.org/sections/planet-money/2026/12/04/nx-s1-6064047/how-confidence-hurts-you-in-sports-betting) — query: sports betting market efficiency paper
+- [Full length article The hidden costs of sports gambling: Spillover effects on financial risk-taking and vulnerability to](https://www.sciencedirect.com/science/article/pii/S2214635026001395) — query: sports betting market efficiency paper
+- [Sports Betting Sector Performance | Quotes & News](https://www.moomoo.com/sectors/Sports-Betting-BK23588?chain_id=Name1K9-3FXPhg.1lh4b5g&global_content=%7B%22promote_id%22%3A13764,%22sub_promote_id%22%3A107,%22f%22%3A%22www.moomoo.com%2Fetfs%2FEFA-US%22%7D) — query: sports betting market efficiency paper
+- [You guys still gamble?? 😆 🤣 Use that same energy on stocks and maybe crypto, leave betting abeg](https://www.instagram.com/p/Dgk8v9BoCCp/) — query: sports betting market efficiency paper
+- [More Gen Z Americans Bet on Sports Than Invest, New Research Finds](https://www.prnewswire.com/news-releases/more-gen-z-americans-bet-on-sports-than-invest-new-research-finds-302953452.html) — query: sports betting market efficiency paper
+- [Things Are Getting Pretty Weird With California And Prediction Markets](https://closingline.substack.com/p/things-are-getting-pretty-weird-with-california-prediction-markets) — query: sports betting market efficiency paper
+- [California sues Kalshi, alleging it operates an 'illegal sports gambling platform'](https://www.latimes.com/business/story/2026-12-02/california-sues-kalshi-alleging-it-operates-illegal-sports-gambling-platform) — query: sports betting market efficiency paper
+- [Kentucky (+650) Upsets No. 2 UVA as 13.5-Point Road Underdog | Action Network](https://www.facebook.com/ActionNetworkHQ/videos/sharp-money-was-on-the-cats-betting-sportsbetting-collegebasketball-bbn-kentucky/1778443916946544/) — query: sports betting market efficiency paper
+- [Misperception explains favorite-longshot bias: Evidence from the Finnish and Swedish harness horse race markets Matti Ko](https://oulurepo.oulu.fi/server/api/core/bitstreams/e17f1d83-58a9-4d57-b6d0-db1f3fdc30f9/content) — query: favorite longshot bias paper
+- [Mick Bransfield on X: "AG Bonta actually does Kalshi a favor. On p. 14 of the complaint, the ...](https://x.com/MickBransfield/status/2128663061104148795) — query: favorite longshot bias paper
+- [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28](https://oag.ca.gov/system/files/attachments/press-docs/kalshi.pdf) — query: favorite longshot bias paper
+- [California sues Kalshi in latest blow to prediction markets](https://www.linkedin.com/news/story/california-sues-kalshi-in-latest-blow-to-prediction-markets-9004865/) — query: favorite longshot bias paper
+- [Temporal commitment pricing cuts late sniping in simulated crypto outcome markets](https://bioengineer.org/temporal-commitment-pricing-cuts-late-sniping-in-simulated-crypto-outcome-markets/) — query: favorite longshot bias paper
+- [A price gap between Kalshi and Polymarket can look like an easy find. The research is more ...](https://www.instagram.com/p/DggeevrjR55/) — query: favorite longshot bias paper
+- [horse betting - by Daniel Wu - Wundering](https://danjwu.substack.com/p/horse-betting) — query: favorite longshot bias paper
+- [Itiel DROR | Researcher | PhD, Harvard | Research profile](https://www.researchgate.net/profile/Itiel-Dror) — query: favorite longshot bias paper
+- [Upcoming and Recent Events - The Griswold Center For Economic Policy Studies](https://gceps.princeton.edu/upcomingandrecentevents/) — query: favorite longshot bias paper
+- [A Player-Props Research Workflow - NFL Betting Guide](https://statz.ai/nfl/betting/player-props-workflow) — query: player props betting model
+- [BTA's Best Bet](https://www.btasports.io/model-edges/) — query: player props betting model
+- [NBA props model has beaten the close 83% of the time since early November, but ROI is only +3.3%. Real edge or soft clos](https://www.reddit.com/r/algobetting/comments/1ycjl8n/nba_props_model_has_beaten_the_close_83_of_the/) — query: player props betting model
+- [NBA Assists Predictions Today | DraftKings](https://playerprops.ai/predictor/NBA/2026-12-04/DRAFTKINGS) — query: player props betting model
+- [NFL Player Props: A Complete Guide to Types and Odds](https://www.caesars.com/sportsbook-and-casino/blog/nfl-player-props) — query: player props betting model
+- [Saturday NBA props, ranked by model win probability. Download the Rithmm app for the full board.](https://www.instagram.com/p/DgkqLYNGmII/) — query: player props betting model
+- [AI Player Props & Prop Bet Predictions](https://oddify.ai/ai-player-props/) — query: player props betting model
+- [NBA player props today: Sunday's best props include Kevin Durant [12/6/2026]](https://www.dimers.com/nba/news/nba-player-props-12-06-2026-ac) — query: player props betting model
+- [Parlay betting guide: What a parlay bet is and how it works](https://www.sportsline.com/guides/parlay/) — query: same game parlay correlation pricing
+- [Same-Game Parlays: The Hidden House Edge | Bettor School](https://www.google.com/goto?url=CAESZwHEIkXXcamgdOwPHXuoVmqkTkIZO5Vv-ENgOXH5yg9QYgFnqtOXPfPFRqtm93NpJ51Z5ycyLVAsWSvud21rXPgm7Ajc5A_DGZrd-vRguDQMblHVVpLbf3nqV3WtHqxpm_kfI-oad90&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [Free AI Parlay Generator (2026): Why Most Fail + 3 ...](https://www.google.com/goto?url=CAESfwHEIkXXWjiv78l02jqATzP2loVt-ElhlCXt3EHpTCsQQGJ4aQF2lEXbrElwUQIx7Es4kcz5at1uyiLQVctNBMJThhB75V_lqM_HM-yfiLyq-f_-ld9Cq4C0XO810L6iBlKHAVWJE2_KLg9Yap7L8nLVCNg92g7mzqNdEyg9EnM&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [Polymarket Combos: Explaining Parlays and Multi-Leg ...](https://www.google.com/goto?url=CAEScgHEIkXXzOZ9LE5GL955MlAnrHPwWIoOAIjqS3bqD16prjcjoOGmfcUiAlPjaR85yfskhnDPhF-9dfPOOJWwMAuDw10lma9hCIU4_I9dtMUhpqSa9Ei6IoZlfLhD09X9CNPFfBlV0sRiYlsi9GV5tjGFLg&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [NFL Week 12: Same-game parlays](https://www.google.com/goto?url=CAESeAHEIkXXpogiJIy7kID9_7YvWz9wVYwagbPkHQuRf82Re9NfW88zVZKBK8RAlm7rrj685YLfGjZBRkY2wj2VFLUzcxE7IFngwc4WDSsQ1tpKXE8TQOnjmdd6ovtlC1DK8F_R4Cjjzal92PQKHXVdT3vyb25uNNimjA&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [Same-game parlays: independent legs or correlation-aware ...](https://www.google.com/goto?url=CAES2QEBxCJF16K0EkdyvUTRkZI3uqvW4pzdMZFxzdHoXVDR8OfCKUXVJdk_YCk41hcI7bLdTchQCSJhmokr2WFP-ulCN6flt7kyRbFPDaApVHg2ZGLQNuJdu8ABHlccPvaVtN-2PlSZzEYc44j83AnNd4h1CnAsXuj3GT6BDYJBca3kAs6J2cSNLp6KgIzPgfmsL7nu5oPsyNMCwd4sYf8NofNu2-vGwXKf7p6FRn_rOpWD-kH160yXe0k7fQUDFY-KjIyYFAfX-4_E8Yo8HgIRyto-ltdCBkRLB8Fk&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [Top Offshore Sportsbooks - USA's Best Sports Betting Sites of ...](https://www.google.com/goto?url=CAESXwHEIkXXtjdnzLMYqOZWbUVCzW7Gx40F25pXykR2fspyLkx8zAlcZbGurdkoXvOzaIEdv_slCIwf7--LSaE0P20pwYNwHQmWR926JClgWlzs4YggLx2C19loSPdOgqQ-&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [Best Parlay Betting Sites and Apps: Top Picks for Dec. 2026](https://www.google.com/goto?url=CAESbwHEIkXXvwUw5B4IpkfJq4nTxqaK4WQWstaHpMbWnyC5h4kwlM0BlMQgJuigvB4_HmyX3WY9BublS1XFO4rVJMkHrwNnOQb9kXoJvJFVF_zI_fjAF_76OpPwHL4mwTZVpdsT5cEDPsokHHAu5VoQ6w&gsessionid=ZMHB07oXYlea5Ht3YPcgMJ0zudSY2pKhmMsTFcA9W5YC4EIDuWboTQ) — query: same game parlay correlation pricing
+- [What is CLV Betting? How to Beat the Lines & Get More Value](https://www.sharpfootballanalysis.com/sportsbook/clv-betting/) — query: closing line value research
+- [Closing auction session: did Nifty 50 index funds track better?](https://www.valueresearchonline.com/stories/230390/closing-auction-session-nifty-50-index-funds-tracking/) — query: closing line value research
+- [Nippon India Life Cycle Fund 2036 Direct-Growth: Overview, Performance, Portfolio](https://www.valueresearchonline.com/funds/46557/nippon-india-life-cycle-fund-2036-direct-plan/) — query: closing line value research
+- [Warren Buffett dies at 96: the lesson that outlives his fortune](https://www.valueresearchonline.com/stories/230407/warren-buffett-dies-lesson-that-outlives-the-fortune/) — query: closing line value research
+- [Columbus-based research firm Scioto Analysis undertook to estimate how much value properties lose when noisy data center](https://www.facebook.com/WBNS10TV/posts/columbus-based-research-firm-scioto-analysis-undertook-to-estimate-how-much-valu/1663347522503915/) — query: closing line value research
+- [Warren Buffett was often regarded as the greatest investor of all time, and for good reason. After Buffett stepped down ](https://www.facebook.com/bloombergopinion/videos/warren-buffett-was-often-regarded-as-the-greatest-investor-of-all-time-and-for-g/1267924059099806/) — query: closing line value research
+- [NYSE Research | Connect to opportunity](https://www.nyse.com/research) — query: closing line value research
+- [UTI Annual Interval Fund - I Reg: Overview, Performance, Portfolio | Mutual Fund](https://www.valueresearchonline.com/funds/5546/uti-annual-interval-fund-i-reg/) — query: closing line value research
+- [Investment Research and insights](https://markets.jpmorgan.com/research-and-insights) — query: closing line value research
+- [Keep up with the changing trends in the stock market with Value Line. Value Line gives you access to proprietary data, i](https://www.instagram.com/p/DgarlB5jYzQ/) — query: closing line value research
+- [The Anatomy of Portfolio Ruin: Stop Chasing Alpha Signals and Start ...](https://www.linkedin.com/pulse/anatomy-portfolio-ruin-stop-chasing-alpha-signals-start-the-anh-pham-czfhc) — query: Kelly criterion estimation error
+- [Don't Trade, Choose a Bitcoin Allocation - Stephen Perrenod](https://stephenperrenod.substack.com/p/dont-trade-choose-a-bitcoin-allocation) — query: Kelly criterion estimation error
+- [Two Kelly Formulas, One Stock… Which One Should You Trust?](https://medium.com/@wl8380/two-kelly-formulas-one-stock-which-one-should-you-trust-129ca06619c3) — query: Kelly criterion estimation error
+- [How to Trade Binary Options 8: Probability and Win-Rate Math](https://www.binaryoptions.net/guide/8/probability-win-rate-math) — query: Kelly criterion estimation error
+- [Alpha Generation, Betting Discipline, and Portfolio Construction](https://www.lrtcapital.com/research.html) — query: Kelly criterion estimation error
+- [Kelly Criterion Calculator: Bet Sizing for Sports Betting - Saint Picks](https://saintpicks.com/guides/kelly-criterion-calculator) — query: Kelly criterion estimation error
+- [Kelly criterion: how much to bet, with a calculator](https://betcalculatorhub.com/strategy/kelly-criterion/) — query: Kelly criterion estimation error
+- [Staking Plans & Bankroll Management: The Complete Guide - DeliverOdds](https://deliverodds.co.uk/betting-guides/staking-plans-bankroll-management/) — query: Kelly criterion estimation error
+- [a coin that lands heads 60% of the time, even money, betting a fixed percen](https://www.instagram.com/reel/DgbKQ69u_s8/) — query: Kelly criterion estimation error
+- [Greyhound Staking Systems: Dutching, Martingale & More](https://greyhoundbettingstrat.com/staking-systems/) — query: Kelly criterion estimation error
+- [Backtest looks great, live execution is a nightmare](https://www.reddit.com/r/algobetting/comments/1ya779f/backtest_looks_great_live_execution_is_a_nightmare/) — query: probability of backtest overfitting sports
+- [How to bet on sports better than 99% of people](https://www.youtube.com/watch?v=qFgGjA8htXE) — query: probability of backtest overfitting sports
+- [Jensen Huang at NVIDIA GTC Event in New York City](https://www.facebook.com/marantaya/videos/jensen-is-back/2327145498071806/) — query: probability of backtest overfitting sports
+- [GitHub - yibie/awesome-autoresearch](https://www.google.com/goto?url=CAESaQHEIkXXdshnI6neNt5yFqAFx4PnwYyJUdp9GZ1nwuctMnGYTyBqua4MrwH_B4Fdi0hiwjsekAC3lPqhi5tOPbbaHEZOvHCjpmM0IDNZTmNEm3G_YQqPEkU-0Zfd39nu7uj0c6i6BiZPuw&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [Priyanshu Priyank - Quant Competitions for College Students](https://www.google.com/goto?url=CAEScwHEIkXXkVoo6TVKhRgc2G-SZ8NrZnC8X-O8YuDreAlOeAe7xk9Ms8UrJfx74LwdqzsvuZegmZck-cVIGKruYs1nwC9JBUAQG11x8f2iE8JAG1sPo9cqQjaY4UZNK83yfAqq3KHZ4Es6kXArh6kUMpcDzjU&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [New in the Mosaic Data Lab: Brent Crude. 🛢️ Ask history a ...](https://www.google.com/goto?url=CAESZAHEIkXXzpjcGk_Y21hxWMMjXnKJOC-LFFWx-E04AVgmJWCVdDZHVGiXzWYk5EoTHGBwdv79cQ8zHcnw2SmnGOObuV7ifM5S3N7SK7sVWkSwJiSgawV3A5RVxrKfOlQMyIPNEAU&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [Pick a number and hide before #drake finds you ! ...](https://www.google.com/goto?url=CAESeQHEIkXXH12dgyHiJ9igxfr-CYJv3rH_S2xf1Yz3xEaeqcVSKkQFzRL71kBnu2_lRKPTIJyHi-Pbm7mN-oTB-OIRSTVlRoEfYIDabaay96Gd5xKXn7xkinGsO4Dv_fVueLT8tHwu4JXnel_kk1m9GM2xSb1lAPH0cG8&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [Quantitative Analysis for Prediction Markets](https://www.google.com/goto?url=CAESeQHEIkXXDFaIHfLBCxj8KhsyVTZrRmmwhVMA9Na5Fhqhcw8hcmjDJ8U9IBT6eitiVHX2pTzxdY0P5XlLzshLfuM874NrCc--4ska2fFYJ-vo9TlKFTSvmARbEeeWtdy5A48DhxfkE_XedStJmsKpi5SCIUlA01VoGpU&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [Head of Quantitative Research at Vertex Point Capital](https://www.google.com/goto?url=CAESnwEBxCJF14QZAqVd6jCQygqBfArutrpibapjiEAXC_LzgbtB2z67D7IGbEJynYR7_4zk6gC6_I8Sg7fsF5By7tnwzS5dG2zuA5yykGfnPnFZOUWxI4asbpJh6knMM7qhYFMmC3P0PiVyv4e7HoPxt-6HYR1wQGYoQCoBfMIShFMo_oTi_OB8YmR1u-4Lmzh-Rw_1S_GWX6WEDnsuZRLFPFU&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [JJ Kinahan: Wall Street Is Moving Into Prediction Markets ...](https://www.google.com/goto?url=CAESbgHEIkXX5SRygYvCGqvabZs7uzkr7C8pqikNbMT1Dk27N3HgAnYIp4blRSTrenfvY8GuoDDLzxpI9B8xQJKwSujDoMqH98p3zAY1X5-Rk9s0lxep_BCXdVlVOemzHHcvk8saZuxQgOwN77wPgLCg&gsessionid=RDVE4BjRxvFXCzL5A-x5BcYeEtfmcg_rgJ8KGttXYqMo6MjlqU9SYw) — query: probability of backtest overfitting sports
+- [A 70% forecast isn't a promise. To learn whether a model is ...](https://www.instagram.com/p/DgiGi04DYVa/) — query: calibration sports forecasting
+- [What Are the Best Sports Forecasting Tools?](https://www.youtube.com/watch?v=ALYijpdPx9s) — query: calibration sports forecasting
+- [Statistics (Machine Learning) Papers](https://x.com/StatsPapers/status/2127474385560707267) — query: calibration sports forecasting
+- [Data Science Internship - Spring 2027 - PrizePicks](https://www.google.com/goto?url=CAESuQEBxCJF19LX2joZZ2gL3PO6g58Ck5l6pqB1UeRpG8PbT8qhmq187UM53YcQ6tCxHsugj6iVX-Xpk87mkK4UpZSnTKxNQVo_iQqETN4Ij4ANYGDwa77jbq9M5c8sUEzvibb6Y4Rpos_9NfTmEKfSnmWN4OJE4n7-u4gqMEcQSfgq-6N0_C0NQn1FOMcyAvRUUwGaR_hy9foJwueZb4S5UN6_ruE9xLI9rtDUNDaRmA784tX8AQwSM1P2AQ&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [sports-prediction · GitHub Topics](https://www.google.com/goto?url=CAESfwHEIkXXTcWMkmQOaMBkzSLqKfbIJ2geK05caXjxSJZITAK_Am0byuwjFWxjBVbu3Z_HIBsamS7O9gUr827kzVrrbJ6OmJOd6-pKcqbjokDrf9an51qAfGvGEWTXPlZU2-ckjiTqG9-x42cedX74SIcaIHcMzx8mk8SU4GxGZD4&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [Sports Prediction Methods Explained: Inputs, Models & Limits](https://www.google.com/goto?url=CAESbwHEIkXXIoLjHyp_13jDHlAbneBA6vG4S-OL4_I1RN7zsCB_RATwgn9Vbj8hSRkZHkYY7NFTQiPXymF216_Cpi4wX-MyWlGeMFUxvdUUj4K4pcVw5wCjsloJlCB4vIAFEEDM_qxkSCjvMnbBMO7n-A&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [Building my own football prediction model : how do you ...](https://www.google.com/goto?url=CAESpwEBxCJF15Im5jsyUoa2PuPJyoPAMEXANXb1IgVjmP5FZF5FYeE-k5yFI80Td812wWCwswqNI0gdHdzGdteOe7ANJFVfde0pf32mWxCyiWViBbLGB19SyrILYlQ4xjbSpC9hxpQJvf2zj4cVg5v97EYJYUMuZqVxngVX1aIzIyMDQgx8iFLHw13G1zylhiJeKb-IztWLQku7eNRmXtBX5UE9gOovQ2f3gw&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [Fort Recovery vs Marion Local Football Prediction](https://www.google.com/goto?url=CAESbQHEIkXX_wmZZ84_yTI3oEs2__9mc8pXcHlwE7Vb9i7TmUBSpLYYAEelqlCSOe7P3W9M4yZOi0oCfCy830KSfJ8M3B-8DuKGamfNabeTyBoOQG9tMMOV2ey4RNpYubpi4rPyisx7G8VyY2tP4I8&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [Calibration Process in Performance Management](https://www.google.com/goto?url=CAESigEBxCJF1xcDa7nxZXjbDL_OyOs6gD11KCzf9Y-KF_jQooSoPUPegwFladiAeTgirDs4_trCiTu9klfNnPkLZ5xZ3tQno4ITBEtwnekt9KWxD4eQS_mpxV7cJl5hNHx06kswQm4Mm00IylcXFzUcEPF5VDckgkAlglbApj03f973NqFnzzqvVv5oz6Y&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [End-to-end adaptive calibration data selection for LLM ...](https://www.google.com/goto?url=CAESuAEBxCJF1zL0f4GHUSrCHSruYCaauvJbUnvCy3blQzsXOPz8Uw866Oy-R0p2UkFNJ8qR_5nThtPs9Ed4EIEjVk3pFbIFFk1-6A3aB2OG7i3e6A191lXhdEE2pmbXTAOjCK4bnkMIva8Z1vw43guBaj1ezHS4XcXPWf3bdIAlNoZeLP2jbbzZwudAuBkAXsIIlpQ522_X0NNkXF8_pgJzKAJ9-9ekI5THvuQjHycRHIYG_y9sMHDeV2uv&gsessionid=I2a8ROAAjKNdyVq-CDWIOK9Dz7Jw5lUkc7WhSyKeIohs-VPWuThztA) — query: calibration sports forecasting
+- [Best NBA Betting Sites Dec. 2026 – Top NBA Sportsbooks Ranked](https://www.si.com/betting/usa/nba-betting-sites) — query: NBA betting market study
+- [NBA Betting Market Report December 5, 2026 | SharpPicks](https://sharppicks.ai/market-report/2026-12-05?sport=nba) — query: NBA betting market study
+- [NBA Finals Odds: Why Jon Metler Says the Thunder Are Overpriced](https://www.covers.com/nba/finals-odds-thunder-metler-projections) — query: NBA betting market study
+- [NBA Futures Bets | How to Bet on Basketball Futures in 2026](https://www.thesportsgeek.com/nba/futures/) — query: NBA betting market study
+- [Orlando Magic vs Cleveland Cavaliers Prediction, Picks & Odds | NBA Sunday](https://www.sportsgambler.com/betting-tips/basketball/orlando-magic-vs-cleveland-cavaliers-prediction-odds-6831978/) — query: NBA betting market study
+- [NBA Picks & Predictions – Betting Trends, Matchups & Expert Analysis](https://winningcappers.net/nba-insights.php) — query: NBA betting market study
+- [The NBA Trade Deadline is February 11, 2027. Are you ready? 🏀 Join @ ...](https://www.instagram.com/p/Dgi8ghnvIKO/) — query: NBA betting market study
+- [NBA props model has beaten the close 83% of the time since early November, but ROI is only +3.3%. Real edge or soft clos](https://www.reddit.com/r/NBAanalytics/comments/1ycjlqy/nba_props_model_has_beaten_the_close_83_of_the/) — query: NBA betting market study
+- [NFL Public Betting Trends 2026/27: Week 13 Bet & Money Percentages](https://www.sportsbettingdime.com/nfl/public-betting-trends/) — query: NFL betting market study
+- [NFL Betting Behavior: Miami University professor examines the role of momentum](https://cdcgaming.com/brief/nfl-betting-behavior-miami-university-professor-examines-the-role-of-momentum/) — query: NFL betting market study
+- [NFL betting: Circa's Average Joe's contest leans toward NFC North in Week 13](https://www.reviewjournal.com/sports/betting/nfl-betting-circas-average-joes-contest-leans-toward-nfc-north-in-week-13-3923250/) — query: NFL betting market study
+- [Investigating Financial Relationships in NFL Sports Betting](https://www.facebook.com/groups/230356909824238/posts/1114081418118445/) — query: NFL betting market study
+- [NFL Week 13 ATS Picks: Lions, Dolphins & Cowboys Best Bets](https://www.lineups.com/articles/nfl-week-13-ats-picks-lions-dolphins-cowboys-best-bets/) — query: NFL betting market study
+- [GSL AI PICKS & PREDICTIONS  Two AI analysts. 13 matchups. A full breakdown of this week's NFL betting lines. 1 PM WINDOW](https://www.instagram.com/reel/DgkYuovhvf8/) — query: NFL betting market study
+- [We're investigating the sports betting industry, and we need your help to do it. If you've bet on sports with FanDuel or](https://www.instagram.com/reel/DgaT1ekiHUi/) — query: NFL betting market study
+- [NFL Week 13 Opening Lines: Early Odds, Sharp Money & Best Bets](https://www.youtube.com/watch?v=AdAVpnnVc54) — query: NFL betting market study
+- [Week 13 NFL best bets, analysis, game picks and props](https://www.espn.com/espn/betting/story/_/id/50672149/week-13-nfl-odds-touchdown-props-best-bets-sunday-games) — query: NFL betting market study
+- [NHL Power Rankings: A new poll, plus the top betting trend for all 32 teams](https://www.espn.co.uk/nhl/story/_/id/50677286/nhl-2026-27-power-rankings-top-teams-betting-odds-trends) — query: NHL betting market study
+- [NHL Trade Block: Next Team Odds for the Top 10 Trade Candidates - Puckwired](https://www.puckwired.com/nhl-trade-block/) — query: NHL betting market study
+- [4-1 last 7 days in the nhl!!! lets keep rolling!!!](https://www.wagertalk.com/ppg-detail/159123/4-1-last-7-days-in-the-nhl-lets-keep-rolling) — query: NHL betting market study
+- [Public Betting Record This Season, by Sport](https://wiseguyteam.com/public-betting-record) — query: NHL betting market study
+- [NHL Public Betting Trends for December 3: Odds and Best Bets](https://dknetwork.draftkings.com/2026/12/03/nhl-public-betting-trends-thursday-december-3/) — query: NHL betting market study
+- [US unveils prediction market rules for sports, war, affirming support for industry](https://www.reuters.com/world/us-regulator-unveils-prediction-market-rules-bets-on-activities-including-gaming-2026-12-04/) — query: NHL betting market study
+- [NHL Picks & Predictions: Free Plays, Projections & Market Analysis](https://www.procomputergambler.com/nhl-picks-predictions/) — query: NHL betting market study
+- [$167 BILLION WAGERED. WHAT YOUR CALL? In 2025, the American Gaming Association ...](https://www.instagram.com/p/Dgc9tDkm49e/) — query: NHL betting market study
+- [NHL Predictions & Betting Picks](https://www.sportsgambler.com/betting-tips/ice-hockey/nhl-predictions/) — query: NHL betting market study
+- [College Basketball Betting Guide 2026: How to Bet on CBB Games, Tips & Sites](https://www.sportsline.com/guides/college-basketball/) — query: college basketball betting market study
+- [College Basketball Odds, Lines & Spreads](https://betql.co/ncaab/odds) — query: college basketball betting market study
+- [How to Bet on College Basketball: Best Sportsbooks, Promos & Complete Guide](https://sports.yahoo.com/betting/guides/article/how-to-bet-on-college-basketball-174132896.html) — query: college basketball betting market study
+- [College Basketball Picks and Predictions Today: 3 Best Bets for Thursday, Dec. 3](https://www.fanduel.com/research/college-basketball-picks-predictions-today-thursday-dec-3) — query: college basketball betting market study
+- [College Basketball First Month Trends](https://vsin.com/college-basketball/college-basketball-first-month-regular-season-trends/) — query: college basketball betting market study
+- [Gen Z more likely to bet on sports than invest in Tampa Bay](https://www.facebook.com/TampaBusinessJournal/posts/a-new-survey-found-44-of-gen-z-placed-a-sports-bet-in-the-past-year-while-29-inv/1787074863429708/) — query: college basketball betting market study
+- [Maryland vs Ohio State Prediction, Pick, College Basketball Odds for Sunday, Dec. 6](https://www.actionnetwork.com/ncaab/maryland-terrapins-vs-ohio-state-buckeyes-prediction-pick-odds-college-basketball-sunday-december-6) — query: college basketball betting market study
+- [5 Best College Basketball Betting Podcasts to Listen to in 2026](https://podcast.feedspot.com/college_basketball_betting_podcasts/) — query: college basketball betting market study
+- [Vermont vs Florida: 1st Half Winner NCAA Basketball (M) Odds & Predictions](https://kalshi.com/markets/kxncaamb1h/mens-college-basketball-1st-half-winner/kxncaamb1h-26dec06uvmfla) — query: college basketball betting market study
+- [Polymarket launches $25 promo code “CUSE” for college football, college basketball Saturday](https://www.syracuse.com/betting/2026/12/polymarket-launches-25-promo-code-cuse-for-college-football-college-basketball-saturday.html) — query: college basketball betting market study
+- [FreedomIntelligence/Awesome-Economic-World-Models](https://github.com/FreedomIntelligence/Awesome-Economic-World-Models) — query: bettor behavioral bias study
+- [Kentucky's 1st Congressional District election, 2026](https://ballotpedia.org/Kentucky%27s_1st_Congressional_District_election,_2026) — query: bettor behavioral bias study
+- [THE BEST 10 PSYCHIATRISTS IN PALO ALTO, CA - (2026 GUIDE) - VERIFIED LISTINGS ONLY](https://m.yelp.com/search?cflt=psychiatrists&find_loc=Palo+Alto%2C+CA) — query: bettor behavioral bias study
+- [Rugby Handicap Betting Explained: The Complete Guide to Point Spreads](https://rugby-union-bet.com/rugby-handicap/) — query: bettor behavioral bias study
+- [Word origins index | Etymology](https://wordorigin.app/etymology) — query: bettor behavioral bias study
+- [foul play: the impact of financial incentives on aggression in sports](https://cepr.org/publications/dp22247/DP22247.pdf) — query: referee bias betting study
+- [How much does home advantage really matter in modern football predictions?](https://www.quora.com/How-much-does-home-advantage-really-matter-in-modern-football-predictions) — query: referee bias betting study
+- [10 Things That Your Family Teach You About Coin Flip Game by Lorene](https://flyairtrek.com/profile/coin-flip-gambling-game1369) — query: referee bias betting study
+- [NBA Referee Assignments and Betting Stats](https://www.thesportsgeek.com/nba/referee-assignments/) — query: referee bias betting study
+- [Morning Briefing: Premier League refereeing standards worth studying after taking leave – Fan Comments & Reactions | All](https://m.dongqiudi.com/en/article/100073691/comments) — query: referee bias betting study
+- [Prediction Markets; Public Interest Determinations](https://www.federalregister.gov/documents/2026/06/12/2026-11854/prediction-markets-public-interest-determinations?ref=news.calibri.io) — query: referee bias betting study
+- [Arsenal vs Manchester City 2-2: Poor Officiating Controversy and Handball Debate](https://www.facebook.com/chukwuma.henry.186/posts/this-is-the-danger-of-poor-officiating-in-football-premierleague-ucl-football-ar/28772813205730961/) — query: referee bias betting study
+- [Financial harms of regular gaming: Cross-national evidence from the international gaming survey](https://www.akjournals.com/downloadpdf/view/journals/2006/15/3/article-p1084.pdf) — query: referee bias betting study
+- [Utah study compares NFL international travel strategies - @theU](https://attheu.utah.edu/athletics/utah-study-compares-nfl-international-travel-strategies/) — query: travel fatigue circadian sports performance study
+- [Travel Fatigue and Jet Lag: The Science of Away Matches - Sporeus](https://sporeus.com/en/physiology/travel-fatigue-jet-lag-football-science/) — query: travel fatigue circadian sports performance study
+- [Jet lag is part of the game. How do athletes prepare to compete after crossing multiple time ...](https://www.facebook.com/ucsforthosurg/posts/jet-lag-is-part-of-the-game-how-do-athletes-prepare-to-compete-after-crossing-mu/1719375239892465/) — query: travel fatigue circadian sports performance study
+- [Jet lag is part of the game. How do athletes prepare to compete after crossing multiple time ...](https://www.instagram.com/p/DggXeK_HdxI/) — query: travel fatigue circadian sports performance study
+- [Drowsy driving can kill. What a doctor wants you to know about the dangers](https://www.cnn.com/2026/12/06/health/drowsy-driving-wellness) — query: travel fatigue circadian sports performance study
+- [University of Utah Researchers Analyze NFL International Travel Strategies Using Melbourne Game - Salt Lake Source](https://saltlakesource.com/article/university-of-utah-researchers-analyze-nfl-international-travel-strategies-using-7u558) — query: travel fatigue circadian sports performance study
+- [The impact of altitude on the sleep of young elite soccer players (ISA3600)](https://bjsm.bmj.com/content/bjsports/47/Suppl_1/i86.full.pdf) — query: travel fatigue circadian sports performance study
+- [Flying long-haul these holidays? Here's how to recover. Jet lag and travel fatigue were a big part of Dr Peter Fowler's ](https://www.instagram.com/p/DghVR3ejVcg/) — query: travel fatigue circadian sports performance study
+- [The Energy Paradox of Aging: Spend Energy to Build Energy](https://www.midwaymotionandfitness.com/post-energy-paradox-of-aging.html) — query: travel fatigue circadian sports performance study
+- [How Demanding Racing Schedules Can Affect Sleep, Stress, and Hormonal Health](https://www.autoracing1.com/pl/511649/how-demanding-racing-schedules-can-affect-sleep-stress-and-hormonal-health/) — query: travel fatigue circadian sports performance study
+- [NFL Week 13 games that could be impacted due to weather: Snow, rain ...](https://www.cbssports.com/nfl/news/nfl-week-13-games-impacted-by-weather-snow-rain-updates/) — query: weather sports scoring totals study
+- [Football vs (15) Montana on 12/5/2026 - Box Score](https://tarletonsports.com/boxscore.aspx?id=7812) — query: weather sports scoring totals study
+- [Extreme weather threatens children's chance to play](https://www.sportengland.org/news-and-inspiration/extreme-weather-threatens-childrens-chance-play) — query: weather sports scoring totals study
+- [Two NFL games could get hit by nasty weather on Sunday](https://sports.yahoo.com/nfl/articles/two-nfl-games-could-hit-033129530.html) — query: weather sports scoring totals study
+- [NFL Predictions: Bets for EVERY 1PM ET Game!](https://www.youtube.com/watch?v=AflBzVYoYIo) — query: weather sports scoring totals study
+- [NFL Weather Today: Forecast & Betting Impact for Every Game](https://www.sharpfootballanalysis.com/betting/nfl-weather-betting/) — query: weather sports scoring totals study
+- [Men's Water Polo vs Massachusetts Institute of Technology on 12/5/2026](https://cmsathletics.org/boxscore.aspx?id=10280) — query: weather sports scoring totals study
+- [Football vs Wheaton College (Ill.) on 12/5/2026 - Box Score](https://www.cnusports.com/boxscore.aspx?id=17875) — query: weather sports scoring totals study
+- [NFL Week 13 Weather Conditions (Fantasy Football)](https://www.thefantasyfootballers.com/analysis/nfl-week-13-weather-conditions-fantasy-football-6/) — query: weather sports scoring totals study
+- [Lehigh Falls at Stephen F. Austin in Weather-Delayed Second Round ...](https://lehighsports.com/news/2026/12/5/football-lehigh-falls-at-stephen-f-austin-in-weather-delayed-second-round-game) — query: weather sports scoring totals study
+- [A Complete Guide to Prediction Markets: How They Work and More](https://www.si.com/prediction-markets/guides) — query: sportsbook line setting market maker
+- [Polymarket Sports Betting: How It Works (2026)](https://startpolymarket.com/guides/polymarket-sports-betting/) — query: sportsbook line setting market maker
+- [Sportsbook vs. Prediction Market for NFL: Which Pays More?](https://www.actionnetwork.com/nfl/prediction-market-vs-sportsbook) — query: sportsbook line setting market maker
+- [Best Prediction Market Apps In 2026: US Platforms and Event Contract](https://www.lineups.com/prediction-markets/) — query: sportsbook line setting market maker
+- [How Sportsbooks Really Set Betting Lines | Model vs. the Market](https://www.youtube.com/watch?v=L6p3mxdNRsk) — query: sportsbook line setting market maker
+- [How prediction markets fit into an existing sportsbook](https://www.facebook.com/SOFTSWISS/posts/already-running-a-sportsbook-explore-how-prediction-markets-can-fit-into-your-ex/1761182369348408/) — query: sportsbook line setting market maker
+- [Prediction Markets vs Sports Betting: Key Differences - TRUEPREDiCT](https://www.truepredictsoftware.com/blog/prediction-market-vs-sports-betting/) — query: sportsbook line setting market maker
+- [Best Prediction Market Apps & Platforms for December 2026](https://www.sportsbettingdime.com/prediction-markets/) — query: sportsbook line setting market maker
+- [Live Betting (In-Play Betting) Market Industry Structure and Competitive Dynamics](https://www.linkedin.com/pulse/live-betting-in-play-market-industry-structure-competitive-ytyaf/) — query: in-play betting market efficiency
+- [The Sports Betting Alliance is hosting the roundtable on responsible gaming.👇](https://www.facebook.com/wfxrnews/posts/the-sports-betting-alliance-is-hosting-the-roundtable-on-responsible-gaming/1575748341239486/) — query: in-play betting market efficiency
+- [Premier League betting markets explained: From 1X2 to player props](https://europeangaming.eu/portal/premier-league-betting-markets/) — query: in-play betting market efficiency
+- [5 AI Sports Betting Trends You Should Know About [2026]](https://www.lsports.eu/blog/ai-sports-betting-trends) — query: in-play betting market efficiency
+- [Best Live Betting Sites Canada December 2026](https://www.livescore.com/en-ca/betting-sites/live/) — query: in-play betting market efficiency
+- [No, thank you - Earnings+More](https://earningsandmore.substack.com/p/no-thank-you) — query: in-play betting market efficiency
+- [5 Reasons to Visit Stats Perform at ICE Barcelona 2027](https://www.statsperform.com/events/events-5-reasons-to-visit-stats-perform-at-ice-barcelona-2027/) — query: in-play betting market efficiency
+- [Prediction markets let you bet on the future—and risk yours | Consumer](https://www.centraloregondaily.com/news/consumer/prediction-markets-let-you-bet-on-the-future-and-risk-yours/article_fd9d4ec4-f1a6-5616-a07c-a895f147db44.html) — query: in-play betting market efficiency
+- [Caesars Sportsbook Review for MLR: Features, Odds, and Welcome Offer](https://www.majorleague.rugby/news/caesars-sportsbook-review-for-mlr-features-odds-and-welcome-offer2) — query: in-play betting market efficiency
+- [A matemática por trás das Bets: Probabilidade, valor esperado e a ilusão do lucro fácil](https://doi.org/10.63801/rmat.v1i1.8832) — query: openalex:sports betting
+- [Predictors of Online Sports Betting in Undergraduates: Sociodemographic Characteristics, Betting Motivations, and Psychi](https://doi.org/10.1007/s10899-026-10579-z) — query: openalex:sports betting
+- [Online Gambling and Sports Betting Among Spanish Adolescents and Young Adults: A Systematic Review](https://doi.org/10.17605/osf.io/f7ahc) — query: openalex:sports betting
+- [Correlational Analysis Between Economic Income and the Frequency of Sports Betting in the Province of Pichincha, Ecuador](https://doi.org/10.3390/socsci15120837) — query: openalex:sports betting
+- [Sports betting helped normalise gambling. New ad rules alone won’t undo that](https://doi.org/10.64628/aa.rg4rcdakp) — query: openalex:sports betting
+- [Preregistration: Unexpected sports-betting losses and physical intimate partner violence against women in Brazil, a dail](https://doi.org/10.5281/zenodo.24603448) — query: openalex:sports betting
+- [O FIM DO PATROCÍNIO DAS BETS NO FUTEBOL: REESTRUTURAÇÃO DAS RECEITAS DOS CLUBES E GESTÃO DE MARCAS ESPORTIVAS](https://doi.org/10.56238/levv17n67-003) — query: openalex:sports betting
+- [Prediction Markets Research Paper](https://doi.org/10.5281/zenodo.24634310) — query: openalex:prediction market
+- [Prediction Markets Research Paper](https://doi.org/10.5281/zenodo.24634379) — query: openalex:prediction market
+- [Confirmation plan: market making in prediction markets](https://doi.org/10.5281/zenodo.24450042) — query: openalex:prediction market
+- [The Oracle Is Not Enough: Secure Settlement for Prediction Markets](https://doi.org/10.48550/arxiv.2611.31866) — query: openalex:prediction market
+- [Weather wagers: Climate, risk and prediction markets](https://openalex.org/W7240813745) — query: openalex:prediction market
+- [PMIT Dataset: Prediction-Market Informed Trading](https://doi.org/10.5281/zenodo.24785362) — query: openalex:prediction market
+- [Prediction markets: Trading on the attention economy and geopolitical unrest](https://openalex.org/W7240672135) — query: openalex:prediction market
+- [Prediction Market and Perps Venue Fee Curves (TradingLookup)](https://doi.org/10.5281/zenodo.24827874) — query: openalex:prediction market
+- [From prediction markets to capability markets: Epistemic extractivism in generative AI](https://doi.org/10.1177/20539517261511244) — query: openalex:prediction market
+- [Wikipedia Pageviews: Crypto, Prediction Markets and Macro (Free Sample)](https://doi.org/10.5281/zenodo.24567257) — query: openalex:prediction market
+- [A framework for pricing and hedging short-term binary prediction markets](https://doi.org/10.1186/s40854-026-00992-z) — query: openalex:prediction market
+- [A Portfolio Underwriting AMM for Tail Liquidity in Rare-Event Prediction Markets](https://doi.org/10.48550/arxiv.2611.41626) — query: openalex:prediction market
+- [Prediction Markets for active learning in construction risk mangement - Supplementary Material](https://doi.org/10.5281/zenodo.24664860) — query: openalex:prediction market
+- [Prediction Markets as Institutions of Democratic Knowledge: From Information Aggregation to Epistemic Authority](https://doi.org/10.58183/pjps.03042026) — query: openalex:prediction market
+- [Civic uncertainty for sale: prediction markets and corporate authority over democratic expectations](https://doi.org/10.1177/00076503261508716) — query: openalex:prediction market

@@ -1,0 +1,1 @@
+WAITING: fwd_dec3_altcoef and fwd_dec3_quant require at least 150 eligible binary-settled observations per test; all gate-only counts were zero at 5:58 PM PT Dec 4, subject to settlement-cache coverage.

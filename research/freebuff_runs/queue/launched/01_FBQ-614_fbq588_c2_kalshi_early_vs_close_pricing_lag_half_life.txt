@@ -1,0 +1,33 @@
+# FBQ-614: Opening-vs-Closing Kalshi Pricing Lag Half-Life (T-12h / T-4h vs T-60m) by Liquidity Tier
+
+## Objective & Hypothesis
+**Parent diagnosis (FBQ-588 = NO EDGE):** Public features failed against `B1_market_close` (the sharpest closing consensus). However, Kalshi prop and game markets often open stale hours before tip and lag sharp book steam—especially in thin books.
+**Hypothesis:** Measuring Kalshi-mid and ask accuracy across intraday time buckets (`T-12h..T-6h`, `T-6h..T-2h`, `T-2h..T-30m`, `T-30m..T-0`) reveals a quantifiable pricing-lag half-life where early Kalshi quotes lag sharp consensus or public/process features by >= 1.5 cents in thin markets, producing positive OOS post-fee ROI (or fill-conditional maker edge) before T-60m convergence.
+
+## Data & Fixed Split
+- `research/model_continuous/quote_time_log`, `research/forward_tracker/results.jsonl`, `research/freebuff_runs/slq037_pools.parquet`, `data/odds_hist.db` (`?mode=ro`, real-vig historical open vs close if available), and `research/freebuff_runs/maker_fill_simulator.py`.
+- **Fixed Chronological Walk-Forward Split:** Chronological expanding-date split across Dec-2026 F3 (>=15 ET dates, first 7 dates train/calibrate -> remaining dates strictly OOS) plus historical F1/F2 open-vs-close line-movement validation in `odds_hist.db`. Exclude Nov 28-29; ET `slate_date` joins.
+
+## Method & Creative Variables (t2735u)
+1. Bucket every Kalshi ticker snapshot in `quote_time_log` by minutes-to-tip and book liquidity (bid-ask spread, top-of-book depth, quote update frequency).
+2. Measure (a) Kalshi-mid Brier/LL decay from open to close, (b) CLV (closing-line value: `mid_close - ask_early`) and realized post-fee ROI by entry window & liquidity tier, and (c) whether FBQ-588 / process signals beat early Kalshi mid even when they tie `B1_market_close`.
+3. Invent >=3 microstructure timing variables (e.g., quote staleness minutes since last update, cross-series book divergence, spread widening before injury news).
+
+## Evaluation & Verdict Rules
+- Compare every early-entry signal against BOTH `B1_market_close` AND contemporaneous Kalshi mid (gid + ET-date clustered 95% CI, BH q <= 0.05). Any maker claim MUST run `maker_fill_simulator.py` fill-conditional sim (diagnostic-only if <15 shadow dates).
+- `EDGE`: OOS beats contemporaneous Kalshi mid (BH q <= 0.05) AND positive post-fee taker ROI (CI > 0). `DEPLOYABLE FIX`: proven CLV/Brier gain vs contemporaneous Kalshi mid (BH q <= 0.05). Otherwise `NO EDGE`.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq614_kalshi_early_vs_close_lag.py`
+- Metrics JSON: `research/freebuff_runs/fbq614_kalshi_early_vs_close_lag.json`
+- Report MD: `research/freebuff_runs/fbq614_kalshi_early_vs_close_lag.md`
+- Per-row OOS predictions: `research/freebuff_runs/fbq614_kalshi_early_vs_close_lag_preds.parquet` (`p_model, p_market, outcome, date`)
+- Append a 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB/parquet joins, Monte Carlo sims, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Autonomously invent and WF-test at least 3 additional creative candidate variables from local PBP/DuckDB tables every sweep.
+- **Mandatory Dual Baseline (Blindspots Pass 178):** Any `EDGE` or `DEPLOYABLE FIX` claim MUST strictly beat BOTH `B1_market_close` (real-vig historical close) AND Kalshi mid OOS with game- and ET-date-clustered 95% bootstrap CIs and BH q <= 0.05 (also report Holm).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (use real-vig `consensus_main` / `book_contract` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Explicitly convert UTC timestamps to ET `slate_date` (`America/New_York`) before box/PBP joins; exclude Nov 28-29; require full 15+ ET-date `research/model_continuous/quote_time_log` + `research/forward_tracker/results.jsonl` Dec-2026 F3 coverage.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `research/freebuff_runs/maker_fill_simulator.py` / `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`); if shadow dates < 15, label diagnostic-only.
+- **Read-only & Safety:** Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm`, live daemons, `:8787`, `forever2.sh`, or live models. Never edit `data/real_kalshi_combos.jsonl`. Never place bets or call Kalshi order/RFQ endpoints. Never print secrets. Local `git commit --only` only, NEVER `git push`.

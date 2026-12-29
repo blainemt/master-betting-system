@@ -1,0 +1,1573 @@
+{
+  "exp": 134,
+  "idea": "IDEA-169",
+  "paper_only": true,
+  "generated_at_pt": "2026-12-02 04:19:52 PM PT",
+  "does_not_edit_frozen_exp131_script_or_spec": true,
+  "addendum": "research/strategy_lab/exp131_idea169_forward_look_addendum.md",
+  "tier_definition_registered_before_compute": {
+    "declared_before_computing_r_splits": true,
+    "asof": "2026-12-02 PT, Exp 134 / IDEA-169",
+    "source": "Cached official NHL boxscores in data/raw/nhl_box/ only (read, not fetched). gameDate coverage in this pull: 2026-10-16..2026-12-01. No volume/OI invented. PP1 is not scored: basic boxes have no PP TOI, and complete_stats coverage is incomplete.",
+    "no_lookahead": "For a leg on calendar day D (k_legs.day), only boxscores with gameDate strictly before D are used.",
+    "player_match": "Ticker token TEAM+first_initial+LAST+sweater (e.g. COLALEHKONEN62). Join to a box skater on (normalized team abbrev, last name, sweater number), else (team, last, first initial). Nov 6 k_legs.player is empty and is filled from the ticker. Unmatched players are not placed in depth.",
+    "prior_stats": "Among prior boxes with TOI>0: prior_gp, prior_mean_toi (minutes), prior_points, prior_ppg. Team for ranking = ticker team.",
+    "tiers": {
+      "top6_toi": "Among skaters (forwards+defense, not goalies) with prior_gp>=1 whose most recent prior team equals the ticker team, rank by prior_mean_toi descending; ranks 1-6 are top6_toi. This is a pre-declared top-line / high-usage proxy, not official line or PP1.",
+      "depth": "Same team list, rank >= 7.",
+      "no_prior": "Matched to a player identity but prior_gp==0 (no earlier box with TOI>0).",
+      "unmatched": "Could not join the ticker/name to any cached box skater."
+    },
+    "not_used": "Season points tertiles, official lines, PP1, and proj_min (proj_min is all-null on NHL k_legs points). 2+ rungs are reported but expected to be uninformative (Exp 131 / the brief: primary is almost all 1+)."
+  },
+  "bootstrap": {
+    "B": 2000,
+    "seed": 169,
+    "cluster": "k_legs.game"
+  },
+  "windows": "PRIMARY Nov 6-27; BARRED Nov 28-29 shown apart; halves early Nov 6-16 / late Nov 17-27 as Exp 131.",
+  "band": "YES ask in [0.50, 0.65) inside the Exp 131 primary NHL points YES .50-.94 set after dropping saturated model_p_raw>=0.999 or <=0.001. r = y - ask - 0.07*ask*(1-ask).",
+  "n_primary_band": 769,
+  "reproduce_exp131_band": {
+    "n": 769,
+    "n_games": 122,
+    "mean_r": -0.0731
+  },
+  "box_coverage": {
+    "n_box_files": 326,
+    "date_min": "2026-10-16",
+    "date_max": "2026-12-01",
+    "n_skater_rows": 11736,
+    "n_toi_positive": 11736
+  },
+  "primary_band_overall": {
+    "date_min": "2026-11-06",
+    "date_max": "2026-11-27",
+    "n_days": 16,
+    "n_games": 122,
+    "n": 769,
+    "IDEA_56": "not too short",
+    "mean_ask": 0.5605,
+    "hit": 0.5046,
+    "mean_r": -0.0731,
+    "ci95": [
+      -0.1128,
+      -0.0339
+    ],
+    "roi_per_dollar": -0.1265,
+    "roi_ci95": [
+      -0.1953,
+      -0.0588
+    ],
+    "p_boot_two_sided": 0.0005,
+    "ci_excludes_0": true
+  },
+  "idea56_primary_band": {
+    "date_min": "2026-11-06",
+    "date_max": "2026-11-27",
+    "n_days": 16,
+    "n_games": 122,
+    "n": 769,
+    "IDEA_56": "not too short"
+  },
+  "split_by_rung": {
+    "1+": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 16,
+        "n_games": 122,
+        "n": 762,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5607,
+        "hit": 0.5066,
+        "mean_r": -0.0713,
+        "ci95": [
+          -0.1125,
+          -0.0304
+        ],
+        "roi_per_dollar": -0.1234,
+        "roi_ci95": [
+          -0.1949,
+          -0.0524
+        ],
+        "p_boot_two_sided": 0.001,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-15",
+        "n_days": 7,
+        "n_games": 46,
+        "n": 265,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5622,
+        "hit": 0.4868,
+        "mean_r": -0.0925,
+        "ci95": [
+          -0.1616,
+          -0.0232
+        ],
+        "roi_per_dollar": -0.1596,
+        "roi_ci95": [
+          -0.2804,
+          -0.0398
+        ],
+        "p_boot_two_sided": 0.012,
+        "ci_excludes_0": true
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 9,
+        "n_games": 76,
+        "n": 497,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.56,
+        "hit": 0.5171,
+        "mean_r": -0.06,
+        "ci95": [
+          -0.1095,
+          -0.013
+        ],
+        "roi_per_dollar": -0.104,
+        "roi_ci95": [
+          -0.1901,
+          -0.0226
+        ],
+        "p_boot_two_sided": 0.013,
+        "ci_excludes_0": true
+      },
+      "barred": {
+        "date_min": "2026-11-28",
+        "date_max": "2026-11-29",
+        "n_days": 2,
+        "n_games": 15,
+        "n": 96,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.566,
+        "hit": 0.4583,
+        "mean_r": -0.1248,
+        "ci95": [
+          -0.2376,
+          -0.0235
+        ],
+        "roi_per_dollar": -0.214,
+        "roi_ci95": [
+          -0.412,
+          -0.0401
+        ],
+        "p_boot_two_sided": 0.016,
+        "ci_excludes_0": true
+      },
+      "share_of_band_shortfall": 0.9672
+    },
+    "2+": {
+      "primary": {
+        "date_min": "2026-11-11",
+        "date_max": "2026-11-27",
+        "n_days": 6,
+        "n_games": 6,
+        "n": 7,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5314,
+        "hit": 0.2857,
+        "mean_r": -0.2631,
+        "ci95": [
+          -0.561,
+          0.1409
+        ],
+        "roi_per_dollar": -0.4794,
+        "roi_ci95": [
+          -1.0,
+          0.268
+        ],
+        "p_boot_two_sided": 0.181,
+        "ci_excludes_0": false
+      },
+      "early": {
+        "date_min": "2026-11-11",
+        "date_max": "2026-11-15",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 4,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5425,
+        "hit": 0.25,
+        "mean_r": -0.3098,
+        "ci95": [
+          -0.5971,
+          0.4625
+        ],
+        "roi_per_dollar": -0.5534,
+        "roi_ci95": [
+          -1.0,
+          0.8606
+        ],
+        "p_boot_two_sided": 0.278,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 3,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5167,
+        "hit": 0.3333,
+        "mean_r": -0.2008,
+        "ci95": [
+          -0.5673,
+          0.4825
+        ],
+        "roi_per_dollar": -0.3759,
+        "roi_ci95": [
+          -1.0,
+          0.9324
+        ],
+        "p_boot_two_sided": 0.518,
+        "ci_excludes_0": false
+      },
+      "barred": {
+        "date_min": "2026-11-28",
+        "date_max": "2026-11-28",
+        "n_days": 1,
+        "n_games": 1,
+        "n": 1,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.55,
+        "hit": 1.0,
+        "mean_r": 0.4327,
+        "ci95": [
+          0.4327,
+          0.4327
+        ],
+        "roi_per_dollar": 0.7627,
+        "roi_ci95": [
+          0.7627,
+          0.7627
+        ],
+        "p_boot_two_sided": 0.0005,
+        "ci_excludes_0": true
+      },
+      "share_of_band_shortfall": 0.0328
+    }
+  },
+  "rung_note": "Primary 1+ n=762 vs 2+ n=7; 2+ is uninformative as flagged in the brief.",
+  "split_by_tier": {
+    "top6_toi": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 16,
+        "n_games": 121,
+        "n": 408,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5687,
+        "hit": 0.5221,
+        "mean_r": -0.0637,
+        "ci95": [
+          -0.1215,
+          -0.0057
+        ],
+        "roi_per_dollar": -0.1088,
+        "roi_ci95": [
+          -0.2076,
+          -0.0098
+        ],
+        "p_boot_two_sided": 0.028,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-15",
+        "n_days": 7,
+        "n_games": 45,
+        "n": 146,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5697,
+        "hit": 0.4726,
+        "mean_r": -0.1142,
+        "ci95": [
+          -0.2183,
+          -0.0099
+        ],
+        "roi_per_dollar": -0.1946,
+        "roi_ci95": [
+          -0.3723,
+          -0.0168
+        ],
+        "p_boot_two_sided": 0.029,
+        "ci_excludes_0": true
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 9,
+        "n_games": 76,
+        "n": 262,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5682,
+        "hit": 0.5496,
+        "mean_r": -0.0356,
+        "ci95": [
+          -0.1037,
+          0.0292
+        ],
+        "roi_per_dollar": -0.0609,
+        "roi_ci95": [
+          -0.1772,
+          0.0495
+        ],
+        "p_boot_two_sided": 0.277,
+        "ci_excludes_0": false
+      },
+      "barred": {
+        "date_min": "2026-11-28",
+        "date_max": "2026-11-29",
+        "n_days": 2,
+        "n_games": 15,
+        "n": 44,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5684,
+        "hit": 0.4773,
+        "mean_r": -0.1082,
+        "ci95": [
+          -0.2646,
+          0.0294
+        ],
+        "roi_per_dollar": -0.1848,
+        "roi_ci95": [
+          -0.4559,
+          0.0504
+        ],
+        "p_boot_two_sided": 0.135,
+        "ci_excludes_0": false
+      },
+      "share_of_band_shortfall": 0.4629,
+      "match_counts": 408
+    },
+    "depth": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 16,
+        "n_games": 118,
+        "n": 337,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5498,
+        "hit": 0.4896,
+        "mean_r": -0.0774,
+        "ci95": [
+          -0.1331,
+          -0.0198
+        ],
+        "roi_per_dollar": -0.1365,
+        "roi_ci95": [
+          -0.2346,
+          -0.0348
+        ],
+        "p_boot_two_sided": 0.004,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-15",
+        "n_days": 7,
+        "n_games": 45,
+        "n": 112,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5506,
+        "hit": 0.4911,
+        "mean_r": -0.0768,
+        "ci95": [
+          -0.1732,
+          0.0232
+        ],
+        "roi_per_dollar": -0.1352,
+        "roi_ci95": [
+          -0.304,
+          0.0407
+        ],
+        "p_boot_two_sided": 0.133,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 9,
+        "n_games": 73,
+        "n": 225,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5494,
+        "hit": 0.4889,
+        "mean_r": -0.0777,
+        "ci95": [
+          -0.1472,
+          -0.0088
+        ],
+        "roi_per_dollar": -0.1372,
+        "roi_ci95": [
+          -0.2593,
+          -0.0155
+        ],
+        "p_boot_two_sided": 0.024,
+        "ci_excludes_0": true
+      },
+      "barred": {
+        "date_min": "2026-11-28",
+        "date_max": "2026-11-29",
+        "n_days": 2,
+        "n_games": 15,
+        "n": 49,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5616,
+        "hit": 0.4694,
+        "mean_r": -0.1093,
+        "ci95": [
+          -0.23,
+          0.0188
+        ],
+        "roi_per_dollar": -0.1889,
+        "roi_ci95": [
+          -0.4032,
+          0.0321
+        ],
+        "p_boot_two_sided": 0.085,
+        "ci_excludes_0": false
+      },
+      "share_of_band_shortfall": 0.4643,
+      "match_counts": 337
+    },
+    "no_prior": {
+      "primary": {
+        "date_min": "2026-11-10",
+        "date_max": "2026-11-25",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 3,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5833,
+        "hit": 0.6667,
+        "mean_r": 0.0665,
+        "ci95": [
+          -0.5474,
+          0.4029
+        ],
+        "roi_per_dollar": 0.1107,
+        "roi_ci95": [
+          -1.0,
+          0.6749
+        ],
+        "p_boot_two_sided": 0.518,
+        "ci_excludes_0": false
+      },
+      "early": {
+        "date_min": "2026-11-10",
+        "date_max": "2026-11-12",
+        "n_days": 2,
+        "n_games": 2,
+        "n": 2,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.555,
+        "hit": 0.5,
+        "mean_r": -0.0722,
+        "ci95": [
+          -0.5474,
+          0.4029
+        ],
+        "roi_per_dollar": -0.1262,
+        "roi_ci95": [
+          -1.0,
+          0.6749
+        ],
+        "p_boot_two_sided": 0.501,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-25",
+        "date_max": "2026-11-25",
+        "n_days": 1,
+        "n_games": 1,
+        "n": 1,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.64,
+        "hit": 1.0,
+        "mean_r": 0.3439,
+        "ci95": [
+          0.3439,
+          0.3439
+        ],
+        "roi_per_dollar": 0.5241,
+        "roi_ci95": [
+          0.5241,
+          0.5241
+        ],
+        "p_boot_two_sided": 0.0005,
+        "ci_excludes_0": true
+      },
+      "barred": null,
+      "share_of_band_shortfall": -0.0035,
+      "match_counts": 3
+    },
+    "unmatched": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 14,
+        "n_games": 21,
+        "n": 21,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5681,
+        "hit": 0.381,
+        "mean_r": -0.2042,
+        "ci95": [
+          -0.4004,
+          -0.0024
+        ],
+        "roi_per_dollar": -0.349,
+        "roi_ci95": [
+          -0.6776,
+          -0.0042
+        ],
+        "p_boot_two_sided": 0.047,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-14",
+        "n_days": 6,
+        "n_games": 9,
+        "n": 9,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5756,
+        "hit": 0.5556,
+        "mean_r": -0.037,
+        "ci95": [
+          -0.3671,
+          0.2919
+        ],
+        "roi_per_dollar": -0.0625,
+        "roi_ci95": [
+          -0.6229,
+          0.489
+        ],
+        "p_boot_two_sided": 0.719,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 8,
+        "n_games": 12,
+        "n": 12,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5625,
+        "hit": 0.25,
+        "mean_r": -0.3296,
+        "ci95": [
+          -0.5731,
+          -0.0796
+        ],
+        "roi_per_dollar": -0.5687,
+        "roi_ci95": [
+          -1.0,
+          -0.1374
+        ],
+        "p_boot_two_sided": 0.012,
+        "ci_excludes_0": true
+      },
+      "barred": {
+        "date_min": "2026-11-28",
+        "date_max": "2026-11-28",
+        "n_days": 1,
+        "n_games": 4,
+        "n": 4,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.59,
+        "hit": 0.25,
+        "mean_r": -0.3569,
+        "ci95": [
+          -0.6217,
+          0.1579
+        ],
+        "roi_per_dollar": -0.5881,
+        "roi_ci95": [
+          -1.0,
+          0.2667
+        ],
+        "p_boot_two_sided": 0.114,
+        "ci_excludes_0": false
+      },
+      "share_of_band_shortfall": 0.0763,
+      "match_counts": 21
+    }
+  },
+  "tier_match_summary": {
+    "n": 769,
+    "counts": {
+      "top6_toi": 408,
+      "depth": 337,
+      "unmatched": 21,
+      "no_prior": 3
+    },
+    "pid_how": {
+      "team_last_number": 733,
+      "NaN": 21,
+      "team_last_init": 15
+    },
+    "mean_prior_toi_by_tier": {
+      "depth": 17.346,
+      "no_prior": NaN,
+      "top6_toi": 21.5604,
+      "unmatched": NaN
+    }
+  },
+  "split_rung_x_tier": {
+    "1+|top6_toi": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 15,
+        "n_games": 119,
+        "n": 401,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5694,
+        "hit": 0.5262,
+        "mean_r": -0.0603,
+        "ci95": [
+          -0.1162,
+          -0.0043
+        ],
+        "roi_per_dollar": -0.1027,
+        "roi_ci95": [
+          -0.198,
+          -0.0074
+        ],
+        "p_boot_two_sided": 0.033,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-15",
+        "n_days": 7,
+        "n_games": 45,
+        "n": 142,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5705,
+        "hit": 0.4789,
+        "mean_r": -0.1087,
+        "ci95": [
+          -0.2164,
+          -0.0047
+        ],
+        "roi_per_dollar": -0.1849,
+        "roi_ci95": [
+          -0.3675,
+          -0.008
+        ],
+        "p_boot_two_sided": 0.039,
+        "ci_excludes_0": true
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 8,
+        "n_games": 74,
+        "n": 259,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5688,
+        "hit": 0.5521,
+        "mean_r": -0.0337,
+        "ci95": [
+          -0.1023,
+          0.0343
+        ],
+        "roi_per_dollar": -0.0576,
+        "roi_ci95": [
+          -0.1746,
+          0.0588
+        ],
+        "p_boot_two_sided": 0.309,
+        "ci_excludes_0": false
+      },
+      "share_of_band_shortfall": 0.4301
+    },
+    "1+|depth": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 16,
+        "n_games": 118,
+        "n": 337,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5498,
+        "hit": 0.4896,
+        "mean_r": -0.0774,
+        "ci95": [
+          -0.1334,
+          -0.0201
+        ],
+        "roi_per_dollar": -0.1365,
+        "roi_ci95": [
+          -0.2357,
+          -0.0354
+        ],
+        "p_boot_two_sided": 0.009,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-15",
+        "n_days": 7,
+        "n_games": 45,
+        "n": 112,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5506,
+        "hit": 0.4911,
+        "mean_r": -0.0768,
+        "ci95": [
+          -0.1697,
+          0.015
+        ],
+        "roi_per_dollar": -0.1352,
+        "roi_ci95": [
+          -0.2994,
+          0.0262
+        ],
+        "p_boot_two_sided": 0.114,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 9,
+        "n_games": 73,
+        "n": 225,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5494,
+        "hit": 0.4889,
+        "mean_r": -0.0777,
+        "ci95": [
+          -0.1488,
+          -0.0137
+        ],
+        "roi_per_dollar": -0.1372,
+        "roi_ci95": [
+          -0.2623,
+          -0.0241
+        ],
+        "p_boot_two_sided": 0.015,
+        "ci_excludes_0": true
+      },
+      "share_of_band_shortfall": 0.4643
+    },
+    "1+|no_prior": {
+      "primary": {
+        "date_min": "2026-11-10",
+        "date_max": "2026-11-25",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 3,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5833,
+        "hit": 0.6667,
+        "mean_r": 0.0665,
+        "ci95": [
+          -0.5474,
+          0.4029
+        ],
+        "roi_per_dollar": 0.1107,
+        "roi_ci95": [
+          -1.0,
+          0.6749
+        ],
+        "p_boot_two_sided": 0.531,
+        "ci_excludes_0": false
+      },
+      "early": {
+        "date_min": "2026-11-10",
+        "date_max": "2026-11-12",
+        "n_days": 2,
+        "n_games": 2,
+        "n": 2,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.555,
+        "hit": 0.5,
+        "mean_r": -0.0722,
+        "ci95": [
+          -0.5474,
+          0.4029
+        ],
+        "roi_per_dollar": -0.1262,
+        "roi_ci95": [
+          -1.0,
+          0.6749
+        ],
+        "p_boot_two_sided": 0.479,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-25",
+        "date_max": "2026-11-25",
+        "n_days": 1,
+        "n_games": 1,
+        "n": 1,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.64,
+        "hit": 1.0,
+        "mean_r": 0.3439,
+        "ci95": [
+          0.3439,
+          0.3439
+        ],
+        "roi_per_dollar": 0.5241,
+        "roi_ci95": [
+          0.5241,
+          0.5241
+        ],
+        "p_boot_two_sided": 0.0005,
+        "ci_excludes_0": true
+      },
+      "share_of_band_shortfall": -0.0035
+    },
+    "1+|unmatched": {
+      "primary": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-27",
+        "n_days": 14,
+        "n_games": 21,
+        "n": 21,
+        "IDEA_56": "not too short",
+        "mean_ask": 0.5681,
+        "hit": 0.381,
+        "mean_r": -0.2042,
+        "ci95": [
+          -0.4037,
+          -0.0081
+        ],
+        "roi_per_dollar": -0.349,
+        "roi_ci95": [
+          -0.6794,
+          -0.014
+        ],
+        "p_boot_two_sided": 0.042,
+        "ci_excludes_0": true
+      },
+      "early": {
+        "date_min": "2026-11-06",
+        "date_max": "2026-11-14",
+        "n_days": 6,
+        "n_games": 9,
+        "n": 9,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5756,
+        "hit": 0.5556,
+        "mean_r": -0.037,
+        "ci95": [
+          -0.3648,
+          0.2941
+        ],
+        "roi_per_dollar": -0.0625,
+        "roi_ci95": [
+          -0.6215,
+          0.4945
+        ],
+        "p_boot_two_sided": 0.746,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 8,
+        "n_games": 12,
+        "n": 12,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5625,
+        "hit": 0.25,
+        "mean_r": -0.3296,
+        "ci95": [
+          -0.5705,
+          -0.0738
+        ],
+        "roi_per_dollar": -0.5687,
+        "roi_ci95": [
+          -1.0,
+          -0.1287
+        ],
+        "p_boot_two_sided": 0.015,
+        "ci_excludes_0": true
+      },
+      "share_of_band_shortfall": 0.0763
+    },
+    "2+|top6_toi": {
+      "primary": {
+        "date_min": "2026-11-11",
+        "date_max": "2026-11-27",
+        "n_days": 6,
+        "n_games": 6,
+        "n": 7,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5314,
+        "hit": 0.2857,
+        "mean_r": -0.2631,
+        "ci95": [
+          -0.5613,
+          0.1326
+        ],
+        "roi_per_dollar": -0.4794,
+        "roi_ci95": [
+          -1.0,
+          0.2482
+        ],
+        "p_boot_two_sided": 0.18,
+        "ci_excludes_0": false
+      },
+      "early": {
+        "date_min": "2026-11-11",
+        "date_max": "2026-11-15",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 4,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5425,
+        "hit": 0.25,
+        "mean_r": -0.3098,
+        "ci95": [
+          -0.5971,
+          0.4625
+        ],
+        "roi_per_dollar": -0.5534,
+        "roi_ci95": [
+          -1.0,
+          0.8606
+        ],
+        "p_boot_two_sided": 0.303,
+        "ci_excludes_0": false
+      },
+      "late": {
+        "date_min": "2026-11-17",
+        "date_max": "2026-11-27",
+        "n_days": 3,
+        "n_games": 3,
+        "n": 3,
+        "IDEA_56": "TOO SHORT",
+        "mean_ask": 0.5167,
+        "hit": 0.3333,
+        "mean_r": -0.2008,
+        "ci95": [
+          -0.5673,
+          0.4825
+        ],
+        "roi_per_dollar": -0.3759,
+        "roi_ci95": [
+          -1.0,
+          0.9324
+        ],
+        "p_boot_two_sided": 0.54,
+        "ci_excludes_0": false
+      },
+      "share_of_band_shortfall": 0.0328
+    }
+  },
+  "no_side_at_1bid": {
+    "definition": "YES bid := 1 - paired NO ask on the same ticker (767/769 primary band legs have a NO row). r_NO = (1-y) - no_ask - 0.07*no_ask*(1-no_ask). This is the NO ask, equivalently 1 minus the YES bid. Legs with no NO quote are dropped.",
+    "n_band": 769,
+    "n_with_bid": 767,
+    "n_missing_bid": 2,
+    "primary": {
+      "date_min": "2026-11-06",
+      "date_max": "2026-11-27",
+      "n_days": 16,
+      "n_games": 122,
+      "n": 767,
+      "IDEA_56": "not too short",
+      "mean_ask": 0.4646,
+      "hit": 0.5046,
+      "mean_r": 0.0135,
+      "ci95": [
+        -0.0261,
+        0.0559
+      ],
+      "roi_per_dollar": 0.028,
+      "roi_ci95": [
+        -0.0541,
+        0.1158
+      ],
+      "p_boot_two_sided": 0.507,
+      "ci_excludes_0": false
+    },
+    "early": {
+      "date_min": "2026-11-06",
+      "date_max": "2026-11-15",
+      "n_days": 7,
+      "n_games": 46,
+      "n": 269,
+      "IDEA_56": "TOO SHORT",
+      "mean_ask": 0.4616,
+      "hit": 0.4833,
+      "mean_r": 0.0379,
+      "ci95": [
+        -0.0348,
+        0.1112
+      ],
+      "roi_per_dollar": 0.079,
+      "roi_ci95": [
+        -0.0728,
+        0.2322
+      ],
+      "p_boot_two_sided": 0.323,
+      "ci_excludes_0": false
+    },
+    "late": {
+      "date_min": "2026-11-17",
+      "date_max": "2026-11-27",
+      "n_days": 9,
+      "n_games": 76,
+      "n": 498,
+      "IDEA_56": "TOO SHORT",
+      "mean_ask": 0.4663,
+      "hit": 0.5161,
+      "mean_r": 0.0004,
+      "ci95": [
+        -0.0464,
+        0.0459
+      ],
+      "roi_per_dollar": 0.0007,
+      "roi_ci95": [
+        -0.0954,
+        0.0949
+      ],
+      "p_boot_two_sided": 1.0,
+      "ci_excludes_0": false
+    },
+    "barred": {
+      "date_min": "2026-11-28",
+      "date_max": "2026-11-29",
+      "n_days": 2,
+      "n_games": 15,
+      "n": 96,
+      "IDEA_56": "TOO SHORT",
+      "mean_ask": 0.4535,
+      "hit": 0.4688,
+      "mean_r": 0.0605,
+      "ci95": [
+        -0.0407,
+        0.1639
+      ],
+      "roi_per_dollar": 0.1285,
+      "roi_ci95": [
+        -0.0873,
+        0.3435
+      ],
+      "p_boot_two_sided": 0.253,
+      "ci_excludes_0": false
+    },
+    "by_rung_and_tier": {
+      "top6_toi": {
+        "primary": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-27",
+          "n_days": 16,
+          "n_games": 121,
+          "n": 407,
+          "IDEA_56": "not too short",
+          "mean_ask": 0.4563,
+          "hit": 0.5233,
+          "mean_r": 0.0031,
+          "ci95": [
+            -0.054,
+            0.0633
+          ],
+          "roi_per_dollar": 0.0065,
+          "roi_ci95": [
+            -0.1141,
+            0.1333
+          ],
+          "p_boot_two_sided": 0.895,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-15",
+          "n_days": 7,
+          "n_games": 45,
+          "n": 146,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4536,
+          "hit": 0.4726,
+          "mean_r": 0.0565,
+          "ci95": [
+            -0.0444,
+            0.1595
+          ],
+          "roi_per_dollar": 0.1201,
+          "roi_ci95": [
+            -0.0942,
+            0.3376
+          ],
+          "p_boot_two_sided": 0.3,
+          "ci_excludes_0": false
+        },
+        "late": {
+          "date_min": "2026-11-17",
+          "date_max": "2026-11-27",
+          "n_days": 9,
+          "n_games": 76,
+          "n": 261,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4579,
+          "hit": 0.5517,
+          "mean_r": -0.0268,
+          "ci95": [
+            -0.0922,
+            0.038
+          ],
+          "roi_per_dollar": -0.0564,
+          "roi_ci95": [
+            -0.1951,
+            0.0797
+          ],
+          "p_boot_two_sided": 0.413,
+          "ci_excludes_0": false
+        }
+      },
+      "depth": {
+        "primary": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-27",
+          "n_days": 16,
+          "n_games": 118,
+          "n": 337,
+          "IDEA_56": "not too short",
+          "mean_ask": 0.475,
+          "hit": 0.4896,
+          "mean_r": 0.018,
+          "ci95": [
+            -0.0377,
+            0.0734
+          ],
+          "roi_per_dollar": 0.0365,
+          "roi_ci95": [
+            -0.0763,
+            0.1488
+          ],
+          "p_boot_two_sided": 0.554,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-15",
+          "n_days": 7,
+          "n_games": 45,
+          "n": 112,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4729,
+          "hit": 0.4911,
+          "mean_r": 0.0187,
+          "ci95": [
+            -0.0872,
+            0.1106
+          ],
+          "roi_per_dollar": 0.0382,
+          "roi_ci95": [
+            -0.1775,
+            0.2267
+          ],
+          "p_boot_two_sided": 0.712,
+          "ci_excludes_0": false
+        },
+        "late": {
+          "date_min": "2026-11-17",
+          "date_max": "2026-11-27",
+          "n_days": 9,
+          "n_games": 73,
+          "n": 225,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4761,
+          "hit": 0.4889,
+          "mean_r": 0.0176,
+          "ci95": [
+            -0.0475,
+            0.0879
+          ],
+          "roi_per_dollar": 0.0357,
+          "roi_ci95": [
+            -0.096,
+            0.1785
+          ],
+          "p_boot_two_sided": 0.605,
+          "ci_excludes_0": false
+        }
+      },
+      "no_prior": {
+        "primary": {
+          "date_min": "2026-11-10",
+          "date_max": "2026-11-12",
+          "n_days": 2,
+          "n_games": 2,
+          "n": 2,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.495,
+          "hit": 0.5,
+          "mean_r": -0.0125,
+          "ci95": [
+            -0.5275,
+            0.5025
+          ],
+          "roi_per_dollar": -0.0244,
+          "roi_ci95": [
+            -1.0,
+            1.0102
+          ],
+          "p_boot_two_sided": 0.512,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-10",
+          "date_max": "2026-11-12",
+          "n_days": 2,
+          "n_games": 2,
+          "n": 2,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.495,
+          "hit": 0.5,
+          "mean_r": -0.0125,
+          "ci95": [
+            -0.5275,
+            0.5025
+          ],
+          "roi_per_dollar": -0.0244,
+          "roi_ci95": [
+            -1.0,
+            1.0102
+          ],
+          "p_boot_two_sided": 0.513,
+          "ci_excludes_0": false
+        },
+        "late": null
+      },
+      "unmatched": {
+        "primary": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-27",
+          "n_days": 14,
+          "n_games": 21,
+          "n": 21,
+          "IDEA_56": "not too short",
+          "mean_ask": 0.4557,
+          "hit": 0.381,
+          "mean_r": 0.1461,
+          "ci95": [
+            -0.082,
+            0.3409
+          ],
+          "roi_per_dollar": 0.3088,
+          "roi_ci95": [
+            -0.1771,
+            0.7275
+          ],
+          "p_boot_two_sided": 0.19,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-14",
+          "n_days": 6,
+          "n_games": 9,
+          "n": 9,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4433,
+          "hit": 0.5556,
+          "mean_r": -0.0161,
+          "ci95": [
+            -0.3438,
+            0.3184
+          ],
+          "roi_per_dollar": -0.0349,
+          "roi_ci95": [
+            -0.7558,
+            0.6931
+          ],
+          "p_boot_two_sided": 0.738,
+          "ci_excludes_0": false
+        },
+        "late": {
+          "date_min": "2026-11-17",
+          "date_max": "2026-11-27",
+          "n_days": 8,
+          "n_games": 12,
+          "n": 12,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.465,
+          "hit": 0.25,
+          "mean_r": 0.2677,
+          "ci95": [
+            0.0126,
+            0.4926
+          ],
+          "roi_per_dollar": 0.555,
+          "roi_ci95": [
+            0.0259,
+            0.9907
+          ],
+          "p_boot_two_sided": 0.022,
+          "ci_excludes_0": true
+        }
+      },
+      "1+": {
+        "primary": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-27",
+          "n_days": 16,
+          "n_games": 122,
+          "n": 760,
+          "IDEA_56": "not too short",
+          "mean_ask": 0.4644,
+          "hit": 0.5066,
+          "mean_r": 0.0117,
+          "ci95": [
+            -0.0289,
+            0.0528
+          ],
+          "roi_per_dollar": 0.0244,
+          "roi_ci95": [
+            -0.06,
+            0.1096
+          ],
+          "p_boot_two_sided": 0.58,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-06",
+          "date_max": "2026-11-15",
+          "n_days": 7,
+          "n_games": 46,
+          "n": 265,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4613,
+          "hit": 0.4868,
+          "mean_r": 0.0346,
+          "ci95": [
+            -0.0353,
+            0.1124
+          ],
+          "roi_per_dollar": 0.0723,
+          "roi_ci95": [
+            -0.0749,
+            0.2348
+          ],
+          "p_boot_two_sided": 0.365,
+          "ci_excludes_0": false
+        },
+        "late": {
+          "date_min": "2026-11-17",
+          "date_max": "2026-11-27",
+          "n_days": 9,
+          "n_games": 76,
+          "n": 495,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.466,
+          "hit": 0.5172,
+          "mean_r": -0.0005,
+          "ci95": [
+            -0.0482,
+            0.0462
+          ],
+          "roi_per_dollar": -0.001,
+          "roi_ci95": [
+            -0.0994,
+            0.0953
+          ],
+          "p_boot_two_sided": 0.996,
+          "ci_excludes_0": false
+        }
+      },
+      "2+": {
+        "primary": {
+          "date_min": "2026-11-11",
+          "date_max": "2026-11-27",
+          "n_days": 6,
+          "n_games": 6,
+          "n": 7,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.4914,
+          "hit": 0.2857,
+          "mean_r": 0.2054,
+          "ci95": [
+            -0.1892,
+            0.5026
+          ],
+          "roi_per_dollar": 0.4037,
+          "roi_ci95": [
+            -0.362,
+            1.0104
+          ],
+          "p_boot_two_sided": 0.373,
+          "ci_excludes_0": false
+        },
+        "early": {
+          "date_min": "2026-11-11",
+          "date_max": "2026-11-15",
+          "n_days": 3,
+          "n_games": 3,
+          "n": 4,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.48,
+          "hit": 0.25,
+          "mean_r": 0.2526,
+          "ci95": [
+            -0.5075,
+            0.5226
+          ],
+          "roi_per_dollar": 0.5078,
+          "roi_ci95": [
+            -1.0,
+            1.0947
+          ],
+          "p_boot_two_sided": 0.513,
+          "ci_excludes_0": false
+        },
+        "late": {
+          "date_min": "2026-11-17",
+          "date_max": "2026-11-27",
+          "n_days": 3,
+          "n_games": 3,
+          "n": 3,
+          "IDEA_56": "TOO SHORT",
+          "mean_ask": 0.5067,
+          "hit": 0.3333,
+          "mean_r": 0.1426,
+          "ci95": [
+            -0.5474,
+            0.5126
+          ],
+          "roi_per_dollar": 0.272,
+          "roi_ci95": [
+            -1.0,
+            1.0515
+          ],
+          "p_boot_two_sided": 0.499,
+          "ci_excludes_0": false
+        }
+      }
+    },
+    "sensitivity_buy_no_at_1_minus_yes_ask": "not primary; that ignores the spread and is not a bid."
+  },
+  "idea56_barred_band": {
+    "date_min": "2026-11-28",
+    "date_max": "2026-11-29",
+    "n_days": 2,
+    "n_games": 15,
+    "n": 97,
+    "IDEA_56": "TOO SHORT"
+  },
+  "nov28_29_shown_apart": true,
+  "success_metric": {
+    "requirement": "One isolating sub-cell (not the tautological 1+ rung when 2+ is rare) carries most of the shortfall (share>=0.5) with CI excluding 0 in both halves; NO-side r CI includes or exceeds 0.",
+    "candidate_negative_cells": [
+      {
+        "cell": "rung:1+",
+        "share": 0.9672,
+        "both_halves_ci_excludes_0": true,
+        "primary_mean_r": -0.0713,
+        "primary_ci95": [
+          -0.1125,
+          -0.0304
+        ]
+      },
+      {
+        "cell": "tier:top6_toi",
+        "share": 0.4629,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.0637,
+        "primary_ci95": [
+          -0.1215,
+          -0.0057
+        ]
+      },
+      {
+        "cell": "tier:depth",
+        "share": 0.4643,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.0774,
+        "primary_ci95": [
+          -0.1331,
+          -0.0198
+        ]
+      },
+      {
+        "cell": "tier:unmatched",
+        "share": 0.0763,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.2042,
+        "primary_ci95": [
+          -0.4004,
+          -0.0024
+        ]
+      }
+    ],
+    "meaningful_isolating_cells": [
+      {
+        "cell": "tier:top6_toi",
+        "share": 0.4629,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.0637,
+        "primary_ci95": [
+          -0.1215,
+          -0.0057
+        ]
+      },
+      {
+        "cell": "tier:depth",
+        "share": 0.4643,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.0774,
+        "primary_ci95": [
+          -0.1331,
+          -0.0198
+        ]
+      },
+      {
+        "cell": "tier:unmatched",
+        "share": 0.0763,
+        "both_halves_ci_excludes_0": false,
+        "primary_mean_r": -0.2042,
+        "primary_ci95": [
+          -0.4004,
+          -0.0024
+        ]
+      }
+    ],
+    "rung_1plus_excluded_as_tautological": true,
+    "no_side_ci_includes_or_exceeds_0": true,
+    "no_side_primary": {
+      "date_min": "2026-11-06",
+      "date_max": "2026-11-27",
+      "n_days": 16,
+      "n_games": 122,
+      "n": 767,
+      "IDEA_56": "not too short",
+      "mean_ask": 0.4646,
+      "hit": 0.5046,
+      "mean_r": 0.0135,
+      "ci95": [
+        -0.0261,
+        0.0559
+      ],
+      "roi_per_dollar": 0.028,
+      "roi_ci95": [
+        -0.0541,
+        0.1158
+      ],
+      "p_boot_two_sided": 0.507,
+      "ci_excludes_0": false
+    },
+    "met": false
+  },
+  "verdict": "INCONCLUSIVE_NO_CLEAN_SUBCELL",
+  "confidence": "high",
+  "verdict_reason": "The 0.50-0.65 shortfall is not isolated to a clean sub-cell that itself excludes 0 in both halves and carries most of the loss. Rung 2+ is n=7 (uninformative); 1+ is 99% of the band and is not an isolating cell. top6_toi and depth each carry ~46% of the shortfall and both lose on the primary window; neither has a CI excluding 0 in both halves. NO-side r at 1-bid is +0.0135 with a CI that includes 0, so the NO-side half of the success metric holds on its own.",
+  "do_not_change_exp131_flag_rule": true
+}

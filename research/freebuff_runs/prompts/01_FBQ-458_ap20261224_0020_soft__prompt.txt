@@ -1,0 +1,28 @@
+# FBQ-458: AP-2026-12-24-0020 Audit: Soft-Monotone Scoring Rescue for FBQ-410/415 Empty-Cell Collapses + FBQ-402 NHL B|low Real-Ask Depth Check
+
+## Objective / Hypothesis
+Hypothesis: (1) `FBQ-410` (`F1 n=0..3, F2 n=0..1`) and `FBQ-415` (`F1 n=0, F3 n=0`) returned false empty-cell `NO EDGE` verdicts because over-stacked hard AND-gates + narrow `consensus_main`-only joins collapsed sample sizes to zero; replacing hard AND-gates with a continuous soft-monotone additive/ridge score over the full panel (`n >= 500` per fold) will reveal true signal strength. (2) `FBQ-402`'s NHL `B|low` same-team `Points-NO + Points-NO` copula stack (`+45.2%..+49.0%` F1 ROI at `1.0854x`, `-0.0185` F2 Brier cut) needs an independent F2/F3 real-Kalshi ask-depth, spread (`<=0.05`), and post-fee taker/fill-conditional maker ROI verification.
+
+## Data & Fixed Split
+- Read-only: `fs_nba_base.parquet`, `fs_nhl_base.parquet`, `research/matchup_features/physicality/`, `data/odds_hist.db` (`?mode=ro`), `research/strategy_lab/shadow_quotes.db` (`?mode=ro`), `quote_time_log` + `results.jsonl` (15+ ET `slate_date` Dec-2026 F3).
+- Expanding WF: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (full 15+ ET `slate_date` Dec-2026 real Kalshi asks). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. **Part 1 (`FBQ-410`/`FBQ-415` Soft-Scoring Rescue):** Audit exact join attrition & hard AND-gate drop-offs in `FBQ-410`/`FBQ-415` scripts; fix panel joins (ET `slate_date`) and replace binary AND-gates with a leak-free soft-monotone z-score / ridge ranker (top-5%/10%/20% deciles, guaranteed `n >= 200` OOS per fold) + `t2735u` deep creative matchup variables.
+2. **Part 2 (`FBQ-402` Real-Ask Depth & Post-Fee Audit):** On full 15+ ET-date Dec-2026 `quote_time_log` + `shadow_quotes.db`, audit exact simultaneous pre-tip ask depth, bid-ask spread (`<=0.05`), ceil taker fees, H29 RFQ haircut sensitivity, and fill-conditional maker ROI (`E[y | ask_crosses_bid_pretip]`) for NHL same-team `Points-NO + Points-NO` (`B|low`) stacks.
+3. Report game/date-clustered 95% CIs (`B>=1000`) and BH/Holm adjusted p-values.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq458_soft_rescue_fbq402_audit.py` (0 live wiring)
+- Report: `research/freebuff_runs/fbq458_ap20261224_0020_soft_scoring_rescue_fbq402_depth.md` | Metrics: `research/freebuff_runs/fbq458_ap20261224_0020_soft_scoring_rescue_fbq402_depth.json` | 5-line summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Soft-scored `FBQ-410`/`FBQ-415` OR `FBQ-402` NHL `B|low` stack passes positive net-of-fee real-ask ROI on 15+ ET `slate_date` Dec-2026 F3 (clustered 95% CI > 0, BH q <= 0.05) with verified liquid depth (`spread <= 0.05`).
+- `DEPLOYABLE FIX`: Soft-scored ranker beats `B1` on F1/F2 OOS Brier/log-loss or bust-rate calibration (BH q <= 0.05).
+- `NO EDGE`: otherwise.
+## Hard Limits
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, live daemons, or live models. Zero live wiring; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (real-vig `consensus_main` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Fix ET `slate_date` vs UTC joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`).

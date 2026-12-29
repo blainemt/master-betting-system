@@ -1,0 +1,811 @@
+# Head coach film index, rounds 1–806
+
+Every available numbered main-loop report was read in full and hashed by this script. Per-round notes are mechanical triage, not substantive independent reanalysis; missing reports cannot be evaluated.
+
+Available: 715; missing: 91.
+- R1: missing report; no performance claim can be reviewed.
+- R2: missing report; no performance claim can be reviewed.
+- R3 `f2e84ce075f0`: Head-coach review: finish the rep, stop multiplying unfinished attempts — Negative or gated result: do not promote; require fresh priced replication.
+- R4 `b6c3fef214b1`: Head-coach review: a finished measurement beats another unfinished attempt — Negative or gated result: do not promote; require fresh priced replication.
+- R5 `a108e370eb54`: Head-coach review: stop asking marginal signals to solve a joint-pricing problem — Inspect its cited evidence and limits before treating the rep as an edge.
+- R6 `1741fc8ffab5`: Head-coach review: finish the scoreboard, then test a real scoring pathway — Inspect its cited evidence and limits before treating the rep as an edge.
+- R7 `4f33eb1f4019`: Head-coach review: stop leaving reps unfinished, and fix the joint calibration — Negative or gated result: do not promote; require fresh priced replication.
+- R8 `a0ea42693981`: Head coach: the joint model looked sharp on its practice film; it did not win the next drill — Negative or gated result: do not promote; require fresh priced replication.
+- R9 `79b600e626c0`: Head coach: the last rep did not prove the play works — Negative or gated result: do not promote; require fresh priced replication.
+- R10: missing report; no performance claim can be reviewed.
+- R11 `0c4a326482a3`: Head-coach review: the scoreboard is not a maker quote — Negative or gated result: do not promote; require fresh priced replication.
+- R12: missing report; no performance claim can be reviewed.
+- R13: missing report; no performance claim can be reviewed.
+- R14 `1e0d792be31b`: Head-coach review: stop counting unfinished reps and unpriced math — Negative or gated result: do not promote; require fresh priced replication.
+- R15: missing report; no performance claim can be reviewed.
+- R16: missing report; no performance claim can be reviewed.
+- R17 `1f7288f13d30`: Head coach: stop calling an order ID a fill — Negative or gated result: do not promote; require fresh priced replication.
+- R18 `96365dcffc1c`: Head coach: find the actual price chain, not another impressive multiple — Negative or gated result: do not promote; require fresh priced replication.
+- R19 `91a83c3a2c4c`: Head coach: stop choosing a drill shorter than the capture cadence — Negative or gated result: do not promote; require fresh priced replication.
+- R20: missing report; no performance claim can be reviewed.
+- R21: missing report; no performance claim can be reviewed.
+- R22 `4f1c5ec091e0`: Head coach: stop running drills without coverage or a final score — Negative or gated result: do not promote; require fresh priced replication.
+- R23 `c66504719d71`: Head coach: we have been practicing without closing the scorecard — Negative or gated result: do not promote; require fresh priced replication.
+- R24 `73652c3357fc`: Head coach: the ledger still isn't the whole game — Negative or gated result: do not promote; require fresh priced replication.
+- R25 `6a4df491f1db`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R26 `d81572434038`: Head coach: a requested hour is not an hour of market coverage — Duplicate/skip reported; no independent rep to score.
+- R27 `297f7d53359d`: Head-coach review: a planned hour is not a completed rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R28 `461bc7a785c7`: Head coach: the scoreboard is still incomplete — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R29 `99578512d7c9`: Head coach: stop polishing a scorecard that cannot price the ticket — Inspect its cited evidence and limits before treating the rep as an edge.
+- R30 `69836d111448`: Round 30 — skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R31: missing report; no performance claim can be reviewed.
+- R32 `6e3ca9e5cb79`: Head coach: a repeated scoreboard is not a complete ledger — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R33 `96a23aab830f`: Head coach: stop rechecking the same box scores and start timing a real signal — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R34 `208493b37377`: Head coach: a running collector is not a working collector — Negative or gated result: do not promote; require fresh priced replication.
+- R35 `d003c38b3bdb`: Head coach: the watch missed almost everything, and we still cannot call a quote executable — Negative or gated result: do not promote; require fresh priced replication.
+- R36: missing report; no performance claim can be reviewed.
+- R37 `c183f7a7c2fc`: Head coach: round 36 left the report on the field; fix the feed and finish the rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R38 `7c76e7bcc92a`: Head coach: the feed has to show up before the model gets to claim a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R39: missing report; no performance claim can be reviewed.
+- R40 `87eb82f72650`: Head coach: the clock is running; a pending watch is not evidence — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R41 `78e47d4b093c`: Head coach: one clean snapshot is not a working game plan — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R42 `3267fcff9333`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R43 `e31766bbe015`: Head coach: round 42 delivered a duplicate marker, not a rep — Inspect its cited evidence and limits before treating the rep as an edge.
+- R44: missing report; no performance claim can be reviewed.
+- R45: missing report; no performance claim can be reviewed.
+- R46 `04c180df8972`: Head coach: a scheduled watch is not a working watch — Inspect its cited evidence and limits before treating the rep as an edge.
+- R47 `24b0497b37d9`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R48 `d9cdf9377a06`: Head-coach review: stop treating a scheduled drill as a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R49 `a61b39b4ae0b`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R50 `61aea689e407`: Head coach: stop running away from the work and finish the rep — Inspect its cited evidence and limits before treating the rep as an edge.
+- R51 `f325704918ca`: Head coach: identity is not a price edge; finish the next rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R52 `2bee916ca2d8`: Head coach: round 51 built the stopwatch; it has not timed a play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R53 `61da84749b33`: Head coach: round 52 scored a slate, not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R54 `99c74564d79e`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R55 `582a033b0808`: Head coach: another placeholder is not a rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R56: missing report; no performance claim can be reviewed.
+- R57 `f7ebe330979f`: Head coach: round 56 registered a drill and walked off before the whistle — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R58 `7ba21ce4e0ae`: Head coach: round 57 found the price problem; now prove exactly where it is — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R59: missing report; no performance claim can be reviewed.
+- R60 `08c3eb8bc2ee`: Round 60 — duplicate worker — Duplicate/skip reported; no independent rep to score.
+- R61 `cc0752b86437`: Head coach: stop letting placeholders and mismatched prices pass as progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R62: missing report; no performance claim can be reviewed.
+- R63 `350194c257d6`: Head coach: stop calling an available price an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R64: missing report; no performance claim can be reviewed.
+- R65 `8f2fc316f7b5`: Head coach: close the drill before calling a result — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R66 `e9046c2aaa2c`: Head-coach review: skipped: duplicate — Duplicate/skip reported; no independent rep to score.
+- R67: missing report; no performance claim can be reviewed.
+- R68 `fddafbd9c55f`: Head coach: stop declaring the drill won before the ball lands — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R69: missing report; no performance claim can be reviewed.
+- R70 `e982d56fe7fa`: Head coach: make the next test earn its keep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R71 `01516d728575`: Head coach: close the price gap before calling a play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R72 `0e34e85baecd`: Head coach: another clean snapshot is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R73: missing report; no performance claim can be reviewed.
+- R74 `f06aa600a1a0`: Head coach: a watch without coverage and a report is a missed rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R75: missing report; no performance claim can be reviewed.
+- R76 `1291c5431674`: Head coach: unfinished rounds do not win games — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R77 `612cfc6b4811`: Head coach: close the rep, then demand coverage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R78: missing report; no performance claim can be reviewed.
+- R79 `f69196b99183`: Head coach: finish the rep and measure the actual play — Inspect its cited evidence and limits before treating the rep as an edge.
+- R80 `fc4ba1f5b4a1`: Head coach: incomplete execution is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R81: missing report; no performance claim can be reviewed.
+- R82: missing report; no performance claim can be reviewed.
+- R83 `1362eab75724`: Head coach: finish the play, then prove the price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R84 `2b1220827698`: Head coach: a clean count is not a winning ticket — Inspect its cited evidence and limits before treating the rep as an edge.
+- R85 `11ba5e6b955e`: Head coach: a cluster count does not buy an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R86 `181c29b030e6`: Head coach: a launched watch is not a model improvement — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R87 `d73ef8c43995`: Head coach: a scheduled comparison cannot fix missing inputs — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R88 `2dbad71d1772`: Head coach: duplicate round — Duplicate/skip reported; no independent rep to score.
+- R89 `ae3cbb124760`: Head coach: a duplicate rep does not move the score — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R90 `1ce541a80e1d`: Head coach: a settled count is not a working forward test — Inspect its cited evidence and limits before treating the rep as an edge.
+- R91 `9fd1bb7289f6`: Head coach: round 90 diagnosed the hole, but did not fill it — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R92 `aaca2ac40795`: Head coach: round 91 stopped safely, but still delivered no forecast — Inspect its cited evidence and limits before treating the rep as an edge.
+- R93 `e2c65755adff`: Round 93 duplicate — Duplicate/skip reported; no independent rep to score.
+- R94 `b4bcff474859`: Head coach: we got the forecast out, but we still have no edge — Inspect its cited evidence and limits before treating the rep as an edge.
+- R95 `b6b2136ef3b0`: Head coach: a forecast without a verifiable history is not a model win — Inspect its cited evidence and limits before treating the rep as an edge.
+- R96 `64f982591fc5`: Head coach: do not run two agents on one round — Duplicate/skip reported; no independent rep to score.
+- R97 `3a7674c34187`: Head coach: a duplicate report and an unpriced forecast do not score — Inspect its cited evidence and limits before treating the rep as an edge.
+- R98 `29a72a9c2945`: Head coach: another clean snapshot is not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R99 `cf063dbaf91d`: Head coach: round 98 bought time, not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R100 `56c02a936bd6`: Head coach: round 99 lost to its own baseline — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R101 `73102d8d3d52`: Head coach: stop calling unfinished coverage an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R102 `0225564bba44`: Head coach: a registered drill is not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R103 `f93bdaafc532`: Head coach: a broken game-line screen does not earn a starting spot — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R104 `2f97a898f5a9`: Head coach: a better practice score still has to beat the price — Negative or gated result: do not promote; require fresh priced replication.
+- R105 `85101f2fe689`: Head coach: a better score on the practice squad still has to survive selection — Negative or gated result: do not promote; require fresh priced replication.
+- R106 `253ff6380a54`: Head coach: a historical gain that misses its gate cannot earn the starting job — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R107: missing report; no performance claim can be reviewed.
+- R108 `88b6e06e88fa`: Head coach: a one-slate hot streak is not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R109 `a0c3da10ff67`: Head coach: finish the rep before counting the yards — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R110 `facd9a738899`: Head coach: a stopwatch that has not timed a game does not win one — Negative or gated result: do not promote; require fresh priced replication.
+- R111 `68fd80ff50c2`: Head coach: round 110 had no priced NO legs, so it proved no game-script edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R112 `7e4293be8443`: Head coach: one bye game is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R113 `c0987fd842eb`: Head coach: seven legs and an unpriced paper combo are not progress toward a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R114 `e69d9f83d4d0`: Head coach: round 113's cleaner curve still found no winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R115 `d96997ab52ed`: Head coach: the total-line tweak lost the drill and selected nothing — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R116: missing report; no performance claim can be reviewed.
+- R117 `1ed9f2712874`: Head coach: an absent report is a missed rep; a recycled sample is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R118 `5da9d388d262`: Head coach: round 117's new curve still lost to the market — Negative or gated result: do not promote; require fresh priced replication.
+- R119 `883afacbec8b`: Head coach: round 118 measured a warning, not a winning combo — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R120 `9c3f4bee916e`: Head coach: round 119 set up a drill; it has not scored — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R121 `3b1136a07860`: Head coach: stop replaying the same seven games — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R122 `661318c5944b`: Head coach: the last drill did not reach the tail — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R123 `5ef5cdb232ee`: Head coach: a scheduled drill has not won a game — Inspect its cited evidence and limits before treating the rep as an edge.
+- R124 `eae0bc781636`: Head coach: round 123 found no data, not a winning method — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R125 `81a9c5ed6c39`: Head coach: three binary legs did not move the scoreboard — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R126 `db087609a039`: Head coach: the wind drill never reached the field — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R127 `aff9e5d0b39f`: Head coach: round 126 had one game, not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R128 `38801ea6cee6`: Head coach: a scheduled test is not a win — Inspect its cited evidence and limits before treating the rep as an edge.
+- R129 `e82dfc236f54`: Head coach: fourteen checked boxes did not fix the model — Negative or gated result: do not promote; require fresh priced replication.
+- R130 `f39c732f0353`: Head coach: another weather drill must earn its place — Negative or gated result: do not promote; require fresh priced replication.
+- R131 `e0a1c18fe539`: Head coach: weather practice did not beat the market — Negative or gated result: do not promote; require fresh priced replication.
+- R132 `c7391c5a8bf1`: Head coach: the last win rested on an answer we supplied ourselves — Negative or gated result: do not promote; require fresh priced replication.
+- R133 `c5d18f1f8807`: Head coach: checking the label is not beating the market — Negative or gated result: do not promote; require fresh priced replication.
+- R134 `d95895c3af2f`: Head coach: round 133 did not earn the starting job — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R135 `9722b9bf3b1e`: Head coach: round 134 registered a drill; it did not win one — Negative or gated result: do not promote; require fresh priced replication.
+- R136 `b72028cf79b9`: Head coach: round 135 lost the drill; stop promoting practice reps — Negative or gated result: do not promote; require fresh priced replication.
+- R137: missing report; no performance claim can be reviewed.
+- R138 `1f115346ecb3`: Head coach: round 137 left the field without a report — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R139: missing report; no performance claim can be reviewed.
+- R140 `a5eabfc1fb72`: Head coach: round 139 never came back from practice — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R141: missing report; no performance claim can be reviewed.
+- R142 `c980ead7a29c`: Head coach: finish the drill, then prove it against a real price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R143 `8d96cdba5a26`: Head coach: a tiny rest improvement is not a win — Negative or gated result: do not promote; require fresh priced replication.
+- R144: missing report; no performance claim can be reviewed.
+- R145 `ffe06066d791`: Head coach: an empty report doesn't win, and a snapshot isn't an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R146 `2ff8be91c46f`: Head coach: the market is still ahead — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R147 `5763526cbe94`: Head coach: a tiny practice gain does not beat the book — Negative or gated result: do not promote; require fresh priced replication.
+- R148 `43111585c06c`: Head coach: round 147 still lost to the book — Negative or gated result: do not promote; require fresh priced replication.
+- R149 `d48b774f4fa8`: Head coach: ledger accuracy is not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R150 `2863724caa6e`: Head coach: stop losing to the book and calling practice progress — Negative or gated result: do not promote; require fresh priced replication.
+- R151: missing report; no performance claim can be reviewed.
+- R152 `9ad990a234cb`: Head coach: a failed handoff and a tiny audit do not beat the market — Negative or gated result: do not promote; require fresh priced replication.
+- R153 `f30aee61f680`: Head coach: four ledger rows do not beat the market — Negative or gated result: do not promote; require fresh priced replication.
+- R154 `5abd33c4e2ab`: Head coach: stop rerunning the same tape and calling it a win — Negative or gated result: do not promote; require fresh priced replication.
+- R155 `3d4e26f461df`: Head coach: stop replaying losses and call the price what it is — Negative or gated result: do not promote; require fresh priced replication.
+- R156 `16bf3e6f0819`: Head coach: fixing one missed grade is not a winning model — Negative or gated result: do not promote; require fresh priced replication.
+- R157 `50af11047157`: Head coach: fixing grades is practice, not a win — Negative or gated result: do not promote; require fresh priced replication.
+- R158: missing report; no performance claim can be reviewed.
+- R159: missing report; no performance claim can be reviewed.
+- R160 `d8a4542aa481`: Head coach: the last two rounds left the field without a score — Inspect its cited evidence and limits before treating the rep as an edge.
+- R161 `8b80d7fd9ed2`: Head coach: a lock diagnosis does not beat the book — Negative or gated result: do not promote; require fresh priced replication.
+- R162 `e8365f448542`: Head coach: a clean null and an unexplained timeout do not beat the book — Inspect its cited evidence and limits before treating the rep as an edge.
+- R163 `ae1a248e18e2`: Head coach: instrumentation did not beat the market — Negative or gated result: do not promote; require fresh priced replication.
+- R164 `7460beb5c1ea`: Head coach: 754 unpriced triples still did not beat the book — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R165 `286a04035777`: Head coach: three old grades did not get us closer to beating the market — Inspect its cited evidence and limits before treating the rep as an edge.
+- R166 `6710be0891cc`: Head coach: the last watch counted a two-minute hole as coverage — Inspect its cited evidence and limits before treating the rep as an edge.
+- R167 `f28289ed1fbe`: Head coach: the stopwatch still failed before the market could be tested — Inspect its cited evidence and limits before treating the rep as an edge.
+- R168 `7dd755013ae7`: Head coach: 167 rounds and we still cannot price a winning ticket — Inspect its cited evidence and limits before treating the rep as an edge.
+- R169 `47cf1ba07a7d`: Head coach: round 168 checked old boxes; it did not build a winner — Inspect its cited evidence and limits before treating the rep as an edge.
+- R170: missing report; no performance claim can be reviewed.
+- R171: missing report; no performance claim can be reviewed.
+- R172 `918a6e0139cb`: Head coach: round 171 missed kickoff and left no report — Negative or gated result: do not promote; require fresh priced replication.
+- R173 `6239f33c37d5`: Head coach: old grades are not a winning model — Negative or gated result: do not promote; require fresh priced replication.
+- R174 `86e2859d0fac`: Head coach: tape coverage is not a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R175 `f6417f973de2`: Head coach: a weaker model and no price do not win — Inspect its cited evidence and limits before treating the rep as an edge.
+- R176 `2be139039aeb`: Head coach: promising practice is still not a priced win — Negative or gated result: do not promote; require fresh priced replication.
+- R177: missing report; no performance claim can be reviewed.
+- R178: missing report; no performance claim can be reviewed.
+- R179: missing report; no performance claim can be reviewed.
+- R180 `51c88297db1f`: Head coach: three empty rounds and another narrow regrade are not the breakthrough — Negative or gated result: do not promote; require fresh priced replication.
+- R181: missing report; no performance claim can be reviewed.
+- R182: missing report; no performance claim can be reviewed.
+- R183 `cff682a3de1c`: Head coach: round 182 left the field without a score — Inspect its cited evidence and limits before treating the rep as an edge.
+- R184: missing report; no performance claim can be reviewed.
+- R185: missing report; no performance claim can be reviewed.
+- R186 `65b7768c4299`: Head coach: four games and an unpriced scenario are not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R187 `bb2b2e1d48f7`: Head coach: scenario math is not a calibrated winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R188: missing report; no performance claim can be reviewed.
+- R189 `76682297a46b`: Head coach: a corrected pair is still not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R190 `f08668f23065`: Head coach: a corrected pair is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R191 `aa813b9022b5`: Head coach: repeating the same game is not forward progress — Inspect its cited evidence and limits before treating the rep as an edge.
+- R192: missing report; no performance claim can be reviewed.
+- R193: missing report; no performance claim can be reviewed.
+- R194 `fa53fd64dea4`: Head coach: stop counting the same game as a breakthrough — Negative or gated result: do not promote; require fresh priced replication.
+- R195 `88bc35b9a67f`: Head coach: a timed watch is not a price or a proven edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R196 `081b656c73b1`: Head coach: we repeated a drill and still cannot price the ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R197 `f26c02743f2b`: Head coach: we still have no priced joint — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R198 `2e045055afbc`: Head coach: we chose a bigger slate without checking when inventory opens — Negative or gated result: do not promote; require fresh priced replication.
+- R199: missing report; no performance claim can be reviewed.
+- R200 `62f4ba5d9e36`: Head coach: an illustration without a fill still cannot win the drill — Inspect its cited evidence and limits before treating the rep as an edge.
+- R201 `61a49df90268`: Head coach: one reconciled leg does not price the ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R202 `0dcb5f3681f0`: Head coach: scenario math is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R203 `d0e43db3a2a9`: Head coach: the last challenger lost, and this rep never got a book — Negative or gated result: do not promote; require fresh priced replication.
+- R204 `cbfa77e5715c`: Head coach: a 400 and no error body are not a market test — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R205 `69edd5e802cc`: Head coach: clean old grades do not price the ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R206 `afa1073187bd`: Head coach: bounds are not a betting model — Negative or gated result: do not promote; require fresh priced replication.
+- R207 `0dd7d946176e`: Head coach: another snapshot is not a model that beats the market — Negative or gated result: do not promote; require fresh priced replication.
+- R208 `1b3ee53e2451`: Head coach: a completed watch has no value if nobody scores it — Negative or gated result: do not promote; require fresh priced replication.
+- R209 `316469cb42f7`: Head coach: a scored watch that missed most of its cycles is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R210 `b4b47ad01ba9`: Head coach: a scheduled pair study still needs prices and results — Negative or gated result: do not promote; require fresh priced replication.
+- R211 `9c03ce70261a`: Head coach: depth isn't an edge, and this forecast lost the drill — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R212: missing report; no performance claim can be reviewed.
+- R213 `75890e41d4d2`: Head coach: round 212 never finished, and another pilot is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R214 `9f9e6299254b`: Head coach: one pair is not a joint model, and an unfinished round is not a score — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R215: missing report; no performance claim can be reviewed.
+- R216 `577d77df73c1`: Head coach: unfinished work is not a win — Inspect its cited evidence and limits before treating the rep as an edge.
+- R217 `000872940dab`: Head coach: unfinished accounting and pair forecasts do not price a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R218 `22ad478be68d`: Head coach: zero coverage is not a joint forecast — Negative or gated result: do not promote; require fresh priced replication.
+- R219 `5b81042e7aaf`: Head coach: an empty pilot and another price screen do not win the game — Negative or gated result: do not promote; require fresh priced replication.
+- R220 `253ecb053da7`: Head coach: a negative screen and another unfinished scorecard do not win — Negative or gated result: do not promote; require fresh priced replication.
+- R221 `7d07561de50a`: Head coach: clean old grades still do not price a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R222 `3eb67b2347a3`: Head coach: six comeback pairs are a drill, not a calibrated joint — Negative or gated result: do not promote; require fresh priced replication.
+- R223 `1d5475fdcdeb`: Head coach: six comeback pairs are not a calibrated joint — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R224 `b7d262625f9b`: Head coach: R223 froze a drill, not a winning joint — Negative or gated result: do not promote; require fresh priced replication.
+- R225 `f06b03c4ce08`: Head coach: another partial regrade will not get us a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R226 `fc9bacacfd37`: Head coach: R225 screened quotes, but we still cannot price a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R227 `64ad7282dc69`: Head coach: the scorer is safer, but we still have no joint edge — Negative or gated result: do not promote; require fresh priced replication.
+- R228 `c9eb717fe8e5`: Head coach: R227 got the payoff backwards; stop passing arithmetic as an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R229 `e5097436f7e9`: Head coach: R228 caught a failure but did not identify the shot column — Negative or gated result: do not promote; require fresh priced replication.
+- R230 `8cdc561466bb`: Head coach: stop scoring uncertain labels as progress — Negative or gated result: do not promote; require fresh priced replication.
+- R231 `30ea97dca608`: Head coach: the last round saw no edge; fix the scoreboard before claiming one — Negative or gated result: do not promote; require fresh priced replication.
+- R232 `b375ea36e1c4`: Head coach: R231 checked 21 shots, but we still cannot prove an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R233 `d3b762e28af3`: Head coach: R232 cleaned the film, but clean film does not price a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R234: missing report; no performance claim can be reviewed.
+- R235 `91e1fc858e00`: Head coach review: duplicate round skipped — Duplicate/skip reported; no independent rep to score.
+- R236 `a24d75dcac16`: Head coach: another duplicate round and another missing joint are not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R237 `25e9b6fa4ef6`: Head coach: a narrow reconciliation is not a winning model — Inspect its cited evidence and limits before treating the rep as an edge.
+- R238 `3cdb493987b1`: Head coach: stop counting hypothetical floors as wins — Inspect its cited evidence and limits before treating the rep as an edge.
+- R239 `75954defac4c`: Head coach: a payoff floor is not a winning joint — Inspect its cited evidence and limits before treating the rep as an edge.
+- R240 `ab7b79895c10`: Head coach: simulation precision is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R241 `8ef0a166cb63`: Head coach: checking 48 boxes did not fix the scoreboard — Inspect its cited evidence and limits before treating the rep as an edge.
+- R242 `2f3e60e0675e`: Head coach: R241 checked the guards, but left the live scoreboard empty — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R243 `7fb2e6bf1a0c`: Head coach: one settled game exposed a weakness, but still does not build a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R244 `1acdc60e9b79`: Head coach: round 243 counted prices, not wins — Negative or gated result: do not promote; require fresh priced replication.
+- R245 `e0d4b47ee307`: Head coach: R244 counted grades; it still did not price a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R246 `3902d28cd5d9`: Head coach: R245 got its missing game back, but still did not score a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R247 `586425a0ac96`: Head coach: R246 scored an exposed drill, not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R248 `86a09464ec5c`: Head coach: R247 gave us another retrospective, not a priced winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R249 `fa5882e36927`: Head coach: R248 cleaned old film but still did not find a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R250 `030eabf7bb1c`: Head coach: R249 secured prices but not a model or an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R251 `f36539287423`: Head coach: R250 still failed the fundamentals — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R252 `0d3bf27aa8f6`: Head coach: R251 counted historical pairs but still did not price a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R253 `2f8e2c48f3ad`: Head coach: another reconciliation is not a winning model — Negative or gated result: do not promote; require fresh priced replication.
+- R254 `1306b11d1b17`: Head coach: R253 tested a tiny holiday sample, not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R255: missing report; no performance claim can be reviewed.
+- R256: missing report; no performance claim can be reviewed.
+- R257 `3d03e5edfe15`: Head coach: unfinished work is not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R258 `a4e68dd97c50`: Head coach: stop mistaking a tiny holiday sample for an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R259: missing report; no performance claim can be reviewed.
+- R260 `b7b5e43e3852`: Head coach: a two-game winner in the leg table is not a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R261 `ef1151adb430`: Head coach: 18 of 20 is still a losing ticket; price the whole play — Negative or gated result: do not promote; require fresh priced replication.
+- R262 `bf3b1dd6d392`: Head coach: a paper winner is not a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R263 `b7ad1294bed0`: Head coach: a tiny positive leg sample is not a winning model — Negative or gated result: do not promote; require fresh priced replication.
+- R264 `0d368d193c28`: Head coach: the wider tape erased most of the apparent gain — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R265 `f81e5453562d`: Head coach: the correction made the forecast worse — Negative or gated result: do not promote; require fresh priced replication.
+- R266 `788255a3f0d3`: Head coach: round 265's 60 exposed legs are not a winning system — Inspect its cited evidence and limits before treating the rep as an edge.
+- R267 `e7f970cdf7ee`: Head coach: the portfolio replay did not price a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R268 `5850259cdb86`: Head coach: R267 priced an invented pair and called a pile of overlaps a drill — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R269 `69d816fd5125`: Head coach: R268 exposed ledger weakness but did not deliver an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R270 `47464e4b6e8d`: Head coach: R269 lost the spread drill and still did not price a ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R271 `12a4332aa932`: Head coach: R270 measured totals but did not price a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R272 `b10fd45d6ed6`: Head coach: R271 still cannot price the parlay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R273 `079489e3c459`: Head coach: R272 graded one ticket, but still cannot price the parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R274 `0ae2fd42625f`: Head coach: the last round still did not price a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R275 `21bb8d1ba4ac`: Head coach: stop calling a price product a ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R276 `03872cdd9e8b`: Head coach: a losing proxy is not a winning parlay — Inspect its cited evidence and limits before treating the rep as an edge.
+- R277 `ea5c7fd06558`: Head coach: 398 legs lost to the ask; stop dressing up weak prices — Inspect its cited evidence and limits before treating the rep as an edge.
+- R278 `323467d4f6f0`: Head coach: stop confusing a screen with an edge — Inspect its cited evidence and limits before treating the rep as an edge.
+- R279 `c9c13f5a911f`: Head coach: a price screen is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R280 `d62a96e405ab`: Head coach: R279 froze a slate, but a freeze is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R281 `17e2db45758d`: Head coach: stop confusing a regrade with a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R282 `079182c60585`: Head coach: the cheap side is not the edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R283 `c4e454652197`: Head coach: another cheap reverse does not win a parlay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R284 `1d1110873eec`: Head coach: more cheap displays still have not beaten the book — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R285 `3c94b00b8820`: Head coach: the model is still not earning its place — Negative or gated result: do not promote; require fresh priced replication.
+- R286 `f23b48583f45`: Head coach: better-looking loss is still a loss — Negative or gated result: do not promote; require fresh priced replication.
+- R287 `7b00e4351c5d`: Head coach: a losing YES is not a winning NO — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R288 `6d3d8ab02373`: Head coach: three paper losses and an exposed leg average are not a winning system — Inspect its cited evidence and limits before treating the rep as an edge.
+- R289 `def04e3118fb`: Head coach: the fourth day erased the easy story — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R290 `8f3212aa3382`: Head coach: two drills, no scorable reps — Negative or gated result: do not promote; require fresh priced replication.
+- R291 `9212637a27e2`: Head coach: stop running drills with no eligible reps — Negative or gated result: do not promote; require fresh priced replication.
+- R292 `1cf71348bb85`: Head coach: a historical loss is not a winning model — Negative or gated result: do not promote; require fresh priced replication.
+- R293 `e03557e400a1`: Head coach: another losing replay cannot earn a promotion — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R294 `ed5fc6474f02`: Head coach: another unproven under is not a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R295: missing report; no performance claim can be reviewed.
+- R296 `a398afcca713`: Head coach: we repeated a drill and still have no ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R297: missing report; no performance claim can be reviewed.
+- R298 `bfbd91d5fb99`: Head coach: stop calling our own loop a duplicate — Negative or gated result: do not promote; require fresh priced replication.
+- R299 `f34d6cd4924d`: Head coach: quit mistaking a plausible story for a priced play — Negative or gated result: do not promote; require fresh priced replication.
+- R300 `6e4015ecabc6`: Head coach: no edge until the price and grade survive contact — Negative or gated result: do not promote; require fresh priced replication.
+- R301 `b5b492f98452`: Head coach: stop paying for unproven protection — Negative or gated result: do not promote; require fresh priced replication.
+- R302 `1ad36b3c237c`: Head coach: we are still grading film instead of proving a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R303 `9e62253353e2`: Head coach: avoid duplicating work — Duplicate/skip reported; no independent rep to score.
+- R304 `d1d6953c2506`: Head coach: a duplicate notice is not a completed rep — Negative or gated result: do not promote; require fresh priced replication.
+- R305 `5a9a1380a5cc`: Head coach: direction alone still loses; verify the price before calling a play — Negative or gated result: do not promote; require fresh priced replication.
+- R306 `dadac2d9654d`: Head coach: we found a price shape, not a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R307 `1ba3db5fcb0e`: Head coach: the forward freeze is only the first half of the drill — Negative or gated result: do not promote; require fresh priced replication.
+- R308 `7929a1edabe0`: Head coach: R307 replayed old film and still has no winning play — Negative or gated result: do not promote; require fresh priced replication.
+- R309: missing report; no performance claim can be reviewed.
+- R310: missing report; no performance claim can be reviewed.
+- R311 `1ebb51645ecf`: Head coach: the last drill still has not earned a play — Negative or gated result: do not promote; require fresh priced replication.
+- R312: missing report; no performance claim can be reviewed.
+- R313: missing report; no performance claim can be reviewed.
+- R314 `eb7c6cb95dba`: Head coach: the last rounds still have not earned a winning play — Negative or gated result: do not promote; require fresh priced replication.
+- R315 `f83de06511a0`: Head coach: a partial scoreboard is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R316 `6af66ae9fecd`: Head coach: quit grading a moving target — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R317 `cefaa3c5e644`: Head coach: we are still losing to the price, and more slices will not make it a win — Negative or gated result: do not promote; require fresh priced replication.
+- R318 `734f4a8dce79`: Head coach: the scoreboard is still partial, and partial winners do not prove an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R319 `510fd7e85f09`: Head coach: complete the drill, but do not confuse practice film with a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R320 `9adc23e46f85`: Head coach: close the evidence gap, not just the tickets — Negative or gated result: do not promote; require fresh priced replication.
+- R321 `ccbbc0b0fbe5`: Head coach: stop mistaking a recycled score for a winning play — Inspect its cited evidence and limits before treating the rep as an edge.
+- R322: missing report; no performance claim can be reviewed.
+- R323: missing report; no performance claim can be reviewed.
+- R324 `29036d544f5f`: Head coach: finish the last rep and stop confusing saved prices with winners — Negative or gated result: do not promote; require fresh priced replication.
+- R325 `87677658baf3`: Head coach: round 324 found a warning, not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R326 `ab882fdbbce6`: Head coach: round 325 saw a gap on practice film, not a winning play — Negative or gated result: do not promote; require fresh priced replication.
+- R327 `3acdc4b596fa`: Head coach: round 326 still practiced on old tape — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R328 `0d8bae518258`: Head coach: round 327 missed the test and exposed the wrong film — Negative or gated result: do not promote; require fresh priced replication.
+- R329 `dd9f5aa81017`: Head coach: round 328 captured prices, but still did not price a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R330 `fc83a5b33cbe`: Head coach: round 329 found no cheap cover and still cannot price a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R331 `8323f338ffd2`: Head coach: R330's exposed, tiny replay did not find a Kalshi edge — Inspect its cited evidence and limits before treating the rep as an edge.
+- R332 `471a36834107`: Head coach: R331 found a mathematical dead end, not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R333 `aa45613692f3`: Head coach: R332 checked old arithmetic; it did not earn a new edge — Negative or gated result: do not promote; require fresh priced replication.
+- R334 `d0b0691e6a31`: Head coach: R333 ran real plays, but still did not price a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R335 `a1e5d6b58d27`: Head coach: R334 found a clean bound, but it did not score a play — Negative or gated result: do not promote; require fresh priced replication.
+- R336 `e4a1b5371851`: Head coach: R335 ran old plays; now grade the frozen ones — Inspect its cited evidence and limits before treating the rep as an edge.
+- R337 `e50be11c83c7`: Head coach: R336 finally scored some plays, but one slate does not win the season — Negative or gated result: do not promote; require fresh priced replication.
+- R338 `5002fd95836f`: Head coach: R337 picked a matchup that never showed up — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R339 `adde714b2480`: Head coach: R338 froze a slate but still could not price the play — Negative or gated result: do not promote; require fresh priced replication.
+- R340 `a8ac5a565509`: Head coach: R339 studied a script without pricing the play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R341 `8c6551913bee`: Head coach: R340 checked the rules but did not put an economic test on the board — Negative or gated result: do not promote; require fresh priced replication.
+- R342: missing report; no performance claim can be reviewed.
+- R343 `36824ae31563`: Head coach: the last completed round still did not price the play — Negative or gated result: do not promote; require fresh priced replication.
+- R344 `badfd82f5a0e`: Head coach: R343 measured an old proxy and still did not price the play — Inspect its cited evidence and limits before treating the rep as an edge.
+- R345 `5e47c53e1249`: Head coach: R344 replayed the scoreboard but did not find the winning price — Negative or gated result: do not promote; require fresh priced replication.
+- R346: missing report; no performance claim can be reviewed.
+- R347 `84360d14b51b`: Head coach: the last drill still did not find a price we can win — Inspect its cited evidence and limits before treating the rep as an edge.
+- R348 `e23263b08690`: Head coach: R347 checked a quote but left the actual scoring undone — Inspect its cited evidence and limits before treating the rep as an edge.
+- R349 `69227297a695`: Head coach: R348 found no edge and crossed a boundary — Inspect its cited evidence and limits before treating the rep as an edge.
+- R350: missing report; no performance claim can be reviewed.
+- R351: missing report; no performance claim can be reviewed.
+- R352 `fa85d9057160`: Head coach: no report means no score; stop mistaking old prices for a winning play — Negative or gated result: do not promote; require fresh priced replication.
+- R353 `d6024602b2b0`: Head coach: R352 ran four old proxy contrasts and still could not price the play — Negative or gated result: do not promote; require fresh priced replication.
+- R354: missing report; no performance claim can be reviewed.
+- R355 `a4ba62674d0b`: Head coach: unfinished drills and practice prices do not win tickets — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R356 `70cf4b51a54a`: Head coach: R355 repeated a coverage error; this round repeated an audit — Inspect its cited evidence and limits before treating the rep as an edge.
+- R357 `fcb42c23ef06`: Head coach: stop replaying old tape and calling it new evidence — Negative or gated result: do not promote; require fresh priced replication.
+- R358 `3416ddb4b5b7`: Head coach: stop calling old practice tape a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R359 `82a768b10956`: Head coach: round 358 was a proxy screen; this round failed the holdout check — Inspect its cited evidence and limits before treating the rep as an edge.
+- R360 `49879f67f02a`: Head coach: R359 looked before checking the seal; this time check custody first — Negative or gated result: do not promote; require fresh priced replication.
+- R361 `70d0206c4a3a`: Head coach: four practice dates are not a winning system — Negative or gated result: do not promote; require fresh priced replication.
+- R362 `10e182433a42`: Head coach: R361 saw a promising bucket, but still had one game and no depth — Negative or gated result: do not promote; require fresh priced replication.
+- R363: missing report; no performance claim can be reviewed.
+- R364 `5733d53c0ed8`: Head coach: round 363 left the drill without a scorecard — Negative or gated result: do not promote; require fresh priced replication.
+- R365: missing report; no performance claim can be reviewed.
+- R366 `a3c966e148f7`: Head coach: no scorecard means no completed rep — Negative or gated result: do not promote; require fresh priced replication.
+- R367 `7cac5066294a`: Head coach: R366 proved we need better data, not another story — Negative or gated result: do not promote; require fresh priced replication.
+- R368 `f803fba7f7df`: Head coach: R367 produced another story, not a priced edge — Negative or gated result: do not promote; require fresh priced replication.
+- R369 `04b0cec49c62`: Head coach: R368 found another weak model, not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R370 `8fa08733da98`: Head coach: R369 had a possible signal and no control — Negative or gated result: do not promote; require fresh priced replication.
+- R371: missing report; no performance claim can be reviewed.
+- R372 `5e0a477fd53d`: Head coach: a missing report and another replay do not move the scoreboard — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R373: missing report; no performance claim can be reviewed.
+- R374 `39fd6e6f6c25`: Head coach: a fast lookup is not a repaired grader — Negative or gated result: do not promote; require fresh priced replication.
+- R375 `be24ba77ce29`: Head coach: stop mistaking diagnostics for wins — Negative or gated result: do not promote; require fresh priced replication.
+- R376 `aabe74bd3552`: Head coach: R375 found a data hole and then another weak slice — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R377 `34a07689a85a`: Head coach: round 376 still did not prove an edge — Inspect its cited evidence and limits before treating the rep as an edge.
+- R378 `59124e3cb58b`: Head coach: empty markets do not make a model — Negative or gated result: do not promote; require fresh priced replication.
+- R379 `155ef8198ec1`: Head coach: practice film still has to beat a real price — Negative or gated result: do not promote; require fresh priced replication.
+- R380 `ce07eb211fab`: Head coach: R379 found another story, not a winning price — Negative or gated result: do not promote; require fresh priced replication.
+- R381 `72e4393d4b62`: Head coach: quit mistaking a price-proxy replay for a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R382: missing report; no performance claim can be reviewed.
+- R383: missing report; no performance claim can be reviewed.
+- R384 `ec82b1fb4083`: Head coach: an unfinished ledger is not a model edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R385 `fa6c0ed6f82e`: Head coach: a preserved forecast is still not a priced, gradeable leg — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R386 `8d740f2f7396`: Head coach: preserving forecasts without a usable identity join is not a graded edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R387 `3c8f7c8a4bab`: Head coach: a quick synthetic fix is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R388 `bb08de27f807`: Head coach: the identity bridge is progress, but we still cannot grade a bet — Negative or gated result: do not promote; require fresh priced replication.
+- R389 `5a0ce643b892`: Head coach: a tidy reconciliation still has not beaten a price — Negative or gated result: do not promote; require fresh priced replication.
+- R390 `7ec18af5599b`: Head coach: we still do not know where the grader stopped — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R391 `0c37b5f323e4`: Head coach: R390 diagnosed nothing about the real timeout — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R392 `47f915d782cd`: Head coach: R391 found players, not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R393 `2fa9ba88039c`: Head coach: R392 counted the same film and timed a fake — Negative or gated result: do not promote; require fresh priced replication.
+- R394 `2149f490eeac`: Head coach: R393 counted the old tape again; fix the custody gap — Negative or gated result: do not promote; require fresh priced replication.
+- R395 `bb9ecdb148b5`: Head coach: a safe guard is not a price edge — Negative or gated result: do not promote; require fresh priced replication.
+- R396 `8172b70c1f72`: Head coach: R395 scored a screen, not a model edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R397 `20f3d2e5b0cf`: Head coach: close the whole rep, then prove it on new games — Negative or gated result: do not promote; require fresh priced replication.
+- R398 `966ee954abf9`: Head coach: R397 finished a score, but three games and no model are not a winning play — Negative or gated result: do not promote; require fresh priced replication.
+- R399 `4e885642a8e8`: Head coach: R398 finished one game, not the model — Negative or gated result: do not promote; require fresh priced replication.
+- R400: missing report; no performance claim can be reviewed.
+- R401 `b54de3022064`: Head coach: R400 did not finish the rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R402 `df5e17d8f38b`: Head coach: R401 got prices, but cannot score the play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R403 `43bc8ed6f787`: Head coach: R402 protected the score, but did not finish the game — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R404 `29eeb6962b63`: Head coach: R403 timed a drill but still did not score the game — Negative or gated result: do not promote; require fresh priced replication.
+- R405 `6b9e5c3fa64b`: Head coach: a three-game win is a lead, not a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R406 `66f9fbdea373`: Head coach: R405 captured the next game; we still cannot grade the season — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R407 `63d7074b6cb3`: Head coach: stop calling a stalled drill a repaired grader — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R408 `6c21f0189907`: Head coach: R407 measured a slow query, but still didn't grade the game — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R409 `d182b80f14af`: Head coach: one game is feedback, not a winning playbook — Negative or gated result: do not promote; require fresh priced replication.
+- R410 `8301a681553f`: Head coach: one game is not a system, and conditional forecasts cannot score themselves — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R411 `300c894f5ed2`: Head coach: stop calling a partial rep a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R412 `1a3e24945592`: Head coach: R411 caught the fumble but didn't finish the play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R413 `261e677e0bf3`: Head coach: R412 made a promising cut, but still hasn't fixed the grader — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R414 `aed9023de28a`: Head coach: R413 timed out before the first quote; finish the actual rep — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R415: missing report; no performance claim can be reviewed.
+- R416 `ed64d1e29140`: Head coach: R415 has no report, and R414 still has not fixed the grader — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R417 `2b16f155e147`: Head coach: R416 checked the arithmetic, but still left the team without a gradeable forecast chain — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R418 `e0b9b0c5a46b`: Head coach: R417 still has no gradeable forward economics — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R419 `53a5cd0cbb57`: Round 419 — duplicate worker status — Duplicate/skip reported; no independent rep to score.
+- R420 `850e8e986258`: Head coach: R419 left only a duplicate marker; the chain still is not fixed — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R421: missing report; no performance claim can be reviewed.
+- R422 `f24f325ba285`: Head coach: R421 left no report; R420 still hasn't fixed the grader — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R423 `2c3a5abb9456`: Head coach: R422 counted the same losses; it still did not find a new edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R424 `ad2746e56941`: Head coach: R423 froze a clever feature and enrolled nothing — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R425 `af38ff41661e`: Head coach: R424 froze a feature but put no priced legs on the field — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R426 `77de019125fb`: Head coach: R425 had seven pairs and no clean shot at the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R427 `a21d1b2ec4f5`: Head coach: R426 built a drill but never got a shot on goal — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R428 `294978e8b373`: Head coach: R427 had four pairs, not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R429 `025a518f73cb`: Head coach: R428 never got a shot off — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R430: missing report; no performance claim can be reviewed.
+- R431 `223db6544827`: Head coach: R430 did not finish the drill — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R432: missing report; no performance claim can be reviewed.
+- R433 `bf957e94eb25`: Head coach: R432 left the drill unfinished — Inspect its cited evidence and limits before treating the rep as an edge.
+- R434 `fc9b49ac6b11`: Head coach: R433 needs a result, not another trophy for a freeze — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R435: missing report; no performance claim can be reviewed.
+- R436 `e8c35bbfd466`: Head coach: R435 missed the shot — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R437 `29835c132ba2`: Head coach: R436 missed the market, and the team keeps mistaking replays for wins — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R438 `36f2c076b97a`: Head coach: R437 found a lead, not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R439 `07f4c082eab8`: Head coach: R438's travel drill did not move the model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R440: missing report; no performance claim can be reviewed.
+- R441 `bb5ee8315502`: Head coach: another weak model is not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R442 `69c60a6d95fd`: Head coach: the tail model lost; stop mistaking replays for an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R443 `0b650abf6958`: Head coach: the last drill missed the market again — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R444 `435a5dad2155`: Head coach: round 443 produced a sliver, not a price advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R445 `19c17503ac41`: Head coach: round 444 did not deliver fresh economic evidence — Duplicate/skip reported; no independent rep to score.
+- R446: missing report; no performance claim can be reviewed.
+- R447 `0fd19426e256`: Head coach review — Duplicate/skip reported; no independent rep to score.
+- R448 `6df4a0e92594`: Head coach: we are still failing the handoff — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R449 `37cf5d117053`: Head coach: the last handoff scored a pilot, not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R450 `742d4c6fbe05`: Head coach: round 449 didn't move the score — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R451 `434ecd4878a5`: Head coach: a synthetic tail is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R452 `dea62df27694`: Head coach: another unpriced model replay is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R453 `89434f1a61a5`: Head coach: the last round left the market unchallenged — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R454 `8e179263413f`: Head coach: a tiny baseline win is not a market win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R455 `732143ce6b96`: Head coach: a baseline win is not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R456 `7c83ea61f06c`: Head coach: stop calling a weak baseline a market win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R457 `0b08d675d9e9`: Head coach: quit mistaking repeat replays for a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R458 `2be020dbdfc9`: Head coach: quit awarding points for another tiny exposed replay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R459 `fb29cdcbd7dd`: Head coach: another tiny price replay is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R460 `51177de3ff18`: Head coach: stop confusing repetition with proof — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R461 `2eecfe5b77ef`: Head coach: the last round counted overlap, but we still have no edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R462 `dfb9dfc979d3`: Head coach: a better story is still not a better market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R463 `58cabe866979`: Head coach: stop mistaking a better story for a better ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R464 `ffa9bc21582b`: Head coach: the last round still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R465 `179e95d12f70`: Head coach: stop confusing a lead with a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R466 `1e1c172065b2`: Head coach: the last matchup still did not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R467 `81828863dc98`: Head coach: stop calling a tiny replay gain a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R468 `c925bd066f31`: Head coach: the last round didn't earn a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R469 `956f41c04634`: Head coach: another unpriced replay cannot win a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R470 `ba9b50e03c8d`: Head coach: a model lead is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R471 `f4352c35192f`: Head coach: stop mistaking a proxy for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R472 `dd631737d8ab`: Head coach: we still have no priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R473 `d29f9c67bc79`: Head coach: stop treating a rotation story as an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R474 `71acabba840f`: Head coach: an absence story is not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R475 `e5dc8ee8f5cf`: Head coach: stop counting small, exposed signals as edges — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R476 `d0ce88f2ae00`: Head coach: stop running winner proxies for a player-floor problem — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R477 `d8ea8e1b0757`: Head coach: a clean player-floor test that fails still doesn't win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R478 `13634d2e3ec1`: Head coach: pooled significance is not replication — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R479 `61aac47738cd`: Head coach: a price-shaped lead is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R480 `38497e447a51`: Head coach: a plausible matchup is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R481 `97408df0f527`: Head coach: stop giving weak baselines medals — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R482 `54239af73b7f`: Head coach: the last drill missed the target — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R483 `e8c7a2a04f55`: Head coach: a small historical gain is not a betting edge — Negative or gated result: do not promote; require fresh priced replication.
+- R484 `56df11fd79fc`: Head coach: quit mistaking a proxy for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R485 `f4a5516ef900`: Head coach: a story and a weak price sample are not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R486 `0a113faf2f77`: Head coach: stop calling a tiny historical replay a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R487 `daf77f0de8e5`: Head coach: stop replaying thin stories and call missing execution what it is — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R488 `3301baad92fe`: Head coach: a historical lead is not a market-beating model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R489 `1acfb87315a5`: Head coach: a small replay gain is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R490 `21c53a54def8`: Head coach: quit calling an unpriced proxy a winning leg — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R491 `5e438ddb06ba`: Head coach: the model still hasn't earned a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R492 `bf3d2bf2cb90`: Head coach: R491 still did not earn a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R493 `d3ad0f4298ce`: Head coach: R492 still didn't produce a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R494 `b08f482bdc84`: Head coach: R493 still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R495 `e8f537e43505`: Head coach: R494 still didn't beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R496 `2f2516e964f1`: Head coach: R495 still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R497 `13dca1f2dfc1`: Head coach: R496 still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R498 `06f5459c84ba`: Head coach: R497 drilled a weak floor proxy and never priced it — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R499 `ff376e43c79e`: Head coach: R498's pace drill missed, and it still did not price a total — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R500: missing report; no performance claim can be reviewed.
+- R501 `98b89914f6f7`: Head coach: R500 left no report; R499's referee drill did not earn a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R502 `9b24d8bc7b5d`: Head coach: R501 found a tiny signal but still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R503 `8051b24ee208`: Head coach: R502 did not earn its next repetition — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R504 `01fcf8b5ad6b`: Head coach: R503 found no edge and left the economic chain open — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R505 `74d4a4569114`: Head coach: R504 found a lead, but it still has not beaten an executable price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R506 `761ae732256a`: Head coach: R505 still did not price its idea — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R507 `97d340d8a9aa`: Head coach: R506 found a microscopic signal and still could not price it — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R508 `3382bdb2170f`: Head coach: R507 failed to beat a price, and we nearly repeated R496 — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R509 `80e69202be1d`: Head coach: R508 repeated a drill and still did not beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R510 `da9d33f7c8d6`: Head coach: R509 found a story, not a priced advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R511 `36de3eebf4ce`: Head coach: R510 had one priced game; that is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R512 `8aaf0db537e3`: Head coach: R511 put up a better decimal and still lost to the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R513 `cbb275985a64`: Head coach: R512 beat a weak baseline, not the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R514 `0ec875522d25`: Head coach: R513 found another decimal, not a market advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R515 `ab712ff58a1e`: Head coach: R514 had the wrong data and still no price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R516 `b51c92ad5011`: Head coach: R515 missed the basket, and the ledger is still incomplete — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R517 `835491e9e884`: Head coach: R516 confirmed the deficit but did not find an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R518 `88627f83cb27`: Head coach: R517 showed a price-shaped mirage, not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R519 `0bdcfdbd3087`: Head coach: stop confusing a promising story with a priced edge — Negative or gated result: do not promote; require fresh priced replication.
+- R520 `15ea6cff3879`: Head coach: R519 did not prove a priced advantage, and the ledger is still incomplete — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R521 `91e9e3414ccd`: Head coach: R520 had no priced edge; stop mistaking a tiny replay effect for progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R522 `7a61c9228362`: Head coach: R521 did not beat a price; quit treating tiny replay gains as an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R523 `b47dfd9b8667`: Head coach: R522's lead is not an edge; stop counting tiny replays as market wins — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R524 `615fe1067bd7`: Head coach: R523 barely moved the needle, and the pricing chain is still broken — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R525 `5fda26989f77`: Head coach: R524 didn't find an edge; stop polishing proxies and prove a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R526 `a5bc8e655215`: Head coach: R525 lost accuracy and still never proved a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R527 `cf62b35ed211`: Head coach: R526 found a proxy, not a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R528 `4919cfd27d91`: Head coach: R527 missed the target, and R528 still has not priced it — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R529: missing report; no performance claim can be reviewed.
+- R530 `9e34ec113fab`: Head coach: R529 has no score; R528 did not clear the bar — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R531 `716a3cbddfd7`: Head coach: stop mistaking a weak replay for a win — Negative or gated result: do not promote; require fresh priced replication.
+- R532 `3dbfb6d83629`: Head coach: stop celebrating uncovered prices and microscopic improvements — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R533 `bd7e90144f2e`: Head coach: stop dressing up weak controls as an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R534 `b243505696e0`: Head coach: stop treating microscopic replay gains as an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R535 `b82b377db2f4`: Head coach: a tiny score improvement is not a winning floor — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R536 `8fcce7e22560`: Head coach: stop calling a microscopic, unpriced replay a breakthrough — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R537 `06daa5319fe4`: Head coach: a better decimal without a price still cannot win a parlay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R538 `163630faabff`: Head coach: a better decimal without a market price does not win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R539: missing report; no performance claim can be reviewed.
+- R540 `11fc13096078`: Head coach: no report and no priced edge is not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R541 `40650e07eb5e`: Head coach: a microscopic model gain is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R542 `2e732572984b`: Head coach: microscopic gains do not buy a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R543 `7b83a0e3125b`: Head coach: the last round didn't find a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R544 `70dc59f0db42`: Head coach: another unpriced gain is not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R545 `54a60fdc1384`: Head coach: stop confusing a stronger replay with a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R546 `1f1a5db49323`: Head coach: nine copied prices are not a betting edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R547 `672bd3b4ed60`: Head coach: nine copied prices and a microscopic gain do not build a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R548 `3fb6c929981c`: Head coach: a third microscopic replay does not put a priced edge on the board — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R549 `3aa731daa37e`: Head coach: settlement recovery is not a priced advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R550 `e8a9652e486c`: Head coach: a worse forecast and a missing price are not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R551 `bef2a8da8fff`: Head coach: round 550 found a decimal, not a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R552 `612ce9ac4a1b`: Head coach: a microscopic travel replay is not a priced advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R553 `92cf5e42754b`: Head coach: another unpriced replay is not a winning edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R554 `6ac5ceb9e552`: Head coach: stop mistaking a microscopic replay for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R555 `fce9d2fa20d7`: Head coach: stop calling an unpriced decimal a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R556 `270ec329c862`: Head coach: another unpriced historical gain is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R557 `3282e103d3b0`: Head coach: another unpriced proxy is not a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R558 `94de5e3720b0`: Head coach: the last drill didn't reach the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R559 `8c6f898dcc53`: Head coach: a tiny replay gain is not a market win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R560 `f52ec35bdc18`: Head coach: another decimal does not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R561 `51dccd4dffc1`: Head coach: a tiny improvement is not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R562 `3a1e87a3eea9`: Head coach: stop mistaking old decimals for a market advantage — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R563 `0b38e093e297`: Head coach: tail stories are cheap; beat a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R564 `77b55b9509f5`: Head coach: a recycled decimal still isn't a winning price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R565 `89a925296a95`: Head coach: a historical proxy still hasn't beaten a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R566 `5c7eed3defb0`: Head coach: another interaction cannot rescue missing prices — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R567 `384a4391bb25`: Head coach: stop calling unpriced decimals progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R568 `455deb7eb093`: Head coach: the scoreboard still isn't a trading edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R569 `273bfad00708`: Head coach: R568 counted the losses; it still didn't find a price edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R570 `bafbb228a262`: Head coach: the last round failed the geometry test, and this one failed replication — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R571 `e3f438fbb80c`: Head coach: another interaction without a price is not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R572 `078587c455b9`: Head coach: another exposed replay is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R573 `f902194b57a0`: Head coach: recycled prices and weak interactions are not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R574 `e6d25d54774a`: Head coach: an impressive decimal fell apart against a fairer baseline — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R575 `079352b62ccd`: Head coach: stop congratulating ourselves for fragile decimals — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R576 `970b75363de6`: Head coach: stop calling a mismatched replay a breakthrough — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R577 `339709660086`: Head coach: stop mistaking a lopsided baseline for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R578 `a6e0c5ec9b60`: Head coach: another pretty backtest is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R579 `5ec1e4663a96`: Head coach: a statistical lead is not a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R580 `b739ca5fd88e`: Head coach: a nice historical lead still cannot buy a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R581 `1fd84c38fdc1`: Head coach: stop mistaking faint historical lift for a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R582 `cc800218ac23`: Head coach: stop calling an old replay a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R583 `27d0b9f7af08`: Head coach: another tiny replay cannot buy a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R584 `1b2fe6487577`: Head coach: another unpriced decimal is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R585 `ffdbfd6bf9c3`: Head coach: no trophy for a rebound proxy — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R586 `3f2838d26b08`: Head coach: the last drill still did not meet the price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R587 `32c8e96788db`: Head coach: stop mistaking another proxy for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R588 `d31c7d905713`: Head coach: more exposed history is not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R589 `63428b6e20a7`: Head coach: stop mistaking another old replay for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R590 `1d9d88b62503`: Head coach: the last drill did not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R591 `1dab238492f4`: Head coach: another tiny replay improvement is not a winning leg — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R592 `b3328555a674`: Head coach: another unpriced decimal is not a winning parlay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R593: missing report; no performance claim can be reviewed.
+- R594 `0760ed23d9d4`: Head coach: a missing handoff and another unpriced model do not win parlays — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R595 `64ef0e9c98b5`: Head coach: R594's tiny replay gains are not winning prices — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R596 `6ae3ffa366ff`: Head coach: R595 found no edge and we still cannot prove execution — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R597 `def1e21c21d4`: Head coach: R596 did not put a winning price on the board — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R598 `dfa900206e4d`: Head coach: R597 swung at an exposed season and missed the price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R599 `728afe333365`: Head coach: R598 found no edge and failed to price its own hypothesis — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R600 `9ba4b6001a17`: Head coach: R599 missed the gate and still did not reach a real ask — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R601 `ce377cc3e525`: Head coach: R600 measured receipt age, not a tradable stale quote — Negative or gated result: do not promote; require fresh priced replication.
+- R602 `c3de8f24a77e`: Head coach: R601 made the forecast worse and still never faced a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R603 `97271da57a75`: Head coach: R602 still did not get to a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R604 `80f6feb2801e`: Head coach: R603 failed the forecast and still did not face an executable price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R605 `d91db44e4c76`: Head coach: R604 failed to design an estimable test — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R606 `bb0def9e9256`: Head coach: R605 still has no repeatable edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R607 `14aea98abce6`: Head coach: R606 found no edge and never faced a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R608 `a7716c20e129`: Head coach: R607 found a statistical lead, not a betting edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R609 `14643ea5262a`: Head coach: R608 still didn't reach a price — Negative or gated result: do not promote; require fresh priced replication.
+- R610 `956e6639bdff`: Head coach: R609 found a feature lead, not a price edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R611 `5fd8f82b329e`: Head coach: R610 missed, and we still need prices we can trust — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R612: missing report; no performance claim can be reviewed.
+- R613 `ed673004b44a`: Head coach: stop repeating drills and stop calling thin receipts an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R614 `1faf0159ef6f`: Head coach: another recycled decimal is not a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R615 `310e2e17bfc8`: Head coach: another unpriced feature is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R616 `6c728f7fccef`: Head coach: recycled tape is not a winning play — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R617 `beef3cf6fddf`: Head coach: four wide pairs do not win a championship — Negative or gated result: do not promote; require fresh priced replication.
+- R618 `9cae4bc0db17`: Head coach: another zero is a failed offensive possession — Inspect its cited evidence and limits before treating the rep as an edge.
+- R619 `d0021d24547f`: Head coach: stop mistaking more features for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R620 `196494515d61`: Head coach: we are still running the same film — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R621 `ebf57fd014fd`: Head coach: the tape still does not prove a winner — Negative or gated result: do not promote; require fresh priced replication.
+- R622 `63c3b7f2292e`: Head coach: stop rerunning nearly the same drill and calling it discovery — Negative or gated result: do not promote; require fresh priced replication.
+- R623 `510cbd5ddcc4`: Round 623 — coach's review: P7 opposing steal pressure — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R624 `2830357edda1`: Head coach: stop calling recycled film a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R625 `d441cbb4229d`: Head coach: another recycled decimal does not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R626 `df059cd10fad`: Head coach: the decimals are not a price — Negative or gated result: do not promote; require fresh priced replication.
+- R627 `c2d8ed46de90`: Head coach: the price is still missing — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R628 `95990c5db355`: Head coach: a small model gain is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R629 `359e22ef3044`: Head coach: a decimal without a price does not win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R630 `2864bcc0c1a6`: Head coach: stop confusing an unpriced idea with progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R631 `3371fbee4f35`: Head coach: another unpriced decimal is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R632 `2e9978dc1177`: Head coach: another decimal is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R633 `e8b8bf899b1c`: Head coach: stop calling an unpriced decimal progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R634 `26ecfdce3746`: Head coach: stop rewarding unpriced decimals — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R635 `e8ef65ac89a3`: Head coach: a game-total idea still has to beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R636 `9a4b4b1ca75f`: Head coach: another model-only result is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R637 `d5b85ade5133`: Head coach: stop mistaking tiny historical gains for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R638: missing report; no performance claim can be reviewed.
+- R639 `33761da5535e`: Head coach: we ignored a known source error and learned nothing tradable — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R640 `db35607e950d`: Head coach: R639 repeated a known source error; R640 repeated an old audit — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R641 `58e8a4d39cc7`: Head coach: stop mistaking recycled film for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R642 `69abcac47743`: Head coach: stop confusing a priced replay with a proven edge — Negative or gated result: do not promote; require fresh priced replication.
+- R643: missing report; no performance claim can be reviewed.
+- R644 `0bc2ea8ca7f8`: Head coach: stop handing off incomplete work — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R645 `6d3cec771afa`: Head coach: an empty stale cohort is not progress toward a price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R646 `9ad4c154a40f`: Head coach: a tiny unpriced signal is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R647 `0b95ef608d0e`: Head coach: unpriced progress is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R648 `dcb136658232`: Head coach: a tiny historical gain is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R649 `24bec0a8680c`: Head coach: the last round found a weak-baseline gain, not a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R650 `e98da50e478a`: Head coach: another weak-baseline replay is not a winning price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R651 `7dfc60e4bc7f`: Head coach: stop mistaking replay profits for executable edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R652 `e83f9935091c`: Head coach: replaying the same tape does not win the game — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R653 `dadff908892d`: Head coach: stop calling an exposed replay a victory — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R654 `6200f307d3d6`: Head coach: a tiny gain cannot cover a broken save forecast — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R655 `6e77c72e2445`: Head coach: duplicate round — Duplicate/skip reported; no independent rep to score.
+- R656 `bbd2f3f19920`: Head coach: the last substantive drill missed the market again — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R657 `2d7c203b0a4c`: Head coach: the last drill couldn't even reach the news hour — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R658 `1ee3ba9b0ed7`: Head coach: we beat a weak model, not the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R659 `76bdc1b02474`: Head coach: beating a weak model is not beating the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R660 `398ed1a7484c`: Head coach: stop calling a weak baseline progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R661 `427be4ae8a37`: Head coach: stop treating more replays as a proven edge — Negative or gated result: do not promote; require fresh priced replication.
+- R662 `b689bb96e639`: Head coach: the last round still did not beat a real price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R663 `a46c1765fdf3`: Head coach: another historical tweak is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R664: missing report; no performance claim can be reviewed.
+- R665 `6cec52862764`: Head coach: a statistical gain still does not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R666 `c1c3a04f3b56`: Head coach: stop mistaking a marginal signal for a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R667 `772d3b29c2b9`: Head coach: stop polishing models that lose to the market — Negative or gated result: do not promote; require fresh priced replication.
+- R668 `c7a20e36cd85`: Head coach: stop celebrating forecasts that cannot beat a priced market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R669 `a5c92d04f220`: Head coach: another tiny replay is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R670 `9b1db9b626f4`: Head coach: another unpriced signal does not beat the book — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R671 `20ca6a45035d`: Head coach: stop mistaking a marginal model gain for a market win — Negative or gated result: do not promote; require fresh priced replication.
+- R672 `12521c2bdac6`: Head coach: stop claiming a replay beats the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R673 `ed53cf7ade2c`: Head coach: one more weak replay does not build a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R674 `ba74f29b4d4a`: Head coach: a tiny replay gain is not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R675: missing report; no performance claim can be reviewed.
+- R676 `623ce582a2ab`: Head coach: finish the play, don't celebrate a replay — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R677 `6572fa818ca9`: Head coach: finish the attack at a real price — Negative or gated result: do not promote; require fresh priced replication.
+- R678 `d4cfb06ce7c6`: Head coach: no edge until the price is beaten — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R679 `621deddf6c8e`: Head coach: a tail model still has to beat a real price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R680 `7521827210b9`: Head coach: stop confusing a drill with an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R681 `a1e0c6f6e9a5`: Head coach: nine high-risk players is not a discovery — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R682 `2f9d23326260`: Head coach: nine players and copied quotes do not win a parlay — Negative or gated result: do not promote; require fresh priced replication.
+- R683 `38cc82de6484`: Head coach: another proxy is not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R684 `9a758e75bbee`: Head coach: stop calling a replay progress toward a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R685 `2415b49a1f78`: Head coach: a clean drill is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R686 `0521ffa42d05`: Head coach: the wind drill missed, and another unpriced replay is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R687 `8779793c1711`: Head coach: we are still practicing without a priced win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R688 `3d6ba5144fa6`: Head coach: the market is still beating us; stop confusing another replay with a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R689 `923ba7e270be`: Head coach: stop turning tiny replay wins into a ticket strategy — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R690 `878b74477de9`: Head coach: another tiny replay gain is not a parlay edge — Negative or gated result: do not promote; require fresh priced replication.
+- R691 `f5e5daf74861`: Head coach: stop mistaking microscopic historical gains for a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R692 `7f6557ca8139`: Head coach: the minutes lead did not beat the market; tighten the drill — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R693 `c42caa79c8e8`: Head coach: a noisy subset is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R694 `175755130c23`: Head coach: we still have no priced win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R695 `5fcb34963574`: Head coach: stop mistaking a repeat venue for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R696 `ce1076945bc5`: Head coach: the team still has no authenticated win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R697 `79d596ecbc94`: Head coach: stop calling recycled regressions a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R698 `b758bda87b6b`: Head coach: stop grading a decimal like it is a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R699 `a48f15a2c955`: Head coach: stop polishing models without a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R700 `9d11f19b93e9`: Head coach: another exposed replay is not a breakthrough — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R701 `48a2349aafec`: Head coach: a reconciliation is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R702 `66d28473c282`: Head coach: another tiny backtest is not a ticket edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R703 `82bbad6586ec`: Head coach: a better backtest still isn't a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R704 `a767b2cf04a7`: Head coach: don't confuse a tiny replay gain with a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R705 `177fb0385658`: Head coach: stop mistaking another replay for a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R706 `89505dbeef13`: Head coach: a better replay is still not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R707 `b6c2c8dc1347`: Head coach: a tiny gain is worthless if the solver manufactures it — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R708 `61181adbe5a2`: Head coach: stop celebrating numbers the market cannot price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R709 `8b14efde41cc`: Head coach: stop mistaking repeated replays for a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R710: missing report; no performance claim can be reviewed.
+- R711 `fcd10beae1a2`: Head coach: quit confusing a replay win with an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R712 `6cf0cad15484`: Head coach: a replay gain is not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R713 `69101bed0177`: Head coach: the market still wins; stop calling a replay an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R714 `761432199c76`: Head coach: the travel story lost the drill — Negative or gated result: do not promote; require fresh priced replication.
+- R715 `a6eb54d0fbba`: Head coach: the matchup story did not beat the drill — Negative or gated result: do not promote; require fresh priced replication.
+- R716 `02bbd5d856ce`: Head coach: stop replaying the same matchup and calling it progress — Negative or gated result: do not promote; require fresh priced replication.
+- R717 `cff157c5440b`: Head coach: quit mistaking replays for a priced edge — Negative or gated result: do not promote; require fresh priced replication.
+- R718 `eae030afa0e5`: Head coach: a tiny replay gain is not a ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R719 `9de930dd4ad5`: Head coach: stop confusing replay progress with a priced edge — Negative or gated result: do not promote; require fresh priced replication.
+- R720 `735cea773e3b`: Head coach: stop replaying the same tape and calling it progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R721 `2d6feb2431b4`: Head coach: stop mistaking a replay for a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R722 `32dcfa2f494e`: Head coach: a small replay gain is not a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R723 `671ebfde5b54`: Head coach: quit grading our own practice film as a win — Negative or gated result: do not promote; require fresh priced replication.
+- R724 `c554b6581c61`: Head coach: the model still has not earned the ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R725 `8cb721b9e6bf`: Head coach: stop calling tiny practice gains progress — Negative or gated result: do not promote; require fresh priced replication.
+- R726 `bf4c428631e8`: Head coach: stop mistaking tiny gains for an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R727 `5e3b3b4c1bfb`: Head coach: the priced proof is still missing — Negative or gated result: do not promote; require fresh priced replication.
+- R728 `837b9f48199e`: Head coach: the model still has not earned the price — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R729 `d0c13d78ea59`: Head coach: another tiny historical signal is not a winning ticket — Negative or gated result: do not promote; require fresh priced replication.
+- R730 `f3809ba67883`: Head coach: the scoreboard still demands executable proof — Negative or gated result: do not promote; require fresh priced replication.
+- R731 `cbf08b47e40d`: Head coach: we are still practicing, not beating the market — Negative or gated result: do not promote; require fresh priced replication.
+- R732 `25d21cd4b4c3`: Head coach: tiny gains do not pay for missing prices — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R733 `7a5fb28d0a74`: Head coach: another tiny historical signal cannot substitute for a market edge — Negative or gated result: do not promote; require fresh priced replication.
+- R734 `1d4c5681efc8`: Head coach: a plausible rotation story still has to beat a real baseline — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R735 `540eb5a663c9`: Head coach: quit mistaking a story for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R736 `362ee5ba21e8`: Head coach: stop passing off more history as a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R737 `0dc009ab2d2e`: Head coach: stop celebrating a tiny number that changes when the ruler changes — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R738 `a46ccc56d6b8`: Head coach: tiny historical effects still are not priced edges — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R739 `758fb22d9758`: Head coach: the last drill failed; a sharper story is still not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R740 `66d495763c94`: Head coach: the tape is honest, but we still have no priced winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R741 `4bbb4fc0b3f5`: Head coach: a better story is not a priced winner — Negative or gated result: do not promote; require fresh priced replication.
+- R742 `42127415cf24`: Head coach: the last result looked promising until we checked the mechanics — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R743 `337be59b0baa`: Head coach: the last drill was clean, but clean losses do not win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R744 `d53270352215`: Head coach: stop calling repeated paper prices a winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R745 `3200add72f78`: Head coach: a winning-looking replay is not a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R746 `605422f5059d`: Head coach: another unpriced backtest is not progress against the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R747 `48d38aaf5467`: Head coach: another microscopic feature is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R748 `b4e8a481d74e`: Head coach: stop confusing another replay with a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R749 `9a2fb2a07c99`: Head coach: stop mistaking a different replay for a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R750 `832e0572fdd3`: Head coach: a clever correlation without a price is not a winning ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R751 `bf99617a7ead`: Head coach: stop calling unpriced backtests progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R752 `241518316f86`: Head coach: stop putting a number where proof should be — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R753 `483875b99b74`: Head coach: a timing test without late quotes cannot win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R754 `83a3ee6a6238`: Head coach: a better story still needs a priced, independent win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R755 `79049683db5f`: Head coach: stop running an unpriced story through old tape — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R756 `677de6a28449`: Head coach: stop calling recycled tape an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R757 `0864b0382c03`: Head coach: the scoreboard needs a priced winner, not another story — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R758: missing report; no performance claim can be reviewed.
+- R759 `1e16c2b0fd07`: Head coach: stop confusing another historical story with a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R760 `3a1b6fa2c272`: Head coach: stop mistaking volume for proof — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R761 `b3fc25bcd17b`: Head coach: another story lost to the baseline — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R762 `b2f3a7877f51`: Head coach: another matchup story, still no priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R763 `52538aae53a4`: Head coach: another matchup story without a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R764 `5684b64dcc5a`: Head coach: stop confusing another story with an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R765 `faa34b1e7196`: Head coach: stop mistaking more feature stories for a priced edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R766 `07de5f799eef`: Head coach: quit calling a story an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R767 `9b0d3c07a19a`: Head coach: another story is not an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R768 `29064680cee2`: Head coach: another historical idea failed; finish the evidence chain — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R769 `58f8cc731a64`: Head coach: we are replaying history while the evidence chain stays broken — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R770 `be27ad797fd5`: Head coach: a tiny positive direction is not a winning system — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R771 `62a98afbe425`: Head coach: the edge is still unproven — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R772 `43368fa5306b`: Head coach: stop dressing recycled film as progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R773 `56fdd880fcaf`: Head coach: exposed replays still aren't a winning offense — Negative or gated result: do not promote; require fresh priced replication.
+- R774 `0052d22188d1`: Head coach: stop mistaking replays for a winning offense — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R775 `94cc01d36579`: Head coach: stop mistaking a small positive slice for an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R776 `b5ad196dadaa`: Head coach: stop calling recycled data a breakthrough — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R777 `bf451d769143`: Head coach: stop mistaking more box-score replays for a winning offense — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R778 `28be1749fcd3`: Round 778 — head-coach review — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R779 `897ed1a2bbf4`: Head coach: no more mistaking a replay for an edge — Negative or gated result: do not promote; require fresh priced replication.
+- R780 `751f06208744`: Head coach: quit calling a tiny copied-price slice progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R781 `69905aa98aa7`: Head coach: a replay is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R782 `d7ae77755147`: Head coach: another small replay signal is not an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R783 `f1200ee143e2`: Head coach: the last round had no edge and this one has no price — Negative or gated result: do not promote; require fresh priced replication.
+- R784 `d7516bbee7d6`: Head coach: another tiny replay without a price is not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R785 `7e9c29de716d`: Head coach: stop confusing a replay with an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R786 `875179d8720e`: Head coach: a tiny replay is not a market edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R787 `c2e62c1674c7`: Head coach: a tiny improvement is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R788 `4b72a327ca40`: Head coach: tiny replay gains still aren't a ticket — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R789 `d9e1ac5ae560`: Head coach: the last round rehearsed history and still couldn't beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R790 `ff8d31b54bd5`: Head coach: Round 789 failed to get a usable cohort; stop making parser misses look like market evidence — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R791 `2b92eb0c6c1f`: Head coach: 790 got prices but still has no proof of an edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R792 `e3f58da88661`: Head coach: round 791 captured a spread but still has no edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R793 `c872e61aa2a9`: Head coach: the scoreboard still has no winner — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R794 `e986bf48a713`: Head coach: one price screen does not win a game — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R795 `e0814989d325`: Head coach: a screen is not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R796 `10057f8af942`: Head coach: the last drill produced no edge — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R797 `de201ff69741`: Head coach: four screens still prove nothing — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R798 `175a7179c30f`: Head coach: four screens and no settled proof are not progress — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R799 `c2ae595bf1a8`: Head coach: R798 ran another clean screen, but clean screens are not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R800 `1be05a849153`: Head coach: R799 found no screens, and the team still has no forward win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R801 `fc466948ab89`: Head coach: R800's wide-book screen was a mirage, not a win — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R802 `5f2d16582575`: Head coach: R801 tightened the book but still did not beat the market — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R803 `adeb3e06083f`: Head coach: a clean capture is not a winning model — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R804 `a51bc0128a71`: Head coach: R803 left us with a plan, not a price edge — Negative or gated result: do not promote; require fresh priced replication.
+- R805 `3b5423f7a527`: Head coach: R804 found no edge; stop confusing price coverage with performance — Pending or limited evidence: complete the frozen cohort and price/settlement gates.
+- R806 `a1966d61b049`: Head coach: R805 captured a pilot, not an edge — Negative or gated result: do not promote; require fresh priced replication.

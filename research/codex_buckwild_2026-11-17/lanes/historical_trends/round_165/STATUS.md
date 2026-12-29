@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an identity-verified final for a priced December 2 frozen college game; Army–UMBC was at halftime at 8:59 AM PT. The available exposed cap and coefficient analyses were already scored in rounds 1208–1211 and 164.

@@ -1,0 +1,1 @@
+A recorded price beside a model number is not enough for a live model test. These candidate files do not record the game clock or the observation time, and the NBA generator explicitly selects games before tip. Get a time-custodied in-game snapshot, pregame distribution and matching quote before claiming any clock effect; no sign or policy can be chosen from this inventory.

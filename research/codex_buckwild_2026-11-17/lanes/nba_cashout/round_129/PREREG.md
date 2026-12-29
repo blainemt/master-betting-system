@@ -1,0 +1,21 @@
+# Round 129 preregistration — forecast staleness after an early survivor
+
+Commit this file and COACH_PROMPTS.md before the study or inspecting its results. Test both directions: on the same synthetic NBA Q1-home-lead survivor games, does replacing a Q1 winner forecast with a halftime winner forecast improve or worsen full-game winner log loss? This estimates the predictive value of the later game state for this selected cohort, not a causal effect, actual cash-out edge, an official settled leg, or an independently timestamped live forecast. No threshold search.
+
+## Data, splits and fixed models
+
+Reuse round 128's fixed matching, deduplication, safety filters, dates, and home-Q1-lead cohort by adapting its source code in the round directory, from `research/quirky_edges/data/nba_games_pbp.parquet` and `research/historical_trends/data/games_nba.parquet`. SQL/parquet predicate-restrict to regular-season windows October 2021–June 2026; do not read 2026–27 or named sealed pools. Discovery seasons ending 2022–24, validation seasons ending 2025 and 2026 separately and pooled. 2021–22 play-by-play is absent and 2022–23 incomplete. These data are exposed through earlier rounds: historical validation is developmental only, not independent prospective OOS. Designate a future untouched 2027-10-01 onward cohort as sealed holdout and do not access it.
+
+Two logistic regressions, scikit-learn lbfgs C=1 max_iter=2000, trained once on discovery. Stale baseline uses Q1 home margin /20 and Q1 total /100. Updated challenger uses halftime home margin /20 and halftime total /100. No interaction or other covariates. Target home full-game win including overtime, identical target and rows at both times; probability clip [1e-12,1-1e-12]. Require >=100 discovery games and both outcomes, and >=100 games and >=20 dates in each validation season. Report counts, dates, outcome rate, mean probabilities, log loss, Brier, calibration as observed minus predicted, and mean absolute forecast revision.
+
+## Inference and decision
+
+Three fixed predictive tests, 2025, 2026 and pooled: paired stale minus updated log loss, two-sided; positive favors the newer information. Game- and date-cluster percentile bootstrap, each 10,000 draws; 20,000 two-sided date-cluster Rademacher sign flips. Fixed seeds, p=(1+exceedances)/20001. Date sign-flips require cluster symmetry; bootstraps condition on trained models, source records, and do not cover search, repeated teams, or training uncertainty. Two planned economic tests NBA and NFL as below. Family m=5, BH and BY, insert p=1 for unavailable tests only for correction, report actual number run; broader adaptive search count unknown. A developmental predictive lead requires positive point estimates in each year, pooled game- and date-cluster 95% CIs above zero, and pooled BY q<0.05. Even then no promotion without an independently preregistered prospective test.
+
+## Sale economics and costs
+
+NBA and NFL questions, two-sided: full-position actual native sale bid net fee less final contract settlement, with observations only when a fixed roster, selected-side official finality, precommitted independently witnessed conditional joint forecast, timestamped bid with sufficient size, and final settlement are established. Cluster transitive shared-game groups and dates; absent valid pairs, effect and confidence intervals are unknown. Entry RFQ haircuts are not exit bids. Use fee proxy 0.07*P*(1-P) per contract with rounding and actual schedule unverified; stress sale bid by -1 cent and entry ask +1 cent, if measured. No fitted k or promotion without a separate independent OOS economic test.
+
+## Scoreboard and limits
+
+Track only actually measured model vs native market log loss, calibration, fee-adjusted ROI at ask and +1 cent, by sport and type; report unknown when unavailable. Count this round's 750x+ paper constructs, priced, proven +EV, settlements and hits; daily totals and real fill probabilities remain unknown. Gross payout break-even is 1/750 or 1/1000 before fees. No bets, orders, RFQs, tickets, venue calls, protected-service changes, sealed data access, deletion, push, or changes outside the authorized round directory except append-only shared logs. The narrower round-only boundary supersedes generic requests to edit playbook, feature universe and backlog.

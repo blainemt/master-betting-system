@@ -1,0 +1,3 @@
+## R1472 — NBA game winner, exposed historical development, look 3 (CLOSED)
+
+5,636 date-walk-forward games: travel-interaction / R1471 / R1470 / Elo log loss 0.605458 / 0.605245 / 0.605461 / 0.605382, Brier 0.209275 / 0.209225 / 0.209315 / 0.209260. All candidate comparisons Holm p=1.000 in the combined 18-test family; simultaneous game-bootstrap intervals include zero. Both-side 70–80%: 955/1,301, mean p 74.82%; 80–90%: 719/869, mean p 84.37%. De-vigged close, Kalshi ask, fee, verified pre-tip injuries and paper ROI unavailable. New independent forward legs / 750x+ paper tickets / authenticated payouts / hits: 0 / 0 / 0 / 0. No promotion. The 2013–18 sample is CLOSED after look 3. [Report](round_1472/REPORT.md).

@@ -1,0 +1,43 @@
+SLQ-047 — Cross-Sport Same-Night Slate Correlation-Budget & Simultaneous-Kelly Discrete $1 Portfolio Optimizer Across NBA + NHL + NFL
+
+CONTEXT & MOTIVATION:
+- SLQ-041 disproved pure-NBA RFQ routing as a standalone edge, while SLQ-025, SLQ-032, SLQ-034, and SLQ-035 demonstrated that same-night date-latent correlation and same-game concentration drive discrete-ledger ruin and tail drawdowns.
+- Prior studies tested single-ticket filters or ad-hoc per-ticket governors (drawdown ratchets in SLQ-022/SLQ-036, all NO EDGE), but never tested a rigorous **same-night cross-sport portfolio optimizer** that allocates a shared discrete $1 bankroll across simultaneous NBA, NHL, and NFL opportunities using train-only empirical covariance and simultaneous multi-bet Kelly sizing.
+
+STRONGEST COUNTERARGUMENT (TEST HEAD-ON FIRST):
+1) On small bankrolls (B0 in {$25, $50, $100}), Kalshi's $1 minimum stake and integer-contract rounding quantize simultaneous-Kelly weights so coarsely that an exact convex portfolio optimizer collapses to simple hard caps (max-1/game, max-K/date).
+2) Diversifying daily capital from a higher-EV primary sleeve (e.g. NBA sub-25x correlated clusters) into lower-EV or negative-EV secondary sports (NHL/NFL real-ask streams) strictly dilutes E[log W] — diversification only helps if the added sport has strictly positive net EV after fees and real ask-gaps!
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fs_nba_base.parquet
+- research/freebuff_runs/fs_nhl_dataset.parquet
+- research/freebuff_runs/fs_parlay_legs.parquet (real-vig `consensus_main` / `book_contract` ONLY; exclude `translated_main_fair`)
+- research/freebuff_runs/fs_parlay_forward_legs.parquet (Dec 2026 real Kalshi asks, excl. Nov 28-29)
+- data/real_kalshi_combos.jsonl (read-only, for H29 empirical cut pricing)
+- research/freebuff_runs/slq035_barbell_multirung_portfolio_h29_cuts_10_to_1m_frontier.json
+- research/freebuff_runs/slq041_fbq405_pure_nba_vs_mixed_sport_rfq_routing_diversification_tradeoff.json
+
+CONCRETE RESEARCH STEPS:
+1. Construct aligned ET-date multi-sport daily slates across F1 (2024-25), F2 (2025-26), and F3 (Dec 2026 real Kalshi asks, excluding Nov 28-29) combining verified real-vig NBA, NHL, and NFL candidate streams (no synthetic `translated_main_fair` rows).
+2. Fit a train-only hierarchical correlation structure (same-game correlation rho_game, same-sport same-date latent correlation rho_sport_date, cross-sport same-date correlation rho_cross_date) and verify OOS date-level portfolio variance calibration on F1 and F2.
+3. Benchmark five portfolio allocation policies on an exact discrete $1 integer-contract ledger across B0 in {$25, $50, $100, $500, $2500} using N=5000 paired circular 5-date block bootstrap paths per fold:
+   - P0 (Unconstrained Baseline): independent fractional-Kelly (k in {0.15, 0.25}) on every qualifying ticket.
+   - P1 (Hard Game Cap): max-1 ticket per game (`G_cap = 1`), ranked by train-calibrated EV/$.
+   - P2 (Hard Date Cap): max-K tickets per date (`D_cap in {1, 2, 3, 5}`) + `G_cap = 1`.
+   - P3 (Cross-Sport Orthogonal Variance Budget): allocate fixed daily variance budget across uncorrelated NBA + NHL + NFL games (testing both unconditional cross-sport inclusion AND EV-gated inclusion where a sport enters only if train OOS EV > +2%).
+   - P4 (Exact Simultaneous Multi-Bet Kelly + Integer Rounding): solve `max_w E[log(1 + w^T r)]` under the train-fit covariance matrix with integer $1 rounding and exact cent-rounded taker fees.
+4. Report exact matched-drawdown delta log10(W), P(ruin), P($1k), P($100k), P($1M), p95 max drawdown, and effective number of independent bets per slate (`N_eff`). Apply full-grid BH and Holm correction across all cells and verify XRES-031 metadata compliance.
+
+DELIVERABLES:
+- research/freebuff_runs/slq047_cross_sport_slate_correlation_budget_simultaneous_kelly_discrete_portfolio.md
+- research/freebuff_runs/slq047_cross_sport_slate_correlation_budget_simultaneous_kelly_discrete_portfolio.json (with explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n`, full BH/Holm table, and verdict flags).
+
+NON-NEGOTIABLE HARD LIMITS (MUST BE FOLLOWED IN FULL):
+1. Read-only SQLite ONLY on data/odds_hist.db via URI `file:data/odds_hist.db?mode=ro`. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, shadow_quotes.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: ZERO leakage, ZERO fitting or scoring on Nov 28-29 rows (explicitly exclude and log n_excl), ET slate dates only (never raw UTC [:10] slicing). Report explicit `train_seasons`, `test_seasons`, `date_min`, `date_max`, `n_days`, `n` in JSON metadata (XRES-031 compliant). Flag any arm with `n_days < 14` as `TOO SHORT`.
+4. Never use zero-vig `translated_main_fair` (`ask == fair`) rows for any ROI or EDGE claim. Gate all historical ROI claims on real-vig (`consensus_main` / `book_contract`) and forward F3 on real Kalshi asks (`fs_parlay_forward_legs.parquet`). All taker fees must use exact cent-rounded Kalshi formula `ceil(0.07 * p * (1 - p) * 100) / 100`. All maker simulations must use `research/freebuff_runs/maker_fill_simulator.py` and `research/freebuff_runs/fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection — never assume 100% fills or zero adverse selection.
+5. Game- and date-clustered 95% bootstrap CIs (paired circular block bootstrap for compounding paths), exact BH and Holm multiplicity correction across the FULL tested grid.
+6. NEVER print, log, or write any environment variable secrets or API keys.
+7. Do NOT run `git add -A`, do NOT `git push`, do NOT commit files > 5 MB. Keep all new artifacts strictly under `research/freebuff_runs/`.
+8. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence levels (high/moderate/low/unknown), never fabricate numbers.

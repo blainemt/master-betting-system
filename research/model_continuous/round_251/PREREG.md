@@ -1,0 +1,7 @@
+# Round 251 protocol
+
+The strongest counterargument is that the frozen CBB shadow model is uncertified, the one-night sample is small, and recorded asks do not prove fills. No promotion or kill decision until approximately 400 priced games are pooled.
+
+Before checking new outcomes, apply CURRENT 13's unchanged round 246 fail-closed grader to the sealed December 1 freeze. Verify both hashes, pre-start observations and commit, team identity, finality and terminal exact-side Kalshi settlement. Save receipts; independently reconcile all decisions, scores, previous retention, metrics and bootstrap. Compare increments with round 250; preserve previously scored rows, and upsert cumulative scores only if new eligible games are added. Report priced and unpriced separately, with model-minus-ask Brier and log loss, hit minus p, fixed buckets, and whole-game bootstrap of 2,000 draws with seed 20261201 when n >= 10. One date cannot establish date-cluster uncertainty. No fitting, changed rule, or outcome-based exclusions. This cohort is prospective to its own freeze, distinct from the November 29 holdout.
+
+The December 1 printed reliability refresh exists. CURRENT 4 is blocked by the later manager order; the queue stops repeating live-clock checks until new timed asks exist. Do not open Nov 29 ticket settlements to fit or choose a rule. Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes or live database writes.

@@ -1,0 +1,39 @@
+# SLQ-035 — Barbell Multi-Rung Portfolio Architecture ($10->$1M): Does a Capped $1 Convex Parlay Sleeve (10-50x / 100-500x) Alongside a Core Compounding Engine Help or Drag Log-Wealth Under H29 RFQ Cuts?
+
+## Research Objective
+Blaine's north-star strategy contemplates running a disciplined core compounding engine alongside capped `$1` big-payout parlays (keep big-payout parlays at $1 until the model is dialed in, then scale them). Prior studies (`SLQ-005`, `SLQ-018`, `SLQ-024`, `FBQ-336`) evaluated single rungs in isolation or binary phase switches at `$100`, **never** a simultaneous **barbell multi-rung portfolio** where a core sleeve (`1-w` of capital in low-variance singles / 2-stage rollovers / `C1_single` sub-25x cores) funds a capped convex sleeve (`w` or `$1`/day strictly funded from realized profit above a floor) in `10-50x` or `100-500x` tickets.
+
+**Strongest counterargument to test head-on:** Under Kalshi's confirmed **H29 power-law maker cut** (`log(cut) ~ +0.314 * log(posted_mult)`; `<25x` median cut `1.085x` vs `>=1000x` `4.045x`), high-multiple tickets carry a massive negative drift tax. Therefore, ANY non-zero allocation `w > 0` to `100-500x` tickets — even a `$1`/day profit-funded lottery sleeve — may **strictly dominate in the wrong direction** (reducing median terminal wealth, Sharpe, AND `P($10 -> $1M)` compared to `w = 0%` pure core compounding), UNLESS the convex sleeve is restricted to correlated `10-25x` sub-25x stacks with verified positive post-H29 EV.
+
+## Verified Read-Only Input Paths
+- `/workspace/master-betting/research/market_scout/sweep22_H29_E2_oos_results_2026-12-23.json` (H29 power-law cut by `posted_mult`, `no_share`, `mixed_sport`)
+- `/workspace/master-betting/research/freebuff_runs/fbq378_work/streams_cache.parquet` (exact walk-forward S1-S4 core streams)
+- `/workspace/master-betting/research/freebuff_runs/slq024_shooting_coupled_no_clusters_exact_integer_compounding_rfq_stress.json` & `/workspace/master-betting/research/freebuff_runs/slq024_exact_integer_compounding_rfq_stress.py` (core `C1_single` vs `C2/C3` correlated stacks)
+- `/workspace/master-betting/research/freebuff_runs/fs_parlay_legs.parquet` (multi-sport walk-forward leg panel for constructing `10-50x` and `100-500x` convex tickets)
+- `/workspace/master-betting/data/real_kalshi_combos.jsonl` (read-only empirical combo RFQ cut verification)
+- `/workspace/master-betting/research/freebuff_runs/slq018_exact_integer_ledger_compounding_rfq_drag_small_bankroll.json`
+
+## Concrete Research Steps
+1. **Construct Matched Walk-Forward Core & Convex Sleeves (F1 & F2, Nov 28-29 excluded):**
+   - **Core Sleeves:** (i) S1-S4 best calibrated singles/rollovers from `streams_cache.parquet`, and (ii) FBQ-308 `C1_single` shooting-coupled NO clusters.
+   - **Convex Sleeves:** (i) `R_sub25` (correlated `5-24x` stacks priced under H29 `<25x` cut), (ii) `R_mid` (`25-100x` parlays priced under H29 cut), and (iii) `R_lotto` (`100-500x` parlays priced under H29 cut), tested both under empirical H29 cuts and under a counterfactual optimistic `H=0.7705` upper bound.
+2. **Barbell Allocation Policies:** Test across `B0 in {$10, $50, $250, $1000}` over 1-year and 3-year horizons (exact `$1` discrete integer ledger, cent-rounded Kalshi fees, liquidity cap `$250`):
+   - `P0`: **100% Core** (`w_convex = 0%`)
+   - `P1`: **Fixed `$1`/day Convex** alongside Core (regardless of bankroll, halting if `W_t < $1`)
+   - `P2`: **House-Money Profit-Funded Barbell** (allocate `$1` or `w in {2%, 5%, 10%}` to convex ONLY when `W_t > floor` where `floor = max(B0, 0.80 * peak_W)`)
+   - `P3`: **Proportional Barbell** (`w_convex in {5%, 10%, 20%}` rebalanced daily).
+3. **Pareto Frontier & Break-Even Convex Edge:** Using `N=3000` paired circular 5-date block bootstrap paths (preserving cross-sleeve same-date correlation!), compute paired differences `(P_i - P0)` for `median log-wealth`, `P(ruin)`, `P($10->$1k)`, `P($10->$100k)`, `P($10->$1M)`, and `maxDDp95`. Derive the **minimum required convex-sleeve post-H29 ROI** for `w_convex > 0` to beat `P0` on `P($1M)` without raising `P(ruin)`.
+4. **Strict Multiplicity & Decision Rule:** Apply BH and Holm correction across the full paired-comparison grid. Output a concrete, unambiguous bankroll-tier table specifying optimal `w_convex*(B0)` for `$10, $50, $250, $1000` (explicitly stating `0%` if barbell is strictly dominated).
+
+## Deliverables
+- `/workspace/master-betting/research/freebuff_runs/slq035_barbell_multirung_portfolio_h29_cuts_10_to_1m_frontier.md`
+- `/workspace/master-betting/research/freebuff_runs/slq035_barbell_multirung_portfolio_h29_cuts_10_to_1m_frontier.json`
+- Clean reproducible script under `/workspace/master-betting/research/freebuff_runs/slq035_barbell_multirung_portfolio_h29_cuts_10_to_1m_frontier.py`
+
+## NON-NEGOTIABLE HARD LIMITS
+1. **Read-only SQLite ONLY on `/workspace/master-betting/data/odds_hist.db` via URI `?mode=ro`** (when needed). NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+2. **NEVER edit `data/real_kalshi_combos.jsonl`** (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. **Strict chronological / season-by-season walk-forward OOS validation:** zero leakage, zero fitting on Nov 28-29 (exclude Nov 28-29 from training/evaluation as in parent studies), zero gid/date overlap between train and test folds, game/date-clustered 95% bootstrap CIs (`B >= 1000` or `N >= 2000` paired circular date-block paths), exact cent-rounded Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` and exact RFQ/ask drag, full-grid Benjamini-Hochberg (BH) AND Holm multiplicity correction, and report `date_min`, `date_max`, `n_days`, `n` for every fold/stratum (flag any stratum with `n_days < 14` as `TOO SHORT`).
+4. **NEVER print, log, or write any environment variable secrets or API keys.**
+5. **No raw prediction dumps retained** (keep outputs compact: report `.md`, summary `.json`, and clean reproducible `.py` under `research/freebuff_runs/`, never >5 MB). No `git add -A`, no `git push`.
+6. **Blunt, expert rigor:** lead with the strongest counterargument, state explicit confidence levels (`high`/`moderate`/`low`/`unknown`), never fabricate numbers, and never declare `EDGE` or `DEPLOYABLE FIX` unless all preregistered walk-forward, CI, multiplicity, and real-cost gates pass.

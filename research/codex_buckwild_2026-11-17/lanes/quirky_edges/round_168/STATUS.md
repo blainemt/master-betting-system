@@ -1,0 +1,1 @@
+WAITING: next scoreable eligible newly settled December 2 frozen CBB game; next recorded priced tip is 3:00 PM PT and requires actual-start, contract and settlement verification. All ledger-listed exposed samples are closed; no eligible independent forward factor cohort has been identified.

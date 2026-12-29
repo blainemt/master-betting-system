@@ -1,0 +1,28 @@
+# PROPOSED DIFF ONLY — NOT APPLIED (live recorder; requires Blaine approval before editing)
+# Target: /workspace/master-betting/recorder/kalshi_alt.py
+# Purpose: Action Inbox Row 8(c) / Backtest 05 — record bid/ask for every listed NBA *PROT YES market
+#          and its regular twin in the same kalshi_cycle (~60 min before tip-off).
+#
+# NOTE: recorder/kalshi_alt.py runs inside live daemon: python3 -m recorder.run --loop (PID 1586669).
+#       Adding these 5 paired NBA *PROT series adds 5 extra /events calls per 5-minute throttle cycle
+#       (existing kalshi_alt_series_run 300s throttle and OfferInventory stay unchanged).
+#       Optional: also add KXNBABLKPROT / KXNBASTLPROT if regular twins KXNBABLK / KXNBASTL are added.
+#
+# --- Proposed minimal diff ---
+--- a/recorder/kalshi_alt.py
++++ b/recorder/kalshi_alt.py
+@@ -10,7 +10,16 @@
+ 
+ BASE='https://api.elections.kalshi.com/trade-api/v2'
+ SERIES={
+- 'nba': {'KXNBAPTS':'player_points','KXNBAREB':'player_rebounds','KXNBAAST':'player_assists','KXNBA3PT':'player_threes','KXNBAPRA':'player_points_rebounds_assists','KXNBAPA':'player_points_assists','KXNBASPREAD':'SPREAD','KXNBATOTAL':'TOTAL'},
++ 'nba': {
++     'KXNBAPTS':'player_points','KXNBAREB':'player_rebounds','KXNBAAST':'player_assists',
++     'KXNBA3PT':'player_threes','KXNBAPRA':'player_points_rebounds_assists','KXNBAPA':'player_points_assists',
++     'KXNBAPTSPROT':'player_points_protected','KXNBAREBPROT':'player_rebounds_protected',
++     'KXNBAASTPROT':'player_assists_protected','KXNBA3PTPROT':'player_threes_protected',
++     'KXNBAPRAPROT':'player_points_rebounds_assists_protected',
++     'KXNBASPREAD':'SPREAD','KXNBATOTAL':'TOTAL',
++ },
+  'nhl': {'KXNHLPTS':'player_points','KXNHLGOAL':'player_goals','KXNHLSOG':'player_shots_on_goal','KXNHLSAVES':'player_saves','KXNHLSPREAD':'SPREAD','KXNHLTOTAL':'TOTAL'},
+  'nfl': {'KXNFLPASSYDS':'player_pass_yds','KXNFLRECYDS':'player_reception_yds','KXNFLRSHYDS':'player_rush_yds','KXNFLREC':'player_receptions','KXNFLSPREAD':'SPREAD','KXNFLTOTAL':'TOTAL'}}

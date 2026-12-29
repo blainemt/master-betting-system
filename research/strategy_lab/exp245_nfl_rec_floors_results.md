@@ -1,0 +1,31 @@
+# Exp 245 (2026-12-24T12:32:31-08:00) NFL rec/rec-yds YES floors holdout Dec 2+; cells 27
+counts {'le3h_unsettled_or_scalar': 23, 'le6h_unsettled_or_scalar': 23, 'le3h_settled': 2717, 'le6h_settled': 2717}
+VERDICT KILLED
+- {"label": "PRIMARY REC+RECYDS <=3h highest in-band .80-.95 hit-mid", "n": 105, "n_games": 14, "date_min": "2026-12-03", "date_max": "2026-12-07", "n_days": 3, "flag": "TOO SHORT (n_days<14)", "hit": 0.8571, "mid": 0.8424, "ask": 0.8481, "value": 1.47, "CI95_game": [-4.53, 7.11], "CI95_date": [-27.07, 4.28]}
+- {"label": "PRIMARY e at ask", "n": 105, "n_games": 14, "date_min": "2026-12-03", "date_max": "2026-12-07", "n_days": 3, "flag": "TOO SHORT (n_days<14)", "hit": 0.8571, "mid": 0.8424, "ask": 0.8481, "value": 0.01, "CI95_game": [-5.99, 5.63], "CI95_date": [-28.47, 2.82]}
+- {"label": "REC only <=3h highest in-band .80-.95 hit-mid (Exp 243-like, no ypr filter)", "n": 55, "n_games": 14, "date_min": "2026-12-03", "date_max": "2026-12-07", "n_days": 3, "flag": "TOO SHORT (n_days<14)", "hit": 0.8727, "mid": 0.8529, "ask": 0.8589, "value": 1.98, "CI95_game": [-3.22, 7.79], "CI95_date": [-19.17, 3.92]}
+- spec curve: negative 0.333, CI upper<0 0.0, nonempty 24/24, freeze-worthy False
+  - spec KXNFLREC <=3h highest .80-.95: n 55 games 14 days 3 hit-mid 1.98 game [-3.22, 7.79]
+  - spec KXNFLREC <=3h highest .80-.99: n 55 games 14 days 3 hit-mid 1.98 game [-3.22, 7.79]
+  - spec KXNFLREC <=3h all .80-.95: n 63 games 14 days 3 hit-mid 2.85 game [-1.55, 7.89]
+  - spec KXNFLREC <=3h all .80-.99: n 64 games 14 days 3 hit-mid 2.85 game [-1.45, 7.79]
+  - spec KXNFLREC <=6h highest .80-.95: n 55 games 14 days 3 hit-mid 1.98 game [-3.22, 7.79]
+  - spec KXNFLREC <=6h highest .80-.99: n 55 games 14 days 3 hit-mid 1.98 game [-3.22, 7.79]
+  - spec KXNFLREC <=6h all .80-.95: n 63 games 14 days 3 hit-mid 2.85 game [-1.55, 7.89]
+  - spec KXNFLREC <=6h all .80-.99: n 64 games 14 days 3 hit-mid 2.85 game [-1.45, 7.79]
+  - spec KXNFLRECYDS <=3h highest .80-.95: n 50 games 14 days 3 hit-mid 0.91 game [-8.46, 8.86]
+  - spec KXNFLRECYDS <=3h highest .80-.99: n 50 games 14 days 3 hit-mid 0.91 game [-8.46, 8.86]
+  - spec KXNFLRECYDS <=3h all .80-.95: n 65 games 14 days 3 hit-mid -4.01 game [-17.25, 7.91]
+  - spec KXNFLRECYDS <=3h all .80-.99: n 65 games 14 days 3 hit-mid -4.01 game [-17.25, 7.91]
+  - spec KXNFLRECYDS <=6h highest .80-.95: n 50 games 14 days 3 hit-mid 0.91 game [-8.46, 8.86]
+  - spec KXNFLRECYDS <=6h highest .80-.99: n 50 games 14 days 3 hit-mid 0.91 game [-8.46, 8.86]
+  - spec KXNFLRECYDS <=6h all .80-.95: n 65 games 14 days 3 hit-mid -4.01 game [-17.25, 7.91]
+  - spec KXNFLRECYDS <=6h all .80-.99: n 65 games 14 days 3 hit-mid -4.01 game [-17.25, 7.91]
+  - spec both <=3h highest .80-.95: n 105 games 14 days 3 hit-mid 1.47 game [-4.53, 7.11]
+  - spec both <=3h highest .80-.99: n 105 games 14 days 3 hit-mid 1.47 game [-4.53, 7.11]
+  - spec both <=3h all .80-.95: n 128 games 14 days 3 hit-mid -0.63 game [-8.75, 6.79]
+  - spec both <=3h all .80-.99: n 129 games 14 days 3 hit-mid -0.6 game [-8.72, 6.76]
+  - spec both <=6h highest .80-.95: n 105 games 14 days 3 hit-mid 1.47 game [-4.53, 7.11]
+  - spec both <=6h highest .80-.99: n 105 games 14 days 3 hit-mid 1.47 game [-4.53, 7.11]
+  - spec both <=6h all .80-.95: n 128 games 14 days 3 hit-mid -0.63 game [-8.75, 6.79]
+  - spec both <=6h all .80-.99: n 129 games 14 days 3 hit-mid -0.6 game [-8.72, 6.76]

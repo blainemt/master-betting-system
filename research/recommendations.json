@@ -1,0 +1,302 @@
+{
+ "generated": "2026-10-20",
+ "report": "PAPERS_REVIEW.md",
+ "global": [
+  {
+   "rank": 1,
+   "id": "novig_shin_power",
+   "what": "Replace multiplicative no-vig with Shin (and power) for all markets and props; use sharp-book consensus as fair price",
+   "sources": [
+    "https://www.sciencedirect.com/science/article/abs/pii/S0169207014000533",
+    "https://doi.org/10.11648/j.ajss.20170506.12",
+    "https://www.stat.math.ethz.ch/CRAN/web/packages/implied/vignettes/introduction.html"
+   ]
+  },
+  {
+   "rank": 2,
+   "id": "clv_primary_metric",
+   "what": "Track CLV (prob space, vs no-vig close) for every model forecast and bet; primary skill metric",
+   "sources": [
+    "https://www.football-data.co.uk/blog/pinnacle_efficiency.php"
+   ]
+  },
+  {
+   "rank": 3,
+   "id": "calibration_layer",
+   "what": "Select/early-stop on out-of-sample log loss; isotonic/Platt recalibration on rolling holdout; reliability plots + ECE in Model Lab",
+   "sources": [
+    "https://arxiv.org/abs/2303.06021",
+    "https://researchportal.bath.ac.uk/en/publications/corrigendum-to-machine-learning-for-sports-betting-should-model-s/",
+    "https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf"
+   ],
+   "note": "Walsh&Joshi corrigendum: avg ROI -9.77% (calibration) vs -26.78% (accuracy); eighth-Kelly lost money in both"
+  },
+  {
+   "rank": 4,
+   "id": "market_anchored_blend",
+   "what": "final_logit = w*logit(model)+(1-w)*logit(market_novig)+b, w learned walk-forward; optional decorrelation penalty vs market",
+   "sources": [
+    "http://ida.felk.cvut.cz/zelezny/pubs/ijf.2019.pdf",
+    "https://arxiv.org/abs/2010.12508",
+    "https://doi.org/10.1016/j.ijforecast.2005.03.003"
+   ]
+  },
+  {
+   "rank": 5,
+   "id": "shrunk_kelly",
+   "what": "Baker-McHale shrinkage k*=e^2/(e^2+(b+1)^2*sigma^2), cap at 0.25 Kelly, per-bet and daily caps; joint sizing for slates",
+   "sources": [
+    "https://pubsonline.informs.org/doi/10.1287/deca.2013.0271",
+    "https://www.stat.berkeley.edu/%7Ealdous/157/Papers/Good_Bad_Kelly.pdf",
+    "https://academic.oup.com/jrsssc/article/56/5/607/7113514"
+   ]
+  },
+  {
+   "rank": 6,
+   "id": "walk_forward_harness",
+   "what": "As-of feature store, walk-forward, locked holdout season, date-block bootstrap CIs, trial log, Hansen SPA / Deflated Sharpe / PBO",
+   "sources": [
+    "https://users.ssc.wisc.edu/~behansen/718/White2000.pdf",
+    "https://doi.org/10.1198/073500105000000063",
+    "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+    "https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf",
+    "https://journals.sagepub.com/doi/full/10.1177/15270025231204997",
+    "https://arxiv.org/abs/2306.01740"
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "kalshi_fee_tte",
+   "what": "Fee-adjusted break-even p > P+0.07P(1-P); ignore last 30 min prices as fair; flag <15c longshots (FLB); show maker vs taker",
+   "sources": [
+    "https://www.karlwhelan.com/Papers/Kalshi.pdf",
+    "https://help.kalshi.com/en/articles/13823805-fees",
+    "https://arxiv.org/abs/2607.14430"
+   ]
+  },
+  {
+   "rank": 8,
+   "id": "parlay_dabble_ev",
+   "what": "Per-leg break-even table, Monte Carlo joint probs with empirical same-game correlations, warn if leg p<55% or >2 legs at p<0.5 (Whelan)",
+   "sources": [
+    "https://www.ucd.ie/economics/t4media/WP2026_10.pdf",
+    "https://wizardofodds.com/article/same-game-parlays-the-mathematics-of-correlation/",
+    "https://ballislife.com/betting/reviews/dabble/payouts/"
+   ]
+  }
+ ],
+ "breakevens": {
+  "sportsbook_-110": 0.5238,
+  "dabble_us_all_in": {
+   "2": 0.5774,
+   "3": 0.5503,
+   "4": 0.5623,
+   "5": 0.5493,
+   "6": 0.5529,
+   "7": 0.5572,
+   "8": 0.5623
+  },
+  "dabble_us_hedge": {
+   "3": 0.5743,
+   "4": 0.5689,
+   "5": 0.5583,
+   "6": 0.5492,
+   "7": 0.5536,
+   "8": 0.5566
+  },
+  "dabble_payout_source": "https://ballislife.com/betting/reviews/dabble/payouts/ (verify in-app; state-dependent)",
+  "prizepicks_power_2_3x": 0.5774,
+  "prizepicks_flex5_10_2_0.4": 0.543,
+  "underdog_2_3.5x": 0.535,
+  "kalshi_taker_fee_formula": "ceil(0.07*C*P*(1-P)) dollars; series multiplier M may apply",
+  "kalshi_taker_breakeven": {
+   "0.10": 0.1063,
+   "0.30": 0.3147,
+   "0.50": 0.5175,
+   "0.70": 0.7147,
+   "0.90": 0.9063
+  }
+ },
+ "leagues": {
+  "nba": {
+   "ranked": [
+    "minutes_model_with_injury_wowy",
+    "padding_shrinkage_per_minute_rates",
+    "nb_dispersion_per_stat_ngboost",
+    "pace_opponent_context",
+    "reforecast_on_injury_news",
+    "elo_mov_gbdt_game_model_market_blend"
+   ],
+   "features": {
+    "PTS": [
+     "proj_minutes",
+     "usage_pct_shrunk",
+     "fga_per36",
+     "fta_per36",
+     "ts_pct_shrunk",
+     "team_pace",
+     "opp_pace",
+     "opp_def_rtg_vs_pos",
+     "spread",
+     "total",
+     "teammates_out_usage_freed",
+     "b2b",
+     "home"
+    ],
+    "REB": [
+     "proj_minutes",
+     "oreb_pct_shrunk",
+     "dreb_pct_shrunk",
+     "opp_reb_pct_allowed",
+     "team_pace",
+     "opp_fg_miss_rate",
+     "teammate_bigs_out"
+    ],
+    "AST": [
+     "proj_minutes",
+     "ast_pct_shrunk",
+     "potential_assists",
+     "touches",
+     "teammate_shooting_quality",
+     "opp_tov_forcing",
+     "usage_redistribution"
+    ],
+    "3PM": [
+     "proj_minutes",
+     "fg3a_per36",
+     "fg3_pct_padded_240",
+     "opp_3pa_allowed",
+     "pace"
+    ]
+   },
+   "distribution": "NegBin (PTS); test Poisson/CMP vs NB for REB/AST; 3PM = Binomial(3PA, p) mixture"
+  },
+  "nhl": {
+   "ranked": [
+    "toi_split_ev_pp_model_pp_unit",
+    "nb_sog_with_arena_effect_opp_shots_allowed",
+    "goalie_confirmed_poisson_skellam_game_model",
+    "points_via_team_goal_sim",
+    "focus_props_over_moneylines"
+   ],
+   "features": {
+    "SOG": [
+     "proj_ev_toi",
+     "proj_pp_toi",
+     "pp_unit",
+     "position",
+     "icf_per60_shrunk",
+     "on_target_pct_shrunk",
+     "opp_shot_attempts_allowed_per60",
+     "opp_pim_drawn_rate",
+     "arena_scorer_effect",
+     "spread",
+     "total",
+     "b2b"
+    ],
+    "GOALS_POINTS": [
+     "proj_sog",
+     "sh_pct_shrunk",
+     "opp_goalie_gsax",
+     "team_implied_goals",
+     "on_ice_point_share",
+     "pp_unit"
+    ]
+   },
+   "distribution": "NegBin or Poisson SOG; goals Poisson(shots*sh%)"
+  },
+  "nfl": {
+   "ranked": [
+    "targets_distribution_routes_tprr_dropbacks",
+    "heavy_tailed_yards_simulation",
+    "qb_pass_yards_dropbacks_ypa_weather",
+    "teammate_injury_target_redistribution",
+    "epa_glicko_game_model_market_blend"
+   ],
+   "features": {
+    "REC_TGT": [
+     "routes_per_dropback",
+     "tprr_shrunk",
+     "team_dropbacks_proj",
+     "proe",
+     "spread",
+     "total",
+     "catch_rate_oe",
+     "teammates_out",
+     "opp_coverage_man_zone"
+    ],
+    "REC_YDS": [
+     "proj_targets",
+     "adot",
+     "air_yards_share",
+     "yac_per_rec",
+     "opp_pass_def_epa",
+     "wind",
+     "dome"
+    ],
+    "RUSH_YDS": [
+     "carry_share",
+     "team_rush_attempts_proj",
+     "ypc_shrunk",
+     "opp_rush_def_epa",
+     "game_script_spread"
+    ],
+    "PASS_YDS": [
+     "proj_dropbacks",
+     "ypa_shrunk",
+     "cpoe",
+     "sack_rate",
+     "opp_pass_def_epa",
+     "wind",
+     "precip",
+     "pace"
+    ]
+   },
+   "distribution": "receptions Binomial(targets, catch_rate) over NB targets; yards simulated per target/carry or gamma/lognormal"
+  },
+  "mlb": {
+   "ranked": [
+    "pitcher_k_poisson_binomial_lineup_matchup",
+    "marcel_padding_baselines",
+    "pa_simulator_hits_tb",
+    "f5_starter_run_model",
+    "lineup_confirmation_reforecast"
+   ],
+   "features": {
+    "K": [
+     "expected_batters_faced",
+     "pitch_count_leash",
+     "pitcher_k_pct_shrunk",
+     "csw_pct",
+     "swstr_pct",
+     "max_velo",
+     "vert_mov_range",
+     "lineup_k_pct_by_hand",
+     "umpire_zone",
+     "park",
+     "weather"
+    ],
+    "HITS_TB": [
+     "expected_pa_by_lineup_slot",
+     "xwoba",
+     "barrel_pct",
+     "hard_hit_pct",
+     "k_pct",
+     "bb_pct",
+     "platoon_split",
+     "park_factor_by_outcome",
+     "temp",
+     "wind",
+     "starter_vs_bullpen_innings"
+    ]
+   },
+   "distribution": "K = Poisson-binomial over PAs; H/TB via PA outcome simulation"
+  }
+ },
+ "caveats": [
+  "Walsh&Joshi and Ramirez et al. results were corrected after publication",
+  "Prop-efficiency evidence is mostly practitioner, not peer-reviewed",
+  "Soft books limit winners (Kaunitz et al.)",
+  "No public evidence of durable edges on NBA/NFL sides/totals"
+ ]
+}

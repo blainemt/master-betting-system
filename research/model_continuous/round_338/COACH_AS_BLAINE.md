@@ -1,0 +1,3 @@
+# Coaching note — round 338
+
+Claim under test: a fixed interaction between observed same-price depth recovery and midpoint movement can improve a probability forecast compared with an additive control. On the already-examined sample, the interaction was nearly inert and both paired intervals included zero. This does not estimate a causal recovery effect or settle whether sequenced depth has value. The claim remains OPEN; no direction or model change is justified. A credible next test needs complete sequenced book and trade events, authenticated model issuance, an earlier fit and a separate later cohort with timed sized asks and fees.

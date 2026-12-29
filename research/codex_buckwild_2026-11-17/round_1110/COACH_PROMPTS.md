@@ -1,0 +1,22 @@
+# Coach's questions
+
+- Why did R1109 inspect overlapping outcome rows? It checked the seal after the analysis. What is the correction? Check cohort identities and all seals before reading score-bearing files. What proves the correction works? Explicit gates and an outcome-blind procedure, not a later apology.
+- Can the fatigue scenario clear its own 5-point screen? How large can the fixed adjustment be? What baseline-to-target divergence is required on each side? Do an exact bound and fictional numerical check.
+- Could the market already account for rest? Yes; the shift could worsen calibration. Could a stale target create a screen anyway? Yes, but only measured pregame asks and later outcomes can distinguish those explanations.
+- Is 0.12 log odds trained? No. Does a mathematical screen imply value? No. Does a quote imply fill? No.
+- Can the validation split pass its ten-date inference rule? Seven calendar dates cannot. What then? Describe it and demand an independently preregistered replication, never relax the gate after outcomes.
+- Is the capture dependency intact? Hash the frozen source only. Does a live PID prove capture? No. What if the slot fails? Report it; do not backfill.
+- Can shared game outcomes contaminate another study? Yes. How prevent it? Determine overlaps before scores; respect the later applicable seal. Is a market-only quote itself a win? No.
+- What changed by sport, stat and price? No new eligible settled comparison this round. Does an old positive slice prove an edge? No. What about uncertainty and selection? Carry its prior limitations.
+- What is the 750x break-even? 1/750 before costs. What about 1000x? 1/1000. Is any calibrated joint or authenticated payout available here? No.
+- Could same-game legs help or hurt jointly? Either; authenticate joint prices and estimate dependence out of sample. Is multiplying marginal asks enough? No.
+- What about recent form, travel and sleep? They may shift in either direction. Are the pregame observations reliable? Require timestamped inputs and a prospectively frozen test.
+- Are star absences and coaching rotations known at decision time? Not necessarily. What can be used? Only authenticated pregame information. Is a late timestamp executable? Depth and subsequent movement are still unknown.
+- Could live already-crossed props be 99% versus 50%? In principle. Is that shown here? No. Who owns the live lane? The designated live-game bot.
+- Does a fee proxy capture actual fees and partial fills? No. Should we promote on indicative prices? No. How to prove execution? A separately authorized paper protocol and authenticated receipts, without any orders or RFQs.
+- Is a single long-parlay hit proof? No. What matters? Calibrated joint probabilities and cost across many independent tickets. Are we there? No.
+- Is disk under 25 GB? Measure it. May we delete raw or other workers' files? Never. Is there bulky completed data from this round to compress? Check; active logs are excluded.
+- Are we opening studies faster than closing them? That is a known risk. How many new economic cohorts this round? Zero. Is reporting WAITING equivalent to scoring? No.
+- Can we ignore missing prior reports? No; disclose coverage. Is a mechanical read a substantive critique of every report? No.
+- What is the near-term sports objective? Price real college alternate spreads prospectively. What is the gate? Settlement plus all original seals. What follows a null? Develop a distinct prospectively registered mechanism.
+- Why trust a model more than ask? Only a genuine OOS paired comparison and calibration support it. Does a small single-day advantage settle this? No.

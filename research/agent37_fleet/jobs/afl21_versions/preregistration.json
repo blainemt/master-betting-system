@@ -1,0 +1,122 @@
+{
+  "version": "AFL-21",
+  "frozen_at_pt": "2026-12-27T07:03:52.419765-08:00",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "odds_api_credits": 0,
+  "sports": [
+    "NBA",
+    "NFL",
+    "NHL",
+    "MLB"
+  ],
+  "shadow": [
+    "NCAAB"
+  ],
+  "primary_hypotheses": [
+    {
+      "id": "P01",
+      "track": "T1",
+      "label": "T1|forward|ALL|Total|prob2|best"
+    },
+    {
+      "id": "P02",
+      "track": "T1",
+      "label": "T1|forward|ALL|Spread|prob2|best"
+    },
+    {
+      "id": "P03",
+      "track": "T1",
+      "label": "T1|forward|ALL|Total+Spread|line10|best"
+    },
+    {
+      "id": "P04",
+      "track": "T1",
+      "label": "T1|forward|ALL|Total+Spread|prob3|non_draftkings"
+    },
+    {
+      "id": "P05",
+      "track": "T2",
+      "label": "T2|forward|ALL|nba_nhl_fatigue|fade_spread|early|best"
+    },
+    {
+      "id": "P06",
+      "track": "T2",
+      "label": "T2|forward|ALL|rest_diff_2|fade_spread|early|best"
+    },
+    {
+      "id": "P07",
+      "track": "T2",
+      "label": "T2|forward|ALL|mlb_short_rest|fade_spread|early|best"
+    },
+    {
+      "id": "P08",
+      "track": "T2",
+      "label": "T2|forward|ALL|nfl_schedule|fade_spread|early|best"
+    }
+  ],
+  "split": "Starting-year seasons <=2023 train; 2024-2026 forward. Expanding seasonal selection uses only earlier seasons. One canonical game identifier across archives.",
+  "track1": {
+    "signals": {
+      "probability": [
+        0.02,
+        0.03,
+        0.04
+      ],
+      "line_points": [
+        0.5,
+        1.0
+      ]
+    },
+    "sharp": "Pinnacle at both early and delayed snapshots; otherwise identical set of available sharp books.",
+    "timing": "early < delayed < close < canonical start; sharp updates strictly before delayed execution.",
+    "execution": "Delayed snapshot; best, actual median, and best non-DraftKings US soft-book quote. One bet per game and market.",
+    "clv": "Closing sharp fair probability minus entry sharp fair probability, both at entry line."
+  },
+  "track2": {
+    "history": "Strictly earlier calendar dates; current-day doubleheader uses only the published schedule.",
+    "rest": "Calendar days between games, capped at 7 for rest differences.",
+    "actions": [
+      "fade fatigued team spread",
+      "total under",
+      "total over"
+    ],
+    "composites": {
+      "nba_nhl_fatigue": [
+        "road_b2b",
+        "three_in_four",
+        "four_in_six",
+        "altitude_fatigue"
+      ],
+      "mlb_short_rest": [
+        "day_game_after_night_game",
+        "road_trip_day",
+        "doubleheader_or_no_offday_10plus"
+      ],
+      "nfl_schedule": [
+        "bye_week_rest_advantage",
+        "short_week_thursday_road"
+      ]
+    },
+    "supplemental": "day_after_night_calendar: previous-day MLB start >=18:00 ET and next-day start <17:00 ET. Exact <16h definition retained separately."
+  },
+  "track3": "Replay all 31 AFL-20 policies and three additional combined paper-only policies on 574 tickets. Not eligible for promotion.",
+  "inference": "Two-sided p-values; conservative p=max(game-clustered p,date-clustered p). BH and Bonferroni within primary family and full ledger.",
+  "promotion": "Preregistered primary; non-shadow core sport; >=30 forward games; >=5 dates; game and date clustered t>=3; BH q<=.05 and Bonferroni p<=.05 in both families; positive net ROI; positive excluding single top payout.",
+  "shards": {
+    "T1": "0-15",
+    "T2": "16-29",
+    "T3": "30-35"
+  },
+  "input_sha256": {
+    "daily_flags21.json": "c9a437e3b4c586b7561717900a33e39faf0534c26a1b0c237770b3172988cd7c",
+    "games21.parquet": "1f6fb25db3466c38757f21080fa81ba93f2c137f42dbc012024d0ed49eb38f19",
+    "quotes21.parquet": "13998abad2b677c402c2af314a220667a1a605ef28f61ef0255c0b2fbcf24567",
+    "schedule21.parquet": "66fbf6141588d6989f668de4b45b7b95da68d9ba97bdb114535050834e78149c",
+    "stage21_audit.json": "0627badec843432071ef6af309204e279c833286daeb40668bd9b9a10a06083f",
+    "ticket_decisions20.csv": "15787077aecfa1fd29f561fce703afd1c9cdd791d003ebff0a30f1d7085f8ac8",
+    "ticket_legs19.parquet": "15d916629fd69c546429ec045c234baf754f9b09c40c8da51331c7262cdc48fe",
+    "ticket_legs20.parquet": "d4fb36524c17810a87831f387bbc9ef8eada97dff1ce23c1b178da8f464a0c7e",
+    "tickets20.parquet": "6df322892991cc7bd8b6461bcd97a454596f70385da4972a3fb563ae7b55135d"
+  }
+}

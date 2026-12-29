@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant look requires at least 150 eligible binary-settled observations per test. Gate-only checks at 9:40–9:42 PM PT on Dec 4 returned zero for every test; settlement-cache coverage may be incomplete. No look registered or scored.

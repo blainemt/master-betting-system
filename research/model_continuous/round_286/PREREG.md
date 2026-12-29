@@ -1,0 +1,7 @@
+# Round 286 — CURRENT 6 grade increment
+
+Strongest counterargument: new grades belong to an already-studied cohort. They are exposed comparisons, not held-out OOS, and dependent strikes and sides do not represent independent games. The stored ask does not establish a fill.
+
+Before reading new outcomes, freeze this protocol. Snapshot the round 6 forecasts and grades; compare against round 284, retaining its exact identity, prestart issuance, quote receipt, final settlement, binary side, valid model p and ask rules. Assert the earlier eligible sides remain unchanged and present, and audit every new ticker, including missing probabilities. Use the same November 27 cutoff and probability buckets; report newly eligible sides, their games, dates, hit rate, mean p and ask, model and ask Brier and clipped log loss, and 10,000-draw seed-192 game/date bootstrap intervals where at least two clusters exist. Preserve the 30 earlier-game minimum for the fixed train-only shrinkage. Do not fit or change a rule on November 29 live-ticket settlements. No promotion from these exposed observations.
+
+The November 29 holdout is BLOCKED under later queue direction. December 1 reliability refresh already exists. The frozen live-clock test is stopped until synchronized timed asks exist. CURRENT 13 cannot be polled before 11:16:01 PM Pacific and is subject to its new-final-priced-game gate. Paper only; no bets, orders, RFQs, spending, production changes or live database writes.

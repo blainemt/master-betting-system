@@ -1,0 +1,69 @@
+{
+  "exp_id": 332,
+  "idea_id": "IDEA-2026-12-25-400",
+  "variants": [
+    "V-400a",
+    "V-400b"
+  ],
+  "owner": "routine-2026-12-25-1812",
+  "created_date_pt": "2026-12-25",
+  "mode": "paper_only_read_only",
+  "p80_conflict_flag": "Mirror PROT NO (0.05-0.20) conflicts with p>=0.80 standing order -> paper/shadow only; 0.80-0.95 PROT NO and V-400a STD-vs-PROT routing fit p>=0.80.",
+  "fee_formula": "ceil(0.07 * p * (1 - p) * 100) / 100",
+  "prot_vs_std_ev_rule": "On Kalshi, STD already settles DNP (0 min) to fair price; *PROT adds 1H-only exit protection (enters 1H, does not enter 2H/OT, misses threshold -> settles scalar at pre-tip fair price p0). Incremental PROT benefit = P(1H_only_prot_trigger) * p0. STD YES dominates PROT YES when (ask_P + fee_P) - (ask_S + fee_S) > P(1H_only_prot_trigger) * p0.",
+  "data_rules": [
+    "Exclude row_type == 'leg_grades' from data/real_kalshi_combos.jsonl for both prices and settlements.",
+    "Lower-case leg sides before grading.",
+    "Never label y=None as void unless confirmed finalized scalar settlement.",
+    "All settlements sourced from Kalshi public finalized API / forward_tracker/results.jsonl."
+  ],
+  "bootstrap": {
+    "B": 2000,
+    "seed": 20261225,
+    "clusters": [
+      "date",
+      "game"
+    ]
+  },
+  "multiplicity": {
+    "N_cells": 18,
+    "corrections": [
+      "BH",
+      "Holm"
+    ]
+  },
+  "cells": [
+    "A01_NBA_LIVE_ASK_BASIS_ALL",
+    "A02_NBA_LIVE_ASK_BASIS_80_95",
+    "A03_NBA_LIVE_ASK_BASIS_90_95",
+    "A04_NBA_LIVE_MID_BASIS_80_95",
+    "A05_NBA_HIST_ASK_BASIS_80_95",
+    "A06_NFL_LIVE_ASK_BASIS_80_95",
+    "B01_NBA_PROT_YES_80_95_TAKER",
+    "B02_NBA_PROT_YES_90_95_TAKER",
+    "B03_NBA_PROT_YES_83_95_TAKER",
+    "B04_NBA_MIRROR_PROT_NO_05_20_TAKER",
+    "B05_NBA_MIRROR_PROT_NO_05_10_TAKER",
+    "B06_NBA_MIRROR_PROT_NO_05_20_MAKER",
+    "B07_NBA_PROT_MINUS_STD_YES_90_95",
+    "B08_NFL_PROT_YES_80_95_TAKER",
+    "C01_NBA_PROT_YES_90_95_NO_MIABOS",
+    "C02_NBA_MIRROR_PROT_NO_05_10_NO_MIABOS",
+    "C03_NBA_PROT_YES_90_95_WORST_LOGO",
+    "C04_NBA_PROT_YES_90_95_LODO"
+  ],
+  "promotion_gates": {
+    "part_a_routing": {
+      "min_net_basis_c": 1,
+      "ci_gt_0": true,
+      "min_et_dates": 10
+    },
+    "part_b_mirror_no": {
+      "taker_roi_ci_gt_0": true,
+      "bh_q_lt": 0.05,
+      "min_lodo_pct": 80,
+      "min_et_dates": 14,
+      "min_n": 30
+    }
+  }
+}

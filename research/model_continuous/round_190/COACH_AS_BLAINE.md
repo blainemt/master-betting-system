@@ -1,0 +1,3 @@
+# Coaching note
+
+A block count depends on both individual defensive encounters and how many chances those players had to meet. The next hypothesis is that direct blocks per shared-court opposing-shot opportunity may change the prediction beyond returning-player continuity. Either direction is possible, and the feature may duplicate what the market knows. Authenticate historical stints and prequote availability, estimate a fixed coefficient on earlier games, then score a genuinely frozen priced cohort with fees and game/date uncertainty. Round 190 does not test this normalized claim and found no tradable edge.

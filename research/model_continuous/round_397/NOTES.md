@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final eligible priced game in the frozen cohort, subject to CURRENT 16's final-game and polling gates. The saved-record gate lists a 3:00 PM Pacific December 2 tip; it is not a verified final or current schedule. The clock protocol separately waits for an eligible synchronized timed-ask cohort.

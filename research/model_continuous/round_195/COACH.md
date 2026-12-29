@@ -1,0 +1,3 @@
+# Coach note — original lead, not a finding
+
+A probability-weighted allocation can concentrate multiple legs in the same game scenario even when each marginal looks attractive. A fixed penalty on simulated common-scenario exposure might improve or worsen tail outcomes versus the unpenalized allocation. The current replay has no authenticated scenario simulations, so it cannot evaluate that claim. A later test would freeze the simulation and penalty independently of future outcomes, compare both directions against the unpenalized rule and sized native asks including fees, cluster by game and date, and account for multiple tests. This is a test sketch, not an enrolled or preregistered prospective capture.

@@ -1,0 +1,21 @@
+# FBQ-858: Creative variable (t2735u-d): 3-in-4 / 4-in-6 density and timezone travel effects on NBA totals and 2nd-half scoring vs market
+
+- **Verdict**: INCONCLUSIVE
+- **Train period**: 2026-12-03 to 2026-12-12
+- **Test period**: 2026-12-13 to 2026-12-26
+- **Test games**: 94
+- **ET dates**: 12
+- **Features tested**: three_in_four, four_in_six, eastward_tz_travel
+- **Synthetic ask ROI banned**: True
+- **Translated main fair used**: False
+- **n_bets (4-in-6 + east B2B proxy)**: 17
+- **4-in-6+east avg ask**: 0.512
+- **Other avg ask**: 0.518
+- **BH q-value**: 1.0000
+- **Holm p-value**: 1.0000
+- **ROI (dollars)**: 0.00
+- **95% CI lower bound**: 0.00
+- **Brier (base)**: None
+- **Brier (market)**: None
+- **LogLoss (base)**: None
+- **LogLoss (market)**: None

@@ -1,0 +1,3 @@
+## R1475 — NBA winner, exposed 2008–13 development, look 3 (CLOSED)
+
+5,406 date-walk-forward games: altitude candidate / R1473 / Elo log loss 0.593340 / 0.593126 / 0.595072; Brier 0.203415 / 0.203455 / 0.204567. All candidate comparisons Holm p=1.000 in the combined 16-test family; simultaneous game-bootstrap intervals include zero. Both-side 70–80%: 959/1,302, mean p 74.91%; 80–90%: 820/981, mean p 84.59%. De-vigged close, Kalshi asks, fees, verified pre-tip injuries, actual-fill joint chance and paper ROI unavailable. New independent forward legs / 750x+ tickets / authenticated payouts / hits: 0 / 0 / 0 / 0. No promotion. The sample is CLOSED after look 3. [Report](round_1475/REPORT.md).

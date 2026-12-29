@@ -1,0 +1,63 @@
+{
+  "study": "R31842 NBA in-game clock state vs no-clock baseline",
+  "status": "EXPOSED_HISTORICAL_EXPLORATORY",
+  "source": "static data/raw/nba_v2/summary/*.json; no DB/API/live capture",
+  "cutoff_exclusive": "2026-12-05",
+  "eligible_games": 232,
+  "eligible_states": 1856,
+  "test_games": 156,
+  "test_states": 1248,
+  "first_test_date": "2026-10-31",
+  "last_test_date": "2026-12-04",
+  "walk_forward_dates": 21,
+  "minimum_prior_training_games": 75,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 31842,
+  "primary_metrics": {
+    "logloss": {
+      "no_clock": 0.4582204850206583,
+      "clock_candidate": 0.45006893258865543,
+      "difference": -0.008151552432002895,
+      "ci95": [
+        -0.013013700311532267,
+        -0.003678805769903851
+      ],
+      "p_unadjusted": 0.0006999300069993001,
+      "holm_adjusted_p": 0.0013998600139986002
+    },
+    "brier": {
+      "no_clock": 0.1544976362054339,
+      "clock_candidate": 0.15165781453777627,
+      "difference": -0.002839821667657638,
+      "ci95": [
+        -0.0045301915582410795,
+        -0.0012547563375954953
+      ],
+      "p_unadjusted": 0.0010998900109989002,
+      "holm_adjusted_p": 0.0013998600139986002
+    }
+  },
+  "calibration_descriptive": {
+    "snapshot": "Q4 at or just before 3:00 remaining",
+    "n_games": 156,
+    "no_clock_mean_p": 0.5252399063818274,
+    "clock_candidate_mean_p": 0.5078750993693635,
+    "observed_home_win_rate": 0.5256410256410257,
+    "descriptive_only": true
+  },
+  "model_survives_screen": true,
+  "exclusions": {
+    "after_cutoff": 17
+  },
+  "source_manifest_sha256": "9b14b23b45ed41821347b05f6814a51e473b965cce6a1bcc17c868244cad7624",
+  "market_log_loss": null,
+  "executable_ask": null,
+  "fees_roi_combo_ev": null,
+  "limitations": [
+    "One exposed 2026-27 season through Dec 4; no blind season or live confirmation.",
+    "The ESPN close spread is retrospectively stored; source receipt time is unverified.",
+    "PBP event-team side is a proxy, not an explicit possession field.",
+    "Game-cluster bootstrap does not account for shared teams or date dependence.",
+    "No matched Kalshi market prices, fills, fees, ROI or combo EV were used."
+  ]
+}

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final and settled, previously unscored eligible December 2 frozen CBB game passing identity, timing, probability and settlement checks, or fresh eligible forward alt-line coefficient outcomes. The next recorded priced tip was 3:00 PM PT; current final status is not established.

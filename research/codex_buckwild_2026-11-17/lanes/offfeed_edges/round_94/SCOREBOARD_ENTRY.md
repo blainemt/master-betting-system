@@ -1,0 +1,11 @@
+### Off-feed lane round 94 — rink factor for visiting player shots
+
+| Sport / market | Model versus market log loss and calibration | Paper ROI at native ask |
+|---|---|---|
+| NHL synthetic visiting skater 2+ / 3+ shots | Native ask comparison **unknown**. Exposed 2025–26 development: n=2,678 / 157 games. 2+ baseline / adjusted log loss .642995 / .642055, actual / baseline / adjusted 41.97% / 49.57% / 48.75%; 3+ .489773 / .491022 and 21.88% / 26.38% / 25.71%. | Unknown; no independently custodied prediction, exact-side sized ask and final settlement. |
+| NBA scorekeeper S1L rungs | Older overlapping reconciliation, 2,611 rungs / 25 games: adjusted / midpoint log loss .460480 / .460415; actual / adjusted / midpoint 42.05% / 41.82% / 41.94%. Eligibility and settlement remain unresolved; midpoint is not an ask. | Not applicable to all-rung accuracy; executable ask unknown. |
+| NBA scorekeeper S1P picks | Older overlapping reconciliation: 23 picks / 12 games, model / saved ask LL .61848 / .60004, 10 wins. Later three recorded picks remain unreconciled. | Older saved-ask fee-proxy ROI −10.70% [−38.67%, +25.30%]; +1¢ −12.57%. Not verified fills; gate 150 eligible legs. |
+| NFL and CFB game totals / W1 late | Earlier overlapping reconciliation: NFL 2/2, CFB 9/13; model-vs-ask log loss and model calibration unknown. | Fee-inclusive-cost ROI +95.16% / +32.80%, +1¢ +91.42% / +30.30%; CFB 95% game CI [−12.88%, +78.12%]. Not verified fills; >=40 eligible windy games per sport needed. |
+| Other sport and market types | No new eligible model-versus-ask observations. Prior selected mixed-sport real-leg reference n=473: model / ask LL .375 / .313, hit / model / ask 89.6% / 79.8% / 90.6%, already exposed. | No new independently verified fill or priced paper result. |
+
+NHL developmental replay NOT_GO, BY q=1 for same-direction 2+ / 3+ (m=12; eight predictive tests, four unavailable economic tests). No promotion. Independently graded 75–<85% / 85–<95% feature legs 0/0. This round's >=750x paper combinations / maker-priced / verified +EV / newly settled / hits: 0/0/0/0/0. Day-wide counts, model joint and actual fill haircut unknown. Gross 750x/1000x break-even .133333%/.100000% before fees. [Report](lanes/offfeed_edges/round_94/REPORT.md); prereg `e019d8477`.

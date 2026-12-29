@@ -1,0 +1,19 @@
+# Round 61 — additional two-game NBA holdout comparisons
+
+The strongest counterargument is that these 89 paper-candidate sides come from only two games on one date, including dependent and opposite-side markets, and only contracts finalized at this check. Another 589 checked sides had not finalized. This sample cannot certify an edge or reliably predict future performance. Both the recorded model and the frozen production mapping scored worse than the recorded Kalshi ask on these 89 sides.
+
+CURRENT 4 follows the unchanged [holdout preregistration](../holdout_2026-11-29/PREREG.md), first committed November 29 at 12:25:44 a.m. Pacific. This round's [preregistration](PREREG.md) preceded the status and settlement checks; the production engine and configuration hashes matched the frozen values. The games were Miami–Cleveland, scheduled for 12:30 p.m. Pacific, and Lakers–Memphis, scheduled for 1:00 p.m. The candidate freeze recorded computed probabilities at 10:59:18 a.m.; same-side native asks for the scored sides were observed between 10:58:33 and 10:58:34 a.m., all after T0 and before start. The underlying forecast was generated at 6:29:17 p.m. Pacific on November 28, so the post-T0 candidate freeze is an observation of computed probabilities, not a new forecast issuance. The saved forecast matches its seal. A recorded ask is not a fill.
+
+The public Kalshi check completed at approximately 3:31 p.m. Pacific found finalized binary settlements for 52 markets represented by 89 newly eligible sides: 17 Miami–Cleveland and 72 Lakers–Memphis. The [saved cohort](results.json) excludes 758 unique ticker-side pairs scored in earlier holdout rounds. Of 678 previously unscored candidate sides checked in final games, 539 were active and 50 determined; these 589 sides were excluded. No voids appeared in this checked set. A final game or determined market is not itself a settled contract. The [independent verification](verification.json) checks candidate values and timestamps, prior overlap, settlement fields, frozen mapping and arithmetic.
+
+| Preregistered paper slice | Sides / games / dates | Hits | Mean model p / R_prod / ask | Model − ask Brier / log loss | R_prod − ask Brier / log loss |
+|---|---:|---:|---|---|---|
+| Other NBA props, p < 0.95 | 89 / 2 / 1 | 39 | 0.43207 / 0.43516 / 0.43562 | +0.01320 / +0.03253 | +0.00113 / +0.00290 |
+
+Positive differences favor the ask. Log loss clips probabilities to [0.001, 0.999]. The frozen NBA prop rule blends 13% model with 87% ask below the cap. No date-cluster confidence interval can be estimated from one date. No NHL points-NO, NBA p ≥ 0.95, or NFL p 0.80–0.90 sides were newly scored.
+
+The [candidate audit](audit.json) covers final games in the returned schedules and only included paper candidates, not every source or offered market. Round 47 identified 51 unique settled ticket-associated NFL sides without individual model or ask observation times; they remain untimed and excluded. That earlier check was not a census, and this round did not independently recheck every ticket source.
+
+This round scored **0 exposed real-Kalshi comparisons and 89 new held-out OOS comparisons** against recorded real Kalshi asks; **0 models or policies were promoted**. CURRENT 4 and the scoreboard remain OPEN. No production changes, bets, orders, RFQs, spending, Firecrawl calls or live database writes were made. Next, check remaining eligible candidate markets and other games as they settle under the unchanged rule. Confidence is **high** in the saved cohort and arithmetic, **moderate** in source-search completeness, and **low** that this partial two-game result predicts future performance.
+
+VERDICT_SUMMARY: DONE for this round; 0 exposed real-Kalshi comparisons scored, 89 new held-out OOS comparisons from 2 games, and 0 models or policies promoted; confidence: high.

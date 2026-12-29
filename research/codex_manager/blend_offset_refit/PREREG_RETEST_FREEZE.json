@@ -1,0 +1,51 @@
+{
+ "sample_id": "BLEND-UNDER-NBA-OFFSET-RETEST-DEC12PLUS",
+ "family_id": "blend|cal_blend_v1|ask_offset_refit",
+ "look_index": 1,
+ "max_scored_looks": 3,
+ "frozen_pt": "2026-12-08T16:51:00-08:00",
+ "run_not_before_pt": "2026-12-13T00:00:00-08:00",
+ "cell": {
+  "name": "under|nba",
+  "dataset": "forward tracker (build_dataset.build_tracker: log.jsonl last pre-tip snapshot joined to results.jsonl)",
+  "sport": "nba",
+  "side": "no",
+  "model_input": "raw model_p"
+ },
+ "split": {
+  "train": "ticker date <= 2026-12-11",
+  "test": "ticker date >= 2026-12-12 through last graded date at run time",
+  "graded_min_share": 0.9
+ },
+ "model": "logit(p)=logit(ask)+a+b*(logit(model_p)-logit(ask)); ridge 0.1; clip 1e-3",
+ "pass_rule": {
+  "1": "b > 0 and game-clustered 95% CI of b excludes 0 (train, B=2000, seed 1)",
+  "2": "test Brier(offset) < Brier(ask) and game-clustered 95% CI of Brier(offset)-Brier(ask) excludes 0 (test, B=2000, seed 2)",
+  "3": ">= 15 train games (REPORT.md)"
+ },
+ "script_sha256": {
+  "retest.py": "d02fc99215a8ca114faa81e8f60b32b82abd8c9bee56bc3d755330eddfa7cfcc",
+  "refit.py": "3943454fb978397c2901488972d7166e33c31ecf5d05bd53d5c49ec46fbbb884",
+  "build_dataset.py": "27c9fdf1c38f92613336ca01b79e09ae748244ae1f878c9d20e06d5265d3254b"
+ },
+ "prereg_sha256": "95a644b935d91ab4809539e5c35a55209c399577afeb134f91317e3a12fc6653",
+ "test_sha256": {
+  "test_retest.py": "ed29db267d41a2b15a97e54296d6b38b8bb2360a94cab895c78968c6cb7cfd0f"
+ },
+ "discovery_reference": {
+  "report": "research/codex_manager/blend_offset_refit/REPORT.md",
+  "tracker_under_nba_raw": {
+   "b": 0.533,
+   "b_ci": [
+    0.125,
+    0.811
+   ],
+   "train_games": 7,
+   "test_brier_offset_minus_ask": -0.0063,
+   "test_brier_diff_ci": [
+    -0.0162,
+    0.0003
+   ]
+  }
+ }
+}

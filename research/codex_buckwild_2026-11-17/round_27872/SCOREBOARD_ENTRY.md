@@ -1,0 +1,1 @@
+2026-12-09 R27872 — Soccer first-half goal and home -1.5 joint: ABORTED_UNSCORED; 2024–25 source missing ten finals. Model/market log loss, calibration and ROI unavailable. No priced 750x+ tickets or paper hits; joint and fill-adjusted EV unavailable. See REPORT.md.

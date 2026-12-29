@@ -1,0 +1,1 @@
+WAITING: next genuinely new identity-verified and priced settled game in the frozen December 1 cohort. Exclude both the 12 previously recovered IDs and the two already scored in cbb_market_identity. The poll labeled the latter two new relative only to the cumulative file. No cumulative score was rewritten. Next poll no earlier than 4:05:00 AM Pacific December 2.

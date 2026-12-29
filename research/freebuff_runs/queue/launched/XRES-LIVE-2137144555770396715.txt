@@ -1,0 +1,11 @@
+XRES-LIVE-2137144555770396715 — Price-band profit decomposition: two-sided passive ladder / longshot-panic fills on sports contracts
+Source: https://x.com/i/status/2137144555770396715 (+ https://x.com/i/status/2137144558911987927), author_id 1660169589903294464. Claim: a Polymarket bot bidding every price 1c-99c on both sides earned $61,743 in July vs $578 Dec-to-date; in one July week, fills at >=90c returned 0.7% while fills at <=30c produced 63% of profit (author's math from public trades). Edge appears regime-dependent (panic volatility).
+
+GOAL: Test whether resting passive bids on cheap (<=30c) sides of sports contracts (Kalshi; Polymarket sports as reference) capture panic-overreaction edge, and whether high-price (>=90c) legs carry thin/negative edge after fees — directly relevant to our *PROT YES 90%+ floor legs and maker execution.
+DATA (read-only): exported Kalshi trade/snapshot data and Polymarket public sports trades (CLOB/data API); data/odds_hist.db only via sqlite3 uri ?mode=ro + PRAGMA query_only=ON. NEVER open master.db, pm.db, snapshots.db or WAL files. No results for games on/after 2026-12-27 (holdout).
+METHOD:
+1. Bucket fills/prices into 5c bands; compute realized ROI per band after fees, by sport, live vs pregame, month (regime), multi-season walk-forward.
+2. Simulate a two-sided passive ladder with realistic queue position/fill probability (adverse-selection haircut) on core 6 sports; measure P&L concentration by band and by volatility regime (score swings, injury news).
+3. Calibration check of >=90c contracts vs realized hit rate (favorite-longshot bias direction on Kalshi sports) and implication for *PROT YES floor legs.
+4. Identify regime detector (volatility/volume) that predicts when ladder profits; count every variant in the multiple-testing ledger.
+OUTPUT: research/freebuff_runs/xres_live_2137144555770396715_price_band_ladder.md + .json with per-band ROI CIs, ladder sim P&L by regime, forward t-stat, GO/NO-GO for a paper-only maker-ladder test. No live orders, no :8787, no fb_* sessions.

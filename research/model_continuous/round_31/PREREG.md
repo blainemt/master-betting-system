@@ -1,0 +1,5 @@
+# Round 31 preregistration — frozen Nov 29 holdout
+
+CURRENT 4 is selected. The unchanged [holdout preregistration](../holdout_2026-11-29/PREREG.md) governs the rule, population, exclusions, slices and metrics. T0 is the committer time of the first-add commit `e1e8852cba5257e32c036da88571e8c3ec0cd414`: November 29, 2026, 12:25:44 a.m. Pacific (08:25:44 UTC).
+
+Before inspecting outcomes, check scheduled starts without using scores or statuses to determine whether a post-T0 game could have settled. If one could have, check existing records against all frozen requirements: scheduled start strictly after T0, model probability and same-side Kalshi ask each observed at or after T0 and strictly before start, settlement after T0, known binary result, and unchanged rule. Separate ticket-associated and other records, count voids and exclude them from scores, and report untimed legs separately, never as held-out. Score only the frozen slices and metrics. Do not score earlier dates, refit, promote, place orders or change production. If no qualifying game has settled, report WAITING and leave CURRENT 4 OPEN / WAITING. Schedule feed coverage may be incomplete.

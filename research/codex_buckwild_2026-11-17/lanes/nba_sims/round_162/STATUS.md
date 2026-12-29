@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 CBB freeze after an eligible game is final and its identity, actual start, and settlement are verified (earliest scheduled tip 8:00 AM PT); NBA rounds 138/140 require 10:00 AM PT and all captured games and markets final.

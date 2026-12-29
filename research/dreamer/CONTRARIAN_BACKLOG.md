@@ -1,0 +1,69 @@
+# CONTRARIAN BACKLOG — Permanent Invention Loop
+
+Append-only ranked backlog of non-consensus hypotheses from adjacent fields (finance/options math, survival/stochastic modeling, game theory/micro-incentives). Top ideas auto-queue for Devon (Builder) + Maya (Red-Team Auditor). Dead families are retired via research/dreamer/hypothesis_families.jsonl.
+
+## Dream Pass 2026-12-27 (PT) — New inventions (ranked)
+
+| Rank | ID | Field | Title | Score | Evidence fit |
+|---:|---|---|---|---:|---|
+| 1 | FIN-03 | Financial / options math | RFQ market-maker inventory/skew exploitation | 3.647 | rfq_premium_haircut, maker_adverse_selection, fee_drag |
+| 2 | GT-02 | Game theory & micro-incentives | Contract and award milestone incentive drift | 2.938 | coverage_join_gap, historical_to_realized_decay |
+| 3 | SUR-02 | Survival & stochastic process modeling | Blowout-benching survival model for starter props | 2.774 | historical_to_realized_decay, threshold_symptom_tuning, multiplicity_failure |
+
+### 1. [FIN-03] RFQ market-maker inventory/skew exploitation (Financial / options math)
+- **Non-consensus claim:** We currently model RFQ only as a fixed haircut on product-of-asks. The quote sequence itself carries a directional inventory signal that is ignored by every prior study.
+- **Mechanism:** Treat RFQ quote revisions as market-maker inventory signals: repeated one-way revisions imply skew, leaving the lagging opposite-side quote stale (classic MM inventory model).
+- **Data:** research/freebuff_runs/fbq404_work/shadow_sim.parquet; research/freebuff_runs/fbq853_corr_rfq_haircut_regression_correlation_class.json; research/model_continuous/quote_time_log/log/*.parquet
+- **Isolated test design:** On shadow_sim.parquet only (raw shadow_quotes.db is offloaded): test whether one-way quoted-ask revision streaks predict next-quote reversion; any maker claim must run maker_fill_simulator.py with fill-conditional adverse selection E[y | ask_crosses_bid_pretip] (strict min ask <= L at bid and bid+1c).
+- **Falsification gate:** KILL if fill-conditional EV <= 0 after exact fee and adverse-selection sim, or no revision-streak signal with t >= 2.5.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 2. [GT-02] Contract and award milestone incentive drift (Game theory & micro-incentives)
+- **Non-consensus claim:** Micro-incentives are invisible in box-score models and sportsbooks rarely reprice them near thresholds.
+- **Mechanism:** Bonus clauses and award-eligibility thresholds (games played, stat triggers) shift late-season usage and minutes in predictable directions.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; public contract/milestone notes (research notes only); research/freebuff_runs/_fbq711_work/f3_panel.parquet
+- **Isolated test design:** Pre-register milestone player-dates; test late-season alt-line over/under vs matched control players; real asks, exact fee, <= 2026-12-26.
+- **Falsification gate:** KILL if n < 30 or t < 2.5.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 3. [SUR-02] Blowout-benching survival model for starter props (Survival & stochastic process modeling)
+- **Non-consensus claim:** GC-006 E2 showed blowout explains only ~9.2% of misses yet filters lose post-fee; the fix is a survival curve over margin paths, not a tighter threshold.
+- **Mechanism:** Model starter minute survival conditional on the live spread path and backup availability, instead of a static blowout filter.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; research/runpod_gpu/batch19_build/data/nba_games.parquet; research/freebuff_runs/_fbq711_work/f3_panel.parquet
+- **Isolated test design:** Estimate P(starter minutes < L | spread path, opponent, rest) with survival regression; evaluate calibration and real-ask EV by ET slate_date (max 2026-12-26), exact fee.
+- **Falsification gate:** KILL if Brier does not improve >= 0.002 OOS or net EV <= 0.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+---
+
+## Dream Pass 2026-12-28 (PT) — New inventions (ranked)
+
+| Rank | ID | Field | Title | Score | Evidence fit |
+|---:|---|---|---|---:|---|
+| 1 | FIN-01 | Financial / options math | Empirical copula tail-dependence pricing for same-game pairs | 3.596 | rfq_premium_haircut, historical_to_realized_decay, multiplicity_failure |
+| 2 | SUR-04 | Survival & stochastic process modeling | Goalie workload / rebound fatigue after 40+ save starts | 2.867 | rfq_premium_haircut, coverage_join_gap |
+| 3 | GT-04 | Game theory & micro-incentives | Back-to-back + altitude + timezone circadian decay | 2.752 | historical_to_realized_decay, coverage_join_gap |
+
+### 1. [FIN-01] Empirical copula tail-dependence pricing for same-game pairs (Financial / options math)
+- **Non-consensus claim:** Books and our prior stacks price pairs as independent legs although realized same-player lifts are 1.02-1.12 in Dec-2026 F3 (and 1.05-1.62 historically). The mispricing lives in the tails, not the mean.
+- **Mechanism:** Price same-game pairs with a fitted empirical copula (tail dependence) instead of the product of marginals; options-style tail-risk pricing.
+- **Data:** research/freebuff_runs/_fbq711_work/f3_panel.parquet; research/freebuff_runs/fbq795_work/f3_panel.parquet; research/runpod_gpu/batch16_build/data/fs_parlay_legs.parquet (outcomes only); research/freebuff_runs/fbq404_work/shadow_sim.parquet
+- **Isolated test design:** Fit Gaussian/t copula on 2023-24..2025-26 outcomes; freeze params; test on Dec-2026 F3 real asks by ET slate_date (max 2026-12-26) with exact Kalshi taker fee + FBQ-853 empirical RFQ premium; any maker quote must use maker_fill_simulator.py on shadow_sim.parquet (fill-conditional adverse selection).
+- **Falsification gate:** KILL if net real-fill date-clustered t < 2.0 or BH q > 0.05 on pre-registered cells.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 2. [SUR-04] Goalie workload / rebound fatigue after 40+ save starts (Survival & stochastic process modeling)
+- **Non-consensus claim:** NHL totals price only confirmed starter status; heavy-workload rebound fatigue after 40+ save nights is not priced.
+- **Mechanism:** Model next-start save% and goals against as a function of prior-start shot volume and rest days (workload fatigue survival model).
+- **Data:** research/runpod_gpu/batch19_build/data/nhl_games.parquet; research/model_continuous/quote_time_log/log/*.parquet (KXNHL period/full totals); research/freebuff_runs/fbq871_nhl_goalie_role_locked_ledger.csv
+- **Isolated test design:** Join confirmed starter + prior save count; test NHL team-total / alt-total under on heavy-workload B2B; real asks, exact fee, ET slate_date <= 2026-12-26.
+- **Falsification gate:** KILL if n < 30 or date-clustered t < 2.5 after fee.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 3. [GT-04] Back-to-back + altitude + timezone circadian decay (Game theory & micro-incentives)
+- **Non-consensus claim:** Rest effects are treated as a flat B2B dummy; the circadian x altitude interaction is a structural spot the market underweights.
+- **Mechanism:** Road back-to-backs that cross 2+ timezones or climb to altitude (DEN/UTA) decay pace and shooting; fade team-total ceilings.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_games.parquet; research/runpod_gpu/batch19_build/data/nhl_games.parquet; research/model_continuous/quote_time_log/log/*.parquet
+- **Isolated test design:** Pre-register spot classes (road B2B + 2+ TZ, altitude); test team-total under on real asks with exact fee, ET slate_date <= 2026-12-26, date-cluster SE.
+- **Falsification gate:** KILL if no class clears BH q <= 0.05 and net EV > 0.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.

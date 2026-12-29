@@ -1,0 +1,23 @@
+GH-024: NCAAB PBP-derived pace, foul-trouble, and garbage-time regimes for 90%+ leg overconfidence recalibration
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-25.md. Source repos: https://github.com/lbenz730/NCAA_Hoops_Play_By_Play, https://github.com/sports-data-hq/college-sports-mcp, https://github.com/octonion/basketball-m, https://github.com/ip200/venn-abers
+
+## Hypothesis
+NCAAB 90%+ legs are overconfident partly because of unmodeled tempo, foul-trouble, blowout/garbage-time, and late-clock regimes; PBP-derived situational features should improve out-of-sample calibration and reduce joint parlay overconfidence versus market-only and generic box-score features.
+
+## Test plan
+Derive NCAAB team/player PBP features from NCAA_Hoops_Play_By_Play/lbenz730 PBP CSVs and ncaahoopR-style scrapers plus basketball-m/college-sports-mcp historical feeds: first-half pace, early foul trouble, lead-size volatility, late-clock possession tempo, and garbage-time minutes proxies. Join to data/odds_hist.db (read-only) multi-season closing props and F3 real Kalshi quote_time_log NCAAB legs using ET slate_date, excluding Nov 28-29 and any translated_main_fair rows. Walk-forward by season and date: fit baseline market-logit and feature-augmented logistic/GBDT models, then recalibrate 90%+ bins with isotonic and Venn-Abers calibrators; test Brier/log-loss/ECE and 90%+ tail overconfidence reduction OOS, with date-clustered bootstrap and BH/Holm across features, and compare calibrated joint product-of-legs vs historical joint outcomes.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh024_gh_ncaab_pbp_situational_calibration_90.md
+- JSON metrics: research/freebuff_runs/gh024_gh_ncaab_pbp_situational_calibration_90.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

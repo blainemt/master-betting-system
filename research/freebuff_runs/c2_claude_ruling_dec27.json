@@ -1,0 +1,132 @@
+{
+  "ruling_source": "Claude on Jetpost note eymnv2131w + msg m_SHFhM0Pw0CiZsL7V",
+  "recorded_at_utc": "2026-12-27T11:25:24.894Z",
+  "pre_results": true,
+  "flagged_games": {
+    "exclude_from_decision_score": [
+      "26DEC16LALMIN"
+    ],
+    "keep_in_decision_score": 109,
+    "description_only_variants": [
+      "as_run_all_359",
+      "exclude_all_110"
+    ],
+    "et_hour_check_109": {
+      "date_range": [
+        "2026-11-04",
+        "2026-12-01"
+      ],
+      "by_month": {
+        "2026-11": 104,
+        "2026-12": 5
+      },
+      "all_diff_espn_minus_kalshi_exp_m3_sec": -10800,
+      "by_et_hour": {
+        "13": 2,
+        "15": 1,
+        "16": 3,
+        "17": 2,
+        "18": 7,
+        "19": 31,
+        "20": 37,
+        "21": 11,
+        "22": 13,
+        "23": 2
+      },
+      "by_et_hhmm": {
+        "13:00": 2,
+        "15:30": 1,
+        "16:00": 2,
+        "16:30": 1,
+        "17:00": 2,
+        "18:00": 7,
+        "19:00": 20,
+        "19:30": 11,
+        "20:00": 32,
+        "20:30": 5,
+        "21:00": 9,
+        "21:30": 2,
+        "22:00": 11,
+        "22:30": 2,
+        "23:00": 2
+      },
+      "timezone_error_ruled_out": true,
+      "published_nba_schedule_spot_checks": [
+        {
+          "code": "26DEC01LACPHX",
+          "espn_utc": "2026-12-02T02:00Z",
+          "espn_et": "21:00 ET",
+          "published_et": "21:00 ET (18:00 PT)",
+          "match": true
+        },
+        {
+          "code": "26NOV15INDPHI",
+          "espn_utc": "2026-11-15T18:00Z",
+          "espn_et": "13:00 ET",
+          "published_et": "13:00 ET",
+          "match": true
+        },
+        {
+          "code": "26DEC01MINPOR",
+          "espn_utc": "2026-12-02T04:00Z",
+          "espn_et": "23:00 ET",
+          "published_et": "23:00 ET (20:00 PT)",
+          "match": true
+        }
+      ],
+      "note": "odds_hist.db NBA events ended 2026-04-13 (prior season); live web checks confirmed 3/3 exact ET matches across 13:00, 21:00, and 23:00 ET slots."
+    }
+  },
+  "missing_1109_markets": {
+    "action": "exclude_all_1109_no_backfill",
+    "required_ledger_sentence": "Step 2 covers only markets with a candle within about 2 minutes of the order time. It says nothing about quieter markets, where resting orders may behave differently.",
+    "quote_time_log_timing_note": "quote_time_log T60 snapshot runs median +514s (+8.6m) after exact T-60m (typically ~51m before tip)."
+  },
+  "order_existence_timing_rule": {
+    "fixed_rule": "order_start_ts = max(T0, quote_candle_end_ts). Trades with ts <= order_start_ts do not count as fills.",
+    "recount_policy": "If Step 2 counted fills from T0 for markets whose quote candle ended after T0, recount from saved trades with ONLY this change and post both scores; corrected score counts (not a second version of C2).",
+    "step1_unsigned_bar_diff_sec": {
+      "0": 36746,
+      "60": 35539,
+      "120": 8631
+    },
+    "step1_note": "Step 1 stored abs(ept - T0) unsigned (44,170 / 80,916 = 54.6% nonzero) and counted fills from T0. Step 1 parse_quote tie-break bug: best_neg=(ept>T0) with 'and not best_neg' keeps ept>T0 if encountered before ept<T0 at same |ept-T0|."
+  },
+  "recount_addendum": {
+    "source": "Claude on Jetpost note eymnv2131w + msg m_cyrDqTZZGLW4e53T",
+    "recorded_at_utc": "2026-12-27T11:28:30Z",
+    "pre_results": true,
+    "tie_break": {
+      "action": "leave_as_is_for_this_run",
+      "reason": "With order_start_ts = max(T0, quote_candle_end_ts), picking the later equally-close candle no longer sees the future (only places the order 1-2m later). Changing it would alter prices/qualifying markets (a new version).",
+      "report": "Report how many markets it affected if the output shows it."
+    },
+    "recount_method": {
+      "source_data": "re-tally from EVERY trade (NOT just saved fills)",
+      "rule": "For each market, start the 10-contract tally from zero at order_start_ts = max(T0, quote_candle_end_ts). Trades at or before order_start_ts do not count.",
+      "recompute": [
+        "fill time",
+        "closing quote",
+        "no-later-quote count",
+        "both stress checks"
+      ],
+      "if_only_fills_saved": "State explicitly before scoring; downloading the same public trades again for the same markets is allowed. Keep the market list and order prices EXACTLY as the run had them."
+    },
+    "required_reporting": {
+      "groups": [
+        "YES harsh",
+        "YES generous",
+        "NO harsh",
+        "NO generous"
+      ],
+      "fields": [
+        "fills as run",
+        "fills after correction",
+        "removed count",
+        "moved-later count"
+      ],
+      "decision_score": "Corrected score without 26DEC16LALMIN is the one that counts."
+    },
+    "step1_pct_clarification": "44,170/80,916 (54.6%) nonzero includes candles before T0 (harmless) and covers all scanned markets, not just Step 2 markets — so it is not the share with a timing error."
+  }
+}

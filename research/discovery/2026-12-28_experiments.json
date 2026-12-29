@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "tte_bucket_real_ask_calibration_multiseason",
+    "title": "Time-to-tip bucketed calibration of Kalshi sports legs against real asks, multi-season",
+    "hypothesis": "Per arXiv:2607.14430, Kalshi sports-leg calibration departs from the mid-life reference near tip-off. Legs priced in the final 60 minutes before first tip are mis-calibrated by more than legs priced earlier, and this gap is larger for legs in multi-leg tickets.",
+    "test_plan": "Read-only. Use the timestamped Kalshi leg and RFQ logs (Dec 2026 onward) and any archived 2026-27 quotes. Bucket each leg by minutes-to-first-tip (for example >180, 60-180, <60) and by leg count. Fit a logit calibration slope per bucket on the outcome. Walk-forward: fit on each earlier date block, score the next block. Pass requires the late-bucket slope gap to exceed 0 with a date-clustered 95% CI excluding 0 after BH across buckets. Report fee-adjusted ROI per bucket with the same cluster CI. No live changes; the output is a verdict only.",
+    "source_urls": [
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  },
+  {
+    "slug": "base_rate_prior_shift_90pct_legs_multiseason",
+    "title": "Base-rate prior shift for 90%+ sports legs, walk-forward across seasons",
+    "hypothesis": "Per arXiv:2611.26716, shifting a decision model's probabilities toward the historical base rate of the same market class (using no test-period outcomes) removes overconfidence more than Platt or isotonic recalibration. Applied to our 90%+ NCAAB and NBA legs it should cut calibration gap and Brier loss out of sample, where prior isotonic attempts failed.",
+    "test_plan": "Read-only, on the existing walk-forward panels (NBA 2023-26, NCAAB 2024-27). Define the base rate per sport x stat x side from training seasons only. Compare three predictors per test season: raw p, Platt/isotonic (already tested, as a control), and p_shift = p + lambda*(base_rate - mean_p_train) with lambda chosen on the training season only. Metrics: ECE in the 90%+ bin, Brier, and fee-adjusted ROI at the real ask where available. Pass requires ECE and Brier to improve in at least three of four season blocks, with the test cluster CI excluding 0. Verdict only; no model or production change.",
+    "source_urls": [
+      "https://arxiv.org/abs/2611.26716",
+      "https://arxiv.org/abs/2609.12878"
+    ]
+  }
+]

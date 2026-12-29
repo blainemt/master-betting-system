@@ -1,0 +1,42 @@
+### Exp 149 — Lead neighbourhoods: every weak lead vs its other-period / other-sport / other-side / adjacent band / adjacent rung / spread neighbours (Dec 2 2026 ~11:00 PM PT)
+Order: Blaine 10:36 PM PT. Script exp149_lead_neighbours.py (+ exp149_fetch_dec02_periods.py, public GET /markets/{ticker} for 284 Dec 2 half/quarter markets from Market Scout's half_period_legs.json, all finalized at 22:44 PT). Results exp149_lead_neighbours_results.json, exp149_lead_table.txt, exp149_SUMMARY.txt. PAPER, offline except public settled GETs; no RFQs/orders/DB writes.
+Leads: 28 (18 grid LEADs as cells, Exp 143 CI>0 cells, user-named NHL NO model>=.90 / NBA reb NO rule case / NBA 25+ pts NO, Ideas 174/177). 356 neighbour cells + 28 lead cells = m_new 384, m_total 4,746. NCAAMB 1H from exp54 parquet (last pregame candle, Nov 1-28; different snapshot from U1 S-2h). NCAAWB 1H history not available offline: untested. Dec 2 forward: 560 NBA/NCAAMB period legs (no NHL periods in the Scout file).
+Rule declared before scoring (in docstring). After the first run I added (disclosed) n_games>=20 for supporting cells (a 3-day forward slice gave a degenerate CI [7.28, 8.09], p 1e-268) and a STRICT variant (other-side mirror excluded; only other period/sport/market/family/league may support, since rung +-1 / adjacent band share the same games).
+RESULT: 0 WINNER. 1 REPLICATED as declared, 0 under STRICT.
+- IDEA-177 tight NBA 1Q_TOTAL NO .85-.99: n 114, 72 games, 17 days, r +7.84 [+3.32, +10.04]; late +5.13; later (late+fwd) +4.36 [-2.74, +9.12], 12 days (TOO SHORT). Supported by rung -1 +11.04 [+6.23, +14.43] (Holm .0006) = same games, next strike. Only cross-market support is 1H_TOTAL NO tight .85-.99 +5.14 [+0.49, +8.82] (q .52, fails).
+- NBA 1Q_TOTAL NO .85-.99 (C143 +4.31 [+1.50, +6.93]) neighbours: 2Q -2.40, 3Q -5.68 [-10.33, -1.28], 4Q -3.97, 1H +0.95, 2H -6.95 [-12.34, -2.53], NCAAMB 1H total -4.94 [-10.22, +0.09], 1Q_SPREAD -2.95, 1Q_WIN -2.47; 4/11 same sign. Forward Nov 30-Dec 2 -4.17 (n 41). .65-.85 (+7.43): 6/14 same sign, forward -6.27 (n 40).
+- Exp 144 NHL NO model>=.90 (+3.94 [+0.70, +6.72], 16 days, all nhl_pts): NBA NO model>=.90 -5.83 [-9.85, -1.93]; NHL NO .85-.90 -3.03; NFL NO +1.39 (7 days). 1/3 same sign. NOT replicated.
+- Exp 146 NBA reb NO rule case: all model>=.80 -0.67 [-3.49, +1.98] (n 824); the ask<.80 subset +5.71 [-3.50, +12.80] n 88, 0/6 neighbours same sign.
+- NBA 25+ pts NO .85-.99: +1.47 [-1.75, +4.38]; 0/10 neighbours positive. NHL 2P spread YES longshot: 1/10. All U2 feature leads (B2B, tts, injury, proj_min): 0-1 of 6-7.
+- Negative leads confirmed negative: IDEA-174 NHL pts NO .50-.65 -5.33 [-8.54, -2.40] (9/10 neighbours negative); tight NBA prop NO .85-.99 -0.51 [-1.33, +0.32] (later -1.20 [-2.32, -0.03]).
+Watch spec (NOT a winner, no staking): exp149_watch_spec_nba_1q_total_no.json sha256 f158aefae17e3530ad962069bd63fcf249e6cfea9a6a7eae7bef88083cdef069; one look when forward n_days>=14 and n>=150.
+Strongest counterargument: the one 'replicated' family is NBA 1Q-total unders. Its support is the same games at the next strike. Every other period's NO chalk and NCAAMB 1H totals are negative, and Nov 30-Dec 2 is negative.
+Confidence: 85% no lead here is a tradeable edge; 60% the 1Q-total-under pattern is noise or a 1Q-only artefact; 90% the NHL NO >=.90 cell is a selection fluke.
+
+### Exp 150 — Selection-variable search: let data choose the leg rule (cal p, raw p, gap, ask, spread, sport, family, side, rung; all pairs), rolling-origin OOS (Dec 2 2026 ~11:05 PM PT)
+Order: Blaine 10:39 PM PT (80% floor = placeholder). Script exp150_selection_variable_search.py, results exp150_selection_search_results.json, exp150_SUMMARY.txt.
+Design: for each variable / pair family, cutoff chosen on days < d only (rolling origin; barred Nov 28-29 never used), applied to day d. Constraints: n150 (>=150 train legs, >=5 days) or v60 (>=60 legs per training day). Universe A = k_legs (model-covered; spread joined from U1). Min training days 7, plus 4 (with 7, OOS is capped at 11 days). Universe B = U1 public S-2h props+periods, no model. Simple split (choose on early, test on late) shown.
+m: 18,254 cutoffs counted (A 2 starts x 2 constraints, B 1 x 2) -> m_total 23,000 (Exp 147's separate structural count of 38 is not included).
+RESULT: NOTHING PASSES. No rule has OOS r CI > 0 with n_days >= 14 that survives correction. No rule beats the 80% default with a corrected diff CI > 0: best q is .61, and those are degenerate both-sides rules.
+Baselines, A OOS Nov 13-27 (14 days):
+- no filter: r -2.65 [-2.75, -2.54], n 47,366
+- 80% default cal>=.80: r -2.02 [-3.17, -0.94], n 6,263, 205 games
+- ask>=.80: r -2.16 [-3.09, -1.21]
+- AND: r -2.18 [-3.20, -1.07]
+Data-chosen single variables, A first4, n150:
+- cal_p (last cut >=.90): -1.95 [-3.29, -0.72], diff vs 80% +0.07 [-0.90, +1.02]
+- raw_p (>=.85): -1.94 [-3.37, -0.54]
+- gap (>=+.10): -0.75 [-4.13, +2.11], 13 days, diff +1.27 [-1.55, +3.96]
+- ask (.80-.85): -2.74; side (NO): -2.09; spread (<=.01): -2.51
+Pairs:
+- best OOS r: NO & NFL +6.66 [-0.21, +12.52] (6 days, 10 games; TOO SHORT)
+- gap>=.10 & rung>=4: +5.30 [-6.39, +15.43] (10 days)
+- raw_p & rung (v60, first4): +0.50 [-2.46, +3.57], 14 days, diff vs 80% +2.53 [-0.38, +5.34]
+Universe B (16 OOS days, Nov 13-Dec 1): no filter -2.70; ask>=.80 -2.54 [-3.04, -1.98]. The 'best' cells (nhl_goal; spread<=.01; hit exactly .50) select both sides of a market (r = -spread-fee, degenerate). The best one-sided rule is 1Q_TOTAL & NO: -0.66 [-4.82, +3.73].
+Tickets (one leg per player per night, all N-subsets, h .9841), A first4. Realized 30/60-leg EV is driven by a few all-hit subsets and is not evidence; the rho-based EV is the honest number.
+| Rule | EV/$ 15 legs (rho) | EV/$ 30 legs (rho) | EV/$ 60 legs (rho) | 60-leg realized |
+|---|---|---|---|---|
+| 80% default | -0.18 | -0.31 | -0.52 | +4.40 |
+| no filter | -0.24 | -0.42 | -0.65 | |
+Strongest counterargument: only ~14-16 OOS days, and k_legs ends Nov 29. A small real effect (1-2c) would be invisible at this n. The 'nothing passes' verdict is about power as much as edge.
+Confidence: 90% no single variable or pair in this set gives a positive fee-adjusted r per leg. 75% the data-chosen calibrated-p cutoff (.85-.90) is no better than .80. 80% the 80% default is neither better nor worse than ask>=.80 per leg (diff ~0).

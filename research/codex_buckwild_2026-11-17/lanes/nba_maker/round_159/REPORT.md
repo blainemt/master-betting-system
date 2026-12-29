@@ -1,0 +1,1 @@
+WAITING: next scoreable lane cohorts are rounds 139 and 140 after 12:00 PM PT December 11, 2026, subject to their preregistered settlement and independent-grader requirements; the two-cohort cap bars a new preregistration.

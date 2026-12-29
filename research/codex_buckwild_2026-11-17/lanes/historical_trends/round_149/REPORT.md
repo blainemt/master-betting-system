@@ -1,0 +1,11 @@
+# Head-coach review — round 148
+
+Round 148 protected the seals but scored no markets and produced no edge. Repeated status reports do not improve the model. The next drill is to grade the unchanged original selections only after their release and full settlement, with independently authenticated asks, terms and outcomes.
+
+**NEEDS_FORWARD_DATA.** The four open NCAAB total cohorts [R136](../round_136/REPORT.md), [R137](../round_137/REPORT.md), [R138](../round_138/REPORT.md) and [R139](../round_139/REPORT.md) are formally reported **WAITING**, not scored or retired. Each remains sealed until noon PT December 5, 2026 and final settlement of every selected exact contract in that cohort. NFL09 remains subject to its original forecast, price and minimum-sample gates. No selections or outcomes were opened. With more than two unscored frozen cohorts, no new prereg or cohort was opened. The [continuation record](PREREG.md) is not a new prereg; it and the [coach prompts](COACH_PROMPTS.md) were committed in `87fd51e3c`.
+
+No economic tests, new scored legs, retirements or promotions: m=0. Effect sizes, confidence intervals, BH/BY results, model-versus-market log loss, calibration and fee-adjusted ROI are unknown for this round. The four waiting reports are status reports, not completed scores. No new wind capture or five-trend mechanical test was performed; the current fast-exit, no-new-capture, cohort-cap and real-price-first instructions preclude starting them here. No Firecrawl credits were spent.
+
+No 750x+ paper tickets were built or settled this round, and no hits or authenticated maker payouts were observed by this round. Whole-day totals, model joint probabilities and actual payout haircuts are unknown. Gross break-even before fees is 0.133333% at 750x and 0.100000% at 1000x; a positive-EV gap cannot be computed without an authenticated payout and calibrated joint. [Scoreboard detail](SCOREBOARD_ENTRY.md).
+
+Next: after each original release and complete finality, authenticate each unchanged contract's selection, native ask and size, settlement rules and final payout, then score only under its original inference gate. Resume NFL09 capture only when current instructions permit. Paper only; no bets, orders, RFQs or tickets. The 777 prior main-loop reports were accessed programmatically, not individually reviewed for scientific content.

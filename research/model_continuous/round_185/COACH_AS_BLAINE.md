@@ -1,0 +1,3 @@
+# Coaching note
+
+The candidate failed against the recorded ask, and a small failed interaction on a repeatedly studied 2026 sample does not measure crowd psychology. An original follow-up claim, not evidence: changing opponent quality may drive part of a home team's attendance variation and mask or mimic a crowd-volatility association with the spread. Test both signs with independently timed prior opponent-strength ratings and prior attendance, comparing a fixed strength-adjusted dispersion interaction with its additive baseline and real sized native asks on a newly frozen multi-date cohort. Do not infer strength from target-game outcomes or promote from this round.

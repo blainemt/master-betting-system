@@ -1,0 +1,11 @@
+# New off-feed ideas and proposed claim
+
+Subjective priority is expected edge × frequency ÷ collection cost, not measured profit. These have not been checked against every earlier idea. All require timestamped pregame information, real same-side asks, size, settlement and a separate preregistration.
+
+1. **NHL tracking hardware replacement:** compare shot, block and hit classification before and after a verified camera or tracking installation, relative to stable buildings. Changes may increase or decrease counting. Frequent observations; public installation dates and play-by-play are inexpensive. Priority high.
+2. **NBA scorer crew relief within a game:** when an official scorekeeper substitution is independently documented, compare attributed assists and blocks before and after relative to control games. Either direction is possible; roster logs are the bottleneck. Priority medium.
+3. **NHL unusually long video-review delays:** timestamp official reviews and match later stat revisions to the exchange settlement time. Revisions can reverse either side; verify rules and availability first. Free feeds, sporadic events. Priority medium.
+4. **CFB stadium temporary construction openings:** date real construction openings or removed stands and compare forecast wind effects with same-building intact periods, controlling weather and matchup. Wind effects may strengthen or weaken; source and date checks cost manual effort. Priority medium-low.
+5. **Arena event changeover:** compare ice-surface shot classification and quality after same-day basketball/concert changeovers to normal conversion windows, with independently timed event records. It can move in either direction; a scheduling source is needed. Priority low.
+
+**Original claim [OURS, OPEN]:** a building-level scoring index decays faster around a verified tracking-system change than at stable arenas. Falsify in either direction using discovery 2021–24, exposed 2024–25 development, 2025–26 validation, current season sealed; freeze the source and change dates before scoring, compare team-adjusted pre/post NHL shot conversion at changed versus unchanged rinks, game/date clusters, family-count BY correction, and separately require a prospective native ask-and-fee test with +1¢ stress before any economic claim. No result in this round tests this claim.

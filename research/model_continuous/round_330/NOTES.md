@@ -1,0 +1,1 @@
+WAITING: next genuinely new identity-verified priced final in the sealed December 1 cohort. No poll or cumulative score rewrite occurred in round 330. The next poll is no earlier than 5:39:50 AM Pacific December 2, per round 329; follow CURRENT 16's novelty gate.

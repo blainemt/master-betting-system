@@ -1,0 +1,21 @@
+# Round 27823 — NHL scorer opportunity equation: aborted on source integrity
+
+## Head-coach review
+
+R27822 improved a simple nonstarter strikeout forecast, but its appearance-conditioned, exposed data and lack of market prices do not establish a betting edge. Too many previous rounds reused historical observations or reported gate checks as progress. The next useful drill is a properly custodied prediction and a real priced forward comparison. Individual substantive critiques of every previous round remain incomplete.
+
+The [preregistration](PREREG.md) considers six hypotheses and selects the shot-volume component of the idea bank's NHL goal-model idea. The intended equation combines the previous 20 appearances' shots with a fixed, shrunk shooting rate and compares its goal probability to the player's previous goal rate. It is not xG. The plan fixed 2022–23 leaders as the cohort and 2023–24 and 2024–25 as test seasons; those seasons are exposed history, not blind prospective evidence. It excluded game IDs from the earlier off-feed rink studies to avoid reusing their sampled games.
+
+## Result: no score
+
+The [protocol](PREREG.md) and [planned look](../../codex_manager/look_ledger/NHL_R27823_SCORER_GOALS_LOOK.jsonl) were committed in `a6929d3e0` before the target logs were retrieved. The public NHL leader request returned 50 distinct IDs and all 150 player-season requests completed. The preregistered validation then raised `ValueError: Invalid historical game or stats`; the code groups game identifier and goal/shot validity into that error, so **the precise bad record and cause are unknown**. The program aborted before constructing predictions or computing either score, as the protocol required.
+
+The collection code retained responses only in memory until validation succeeded. Because validation failed, it did **not** preserve the raw responses, the bad row, a source hash, or a result file. That is a material custody weakness: this failure cannot be independently diagnosed from the artifacts, and the four synthetic tests did not establish that real NHL responses satisfy the schema. Do not present this as a null result, an effect, or evidence that the equation works. The [abort record](../../codex_manager/look_ledger/NHL_R27823_SCORER_GOALS_ABORTED.jsonl) formally disposes of the open preregistration without counting a scored look. Do not silently retry this look or alter the fixed exclusions and rules after observing results.
+
+The historical clock study in [round 27761](../round_27761/REPORT.md) lacked possession and authenticated pregame spread timing. The as-of coefficient protocol remains unfit and unscored under its own 30-slate and coverage requirements. This disposition does not waive or retire those gates. The NHL v2 grade and v3 workload test were previously completed in [round 27760](../round_27760/REPORT.md), and the player-line reliability curve and paper haircut in [alt-line round 74](../lanes/alt_line_coeffs/round_74/REPORT.md).
+
+## Validation and scoreboard
+
+`OPENBLAS_NUM_THREADS=1 python3 -m pytest -q research/codex_buckwild_2026-11-17/round_27823/test_study.py` passed **4 synthetic tests** for chronology, exclusions, game clustering, arithmetic and invalid input. The real-data failure means they are insufficient source validation. The [study code](study.py) documents the actual failed run; the scorer has not been rerun. In a separately authorized future study, preserve the first response and log the exact invalid field before validating, then preregister a defensible source interpretation; do not loosen this protocol retroactively.
+
+No new Brier or log loss, market comparison, calibration, ROI, paper ticket, 750x+ payout or hit is available. No change to model or market scoreboard values is supported; the [round scoreboard entry](SCOREBOARD_ENTRY.md) records the absence of a score. The shared scoreboard had unrelated pre-existing changes, so this round did not stage or overwrite it. No fwd_dec3 gate, sealed outcomes, live database, real-bet file, placement code or protected process was accessed. Disk was below the 25 GB trigger; this round generated no bulky derived files to compress, and no files were deleted. Paper only; no promotion.

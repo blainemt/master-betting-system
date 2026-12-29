@@ -1,0 +1,1 @@
+WAITING: next scoreable forward look requires at least 150 eligible binary-settled observations per test; fwd_dec3_altcoef and fwd_dec3_quant each have zero in the current settlement cache. Next scheduled gate: Dec 9, 2026 6:00 AM PT, subject to its preregistration and seals.

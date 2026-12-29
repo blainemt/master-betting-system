@@ -1,0 +1,1 @@
+WAITING: next genuinely new identity-verified priced settled game in the sealed December 1 cohort. The 12 recovered IDs and 2 previously scored market-identity corrections remain excluded. No cumulative score was rewritten. The poll began at 4:36:01.206075 AM Pacific December 2; next poll no earlier than 5:06:02 AM Pacific December 2.

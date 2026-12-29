@@ -1,0 +1,96 @@
+--- a/research/model_continuous/quote_time_log/snapshot_quote_log.py
++++ b/research/model_continuous/quote_time_log/snapshot_quote_log.py
+@@ -177,6 +177,17 @@
+ 
+ 
+ # ---------------------------------------------------------------- served model sources
++def _nhl_collision_blocked(day, pname):
++    try:
++        if str(ROOT) not in sys.path:
++            sys.path.insert(0, str(ROOT))
++        from scripts import nhl_name_collision as _g
++        d = day.isoformat() if hasattr(day, 'isoformat') else str(day)
++        return _g.blocked(d, pname)
++    except Exception as e:  # fail closed
++        return True, f'NHL name-collision guard error {type(e).__name__}; NHL legs fail closed (BUG-052)'
++
++
+ class PropModels:
+     def __init__(self):
+         self.cache = {}
+@@ -340,6 +351,14 @@
+                     base['yes_p_unmodeled_reason'] = 'no prediction file for date'
+                 else:
+                     pool = pm['idx'].get(norm_name(pname), [])
++                    _nhl_block_reason = None
++                    if sport == 'NHL':
++                        # BUG-051/052: name-keyed NHL predictions can merge two same-name skaters (VAN Pettersson #40/#25);
++                        # log such legs as unmodeled. Guard inactive (roster cache unusable) -> every NHL prop unmodeled.
++                        _blk, _why = _nhl_collision_blocked(m['_date'], pname)
++                        if _blk:
++                            pool = []
++                            _nhl_block_reason = _why
+                     team_codes = None
+                     if g is not None:
+                         for side_abbr in (g['away_abbr'], g['home_abbr']):
+@@ -352,7 +371,7 @@
+                         pool = [v for v in pool if str(v.get('event_id')) == g['id']]
+                     pool = [v for v in pool if (v['markets'].get(PRED_MARKET[mtype]) or {}).get('pmf')]
+                     if len(pool) != 1:
+-                        base['yes_p_unmodeled_reason'] = 'player not uniquely modeled in game' if pool else 'player not in prediction file'
++                        base['yes_p_unmodeled_reason'] = _nhl_block_reason or ('player not uniquely modeled in game' if pool else 'player not in prediction file')
+                     else:
+                         v = pool[0]; mm = v['markets'][PRED_MARKET[mtype]]
+                         k = int(math.ceil(float(m['floor_strike'])))
+--- a/models/v2/runtime.py
++++ b/models/v2/runtime.py
+@@ -1,6 +1,6 @@
+ """Stdlib runtime for v2 models: reads precomputed daily predictions written by models/v2/<dir>/predict_daily.py.
+ No numpy/xgboost needed at serve time."""
+-import json, os, glob, math
++import json, os, glob, math, sys
+ from ..harness import norm_name
+ from ..serve_cap import serve_p_or_none
+ from research.lean.cache import LRU
+@@ -75,9 +75,25 @@
+     except Exception: return None
+     _cache[fp] = (mt, d); return prediction_view(lg, date, d)
+ 
++
++def _nhl_name_blocked(lg, date, player):
++    """BUG-051/052: NHL predictions are keyed by name; a name shared by 2+ rostered skaters may carry the
++    other skater's distribution (VAN Elias Pettersson #40/#25). Treat as unmodeled. Fails closed."""
++    if lg != 'nhl':
++        return False
++    try:
++        if ROOT not in sys.path:
++            sys.path.insert(0, ROOT)
++        from scripts import nhl_name_collision as _g
++        return _g.blocked(str(date), player)[0]
++    except Exception:
++        return True
++
++
+ def p_over(lg, date, player, market, line):
+     # Daily distributions are authoritative; promotion metadata labels validation,
+     # not a reason to substitute a different distribution beneath the same mean.
++    if _nhl_name_blocked(lg, date, player): return None
+     d = _load(lg, date)
+     if not d or line is None: return None
+     pl = d.get("players", {}).get(norm_name(player))
+@@ -96,6 +112,7 @@
+     return None
+ 
+ def mean(lg, date, player, market):
++    if _nhl_name_blocked(lg, date, player): return None
+     d = _load(lg, date); pl = d and d.get("players", {}).get(norm_name(player))
+     m = pl and pl.get("markets", {}).get(market)
+     return m.get("mean") if m else None
+@@ -111,6 +128,7 @@
+ 
+ def probabilities(lg,date,player,market,line):
+     """Count win/loss/push masses; tagged NBA forecasts condition on appearance."""
++    if _nhl_name_blocked(lg, date, player): return dict(rejected=True, skip='NHL name collision (BUG-051)')
+     d=_load(lg,date);pl=(d or {}).get('players',{}).get(norm_name(player),{});m=pl.get('markets',{}).get(market,{})
+     if market not in pl.get('markets', {}): return None
+     if line is None or not isinstance(m, dict) or not m: return dict(rejected=True, skip='invalid forecast')

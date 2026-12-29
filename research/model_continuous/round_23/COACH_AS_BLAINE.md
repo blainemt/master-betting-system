@@ -1,0 +1,5 @@
+# Coach's note
+
+The four-night result does not identify a night shock. An apparent effective sample above the number of legs is an algebraic consequence of a tiny negative point estimate, not a reason to add more legs to a ticket. The total-price test failed on clock provenance despite game matches for every leg; placement time alone does not tell us when the source probability and ask were recorded.
+
+Original research lead, OPEN and untested: the discrepancy between a game's over-5.5 ask and its team's goal-total ladder may help predict whether player-points NO errors cluster within that team, beyond either price on its own. Both prices might already be efficient or economically incomparable, so the effect could be zero or either sign. A later eligible test would first establish exact settlement rules and synchronized pre-observation prices, then compare a fixed interaction with additive inputs and same-side settled Kalshi asks on held-out games, with game/night clustering and unchanged gates. This is an idea, not a preregistered capture, an estimated edge, or a proposed production rule.

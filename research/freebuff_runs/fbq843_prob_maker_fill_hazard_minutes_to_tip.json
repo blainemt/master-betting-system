@@ -1,0 +1,2037 @@
+{
+ "data": {
+  "shadow_sim_rows": 9989,
+  "shadow_sim_dates": [
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-13",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-21"
+  ],
+  "n_train_dates": 5,
+  "n_test_dates": 5,
+  "train_rows": 4809,
+  "test_rows": 5180,
+  "sports": {
+   "NBA": 5536,
+   "NCAAB": 3889,
+   "NHL": 564
+  },
+  "series": {
+   "KXNCAAMBTOTAL": 1758,
+   "KXNCAAMBSPREAD": 1743,
+   "KXNBAREB": 1693,
+   "KXNBAPTS": 1480,
+   "KXNBA3PT": 1383,
+   "KXNBAAST": 980,
+   "KXNHLPTS": 564,
+   "KXNCAAMBGAME": 388
+  },
+  "fill_at_L_rate": 0.12613875262789068,
+  "fill_at_L_plus_1c_rate": 0.6693362698968865,
+  "hit_rate": 0.5056562218440285,
+  "nov28_29_rows": 0,
+  "shadow_quotes_db_bytes": 0,
+  "snapshot_rows": 3028906
+ },
+ "feature_discovery": {
+  "new_variables": [
+   "player_rest_days = days since player's prior box-score game (NBA/NHL props; from nba/nhl_box_player_games.parquet)",
+   "player_form_delta = trailing-5 prior-game stat mean minus prior season-to-date mean (stat maps to series: pts/reb/ast/tpm/goals for KXNHLPTS)"
+  ],
+  "coverage": {
+   "n_rows": 9989,
+   "n_mapped_pkey": 5952,
+   "n_rest_days": 5554,
+   "n_form_delta": 5504,
+   "coverage_rest_days": 0.5560116127740514,
+   "coverage_form_delta": 0.5510061067173891
+  }
+ },
+ "snapshot_cadence": {
+  "n_distinct_snapshot_ids": 523,
+  "min_snapshot_id": "20261203T0610Z",
+  "max_snapshot_id": "20261226T1700Z",
+  "interval_minutes_p25": 30.0,
+  "interval_minutes_median": 30.0,
+  "interval_minutes_p75": 37.5,
+  "interval_minutes_mean": 64.69348659003832,
+  "share_20_to_40_min": 0.9501915708812261
+ },
+ "fill_time_proxy": {
+  "n_rows": 9989,
+  "n_with_any_post_entry_snapshot": 311,
+  "n_fill_rows": 1260,
+  "n_fill_rows_with_post_snapshot": 67,
+  "n_rows_observed_crossing": 24,
+  "n_fill_rows_observed_crossing": 23,
+  "share_rows_fill_time_observed": 0.002402642907197918,
+  "share_fill_rows_fill_time_observed": 0.018253968253968255,
+  "observed_crossing_train_rows": 11,
+  "observed_crossing_test_rows": 13,
+  "observed_crossing_train_fills": 11,
+  "observed_crossing_test_fills": 12
+ },
+ "observed_crossing_subset": {
+  "n_rows": 24,
+  "n_fills": 23,
+  "n_hit_fills": 9,
+  "hit_rate_fills": 0.391304347826087,
+  "first_cross_mtp_min": 17.04,
+  "first_cross_mtp_median": 36.67,
+  "first_cross_mtp_max": 1135.63,
+  "train_rows": 11,
+  "test_rows": 13,
+  "note": "Only 24 of 9,989 entries (1.9% of 1,260 fills) have an observed snapshot crossing; too few to fit a time-varying hazard."
+ },
+ "hazard_model": {
+  "M0_base": {
+   "cols": [
+    "spread_c",
+    "log_mtp",
+    "ask",
+    "side_no",
+    "ser_KXNBAAST",
+    "ser_KXNBAPTS",
+    "ser_KXNBAREB",
+    "ser_KXNCAAMBGAME",
+    "ser_KXNCAAMBSPREAD",
+    "ser_KXNCAAMBTOTAL",
+    "ser_KXNHLPTS"
+   ],
+   "train": {
+    "n": 4809,
+    "auc": 0.7203750114006321,
+    "brier": 0.10226408148844865,
+    "logloss": 0.34053125690855435,
+    "mean_p": 0.12451580439847017,
+    "obs_rate": 0.12455812019130796
+   },
+   "test": {
+    "n": 5180,
+    "auc": 0.7009145115647197,
+    "brier": 0.10614814100399309,
+    "logloss": 0.3582108225836138,
+    "mean_p": 0.11819380822767993,
+    "obs_rate": 0.1276061776061776
+   }
+  },
+  "M1_plus_edge_mid": {
+   "cols": [
+    "spread_c",
+    "log_mtp",
+    "ask",
+    "side_no",
+    "ser_KXNBAAST",
+    "ser_KXNBAPTS",
+    "ser_KXNBAREB",
+    "ser_KXNCAAMBGAME",
+    "ser_KXNCAAMBSPREAD",
+    "ser_KXNCAAMBTOTAL",
+    "ser_KXNHLPTS",
+    "edge_mid",
+    "edge_missing"
+   ],
+   "train": {
+    "n": 4809,
+    "auc": 0.7193215929954516,
+    "brier": 0.1021961468356468,
+    "logloss": 0.34029047011117725,
+    "mean_p": 0.12451186208181682,
+    "obs_rate": 0.12455812019130796
+   },
+   "test": {
+    "n": 5180,
+    "auc": 0.7019082984299941,
+    "brier": 0.10597959678496802,
+    "logloss": 0.3577395838307446,
+    "mean_p": 0.1178081739892326,
+    "obs_rate": 0.1276061776061776
+   },
+   "delta_brier_vs_M0": {
+    "diff": -0.00016854421902506048,
+    "ci": [
+     -0.0004874730367831551,
+     0.00014243653915168062
+    ],
+    "n_clusters": 207
+   },
+   "delta_logloss_vs_M0": {
+    "diff": -0.0004712387528692383,
+    "ci": [
+     -0.0014985792879497477,
+     0.0006454874238894409
+    ],
+    "n_clusters": 207
+   }
+  },
+  "M2_plus_box_features": {
+   "cols": [
+    "spread_c",
+    "log_mtp",
+    "ask",
+    "side_no",
+    "ser_KXNBAAST",
+    "ser_KXNBAPTS",
+    "ser_KXNBAREB",
+    "ser_KXNCAAMBGAME",
+    "ser_KXNCAAMBSPREAD",
+    "ser_KXNCAAMBTOTAL",
+    "ser_KXNHLPTS",
+    "player_rest_days",
+    "player_form_delta",
+    "box_missing"
+   ],
+   "train": {
+    "n": 4809,
+    "auc": 0.7207477625020323,
+    "brier": 0.10222345263480005,
+    "logloss": 0.34023149790620555,
+    "mean_p": 0.12457623131492124,
+    "obs_rate": 0.12455812019130796
+   },
+   "test": {
+    "n": 5180,
+    "auc": 0.6998599625919676,
+    "brier": 0.1061702380178094,
+    "logloss": 0.3585130546823278,
+    "mean_p": 0.11832513809782662,
+    "obs_rate": 0.1276061776061776
+   },
+   "delta_brier_vs_M0": {
+    "diff": 2.2097013816331812e-05,
+    "ci": [
+     -0.00019131378364129736,
+     0.00024490061494373606
+    ],
+    "n_clusters": 207
+   },
+   "delta_logloss_vs_M0": {
+    "diff": 0.00030223209871395567,
+    "ci": [
+     -0.0007642147642488885,
+     0.0013480291190508464
+    ],
+    "n_clusters": 207
+   }
+  },
+  "M3_full": {
+   "cols": [
+    "spread_c",
+    "log_mtp",
+    "ask",
+    "side_no",
+    "ser_KXNBAAST",
+    "ser_KXNBAPTS",
+    "ser_KXNBAREB",
+    "ser_KXNCAAMBGAME",
+    "ser_KXNCAAMBSPREAD",
+    "ser_KXNCAAMBTOTAL",
+    "ser_KXNHLPTS",
+    "edge_mid",
+    "edge_missing",
+    "player_rest_days",
+    "player_form_delta",
+    "box_missing"
+   ],
+   "train": {
+    "n": 4809,
+    "auc": 0.7197621530738085,
+    "brier": 0.10215687009714455,
+    "logloss": 0.3399912864519411,
+    "mean_p": 0.12463248920413093,
+    "obs_rate": 0.12455812019130796
+   },
+   "test": {
+    "n": 5180,
+    "auc": 0.7006793304049234,
+    "brier": 0.10600110444176827,
+    "logloss": 0.3580143275649095,
+    "mean_p": 0.117995459440994,
+    "obs_rate": 0.1276061776061776
+   },
+   "delta_brier_vs_M0": {
+    "diff": -0.00014703656222478088,
+    "ci": [
+     -0.000558784659777015,
+     0.0002479385766063703
+    ],
+    "n_clusters": 207
+   },
+   "delta_logloss_vs_M0": {
+    "diff": -0.00019649501870432946,
+    "ci": [
+     -0.0017963013759668442,
+     0.0014505004368162106
+    ],
+    "n_clusters": 207
+   },
+   "coefficients": {
+    "spread_c": -1.0738484948879643,
+    "log_mtp": 0.2850964517436243,
+    "ask": 0.0663678360007059,
+    "side_no": -0.05925141737061613,
+    "ser_KXNBAAST": 0.06356179356870999,
+    "ser_KXNBAPTS": 0.18681848420537925,
+    "ser_KXNBAREB": 0.14265657157446293,
+    "ser_KXNCAAMBGAME": 0.022570920293575172,
+    "ser_KXNCAAMBSPREAD": 0.437896641777559,
+    "ser_KXNCAAMBTOTAL": 0.3464562010114077,
+    "ser_KXNHLPTS": 0.2564204509641948,
+    "edge_mid": -0.054319809578821904,
+    "edge_missing": -0.03257934536757122,
+    "player_rest_days": -0.006347190950281633,
+    "player_form_delta": -0.008061035905234364,
+    "box_missing": -0.20978389271344203
+   },
+   "intercept": -2.3123790459256317
+  },
+  "calibration_quintiles_test_M3": [
+   {
+    "_q": 0,
+    "n": 1036,
+    "mean_pred": 0.01496592518932737,
+    "obs_fill": 0.037644787644787646,
+    "mean_spread_c": 3.3552123552123554,
+    "mean_mtp": 22.566666666666666
+   },
+   {
+    "_q": 1,
+    "n": 1036,
+    "mean_pred": 0.055444311190504074,
+    "obs_fill": 0.05308880308880309,
+    "mean_spread_c": 2.02027027027027,
+    "mean_mtp": 21.433333333333334
+   },
+   {
+    "_q": 2,
+    "n": 1036,
+    "mean_pred": 0.10150096349049412,
+    "obs_fill": 0.1167953667953668,
+    "mean_spread_c": 1.5125482625482625,
+    "mean_mtp": 23.016666666666666
+   },
+   {
+    "_q": 3,
+    "n": 1036,
+    "mean_pred": 0.16930159917051685,
+    "obs_fill": 0.18243243243243243,
+    "mean_spread_c": 1.0202702702702704,
+    "mean_mtp": 20.333333333333332
+   },
+   {
+    "_q": 4,
+    "n": 1036,
+    "mean_pred": 0.24876449816412763,
+    "obs_fill": 0.24806949806949807,
+    "mean_spread_c": 1.0193050193050193,
+    "mean_mtp": 24.533333333333335
+   }
+  ],
+  "hazard_gate_train_p75": 0.18523310600381224
+ },
+ "E_hit_given_fill_proxy": {
+  "note": "Fill time is unobserved except 24 entries; buckets use ENTRY minutes_to_tip and spread as proxy for the proposed fill time.",
+  "test_by_entry_minutes_to_tip": [
+   {
+    "bucket": "0-20",
+    "n": 1212,
+    "n_fill": 140,
+    "fill_rate": 0.11551155115511551,
+    "hit_fill": 0.45714285714285713,
+    "hit_all": 0.5008250825082509,
+    "adverse_vs_all": -0.043682225365393734,
+    "roi_maker_fill": -0.15489238082662088,
+    "ci_gid": [
+     -0.3623106369424358,
+     -0.026933510928165805
+    ],
+    "ci_date": [
+     -0.2603550295857988,
+     -0.06312932317660455
+    ]
+   },
+   {
+    "bucket": "20-25",
+    "n": 2408,
+    "n_fill": 339,
+    "fill_rate": 0.14078073089700996,
+    "hit_fill": 0.5663716814159292,
+    "hit_all": 0.5041528239202658,
+    "adverse_vs_all": 0.06221885749566336,
+    "roi_maker_fill": 0.03638130195401056,
+    "ci_gid": [
+     -0.04783708657462147,
+     0.11960892539578544
+    ],
+    "ci_date": [
+     -0.03413353338334583,
+     0.07085928376689865
+    ]
+   },
+   {
+    "bucket": "25-30",
+    "n": 1313,
+    "n_fill": 131,
+    "fill_rate": 0.09977151561309977,
+    "hit_fill": 0.5267175572519084,
+    "hit_all": 0.49961919268849964,
+    "adverse_vs_all": 0.02709836456340875,
+    "roi_maker_fill": 0.03915662650602409,
+    "ci_gid": [
+     -0.13178710526237805,
+     0.23039781202306445
+    ],
+    "ci_date": [
+     -0.07082386950237463,
+     0.4674411494955671
+    ]
+   },
+   {
+    "bucket": "45-90",
+    "n": 218,
+    "n_fill": 44,
+    "fill_rate": 0.2018348623853211,
+    "hit_fill": 0.5227272727272727,
+    "hit_all": 0.5321100917431193,
+    "adverse_vs_all": -0.009382819015846589,
+    "roi_maker_fill": -0.058919803600654665,
+    "ci_gid": [
+     -0.19595210650186487,
+     0.12697489992580088
+    ],
+    "ci_date": [
+     -0.11190053285968034,
+     0.013110660586567069
+    ]
+   },
+   {
+    "bucket": "90+",
+    "n": 29,
+    "n_fill": 7,
+    "fill_rate": 0.2413793103448276,
+    "hit_fill": 0.2857142857142857,
+    "hit_all": 0.4827586206896552,
+    "adverse_vs_all": -0.1970443349753695,
+    "roi_maker_fill": -0.4047619047619049,
+    "ci_gid": [
+     -1.0,
+     0.3953488372093023
+    ],
+    "ci_date": [
+     -1.0,
+     -0.23076923076923078
+    ]
+   }
+  ],
+  "test_by_spread": [
+   {
+    "bucket": "1c",
+    "n": 2553,
+    "n_fill": 510,
+    "fill_rate": 0.199764982373678,
+    "hit_fill": 0.5294117647058824,
+    "hit_all": 0.5045045045045045,
+    "adverse_vs_all": 0.0249072602013779,
+    "roi_maker_fill": 0.0066363433002758635,
+    "ci_gid": [
+     -0.07843914921351922,
+     0.08404239033781813
+    ],
+    "ci_date": [
+     -0.08527010050251257,
+     0.09387981168651346
+    ]
+   },
+   {
+    "bucket": "2c",
+    "n": 1616,
+    "n_fill": 108,
+    "fill_rate": 0.06683168316831684,
+    "hit_fill": 0.6111111111111112,
+    "hit_all": 0.504950495049505,
+    "adverse_vs_all": 0.1061606160616062,
+    "roi_maker_fill": 0.015228426395939082,
+    "ci_gid": [
+     -0.12757813498399564,
+     0.14645593304491136
+    ],
+    "ci_date": [
+     -0.1827072071849604,
+     0.1715593859412874
+    ]
+   },
+   {
+    "bucket": "3c",
+    "n": 633,
+    "n_fill": 31,
+    "fill_rate": 0.04897314375987362,
+    "hit_fill": 0.3225806451612903,
+    "hit_all": 0.5039494470774092,
+    "adverse_vs_all": -0.18136880191611887,
+    "roi_maker_fill": -0.33993399339934,
+    "ci_gid": [
+     -0.6409496599164753,
+     -0.028184806036545565
+    ],
+    "ci_date": [
+     -0.5881383855024712,
+     -0.14396887159533073
+    ]
+   },
+   {
+    "bucket": "4-5c",
+    "n": 378,
+    "n_fill": 12,
+    "fill_rate": 0.031746031746031744,
+    "hit_fill": 0.3333333333333333,
+    "hit_all": 0.48677248677248675,
+    "adverse_vs_all": -0.15343915343915343,
+    "roi_maker_fill": -0.41262848751835546,
+    "ci_gid": [
+     -0.8466374927299676,
+     -0.00990099009900994
+    ],
+    "ci_date": [
+     -0.7757847533632287,
+     -0.026425591098748282
+    ]
+   }
+  ],
+  "all_by_entry_minutes_to_tip": [
+   {
+    "bucket": "0-20",
+    "n": 3282,
+    "n_fill": 353,
+    "fill_rate": 0.10755636806825107,
+    "hit_fill": 0.5042492917847026,
+    "hit_all": 0.5060938452163315,
+    "adverse_vs_all": -0.0018445534316289258,
+    "roi_maker_fill": -0.09128037574024914,
+    "ci_gid": [
+     -0.18910657504353154,
+     0.0020088182916233057
+    ],
+    "ci_date": [
+     -0.20724142314414762,
+     -0.01850639254006563
+    ]
+   },
+   {
+    "bucket": "20-25",
+    "n": 4161,
+    "n_fill": 568,
+    "fill_rate": 0.13650564768084594,
+    "hit_fill": 0.5492957746478874,
+    "hit_all": 0.5034847392453737,
+    "adverse_vs_all": 0.045811035402513633,
+    "roi_maker_fill": 0.04831664538673476,
+    "ci_gid": [
+     -0.02138807045897381,
+     0.1176709950509323
+    ],
+    "ci_date": [
+     -0.008948382052581435,
+     0.11870930413559555
+    ]
+   },
+   {
+    "bucket": "25-30",
+    "n": 2177,
+    "n_fill": 264,
+    "fill_rate": 0.12126779972439136,
+    "hit_fill": 0.5189393939393939,
+    "hit_all": 0.5016077170418006,
+    "adverse_vs_all": 0.017331676897593296,
+    "roi_maker_fill": 0.01151801535735379,
+    "ci_gid": [
+     -0.10181228686618497,
+     0.13903842217907578
+    ],
+    "ci_date": [
+     -0.06042352574293928,
+     0.2937396996248613
+    ]
+   },
+   {
+    "bucket": "45-90",
+    "n": 298,
+    "n_fill": 55,
+    "fill_rate": 0.18456375838926176,
+    "hit_fill": 0.5272727272727272,
+    "hit_all": 0.5436241610738255,
+    "adverse_vs_all": -0.01635143380109827,
+    "roi_maker_fill": -0.09062402006898716,
+    "ci_gid": [
+     -0.20801445536749189,
+     0.059692603633213534
+    ],
+    "ci_date": [
+     -0.1871476500162339,
+     -0.020701659485894707
+    ]
+   },
+   {
+    "bucket": "90+",
+    "n": 71,
+    "n_fill": 20,
+    "fill_rate": 0.28169014084507044,
+    "hit_fill": 0.4,
+    "hit_all": 0.5774647887323944,
+    "adverse_vs_all": -0.17746478873239435,
+    "roi_maker_fill": -0.17525773195876287,
+    "ci_gid": [
+     -0.5812624632761482,
+     0.19864040274629613
+    ],
+    "ci_date": [
+     -0.5661605206073752,
+     -0.04171364148816236
+    ]
+   }
+  ],
+  "all_by_spread": [
+   {
+    "bucket": "1c",
+    "n": 5320,
+    "n_fill": 1025,
+    "fill_rate": 0.19266917293233082,
+    "hit_fill": 0.5307317073170732,
+    "hit_all": 0.5041353383458647,
+    "adverse_vs_all": 0.02659636897120854,
+    "roi_maker_fill": 0.01290334593255999,
+    "ci_gid": [
+     -0.046043637328458356,
+     0.06869228303097365
+    ],
+    "ci_date": [
+     -0.035223084032066185,
+     0.05953112234185714
+    ]
+   },
+   {
+    "bucket": "2c",
+    "n": 2865,
+    "n_fill": 176,
+    "fill_rate": 0.06143106457242583,
+    "hit_fill": 0.5681818181818182,
+    "hit_all": 0.506806282722513,
+    "adverse_vs_all": 0.061375535459305186,
+    "roi_maker_fill": -0.02704806382564702,
+    "ci_gid": [
+     -0.13840645936857893,
+     0.08910366230865899
+    ],
+    "ci_date": [
+     -0.17376117673737068,
+     0.09072924841573492
+    ]
+   },
+   {
+    "bucket": "3c",
+    "n": 1187,
+    "n_fill": 38,
+    "fill_rate": 0.03201347935973041,
+    "hit_fill": 0.3684210526315789,
+    "hit_all": 0.5139005897219882,
+    "adverse_vs_all": -0.14547953709040923,
+    "roi_maker_fill": -0.2616033755274261,
+    "ci_gid": [
+     -0.5258911281646704,
+     0.0780247076910443
+    ],
+    "ci_date": [
+     -0.48550168081019696,
+     -0.001365845160424382
+    ]
+   },
+   {
+    "bucket": "4-5c",
+    "n": 617,
+    "n_fill": 21,
+    "fill_rate": 0.03403565640194489,
+    "hit_fill": 0.2857142857142857,
+    "hit_all": 0.49756888168557534,
+    "adverse_vs_all": -0.21185459597128964,
+    "roi_maker_fill": -0.48805460750853236,
+    "ci_gid": [
+     -0.7916720863683663,
+     -0.20442335669256154
+    ],
+    "ci_date": [
+     -0.791231732776618,
+     -0.19823428009977462
+    ]
+   }
+  ]
+ },
+ "oos_cells": [
+  {
+   "label": "static_bid_L",
+   "n_pool": 661,
+   "n_bets": 661,
+   "n_games": 141,
+   "n_dates": 5,
+   "mean_L": 0.5273524962178517,
+   "mean_ask": 0.5404841149773071,
+   "hit_rate": 0.529500756429652,
+   "roi_maker_fill": -0.014611897857484745,
+   "roi_taker_fill": -0.027669741082342512,
+   "roi_fee0_fill": 0.004073670319582308,
+   "roi_taker_at_ask": -0.0504869645424704,
+   "sum_cost": 355.19,
+   "sum_pnl": -5.190000000000007,
+   "ci_gid": [
+    -0.08067441147407413,
+    0.05008126948026407
+   ],
+   "ci_date": [
+    -0.08229809082593172,
+    0.06467860170548041
+   ],
+   "p_pos_gid": 0.665167416291854,
+   "p_pos_date": 0.6476761619190404,
+   "p_two_gid": 0.670664667666167,
+   "placebo_hit_matched": 0.5303018165755365,
+   "placebo_roi": -0.013121144299024062,
+   "diff_roi_vs_placebo": -0.0014907535584606784,
+   "ci_diff_gid": [
+    -0.07339297037237534,
+    0.06724596566346287
+   ],
+   "p_diff_pos_gid": 0.512743628185907,
+   "ci_diff_date": [
+    -0.07632346074226914,
+    0.08624056359575012
+   ],
+   "p_diff_pos_date": 0.5497251374312844,
+   "note": "static passive bid at L",
+   "n_test_fills_eligible": 661,
+   "bh_q_gid": 0.8073690427513516,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.8419790104947525,
+   "holm_date": 1.0
+  },
+  {
+   "label": "static_bid_plus1c_raw",
+   "n_pool": 3321,
+   "n_bets": 3321,
+   "n_games": 206,
+   "n_dates": 5,
+   "mean_L": 0.49558566696778084,
+   "mean_ask": 0.5086690755796447,
+   "hit_rate": 0.4986449864498645,
+   "roi_maker_fill": -0.013728000952919822,
+   "roi_taker_fill": -0.02594538000482324,
+   "roi_fee0_fill": 0.006173139551839789,
+   "roi_taker_at_ask": -0.05020819711621187,
+   "sum_cost": 1679.0500000000002,
+   "sum_pnl": -23.05000000000003,
+   "ci_gid": [
+    -0.029728269766529074,
+    0.0009824408621492812
+   ],
+   "ci_date": [
+    -0.02353068403743028,
+    -0.0028811071248012895
+   ],
+   "p_pos_gid": 0.9655172413793104,
+   "p_pos_date": 0.9940029985007496,
+   "p_two_gid": 0.06996501749125437,
+   "placebo_hit_matched": 0.49381676288483745,
+   "placebo_roi": -0.023277764485545308,
+   "diff_roi_vs_placebo": 0.009549763532625488,
+   "ci_diff_gid": [
+    -0.015476585465057058,
+    0.03309199395784969
+   ],
+   "p_diff_pos_gid": 0.21389305347326337,
+   "ci_diff_date": [
+    -0.0034991710128655985,
+    0.024765854523638837
+   ],
+   "p_diff_pos_date": 0.09045477261369315,
+   "note": "shadow_sim raw bid+1c fill flag (may be marketable at 1c spread; proxy)",
+   "n_test_fills_eligible": 3321,
+   "bh_q_gid": 0.9655172413793104,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.9940029985007496,
+   "holm_date": 1.0
+  },
+  {
+   "label": "time_gate_mtp_ge25_bidL",
+   "n_pool": 182,
+   "n_bets": 182,
+   "n_games": 56,
+   "n_dates": 5,
+   "mean_L": 0.5075824175824175,
+   "mean_ask": 0.5207142857142858,
+   "hit_rate": 0.5164835164835165,
+   "roi_maker_fill": -0.002123142250530816,
+   "roi_taker_fill": -0.01580986284158728,
+   "roi_fee0_fill": 0.017536263260445988,
+   "roi_taker_at_ask": -0.039836567926455575,
+   "sum_cost": 94.2,
+   "sum_pnl": -0.20000000000000284,
+   "ci_gid": [
+    -0.1267871714051189,
+    0.14586967054263542
+   ],
+   "ci_date": [
+    -0.09798591375262575,
+    0.2515139281388776
+   ],
+   "p_pos_gid": 0.5032483758120939,
+   "p_pos_date": 0.5502248875562219,
+   "p_two_gid": 0.9945027486256871,
+   "placebo_hit_matched": 0.5096402681567517,
+   "placebo_roi": -0.015344704835150713,
+   "diff_roi_vs_placebo": 0.013221562584619914,
+   "ci_diff_gid": [
+    -0.1190741034791015,
+    0.1508908784062233
+   ],
+   "p_diff_pos_gid": 0.41879060469765117,
+   "ci_diff_date": [
+    -0.0819886965321291,
+    0.20367404145841325
+   ],
+   "p_diff_pos_date": 0.4427786106946527,
+   "note": "entry-time gate >=25 min to tip",
+   "n_test_fills_eligible": 182,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "time_gate_mtp_ge30_bidL",
+   "n_pool": 51,
+   "n_bets": 51,
+   "n_games": 23,
+   "n_dates": 5,
+   "mean_L": 0.5350980392156863,
+   "mean_ask": 0.5503921568627451,
+   "hit_rate": 0.49019607843137253,
+   "roi_maker_fill": -0.10071942446043167,
+   "roi_taker_fill": -0.11000355998576006,
+   "roi_fee0_fill": -0.0839135214364236,
+   "roi_taker_at_ask": -0.13434903047091412,
+   "sum_cost": 27.8,
+   "sum_pnl": -2.8000000000000003,
+   "ci_gid": [
+    -0.2398335657493297,
+    0.08090219151530698
+   ],
+   "ci_date": [
+    -0.2,
+    -0.029126213592233018
+   ],
+   "p_pos_gid": 0.879560219890055,
+   "p_pos_date": 0.9900049975012494,
+   "p_two_gid": 0.24187906046976512,
+   "placebo_hit_matched": 0.5454035615800322,
+   "placebo_roi": 0.0005604906684043053,
+   "diff_roi_vs_placebo": -0.10127991512883598,
+   "ci_diff_gid": [
+    -0.2830505206165827,
+    0.08426022377916359
+   ],
+   "p_diff_pos_gid": 0.8655672163918041,
+   "ci_diff_date": [
+    -0.18490054249547916,
+    0.0015533353216025394
+   ],
+   "p_diff_pos_date": 0.9725137431284357,
+   "note": "entry-time gate >=30 min to tip",
+   "n_test_fills_eligible": 51,
+   "bh_q_gid": 0.9528569048808929,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.9940029985007496,
+   "holm_date": 1.0
+  },
+  {
+   "label": "time_gate_mtp_ge60_bidL",
+   "n_pool": 10,
+   "n_bets": 10,
+   "n_games": 6,
+   "n_dates": 3,
+   "mean_L": 0.454,
+   "mean_ask": 0.47400000000000003,
+   "hit_rate": 0.4,
+   "roi_maker_fill": -0.13793103448275862,
+   "roi_taker_fill": -0.15611814345991565,
+   "roi_fee0_fill": -0.11894273127753305,
+   "roi_taker_at_ask": -0.19028340080971665,
+   "sum_cost": 4.640000000000001,
+   "sum_pnl": -0.6400000000000001,
+   "ci_gid": [
+    -0.8027613412228797,
+    0.6018306636155606
+   ],
+   "ci_date": [
+    -1.0,
+    0.1152416356877323
+   ],
+   "p_pos_gid": 0.6831584207896052,
+   "p_pos_date": 0.855072463768116,
+   "p_two_gid": 0.6346826586706646,
+   "placebo_hit_matched": 0.5713095238095238,
+   "placebo_roi": 0.23127052545155982,
+   "diff_roi_vs_placebo": -0.36920155993431847,
+   "ci_diff_gid": [
+    -1.1427486712224753,
+    0.5672651574290919
+   ],
+   "p_diff_pos_gid": 0.7956021989005497,
+   "ci_diff_date": [
+    -1.0256410256410255,
+    -0.04204283944060889
+   ],
+   "p_diff_pos_date": 1.0,
+   "note": "entry-time gate >=60 min to tip",
+   "n_test_fills_eligible": 10,
+   "bh_q_gid": 0.8073690427513516,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.9940029985007496,
+   "holm_date": 1.0
+  },
+  {
+   "label": "spread_gate_le2c_bidL",
+   "n_pool": 618,
+   "n_bets": 618,
+   "n_games": 139,
+   "n_dates": 5,
+   "mean_L": 0.5292071197411002,
+   "mean_ask": 0.5409546925566343,
+   "hit_rate": 0.5436893203883495,
+   "roi_maker_fill": 0.008312576898838622,
+   "roi_taker_fill": -0.004975124378109488,
+   "roi_fee0_fill": 0.027365846200886727,
+   "roi_taker_at_ask": -0.025832825954596884,
+   "sum_cost": 333.23,
+   "sum_pnl": 2.7699999999999942,
+   "ci_gid": [
+    -0.061056217921514305,
+    0.07290968676137852
+   ],
+   "ci_date": [
+    -0.06559521584750515,
+    0.08183886155636667
+   ],
+   "p_pos_gid": 0.3938030984507746,
+   "p_pos_date": 0.44127936031984005,
+   "p_two_gid": 0.7876061969015492,
+   "placebo_hit_matched": 0.528946538415679,
+   "placebo_roi": -0.019029016772530594,
+   "diff_roi_vs_placebo": 0.02734159367136921,
+   "ci_diff_gid": [
+    -0.046954868419937394,
+    0.09627685685188565
+   ],
+   "p_diff_pos_gid": 0.22438780609695153,
+   "ci_diff_date": [
+    -0.0503519525664919,
+    0.1027688293547446
+   ],
+   "p_diff_pos_date": 0.2913543228385807,
+   "note": "spread <=2c gate",
+   "n_test_fills_eligible": 618,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "spread_gate_le1c_bidL",
+   "n_pool": 510,
+   "n_bets": 510,
+   "n_games": 134,
+   "n_dates": 5,
+   "mean_L": 0.515921568627451,
+   "mean_ask": 0.525921568627451,
+   "hit_rate": 0.5294117647058824,
+   "roi_maker_fill": 0.0066363433002758635,
+   "roi_taker_fill": -0.007024383067926921,
+   "roi_fee0_fill": 0.026147765278200043,
+   "roi_taker_at_ask": -0.025270758122743688,
+   "sum_cost": 268.22,
+   "sum_pnl": 1.7799999999999923,
+   "ci_gid": [
+    -0.07843761506697852,
+    0.08218307779068722
+   ],
+   "ci_date": [
+    -0.0905617118838365,
+    0.09387981168651346
+   ],
+   "p_pos_gid": 0.4332833583208396,
+   "p_pos_date": 0.4527736131934033,
+   "p_two_gid": 0.8665667166416792,
+   "placebo_hit_matched": 0.5135413491333666,
+   "placebo_roi": -0.023540048997028752,
+   "diff_roi_vs_placebo": 0.03017639229730462,
+   "ci_diff_gid": [
+    -0.05739931816970063,
+    0.10872342874388069
+   ],
+   "p_diff_pos_gid": 0.239880059970015,
+   "ci_diff_date": [
+    -0.06752763009927701,
+    0.12324308320938666
+   ],
+   "p_diff_pos_date": 0.2848575712143928,
+   "note": "spread <=1c gate",
+   "n_test_fills_eligible": 510,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "hazard_gate_p75_bidL",
+   "n_pool": 300,
+   "n_bets": 300,
+   "n_games": 107,
+   "n_dates": 5,
+   "mean_L": 0.5424666666666667,
+   "mean_ask": 0.5527,
+   "hit_rate": 0.5766666666666667,
+   "roi_maker_fill": 0.04380354772535295,
+   "roi_taker_fill": 0.03055936141061534,
+   "roi_fee0_fill": 0.06304534840850437,
+   "roi_taker_at_ask": 0.012051012051012023,
+   "sum_cost": 165.74,
+   "sum_pnl": 7.259999999999998,
+   "ci_gid": [
+    -0.051980523606524366,
+    0.13317511106568347
+   ],
+   "ci_date": [
+    -0.05315923015038059,
+    0.13602919536170463
+   ],
+   "p_pos_gid": 0.18240879560219891,
+   "p_pos_date": 0.1984007996001999,
+   "p_two_gid": 0.36481759120439783,
+   "placebo_hit_matched": 0.5419114949179246,
+   "placebo_roi": -0.019105535927492645,
+   "diff_roi_vs_placebo": 0.06290908365284559,
+   "ci_diff_gid": [
+    -0.03366932704810375,
+    0.1576451910510825
+   ],
+   "p_diff_pos_gid": 0.095952023988006,
+   "ci_diff_date": [
+    -0.031762541888554506,
+    0.1489693302992441
+   ],
+   "p_diff_pos_date": 0.09895052473763119,
+   "note": "M3 predicted fill hazard >= train p75 (0.185)",
+   "n_test_fills_eligible": 300,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "newvar_gate_edge_mid_pos_bidL",
+   "n_pool": 250,
+   "n_bets": 250,
+   "n_games": 86,
+   "n_dates": 5,
+   "mean_L": 0.50816,
+   "mean_ask": 0.5212,
+   "hit_rate": 0.536,
+   "roi_maker_fill": 0.03442951983943183,
+   "roi_taker_fill": 0.019709306749866796,
+   "roi_fee0_fill": 0.05478589420654911,
+   "roi_taker_at_ask": -0.005122874749424628,
+   "sum_cost": 129.54,
+   "sum_pnl": 4.459999999999999,
+   "ci_gid": [
+    -0.07986349770773042,
+    0.14873281868858798
+   ],
+   "ci_date": [
+    -0.058511751168142834,
+    0.13580246913580246
+   ],
+   "p_pos_gid": 0.2698650674662669,
+   "p_pos_date": 0.23938030984507747,
+   "p_two_gid": 0.5397301349325337,
+   "placebo_hit_matched": 0.5053517371517371,
+   "placebo_roi": -0.02471874102258543,
+   "diff_roi_vs_placebo": 0.059148260862017236,
+   "ci_diff_gid": [
+    -0.0799116213734624,
+    0.18038631232645305
+   ],
+   "p_diff_pos_gid": 0.1969015492253873,
+   "ci_diff_date": [
+    -0.058122267655707924,
+    0.16701130577919632
+   ],
+   "p_diff_pos_date": 0.1634182908545727,
+   "note": "candidate model_mid_edge > 0 gate",
+   "n_test_fills_eligible": 250,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "newvar_gate_edge_pos_tight_bidL",
+   "n_pool": 194,
+   "n_bets": 194,
+   "n_games": 81,
+   "n_dates": 5,
+   "mean_L": 0.5103608247422682,
+   "mean_ask": 0.5203608247422681,
+   "hit_rate": 0.5567010309278351,
+   "roi_maker_fill": 0.06983655274888557,
+   "roi_taker_fill": 0.05479050688543799,
+   "roi_fee0_fill": 0.09079890920109078,
+   "roi_taker_at_ask": 0.035176842710629715,
+   "sum_cost": 100.95,
+   "sum_pnl": 7.049999999999999,
+   "ci_gid": [
+    -0.05910303010593049,
+    0.19285350652102248
+   ],
+   "ci_date": [
+    -0.06151178210751809,
+    0.21054907047124938
+   ],
+   "p_pos_gid": 0.13693153423288357,
+   "p_pos_date": 0.17541229385307347,
+   "p_two_gid": 0.27386306846576713,
+   "placebo_hit_matched": 0.5093013372652547,
+   "placebo_roi": -0.021253497479351895,
+   "diff_roi_vs_placebo": 0.09109005022823743,
+   "ci_diff_gid": [
+    -0.06219810782869486,
+    0.22615195845731784
+   ],
+   "p_diff_pos_gid": 0.11694152923538231,
+   "ci_diff_date": [
+    -0.038662644664847305,
+    0.2410639996473029
+   ],
+   "p_diff_pos_date": 0.0864567716141929,
+   "note": "model_mid_edge > 0 and spread <=1c gate",
+   "n_test_fills_eligible": 194,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "newvar_gate_rest_le1_bidL",
+   "n_pool": 31,
+   "n_bets": 31,
+   "n_games": 10,
+   "n_dates": 3,
+   "mean_L": 0.5287096774193548,
+   "mean_ask": 0.5435483870967742,
+   "hit_rate": 0.5483870967741935,
+   "roi_maker_fill": 0.01796407185628741,
+   "roi_taker_fill": 0.0071090047393364735,
+   "roi_fee0_fill": 0.03721781574130567,
+   "roi_taker_at_ask": -0.020172910662824235,
+   "sum_cost": 16.700000000000003,
+   "sum_pnl": 0.2999999999999998,
+   "ci_gid": [
+    -0.10406616126809096,
+    0.14942528735632182
+   ],
+   "ci_date": [
+    -0.03225806451612906,
+    0.40845070422535207
+   ],
+   "p_pos_gid": 0.384807596201899,
+   "p_pos_date": 0.29035482258870565,
+   "p_two_gid": 0.769615192403798,
+   "placebo_hit_matched": 0.5559512172415396,
+   "placebo_roi": 0.03200525356213978,
+   "diff_roi_vs_placebo": -0.014041181705852364,
+   "ci_diff_gid": [
+    -0.17581743497772173,
+    0.1543492240010474
+   ],
+   "p_diff_pos_gid": 0.5612193903048476,
+   "ci_diff_date": [
+    -0.17627891821440209,
+    0.3051643192488263
+   ],
+   "p_diff_pos_date": 0.7091454272863568,
+   "note": "player back-to-back (rest_days <= 1) gate",
+   "n_test_fills_eligible": 31,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "newvar_gate_rest_ge3_bidL",
+   "n_pool": 187,
+   "n_bets": 187,
+   "n_games": 27,
+   "n_dates": 5,
+   "mean_L": 0.5349732620320856,
+   "mean_ask": 0.5481283422459893,
+   "hit_rate": 0.5454545454545454,
+   "roi_maker_fill": 0.0008831321754489067,
+   "roi_taker_fill": -0.010381294266032829,
+   "roi_fee0_fill": 0.019592163134746106,
+   "roi_taker_at_ask": -0.03354178510517343,
+   "sum_cost": 101.91,
+   "sum_pnl": 0.08999999999999808,
+   "ci_gid": [
+    -0.105939440941331,
+    0.08925585045085789
+   ],
+   "ci_date": [
+    -0.04944484383736723,
+    0.059719615851639235
+   ],
+   "p_pos_gid": 0.49825087456271866,
+   "p_pos_date": 0.5007496251874063,
+   "p_two_gid": 0.9965017491254373,
+   "placebo_hit_matched": 0.5305551994054668,
+   "placebo_roi": -0.026456458749658657,
+   "diff_roi_vs_placebo": 0.027339590925107564,
+   "ci_diff_gid": [
+    -0.09724658419771384,
+    0.11494110858378491
+   ],
+   "p_diff_pos_gid": 0.3103448275862069,
+   "ci_diff_date": [
+    -0.05307267074330786,
+    0.13106272659235102
+   ],
+   "p_diff_pos_date": 0.33833083458270863,
+   "note": "rested player (rest_days >= 3) gate",
+   "n_test_fills_eligible": 187,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  },
+  {
+   "label": "newvar_gate_form_pos_bidL",
+   "n_pool": 191,
+   "n_bets": 191,
+   "n_games": 42,
+   "n_dates": 5,
+   "mean_L": 0.5475392670157068,
+   "mean_ask": 0.5609947643979059,
+   "hit_rate": 0.5549738219895288,
+   "roi_maker_fill": -0.004601371020753133,
+   "roi_taker_fill": -0.017244576302614535,
+   "roi_fee0_fill": 0.013578122011856944,
+   "roi_taker_at_ask": -0.039855072463768154,
+   "sum_cost": 106.49000000000001,
+   "sum_pnl": -0.4900000000000011,
+   "ci_gid": [
+    -0.11742697846598356,
+    0.08926491165520394
+   ],
+   "ci_date": [
+    -0.19404078642080835,
+    0.1148431358536411
+   ],
+   "p_pos_gid": 0.5302348825587206,
+   "p_pos_date": 0.5502248875562219,
+   "p_two_gid": 0.9405297351324338,
+   "placebo_hit_matched": 0.5483595084380425,
+   "placebo_roi": -0.016464774986701944,
+   "diff_roi_vs_placebo": 0.011863403965948798,
+   "ci_diff_gid": [
+    -0.12404975569224555,
+    0.12296577620709265
+   ],
+   "p_diff_pos_gid": 0.4522738630684658,
+   "ci_diff_date": [
+    -0.20286046296548188,
+    0.1556739011514121
+   ],
+   "p_diff_pos_date": 0.4617691154422789,
+   "note": "trailing-5 form_delta > 0 gate",
+   "n_test_fills_eligible": 191,
+   "bh_q_gid": 0.7658948303625964,
+   "holm_gid": 1.0,
+   "bh_q_date": 0.7947692820256539,
+   "holm_date": 1.0
+  }
+ ],
+ "time_gate_vs_static": [
+  {
+   "label": "time_gate_mtp_ge25_bidL",
+   "n_static": 661,
+   "n_gated": 182,
+   "roi_static": -0.014611897857484745,
+   "roi_gated": -0.002123142250530816,
+   "diff": 0.012488755606953929,
+   "ci_gid": [
+    -0.09135074698293966,
+    0.12926604437752776
+   ],
+   "ci_date": [
+    -0.021460003421942056,
+    0.1694375920469981
+   ]
+  },
+  {
+   "label": "time_gate_mtp_ge30_bidL",
+   "n_static": 661,
+   "n_gated": 51,
+   "roi_static": -0.014611897857484745,
+   "roi_gated": -0.10071942446043167,
+   "diff": -0.08610752660294692,
+   "ci_gid": [
+    -0.22206770303732518,
+    0.0850806908813251
+   ],
+   "ci_date": [
+    -0.16597800721430542,
+    -0.04177844608616564
+   ]
+  },
+  {
+   "label": "time_gate_mtp_ge60_bidL",
+   "n_static": 661,
+   "n_gated": 10,
+   "roi_static": -0.014611897857484745,
+   "roi_gated": -0.13793103448275865,
+   "diff": -0.1233191366252739,
+   "ci_gid": [
+    -0.9687973685856188,
+    0.7291708482242732
+   ],
+   "ci_date": [
+    -1.0156164682756361,
+    0.09141914296025054
+   ]
+  }
+ ],
+ "train_cells_context": [
+  {
+   "label": "static_bid_L",
+   "n_bets": 599,
+   "n_dates": 5,
+   "hit_rate": 0.5242070116861436,
+   "roi_maker_fill": -0.00424938161983891,
+   "ci_gid": [
+    -0.08260495344997937,
+    0.07193433633793907
+   ],
+   "ci_date": [
+    -0.02053536646446657,
+    0.017323995576852193
+   ]
+  },
+  {
+   "label": "time_gate_mtp_ge30_bidL",
+   "n_bets": 24,
+   "n_dates": 5,
+   "hit_rate": 0.5,
+   "roi_maker_fill": -0.12980420594633793,
+   "ci_gid": [
+    -0.3735874497809434,
+    0.1450772424054867
+   ],
+   "ci_date": [
+    -0.28315412186379924,
+    0.02301790281329923
+   ]
+  },
+  {
+   "label": "spread_gate_le2c_bidL",
+   "n_bets": 583,
+   "n_dates": 5,
+   "hit_rate": 0.5283018867924528,
+   "roi_maker_fill": 0.004500684886830592,
+   "ci_gid": [
+    -0.07681701458836954,
+    0.08584386411764493
+   ],
+   "ci_date": [
+    -0.014418689541887193,
+    0.027318199307425933
+   ]
+  },
+  {
+   "label": "newvar_gate_edge_mid_pos_bidL",
+   "n_bets": 247,
+   "n_dates": 5,
+   "hit_rate": 0.5546558704453441,
+   "roi_maker_fill": -2.269068955438276e-17,
+   "ci_gid": [
+    -0.10820183708523452,
+    0.11600841075717264
+   ],
+   "ci_date": [
+    -0.05812220566318928,
+    0.06402164111812442
+   ]
+  }
+ ],
+ "calibration_vs_market_test": {
+  "n_model_rows_test": 4852,
+  "model_p": {
+   "brier": 0.1596199505772114,
+   "logloss": 0.49632495175030183
+  },
+  "kalshi_mid": {
+   "brier": 0.1472162922506183,
+   "logloss": 0.45826440635403426
+  },
+  "kalshi_ask": {
+   "brier": 0.14733299670239075,
+   "logloss": 0.4586768975263512
+  },
+  "kalshi_bid": {
+   "brier": 0.14730715169002476,
+   "logloss": 0.45866319788009685
+  },
+  "model_minus_mid_brier": {
+   "diff": 0.012403658326593108,
+   "ci": [
+    0.005616174308306743,
+    0.02013710311035526
+   ],
+   "n_clusters": 183
+  },
+  "model_minus_mid_logloss": {
+   "diff": 0.038060545396267555,
+   "ci": [
+    0.017267800983696454,
+    0.060917265931751154
+   ],
+   "n_clusters": 183
+  },
+  "model_minus_ask_brier": {
+   "diff": 0.012286953874820643,
+   "ci": [
+    0.0054902446306561254,
+    0.020024741850491596
+   ],
+   "n_clusters": 183
+  },
+  "B1_market_close": {
+   "status": "not_available_for_shadow_universe",
+   "reason": "shadow_sim is 61.1% NBA/NHL player props (no book close in batch19 book files) and 38.9% NCAAB game/spread/total (no Kalshi->book team-code mapping in local batch19 data).",
+   "book_ncaab_dates": [
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23"
+   ],
+   "test_dates": [
+    "2026-12-13",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21"
+   ]
+  }
+ },
+ "maker_fill_simulator": {
+  "simulator_path": "research/freebuff_runs/fbq732_work/maker_fill_simulator.py",
+  "input": "research/freebuff_runs/xres042_work/inputs/shadow_sim.parquet",
+  "proxy_only": true,
+  "proxy_reason": "research/strategy_lab/shadow_quotes.db is 0 bytes (raw shadow quotes unavailable); no maker-ROI claim allowed.",
+  "variants": {
+   "bid": {
+    "point": {
+     "n": 9989,
+     "n_fill": 1260,
+     "fill_rate": 0.12613875262789068,
+     "y_all": 0.5056562218440285,
+     "y_fill": 0.526984126984127,
+     "y_unfilled": 0.5025776148470615,
+     "adverse_vs_all": 0.021327905140098524,
+     "adverse_vs_unfilled": 0.02440651213706546,
+     "mean_ask": 0.5140915006507158,
+     "mean_p_cal": 0.5047916813510652,
+     "n_p_cal": 9362,
+     "p_cal_coverage": 0.9372309540494544,
+     "realized_hit_rate": 0.5056562218440285,
+     "realized_minus_ask": -0.008435278806687358,
+     "tail_bust_rate": 0.4943437781559715,
+     "roi_uncond_ceil": -0.002454857675528264,
+     "roi_fill_ceil": -0.009738565015733835,
+     "roi_fill_ceil_07": -0.022767745448658536,
+     "roi_fill_exact": 0.0031441691972662307,
+     "roi_fill_fee0": 0.009225905491465661,
+     "n_games": 435,
+     "n_dates": 10,
+     "close_price": 0.4969005906497147,
+     "edge_cents_fill": 0.020083536334412296
+    },
+    "ci_gid": {
+     "n_clusters": 435,
+     "fill_rate": [
+      0.1150565696002453,
+      0.13694127391629451
+     ],
+     "y_fill": [
+      0.4938362303828156,
+      0.5592323717948717
+     ],
+     "y_all": [
+      0.5042537900176112,
+      0.5073869502333122
+     ],
+     "adverse_vs_all": [
+      -0.011858075903583086,
+      0.053024359143293794
+     ],
+     "adverse_vs_unfilled": [
+      -0.013474564446299443,
+      0.06132907858713624
+     ],
+     "realized_minus_ask": [
+      -0.008784572941256712,
+      -0.008097713665037873
+     ],
+     "tail_bust_rate": [
+      0.4926130497666878,
+      0.49574620998238883
+     ],
+     "roi_fill_ceil": [
+      -0.06090536377328845,
+      0.040124701858472674
+     ],
+     "roi_uncond_ceil": [
+      -0.0031104280432565374,
+      -0.0018337818526074343
+     ],
+     "p_roi_fill_pos": 0.6463536463536463,
+     "p_rma_two": 0.001998001998001998
+    },
+    "ci_date": {
+     "n_clusters": 10,
+     "fill_rate": [
+      0.11372684309266246,
+      0.1464374352483928
+     ],
+     "y_fill": [
+      0.5011069466163095,
+      0.5545658528370934
+     ],
+     "y_all": [
+      0.502437878597896,
+      0.5094847369430723
+     ],
+     "adverse_vs_all": [
+      -0.00536312251178348,
+      0.04913501625188544
+     ],
+     "adverse_vs_unfilled": [
+      -0.006080616273588135,
+      0.05725765192890734
+     ],
+     "realized_minus_ask": [
+      -0.009166381397173379,
+      -0.007870120172790112
+     ],
+     "tail_bust_rate": [
+      0.49051526305692766,
+      0.49756212140210393
+     ],
+     "roi_fill_ceil": [
+      -0.047475529673395495,
+      0.03144811105227242
+     ],
+     "roi_uncond_ceil": [
+      -0.0034939798037967426,
+      -0.001543334863412322
+     ],
+     "p_roi_fill_pos": 0.6893106893106893,
+     "p_rma_two": 0.001998001998001998
+    }
+   },
+   "bid1c_passive_cap": {
+    "point": {
+     "n": 9989,
+     "n_fill": 2508,
+     "fill_rate": 0.2510761838021824,
+     "y_all": 0.5056562218440285,
+     "y_fill": 0.5103668261562998,
+     "y_unfilled": 0.5040769950541372,
+     "adverse_vs_all": 0.004710604312271327,
+     "adverse_vs_unfilled": 0.006289831102162635,
+     "mean_ask": 0.5140915006507158,
+     "mean_p_cal": 0.5047916813510652,
+     "n_p_cal": 9362,
+     "p_cal_coverage": 0.9372309540494544,
+     "realized_hit_rate": 0.5056562218440285,
+     "realized_minus_ask": -0.008435278806687358,
+     "tail_bust_rate": 0.4943437781559715,
+     "roi_uncond_ceil": -0.011569199940510212,
+     "roi_fill_ceil": -0.017817406117155973,
+     "roi_fill_ceil_07": -0.028942077912225486,
+     "roi_fill_exact": -0.0041686492284680726,
+     "roi_fill_fee0": 0.0014552396451093055,
+     "n_games": 435,
+     "n_dates": 10,
+     "close_price": 0.5015747322054259,
+     "edge_cents_fill": -0.0012079060491261197
+    },
+    "ci_gid": {
+     "n_clusters": 435,
+     "fill_rate": [
+      0.23738156127109927,
+      0.2632664260953521
+     ],
+     "y_fill": [
+      0.4879232184175777,
+      0.5308991883653119
+     ],
+     "y_all": [
+      0.5042537900176112,
+      0.5073869502333122
+     ],
+     "adverse_vs_all": [
+      -0.018525748407622434,
+      0.02572058210534482
+     ],
+     "adverse_vs_unfilled": [
+      -0.02466329134336579,
+      0.034338358459331204
+     ],
+     "realized_minus_ask": [
+      -0.008784572941256712,
+      -0.008097713665037873
+     ],
+     "tail_bust_rate": [
+      0.4926130497666878,
+      0.49574620998238883
+     ],
+     "roi_fill_ceil": [
+      -0.052272968525210406,
+      0.015882319666189953
+     ],
+     "roi_uncond_ceil": [
+      -0.011952864611546836,
+      -0.01123879650916784
+     ],
+     "p_roi_fill_pos": 0.8501498501498501,
+     "p_rma_two": 0.001998001998001998
+    },
+    "ci_date": {
+     "n_clusters": 10,
+     "fill_rate": [
+      0.23552955222719402,
+      0.27290487090892446
+     ],
+     "y_fill": [
+      0.48714844244363686,
+      0.5331060583031888
+     ],
+     "y_all": [
+      0.502437878597896,
+      0.5094847369430723
+     ],
+     "adverse_vs_all": [
+      -0.017900070728812154,
+      0.027523881340930343
+     ],
+     "adverse_vs_unfilled": [
+      -0.023648128931905564,
+      0.037519284489097124
+     ],
+     "realized_minus_ask": [
+      -0.009166381397173379,
+      -0.007870120172790112
+     ],
+     "tail_bust_rate": [
+      0.49051526305692766,
+      0.49756212140210393
+     ],
+     "roi_fill_ceil": [
+      -0.045424848146666655,
+      0.012166080571727295
+     ],
+     "roi_uncond_ceil": [
+      -0.01206768363374837,
+      -0.011081091951719906
+     ],
+     "p_roi_fill_pos": 0.8921078921078921,
+     "p_rma_two": 0.001998001998001998
+    }
+   },
+   "mid_passive_cap": {
+    "point": {
+     "n": 9989,
+     "n_fill": 2613,
+     "fill_rate": 0.2615877465211733,
+     "y_all": 0.5056562218440285,
+     "y_fill": 0.5086107921928817,
+     "y_unfilled": 0.5046095444685467,
+     "adverse_vs_all": 0.0029545703488532693,
+     "adverse_vs_unfilled": 0.0040012477243350775,
+     "mean_ask": 0.5140915006507158,
+     "mean_p_cal": 0.5047916813510652,
+     "n_p_cal": 9362,
+     "p_cal_coverage": 0.9372309540494544,
+     "realized_hit_rate": 0.5056562218440285,
+     "realized_minus_ask": -0.008435278806687358,
+     "tail_bust_rate": 0.4943437781559715,
+     "roi_uncond_ceil": -0.012761200010163617,
+     "roi_fill_ceil": -0.02237719027232202,
+     "roi_fill_ceil_07": -0.03333503051286342,
+     "roi_fill_exact": -0.008772942522447714,
+     "roi_fill_fee0": -0.003217604572148582,
+     "n_games": 435,
+     "n_dates": 10,
+     "close_price": 0.502192411652818,
+     "edge_cents_fill": -0.003581619459936283
+    },
+    "ci_gid": {
+     "n_clusters": 435,
+     "fill_rate": [
+      0.24711897827486917,
+      0.27444419904532535
+     ],
+     "y_fill": [
+      0.4862129281537176,
+      0.5295059510291122
+     ],
+     "y_all": [
+      0.5042537900176112,
+      0.5073869502333122
+     ],
+     "adverse_vs_all": [
+      -0.01987979964852515,
+      0.02414700700154419
+     ],
+     "adverse_vs_unfilled": [
+      -0.02706435340232285,
+      0.032552066779146564
+     ],
+     "realized_minus_ask": [
+      -0.008784572941256712,
+      -0.008097713665037873
+     ],
+     "tail_bust_rate": [
+      0.4926130497666878,
+      0.49574620998238883
+     ],
+     "roi_fill_ceil": [
+      -0.055067494596104306,
+      0.009363182508264031
+     ],
+     "roi_uncond_ceil": [
+      -0.013158101762600748,
+      -0.012431223410410044
+     ],
+     "p_roi_fill_pos": 0.9140859140859141,
+     "p_rma_two": 0.001998001998001998
+    },
+    "ci_date": {
+     "n_clusters": 10,
+     "fill_rate": [
+      0.24339223891892167,
+      0.28555830124557063
+     ],
+     "y_fill": [
+      0.48536920161435426,
+      0.5310559634400746
+     ],
+     "y_all": [
+      0.502437878597896,
+      0.5094847369430723
+     ],
+     "adverse_vs_all": [
+      -0.01956290249545878,
+      0.02530488093726613
+     ],
+     "adverse_vs_unfilled": [
+      -0.025919574083496738,
+      0.03446932063931417
+     ],
+     "realized_minus_ask": [
+      -0.009166381397173379,
+      -0.007870120172790112
+     ],
+     "tail_bust_rate": [
+      0.49051526305692766,
+      0.49756212140210393
+     ],
+     "roi_fill_ceil": [
+      -0.04984725358984337,
+      0.005961860952420965
+     ],
+     "roi_uncond_ceil": [
+      -0.013617208230991587,
+      -0.012048415990581129
+     ],
+     "p_roi_fill_pos": 0.9330669330669331,
+     "p_rma_two": 0.001998001998001998
+    }
+   }
+  },
+  "variants_test_only": {
+   "bid": {
+    "point": {
+     "n": 5180,
+     "n_fill": 661,
+     "fill_rate": 0.1276061776061776,
+     "y_all": 0.5032818532818533,
+     "y_fill": 0.529500756429652,
+     "y_unfilled": 0.4994467802611197,
+     "adverse_vs_all": 0.026218903147798733,
+     "adverse_vs_unfilled": 0.03005397616853228,
+     "mean_ask": 0.5121795366795368,
+     "mean_p_cal": 0.5025954043336988,
+     "n_p_cal": 4852,
+     "p_cal_coverage": 0.9366795366795366,
+     "realized_hit_rate": 0.5032818532818533,
+     "realized_minus_ask": -0.008897683397683402,
+     "tail_bust_rate": 0.49671814671814674,
+     "roi_uncond_ceil": -0.002067064768029415,
+     "roi_fill_ceil": -0.014611897857484745,
+     "roi_fill_ceil_07": -0.027669741082342512,
+     "roi_fill_exact": -0.0019272855407116967,
+     "roi_fill_fee0": 0.004073670319582308,
+     "n_games": 207,
+     "n_dates": 5,
+     "close_price": 0.4943243243243244,
+     "edge_cents_fill": 0.025176432105327613
+    },
+    "ci_gid": {
+     "n_clusters": 207,
+     "fill_rate": [
+      0.1108622041690875,
+      0.14371019563886722
+     ],
+     "y_fill": [
+      0.47666135419685113,
+      0.5761785178164446
+     ],
+     "y_all": [
+      0.5019197852303815,
+      0.5049167175233553
+     ],
+     "adverse_vs_all": [
+      -0.02712794243994906,
+      0.07270308518534467
+     ],
+     "adverse_vs_unfilled": [
+      -0.030618933138712143,
+      0.08448075876061163
+     ],
+     "realized_minus_ask": [
+      -0.009341723659146432,
+      -0.00837800600347929
+     ],
+     "tail_bust_rate": [
+      0.4950832824766446,
+      0.49808021476961856
+     ],
+     "roi_fill_ceil": [
+      -0.0876431524964168,
+      0.04997323636327504
+     ],
+     "roi_uncond_ceil": [
+      -0.0030964014440466986,
+      -0.0011390306711827763
+     ],
+     "p_roi_fill_pos": 0.6823176823176823,
+     "p_rma_two": 0.001998001998001998
+    },
+    "ci_date": {
+     "n_clusters": 5,
+     "fill_rate": [
+      0.10705553615089067,
+      0.16198125836680052
+     ],
+     "y_fill": [
+      0.48606811145510836,
+      0.5785123966942148
+     ],
+     "y_all": [
+      0.5018274273001748,
+      0.5061107117181883
+     ],
+     "adverse_vs_all": [
+      -0.01787312824392423,
+      0.0754678030466559
+     ],
+     "adverse_vs_unfilled": [
+      -0.020212277523821987,
+      0.08953856546810485
+     ],
+     "realized_minus_ask": [
+      -0.00981474182104847,
+      -0.00789621318373071
+     ],
+     "tail_bust_rate": [
+      0.49388928828181167,
+      0.4981725726998252
+     ],
+     "roi_fill_ceil": [
+      -0.08229809082593172,
+      0.055918386804595474
+     ],
+     "roi_uncond_ceil": [
+      -0.003379002178810168,
+      -0.0010938216717829455
+     ],
+     "p_roi_fill_pos": 0.6513486513486514,
+     "p_rma_two": 0.001998001998001998
+    }
+   },
+   "bid1c_passive_cap": {
+    "point": {
+     "n": 5180,
+     "n_fill": 1331,
+     "fill_rate": 0.25694980694980696,
+     "y_all": 0.5032818532818533,
+     "y_fill": 0.5026296018031555,
+     "y_unfilled": 0.5035074045206547,
+     "adverse_vs_all": -0.0006522514786977407,
+     "adverse_vs_unfilled": -0.0008778027174991543,
+     "mean_ask": 0.5121795366795368,
+     "mean_p_cal": 0.5025954043336988,
+     "n_p_cal": 4852,
+     "p_cal_coverage": 0.9366795366795366,
+     "realized_hit_rate": 0.5032818532818533,
+     "realized_minus_ask": -0.008897683397683402,
+     "tail_bust_rate": 0.49671814671814674,
+     "roi_uncond_ceil": -0.012002258713670154,
+     "roi_fill_ceil": -0.025590981254642646,
+     "roi_fill_ceil_07": -0.037243840663136095,
+     "roi_fill_exact": -0.012075344730973794,
+     "roi_fill_fee0": -0.006327421798413686,
+     "n_games": 207,
+     "n_dates": 5,
+     "close_price": 0.4993957528957529,
+     "edge_cents_fill": -0.006766151092597364
+    },
+    "ci_gid": {
+     "n_clusters": 207,
+     "fill_rate": [
+      0.2380349615632006,
+      0.2739653415341847
+     ],
+     "y_fill": [
+      0.46738155620434596,
+      0.5350120774379329
+     ],
+     "y_all": [
+      0.5019197852303815,
+      0.5049167175233553
+     ],
+     "adverse_vs_all": [
+      -0.03627374877789005,
+      0.03181346141428816
+     ],
+     "adverse_vs_unfilled": [
+      -0.048996003231092704,
+      0.04283410916469101
+     ],
+     "realized_minus_ask": [
+      -0.009341723659146432,
+      -0.00837800600347929
+     ],
+     "tail_bust_rate": [
+      0.4950832824766446,
+      0.49808021476961856
+     ],
+     "roi_fill_ceil": [
+      -0.07395381210140896,
+      0.02284155158466319
+     ],
+     "roi_uncond_ceil": [
+      -0.012582210156361687,
+      -0.011544564344708005
+     ],
+     "p_roi_fill_pos": 0.8671328671328671,
+     "p_rma_two": 0.001998001998001998
+    },
+    "ci_date": {
+     "n_clusters": 5,
+     "fill_rate": [
+      0.22961243645083185,
+      0.29837788439570484
+     ],
+     "y_fill": [
+      0.4641501489389984,
+      0.5424657534246575
+     ],
+     "y_all": [
+      0.5018274273001748,
+      0.5061107117181883
+     ],
+     "adverse_vs_all": [
+      -0.04145090713909444,
+      0.04035858906583756
+     ],
+     "adverse_vs_unfilled": [
+      -0.053947065434932495,
+      0.0570839765299655
+     ],
+     "realized_minus_ask": [
+      -0.00981474182104847,
+      -0.00789621318373071
+     ],
+     "tail_bust_rate": [
+      0.49388928828181167,
+      0.4981725726998252
+     ],
+     "roi_fill_ceil": [
+      -0.07161597814105845,
+      0.024279210925644914
+     ],
+     "roi_uncond_ceil": [
+      -0.012485166763450895,
+      -0.011341802527787001
+     ],
+     "p_roi_fill_pos": 0.8431568431568431,
+     "p_rma_two": 0.001998001998001998
+    }
+   }
+  }
+ },
+ "gate": {
+  "edge": false,
+  "any_oos_cell_meets_full_roi_gate": false,
+  "model_beats_kalshi_mid_brier": false,
+  "b1_market_close_available": false,
+  "n_test_dates": 5,
+  "min_dates_required": 15,
+  "best_cell_label": "newvar_gate_edge_pos_tight_bidL",
+  "best_cell_roi": 0.06983655274888557,
+  "best_cell_ci_gid": [
+   -0.05910303010593049,
+   0.19285350652102248
+  ],
+  "best_cell_ci_date": [
+   -0.06151178210751809,
+   0.21054907047124938
+  ],
+  "proxy_only_maker": true
+ },
+ "verdict": {
+  "decision": "INCONCLUSIVE",
+  "edge": false,
+  "deployable_fix": false,
+  "confidence": "medium",
+  "strongest_counterargument": "Fill time is unobservable: only 24 of 9,989 entries (1.9% of fills) have an observed snapshot crossing at the ~30-min snapshot cadence, so a time-varying fill hazard and 'late fills near tip are adversely selected' cannot be identified. Test window is 5 ET dates (gate needs >=15) and maker ROI is proxy-only because shadow_quotes.db is 0 bytes."
+ }
+}

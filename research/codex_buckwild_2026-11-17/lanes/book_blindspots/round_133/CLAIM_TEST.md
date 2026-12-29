@@ -1,0 +1,3 @@
+# Original claim proposal — OPEN
+
+[OURS] Cheap public status feeds do not guarantee efficient reserve-prop prices if the venue can copy the direction faster than it can replenish executable depth. Falsifier: across a prospectively frozen nonsealed sample of at least 150 status corrections, executable reserve depth returns no later than comparably sized main-line depth, with the prespecified game/news-clustered confidence interval excluding later recovery. Opposite sign also tested; exact quote age, size, censoring, market matching and endpoint must be committed before collection; BH/BY across the future family and cumulative accounting. Record native sized asks, realized settlement, +1c and fee proxy if testing economics. No claim of confirmation or model integration.

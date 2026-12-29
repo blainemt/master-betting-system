@@ -1,0 +1,13 @@
+# Round 374 — frozen CBB paper cohort
+
+The strongest counterargument is that **no new game was scored**. This round provides no evidence that the model beats Kalshi and does not complete a new factor test. **Verdict: WAITING for a new eligible final; confidence: high in the receipt reconciliation, limited by the external status feed.**
+
+The [round protocol](PREREG.md) and queue start were committed as `a9d6399d4` before the status check. At 10:30:14 AM Pacific on December 2, the [status gate](gate.json) checked the sealed December 2 CBB freeze. Of 71 included games, 54 had a recorded ask. Two priced games had reached their recorded tips: Army–UMBC was final but already scored in round 372, and game 401918989 remained in progress. The other 52 priced games had recorded tips later than the check; their actual schedules and status were not checked. The [verification script](verify_gate.py) reconciles the frozen file and receipt counts; the external status itself was not independently authenticated. No exchange scoring poll was made.
+
+There were **0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, and 0 unpriced scores**. **0 models or policies were promoted.** A recorded ask does not prove a fill.
+
+The CURRENT 6 grades fingerprint `775acdefbae08f441f4881336d53e68d046c3afd7e11f3b5cb8a99a7240264ed` still matches the last scored increment, so its stop rule applies. Today's [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-02_REFRESH.md) already exists; its previously scored sides are not new observations. The [frozen live-clock test](../live_clock_2026-11-29/REPORT.md) found no eligible snapshots at its original check, and the queue stops repeat checks without new synchronized asks. No new synchronized ask was established or scored here. The November 29 holdout and P1 are blocked under the queue and were not re-audited. No November 29 live-ticket settlement was opened to fit or select a rule.
+
+Next, check for a newly final priced game before a scoring poll, no earlier than **10:53:11 AM Pacific December 2**, and apply the existing rule, timing and terminal-settlement guards. Keep the policy paper-only until approximately 400 priced games support a decision. No bets, orders, RFQs, spending, Firecrawl calls, production changes or live-database writes were made.
+
+VERDICT_SUMMARY: WAITING with 0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced scores, and 0 models or policies promoted; confidence: high

@@ -1,0 +1,5 @@
+## FBQ-836 — Right-tail ceiling YES T12 ticket architecture (RFQ haircut)
+- **Verdict:** NO EDGE (Kalshi-mid OOS INCONCLUSIVE; NFL prop quotes absent; F3 2 ET dates <15).
+- **Data:** FBQ-825 NFL RB rush-yards real-vig preds F1/F2 n=4689 (F3 shadow n=126). RT=alt_dir high & FAM_HIGH/MOD/EXT/LONGSHOT spread<=0.06 n=359; boosters ask>=0.65 n=19 (>=0.75 empty, asks max ~0.71).
+- **Single-leg:** RT n=359 hit=0.39275766016713093 mean_ask=0.42650023576408214 hit-ask=-0.03374257559695121 ROI=-0.053742575596951225 CI95=[-0.11089840279172321, 0.011069898528869108]; BH min_q=6.5634457868668505e-09 (see JSON).
+- **Combos haircut-adj:** RT2 n=1410 ROI=-0.004663069537778675 CI=[-0.10000326131962066, 0.09859604108071496]; RT3 n=2047 ROI=0.013494199204977166 CI=[-0.060467522712386014, 0.09223801937729027]; RT4 n=1543 ROI=0.011268447365418122 CI=[-0.032569150854305326, 0.06907633088445654]. No same-game pairs; no maker ROI (shadow 0B).

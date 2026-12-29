@@ -1,0 +1,9 @@
+# Round 493 preregistration
+
+2026-12-09 Pacific, before any new outcome access, factor fitting or scoring in this round. The published Scout #258 and Scout #255 summaries and Strategy Lab Exp 263 report were already seen; any review of those published findings is exposed and cannot become a blinded test.
+
+Assigned CURRENT 10 work: use the already-written December 9 printed-Model-% reliability refresh, without rescoring. Run the unchanged player-clock protocol only if an independently established eligible player-state capture exists; respect the queue's ban on repeating its source screen absent such a capture. CURRENT 4 and P1 remain blocked; do not re-audit them. Do not open November 29 live-ticket settlements or the sealed round 450 outcomes.
+
+Selected Scout #258 claims a moneyline-versus-spread residual is associated with later CBB margins. First inspect scripts, documentation, source provenance, and existing look history without opening outcomes. Require authenticated moneyline and spread inputs available before the exact-side Kalshi ask, recorded model p, valid timestamps, contract identity, settlement, and remaining family-wide look capacity. If a scoreable independent cohort is established, freeze a dated amendment specifying the cohorts, predictor, earlier training, fixed estimator, exact-side ask, metrics, look registration and multiplicity adjustment before reading its outcomes. Any retrospective data already seen are exposed, never held-out. Do not test a closed family, invent timestamps, fit on scoring outcomes, or preregister an unscoreable future capture.
+
+If the conditions cannot be established, document the precise limitation and next step without claiming the source does not exist elsewhere. No bets, RFQs, orders, spending, production changes, live database writes or promotions. Count this round's actual comparisons and coefficients separately from previously published ones.

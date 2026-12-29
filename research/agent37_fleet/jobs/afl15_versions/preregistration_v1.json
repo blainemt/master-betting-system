@@ -1,0 +1,102 @@
+{
+  "version": "AFL-15",
+  "created_pt": "12/27/2026, 4:24:11 AM PT",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "sports": [
+    "NBA",
+    "NFL",
+    "NHL",
+    "NCAAF",
+    "MLB"
+  ],
+  "excluded_sports": [
+    "NCAAB"
+  ],
+  "seasons": [
+    2020,
+    2026
+  ],
+  "anchor": "Pinnacle if present; otherwise median of Circa, Bookmaker, BetOnline and LowVig. Freshness is applied before choosing the anchor.",
+  "signal": "AFL-14 first multi-book opening snapshot; edge = sharp de-vigged probability translated to soft line minus soft implied price. One best-edge bet per game and market.",
+  "freshness": "Strict: absolute difference between sharp and soft snapshot times <=10 min; absolute difference between their market update times (fallback book update times) <=10 min; both updates no more than 10 min before the decision snapshot. Missing or future update timestamps are not fresh.",
+  "anomaly_exclusion": "Pre-outcome: exclude edge >0.15; soft overround <-0.01 or >0.15; absolute line gap >0.35 sport/market standard deviations; soft price differing by >0.08 from median of at least two other soft books after line translation; sharp reference differing by >0.08 from other sharp books. Also exclude untimestamped quotes and quotes at/after canonical tipoff.",
+  "delayed": "First later snapshot of the same game and market, strictly before the closing snapshot and canonical tipoff. Same soft book and side. Fill at that snapshot's actual price and line only if the same book is present and the delayed quote is fresh, non-anomalous, and still meets the original edge threshold. No skipping to later snapshots.",
+  "inference": "Two-sided p-values; conservative p = max(game-clustered, date-clustered). BH and Bonferroni within primary family and across full combined AFL-15 ledger.",
+  "promotion": "Non-shadow core sport; >=30 forward games; >=5 dates; game-clustered and date-clustered t>=3; BH q<=0.05 and Bonferroni p<=0.05; positive net ROI/EV; positive ROI excluding top payout. Full promotion requires both primary-family and full-ledger corrections, plus positive LODO.",
+  "caveat": "Retrospective confirmation of an AFL-14 lead on previously examined historical data; not an untouched prospective holdout.",
+  "primary_hypotheses": [
+    {
+      "id": "P01",
+      "market": "Total",
+      "edge": 0.02,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P02",
+      "market": "Total",
+      "edge": 0.02,
+      "execution": "next_snapshot"
+    },
+    {
+      "id": "P03",
+      "market": "Total",
+      "edge": 0.03,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P04",
+      "market": "Total",
+      "edge": 0.03,
+      "execution": "next_snapshot"
+    },
+    {
+      "id": "P05",
+      "market": "Total",
+      "edge": 0.04,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P06",
+      "market": "Total",
+      "edge": 0.04,
+      "execution": "next_snapshot"
+    },
+    {
+      "id": "P07",
+      "market": "Spread",
+      "edge": 0.02,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P08",
+      "market": "Spread",
+      "edge": 0.02,
+      "execution": "next_snapshot"
+    },
+    {
+      "id": "P09",
+      "market": "Spread",
+      "edge": 0.03,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P10",
+      "market": "Spread",
+      "edge": 0.03,
+      "execution": "next_snapshot"
+    },
+    {
+      "id": "P11",
+      "market": "Spread",
+      "edge": 0.04,
+      "execution": "contemporaneous"
+    },
+    {
+      "id": "P12",
+      "market": "Spread",
+      "edge": 0.04,
+      "execution": "next_snapshot"
+    }
+  ]
+}

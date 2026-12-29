@@ -1,0 +1,27 @@
+# Round 572 pre-registration correction (pre-fit, outcome-free) — altitude factors unidentifiable on the panel; corrected to rotation-tightness channel
+
+**Written:** 2026-12-27 ~23:15 PT, after the light read-only extraction (`extract_meta.json`) and **before any model fit or any outcome metric**. Only outcome-free distributions and correlations with `p_raw`/`line` were inspected.
+
+Two outcome-free structural facts from the first extraction require this pre-fit correction:
+
+1. **Altitude second-night looks are unidentifiable.** `altitude_second_night` and `opp_altitude_second_night` are **identically 0 on all 73,943 joined panel rows** (sd 0; the 17 altitude-venue games in the panel contain no back-to-back second night after an altitude game). The worker requires `sd_train > 0`, so the two registered looks could not be fitted. `altitude_game` is nonzero on only 992 rows / 17 games (5 / 6 / 6 across the three seasons) and `altitude_visitor` on 527 rows / 17 games — too few game clusters for a meaningful game-clustered test.
+2. **Corrected factor set (fixed before any fit):** replace all three looks with a genuinely new, well-supported **rotation-tightness** channel from the same `data/nba_factors/player_features.pkl` (as-of EWMA half-life 10, pseudo-count 5, strictly prior team games; `models/nba_situ/features.py` lines 258/297; `FEATURES.md` line 58). None of the three columns appears in any prior `research/model_continuous/round_*/PREREG.md` or `REPORT.md` (0 mentions), none is in round 533's 78-column GBDT feature list, and none is a column of `fs_nba_base.parquet`:
+   - `t_top8share` — own team's prior as-of top-8 minutes share (rotation tightness). Outcome-free stats on 73,943 rows: 0 missing, mean 0.90346, sd 0.02070, median 0.90380, min 0.83989, max 0.95912; corr with `p_raw` +0.00501, with `line` +0.04476.
+   - `ot_top8share` — opponent's prior as-of top-8 minutes share. 0 missing, mean 0.90397, sd 0.02068, median 0.90423, min 0.83989, max 0.95912; corr with `p_raw` +0.00331, with `line` −0.00966.
+   - `t_rot10` — own team's prior as-of count of players with ≥ 10 minutes (rotation depth). 0 missing, mean 9.13294, sd 0.36939, median 9.13119, min 7.94294, max 10.13746; corr with `p_raw` −0.00653, with `line` −0.04541.
+   - By-season means/sds: `t_top8share` 0.9064/0.0217, 0.9063/0.0199, 0.8974/0.0191; `ot_top8share` 0.9073/0.0215, 0.9068/0.0198, 0.8976/0.0192; `t_rot10` 9.0842/0.3504, 9.0754/0.3872, 9.2437/0.3437 for 2023-24 / 2024-25 / 2025-26.
+3. **Corrected sample id:** `nba_rotation_tightness_calib_fs_wf_2023_2026` (0 ledger rows existed under either the original or corrected id at correction time). The extraction was re-run to `nba_rotation_tightness_panel.csv`; the old `nba_altitude_context_panel.csv` was removed. Registered looks remain 3:
+   1. **`look1_t_top8share`** — pooled 4-market panel; baseline + `z(t_top8share)`; pooled test ΔBrier vs baseline.
+   2. **`look2_ot_top8share`** — pooled 4-market panel; baseline + `z(ot_top8share)`; pooled test ΔBrier vs baseline.
+   3. **`look3_t_rot10`** — pooled 4-market panel; baseline + `z(t_rot10)`; pooled test ΔBrier vs baseline.
+4. **Hypotheses (two-sided, pre-registered):** a tighter rotation (higher top-8 minutes share) concentrates minutes in the top players and changes the minutes/production environment; the closing no-vig main-line consensus may leave a residual over/under calibration error when the rotation is tighter or looser than typical. The opponent's rotation tightness may alter the defensive/pace environment (starters playing more minutes). A deeper rotation (higher `t_rot10`) spreads minutes differently and may shift residual calibration. A positive slope means overs hit more than the closing consensus implies when the factor is higher.
+
+**Counterargument (pre-registered):** the comparator is the sharp closing no-vig bookmaker consensus, not a Kalshi ask or executable price; the panel is reused and exposed; `t_bench_share` (round 560) and `t_bench_pm48` (round 564) were already null on this panel, and rotation tightness is closely related to those bench-rotation traits, so a null is the base-rate expectation after 13+ null/worse additive-logit looks (rounds 556–571). **No promotion in any case.**
+
+No outcome was opened and no model was fitted before this correction. Folds, baseline `y ~ 1 + logit(p_raw) + line`, tiny ridge 1e-6, game-cluster bootstrap (2,000 replicates, base seed `20261272`; per-look RNG seed `20261272 + look_index` → `20261273` / `20261274` / `20261275` for looks 1 / 2 / 3), Holm α = 0.05 and the paper-only shape criterion (CI excludes 0 + Holm p < 0.05 + same fold sign + negative ΔBrier) are unchanged. Expected baseline reproduction: Brier 0.244839, LL 0.682634, hit 0.477240 vs mean base p 0.474199 on 49,231 test rows / 874 games (panel 73,943 rows / 1,297 games).
+
+## Outcome metric expected counts (preflight, outcome-free)
+
+- Source main-line rows 73,943 / 1,297 games (seasons 2023-24 24,712; 2024-25 25,256; 2025-26 23,975; games 423 / 439 / 435; markets: points 19,347, rebounds 19,146, assists 18,195, threes 17,255). Join coverage 100% for all three factors (missing 0.000%).
+- Pooled panel: **73,943 rows / 1,297 games**; test **49,231 rows / 874 games** across the 2 folds (fold 1 2024-25 25,256 / 439 games; fold 2 2025-26 23,975 / 435).
+- No missingness imputation is needed for the registered factors (0 missing); the imputation rule (z = 0 for missing) remains as a guard.

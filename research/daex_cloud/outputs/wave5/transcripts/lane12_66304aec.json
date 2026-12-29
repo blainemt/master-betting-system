@@ -1,0 +1,56 @@
+· on lane2-combo-multiplier
+{
+  "sessionId": "66304aec-5a01-4ce5-ada7-ef6b4632867a",
+  "entries": [
+    {
+      "role": "user",
+      "text": "DAEX note: this message came through DAEX from a terminal on another computer, not from the person in this chat.\n\nPlease execute LANE12 from the standalone brief below (core 6 sports only; zero DBs/secrets; NO git push; NO PRs).\n\nFirst: ensure you are on a new branch `daex/lane12-mlb-matchup` branched cleanly from local `main` (do NOT delete or alter any existing Wave 1-4 branches!). Save this brief text to `bundles/LANE12_mlb_pitch_matchup_cla165_170.md`.\nDeliverables must all be under `outputs/`, use Python stdlib only and `python3` (no `python` binary), pass the unit tests specified in the brief, and be committed locally only on `daex/lane12-mlb-matchup`. Never push. Never open a PR.\n\n# Lane 12 — MLB 2027 pitch-matchup, manager hook & umpire called-strike walk-forward harness: CLA-165..170\nRead COMMON_RULES.md first.\n\nScope: MLB only (core 6 sports only, 2027 season prep). Complements Lane 7 (basic umpire/park/weather framework) without duplicating it — focus strictly on standalone pitcher/batter pitch-level matchup features, manager third-time-through (TTO) quick-hook survival hazard, velocity/spin fatigue decline, and umpire called-strike probability calibration with PIT leakage guards.\n\nTarget CLA topics:\n- CLA-165: CSW % (called strikes + whiff rate, rolling pitcher & pitch-mix-weighted stabilization)\n- CLA-166: Pitch-type chase vs opponent O-swing % (arsenal-weighted chase interaction & handedness splits)\n- CLA-167: Barrel % and pull-air-ball % vs park and wind (batted-ball right-tail HR/TB/total boosters)\n- CLA-168: Manager third-time-through (TTO) quick-hook index (outs/K-prop survival hazard, pitch-count & leverage interaction)\n- CLA-169: Velocity and spin decline (intra-season & start-to-start fatigue/injury risk signal for NO ceilings / under K)\n- CLA-170: Umpire called-strike tendency (shadow-zone CS% shift, pitcher-type interaction, shrunk per umpire-season)\n\nWh...",
+      "displayText": "Please execute LANE12 from the standalone brief below (core 6 sports only; zero DBs/secrets; NO git push; NO PRs).\n\nFirst: ensure you are on a new branch `daex/lane12-mlb-matchup` branched cleanly from local `main` (do NOT delete or alter any existing Wave 1-4 branches!). Save this brief text to `bundles/LANE12_mlb_pitch_matchup_cla165_170.md`.\nDeliverables must all be under `outputs/`, use Python stdlib only and `python3` (no `python` binary), pass the unit tests specified in the brief, and be committed locally only on `daex/lane12-mlb-matchup`. Never push. Never open a PR.\n\n# Lane 12 — MLB 2027 pitch-matchup, manager hook & umpire called-strike walk-forward harness: CLA-165..170\nRead COMMON_RULES.md first.\n\nScope: MLB only (core 6 sports only, 2027 season prep). Complements Lane 7 (basic umpire/park/weather framework) without duplicating it — focus strictly on standalone pitcher/batter pitch-level matchup features, manager third-time-through (TTO) quick-hook survival hazard, velocity/spin fatigue decline, and umpire called-strike probability calibration with PIT leakage guards.\n\nTarget CLA topics:\n- CLA-165: CSW % (called strikes + whiff rate, rolling pitcher & pitch-mix-weighted stabilization)\n- CLA-166: Pitch-type chase vs opponent O-swing % (arsenal-weighted chase interaction & handedness splits)\n- CLA-167: Barrel % and pull-air-ball % vs park and wind (batted-ball right-tail HR/TB/total boosters)\n- CLA-168: Manager third-time-through (TTO) quick-hook index (outs/K-prop survival hazard, pitch-count & leverage interaction)\n- CLA-169: Velocity and spin decline (intra-season & start-to-start fatigue/injury risk signal for NO ceilings / under K)\n- CLA-170: Umpire called-strike tendency (shadow-zone CS% shift, pitcher-type interaction, shrunk per umpire-season)\n\nWhat to build (Python stdlib only — no external installs required):\n1. `outputs/lane12_mlb_matchup_features.py`:\n   - Feature definitions & dataclass schemas for CLA-165..170 including exact pre-game availability timestamp/lag rules (prior-start Statcast/pitch-tracking finalized before first pitch, confirmed lineup handedness + confirmed HP umpire gating, bullpen availability lag).\n   - Empirical-Bayes shrinkage estimators tuned to real MLB stabilization concepts (fast-stabilizing CSW/velocity vs slower-stabilizing barrel%/pull-air%/umpire CS% with pitch/BF/start minimums).\n   - Discrete-time TTO hook survival hazard model (probability starter clears 12/15/18 outs and expected BF faced) feeding K-prop & outs-prop floor/ceiling probability adjustments.\n   - Leakage assertions: fail closed if any source row has `game_ts >= target_game_ts`, missing `available_ts`, or uses unconfirmed/post-hoc lineups or HP umpire assignments.\n2. `outputs/lane12_mlb_matchup_harness.py`:\n   - Chronological expanding-window walk-forward evaluator (strictly time-ordered, optional purge/embargo gap) scoring baseline market-implied probability vs baseline + feature on: Brier score, log-loss, ECE / reliability bins (specifically checking 90%+ legs, protected floors, extreme NO ceilings, and right-tail HR/TB/tail-total boosters), and hit-rate lift with bootstrap CI.\n   - Realistic synthetic MLB starter-game panel generator (including a deliberately leaked future velocity-drop/injury row to prove the leakage guard rejects it, a pure-noise barrel proxy, and genuine CSW + TTO-hook + shadow-zone umpire signals).\n3. `outputs/lane12_mlb_matchup_audit.md`:\n   - Feature-by-feature table (CLA-165..170): exact formula, numerator/denominator, prior/shrinkage hyperparam, stabilization threshold, pre-game availability lag, expected failure mode (opener/bulk-reliever games, weather delay pull, roof open/closed mismatch, platoon pinch-hit), primary prop bucket affected, and promotion gate.\n   - Synthetic demo results table (CSV/JSON included) and preregistered out-of-sample protocol for 2027 MLB regular season.\n4. `outputs/lane12_test_mlb_matchup.py`: unit tests passing under `python3 -m unittest discover -s outputs -p 'lane12_test_*.py' -v`, covering leakage rejection, TTO survival monotonicity, shrinkage convergence, and synthetic null/signal separation.\n\nRules specific to this lane:\n- Core 6 sports only (MLB here).\n- Stay strictly clear of the Dec 28, 2026 – Feb 25, 2027 holdout window; preregister that any real-data final check uses it once.\n- Skip the shelved slow-price / stale-price idea.\n- Use `python3` (no `python` binary). Write deliverables under `outputs/`.\n- Commit locally on branch `daex/lane12-mlb-matchup`. Never push. Never open a PR.",
+      "timestamp": "2026-12-27T08:33:22.212Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "18ea21e9-6c8f-4de3-b93d-4eeeaaeaf353"
+    },
+    {
+      "role": "assistant",
+      "text": "I’ll verify the worktree and local `main` first, then read the repo rules and lane-specific Git guidance before creating the branch or files.",
+      "timestamp": "2026-12-27T08:33:31.884Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "2f02d208-2b58-4478-bf8a-cd8375e6389a",
+      "itemId": "202b4d32-2246-45ae-aff0-afe55cd8a0ab"
+    },
+    {
+      "role": "assistant",
+      "text": "The worktree is clean, the target branch is absent, and local `main` is available. The repository’s common rules confine this work to the bundle’s files and synthetic examples, so I’ll branch from local `main` and implement the requested synthetic-only outputs.",
+      "timestamp": "2026-12-27T10:25:02.095Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "302fec60-9e7e-4c47-aaf2-d91a9310e3bc",
+      "itemId": "0d762a7d-fe33-4adb-b8fa-28c669071d7a"
+    },
+    {
+      "role": "assistant",
+      "text": "The branch is now based on local `main`, and the brief plus feature schema/leakage/hazard module are in place. I’m adding the evaluator’s focused tests and audit protocol next, then I’ll run the required unittest command and generate the synthetic CSV/JSON results.",
+      "timestamp": "2026-12-27T10:30:52.926Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "6283f45d-d2fd-40e5-90fb-0294cdb40c3f",
+      "itemId": "5276adbf-1a97-41e2-9714-23e1b7fb6d62"
+    },
+    {
+      "role": "assistant",
+      "text": "The synthetic evaluation now records the actual aggregate and prop-bucket metrics in the audit, including the small calibration worsening for protected floors. I’ve tightened the pregame guard to require source finalization strictly before first pitch and to reject context fields lacking confirmation; I’m rerunning the full requested check before committing.",
+      "timestamp": "2026-12-27T10:47:40.123Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "b14bf445-c8f9-4570-ab34-92d2a0dcd3b6",
+      "itemId": "4dd71f1b-d86d-4289-a30a-0030d0a2d34d"
+    },
+    {
+      "role": "assistant",
+      "text": "Implemented Lane 12 on `daex/lane12-mlb-matchup`, branched cleanly from local `main`. Added the brief, CLA-165–170 feature and leakage guards, TTO survival model, expanding-window synthetic evaluator, audit, tests, and CSV/JSON demo results. Synthetic Brier score improved from 0.1485 to 0.1306; the deliberately future-dated velocity/injury row was rejected. These are synthetic results, not real MLB validation.\n\nAll 7 required unit tests pass. Committed locally as `80fb4cc`; worktree is clean. No push or PR.",
+      "timestamp": "2026-12-27T10:50:51.637Z",
+      "turnId": "669253a3-a8eb-4e96-bd49-4a1fd4ffb6db",
+      "messageId": "91a21105-4de6-462e-89c1-fce8307935e6",
+      "itemId": "5090f88d-4540-494e-a110-c87963ba7ad8"
+    }
+  ],
+  "truncated": true,
+  "totalEntries": 6
+}

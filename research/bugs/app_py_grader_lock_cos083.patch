@@ -1,0 +1,113 @@
+--- a/app.py
++++ b/app.py
+@@ -442,7 +442,7 @@
+ # ESPN box-score grading for props (best effort)
+ BOX = {"player_points": {"nba": [("PTS",)], "nhl": [("G",), ("A",)]}, "player_rebounds": {"nba": [("REB",)]}, "player_assists": {"nba": [("AST",)], "nhl": [("A",)]},
+        "player_threes": {"nba": [("3PT",)]}, "player_goals": {"nhl": [("G",)]}, "player_shots_on_goal": {"nhl": [("S",)]},
+-       "player_pass_yds": {"nfl": [("passing", "YDS")]}, "player_rush_yds": {"nfl": [("rushing", "YDS")]}, "player_reception_yds": {"nfl": [("receiving", "YDS")]},
++       "player_pass_yds": {"nfl": [("passing", "YDS")]}, "player_pass_tds": {"nfl": [("passing", "TD")]}, "player_pass_attempts": {"nfl": [("passing", "C/ATT")]}, "player_rush_yds": {"nfl": [("rushing", "YDS")]}, "player_reception_yds": {"nfl": [("receiving", "YDS")]},
+        "player_receptions": {"nfl": [("receiving", "REC")]}, "targets6": {"nfl": [("receiving", "TGTS")]}, "batter_hits": {"mlb": [("batting", "H")]}, "pitcher_strikeouts": {"mlb": [("pitching", "K")]},
+        # Combo / defensive markets Dabble lists; without these ~5k surfaced picks could never grade (found Oct 28 2026).
+        "player_points_assists": {"nba": [("PTS",), ("AST",)]}, "player_rebounds_assists": {"nba": [("REB",), ("AST",)]},
+@@ -486,8 +486,33 @@
+     competition = current.get('header', {}).get('competitions', [{}])[0]
+     if competition and (str(competition.get('id')) != ident or competition.get('status', {}).get('type', {}).get('completed') is not True):
+         return None
++    if lg == "nfl" and stat == "player_pass_attempts":
++        # ESPN stores attempts inside "C/ATT" (e.g. "16/28"); statistic() cannot parse the slash form.
++        return _nfl_pass_attempts(current, player)
+     return statistic(current, lg, player, specs)
+ 
++def _nfl_pass_attempts(box, player):
++    """Pass attempts from the explicit ESPN passing C/ATT cell; None unless exactly one finite value."""
++    from models.grade_evidence import matched_rows
++    found = set()
++    for cat, row in matched_rows(box or {}, "nfl", player):
++        if row.get("didNotPlay") or cat.get("name") != "passing":
++            continue
++        labels = cat.get("labels") or cat.get("keys") or []
++        stats = row.get("stats") or []
++        if "C/ATT" not in labels or labels.index("C/ATT") >= len(stats):
++            continue
++        parts = str(stats[labels.index("C/ATT")]).split("/")
++        if len(parts) != 2:
++            continue
++        try:
++            value = float(parts[1])
++        except (TypeError, ValueError):
++            continue
++        if math.isfinite(value):
++            found.add(value)
++    return found.pop() if len(found) == 1 else None
++
+ # ---------- queries ----------
+ def get_limit(c):
+     r = c.execute("SELECT v FROM meta WHERE k='daily_limit_dollars'").fetchone()
+@@ -746,17 +771,30 @@
+ LOCK_WINDOW_MIN = int(os.environ.get("LOCK_WINDOW_MIN", "150"))
+ SCHED = {"started": None, "last_tick": None, "ticks": 0, "last_error": None, "last_data_update": None}
+ 
++SLOG_LOCK_ATTEMPTS = int(os.environ.get("SLOG_LOCK_ATTEMPTS", "4"))
++
+ def slog(job, detail):
+     # The last-resort logger must never depend on a functioning database.
+     if 'error' in job or job.endswith('-empty'):
+         ops_error('scheduler', job, RuntimeError(str(detail)))
+-    try:
+-        with db() as c:
+-            c.execute("INSERT INTO sched_log(at,job,detail) VALUES(?,?,?)", (datetime.now(timezone.utc).isoformat(), job, str(detail)[:500]))
+-        return True
+-    except Exception as ex:
+-        ops_error('scheduler', f'sched_log:{job}: {str(detail)[:500]}', ex)
+-        return False
++    ex = None
++    # Each attempt opens a fresh connection, so a BUSY_SNAPSHOT or a lock held past
++    # busy_timeout gets another chance instead of silently dropping the sched_log row.
++    for attempt in range(max(1, SLOG_LOCK_ATTEMPTS)):
++        try:
++            with db() as c:
++                c.execute("INSERT INTO sched_log(at,job,detail) VALUES(?,?,?)", (datetime.now(timezone.utc).isoformat(), job, str(detail)[:500]))
++            return True
++        except sqlite3.OperationalError as err:
++            ex = err
++            if not any(s in str(err).lower() for s in ('locked', 'busy')) or attempt == max(1, SLOG_LOCK_ATTEMPTS) - 1:
++                break
++            time.sleep(0.5 * 2 ** attempt)
++        except Exception as err:
++            ex = err
++            break
++    ops_error('scheduler', f'sched_log:{job}: {str(detail)[:500]}', ex)
++    return False
+ 
+ def oa_budget(c):
+     now = datetime.now(PT)
+@@ -1486,10 +1524,15 @@
+     def log_message(self, *a): pass
+     def send(self, body, code=200, loc=None, ctype="text/html; charset=utf-8"):
+         b = body if isinstance(body, bytes) else body.encode()
+-        self.send_response(code)
+-        if loc: self.send_header("Location", loc)
+-        self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b))); self.end_headers()
+-        self.wfile.write(b)
++        try:
++            self.send_response(code)
++            if loc: self.send_header("Location", loc)
++            self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b))); self.end_headers()
++            self.wfile.write(b)
++        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
++            # Client (health check / browser) closed before the response finished.
++            # Not an application error: do not re-raise into the 500 path or print a traceback.
++            self.close_connection = True
+     def go(self, back, st, msg):
+         return self.send("", 303, f"{back}{'&' if '?' in back else '?'}msg={urllib.parse.quote(msg)}" + ("&err=1" if st == "error" else ""))
+     def do_GET(self):
+@@ -1573,6 +1616,9 @@
+                 with db() as c:
+                     data = [dict(r) for r in c.execute("SELECT * FROM events WHERE league=? ORDER BY start_utc", (p[1],))]
+                 return self.send(json.dumps(data), ctype="application/json")
++        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
++            self.close_connection = True
++            return
+         except Exception as ex:
+             import traceback; traceback.print_exc(); return self.send(f"Error: {E(str(ex))}", 500)
+         self.send("Not found", 404)

@@ -1,0 +1,38 @@
+# Exp 250 (2026-12-09T12:00:27-08:00) NBA YES by spread; cells 53; verdict NOT PASS
+settled 6077, spread counts {'1c': 1496, '2c': 959, '3c+': 3622}
+- pooled 1c|ALL: n 1496 games 208 2026-10-21..2026-12-01 days 31 | hit-mid 0.6 g[-1.15, 2.24] d[-0.92, 2.06] | e -0.65 g[-2.4, 1.0] d[-2.16, 0.81] | ask 0.876
+- pooled 1c|H1: n 221 games 68 2026-10-21..2026-11-10 days 12 | hit-mid -2.57 g[-7.63, 2.31] d[-7.27, 2.09] | e -3.84 g[-8.9, 1.03] d[-8.53, 0.8] | ask 0.8723
+- pooled 1c|H2: n 1275 games 140 2026-11-11..2026-12-01 days 19 | hit-mid 1.15 g[-0.61, 2.88] d[-0.33, 2.74] | e -0.09 g[-1.85, 1.65] d[-1.57, 1.49] | ask 0.8767
+- pooled 2c|ALL: n 959 games 210 2026-10-21..2026-12-01 days 33 | hit-mid -0.78 g[-3.25, 1.41] d[-2.55, 1.06] | e -2.5 g[-4.98, -0.31] d[-4.28, -0.66] | ask 0.8802
+- pooled 2c|H1: n 166 games 72 2026-10-21..2026-11-10 days 14 | hit-mid 0.65 g[-5.05, 6.17] d[-3.64, 5.6] | e -1.12 g[-6.86, 4.39] d[-5.4, 3.85] | ask 0.871
+- pooled 2c|H2: n 793 games 138 2026-11-11..2026-12-01 days 19 | hit-mid -1.08 g[-3.8, 1.62] d[-3.04, 0.91] | e -2.79 g[-5.52, -0.1] d[-4.77, -0.8] | ask 0.8821
+- pooled 3c+|ALL: n 3622 games 241 2026-10-21..2026-12-01 days 33 | hit-mid 3.83 g[2.78, 4.84] d[2.8, 4.89] | e -0.41 g[-1.44, 0.59] d[-1.5, 0.71] | ask 0.9023
+- pooled 3c+|H1: n 1884 games 100 2026-10-21..2026-11-10 days 14 | hit-mid 3.66 g[2.17, 5.16] d[2.14, 5.39] | e -1.12 g[-2.56, 0.41] d[-2.67, 0.66] | ask 0.9056
+- pooled 3c+|H2: n 1738 games 141 2026-11-11..2026-12-01 days 19 | hit-mid 4.01 g[2.53, 5.43] d[2.88, 5.06] | e 0.36 g[-1.1, 1.75] d[-0.66, 1.35] | ask 0.8986
+- V317a_rebounds 1c|ALL: n 490 games 159 2026-10-21..2026-12-01 days 30 | hit-mid 2.53 g[-0.41, 5.2] d[-0.78, 5.56] | e 1.34 g[-1.62, 4.01] d[-1.98, 4.38] | ask 0.8858
+- V317a_rebounds 1c|H1: n 84 games 39 2026-10-21..2026-11-10 days 11 | hit-mid -1.13 g[-8.42, 5.42] d[-7.32, 4.5] | e -2.33 g[-9.62, 4.23] d[-8.51, 3.24] | ask 0.8854
+- V317a_rebounds 1c|H2: n 406 games 120 2026-11-11..2026-12-01 days 19 | hit-mid 3.29 g[-0.02, 6.17] d[-0.31, 6.92] | e 2.09 g[-1.21, 4.96] d[-1.51, 5.73] | ask 0.8859
+- V317a_rebounds 2c|ALL: n 335 games 142 2026-10-21..2026-12-01 days 30 | hit-mid -0.74 g[-4.94, 2.97] d[-4.2, 2.5] | e -2.43 g[-6.64, 1.28] d[-5.9, 0.8] | ask 0.886
+- V317a_rebounds 2c|H1: n 40 games 27 2026-10-21..2026-11-10 days 11 | hit-mid -1.6 g[-11.12, 7.63] d[-5.97, 5.78] | e -3.35 g[-12.83, 5.88] d[-7.75, 3.98] | ask 0.876
+- V317a_rebounds 2c|H2: n 295 games 115 2026-11-11..2026-12-01 days 19 | hit-mid -0.62 g[-5.04, 3.5] d[-4.36, 3.07] | e -2.31 g[-6.73, 1.83] d[-6.04, 1.39] | ask 0.8874
+- V317a_rebounds 3c+|ALL: n 1602 games 234 2026-10-21..2026-12-01 days 33 | hit-mid 4.04 g[2.56, 5.54] d[2.74, 5.34] | e -0.43 g[-1.92, 1.04] d[-1.72, 0.87] | ask 0.9101
+- V317a_rebounds 3c+|H1: n 793 games 100 2026-10-21..2026-11-10 days 14 | hit-mid 4.95 g[2.8, 6.98] d[2.95, 7.2] | e -0.23 g[-2.41, 1.83] d[-2.24, 2.08] | ask 0.9124
+- V317a_rebounds 3c+|H2: n 809 games 134 2026-11-11..2026-12-01 days 19 | hit-mid 3.14 g[1.17, 5.04] d[1.57, 4.51] | e -0.63 g[-2.61, 1.25] d[-2.11, 0.73] | ask 0.9078
+- contrast 1c-3c+ hit-mid {'diff': -3.23, 'CI95_game': [-5.2, -1.14], 'n_a': 1496, 'n_b': 3622}
+- spec curve positive 0.0 CI>0 0.0 freeze-worthy False
+  - spec H2 e lead<=3h all4 1c mid>=0.8: n 1243 e -0.23 g[-2.07, 1.56]
+  - spec H2 e lead<=3h all4 1c mid>=0.85: n 782 e -1.21 g[-3.3, 0.86]
+  - spec H2 e lead<=3h all4 <=2c mid>=0.8: n 2012 e -1.26 g[-3.08, 0.46]
+  - spec H2 e lead<=3h all4 <=2c mid>=0.85: n 1303 e -1.75 g[-3.51, -0.09]
+  - spec H2 e lead<=3h no_threes 1c mid>=0.8: n 1022 e -0.24 g[-2.32, 1.85]
+  - spec H2 e lead<=3h no_threes 1c mid>=0.85: n 648 e -0.5 g[-2.73, 1.53]
+  - spec H2 e lead<=3h no_threes <=2c mid>=0.8: n 1635 e -0.92 g[-2.81, 0.83]
+  - spec H2 e lead<=3h no_threes <=2c mid>=0.85: n 1080 e -1.12 g[-3.01, 0.64]
+  - spec H2 e lead<=6h all4 1c mid>=0.8: n 1275 e -0.09 g[-1.85, 1.65]
+  - spec H2 e lead<=6h all4 1c mid>=0.85: n 801 e -1.12 g[-3.28, 0.8]
+  - spec H2 e lead<=6h all4 <=2c mid>=0.8: n 2068 e -1.13 g[-2.85, 0.6]
+  - spec H2 e lead<=6h all4 <=2c mid>=0.85: n 1341 e -1.7 g[-3.37, -0.06]
+  - spec H2 e lead<=6h no_threes 1c mid>=0.8: n 1049 e -0.04 g[-2.12, 1.93]
+  - spec H2 e lead<=6h no_threes 1c mid>=0.85: n 664 e -0.3 g[-2.38, 1.73]
+  - spec H2 e lead<=6h no_threes <=2c mid>=0.8: n 1681 e -0.8 g[-2.54, 1.03]
+  - spec H2 e lead<=6h no_threes <=2c mid>=0.85: n 1111 e -1.06 g[-2.86, 0.6]

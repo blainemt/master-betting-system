@@ -1,0 +1,1 @@
+WAITING: next scoreable event is the first verified final and unambiguous settlement from the December 2 college basketball freeze (earliest scheduled tip 8:00 AM PT); the lane CBB pilot remains sealed until noon PT and its other release conditions are met.

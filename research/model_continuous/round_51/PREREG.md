@@ -1,0 +1,5 @@
+# Round 51 preregistration
+
+Before this round's outcome checks, use the unchanged [Nov 29 holdout](../holdout_2026-11-29/PREREG.md), whose first-add commit sets T0 to 2026-11-29 00:25:44 Pacific. Check post-T0 Nov 29 game status and existing captured model probabilities, native same-side Kalshi asks, and settlement status. Include only legs meeting every frozen timing and binary-settlement requirement; exclude untimed legs and previously scored sides. Do not score any earlier dates. Separate ticket-associated from paper candidates. If eligible new legs exist, report the preregistered slices and Brier/log loss vs recorded asks with their timing and provenance, and verify the cohort and arithmetic. If none are found, report WAITING and leave CURRENT 4 OPEN. The limited checks do not prove all sources have been exhausted.
+
+Do not fit, change the frozen rule or production, promote, place bets or RFQs, spend, use Firecrawl, or write to live databases. No earlier exposed legs will be scored.

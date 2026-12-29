@@ -1,0 +1,17 @@
+import pandas as pd, numpy as np
+f=pd.read_parquet('freebuff_runs/fs_parlay_legs.parquet', columns=['sport','gid','player_key','entity','date','market','side','line','ask'])
+print('gids', f.groupby('sport').gid.nunique().to_dict(), 'players', f.groupby('sport').player_key.nunique().to_dict())
+print(f[f.sport=='NBA'].head(3).to_string()); print(f[f.sport=='NHL'].head(3).to_string()); print(f[f.sport=='NFL'].head(3).to_string())
+print(f.line.map(type).value_counts())
+l=pd.read_json('loss_autopsy/legs_all.jsonl', lines=True)
+print(l.line.dropna().astype(str).value_counts().head(10).to_dict(), l.thr.describe().to_dict())
+print(l[l.sport=='cbb'][['ticker','player','market','side','line','thr']].head(5).to_string())
+print(l.injury_at_entry.astype(str).str.contains('out|questionable|doubtful|probable|game time', case=False).mean())
+import re
+s=l.injury_at_entry.dropna().astype(str)
+print(s[~s.str.contains('not listed')].head(10).tolist())
+c=pd.read_csv('claude_handoff/real_ticket_legs_export.csv')
+print(c.side.value_counts().to_dict())
+print('nonkalshi ticker', (~c.market_or_ticker.astype(str).str.startswith('KX')).sum())
+print(c[~c.market_or_ticker.astype(str).str.startswith('KX')].platform.value_counts().to_dict())
+print(c.time_placed_utc.isna().sum())

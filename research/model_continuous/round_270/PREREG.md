@@ -1,0 +1,9 @@
+# Round 270 — newly arrived NBA game-line grades
+
+The strongest counterargument is that games are already exposed to research, recorded asks do not prove fills, and opposite sides and multiple strikes share outcomes. This test cannot certify or promote a model.
+
+Before opening the added outcomes, source metadata showed 4,280 grade records and SHA-256 `d449c1b9dfbfe2af10968422355b8782e7ec9705f3bbd2a39826c582895fbaf9`, versus 4,255 in round 269. Forecast source SHA-256 is `5886bcbe52bad91aabb10b3da4df4341be19f51b735ee6c8f90d18854813a0d8`. Snapshot these sources; if the grades changed, freeze the stable snapshot without choosing on outcomes. Apply unchanged round 192 and 269 procedures: unique exact ticker and side, valid p and same-side recorded Kalshi ask, prestart issuance and quote receipt, matching event, and binary terminal settlement after start. Fail closed on changed or missing previously scored rows. Only sides absent from round 269 count as newly scored, all exposed. Do not rescore player props.
+
+Use the existing date split (training through November 27; later slice from November 28), fixed buckets including 70–90% and 95%+, Brier and log loss versus ask, and 10,000 whole-game and whole-date bootstrap draws with seed 192 where possible. Fit the unchanged shrinkage candidate only with at least 30 earlier games. Report new and retained sides, and independently verify source hashes, timing, joins, scores, buckets and intervals. Do not select rules after results.
+
+CURRENT 4 is blocked in the later queue. The December 1 reliability refresh exists. The frozen live-clock paper check is stopped until new synchronized timed asks arrive; do not open November 29 live-ticket settlements to fit or choose a rule. The Dec 1 freeze poll is prohibited before 9:00:34 PM Pacific and subject to the new-priced-final gate. Paper only: no bets, orders, RFQs, spending, Firecrawl, live database writes, production changes or promotions.

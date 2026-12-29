@@ -1,0 +1,239 @@
+--- a/recorder/storage.py
++++ b/recorder/storage.py
+@@ -21,6 +21,29 @@
+  'lineup_snapshot': 'source TEXT, league TEXT, event_id TEXT, team TEXT, player TEXT, starter INTEGER, status TEXT, fetched_at TEXT, slot TEXT',
+  'raw_blob': 'source TEXT, league TEXT, url TEXT, body BLOB, sha256 TEXT, fetched_at TEXT, slot TEXT',
+ }
++def delete_trigger_sql(table):
++    # Append-only, except rows inside a rollover_gate range. rollover.py inserts the gate row and deletes the
++    # archived (verified) rows in ONE transaction and removes the row before COMMIT, so other connections never see it.
++    # Keep byte-identical with research/codex_manager/snapshots_rollover/rollover.py gated_trigger_sql().
++    return (f"CREATE TRIGGER immutable_{table}_DELETE BEFORE DELETE ON {table} WHEN NOT EXISTS "
++            f"(SELECT 1 FROM rollover_gate g WHERE g.tbl='{table}' AND OLD.id BETWEEN g.lo_id AND g.hi_id) "
++            f"BEGIN SELECT RAISE(ABORT,'append only'); END")
++def _legacy_delete_sql(table): return f"CREATE TRIGGER immutable_{table}_DELETE BEFORE DELETE ON {table} BEGIN SELECT RAISE(ABORT,'append only'); END"
++def _upgrade_delete_triggers(c):
++    # One-time, atomic: strict trigger -> gate-aware trigger (identical strictness outside an open gate).
++    # Never leaves a table without a DELETE trigger; unknown/hand-edited trigger SQL is left alone.
++    old = {r[0]: ' '.join((r[1] or '').split()) for r in c.execute("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name LIKE 'immutable_%_DELETE'")}
++    todo = [t for t in SCHEMAS if old.get(f'immutable_{t}_DELETE') == _legacy_delete_sql(t)]
++    if not todo: return
++    c.execute('BEGIN IMMEDIATE')
++    try:
++        for t in todo:
++            cur = c.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (f'immutable_{t}_DELETE',)).fetchone()
++            if cur and ' '.join(cur[0].split()) == _legacy_delete_sql(t):  # re-check under the write lock (concurrent recorders)
++                c.execute(f'DROP TRIGGER immutable_{t}_DELETE'); c.execute(delete_trigger_sql(t))
++        c.execute('COMMIT')
++    except Exception:
++        c.execute('ROLLBACK'); raise
+ def path(): return Path(os.environ.get('MB_SNAPSHOT_DB', Path(os.environ.get('MB_DATA_DIR',ROOT/'data'))/'snapshots.db'))
+ def connect(filename=None):
+     p = str(filename or path())
+@@ -31,10 +54,12 @@
+     # Callers needing a multi-statement transaction can still BEGIN explicitly.
+     c = writable(p, isolation_level=None)
+     c.execute('PRAGMA recursive_triggers=ON')
++    c.execute('CREATE TABLE IF NOT EXISTS rollover_gate(tbl TEXT NOT NULL, lo_id INTEGER NOT NULL, hi_id INTEGER NOT NULL, batch_sha TEXT, opened_at TEXT)')
+     for table, columns in SCHEMAS.items():
+         c.execute(f'CREATE TABLE IF NOT EXISTS {table}(id INTEGER PRIMARY KEY, {columns}, payload_hash TEXT NOT NULL UNIQUE)')
+-        for action in ('UPDATE','DELETE'):
+-            c.execute(f"CREATE TRIGGER IF NOT EXISTS immutable_{table}_{action} BEFORE {action} ON {table} BEGIN SELECT RAISE(ABORT,'append only'); END")
++        c.execute(delete_trigger_sql(table).replace('CREATE TRIGGER','CREATE TRIGGER IF NOT EXISTS',1))
++        c.execute(f"CREATE TRIGGER IF NOT EXISTS immutable_{table}_UPDATE BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT,'append only'); END")
++    _upgrade_delete_triggers(c)
+     if 'status' not in {r[1] for r in c.execute('PRAGMA table_info(lineup_snapshot)')}:
+         c.execute('ALTER TABLE lineup_snapshot ADD COLUMN status TEXT')
+     c.execute('CREATE TABLE IF NOT EXISTS news_host_request(origin TEXT PRIMARY KEY, requested_at REAL)')
+--- a/models/history_freshness.py
++++ b/models/history_freshness.py
+@@ -36,6 +36,8 @@
+ from pathlib import Path
+ from zoneinfo import ZoneInfo
+ 
++from models import snapshot_archive as _archive
++
+ ROOT = Path(__file__).resolve().parents[1]
+ SNAPSHOT = ROOT / 'research/gamelines_rebuild_2026_11_04/history_snapshot.json'
+ RECORDER = ROOT / 'data/snapshots.db'
+@@ -77,7 +79,7 @@
+     out = {}
+     if not Path(db).exists():
+         return out
+-    con = sqlite3.connect(Path(db).resolve().as_uri() + '?mode=ro', uri=True)
++    con = _archive.connect_ro(db, since=since)  # transparently unions rolled-over snapshots archive
+     try:
+         rows = con.execute("SELECT id, body, fetched_at FROM raw_blob WHERE league='nba' AND "
+                            "source='ESPN scoreboard' AND fetched_at>=? AND fetched_at<=? ORDER BY fetched_at, id",
+--- a/models/history_freshness_nhl.py
++++ b/models/history_freshness_nhl.py
+@@ -23,6 +23,7 @@
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ 
++from models import snapshot_archive as _archive
+ from models.history_freshness import PT, ROOT, SNAPSHOT, StaleHistoryError, _utc, pt_day, recorder_finals as _nba_rec
+ 
+ RECORDER = ROOT / 'data/snapshots.db'
+@@ -45,7 +46,7 @@
+     out = {}
+     if not Path(db).exists():
+         return out
+-    con = sqlite3.connect(Path(db).resolve().as_uri() + '?mode=ro', uri=True)
++    con = _archive.connect_ro(db, since=since)  # transparently unions rolled-over snapshots archive
+     try:
+         for rid, body, fetched in con.execute(
+                 "SELECT id, body, fetched_at FROM raw_blob WHERE league='nhl' AND source='ESPN scoreboard' "
+--- a/models/pick_tracking.py
++++ b/models/pick_tracking.py
+@@ -187,7 +187,7 @@
+         snapshot=Path(os.environ.get('MB_SNAPSHOT_DB',root/'snapshots.db'))
+         # Consume SQLite cursors without materializing millions of historical quote dicts.
+         if snapshot.exists():
+-            with sqlite3.connect('file:'+str(snapshot)+'?mode=ro',uri=True,timeout=60) as sc:
++            with __import__('models.snapshot_archive',fromlist=['x']).connect_ro(snapshot,timeout=60,allow_missing=True) as sc:  # unions rolled-over archive
+                 sc.row_factory=sqlite3.Row
+                 quotes=compact_tracking_quotes(rows,[c.execute('SELECT * FROM quotes WHERE pregame=1'),sc.execute('SELECT * FROM line_snapshot')])
+         else:
+--- a/recorder/kalshi_alt_review.py
++++ b/recorder/kalshi_alt_review.py
+@@ -8,7 +8,7 @@
+     ticker=next((f.split(':',1)[1] for f in flags if f.startswith('kalshi-ticker:')),None)
+     side=next((f.split(':',1)[1] for f in flags if f.startswith('kalshi-side:')),None)
+     if not ticker or side not in ('yes','no'):return dict(close_status='no close captured',prob_clv=None,line_clv=None)
+-    with sqlite3.connect('file:'+str(snapshot or path())+'?mode=ro',uri=True) as c:
++    with __import__('models.snapshot_archive',fromlist=['x']).connect_ro(snapshot or path(),allow_missing=True) as c:  # unions rolled-over archive
+         q=c.execute('SELECT '+side+'_ask,fetched_at FROM kalshi_ladder_snapshot WHERE ticker=? AND fetched_at<? ORDER BY fetched_at DESC,id DESC LIMIT 1',(ticker,row['start_utc'])).fetchone()
+     if not q or q[0] is None:return dict(close_status='no close captured',prob_clv=None,line_clv=None)
+     return dict(close_status='captured',close_at=q[1],close_ask=q[0],prob_clv=q[0]-row['venue_price'],line_clv=None)
+--- /dev/null
++++ b/models/snapshot_archive.py
+@@ -0,0 +1,128 @@
++"""Transparent read access to rolled-over snapshots.db history (see research/codex_manager/snapshots_rollover/DESIGN.md).
++
++`rollover.py` moves old rows of the big append-only tables out of data/snapshots.db into sealed archive
++DBs under data/snapshots_archive/ (one `<name>.db` + `<name>.manifest.json` per segment).  Readers call
++
++    from models import snapshot_archive
++    con = snapshot_archive.connect_ro(path_or_None, since='2026-10-21')   # drop-in for sqlite3.connect(...?mode=ro)
++
++and every rolled table then reads as archived rows UNION ALL main rows under the unchanged table name (a TEMP
++view shadows the main table; temp objects win name resolution).  With no manifests the call is a plain
++read-only connect, exactly the previous behaviour.
++
++Correctness rules (each one was a review finding):
++  * archive rows already present in main (copied but not yet deleted, or restored) are never returned twice:
++    segments that lie entirely below min(main.id) are read as-is; any segment overlapping main is filtered
++    with NOT EXISTS on the primary key.  Overlapping segments are trimmed by id range.
++  * columns are projected by name from main's column list (an archive made before a column was added yields NULL).
++  * loud, never silent truncation: unreadable manifest, a needed segment that is not on local disk (offloaded to
++    Drive), or more than MAX_ATTACH needed segments raise unless allow_missing=True (or MB_ARCHIVE_ALLOW_MISSING=1),
++    in which case a RuntimeWarning says history is incomplete.
++"""
++import json
++import os
++import sqlite3
++import warnings
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++MAX_ATTACH = 9     # SQLite's default SQLITE_MAX_ATTACHED is 10
++
++
++class ArchiveError(RuntimeError):
++    """The rolled-over history cannot be presented completely."""
++
++
++class ArchiveMissingError(ArchiveError):
++    """A rolled-over segment needed for the requested window is not on local disk."""
++
++
++def _db_path(db=None):
++    return Path(db or os.environ.get('MB_SNAPSHOT_DB') or ROOT / 'data/snapshots.db')
++
++
++def archive_dir(db=None):
++    return Path(os.environ.get('MB_SNAPSHOT_ARCHIVE_DIR') or _db_path(db).parent / 'snapshots_archive')
++
++
++def manifests(db=None, strict=True):
++    d = archive_dir(db)
++    out = []
++    if d.is_dir():
++        for p in sorted(d.glob('*.manifest.json')):
++            try:
++                m = json.loads(p.read_text())
++                if not isinstance(m.get('tables'), dict):
++                    raise ValueError('no tables object')
++            except (OSError, ValueError) as e:
++                if strict:
++                    raise ArchiveError(f'unreadable snapshots archive manifest {p}: {e}')
++                warnings.warn(f'ignoring unreadable archive manifest {p}: {e}', RuntimeWarning, stacklevel=3)
++                continue
++            m['_path'] = p
++            m['_db'] = p.with_name(p.name[:-len('.manifest.json')] + '.db')
++            out.append(m)
++    return out
++
++
++def connect_ro(db=None, since=None, allow_missing=False, timeout=30):
++    """Read-only connection to snapshots.db with rolled tables transparently unioned.
++
++    since: ISO timestamp; segments whose newest row per table is older than `since` are skipped.
++    """
++    p = _db_path(db).resolve()
++    allow_missing = allow_missing or os.environ.get('MB_ARCHIVE_ALLOW_MISSING') == '1'
++    ms = [m for m in manifests(p, strict=not allow_missing) if m['tables']]
++    con = sqlite3.connect(p.as_uri() + '?mode=ro', uri=True, timeout=timeout)
++    if not ms:
++        return con
++    segs, missing = [], []
++    for m in ms:
++        tabs = {t: v for t, v in m['tables'].items()
++                if v.get('lo_id') is not None and (since is None or (v.get('max_ts') or '') >= since)}
++        if not tabs:
++            continue
++        if m['_db'].exists():
++            segs.append((m, tabs))
++        else:
++            missing.append(f"{m['_db'].name} (drive: {m.get('drive') or 'unrecorded'})")
++    try:
++        if missing and not allow_missing:
++            raise ArchiveMissingError('snapshots archive segment(s) needed for since=%s are not on local disk: %s. '
++                                      'Restore them into %s (Backup Bot) or pass allow_missing=True.'
++                                      % (since, '; '.join(missing), archive_dir(p)))
++        if missing:
++            warnings.warn('snapshots archive segment(s) not on local disk, history before them is INCOMPLETE: ' + '; '.join(missing),
++                          RuntimeWarning, stacklevel=2)
++        if len(segs) > MAX_ATTACH:
++            raise ArchiveError(f'{len(segs)} archive segments needed but at most {MAX_ATTACH} can be attached; '
++                               'consolidate segments (rollover.py --max-bytes larger) or narrow `since`.')
++        by_table = {}
++        for i, (m, tabs) in enumerate(segs):
++            alias = f'arch{i}'
++            con.execute(f"ATTACH DATABASE '{m['_db'].resolve().as_uri()}?mode=ro' AS {alias}")
++            for t, v in tabs.items():
++                by_table.setdefault(t, []).append((alias, int(v['lo_id']), int(v['hi_id'])))
++        existing = {r[0] for r in con.execute("SELECT name FROM main.sqlite_master WHERE type='table'")}
++        for t, parts in by_table.items():
++            if t not in existing:
++                continue
++            cols = [r[1] for r in con.execute(f'PRAGMA main.table_info({t})')]
++            main_min = con.execute(f'SELECT min(id) FROM main.{t}').fetchone()[0]
++            selects, covered = [], None
++            for alias, lo, hi in sorted(parts, key=lambda x: x[1]):
++                have = {r[1] for r in con.execute(f'PRAGMA {alias}.table_info({t})')}
++                sel = ','.join(c if c in have else f'NULL AS {c}' for c in cols)
++                conds = []
++                if covered is not None:
++                    conds.append(f'a.id > {covered}')                       # overlapping segments hold identical rows: count once
++                if main_min is not None and hi >= main_min:                  # copied-not-deleted or restored rows live in main too
++                    conds.append(f'NOT EXISTS (SELECT 1 FROM main.{t} m WHERE m.id = a.id)')
++                selects.append(f'SELECT {sel} FROM {alias}.{t} AS a' + (' WHERE ' + ' AND '.join(conds) if conds else ''))
++                covered = hi if covered is None else max(covered, hi)
++            selects.append(f'SELECT {",".join(cols)} FROM main.{t}')
++            con.execute(f'CREATE TEMP VIEW {t} AS ' + ' UNION ALL '.join(selects))
++    except BaseException:
++        con.close()
++        raise
++    return con

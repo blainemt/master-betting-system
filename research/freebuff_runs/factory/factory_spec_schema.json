@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://master-betting.local/research/factory/factory_spec_schema.json",
+  "title": "Master-Betting Factory Assembly-Line Spec v1.0",
+  "description": "Typed unit of work that moves through Intake -> Spec+Preflight -> Build -> Blind Audit -> Evaluation -> Red-Team Verdict -> Morning Brief.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "study_id",
+    "title",
+    "owner",
+    "team",
+    "stage",
+    "hypothesis",
+    "data",
+    "split",
+    "fee_model",
+    "metrics",
+    "gates",
+    "outputs",
+    "compute",
+    "safety",
+    "cost"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "const": "factory-spec/1.0" },
+    "study_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{2,}$" },
+    "title": { "type": "string", "minLength": 8 },
+    "owner": { "type": "string", "minLength": 2 },
+    "team": {
+      "type": "string",
+      "enum": [
+        "alpha_simulation",
+        "red_team_audit",
+        "execution_rfq",
+        "intel_tool_scout",
+        "sandbox_evolution",
+        "platform_ops"
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["intake", "spec", "preflight", "build", "blind_audit", "evaluation", "red_team", "verdict", "morning_brief"]
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": ["text", "hash"],
+      "properties": {
+        "text": { "type": "string", "minLength": 20 },
+        "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of normalized whitespace/punct-lowercased hypothesis text; verified by preflight" },
+        "family": { "type": "string" },
+        "parent_studies": { "type": "array", "items": { "type": "string" } },
+        "novelty_claim": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "data": {
+      "type": "object",
+      "required": ["inputs", "max_date"],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "kind", "read_only"],
+            "properties": {
+              "path": { "type": "string", "pattern": "\\.(parquet|json|jsonl|csv|pkl|md|txt)$", "description": "Exported research file only; never a live .db" },
+              "kind": { "type": "string", "enum": ["parquet", "json", "jsonl", "csv", "pkl", "md", "txt", "dir"] },
+              "read_only": { "const": true }
+            },
+            "additionalProperties": true
+          }
+        },
+        "max_date": { "type": "string", "format": "date", "description": "Locked to <= 2026-12-26; Dec 27+ and Dec 28..Feb 25 sealed" },
+        "cutoff": { "type": "string", "format": "date" },
+        "coverage_required": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "split": {
+      "type": "object",
+      "required": ["type", "sealed_holdout"],
+      "properties": {
+        "type": { "type": "string", "enum": ["walk_forward", "fixed_holdout", "blind_scenario"] },
+        "folds": { "type": "integer", "minimum": 0 },
+        "train_end": { "type": "string", "format": "date" },
+        "eval_start": { "type": "string", "format": "date" },
+        "eval_end": { "type": "string", "format": "date" },
+        "sealed_holdout": { "type": "boolean", "description": "True when the audit holdout stays sealed from the builder" }
+      },
+      "additionalProperties": true
+    },
+    "fee_model": {
+      "type": "object",
+      "required": ["formula", "taker_rate", "maker_rates"],
+      "properties": {
+        "formula": { "const": "ceil(rate*contracts*price*(1-price)*100)/100" },
+        "taker_rate": { "const": 0.07 },
+        "maker_rates": {
+          "type": "object",
+          "required": ["standard", "maker_fee", "combo"],
+          "properties": {
+            "standard": { "const": 0.0 },
+            "maker_fee": { "const": 0.0175 },
+            "combo": { "const": 0.035 }
+          }
+        },
+        "fee_series": { "type": "string", "enum": ["standard", "maker_fee", "combo"] }
+      },
+      "additionalProperties": true
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["primary"],
+      "properties": {
+        "primary": { "type": "string" },
+        "secondary": { "type": "array", "items": { "type": "string" } },
+        "min_n": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "gates": {
+      "type": "object",
+      "required": ["preflight_required", "pass_criteria"],
+      "properties": {
+        "preflight_required": { "const": true },
+        "pass_criteria": { "type": "string" },
+        "min_dates": { "type": "integer", "minimum": 0 },
+        "min_legs": { "type": "integer", "minimum": 0 },
+        "edge_rule": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["report"],
+      "properties": {
+        "report": { "type": "string" },
+        "json": { "type": "string" },
+        "artifacts": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "compute": {
+      "type": "object",
+      "required": ["lane", "script"],
+      "properties": {
+        "lane": { "type": "string", "enum": ["freebuff", "opencode", "claude", "agent37", "daex", "runpod", "local"] },
+        "script": { "type": "string" },
+        "inputs": { "type": "array", "items": { "type": "string" } },
+        "max_cost_usd": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "safety": {
+      "type": "object",
+      "required": ["protected_dbs_untouched", "no_live_bets", "no_grok", "sealed_holdout_respected"],
+      "properties": {
+        "protected_dbs_untouched": { "const": true },
+        "no_live_bets": { "const": true },
+        "no_grok": { "const": true },
+        "sealed_holdout_respected": { "const": true }
+      },
+      "additionalProperties": true
+    },
+    "cost": {
+      "type": "object",
+      "required": ["estimated_usd", "budget_usd"],
+      "properties": {
+        "estimated_usd": { "type": "number", "minimum": 0 },
+        "budget_usd": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "holdout_lock": {
+      "type": "object",
+      "description": "Sealed-window metadata; excluded from data-date scan by key name.",
+      "properties": {
+        "max_date": { "type": "string", "format": "date" },
+        "sealed_from": { "type": "string", "format": "date" },
+        "sealed_until": { "type": "string", "format": "date" }
+      },
+      "additionalProperties": true
+    },
+    "timestamps": {
+      "type": "object",
+      "properties": {
+        "created_pt": { "type": "string" },
+        "preflight_pt": { "type": "string" },
+        "started_pt": { "type": "string" },
+        "finished_pt": { "type": "string" },
+        "verdict_pt": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

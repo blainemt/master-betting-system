@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final, identity-verified priced game in the December 1 frozen cohort, no earlier than 2:32:10 AM Pacific December 2, or new authenticated player-state snapshots with synchronized live asks. No cohort poll or cumulative-score rewrite this round.

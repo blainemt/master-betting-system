@@ -1,0 +1,13 @@
+# Round 3 preregistration — prospective game-line capture feasibility
+
+Registered 2026-11-28 Pacific before this round examines any game outcomes or scores any forecasts. P3 is limited to the finished game-line backfill's explicit missing prospective-capture work; do not repeat its retrospective analysis. Paper research only.
+
+## Hypothesis and protocol
+
+A properly frozen, price-free NBA/NHL score distribution can supply a prospective, exact-contract comparison to native Kalshi asks. This is a data-custody hypothesis, not a claim that the model beats the market. Examine the existing forecast, history, capture, and custody mechanisms and determine whether their inputs and timestamps can support a reproducible, independently timed pregame record. A viable capture must freeze inputs and model distribution before its evaluation quote, preserve source identities and receipt times, full contract and YES/NO book information separately, scheduled-start and observation timestamps, and give reasons for missing data. It must be append-only/no-overwrite, not automatically admit any leg, and reject started games or unverified chronology. Missing lineup/goalie or main-line references must be explicit, not invented.
+
+If safe and technically supported, implement a research-only forward capture and test its chronology and fail-closed behavior using synthetic fixtures; do not schedule or change live jobs. Do not use any retrospective outcome to develop the capture. Inspect native quote coverage and timestamps only as needed for feasibility, without grading outcomes. A local file or self-asserted timestamp is not independent proof of prior issuance; use an existing audited custody path if applicable, otherwise mark this limitation and do not claim certification readiness.
+
+## Later evaluation and decision
+
+The untouched future cohort must be preregistered and secured before outcomes. Compare the frozen, fixed pregame model and same-side real Kalshi asks on Brier and log loss, using settled exact contracts with verified rules, start/observation chronology and game/date counts; cluster uncertainty by date or game as required by the applicable unchanged gate. Count exact exclusions and avoid treating correlated rungs as independent. Ask is a benchmark, not evidence of fills. No rewiring or promotion without all existing provenance, independence, uncertainty, and promotion gates. If sufficient data or trustworthy capture is unavailable, report BLOCKED, exact comparisons actually evaluated (including zero), and the next specific step. Do not certify a new strategy from synthetic tests or the exposed retrospective backfill.

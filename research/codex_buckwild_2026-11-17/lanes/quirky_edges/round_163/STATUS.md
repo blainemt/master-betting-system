@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college basketball frozen cohort after finals, finality and identity checks; first tip 8:00 AM PT. R1208 scored the exposed tail-cap split; R1209-R1211 scored exposed fatigue, streak and coaching proxies.

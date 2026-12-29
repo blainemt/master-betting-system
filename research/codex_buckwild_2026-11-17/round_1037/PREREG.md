@@ -1,0 +1,21 @@
+# R1037 — protect and test an already-registered college total-ladder capture
+
+Paper only. This assessment opens no new economic cohort and changes no existing protocol, capture, code, worker or freeze. It formally reports the existing R789C cohort. The economic hypothesis remains R789's original prospective college total-ladder interpolation forecast versus a timed actual Kalshi middle-rung ask and eventual native settlement. R789C's own fixed capture and scoring gates control; no outcomes or target future prices will be read. No model promotion is possible from a synthetic check.
+
+## Head coach's candidate drills, prior to assessment
+
+1. **Chosen: bracket validity at the college total ladder.** Interpolation could identify a cheap middle rung, or discrete score mass, spread, depth and book asynchrony may erase the edge. R789C is already scheduled to capture real asks; a synthetic contract-level inspection before its capture can prevent false or lost evidence. Original scoring is after its gate, with native settlement.
+2. College coaches' foul-versus-concede tendencies may fatten or thin a close-game total tail; independently timed pregame coaching estimates and real asks are needed.
+3. A neutral-site road-trip finale and unusually early tip can shift the favorite's margin either way; verified site and schedule, forward price and a fixed model are required.
+4. Adjacent total rungs around a common integer can imply a distorted local mass, or simply reflect spreads and stale books; require synchronized depth, exact settlement semantics and later native results.
+5. Schedule or lineup updates can lead or lag a favorite's moneyline versus spread; require independently timestamped news, same-event mapping and executable depth.
+6. Positively related full-game spread and total outcomes might exceed or fall short of the maker's offered joint chance; actual retained maker payout, calibrated joint and disjoint OOS are essential. No RFQs.
+7. Same-team first-half/full-game binary settlement may create apparent contradictions through ties or voids rather than edge; R223 is sealed and stays sealed.
+
+## Fixed assessment
+
+First verify R789C's existing protocol and code from read-only local sources and its current capture-window/embargo status. Then independently test its exact interpolation selection and input guards with fictional synthetic events only: proper greater-than half-point strikes and native Over subtitles, middle selection, linear interpolation, duplicates, crossed or invalid quotes, missing starts, and tip cutoff. If source design prevents a test, report precisely; do not alter the running process, original source or any frozen artifact. If a material defect is found, report reproducible inputs and impact, distinguishing proven defect from possible concern. Never load R789C's future target prices, any settled R223 results, protected pools, or historical outcomes; no market API or portfolio calls. Synthetic behavior is an operational check, not a real-price outcome test, and cannot show profitability. Do not select another cohort on the basis of outcomes.
+
+R789C is formally WAITING, not scored or retired, until its actual capture and unchanged complete-window, market finality and rule-authentication gates, including any overlapping seal, clear. Its original forward native ask and result scoring remain the planned economic test. If another lane already has two frozen unscored cohorts, open none, and do not create a replacement cohort. Zero new economic cohorts opened; the formal report does not count as a score. No price, fill, payout, fee or edge may be invented.
+
+Report sport/market scoreboard values only from published exposed references with their provenance and limits; report 750x+ constructed, maker-priced, positive-EV, newly settled and hit counts for this round, while whole-day totals and calibrated joint are unknown absent evidence. Gross breakeven is 0.133333% at 750x and 0.100000% at 1000x before fees. Never place a bet, order, RFQ, ticket, or push; never delete files or change recorder, watchdog, app, loop, other preregs, held-outs, frozen lists or real-bet data. Local commits of only round-owned paths; shared scoreboard may be appended without including others' changes in the commit.

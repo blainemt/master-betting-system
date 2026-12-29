@@ -1,0 +1,23 @@
+The strongest counterargument is decisive: only five sides across four games had the proposed interaction, every side was previously studied, and the records do not establish either rest-management reasons or that the injury reports preceded the asks. The interaction intervals cross zero. **Verdict: this does not establish an edge or justify a model change. Confidence: high in the checked calculations; unknown for the original rest-management hypothesis.**
+
+The [preregistration](PREREG.md) was committed as `cb4ba55a8` before extracting this feature or scoring. It examines an exposed proxy for the queue's missing-shot-volume concentration idea: whether the earlier attempts of teammates reported Out were spread across multiple players or concentrated in one. It does not identify a replacement, establish a causal response, or demonstrate the quoted price was executable. The fixed positive and negative sensitivities are arbitrary; neither was fitted or selected.
+
+Of **77** saved pre-November-29 ticket sides screened, **55** were excluded because at least one reported-Out name was unmatched or ambiguous. The remaining **22** reused sides span **13 ticker-identified games** and **7 dates**, with **19 hits**, **15 YES** and **7 NO**. Only **5 sides across 4 games and 4 dates** had a nonzero interaction. Absence dispersion ranged from **0 to 0.49319**, and the normalized missing workload ranged from **0 to 1**. These are previously exposed real-Kalshi comparisons, not new independent observations or held-out OOS. An injury-report timestamp before scheduled start is not proof of availability before the recorded ask.
+
+| Forecast on the same 22 sides | Mean probability | Brier | Log loss |
+|---|---:|---:|---:|
+| Recorded model | 0.82710 | 0.13205 | 0.43462 |
+| Recorded Kalshi ask | 0.76818 | 0.15231 | 0.49183 |
+| Additive control | 0.82846 | 0.13571 | 0.43849 |
+| Positive interaction | 0.82729 | 0.13795 | 0.44206 |
+| Negative interaction | 0.82940 | 0.13388 | 0.43566 |
+
+Lower scores are better. Positive interaction minus control was **+0.00224 Brier [−0.00071, +0.00774]** and **+0.00357 log loss [−0.00328, +0.01457]**. Negative interaction minus control was **−0.00183 Brier [−0.00673, +0.00101]** and **−0.00283 log loss [−0.01295, +0.00397]**. Recorded model minus ask was **−0.02026 Brier [−0.03689, −0.00044]** and **−0.05721 log loss [−0.10755, +0.00301]**. The model's apparently favorable Brier interval is descriptive on a selected, repeatedly examined subset and is not evidence of certification or a tradable edge. The paired 95% intervals use **5,000** whole-game bootstrap draws; they do not account for date dependence, repeated research, missing data, timing or quote uncertainty.
+
+The [analysis](analyze.py), [side evidence](rows.jsonl), [results with hashes](results.json), and independently written [verifier](verify.py) preserve the calculation. The [verification output](verification.json) checks all **77** source rows and **22** included rows, transformations, scores and bootstrap intervals. It does not independently authenticate the original injury parsing, prior events, outcomes or quote times.
+
+The December 2 printed reliability refresh already exists. The frozen live-clock paper test remains stopped pending new synchronized player state and timed asks: **0 newly scored timed live-ask comparisons**. The November 29 holdout remains blocked by the later queue instruction and was not reopened: **0 newly scored qualifying November 29 held-out OOS comparisons**. CURRENT 6 waits for its offload-protected source; CURRENT 9 waits for the owned union ledger. CURRENT 13 was not polled before its next permitted time of **5:06:02 AM Pacific December 2**. There were **0 newly scored prospective comparisons** and **0 newly sourced sides**. No November 29 live-ticket settlements were opened to fit or choose a rule.
+
+Next, leave the original hypothesis open. It needs complete player matching and documented rest-management reasons available before an independently timed ask, earlier training of the additive and interaction effects, and a separately frozen future cohort scored against exact-side asks with costs and game/date dependence. No bets, orders, RFQs, spending, Firecrawl calls, live-database writes or production changes occurred.
+
+VERDICT_SUMMARY: DONE with 22 newly scored exposed sensitivity comparisons on reused real-Kalshi sides across 13 games, 0 newly sourced sides, 0 newly scored prospective comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, and 0 models or policies promoted; confidence: high

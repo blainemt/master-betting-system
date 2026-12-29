@@ -1,0 +1,28 @@
+# Head coach: R1000 protected the seal but left the scoreboard empty
+
+R1000's wait was correct, but waiting does not beat the market. Earlier rounds repeatedly substituted historical replays, unscored registrations, selected results, or displayed quotes for a validated edge; R985 did the more useful work of scoring a complete frozen price slate, albeit one too small for inference. Drill actual precommitted books and complete venue settlement, then repeat across independent dates with authenticated forecasts and fills.
+
+## R247's first prospective NHL totals slate: scored descriptively
+
+The [assessment preregistration](PREREG.md) was committed as `e1d24cced` before outcome requests. It lists seven candidate mechanisms and selects the existing, seal-disjoint R247 NHL game-total study; **zero new economic cohorts were opened**. College is the priority, but the identified R790/R792/R797 outcome gate is December 3 noon PT, while R223 remains sealed through December 11 noon PT. This round formally reports the existing R247 cohort and scores its complete first date; its full study remains **WAITING**, not retired or closed, pending the original >=30 eligible games on >=3 Thanksgiving Eves inference gate. This is not an independent new model test.
+
+The original preregistered freeze included 14 scheduled games, of which 12 had uniquely matched pretip total books; NJ and SJ were missed because of team-code matching. [Custody checks](custody.json) compare the original protocol and both frozen files byte-for-byte against their original git commits and validate the two-sided book depths, native bid-derived asks and capture/commit times before tip. [The scorer](score.py) rechecks the original nearest-midpoint rung choice, ticker, half-point strike, venue rules and terminal result for all 12 contracts. All 12 individual read-only Kalshi market responses were final and binary; their exact raw response bytes, timestamps and hashes are in [settlements.json.gz](settlements.json.gz). No game scores, mixed outcome caches or protected pools were opened. Pregame and final venue rule text agrees: regulation and overtime count, and the shootout winner receives one goal; postponement and fair-value conditions are specified by the venue. Exact historical fee applicability and execution are not authenticated.
+
+| NHL game totals, one contract per side per game | Hits | Mean ask | Hit minus ask | Paper cost / net | ROI at ask + fee proxy | ROI, +1¢ ask |
+|---|---:|---:|---:|---:|---:|---:|
+| OVER | 4/12 | 49.58% | −16.25 pp | $6.19 / −$2.19 | −35.38% | −36.61% |
+| UNDER | 8/12 | 51.67% | +15.00 pp | $6.44 / +$1.56 | +24.22% | +21.95% |
+
+The fee is the preregistered one-contract ceil-to-cent quadratic proxy, with no claim that it is the authenticated historical fee. Twelve games on one date, complementary sides, early snapshot times, missing team matches, uncertain quote age and no verified fills preclude an edge claim or direction selection. No model forecast was frozen, so no model log loss or calibration is available for this cohort. The source is prospectively captured and settled, but this assessment was selected after the slate; it is not a blind independent strategy test. [Score](score.json). An independent arithmetic pass reproduced wins, costs and ROI. The current [Kalshi fee schedule](https://kalshi.com/fee-schedule) has market-specific variation; the retained market-specific rules, not a reconstructed box score, determine results.
+
+## Scoreboard and long-ticket state
+
+The [round scoreboard](SCOREBOARD_ENTRY.md) keeps this new NHL date separate from the previously published selected, exposed, incomplete 476-side NBA/NHL sample, whose model/ask log loss was **0.39956/0.37802** and hypothetical ask-plus-fee-proxy ROI **−0.80%**. It is not independent OOS evidence or verified execution. The full sport/market calibration table is in [R956](../round_956/SCOREBOARD_ENTRY.md). No newly calibrated joint or authenticated maker payout exists. This round built **0** 750x+ paper tickets, observed **0** maker payouts, established **0** positive-EV tickets and settled **0** priced long tickets; day-wide counts are unknown. Gross break-even joint chance is **0.133333% at 750x**, **0.100000% at 1000x**, before costs. The joint forecast, actual payout and haircut are unknown; no 99%-versus-50% opportunity was established. **Live-tier only, understates historical loss (−$2.8k lifetime).**
+
+## Film, disk, and remaining work
+
+All **899** available direct reports before R1001 were byte-read (4,597,078 bytes; path/NUL/content/NUL SHA-256 `6640aa3bb0cacde7c3d07b93ddcc062eafda2af76f59f00059f4520a49b93c07`). Not all numbered reports exist. The [R937 mechanical index](../round_937/PRIOR_ROUND_REVIEW.md) supplies per-report triage but is not a substantive scientific critique of each prior round; that requested review remains incomplete. The comprehensive real/paper-leg regrade, independent OOS recalibration, daily-grader repair, and a calibrated 750x+ maker-priced system remain incomplete. No model was promoted. R191/R202/R209/R213/R217, R223, R101/R119, H_SPREAD and R18F remain sealed; no R119 independent audit was invented.
+
+Disk had approximately **8.3 GiB** free at the initial check and approximately **23 GiB** later as other activity changed usage, both under the requested 25 GB threshold. This round created no bulky completed derived file worth compressing; it freed no space and touched neither active logs nor others' files. No bets, orders, RFQs, venue tickets, portfolio API calls, service changes, deletions or pushes.
+
+VERDICT_SUMMARY: one previously open NHL date scored descriptively; full R247 WAITING; zero new economic cohorts, promotions or authenticated 750x payouts.

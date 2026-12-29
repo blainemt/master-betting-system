@@ -1,0 +1,1 @@
+WAITING: the next scoreable event is a terminal binary Kalshi settlement for the already-final Jackson State–Memphis game, or another newly final priced frozen game. Do not make the next exchange scoring poll before 11:30:22 AM Pacific December 2, 2026; apply CURRENT 16, the frozen pregame timing and full identity checks, and exclude previously scored game IDs.

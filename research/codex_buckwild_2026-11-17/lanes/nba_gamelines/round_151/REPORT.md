@@ -1,0 +1,1 @@
+WAITING: Round 150 scored no games; R137 (Dec 2–3 ET) and R139 (Dec 1–3 ET) remain unscored, their windows are incomplete, and their frozen protocols require separate authorization for current-season outcome access. The two-cohort cap prevents another prereg; no new settled observations scored, no capture, no promotion.

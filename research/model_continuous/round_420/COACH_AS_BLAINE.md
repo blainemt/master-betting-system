@@ -1,0 +1,3 @@
+# Coach note — round 420
+
+The training interaction has a wide interval and the market comparison changes the market baseline as well as the feature. Prior player overlap can proxy health or team strength; the result does not establish why a rotation changed. The two historical blocks are exposed and a bookmaker close is not a Kalshi ask. Keep the result paper-only. A future independent evaluation needs pregame-available participation histories, fixed main effects and interaction, timed exact-side Kalshi asks, game/date uncertainty and multiplicity control before claiming an edge. Do not repeatedly re-slice these historical samples.

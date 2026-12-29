@@ -1,0 +1,52 @@
+--- a/research/live_snipe/dec08_hp/pp3.py
++++ b/research/live_snipe/dec08_hp/pp3.py
+@@ -110,11 +110,11 @@
+         if x.get('rfq_id')!=rid or x.get('status')!='open' or x.get('no_bid_dollars') is None: continue
+         y=1-float(x['no_bid_dollars']); n=float(x['no_contracts_fp'])
+         if not 0<y<1: continue
+-        allin=n*y+kalshi_taker_fee(y,n); out.append(dict(x=x,y=y,n=n,allin=allin,mult=n/allin,pct=(1/y)/posted))
++        allin=n*y+kalshi_taker_fee(y,n); out.append(dict(x=x,y=y,n=n,allin=allin,mult=n/allin,pct=(1/y)/posted,pct_allin=(n/allin)/posted if posted else None))  # pct = pre-fee; pct_allin = all-in (fee incl.), logging only
+     return out
+ def logq(acc,reason):
+     open('rfq_quotes.jsonl','a').write(json.dumps(dict(ts=now(),tag=TAG,rfq_id=rid,mve=mt,legs=[dict(ticker=c['t'],side=c['side'],side_ask=c['ask'],p=c['pre'],p_source=c['src']) for c in sel],ask_product=math.prod(c['ask'] for c in sel),posted_mult=round(posted,2),n_quotes=len(SEEN),
+-      all_quotes=[dict(implied_mult=round(1/c['y'],2),allin_mult=round(c['mult'],2),allin=round(c['allin'],4),pct_of_posted=round(c['pct'],3)) for c in sorted(SEEN.values(),key=lambda c:-c['mult'])],accepted=acc,reason=reason,min_allin_mult=MINALLIN))+'\n')
++      all_quotes=[dict(implied_mult=round(1/c['y'],2),allin_mult=round(c['mult'],2),allin=round(c['allin'],4),pct_of_posted=round(c['pct'],3),pct_of_posted_allin=(round(c['pct_allin'],4) if c.get('pct_allin') is not None else None)) for c in sorted(SEEN.values(),key=lambda c:-c['mult'])],accepted=acc,reason=reason,min_allin_mult=MINALLIN))+'\n')
+ WAIT=int(os.environ.get('WAIT','75')); chosen=None
+ while time.time()-t0<WAIT:
+     Q=qlist()
+@@ -131,6 +131,9 @@
+ if ib: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'injury recheck: '+','.join(ib)); print('INJURY',ib); sys.exit(8)
+ inj_ts=now()
+ if bal().get(1,0)<chosen['allin']+0.01: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'cash short'); print('cash short'); sys.exit(12)
++try:  # LOG-ONLY (Bet Placer, Dec 3 instruction: never skip a placement on the posted fraction): record chosen quote's all-in pct of posted
++    open('rfq_quotes.jsonl','a').write(json.dumps(dict(ts=now(),tag=TAG,rfq_id=rid,mve=mt,event='pre_accept',posted_mult=round(posted,2),chosen_allin_mult=round(chosen['mult'],4),chosen_implied_mult=round(1/chosen['y'],4),chosen_allin=round(chosen['allin'],4),pct_of_posted_allin=(round(chosen['mult']/posted,4) if posted else None),pct_of_posted_prefee=round(chosen['pct'],4),log_only=True))+'\n')
++except Exception as _e: print('pre-accept pct log error',_e,flush=True)
+ x=chosen['x']; st,resp=kq.req('PUT',P+f"/communications/rfqs/{rid}/quotes/{x['id']}/accept",{'accepted_side':'no'}); print('ACCEPT',st,str(resp)[:200],flush=True)
+ F=[]
+ for i in range(12):
+--- a/research/live_snipe/dec08_hp/pp4.py
++++ b/research/live_snipe/dec08_hp/pp4.py
+@@ -127,11 +127,11 @@
+         if x.get('rfq_id')!=rid or x.get('status')!='open' or x.get('no_bid_dollars') is None: continue
+         y=1-float(x['no_bid_dollars']); n=float(x['no_contracts_fp'])
+         if not 0<y<1: continue
+-        allin=n*y+kalshi_taker_fee(y,n); out.append(dict(x=x,y=y,n=n,allin=allin,mult=n/allin,pct=(1/y)/posted))
++        allin=n*y+kalshi_taker_fee(y,n); out.append(dict(x=x,y=y,n=n,allin=allin,mult=n/allin,pct=(1/y)/posted,pct_allin=(n/allin)/posted if posted else None))  # pct = pre-fee; pct_allin = all-in (fee incl.), logging only
+     return out
+ def logq(acc,reason):
+     open('rfq_quotes.jsonl','a').write(json.dumps(dict(ts=now(),tag=TAG,rfq_id=rid,mve=mt,legs=[dict(ticker=c['t'],side=c['side'],side_ask=c['ask'],p=c['pre'],p_source=c['src']) for c in sel],ask_product=math.prod(c['ask'] for c in sel),posted_mult=round(posted,2),n_quotes=len(SEEN),
+-      all_quotes=[dict(implied_mult=round(1/c['y'],2),allin_mult=round(c['mult'],2),allin=round(c['allin'],4),pct_of_posted=round(c['pct'],3)) for c in sorted(SEEN.values(),key=lambda c:-c['mult'])],accepted=acc,reason=reason,min_allin_mult=MINALLIN))+'\n')
++      all_quotes=[dict(implied_mult=round(1/c['y'],2),allin_mult=round(c['mult'],2),allin=round(c['allin'],4),pct_of_posted=round(c['pct'],3),pct_of_posted_allin=(round(c['pct_allin'],4) if c.get('pct_allin') is not None else None)) for c in sorted(SEEN.values(),key=lambda c:-c['mult'])],accepted=acc,reason=reason,min_allin_mult=MINALLIN))+'\n')
+ WAIT=int(os.environ.get('WAIT','75')); chosen=None
+ while time.time()-t0<WAIT:
+     Q=qlist()
+@@ -148,6 +148,9 @@
+ if ib: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'injury recheck: '+','.join(ib)); print('INJURY',ib); sys.exit(8)
+ inj_ts=now()
+ if bal().get(1,0)<chosen['allin']+0.01: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'cash short'); print('cash short'); sys.exit(12)
++try:  # LOG-ONLY (Bet Placer, Dec 3 instruction: never skip a placement on the posted fraction): record chosen quote's all-in pct of posted
++    open('rfq_quotes.jsonl','a').write(json.dumps(dict(ts=now(),tag=TAG,rfq_id=rid,mve=mt,event='pre_accept',posted_mult=round(posted,2),chosen_allin_mult=round(chosen['mult'],4),chosen_implied_mult=round(1/chosen['y'],4),chosen_allin=round(chosen['allin'],4),pct_of_posted_allin=(round(chosen['mult']/posted,4) if posted else None),pct_of_posted_prefee=round(chosen['pct'],4),log_only=True))+'\n')
++except Exception as _e: print('pre-accept pct log error',_e,flush=True)
+ x=chosen['x']; st,resp=kq.req('PUT',P+f"/communications/rfqs/{rid}/quotes/{x['id']}/accept",{'accepted_side':'no'}); print('ACCEPT',st,str(resp)[:200],flush=True)
+ F=[]
+ for i in range(12):

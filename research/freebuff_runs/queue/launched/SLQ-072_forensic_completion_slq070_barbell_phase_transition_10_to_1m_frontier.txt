@@ -1,0 +1,44 @@
+STUDY ID: SLQ-072
+TITLE: Forensic completion & turnover-matched audit of SLQ-070's Barbell (83-92c 1c-fee-cliff core + convex sub-25x/Dabble-6L sleeve) & wealth-gated phase-transition compounding ($10 -> $1M frontier)
+AUTHORED BY: Strategy Lab
+PARENT STUDIES:
+- research/freebuff_runs/slq070_barbell_1c_fee_cliff_and_wealth_gated_phase_transition_10_to_1m_frontier.md (incomplete 32-line stub with Verdict=PENDING, buggy Dabble S3 E[log W]=+5.35/slate, and negative bootstrap p-values)
+- research/freebuff_runs/slq069_cross_game_orthogonal_parlays_vs_sgp_rollovers_singles_breakeven_frontier.json (NO EDGE on real asks; $1-minimum integer quantization hurts rollovers at $10-$25; A4 singles do not uniformly dominate A1 combos at every bankroll)
+- research/freebuff_runs/slq071_dabble_6_to_16_leg_hedge_allin_correlation_asymmetry_shade_frontier_vs_kalshi.json (NO EDGE; Dabble 12-16 leg Hedge dominated by 6-leg slips once shading >=5%)
+
+CORE HYPOTHESIS & STRONGEST COUNTERARGUMENT (TEST HEAD-ON):
+SLQ-070 aborted as an incomplete 32-line stub with corrupted Dabble log-wealth numbers (+5.35/slate) and negative p-values, leaving the core $10 -> $1M bankroll-compounding architecture untested. Perform a clean, bug-free, turnover-matched audit comparing four discrete-$1 bankroll controllers across initial bankrolls W0 in {$10, $25, $100, $500}:
+- (M1) Constant fractional-Kelly singles baseline (0.25x and 0.50x Kelly; zero RFQ cut; exact ceil taker fee; FBQ-624 covariance haircut),
+- (B1) Asymmetric Kalshi Barbell: 83-92c 1c-fee-cliff core singles (allocation w in {0.70, 0.80, 0.90}) + orthogonal cross-game sub-25x Kalshi RFQ combo sleeve (1 - w, priced with empirical H29 sub-25x RFQ cut from data/real_kalshi_combos.jsonl),
+- (B2) Cross-Platform Barbell: 83-92c core singles (w in {0.70, 0.80, 0.90}) + Dabble 6-leg Hedge sleeve (1 - w) explicitly evaluated at realistic line-shading levels shade in {5.0%, 7.5%} (plus 0% diagnostic reference only — NEVER claim edge at 0% shade!),
+- (P1) Wealth-Gated Phase-Transition Controller: W_t < $50 allocates to convex sub-25x orthogonal combos (solving $1-minimum integer-contract quantization drag); $50 <= W_t < $500 blends 70/30 core-singles/combos; W_t >= $500 switches to pure fractional-Kelly singles.
+
+Strongest counterargument to test head-on:
+Under zero real-ask taker edge (delta_p = 0), every barbell or phase-transition blend simply mixes negative-EV legs and underperforms the lowest-turnover arm (bleed compression, not alpha). Under positive per-leg edge (delta_p in {+2, +4, +6} pp over real asks), constant fractional-Kelly on zero-RFQ-cut singles (M1) strictly dominates all barbells and phase-transition rules once W_t clears the $1 minimum-contract threshold (~$25-$50), making wealth-gated switching helpful (if at all) ONLY at tiny bankrolls W_t < $50.
+
+VERIFIED READ-ONLY INPUT PATHS:
+- data/real_kalshi_combos.jsonl (read-only; empirical pregame sub-25x H29 RFQ cut surface, Nov 28-29 & live excluded)
+- research/model_continuous/quote_time_log/log/ + research/forward_tracker/results.jsonl (F3 real Kalshi asks & settled outcomes, 20 ET dates)
+- research/freebuff_runs/fs_parlay_legs.parquet (read-only; real-vig consensus_main/book_contract ONLY, zero translated_main_fair)
+- research/freebuff_runs/slq069_cross_game_orthogonal_parlays_vs_sgp_rollovers_singles_breakeven_frontier.json (reference H29 & A1/A4 benchmarks)
+- research/freebuff_runs/slq071_dabble_6_to_16_leg_hedge_allin_correlation_asymmetry_shade_frontier_vs_kalshi.json (verified Dabble 6-leg Hedge payout table & empirical shading)
+
+CONCRETE RESEARCH STEPS:
+1. Build the verified F3 real-ask panel (ET slate_date from UTC->America/New_York, Nov 28-29/DNP/void/scalar excluded; verify >=15 ET dates and >=23k legs coverage gate). Confirm exact Dabble 6-leg Hedge payout formula (6/6, 5/6, 4/6 tiers) with unit-test sanity checks so E[log W]/slate is mathematically bounded and never explodes.
+2. Run strict turnover-matched simulations on F3 real asks (delta_p = 0) across M1, B1, B2, P1 at W0 in {$10, $25, $100, $500} with discrete $1 minimum ticket quantization and exact ceil taker fees. Compute paired differences (B1-M1, B2-M1, P1-M1) in E[log W]/slate, net ROI, 95% CVaR max drawdown, and P(ruin < $1) using paired circular 5-day ET-date block bootstrap (B=2000), ensuring valid two-sided p-values in [0, 1] and BH+Holm correction across the full grid.
+3. Run the parametric per-leg edge sensitivity frontier (delta_p in {0, +2, +4, +6} pp over real asks) and Monte Carlo long-horizon compounding paths (N=5000 paths, up to 1000 slates) from W0=$10 to measure P(hit $100), P(hit $1k), P(hit $10k), P(hit $1M), median slates-to-milestone, and P(ruin) for M1, B1, B2 (5%/7.5% shade), and P1. Identify the exact crossover bankroll W* (if any) where P1 beats M1.
+4. Apply XRES-033 noise-floor guard (delta > 2 * Delta_control) and strict bleed-compression check (distinguish positive E[log W] alpha from merely losing slower at lower turnover).
+
+DELIVERABLES:
+- research/freebuff_runs/slq072_forensic_completion_slq070_barbell_phase_transition_10_to_1m_frontier.md
+- research/freebuff_runs/slq072_forensic_completion_slq070_barbell_phase_transition_10_to_1m_frontier.json
+- Standalone reproducible script under research/freebuff_runs/slq072_forensic_completion_slq070_barbell_phase_transition_10_to_1m_frontier.py
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via ?mode=ro. NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, live daemons, or live production models.
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place real bets, touch Kalshi orders/RFQs, rest maker bids, or call live order/quote endpoints.
+3. Strict chronological / season-by-season walk-forward OOS validation: zero lookahead/leakage, zero fitting or evaluation on Nov 28-29, DNP/Out/void/scalar excluded, ET slate dates (UTC -> America/New_York) ONLY, real-vig consensus_main/book_contract ONLY (ZERO translated_main_fair rows in any ROI/EDGE claim), exact cent-rounded Kalshi taker fee ceil(0.07*p*(1-p)*100)/100 and maker fee ceil(0.0175*p*(1-p)*100)/100.
+4. Statistical rigor: paired game- and ET-date-clustered bootstrap (B=2000; 5-day circular block bootstrap for multi-slate wealth paths), 95% CIs, Benjamini-Hochberg (BH) AND Holm multiplicity correction across the ENTIRE tested grid, explicit date_min/date_max/n_days/n reported; flag any cell with n_days < 14 as TOO SHORT (and require >=15 ET dates and >=23k legs for any F3 coverage gate pass). Never claim maker ROI/EDGE from shadow_sim (<15 ET dates) — label shadow_sim strictly diagnostic-only.
+5. NEVER print, log, or write any environment variable secrets or API keys.
+6. NEVER overwrite git-tracked files outside your assigned deliverables; do NOT run git commit or git push (Strategy Lab / queue runner handles commits). Delete any temporary prediction dumps >5 MB before finishing.
+7. Follow Blaine's standing orders: blunt, expert rigor, lead with the strongest counterargument tested head-on, explicit confidence level (high/moderate/low/unknown), never fabricate numbers. Append a concise verified 5-point summary to research/freebuff_runs/MASTER_FINDINGS.md when done.

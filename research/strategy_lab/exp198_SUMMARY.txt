@@ -1,0 +1,18 @@
+Exp 198 (Fri Dec 4 2026 ~11:12 AM PT) IDEA-260: do misses cluster by game? + per-game cap what-if. Paper only, TEST ONLY, exploratory (m stays 333 structural). Nothing admitted; builder, tickets and daily_plan untouched. CONFLICTS with BLAINE_STANDING_ORDERS Rule 7 (no per-game cap); the cap what-if is a hypothetical on existing tickets.
+Spec SHA c1a9bc8541a8fd66dfb3cc4610f8a43f4dff1c20e36a60a839ceb156cb9c4da6 (hashed 11:09 AM PT before any run).
+PRIMARY: 808 unique legs (ticker, side) from 54 graded tickets, 84 games, 3 days (2026-12-01 to 2026-12-03); q = 1 - cal p (mean over tickets); game = ticker event token. Misses 143 vs expected 155.67 (mean miss .177 vs q .193).
+Overdispersion R = sum(K_g - E_g)^2 / sum q(1-q), game bootstrap B=2000 seed 20261204:
+ ALL: R 1.592 [1.042, 2.237]; bias-centered R_c 1.589 [1.008, 2.232]. Without top-1 game 1.447; without top-3 games 1.187 (top 3 games = 27.6% of the sum of squares: CARKHOU 5 of 5 missed, BELLMORE 5 of 5, SJNYR 7 of 13). TOO SHORT (n_days<14), TOO FEW GAMES, TOO THIN.
+ NBA (props) 20 games, 419 legs: R 0.912 [0.414, 1.454].
+ NHL (props) 18 games, 183 legs: R 1.941 [0.914, 3.064]; R_c 1.733 [0.475, 2.942] (mean q .228 vs miss .175, NHL cal over-predicts misses).
+ CBB (lines) 46 games, 206 legs, 2 days: R 2.684 [1.231, 4.734]; R_c 2.677 [0.960, 4.609]; without top-3 1.291.
+ Props vs lines is the same cut as sport here: PROP 38 games R 1.258 [0.753, 1.823]; LINE 46 games R 2.684 [1.231, 4.734].
+BAR (R > 1.5, CI lower > 1, >= 100 games): R 1.592 > 1.5 yes; CI lower 1.042 > 1 yes; games 84 < 100 NO. VERDICT: NOT PASSED, TOO SHORT / TOO FEW GAMES (cannot pass under 100 games). Direction: modest clustering is present (driven by CBB lines and 3 games), not shown for NBA props.
+SECONDARY chalk (q = market mid, NOT cal p; ask>=.90 binary legs, Dec 2-3, 2 days, descriptive): 7,474 legs / 119 games: R 6.739 [3.781, 9.950], R_c 4.162 [2.388, 5.949] (props 29 games R 7.43, R_c 3.55; lines 119 games R 1.583 [1.146, 2.100], R_c 1.511 [0.948, 2.076]). Mid q is a biased expectation for these legs and props are nested ladders, so read only the lines row; it is TOO SHORT (2 days).
+WHAT-IF per-game cap, highest-cal legs kept per game per ticket (54 tickets; test only):
+ ALL 54: original mean 24.15 legs, expected wins (sum prod cal) 3.02, realized 1, multiplier proxy geo 171.1 / median 169.7. Cap 3: 28 tickets changed, 19.41 legs, expected 4.00 (x1.32), realized 1, multiplier geo x0.424 (median x0.750). Cap 2: 40 changed, 17.15 legs, expected 4.69 (x1.55), realized 1, multiplier geo x0.269 (median x0.439).
+ FLOOR-TIER 30 (Dec 3): expected 0.837 -> 1.123 (cap 3) -> 1.414 (cap 2); realized 0 -> 0 -> 0; multiplier geo x0.424 / x0.242. Mean legs 28.07 -> 23.5 -> 20.5; 19 and 29 tickets changed.
+ NON-FLOOR 24 (Dec 1-2): expected 2.19 -> 2.87 -> 3.28; realized 1 -> 1 -> 1; multiplier geo x0.425 / x0.307.
+ Reading: capping raises modelled P(all hit) by ~1.3-1.55x and cuts the geometric payout to ~0.42x (cap 3) / ~0.27x (cap 2); no extra realized win appeared on these 54 tickets. Win counts are 0-1, so TOO THIN to say anything about realized benefit. Proxy payout uses leg asks, not a re-quoted RFQ.
+Strongest counterargument: 84 games on 3 days with two CBB games at 5-for-5 misses carry the sign; R without top-3 games is 1.187 with CI covering 1; the leg set is selected (chalk-ish high-cal legs), nested ladders are dependent inside a game. Confidence that misses cluster by game beyond independence at some level: ~65%; that it is as large as 1.5x: ~30%.
+Scouts #201-#204 queued low priority in EXPERIMENT_CYCLE_NOTE.md (longshot legs only).

@@ -1,0 +1,32 @@
+# Kalshi game moneylines (taker at ask + 0.07P(1-P) fee), last pregame quote, both sides
+n legs 934 games 467 by league Counter({'nba': 432, 'nhl': 390, 'nfl': 112})
+BH ('nba', 'ALL') ask 0.50 hit 0.500 | DISC n=276 ROI -3.8% [-3.9,-3.7] | CONF n=156 ROI -3.6% [-3.8,-3.5] | ALL n=432 ROI -3.7% [-3.8,-3.6]
+('nba', 'fav') ask 0.68 hit 0.719 | DISC n=141 ROI +9.1% [-0.8,+18.9] | CONF n=80 ROI -5.1% [-19.1,+8.9] | ALL n=221 ROI +3.8% [-4.3,+11.9]
+BH ('nba', 'dog') ask 0.32 hit 0.270 | DISC n=135 ROI -30.0% [-50.0,-10.0] | CONF n=76 ROI -0.1% [-33.4,+33.2] | ALL n=211 ROI -19.9% [-37.4,-2.5]
+('nba', 'home') ask 0.54 hit 0.514 | DISC n=138 ROI -10.0% [-22.9,+2.8] | CONF n=78 ROI -0.4% [-19.2,+18.4] | ALL n=216 ROI -6.5% [-17.2,+4.1]
+('nba', 'away') ask 0.47 hit 0.486 | DISC n=138 ROI +3.2% [-11.2,+17.5] | CONF n=78 ROI -7.4% [-28.9,+14.2] | ALL n=216 ROI -0.6% [-12.6,+11.4]
+BH ('nba', '15-40') ask 0.29 hit 0.252 | DISC n=80 ROI -30.2% [-58.5,-1.9] | CONF n=51 ROI +6.7% [-37.5,+50.9] | ALL n=131 ROI -16.2% [-40.6,+8.2]
+('nba', '40-60') ask 0.49 hit 0.484 | DISC n=91 ROI -5.3% [-12.1,+1.5] | CONF n=35 ROI -4.3% [-16.7,+8.1] | ALL n=126 ROI -5.0% [-10.9,+1.0]
+('nba', '60-85') ask 0.71 hit 0.729 | DISC n=90 ROI +6.8% [-4.9,+18.6] | CONF n=54 ROI -8.4% [-26.1,+9.3] | ALL n=144 ROI +1.1% [-8.9,+11.0]
+BH ('nfl', 'ALL') ask 0.51 hit 0.500 | DISC n=60 ROI -3.8% [-4.0,-3.6] | CONF n=52 ROI -3.6% [-4.0,-3.3] | ALL n=112 ROI -3.7% [-3.9,-3.5]
+BH ('nfl', 'fav') ask 0.69 hit 0.776 | DISC n=31 ROI +21.7% [+4.6,+38.8] | CONF n=27 ROI -1.3% [-22.6,+20.0] | ALL n=58 ROI +10.8% [-2.9,+24.5]
+BH ('nfl', 'dog') ask 0.31 hit 0.204 | DISC n=29 ROI -59.3% [-95.7,-22.8] | CONF n=25 ROI -9.5% [-62.6,+43.7] | ALL n=54 ROI -37.3% [-68.9,-5.8]
+('nfl', 'home') ask 0.56 hit 0.554 | DISC n=30 ROI -7.7% [-31.9,+16.5] | CONF n=26 ROI +1.2% [-27.3,+29.6] | ALL n=56 ROI -3.6% [-22.0,+14.8]
+('nfl', 'away') ask 0.45 hit 0.446 | DISC n=30 ROI +1.1% [-29.2,+31.3] | CONF n=26 ROI -9.5% [-44.2,+25.1] | ALL n=56 ROI -3.9% [-26.6,+18.8]
+BH ('nfl', '15-40') ask 0.30 hit 0.146 | DISC n=23 ROI -73.1% [-110.0,-36.1] | CONF n=18 ROI -24.5% [-88.2,+39.3] | ALL n=41 ROI -52.8% [-87.5,-18.1]
+BH ('nfl', '60-85') ask 0.70 hit 0.810 | DISC n=25 ROI +24.3% [+6.2,+42.4] | CONF n=17 ROI -2.4% [-31.7,+27.0] | ALL n=42 ROI +13.4% [-3.0,+29.7]
+BH ('nhl', 'ALL') ask 0.50 hit 0.500 | DISC n=234 ROI -4.0% [-4.1,-3.9] | CONF n=156 ROI -4.1% [-4.2,-4.0] | ALL n=390 ROI -4.0% [-4.1,-3.9]
+('nhl', 'fav') ask 0.58 hit 0.592 | DISC n=129 ROI +3.0% [-9.0,+14.9] | CONF n=82 ROI -8.6% [-26.0,+8.9] | ALL n=211 ROI -1.5% [-11.5,+8.5]
+('nhl', 'dog') ask 0.41 hit 0.391 | DISC n=105 ROI -16.2% [-37.3,+4.8] | CONF n=74 ROI +2.7% [-24.0,+29.5] | ALL n=179 ROI -8.2% [-24.8,+8.4]
+('nhl', 'home') ask 0.54 hit 0.497 | DISC n=117 ROI +0.9% [-14.5,+16.4] | CONF n=78 ROI -26.3% [-46.0,-6.6] | ALL n=195 ROI -10.0% [-22.3,+2.2]
+('nhl', 'away') ask 0.47 hit 0.503 | DISC n=117 ROI -9.5% [-26.8,+7.8] | CONF n=78 ROI +21.4% [-1.2,+43.9] | ALL n=195 ROI +2.8% [-11.1,+16.6]
+('nhl', '15-40') ask 0.33 hit 0.316 | DISC n=41 ROI -23.1% [-60.8,+14.6] | CONF n=16 ROI +32.4% [-47.3,+112.1] | ALL n=57 ROI -8.1% [-43.2,+27.0]
+BH ('nhl', '40-60') ask 0.50 hit 0.494 | DISC n=145 ROI -6.6% [-9.6,-3.5] | CONF n=110 ROI -0.1% [-6.9,+6.8] | ALL n=255 ROI -3.8% [-7.2,-0.4]
+('nhl', '60-85') ask 0.66 hit 0.654 | DISC n=48 ROI +10.3% [-7.3,+28.0] | CONF n=30 ROI -25.1% [-52.7,+2.6] | ALL n=78 ROI -3.1% [-18.7,+12.4]
+
+# NFL anytime TD (Underdog prices), YES vs NO, de-vigged two-sided last pregame quote; graded with nflverse weekly TDs
+graded player-games 92, games 35
+TD YES fair-band ALL: n=92 g=35 hit 0.424 vs no-vig fair 0.420 -> calib +0.4 [-7.2,+8.0] pts | ROI at Underdog price DISC n=59 ROI -1.1% [-20.4,+18.1] CONF n=33 ROI -35.1% [-72.4,+2.3] ALL n=92 ROI -13.3% [-32.9,+6.3]
+TD YES fair-band 40-60: n=42 g=29 hit 0.595 vs no-vig fair 0.511 -> calib +8.5 [-4.3,+21.2] pts | ROI at Underdog price DISC n=30 ROI +8.0% [-22.6,+38.6] CONF n=12 ROI +21.3% [-19.4,+62.0] ALL n=42 ROI +11.8% [-12.5,+36.1]
+TD NO fair-band ALL: n=92 g=35 hit 0.576 vs no-vig fair 0.580 -> calib -0.4 [-8.0,+7.2] pts | ROI at Underdog price DISC n=59 ROI -11.1% [-28.5,+6.4] CONF n=33 ROI -9.0% [-38.8,+20.7] ALL n=92 ROI -10.3% [-25.6,+4.9]
+TD NO fair-band 40-60: n=42 g=29 hit 0.405 vs no-vig fair 0.489 -> calib -8.5 [-21.2,+4.3] pts | ROI at Underdog price DISC n=30 ROI -13.8% [-45.0,+17.5] CONF n=12 ROI -40.1% [-84.2,+4.1] ALL n=42 ROI -21.3% [-46.6,+4.0]

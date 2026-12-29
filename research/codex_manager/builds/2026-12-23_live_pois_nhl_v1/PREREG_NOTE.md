@@ -1,0 +1,32 @@
+# live_pois_nhl_v1 — preregistration note
+
+- **Rule id:** `live_pois_nhl_v1`
+- **Design prereg:** `research/live_game/PREREG_live_gauss_v1.md` (committed Dec 9 2026 ~1:10 AM PT). No change to the design.
+- **Primary-source rules verification:** `CONTRACT_RULES_CHECK.md` (committed alongside this note, **before** fitting or freezing).
+- **Scope:** Full-game NHL `ML` (`KXNHLGAME`), `SPREAD` (`KXNHLSPREAD`), and `TOTAL` (`KXNHLTOTAL`). Rejects `TEAMTOTAL` and any other market type. Regulation = 3 × 20 min (3,600 s); regular-season OT = 5 min sudden-death (period 4, 300 s); shootout = period 5+.
+- **Cutoff:** completed 2026-27 NHL regular-season games (`season.type == 2`) dated **2026-10-01 through 2026-12-22** (strictly before `2026-12-23T08:00:00Z`; last full PT day = **2026-12-22 PT**).
+- **Training source:** public ESPN NHL 2026-27 scoreboard + summary endpoints (`site.api.espn.com/apis/site/v2/sports/hockey/nhl/...`), cached gzipped locally under `nhl_raw/` (gitignored). Reuses existing local scoreboard files under `data/raw/nhl_v2/espn/` (read-only) where present.
+  - Usable-game filter: regular-season final (`state == "post"`, `completed == True`), official final scores present and unequal (NHL regular season has no ties), non-empty `plays`, and reconstructed regulation-goal timeline consistent with official final score:
+    - If game ended in regulation (`max_period == 3`): `reg_home == final_home` and `reg_away == final_away`.
+    - If game ended in OT or SO (`max_period >= 4`): `reg_home == reg_away` and `max(final_home, final_away) == reg_home + 1` and `min(final_home, final_away) == reg_away`.
+- **Model (fixed before fitting):**
+  - Homogeneous independent Poisson remaining regulation goals per team over remaining regulation seconds `t`:
+    - `R_home(t) ~ Poisson(lambda_home * t)`, `R_away(t) ~ Poisson(lambda_away * t)`,
+    - parameterized as `lambda_home = lambda_pooled + home_offset`, `lambda_away = lambda_pooled - home_offset`.
+  - Estimation by exact Poisson MLE across one snapshot per game per game-minute of regulation (`t = 3600, 3540, ..., 60`; 60 snapshots per game):
+    `lambda_home = sum(R_home) / sum(t)`, `lambda_away = sum(R_away) / sum(t)`.
+  - Tie-resolution parameter `p_home_ot_so`: fraction of training games tied after regulation (60:00) won by the home team in OT or shootout.
+  - For diagnostics only, also record `p_so_given_ot`, `ot_so_rate`, and OLS-through-origin `lambda` estimates in `params.json` (inference uses the MLE `lambda_home`, `lambda_away`, `p_home_ot_so`).
+  - **Analytical PMF (no Monte Carlo):**
+    - Regulation (`period in {1, 2, 3}`): `t = (3 - period) * 1200 + clock_sec`. Truncate each Poisson PMF at tail mass `< 1e-12` (`K_max = max(25, ceil(mu + 12 * sqrt(mu + 1)))`). For each `(r_H, r_A)`:
+      - If `s_H + r_H != s_A + r_A`: final score `(s_H + r_H, s_A + r_A)`.
+      - If `s_H + r_H == s_A + r_A`: per Kalshi rules, +1 goal to winner: `(f + 1, f)` with weight `w * p_home_ot_so`, `(f, f + 1)` with weight `w * (1 - p_home_ot_so)`.
+    - OT (`period == 4`) or SO (`period >= 5`), tied `s_H == s_A`: `(s_H + 1, s_A)` with prob `p_home_ot_so`, `(s_H, s_A + 1)` with prob `1 - p_home_ot_so`. (If feed already shows a non-tied score in OT/SO after the game-winner, treat deterministically as current winner.)
+  - **Markets (Kalshi-style integer strike `N`, settling on `x > N - 0.5`):**
+    - `ML`: `P(final_side > final_opp)` for `side in ("home", "away")`, `line=None`.
+    - `SPREAD`: `P(final_side - final_opp > N - 0.5)` for `side in ("home", "away")`.
+    - `TOTAL`: `side="over"` gives `P(final_home + final_away > N - 0.5)`; `side="under"` gives `1 - over`.
+    - Raw `p in [0, 1]` (no clipping inside the model).
+- **Validation (dev only, never promotion):** chronological holdout of the last ~15% of usable games by game date / start UTC, evaluated with parameters fitted **only** on the earlier ~85% dev-train games. Reports Brier, log loss, mean(`p - y`), calibration bins, and period/time buckets vs constant dev-train baseline hit rates.
+- **Prohibitions:** Zero Kalshi market prices or asks read; zero `live_p` legs graded; zero DB writes; zero edits under `research/live_game/`. Paper only.
+- **Known limitations (v1 spec):** no pregame team strength / goalie / power-play / empty-net pull adjustment; homogeneous constant goal rate across periods 1–3; pooled home OT/SO win rate (not state- or team-specific); full-game markets only (not period/regulation-only).

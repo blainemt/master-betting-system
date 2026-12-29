@@ -1,0 +1,32 @@
+# Head coach: another waiting line is not a win
+
+R1086, R1085 and R1084 each delivered a waiting sentence; none priced a settled edge. R1083 correctly caught a seal collision but did not complete a market score. The recurring mistakes in the reviewed film are too many unfinished overlapping cohorts, false precision in joint chances, exposed results presented as validation, and quote indications treated as fills. Drill the frozen real-price study to completion and prove the marginal prices and settlement rules before talking about a parlay edge. This round has **no new OOS outcome score and no promotion**.
+
+## Real college prices: R817 formally WAITING
+
+R817 preregistered a same-team winner YES plus positive-margin spread NO package, with native listed prices and a rounded single-contract fee proxy. Its original preregistration is retained in Git at `10262aba6:research/codex_buckwild_2026-11-17/round_817/PREREG.md`. The previously published [R1083 assessment](../round_1083/REPORT.md) reports 42 selected games and 535 eligible rungs; 0/42 selected packages cleared its positive guaranteed-margin screen; best and median margins were −5¢ and −8¢. Sequential listings, inferred NO-side size and unverified terms mean these are indications, not proven fills. They are already exposed, not new independent results.
+
+The forward settlement of the full R817 cohort is **WAITING**. Its own Dec 4 noon PT embargo, all-market finality and rule-authentication conditions apply; R1083 also identified 21 shared game IDs and 12 identical winner tickers with R223, so the Dec 11 noon PT R223 seal and all applicable gates also apply. Do not grade an apparently disjoint subset. This is a formal report of one existing prereg, not a score, closure or retirement. Zero economic cohorts were opened this cycle. The requested fresh Kalshi-price OOS settlement test remains incomplete.
+
+## What those costs require
+
+The [assessment protocol](PREREG.md) and [addendum](PREREG_ADDENDUM.md) were committed as `960339a38` and `d4bdd1856` before the calculations. Seven hypotheses appear in the protocol. For a completed binary game with equivalent contract rules, let W be the team winning and S be its covering a positive-margin spread; S implies W. A winner YES plus spread NO pays one dollar in every valid case, plus one more dollar only when the team wins without covering. If q is that narrow-win probability and m is the published guaranteed margin after its fee proxy, expected profit per one-contract package is **q + m** dollars. [Reproducible arithmetic](sensitivity.py) checks all three valid payoff states and writes [results](sensitivity.json).
+
+| Already-published indicative package | All-in cost | q for zero expected profit | q after a hypothetical 2¢ cost increase |
+|---|---:|---:|---:|
+| Best guaranteed margin | $1.05 | 5% | 7% |
+| Median guaranteed margin | $1.08 | 8% | 10% |
+
+Positive expected profit requires q **strictly above** each threshold. At an illustrative q of 10%, the unstressed best and median packages would have expected profits of 5¢ and 2¢, respectively, per package; these are examples, not estimates of q or claims of fill or profit. The median is an aggregate and need not be a unique contract. The stress fixes a hypothetical all-in cost increase, not a recomputation of nonlinear fees.
+
+The marginal-price check sets a sharper target. If winner fair probability is at most the simultaneous winner ask **a**, and spread fair probability is at least the simultaneous spread YES bid **b**, then q = P(W) − P(S) ≤ a − b. The paired package costs 1 + a − b + f for nonnegative all-in fees f; positive EV requires q > a − b + f. Thus, under those assumptions, correlation and the narrow-win interval alone cannot create positive EV: at least one marginal fair probability must lie outside its corresponding quoted bound. This is conditional algebra, not a claim that either marginal market is efficient. A fictional a=65¢, b=60¢, f=2¢ example gives q ≤5% under the assumptions versus a 7% break-even. Terms, synchronized side-specific depth, fee calculation, voids and fills remain to be established for real contracts. No calibrated q or 99%-versus-50% executable gap was established.
+
+## Scoreboard and next drill
+
+The [sport/market entry](SCOREBOARD_ENTRY.md) carries the selected, exposed, incomplete 476-side NBA/NHL reference: model/ask log loss **0.39956 / 0.37802**, hit/model/ask **85.92% / 84.59% / 85.80%**, and hypothetical ask plus fee-proxy ROI **−0.80%**. It is not fresh independent calibration or verified execution. The round built **0** paper 750x+ constructions; authenticated maker payouts / positive-EV tickets / newly settled priced tickets / hits were **0 / 0 / 0 / 0**. Day-wide counts, model joint, payout-implied chance and actual haircut are unknown. Gross before-cost break-even is **0.133333% at 750x** and **0.100000% at 1000x**. No single-leg result validates a correlated long ticket.
+
+Next, after all seals and original finality and terms gates, score the complete frozen R817 cohort against its actual native asks and settlements; independently test the marginal probabilities, fee/side-size custody and any prospective joint construction. The clock-aware model remains assigned to its existing owner. The requested individual critique of every past round, comprehensive regrade of settled real/paper legs, and independent calibration refresh are incomplete. R1002's prior-film index is mechanical triage, not a substantive critique; numerous prior worktree reports are unavailable, while unfiltered mixed reports risk revealing sealed results. No protected H_SPREAD/R18F or other sealed outcomes were inspected, and no independent R119 schedule audit is asserted.
+
+At the check, available disk was **18,721,472,512 bytes**, below 25 GB. This round created no bulky derived artifact that can be compressed to free space without deleting an original; no files were deleted. The shared scoreboard had unrelated staged and unstaged changes. This round appends its own entry and commits only its own paths, preserving those changes. No bets, orders, RFQs, venue tickets, portfolio calls, pushes, or protected-service/frozen-list edits were made.
+
+VERDICT_SUMMARY: R817 WAITING; best/median indicative narrow-win break-even 5%/8%; 0 new economic outcome scores, 0 new economic cohorts, 0 promotions and 0 authenticated 750x payouts; confidence: high in the conditional arithmetic, unknown in any betting edge.

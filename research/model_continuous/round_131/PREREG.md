@@ -1,0 +1,7 @@
+# Round 131 preregistration
+
+Before checking new settlements, apply the unchanged November 29 holdout preregistration: score only newly finalized eligible Nov 29 paper candidate ticker-sides with timed post-T0/pre-start model observations and native asks, settled after start and T0; exclude all previously scored ticker-sides. Verify frozen rule, timestamps, settlement and arithmetic independently. Report the frozen slices, counts, and separate exposed from held-out comparisons; a recorded ask is not a fill. No promotion.
+
+The requested printed Model % reliability report is already written today; cite it, do not rerun or recount it. Continue the frozen live-clock preregistration without changing its estimators, outcome rules, metrics, or sample: use the saved historical replay and investigate whether its reported improvement survives a diagnostic that removes already-hit states (p_clock = p_ignore = 1) and assesses the distribution of game-level paired loss differences. Both directions are possible; this is an exposed sensitivity diagnostic, not a new prospective test, new Kalshi comparison, or a criterion for selecting the model. Verify calculations independently and report its limits, n and n_ask=0. Do not inspect Nov 29 live ticket settlements.
+
+Paper only: no bets, orders, RFQs, spending, Firecrawl, live database writes, production changes, or altered promotion gates. Keep CURRENT 4 OPEN for subsequent eligible settlement.

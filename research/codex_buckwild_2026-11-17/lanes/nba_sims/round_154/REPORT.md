@@ -1,0 +1,1 @@
+WAITING: R153 did not score a market edge; R137, R138 and R140 remain frozen until Dec 2, 2026 10:00 AM PT and complete finality, identity and settlement checks; score eligible original cohorts before opening another preregistration.

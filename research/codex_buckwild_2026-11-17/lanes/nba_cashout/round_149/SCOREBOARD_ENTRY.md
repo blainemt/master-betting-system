@@ -1,0 +1,3 @@
+### NBA cash-out round 149 — Dec 1 PT
+
+NBA and NFL combo exits: 0 newly scored observations; model/ask log loss, calibration, and paper ROI at ask plus fee / adverse 1¢ remain unknown. R138, R139 and R140 formally WAITING; 0 new economic preregs, scores, retirements or promotions. Previously exposed Nov 13–15 selected mixed-sport reference: 473 legs / 48 games, model/ask log loss 0.375/0.313, hit/model/ask 89.6%/79.8%/90.6%; not fresh OOS or a sport-specific result. Other sports/markets not assessed. Round-built ≥750x paper constructs / authenticated maker prices / proven positive EV / newly settled / hits: 0/0/0/0/0; daily totals, model joint and fill haircut unknown. Gross 750x / 1000x break-even: 0.133333% / 0.100000%. [Report](lanes/nba_cashout/round_149/REPORT.md).

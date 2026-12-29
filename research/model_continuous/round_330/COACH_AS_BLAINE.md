@@ -1,0 +1,5 @@
+# Round 330 coaching note
+
+The event sensitivity is not evidence that coaching adjustments cause a market inefficiency: the same 84 ticket sides have been studied repeatedly, a clock match does not prove an inbound or deliberate substitution, and the coefficients were arbitrary. Avoid repeating this proxy as a test of the underlying claim.
+
+New untested lead: a team's prior lineup changes during successful versus unsuccessful coach's challenges may interact with the opponent's prior immediate scoring response after a review. Either sign is possible; game state and the reason for review may explain the association. Test only if authenticated review result, possession, lineup, coach continuity and prequote custody are available. Fit main effects and interaction on earlier games, then compare a separately frozen later cohort with timed, sized exact-side Kalshi asks after fees, using game/date clustering and multiplicity correction. No cohort is enrolled and round 330 does not test this claim.

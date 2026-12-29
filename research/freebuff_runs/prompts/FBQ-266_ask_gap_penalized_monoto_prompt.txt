@@ -1,0 +1,33 @@
+# FBQ-266: Ask-Gap-Penalized Monotonic LightGBM Kelly Sizing Head Trained with Empirical FBQ-215 Ask-Gap Noise Injection
+
+## Objective / Hypothesis
+In FBQ-250, a decoupled Stage-2 monotonic LightGBM Kelly head trained on FBQ-220's calibrated Stage-1 probabilities beat BOTH flat-threshold AND analytic 0.25x Kelly on F1 (+0.338 vs +0.243) and F2 (+0.525 vs +0.287) daily log-growth (8/48 BH q<=0.05, Holm q=0.048), YET failed the strict deployable/F3 real-ask gate because Stage-2 was trained on frictionless closing-proxy asks and never learned to penalize Kalshi's real ask-gap (`kalshi_ask - book_fair`).
+Hypothesis: Training the exact Stage-2 monotonic LightGBM Kelly head with **empirical FBQ-215 ask-gap noise injection** (`ask_sim = p_mkt + gap_draw`) and enforcing strict monotonic constraints (`+1` on net fee-adjusted edge, `-1` on `ask_gap`, `-1` on `sigma_ens`) preserves FBQ-250's F1/F2 log-growth edge while surviving zero-refit transfer to F3 Dec 2026 real Kalshi asks!
+
+## Data & Fixed Split
+- Read-only sources: `research/freebuff_runs/fbq250_decoupled_monotonic_kelly_selection_head.json`, `research/freebuff_runs/fbq215_real_ask_gap_tax.json`, `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_parlay_legs.parquet`, `research/freebuff_runs/fs_parlay_forward_legs.parquet`.
+- Fixed walk-forward folds: F1 (2024-25), F2 (2025-26), zero `gid` overlap, Nov 28-29 excluded; zero-refit F3 Dec 2026 real-ask forward evaluation.
+
+## Concrete Research Plan
+1. Keep Stage-1 probabilities strictly frozen on proper-scoring-rule OOF predictions (no tail-miss distortion).
+2. During Stage-2 training (strictly on train folds), augment each training row with K=5 draws from the empirical ask-gap distribution (fitted strictly from non-overlapping reference stats / parametric gap sweep) and train monotonic LightGBM + CatBoost Kelly sizing heads optimizing fee-adjusted fractional-Kelly log-wealth.
+3. Evaluate zero-refit on F1, F2 (both clean and gap-stressed), AND F3 Dec 2026 real asks vs (a) flat-threshold, (b) analytic 0.25x Kelly, and (c) unaugmented FBQ-250 head, with date- and game-clustered 95% CIs (B>=1000) and BH + Holm correction.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq266_ask_gap_penalized_monotonic_kelly_head.md`
+- JSON metrics: `research/freebuff_runs/fbq266_ask_gap_penalized_monotonic_kelly_head.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `DEPLOYABLE FIX`: ask-gap-penalized monotonic head beats BOTH analytic 0.25x Kelly and unaugmented FBQ-250 on F1/F2 gap-stressed log-growth (95% CI > 0, BH q <= 0.05) AND achieves non-negative / superior log-growth on F3 real asks zero-refit.
+- `NO EDGE`: if ask-gap injection fails to transfer to F3 real asks or degrades F1/F2 below analytic Kelly.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 2026 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Delete large intermediate prediction dumps after evaluation. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

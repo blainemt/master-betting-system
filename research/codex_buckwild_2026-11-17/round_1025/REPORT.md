@@ -1,0 +1,1 @@
+WAITING: next identified scoreable gate December 3, 2026 noon PT, subject to original full-cohort finality, settlement-rule and R223 seal-disjointness checks; no newly scoreable seal-disjoint cohort established in this bounded check.

@@ -1,0 +1,2487 @@
+{
+  "study_id": "00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing",
+  "harness_study_id": "DREAM-H2-COPULA",
+  "family": "dream_h2_copula_joint_tail_pricing",
+  "title": "Copula joint-tail pricing for same-game pairs under the real RFQ envelope",
+  "created_pt_date": "2026-12-28",
+  "verdict": "NO EDGE",
+  "EDGE": false,
+  "verdict_detail": "NO EDGE: no EDGE-eligible pre-registered cell reaches positive net fee-adjusted EV under the empirical RFQ envelope with date-cluster 95% CI lower > 0 and BH q <= 0.05 at n >= 50; the copula beats the product of marginals on proper score (+0.51%/+0.53% Brier skill) but the RFQ haircut dominates EV. Positive-edge subsets have n < 50 (inconclusive).",
+  "split": {
+    "fit": "2023-24..2025-26 NBA main-line outcomes only (fs_parlay_legs hit only)",
+    "test": "F3 real Kalshi quotes ET slate dates 2026-12-03..2026-12-26; max_date <= 2026-12-26",
+    "sealed_min_date_et": "2026-12-27",
+    "fit_rows": 147886,
+    "fit_dates": 476,
+    "test_panel_rows": 57566,
+    "test_panel_dates": 18
+  },
+  "data": {
+    "f3_panel_side_legs": 57566,
+    "f3_panel_et_dates": 18,
+    "f3_panel_tickers": 28827,
+    "f3_panel_date_min": "2026-12-03",
+    "f3_panel_date_max": "2026-12-25",
+    "f3_panel_sports": {
+      "NBA": 28233,
+      "NCAAB": 25092,
+      "NHL": 4241
+    },
+    "f3_panel_series": {
+      "KXNBA3PT": 7382,
+      "KXNBAAST": 5467,
+      "KXNBAPTS": 7395,
+      "KXNBAREB": 7989,
+      "KXNCAAMBGAME": 744,
+      "KXNCAAMBSPREAD": 11235,
+      "KXNCAAMBTOTAL": 13113,
+      "KXNHLPTS": 4241
+    },
+    "max_date_le_2026_12_26": true,
+    "f3_panel_795_rows": 13686,
+    "f3_panel_795_dates": 17,
+    "cross_check_tickers_795_in_711": 13682,
+    "cross_check_tickers_795_only": 4,
+    "f3_coverage_fbq795": {
+      "filter": "quote_time_log pregame & ask_valid & minutes_to_tip>0 & game_start_utc nonnull, joined to results.jsonl finalized yes/no tickers, ET slate_date Dec-2026, Nov28-29 excluded",
+      "legs": 1351021,
+      "tickers": 30952,
+      "games": 938,
+      "et_dates": 20,
+      "date_min": "2026-12-03",
+      "date_max": "2026-12-25",
+      "gate_15_dates_23k_tickers": true,
+      "results_binary_tickers": 31141
+    },
+    "f3_coverage_gc006": {
+      "quote_log_files": 573,
+      "quote_log_rows": 3273906,
+      "quote_log_unique_tickers": 73336,
+      "quote_log_et_dates_all": 27,
+      "quote_log_tickers_le_dec26": 68254,
+      "quote_log_et_dates_le_dec26": 24,
+      "results_jsonl_rows": 31540,
+      "settled_tickers_le_dec26": 30967,
+      "settled_et_dates_le_dec26": 20,
+      "settled_date_min": "2026-12-03 00:00:00",
+      "settled_date_max": "2026-12-25 00:00:00",
+      "gate_15_dates_23k_legs_pass": true,
+      "et_conversion": "UTC->America/New_York",
+      "max_date": "2026-12-26",
+      "nov28_29_excluded": true
+    }
+  },
+  "pairs": {
+    "n_pairs": 11838,
+    "n_dates": 17,
+    "date_min": "2026-12-03",
+    "date_max": "2026-12-25",
+    "n_games": 109,
+    "n_players": 266,
+    "n_yes_pairs": 4584,
+    "n_no_pairs": 7254,
+    "floor_legs": 9322,
+    "floor_legs_by_side": {
+      "no": 5252,
+      "yes": 4070
+    },
+    "pairs_by_combo": {
+      "('NO', 'ast+reb')": 1189,
+      "('NO', 'ast+tpm')": 1077,
+      "('NO', 'pts+ast')": 1193,
+      "('NO', 'pts+reb')": 1382,
+      "('NO', 'pts+tpm')": 1221,
+      "('NO', 'reb+tpm')": 1192,
+      "('YES', 'ast+reb')": 711,
+      "('YES', 'ast+tpm')": 581,
+      "('YES', 'pts+ast')": 635,
+      "('YES', 'pts+reb')": 1006,
+      "('YES', 'pts+tpm')": 795,
+      "('YES', 'reb+tpm')": 856
+    },
+    "pairs_by_date": {
+      "2026-12-03": 361,
+      "2026-12-04": 237,
+      "2026-12-05": 242,
+      "2026-12-06": 720,
+      "2026-12-07": 443,
+      "2026-12-08": 260,
+      "2026-12-10": 1472,
+      "2026-12-11": 122,
+      "2026-12-12": 916,
+      "2026-12-13": 618,
+      "2026-12-16": 1363,
+      "2026-12-17": 335,
+      "2026-12-18": 1288,
+      "2026-12-21": 1011,
+      "2026-12-22": 328,
+      "2026-12-23": 1570,
+      "2026-12-25": 552
+    }
+  },
+  "historical_copula_params": [
+    {
+      "side": "YES",
+      "combo": "pts+reb",
+      "rho_gauss": 0.247937,
+      "theta_gumbel": 1.198429,
+      "theta_clayton": 0.376526,
+      "n_pairs": 19005,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.485083,
+      "p_b": 0.477032,
+      "p_joint": 0.271192,
+      "prod_marg": 0.2314,
+      "lift_joint": 1.17196,
+      "p_both_miss": 0.309077,
+      "prod_both_miss": 0.269285,
+      "lift_both_miss": 1.147767,
+      "gumbel_upper_tail_lambda": 0.216853,
+      "clayton_lower_tail_lambda": 0.158674
+    },
+    {
+      "side": "YES",
+      "combo": "pts+ast",
+      "rho_gauss": 0.12005,
+      "theta_gumbel": 1.087158,
+      "theta_clayton": 0.166988,
+      "n_pairs": 17966,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.485473,
+      "p_b": 0.483079,
+      "p_joint": 0.253646,
+      "prod_marg": 0.234522,
+      "lift_joint": 1.081545,
+      "p_both_miss": 0.285094,
+      "prod_both_miss": 0.26597,
+      "lift_both_miss": 1.071903,
+      "gumbel_upper_tail_lambda": 0.108109,
+      "clayton_lower_tail_lambda": 0.01575
+    },
+    {
+      "side": "YES",
+      "combo": "pts+tpm",
+      "rho_gauss": 0.705569,
+      "theta_gumbel": 2.018046,
+      "theta_clayton": 1.803669,
+      "n_pairs": 17113,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.483434,
+      "p_b": 0.460761,
+      "p_joint": 0.346754,
+      "prod_marg": 0.222747,
+      "lift_joint": 1.556714,
+      "p_both_miss": 0.402559,
+      "prod_both_miss": 0.278553,
+      "lift_both_miss": 1.445182,
+      "gumbel_upper_tail_lambda": 0.590162,
+      "clayton_lower_tail_lambda": 0.680928
+    },
+    {
+      "side": "YES",
+      "combo": "ast+reb",
+      "rho_gauss": 0.167662,
+      "theta_gumbel": 1.12633,
+      "theta_clayton": 0.239404,
+      "n_pairs": 17907,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.483219,
+      "p_b": 0.477523,
+      "p_joint": 0.257497,
+      "prod_marg": 0.230748,
+      "lift_joint": 1.115923,
+      "p_both_miss": 0.296755,
+      "prod_both_miss": 0.270006,
+      "lift_both_miss": 1.099068,
+      "gumbel_upper_tail_lambda": 0.149597,
+      "clayton_lower_tail_lambda": 0.055282
+    },
+    {
+      "side": "YES",
+      "combo": "ast+tpm",
+      "rho_gauss": 0.073755,
+      "theta_gumbel": 1.052667,
+      "theta_clayton": 0.097274,
+      "n_pairs": 16290,
+      "n_dates": 475,
+      "n_games": 1294,
+      "p_a": 0.481215,
+      "p_b": 0.461878,
+      "p_joint": 0.233947,
+      "prod_marg": 0.222263,
+      "lift_joint": 1.052569,
+      "p_both_miss": 0.290853,
+      "prod_both_miss": 0.279169,
+      "lift_both_miss": 1.041853,
+      "gumbel_upper_tail_lambda": 0.068171,
+      "clayton_lower_tail_lambda": 0.000804
+    },
+    {
+      "side": "YES",
+      "combo": "reb+tpm",
+      "rho_gauss": 0.115369,
+      "theta_gumbel": 1.084956,
+      "theta_clayton": 0.15534,
+      "n_pairs": 17024,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.475035,
+      "p_b": 0.460585,
+      "p_joint": 0.237077,
+      "prod_marg": 0.218794,
+      "lift_joint": 1.083562,
+      "p_both_miss": 0.301457,
+      "prod_both_miss": 0.283174,
+      "lift_both_miss": 1.064564,
+      "gumbel_upper_tail_lambda": 0.105658,
+      "clayton_lower_tail_lambda": 0.011538
+    },
+    {
+      "side": "NO",
+      "combo": "pts+reb",
+      "rho_gauss": 0.247937,
+      "theta_gumbel": 1.190666,
+      "theta_clayton": 0.403654,
+      "n_pairs": 19005,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.514917,
+      "p_b": 0.522968,
+      "p_joint": 0.309077,
+      "prod_marg": 0.269285,
+      "lift_joint": 1.147767,
+      "p_both_miss": 0.271192,
+      "prod_both_miss": 0.2314,
+      "lift_both_miss": 1.17196,
+      "gumbel_upper_tail_lambda": 0.210116,
+      "clayton_lower_tail_lambda": 0.179572
+    },
+    {
+      "side": "NO",
+      "combo": "pts+ast",
+      "rho_gauss": 0.12005,
+      "theta_gumbel": 1.084239,
+      "theta_clayton": 0.176721,
+      "n_pairs": 17966,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.514527,
+      "p_b": 0.516921,
+      "p_joint": 0.285094,
+      "prod_marg": 0.26597,
+      "lift_joint": 1.071903,
+      "p_both_miss": 0.253646,
+      "prod_both_miss": 0.234522,
+      "lift_both_miss": 1.081545,
+      "gumbel_upper_tail_lambda": 0.104858,
+      "clayton_lower_tail_lambda": 0.019796
+    },
+    {
+      "side": "NO",
+      "combo": "pts+tpm",
+      "rho_gauss": 0.705567,
+      "theta_gumbel": 1.964792,
+      "theta_clayton": 2.015322,
+      "n_pairs": 17113,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.516566,
+      "p_b": 0.539239,
+      "p_joint": 0.402559,
+      "prod_marg": 0.278553,
+      "lift_joint": 1.445182,
+      "p_both_miss": 0.346754,
+      "prod_both_miss": 0.222747,
+      "lift_both_miss": 1.556714,
+      "gumbel_upper_tail_lambda": 0.576976,
+      "clayton_lower_tail_lambda": 0.708972
+    },
+    {
+      "side": "NO",
+      "combo": "ast+reb",
+      "rho_gauss": 0.167662,
+      "theta_gumbel": 1.121124,
+      "theta_clayton": 0.257082,
+      "n_pairs": 17907,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.516781,
+      "p_b": 0.522477,
+      "p_joint": 0.296755,
+      "prod_marg": 0.270006,
+      "lift_joint": 1.099068,
+      "p_both_miss": 0.257497,
+      "prod_both_miss": 0.230748,
+      "lift_both_miss": 1.115923,
+      "gumbel_upper_tail_lambda": 0.144302,
+      "clayton_lower_tail_lambda": 0.067461
+    },
+    {
+      "side": "NO",
+      "combo": "ast+tpm",
+      "rho_gauss": 0.073755,
+      "theta_gumbel": 1.049484,
+      "theta_clayton": 0.107713,
+      "n_pairs": 16290,
+      "n_dates": 475,
+      "n_games": 1294,
+      "p_a": 0.518785,
+      "p_b": 0.538122,
+      "p_joint": 0.290853,
+      "prod_marg": 0.279169,
+      "lift_joint": 1.041853,
+      "p_both_miss": 0.233947,
+      "prod_both_miss": 0.222263,
+      "lift_both_miss": 1.052569,
+      "gumbel_upper_tail_lambda": 0.064309,
+      "clayton_lower_tail_lambda": 0.001604
+    },
+    {
+      "side": "NO",
+      "combo": "reb+tpm",
+      "rho_gauss": 0.115369,
+      "theta_gumbel": 1.079216,
+      "theta_clayton": 0.174451,
+      "n_pairs": 17024,
+      "n_dates": 475,
+      "n_games": 1295,
+      "p_a": 0.524965,
+      "p_b": 0.539415,
+      "p_joint": 0.301457,
+      "prod_marg": 0.283174,
+      "lift_joint": 1.064564,
+      "p_both_miss": 0.237077,
+      "prod_both_miss": 0.218794,
+      "lift_both_miss": 1.083562,
+      "gumbel_upper_tail_lambda": 0.09921,
+      "clayton_lower_tail_lambda": 0.018811
+    }
+  ],
+  "f3_proper_scores_all": {
+    "n": 11838,
+    "hit_rate": 0.7291772258827505,
+    "mean_p_product": 0.7034595117418483,
+    "mean_p_gauss": 0.7210264858223443,
+    "mean_p_gumbel": 0.7283434999994272,
+    "mean_p_market_h0862": 0.8312840300749994,
+    "brier_product": 0.19368805737951936,
+    "brier_gauss": 0.19270203623406662,
+    "brier_gumbel": 0.1926552961683248,
+    "brier_market_h0862": 0.20375302228448533,
+    "logloss_product": 0.5743136261854097,
+    "logloss_gauss": 0.5719147993102306,
+    "logloss_gumbel": 0.5717776888997649,
+    "brier_skill_product_vs_product": 0.0,
+    "brier_skill_gauss_vs_product": 0.005090768934300827,
+    "brier_skill_gumbel_vs_product": 0.005332085133008091
+  },
+  "f3_scores_by_combo_side": [
+    {
+      "side": "NO",
+      "combo": "ast+reb",
+      "n": 1189,
+      "n_dates": 17,
+      "realized_joint": 0.732548,
+      "realized_marg_a": 0.842725,
+      "realized_marg_b": 0.861228,
+      "realized_lift": 1.009328,
+      "mean_mid_a": 0.844239,
+      "mean_mid_b": 0.844664,
+      "mean_prod_mid": 0.713038,
+      "mean_p_gauss": 0.722799,
+      "mean_p_gumbel": 0.729353,
+      "mean_prod_ask": 0.726261,
+      "mean_price_h0862": 0.842243,
+      "brier_gauss": 0.190716,
+      "brier_gumbel": 0.190657,
+      "brier_product": 0.190916,
+      "rho_gauss": 0.167662,
+      "theta_gumbel": 1.121124
+    },
+    {
+      "side": "NO",
+      "combo": "ast+tpm",
+      "n": 1077,
+      "n_dates": 17,
+      "realized_joint": 0.724234,
+      "realized_marg_a": 0.848654,
+      "realized_marg_b": 0.851439,
+      "realized_lift": 1.002293,
+      "mean_mid_a": 0.845385,
+      "mean_mid_b": 0.847117,
+      "mean_prod_mid": 0.716242,
+      "mean_p_gauss": 0.72034,
+      "mean_p_gumbel": 0.723517,
+      "mean_prod_ask": 0.729855,
+      "mean_price_h0862": 0.846561,
+      "brier_gauss": 0.198081,
+      "brier_gumbel": 0.198069,
+      "brier_product": 0.198167,
+      "rho_gauss": 0.073755,
+      "theta_gumbel": 1.049484
+    },
+    {
+      "side": "NO",
+      "combo": "pts+ast",
+      "n": 1193,
+      "n_dates": 17,
+      "realized_joint": 0.720872,
+      "realized_marg_a": 0.852473,
+      "realized_marg_b": 0.841576,
+      "realized_lift": 1.004811,
+      "mean_mid_a": 0.848793,
+      "mean_mid_b": 0.843931,
+      "mean_prod_mid": 0.716542,
+      "mean_p_gauss": 0.723325,
+      "mean_p_gumbel": 0.728345,
+      "mean_prod_ask": 0.729717,
+      "mean_price_h0862": 0.846199,
+      "brier_gauss": 0.198899,
+      "brier_gumbel": 0.198951,
+      "brier_product": 0.198965,
+      "rho_gauss": 0.12005,
+      "theta_gumbel": 1.084239
+    },
+    {
+      "side": "NO",
+      "combo": "pts+reb",
+      "n": 1382,
+      "n_dates": 17,
+      "realized_joint": 0.735166,
+      "realized_marg_a": 0.851664,
+      "realized_marg_b": 0.850217,
+      "realized_lift": 1.015284,
+      "mean_mid_a": 0.848253,
+      "mean_mid_b": 0.844439,
+      "mean_prod_mid": 0.716322,
+      "mean_p_gauss": 0.731256,
+      "mean_p_gumbel": 0.740254,
+      "mean_prod_ask": 0.729654,
+      "mean_price_h0862": 0.846318,
+      "brier_gauss": 0.191128,
+      "brier_gumbel": 0.191173,
+      "brier_product": 0.191429,
+      "rho_gauss": 0.247937,
+      "theta_gumbel": 1.190666
+    },
+    {
+      "side": "NO",
+      "combo": "pts+tpm",
+      "n": 1221,
+      "n_dates": 17,
+      "realized_joint": 0.773956,
+      "realized_marg_a": 0.856675,
+      "realized_marg_b": 0.847666,
+      "realized_lift": 1.065799,
+      "mean_mid_a": 0.848444,
+      "mean_mid_b": 0.847072,
+      "mean_prod_mid": 0.718809,
+      "mean_p_gauss": 0.773077,
+      "mean_p_gumbel": 0.786061,
+      "mean_prod_ask": 0.732529,
+      "mean_price_h0862": 0.8496,
+      "brier_gauss": 0.171637,
+      "brier_gumbel": 0.171732,
+      "brier_product": 0.174638,
+      "rho_gauss": 0.705567,
+      "theta_gumbel": 1.964792
+    },
+    {
+      "side": "NO",
+      "combo": "reb+tpm",
+      "n": 1192,
+      "n_dates": 17,
+      "realized_joint": 0.729027,
+      "realized_marg_a": 0.853188,
+      "realized_marg_b": 0.849832,
+      "realized_lift": 1.005462,
+      "mean_mid_a": 0.846456,
+      "mean_mid_b": 0.846976,
+      "mean_prod_mid": 0.716859,
+      "mean_p_gauss": 0.723407,
+      "mean_p_gumbel": 0.72816,
+      "mean_prod_ask": 0.730576,
+      "mean_price_h0862": 0.84742,
+      "brier_gauss": 0.192763,
+      "brier_gumbel": 0.19274,
+      "brier_product": 0.192814,
+      "rho_gauss": 0.115369,
+      "theta_gumbel": 1.079216
+    },
+    {
+      "side": "YES",
+      "combo": "ast+reb",
+      "n": 711,
+      "n_dates": 17,
+      "realized_joint": 0.708861,
+      "realized_marg_a": 0.841069,
+      "realized_marg_b": 0.828411,
+      "realized_lift": 1.017381,
+      "mean_mid_a": 0.832764,
+      "mean_mid_b": 0.840598,
+      "mean_prod_mid": 0.700381,
+      "mean_p_gauss": 0.710521,
+      "mean_p_gumbel": 0.71744,
+      "mean_prod_ask": 0.713856,
+      "mean_price_h0862": 0.827561,
+      "brier_gauss": 0.197926,
+      "brier_gumbel": 0.19799,
+      "brier_product": 0.197925,
+      "rho_gauss": 0.167662,
+      "theta_gumbel": 1.12633
+    },
+    {
+      "side": "YES",
+      "combo": "ast+tpm",
+      "n": 581,
+      "n_dates": 17,
+      "realized_joint": 0.728055,
+      "realized_marg_a": 0.858864,
+      "realized_marg_b": 0.831325,
+      "realized_lift": 1.019692,
+      "mean_mid_a": 0.834355,
+      "mean_mid_b": 0.823184,
+      "mean_prod_mid": 0.68744,
+      "mean_p_gauss": 0.692019,
+      "mean_p_gumbel": 0.695503,
+      "mean_prod_ask": 0.700251,
+      "mean_price_h0862": 0.811989,
+      "brier_gauss": 0.194083,
+      "brier_gumbel": 0.193833,
+      "brier_product": 0.194513,
+      "rho_gauss": 0.073755,
+      "theta_gumbel": 1.052667
+    },
+    {
+      "side": "YES",
+      "combo": "pts+ast",
+      "n": 635,
+      "n_dates": 17,
+      "realized_joint": 0.729134,
+      "realized_marg_a": 0.826772,
+      "realized_marg_b": 0.861417,
+      "realized_lift": 1.023783,
+      "mean_mid_a": 0.825906,
+      "mean_mid_b": 0.838189,
+      "mean_prod_mid": 0.692896,
+      "mean_p_gauss": 0.70033,
+      "mean_p_gumbel": 0.705589,
+      "mean_prod_ask": 0.70567,
+      "mean_price_h0862": 0.818517,
+      "brier_gauss": 0.194899,
+      "brier_gumbel": 0.194588,
+      "brier_product": 0.19555,
+      "rho_gauss": 0.12005,
+      "theta_gumbel": 1.087158
+    },
+    {
+      "side": "YES",
+      "combo": "pts+reb",
+      "n": 1006,
+      "n_dates": 17,
+      "realized_joint": 0.694831,
+      "realized_marg_a": 0.812127,
+      "realized_marg_b": 0.83002,
+      "realized_lift": 1.030782,
+      "mean_mid_a": 0.810065,
+      "mean_mid_b": 0.836784,
+      "mean_prod_mid": 0.678402,
+      "mean_p_gauss": 0.695628,
+      "mean_p_gumbel": 0.705155,
+      "mean_prod_ask": 0.691382,
+      "mean_price_h0862": 0.802001,
+      "brier_gauss": 0.205923,
+      "brier_gumbel": 0.206025,
+      "brier_product": 0.206198,
+      "rho_gauss": 0.247937,
+      "theta_gumbel": 1.198429
+    },
+    {
+      "side": "YES",
+      "combo": "pts+tpm",
+      "n": 795,
+      "n_dates": 17,
+      "realized_joint": 0.749686,
+      "realized_marg_a": 0.815094,
+      "realized_marg_b": 0.831447,
+      "realized_lift": 1.106208,
+      "mean_mid_a": 0.812025,
+      "mean_mid_b": 0.817843,
+      "mean_prod_mid": 0.665003,
+      "mean_p_gauss": 0.728988,
+      "mean_p_gumbel": 0.742921,
+      "mean_prod_ask": 0.677668,
+      "mean_price_h0862": 0.786124,
+      "brier_gauss": 0.185462,
+      "brier_gumbel": 0.18507,
+      "brier_product": 0.192985,
+      "rho_gauss": 0.705569,
+      "theta_gumbel": 2.018046
+    },
+    {
+      "side": "YES",
+      "combo": "reb+tpm",
+      "n": 856,
+      "n_dates": 17,
+      "realized_joint": 0.707944,
+      "realized_marg_a": 0.837617,
+      "realized_marg_b": 0.828271,
+      "realized_lift": 1.020425,
+      "mean_mid_a": 0.83611,
+      "mean_mid_b": 0.814533,
+      "mean_prod_mid": 0.68095,
+      "mean_p_gauss": 0.688373,
+      "mean_p_gumbel": 0.69365,
+      "mean_prod_ask": 0.694201,
+      "mean_price_h0862": 0.805204,
+      "brier_gauss": 0.196841,
+      "brier_gumbel": 0.196635,
+      "brier_product": 0.197077,
+      "rho_gauss": 0.115369,
+      "theta_gumbel": 1.084956
+    }
+  ],
+  "m1_sensitivity": {
+    "mean_price_m1": 0.7808932895412218,
+    "frac_m1_below_prod_ask": 0.34085149518499747,
+    "frac_high_ask_mean_above_0_868": 0.34085149518499747,
+    "note": "M1 regression converts to fill below product of leg asks when mean leg ask > ~0.868; not used for EDGE gate"
+  },
+  "cells": [
+    {
+      "variant_id": "G_ALL_ALLBET_H0862",
+      "family": "gaussian",
+      "rule": "all_bet",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gaussian copula, all pairs, primary RFQ h=0.862",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.19270203623406662,
+        "log_loss": 0.5719147993102306,
+        "ece_10bin": 0.008287927912758989,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 37,
+            "mean_pred": 0.481406,
+            "hit_rate": 0.459459
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 591,
+            "mean_pred": 0.568597,
+            "hit_rate": 0.588832
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3648,
+            "mean_pred": 0.660199,
+            "hit_rate": 0.672697
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 5995,
+            "mean_pred": 0.747494,
+            "hit_rate": 0.752294
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1567,
+            "mean_pred": 0.82452,
+            "hit_rate": 0.831525
+          }
+        ],
+        "brier_model": 0.19270203623406662,
+        "brier_market": 0.20375302228448533,
+        "brier_skill_vs_market": 0.05423716382959476,
+        "log_loss_market": 0.6197881191094214,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 200.35,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": -1441.1805821253145,
+        "pnl_post_fee_usd": -1641.5305821253144,
+        "roi_pre_fee": -0.12174189745947918,
+        "roi_post_fee": -0.13635843634096986,
+        "roi_one_contract_pre_fee": -0.12283022468630451,
+        "roi_one_contract_post_fee": -0.13789059839683554,
+        "roi_post_fee_boot95_row": [
+          -0.14599499631838625,
+          -0.12714328489276472
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.1527796272496217,
+          -0.12317054013169322
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15075647065940154,
+          "brier": 0.20375302228448533,
+          "brier_inverse": 0.5303205352171976,
+          "std_p_mkt": 0.0853678520762258,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150756, brier(p_mkt, y)=0.203753, brier(1 - p_mkt, y)=0.530321",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.17054910902581466,
+              "brier": 0.20504875455067603,
+              "brier_inverse": 0.5029526004709152
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.1349492481512588,
+              "brier": 0.20293421380527135,
+              "brier_inverse": 0.5476150779352785
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "G_ALL_ALLBET_H0834",
+      "family": "gaussian",
+      "rule": "all_bet",
+      "envelope": "h0834",
+      "edge_eligible": true,
+      "role": "Gaussian copula, all pairs, stress RFQ h=0.834",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.19270203623406662,
+        "log_loss": 0.5719147993102306,
+        "ece_10bin": 0.008287927912758989,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 37,
+            "mean_pred": 0.481406,
+            "hit_rate": 0.459459
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 591,
+            "mean_pred": 0.568597,
+            "hit_rate": 0.588832
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3648,
+            "mean_pred": 0.660199,
+            "hit_rate": 0.672697
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 5995,
+            "mean_pred": 0.747494,
+            "hit_rate": 0.752294
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1567,
+            "mean_pred": 0.82452,
+            "hit_rate": 0.831525
+          }
+        ],
+        "brier_model": 0.19270203623406662,
+        "brier_market": 0.21000117998624301,
+        "brier_skill_vs_market": 0.08237641213877767,
+        "log_loss_market": 0.659548469606519,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 181.64,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": -1767.0834736049217,
+        "pnl_post_fee_usd": -1948.7234736049218,
+        "roi_pre_fee": -0.14927212988722097,
+        "roi_post_fee": -0.16212827286049514,
+        "roi_one_contract_pre_fee": -0.1501636079734017,
+        "roi_one_contract_post_fee": -0.1632925982411433,
+        "roi_post_fee_boot95_row": [
+          -0.1714864145814856,
+          -0.15324078262780438
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.17801242217731025,
+          -0.14940650174752038
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15025476429535156,
+          "brier": 0.21000117998624301,
+          "brier_inverse": 0.5612492843917202,
+          "std_p_mkt": 0.08629253855442254,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150255, brier(p_mkt, y)=0.210001, brier(1 - p_mkt, y)=0.561249",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.1709094989457353,
+              "brier": 0.21036247337158587,
+              "brier_inverse": 0.5312383799761452
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.13383754753349955,
+              "brier": 0.20977286886432248,
+              "brier_inverse": 0.5802139915658303
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "G_ALL_TOPDECILE_H0862",
+      "family": "gaussian",
+      "rule": "top_decile",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gaussian copula, top-decile model edge per date, primary RFQ h=0.862",
+      "n": 1178,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 1178,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7198641765704584,
+        "hit_rate_wilson95": [
+          0.6935373104400288,
+          0.7447617491621693
+        ],
+        "prob_source": "p_model",
+        "n_prob": 1178,
+        "brier": 0.19840372284698138,
+        "log_loss": 0.5852552352635383,
+        "ece_10bin": 0.009549005398999597,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 11,
+            "mean_pred": 0.472629,
+            "hit_rate": 0.545455
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 66,
+            "mean_pred": 0.550771,
+            "hit_rate": 0.575758
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 306,
+            "mean_pred": 0.665727,
+            "hit_rate": 0.669935
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 795,
+            "mean_pred": 0.744011,
+            "hit_rate": 0.753459
+          }
+        ],
+        "brier_model": 0.19840372284698138,
+        "brier_market": 0.20081274480757713,
+        "brier_skill_vs_market": 0.0119963599068581,
+        "log_loss_market": 0.5922426719458544,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 1178,
+        "fees_total_usd": 25.919999999999998,
+        "capital_pre_fee_usd": 1178.0,
+        "pnl_pre_fee_usd": -61.113341351460065,
+        "pnl_post_fee_usd": -87.03334135146007,
+        "roi_pre_fee": -0.0518788975818846,
+        "roi_post_fee": -0.07229163179568417,
+        "roi_one_contract_pre_fee": -0.05450290636723305,
+        "roi_one_contract_post_fee": -0.07589306110954479,
+        "roi_post_fee_boot95_row": [
+          -0.10519480704942277,
+          -0.0382782590571637
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.11713600994928264,
+          -0.033870159167998126
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.678875610166639,
+        "p_value_roi_post_fee_le0": 0.9995002498750625,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 1178,
+          "checked": true,
+          "corr": 0.12226438352783084,
+          "brier": 0.20081274480757713,
+          "brier_inverse": 0.44736201034474543,
+          "std_p_mkt": 0.07601346179414425,
+          "diagnostic": "label sanity OK: n=1178, corr(p_mkt, y)=0.122264, brier(p_mkt, y)=0.200813, brier(1 - p_mkt, y)=0.447362",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 589,
+              "corr": 0.12654955055659448,
+              "brier": 0.2056933322020868,
+              "brier_inverse": 0.40811278552066127
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 589,
+              "corr": 0.11765043608331664,
+              "brier": 0.1959321574130675,
+              "brier_inverse": 0.48661123516882954
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 0.9995002498750625
+    },
+    {
+      "variant_id": "G_ALL_POSEDGE_H0862",
+      "family": "gaussian",
+      "rule": "positive_edge",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gaussian copula, positive model edge subset, primary RFQ h=0.862",
+      "n": 2,
+      "n_dates": 2,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 2,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 1.0,
+        "hit_rate_wilson95": [
+          0.34238022750665303,
+          1.0
+        ],
+        "prob_source": "p_model",
+        "n_prob": 2,
+        "brier": 0.20464018145211688,
+        "log_loss": 0.6021329826201446,
+        "ece_10bin": 0.45229126878626125,
+        "calibration_bins": [
+          {
+            "bin": "[0.5,0.6)",
+            "n": 2,
+            "mean_pred": 0.547709,
+            "hit_rate": 1.0
+          }
+        ],
+        "brier_model": 0.20464018145211688,
+        "brier_market": 0.2299484014405607,
+        "brier_skill_vs_market": 0.11006043020910383,
+        "log_loss_market": 0.6530122528100244,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 2,
+        "fees_total_usd": 0.08,
+        "capital_pre_fee_usd": 2.0,
+        "pnl_pre_fee_usd": 1.8430677024027404,
+        "pnl_post_fee_usd": 1.7630677024027404,
+        "roi_pre_fee": 0.9215338512013702,
+        "roi_post_fee": 0.8476287030782406,
+        "roi_one_contract_pre_fee": 0.9211054156451972,
+        "roi_one_contract_post_fee": 0.8500236081898955,
+        "roi_post_fee_boot95_row": [
+          0.8200398635181245,
+          0.8752175426383566
+        ],
+        "p_value_roi_post_fee_le0_row": 0.0004997501249375312,
+        "roi_post_fee_boot95_cluster": [
+          0.8200398635181245,
+          0.8752175426383566
+        ],
+        "cluster_col": "date",
+        "n_clusters": 2,
+        "n_effective_cluster": 2.0,
+        "p_value_roi_post_fee_le0": 0.0004997501249375312,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-21 00:00:00+00:00",
+        "date_max": "2026-12-23 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "SKIPPED",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "SKIPPED",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 2,
+          "checked": false,
+          "corr": null,
+          "brier": 0.2299484014405607,
+          "brier_inverse": 0.2710156868233914,
+          "std_p_mkt": 0.007772621809744695,
+          "diagnostic": "label sanity not checked: n=2, std(p_mkt)=0.007773 (requires n >= 30 and std > 0.02)",
+          "groups": []
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 0.005997001499250375,
+      "p_value": 0.0004997501249375312
+    },
+    {
+      "variant_id": "G_HIGHDEP_ALLBET_H0862",
+      "family": "gaussian",
+      "rule": "high_dep_all_bet",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gaussian copula, pts+tpm only, all pairs, primary RFQ h=0.862",
+      "n": 2016,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 2016,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7643849206349206,
+        "hit_rate_wilson95": [
+          0.7453677981831288,
+          0.7823963960533808
+        ],
+        "prob_source": "p_model",
+        "n_prob": 2016,
+        "brier": 0.17708861092437983,
+        "log_loss": 0.5372298887077631,
+        "ece_10bin": 0.008810471008639787,
+        "calibration_bins": [
+          {
+            "bin": "[0.5,0.6)",
+            "n": 19,
+            "mean_pred": 0.581758,
+            "hit_rate": 0.736842
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 311,
+            "mean_pred": 0.665971,
+            "hit_rate": 0.665595
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 1210,
+            "mean_pred": 0.753484,
+            "hit_rate": 0.760331
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 476,
+            "mean_pred": 0.826863,
+            "hit_rate": 0.840336
+          }
+        ],
+        "brier_model": 0.17708861092437983,
+        "brier_market": 0.18155484041065567,
+        "brier_skill_vs_market": 0.024599892110690913,
+        "log_loss_market": 0.5574359129260079,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 2016,
+        "fees_total_usd": 34.93000000000001,
+        "capital_pre_fee_usd": 2016.0,
+        "pnl_pre_fee_usd": -140.34092703294104,
+        "pnl_post_fee_usd": -175.27092703294102,
+        "roi_pre_fee": -0.06961355507586361,
+        "roi_post_fee": -0.08545924387128818,
+        "roi_one_contract_pre_fee": -0.0729878239827098,
+        "roi_one_contract_post_fee": -0.08918958098738329,
+        "roi_post_fee_boot95_row": [
+          -0.10749858591526669,
+          -0.06382475416462775
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.10465060204358981,
+          -0.06758522783123021
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.747694833536631,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 2016,
+          "checked": true,
+          "corr": 0.12928194746890162,
+          "brier": 0.18155484041065567,
+          "brier_inverse": 0.543208893369813,
+          "std_p_mkt": 0.08388825248524955,
+          "diagnostic": "label sanity OK: n=2016, corr(p_mkt, y)=0.129282, brier(p_mkt, y)=0.181555, brier(1 - p_mkt, y)=0.543209",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 795,
+              "corr": 0.12277171260168013,
+              "brier": 0.1879000086619721,
+              "brier_inverse": 0.4938611637933764
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 1221,
+              "corr": 0.13728038200286338,
+              "brier": 0.1774234655050074,
+              "brier_inverse": 0.5753394789662645
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "U_ALL_ALLBET_H0862",
+      "family": "gumbel_tail",
+      "rule": "all_bet",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gumbel upper-tail copula, all pairs, primary RFQ h=0.862",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.1926552961683248,
+        "log_loss": 0.5717776888997649,
+        "ece_10bin": 0.002906992749561144,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 33,
+            "mean_pred": 0.483795,
+            "hit_rate": 0.484848
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 497,
+            "mean_pred": 0.568012,
+            "hit_rate": 0.581489
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3364,
+            "mean_pred": 0.6609,
+            "hit_rate": 0.664982
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 6052,
+            "mean_pred": 0.749219,
+            "hit_rate": 0.747191
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1888,
+            "mean_pred": 0.827705,
+            "hit_rate": 0.82839
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "n": 4,
+            "mean_pred": 0.904404,
+            "hit_rate": 1.0
+          }
+        ],
+        "brier_model": 0.1926552961683248,
+        "brier_market": 0.20375302228448533,
+        "brier_skill_vs_market": 0.054466559522565516,
+        "log_loss_market": 0.6197881191094214,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 200.35,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": -1441.1805821253145,
+        "pnl_post_fee_usd": -1641.5305821253144,
+        "roi_pre_fee": -0.12174189745947918,
+        "roi_post_fee": -0.13635843634096986,
+        "roi_one_contract_pre_fee": -0.12283022468630451,
+        "roi_one_contract_post_fee": -0.13789059839683554,
+        "roi_post_fee_boot95_row": [
+          -0.14599499631838625,
+          -0.12714328489276472
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.1527796272496217,
+          -0.12317054013169322
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15075647065940154,
+          "brier": 0.20375302228448533,
+          "brier_inverse": 0.5303205352171976,
+          "std_p_mkt": 0.0853678520762258,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150756, brier(p_mkt, y)=0.203753, brier(1 - p_mkt, y)=0.530321",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.17054910902581466,
+              "brier": 0.20504875455067603,
+              "brier_inverse": 0.5029526004709152
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.1349492481512588,
+              "brier": 0.20293421380527135,
+              "brier_inverse": 0.5476150779352785
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "U_ALL_ALLBET_H0834",
+      "family": "gumbel_tail",
+      "rule": "all_bet",
+      "envelope": "h0834",
+      "edge_eligible": true,
+      "role": "Gumbel upper-tail copula, all pairs, stress RFQ h=0.834",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.1926552961683248,
+        "log_loss": 0.5717776888997649,
+        "ece_10bin": 0.002906992749561144,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 33,
+            "mean_pred": 0.483795,
+            "hit_rate": 0.484848
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 497,
+            "mean_pred": 0.568012,
+            "hit_rate": 0.581489
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3364,
+            "mean_pred": 0.6609,
+            "hit_rate": 0.664982
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 6052,
+            "mean_pred": 0.749219,
+            "hit_rate": 0.747191
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1888,
+            "mean_pred": 0.827705,
+            "hit_rate": 0.82839
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "n": 4,
+            "mean_pred": 0.904404,
+            "hit_rate": 1.0
+          }
+        ],
+        "brier_model": 0.1926552961683248,
+        "brier_market": 0.21000117998624301,
+        "brier_skill_vs_market": 0.08259898262978582,
+        "log_loss_market": 0.659548469606519,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 181.64,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": -1767.0834736049217,
+        "pnl_post_fee_usd": -1948.7234736049218,
+        "roi_pre_fee": -0.14927212988722097,
+        "roi_post_fee": -0.16212827286049514,
+        "roi_one_contract_pre_fee": -0.1501636079734017,
+        "roi_one_contract_post_fee": -0.1632925982411433,
+        "roi_post_fee_boot95_row": [
+          -0.1714864145814856,
+          -0.15324078262780438
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.17801242217731025,
+          -0.14940650174752038
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15025476429535156,
+          "brier": 0.21000117998624301,
+          "brier_inverse": 0.5612492843917202,
+          "std_p_mkt": 0.08629253855442254,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150255, brier(p_mkt, y)=0.210001, brier(1 - p_mkt, y)=0.561249",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.1709094989457353,
+              "brier": 0.21036247337158587,
+              "brier_inverse": 0.5312383799761452
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.13383754753349955,
+              "brier": 0.20977286886432248,
+              "brier_inverse": 0.5802139915658303
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "U_ALL_TOPDECILE_H0862",
+      "family": "gumbel_tail",
+      "rule": "top_decile",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gumbel upper-tail copula, top-decile model edge per date, primary RFQ h=0.862 (PRIMARY)",
+      "n": 1178,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 1178,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7275042444821732,
+        "hit_rate_wilson95": [
+          0.7013696415952937,
+          0.7521598872594903
+        ],
+        "prob_source": "p_model",
+        "n_prob": 1178,
+        "brier": 0.19595963840502134,
+        "log_loss": 0.5798159239155987,
+        "ece_10bin": 0.008224490613496123,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 8,
+            "mean_pred": 0.477518,
+            "hit_rate": 0.75
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 40,
+            "mean_pred": 0.553953,
+            "hit_rate": 0.6
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 241,
+            "mean_pred": 0.667651,
+            "hit_rate": 0.6639
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 840,
+            "mean_pred": 0.752632,
+            "hit_rate": 0.747619
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 49,
+            "mean_pred": 0.807183,
+            "hit_rate": 0.795918
+          }
+        ],
+        "brier_model": 0.19595963840502134,
+        "brier_market": 0.19814983793001853,
+        "brier_skill_vs_market": 0.011053249136497967,
+        "log_loss_market": 0.5863123279796125,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 1178,
+        "fees_total_usd": 25.39,
+        "capital_pre_fee_usd": 1178.0,
+        "pnl_pre_fee_usd": -55.84578365703368,
+        "pnl_post_fee_usd": -81.23578365703369,
+        "roi_pre_fee": -0.04740728663585202,
+        "roi_post_fee": -0.06750578254517131,
+        "roi_one_contract_pre_fee": -0.05102750095156225,
+        "roi_one_contract_post_fee": -0.07207097869308238,
+        "roi_post_fee_boot95_row": [
+          -0.0998089443737177,
+          -0.03453486489643864
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.11218073240436033,
+          -0.030810326424981722
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.678875610166639,
+        "p_value_roi_post_fee_le0": 0.9995002498750625,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 1178,
+          "checked": true,
+          "corr": 0.10829114093128835,
+          "brier": 0.19814983793001853,
+          "brier_inverse": 0.4551923300220853,
+          "std_p_mkt": 0.07472083686439225,
+          "diagnostic": "label sanity OK: n=1178, corr(p_mkt, y)=0.108291, brier(p_mkt, y)=0.198150, brier(1 - p_mkt, y)=0.455192",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 586,
+              "corr": 0.1202535394992717,
+              "brier": 0.20095537863407112,
+              "brier_inverse": 0.4187614174516475
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 592,
+              "corr": 0.10014563935289458,
+              "brier": 0.19537273176012857,
+              "brier_inverse": 0.4912540103705255
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 0.9995002498750625
+    },
+    {
+      "variant_id": "U_ALL_POSEDGE_H0862",
+      "family": "gumbel_tail",
+      "rule": "positive_edge",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gumbel upper-tail copula, positive model edge subset, primary RFQ h=0.862",
+      "n": 18,
+      "n_dates": 10,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 18,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7222222222222222,
+        "hit_rate_wilson95": [
+          0.4912734343970254,
+          0.8750024662044601
+        ],
+        "prob_source": "p_model",
+        "n_prob": 18,
+        "brier": 0.22053283156653408,
+        "log_loss": 0.6336223928689464,
+        "ece_10bin": 0.18115663586097636,
+        "calibration_bins": [
+          {
+            "bin": "[0.5,0.6)",
+            "n": 9,
+            "mean_pred": 0.583724,
+            "hit_rate": 0.888889
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 9,
+            "mean_pred": 0.612704,
+            "hit_rate": 0.555556
+          }
+        ],
+        "brier_model": 0.22053283156653408,
+        "brier_market": 0.22812345791994368,
+        "brier_skill_vs_market": 0.03327420346255405,
+        "log_loss_market": 0.6490630967043858,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 18,
+        "fees_total_usd": 0.6200000000000001,
+        "capital_pre_fee_usd": 18.0,
+        "pnl_pre_fee_usd": 4.904904282689671,
+        "pnl_post_fee_usd": 4.28490428268967,
+        "roi_pre_fee": 0.27249468237164837,
+        "roi_post_fee": 0.2301237530982637,
+        "roi_one_contract_pre_fee": 0.26307484220018035,
+        "roi_one_contract_post_fee": 0.22038874707045714,
+        "roi_post_fee_boot95_row": [
+          -0.14956029447049374,
+          0.5850018601636822
+        ],
+        "p_value_roi_post_fee_le0_row": 0.09745127436281859,
+        "roi_post_fee_boot95_cluster": [
+          -0.11483400984041156,
+          0.5610258469905854
+        ],
+        "cluster_col": "date",
+        "n_clusters": 10,
+        "n_effective_cluster": 6.75,
+        "p_value_roi_post_fee_le0": 0.08845577211394302,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-06 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "SKIPPED",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "SKIPPED",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 18,
+          "checked": false,
+          "corr": -0.2115167351137789,
+          "brier": 0.22812345791994368,
+          "brier_inverse": 0.2832407561926944,
+          "std_p_mkt": 0.02296342066424319,
+          "diagnostic": "label sanity not checked: n=18, std(p_mkt)=0.022963 (requires n >= 30 and std > 0.02)",
+          "groups": []
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 0.5307346326836582,
+      "p_value": 0.08845577211394302
+    },
+    {
+      "variant_id": "U_HIGHDEP_ALLBET_H0862",
+      "family": "gumbel_tail",
+      "rule": "high_dep_all_bet",
+      "envelope": "h0862",
+      "edge_eligible": true,
+      "role": "Gumbel upper-tail copula, pts+tpm only, all pairs, primary RFQ h=0.862",
+      "n": 2016,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 2016,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7643849206349206,
+        "hit_rate_wilson95": [
+          0.7453677981831288,
+          0.7823963960533808
+        ],
+        "prob_source": "p_model",
+        "n_prob": 2016,
+        "brier": 0.17699178429037554,
+        "log_loss": 0.536930132274735,
+        "ece_10bin": 0.008080759289483526,
+        "calibration_bins": [
+          {
+            "bin": "[0.5,0.6)",
+            "n": 10,
+            "mean_pred": 0.583883,
+            "hit_rate": 0.9
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 246,
+            "mean_pred": 0.667976,
+            "hit_rate": 0.654472
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 1145,
+            "mean_pred": 0.758093,
+            "hit_rate": 0.750218
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 612,
+            "mean_pred": 0.832529,
+            "hit_rate": 0.831699
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "n": 3,
+            "mean_pred": 0.905667,
+            "hit_rate": 1.0
+          }
+        ],
+        "brier_model": 0.17699178429037554,
+        "brier_market": 0.18155484041065567,
+        "brier_skill_vs_market": 0.025133211044988002,
+        "log_loss_market": 0.5574359129260079,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 2016,
+        "fees_total_usd": 34.93000000000001,
+        "capital_pre_fee_usd": 2016.0,
+        "pnl_pre_fee_usd": -140.34092703294104,
+        "pnl_post_fee_usd": -175.27092703294102,
+        "roi_pre_fee": -0.06961355507586361,
+        "roi_post_fee": -0.08545924387128818,
+        "roi_one_contract_pre_fee": -0.0729878239827098,
+        "roi_one_contract_post_fee": -0.08918958098738329,
+        "roi_post_fee_boot95_row": [
+          -0.10749858591526669,
+          -0.06382475416462775
+        ],
+        "p_value_roi_post_fee_le0_row": 1.0,
+        "roi_post_fee_boot95_cluster": [
+          -0.10465060204358981,
+          -0.06758522783123021
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.747694833536631,
+        "p_value_roi_post_fee_le0": 1.0,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 2016,
+          "checked": true,
+          "corr": 0.12928194746890162,
+          "brier": 0.18155484041065567,
+          "brier_inverse": 0.543208893369813,
+          "std_p_mkt": 0.08388825248524955,
+          "diagnostic": "label sanity OK: n=2016, corr(p_mkt, y)=0.129282, brier(p_mkt, y)=0.181555, brier(1 - p_mkt, y)=0.543209",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 795,
+              "corr": 0.12277171260168013,
+              "brier": 0.1879000086619721,
+              "brier_inverse": 0.4938611637933764
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 1221,
+              "corr": 0.13728038200286338,
+              "brier": 0.1774234655050074,
+              "brier_inverse": 0.5753394789662645
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 1.0
+    },
+    {
+      "variant_id": "G_ALL_ALLBET_PRODASK",
+      "family": "gaussian",
+      "rule": "all_bet",
+      "envelope": "prodask",
+      "edge_eligible": false,
+      "role": "diagnostic only: Gaussian copula, all pairs, product-of-asks no RFQ premium",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.19270203623406662,
+        "log_loss": 0.5719147993102306,
+        "ece_10bin": 0.008287927912758989,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 37,
+            "mean_pred": 0.481406,
+            "hit_rate": 0.459459
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 591,
+            "mean_pred": 0.568597,
+            "hit_rate": 0.588832
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3648,
+            "mean_pred": 0.660199,
+            "hit_rate": 0.672697
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 5995,
+            "mean_pred": 0.747494,
+            "hit_rate": 0.752294
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1567,
+            "mean_pred": 0.82452,
+            "hit_rate": 0.831525
+          }
+        ],
+        "brier_model": 0.19270203623406662,
+        "brier_market": 0.19319255076026356,
+        "brier_skill_vs_market": 0.0025389929594419325,
+        "log_loss_market": 0.5731059333631779,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 295.57000000000005,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": 220.88340329114268,
+        "pnl_post_fee_usd": -74.68659670885744,
+        "roi_pre_fee": 0.018658844677406885,
+        "roi_post_fee": -0.0061553686762311054,
+        "roi_one_contract_pre_fee": 0.01735025327919847,
+        "roi_one_contract_post_fee": -0.009457523307813348,
+        "roi_post_fee_boot95_row": [
+          -0.017272086824400693,
+          0.004438063367816492
+        ],
+        "p_value_roi_post_fee_le0_row": 0.8565717141429285,
+        "roi_post_fee_boot95_cluster": [
+          -0.024943512949569337,
+          0.008908496484318835
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 0.7791104447776112,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15075474024607735,
+          "brier": 0.19319255076026356,
+          "brier_inverse": 0.41169388544517654,
+          "std_p_mkt": 0.07393447424658472,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150755, brier(p_mkt, y)=0.193193, brier(1 - p_mkt, y)=0.411694",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.17033340824217463,
+              "brier": 0.1971673828097731,
+              "brier_inverse": 0.3940321297556719
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.13509950892124112,
+              "brier": 0.19068074622277364,
+              "brier_inverse": 0.4228548294871795
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 0.7791104447776112
+    },
+    {
+      "variant_id": "U_ALL_ALLBET_PRODASK",
+      "family": "gumbel_tail",
+      "rule": "all_bet",
+      "envelope": "prodask",
+      "edge_eligible": false,
+      "role": "diagnostic only: Gumbel tail copula, all pairs, product-of-asks no RFQ premium",
+      "n": 11838,
+      "n_dates": 17,
+      "metrics": {
+        "harness_version": "frozen_evaluator/1.0.1",
+        "n": 11838,
+        "columns_used": {
+          "date": "date",
+          "outcome": "outcome",
+          "p_market": "p_market",
+          "p_model": "p_model",
+          "split": "split",
+          "group": "date"
+        },
+        "hit_rate": 0.7291772258827505,
+        "hit_rate_wilson95": [
+          0.721098710734471,
+          0.7371070521841253
+        ],
+        "prob_source": "p_model",
+        "n_prob": 11838,
+        "brier": 0.1926552961683248,
+        "log_loss": 0.5717776888997649,
+        "ece_10bin": 0.002906992749561144,
+        "calibration_bins": [
+          {
+            "bin": "[0.4,0.5)",
+            "n": 33,
+            "mean_pred": 0.483795,
+            "hit_rate": 0.484848
+          },
+          {
+            "bin": "[0.5,0.6)",
+            "n": 497,
+            "mean_pred": 0.568012,
+            "hit_rate": 0.581489
+          },
+          {
+            "bin": "[0.6,0.7)",
+            "n": 3364,
+            "mean_pred": 0.6609,
+            "hit_rate": 0.664982
+          },
+          {
+            "bin": "[0.7,0.8)",
+            "n": 6052,
+            "mean_pred": 0.749219,
+            "hit_rate": 0.747191
+          },
+          {
+            "bin": "[0.8,0.9)",
+            "n": 1888,
+            "mean_pred": 0.827705,
+            "hit_rate": 0.82839
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "n": 4,
+            "mean_pred": 0.904404,
+            "hit_rate": 1.0
+          }
+        ],
+        "brier_model": 0.1926552961683248,
+        "brier_market": 0.19319255076026356,
+        "brier_skill_vs_market": 0.0027809280938863035,
+        "log_loss_market": 0.5731059333631779,
+        "stake": "flat_$1",
+        "liquidity_default": "taker",
+        "fee_series_default": "standard",
+        "n_priced": 11838,
+        "fees_total_usd": 295.57000000000005,
+        "capital_pre_fee_usd": 11838.0,
+        "pnl_pre_fee_usd": 220.88340329114268,
+        "pnl_post_fee_usd": -74.68659670885744,
+        "roi_pre_fee": 0.018658844677406885,
+        "roi_post_fee": -0.0061553686762311054,
+        "roi_one_contract_pre_fee": 0.01735025327919847,
+        "roi_one_contract_post_fee": -0.009457523307813348,
+        "roi_post_fee_boot95_row": [
+          -0.017272086824400693,
+          0.004438063367816492
+        ],
+        "p_value_roi_post_fee_le0_row": 0.8565717141429285,
+        "roi_post_fee_boot95_cluster": [
+          -0.024943512949569337,
+          0.008908496484318835
+        ],
+        "cluster_col": "date",
+        "n_clusters": 17,
+        "n_effective_cluster": 11.719010171933931,
+        "p_value_roi_post_fee_le0": 0.7791104447776112,
+        "dates_unparseable": 0,
+        "date_min": "2026-12-03 00:00:00+00:00",
+        "date_max": "2026-12-25 00:00:00+00:00",
+        "dropped_rows": {
+          "outcome_missing": 0,
+          "price_invalid": 0
+        },
+        "label_sanity": "OK",
+        "label_sanity_code": null,
+        "label_check": {
+          "label_sanity": "OK",
+          "label_sanity_code": null,
+          "promotion": null,
+          "n": 11838,
+          "checked": true,
+          "corr": 0.15075474024607735,
+          "brier": 0.19319255076026356,
+          "brier_inverse": 0.41169388544517654,
+          "std_p_mkt": 0.07393447424658472,
+          "diagnostic": "label sanity OK: n=11838, corr(p_mkt, y)=0.150755, brier(p_mkt, y)=0.193193, brier(1 - p_mkt, y)=0.411694",
+          "groups": [
+            {
+              "scope": "side=YES",
+              "label_sanity": "OK",
+              "n": 4584,
+              "corr": 0.17033340824217463,
+              "brier": 0.1971673828097731,
+              "brier_inverse": 0.3940321297556719
+            },
+            {
+              "scope": "side=NO",
+              "label_sanity": "OK",
+              "n": 7254,
+              "corr": 0.13509950892124112,
+              "brier": 0.19068074622277364,
+              "brier_inverse": 0.4228548294871795
+            }
+          ]
+        }
+      },
+      "eval_returncode": 0,
+      "eval_error": null,
+      "q_bh": 1.0,
+      "p_value": 0.7791104447776112
+    }
+  ],
+  "multiplicity": {
+    "method": "Benjamini-Hochberg over all 12 pre-registered cells via frozen_evaluator multiplicity",
+    "alpha": 0.05,
+    "variants_tried": 12,
+    "status_counts": {
+      "keep": 0,
+      "discard": 12,
+      "crash": 0
+    },
+    "min_q_bh": 0.005997001499250375,
+    "any_q_le_005": true
+  },
+  "primary_cell": {
+    "variant_id": "U_ALL_TOPDECILE_H0862",
+    "role": "Gumbel upper-tail copula, top-decile model edge per date, primary RFQ h=0.862 (PRIMARY)",
+    "n": 1178,
+    "n_dates": 17,
+    "hit_rate": 0.7275042444821732,
+    "roi_pre_fee": -0.04740728663585202,
+    "roi_post_fee": -0.06750578254517131,
+    "ci95": [
+      -0.11218073240436033,
+      -0.030810326424981722
+    ],
+    "p_value": 0.9995002498750625,
+    "q_bh": 1.0,
+    "brier_model": 0.19595963840502134,
+    "brier_market": 0.19814983793001853,
+    "brier_skill_vs_market": 0.011053249136497967
+  },
+  "primary_cell_blind_recompute": {
+    "exit_code": 0,
+    "result": "PROMOTE_OK",
+    "reproduction_ok": true,
+    "promotion_edge": "PASS",
+    "brier_skill_vs_market": 0.011053249136497967,
+    "label_sanity": "OK",
+    "label_sanity_code": null,
+    "n_recomputed": 1178,
+    "blocks": [],
+    "notes": [
+      "split column 'split' has no recognizable train/test labels (labels seen: test)"
+    ],
+    "edge_notes": [],
+    "split": {
+      "status": "CLEAN",
+      "checks": [
+        "dates parseable (2026-12-03 .. 2026-12-25)"
+      ]
+    },
+    "tol": 0.005,
+    "preds_sha256": "8b13dc5f95e73088657952265ac6eede7646b2fb88deb675e06bc5fba8875761",
+    "comparisons": [
+      {
+        "claim_path": "n",
+        "metric": "n",
+        "claimed": 1178.0,
+        "recomputed": 1178,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "count"
+      },
+      {
+        "claim_path": "hit_rate",
+        "metric": "hit_rate",
+        "claimed": 0.7275042444821732,
+        "recomputed": 0.7275042444821732,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "brier",
+        "metric": "brier",
+        "claimed": 0.19595963840502134,
+        "recomputed": 0.19595963840502134,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "brier_model",
+        "metric": "brier_model",
+        "claimed": 0.19595963840502134,
+        "recomputed": 0.19595963840502134,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "brier_market",
+        "metric": "brier_market",
+        "claimed": 0.19814983793001853,
+        "recomputed": 0.19814983793001853,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "brier_skill_vs_market",
+        "metric": "brier_skill_vs_market",
+        "claimed": 0.011053249136497967,
+        "recomputed": 0.011053249136497967,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "log_loss",
+        "metric": "log_loss",
+        "claimed": 0.5798159239155987,
+        "recomputed": 0.5798159239155987,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "ece_10bin",
+        "metric": "ece_10bin",
+        "claimed": 0.008224490613496123,
+        "recomputed": 0.008224490613496123,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "roi_pre_fee",
+        "metric": "roi_pre_fee",
+        "claimed": -0.04740728663585202,
+        "recomputed": -0.04740728663585202,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "roi_post_fee",
+        "metric": "roi_post_fee",
+        "claimed": -0.06750578254517131,
+        "recomputed": -0.06750578254517131,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "roi_one_contract_pre_fee",
+        "metric": "roi_one_contract_pre_fee",
+        "claimed": -0.05102750095156225,
+        "recomputed": -0.05102750095156225,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      },
+      {
+        "claim_path": "roi_one_contract_post_fee",
+        "metric": "roi_one_contract_post_fee",
+        "claimed": -0.07207097869308238,
+        "recomputed": -0.07207097869308238,
+        "diff": 0.0,
+        "status": "MATCH",
+        "units": "fraction"
+      }
+    ],
+    "recomputed": {
+      "n": 1178,
+      "hit_rate": 0.7275042444821732,
+      "brier": 0.19595963840502134,
+      "brier_model": 0.19595963840502134,
+      "brier_market": 0.19814983793001853,
+      "brier_skill_vs_market": 0.011053249136497967,
+      "log_loss": 0.5798159239155987,
+      "ece_10bin": 0.008224490613496123,
+      "roi_pre_fee": -0.04740728663585202,
+      "roi_post_fee": -0.06750578254517131,
+      "roi_post_fee_boot95_cluster": [
+        -0.11133905767160016,
+        -0.031945423272046414
+      ],
+      "p_value_roi_post_fee_le0": 0.999000999000999
+    }
+  },
+  "gate": {
+    "any_eligible_cell_roi_post_gt_0": true,
+    "any_eligible_cell_ci_lower_gt_0": true,
+    "any_eligible_cell_n_ge_50": true,
+    "any_eligible_n50_cell_roi_post_gt_0": false,
+    "any_eligible_n50_cell_ci_lower_gt_0": false,
+    "any_eligible_cell_meets_all_gates": false,
+    "any_cell_q_le_005": true,
+    "blind_promote_ok": true,
+    "pass": false,
+    "min_q_bh": 0.005997001499250375,
+    "best_eligible_cell": "G_ALL_POSEDGE_H0862",
+    "best_eligible_roi_post_fee": 0.8476287030782406
+  },
+  "maker_diagnostic": {
+    "rows": 9989,
+    "dates": 10,
+    "gids": 435,
+    "note": "diagnostic only; study makes no maker-priced ROI/EDGE claim; combo test is taker/RFQ priced",
+    "cells": {
+      "fill_at_bid_L": {
+        "n_fill": 1260,
+        "fill_rate": 0.12613875262789068,
+        "y_all": 0.5056562218440285,
+        "y_given_fill": 0.526984126984127,
+        "adverse_selection_vs_all": 0.021327905140098524,
+        "roi_fill_ceil_maker_fee": -0.009738565015733835,
+        "fill_rate_ci_date": [
+          0.11388399707143489,
+          0.14657991112062965
+        ],
+        "y_fill_ci_date": [
+          0.5011813951453709,
+          0.5562257225164947
+        ],
+        "adverse_ci_date": [
+          -0.004723930385749334,
+          0.051267697883554966
+        ],
+        "roi_fill_ci_date": [
+          -0.04708866300044257,
+          0.032412083984108025
+        ]
+      },
+      "fill_at_bid_plus_1c": {
+        "n_fill": 2508,
+        "fill_rate": 0.2510761838021824,
+        "y_all": 0.5056562218440285,
+        "y_given_fill": 0.5103668261562998,
+        "adverse_selection_vs_all": 0.004710604312271327,
+        "roi_fill_ceil_maker_fee": -0.017817406117155973,
+        "fill_rate_ci_date": [
+          0.23623080345157743,
+          0.2732389055341678
+        ],
+        "y_fill_ci_date": [
+          0.485087860056264,
+          0.5324972907549496
+        ],
+        "adverse_ci_date": [
+          -0.01882944999540182,
+          0.026985990389659056
+        ],
+        "roi_fill_ci_date": [
+          -0.04550004453385541,
+          0.010892919332211346
+        ]
+      }
+    }
+  },
+  "guardrails": {
+    "real_asks_only": true,
+    "no_translated_main_fair": true,
+    "et_slate_date_joins": true,
+    "f3_coverage_gate_pass": true,
+    "read_only_sqlite": "no SQLite opened",
+    "maker_priced_claim": "none; maker simulator diagnostic reported separately",
+    "no_live_actions": true
+  },
+  "artifacts": {
+    "report_md": "research/freebuff_runs/dream_h2_copula_joint_tail_pricing.md",
+    "metrics_json": "research/freebuff_runs/dream_h2_copula_joint_tail_pricing.json",
+    "scripts": [
+      "research/freebuff_runs/dream_h2_copula_joint_tail_pricing.py",
+      "research/freebuff_runs/dream_h2_copula_joint_tail_pricing_compute.py"
+    ],
+    "prereg_json": "research/freebuff_runs/dream_h2_copula_joint_tail_pricing_prereg.json"
+  },
+  "disk_hygiene": "all temp per-row prediction CSVs including dream_h2_copula_joint_tail_pricing_preds.csv, scored_pairs.parquet, cell_eval/cell_preds and claimed json deleted after evaluation"
+}

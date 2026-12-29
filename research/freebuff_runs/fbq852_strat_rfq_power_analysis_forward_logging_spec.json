@@ -1,0 +1,2237 @@
+{
+ "study": "FBQ-852",
+ "title": "RFQ quote/fill power analysis and forward logging spec",
+ "parent_studies": "SLQ-084/085/086 (all TOO SHORT)",
+ "generated_utc": "2026-12-28T01:16:56.019816+00:00",
+ "seed": 8522026,
+ "B_mc": 1500,
+ "verdict_label": "DEPLOYABLE FIX",
+ "EDGE": false,
+ "DEPLOYABLE_FIX": true,
+ "confidence": {
+  "underpowered_diagnosis": "high",
+  "required_n_estimates_from_parent_variances": "moderate (small parent cells, variance/ICC inferred from CIs)",
+  "required_n_estimates_leg_roi_panel": "high for Dec-2026 panels (29,546 tickers, 20 ET dates)",
+  "feature_discovery_no_edge": "moderate (low power by design; 2 variables, WF OOS)",
+  "no_trading_edge": "high (no strategy ROI test passes; this study yields no alpha)"
+ },
+ "verdict": {
+  "label": "DEPLOYABLE FIX",
+  "EDGE": false,
+  "DEPLOYABLE_FIX": true,
+  "scope": "Process/logging fix only; no trading edge and no ROI/EDGE claim. Power analysis shows current RFQ quote cadence and fill rate cannot decisively test the parent effects in a reasonable horizon without enforced logging and paired/within-RFQ designs.",
+  "confidence": {
+   "underpowered_diagnosis": "high",
+   "required_n_estimates_from_parent_variances": "moderate (small parent cells, variance/ICC inferred from CIs)",
+   "required_n_estimates_leg_roi_panel": "high for Dec-2026 panels (29,546 tickers, 20 ET dates)",
+   "feature_discovery_no_edge": "moderate (low power by design; 2 variables, WF OOS)",
+   "no_trading_edge": "high (no strategy ROI test passes; this study yields no alpha)"
+  }
+ },
+ "strongest_counterargument": {
+  "statement": "A logging spec does not create alpha; the tests may fail because the true effects are zero, not because samples are small. Current small-fill rate (~0.125-0.41 fills/day) is so low that even perfect logging needs tens to hundreds of ET dates for small effects, so a 'deployable fix' may only delay a NO EDGE verdict.",
+  "tested": "Monte Carlo power vs n/dates using parent variances and verified Dec-2026 real-ask panels; dates-needed computed at current quote/fill rates; two new box/game candidate variables WF-tested.",
+  "result_summary": {
+   "leg_roi_overall_plus5pct": 18,
+   "leg_roi_overall_plus5pct_n": 26591,
+   "haircut_0.10_dates_at_0.125_per_day": 512,
+   "haircut_0.02_dates_at_0.125_per_day": 12104,
+   "orderstat_1pct_lift_n_icc0_analytic_cell_target_97": 97,
+   "orderstat_1pct_lift_min14date_n_at_40perday": 560,
+   "padding_ev_0.10_dates": 83,
+   "feature_candidates": 2,
+   "feature_any_pass": false,
+   "interpretation": "Logging is necessary but not sufficient. For small effects the required dates exceed feasible horizons; the spec therefore pre-registers stop rules and prioritizes paired/within-RFQ and mid-price cell tests that are feasible, and blocks maker claims without the FBQ-400 fill sim."
+  }
+ },
+ "data_verification": {
+  "files": {
+   "kalshi_pregame_snapshots.parquet": {
+    "rows": 3028906,
+    "expected_rows": 3028906,
+    "rows_match_expected": true,
+    "columns": [
+     "snapshot_id",
+     "sport",
+     "series",
+     "ticker",
+     "game_start_utc",
+     "minutes_to_tip",
+     "pregame",
+     "side",
+     "bid",
+     "ask",
+     "market_status"
+    ]
+   },
+   "book_game_snapshots_dec.parquet": {
+    "rows": 1515041,
+    "expected_rows": 1515041,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "snapshot_ts",
+     "event_id",
+     "commence_time",
+     "home_team",
+     "away_team",
+     "bookmaker",
+     "market",
+     "outcome",
+     "point",
+     "price",
+     "lead_h"
+    ]
+   },
+   "sharp_event_odds.parquet": {
+    "rows": 5442994,
+    "expected_rows": 5442994,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "kind",
+     "snapshot_ts",
+     "commence_time",
+     "event_id",
+     "home_team",
+     "away_team",
+     "bookmaker",
+     "market",
+     "outcome",
+     "player",
+     "point",
+     "price"
+    ]
+   },
+   "nba_games.parquet": {
+    "rows": 3904,
+    "expected_rows": 3904,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "gid",
+     "date",
+     "start_utc",
+     "away",
+     "home",
+     "away_score",
+     "home_score",
+     "src"
+    ]
+   },
+   "nhl_games.parquet": {
+    "rows": 4547,
+    "expected_rows": 4547,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "gid",
+     "date",
+     "start_utc",
+     "away",
+     "home",
+     "away_score",
+     "home_score",
+     "src",
+     "state"
+    ]
+   },
+   "nfl_games.parquet": {
+    "rows": 1127,
+    "expected_rows": 1127,
+    "rows_match_expected": true,
+    "columns": [
+     "game_id",
+     "gameday",
+     "away_team",
+     "home_team",
+     "away_score",
+     "home_score",
+     "location"
+    ]
+   },
+   "nba_box_player_games.parquet": {
+    "rows": 6579,
+    "expected_rows": 6579,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "game_id",
+     "date",
+     "team",
+     "pid",
+     "player",
+     "jersey",
+     "dnp",
+     "reason",
+     "starter",
+     "minutes",
+     "pts",
+     "reb",
+     "ast",
+     "tpm",
+     "stl",
+     "blk",
+     "team_pts",
+     "opp",
+     "opp_pts",
+     "margin"
+    ]
+   },
+   "nhl_box_player_games.parquet": {
+    "rows": 17712,
+    "expected_rows": 17712,
+    "rows_match_expected": true,
+    "columns": [
+     "sport",
+     "game_id",
+     "date",
+     "team",
+     "pid",
+     "player",
+     "jersey",
+     "position",
+     "minutes",
+     "goals",
+     "ast",
+     "pts",
+     "sog",
+     "team_score",
+     "opp_score"
+    ]
+   }
+  },
+  "expected_rows": {
+   "kalshi_pregame_snapshots.parquet": 3028906,
+   "book_game_snapshots_dec.parquet": 1515041,
+   "sharp_event_odds.parquet": 5442994,
+   "nba_games.parquet": 3904,
+   "nhl_games.parquet": 4547,
+   "nfl_games.parquet": 1127,
+   "nba_box_player_games.parquet": 6579,
+   "nhl_box_player_games.parquet": 17712
+  },
+  "results_jsonl_rows": 31540,
+  "real_kalshi_combos_rows": 2229,
+  "f3_coverage_gate": {
+   "quote_log_files": 563,
+   "quote_log_rows": 3254726,
+   "quote_log_snapshots": 563,
+   "quote_log_unique_tickers": 72962,
+   "quote_log_ts_min": "2026-12-03T06:18:05+00:00",
+   "quote_log_ts_max": "2026-12-28T01:07:26+00:00",
+   "quote_log_game_et_dates": 26,
+   "results_rows": 31540,
+   "quote_results_matched_rows": 31336,
+   "quote_results_matched_tickers": 31336,
+   "gate_min_15_et_dates": true,
+   "gate_min_23k_legs": true,
+   "full_f3_coverage_gate": true
+  }
+ },
+ "parent_variance": {
+  "slq084": {
+   "EV_padded_minus_unpadded": {
+    "n": 34,
+    "n_days": 7,
+    "m_avg": 4.857142857142857,
+    "mean": 0.10187576526236884,
+    "ci_ticket": [
+     -0.03747715675151054,
+     0.23384825892398123
+    ],
+    "ci_date_cluster": [
+     -0.10008655030452704,
+     0.38144609587260975
+    ],
+    "sd_ticket_implied": 0.403600642443429,
+    "sd_date_means_implied": 0.32500995936477256,
+    "design_effect": 3.1497096284950885,
+    "icc_date": 0.5573321259061341,
+    "p_date": 0.2468
+   },
+   "logW_padded_minus_unpadded": {
+    "n": 34,
+    "n_days": 7,
+    "m_avg": 4.857142857142857,
+    "mean": -0.007129739960852254,
+    "ci_ticket": [
+     -0.011364737650742073,
+     -0.004223955076038283
+    ],
+    "ci_date_cluster": [
+     -0.015142886444650738,
+     -0.0035019355854930653
+    ],
+    "sd_ticket_implied": 0.01062202163230527,
+    "sd_date_means_implied": 0.00785704769082339,
+    "design_effect": 2.6575735480498244,
+    "icc_date": 0.4297412902351397,
+    "p_date": 0.0
+   }
+  },
+  "slq085": {
+   "paired_log_lift_sd_best3_vs_single": 0.034895,
+   "n_observed_rfqs_best3": 38,
+   "n_days_observed": 1,
+   "parent_targets": {
+    "1pct_lift_n": 97,
+    "2pct_lift_n": 25,
+    "5pct_lift_n": 5
+   },
+   "reproduced_n_formula": {
+    "1": 96,
+    "2": 24,
+    "5": 4
+   },
+   "order_stat_lift_pct": {
+    "2": 6.5765,
+    "3": 8.7168,
+    "5": 13.5718
+   },
+   "order_stat_lift_days": "1 ET date (degenerate cluster CI); ICC not estimable"
+  },
+  "slq086": {
+   "30min": {
+    "2": {
+     "n": 1,
+     "n_days": 1,
+     "h_mean": -0.024691358024691468,
+     "h_median": -0.024691358024691468,
+     "ci_date": [
+      -0.024691358024691468,
+      -0.024691358024691468
+     ],
+     "ci_ticket": [
+      -0.024691358024691468,
+      -0.024691358024691468
+     ],
+     "sd_ticket_implied": null,
+     "sd_date_means_implied": null,
+     "design_effect": null,
+     "icc_date": null
+    },
+    "5": {
+     "n": 1,
+     "n_days": 1,
+     "h_mean": -0.0002849063444110289,
+     "h_median": -0.0002849063444110289,
+     "ci_date": [
+      -0.0002849063444110289,
+      -0.0002849063444110289
+     ],
+     "ci_ticket": [
+      -0.0002849063444110289,
+      -0.0002849063444110289
+     ],
+     "sd_ticket_implied": null,
+     "sd_date_means_implied": null,
+     "design_effect": null,
+     "icc_date": null
+    },
+    "7": {
+     "n": 1,
+     "n_days": 1,
+     "h_mean": -0.07458905164091845,
+     "h_median": -0.07458905164091845,
+     "ci_date": [
+      -0.07458905164091845,
+      -0.07458905164091845
+     ],
+     "ci_ticket": [
+      -0.07458905164091845,
+      -0.07458905164091845
+     ],
+     "sd_ticket_implied": null,
+     "sd_date_means_implied": null,
+     "design_effect": null,
+     "icc_date": null
+    },
+    "9-12": {
+     "n": 2,
+     "n_days": 2,
+     "h_mean": 0.12816852472003049,
+     "h_median": 0.12816852472003049,
+     "ci_date": [
+      -0.016091105456423227,
+      0.2724281548964842
+     ],
+     "ci_ticket": [
+      -0.016091105456423227,
+      0.2724281548964842
+     ],
+     "sd_ticket_implied": 0.1040906501893421,
+     "sd_date_means_implied": 0.1040906501893421,
+     "design_effect": 1.0,
+     "icc_date": 0.0
+    },
+    "13-17": {
+     "n": 8,
+     "n_days": 4,
+     "h_mean": 0.29548890844946735,
+     "h_median": 0.3183039634547965,
+     "ci_date": [
+      -0.005521325872446803,
+      0.39582565322343877
+     ],
+     "ci_ticket": [
+      0.15207435714337386,
+      0.42273506176408804
+     ],
+     "sd_ticket_implied": 0.19529544537314425,
+     "sd_date_means_implied": 0.2047726296307786,
+     "design_effect": 2.198819504332308,
+     "icc_date": 1.0
+    },
+    "18-28": {
+     "n": 29,
+     "n_days": 6,
+     "h_mean": 0.22540245585545088,
+     "h_median": 0.28954777159222067,
+     "ci_date": [
+      0.05641104582399597,
+      0.3538335102538504
+     ],
+     "ci_ticket": [
+      0.153074659228239,
+      0.29475812739759344
+     ],
+     "sd_ticket_implied": 0.19464358339151322,
+     "sd_date_means_implied": 0.18585374058931708,
+     "design_effect": 4.40665628728652,
+     "icc_date": 0.888692944509527
+    },
+    "29+": {
+     "n": 55,
+     "n_days": 7,
+     "h_mean": 0.2495667421043867,
+     "h_median": 0.24507206485673783,
+     "ci_date": [
+      0.06757385796446452,
+      0.4196204059567956
+     ],
+     "ci_ticket": [
+      0.17623917677413525,
+      0.32297649901276554
+     ],
+     "sd_ticket_implied": 0.277615587778766,
+     "sd_date_means_implied": 0.2376134518933653,
+     "design_effect": 5.7559763564465625,
+     "icc_date": 0.6935798853151237
+    }
+   },
+   "10min": {
+    "13-17": {
+     "n": 2,
+     "n_days": 1,
+     "h_mean": 0.4455107240951542,
+     "h_median": 0.4455107240951542,
+     "ci_date": [
+      0.4455107240951542,
+      0.4455107240951542
+     ],
+     "ci_ticket": [
+      0.4378961255548993,
+      0.45312532263540906
+     ],
+     "sd_ticket_implied": 0.005494319595970483,
+     "sd_date_means_implied": null,
+     "design_effect": null,
+     "icc_date": null
+    },
+    "18-28": {
+     "n": 12,
+     "n_days": 4,
+     "h_mean": 0.21817751780443306,
+     "h_median": 0.25050259606237685,
+     "ci_date": [
+      -0.006585721493474621,
+      0.3373340609056696
+     ],
+     "ci_ticket": [
+      0.10538100629264256,
+      0.3306300104424401
+     ],
+     "sd_ticket_implied": 0.19905606563137804,
+     "sd_date_means_implied": 0.17547250108264215,
+     "design_effect": 2.3312484235391966,
+     "icc_date": 0.6656242117695983
+    },
+    "29+": {
+     "n": 14,
+     "n_days": 5,
+     "h_mean": 0.25836335664406684,
+     "h_median": 0.2561267504850534,
+     "ci_date": [
+      0.04349323566860037,
+      0.44458412815613785
+     ],
+     "ci_ticket": [
+      0.11091287508800084,
+      0.40423405703263376
+     ],
+     "sd_ticket_implied": 0.279981513889387,
+     "sd_date_means_implied": 0.22879667887587787,
+     "design_effect": 1.86981546998371,
+     "icc_date": 0.4832308166576167
+    }
+   }
+  }
+ },
+ "empirical_variance": {
+  "panel_definition": "latest pregame Kalshi snapshot per ticker; side=yes; real bid/ask; spread<=0.05; exact taker fee fee=ceil(0.07*p*(1-p)*100)/100; results finalized yes/no; ET slate_date = game_start_utc -> America/New_York; Nov 28-29 excluded",
+  "overall": {
+   "n_obs": 29546,
+   "n_dates": 20,
+   "n_games": 935,
+   "bets_per_day": 1477.3,
+   "mean_roi": -0.1366,
+   "sd_roi": 1.8922,
+   "icc_date": 0.0006,
+   "icc_game": 0.0595,
+   "brier_mid_mean": 0.1272,
+   "brier_mid_sd": 0.2222,
+   "brier_icc_date": 0.0007,
+   "date_min": "2026-12-03 00:00:00",
+   "date_max": "2026-12-25 00:00:00"
+  },
+  "cells_sport_x_price_band": {
+   "NBA|0.05-0.20": {
+    "n_obs": 5283,
+    "n_dates": 17,
+    "n_games": 109,
+    "bets_per_day": 310.76,
+    "mean_roi": -0.1714,
+    "sd_roi": 2.4222,
+    "icc_date": 0.0014,
+    "icc_game": 0.0099,
+    "brier_mid_mean": 0.1011,
+    "brier_mid_sd": 0.2389,
+    "brier_icc_date": 0.0015,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NBA|0.20-0.50": {
+    "n_obs": 3265,
+    "n_dates": 17,
+    "n_games": 109,
+    "bets_per_day": 192.06,
+    "mean_roi": -0.131,
+    "sd_roi": 1.4786,
+    "icc_date": 0.0012,
+    "icc_game": 0.0144,
+    "brier_mid_mean": 0.1924,
+    "brier_mid_sd": 0.1986,
+    "brier_icc_date": 0.0017,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NBA|0.50-0.80": {
+    "n_obs": 2133,
+    "n_dates": 17,
+    "n_games": 109,
+    "bets_per_day": 125.47,
+    "mean_roi": -0.0194,
+    "sd_roi": 0.59,
+    "icc_date": 0.0034,
+    "icc_game": 0.005,
+    "brier_mid_mean": 0.1911,
+    "brier_mid_sd": 0.1981,
+    "brier_icc_date": 0.0028,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NBA|0.80-1.00": {
+    "n_obs": 2889,
+    "n_dates": 17,
+    "n_games": 109,
+    "bets_per_day": 169.94,
+    "mean_roi": -0.0202,
+    "sd_roi": 0.3758,
+    "icc_date": 0.0031,
+    "icc_game": 0.0077,
+    "brier_mid_mean": 0.1082,
+    "brier_mid_sd": 0.2386,
+    "brier_icc_date": 0.0029,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NBA|<0.05": {
+    "n_obs": 551,
+    "n_dates": 17,
+    "n_games": 107,
+    "bets_per_day": 32.41,
+    "mean_roi": -0.3315,
+    "sd_roi": 3.4731,
+    "icc_date": 0.0,
+    "icc_game": 0.0926,
+    "brier_mid_mean": 0.0349,
+    "brier_mid_sd": 0.1739,
+    "brier_icc_date": 0.0,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NCAAB|0.05-0.20": {
+    "n_obs": 4457,
+    "n_dates": 19,
+    "n_games": 691,
+    "bets_per_day": 234.58,
+    "mean_roi": -0.1946,
+    "sd_roi": 2.495,
+    "icc_date": 0.0111,
+    "icc_game": 0.2003,
+    "brier_mid_mean": 0.0926,
+    "brier_mid_sd": 0.2347,
+    "brier_icc_date": 0.0113,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NCAAB|0.20-0.50": {
+    "n_obs": 1996,
+    "n_dates": 19,
+    "n_games": 671,
+    "bets_per_day": 105.05,
+    "mean_roi": -0.145,
+    "sd_roi": 1.3897,
+    "icc_date": 0.0096,
+    "icc_game": 0.3101,
+    "brier_mid_mean": 0.1966,
+    "brier_mid_sd": 0.1803,
+    "brier_icc_date": 0.0126,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NCAAB|0.50-0.80": {
+    "n_obs": 2117,
+    "n_dates": 19,
+    "n_games": 675,
+    "bets_per_day": 111.42,
+    "mean_roi": -0.0277,
+    "sd_roi": 0.6741,
+    "icc_date": 0.0077,
+    "icc_game": 0.4444,
+    "brier_mid_mean": 0.2082,
+    "brier_mid_sd": 0.1708,
+    "brier_icc_date": 0.0045,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NCAAB|0.80-1.00": {
+    "n_obs": 3117,
+    "n_dates": 19,
+    "n_games": 680,
+    "bets_per_day": 164.05,
+    "mean_roi": -0.0281,
+    "sd_roi": 0.3403,
+    "icc_date": 0.0073,
+    "icc_game": 0.4885,
+    "brier_mid_mean": 0.0919,
+    "brier_mid_sd": 0.2318,
+    "brier_icc_date": 0.0079,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NCAAB|<0.05": {
+    "n_obs": 1617,
+    "n_dates": 19,
+    "n_games": 580,
+    "bets_per_day": 85.11,
+    "mean_roi": -0.4816,
+    "sd_roi": 3.2736,
+    "icc_date": 0.0149,
+    "icc_game": 0.2117,
+    "brier_mid_mean": 0.0248,
+    "brier_mid_sd": 0.1483,
+    "brier_icc_date": 0.0133,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NHL|0.05-0.20": {
+    "n_obs": 1322,
+    "n_dates": 14,
+    "n_games": 99,
+    "bets_per_day": 94.43,
+    "mean_roi": -0.208,
+    "sd_roi": 2.4044,
+    "icc_date": 0.0013,
+    "icc_game": 0.0538,
+    "brier_mid_mean": 0.0961,
+    "brier_mid_sd": 0.2332,
+    "brier_icc_date": 0.0036,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-21 00:00:00"
+   },
+   "NHL|0.20-0.50": {
+    "n_obs": 746,
+    "n_dates": 14,
+    "n_games": 99,
+    "bets_per_day": 53.29,
+    "mean_roi": -0.0766,
+    "sd_roi": 1.471,
+    "icc_date": 0.0055,
+    "icc_game": 0.1111,
+    "brier_mid_mean": 0.202,
+    "brier_mid_sd": 0.1962,
+    "brier_icc_date": 0.007,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-21 00:00:00"
+   },
+   "NHL|0.50-0.80": {
+    "n_obs": 41,
+    "n_dates": 13,
+    "n_games": 31,
+    "bets_per_day": 3.15,
+    "mean_roi": 0.0236,
+    "sd_roi": 0.5511,
+    "icc_date": 0.0,
+    "icc_game": 0.0,
+    "brier_mid_mean": 0.167,
+    "brier_mid_sd": 0.1873,
+    "brier_icc_date": 0.0,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-18 00:00:00"
+   }
+  },
+  "by_sport": {
+   "NBA": {
+    "n_obs": 14121,
+    "n_dates": 17,
+    "n_games": 109,
+    "bets_per_day": 830.65,
+    "mean_roi": -0.1144,
+    "sd_roi": 1.8049,
+    "icc_date": 0.0008,
+    "icc_game": 0.0063,
+    "brier_mid_mean": 0.1347,
+    "brier_mid_sd": 0.2267,
+    "brier_icc_date": 0.0007,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-25 00:00:00"
+   },
+   "NCAAB": {
+    "n_obs": 13304,
+    "n_dates": 19,
+    "n_games": 727,
+    "bets_per_day": 700.21,
+    "mean_roi": -0.1564,
+    "sd_roi": 1.9483,
+    "icc_date": 0.0062,
+    "icc_game": 0.1054,
+    "brier_mid_mean": 0.1182,
+    "brier_mid_sd": 0.2165,
+    "brier_icc_date": 0.0025,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-23 00:00:00"
+   },
+   "NHL": {
+    "n_obs": 2121,
+    "n_dates": 14,
+    "n_games": 99,
+    "bets_per_day": 151.5,
+    "mean_roi": -0.1596,
+    "sd_roi": 2.0919,
+    "icc_date": 0.0037,
+    "icc_game": 0.0644,
+    "brier_mid_mean": 0.1342,
+    "brier_mid_sd": 0.2251,
+    "brier_icc_date": 0.0024,
+    "date_min": "2026-12-03 00:00:00",
+    "date_max": "2026-12-21 00:00:00"
+   }
+  },
+  "brier_ask_note": "Brier/log-loss comparison requires paired model-vs-market forecasts; variance here is Kalshi-mid Brier dispersion."
+ },
+ "fill_and_quote_rates": {
+  "quote_snapshot_cadence": {
+   "n_snapshot_files": 563,
+   "gap_min_min": 10.0,
+   "gap_median_min": 30.0,
+   "gap_mean_min": 63.505338078291814,
+   "gap_p90_min": 40.0,
+   "gap_max_min": 3800.0
+  },
+  "qlog_current": {
+   "quote_log_files": 563,
+   "quote_log_rows": 3254726,
+   "quote_log_snapshots": 563,
+   "quote_log_unique_tickers": 72962,
+   "quote_log_ts_min": "2026-12-03T06:18:05+00:00",
+   "quote_log_ts_max": "2026-12-28T01:07:26+00:00",
+   "quote_log_game_et_dates": 26,
+   "results_rows": 31540,
+   "quote_results_matched_rows": 31336,
+   "quote_results_matched_tickers": 31336,
+   "gate_min_15_et_dates": true,
+   "gate_min_23k_legs": true,
+   "full_f3_coverage_gate": true
+  },
+  "fills_parent_slq086": {
+   "n_fill_tickets": 450,
+   "n_small_2_8_fill_tickets": 24,
+   "fill_date_min": "2026-09-26",
+   "fill_date_max": "2026-12-27",
+   "n_days_fills": 59,
+   "all_fills_per_day": 7.627,
+   "small_2_8_fills_per_day": 0.407,
+   "small_2_8_matched_30min": 3,
+   "small_2_8_matched_10min": 0,
+   "matched_30min_rate_per_qlog_day": 0.125,
+   "qlog_era_days": 24,
+   "matched_10min_rate": 0.0
+  },
+  "live_rfq_sample_slq085": {
+   "n_rfqs_peak_day": 40,
+   "n_makers": 15,
+   "n_quotes": 206,
+   "n_days": 1,
+   "rfqs_per_day_peak": 40
+  },
+  "panel_quotes_per_day": {
+   "all": 1477.3,
+   "n_obs": 29546,
+   "n_dates": 20
+  }
+ },
+ "power_analysis": {
+  "leg_ask_roi": {
+   "description": "One-sided 95% CI lower bound > 0 test; clustered by ET date; exact taker fee; real asks spread<=0.05; targets are true +ROI per $1 (baseline mean ROI is negative).",
+   "targets": [
+    0.02,
+    0.05,
+    0.1
+   ],
+   "cells": {
+    "overall": {
+     "stats": {
+      "n_obs": 29546,
+      "n_dates": 20,
+      "n_games": 935,
+      "bets_per_day": 1477.3,
+      "mean_roi": -0.1366,
+      "sd_roi": 1.8922,
+      "icc_date": 0.0006,
+      "icc_game": 0.0595,
+      "brier_mid_mean": 0.1272,
+      "brier_mid_sd": 0.2222,
+      "brier_icc_date": 0.0007,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 90,
+       "n_bets_required": 132957,
+       "sim_power_at_K": 0.8033,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 158,
+       "holm_G12_n_bets": 233413,
+       "holm_G12_sim_power": 0.7787,
+       "dates_at_current_rate": 90
+      },
+      "0.05": {
+       "K_dates_required": 18,
+       "n_bets_required": 26591,
+       "sim_power_at_K": 0.844,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 26,
+       "holm_G12_n_bets": 38410,
+       "holm_G12_sim_power": 0.7173,
+       "dates_at_current_rate": 18
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 22160,
+       "sim_power_at_K": 1.0,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 22160,
+       "holm_G12_sim_power": 0.9813,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NBA|0.05-0.20": {
+     "stats": {
+      "n_obs": 5283,
+      "n_dates": 17,
+      "n_games": 109,
+      "bets_per_day": 310.76,
+      "mean_roi": -0.1714,
+      "sd_roi": 2.4222,
+      "icc_date": 0.0014,
+      "icc_game": 0.0099,
+      "brier_mid_mean": 0.1011,
+      "brier_mid_sd": 0.2389,
+      "brier_icc_date": 0.0015,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 532,
+       "n_bets_required": 165324,
+       "sim_power_at_K": 0.8067,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 930,
+       "holm_G12_n_bets": 289007,
+       "holm_G12_sim_power": 0.7987,
+       "dates_at_current_rate": 532
+      },
+      "0.05": {
+       "K_dates_required": 93,
+       "n_bets_required": 28901,
+       "sim_power_at_K": 0.8307,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 149,
+       "holm_G12_n_bets": 46303,
+       "holm_G12_sim_power": 0.7767,
+       "dates_at_current_rate": 93
+      },
+      "0.1": {
+       "K_dates_required": 25,
+       "n_bets_required": 7769,
+       "sim_power_at_K": 0.8287,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 38,
+       "holm_G12_n_bets": 11809,
+       "holm_G12_sim_power": 0.7467,
+       "dates_at_current_rate": 25
+      }
+     }
+    },
+    "NBA|0.20-0.50": {
+     "stats": {
+      "n_obs": 3265,
+      "n_dates": 17,
+      "n_games": 109,
+      "bets_per_day": 192.06,
+      "mean_roi": -0.131,
+      "sd_roi": 1.4786,
+      "icc_date": 0.0012,
+      "icc_game": 0.0144,
+      "brier_mid_mean": 0.1924,
+      "brier_mid_sd": 0.1986,
+      "brier_icc_date": 0.0017,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 298,
+       "n_bets_required": 57234,
+       "sim_power_at_K": 0.8293,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 481,
+       "holm_G12_n_bets": 92381,
+       "holm_G12_sim_power": 0.8,
+       "dates_at_current_rate": 298
+      },
+      "0.05": {
+       "K_dates_required": 49,
+       "n_bets_required": 9411,
+       "sim_power_at_K": 0.8327,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 77,
+       "holm_G12_n_bets": 14789,
+       "holm_G12_sim_power": 0.7567,
+       "dates_at_current_rate": 49
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 2881,
+       "sim_power_at_K": 0.866,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 20,
+       "holm_G12_n_bets": 3841,
+       "holm_G12_sim_power": 0.7053,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NBA|0.50-0.80": {
+     "stats": {
+      "n_obs": 2133,
+      "n_dates": 17,
+      "n_games": 109,
+      "bets_per_day": 125.47,
+      "mean_roi": -0.0194,
+      "sd_roi": 0.59,
+      "icc_date": 0.0034,
+      "icc_game": 0.005,
+      "brier_mid_mean": 0.1911,
+      "brier_mid_sd": 0.1981,
+      "brier_icc_date": 0.0028,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 86,
+       "n_bets_required": 10790,
+       "sim_power_at_K": 0.816,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 136,
+       "holm_G12_n_bets": 17064,
+       "holm_G12_sim_power": 0.8067,
+       "dates_at_current_rate": 86
+      },
+      "0.05": {
+       "K_dates_required": 15,
+       "n_bets_required": 1882,
+       "sim_power_at_K": 0.8253,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 22,
+       "holm_G12_n_bets": 2760,
+       "holm_G12_sim_power": 0.6833,
+       "dates_at_current_rate": 15
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 1882,
+       "sim_power_at_K": 1.0,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 1882,
+       "holm_G12_sim_power": 0.994,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NBA|0.80-1.00": {
+     "stats": {
+      "n_obs": 2889,
+      "n_dates": 17,
+      "n_games": 109,
+      "bets_per_day": 169.94,
+      "mean_roi": -0.0202,
+      "sd_roi": 0.3758,
+      "icc_date": 0.0031,
+      "icc_game": 0.0077,
+      "brier_mid_mean": 0.1082,
+      "brier_mid_sd": 0.2386,
+      "brier_icc_date": 0.0029,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 28,
+       "n_bets_required": 4758,
+       "sim_power_at_K": 0.812,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 44,
+       "holm_G12_n_bets": 7477,
+       "holm_G12_sim_power": 0.7453,
+       "dates_at_current_rate": 28
+      },
+      "0.05": {
+       "K_dates_required": 15,
+       "n_bets_required": 2549,
+       "sim_power_at_K": 0.998,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 2549,
+       "holm_G12_sim_power": 0.9647,
+       "dates_at_current_rate": 15
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 2549,
+       "sim_power_at_K": 1.0,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 2549,
+       "holm_G12_sim_power": 1.0,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NBA|<0.05": {
+     "stats": {
+      "n_obs": 551,
+      "n_dates": 17,
+      "n_games": 107,
+      "bets_per_day": 32.41,
+      "mean_roi": -0.3315,
+      "sd_roi": 3.4731,
+      "icc_date": 0.0,
+      "icc_game": 0.0926,
+      "brier_mid_mean": 0.0349,
+      "brier_mid_sd": 0.1739,
+      "brier_icc_date": 0.0,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-25 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 7304,
+       "n_bets_required": 236723,
+       "sim_power_at_K": 0.802,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 12786,
+       "holm_G12_n_bets": 414394,
+       "holm_G12_sim_power": 0.786,
+       "dates_at_current_rate": 7304
+      },
+      "0.05": {
+       "K_dates_required": 1169,
+       "n_bets_required": 37887,
+       "sim_power_at_K": 0.8047,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 2046,
+       "holm_G12_n_bets": 66311,
+       "holm_G12_sim_power": 0.8107,
+       "dates_at_current_rate": 1169
+      },
+      "0.1": {
+       "K_dates_required": 318,
+       "n_bets_required": 10306,
+       "sim_power_at_K": 0.8293,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 512,
+       "holm_G12_n_bets": 16594,
+       "holm_G12_sim_power": 0.7873,
+       "dates_at_current_rate": 318
+      }
+     }
+    },
+    "NCAAB|0.05-0.20": {
+     "stats": {
+      "n_obs": 4457,
+      "n_dates": 19,
+      "n_games": 691,
+      "bets_per_day": 234.58,
+      "mean_roi": -0.1946,
+      "sd_roi": 2.495,
+      "icc_date": 0.0111,
+      "icc_game": 0.2003,
+      "brier_mid_mean": 0.0926,
+      "brier_mid_sd": 0.2347,
+      "brier_icc_date": 0.0113,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-23 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 2022,
+       "n_bets_required": 474321,
+       "sim_power_at_K": 0.8333,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 3276,
+       "holm_G12_n_bets": 768484,
+       "holm_G12_sim_power": 0.8173,
+       "dates_at_current_rate": 2022
+      },
+      "0.05": {
+       "K_dates_required": 325,
+       "n_bets_required": 76238,
+       "sim_power_at_K": 0.8207,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 525,
+       "holm_G12_n_bets": 123154,
+       "holm_G12_sim_power": 0.81,
+       "dates_at_current_rate": 325
+      },
+      "0.1": {
+       "K_dates_required": 82,
+       "n_bets_required": 19236,
+       "sim_power_at_K": 0.8453,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 132,
+       "holm_G12_n_bets": 30965,
+       "holm_G12_sim_power": 0.772,
+       "dates_at_current_rate": 82
+      }
+     }
+    },
+    "NCAAB|0.20-0.50": {
+     "stats": {
+      "n_obs": 1996,
+      "n_dates": 19,
+      "n_games": 671,
+      "bets_per_day": 105.05,
+      "mean_roi": -0.145,
+      "sd_roi": 1.3897,
+      "icc_date": 0.0096,
+      "icc_game": 0.3101,
+      "brier_mid_mean": 0.1966,
+      "brier_mid_sd": 0.1803,
+      "brier_icc_date": 0.0126,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-23 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 781,
+       "n_bets_required": 82044,
+       "sim_power_at_K": 0.838,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 1263,
+       "holm_G12_n_bets": 132678,
+       "holm_G12_sim_power": 0.8033,
+       "dates_at_current_rate": 781
+      },
+      "0.05": {
+       "K_dates_required": 127,
+       "n_bets_required": 13341,
+       "sim_power_at_K": 0.834,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 202,
+       "holm_G12_n_bets": 21220,
+       "holm_G12_sim_power": 0.7853,
+       "dates_at_current_rate": 127
+      },
+      "0.1": {
+       "K_dates_required": 33,
+       "n_bets_required": 3467,
+       "sim_power_at_K": 0.8133,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 51,
+       "holm_G12_n_bets": 5358,
+       "holm_G12_sim_power": 0.7673,
+       "dates_at_current_rate": 33
+      }
+     }
+    },
+    "NCAAB|0.50-0.80": {
+     "stats": {
+      "n_obs": 2117,
+      "n_dates": 19,
+      "n_games": 675,
+      "bets_per_day": 111.42,
+      "mean_roi": -0.0277,
+      "sd_roi": 0.6741,
+      "icc_date": 0.0077,
+      "icc_game": 0.4444,
+      "brier_mid_mean": 0.2082,
+      "brier_mid_sd": 0.1708,
+      "brier_icc_date": 0.0045,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-23 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 162,
+       "n_bets_required": 18050,
+       "sim_power_at_K": 0.8493,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 260,
+       "holm_G12_n_bets": 28969,
+       "holm_G12_sim_power": 0.7913,
+       "dates_at_current_rate": 162
+      },
+      "0.05": {
+       "K_dates_required": 27,
+       "n_bets_required": 3008,
+       "sim_power_at_K": 0.8213,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 42,
+       "holm_G12_n_bets": 4680,
+       "holm_G12_sim_power": 0.7573,
+       "dates_at_current_rate": 27
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 1671,
+       "sim_power_at_K": 0.9887,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 1671,
+       "holm_G12_sim_power": 0.8173,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NCAAB|0.80-1.00": {
+     "stats": {
+      "n_obs": 3117,
+      "n_dates": 19,
+      "n_games": 680,
+      "bets_per_day": 164.05,
+      "mean_roi": -0.0281,
+      "sd_roi": 0.3403,
+      "icc_date": 0.0073,
+      "icc_game": 0.4885,
+      "brier_mid_mean": 0.0919,
+      "brier_mid_sd": 0.2318,
+      "brier_icc_date": 0.0079,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-23 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 35,
+       "n_bets_required": 5742,
+       "sim_power_at_K": 0.838,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 54,
+       "holm_G12_n_bets": 8859,
+       "holm_G12_sim_power": 0.7533,
+       "dates_at_current_rate": 35
+      },
+      "0.05": {
+       "K_dates_required": 15,
+       "n_bets_required": 2461,
+       "sim_power_at_K": 0.9973,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 2461,
+       "holm_G12_sim_power": 0.9093,
+       "dates_at_current_rate": 15
+      },
+      "0.1": {
+       "K_dates_required": 15,
+       "n_bets_required": 2461,
+       "sim_power_at_K": 1.0,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 15,
+       "holm_G12_n_bets": 2461,
+       "holm_G12_sim_power": 1.0,
+       "dates_at_current_rate": 15
+      }
+     }
+    },
+    "NCAAB|<0.05": {
+     "stats": {
+      "n_obs": 1617,
+      "n_dates": 19,
+      "n_games": 580,
+      "bets_per_day": 85.11,
+      "mean_roi": -0.4816,
+      "sd_roi": 3.2736,
+      "icc_date": 0.0149,
+      "icc_game": 0.2117,
+      "brier_mid_mean": 0.0248,
+      "brier_mid_sd": 0.1483,
+      "brier_icc_date": 0.0133,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-23 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 6015,
+       "n_bets_required": 511937,
+       "sim_power_at_K": 0.828,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 9747,
+       "holm_G12_n_bets": 829567,
+       "holm_G12_sim_power": 0.7993,
+       "dates_at_current_rate": 6015
+      },
+      "0.05": {
+       "K_dates_required": 891,
+       "n_bets_required": 75833,
+       "sim_power_at_K": 0.8173,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 1560,
+       "holm_G12_n_bets": 132772,
+       "holm_G12_sim_power": 0.8133,
+       "dates_at_current_rate": 891
+      },
+      "0.1": {
+       "K_dates_required": 223,
+       "n_bets_required": 18980,
+       "sim_power_at_K": 0.8047,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 390,
+       "holm_G12_n_bets": 33193,
+       "holm_G12_sim_power": 0.7987,
+       "dates_at_current_rate": 223
+      }
+     }
+    },
+    "NHL|0.05-0.20": {
+     "stats": {
+      "n_obs": 1322,
+      "n_dates": 14,
+      "n_games": 99,
+      "bets_per_day": 94.43,
+      "mean_roi": -0.208,
+      "sd_roi": 2.4044,
+      "icc_date": 0.0013,
+      "icc_game": 0.0538,
+      "brier_mid_mean": 0.0961,
+      "brier_mid_sd": 0.2332,
+      "brier_icc_date": 0.0036,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-21 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 1348,
+       "n_bets_required": 127292,
+       "sim_power_at_K": 0.8253,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 2359,
+       "holm_G12_n_bets": 222760,
+       "holm_G12_sim_power": 0.8007,
+       "dates_at_current_rate": 1348
+      },
+      "0.05": {
+       "K_dates_required": 216,
+       "n_bets_required": 20397,
+       "sim_power_at_K": 0.8007,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 378,
+       "holm_G12_n_bets": 35695,
+       "holm_G12_sim_power": 0.812,
+       "dates_at_current_rate": 216
+      },
+      "0.1": {
+       "K_dates_required": 60,
+       "n_bets_required": 5666,
+       "sim_power_at_K": 0.8407,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 95,
+       "holm_G12_n_bets": 8971,
+       "holm_G12_sim_power": 0.7893,
+       "dates_at_current_rate": 60
+      }
+     }
+    },
+    "NHL|0.20-0.50": {
+     "stats": {
+      "n_obs": 746,
+      "n_dates": 14,
+      "n_games": 99,
+      "bets_per_day": 53.29,
+      "mean_roi": -0.0766,
+      "sd_roi": 1.471,
+      "icc_date": 0.0055,
+      "icc_game": 0.1111,
+      "brier_mid_mean": 0.202,
+      "brier_mid_sd": 0.1962,
+      "brier_icc_date": 0.007,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-21 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 1026,
+       "n_bets_required": 54676,
+       "sim_power_at_K": 0.822,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 1797,
+       "holm_G12_n_bets": 95762,
+       "holm_G12_sim_power": 0.8013,
+       "dates_at_current_rate": 1026
+      },
+      "0.05": {
+       "K_dates_required": 180,
+       "n_bets_required": 9592,
+       "sim_power_at_K": 0.8173,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 288,
+       "holm_G12_n_bets": 15348,
+       "holm_G12_sim_power": 0.7893,
+       "dates_at_current_rate": 180
+      },
+      "0.1": {
+       "K_dates_required": 47,
+       "n_bets_required": 2505,
+       "sim_power_at_K": 0.84,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 72,
+       "holm_G12_n_bets": 3837,
+       "holm_G12_sim_power": 0.7573,
+       "dates_at_current_rate": 47
+      }
+     }
+    },
+    "NHL|0.50-0.80": {
+     "stats": {
+      "n_obs": 41,
+      "n_dates": 13,
+      "n_games": 31,
+      "bets_per_day": 3.15,
+      "mean_roi": 0.0236,
+      "sd_roi": 0.5511,
+      "icc_date": 0.0,
+      "icc_game": 0.0,
+      "brier_mid_mean": 0.167,
+      "brier_mid_sd": 0.1873,
+      "brier_icc_date": 0.0,
+      "date_min": "2026-12-03 00:00:00",
+      "date_max": "2026-12-18 00:00:00"
+     },
+     "targets": {
+      "0.02": {
+       "K_dates_required": 2045,
+       "n_bets_required": 6442,
+       "sim_power_at_K": 0.842,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 3313,
+       "holm_G12_n_bets": 10436,
+       "holm_G12_sim_power": 0.804,
+       "dates_at_current_rate": 2045
+      },
+      "0.05": {
+       "K_dates_required": 303,
+       "n_bets_required": 954,
+       "sim_power_at_K": 0.808,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 530,
+       "holm_G12_n_bets": 1670,
+       "holm_G12_sim_power": 0.78,
+       "dates_at_current_rate": 303
+      },
+      "0.1": {
+       "K_dates_required": 84,
+       "n_bets_required": 265,
+       "sim_power_at_K": 0.8353,
+       "min_dates_gate_ok": true,
+       "min_n_gate_ok": true,
+       "holm_G12_K_dates": 133,
+       "holm_G12_n_bets": 419,
+       "holm_G12_sim_power": 0.7967,
+       "dates_at_current_rate": 84
+      }
+     }
+    }
+   }
+  },
+  "haircut": {
+   "description": "SLQ-086 / SLQ-086-style haircut h = 1 - prod(leg ask)/p_fill; 30-min sensitivity variance (29+ bucket n=55). Sub-daily matched fill rate means fills are nearly independent across dates; ICC given but cluster inflation negligible when rate<1; dates=n/rate.",
+   "sigma_ticket": 0.2776,
+   "icc_date_implied": 0.6936,
+   "sigma_18_28_bucket_sensitivity": 0.1946,
+   "rates_per_day": {
+    "primary_10min_matched_0.0": 0.0,
+    "qlog_small_fill_rate_0.167": 0.16666666666666666,
+    "matched_30min_rate_0.125": 0.125,
+    "small_fill_historical_0.407": 0.4067796610169492
+   },
+   "targets": {
+    "0.02": {
+     "n_tickets_required": 1513,
+     "sim_power_at_n": 0.816,
+     "n_tickets_holm_G12": 2648,
+     "dates_required": {
+      "qlog_small_fill_rate_0.167": 9078,
+      "matched_30min_rate_0.125": 12104,
+      "small_fill_historical_0.407": 3720
+     }
+    },
+    "0.05": {
+     "n_tickets_required": 242,
+     "sim_power_at_n": 0.802,
+     "n_tickets_holm_G12": 424,
+     "dates_required": {
+      "qlog_small_fill_rate_0.167": 1452,
+      "matched_30min_rate_0.125": 1936,
+      "small_fill_historical_0.407": 595
+     }
+    },
+    "0.1": {
+     "n_tickets_required": 64,
+     "sim_power_at_n": 0.8,
+     "n_tickets_holm_G12": 106,
+     "dates_required": {
+      "qlog_small_fill_rate_0.167": 384,
+      "matched_30min_rate_0.125": 512,
+      "small_fill_historical_0.407": 158
+     }
+    },
+    "0.25": {
+     "n_tickets_required": 12,
+     "sim_power_at_n": 0.81,
+     "n_tickets_holm_G12": 17,
+     "dates_required": {
+      "qlog_small_fill_rate_0.167": 72,
+      "matched_30min_rate_0.125": 96,
+      "small_fill_historical_0.407": 30
+     }
+    }
+   },
+   "cluster_sensitivity_if_rate_1_per_day": {
+    "target_0.10": {
+     "K_dates_required": 67,
+     "n_required": 67,
+     "sim_power_at_K": 0.8373,
+     "analytic_K": 61
+    },
+    "target_0.25": {
+     "K_dates_required": 15,
+     "n_required": 15,
+     "sim_power_at_K": 0.8907,
+     "analytic_K": 15
+    }
+   }
+  },
+  "order_stats_best_of_N": {
+   "description": "Paired log multiplier lift best-of-3 vs random single; paired SD=0.034895 per RFQ from SLQ-085; ICC not estimable from n_days=1, sensitivity grid; current peak RFQ cadence 40/day.",
+   "sigma_log_lift": 0.034895,
+   "m_rfqs_per_day_current": 40.0,
+   "targets": {
+    "0.01": {
+     "icc_0.00": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.10": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 0.812,
+      "holm_G12_K_dates": 21,
+      "holm_G12_n_rfqs": 840,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.25": {
+      "K_dates_required": 30,
+      "n_rfqs_required": 1200,
+      "sim_power_at_K": 0.8447,
+      "holm_G12_K_dates": 45,
+      "holm_G12_n_rfqs": 1800,
+      "dates_at_40_per_day": 30,
+      "dates_at_6_per_day": 200
+     },
+     "icc_0.50": {
+      "K_dates_required": 54,
+      "n_rfqs_required": 2160,
+      "sim_power_at_K": 0.8367,
+      "holm_G12_K_dates": 86,
+      "holm_G12_n_rfqs": 3440,
+      "dates_at_40_per_day": 54,
+      "dates_at_6_per_day": 360
+     }
+    },
+    "0.02": {
+     "icc_0.00": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.10": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.25": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 0.974,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.50": {
+      "K_dates_required": 16,
+      "n_rfqs_required": 640,
+      "sim_power_at_K": 0.8467,
+      "holm_G12_K_dates": 22,
+      "holm_G12_n_rfqs": 880,
+      "dates_at_40_per_day": 16,
+      "dates_at_6_per_day": 107
+     }
+    },
+    "0.05": {
+     "icc_0.00": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.10": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.25": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     },
+     "icc_0.50": {
+      "K_dates_required": 14,
+      "n_rfqs_required": 560,
+      "sim_power_at_K": 1.0,
+      "holm_G12_K_dates": 14,
+      "holm_G12_n_rfqs": 560,
+      "dates_at_40_per_day": 14,
+      "dates_at_6_per_day": 94
+     }
+    }
+   }
+  },
+  "padding": {
+   "description": "SLQ-084 padded-vs-unpadded per-$1 EV and E[log W] differences; ticket-level variance and date ICC inferred from parent 95% CIs.",
+   "ev": {
+    "observed_mean": 0.10187576526236884,
+    "n": 34,
+    "n_days": 7,
+    "sigma_ticket": 0.4036,
+    "icc_date_implied": 0.5573,
+    "m_avg": 4.857,
+    "targets": {
+     "0.05": {
+      "K_dates_required": 332,
+      "n_tickets_required": 1613,
+      "sim_power_at_K": 0.8167,
+      "holm_G12_dates": 581,
+      "holm_G12_tickets": 2822
+     },
+     "0.1": {
+      "K_dates_required": 83,
+      "n_tickets_required": 403,
+      "sim_power_at_K": 0.802,
+      "holm_G12_dates": 146,
+      "holm_G12_tickets": 709
+     },
+     "0.2": {
+      "K_dates_required": 24,
+      "n_tickets_required": 117,
+      "sim_power_at_K": 0.8107,
+      "holm_G12_dates": 37,
+      "holm_G12_tickets": 180
+     }
+    },
+    "observed_date_ci": [
+     -0.10008655030452704,
+     0.38144609587260975
+    ]
+   },
+   "logW": {
+    "observed_mean": -0.007129739960852254,
+    "n": 34,
+    "n_days": 7,
+    "sigma_ticket": 0.0106,
+    "icc_date_implied": 0.4297,
+    "m_avg": 4.857,
+    "targets": {
+     "-0.003": {
+      "K_dates_required": 54,
+      "n_tickets_required": 262,
+      "sim_power_at_K": 0.8113
+     },
+     "-0.005": {
+      "K_dates_required": 23,
+      "n_tickets_required": 112,
+      "sim_power_at_K": 0.8347
+     },
+     "-0.007": {
+      "K_dates_required": 15,
+      "n_tickets_required": 73,
+      "sim_power_at_K": 0.8953
+     }
+    },
+    "observed_date_ci": [
+     -0.015142886444650738,
+     -0.0035019355854930653
+    ]
+   }
+  },
+  "maker_adverse_selection": {
+   "maker_roi_claim": false,
+   "reason": "No maker-priced ROI/EDGE claim is made. FBQ-400 maker_fill_simulator.py and fbq404_work/shadow_sim.parquet are not present in this workspace snapshot; research/strategy_lab/shadow_quotes.db is 0 bytes. Maker ROI claims are forbidden without the fill-conditional simulation.",
+   "adverse_selection_reference_pp": [
+    0.0081,
+    0.0219
+   ],
+   "required_gross_edge_for_net_plus2pp": [
+    0.0281,
+    0.0419
+   ],
+   "reference_leg_cell": {
+    "name": "NBA|0.50-0.80",
+    "sigma_roi": 0.59,
+    "icc_date": 0.0034,
+    "bets_per_day": 125.47
+   },
+   "targets": {
+    "0.0281": {
+     "K_dates_required": 45,
+     "n_bets_required": 5646,
+     "sim_power_at_K": 0.8413
+    },
+    "0.0419": {
+     "K_dates_required": 21,
+     "n_bets_required": 2635,
+     "sim_power_at_K": 0.8047
+    }
+   }
+  },
+  "calibration_brier": {
+   "description": "Paired Brier difference vs market (Kalshi mid) or B1_market_close; requires beating BOTH. Diff SD sensitivity via paired correlation rho assumed 0.5 and 0.8; single-forecast Brier SD from panel.",
+   "brier_mid_sd": 0.2222,
+   "brier_mid_mean": 0.1272,
+   "brier_icc_date": 0.0007,
+   "m_quotes_per_day": 1477.3,
+   "targets": {
+    "0.002": {
+     "rho_0.5": {
+      "sd_paired_diff": 0.2222,
+      "n_quotes_required": 96881,
+      "K_dates_required": 66
+     },
+     "rho_0.8": {
+      "sd_paired_diff": 0.1405,
+      "n_quotes_required": 38753,
+      "K_dates_required": 27
+     }
+    },
+    "0.005": {
+     "rho_0.5": {
+      "sd_paired_diff": 0.2222,
+      "n_quotes_required": 15501,
+      "K_dates_required": 15
+     },
+     "rho_0.8": {
+      "sd_paired_diff": 0.1405,
+      "n_quotes_required": 6201,
+      "K_dates_required": 15
+     }
+    },
+    "0.01": {
+     "rho_0.5": {
+      "sd_paired_diff": 0.2222,
+      "n_quotes_required": 3876,
+      "K_dates_required": 15
+     },
+     "rho_0.8": {
+      "sd_paired_diff": 0.1405,
+      "n_quotes_required": 1551,
+      "K_dates_required": 15
+     }
+    }
+   },
+   "power_note": "Required n from analytic two-sided 95% CI lower>0 at 80% power; paired-forecast diff SD sensitivity."
+  },
+  "multiplicity": {
+   "method": "Holm worst-case alpha/G and BH/Holm independent-cell MC at G=12; also empirical q-values in feature discovery.",
+   "holm_n_multiplier_by_G": {
+    "1": 1.0,
+    "4": 1.421,
+    "12": 1.751,
+    "24": 1.957
+   },
+   "mc_checks_G12": {
+    "leg_roi_5pct_mid_cell": {
+     "K_unadjusted": 15,
+     "family_power_unadjusted": {
+      "BH_family_power": 0.424,
+      "Holm_family_power": 0.414
+     },
+     "K_holm": 22,
+     "family_power_holm_K": {
+      "BH_family_power": 0.673,
+      "Holm_family_power": 0.663
+     }
+    },
+    "padding_EV_0.10": {
+     "K_unadjusted": 83,
+     "K_holm": 146
+    }
+   }
+  }
+ },
+ "feature_discovery": {
+  "candidates_tested": 2,
+  "n_rows_after_box_dnp_match": 14100,
+  "rows_before_box_match": 14121,
+  "dnp_excluded": 21,
+  "et_slate_date_rule": "game_start_utc -> America/New_York; no raw UTC [:10] slice",
+  "walk_forward": {
+   "train": "2026-12-03..2026-12-12",
+   "test": "2026-12-13..2026-12-26",
+   "zero_game_overlap": true,
+   "overlap_games": []
+  },
+  "tests": {
+   "player_rotation_minutes_sd_prev5": {
+    "definition": "std of a player's minutes over prior up to 5 games played (dnp/minutes=0 excluded; requires >=3 prior games); rotation microstructure from nba_box_player_games.",
+    "source_table": "nba_box_player_games.parquet",
+    "split": {
+     "train": "2026-12-03..2026-12-12",
+     "test": "2026-12-13..2026-12-26"
+    },
+    "n_nonnull": 13848,
+    "train_n": 5551,
+    "test_n": 8297,
+    "train_dates": 9,
+    "test_dates": 8,
+    "train_stats": {
+     "n": 5551,
+     "n_dates": 9,
+     "x_mean": 3.9825579883076947,
+     "x_sd": 1.9020287624130197,
+     "slope": -0.031422917981968335,
+     "se_cluster_date": 0.012998356425105152,
+     "ci95_lo": -0.06139718164911845,
+     "ci95_hi": -0.0014486543148182172,
+     "t": -2.4174531728702107,
+     "p_two_sided": 0.0420167185768725
+    },
+    "test_stats": {
+     "n": 8297,
+     "n_dates": 8,
+     "x_mean": 4.160561075916682,
+     "x_sd": 1.971353503369341,
+     "slope": 0.012569223002902788,
+     "se_cluster_date": 0.012601074195342668,
+     "ci95_lo": -0.017227582635524513,
+     "ci95_hi": 0.042366028641330086,
+     "t": 0.9974723430759854,
+     "p_two_sided": 0.35175896252033834
+    },
+    "train_direction_sign": -1,
+    "oos_direction_consistent": false,
+    "oos_effect_per_1sd_roi": 0.02478,
+    "oos_n_required_iid_at_observed_effect": 38916,
+    "oos_dates_required_at_current_rate": 38,
+    "passes_oos_edge": false,
+    "q_bh": 0.386,
+    "q_holm": 0.7035
+   },
+   "team_rest_days_diff": {
+    "definition": "days since own team's previous game minus days since opponent's previous game entering ET slate_date; schedule/fatigue from nba_games.",
+    "source_table": "nba_games.parquet",
+    "split": {
+     "train": "2026-12-03..2026-12-12",
+     "test": "2026-12-13..2026-12-26"
+    },
+    "n_nonnull": 14100,
+    "train_n": 5729,
+    "test_n": 8371,
+    "train_dates": 9,
+    "test_dates": 8,
+    "train_stats": {
+     "n": 5729,
+     "n_dates": 9,
+     "x_mean": 0.017455053237912375,
+     "x_sd": 0.8205052025906895,
+     "slope": 0.08643948722732109,
+     "se_cluster_date": 0.05793460063933671,
+     "ci95_lo": -0.047157941418391275,
+     "ci95_hi": 0.22003691587303345,
+     "t": 1.4920183495427428,
+     "p_two_sided": 0.1740376424518728
+    },
+    "test_stats": {
+     "n": 8371,
+     "n_dates": 8,
+     "x_mean": 0.03332935133197945,
+     "x_sd": 0.782858554431082,
+     "slope": 0.020335337453445908,
+     "se_cluster_date": 0.021995908314247907,
+     "ci95_lo": -0.031676720782236045,
+     "ci95_hi": 0.07234739568912786,
+     "t": 0.924505465422114,
+     "p_two_sided": 0.3859842339837878
+    },
+    "train_direction_sign": 1,
+    "oos_direction_consistent": true,
+    "oos_effect_per_1sd_roi": 0.01592,
+    "oos_n_required_iid_at_observed_effect": 93856,
+    "oos_dates_required_at_current_rate": 90,
+    "passes_oos_edge": false,
+    "q_bh": 0.386,
+    "q_holm": 0.7035
+   }
+  },
+  "multiplicity": {
+   "n_tests": 2,
+   "bh_q": [
+    0.3859842339837878,
+    0.3859842339837878
+   ],
+   "holm_q": [
+    0.7035179250406767,
+    0.7035179250406767
+   ]
+  },
+  "verdict": "NO OOS EDGE; both candidates fail direction/CI/Holm gates and are proposed for forward logging only"
+ },
+ "forward_logging_spec": {
+  "status": "RESEARCH DOC ONLY \u2014 no live wiring, no recorder edits, no orders/RFQs",
+  "objective": "Make the next RFQ run decisive: log every RFQ, quote, fill and settlement link with ET slate_date, game_id, sport, leg count, price band and exact fees; snapshot active RFQ tickers at <=5 min cadence so fill quotes satisfy the <=10 min primary gate.",
+  "current_diagnosis": {
+   "quote_snapshot_median_gap_min": 30.0,
+   "quote_snapshot_p90_gap_min": 40.0,
+   "small_2_8_fill_rate_per_day_historical": 0.407,
+   "small_2_8_matched_30min_rate_per_day": 0.125,
+   "small_2_8_matched_10min_count": 0,
+   "quote_log_et_dates": 26,
+   "full_f3_gate_pass": true
+  },
+  "cadence": {
+   "global_quote_snapshot": "keep >=2 snapshots/hour (every 20-30 min) for full board coverage",
+   "active_rfq_and_leg_tickers": "every <=5 min from RFQ request through fill/settlement; capture exact pre-fill snapshot within <=5 min",
+   "event_driven": "log immediately on RFQ request, each quote create/update/delete, fill, settlement, and leg outcome change",
+   "minimum_daily_quota": ">=15 ET dates and >=50 resolved tickets per pre-registered cell before any EDGE test; never test on a single date"
+  },
+  "fields": {
+   "event_identity": [
+    "rfq_id",
+    "quote_id",
+    "maker_hashed_id (stable hash, no raw id)",
+    "request_id/base_fingerprint",
+    "rfq_round_or_repeat_index",
+    "event_type (request|quote|update|delete|fill|settle)",
+    "event_ts_utc",
+    "snapshot_age_sec"
+   ],
+   "timing_and_slate": [
+    "game_start_utc",
+    "et_slate_date (America/New_York)",
+    "game_id",
+    "sport",
+    "series",
+    "market_ticker",
+    "line",
+    "player_or_team",
+    "minutes_to_tip",
+    "time_to_fill_sec"
+   ],
+   "ticket_structure": [
+    "combo_leg_count",
+    "combo_legs[] (market_ticker, side, outcome, leg_ask_yes/leg_ask_no, leg_bid_yes/leg_bid_no at request and at fill)",
+    "price_band",
+    "same_game_share",
+    "legs_per_game_max",
+    "posted_mult",
+    "target_cost",
+    "contracts_fp"
+   ],
+   "pricing": [
+    "no_bid_dollars_or_yes_px",
+    "yes_px_at_request",
+    "yes_px_at_quote",
+    "yes_px_at_fill",
+    "fill_price_p",
+    "implied_multiplier",
+    "spread_at_fill",
+    "real_ask_only_flag (translated_main_fair rows banned)",
+    "fee_taker_ceil_7p1mp100",
+    "rfq_exit_fee_cos093a",
+    "h29_1_0854x_cut_flag"
+   ],
+   "outcome": [
+    "settled_result (yes/no/void/scalar_dnp)",
+    "settled_time_utc",
+    "won",
+    "dnp_excluded_flag",
+    "leg_outcomes[]",
+    "p_model_pre_fill (optional diagnostic only)",
+    "p_market_mid_pre_fill"
+   ],
+   "maker_sim_requirements": [
+    "pre_fill_bid",
+    "pre_fill_ask",
+    "post_request_ask_path_until_fill",
+    "ask_crosses_bid_pretip_flag",
+    "min_ask_le_L_at_bid",
+    "bid_plus_1c_fill_flag",
+    "maker_fill_simulator_version; no maker ROI claim without running FBQ-400 fill-conditional simulation"
+   ]
+  },
+  "pre_registered_tests": [
+   "T1 haircut h(K)>0 by leg-count bucket (2-8 legs): 30-min sensitivity and <=10-min primary; ticket- and ET-date-clustered bootstrap; n>=14 ET dates and >=50 tickets per cell.",
+   "T2 padded-vs-unpadded EV/$1 and E[logW] delta (SLQ-084): one-sided positive EV test, clustered by ticket, ET date, game; require n_days>=14.",
+   "T3 best-of-N paired multiplier lift vs single random maker (N=2,3,5; SLQ-085): RFQ- and ET-date-clustered paired test; pre-register ICC sensitivity.",
+   "T4 maker identity stability and rank-1 heterogeneity permutation test; leave-one-date-out and leave-one-base-out.",
+   "T5 single-leg real-ask fee-adjusted ROI cells (sport x price band): exact taker fee, spread<=0.05, ET-date and game-clustered 95% CI lower>0; price-matched placebo mandatory.",
+   "T6 calibration Brier/log-loss vs BOTH B1_market_close and Kalshi mid on paired forecasts; same bets/dates.",
+   "Multiplicity: BH AND Holm across the full grid; EDGE requires both clusterings CI>0, Holm q<=0.05, n>=50 bets, >=15 ET dates, fee survival, no synthetic zero-vig rows, maker claims gated by FBQ-400 sim."
+  ],
+  "power_targets_for_next_run": {
+   "leg_ask_roi_plus5pct_mid_price_cell": {
+    "K_dates_required": 15,
+    "n_bets_required": 1882,
+    "sim_power_at_K": 0.8253,
+    "min_dates_gate_ok": true,
+    "min_n_gate_ok": true,
+    "holm_G12_K_dates": 22,
+    "holm_G12_n_bets": 2760,
+    "holm_G12_sim_power": 0.6833,
+    "dates_at_current_rate": 15
+   },
+   "leg_ask_roi_plus5pct_overall": {
+    "K_dates_required": 18,
+    "n_bets_required": 26591,
+    "sim_power_at_K": 0.844,
+    "min_dates_gate_ok": true,
+    "min_n_gate_ok": true,
+    "holm_G12_K_dates": 26,
+    "holm_G12_n_bets": 38410,
+    "holm_G12_sim_power": 0.7173,
+    "dates_at_current_rate": 18
+   },
+   "haircut_0.10_30min": {
+    "n_tickets_required": 64,
+    "sim_power_at_n": 0.8,
+    "n_tickets_holm_G12": 106,
+    "dates_required": {
+     "qlog_small_fill_rate_0.167": 384,
+     "matched_30min_rate_0.125": 512,
+     "small_fill_historical_0.407": 158
+    }
+   },
+   "haircut_0.02_30min": {
+    "n_tickets_required": 1513,
+    "sim_power_at_n": 0.816,
+    "n_tickets_holm_G12": 2648,
+    "dates_required": {
+     "qlog_small_fill_rate_0.167": 9078,
+     "matched_30min_rate_0.125": 12104,
+     "small_fill_historical_0.407": 3720
+    }
+   },
+   "order_stat_best3_1pct_lift_icc0": {
+    "K_dates_required": 14,
+    "n_rfqs_required": 560,
+    "sim_power_at_K": 1.0,
+    "holm_G12_K_dates": 14,
+    "holm_G12_n_rfqs": 560,
+    "dates_at_40_per_day": 14,
+    "dates_at_6_per_day": 94
+   },
+   "order_stat_best3_1pct_lift_icc0.25": {
+    "K_dates_required": 30,
+    "n_rfqs_required": 1200,
+    "sim_power_at_K": 0.8447,
+    "holm_G12_K_dates": 45,
+    "holm_G12_n_rfqs": 1800,
+    "dates_at_40_per_day": 30,
+    "dates_at_6_per_day": 200
+   },
+   "padding_ev_0.10": {
+    "K_dates_required": 83,
+    "n_tickets_required": 403,
+    "sim_power_at_K": 0.802,
+    "holm_G12_dates": 146,
+    "holm_G12_tickets": 709
+   },
+   "padding_ev_0.20": {
+    "K_dates_required": 24,
+    "n_tickets_required": 117,
+    "sim_power_at_K": 0.8107,
+    "holm_G12_dates": 37,
+    "holm_G12_tickets": 180
+   },
+   "calibration_brier_0.005_rho0.5": {
+    "sd_paired_diff": 0.2222,
+    "n_quotes_required": 15501,
+    "K_dates_required": 15
+   }
+  },
+  "stop_rules": [
+   "Do not run an EDGE test until the cell has >=15 ET dates and >=50 resolved, fee-paid tickets/quotes; report TOO SHORT inside the JSON rather than re-running.",
+   "If pre-registered test power is <0.80 at achievable horizon, report INCONCLUSIVE/TOO SHORT and do not claim an edge.",
+   "Any maker-priced claim is blocked until maker_fill_simulator.py runs on fill-conditional shadow data; raw shadow_quotes.db is 0 bytes/offloaded.",
+   "Ban translated_main_fair rows from all ROI/EDGE claims; gate real-vig consensus_main or real Kalshi asks separately."
+  ],
+  "no_live_wiring": true
+ },
+ "guardrails": {
+  "research_only": true,
+  "read_only_inputs": true,
+  "sqlite_opened": false,
+  "sqlite_writes": 0,
+  "translated_main_fair_used": 0,
+  "synthetic_zero_vig_roi_claims": false,
+  "real_two_sided_kalshi_asks_only": true,
+  "taker_fee_formula": "ceil(0.07*p*(1-p)*100)/100",
+  "spread_filter": "spread <= 0.05",
+  "et_slate_date_from_game_start_utc": true,
+  "raw_utc_date_slice_used": false,
+  "nov28_29_excluded": true,
+  "dnp_void_scalar_excluded": true,
+  "maker_roi_claim": false,
+  "maker_fill_simulator_invoked": false,
+  "maker_fill_simulator_reason": "No maker-priced ROI/EDGE claim made; maker_fill_simulator.py and fbq404_work/shadow_sim.parquet are absent and shadow_quotes.db is 0 bytes.",
+  "live_orders_or_bet_api_calls": 0,
+  "kalshi_orders_or_rfqs_touched": false,
+  "recorders_or_daemons_touched": false,
+  "secrets_printed_or_written": false,
+  "git_commit_or_push": false,
+  "no_overwrite_guard": {
+   "checked": [
+    "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.json",
+    "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.md",
+    "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.py"
+   ],
+   "tracked_in_git": [],
+   "safe_to_write": true
+  },
+  "raw_prediction_dumps_written": false,
+  "disk_hygiene": "No intermediate prediction CSV/parquet dumps created; no files deleted because none were generated by this study.",
+  "local_compute_note": "DuckDB memory_limit=320MB, threads=2; Monte Carlo arrays small (<~25MB); Agent37 offload not required.",
+  "feature_discovery_wf": "strict train Dec 3-12 -> test Dec 13-26 ET dates; zero game overlap verified; BH and Holm across 2 tests."
+ },
+ "artifacts": {
+  "json": "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.json",
+  "md": "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.md",
+  "script": "research/freebuff_runs/fbq852_strat_rfq_power_analysis_forward_logging_spec.py",
+  "oos_predictions_csv": null,
+  "oos_predictions_note": "Not generated: this study has no predictive strategy model and makes no EDGE claim; DEPLOYABLE FIX is a logging/process fix only."
+ },
+ "runtime_sec": 10.7,
+ "master_findings_appended": false
+}

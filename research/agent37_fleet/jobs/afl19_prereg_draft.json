@@ -1,0 +1,73 @@
+{
+  "version": "AFL-19",
+  "cutoff": "2026-12-26",
+  "research_only": true,
+  "odds_api_credits": 0,
+  "sports": [
+    "NBA",
+    "NFL",
+    "NHL",
+    "NCAAF",
+    "MLB"
+  ],
+  "shadow": [
+    "NCAAB"
+  ],
+  "causality": "Player features use only games strictly before the game date and before the placement date. Market context is from AFL-16 causal staging. Daily walk-forward training uses earlier dates and removes overlapping games.",
+  "forward": "Board: earliest 20% of distinct CORE5 dates are warm-up. Tickets: exact AFL-16/17 cohort of 265 forward CORE5 tickets. All historical dates were examined in earlier AFL batches; this is not an untouched prospective holdout.",
+  "features": {
+    "minutes": "NBA minutes, NHL time on ice, NFL offensive snap percentage (0-100).",
+    "low_minutes": "NBA <20 minutes, NHL <12 minutes, NFL offensive snap share <40%.",
+    "shrinking_minutes": "Last-5 mean minus last-20 mean <= -3 NBA minutes, -2 NHL minutes, or -10 NFL snap percentage points; player YES.",
+    "injury_return": "Player YES; first or second appearance after a missed prior team game. Missed games are a proxy and are not necessarily injuries.",
+    "floor": "ask >=0.85 and player missed the side-specific threshold in at least 2 of the last 10 prior games.",
+    "nhl_starter": "NHL has no starter field; prior-10 share of games with TOI >=14 minutes is used as a regular-role proxy."
+  },
+  "models": "LogisticRegression C=0.1, Ridge alpha=100 on bust residual, HistGradientBoostingClassifier 70 iterations. Daily expanding folds. Risk score = predicted bust minus (1-ask). Top-decile/quintile thresholds come from earlier out-of-sample scores, or training scores initially.",
+  "gate": "ABCD_2.0 from AFL-16 plus up to two role/floor flags selected each day using only earlier CORE5 board data. Eligibility: >=30 legs, >=10 games, excess bust >1 pp, negative ROI; prefer legs not already flagged by ABCD_2.0. Whole-ticket skip; no replacement price.",
+  "taxonomy": "Every graded busted leg with ask >=0.80. Unique legs are ticker+side; a unique leg carries a factor if any of its ticket occurrences carried it. Waterfall follows the six specified factors in order. Unknown timing and missing data remain separate coverage items.",
+  "inference": "Two-sided p-values; conservative p=max(game-clustered p,date-clustered p). BH and Bonferroni within the primary family and across the full ledger.",
+  "promotion": "Preregistered primary; non-shadow core sport; >=30 forward games; >=5 dates; game- and date-clustered t>=3; BH q<=0.05 and Bonferroni p<=0.05 in both families; positive net ROI/EV or dollar savings; positive excluding the single top payout and excluding the largest single saving; positive LODO.",
+  "primary_hypotheses": [
+    {
+      "id": "P01",
+      "track": "T1",
+      "description": "Forward CORE5 player props with ask >=0.85 whose player missed the threshold >=2 times in last 10 games: excess bust rate."
+    },
+    {
+      "id": "P02",
+      "track": "T1",
+      "description": "Forward CORE5 player props: veto top-quintile logistic bust risk; dollar savings."
+    },
+    {
+      "id": "P03",
+      "track": "T1",
+      "description": "Forward CORE5 player props: veto top-decile HistGradientBoosting bust risk; dollar savings."
+    },
+    {
+      "id": "P04",
+      "track": "T2",
+      "description": "Forward 265 tickets: pregame high-probability legs carrying any pregame taxonomy factor; excess bust rate."
+    },
+    {
+      "id": "P05",
+      "track": "T3",
+      "description": "Forward CORE5 high-probability board: enhanced walk-forward gate; dollar savings."
+    },
+    {
+      "id": "P06",
+      "track": "T3",
+      "description": "Forward 265 CORE5 real tickets: enhanced walk-forward whole-ticket skip; dollar savings."
+    },
+    {
+      "id": "P07",
+      "track": "T3",
+      "description": "Forward 265 CORE5 real tickets: incremental skips by enhanced gate beyond ABCD_2.0; dollar savings."
+    },
+    {
+      "id": "P08",
+      "track": "T3",
+      "description": "Forward CORE5 high-probability board: enhanced gate plus logistic top-quintile veto; dollar savings."
+    }
+  ]
+}

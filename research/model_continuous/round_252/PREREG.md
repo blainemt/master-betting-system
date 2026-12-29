@@ -1,0 +1,7 @@
+# Round 252 protocol
+
+The strongest counterargument is that the CBB shadow model is uncertified, one date is underpowered, and recorded asks do not establish fills. Do not promote or kill until approximately 400 priced games are pooled.
+
+Before looking at new results, run the unchanged round 246 fail-closed grader on the sealed December 1 freeze. Verify both hashes, pre-start observations and commit, team identity, finality and terminal exact-side Kalshi settlement; save receipts. Independently reconcile scores, retention against round 251, metrics and the fixed whole-game bootstrap (2,000 draws, seed 20261201, n >= 10). Report separate priced and unpriced totals and increments, fixed buckets, model-minus-ask Brier and log loss, and hit minus p; one date does not support date-cluster uncertainty. Update cumulative scores only for newly eligible games, preserving previous records. No fitting, new alias rules or outcome-based exclusions. This December 1 cohort is prospective to its own freeze, distinct from the November 29 production-rule holdout.
+
+Check existing December 1 printed reliability refresh and the frozen clock-paper work for genuinely new timed live asks; do not re-score previously exposed snapshots. Do not open November 29 live-ticket settlements to fit or choose a rule. The queue marks CURRENT 4 blocked after repeated checks and stops repeated clock checks until new timed asks exist. No earlier dates in the November 29 held-out count. Paper only: no bets, orders, RFQs, spending, Firecrawl, production changes, or live DB writes.

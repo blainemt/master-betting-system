@@ -1,0 +1,81 @@
+{
+  "exp": 335,
+  "idea_id": "IDEA-2026-12-26-405",
+  "variants": [
+    "V-405a",
+    "V-405b"
+  ],
+  "title": "Tiered Anchor-vs-Satellite Leg Allocation Across Daily 10/15/20/25 Clean-Pick Ladder (CoS-089) & Empirical Kalshi RFQ Haircut Cliff",
+  "created_pt": "2026-12-26",
+  "seed": 20261226,
+  "b_bootstrap": 3000,
+  "datasets": {
+    "forward_tracker_log": "research/forward_tracker/log.jsonl",
+    "forward_tracker_results": "research/forward_tracker/results.jsonl",
+    "real_kalshi_combos": "data/real_kalshi_combos.jsonl",
+    "hygiene": [
+      "Exclude row_type == 'leg_grades' from real_kalshi_combos.jsonl",
+      "Lower-case all leg sides before grading",
+      "Keep only finalized yes/no results from forward_tracker/results.jsonl (exclude void/scalar/determined)",
+      "Drop post-tip snapshots (logged_at >= tip) and deduplicate to latest pre-tip snapshot per (ticker, side)",
+      "Use exact ceil Kalshi fee: ceil(0.07 * p * (1 - p) * 100) / 100",
+      "Never pool YES and NO legs of the same ladder rung; max 1 leg per (date, game_id) per ticket"
+    ]
+  },
+  "tier_definitions": {
+    "baseline_clean_pool": "0.80 <= ask <= 0.96, spread <= 0.05, exclude *PROT YES, exclude NBA player_* YES with proj_min <= 18",
+    "tier1_anchor": "0.85 <= ask <= 0.94, spread <= 0.02, cal_use >= ask, exclude *PROT YES, exclude NBA <=18m YES, exclude NBA_PROP_YES (tested with/without in spec curve), 1 leg/game",
+    "tier23_satellite": "Remaining clean-pool games (disjoint games from 10-leg anchor in A1_TIERED_DISJOINT; shared top allowed in A2_TIERED_SHARED_TOP)"
+  },
+  "ladder_structure": {
+    "leg_counts": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "flat_stakes_usd": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "inverse_stakes_usd_v405a": [
+      8,
+      5,
+      4,
+      3
+    ],
+    "daily_budget_usd": 20,
+    "reference_bankroll_usd": 558
+  },
+  "n_cells": 16,
+  "cells": [
+    "C01_tier1_vs_baseline_leg_roi_diff",
+    "C02_anchor10_hit_rate_tiered_vs_uniform",
+    "C03_anchor10_tiered_roi_empirical_rfq",
+    "C04_anchor10_roi_tiered_vs_uniform",
+    "C05_ladder_p_net_ge0_tiered_vs_uniform",
+    "C06_ladder_roi_indep_tiered_vs_uniform",
+    "C07_ladder_roi_tiered_empirical_rfq",
+    "C08_ladder_roi_shared_vs_disjoint",
+    "C09_oos_h2_p_net_ge0_tiered_vs_uniform",
+    "C10_oos_h2_ladder_roi_tiered_empirical_rfq",
+    "C11_v405a_inverse_vs_flat_p_net_ge0",
+    "C12_v405a_inverse_vs_flat_roi_rfq",
+    "C13_v405a_inverse_vs_flat_elogw",
+    "C14_v405b_early_vs_unstaggered_anchor10_hit",
+    "C15_v405b_early_vs_unstaggered_anchor10_roi_rfq",
+    "C16_v405b_early_lock_rate_before_50pct_satellites"
+  ],
+  "spec_curve_v308a": [
+    "S1_primary_085_094_sp2_noNBApropY",
+    "S2_085_094_sp2_allowNBApropY_gt18m",
+    "S3_083_095_sp2_noNBApropY",
+    "S4_083_095_sp3_noNBApropY",
+    "S5_086_093_sp2_noNBApropY",
+    "S6_085_094_sp3_allowNBApropY_gt18m"
+  ],
+  "kill_rule": "Reject promotion if empirical RFQ-haircutted daily ladder ROI <= 0 in OOS H2 or if A1_TIERED fails to beat A0_UNIFORM at BH q < 0.05 and Holm p < 0.05.",
+  "promotion_gate": "Empirical RFQ-haircutted OOS H2 ROI > 0 with date-clustered 95% CI > 0, BH q < 0.05, Holm p < 0.05, and V-308a spec curve >=75% same sign & >=25% clearing 0."
+}

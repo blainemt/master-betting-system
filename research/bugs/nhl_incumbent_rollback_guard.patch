@@ -1,0 +1,20 @@
+--- a/models/nhl_split_toi.py	2026-12-10 05:57:39.224877842 -0800
++++ b/models/nhl_split_toi.py	2026-12-10 05:57:39.236877897 -0800
+@@ -23,6 +23,17 @@
+     if not any(m.get('split_toi_repaired') for p in players.values()
+                for m in p.get('markets', {}).values()):
+         return data
++    # BUG-030 guard: the retained incumbent has collapsed (no split-TOI fallback;
++    # SOG mean ~0.1x v3 by Dec 2026). Refuse a swap that would zero out NHL p.
++    pairs = [(m['mean'], m['model_incumbent'].get('mean')) for p in players.values()
++             for m in p.get('markets', {}).values()
++             if m.get('split_toi_repaired') and m.get('model_incumbent') and m.get('mean')]
++    cur = sum(a for a, b in pairs); inc = sum(b or 0 for a, b in pairs)
++    if cur > 0 and not (0.5 <= inc / cur <= 2.0):
++        import sys
++        print(f'nhl_split_toi: incumbent swap refused for {slate_date}: incumbent/v3 mean ratio '
++              f'{inc / cur:.3f} outside [0.5, 2]', file=sys.stderr)
++        return data
+     return dict(data, players={name: dict(p, markets={
+         key: m['model_incumbent'] if m.get('split_toi_repaired') and m.get('model_incumbent') else m
+         for key, m in p.get('markets', {}).items()}) for name, p in players.items()})

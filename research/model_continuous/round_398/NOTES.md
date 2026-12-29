@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a new CURRENT 6 settled-grade increment or an eligible newly final, priced college game under CURRENT 16. The last saved gate records the next remaining priced tip at 3:00 PM Pacific on December 2; this is not an independent schedule or final-status confirmation. No scoring poll was made.

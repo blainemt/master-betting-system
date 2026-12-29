@@ -1,0 +1,13 @@
+# Round 459 — no eligible comparison scored
+
+The strongest counterargument is decisive: this round scored no predictions and fitted no factor, so it provides no new evidence of a model edge. **Verdict: PARTIAL; confidence: high in this round's zero counts, unknown in predictive benefit.**
+
+After the [preregistration](PREREG.md), I applied CURRENT 10's paper-test gates. I did not establish a new synchronized player-state, pregame-distribution and timed-ask capture for the [frozen live-clock test](../live_clock_2026-11-29/PREREG.md); this was not an exhaustive search of all possible sources. The clock-test directory contains no newer capture, and the queue explicitly stops repeated screens of previously checked sources. Consequently this round scored **0 live snapshots, 0 games and 0 timed live-ask comparisons**; clock-minus-ignore and clock-minus-ask Brier and log-loss differences are unavailable. No November 29 live-ticket settlements were opened to fit or choose a rule.
+
+The December 3 [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) already exists, so it was not repeated. The November 29 holdout is already marked BLOCKED in the queue after repeated checks, and was not re-audited; this round adds **0 qualifying November 29 held-out OOS comparisons**. Earlier dates were not scored as holdout.
+
+The existing outcome-free [round 450 capture verifier](../round_450/verify_capture.py) confirms **44 unscored model/ask pairs across 22 games**, with earliest paired scheduled tip at **2026-12-03 23:00 UTC**. The check ran at about **20:18 UTC**, before that tip. Recorded asks do not establish fills, and pairs are dependent. The capture's [preregistration](../round_450/PREREG.md) seals its first score to at least 14 Pacific dates, no earlier than approximately December 14. Although the queue's later coaching requests scoring after the December 3 finals, that does not override the frozen scoring window; no outcomes were opened here. Round 450 also documented incomplete historical input custody.
+
+Next, score genuinely new eligible data under its frozen protocol and look limits; run the live-clock test when a new synchronized eligible capture exists. Score the CBB capture at its sealed look and retain the custody limitation. No bets, orders, RFQs, spending, Firecrawl, production changes or live database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

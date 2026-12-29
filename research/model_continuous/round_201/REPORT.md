@@ -1,0 +1,22 @@
+The strongest counterargument is that these are already-exposed, ticket-selected props, and a team's historical fourth-down decisions at two yard lines do not establish the current coach's tendencies or a betting edge. The candidate was slightly worse than its additive comparator and worse than the recorded Kalshi ask on both scores. **Verdict: do not promote; confidence: high in the independently checked arithmetic, unknown in the underlying effect.**
+
+The [protocol](PREREG.md) was committed as `118e20be7` before this round's analysis. This is a related extension of scout 77: it asks whether a team's prior tendency to run or pass rather than kick or punt on fourth down at the opponent's 34 or 35 is associated with later player-prop outcomes, beyond prior role and rest. It does not test the scout's original kicker-points or team-total claim, a discontinuity at the field-goal boundary, or coach identity. Direction was not assumed. All historical inputs precede the target game date, but their original receipt times and target-game coaching continuity are unverified.
+
+The analysis reused **94 exposed real-Kalshi model-versus-recorded-ask-versus-settlement comparisons** across **15 games and 5 game dates**: **70 receiving-yard, 21 rushing-yard and 3 reception** sides; **88 hit**. Each team had **1–9** qualifying earlier decisions; smoothed aggressive tendency ranged **0.125–0.625**. The extracted 2025–2026 play-by-play contained **127** qualifying decisions across its full period, with **0 conflicting play keys**; only decisions before each target date entered that target's feature. All 94 sides were eligible and received fitted predictions, with no failed game folds. The ticket asks are recorded, with no independently verified individual quote time, size or fill.
+
+| Forecast | Mean probability | Brier | Log loss |
+|---|---:|---:|---:|
+| Recorded model | 0.79536 | 0.09004 | 0.35091 |
+| Recorded Kalshi ask | 0.91628 | 0.04923 | 0.19157 |
+| Additive comparator | 0.93445 | 0.06205 | 0.25990 |
+| Candidate with tendency | 0.93443 | 0.06206 | 0.25997 |
+
+Lower scores are better. Candidate minus additive was **+0.00000858 Brier** and **+0.00007687 log loss**, with game-clustered 95% intervals **[−0.00000041, +0.00002100]** and **[−0.00000006, +0.00018172]**. Candidate minus ask was **+0.01283 Brier** and **+0.06841 log loss**, with intervals **[−0.00252, +0.04465]** and **[−0.01347, +0.23269]**. The maximum individual probability change was **0.000483**. These are descriptive game-resampled intervals with fitted predictions held fixed; they omit refitting uncertainty, date dependence, selection and multiple testing. Game cross-validation trains on other games including later ones. The small change and intervals do not establish a real effect in either direction.
+
+The [analysis](analyze.py), [side-level provenance and predictions](rows.jsonl), [results and source hashes](results.json), and [independent verification](verification.json) retain the calculation. The [verifier](verify.py) reconstructed the eligible play counts and feature joins, refitted every game fold, and recomputed losses and bootstrap intervals. It does not independently authenticate historical source receipt, recorded asks, player availability, original settlements or coaching continuity.
+
+CURRENT 6 stays OPEN / WAITING: the grade file's SHA-256 remains `5c9318ba835c830c894798a75aa2a7e9d1d66c23bfd9964041904247800f15f1`, unchanged since round 192. CURRENT 9 stays OPEN / WAITING: the checked local filename patterns did not reveal the owned unioned historical-tier ledger. CURRENT 4 remains blocked under the later queue instruction. The required printed reliability and frozen clock-paper reports already exist and were not repeated. No November 29 live-ticket settlements were opened for this test.
+
+Next, leave the original kicker-points/team-total hypothesis open: it needs a separately frozen future cohort, authenticated prequote coach and game-state information, sized exact-side asks, fees and settlements. This study supplies **0 new held-out OOS comparisons**, **0 timed live-ask comparisons**, and **0 models or policies promoted**. No bets, orders, RFQs, spending, Firecrawl use, live-database writes, or production changes were made.
+
+VERDICT_SUMMARY: DONE with 94 reused exposed real-Kalshi model-versus-ask comparisons across 15 games and 5 game dates, 0 new held-out OOS comparisons, 0 timed live-ask comparisons, and 0 models or policies promoted; confidence: high

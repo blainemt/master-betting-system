@@ -1,0 +1,1 @@
+WAITING: next scoreable December 2, 2026 at 1:30 AM PT, NBA human round 138, subject to official game and Kalshi market finality; rounds 137, 139 and 140 no earlier than 4:00 AM PT. Four frozen cohorts remain unscored.

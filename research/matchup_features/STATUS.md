@@ -1,0 +1,3 @@
+Matchup Engineer | Updated 2026-12-28 07:22 PST | CoS-100 Dec 28 paid feeds: 26/26 CSVs passed SHA256 and row-count checks (9,631 rows); 26 normalized parquets and dated crosswalks in research/matchup_features/cos100_paid_feeds/normalized/2026-12-28/
+CoS-100 crosswalks: 100% team matches; players 100% except Basketball Index 505/506 (Rafael Castro, 0.20% unmatched); first eligible target date 2026-12-29; 0 live wiring. Report: research/matchup_features/cos100_paid_feeds/RUN_2026-12-28.md
+CoS-095B NBA impact priors remain offline: 89,429x37 rows; 0/48 result groups passed vs B1_recal; no promotion. Report: research/matchup_features/cos095b_impact/; earlier status preserved in cos095b_impact/PREVIOUS_STATUS.md

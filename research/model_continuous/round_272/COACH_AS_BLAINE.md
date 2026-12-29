@@ -1,0 +1,1 @@
+The four new priced games favor the model in this small addition, but the pooled uncertainty still includes the ask being better. Keep the rule frozen and the unpriced games separate. Identity failures are exclusions, not automatic losses or wins; investigate only when reliable independent identifiers are available. No fill has been demonstrated.

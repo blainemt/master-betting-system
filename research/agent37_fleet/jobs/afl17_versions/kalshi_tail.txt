@@ -1,0 +1,148 @@
+
+ series={};game_cache={};fairs={}
+ def game_fair_series(sp,gid,o):
+  if o is None or pd.isna(gid):return None
+  mk,line,first=o
+  books=sharp.get((str(sp),str(gid),str(mk)))
+  if not books:return None
+  events=np.unique(np.concatenate([v[0] for v in books.values()]))
+  per={}
+  for b,(ts,ls,fs,us) in books.items():
+   p=shift(fs,str(sp),str(mk),ls,np.full(len(ls),line))
+   if not first:p=1-p
+   per[b]=(ts,p)
+  return combine17(events,per)
+
+ def combine17(events,per):
+  moves=np.full(len(events),np.nan);fair=np.full(len(events),np.nan)
+  for j,t in enumerate(events):
+   chosen=[]
+   if 'pinnacle' in per:
+    ts,p=per['pinnacle'];i=int(np.searchsorted(ts,t,side='right')-1)
+    if i>=1 and ts[i]>ts[0]:chosen=[(p[i]-p[0],p[i])]
+   if not chosen:
+    for b,(ts,p) in per.items():
+     if b=='pinnacle':continue
+     i=int(np.searchsorted(ts,t,side='right')-1)
+     if i>=1 and ts[i]>ts[0]:chosen.append((p[i]-p[0],p[i]))
+   if chosen:
+    moves[j]=float(np.median([x[0] for x in chosen]))
+    fair[j]=float(np.median([x[1] for x in chosen]))
+  return events,moves,fair
+
+ for r in meta.itertuples():
+  if r.family in PROPS:
+   books={b:v for b,v in (props.get(int(r.k)) or {}).items() if b in SHARP}
+   if books:
+    events=np.unique(np.concatenate([v[0] for v in books.values()]))
+    z=combine17(events,books)
+   else:z=None
+  else:
+   o=orientation(r);ck=(str(r.sport),str(r.gid),o)
+   if ck not in game_cache:game_cache[ck]=game_fair_series(r.sport,r.gid,o)
+   z=game_cache[ck]
+  if z is not None:series[int(r.k)]=z
+ print('steam series',len(series),flush=True)
+
+ qk=Q.k.to_numpy(np.int32);qt=Q.t.to_numpy(float);qa=Q.ask.to_numpy(float);qb=Q.bid.to_numpy(float)
+ starts=np.searchsorted(qk,np.arange(len(meta)),side='left')
+ ends=np.searchsorted(qk,np.arange(len(meta)),side='right')
+
+ # Unify game identifiers so alternate keys for the same game cannot create two bets.
+ parent={}
+ def root(x):
+  parent.setdefault(x,x)
+  while parent[x]!=x:
+   parent[x]=parent[parent[x]];x=parent[x]
+  return x
+ def union(a,b):
+  a=root(a);b=root(b)
+  if a!=b:parent[max(a,b)]=min(a,b)
+ for r in meta.itertuples():
+  g=str(r.sport)+'|'+str(r.game_key);root(g)
+  if pd.notna(r.gid):union(g,str(r.sport)+'|gid|'+str(r.gid))
+
+ parts=[]
+ for r in meta.itertuples():
+  k=int(r.k);z=series.get(k)
+  if z is None or r.hit not in [0,1]:continue
+  if r.tipoff_source!='canonical':
+   audit['excluded_noncanonical_contracts']+=1;continue
+  a,b=int(starts[k]),int(ends[k])
+  if b<=a:continue
+  ts=qt[a:b];asks=qa[a:b];bids=qb[a:b]
+  st,mv,fv=z
+  jj=np.searchsorted(st,ts,side='left')-1
+  moves=np.where(jj>=0,mv[np.maximum(jj,0)],np.nan)
+  fair=np.where(jj>=0,fv[np.maximum(jj,0)],np.nan)
+  costs=asks+.07*asks*(1-asks);edges=fair-costs
+  spds=asks-bids
+  base=np.isfinite(moves)&np.isfinite(fair)&(moves>=.02-1e-12)&(edges>=-1e-12)&(spds<=.05+1e-12)&(asks>=.05-1e-12)&(asks<=.95+1e-12)
+  w=np.flatnonzero(base)
+  if not len(w):continue
+  n=len(w)
+  onset={}
+  for th,name in [(.02,'02'),(.03,'03')]:
+   active=np.isfinite(mv)&(mv>=th-1e-12)
+   starts_ep=active&~np.r_[False,active[:-1]]
+   ep_t=np.maximum.accumulate(np.where(starts_ep,st,-np.inf))
+   onset[name]=ep_t[jj[w]]
+  d=pd.DataFrame(dict(k=np.int32(k),j=w.astype(np.int32),t=ts[w],ask=asks[w],bid=bids[w],
+     steam=moves[w],fair=fair[w],edge=edges[w],steam_t02=onset['02'],steam_t03=onset['03'],
+     sb_t=st[jj[w]]))
+  d['game_id']=root(str(r.sport)+'|'+str(r.game_key))
+  parts.append(d)
+ C=pd.concat(parts,ignore_index=True);del parts;gc.collect()
+ print('candidate quotes',len(C),flush=True)
+ mi=meta.set_index('k')
+ C['side']=mi.side.reindex(C.k).to_numpy()
+ C['ticker']=mi.ticker.reindex(C.k).to_numpy()
+ C=C.sort_values(['game_id','t','edge','ticker','side'],ascending=[True,True,False,True,True],kind='stable').reset_index(drop=True)
+
+ configs=[]
+ for th in [.02,.03]:
+  for et in [0.,.02,.03,.04]:
+   for sf in [.03,.05]:
+    for bucket in ['all','mid','no']:
+     configs.append((th,et,sf,bucket))
+ out=[]
+ for th,et,sf,bucket in configs:
+  cfg=f's{th:.2f}|e{et:.2f}|sp{sf:.2f}|{bucket}'
+  m=(C.steam>=th-1e-12)&(C.edge>=et-1e-12)&((C.ask-C.bid)<=sf+1e-12)
+  if bucket=='mid':m&=C.ask.between(.25-1e-12,.85+1e-12)
+  if bucket=='no':m&=(C.side=='no')&C.ask.between(.50-1e-12,.80+1e-12)
+  z=C.loc[m].drop_duplicates('game_id',keep='first')
+  for c in z.itertuples(index=False):
+   k=int(c.k);j=int(c.j);r=mi.loc[k];a=int(starts[k]);b=int(ends[k])
+   close_mid=float((qa[b-1]+qb[b-1])/2);close_t=float(qt[b-1])
+   steam_t=float(c.steam_t02 if th==.02 else c.steam_t03)
+   for execution in ['contemporaneous','next']:
+    x=j if execution=='contemporaneous' else j+1
+    if a+x>=b:continue
+    ix=a+x;ask=float(qa[ix]);bid=float(qb[ix]);t=float(qt[ix])
+    if not(.05-1e-12<=ask<=.95+1e-12 and 0<=ask-bid<=sf+1e-12 and t<float(r.tipoff)):continue
+    cost=ask+.07*ask*(1-ask);hit=float(r.hit)
+    st,mv,fv=series[k];q=int(np.searchsorted(st,t,side='left')-1)
+    ef=float(fv[q]) if q>=0 else np.nan;emv=float(mv[q]) if q>=0 else np.nan
+    payout=hit/cost
+    out.append(dict(config=cfg,sport=str(r.sport),game_key=str(c.game_id),original_game_key=str(r.game_key),
+      gid=str(r.gid),game_date=str(r.game_date),ticker=str(r.ticker),side=str(r.side),family=str(r.family),
+      execution=execution,t=t,signal_t=float(c.t),steam_t=steam_t,sb_t=float(c.sb_t),tipoff=float(r.tipoff),
+      ask=ask,bid=bid,steam=float(c.steam),signal_fair=float(c.fair),signal_edge=float(c.edge),
+      exec_fair=ef,exec_steam=emv,exec_edge=ef-cost,hit=hit,cost=cost,payout=payout,profit=payout-1,
+      clv=close_mid-(ask+bid)/2 if close_t>t else np.nan,
+      exec_clv=close_mid-cost if close_t>t else np.nan,
+      close_ev=close_mid/cost-1 if close_t>t else np.nan,result=1 if hit==1 else -1))
+ TR=pd.DataFrame(out)
+ assert ((TR.steam_t<TR.signal_t)&(TR.sb_t<TR.signal_t)&(TR.signal_t<TR.tipoff)&(TR.t<TR.tipoff)).all()
+ assert (TR.loc[TR.execution=='next','t']>TR.loc[TR.execution=='next','signal_t']).all()
+ assert not TR.duplicated(['config','execution','game_key']).any()
+ save16(TR,'kalshi17.parquet')
+ audit['metadata_contracts']=len(meta);audit['contracts_with_steam_series']=len(series)
+ audit['candidate_quotes']=len(C)
+ return dict(audit)
+
+if __name__=='__main__':
+ build_sharp_timeline16()
+ a=stage_kalshi()
+ dump(OUT/'kalshi17_audit.json',dict(audit=a,checks=CHECKS))

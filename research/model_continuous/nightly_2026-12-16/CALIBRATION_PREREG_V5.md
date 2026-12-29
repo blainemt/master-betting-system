@@ -1,0 +1,4 @@
+# December 16 calibration candidates (V5) — last pre-tip quotes through Dec 15
+Written 2026-12-16T01:06:49-08:00 (PT). Freeze = first commit containing this file and frozen_refits_v5.json. Same rule/gate as V4 (4391b18e0): q = ask + w*(served_p - ask), w frozen per cell; gate needs games after this freeze, >=100 games and >=30 dates per cell, both CIs < 0, Holm p < .05. No same-data promotion.
+Values (rows / games / dates): ncaab spread w=0.00 (3,924 / 443 / 12; V4 .01), total w=0.22 (4,658 / 443 / 12; V4 .26), moneyline w=0.00 (277 / 276 / 13); nhl player_points w=1.00 (1,696 / 79 / 10); nba points / rebounds / assists / threes w=1.00 each (1,691 / 1,859 / 1,283 / 1,741; 48 games; 10 dates).
+Not refrozen: NBA/NHL alt spreads/totals (not in tracker; placed legs last dated Nov 28-29, no new data), NBA raw >= .95 (1 tracker row), NFL .80-.90 and CFB (0 tracker rows; placed NFL legs last dated Nov 29).

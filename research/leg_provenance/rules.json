@@ -1,0 +1,192 @@
+{
+ "version": "2026-12-09.2",
+ "written_by": "Leg Provenance Checker",
+ "note": "The only place leg rules live. scripts/leg_provenance_check.py reads this file on every run; edit here (new version string) when a source commit changes a rule. Never a pause on any bot: it only filters legs.",
+ "sources": {
+  "model_researcher_current19": {
+   "commit": "8f4eca52f",
+   "files": [
+    "research/model_continuous/dec08_exposed_scoring/REPORT.md",
+    "research/model_continuous/SEGMENT_SCOREBOARD.md"
+   ],
+   "finding": "Dec 8 settled real-Kalshi legs: NCAAB total over hit 0.653 vs mean ask 0.847 (n 75, 40 games, hit-ask -0.193 [-0.356,-0.036]); every ask band missed (ask<.75 .444, .75-.825 .571, .825-.90 .733, >=.90 .733). live_ingame legs carry no model at all (price-only)."
+  },
+  "strategy_lab_exp217": {
+   "commit": "a1760a127",
+   "files": [
+    "research/strategy_lab/EXPERIMENT_LOG.md",
+    "research/strategy_lab/exp217_SPEC.md"
+   ],
+   "finding": "V2 veto (model_p - ask > .05) is a miss-concentrator for hit rate (dropped 28.6% of misses / 14.5% of hits TR CBB Dec 3-7; 23.1% / 15.2% LG ex Dec 8) but not proven on price (Holm .159); IDEA-285 and V1p fail; forward-only. TR CBB overs at ask >= .75 e -3.92pp (n 889); TR CBB ask >= .90 e -2.00pp (n 1,820)."
+  },
+  "issues_nfl_fix": {
+   "commit": "1ab057682",
+   "files": [
+    "research/issues_bot/nfl_prop_calib_fix/README.md",
+    "research/issues_bot/nfl_prop_calib_fix/calib.json",
+    "scripts/nfl_props_fixed.py"
+   ],
+   "finding": "Served NFL prop legs at >=80% hit 56.8% (model 86.7%, n 176): stale snap inputs plus raw p treated as calibrated. Fix = scripts/nfl_props_fixed.py (p_fixed, cap .70 Dabble main lines / .75 Kalshi, never > market +.10). engine/leg_floor.py patch NOT applied."
+  },
+  "chief_of_staff_dec9": {
+   "commit": null,
+   "files": [
+    "research/chief_of_staff/TEAM_CHARTER.md#10",
+    "research/chief_of_staff/drafts/2026-12-09_consolidation_pass2.md#4.1"
+   ],
+   "finding": "CoS-028 (NFL fix) waits on Blaine's :8787 go-ahead: NFL props stay off tickets. Live-Game Model has no live_p yet: live_ingame legs count as UNMODELED. Grok Bot Dec 9 ~1 AM PT: exclude all NFL props and all live_ingame legs; high-price NCAAB game overs UNCALIBRATED; model_floor equal to the 0.85 default = no model."
+  },
+  "blindspots_model_floor_default": {
+   "commit": "136b84102",
+   "files": [
+    "research/blindspots/2026-12-09_model-floor-default-085-mislabels-fallback-tickets.md"
+   ],
+   "finding": "leg_log_fields.py stamped model_floor 0.85 on every leg incl. no-model legs (612a54d46, reverted bdccf4659). A 0.85 floor without model_floor_source == 'env' is not evidence of a model."
+  },
+  "bugs_bug009_cal_source": {
+   "commit": "755b33a77",
+   "files": [
+    "engine/cal_source.py",
+    "data/iteration/cal_blend_v1.json"
+   ],
+   "finding": "pick_log.cal_p has equalled the raw model_prob on every row since ~Nov 30 (cal_blend_v1 live=false after failing its gate; MR-44: off since Nov 12, 93623efe0). New rows carry cal_source ('raw' while calibration is off) and cal_applied. engine.cal_source.calibrator_live() is False today. A leg showing p_cal / cal_p is therefore NOT calibrated."
+  },
+  "bugs_unpriced_leg": {
+   "commit": "7a5cdeb65",
+   "files": [
+    "research/live_snipe/dec08_hp/leg_log_fields.py"
+   ],
+   "finding": "leg_log_fields stamps model_floor None with model_floor_source='unpriced_leg' on legs no model priced (market_fallback / live_ingame)."
+  },
+  "dabble_blend_not_live": {
+   "commit": null,
+   "files": [
+    "research/dabble_tracking/slips/2026-12-09_dabble16_1053.json",
+    "research/model_continuous/SEGMENT_SCOREBOARD.md"
+   ],
+   "finding": "Dabble blend_p is 'cal_blend_v1 (model + Dabble no-vig; params live=false)', applied by formula. No segment is certified: SEGMENT_SCOREBOARD NHL props are OPEN exposed diagnostics (round_19 raw Brier-vs-ask +0.00087 [-0.00048,+0.00216]; NHL points NO 381 legs mean model .884 vs hit .882 but ticket-selected, no promotion); MR-42 model_p within-band AUC .512 [.481,.542] KILL; MR-44 registry cannot admit any row, nothing certified."
+  },
+  "cos_calibrated_segments_admission": {
+   "commit": "44aedb830",
+   "files": [
+    "research/chief_of_staff/OPEN_ITEMS.md"
+   ],
+   "finding": "CoS ~12:15 PM Dec 9: a segment enters calibrated_segments only with a calibrator or blend that passed out of sample against the Kalshi ask, with the prereg, result and commit cited; Model Researcher owns that evidence. No segment is admitted on other evidence."
+  },
+  "grok_bot_override_empty_allowlist": {
+   "commit": "d85081b63",
+   "files": [
+    "research/chief_of_staff/OPEN_ITEMS.md"
+   ],
+   "finding": "CoS 12:14 PM Dec 9 ledger: OVERRIDE by Grok Bot of the CoS empty-allowlist ruling. While cal_blend_v1 is off, an allowlist emptied only by the raw-p_cal reasons (RAW_P_CAL_NOT_CALIBRATED, CAL_USE_FROM_RAW_P, NO_CAL_USE) can't block placement; Bet Placer may use those legs, labeled 'provenance: empty allowlist, raw model_p, ranked by ask', but still drops UNMODELED, market_fallback, unpriced, live_ingame, NFL props, CBB totals YES and overs, and STALE. The ledger notes this conflicts with Blaine's standing rule to use the calibrated number and not raw model_p: recorded as Grok Bot's decision, not Blaine's."
+  }
+ },
+ "nfl_props": {
+  "exclude_all": true,
+  "reason": "CoS-028 open: NFL projection fix not applied to the live path; served 80%+ legs hit 56.8%.",
+  "allow_gated_fixed": false,
+  "gated_fixed_requires": "leg carries nfl_props_fixed_p (from scripts/nfl_props_fixed.py, not --skip-gate) AND data/raw/nfl_v2/INPUTS_CHECK.json ok and younger than max_inputs_check_age_h; flip allow_gated_fixed to true only when Grok Bot/Blaine clear CoS-028.",
+  "max_inputs_check_age_h": 48,
+  "calib_json": "research/issues_bot/nfl_prop_calib_fix/calib.json",
+  "kalshi_game_line_series": [
+   "GAME",
+   "SPREAD",
+   "TOTAL",
+   "TEAMTOTAL",
+   "1HSPREAD",
+   "1HTOTAL",
+   "1QSPREAD"
+  ]
+ },
+ "live_ingame": {
+  "exclude_all": true,
+  "reason": "Live-Game Model has no live_p scored against the ask yet; live_ingame legs count as UNMODELED until live_p beats the ask on a game-clustered Brier interval.",
+  "live_model_cleared": false,
+  "accept_if_cleared": "leg carries live_p"
+ },
+ "model_floor": {
+  "default_value": 0.85,
+  "default_is_no_model": true,
+  "valid_sources": [
+   "env"
+  ],
+  "tier_floors": [
+   0.7,
+   0.75,
+   0.8,
+   0.85
+  ],
+  "unpriced_source": "unpriced_leg",
+  "unpriced_is_no_model": true
+ },
+ "segment_blocks": [
+  {
+   "id": "NCAAB_GAME_OVER_HIGH_PRICE",
+   "code": "UNCALIBRATED",
+   "sport": "cbb",
+   "market_kind": "game_total",
+   "side": "over",
+   "price_min": 0.75,
+   "price_note": "price = Kalshi side ask (Dabble: market_novig_p). 0.75 = Blaine's 75% leg floor; Dec 8 overs missed in every ask band, so everything the floor would admit is blocked.",
+   "detail": "NCAAB game total Over at high price: Dec 8 hit 65.3% vs mean ask 84.7% (n 75, 40 games); model_p .863 / p_cal .869 were not calibrated here (8f4eca52f). TR CBB overs at ask >= .75 e -3.92pp (a1760a127)."
+  }
+ ],
+ "freshness": {
+  "quote_max_age_min": 30,
+  "book_line_max_age_h": 8,
+  "injury_max_age_min": 180,
+  "min_minutes_before_tip": 8,
+  "projection_max_age_h": 36,
+  "note": "STALE is judged at --as-of (default now). The file is only valid at generation time: rerun right before fills. Missing timestamps are recorded as warnings (NO_*_TS) and fall back to the pool file's own ts, then to file mtime, never silently to fresh."
+ },
+ "warnings_only": {
+  "V2_MODELP_ABOVE_ASK_5PP": {
+   "threshold": 0.05,
+   "mode": "warn",
+   "evidence": "Exp 217: miss-concentrator for hit rate, not proven on price; forward ledger from Dec 9. Set mode to exclude only after a forward pass."
+  },
+  "CBB_ASK_GE_90": {
+   "threshold": 0.9,
+   "mode": "warn",
+   "evidence": "Exp 217 / Market Scout: TR CBB ask >= .90 e -2.00pp (n 1,820), descriptive."
+  },
+  "NO_EDGE_VS_ASK": {
+   "mode": "warn",
+   "evidence": "Coach lesson Dec 9: a Kalshi leg needs a recorded model_p that beats its side_ask; shown as a warning (Exp 217: p<ask filter FAILs as a rule)."
+  }
+ },
+ "calibration_required": {
+  "need_one_of": [
+   "calibrated cal_use",
+   "calibrated p_cal",
+   "live Dabble blend_p"
+  ],
+  "raw_p_cal_rule": "p_cal / cal_p / model_p_cal counts as calibrated only if cal_applied is true, or cal_source is present and not 'raw'. If cal_source is missing: calibrator not live (engine.cal_source.calibrator_live() False, fallback: params files; unknown counts as not live) => raw; calibrator live => raw only when p_cal == model_p (|diff|<1e-6) or model_p is missing, else treated as calibrated (inferred, warned). A planner cal_status containing UNCALIBRATED => raw. cal_source/cal_applied are also read from capture_probabilities / entry_snapshot_json.",
+  "derive_cal_use_if_missing": "min(ask, p_cal) - 0.02 (Model Researcher anchored cal_use formula) ONLY when p_cal is calibrated per raw_p_cal_rule; flagged cal_use_derived. Never derived from a raw p_cal.",
+  "recorded_cal_use_rule": "A cal_use recorded on the leg counts when (a) cal_applied true / cal_source non-raw, or (b) p_cal is calibrated, or (c) it is NOT reproduced (tol 0.0011) by an anchor formula of raw p or ask AND the leg names its own calibrator in cal_use_source/cal_use_method. Anchor formulas tested against p_cal and model_p: p, p-0.015, p-0.02, min(ask,p), min(ask,p)-0.015, min(ask,p)-0.02, ask*0.973, ask-0.015, ask-0.02 (all used in Bet Placer builds, e.g. live_snipe/dec02_hp/build2.py). Anything else with a raw p_cal is unverifiable => CAL_USE_FROM_RAW_P.",
+  "dabble_blend_rule": "Dabble blend_p (cal_blend_v1 model + Dabble no-vig) counts as calibration only if the calibrator is live (CAL_STATE) AND the slip label does not say live=false. Today it is not live => UNCALIBRATED (DABBLE_BLEND_CAL_NOT_LIVE) even with a real model_p (model_src a model file).",
+  "dabble_reasoning": "Conservative call, Dec 9: a Dabble leg with a real model_p (e.g. data/predictions/nhl_2026-12-09.json pmf) is still UNCALIBRATED. blend_p = formula blend of raw model and the book's own no-vig, i.e. a half-market number with no walk-forward gate behind it (cal_blend_v1 failed its gate). The segments on other evidence in the repo: NHL props are OPEN exposed diagnostics (SEGMENT_SCOREBOARD round_19, raw Brier-vs-ask +0.00087 [-0.00048,+0.00216], ties the market, not better); the closest candidate, NHL player-points NO (381 legs, model .884 vs hit .882), is ticket-selected and explicitly 'no promotion'; MR-42 shows model_p has no within-band ranking power (AUC .512 [.481,.542]); MR-44 says nothing is certified. assist_model.py (NHL assists) is a non-production model with n=21-23 games. No segment clears the bar, so none is admitted. To admit one later, add an entry to calibrated_segments with admit=true and cite a forward out-of-sample scoreboard row whose CI excludes a miss vs ask.",
+  "calibrated_segments": [],
+  "calibrated_segments_admission_rule": "A segment may be added to calibrated_segments only when its calibrator or blend has passed out of sample against the Kalshi ask, with the prereg, result and commit cited in the entry. Model Researcher owns that evidence. No segment is admitted on other evidence (Chief of Staff, Dec 9, OPEN_ITEMS.md 44aedb830). calibrated_segments is empty today.",
+  "empty_allowlist_policy": {
+   "chief_of_staff": "An empty allowlist means no legs qualify (CoS, Dec 9 ~12:15 PM, OPEN_ITEMS.md 44aedb830).",
+   "grok_bot_override": "Grok Bot overrode that ruling (recorded by CoS, OPEN_ITEMS.md d85081b63): while cal_blend_v1 is off, legs whose only blocking reasons are RAW_P_CAL_NOT_CALIBRATED, CAL_USE_FROM_RAW_P or NO_CAL_USE are advisory for placement; Bet Placer may use them with tickets labeled 'provenance: empty allowlist, raw model_p, ranked by ask'. Every other exclusion stays in force. The ledger notes this conflicts with Blaine's standing rule to use the calibrated number and not raw model_p, so it is recorded as Grok Bot's decision, not Blaine's.",
+   "effect_on_this_checker": "None on labels or the allowlist: these legs stay in exclude, labeled UNCALIBRATED as in rules 2026-12-09.2. See report_only_fields."
+  }
+ },
+ "report_only_fields": {
+  "blocking_after_calibration_off": {
+   "where": "every exclude[] leg, plus counts.blocking_after_calibration_off per file",
+   "false_when": "the leg's blocking reasons, ignoring STALE, are non-empty and all among raw_p_rules; needs_requote: true is added when such a leg is also STALE",
+   "true_when": "the leg has any other blocking reason (UNMODELED / NO_MODEL_P / market_fallback, unpriced_leg, live_ingame, NFL props, NCAAB high-price Over, ...), or is STALE-only",
+   "raw_p_rules": [
+    "RAW_P_CAL_NOT_CALIBRATED",
+    "CAL_USE_FROM_RAW_P",
+    "NO_CAL_USE",
+    "DABBLE_BLEND_CAL_NOT_LIVE"
+   ],
+   "informational": true,
+   "meaning": "Informational only. Records the main Grok Bot's Dec 9 placement note that such legs may stay usable, labeled UNCERTIFIED, while calibration is off. Chief of Staff's decision is that an empty allowlist means no legs qualify. Placers must not treat false as allowed unless that policy is settled. The leg stays in exclude; nothing about what is labeled calibrated changes."
+  }
+ }
+}

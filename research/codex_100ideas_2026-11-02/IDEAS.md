@@ -1,0 +1,2757 @@
+# 2,500 concrete model and decision experiments
+
+Priority is an ex ante heuristic: expected impact (1–5) × ease (1–5), not a measured return. These are 500 authored interventions evaluated in five specified outcome populations each. A change to NBA threes and the same change to NHL goals are separate hypotheses with different exposures, distributions and settlement contracts. No threshold grid is counted as hundreds of new ideas.
+
+Every item compares the intervention with the otherwise unchanged pipeline on identical certified real lines, using date-ordered training and settled-only calibration. Retain a forecast only if OOS Brier and logloss improve without unacceptable calibration or subgroup regressions. Selection and bankroll policies also report coverage, combo hit rate, drawdown and executable costs; they cannot claim forecast improvement by dropping hard outcomes. Missing data means blocked, never a successful test. See REPORT.md and tested_ideas.csv for completed tests.
+
+Full ranking: [ranking.csv](ranking.csv). Machine-readable inventory: [ideas.json](ideas.json).
+
+## 01. Identity and settlement
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: immutable athlete IDs, event IDs and contract terms. Main readout: grade-error rate and paired logloss.
+
+- **I0001 — NBA full-game count props:** Join players with immutable league IDs and dated aliases instead of normalized names alone. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0002 — NHL skater and goalie props:** Join players with immutable league IDs and dated aliases instead of normalized names alone. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0003 — NFL yardage and reception props:** Join players with immutable league IDs and dated aliases instead of normalized names alone. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0004 — CFB player props:** Join players with immutable league IDs and dated aliases instead of normalized names alone. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0005 — ML spread total and team-total contracts:** Join players with immutable league IDs and dated aliases instead of normalized names alone. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0006 — NBA full-game count props:** Bind every quote to an immutable event ID instead of a team-name date guess. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0007 — NHL skater and goalie props:** Bind every quote to an immutable event ID instead of a team-name date guess. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0008 — NFL yardage and reception props:** Bind every quote to an immutable event ID instead of a team-name date guess. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0009 — CFB player props:** Bind every quote to an immutable event ID instead of a team-name date guess. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0010 — ML spread total and team-total contracts:** Bind every quote to an immutable event ID instead of a team-name date guess. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0011 — NBA full-game count props:** Convert N+ strikes to their exact integer event before evaluating probability mass. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0012 — NHL skater and goalie props:** Convert N+ strikes to their exact integer event before evaluating probability mass. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0013 — NFL yardage and reception props:** Convert N+ strikes to their exact integer event before evaluating probability mass. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0014 — CFB player props:** Convert N+ strikes to their exact integer event before evaluating probability mass. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0015 — ML spread total and team-total contracts:** Convert N+ strikes to their exact integer event before evaluating probability mass. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0016 — NBA full-game count props:** Treat pushes as separate mass instead of assigning a binary loss. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0017 — NHL skater and goalie props:** Treat pushes as separate mass instead of assigning a binary loss. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0018 — NFL yardage and reception props:** Treat pushes as separate mass instead of assigning a binary loss. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0019 — CFB player props:** Treat pushes as separate mass instead of assigning a binary loss. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0020 — ML spread total and team-total contracts:** Treat pushes as separate mass instead of assigning a binary loss. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0021 — NBA full-game count props:** Keep scalar settlement amounts instead of converting DNP contracts into wins. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0022 — NHL skater and goalie props:** Keep scalar settlement amounts instead of converting DNP contracts into wins. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0023 — NFL yardage and reception props:** Keep scalar settlement amounts instead of converting DNP contracts into wins. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0024 — CFB player props:** Keep scalar settlement amounts instead of converting DNP contracts into wins. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0025 — ML spread total and team-total contracts:** Keep scalar settlement amounts instead of converting DNP contracts into wins. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0026 — NBA full-game count props:** Verify overtime inclusion from contract terms instead of assuming every venue agrees. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0027 — NHL skater and goalie props:** Verify overtime inclusion from contract terms instead of assuming every venue agrees. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0028 — NFL yardage and reception props:** Verify overtime inclusion from contract terms instead of assuming every venue agrees. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0029 — CFB player props:** Verify overtime inclusion from contract terms instead of assuming every venue agrees. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0030 — ML spread total and team-total contracts:** Verify overtime inclusion from contract terms instead of assuming every venue agrees. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0031 — NBA full-game count props:** Reconcile official final statistics with saved grades and quarantine disagreements. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0032 — NHL skater and goalie props:** Reconcile official final statistics with saved grades and quarantine disagreements. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0033 — NFL yardage and reception props:** Reconcile official final statistics with saved grades and quarantine disagreements. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0034 — CFB player props:** Reconcile official final statistics with saved grades and quarantine disagreements. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0035 — ML spread total and team-total contracts:** Reconcile official final statistics with saved grades and quarantine disagreements. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0036 — NBA full-game count props:** Version stat-correction receipts so amended results do not silently rewrite prior evidence. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0037 — NHL skater and goalie props:** Version stat-correction receipts so amended results do not silently rewrite prior evidence. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0038 — NFL yardage and reception props:** Version stat-correction receipts so amended results do not silently rewrite prior evidence. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0039 — CFB player props:** Version stat-correction receipts so amended results do not silently rewrite prior evidence. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0040 — ML spread total and team-total contracts:** Version stat-correction receipts so amended results do not silently rewrite prior evidence. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0041 — NBA full-game count props:** Reject duplicate venue listings of one outcome when counting independent samples. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0042 — NHL skater and goalie props:** Reject duplicate venue listings of one outcome when counting independent samples. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0043 — NFL yardage and reception props:** Reject duplicate venue listings of one outcome when counting independent samples. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0044 — CFB player props:** Reject duplicate venue listings of one outcome when counting independent samples. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0045 — ML spread total and team-total contracts:** Reject duplicate venue listings of one outcome when counting independent samples. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0046 — NBA full-game count props:** Separate protected injury contracts from ordinary entered-game settlement rules. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0047 — NHL skater and goalie props:** Separate protected injury contracts from ordinary entered-game settlement rules. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0048 — NFL yardage and reception props:** Separate protected injury contracts from ordinary entered-game settlement rules. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0049 — CFB player props:** Separate protected injury contracts from ordinary entered-game settlement rules. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+- **I0050 — ML spread total and team-total contracts:** Separate protected injury contracts from ordinary entered-game settlement rules. Test against the unchanged pipeline; readout: grade-error rate and paired logloss.
+
+## 02. Time-valid evidence and freeze integrity
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: issuance, retrieval, start and settlement timestamps. Main readout: leakage violations and paired logloss.
+
+- **I0051 — NBA pregame projections:** Require every feature source to predate forecast issuance rather than merely game start. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0052 — NHL pregame projections:** Require every feature source to predate forecast issuance rather than merely game start. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0053 — NFL pregame projections:** Require every feature source to predate forecast issuance rather than merely game start. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0054 — CFB pregame projections:** Require every feature source to predate forecast issuance rather than merely game start. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0055 — live game-line and player projections:** Require every feature source to predate forecast issuance rather than merely game start. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0056 — NBA pregame projections:** Train calibration only on outcomes settled before the next issuance cutoff. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0057 — NHL pregame projections:** Train calibration only on outcomes settled before the next issuance cutoff. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0058 — NFL pregame projections:** Train calibration only on outcomes settled before the next issuance cutoff. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0059 — CFB pregame projections:** Train calibration only on outcomes settled before the next issuance cutoff. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0060 — live game-line and player projections:** Train calibration only on outcomes settled before the next issuance cutoff. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0061 — NBA pregame projections:** Freeze exact probability inputs alongside the selected market and line. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0062 — NHL pregame projections:** Freeze exact probability inputs alongside the selected market and line. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0063 — NFL pregame projections:** Freeze exact probability inputs alongside the selected market and line. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0064 — CFB pregame projections:** Freeze exact probability inputs alongside the selected market and line. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0065 — live game-line and player projections:** Freeze exact probability inputs alongside the selected market and line. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0066 — NBA pregame projections:** Hash raw source bodies so a later API response cannot masquerade as an old receipt. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0067 — NHL pregame projections:** Hash raw source bodies so a later API response cannot masquerade as an old receipt. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0068 — NFL pregame projections:** Hash raw source bodies so a later API response cannot masquerade as an old receipt. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0069 — CFB pregame projections:** Hash raw source bodies so a later API response cannot masquerade as an old receipt. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0070 — live game-line and player projections:** Hash raw source bodies so a later API response cannot masquerade as an old receipt. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0071 — NBA pregame projections:** Deduplicate reissued forecasts at the earliest eligible contract capture. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0072 — NHL pregame projections:** Deduplicate reissued forecasts at the earliest eligible contract capture. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0073 — NFL pregame projections:** Deduplicate reissued forecasts at the earliest eligible contract capture. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0074 — CFB pregame projections:** Deduplicate reissued forecasts at the earliest eligible contract capture. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0075 — live game-line and player projections:** Deduplicate reissued forecasts at the earliest eligible contract capture. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0076 — NBA pregame projections:** Use timezone-aware timestamps to avoid UTC versus Pacific game-date leakage. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0077 — NHL pregame projections:** Use timezone-aware timestamps to avoid UTC versus Pacific game-date leakage. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0078 — NFL pregame projections:** Use timezone-aware timestamps to avoid UTC versus Pacific game-date leakage. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0079 — CFB pregame projections:** Use timezone-aware timestamps to avoid UTC versus Pacific game-date leakage. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0080 — live game-line and player projections:** Use timezone-aware timestamps to avoid UTC versus Pacific game-date leakage. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0081 — NBA pregame projections:** Quarantine revised schedules until event identity and actual start are reconciled. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0082 — NHL pregame projections:** Quarantine revised schedules until event identity and actual start are reconciled. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0083 — NFL pregame projections:** Quarantine revised schedules until event identity and actual start are reconciled. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0084 — CFB pregame projections:** Quarantine revised schedules until event identity and actual start are reconciled. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0085 — live game-line and player projections:** Quarantine revised schedules until event identity and actual start are reconciled. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0086 — NBA pregame projections:** Distinguish quote retrieval time from the provider's last-update time. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0087 — NHL pregame projections:** Distinguish quote retrieval time from the provider's last-update time. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0088 — NFL pregame projections:** Distinguish quote retrieval time from the provider's last-update time. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0089 — CFB pregame projections:** Distinguish quote retrieval time from the provider's last-update time. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0090 — live game-line and player projections:** Distinguish quote retrieval time from the provider's last-update time. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0091 — NBA pregame projections:** Keep postgame open/close archive fields outside certified pregame evaluation. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0092 — NHL pregame projections:** Keep postgame open/close archive fields outside certified pregame evaluation. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0093 — NFL pregame projections:** Keep postgame open/close archive fields outside certified pregame evaluation. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0094 — CFB pregame projections:** Keep postgame open/close archive fields outside certified pregame evaluation. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0095 — live game-line and player projections:** Keep postgame open/close archive fields outside certified pregame evaluation. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0096 — NBA pregame projections:** Snapshot training and evaluation manifests so concurrent writers cannot change an experiment midway. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0097 — NHL pregame projections:** Snapshot training and evaluation manifests so concurrent writers cannot change an experiment midway. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0098 — NFL pregame projections:** Snapshot training and evaluation manifests so concurrent writers cannot change an experiment midway. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0099 — CFB pregame projections:** Snapshot training and evaluation manifests so concurrent writers cannot change an experiment midway. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+- **I0100 — live game-line and player projections:** Snapshot training and evaluation manifests so concurrent writers cannot change an experiment midway. Test against the unchanged pipeline; readout: leakage violations and paired logloss.
+
+## 03. NBA rookie and new-player priors
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: strictly prior NBA appearances and verified role metadata. Main readout: early-history Brier and logloss.
+
+- **I0101 — NBA points:** Anchor returning players to their own previous-season per-minute production. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0102 — NBA rebounds:** Anchor returning players to their own previous-season per-minute production. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0103 — NBA assists:** Anchor returning players to their own previous-season per-minute production. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0104 — NBA three-pointers made:** Anchor returning players to their own previous-season per-minute production. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0105 — NBA PRA:** Anchor returning players to their own previous-season per-minute production. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0106 — NBA points:** Back off zero-NBA-history players to position-by-role priors instead of league means. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0107 — NBA rebounds:** Back off zero-NBA-history players to position-by-role priors instead of league means. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0108 — NBA assists:** Back off zero-NBA-history players to position-by-role priors instead of league means. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0109 — NBA three-pointers made:** Back off zero-NBA-history players to position-by-role priors instead of league means. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0110 — NBA PRA:** Back off zero-NBA-history players to position-by-role priors instead of league means. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0111 — NBA points:** Separate rookie status from a low same-season appearance count. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0112 — NBA rebounds:** Separate rookie status from a low same-season appearance count. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0113 — NBA assists:** Separate rookie status from a low same-season appearance count. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0114 — NBA three-pointers made:** Separate rookie status from a low same-season appearance count. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0115 — NBA PRA:** Separate rookie status from a low same-season appearance count. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0116 — NBA points:** Use summer-league evidence only through a separately learned competition translation. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0117 — NBA rebounds:** Use summer-league evidence only through a separately learned competition translation. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0118 — NBA assists:** Use summer-league evidence only through a separately learned competition translation. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0119 — NBA three-pointers made:** Use summer-league evidence only through a separately learned competition translation. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0120 — NBA PRA:** Use summer-league evidence only through a separately learned competition translation. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0121 — NBA points:** Retain uncertainty about roster status instead of assigning zero minutes to missing players. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0122 — NBA rebounds:** Retain uncertainty about roster status instead of assigning zero minutes to missing players. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0123 — NBA assists:** Retain uncertainty about roster status instead of assigning zero minutes to missing players. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0124 — NBA three-pointers made:** Retain uncertainty about roster status instead of assigning zero minutes to missing players. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0125 — NBA PRA:** Retain uncertainty about roster status instead of assigning zero minutes to missing players. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0126 — NBA points:** Match new players to usage archetypes using only prior attempt and touch evidence. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0127 — NBA rebounds:** Match new players to usage archetypes using only prior attempt and touch evidence. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0128 — NBA assists:** Match new players to usage archetypes using only prior attempt and touch evidence. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0129 — NBA three-pointers made:** Match new players to usage archetypes using only prior attempt and touch evidence. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0130 — NBA PRA:** Match new players to usage archetypes using only prior attempt and touch evidence. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0131 — NBA points:** Increase prior uncertainty after a team change without erasing established skill. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0132 — NBA rebounds:** Increase prior uncertainty after a team change without erasing established skill. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0133 — NBA assists:** Increase prior uncertainty after a team change without erasing established skill. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0134 — NBA three-pointers made:** Increase prior uncertainty after a team change without erasing established skill. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0135 — NBA PRA:** Increase prior uncertainty after a team change without erasing established skill. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0136 — NBA points:** Apply an age-conditioned development prior learned from earlier rookie cohorts. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0137 — NBA rebounds:** Apply an age-conditioned development prior learned from earlier rookie cohorts. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0138 — NBA assists:** Apply an age-conditioned development prior learned from earlier rookie cohorts. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0139 — NBA three-pointers made:** Apply an age-conditioned development prior learned from earlier rookie cohorts. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0140 — NBA PRA:** Apply an age-conditioned development prior learned from earlier rookie cohorts. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0141 — NBA points:** Use a mixture of plausible starter and bench roles during the first five appearances. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0142 — NBA rebounds:** Use a mixture of plausible starter and bench roles during the first five appearances. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0143 — NBA assists:** Use a mixture of plausible starter and bench roles during the first five appearances. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0144 — NBA three-pointers made:** Use a mixture of plausible starter and bench roles during the first five appearances. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0145 — NBA PRA:** Use a mixture of plausible starter and bench roles during the first five appearances. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0146 — NBA points:** Audit the first three appearances separately instead of excluding them from the success denominator. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0147 — NBA rebounds:** Audit the first three appearances separately instead of excluding them from the success denominator. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0148 — NBA assists:** Audit the first three appearances separately instead of excluding them from the success denominator. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0149 — NBA three-pointers made:** Audit the first three appearances separately instead of excluding them from the success denominator. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+- **I0150 — NBA PRA:** Audit the first three appearances separately instead of excluding them from the success denominator. Test against the unchanged pipeline; readout: early-history Brier and logloss.
+
+## 04. Football new roles and sparse players
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: prior-season snaps, routes, depth charts and college records. Main readout: new-role bucket logloss.
+
+- **I0151 — NFL passing yards:** Translate a returning player's prior-season efficiency using projected new-team exposure. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0152 — NFL rushing yards:** Translate a returning player's prior-season efficiency using projected new-team exposure. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0153 — NFL receiving yards:** Translate a returning player's prior-season efficiency using projected new-team exposure. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0154 — NFL receptions:** Translate a returning player's prior-season efficiency using projected new-team exposure. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0155 — CFB passing and rushing production:** Translate a returning player's prior-season efficiency using projected new-team exposure. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0156 — NFL passing yards:** Distinguish no local record from an actual rookie debut. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0157 — NFL rushing yards:** Distinguish no local record from an actual rookie debut. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0158 — NFL receiving yards:** Distinguish no local record from an actual rookie debut. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0159 — NFL receptions:** Distinguish no local record from an actual rookie debut. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0160 — CFB passing and rushing production:** Distinguish no local record from an actual rookie debut. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0161 — NFL passing yards:** Pool sparse players within position and usage role rather than across all skill positions. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0162 — NFL rushing yards:** Pool sparse players within position and usage role rather than across all skill positions. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0163 — NFL receiving yards:** Pool sparse players within position and usage role rather than across all skill positions. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0164 — NFL receptions:** Pool sparse players within position and usage role rather than across all skill positions. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0165 — CFB passing and rushing production:** Pool sparse players within position and usage role rather than across all skill positions. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0166 — NFL passing yards:** Use depth-chart position probabilities rather than a single assumed starter label. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0167 — NFL rushing yards:** Use depth-chart position probabilities rather than a single assumed starter label. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0168 — NFL receiving yards:** Use depth-chart position probabilities rather than a single assumed starter label. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0169 — NFL receptions:** Use depth-chart position probabilities rather than a single assumed starter label. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0170 — CFB passing and rushing production:** Use depth-chart position probabilities rather than a single assumed starter label. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0171 — NFL passing yards:** Learn backup-to-starter workload transitions from historical injury replacements. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0172 — NFL rushing yards:** Learn backup-to-starter workload transitions from historical injury replacements. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0173 — NFL receiving yards:** Learn backup-to-starter workload transitions from historical injury replacements. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0174 — NFL receptions:** Learn backup-to-starter workload transitions from historical injury replacements. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0175 — CFB passing and rushing production:** Learn backup-to-starter workload transitions from historical injury replacements. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0176 — NFL passing yards:** Shrink transfer-player priors toward conference-adjusted college production. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0177 — NFL rushing yards:** Shrink transfer-player priors toward conference-adjusted college production. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0178 — NFL receiving yards:** Shrink transfer-player priors toward conference-adjusted college production. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0179 — NFL receptions:** Shrink transfer-player priors toward conference-adjusted college production. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0180 — CFB passing and rushing production:** Shrink transfer-player priors toward conference-adjusted college production. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0181 — NFL passing yards:** Keep quarterback rushing skill separate from designed running-back usage. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0182 — NFL rushing yards:** Keep quarterback rushing skill separate from designed running-back usage. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0183 — NFL receiving yards:** Keep quarterback rushing skill separate from designed running-back usage. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0184 — NFL receptions:** Keep quarterback rushing skill separate from designed running-back usage. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0185 — CFB passing and rushing production:** Keep quarterback rushing skill separate from designed running-back usage. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0186 — NFL passing yards:** Carry uncertainty about committee shares instead of assigning each back a fixed workload. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0187 — NFL rushing yards:** Carry uncertainty about committee shares instead of assigning each back a fixed workload. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0188 — NFL receiving yards:** Carry uncertainty about committee shares instead of assigning each back a fixed workload. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0189 — NFL receptions:** Carry uncertainty about committee shares instead of assigning each back a fixed workload. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0190 — CFB passing and rushing production:** Carry uncertainty about committee shares instead of assigning each back a fixed workload. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0191 — NFL passing yards:** Use preseason participation as exposure evidence with a learned reliability discount. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0192 — NFL rushing yards:** Use preseason participation as exposure evidence with a learned reliability discount. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0193 — NFL receiving yards:** Use preseason participation as exposure evidence with a learned reliability discount. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0194 — NFL receptions:** Use preseason participation as exposure evidence with a learned reliability discount. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0195 — CFB passing and rushing production:** Use preseason participation as exposure evidence with a learned reliability discount. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0196 — NFL passing yards:** Model newly active practice-squad players as role mixtures instead of zero-history averages. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0197 — NFL rushing yards:** Model newly active practice-squad players as role mixtures instead of zero-history averages. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0198 — NFL receiving yards:** Model newly active practice-squad players as role mixtures instead of zero-history averages. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0199 — NFL receptions:** Model newly active practice-squad players as role mixtures instead of zero-history averages. Test against the unchanged pipeline; readout: new-role bucket logloss.
+- **I0200 — CFB passing and rushing production:** Model newly active practice-squad players as role mixtures instead of zero-history averages. Test against the unchanged pipeline; readout: new-role bucket logloss.
+
+## 05. NHL sparse-player and goalie priors
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: prior-season TOI, attempts, starts and transactions. Main readout: sparse-history calibration.
+
+- **I0201 — NHL shots on goal:** Anchor returning players to previous-season production per unit of exposure. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0202 — NHL points:** Anchor returning players to previous-season production per unit of exposure. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0203 — NHL goals:** Anchor returning players to previous-season production per unit of exposure. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0204 — NHL assists:** Anchor returning players to previous-season production per unit of exposure. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0205 — NHL goalie saves:** Anchor returning players to previous-season production per unit of exposure. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0206 — NHL shots on goal:** Translate AHL production with a position-specific competition adjustment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0207 — NHL points:** Translate AHL production with a position-specific competition adjustment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0208 — NHL goals:** Translate AHL production with a position-specific competition adjustment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0209 — NHL assists:** Translate AHL production with a position-specific competition adjustment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0210 — NHL goalie saves:** Translate AHL production with a position-specific competition adjustment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0211 — NHL shots on goal:** Use line-assignment archetypes for new NHL arrivals rather than one league-wide prior. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0212 — NHL points:** Use line-assignment archetypes for new NHL arrivals rather than one league-wide prior. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0213 — NHL goals:** Use line-assignment archetypes for new NHL arrivals rather than one league-wide prior. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0214 — NHL assists:** Use line-assignment archetypes for new NHL arrivals rather than one league-wide prior. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0215 — NHL goalie saves:** Use line-assignment archetypes for new NHL arrivals rather than one league-wide prior. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0216 — NHL shots on goal:** Separate goalie starter probability from goalie performance conditional on starting. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0217 — NHL points:** Separate goalie starter probability from goalie performance conditional on starting. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0218 — NHL goals:** Separate goalie starter probability from goalie performance conditional on starting. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0219 — NHL assists:** Separate goalie starter probability from goalie performance conditional on starting. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0220 — NHL goalie saves:** Separate goalie starter probability from goalie performance conditional on starting. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0221 — NHL shots on goal:** Condition transferred-player priors on the new team's opportunity environment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0222 — NHL points:** Condition transferred-player priors on the new team's opportunity environment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0223 — NHL goals:** Condition transferred-player priors on the new team's opportunity environment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0224 — NHL assists:** Condition transferred-player priors on the new team's opportunity environment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0225 — NHL goalie saves:** Condition transferred-player priors on the new team's opportunity environment. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0226 — NHL shots on goal:** Use age-by-position development curves fitted to earlier seasons. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0227 — NHL points:** Use age-by-position development curves fitted to earlier seasons. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0228 — NHL goals:** Use age-by-position development curves fitted to earlier seasons. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0229 — NHL assists:** Use age-by-position development curves fitted to earlier seasons. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0230 — NHL goalie saves:** Use age-by-position development curves fitted to earlier seasons. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0231 — NHL shots on goal:** Widen uncertainty after long injury absences instead of trusting old exposure stability. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0232 — NHL points:** Widen uncertainty after long injury absences instead of trusting old exposure stability. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0233 — NHL goals:** Widen uncertainty after long injury absences instead of trusting old exposure stability. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0234 — NHL assists:** Widen uncertainty after long injury absences instead of trusting old exposure stability. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0235 — NHL goalie saves:** Widen uncertainty after long injury absences instead of trusting old exposure stability. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0236 — NHL shots on goal:** Track equipment or handedness changes only when a timestamped source exists. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0237 — NHL points:** Track equipment or handedness changes only when a timestamped source exists. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0238 — NHL goals:** Track equipment or handedness changes only when a timestamped source exists. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0239 — NHL assists:** Track equipment or handedness changes only when a timestamped source exists. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0240 — NHL goalie saves:** Track equipment or handedness changes only when a timestamped source exists. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0241 — NHL shots on goal:** Use international competition records through a distinct learned translation layer. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0242 — NHL points:** Use international competition records through a distinct learned translation layer. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0243 — NHL goals:** Use international competition records through a distinct learned translation layer. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0244 — NHL assists:** Use international competition records through a distinct learned translation layer. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0245 — NHL goalie saves:** Use international competition records through a distinct learned translation layer. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0246 — NHL shots on goal:** Retain zero-result appearances in skill estimation while separating true DNPs. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0247 — NHL points:** Retain zero-result appearances in skill estimation while separating true DNPs. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0248 — NHL goals:** Retain zero-result appearances in skill estimation while separating true DNPs. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0249 — NHL assists:** Retain zero-result appearances in skill estimation while separating true DNPs. Test against the unchanged pipeline; readout: sparse-history calibration.
+- **I0250 — NHL goalie saves:** Retain zero-result appearances in skill estimation while separating true DNPs. Test against the unchanged pipeline; readout: sparse-history calibration.
+
+## 06. Player history weighting and drift
+
+Expected impact 4/5 · Ease 4/5 · Priority 16/25. Inputs: ordered prior appearances with exposure. Main readout: paired real-line logloss.
+
+- **I0251 — NBA pregame props:** Choose decay rates from nested earlier-date validation rather than the final test season. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0252 — NHL pregame props:** Choose decay rates from nested earlier-date validation rather than the final test season. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0253 — NFL pregame props:** Choose decay rates from nested earlier-date validation rather than the final test season. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0254 — CFB pregame props:** Choose decay rates from nested earlier-date validation rather than the final test season. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0255 — live remaining-stat forecasts:** Choose decay rates from nested earlier-date validation rather than the final test season. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0256 — NBA pregame props:** Detect persistent role changepoints before resetting exposure-history weights. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0257 — NHL pregame props:** Detect persistent role changepoints before resetting exposure-history weights. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0258 — NFL pregame props:** Detect persistent role changepoints before resetting exposure-history weights. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0259 — CFB pregame props:** Detect persistent role changepoints before resetting exposure-history weights. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0260 — live remaining-stat forecasts:** Detect persistent role changepoints before resetting exposure-history weights. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0261 — NBA pregame props:** Weight per-minute skill and playing time with separate decay schedules. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0262 — NHL pregame props:** Weight per-minute skill and playing time with separate decay schedules. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0263 — NFL pregame props:** Weight per-minute skill and playing time with separate decay schedules. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0264 — CFB pregame props:** Weight per-minute skill and playing time with separate decay schedules. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0265 — live remaining-stat forecasts:** Weight per-minute skill and playing time with separate decay schedules. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0266 — NBA pregame props:** Shrink opponent-specific history more strongly than overall player history. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0267 — NHL pregame props:** Shrink opponent-specific history more strongly than overall player history. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0268 — NFL pregame props:** Shrink opponent-specific history more strongly than overall player history. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0269 — CFB pregame props:** Shrink opponent-specific history more strongly than overall player history. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0270 — live remaining-stat forecasts:** Shrink opponent-specific history more strongly than overall player history. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0271 — NBA pregame props:** Downweight garbage-time-only appearances when forecasting competitive-game roles. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0272 — NHL pregame props:** Downweight garbage-time-only appearances when forecasting competitive-game roles. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0273 — NFL pregame props:** Downweight garbage-time-only appearances when forecasting competitive-game roles. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0274 — CFB pregame props:** Downweight garbage-time-only appearances when forecasting competitive-game roles. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0275 — live remaining-stat forecasts:** Downweight garbage-time-only appearances when forecasting competitive-game roles. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0276 — NBA pregame props:** Keep full-exposure injury exits in availability modeling but flag truncated rate observations. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0277 — NHL pregame props:** Keep full-exposure injury exits in availability modeling but flag truncated rate observations. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0278 — NFL pregame props:** Keep full-exposure injury exits in availability modeling but flag truncated rate observations. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0279 — CFB pregame props:** Keep full-exposure injury exits in availability modeling but flag truncated rate observations. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0280 — live remaining-stat forecasts:** Keep full-exposure injury exits in availability modeling but flag truncated rate observations. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0281 — NBA pregame props:** Use a robust location estimate to reduce the influence of one extreme boxscore. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0282 — NHL pregame props:** Use a robust location estimate to reduce the influence of one extreme boxscore. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0283 — NFL pregame props:** Use a robust location estimate to reduce the influence of one extreme boxscore. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0284 — CFB pregame props:** Use a robust location estimate to reduce the influence of one extreme boxscore. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0285 — live remaining-stat forecasts:** Use a robust location estimate to reduce the influence of one extreme boxscore. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0286 — NBA pregame props:** Increase adaptation speed after a verified starting-role change. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0287 — NHL pregame props:** Increase adaptation speed after a verified starting-role change. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0288 — NFL pregame props:** Increase adaptation speed after a verified starting-role change. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0289 — CFB pregame props:** Increase adaptation speed after a verified starting-role change. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0290 — live remaining-stat forecasts:** Increase adaptation speed after a verified starting-role change. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0291 — NBA pregame props:** Back off sparse current-season samples to player-specific prior seasons. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0292 — NHL pregame props:** Back off sparse current-season samples to player-specific prior seasons. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0293 — NFL pregame props:** Back off sparse current-season samples to player-specific prior seasons. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0294 — CFB pregame props:** Back off sparse current-season samples to player-specific prior seasons. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0295 — live remaining-stat forecasts:** Back off sparse current-season samples to player-specific prior seasons. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0296 — NBA pregame props:** Require stability across multiple prior seasons before adding player-specific random effects. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0297 — NHL pregame props:** Require stability across multiple prior seasons before adding player-specific random effects. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0298 — NFL pregame props:** Require stability across multiple prior seasons before adding player-specific random effects. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0299 — CFB pregame props:** Require stability across multiple prior seasons before adding player-specific random effects. Test against the unchanged pipeline; readout: paired real-line logloss.
+- **I0300 — live remaining-stat forecasts:** Require stability across multiple prior seasons before adding player-specific random effects. Test against the unchanged pipeline; readout: paired real-line logloss.
+
+## 07. College and draft translation
+
+Expected impact 4/5 · Ease 2/5 · Priority 8/25. Inputs: dated college stats, draft profiles and league-transition cohorts. Main readout: debut-season calibration.
+
+- **I0301 — NBA rookie scoring:** Translate production by opponent strength rather than raw college per-game totals. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0302 — NBA rookie rebounding and passing:** Translate production by opponent strength rather than raw college per-game totals. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0303 — NBA rookie shooting:** Translate production by opponent strength rather than raw college per-game totals. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0304 — NFL rookie skill-player production:** Translate production by opponent strength rather than raw college per-game totals. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0305 — CFB transfer-player production:** Translate production by opponent strength rather than raw college per-game totals. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0306 — NBA rookie scoring:** Adjust for college versus professional game length and possession count. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0307 — NBA rookie rebounding and passing:** Adjust for college versus professional game length and possession count. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0308 — NBA rookie shooting:** Adjust for college versus professional game length and possession count. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0309 — NFL rookie skill-player production:** Adjust for college versus professional game length and possession count. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0310 — CFB transfer-player production:** Adjust for college versus professional game length and possession count. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0311 — NBA rookie scoring:** Model translated usage separately from translated efficiency. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0312 — NBA rookie rebounding and passing:** Model translated usage separately from translated efficiency. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0313 — NBA rookie shooting:** Model translated usage separately from translated efficiency. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0314 — NFL rookie skill-player production:** Model translated usage separately from translated efficiency. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0315 — CFB transfer-player production:** Model translated usage separately from translated efficiency. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0316 — NBA rookie scoring:** Use draft position as an uncertain prior feature rather than a fixed performance rank. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0317 — NBA rookie rebounding and passing:** Use draft position as an uncertain prior feature rather than a fixed performance rank. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0318 — NBA rookie shooting:** Use draft position as an uncertain prior feature rather than a fixed performance rank. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0319 — NFL rookie skill-player production:** Use draft position as an uncertain prior feature rather than a fixed performance rank. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0320 — CFB transfer-player production:** Use draft position as an uncertain prior feature rather than a fixed performance rank. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0321 — NBA rookie scoring:** Condition translations on age at competition instead of class year alone. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0322 — NBA rookie rebounding and passing:** Condition translations on age at competition instead of class year alone. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0323 — NBA rookie shooting:** Condition translations on age at competition instead of class year alone. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0324 — NFL rookie skill-player production:** Condition translations on age at competition instead of class year alone. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0325 — CFB transfer-player production:** Condition translations on age at competition instead of class year alone. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0326 — NBA rookie scoring:** Pool college roles using attempt and touch profiles rather than listed position. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0327 — NBA rookie rebounding and passing:** Pool college roles using attempt and touch profiles rather than listed position. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0328 — NBA rookie shooting:** Pool college roles using attempt and touch profiles rather than listed position. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0329 — NFL rookie skill-player production:** Pool college roles using attempt and touch profiles rather than listed position. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0330 — CFB transfer-player production:** Pool college roles using attempt and touch profiles rather than listed position. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0331 — NBA rookie scoring:** Learn shrinkage strength from past transition cohorts without using current rookies. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0332 — NBA rookie rebounding and passing:** Learn shrinkage strength from past transition cohorts without using current rookies. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0333 — NBA rookie shooting:** Learn shrinkage strength from past transition cohorts without using current rookies. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0334 — NFL rookie skill-player production:** Learn shrinkage strength from past transition cohorts without using current rookies. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0335 — CFB transfer-player production:** Learn shrinkage strength from past transition cohorts without using current rookies. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0336 — NBA rookie scoring:** Treat international and domestic college pathways as separate source domains. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0337 — NBA rookie rebounding and passing:** Treat international and domestic college pathways as separate source domains. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0338 — NBA rookie shooting:** Treat international and domestic college pathways as separate source domains. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0339 — NFL rookie skill-player production:** Treat international and domestic college pathways as separate source domains. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0340 — CFB transfer-player production:** Treat international and domestic college pathways as separate source domains. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0341 — NBA rookie scoring:** Carry missing scouting fields as unknowns instead of mean-imputing favorable traits. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0342 — NBA rookie rebounding and passing:** Carry missing scouting fields as unknowns instead of mean-imputing favorable traits. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0343 — NBA rookie shooting:** Carry missing scouting fields as unknowns instead of mean-imputing favorable traits. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0344 — NFL rookie skill-player production:** Carry missing scouting fields as unknowns instead of mean-imputing favorable traits. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0345 — CFB transfer-player production:** Carry missing scouting fields as unknowns instead of mean-imputing favorable traits. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0346 — NBA rookie scoring:** Validate translated priors on complete debut cohorts including failed roster outcomes. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0347 — NBA rookie rebounding and passing:** Validate translated priors on complete debut cohorts including failed roster outcomes. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0348 — NBA rookie shooting:** Validate translated priors on complete debut cohorts including failed roster outcomes. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0349 — NFL rookie skill-player production:** Validate translated priors on complete debut cohorts including failed roster outcomes. Test against the unchanged pipeline; readout: debut-season calibration.
+- **I0350 — CFB transfer-player production:** Validate translated priors on complete debut cohorts including failed roster outcomes. Test against the unchanged pipeline; readout: debut-season calibration.
+
+## 08. NBA playing-time distributions
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: prior stints, starts, availability and pregame score forecasts. Main readout: minute-quantile loss and prop logloss.
+
+- **I0351 — NBA points:** Predict a full minutes distribution instead of multiplying by one mean-minute estimate. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0352 — NBA rebounds:** Predict a full minutes distribution instead of multiplying by one mean-minute estimate. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0353 — NBA assists:** Predict a full minutes distribution instead of multiplying by one mean-minute estimate. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0354 — NBA threes:** Predict a full minutes distribution instead of multiplying by one mean-minute estimate. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0355 — NBA PRA:** Predict a full minutes distribution instead of multiplying by one mean-minute estimate. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0356 — NBA points:** Separate probability of appearing from minutes conditional on appearance. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0357 — NBA rebounds:** Separate probability of appearing from minutes conditional on appearance. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0358 — NBA assists:** Separate probability of appearing from minutes conditional on appearance. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0359 — NBA threes:** Separate probability of appearing from minutes conditional on appearance. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0360 — NBA PRA:** Separate probability of appearing from minutes conditional on appearance. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0361 — NBA points:** Use recent starts when a player remains in the starting role. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0362 — NBA rebounds:** Use recent starts when a player remains in the starting role. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0363 — NBA assists:** Use recent starts when a player remains in the starting role. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0364 — NBA threes:** Use recent starts when a player remains in the starting role. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0365 — NBA PRA:** Use recent starts when a player remains in the starting role. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0366 — NBA points:** Fit a distinct early-injury-exit component in the playing-time mixture. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0367 — NBA rebounds:** Fit a distinct early-injury-exit component in the playing-time mixture. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0368 — NBA assists:** Fit a distinct early-injury-exit component in the playing-time mixture. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0369 — NBA threes:** Fit a distinct early-injury-exit component in the playing-time mixture. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0370 — NBA PRA:** Fit a distinct early-injury-exit component in the playing-time mixture. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0371 — NBA points:** Integrate foul-trouble minute loss rather than capping every player equally. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0372 — NBA rebounds:** Integrate foul-trouble minute loss rather than capping every player equally. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0373 — NBA assists:** Integrate foul-trouble minute loss rather than capping every player equally. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0374 — NBA threes:** Integrate foul-trouble minute loss rather than capping every player equally. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0375 — NBA PRA:** Integrate foul-trouble minute loss rather than capping every player equally. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0376 — NBA points:** Include overtime probability in the high-minute tail. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0377 — NBA rebounds:** Include overtime probability in the high-minute tail. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0378 — NBA assists:** Include overtime probability in the high-minute tail. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0379 — NBA threes:** Include overtime probability in the high-minute tail. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0380 — NBA PRA:** Include overtime probability in the high-minute tail. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0381 — NBA points:** Use coach-specific rotation regularity as a playing-time variance feature. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0382 — NBA rebounds:** Use coach-specific rotation regularity as a playing-time variance feature. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0383 — NBA assists:** Use coach-specific rotation regularity as a playing-time variance feature. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0384 — NBA threes:** Use coach-specific rotation regularity as a playing-time variance feature. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0385 — NBA PRA:** Use coach-specific rotation regularity as a playing-time variance feature. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0386 — NBA points:** Learn minute restrictions from timestamped return-to-play announcements. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0387 — NBA rebounds:** Learn minute restrictions from timestamped return-to-play announcements. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0388 — NBA assists:** Learn minute restrictions from timestamped return-to-play announcements. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0389 — NBA threes:** Learn minute restrictions from timestamped return-to-play announcements. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0390 — NBA PRA:** Learn minute restrictions from timestamped return-to-play announcements. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0391 — NBA points:** Reconcile individual minute draws to the team's available regulation minutes. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0392 — NBA rebounds:** Reconcile individual minute draws to the team's available regulation minutes. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0393 — NBA assists:** Reconcile individual minute draws to the team's available regulation minutes. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0394 — NBA threes:** Reconcile individual minute draws to the team's available regulation minutes. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0395 — NBA PRA:** Reconcile individual minute draws to the team's available regulation minutes. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0396 — NBA points:** Propagate minutes-rate covariance into each stat distribution. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0397 — NBA rebounds:** Propagate minutes-rate covariance into each stat distribution. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0398 — NBA assists:** Propagate minutes-rate covariance into each stat distribution. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0399 — NBA threes:** Propagate minutes-rate covariance into each stat distribution. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+- **I0400 — NBA PRA:** Propagate minutes-rate covariance into each stat distribution. Test against the unchanged pipeline; readout: minute-quantile loss and prop logloss.
+
+## 09. NBA rotations and substitution mechanics
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: timestamped substitution logs and lineup announcements. Main readout: remaining-minutes and early-clinch calibration.
+
+- **I0401 — NBA first-quarter props:** Estimate first-substitution hazard from prior rotation patterns. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0402 — NBA first-half props:** Estimate first-substitution hazard from prior rotation patterns. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0403 — NBA full-game starter props:** Estimate first-substitution hazard from prior rotation patterns. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0404 — NBA bench-player props:** Estimate first-substitution hazard from prior rotation patterns. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0405 — NBA live remaining-stat props:** Estimate first-substitution hazard from prior rotation patterns. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0406 — NBA first-quarter props:** Learn which starters close competitive games rather than assuming starters always close. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0407 — NBA first-half props:** Learn which starters close competitive games rather than assuming starters always close. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0408 — NBA full-game starter props:** Learn which starters close competitive games rather than assuming starters always close. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0409 — NBA bench-player props:** Learn which starters close competitive games rather than assuming starters always close. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0410 — NBA live remaining-stat props:** Learn which starters close competitive games rather than assuming starters always close. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0411 — NBA first-quarter props:** Model staggered star rotations as a lineup-dependent exposure process. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0412 — NBA first-half props:** Model staggered star rotations as a lineup-dependent exposure process. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0413 — NBA full-game starter props:** Model staggered star rotations as a lineup-dependent exposure process. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0414 — NBA bench-player props:** Model staggered star rotations as a lineup-dependent exposure process. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0415 — NBA live remaining-stat props:** Model staggered star rotations as a lineup-dependent exposure process. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0416 — NBA first-quarter props:** Predict bench entry after early foul trouble using historical substitution sequences. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0417 — NBA first-half props:** Predict bench entry after early foul trouble using historical substitution sequences. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0418 — NBA full-game starter props:** Predict bench entry after early foul trouble using historical substitution sequences. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0419 — NBA bench-player props:** Predict bench entry after early foul trouble using historical substitution sequences. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0420 — NBA live remaining-stat props:** Predict bench entry after early foul trouble using historical substitution sequences. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0421 — NBA first-quarter props:** Allow coach rotation length to vary with opponent size and lineup matchup. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0422 — NBA first-half props:** Allow coach rotation length to vary with opponent size and lineup matchup. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0423 — NBA full-game starter props:** Allow coach rotation length to vary with opponent size and lineup matchup. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0424 — NBA bench-player props:** Allow coach rotation length to vary with opponent size and lineup matchup. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0425 — NBA live remaining-stat props:** Allow coach rotation length to vary with opponent size and lineup matchup. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0426 — NBA first-quarter props:** Estimate rotation shifts after a trade using a pre-announcement versus post-announcement model. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0427 — NBA first-half props:** Estimate rotation shifts after a trade using a pre-announcement versus post-announcement model. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0428 — NBA full-game starter props:** Estimate rotation shifts after a trade using a pre-announcement versus post-announcement model. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0429 — NBA bench-player props:** Estimate rotation shifts after a trade using a pre-announcement versus post-announcement model. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0430 — NBA live remaining-stat props:** Estimate rotation shifts after a trade using a pre-announcement versus post-announcement model. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0431 — NBA first-quarter props:** Forecast halftime rotation resets separately from continuous playing-time extrapolation. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0432 — NBA first-half props:** Forecast halftime rotation resets separately from continuous playing-time extrapolation. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0433 — NBA full-game starter props:** Forecast halftime rotation resets separately from continuous playing-time extrapolation. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0434 — NBA bench-player props:** Forecast halftime rotation resets separately from continuous playing-time extrapolation. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0435 — NBA live remaining-stat props:** Forecast halftime rotation resets separately from continuous playing-time extrapolation. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0436 — NBA first-quarter props:** Use timeout-linked substitution timing to improve stint-level forecasts. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0437 — NBA first-half props:** Use timeout-linked substitution timing to improve stint-level forecasts. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0438 — NBA full-game starter props:** Use timeout-linked substitution timing to improve stint-level forecasts. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0439 — NBA bench-player props:** Use timeout-linked substitution timing to improve stint-level forecasts. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0440 — NBA live remaining-stat props:** Use timeout-linked substitution timing to improve stint-level forecasts. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0441 — NBA first-quarter props:** Distinguish conditioning limits from tactical benching in return-game histories. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0442 — NBA first-half props:** Distinguish conditioning limits from tactical benching in return-game histories. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0443 — NBA full-game starter props:** Distinguish conditioning limits from tactical benching in return-game histories. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0444 — NBA bench-player props:** Distinguish conditioning limits from tactical benching in return-game histories. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0445 — NBA live remaining-stat props:** Distinguish conditioning limits from tactical benching in return-game histories. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0446 — NBA first-quarter props:** Estimate early-clinch probability from actual stint paths rather than full-game means. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0447 — NBA first-half props:** Estimate early-clinch probability from actual stint paths rather than full-game means. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0448 — NBA full-game starter props:** Estimate early-clinch probability from actual stint paths rather than full-game means. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0449 — NBA bench-player props:** Estimate early-clinch probability from actual stint paths rather than full-game means. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+- **I0450 — NBA live remaining-stat props:** Estimate early-clinch probability from actual stint paths rather than full-game means. Test against the unchanged pipeline; readout: remaining-minutes and early-clinch calibration.
+
+## 10. NHL time-on-ice and deployment
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: shift charts, special-team units and confirmed starters. Main readout: TOI quantile loss and prop logloss.
+
+- **I0451 — NHL shots:** Predict even-strength, power-play and penalty-kill exposure separately. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0452 — NHL points:** Predict even-strength, power-play and penalty-kill exposure separately. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0453 — NHL goals:** Predict even-strength, power-play and penalty-kill exposure separately. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0454 — NHL assists:** Predict even-strength, power-play and penalty-kill exposure separately. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0455 — NHL saves:** Predict even-strength, power-play and penalty-kill exposure separately. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0456 — NHL shots:** Use shift-duration distributions instead of one average TOI forecast. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0457 — NHL points:** Use shift-duration distributions instead of one average TOI forecast. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0458 — NHL goals:** Use shift-duration distributions instead of one average TOI forecast. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0459 — NHL assists:** Use shift-duration distributions instead of one average TOI forecast. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0460 — NHL saves:** Use shift-duration distributions instead of one average TOI forecast. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0461 — NHL shots:** Estimate first-unit power-play assignment probabilities from prior deployments. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0462 — NHL points:** Estimate first-unit power-play assignment probabilities from prior deployments. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0463 — NHL goals:** Estimate first-unit power-play assignment probabilities from prior deployments. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0464 — NHL assists:** Estimate first-unit power-play assignment probabilities from prior deployments. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0465 — NHL saves:** Estimate first-unit power-play assignment probabilities from prior deployments. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0466 — NHL shots:** Reallocate vacated line exposure only to historically compatible replacements. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0467 — NHL points:** Reallocate vacated line exposure only to historically compatible replacements. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0468 — NHL goals:** Reallocate vacated line exposure only to historically compatible replacements. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0469 — NHL assists:** Reallocate vacated line exposure only to historically compatible replacements. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0470 — NHL saves:** Reallocate vacated line exposure only to historically compatible replacements. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0471 — NHL shots:** Model defensive-pair rotation changes after an injury. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0472 — NHL points:** Model defensive-pair rotation changes after an injury. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0473 — NHL goals:** Model defensive-pair rotation changes after an injury. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0474 — NHL assists:** Model defensive-pair rotation changes after an injury. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0475 — NHL saves:** Model defensive-pair rotation changes after an injury. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0476 — NHL shots:** Allow late empty-net deployment to alter the exposure tail. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0477 — NHL points:** Allow late empty-net deployment to alter the exposure tail. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0478 — NHL goals:** Allow late empty-net deployment to alter the exposure tail. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0479 — NHL assists:** Allow late empty-net deployment to alter the exposure tail. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0480 — NHL saves:** Allow late empty-net deployment to alter the exposure tail. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0481 — NHL shots:** Separate regulation exposure from overtime and shootout participation. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0482 — NHL points:** Separate regulation exposure from overtime and shootout participation. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0483 — NHL goals:** Separate regulation exposure from overtime and shootout participation. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0484 — NHL assists:** Separate regulation exposure from overtime and shootout participation. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0485 — NHL saves:** Separate regulation exposure from overtime and shootout participation. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0486 — NHL shots:** Condition goalie minutes on substitution and pull hazards. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0487 — NHL points:** Condition goalie minutes on substitution and pull hazards. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0488 — NHL goals:** Condition goalie minutes on substitution and pull hazards. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0489 — NHL assists:** Condition goalie minutes on substitution and pull hazards. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0490 — NHL saves:** Condition goalie minutes on substitution and pull hazards. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0491 — NHL shots:** Use home last-change advantage to predict matchup-specific deployment. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0492 — NHL points:** Use home last-change advantage to predict matchup-specific deployment. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0493 — NHL goals:** Use home last-change advantage to predict matchup-specific deployment. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0494 — NHL assists:** Use home last-change advantage to predict matchup-specific deployment. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0495 — NHL saves:** Use home last-change advantage to predict matchup-specific deployment. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0496 — NHL shots:** Reconcile projected skater exposure to team-level on-ice capacity. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0497 — NHL points:** Reconcile projected skater exposure to team-level on-ice capacity. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0498 — NHL goals:** Reconcile projected skater exposure to team-level on-ice capacity. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0499 — NHL assists:** Reconcile projected skater exposure to team-level on-ice capacity. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+- **I0500 — NHL saves:** Reconcile projected skater exposure to team-level on-ice capacity. Test against the unchanged pipeline; readout: TOI quantile loss and prop logloss.
+
+## 11. Football snaps, routes and opportunities
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: dated snap counts, route participation and play-by-play. Main readout: exposure loss and real-line logloss.
+
+- **I0501 — NFL receiving yards:** Forecast team offensive plays before allocating player opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0502 — NFL receptions:** Forecast team offensive plays before allocating player opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0503 — NFL rushing yards:** Forecast team offensive plays before allocating player opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0504 — NFL passing yards:** Forecast team offensive plays before allocating player opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0505 — CFB player props:** Forecast team offensive plays before allocating player opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0506 — NFL receiving yards:** Separate route participation from target probability conditional on a route. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0507 — NFL receptions:** Separate route participation from target probability conditional on a route. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0508 — NFL rushing yards:** Separate route participation from target probability conditional on a route. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0509 — NFL passing yards:** Separate route participation from target probability conditional on a route. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0510 — CFB player props:** Separate route participation from target probability conditional on a route. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0511 — NFL receiving yards:** Model carries and designed quarterback runs as competing team-level shares. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0512 — NFL receptions:** Model carries and designed quarterback runs as competing team-level shares. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0513 — NFL rushing yards:** Model carries and designed quarterback runs as competing team-level shares. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0514 — NFL passing yards:** Model carries and designed quarterback runs as competing team-level shares. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0515 — CFB player props:** Model carries and designed quarterback runs as competing team-level shares. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0516 — NFL receiving yards:** Learn third-down and red-zone specialist roles from prior situations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0517 — NFL receptions:** Learn third-down and red-zone specialist roles from prior situations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0518 — NFL rushing yards:** Learn third-down and red-zone specialist roles from prior situations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0519 — NFL passing yards:** Learn third-down and red-zone specialist roles from prior situations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0520 — CFB player props:** Learn third-down and red-zone specialist roles from prior situations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0521 — NFL receiving yards:** Use a probabilistic committee allocation that sums to available opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0522 — NFL receptions:** Use a probabilistic committee allocation that sums to available opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0523 — NFL rushing yards:** Use a probabilistic committee allocation that sums to available opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0524 — NFL passing yards:** Use a probabilistic committee allocation that sums to available opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0525 — CFB player props:** Use a probabilistic committee allocation that sums to available opportunities. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0526 — NFL receiving yards:** Estimate personnel-package usage separately from nominal depth-chart rank. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0527 — NFL receptions:** Estimate personnel-package usage separately from nominal depth-chart rank. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0528 — NFL rushing yards:** Estimate personnel-package usage separately from nominal depth-chart rank. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0529 — NFL passing yards:** Estimate personnel-package usage separately from nominal depth-chart rank. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0530 — CFB player props:** Estimate personnel-package usage separately from nominal depth-chart rank. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0531 — NFL receiving yards:** Predict snap suppression after a short-week injury return. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0532 — NFL receptions:** Predict snap suppression after a short-week injury return. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0533 — NFL rushing yards:** Predict snap suppression after a short-week injury return. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0534 — NFL passing yards:** Predict snap suppression after a short-week injury return. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0535 — CFB player props:** Predict snap suppression after a short-week injury return. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0536 — NFL receiving yards:** Model substitution when one team trails by multiple scores. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0537 — NFL receptions:** Model substitution when one team trails by multiple scores. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0538 — NFL rushing yards:** Model substitution when one team trails by multiple scores. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0539 — NFL passing yards:** Model substitution when one team trails by multiple scores. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0540 — CFB player props:** Model substitution when one team trails by multiple scores. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0541 — NFL receiving yards:** Carry uncertainty about quarterback changes into receiver opportunity forecasts. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0542 — NFL receptions:** Carry uncertainty about quarterback changes into receiver opportunity forecasts. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0543 — NFL rushing yards:** Carry uncertainty about quarterback changes into receiver opportunity forecasts. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0544 — NFL passing yards:** Carry uncertainty about quarterback changes into receiver opportunity forecasts. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0545 — CFB player props:** Carry uncertainty about quarterback changes into receiver opportunity forecasts. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0546 — NFL receiving yards:** Avoid counting kneel-downs and spikes as ordinary offensive-efficiency observations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0547 — NFL receptions:** Avoid counting kneel-downs and spikes as ordinary offensive-efficiency observations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0548 — NFL rushing yards:** Avoid counting kneel-downs and spikes as ordinary offensive-efficiency observations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0549 — NFL passing yards:** Avoid counting kneel-downs and spikes as ordinary offensive-efficiency observations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+- **I0550 — CFB player props:** Avoid counting kneel-downs and spikes as ordinary offensive-efficiency observations. Test against the unchanged pipeline; readout: exposure loss and real-line logloss.
+
+## 12. Injury and availability timing
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: timestamped official reports, news and participation. Main readout: availability Brier and conditional prop logloss.
+
+- **I0551 — NBA player props:** Estimate appearance probability from official status histories rather than treating questionable as active. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0552 — NHL player props:** Estimate appearance probability from official status histories rather than treating questionable as active. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0553 — NFL player props:** Estimate appearance probability from official status histories rather than treating questionable as active. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0554 — CFB player props:** Estimate appearance probability from official status histories rather than treating questionable as active. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0555 — game ML spread total and team totals:** Estimate appearance probability from official status histories rather than treating questionable as active. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0556 — NBA player props:** Track news publication time separately from the time the system retrieved it. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0557 — NHL player props:** Track news publication time separately from the time the system retrieved it. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0558 — NFL player props:** Track news publication time separately from the time the system retrieved it. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0559 — CFB player props:** Track news publication time separately from the time the system retrieved it. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0560 — game ML spread total and team totals:** Track news publication time separately from the time the system retrieved it. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0561 — NBA player props:** Expire availability evidence after a sport-specific freshness window. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0562 — NHL player props:** Expire availability evidence after a sport-specific freshness window. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0563 — NFL player props:** Expire availability evidence after a sport-specific freshness window. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0564 — CFB player props:** Expire availability evidence after a sport-specific freshness window. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0565 — game ML spread total and team totals:** Expire availability evidence after a sport-specific freshness window. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0566 — NBA player props:** Learn return-game workload distributions from prior comparable injuries. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0567 — NHL player props:** Learn return-game workload distributions from prior comparable injuries. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0568 — NFL player props:** Learn return-game workload distributions from prior comparable injuries. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0569 — CFB player props:** Learn return-game workload distributions from prior comparable injuries. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0570 — game ML spread total and team totals:** Learn return-game workload distributions from prior comparable injuries. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0571 — NBA player props:** Detect conflicting official and secondary reports and widen uncertainty. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0572 — NHL player props:** Detect conflicting official and secondary reports and widen uncertainty. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0573 — NFL player props:** Detect conflicting official and secondary reports and widen uncertainty. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0574 — CFB player props:** Detect conflicting official and secondary reports and widen uncertainty. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0575 — game ML spread total and team totals:** Detect conflicting official and secondary reports and widen uncertainty. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0576 — NBA player props:** Condition participation forecasts on prior practice progression. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0577 — NHL player props:** Condition participation forecasts on prior practice progression. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0578 — NFL player props:** Condition participation forecasts on prior practice progression. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0579 — CFB player props:** Condition participation forecasts on prior practice progression. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0580 — game ML spread total and team totals:** Condition participation forecasts on prior practice progression. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0581 — NBA player props:** Account for travel status when distinguishing probable participation from active roster status. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0582 — NHL player props:** Account for travel status when distinguishing probable participation from active roster status. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0583 — NFL player props:** Account for travel status when distinguishing probable participation from active roster status. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0584 — CFB player props:** Account for travel status when distinguishing probable participation from active roster status. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0585 — game ML spread total and team totals:** Account for travel status when distinguishing probable participation from active roster status. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0586 — NBA player props:** Represent in-game injury exits separately from pregame DNP events. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0587 — NHL player props:** Represent in-game injury exits separately from pregame DNP events. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0588 — NFL player props:** Represent in-game injury exits separately from pregame DNP events. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0589 — CFB player props:** Represent in-game injury exits separately from pregame DNP events. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0590 — game ML spread total and team totals:** Represent in-game injury exits separately from pregame DNP events. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0591 — NBA player props:** Suppress recommendations when a minutes or snap restriction is unresolved. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0592 — NHL player props:** Suppress recommendations when a minutes or snap restriction is unresolved. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0593 — NFL player props:** Suppress recommendations when a minutes or snap restriction is unresolved. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0594 — CFB player props:** Suppress recommendations when a minutes or snap restriction is unresolved. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0595 — game ML spread total and team totals:** Suppress recommendations when a minutes or snap restriction is unresolved. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0596 — NBA player props:** Measure model error as a function of news-to-quote lag. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0597 — NHL player props:** Measure model error as a function of news-to-quote lag. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0598 — NFL player props:** Measure model error as a function of news-to-quote lag. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0599 — CFB player props:** Measure model error as a function of news-to-quote lag. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+- **I0600 — game ML spread total and team totals:** Measure model error as a function of news-to-quote lag. Test against the unchanged pipeline; readout: availability Brier and conditional prop logloss.
+
+## 13. Lineups, absences and replacement usage
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: confirmed starters, line units and absence timestamps. Main readout: role-change bucket logloss.
+
+- **I0601 — NBA points and assists:** Estimate teammate-absence effects with player and opponent controls. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0602 — NBA rebounds and threes:** Estimate teammate-absence effects with player and opponent controls. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0603 — NHL player opportunities:** Estimate teammate-absence effects with player and opponent controls. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0604 — NFL and CFB skill opportunities:** Estimate teammate-absence effects with player and opponent controls. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0605 — all-sport game lines:** Estimate teammate-absence effects with player and opponent controls. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0606 — NBA points and assists:** Constrain redistributed usage so absent production is not awarded to every teammate. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0607 — NBA rebounds and threes:** Constrain redistributed usage so absent production is not awarded to every teammate. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0608 — NHL player opportunities:** Constrain redistributed usage so absent production is not awarded to every teammate. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0609 — NFL and CFB skill opportunities:** Constrain redistributed usage so absent production is not awarded to every teammate. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0610 — all-sport game lines:** Constrain redistributed usage so absent production is not awarded to every teammate. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0611 — NBA points and assists:** Distinguish replacement starters from reserves whose roles barely change. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0612 — NBA rebounds and threes:** Distinguish replacement starters from reserves whose roles barely change. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0613 — NHL player opportunities:** Distinguish replacement starters from reserves whose roles barely change. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0614 — NFL and CFB skill opportunities:** Distinguish replacement starters from reserves whose roles barely change. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0615 — all-sport game lines:** Distinguish replacement starters from reserves whose roles barely change. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0616 — NBA points and assists:** Learn interactions between simultaneous absences rather than adding independent bumps. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0617 — NBA rebounds and threes:** Learn interactions between simultaneous absences rather than adding independent bumps. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0618 — NHL player opportunities:** Learn interactions between simultaneous absences rather than adding independent bumps. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0619 — NFL and CFB skill opportunities:** Learn interactions between simultaneous absences rather than adding independent bumps. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0620 — all-sport game lines:** Learn interactions between simultaneous absences rather than adding independent bumps. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0621 — NBA points and assists:** Use lineup-level possession shares for players sharing ball-handling duties. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0622 — NBA rebounds and threes:** Use lineup-level possession shares for players sharing ball-handling duties. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0623 — NHL player opportunities:** Use lineup-level possession shares for players sharing ball-handling duties. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0624 — NFL and CFB skill opportunities:** Use lineup-level possession shares for players sharing ball-handling duties. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0625 — all-sport game lines:** Use lineup-level possession shares for players sharing ball-handling duties. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0626 — NBA points and assists:** Back off unobserved lineup combinations to position-role hierarchies. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0627 — NBA rebounds and threes:** Back off unobserved lineup combinations to position-role hierarchies. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0628 — NHL player opportunities:** Back off unobserved lineup combinations to position-role hierarchies. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0629 — NFL and CFB skill opportunities:** Back off unobserved lineup combinations to position-role hierarchies. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0630 — all-sport game lines:** Back off unobserved lineup combinations to position-role hierarchies. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0631 — NBA points and assists:** Condition opponent-defense effects on the available defenders. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0632 — NBA rebounds and threes:** Condition opponent-defense effects on the available defenders. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0633 — NHL player opportunities:** Condition opponent-defense effects on the available defenders. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0634 — NFL and CFB skill opportunities:** Condition opponent-defense effects on the available defenders. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0635 — all-sport game lines:** Condition opponent-defense effects on the available defenders. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0636 — NBA points and assists:** Treat announced starters as time-valid evidence rather than historical boxscore labels. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0637 — NBA rebounds and threes:** Treat announced starters as time-valid evidence rather than historical boxscore labels. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0638 — NHL player opportunities:** Treat announced starters as time-valid evidence rather than historical boxscore labels. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0639 — NFL and CFB skill opportunities:** Treat announced starters as time-valid evidence rather than historical boxscore labels. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0640 — all-sport game lines:** Treat announced starters as time-valid evidence rather than historical boxscore labels. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0641 — NBA points and assists:** Reconcile new-team rotations before applying previous-team absence coefficients. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0642 — NBA rebounds and threes:** Reconcile new-team rotations before applying previous-team absence coefficients. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0643 — NHL player opportunities:** Reconcile new-team rotations before applying previous-team absence coefficients. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0644 — NFL and CFB skill opportunities:** Reconcile new-team rotations before applying previous-team absence coefficients. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0645 — all-sport game lines:** Reconcile new-team rotations before applying previous-team absence coefficients. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0646 — NBA points and assists:** Estimate lineup uncertainty by averaging plausible configurations before confirmation. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0647 — NBA rebounds and threes:** Estimate lineup uncertainty by averaging plausible configurations before confirmation. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0648 — NHL player opportunities:** Estimate lineup uncertainty by averaging plausible configurations before confirmation. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0649 — NFL and CFB skill opportunities:** Estimate lineup uncertainty by averaging plausible configurations before confirmation. Test against the unchanged pipeline; readout: role-change bucket logloss.
+- **I0650 — all-sport game lines:** Estimate lineup uncertainty by averaging plausible configurations before confirmation. Test against the unchanged pipeline; readout: role-change bucket logloss.
+
+## 14. Pace and opportunity environment
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: prior possessions, plays, shots and score histories. Main readout: opportunity forecast loss and logloss.
+
+- **I0651 — NBA props and totals:** Separate pace from scoring efficiency when forecasting game production. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0652 — NHL props and totals:** Separate pace from scoring efficiency when forecasting game production. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0653 — NFL props and totals:** Separate pace from scoring efficiency when forecasting game production. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0654 — CFB props and totals:** Separate pace from scoring efficiency when forecasting game production. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0655 — live props and game totals:** Separate pace from scoring efficiency when forecasting game production. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0656 — NBA props and totals:** Model opponent pace interaction rather than averaging the two team rates. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0657 — NHL props and totals:** Model opponent pace interaction rather than averaging the two team rates. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0658 — NFL props and totals:** Model opponent pace interaction rather than averaging the two team rates. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0659 — CFB props and totals:** Model opponent pace interaction rather than averaging the two team rates. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0660 — live props and game totals:** Model opponent pace interaction rather than averaging the two team rates. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0661 — NBA props and totals:** Adjust observed pace for overtime and garbage-time exposure. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0662 — NHL props and totals:** Adjust observed pace for overtime and garbage-time exposure. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0663 — NFL props and totals:** Adjust observed pace for overtime and garbage-time exposure. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0664 — CFB props and totals:** Adjust observed pace for overtime and garbage-time exposure. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0665 — live props and game totals:** Adjust observed pace for overtime and garbage-time exposure. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0666 — NBA props and totals:** Estimate possession-count variance instead of fixing game opportunity totals. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0667 — NHL props and totals:** Estimate possession-count variance instead of fixing game opportunity totals. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0668 — NFL props and totals:** Estimate possession-count variance instead of fixing game opportunity totals. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0669 — CFB props and totals:** Estimate possession-count variance instead of fixing game opportunity totals. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0670 — live props and game totals:** Estimate possession-count variance instead of fixing game opportunity totals. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0671 — NBA props and totals:** Condition pace on lineup size and ball-handler availability. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0672 — NHL props and totals:** Condition pace on lineup size and ball-handler availability. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0673 — NFL props and totals:** Condition pace on lineup size and ball-handler availability. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0674 — CFB props and totals:** Condition pace on lineup size and ball-handler availability. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0675 — live props and game totals:** Condition pace on lineup size and ball-handler availability. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0676 — NBA props and totals:** Learn season-start rule or style shifts from prior-date league-wide evidence. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0677 — NHL props and totals:** Learn season-start rule or style shifts from prior-date league-wide evidence. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0678 — NFL props and totals:** Learn season-start rule or style shifts from prior-date league-wide evidence. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0679 — CFB props and totals:** Learn season-start rule or style shifts from prior-date league-wide evidence. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0680 — live props and game totals:** Learn season-start rule or style shifts from prior-date league-wide evidence. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0681 — NBA props and totals:** Model possession length conditional on score differential. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0682 — NHL props and totals:** Model possession length conditional on score differential. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0683 — NFL props and totals:** Model possession length conditional on score differential. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0684 — CFB props and totals:** Model possession length conditional on score differential. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0685 — live props and game totals:** Model possession length conditional on score differential. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0686 — NBA props and totals:** Add uncertainty for teams with a recent coaching or scheme change. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0687 — NHL props and totals:** Add uncertainty for teams with a recent coaching or scheme change. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0688 — NFL props and totals:** Add uncertainty for teams with a recent coaching or scheme change. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0689 — CFB props and totals:** Add uncertainty for teams with a recent coaching or scheme change. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0690 — live props and game totals:** Add uncertainty for teams with a recent coaching or scheme change. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0691 — NBA props and totals:** Share a latent opportunity draw between game totals and player props. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0692 — NHL props and totals:** Share a latent opportunity draw between game totals and player props. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0693 — NFL props and totals:** Share a latent opportunity draw between game totals and player props. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0694 — CFB props and totals:** Share a latent opportunity draw between game totals and player props. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0695 — live props and game totals:** Share a latent opportunity draw between game totals and player props. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0696 — NBA props and totals:** Validate pace forecasts separately for nationally televised and ordinary scheduling windows. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0697 — NHL props and totals:** Validate pace forecasts separately for nationally televised and ordinary scheduling windows. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0698 — NFL props and totals:** Validate pace forecasts separately for nationally televised and ordinary scheduling windows. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0699 — CFB props and totals:** Validate pace forecasts separately for nationally televised and ordinary scheduling windows. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+- **I0700 — live props and game totals:** Validate pace forecasts separately for nationally televised and ordinary scheduling windows. Test against the unchanged pipeline; readout: opportunity forecast loss and logloss.
+
+## 15. Travel, rest and circadian effects
+
+Expected impact 3/5 · Ease 3/5 · Priority 9/25. Inputs: historical schedules, locations and local start times. Main readout: matched-slice OOS logloss.
+
+- **I0701 — NBA props:** Add travel distance since the last venue instead of a simple away-game flag. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0702 — NHL props:** Add travel distance since the last venue instead of a simple away-game flag. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0703 — NFL props:** Add travel distance since the last venue instead of a simple away-game flag. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0704 — CFB props:** Add travel distance since the last venue instead of a simple away-game flag. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0705 — all-sport game lines:** Add travel distance since the last venue instead of a simple away-game flag. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0706 — NBA props:** Distinguish eastward from westward time-zone travel. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0707 — NHL props:** Distinguish eastward from westward time-zone travel. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0708 — NFL props:** Distinguish eastward from westward time-zone travel. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0709 — CFB props:** Distinguish eastward from westward time-zone travel. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0710 — all-sport game lines:** Distinguish eastward from westward time-zone travel. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0711 — NBA props:** Estimate back-to-back effects conditional on prior-game workload. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0712 — NHL props:** Estimate back-to-back effects conditional on prior-game workload. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0713 — NFL props:** Estimate back-to-back effects conditional on prior-game workload. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0714 — CFB props:** Estimate back-to-back effects conditional on prior-game workload. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0715 — all-sport game lines:** Estimate back-to-back effects conditional on prior-game workload. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0716 — NBA props:** Separate three-in-four-night compression from one-day rest. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0717 — NHL props:** Separate three-in-four-night compression from one-day rest. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0718 — NFL props:** Separate three-in-four-night compression from one-day rest. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0719 — CFB props:** Separate three-in-four-night compression from one-day rest. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0720 — all-sport game lines:** Separate three-in-four-night compression from one-day rest. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0721 — NBA props:** Learn local-body-clock start effects using the player's prior venue timezone. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0722 — NHL props:** Learn local-body-clock start effects using the player's prior venue timezone. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0723 — NFL props:** Learn local-body-clock start effects using the player's prior venue timezone. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0724 — CFB props:** Learn local-body-clock start effects using the player's prior venue timezone. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0725 — all-sport game lines:** Learn local-body-clock start effects using the player's prior venue timezone. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0726 — NBA props:** Account for long road-trip duration separately from the most recent travel leg. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0727 — NHL props:** Account for long road-trip duration separately from the most recent travel leg. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0728 — NFL props:** Account for long road-trip duration separately from the most recent travel leg. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0729 — CFB props:** Account for long road-trip duration separately from the most recent travel leg. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0730 — all-sport game lines:** Account for long road-trip duration separately from the most recent travel leg. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0731 — NBA props:** Model rest asymmetry between the two teams. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0732 — NHL props:** Model rest asymmetry between the two teams. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0733 — NFL props:** Model rest asymmetry between the two teams. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0734 — CFB props:** Model rest asymmetry between the two teams. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0735 — all-sport game lines:** Model rest asymmetry between the two teams. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0736 — NBA props:** Include international travel as a separate regime rather than ordinary miles. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0737 — NHL props:** Include international travel as a separate regime rather than ordinary miles. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0738 — NFL props:** Include international travel as a separate regime rather than ordinary miles. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0739 — CFB props:** Include international travel as a separate regime rather than ordinary miles. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0740 — all-sport game lines:** Include international travel as a separate regime rather than ordinary miles. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0741 — NBA props:** Test whether returning home after a long trip differs from sustained home stands. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0742 — NHL props:** Test whether returning home after a long trip differs from sustained home stands. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0743 — NFL props:** Test whether returning home after a long trip differs from sustained home stands. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0744 — CFB props:** Test whether returning home after a long trip differs from sustained home stands. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0745 — all-sport game lines:** Test whether returning home after a long trip differs from sustained home stands. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0746 — NBA props:** Use travel-derived uncertainty increases when exact itineraries are unavailable. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0747 — NHL props:** Use travel-derived uncertainty increases when exact itineraries are unavailable. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0748 — NFL props:** Use travel-derived uncertainty increases when exact itineraries are unavailable. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0749 — CFB props:** Use travel-derived uncertainty increases when exact itineraries are unavailable. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+- **I0750 — all-sport game lines:** Use travel-derived uncertainty increases when exact itineraries are unavailable. Test against the unchanged pipeline; readout: matched-slice OOS logloss.
+
+## 16. Venue, altitude and home environment
+
+Expected impact 3/5 · Ease 3/5 · Priority 9/25. Inputs: venue IDs, elevation and dated schedule metadata. Main readout: venue-slice calibration.
+
+- **I0751 — NBA props and totals:** Estimate altitude exposure relative to the visiting team's acclimatization period. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0752 — NHL props and totals:** Estimate altitude exposure relative to the visiting team's acclimatization period. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0753 — NFL props and totals:** Estimate altitude exposure relative to the visiting team's acclimatization period. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0754 — CFB props and totals:** Estimate altitude exposure relative to the visiting team's acclimatization period. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0755 — neutral-site game lines:** Estimate altitude exposure relative to the visiting team's acclimatization period. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0756 — NBA props and totals:** Use neutral-site indicators rather than inferring home advantage from display order. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0757 — NHL props and totals:** Use neutral-site indicators rather than inferring home advantage from display order. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0758 — NFL props and totals:** Use neutral-site indicators rather than inferring home advantage from display order. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0759 — CFB props and totals:** Use neutral-site indicators rather than inferring home advantage from display order. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0760 — neutral-site game lines:** Use neutral-site indicators rather than inferring home advantage from display order. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0761 — NBA props and totals:** Fit player home-away effects with strong hierarchical shrinkage. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0762 — NHL props and totals:** Fit player home-away effects with strong hierarchical shrinkage. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0763 — NFL props and totals:** Fit player home-away effects with strong hierarchical shrinkage. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0764 — CFB props and totals:** Fit player home-away effects with strong hierarchical shrinkage. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0765 — neutral-site game lines:** Fit player home-away effects with strong hierarchical shrinkage. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0766 — NBA props and totals:** Separate stadium roof status from weather at the city center. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0767 — NHL props and totals:** Separate stadium roof status from weather at the city center. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0768 — NFL props and totals:** Separate stadium roof status from weather at the city center. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0769 — CFB props and totals:** Separate stadium roof status from weather at the city center. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0770 — neutral-site game lines:** Separate stadium roof status from weather at the city center. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0771 — NBA props and totals:** Learn arena-specific measurement bias before treating venue stat inflation as skill. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0772 — NHL props and totals:** Learn arena-specific measurement bias before treating venue stat inflation as skill. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0773 — NFL props and totals:** Learn arena-specific measurement bias before treating venue stat inflation as skill. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0774 — CFB props and totals:** Learn arena-specific measurement bias before treating venue stat inflation as skill. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0775 — neutral-site game lines:** Learn arena-specific measurement bias before treating venue stat inflation as skill. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0776 — NBA props and totals:** Account for field surface when projecting workload and injury-exit risk. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0777 — NHL props and totals:** Account for field surface when projecting workload and injury-exit risk. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0778 — NFL props and totals:** Account for field surface when projecting workload and injury-exit risk. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0779 — CFB props and totals:** Account for field surface when projecting workload and injury-exit risk. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0780 — neutral-site game lines:** Account for field surface when projecting workload and injury-exit risk. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0781 — NBA props and totals:** Represent relocated games with their actual venue rather than the nominal home team. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0782 — NHL props and totals:** Represent relocated games with their actual venue rather than the nominal home team. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0783 — NFL props and totals:** Represent relocated games with their actual venue rather than the nominal home team. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0784 — CFB props and totals:** Represent relocated games with their actual venue rather than the nominal home team. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0785 — neutral-site game lines:** Represent relocated games with their actual venue rather than the nominal home team. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0786 — NBA props and totals:** Learn crowd-capacity effects using earlier seasons and avoid current-result proxies. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0787 — NHL props and totals:** Learn crowd-capacity effects using earlier seasons and avoid current-result proxies. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0788 — NFL props and totals:** Learn crowd-capacity effects using earlier seasons and avoid current-result proxies. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0789 — CFB props and totals:** Learn crowd-capacity effects using earlier seasons and avoid current-result proxies. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0790 — neutral-site game lines:** Learn crowd-capacity effects using earlier seasons and avoid current-result proxies. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0791 — NBA props and totals:** Test whether venue familiarity changes after franchise relocation. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0792 — NHL props and totals:** Test whether venue familiarity changes after franchise relocation. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0793 — NFL props and totals:** Test whether venue familiarity changes after franchise relocation. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0794 — CFB props and totals:** Test whether venue familiarity changes after franchise relocation. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0795 — neutral-site game lines:** Test whether venue familiarity changes after franchise relocation. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0796 — NBA props and totals:** Separate true venue advantage from opponent-strength differences in the schedule. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0797 — NHL props and totals:** Separate true venue advantage from opponent-strength differences in the schedule. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0798 — NFL props and totals:** Separate true venue advantage from opponent-strength differences in the schedule. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0799 — CFB props and totals:** Separate true venue advantage from opponent-strength differences in the schedule. Test against the unchanged pipeline; readout: venue-slice calibration.
+- **I0800 — neutral-site game lines:** Separate true venue advantage from opponent-strength differences in the schedule. Test against the unchanged pipeline; readout: venue-slice calibration.
+
+## 17. Officials and rule enforcement
+
+Expected impact 3/5 · Ease 2/5 · Priority 6/25. Inputs: timestamped assignments and prior officiating logs. Main readout: official-slice logloss.
+
+- **I0801 — NBA points and free throws:** Fit official-level random effects with league-centered shrinkage. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0802 — NBA rebounds assists and threes:** Fit official-level random effects with league-centered shrinkage. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0803 — NHL special-team production:** Fit official-level random effects with league-centered shrinkage. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0804 — NFL and CFB offensive props:** Fit official-level random effects with league-centered shrinkage. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0805 — all-sport spreads and totals:** Fit official-level random effects with league-centered shrinkage. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0806 — NBA points and free throws:** Separate foul frequency from scoring efficiency conditional on a foul. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0807 — NBA rebounds assists and threes:** Separate foul frequency from scoring efficiency conditional on a foul. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0808 — NHL special-team production:** Separate foul frequency from scoring efficiency conditional on a foul. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0809 — NFL and CFB offensive props:** Separate foul frequency from scoring efficiency conditional on a foul. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0810 — all-sport spreads and totals:** Separate foul frequency from scoring efficiency conditional on a foul. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0811 — NBA points and free throws:** Estimate crew interaction effects rather than summing individual referee biases. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0812 — NBA rebounds assists and threes:** Estimate crew interaction effects rather than summing individual referee biases. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0813 — NHL special-team production:** Estimate crew interaction effects rather than summing individual referee biases. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0814 — NFL and CFB offensive props:** Estimate crew interaction effects rather than summing individual referee biases. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0815 — all-sport spreads and totals:** Estimate crew interaction effects rather than summing individual referee biases. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0816 — NBA points and free throws:** Use assignment time to exclude officials not known before issuance. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0817 — NBA rebounds assists and threes:** Use assignment time to exclude officials not known before issuance. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0818 — NHL special-team production:** Use assignment time to exclude officials not known before issuance. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0819 — NFL and CFB offensive props:** Use assignment time to exclude officials not known before issuance. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0820 — all-sport spreads and totals:** Use assignment time to exclude officials not known before issuance. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0821 — NBA points and free throws:** Condition penalty effects on team play style and discipline history. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0822 — NBA rebounds assists and threes:** Condition penalty effects on team play style and discipline history. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0823 — NHL special-team production:** Condition penalty effects on team play style and discipline history. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0824 — NFL and CFB offensive props:** Condition penalty effects on team play style and discipline history. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0825 — all-sport spreads and totals:** Condition penalty effects on team play style and discipline history. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0826 — NBA points and free throws:** Model home-away call asymmetry after controlling for possession mix. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0827 — NBA rebounds assists and threes:** Model home-away call asymmetry after controlling for possession mix. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0828 — NHL special-team production:** Model home-away call asymmetry after controlling for possession mix. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0829 — NFL and CFB offensive props:** Model home-away call asymmetry after controlling for possession mix. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0830 — all-sport spreads and totals:** Model home-away call asymmetry after controlling for possession mix. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0831 — NBA points and free throws:** Discount official effects after rule changes using prior-date drift detection. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0832 — NBA rebounds assists and threes:** Discount official effects after rule changes using prior-date drift detection. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0833 — NHL special-team production:** Discount official effects after rule changes using prior-date drift detection. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0834 — NFL and CFB offensive props:** Discount official effects after rule changes using prior-date drift detection. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0835 — all-sport spreads and totals:** Discount official effects after rule changes using prior-date drift detection. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0836 — NBA points and free throws:** Test whether official effects survive opponent and venue adjustment. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0837 — NBA rebounds assists and threes:** Test whether official effects survive opponent and venue adjustment. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0838 — NHL special-team production:** Test whether official effects survive opponent and venue adjustment. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0839 — NFL and CFB offensive props:** Test whether official effects survive opponent and venue adjustment. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0840 — all-sport spreads and totals:** Test whether official effects survive opponent and venue adjustment. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0841 — NBA points and free throws:** Use uncertainty rather than an invented neutral identity when crew data are missing. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0842 — NBA rebounds assists and threes:** Use uncertainty rather than an invented neutral identity when crew data are missing. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0843 — NHL special-team production:** Use uncertainty rather than an invented neutral identity when crew data are missing. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0844 — NFL and CFB offensive props:** Use uncertainty rather than an invented neutral identity when crew data are missing. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0845 — all-sport spreads and totals:** Use uncertainty rather than an invented neutral identity when crew data are missing. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0846 — NBA points and free throws:** Measure whether officiating features improve tails rather than just mean forecasts. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0847 — NBA rebounds assists and threes:** Measure whether officiating features improve tails rather than just mean forecasts. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0848 — NHL special-team production:** Measure whether officiating features improve tails rather than just mean forecasts. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0849 — NFL and CFB offensive props:** Measure whether officiating features improve tails rather than just mean forecasts. Test against the unchanged pipeline; readout: official-slice logloss.
+- **I0850 — all-sport spreads and totals:** Measure whether officiating features improve tails rather than just mean forecasts. Test against the unchanged pipeline; readout: official-slice logloss.
+
+## 18. Intensity, incentives and human narratives
+
+Expected impact 3/5 · Ease 2/5 · Priority 6/25. Inputs: dated schedule context and independently coded narratives. Main readout: narrative-ablation logloss.
+
+- **I0851 — NBA stars and game lines:** Define rivalry indicators before looking at results. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0852 — NHL rivalry games and props:** Define rivalry indicators before looking at results. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0853 — NFL divisional games and props:** Define rivalry indicators before looking at results. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0854 — CFB rivalry and postseason games:** Define rivalry indicators before looking at results. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0855 — live late-game exposure:** Define rivalry indicators before looking at results. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0856 — NBA stars and game lines:** Separate national-television scheduling from stronger-opponent selection. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0857 — NHL rivalry games and props:** Separate national-television scheduling from stronger-opponent selection. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0858 — NFL divisional games and props:** Separate national-television scheduling from stronger-opponent selection. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0859 — CFB rivalry and postseason games:** Separate national-television scheduling from stronger-opponent selection. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0860 — live late-game exposure:** Separate national-television scheduling from stronger-opponent selection. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0861 — NBA stars and game lines:** Estimate must-win effects using pregame standings only. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0862 — NHL rivalry games and props:** Estimate must-win effects using pregame standings only. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0863 — NFL divisional games and props:** Estimate must-win effects using pregame standings only. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0864 — CFB rivalry and postseason games:** Estimate must-win effects using pregame standings only. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0865 — live late-game exposure:** Estimate must-win effects using pregame standings only. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0866 — NBA stars and game lines:** Test revenge narratives against player fixed effects and opponent history. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0867 — NHL rivalry games and props:** Test revenge narratives against player fixed effects and opponent history. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0868 — NFL divisional games and props:** Test revenge narratives against player fixed effects and opponent history. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0869 — CFB rivalry and postseason games:** Test revenge narratives against player fixed effects and opponent history. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0870 — live late-game exposure:** Test revenge narratives against player fixed effects and opponent history. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0871 — NBA stars and game lines:** Model contract-year narratives only with pre-existing contract dates. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0872 — NHL rivalry games and props:** Model contract-year narratives only with pre-existing contract dates. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0873 — NFL divisional games and props:** Model contract-year narratives only with pre-existing contract dates. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0874 — CFB rivalry and postseason games:** Model contract-year narratives only with pre-existing contract dates. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0875 — live late-game exposure:** Model contract-year narratives only with pre-existing contract dates. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0876 — NBA stars and game lines:** Use playoff-clinch state known before the game to forecast rotation risk. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0877 — NHL rivalry games and props:** Use playoff-clinch state known before the game to forecast rotation risk. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0878 — NFL divisional games and props:** Use playoff-clinch state known before the game to forecast rotation risk. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0879 — CFB rivalry and postseason games:** Use playoff-clinch state known before the game to forecast rotation risk. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0880 — live late-game exposure:** Use playoff-clinch state known before the game to forecast rotation risk. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0881 — NBA stars and game lines:** Estimate reduced intensity after mathematical elimination without postgame labels. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0882 — NHL rivalry games and props:** Estimate reduced intensity after mathematical elimination without postgame labels. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0883 — NFL divisional games and props:** Estimate reduced intensity after mathematical elimination without postgame labels. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0884 — CFB rivalry and postseason games:** Estimate reduced intensity after mathematical elimination without postgame labels. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0885 — live late-game exposure:** Estimate reduced intensity after mathematical elimination without postgame labels. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0886 — NBA stars and game lines:** Distinguish emotionally salient rematches from ordinary repeated matchups. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0887 — NHL rivalry games and props:** Distinguish emotionally salient rematches from ordinary repeated matchups. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0888 — NFL divisional games and props:** Distinguish emotionally salient rematches from ordinary repeated matchups. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0889 — CFB rivalry and postseason games:** Distinguish emotionally salient rematches from ordinary repeated matchups. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0890 — live late-game exposure:** Distinguish emotionally salient rematches from ordinary repeated matchups. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0891 — NBA stars and game lines:** Test milestone proximity using pregame cumulative stats. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0892 — NHL rivalry games and props:** Test milestone proximity using pregame cumulative stats. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0893 — NFL divisional games and props:** Test milestone proximity using pregame cumulative stats. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0894 — CFB rivalry and postseason games:** Test milestone proximity using pregame cumulative stats. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0895 — live late-game exposure:** Test milestone proximity using pregame cumulative stats. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0896 — NBA stars and game lines:** Require narrative effects to replicate across seasons before increasing confidence. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0897 — NHL rivalry games and props:** Require narrative effects to replicate across seasons before increasing confidence. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0898 — NFL divisional games and props:** Require narrative effects to replicate across seasons before increasing confidence. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0899 — CFB rivalry and postseason games:** Require narrative effects to replicate across seasons before increasing confidence. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+- **I0900 — live late-game exposure:** Require narrative effects to replicate across seasons before increasing confidence. Test against the unchanged pipeline; readout: narrative-ablation logloss.
+
+## 19. Count-stat distribution families
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: prior counts, exposure and held-out actual lines. Main readout: Brier, logloss and tail calibration.
+
+- **I0901 — NBA rebounds:** Compare Poisson tails with negative-binomial overdispersion. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0902 — NBA assists:** Compare Poisson tails with negative-binomial overdispersion. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0903 — NBA threes:** Compare Poisson tails with negative-binomial overdispersion. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0904 — NHL shots on goal:** Compare Poisson tails with negative-binomial overdispersion. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0905 — NFL and CFB receptions:** Compare Poisson tails with negative-binomial overdispersion. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0906 — NBA rebounds:** Fit a hurdle component for excess zero outcomes. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0907 — NBA assists:** Fit a hurdle component for excess zero outcomes. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0908 — NBA threes:** Fit a hurdle component for excess zero outcomes. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0909 — NHL shots on goal:** Fit a hurdle component for excess zero outcomes. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0910 — NFL and CFB receptions:** Fit a hurdle component for excess zero outcomes. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0911 — NBA rebounds:** Use beta-binomial opportunity conversion when attempts are observed. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0912 — NBA assists:** Use beta-binomial opportunity conversion when attempts are observed. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0913 — NBA threes:** Use beta-binomial opportunity conversion when attempts are observed. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0914 — NHL shots on goal:** Use beta-binomial opportunity conversion when attempts are observed. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0915 — NFL and CFB receptions:** Use beta-binomial opportunity conversion when attempts are observed. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0916 — NBA rebounds:** Learn dispersion by exposure tier rather than one constant per statistic. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0917 — NBA assists:** Learn dispersion by exposure tier rather than one constant per statistic. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0918 — NBA threes:** Learn dispersion by exposure tier rather than one constant per statistic. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0919 — NHL shots on goal:** Learn dispersion by exposure tier rather than one constant per statistic. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0920 — NFL and CFB receptions:** Learn dispersion by exposure tier rather than one constant per statistic. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0921 — NBA rebounds:** Fit a Conway-Maxwell-Poisson challenger for underdispersed counts. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0922 — NBA assists:** Fit a Conway-Maxwell-Poisson challenger for underdispersed counts. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0923 — NBA threes:** Fit a Conway-Maxwell-Poisson challenger for underdispersed counts. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0924 — NHL shots on goal:** Fit a Conway-Maxwell-Poisson challenger for underdispersed counts. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0925 — NFL and CFB receptions:** Fit a Conway-Maxwell-Poisson challenger for underdispersed counts. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0926 — NBA rebounds:** Use empirical residual resampling while preserving integer support. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0927 — NBA assists:** Use empirical residual resampling while preserving integer support. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0928 — NBA threes:** Use empirical residual resampling while preserving integer support. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0929 — NHL shots on goal:** Use empirical residual resampling while preserving integer support. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0930 — NFL and CFB receptions:** Use empirical residual resampling while preserving integer support. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0931 — NBA rebounds:** Allow a two-role mixture to generate excess tail mass. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0932 — NBA assists:** Allow a two-role mixture to generate excess tail mass. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0933 — NBA threes:** Allow a two-role mixture to generate excess tail mass. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0934 — NHL shots on goal:** Allow a two-role mixture to generate excess tail mass. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0935 — NFL and CFB receptions:** Allow a two-role mixture to generate excess tail mass. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0936 — NBA rebounds:** Separate within-player variance from between-player mean heterogeneity. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0937 — NBA assists:** Separate within-player variance from between-player mean heterogeneity. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0938 — NBA threes:** Separate within-player variance from between-player mean heterogeneity. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0939 — NHL shots on goal:** Separate within-player variance from between-player mean heterogeneity. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0940 — NFL and CFB receptions:** Separate within-player variance from between-player mean heterogeneity. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0941 — NBA rebounds:** Use monotone cumulative distribution calibration across every offered rung. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0942 — NBA assists:** Use monotone cumulative distribution calibration across every offered rung. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0943 — NBA threes:** Use monotone cumulative distribution calibration across every offered rung. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0944 — NHL shots on goal:** Use monotone cumulative distribution calibration across every offered rung. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0945 — NFL and CFB receptions:** Use monotone cumulative distribution calibration across every offered rung. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0946 — NBA rebounds:** Validate exact low-count mass rather than only the aggregate over-under decision. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0947 — NBA assists:** Validate exact low-count mass rather than only the aggregate over-under decision. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0948 — NBA threes:** Validate exact low-count mass rather than only the aggregate over-under decision. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0949 — NHL shots on goal:** Validate exact low-count mass rather than only the aggregate over-under decision. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+- **I0950 — NFL and CFB receptions:** Validate exact low-count mass rather than only the aggregate over-under decision. Test against the unchanged pipeline; readout: Brier, logloss and tail calibration.
+
+## 20. Yardage and continuous-stat tails
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: prior play-level gains, opportunities and real strikes. Main readout: tail logloss and quantile loss.
+
+- **I0951 — NFL passing yards:** Model yardage as a compound opportunity count and gain distribution. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0952 — NFL rushing yards:** Model yardage as a compound opportunity count and gain distribution. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0953 — NFL receiving yards:** Model yardage as a compound opportunity count and gain distribution. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0954 — CFB passing yards:** Model yardage as a compound opportunity count and gain distribution. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0955 — CFB rushing and receiving yards:** Model yardage as a compound opportunity count and gain distribution. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0956 — NFL passing yards:** Include an explicit zero-opportunity mass. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0957 — NFL rushing yards:** Include an explicit zero-opportunity mass. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0958 — NFL receiving yards:** Include an explicit zero-opportunity mass. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0959 — CFB passing yards:** Include an explicit zero-opportunity mass. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0960 — CFB rushing and receiving yards:** Include an explicit zero-opportunity mass. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0961 — NFL passing yards:** Fit heavy-tailed play gains instead of a Gaussian total shortcut. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0962 — NFL rushing yards:** Fit heavy-tailed play gains instead of a Gaussian total shortcut. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0963 — NFL receiving yards:** Fit heavy-tailed play gains instead of a Gaussian total shortcut. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0964 — CFB passing yards:** Fit heavy-tailed play gains instead of a Gaussian total shortcut. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0965 — CFB rushing and receiving yards:** Fit heavy-tailed play gains instead of a Gaussian total shortcut. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0966 — NFL passing yards:** Allow negative rushing totals rather than truncating the support at zero. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0967 — NFL rushing yards:** Allow negative rushing totals rather than truncating the support at zero. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0968 — NFL receiving yards:** Allow negative rushing totals rather than truncating the support at zero. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0969 — CFB passing yards:** Allow negative rushing totals rather than truncating the support at zero. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0970 — CFB rushing and receiving yards:** Allow negative rushing totals rather than truncating the support at zero. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0971 — NFL passing yards:** Condition gain variance on role and expected opportunity volume. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0972 — NFL rushing yards:** Condition gain variance on role and expected opportunity volume. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0973 — NFL receiving yards:** Condition gain variance on role and expected opportunity volume. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0974 — CFB passing yards:** Condition gain variance on role and expected opportunity volume. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0975 — CFB rushing and receiving yards:** Condition gain variance on role and expected opportunity volume. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0976 — NFL passing yards:** Separate explosive-play probability from ordinary gain efficiency. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0977 — NFL rushing yards:** Separate explosive-play probability from ordinary gain efficiency. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0978 — NFL receiving yards:** Separate explosive-play probability from ordinary gain efficiency. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0979 — CFB passing yards:** Separate explosive-play probability from ordinary gain efficiency. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0980 — CFB rushing and receiving yards:** Separate explosive-play probability from ordinary gain efficiency. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0981 — NFL passing yards:** Model incomplete passes as part of the passing opportunity process. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0982 — NFL rushing yards:** Model incomplete passes as part of the passing opportunity process. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0983 — NFL receiving yards:** Model incomplete passes as part of the passing opportunity process. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0984 — CFB passing yards:** Model incomplete passes as part of the passing opportunity process. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0985 — CFB rushing and receiving yards:** Model incomplete passes as part of the passing opportunity process. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0986 — NFL passing yards:** Use empirical player-role residuals with a prior-season backoff. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0987 — NFL rushing yards:** Use empirical player-role residuals with a prior-season backoff. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0988 — NFL receiving yards:** Use empirical player-role residuals with a prior-season backoff. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0989 — CFB passing yards:** Use empirical player-role residuals with a prior-season backoff. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0990 — CFB rushing and receiving yards:** Use empirical player-role residuals with a prior-season backoff. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0991 — NFL passing yards:** Fit threshold-specific calibration while enforcing a monotone survival curve. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0992 — NFL rushing yards:** Fit threshold-specific calibration while enforcing a monotone survival curve. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0993 — NFL receiving yards:** Fit threshold-specific calibration while enforcing a monotone survival curve. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0994 — CFB passing yards:** Fit threshold-specific calibration while enforcing a monotone survival curve. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0995 — CFB rushing and receiving yards:** Fit threshold-specific calibration while enforcing a monotone survival curve. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0996 — NFL passing yards:** Check the tails at actual posted strikes rather than convenient round-number grids. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0997 — NFL rushing yards:** Check the tails at actual posted strikes rather than convenient round-number grids. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0998 — NFL receiving yards:** Check the tails at actual posted strikes rather than convenient round-number grids. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I0999 — CFB passing yards:** Check the tails at actual posted strikes rather than convenient round-number grids. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+- **I1000 — CFB rushing and receiving yards:** Check the tails at actual posted strikes rather than convenient round-number grids. Test against the unchanged pipeline; readout: tail logloss and quantile loss.
+
+## 21. Shooting attempts and accuracy
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: prior attempts, makes, shot locations and lineup roles. Main readout: attempt loss and count-tail logloss.
+
+- **I1001 — NBA threes:** Forecast attempts separately from conversion accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1002 — NBA points:** Forecast attempts separately from conversion accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1003 — NHL shots on goal:** Forecast attempts separately from conversion accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1004 — NHL goals:** Forecast attempts separately from conversion accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1005 — NFL and CFB completion production:** Forecast attempts separately from conversion accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1006 — NBA threes:** Shrink accuracy using a beta prior informed by role and prior seasons. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1007 — NBA points:** Shrink accuracy using a beta prior informed by role and prior seasons. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1008 — NHL shots on goal:** Shrink accuracy using a beta prior informed by role and prior seasons. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1009 — NHL goals:** Shrink accuracy using a beta prior informed by role and prior seasons. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1010 — NFL and CFB completion production:** Shrink accuracy using a beta prior informed by role and prior seasons. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1011 — NBA threes:** Model opportunity and conversion uncertainty as separate random variables. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1012 — NBA points:** Model opportunity and conversion uncertainty as separate random variables. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1013 — NHL shots on goal:** Model opportunity and conversion uncertainty as separate random variables. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1014 — NHL goals:** Model opportunity and conversion uncertainty as separate random variables. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1015 — NFL and CFB completion production:** Model opportunity and conversion uncertainty as separate random variables. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1016 — NBA threes:** Condition attempt volume on lineup usage rather than recent makes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1017 — NBA points:** Condition attempt volume on lineup usage rather than recent makes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1018 — NHL shots on goal:** Condition attempt volume on lineup usage rather than recent makes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1019 — NHL goals:** Condition attempt volume on lineup usage rather than recent makes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1020 — NFL and CFB completion production:** Condition attempt volume on lineup usage rather than recent makes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1021 — NBA threes:** Separate distance or difficulty mix from underlying conversion skill. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1022 — NBA points:** Separate distance or difficulty mix from underlying conversion skill. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1023 — NHL shots on goal:** Separate distance or difficulty mix from underlying conversion skill. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1024 — NHL goals:** Separate distance or difficulty mix from underlying conversion skill. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1025 — NFL and CFB completion production:** Separate distance or difficulty mix from underlying conversion skill. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1026 — NBA threes:** Test a fatigue interaction on attempts before applying one to accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1027 — NBA points:** Test a fatigue interaction on attempts before applying one to accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1028 — NHL shots on goal:** Test a fatigue interaction on attempts before applying one to accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1029 — NHL goals:** Test a fatigue interaction on attempts before applying one to accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1030 — NFL and CFB completion production:** Test a fatigue interaction on attempts before applying one to accuracy. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1031 — NBA threes:** Account for opponent pressure on the attempt-generation stage. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1032 — NBA points:** Account for opponent pressure on the attempt-generation stage. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1033 — NHL shots on goal:** Account for opponent pressure on the attempt-generation stage. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1034 — NHL goals:** Account for opponent pressure on the attempt-generation stage. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1035 — NFL and CFB completion production:** Account for opponent pressure on the attempt-generation stage. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1036 — NBA threes:** Learn hot-hand persistence only after controlling for stable opportunity changes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1037 — NBA points:** Learn hot-hand persistence only after controlling for stable opportunity changes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1038 — NHL shots on goal:** Learn hot-hand persistence only after controlling for stable opportunity changes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1039 — NHL goals:** Learn hot-hand persistence only after controlling for stable opportunity changes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1040 — NFL and CFB completion production:** Learn hot-hand persistence only after controlling for stable opportunity changes. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1041 — NBA threes:** Avoid interpreting one perfect shooting game as a permanent rate shift. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1042 — NBA points:** Avoid interpreting one perfect shooting game as a permanent rate shift. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1043 — NHL shots on goal:** Avoid interpreting one perfect shooting game as a permanent rate shift. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1044 — NHL goals:** Avoid interpreting one perfect shooting game as a permanent rate shift. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1045 — NFL and CFB completion production:** Avoid interpreting one perfect shooting game as a permanent rate shift. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1046 — NBA threes:** Propagate attempt-rate covariance into the final made-count distribution. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1047 — NBA points:** Propagate attempt-rate covariance into the final made-count distribution. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1048 — NHL shots on goal:** Propagate attempt-rate covariance into the final made-count distribution. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1049 — NHL goals:** Propagate attempt-rate covariance into the final made-count distribution. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+- **I1050 — NFL and CFB completion production:** Propagate attempt-rate covariance into the final made-count distribution. Test against the unchanged pipeline; readout: attempt loss and count-tail logloss.
+
+## 22. Rebound opportunity mechanics
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: prior misses, lineup size, rebound chances and locations. Main readout: rebound-line logloss.
+
+- **I1051 — NBA total rebounds:** Forecast available missed shots before allocating rebounds to players. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1052 — NBA offensive rebounds:** Forecast available missed shots before allocating rebounds to players. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1053 — NBA defensive rebounds:** Forecast available missed shots before allocating rebounds to players. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1054 — NBA rebounds plus assists:** Forecast available missed shots before allocating rebounds to players. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1055 — NBA points rebounds assists:** Forecast available missed shots before allocating rebounds to players. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1056 — NBA total rebounds:** Split offensive and defensive rebound opportunity pools. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1057 — NBA offensive rebounds:** Split offensive and defensive rebound opportunity pools. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1058 — NBA defensive rebounds:** Split offensive and defensive rebound opportunity pools. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1059 — NBA rebounds plus assists:** Split offensive and defensive rebound opportunity pools. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1060 — NBA points rebounds assists:** Split offensive and defensive rebound opportunity pools. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1061 — NBA total rebounds:** Condition player shares on the expected center and forward lineup. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1062 — NBA offensive rebounds:** Condition player shares on the expected center and forward lineup. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1063 — NBA defensive rebounds:** Condition player shares on the expected center and forward lineup. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1064 — NBA rebounds plus assists:** Condition player shares on the expected center and forward lineup. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1065 — NBA points rebounds assists:** Condition player shares on the expected center and forward lineup. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1066 — NBA total rebounds:** Model competition between teammates for the same missed shot. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1067 — NBA offensive rebounds:** Model competition between teammates for the same missed shot. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1068 — NBA defensive rebounds:** Model competition between teammates for the same missed shot. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1069 — NBA rebounds plus assists:** Model competition between teammates for the same missed shot. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1070 — NBA points rebounds assists:** Model competition between teammates for the same missed shot. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1071 — NBA total rebounds:** Use shot-location mix to estimate long-rebound availability. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1072 — NBA offensive rebounds:** Use shot-location mix to estimate long-rebound availability. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1073 — NBA defensive rebounds:** Use shot-location mix to estimate long-rebound availability. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1074 — NBA rebounds plus assists:** Use shot-location mix to estimate long-rebound availability. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1075 — NBA points rebounds assists:** Use shot-location mix to estimate long-rebound availability. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1076 — NBA total rebounds:** Account for transition-defense assignments that reduce offensive crashing. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1077 — NBA offensive rebounds:** Account for transition-defense assignments that reduce offensive crashing. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1078 — NBA defensive rebounds:** Account for transition-defense assignments that reduce offensive crashing. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1079 — NBA rebounds plus assists:** Account for transition-defense assignments that reduce offensive crashing. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1080 — NBA points rebounds assists:** Account for transition-defense assignments that reduce offensive crashing. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1081 — NBA total rebounds:** Separate contested rebound skill from uncontested positioning. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1082 — NBA offensive rebounds:** Separate contested rebound skill from uncontested positioning. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1083 — NBA defensive rebounds:** Separate contested rebound skill from uncontested positioning. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1084 — NBA rebounds plus assists:** Separate contested rebound skill from uncontested positioning. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1085 — NBA points rebounds assists:** Separate contested rebound skill from uncontested positioning. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1086 — NBA total rebounds:** Condition rebound chances on opponent three-point attempt share. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1087 — NBA offensive rebounds:** Condition rebound chances on opponent three-point attempt share. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1088 — NBA defensive rebounds:** Condition rebound chances on opponent three-point attempt share. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1089 — NBA rebounds plus assists:** Condition rebound chances on opponent three-point attempt share. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1090 — NBA points rebounds assists:** Condition rebound chances on opponent three-point attempt share. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1091 — NBA total rebounds:** Integrate foul trouble and small-ball substitution into rebound exposure. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1092 — NBA offensive rebounds:** Integrate foul trouble and small-ball substitution into rebound exposure. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1093 — NBA defensive rebounds:** Integrate foul trouble and small-ball substitution into rebound exposure. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1094 — NBA rebounds plus assists:** Integrate foul trouble and small-ball substitution into rebound exposure. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1095 — NBA points rebounds assists:** Integrate foul trouble and small-ball substitution into rebound exposure. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1096 — NBA total rebounds:** Estimate team-rebound and out-of-bounds mass instead of allocating every miss to a player. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1097 — NBA offensive rebounds:** Estimate team-rebound and out-of-bounds mass instead of allocating every miss to a player. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1098 — NBA defensive rebounds:** Estimate team-rebound and out-of-bounds mass instead of allocating every miss to a player. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1099 — NBA rebounds plus assists:** Estimate team-rebound and out-of-bounds mass instead of allocating every miss to a player. Test against the unchanged pipeline; readout: rebound-line logloss.
+- **I1100 — NBA points rebounds assists:** Estimate team-rebound and out-of-bounds mass instead of allocating every miss to a player. Test against the unchanged pipeline; readout: rebound-line logloss.
+
+## 23. Assist and passing opportunity mechanics
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: prior touches, potential assists, routes and conversion. Main readout: assist/reception line logloss.
+
+- **I1101 — NBA assists:** Separate chance creation from teammate conversion. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1102 — NBA points plus assists:** Separate chance creation from teammate conversion. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1103 — NBA PRA:** Separate chance creation from teammate conversion. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1104 — NHL assists:** Separate chance creation from teammate conversion. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1105 — NFL and CFB receptions:** Separate chance creation from teammate conversion. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1106 — NBA assists:** Condition opportunity creation on shared-primary-creator lineups. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1107 — NBA points plus assists:** Condition opportunity creation on shared-primary-creator lineups. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1108 — NBA PRA:** Condition opportunity creation on shared-primary-creator lineups. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1109 — NHL assists:** Condition opportunity creation on shared-primary-creator lineups. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1110 — NFL and CFB receptions:** Condition opportunity creation on shared-primary-creator lineups. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1111 — NBA assists:** Shrink teammate conversion effects toward opponent-adjusted league rates. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1112 — NBA points plus assists:** Shrink teammate conversion effects toward opponent-adjusted league rates. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1113 — NBA PRA:** Shrink teammate conversion effects toward opponent-adjusted league rates. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1114 — NHL assists:** Shrink teammate conversion effects toward opponent-adjusted league rates. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1115 — NFL and CFB receptions:** Shrink teammate conversion effects toward opponent-adjusted league rates. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1116 — NBA assists:** Model possession-ending turnovers before potential assists can convert. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1117 — NBA points plus assists:** Model possession-ending turnovers before potential assists can convert. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1118 — NBA PRA:** Model possession-ending turnovers before potential assists can convert. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1119 — NHL assists:** Model possession-ending turnovers before potential assists can convert. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1120 — NFL and CFB receptions:** Model possession-ending turnovers before potential assists can convert. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1121 — NBA assists:** Distinguish transition creation from half-court creation. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1122 — NBA points plus assists:** Distinguish transition creation from half-court creation. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1123 — NBA PRA:** Distinguish transition creation from half-court creation. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1124 — NHL assists:** Distinguish transition creation from half-court creation. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1125 — NFL and CFB receptions:** Distinguish transition creation from half-court creation. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1126 — NBA assists:** Include role-specific touch time rather than per-game averages alone. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1127 — NBA points plus assists:** Include role-specific touch time rather than per-game averages alone. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1128 — NBA PRA:** Include role-specific touch time rather than per-game averages alone. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1129 — NHL assists:** Include role-specific touch time rather than per-game averages alone. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1130 — NFL and CFB receptions:** Include role-specific touch time rather than per-game averages alone. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1131 — NBA assists:** Test opponent help-defense exposure as a creation-rate feature. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1132 — NBA points plus assists:** Test opponent help-defense exposure as a creation-rate feature. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1133 — NBA PRA:** Test opponent help-defense exposure as a creation-rate feature. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1134 — NHL assists:** Test opponent help-defense exposure as a creation-rate feature. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1135 — NFL and CFB receptions:** Test opponent help-defense exposure as a creation-rate feature. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1136 — NBA assists:** Separate official stat-assignment noise from player passing skill. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1137 — NBA points plus assists:** Separate official stat-assignment noise from player passing skill. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1138 — NBA PRA:** Separate official stat-assignment noise from player passing skill. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1139 — NHL assists:** Separate official stat-assignment noise from player passing skill. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1140 — NFL and CFB receptions:** Separate official stat-assignment noise from player passing skill. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1141 — NBA assists:** Represent secondary-assist processes separately where the sport awards them. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1142 — NBA points plus assists:** Represent secondary-assist processes separately where the sport awards them. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1143 — NBA PRA:** Represent secondary-assist processes separately where the sport awards them. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1144 — NHL assists:** Represent secondary-assist processes separately where the sport awards them. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1145 — NFL and CFB receptions:** Represent secondary-assist processes separately where the sport awards them. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1146 — NBA assists:** Share the same scoring-event latent variable with the relevant teammate production model. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1147 — NBA points plus assists:** Share the same scoring-event latent variable with the relevant teammate production model. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1148 — NBA PRA:** Share the same scoring-event latent variable with the relevant teammate production model. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1149 — NHL assists:** Share the same scoring-event latent variable with the relevant teammate production model. Test against the unchanged pipeline; readout: assist/reception line logloss.
+- **I1150 — NFL and CFB receptions:** Share the same scoring-event latent variable with the relevant teammate production model. Test against the unchanged pipeline; readout: assist/reception line logloss.
+
+## 24. Scoring events and rare touchdowns
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: prior attempts, red-zone chances and play-by-play. Main readout: rare-event Brier and logloss.
+
+- **I1151 — NBA high points lines:** Model team scoring opportunities before assigning scorer identity. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1152 — NHL anytime goals:** Model team scoring opportunities before assigning scorer identity. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1153 — NFL anytime touchdowns:** Model team scoring opportunities before assigning scorer identity. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1154 — CFB touchdowns:** Model team scoring opportunities before assigning scorer identity. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1155 — team scoring and team-total tails:** Model team scoring opportunities before assigning scorer identity. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1156 — NBA high points lines:** Separate probability of any score from the count conditional on scoring. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1157 — NHL anytime goals:** Separate probability of any score from the count conditional on scoring. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1158 — NFL anytime touchdowns:** Separate probability of any score from the count conditional on scoring. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1159 — CFB touchdowns:** Separate probability of any score from the count conditional on scoring. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1160 — team scoring and team-total tails:** Separate probability of any score from the count conditional on scoring. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1161 — NBA high points lines:** Condition scorer shares on red-zone or high-danger deployment. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1162 — NHL anytime goals:** Condition scorer shares on red-zone or high-danger deployment. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1163 — NFL anytime touchdowns:** Condition scorer shares on red-zone or high-danger deployment. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1164 — CFB touchdowns:** Condition scorer shares on red-zone or high-danger deployment. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1165 — team scoring and team-total tails:** Condition scorer shares on red-zone or high-danger deployment. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1166 — NBA high points lines:** Use drive or possession simulations to avoid independent touchdown-count inflation. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1167 — NHL anytime goals:** Use drive or possession simulations to avoid independent touchdown-count inflation. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1168 — NFL anytime touchdowns:** Use drive or possession simulations to avoid independent touchdown-count inflation. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1169 — CFB touchdowns:** Use drive or possession simulations to avoid independent touchdown-count inflation. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1170 — team scoring and team-total tails:** Use drive or possession simulations to avoid independent touchdown-count inflation. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1171 — NBA high points lines:** Model competing teammates as mutually exclusive scorers on one scoring event. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1172 — NHL anytime goals:** Model competing teammates as mutually exclusive scorers on one scoring event. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1173 — NFL anytime touchdowns:** Model competing teammates as mutually exclusive scorers on one scoring event. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1174 — CFB touchdowns:** Model competing teammates as mutually exclusive scorers on one scoring event. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1175 — team scoring and team-total tails:** Model competing teammates as mutually exclusive scorers on one scoring event. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1176 — NBA high points lines:** Distinguish rushing, receiving and special-teams scoring processes. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1177 — NHL anytime goals:** Distinguish rushing, receiving and special-teams scoring processes. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1178 — NFL anytime touchdowns:** Distinguish rushing, receiving and special-teams scoring processes. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1179 — CFB touchdowns:** Distinguish rushing, receiving and special-teams scoring processes. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1180 — team scoring and team-total tails:** Distinguish rushing, receiving and special-teams scoring processes. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1181 — NBA high points lines:** Estimate goal or touchdown droughts through opportunity changes rather than a due-to-score bonus. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1182 — NHL anytime goals:** Estimate goal or touchdown droughts through opportunity changes rather than a due-to-score bonus. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1183 — NFL anytime touchdowns:** Estimate goal or touchdown droughts through opportunity changes rather than a due-to-score bonus. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1184 — CFB touchdowns:** Estimate goal or touchdown droughts through opportunity changes rather than a due-to-score bonus. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1185 — team scoring and team-total tails:** Estimate goal or touchdown droughts through opportunity changes rather than a due-to-score bonus. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1186 — NBA high points lines:** Include score-dependent play choice in the scorer opportunity distribution. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1187 — NHL anytime goals:** Include score-dependent play choice in the scorer opportunity distribution. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1188 — NFL anytime touchdowns:** Include score-dependent play choice in the scorer opportunity distribution. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1189 — CFB touchdowns:** Include score-dependent play choice in the scorer opportunity distribution. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1190 — team scoring and team-total tails:** Include score-dependent play choice in the scorer opportunity distribution. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1191 — NBA high points lines:** Keep nonparticipation separate from a played-but-zero-score result. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1192 — NHL anytime goals:** Keep nonparticipation separate from a played-but-zero-score result. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1193 — NFL anytime touchdowns:** Keep nonparticipation separate from a played-but-zero-score result. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1194 — CFB touchdowns:** Keep nonparticipation separate from a played-but-zero-score result. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1195 — team scoring and team-total tails:** Keep nonparticipation separate from a played-but-zero-score result. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1196 — NBA high points lines:** Validate More-only touchdown selections without inventing unoffered Less contracts. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1197 — NHL anytime goals:** Validate More-only touchdown selections without inventing unoffered Less contracts. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1198 — NFL anytime touchdowns:** Validate More-only touchdown selections without inventing unoffered Less contracts. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1199 — CFB touchdowns:** Validate More-only touchdown selections without inventing unoffered Less contracts. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+- **I1200 — team scoring and team-total tails:** Validate More-only touchdown selections without inventing unoffered Less contracts. Test against the unchanged pipeline; readout: rare-event Brier and logloss.
+
+## 25. Ensembles and shared latent factors
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: frozen component forecasts and prior-date outcomes. Main readout: paired proper scores and dependence calibration.
+
+- **I1201 — NBA full-game props:** Combine count, empirical-residual and exposure models with training-only stacking. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1202 — NHL full-game props:** Combine count, empirical-residual and exposure models with training-only stacking. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1203 — NFL full-game props:** Combine count, empirical-residual and exposure models with training-only stacking. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1204 — CFB full-game props:** Combine count, empirical-residual and exposure models with training-only stacking. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1205 — game ML spread total and team totals:** Combine count, empirical-residual and exposure models with training-only stacking. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1206 — NBA full-game props:** Learn ensemble weights by sport rather than using one global average. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1207 — NHL full-game props:** Learn ensemble weights by sport rather than using one global average. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1208 — NFL full-game props:** Learn ensemble weights by sport rather than using one global average. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1209 — CFB full-game props:** Learn ensemble weights by sport rather than using one global average. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1210 — game ML spread total and team totals:** Learn ensemble weights by sport rather than using one global average. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1211 — NBA full-game props:** Regularize ensemble weights toward equal weighting when the sample is small. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1212 — NHL full-game props:** Regularize ensemble weights toward equal weighting when the sample is small. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1213 — NFL full-game props:** Regularize ensemble weights toward equal weighting when the sample is small. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1214 — CFB full-game props:** Regularize ensemble weights toward equal weighting when the sample is small. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1215 — game ML spread total and team totals:** Regularize ensemble weights toward equal weighting when the sample is small. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1216 — NBA full-game props:** Use shared game-pace draws across component player forecasts. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1217 — NHL full-game props:** Use shared game-pace draws across component player forecasts. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1218 — NFL full-game props:** Use shared game-pace draws across component player forecasts. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1219 — CFB full-game props:** Use shared game-pace draws across component player forecasts. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1220 — game ML spread total and team totals:** Use shared game-pace draws across component player forecasts. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1221 — NBA full-game props:** Model latent team offensive efficiency separately from player usage allocation. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1222 — NHL full-game props:** Model latent team offensive efficiency separately from player usage allocation. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1223 — NFL full-game props:** Model latent team offensive efficiency separately from player usage allocation. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1224 — CFB full-game props:** Model latent team offensive efficiency separately from player usage allocation. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1225 — game ML spread total and team totals:** Model latent team offensive efficiency separately from player usage allocation. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1226 — NBA full-game props:** Use a robust median ensemble to reduce one model's extreme tail influence. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1227 — NHL full-game props:** Use a robust median ensemble to reduce one model's extreme tail influence. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1228 — NFL full-game props:** Use a robust median ensemble to reduce one model's extreme tail influence. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1229 — CFB full-game props:** Use a robust median ensemble to reduce one model's extreme tail influence. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1230 — game ML spread total and team totals:** Use a robust median ensemble to reduce one model's extreme tail influence. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1231 — NBA full-game props:** Condition ensemble weights on documented feature completeness. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1232 — NHL full-game props:** Condition ensemble weights on documented feature completeness. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1233 — NFL full-game props:** Condition ensemble weights on documented feature completeness. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1234 — CFB full-game props:** Condition ensemble weights on documented feature completeness. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1235 — game ML spread total and team totals:** Condition ensemble weights on documented feature completeness. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1236 — NBA full-game props:** Freeze ensemble membership before opening the final evaluation block. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1237 — NHL full-game props:** Freeze ensemble membership before opening the final evaluation block. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1238 — NFL full-game props:** Freeze ensemble membership before opening the final evaluation block. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1239 — CFB full-game props:** Freeze ensemble membership before opening the final evaluation block. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1240 — game ML spread total and team totals:** Freeze ensemble membership before opening the final evaluation block. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1241 — NBA full-game props:** Measure component residual correlation before adding another similar predictor. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1242 — NHL full-game props:** Measure component residual correlation before adding another similar predictor. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1243 — NFL full-game props:** Measure component residual correlation before adding another similar predictor. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1244 — CFB full-game props:** Measure component residual correlation before adding another similar predictor. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1245 — game ML spread total and team totals:** Measure component residual correlation before adding another similar predictor. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1246 — NBA full-game props:** Retain a simple baseline expert to detect ensemble overfitting after regime changes. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1247 — NHL full-game props:** Retain a simple baseline expert to detect ensemble overfitting after regime changes. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1248 — NFL full-game props:** Retain a simple baseline expert to detect ensemble overfitting after regime changes. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1249 — CFB full-game props:** Retain a simple baseline expert to detect ensemble overfitting after regime changes. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+- **I1250 — game ML spread total and team totals:** Retain a simple baseline expert to detect ensemble overfitting after regime changes. Test against the unchanged pipeline; readout: paired proper scores and dependence calibration.
+
+## 26. Hierarchical shrinkage and partial pooling
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: frozen raw probabilities, prior skill and group labels. Main readout: sparse-bucket proper scores.
+
+- **I1251 — NBA selected-side props:** Shrink player effects toward position-role groups rather than a single league mean. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1252 — NHL selected-side props:** Shrink player effects toward position-role groups rather than a single league mean. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1253 — NFL selected-side props:** Shrink player effects toward position-role groups rather than a single league mean. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1254 — CFB selected-side props:** Shrink player effects toward position-role groups rather than a single league mean. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1255 — game-line selected sides:** Shrink player effects toward position-role groups rather than a single league mean. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1256 — NBA selected-side props:** Estimate shrinkage strength from earlier held-out dates instead of setting it by intuition. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1257 — NHL selected-side props:** Estimate shrinkage strength from earlier held-out dates instead of setting it by intuition. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1258 — NFL selected-side props:** Estimate shrinkage strength from earlier held-out dates instead of setting it by intuition. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1259 — CFB selected-side props:** Estimate shrinkage strength from earlier held-out dates instead of setting it by intuition. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1260 — game-line selected sides:** Estimate shrinkage strength from earlier held-out dates instead of setting it by intuition. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1261 — NBA selected-side props:** Pool similar statistics only after standardizing their opportunity and support differences. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1262 — NHL selected-side props:** Pool similar statistics only after standardizing their opportunity and support differences. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1263 — NFL selected-side props:** Pool similar statistics only after standardizing their opportunity and support differences. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1264 — CFB selected-side props:** Pool similar statistics only after standardizing their opportunity and support differences. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1265 — game-line selected sides:** Pool similar statistics only after standardizing their opportunity and support differences. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1266 — NBA selected-side props:** Separate early-season uncertainty from low-career-history uncertainty. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1267 — NHL selected-side props:** Separate early-season uncertainty from low-career-history uncertainty. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1268 — NFL selected-side props:** Separate early-season uncertainty from low-career-history uncertainty. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1269 — CFB selected-side props:** Separate early-season uncertainty from low-career-history uncertainty. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1270 — game-line selected sides:** Separate early-season uncertainty from low-career-history uncertainty. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1271 — NBA selected-side props:** Use exposure-weighted effective sample size rather than raw appearance counts. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1272 — NHL selected-side props:** Use exposure-weighted effective sample size rather than raw appearance counts. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1273 — NFL selected-side props:** Use exposure-weighted effective sample size rather than raw appearance counts. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1274 — CFB selected-side props:** Use exposure-weighted effective sample size rather than raw appearance counts. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1275 — game-line selected sides:** Use exposure-weighted effective sample size rather than raw appearance counts. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1276 — NBA selected-side props:** Let prior reliability decay after a documented role change. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1277 — NHL selected-side props:** Let prior reliability decay after a documented role change. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1278 — NFL selected-side props:** Let prior reliability decay after a documented role change. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1279 — CFB selected-side props:** Let prior reliability decay after a documented role change. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1280 — game-line selected sides:** Let prior reliability decay after a documented role change. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1281 — NBA selected-side props:** Shrink venue-specific calibration toward sport-level calibration. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1282 — NHL selected-side props:** Shrink venue-specific calibration toward sport-level calibration. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1283 — NFL selected-side props:** Shrink venue-specific calibration toward sport-level calibration. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1284 — CFB selected-side props:** Shrink venue-specific calibration toward sport-level calibration. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1285 — game-line selected sides:** Shrink venue-specific calibration toward sport-level calibration. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1286 — NBA selected-side props:** Use group-specific dispersion priors rather than shrinking only means. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1287 — NHL selected-side props:** Use group-specific dispersion priors rather than shrinking only means. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1288 — NFL selected-side props:** Use group-specific dispersion priors rather than shrinking only means. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1289 — CFB selected-side props:** Use group-specific dispersion priors rather than shrinking only means. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1290 — game-line selected sides:** Use group-specific dispersion priors rather than shrinking only means. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1291 — NBA selected-side props:** Back off unseen combinations through an explicit sport-stat-role hierarchy. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1292 — NHL selected-side props:** Back off unseen combinations through an explicit sport-stat-role hierarchy. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1293 — NFL selected-side props:** Back off unseen combinations through an explicit sport-stat-role hierarchy. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1294 — CFB selected-side props:** Back off unseen combinations through an explicit sport-stat-role hierarchy. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1295 — game-line selected sides:** Back off unseen combinations through an explicit sport-stat-role hierarchy. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1296 — NBA selected-side props:** Expose the posterior prior-versus-data weight in every forecast receipt. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1297 — NHL selected-side props:** Expose the posterior prior-versus-data weight in every forecast receipt. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1298 — NFL selected-side props:** Expose the posterior prior-versus-data weight in every forecast receipt. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1299 — CFB selected-side props:** Expose the posterior prior-versus-data weight in every forecast receipt. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+- **I1300 — game-line selected sides:** Expose the posterior prior-versus-data weight in every forecast receipt. Test against the unchanged pipeline; readout: sparse-bucket proper scores.
+
+## 27. Calibration methods and probability buckets
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: frozen model probabilities and settled grades. Main readout: Brier logloss ECE and bucket gaps.
+
+- **I1301 — NBA prop probabilities:** Fit a monotone Platt map instead of using raw selected-side probabilities. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C05).
+- **I1302 — NHL prop probabilities:** Fit a monotone Platt map instead of using raw selected-side probabilities. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C05).
+- **I1303 — NFL prop probabilities:** Fit a monotone Platt map instead of using raw selected-side probabilities. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C05).
+- **I1304 — CFB prop probabilities:** Fit a monotone Platt map instead of using raw selected-side probabilities. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C05).
+- **I1305 — game-line probabilities:** Fit a monotone Platt map instead of using raw selected-side probabilities. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1306 — NBA prop probabilities:** Fit a temperature-only map that preserves the model's fifty-percent crossing. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C06).
+- **I1307 — NHL prop probabilities:** Fit a temperature-only map that preserves the model's fifty-percent crossing. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C06).
+- **I1308 — NFL prop probabilities:** Fit a temperature-only map that preserves the model's fifty-percent crossing. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C06).
+- **I1309 — CFB prop probabilities:** Fit a temperature-only map that preserves the model's fifty-percent crossing. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C06).
+- **I1310 — game-line probabilities:** Fit a temperature-only map that preserves the model's fifty-percent crossing. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1311 — NBA prop probabilities:** Fit an intercept-only correction to distinguish base-rate drift from tail error. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C07).
+- **I1312 — NHL prop probabilities:** Fit an intercept-only correction to distinguish base-rate drift from tail error. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C07).
+- **I1313 — NFL prop probabilities:** Fit an intercept-only correction to distinguish base-rate drift from tail error. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C07).
+- **I1314 — CFB prop probabilities:** Fit an intercept-only correction to distinguish base-rate drift from tail error. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C07).
+- **I1315 — game-line probabilities:** Fit an intercept-only correction to distinguish base-rate drift from tail error. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1316 — NBA prop probabilities:** Use beta calibration to allow different low-tail and high-tail corrections. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C08).
+- **I1317 — NHL prop probabilities:** Use beta calibration to allow different low-tail and high-tail corrections. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C08).
+- **I1318 — NFL prop probabilities:** Use beta calibration to allow different low-tail and high-tail corrections. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C08).
+- **I1319 — CFB prop probabilities:** Use beta calibration to allow different low-tail and high-tail corrections. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C08).
+- **I1320 — game-line probabilities:** Use beta calibration to allow different low-tail and high-tail corrections. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1321 — NBA prop probabilities:** Fit isotonic calibration with prior-date training and minimum group support. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C09).
+- **I1322 — NHL prop probabilities:** Fit isotonic calibration with prior-date training and minimum group support. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C09).
+- **I1323 — NFL prop probabilities:** Fit isotonic calibration with prior-date training and minimum group support. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C09).
+- **I1324 — CFB prop probabilities:** Fit isotonic calibration with prior-date training and minimum group support. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C09).
+- **I1325 — game-line probabilities:** Fit isotonic calibration with prior-date training and minimum group support. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1326 — NBA prop probabilities:** Estimate decile bias with beta-style shrinkage rather than trusting tiny buckets. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C23).
+- **I1327 — NHL prop probabilities:** Estimate decile bias with beta-style shrinkage rather than trusting tiny buckets. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C23).
+- **I1328 — NFL prop probabilities:** Estimate decile bias with beta-style shrinkage rather than trusting tiny buckets. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C23).
+- **I1329 — CFB prop probabilities:** Estimate decile bias with beta-style shrinkage rather than trusting tiny buckets. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C23).
+- **I1330 — game-line probabilities:** Estimate decile bias with beta-style shrinkage rather than trusting tiny buckets. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1331 — NBA prop probabilities:** Calibrate More and Less coherently through one Over cumulative probability. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C26).
+- **I1332 — NHL prop probabilities:** Calibrate More and Less coherently through one Over cumulative probability. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C26).
+- **I1333 — NFL prop probabilities:** Calibrate More and Less coherently through one Over cumulative probability. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C26).
+- **I1334 — CFB prop probabilities:** Calibrate More and Less coherently through one Over cumulative probability. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C26).
+- **I1335 — game-line probabilities:** Calibrate More and Less coherently through one Over cumulative probability. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1336 — NBA prop probabilities:** Fit sport-by-stat maps with explicit pooled fallback when coverage is insufficient. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C12).
+- **I1337 — NHL prop probabilities:** Fit sport-by-stat maps with explicit pooled fallback when coverage is insufficient. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C12).
+- **I1338 — NFL prop probabilities:** Fit sport-by-stat maps with explicit pooled fallback when coverage is insufficient. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C12).
+- **I1339 — CFB prop probabilities:** Fit sport-by-stat maps with explicit pooled fallback when coverage is insufficient. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C12).
+- **I1340 — game-line probabilities:** Fit sport-by-stat maps with explicit pooled fallback when coverage is insufficient. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1341 — NBA prop probabilities:** Weight calibration observations by date or event to avoid quote-volume dominance. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C19/C20).
+- **I1342 — NHL prop probabilities:** Weight calibration observations by date or event to avoid quote-volume dominance. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C19/C20).
+- **I1343 — NFL prop probabilities:** Weight calibration observations by date or event to avoid quote-volume dominance. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C19/C20).
+- **I1344 — CFB prop probabilities:** Weight calibration observations by date or event to avoid quote-volume dominance. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C19/C20).
+- **I1345 — game-line probabilities:** Weight calibration observations by date or event to avoid quote-volume dominance. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+- **I1346 — NBA prop probabilities:** Fit a recency-weighted logistic map using a seven-day training half-life. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C21).
+- **I1347 — NHL prop probabilities:** Fit a recency-weighted logistic map using a seven-day training half-life. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C21).
+- **I1348 — NFL prop probabilities:** Fit a recency-weighted logistic map using a seven-day training half-life. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** TESTED_OOS_NO_PROMOTION (C21).
+- **I1349 — CFB prop probabilities:** Fit a recency-weighted logistic map using a seven-day training half-life. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps. **Study:** BLOCKED_NO_CFB_REAL_LINES (C21).
+- **I1350 — game-line probabilities:** Fit a recency-weighted logistic map using a seven-day training half-life. Test against the unchanged pipeline; readout: Brier logloss ECE and bucket gaps.
+
+## 28. Uncertainty, robustness and abstention
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: feature completeness, clustered residuals and data ages. Main readout: interval coverage and risk-adjusted logloss.
+
+- **I1351 — NBA player forecasts:** Report epistemic uncertainty separately from outcome variance. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1352 — NHL player forecasts:** Report epistemic uncertainty separately from outcome variance. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1353 — NFL player forecasts:** Report epistemic uncertainty separately from outcome variance. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1354 — CFB player forecasts:** Report epistemic uncertainty separately from outcome variance. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1355 — live game and prop forecasts:** Report epistemic uncertainty separately from outcome variance. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1356 — NBA player forecasts:** Bootstrap whole games instead of independently resampling correlated prop rows. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1357 — NHL player forecasts:** Bootstrap whole games instead of independently resampling correlated prop rows. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1358 — NFL player forecasts:** Bootstrap whole games instead of independently resampling correlated prop rows. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1359 — CFB player forecasts:** Bootstrap whole games instead of independently resampling correlated prop rows. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1360 — live game and prop forecasts:** Bootstrap whole games instead of independently resampling correlated prop rows. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1361 — NBA player forecasts:** Use date clusters to expose shared slate-level forecast failures. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1362 — NHL player forecasts:** Use date clusters to expose shared slate-level forecast failures. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1363 — NFL player forecasts:** Use date clusters to expose shared slate-level forecast failures. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1364 — CFB player forecasts:** Use date clusters to expose shared slate-level forecast failures. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1365 — live game and prop forecasts:** Use date clusters to expose shared slate-level forecast failures. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1366 — NBA player forecasts:** Test worst-case probabilities under a small exposure-model perturbation. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1367 — NHL player forecasts:** Test worst-case probabilities under a small exposure-model perturbation. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1368 — NFL player forecasts:** Test worst-case probabilities under a small exposure-model perturbation. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1369 — CFB player forecasts:** Test worst-case probabilities under a small exposure-model perturbation. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1370 — live game and prop forecasts:** Test worst-case probabilities under a small exposure-model perturbation. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1371 — NBA player forecasts:** Abstain when a prediction relies on an unseen role or feature combination. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1372 — NHL player forecasts:** Abstain when a prediction relies on an unseen role or feature combination. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1373 — NFL player forecasts:** Abstain when a prediction relies on an unseen role or feature combination. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1374 — CFB player forecasts:** Abstain when a prediction relies on an unseen role or feature combination. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1375 — live game and prop forecasts:** Abstain when a prediction relies on an unseen role or feature combination. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1376 — NBA player forecasts:** Widen intervals for stale or missing official availability evidence. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1377 — NHL player forecasts:** Widen intervals for stale or missing official availability evidence. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1378 — NFL player forecasts:** Widen intervals for stale or missing official availability evidence. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1379 — CFB player forecasts:** Widen intervals for stale or missing official availability evidence. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1380 — live game and prop forecasts:** Widen intervals for stale or missing official availability evidence. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1381 — NBA player forecasts:** Stress every recommendation against a two-percentage-point probability haircut. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1382 — NHL player forecasts:** Stress every recommendation against a two-percentage-point probability haircut. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1383 — NFL player forecasts:** Stress every recommendation against a two-percentage-point probability haircut. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1384 — CFB player forecasts:** Stress every recommendation against a two-percentage-point probability haircut. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1385 — live game and prop forecasts:** Stress every recommendation against a two-percentage-point probability haircut. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1386 — NBA player forecasts:** Measure interval coverage separately in high-confidence buckets. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1387 — NHL player forecasts:** Measure interval coverage separately in high-confidence buckets. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1388 — NFL player forecasts:** Measure interval coverage separately in high-confidence buckets. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1389 — CFB player forecasts:** Measure interval coverage separately in high-confidence buckets. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1390 — live game and prop forecasts:** Measure interval coverage separately in high-confidence buckets. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1391 — NBA player forecasts:** Use conformal residual bounds with chronologically held-out calibration. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1392 — NHL player forecasts:** Use conformal residual bounds with chronologically held-out calibration. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1393 — NFL player forecasts:** Use conformal residual bounds with chronologically held-out calibration. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1394 — CFB player forecasts:** Use conformal residual bounds with chronologically held-out calibration. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1395 — live game and prop forecasts:** Use conformal residual bounds with chronologically held-out calibration. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1396 — NBA player forecasts:** Require stability under reasonable distribution families before treating a tail as reliable. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1397 — NHL player forecasts:** Require stability under reasonable distribution families before treating a tail as reliable. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1398 — NFL player forecasts:** Require stability under reasonable distribution families before treating a tail as reliable. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1399 — CFB player forecasts:** Require stability under reasonable distribution families before treating a tail as reliable. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+- **I1400 — live game and prop forecasts:** Require stability under reasonable distribution families before treating a tail as reliable. Test against the unchanged pipeline; readout: interval coverage and risk-adjusted logloss.
+
+## 29. Market disagreement and model blending
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: same-strike two-sided book quotes and frozen model p. Main readout: proper scores and cost-adjusted edge.
+
+- **I1401 — NBA props:** Reject large model-book disagreements before assuming they indicate value. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1402 — NHL props:** Reject large model-book disagreements before assuming they indicate value. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1403 — NFL props:** Reject large model-book disagreements before assuming they indicate value. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1404 — CFB props:** Reject large model-book disagreements before assuming they indicate value. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1405 — ML spread total and team totals:** Reject large model-book disagreements before assuming they indicate value. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1406 — NBA props:** Blend independent model and exact-strike book probabilities in arithmetic space. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1407 — NHL props:** Blend independent model and exact-strike book probabilities in arithmetic space. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1408 — NFL props:** Blend independent model and exact-strike book probabilities in arithmetic space. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1409 — CFB props:** Blend independent model and exact-strike book probabilities in arithmetic space. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1410 — ML spread total and team totals:** Blend independent model and exact-strike book probabilities in arithmetic space. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1411 — NBA props:** Compare a log-odds blend with the arithmetic alternative. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1412 — NHL props:** Compare a log-odds blend with the arithmetic alternative. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1413 — NFL props:** Compare a log-odds blend with the arithmetic alternative. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1414 — CFB props:** Compare a log-odds blend with the arithmetic alternative. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1415 — ML spread total and team totals:** Compare a log-odds blend with the arithmetic alternative. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1416 — NBA props:** Learn nonnegative blend weights only on earlier settled contracts. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1417 — NHL props:** Learn nonnegative blend weights only on earlier settled contracts. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1418 — NFL props:** Learn nonnegative blend weights only on earlier settled contracts. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1419 — CFB props:** Learn nonnegative blend weights only on earlier settled contracts. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1420 — ML spread total and team totals:** Learn nonnegative blend weights only on earlier settled contracts. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1421 — NBA props:** Separate a book-only diagnostic benchmark from model-derived forecast claims. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1422 — NHL props:** Separate a book-only diagnostic benchmark from model-derived forecast claims. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1423 — NFL props:** Separate a book-only diagnostic benchmark from model-derived forecast claims. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1424 — CFB props:** Separate a book-only diagnostic benchmark from model-derived forecast claims. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1425 — ML spread total and team totals:** Separate a book-only diagnostic benchmark from model-derived forecast claims. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1426 — NBA props:** Treat missing book coverage as missing rather than borrowing another strike's probability. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1427 — NHL props:** Treat missing book coverage as missing rather than borrowing another strike's probability. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1428 — NFL props:** Treat missing book coverage as missing rather than borrowing another strike's probability. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1429 — CFB props:** Treat missing book coverage as missing rather than borrowing another strike's probability. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1430 — ML spread total and team totals:** Treat missing book coverage as missing rather than borrowing another strike's probability. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1431 — NBA props:** Downweight books with persistently stale quotes measured on prior data. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1432 — NHL props:** Downweight books with persistently stale quotes measured on prior data. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1433 — NFL props:** Downweight books with persistently stale quotes measured on prior data. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1434 — CFB props:** Downweight books with persistently stale quotes measured on prior data. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1435 — ML spread total and team totals:** Downweight books with persistently stale quotes measured on prior data. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1436 — NBA props:** Estimate uncertainty from cross-book disagreement without converting it directly into edge. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1437 — NHL props:** Estimate uncertainty from cross-book disagreement without converting it directly into edge. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1438 — NFL props:** Estimate uncertainty from cross-book disagreement without converting it directly into edge. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1439 — CFB props:** Estimate uncertainty from cross-book disagreement without converting it directly into edge. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1440 — ML spread total and team totals:** Estimate uncertainty from cross-book disagreement without converting it directly into edge. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1441 — NBA props:** Condition blend weights on news freshness and feature completeness. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1442 — NHL props:** Condition blend weights on news freshness and feature completeness. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1443 — NFL props:** Condition blend weights on news freshness and feature completeness. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1444 — CFB props:** Condition blend weights on news freshness and feature completeness. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1445 — ML spread total and team totals:** Condition blend weights on news freshness and feature completeness. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1446 — NBA props:** Require a source-level independence audit before counting multiple mirrored books as consensus. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1447 — NHL props:** Require a source-level independence audit before counting multiple mirrored books as consensus. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1448 — NFL props:** Require a source-level independence audit before counting multiple mirrored books as consensus. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1449 — CFB props:** Require a source-level independence audit before counting multiple mirrored books as consensus. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+- **I1450 — ML spread total and team totals:** Require a source-level independence audit before counting multiple mirrored books as consensus. Test against the unchanged pipeline; readout: proper scores and cost-adjusted edge.
+
+## 30. Closing lines and movement signals
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: timestamped price trajectories, close receipts and exact strikes. Main readout: CLV intervals and later ROI calibration.
+
+- **I1451 — NBA prop selections:** Measure same-strike probability CLV rather than comparing unlike lines. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1452 — NHL prop selections:** Measure same-strike probability CLV rather than comparing unlike lines. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1453 — NFL prop selections:** Measure same-strike probability CLV rather than comparing unlike lines. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1454 — CFB prop selections:** Measure same-strike probability CLV rather than comparing unlike lines. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1455 — all-sport game lines:** Measure same-strike probability CLV rather than comparing unlike lines. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1456 — NBA prop selections:** Separate line movement from juice movement when attributing closing value. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1457 — NHL prop selections:** Separate line movement from juice movement when attributing closing value. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1458 — NFL prop selections:** Separate line movement from juice movement when attributing closing value. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1459 — CFB prop selections:** Separate line movement from juice movement when attributing closing value. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1460 — all-sport game lines:** Separate line movement from juice movement when attributing closing value. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1461 — NBA prop selections:** Use only pre-issuance movement as a predictive feature. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1462 — NHL prop selections:** Use only pre-issuance movement as a predictive feature. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1463 — NFL prop selections:** Use only pre-issuance movement as a predictive feature. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1464 — CFB prop selections:** Use only pre-issuance movement as a predictive feature. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1465 — all-sport game lines:** Use only pre-issuance movement as a predictive feature. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1466 — NBA prop selections:** Define closing time as the last certified pregame quote rather than an archive close label. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1467 — NHL prop selections:** Define closing time as the last certified pregame quote rather than an archive close label. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1468 — NFL prop selections:** Define closing time as the last certified pregame quote rather than an archive close label. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1469 — CFB prop selections:** Define closing time as the last certified pregame quote rather than an archive close label. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1470 — all-sport game lines:** Define closing time as the last certified pregame quote rather than an archive close label. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1471 — NBA prop selections:** Track whether model-book disagreement resolves toward the model before tip-off. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1472 — NHL prop selections:** Track whether model-book disagreement resolves toward the model before tip-off. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1473 — NFL prop selections:** Track whether model-book disagreement resolves toward the model before tip-off. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1474 — CFB prop selections:** Track whether model-book disagreement resolves toward the model before tip-off. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1475 — all-sport game lines:** Track whether model-book disagreement resolves toward the model before tip-off. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1476 — NBA prop selections:** Test cross-book lead-lag movement to identify stale venue quotes. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1477 — NHL prop selections:** Test cross-book lead-lag movement to identify stale venue quotes. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1478 — NFL prop selections:** Test cross-book lead-lag movement to identify stale venue quotes. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1479 — CFB prop selections:** Test cross-book lead-lag movement to identify stale venue quotes. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1480 — all-sport game lines:** Test cross-book lead-lag movement to identify stale venue quotes. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1481 — NBA prop selections:** Distinguish injury-driven moves from ordinary market drift using timestamped news. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1482 — NHL prop selections:** Distinguish injury-driven moves from ordinary market drift using timestamped news. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1483 — NFL prop selections:** Distinguish injury-driven moves from ordinary market drift using timestamped news. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1484 — CFB prop selections:** Distinguish injury-driven moves from ordinary market drift using timestamped news. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1485 — all-sport game lines:** Distinguish injury-driven moves from ordinary market drift using timestamped news. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1486 — NBA prop selections:** Compute CLV confidence intervals by game rather than quote count. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1487 — NHL prop selections:** Compute CLV confidence intervals by game rather than quote count. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1488 — NFL prop selections:** Compute CLV confidence intervals by game rather than quote count. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1489 — CFB prop selections:** Compute CLV confidence intervals by game rather than quote count. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1490 — all-sport game lines:** Compute CLV confidence intervals by game rather than quote count. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1491 — NBA prop selections:** Reject large apparent CLV caused by contract-rule mismatches. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1492 — NHL prop selections:** Reject large apparent CLV caused by contract-rule mismatches. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1493 — NFL prop selections:** Reject large apparent CLV caused by contract-rule mismatches. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1494 — CFB prop selections:** Reject large apparent CLV caused by contract-rule mismatches. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1495 — all-sport game lines:** Reject large apparent CLV caused by contract-rule mismatches. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1496 — NBA prop selections:** Require persistent CLV before scaling a strategy with sparse realized wins. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1497 — NHL prop selections:** Require persistent CLV before scaling a strategy with sparse realized wins. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1498 — NFL prop selections:** Require persistent CLV before scaling a strategy with sparse realized wins. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1499 — CFB prop selections:** Require persistent CLV before scaling a strategy with sparse realized wins. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+- **I1500 — all-sport game lines:** Require persistent CLV before scaling a strategy with sparse realized wins. Test against the unchanged pipeline; readout: CLV intervals and later ROI calibration.
+
+## 31. Pregame moneyline team models
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: official prior team scores, rosters and captured moneylines. Main readout: ML Brier logloss and calibration.
+
+- **I1501 — NBA moneyline:** Compare Elo strength with a regularized team-score model. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1502 — NHL moneyline:** Compare Elo strength with a regularized team-score model. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1503 — NFL moneyline:** Compare Elo strength with a regularized team-score model. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1504 — CFB moneyline:** Compare Elo strength with a regularized team-score model. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1505 — live-entry moneyline prior:** Compare Elo strength with a regularized team-score model. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1506 — NBA moneyline:** Estimate home advantage separately by sport and neutral-site status. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1507 — NHL moneyline:** Estimate home advantage separately by sport and neutral-site status. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1508 — NFL moneyline:** Estimate home advantage separately by sport and neutral-site status. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1509 — CFB moneyline:** Estimate home advantage separately by sport and neutral-site status. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1510 — live-entry moneyline prior:** Estimate home advantage separately by sport and neutral-site status. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1511 — NBA moneyline:** Use opponent-adjusted scoring margins instead of raw win-loss streaks. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1512 — NHL moneyline:** Use opponent-adjusted scoring margins instead of raw win-loss streaks. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1513 — NFL moneyline:** Use opponent-adjusted scoring margins instead of raw win-loss streaks. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1514 — CFB moneyline:** Use opponent-adjusted scoring margins instead of raw win-loss streaks. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1515 — live-entry moneyline prior:** Use opponent-adjusted scoring margins instead of raw win-loss streaks. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1516 — NBA moneyline:** Model quarterback or starting-goalie uncertainty as a lineup mixture. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1517 — NHL moneyline:** Model quarterback or starting-goalie uncertainty as a lineup mixture. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1518 — NFL moneyline:** Model quarterback or starting-goalie uncertainty as a lineup mixture. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1519 — CFB moneyline:** Model quarterback or starting-goalie uncertainty as a lineup mixture. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1520 — live-entry moneyline prior:** Model quarterback or starting-goalie uncertainty as a lineup mixture. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1521 — NBA moneyline:** Shrink early-season team strength toward the prior season. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1522 — NHL moneyline:** Shrink early-season team strength toward the prior season. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1523 — NFL moneyline:** Shrink early-season team strength toward the prior season. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1524 — CFB moneyline:** Shrink early-season team strength toward the prior season. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1525 — live-entry moneyline prior:** Shrink early-season team strength toward the prior season. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1526 — NBA moneyline:** Separate regulation win probability from overtime-inclusive moneyline rules. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1527 — NHL moneyline:** Separate regulation win probability from overtime-inclusive moneyline rules. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1528 — NFL moneyline:** Separate regulation win probability from overtime-inclusive moneyline rules. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1529 — CFB moneyline:** Separate regulation win probability from overtime-inclusive moneyline rules. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1530 — live-entry moneyline prior:** Separate regulation win probability from overtime-inclusive moneyline rules. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1531 — NBA moneyline:** Integrate schedule strength before interpreting blowout victories as elite ability. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1532 — NHL moneyline:** Integrate schedule strength before interpreting blowout victories as elite ability. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1533 — NFL moneyline:** Integrate schedule strength before interpreting blowout victories as elite ability. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1534 — CFB moneyline:** Integrate schedule strength before interpreting blowout victories as elite ability. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1535 — live-entry moneyline prior:** Integrate schedule strength before interpreting blowout victories as elite ability. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1536 — NBA moneyline:** Test team-form decay against a season-long strength baseline. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1537 — NHL moneyline:** Test team-form decay against a season-long strength baseline. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1538 — NFL moneyline:** Test team-form decay against a season-long strength baseline. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1539 — CFB moneyline:** Test team-form decay against a season-long strength baseline. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1540 — live-entry moneyline prior:** Test team-form decay against a season-long strength baseline. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1541 — NBA moneyline:** Use a bivariate score model to derive win probabilities coherently with totals. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1542 — NHL moneyline:** Use a bivariate score model to derive win probabilities coherently with totals. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1543 — NFL moneyline:** Use a bivariate score model to derive win probabilities coherently with totals. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1544 — CFB moneyline:** Use a bivariate score model to derive win probabilities coherently with totals. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1545 — live-entry moneyline prior:** Use a bivariate score model to derive win probabilities coherently with totals. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1546 — NBA moneyline:** Calibrate strong favorites separately and require enough independent games for eighty-percent claims. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1547 — NHL moneyline:** Calibrate strong favorites separately and require enough independent games for eighty-percent claims. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1548 — NFL moneyline:** Calibrate strong favorites separately and require enough independent games for eighty-percent claims. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1549 — CFB moneyline:** Calibrate strong favorites separately and require enough independent games for eighty-percent claims. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+- **I1550 — live-entry moneyline prior:** Calibrate strong favorites separately and require enough independent games for eighty-percent claims. Test against the unchanged pipeline; readout: ML Brier logloss and calibration.
+
+## 32. Spreads, handicaps and puck lines
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: signed captured handicaps and official final margins. Main readout: exact-strike Brier and logloss.
+
+- **I1551 — NBA spreads:** Derive cover probability from the full margin distribution rather than moneyline probability. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1552 — NHL puck lines:** Derive cover probability from the full margin distribution rather than moneyline probability. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1553 — NFL spreads:** Derive cover probability from the full margin distribution rather than moneyline probability. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1554 — CFB spreads:** Derive cover probability from the full margin distribution rather than moneyline probability. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1555 — live spreads:** Derive cover probability from the full margin distribution rather than moneyline probability. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1556 — NBA spreads:** Preserve exact integer push mass in handicap evaluation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1557 — NHL puck lines:** Preserve exact integer push mass in handicap evaluation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1558 — NFL spreads:** Preserve exact integer push mass in handicap evaluation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1559 — CFB spreads:** Preserve exact integer push mass in handicap evaluation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1560 — live spreads:** Preserve exact integer push mass in handicap evaluation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1561 — NBA spreads:** Fit empirical margin residuals instead of a fixed Gaussian standard deviation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1562 — NHL puck lines:** Fit empirical margin residuals instead of a fixed Gaussian standard deviation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1563 — NFL spreads:** Fit empirical margin residuals instead of a fixed Gaussian standard deviation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1564 — CFB spreads:** Fit empirical margin residuals instead of a fixed Gaussian standard deviation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1565 — live spreads:** Fit empirical margin residuals instead of a fixed Gaussian standard deviation. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1566 — NBA spreads:** Use a heavy-tail mixture to represent unusually large winning margins. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G12).
+- **I1567 — NHL puck lines:** Use a heavy-tail mixture to represent unusually large winning margins. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G12).
+- **I1568 — NFL spreads:** Use a heavy-tail mixture to represent unusually large winning margins. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G12).
+- **I1569 — CFB spreads:** Use a heavy-tail mixture to represent unusually large winning margins. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1570 — live spreads:** Use a heavy-tail mixture to represent unusually large winning margins. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1571 — NBA spreads:** Model key football scoring numbers explicitly rather than smoothing across them. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1572 — NHL puck lines:** Model key football scoring numbers explicitly rather than smoothing across them. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1573 — NFL spreads:** Model key football scoring numbers explicitly rather than smoothing across them. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1574 — CFB spreads:** Model key football scoring numbers explicitly rather than smoothing across them. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1575 — live spreads:** Model key football scoring numbers explicitly rather than smoothing across them. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1576 — NBA spreads:** Condition margin variance on expected pace and team-strength mismatch. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G06).
+- **I1577 — NHL puck lines:** Condition margin variance on expected pace and team-strength mismatch. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G06).
+- **I1578 — NFL spreads:** Condition margin variance on expected pace and team-strength mismatch. Test against the unchanged pipeline; readout: exact-strike Brier and logloss. **Study:** TESTED_OOS_NO_PROMOTION (G06).
+- **I1579 — CFB spreads:** Condition margin variance on expected pace and team-strength mismatch. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1580 — live spreads:** Condition margin variance on expected pace and team-strength mismatch. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1581 — NBA spreads:** Learn different residual shapes for favorites and underdogs. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1582 — NHL puck lines:** Learn different residual shapes for favorites and underdogs. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1583 — NFL spreads:** Learn different residual shapes for favorites and underdogs. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1584 — CFB spreads:** Learn different residual shapes for favorites and underdogs. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1585 — live spreads:** Learn different residual shapes for favorites and underdogs. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1586 — NBA spreads:** Distinguish regulation puck-line settlement from overtime-inclusive variants. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1587 — NHL puck lines:** Distinguish regulation puck-line settlement from overtime-inclusive variants. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1588 — NFL spreads:** Distinguish regulation puck-line settlement from overtime-inclusive variants. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1589 — CFB spreads:** Distinguish regulation puck-line settlement from overtime-inclusive variants. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1590 — live spreads:** Distinguish regulation puck-line settlement from overtime-inclusive variants. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1591 — NBA spreads:** Calibrate each handicap distance using training-only monotone tail maps. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1592 — NHL puck lines:** Calibrate each handicap distance using training-only monotone tail maps. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1593 — NFL spreads:** Calibrate each handicap distance using training-only monotone tail maps. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1594 — CFB spreads:** Calibrate each handicap distance using training-only monotone tail maps. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1595 — live spreads:** Calibrate each handicap distance using training-only monotone tail maps. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1596 — NBA spreads:** Reject away-sign inversions with a contract-level handicap identity check. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1597 — NHL puck lines:** Reject away-sign inversions with a contract-level handicap identity check. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1598 — NFL spreads:** Reject away-sign inversions with a contract-level handicap identity check. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1599 — CFB spreads:** Reject away-sign inversions with a contract-level handicap identity check. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+- **I1600 — live spreads:** Reject away-sign inversions with a contract-level handicap identity check. Test against the unchanged pipeline; readout: exact-strike Brier and logloss.
+
+## 33. Full-game totals models
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: official score histories, opportunity forecasts and captured totals. Main readout: total-line proper scores.
+
+- **I1601 — NBA totals:** Forecast home and away scores jointly rather than summing independent means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1602 — NHL totals:** Forecast home and away scores jointly rather than summing independent means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1603 — NFL totals:** Forecast home and away scores jointly rather than summing independent means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1604 — CFB totals:** Forecast home and away scores jointly rather than summing independent means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1605 — live full-game totals:** Forecast home and away scores jointly rather than summing independent means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1606 — NBA totals:** Estimate score covariance when both teams share a fast or slow environment. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G01 joint residual covariance).
+- **I1607 — NHL totals:** Estimate score covariance when both teams share a fast or slow environment. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G01 joint residual covariance).
+- **I1608 — NFL totals:** Estimate score covariance when both teams share a fast or slow environment. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G01 joint residual covariance).
+- **I1609 — CFB totals:** Estimate score covariance when both teams share a fast or slow environment. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1610 — live full-game totals:** Estimate score covariance when both teams share a fast or slow environment. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1611 — NBA totals:** Use empirical total residuals at exact captured strikes. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1612 — NHL totals:** Use empirical total residuals at exact captured strikes. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1613 — NFL totals:** Use empirical total residuals at exact captured strikes. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G02).
+- **I1614 — CFB totals:** Use empirical total residuals at exact captured strikes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1615 — live full-game totals:** Use empirical total residuals at exact captured strikes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1616 — NBA totals:** Include overtime probability and its score contribution. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1617 — NHL totals:** Include overtime probability and its score contribution. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1618 — NFL totals:** Include overtime probability and its score contribution. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1619 — CFB totals:** Include overtime probability and its score contribution. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1620 — live full-game totals:** Include overtime probability and its score contribution. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1621 — NBA totals:** Condition total variance on possession or play-count uncertainty. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1622 — NHL totals:** Condition total variance on possession or play-count uncertainty. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1623 — NFL totals:** Condition total variance on possession or play-count uncertainty. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1624 — CFB totals:** Condition total variance on possession or play-count uncertainty. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1625 — live full-game totals:** Condition total variance on possession or play-count uncertainty. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1626 — NBA totals:** Separate empty-net and late-fouling scoring regimes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1627 — NHL totals:** Separate empty-net and late-fouling scoring regimes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1628 — NFL totals:** Separate empty-net and late-fouling scoring regimes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1629 — CFB totals:** Separate empty-net and late-fouling scoring regimes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1630 — live full-game totals:** Separate empty-net and late-fouling scoring regimes. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1631 — NBA totals:** Preserve push mass at integer totals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (integer push conditioning).
+- **I1632 — NHL totals:** Preserve push mass at integer totals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (integer push conditioning).
+- **I1633 — NFL totals:** Preserve push mass at integer totals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (integer push conditioning).
+- **I1634 — CFB totals:** Preserve push mass at integer totals. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1635 — live full-game totals:** Preserve push mass at integer totals. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1636 — NBA totals:** Compare a Student-t score model with Gaussian residuals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G03).
+- **I1637 — NHL totals:** Compare a Student-t score model with Gaussian residuals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G03).
+- **I1638 — NFL totals:** Compare a Student-t score model with Gaussian residuals. Test against the unchanged pipeline; readout: total-line proper scores. **Study:** TESTED_OOS_NO_PROMOTION (G03).
+- **I1639 — CFB totals:** Compare a Student-t score model with Gaussian residuals. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1640 — live full-game totals:** Compare a Student-t score model with Gaussian residuals. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1641 — NBA totals:** Use changing lineup offensive and defensive strength in both team score means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1642 — NHL totals:** Use changing lineup offensive and defensive strength in both team score means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1643 — NFL totals:** Use changing lineup offensive and defensive strength in both team score means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1644 — CFB totals:** Use changing lineup offensive and defensive strength in both team score means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1645 — live full-game totals:** Use changing lineup offensive and defensive strength in both team score means. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1646 — NBA totals:** Require opposite-side and alternate-rung probabilities to remain logically consistent. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1647 — NHL totals:** Require opposite-side and alternate-rung probabilities to remain logically consistent. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1648 — NFL totals:** Require opposite-side and alternate-rung probabilities to remain logically consistent. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1649 — CFB totals:** Require opposite-side and alternate-rung probabilities to remain logically consistent. Test against the unchanged pipeline; readout: total-line proper scores.
+- **I1650 — live full-game totals:** Require opposite-side and alternate-rung probabilities to remain logically consistent. Test against the unchanged pipeline; readout: total-line proper scores.
+
+## 34. Team totals and coherent score surfaces
+
+Expected impact 5/5 · Ease 2/5 · Priority 10/25. Inputs: actual team-total quotes, team identities and official scores. Main readout: team-total logloss and coherence error.
+
+- **I1651 — NBA home team totals:** Derive team-total probabilities from the same score draws used for spreads and totals. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1652 — NBA away team totals:** Derive team-total probabilities from the same score draws used for spreads and totals. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1653 — NHL team totals:** Derive team-total probabilities from the same score draws used for spreads and totals. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1654 — NFL team totals:** Derive team-total probabilities from the same score draws used for spreads and totals. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1655 — CFB team totals:** Derive team-total probabilities from the same score draws used for spreads and totals. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1656 — NBA home team totals:** Model offensive and defensive strength as separate latent team effects. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1657 — NBA away team totals:** Model offensive and defensive strength as separate latent team effects. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1658 — NHL team totals:** Model offensive and defensive strength as separate latent team effects. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1659 — NFL team totals:** Model offensive and defensive strength as separate latent team effects. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1660 — CFB team totals:** Model offensive and defensive strength as separate latent team effects. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1661 — NBA home team totals:** Use venue-specific scoring effects only after opponent adjustment. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1662 — NBA away team totals:** Use venue-specific scoring effects only after opponent adjustment. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1663 — NHL team totals:** Use venue-specific scoring effects only after opponent adjustment. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1664 — NFL team totals:** Use venue-specific scoring effects only after opponent adjustment. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1665 — CFB team totals:** Use venue-specific scoring effects only after opponent adjustment. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1666 — NBA home team totals:** Calibrate one team's upper tail without breaking the combined-game total distribution. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1667 — NBA away team totals:** Calibrate one team's upper tail without breaking the combined-game total distribution. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1668 — NHL team totals:** Calibrate one team's upper tail without breaking the combined-game total distribution. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1669 — NFL team totals:** Calibrate one team's upper tail without breaking the combined-game total distribution. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1670 — CFB team totals:** Calibrate one team's upper tail without breaking the combined-game total distribution. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1671 — NBA home team totals:** Represent team-score zero mass explicitly in low-scoring sports. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1672 — NBA away team totals:** Represent team-score zero mass explicitly in low-scoring sports. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1673 — NHL team totals:** Represent team-score zero mass explicitly in low-scoring sports. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1674 — NFL team totals:** Represent team-score zero mass explicitly in low-scoring sports. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1675 — CFB team totals:** Represent team-score zero mass explicitly in low-scoring sports. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1676 — NBA home team totals:** Account for backup-quarterback or goalie scenarios before predicting team production. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1677 — NBA away team totals:** Account for backup-quarterback or goalie scenarios before predicting team production. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1678 — NHL team totals:** Account for backup-quarterback or goalie scenarios before predicting team production. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1679 — NFL team totals:** Account for backup-quarterback or goalie scenarios before predicting team production. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1680 — CFB team totals:** Account for backup-quarterback or goalie scenarios before predicting team production. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1681 — NBA home team totals:** Track whether listed team totals include overtime. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1682 — NBA away team totals:** Track whether listed team totals include overtime. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1683 — NHL team totals:** Track whether listed team totals include overtime. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1684 — NFL team totals:** Track whether listed team totals include overtime. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1685 — CFB team totals:** Track whether listed team totals include overtime. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1686 — NBA home team totals:** Test whether team-specific variance improves on a league-wide variance estimate. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1687 — NBA away team totals:** Test whether team-specific variance improves on a league-wide variance estimate. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1688 — NHL team totals:** Test whether team-specific variance improves on a league-wide variance estimate. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1689 — NFL team totals:** Test whether team-specific variance improves on a league-wide variance estimate. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1690 — CFB team totals:** Test whether team-specific variance improves on a league-wide variance estimate. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1691 — NBA home team totals:** Use actual offered team-total lines rather than splitting the game total in half. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1692 — NBA away team totals:** Use actual offered team-total lines rather than splitting the game total in half. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1693 — NHL team totals:** Use actual offered team-total lines rather than splitting the game total in half. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1694 — NFL team totals:** Use actual offered team-total lines rather than splitting the game total in half. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1695 — CFB team totals:** Use actual offered team-total lines rather than splitting the game total in half. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1696 — NBA home team totals:** Audit that home and away team identities survive bookmaker-to-Kalshi mapping. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1697 — NBA away team totals:** Audit that home and away team identities survive bookmaker-to-Kalshi mapping. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1698 — NHL team totals:** Audit that home and away team identities survive bookmaker-to-Kalshi mapping. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1699 — NFL team totals:** Audit that home and away team identities survive bookmaker-to-Kalshi mapping. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+- **I1700 — CFB team totals:** Audit that home and away team identities survive bookmaker-to-Kalshi mapping. Test against the unchanged pipeline; readout: team-total logloss and coherence error.
+
+## 35. Blowout risk and game-state exposure
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: pregame margin forecasts, live scores and historical substitutions. Main readout: exposure tails and prop logloss.
+
+- **I1701 — NBA starter overs:** Mix competitive-game and blowout playing-time distributions pregame. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1702 — NBA starter unders:** Mix competitive-game and blowout playing-time distributions pregame. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1703 — NHL skater production:** Mix competitive-game and blowout playing-time distributions pregame. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1704 — NFL and CFB offensive roles:** Mix competitive-game and blowout playing-time distributions pregame. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1705 — game-line plus prop combinations:** Mix competitive-game and blowout playing-time distributions pregame. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1706 — NBA starter overs:** Estimate starter benching hazard conditional on score margin and time remaining. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1707 — NBA starter unders:** Estimate starter benching hazard conditional on score margin and time remaining. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1708 — NHL skater production:** Estimate starter benching hazard conditional on score margin and time remaining. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1709 — NFL and CFB offensive roles:** Estimate starter benching hazard conditional on score margin and time remaining. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1710 — game-line plus prop combinations:** Estimate starter benching hazard conditional on score margin and time remaining. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1711 — NBA starter overs:** Allow trailing teams to change play mix before reducing total workload. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1712 — NBA starter unders:** Allow trailing teams to change play mix before reducing total workload. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1713 — NHL skater production:** Allow trailing teams to change play mix before reducing total workload. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1714 — NFL and CFB offensive roles:** Allow trailing teams to change play mix before reducing total workload. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1715 — game-line plus prop combinations:** Allow trailing teams to change play mix before reducing total workload. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1716 — NBA starter overs:** Separate favorite and underdog blowout effects on individual usage. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1717 — NBA starter unders:** Separate favorite and underdog blowout effects on individual usage. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1718 — NHL skater production:** Separate favorite and underdog blowout effects on individual usage. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1719 — NFL and CFB offensive roles:** Separate favorite and underdog blowout effects on individual usage. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1720 — game-line plus prop combinations:** Separate favorite and underdog blowout effects on individual usage. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1721 — NBA starter overs:** Condition comeback probability on available lineups rather than margin alone. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1722 — NBA starter unders:** Condition comeback probability on available lineups rather than margin alone. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1723 — NHL skater production:** Condition comeback probability on available lineups rather than margin alone. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1724 — NFL and CFB offensive roles:** Condition comeback probability on available lineups rather than margin alone. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1725 — game-line plus prop combinations:** Condition comeback probability on available lineups rather than margin alone. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1726 — NBA starter overs:** Model coaches who keep stars active in large leads separately. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1727 — NBA starter unders:** Model coaches who keep stars active in large leads separately. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1728 — NHL skater production:** Model coaches who keep stars active in large leads separately. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1729 — NFL and CFB offensive roles:** Model coaches who keep stars active in large leads separately. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1730 — game-line plus prop combinations:** Model coaches who keep stars active in large leads separately. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1731 — NBA starter overs:** Account for garbage-time bench production in replacement-player props. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1732 — NBA starter unders:** Account for garbage-time bench production in replacement-player props. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1733 — NHL skater production:** Account for garbage-time bench production in replacement-player props. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1734 — NFL and CFB offensive roles:** Account for garbage-time bench production in replacement-player props. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1735 — game-line plus prop combinations:** Account for garbage-time bench production in replacement-player props. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1736 — NBA starter overs:** Share the blowout latent state between spread and starter-stat forecasts. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1737 — NBA starter unders:** Share the blowout latent state between spread and starter-stat forecasts. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1738 — NHL skater production:** Share the blowout latent state between spread and starter-stat forecasts. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1739 — NFL and CFB offensive roles:** Share the blowout latent state between spread and starter-stat forecasts. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1740 — game-line plus prop combinations:** Share the blowout latent state between spread and starter-stat forecasts. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1741 — NBA starter overs:** Use asymmetric blowout tails instead of a single absolute-spread cutoff. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1742 — NBA starter unders:** Use asymmetric blowout tails instead of a single absolute-spread cutoff. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1743 — NHL skater production:** Use asymmetric blowout tails instead of a single absolute-spread cutoff. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1744 — NFL and CFB offensive roles:** Use asymmetric blowout tails instead of a single absolute-spread cutoff. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1745 — game-line plus prop combinations:** Use asymmetric blowout tails instead of a single absolute-spread cutoff. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1746 — NBA starter overs:** Validate spread-implied blowout risk against strictly earlier final margins. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1747 — NBA starter unders:** Validate spread-implied blowout risk against strictly earlier final margins. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1748 — NHL skater production:** Validate spread-implied blowout risk against strictly earlier final margins. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1749 — NFL and CFB offensive roles:** Validate spread-implied blowout risk against strictly earlier final margins. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+- **I1750 — game-line plus prop combinations:** Validate spread-implied blowout risk against strictly earlier final margins. Test against the unchanged pipeline; readout: exposure tails and prop logloss.
+
+## 36. Live player-state forecasting
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: timestamped play-by-play, rotations and synchronized quotes. Main readout: remaining-stat Brier and logloss.
+
+- **I1751 — NBA live props:** Condition remaining production on elapsed opportunities rather than elapsed clock alone. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1752 — NHL live props:** Condition remaining production on elapsed opportunities rather than elapsed clock alone. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1753 — NFL live props:** Condition remaining production on elapsed opportunities rather than elapsed clock alone. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1754 — CFB live props:** Condition remaining production on elapsed opportunities rather than elapsed clock alone. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1755 — early-clinch player legs:** Condition remaining production on elapsed opportunities rather than elapsed clock alone. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1756 — NBA live props:** Update exposure forecasts when the player is visibly on the bench. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1757 — NHL live props:** Update exposure forecasts when the player is visibly on the bench. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1758 — NFL live props:** Update exposure forecasts when the player is visibly on the bench. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1759 — CFB live props:** Update exposure forecasts when the player is visibly on the bench. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1760 — early-clinch player legs:** Update exposure forecasts when the player is visibly on the bench. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1761 — NBA live props:** Treat foul accumulation as a state variable affecting future minutes. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1762 — NHL live props:** Treat foul accumulation as a state variable affecting future minutes. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1763 — NFL live props:** Treat foul accumulation as a state variable affecting future minutes. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1764 — CFB live props:** Treat foul accumulation as a state variable affecting future minutes. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1765 — early-clinch player legs:** Treat foul accumulation as a state variable affecting future minutes. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1766 — NBA live props:** Separate a true role change from a short cold shooting stretch. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1767 — NHL live props:** Separate a true role change from a short cold shooting stretch. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1768 — NFL live props:** Separate a true role change from a short cold shooting stretch. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1769 — CFB live props:** Separate a true role change from a short cold shooting stretch. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1770 — early-clinch player legs:** Separate a true role change from a short cold shooting stretch. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1771 — NBA live props:** Update opportunity shares after an in-game teammate injury. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1772 — NHL live props:** Update opportunity shares after an in-game teammate injury. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1773 — NFL live props:** Update opportunity shares after an in-game teammate injury. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1774 — CFB live props:** Update opportunity shares after an in-game teammate injury. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1775 — early-clinch player legs:** Update opportunity shares after an in-game teammate injury. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1776 — NBA live props:** Detect already clinched outcomes and prevent duplicate open-risk accounting. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1777 — NHL live props:** Detect already clinched outcomes and prevent duplicate open-risk accounting. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1778 — NFL live props:** Detect already clinched outcomes and prevent duplicate open-risk accounting. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1779 — CFB live props:** Detect already clinched outcomes and prevent duplicate open-risk accounting. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1780 — early-clinch player legs:** Detect already clinched outcomes and prevent duplicate open-risk accounting. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1781 — NBA live props:** Use timeout and intermission boundaries as explicit state transitions. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1782 — NHL live props:** Use timeout and intermission boundaries as explicit state transitions. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1783 — NFL live props:** Use timeout and intermission boundaries as explicit state transitions. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1784 — CFB live props:** Use timeout and intermission boundaries as explicit state transitions. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1785 — early-clinch player legs:** Use timeout and intermission boundaries as explicit state transitions. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1786 — NBA live props:** Pause forecasts when play-by-play and quote clocks disagree. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1787 — NHL live props:** Pause forecasts when play-by-play and quote clocks disagree. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1788 — NFL live props:** Pause forecasts when play-by-play and quote clocks disagree. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1789 — CFB live props:** Pause forecasts when play-by-play and quote clocks disagree. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1790 — early-clinch player legs:** Pause forecasts when play-by-play and quote clocks disagree. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1791 — NBA live props:** Model late-game usage conditional on lead protection versus comeback mode. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1792 — NHL live props:** Model late-game usage conditional on lead protection versus comeback mode. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1793 — NFL live props:** Model late-game usage conditional on lead protection versus comeback mode. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1794 — CFB live props:** Model late-game usage conditional on lead protection versus comeback mode. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1795 — early-clinch player legs:** Model late-game usage conditional on lead protection versus comeback mode. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1796 — NBA live props:** Evaluate live forecasts at fixed clock checkpoints to avoid cherry-picking favorable moments. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1797 — NHL live props:** Evaluate live forecasts at fixed clock checkpoints to avoid cherry-picking favorable moments. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1798 — NFL live props:** Evaluate live forecasts at fixed clock checkpoints to avoid cherry-picking favorable moments. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1799 — CFB live props:** Evaluate live forecasts at fixed clock checkpoints to avoid cherry-picking favorable moments. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+- **I1800 — early-clinch player legs:** Evaluate live forecasts at fixed clock checkpoints to avoid cherry-picking favorable moments. Test against the unchanged pipeline; readout: remaining-stat Brier and logloss.
+
+## 37. Live game-state modeling
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: as-of scores, possession, clock, penalties and real quotes. Main readout: live ML spread total proper scores.
+
+- **I1801 — NBA live game lines:** Condition win probability on score, time and possession together. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1802 — NHL live game lines:** Condition win probability on score, time and possession together. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1803 — NFL live game lines:** Condition win probability on score, time and possession together. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1804 — CFB live game lines:** Condition win probability on score, time and possession together. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1805 — live team totals:** Condition win probability on score, time and possession together. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1806 — NBA live game lines:** Use sport-specific clock-stoppage rules in remaining-opportunity simulation. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1807 — NHL live game lines:** Use sport-specific clock-stoppage rules in remaining-opportunity simulation. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1808 — NFL live game lines:** Use sport-specific clock-stoppage rules in remaining-opportunity simulation. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1809 — CFB live game lines:** Use sport-specific clock-stoppage rules in remaining-opportunity simulation. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1810 — live team totals:** Use sport-specific clock-stoppage rules in remaining-opportunity simulation. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1811 — NBA live game lines:** Model empty-net goalie pulls as a separate NHL scoring regime. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1812 — NHL live game lines:** Model empty-net goalie pulls as a separate NHL scoring regime. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1813 — NFL live game lines:** Model empty-net goalie pulls as a separate NHL scoring regime. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1814 — CFB live game lines:** Model empty-net goalie pulls as a separate NHL scoring regime. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1815 — live team totals:** Model empty-net goalie pulls as a separate NHL scoring regime. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1816 — NBA live game lines:** Model intentional fouling and free-throw sequences late in NBA games. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1817 — NHL live game lines:** Model intentional fouling and free-throw sequences late in NBA games. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1818 — NFL live game lines:** Model intentional fouling and free-throw sequences late in NBA games. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1819 — CFB live game lines:** Model intentional fouling and free-throw sequences late in NBA games. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1820 — live team totals:** Model intentional fouling and free-throw sequences late in NBA games. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1821 — NBA live game lines:** Use down, distance and field position for football score forecasts. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1822 — NHL live game lines:** Use down, distance and field position for football score forecasts. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1823 — NFL live game lines:** Use down, distance and field position for football score forecasts. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1824 — CFB live game lines:** Use down, distance and field position for football score forecasts. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1825 — live team totals:** Use down, distance and field position for football score forecasts. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1826 — NBA live game lines:** Include timeout inventory in comeback and total simulations. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1827 — NHL live game lines:** Include timeout inventory in comeback and total simulations. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1828 — NFL live game lines:** Include timeout inventory in comeback and total simulations. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1829 — CFB live game lines:** Include timeout inventory in comeback and total simulations. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1830 — live team totals:** Include timeout inventory in comeback and total simulations. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1831 — NBA live game lines:** Represent overtime rules by the specific competition and season. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1832 — NHL live game lines:** Represent overtime rules by the specific competition and season. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1833 — NFL live game lines:** Represent overtime rules by the specific competition and season. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1834 — CFB live game lines:** Represent overtime rules by the specific competition and season. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1835 — live team totals:** Represent overtime rules by the specific competition and season. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1836 — NBA live game lines:** Synchronize scoreboard and quote receipts before computing any live edge. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1837 — NHL live game lines:** Synchronize scoreboard and quote receipts before computing any live edge. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1838 — NFL live game lines:** Synchronize scoreboard and quote receipts before computing any live edge. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1839 — CFB live game lines:** Synchronize scoreboard and quote receipts before computing any live edge. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1840 — live team totals:** Synchronize scoreboard and quote receipts before computing any live edge. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1841 — NBA live game lines:** Backtest latency by delaying state updates according to measured feed lag. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1842 — NHL live game lines:** Backtest latency by delaying state updates according to measured feed lag. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1843 — NFL live game lines:** Backtest latency by delaying state updates according to measured feed lag. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1844 — CFB live game lines:** Backtest latency by delaying state updates according to measured feed lag. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1845 — live team totals:** Backtest latency by delaying state updates according to measured feed lag. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1846 — NBA live game lines:** Separate halftime or intermission reopening from continuous in-play pricing. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1847 — NHL live game lines:** Separate halftime or intermission reopening from continuous in-play pricing. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1848 — NFL live game lines:** Separate halftime or intermission reopening from continuous in-play pricing. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1849 — CFB live game lines:** Separate halftime or intermission reopening from continuous in-play pricing. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+- **I1850 — live team totals:** Separate halftime or intermission reopening from continuous in-play pricing. Test against the unchanged pipeline; readout: live ML spread total proper scores.
+
+## 38. Same-game joint probabilities
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: paired game outcomes, player outcomes and shared-state features. Main readout: joint Brier logloss and combo hit calibration.
+
+- **I1851 — NBA spread plus star points:** Estimate pairwise residual dependence after marginal calibration. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1852 — NBA total plus multiple props:** Estimate pairwise residual dependence after marginal calibration. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1853 — NHL puck line plus skater or goalie props:** Estimate pairwise residual dependence after marginal calibration. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1854 — NFL pass-catcher and game-line stacks:** Estimate pairwise residual dependence after marginal calibration. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1855 — CFB game-line and player stacks:** Estimate pairwise residual dependence after marginal calibration. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1856 — NBA spread plus star points:** Use shared possession draws instead of multiplying marginal prop probabilities. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1857 — NBA total plus multiple props:** Use shared possession draws instead of multiplying marginal prop probabilities. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1858 — NHL puck line plus skater or goalie props:** Use shared possession draws instead of multiplying marginal prop probabilities. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1859 — NFL pass-catcher and game-line stacks:** Use shared possession draws instead of multiplying marginal prop probabilities. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1860 — CFB game-line and player stacks:** Use shared possession draws instead of multiplying marginal prop probabilities. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1861 — NBA spread plus star points:** Model favorable spread outcomes and star minutes through a common blowout state. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1862 — NBA total plus multiple props:** Model favorable spread outcomes and star minutes through a common blowout state. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1863 — NHL puck line plus skater or goalie props:** Model favorable spread outcomes and star minutes through a common blowout state. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1864 — NFL pass-catcher and game-line stacks:** Model favorable spread outcomes and star minutes through a common blowout state. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1865 — CFB game-line and player stacks:** Model favorable spread outcomes and star minutes through a common blowout state. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1866 — NBA spread plus star points:** Represent teammate opportunity competition as a negative dependence mechanism. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1867 — NBA total plus multiple props:** Represent teammate opportunity competition as a negative dependence mechanism. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1868 — NHL puck line plus skater or goalie props:** Represent teammate opportunity competition as a negative dependence mechanism. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1869 — NFL pass-catcher and game-line stacks:** Represent teammate opportunity competition as a negative dependence mechanism. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1870 — CFB game-line and player stacks:** Represent teammate opportunity competition as a negative dependence mechanism. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1871 — NBA spread plus star points:** Share scoring-event draws between quarterback and receiver production. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1872 — NBA total plus multiple props:** Share scoring-event draws between quarterback and receiver production. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1873 — NHL puck line plus skater or goalie props:** Share scoring-event draws between quarterback and receiver production. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1874 — NFL pass-catcher and game-line stacks:** Share scoring-event draws between quarterback and receiver production. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1875 — CFB game-line and player stacks:** Share scoring-event draws between quarterback and receiver production. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1876 — NBA spread plus star points:** Fit copula dependence only on earlier games and shrink sparse pairs toward independence. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1877 — NBA total plus multiple props:** Fit copula dependence only on earlier games and shrink sparse pairs toward independence. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1878 — NHL puck line plus skater or goalie props:** Fit copula dependence only on earlier games and shrink sparse pairs toward independence. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1879 — NFL pass-catcher and game-line stacks:** Fit copula dependence only on earlier games and shrink sparse pairs toward independence. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1880 — CFB game-line and player stacks:** Fit copula dependence only on earlier games and shrink sparse pairs toward independence. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1881 — NBA spread plus star points:** Test higher-order joint failures rather than assuming pairwise correlations identify a long stack. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1882 — NBA total plus multiple props:** Test higher-order joint failures rather than assuming pairwise correlations identify a long stack. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1883 — NHL puck line plus skater or goalie props:** Test higher-order joint failures rather than assuming pairwise correlations identify a long stack. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1884 — NFL pass-catcher and game-line stacks:** Test higher-order joint failures rather than assuming pairwise correlations identify a long stack. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1885 — CFB game-line and player stacks:** Test higher-order joint failures rather than assuming pairwise correlations identify a long stack. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1886 — NBA spread plus star points:** Enforce logical nesting for two rungs of the same player-stat outcome. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1887 — NBA total plus multiple props:** Enforce logical nesting for two rungs of the same player-stat outcome. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1888 — NHL puck line plus skater or goalie props:** Enforce logical nesting for two rungs of the same player-stat outcome. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1889 — NFL pass-catcher and game-line stacks:** Enforce logical nesting for two rungs of the same player-stat outcome. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1890 — CFB game-line and player stacks:** Enforce logical nesting for two rungs of the same player-stat outcome. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1891 — NBA spread plus star points:** Calculate Frechet bounds when dependence is unidentified. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1892 — NBA total plus multiple props:** Calculate Frechet bounds when dependence is unidentified. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1893 — NHL puck line plus skater or goalie props:** Calculate Frechet bounds when dependence is unidentified. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1894 — NFL pass-catcher and game-line stacks:** Calculate Frechet bounds when dependence is unidentified. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1895 — CFB game-line and player stacks:** Calculate Frechet bounds when dependence is unidentified. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1896 — NBA spread plus star points:** Validate joint probabilities on held-out game clusters with observed all-leg outcomes. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1897 — NBA total plus multiple props:** Validate joint probabilities on held-out game clusters with observed all-leg outcomes. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1898 — NHL puck line plus skater or goalie props:** Validate joint probabilities on held-out game clusters with observed all-leg outcomes. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1899 — NFL pass-catcher and game-line stacks:** Validate joint probabilities on held-out game clusters with observed all-leg outcomes. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+- **I1900 — CFB game-line and player stacks:** Validate joint probabilities on held-out game clusters with observed all-leg outcomes. Test against the unchanged pipeline; readout: joint Brier logloss and combo hit calibration.
+
+## 39. Cross-game and portfolio dependence
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: slate-level outcomes, shared players and strategy exposures. Main readout: portfolio drawdown and joint loss frequency.
+
+- **I1901 — NBA multi-game tickets:** Cluster strategies that share the same player even when their contract tickers differ. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1902 — NHL multi-game tickets:** Cluster strategies that share the same player even when their contract tickers differ. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1903 — NFL weekly tickets:** Cluster strategies that share the same player even when their contract tickers differ. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1904 — CFB weekly tickets:** Cluster strategies that share the same player even when their contract tickers differ. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1905 — mixed-sport pregame and live tickets:** Cluster strategies that share the same player even when their contract tickers differ. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1906 — NBA multi-game tickets:** Estimate common slate-level forecast error as a latent factor. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1907 — NHL multi-game tickets:** Estimate common slate-level forecast error as a latent factor. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1908 — NFL weekly tickets:** Estimate common slate-level forecast error as a latent factor. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1909 — CFB weekly tickets:** Estimate common slate-level forecast error as a latent factor. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1910 — mixed-sport pregame and live tickets:** Estimate common slate-level forecast error as a latent factor. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1911 — NBA multi-game tickets:** Limit total exposure to one injury-news interpretation across multiple tickets. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1912 — NHL multi-game tickets:** Limit total exposure to one injury-news interpretation across multiple tickets. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1913 — NFL weekly tickets:** Limit total exposure to one injury-news interpretation across multiple tickets. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1914 — CFB weekly tickets:** Limit total exposure to one injury-news interpretation across multiple tickets. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1915 — mixed-sport pregame and live tickets:** Limit total exposure to one injury-news interpretation across multiple tickets. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1916 — NBA multi-game tickets:** Use shared bootstrap date draws when simulating simultaneous wagers. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1917 — NHL multi-game tickets:** Use shared bootstrap date draws when simulating simultaneous wagers. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1918 — NFL weekly tickets:** Use shared bootstrap date draws when simulating simultaneous wagers. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1919 — CFB weekly tickets:** Use shared bootstrap date draws when simulating simultaneous wagers. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1920 — mixed-sport pregame and live tickets:** Use shared bootstrap date draws when simulating simultaneous wagers. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1921 — NBA multi-game tickets:** Model correlated book-quote failures across markets from the same data provider. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1922 — NHL multi-game tickets:** Model correlated book-quote failures across markets from the same data provider. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1923 — NFL weekly tickets:** Model correlated book-quote failures across markets from the same data provider. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1924 — CFB weekly tickets:** Model correlated book-quote failures across markets from the same data provider. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1925 — mixed-sport pregame and live tickets:** Model correlated book-quote failures across markets from the same data provider. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1926 — NBA multi-game tickets:** Stress a league-wide pace miss across every affected ticket. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1927 — NHL multi-game tickets:** Stress a league-wide pace miss across every affected ticket. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1928 — NFL weekly tickets:** Stress a league-wide pace miss across every affected ticket. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1929 — CFB weekly tickets:** Stress a league-wide pace miss across every affected ticket. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1930 — mixed-sport pregame and live tickets:** Stress a league-wide pace miss across every affected ticket. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1931 — NBA multi-game tickets:** Measure overlap-adjusted effective sample size for strategy performance. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1932 — NHL multi-game tickets:** Measure overlap-adjusted effective sample size for strategy performance. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1933 — NFL weekly tickets:** Measure overlap-adjusted effective sample size for strategy performance. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1934 — CFB weekly tickets:** Measure overlap-adjusted effective sample size for strategy performance. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1935 — mixed-sport pregame and live tickets:** Measure overlap-adjusted effective sample size for strategy performance. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1936 — NBA multi-game tickets:** Allocate by marginal portfolio risk rather than standalone ticket edge. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1937 — NHL multi-game tickets:** Allocate by marginal portfolio risk rather than standalone ticket edge. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1938 — NFL weekly tickets:** Allocate by marginal portfolio risk rather than standalone ticket edge. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1939 — CFB weekly tickets:** Allocate by marginal portfolio risk rather than standalone ticket edge. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1940 — mixed-sport pregame and live tickets:** Allocate by marginal portfolio risk rather than standalone ticket edge. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1941 — NBA multi-game tickets:** Reserve risk capacity for live positions contingent on pregame outcomes. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1942 — NHL multi-game tickets:** Reserve risk capacity for live positions contingent on pregame outcomes. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1943 — NFL weekly tickets:** Reserve risk capacity for live positions contingent on pregame outcomes. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1944 — CFB weekly tickets:** Reserve risk capacity for live positions contingent on pregame outcomes. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1945 — mixed-sport pregame and live tickets:** Reserve risk capacity for live positions contingent on pregame outcomes. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1946 — NBA multi-game tickets:** Test whether sport diversification survives shared model and execution errors. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1947 — NHL multi-game tickets:** Test whether sport diversification survives shared model and execution errors. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1948 — NFL weekly tickets:** Test whether sport diversification survives shared model and execution errors. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1949 — CFB weekly tickets:** Test whether sport diversification survives shared model and execution errors. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+- **I1950 — mixed-sport pregame and live tickets:** Test whether sport diversification survives shared model and execution errors. Test against the unchanged pipeline; readout: portfolio drawdown and joint loss frequency.
+
+## 40. Near-miss forensics and bust attribution
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: all placed ticket legs, exact results and issued probabilities. Main readout: excess bust rate and subsequent combo hit rate.
+
+- **I1951 — NBA prop tickets:** Attribute every losing leg to sport, statistic, side and exact rung. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1952 — NHL prop tickets:** Attribute every losing leg to sport, statistic, side and exact rung. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1953 — NFL prop tickets:** Attribute every losing leg to sport, statistic, side and exact rung. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1954 — CFB prop tickets:** Attribute every losing leg to sport, statistic, side and exact rung. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1955 — game-line plus prop tickets:** Attribute every losing leg to sport, statistic, side and exact rung. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1956 — NBA prop tickets:** Deduplicate repeated legs across tickets before estimating bust frequencies. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1957 — NHL prop tickets:** Deduplicate repeated legs across tickets before estimating bust frequencies. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1958 — NFL prop tickets:** Deduplicate repeated legs across tickets before estimating bust frequencies. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1959 — CFB prop tickets:** Deduplicate repeated legs across tickets before estimating bust frequencies. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1960 — game-line plus prop tickets:** Deduplicate repeated legs across tickets before estimating bust frequencies. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1961 — NBA prop tickets:** Compare observed busts with predicted busts instead of raw loss counts alone. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1962 — NHL prop tickets:** Compare observed busts with predicted busts instead of raw loss counts alone. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1963 — NFL prop tickets:** Compare observed busts with predicted busts instead of raw loss counts alone. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1964 — CFB prop tickets:** Compare observed busts with predicted busts instead of raw loss counts alone. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1965 — game-line plus prop tickets:** Compare observed busts with predicted busts instead of raw loss counts alone. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1966 — NBA prop tickets:** Separate one-leg misses from tickets whose remaining unresolved legs can still lose. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1967 — NHL prop tickets:** Separate one-leg misses from tickets whose remaining unresolved legs can still lose. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1968 — NFL prop tickets:** Separate one-leg misses from tickets whose remaining unresolved legs can still lose. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1969 — CFB prop tickets:** Separate one-leg misses from tickets whose remaining unresolved legs can still lose. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1970 — game-line plus prop tickets:** Separate one-leg misses from tickets whose remaining unresolved legs can still lose. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1971 — NBA prop tickets:** Learn leg-type exclusion rules only from prior settled tickets. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1972 — NHL prop tickets:** Learn leg-type exclusion rules only from prior settled tickets. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1973 — NFL prop tickets:** Learn leg-type exclusion rules only from prior settled tickets. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1974 — CFB prop tickets:** Learn leg-type exclusion rules only from prior settled tickets. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1975 — game-line plus prop tickets:** Learn leg-type exclusion rules only from prior settled tickets. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1976 — NBA prop tickets:** Track whether bigger rungs fail more often after conditioning on predicted probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1977 — NHL prop tickets:** Track whether bigger rungs fail more often after conditioning on predicted probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1978 — NFL prop tickets:** Track whether bigger rungs fail more often after conditioning on predicted probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1979 — CFB prop tickets:** Track whether bigger rungs fail more often after conditioning on predicted probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1980 — game-line plus prop tickets:** Track whether bigger rungs fail more often after conditioning on predicted probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1981 — NBA prop tickets:** Identify unstable-exposure players as a distinct bust category. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1982 — NHL prop tickets:** Identify unstable-exposure players as a distinct bust category. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1983 — NFL prop tickets:** Identify unstable-exposure players as a distinct bust category. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1984 — CFB prop tickets:** Identify unstable-exposure players as a distinct bust category. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1985 — game-line plus prop tickets:** Identify unstable-exposure players as a distinct bust category. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1986 — NBA prop tickets:** Audit whether late injury news explains a miss before changing skill coefficients. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1987 — NHL prop tickets:** Audit whether late injury news explains a miss before changing skill coefficients. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1988 — NFL prop tickets:** Audit whether late injury news explains a miss before changing skill coefficients. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1989 — CFB prop tickets:** Audit whether late injury news explains a miss before changing skill coefficients. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1990 — game-line plus prop tickets:** Audit whether late injury news explains a miss before changing skill coefficients. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1991 — NBA prop tickets:** Report which risk category dominates the joint ticket loss probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1992 — NHL prop tickets:** Report which risk category dominates the joint ticket loss probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1993 — NFL prop tickets:** Report which risk category dominates the joint ticket loss probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1994 — CFB prop tickets:** Report which risk category dominates the joint ticket loss probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1995 — game-line plus prop tickets:** Report which risk category dominates the joint ticket loss probability. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1996 — NBA prop tickets:** Rebuild full-size counterfactual tickets rather than celebrating hits after deleting failed legs. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1997 — NHL prop tickets:** Rebuild full-size counterfactual tickets rather than celebrating hits after deleting failed legs. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I1998 — NFL prop tickets:** Rebuild full-size counterfactual tickets rather than celebrating hits after deleting failed legs. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate. **Study:** FORENSIC_OR_ALLOCATION_EVIDENCE (exact-ticker forensics / fixed-size replay).
+- **I1999 — CFB prop tickets:** Rebuild full-size counterfactual tickets rather than celebrating hits after deleting failed legs. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+- **I2000 — game-line plus prop tickets:** Rebuild full-size counterfactual tickets rather than celebrating hits after deleting failed legs. Test against the unchanged pipeline; readout: excess bust rate and subsequent combo hit rate.
+
+## 41. Selection rules and confidence quality
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: pregame metadata, raw p and recorded exact-line quotes. Main readout: retained coverage and paired proper scores.
+
+- **I2001 — NBA selected props:** Require multiple independent book quotes before trusting an isolated model edge. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S06).
+- **I2002 — NHL selected props:** Require multiple independent book quotes before trusting an isolated model edge. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S06).
+- **I2003 — NFL selected props:** Require multiple independent book quotes before trusting an isolated model edge. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S06).
+- **I2004 — CFB selected props:** Require multiple independent book quotes before trusting an isolated model edge. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2005 — selected game-line legs:** Require multiple independent book quotes before trusting an isolated model edge. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2006 — NBA selected props:** Remove contracts with explicit stale-line or unresolved-news warnings. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S07).
+- **I2007 — NHL selected props:** Remove contracts with explicit stale-line or unresolved-news warnings. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S07).
+- **I2008 — NFL selected props:** Remove contracts with explicit stale-line or unresolved-news warnings. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S07).
+- **I2009 — CFB selected props:** Remove contracts with explicit stale-line or unresolved-news warnings. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2010 — selected game-line legs:** Remove contracts with explicit stale-line or unresolved-news warnings. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2011 — NBA selected props:** Apply a documented prior-history minimum while reporting excluded new players. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S08).
+- **I2012 — NHL selected props:** Apply a documented prior-history minimum while reporting excluded new players. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S08).
+- **I2013 — NFL selected props:** Apply a documented prior-history minimum while reporting excluded new players. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S08).
+- **I2014 — CFB selected props:** Apply a documented prior-history minimum while reporting excluded new players. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2015 — selected game-line legs:** Apply a documented prior-history minimum while reporting excluded new players. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2016 — NBA selected props:** Require same-strike model-book direction agreement. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S17).
+- **I2017 — NHL selected props:** Require same-strike model-book direction agreement. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S17).
+- **I2018 — NFL selected props:** Require same-strike model-book direction agreement. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S17).
+- **I2019 — CFB selected props:** Require same-strike model-book direction agreement. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2020 — selected game-line legs:** Require same-strike model-book direction agreement. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2021 — NBA selected props:** Bound unusually large model-price gaps that may indicate missing information. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S12/S16).
+- **I2022 — NHL selected props:** Bound unusually large model-price gaps that may indicate missing information. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S12/S16).
+- **I2023 — NFL selected props:** Bound unusually large model-price gaps that may indicate missing information. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S12/S16).
+- **I2024 — CFB selected props:** Bound unusually large model-price gaps that may indicate missing information. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2025 — selected game-line legs:** Bound unusually large model-price gaps that may indicate missing information. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2026 — NBA selected props:** Use training-only sport-stat calibration gaps to quarantine overconfident cells. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S29).
+- **I2027 — NHL selected props:** Use training-only sport-stat calibration gaps to quarantine overconfident cells. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S29).
+- **I2028 — NFL selected props:** Use training-only sport-stat calibration gaps to quarantine overconfident cells. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S29).
+- **I2029 — CFB selected props:** Use training-only sport-stat calibration gaps to quarantine overconfident cells. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2030 — selected game-line legs:** Use training-only sport-stat calibration gaps to quarantine overconfident cells. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2031 — NBA selected props:** Require an uncertainty-adjusted lower probability instead of a raw point estimate. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S30/S40).
+- **I2032 — NHL selected props:** Require an uncertainty-adjusted lower probability instead of a raw point estimate. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S30/S40).
+- **I2033 — NFL selected props:** Require an uncertainty-adjusted lower probability instead of a raw point estimate. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S30/S40).
+- **I2034 — CFB selected props:** Require an uncertainty-adjusted lower probability instead of a raw point estimate. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2035 — selected game-line legs:** Require an uncertainty-adjusted lower probability instead of a raw point estimate. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2036 — NBA selected props:** Cap one game's contribution to the recommended leg pool. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S33/S35).
+- **I2037 — NHL selected props:** Cap one game's contribution to the recommended leg pool. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S33/S35).
+- **I2038 — NFL selected props:** Cap one game's contribution to the recommended leg pool. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S33/S35).
+- **I2039 — CFB selected props:** Cap one game's contribution to the recommended leg pool. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2040 — selected game-line legs:** Cap one game's contribution to the recommended leg pool. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2041 — NBA selected props:** Keep only one exposure per player before optimizing ticket membership. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S34).
+- **I2042 — NHL selected props:** Keep only one exposure per player before optimizing ticket membership. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S34).
+- **I2043 — NFL selected props:** Keep only one exposure per player before optimizing ticket membership. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (S34).
+- **I2044 — CFB selected props:** Keep only one exposure per player before optimizing ticket membership. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2045 — selected game-line legs:** Keep only one exposure per player before optimizing ticket membership. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2046 — NBA selected props:** Score abstention policies on coverage and opportunity cost rather than selected hit rate alone. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (all retention rules).
+- **I2047 — NHL selected props:** Score abstention policies on coverage and opportunity cost rather than selected hit rate alone. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (all retention rules).
+- **I2048 — NFL selected props:** Score abstention policies on coverage and opportunity cost rather than selected hit rate alone. Test against the unchanged pipeline; readout: retained coverage and paired proper scores. **Study:** TESTED_SELECTION_NO_PROMOTION (all retention rules).
+- **I2049 — CFB selected props:** Score abstention policies on coverage and opportunity cost rather than selected hit rate alone. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+- **I2050 — selected game-line legs:** Score abstention policies on coverage and opportunity cost rather than selected hit rate alone. Test against the unchanged pipeline; readout: retained coverage and paired proper scores.
+
+## 42. Normal-line 250–1000x combo construction
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: actual normal-line boards, joint model and combo RFQ quotes. Main readout: fixed-size all-hit rate and fee-adjusted value.
+
+- **I2051 — 250x NBA normal-line combos:** Optimize the smallest number of normal legs meeting the quoted payout band. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2052 — 500x NHL normal-line combos:** Optimize the smallest number of normal legs meeting the quoted payout band. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2053 — 1000x NFL normal-line combos:** Optimize the smallest number of normal legs meeting the quoted payout band. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2054 — 250–1000x CFB combos:** Optimize the smallest number of normal legs meeting the quoted payout band. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2055 — mixed game-line and prop combos:** Optimize the smallest number of normal legs meeting the quoted payout band. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2056 — 250x NBA normal-line combos:** Use actual RFQ combo prices rather than products of standalone ask prices. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2057 — 500x NHL normal-line combos:** Use actual RFQ combo prices rather than products of standalone ask prices. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2058 — 1000x NFL normal-line combos:** Use actual RFQ combo prices rather than products of standalone ask prices. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2059 — 250–1000x CFB combos:** Use actual RFQ combo prices rather than products of standalone ask prices. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2060 — mixed game-line and prop combos:** Use actual RFQ combo prices rather than products of standalone ask prices. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2061 — 250x NBA normal-line combos:** Enforce a probability floor before searching payout targets. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2062 — 500x NHL normal-line combos:** Enforce a probability floor before searching payout targets. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2063 — 1000x NFL normal-line combos:** Enforce a probability floor before searching payout targets. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2064 — 250–1000x CFB combos:** Enforce a probability floor before searching payout targets. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2065 — mixed game-line and prop combos:** Enforce a probability floor before searching payout targets. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2066 — 250x NBA normal-line combos:** Allow a game-line leg to replace a weaker prop when held-out quality is better. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2067 — 500x NHL normal-line combos:** Allow a game-line leg to replace a weaker prop when held-out quality is better. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2068 — 1000x NFL normal-line combos:** Allow a game-line leg to replace a weaker prop when held-out quality is better. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2069 — 250–1000x CFB combos:** Allow a game-line leg to replace a weaker prop when held-out quality is better. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2070 — mixed game-line and prop combos:** Allow a game-line leg to replace a weaker prop when held-out quality is better. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2071 — 250x NBA normal-line combos:** Penalize sensitivity to one shared game-state assumption. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2072 — 500x NHL normal-line combos:** Penalize sensitivity to one shared game-state assumption. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2073 — 1000x NFL normal-line combos:** Penalize sensitivity to one shared game-state assumption. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2074 — 250–1000x CFB combos:** Penalize sensitivity to one shared game-state assumption. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2075 — mixed game-line and prop combos:** Penalize sensitivity to one shared game-state assumption. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2076 — 250x NBA normal-line combos:** Compare a beam-search builder with the existing greedy builder on identical candidate pools. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2077 — 500x NHL normal-line combos:** Compare a beam-search builder with the existing greedy builder on identical candidate pools. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2078 — 1000x NFL normal-line combos:** Compare a beam-search builder with the existing greedy builder on identical candidate pools. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2079 — 250–1000x CFB combos:** Compare a beam-search builder with the existing greedy builder on identical candidate pools. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2080 — mixed game-line and prop combos:** Compare a beam-search builder with the existing greedy builder on identical candidate pools. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2081 — 250x NBA normal-line combos:** Reserve one alternative per leg so a stale quote does not force a weak replacement. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2082 — 500x NHL normal-line combos:** Reserve one alternative per leg so a stale quote does not force a weak replacement. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2083 — 1000x NFL normal-line combos:** Reserve one alternative per leg so a stale quote does not force a weak replacement. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2084 — 250–1000x CFB combos:** Reserve one alternative per leg so a stale quote does not force a weak replacement. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2085 — mixed game-line and prop combos:** Reserve one alternative per leg so a stale quote does not force a weak replacement. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2086 — 250x NBA normal-line combos:** Measure full-ticket hit rate at the same leg count and decision cutoff. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2087 — 500x NHL normal-line combos:** Measure full-ticket hit rate at the same leg count and decision cutoff. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2088 — 1000x NFL normal-line combos:** Measure full-ticket hit rate at the same leg count and decision cutoff. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2089 — 250–1000x CFB combos:** Measure full-ticket hit rate at the same leg count and decision cutoff. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2090 — mixed game-line and prop combos:** Measure full-ticket hit rate at the same leg count and decision cutoff. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2091 — 250x NBA normal-line combos:** Reject a target payout if meeting it requires padding with unvalidated low-quality legs. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2092 — 500x NHL normal-line combos:** Reject a target payout if meeting it requires padding with unvalidated low-quality legs. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2093 — 1000x NFL normal-line combos:** Reject a target payout if meeting it requires padding with unvalidated low-quality legs. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2094 — 250–1000x CFB combos:** Reject a target payout if meeting it requires padding with unvalidated low-quality legs. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2095 — mixed game-line and prop combos:** Reject a target payout if meeting it requires padding with unvalidated low-quality legs. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2096 — 250x NBA normal-line combos:** Optimize expected log growth subject to a normal-line and payout-range constraint. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2097 — 500x NHL normal-line combos:** Optimize expected log growth subject to a normal-line and payout-range constraint. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2098 — 1000x NFL normal-line combos:** Optimize expected log growth subject to a normal-line and payout-range constraint. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2099 — 250–1000x CFB combos:** Optimize expected log growth subject to a normal-line and payout-range constraint. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+- **I2100 — mixed game-line and prop combos:** Optimize expected log growth subject to a normal-line and payout-range constraint. Test against the unchanged pipeline; readout: fixed-size all-hit rate and fee-adjusted value.
+
+## 43. Correlated stacks and contract structure
+
+Expected impact 4/5 · Ease 3/5 · Priority 12/25. Inputs: joint state simulations, exact rules and offered combo quotes. Main readout: joint edge after correlation-aware pricing.
+
+- **I2101 — NBA favorite spread plus starter production:** Compare correlated-stack RFQ prices with an independently calibrated joint forecast. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2102 — NBA total plus opposing scorers:** Compare correlated-stack RFQ prices with an independently calibrated joint forecast. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2103 — NHL team total plus shot stacks:** Compare correlated-stack RFQ prices with an independently calibrated joint forecast. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2104 — NFL quarterback plus receiver stacks:** Compare correlated-stack RFQ prices with an independently calibrated joint forecast. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2105 — CFB game total plus offensive stacks:** Compare correlated-stack RFQ prices with an independently calibrated joint forecast. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2106 — NBA favorite spread plus starter production:** Reject logically redundant legs that add no distinct outcome exposure. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2107 — NBA total plus opposing scorers:** Reject logically redundant legs that add no distinct outcome exposure. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2108 — NHL team total plus shot stacks:** Reject logically redundant legs that add no distinct outcome exposure. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2109 — NFL quarterback plus receiver stacks:** Reject logically redundant legs that add no distinct outcome exposure. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2110 — CFB game total plus offensive stacks:** Reject logically redundant legs that add no distinct outcome exposure. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2111 — NBA favorite spread plus starter production:** Choose stacks whose favorable dependence survives a blowout stress test. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2112 — NBA total plus opposing scorers:** Choose stacks whose favorable dependence survives a blowout stress test. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2113 — NHL team total plus shot stacks:** Choose stacks whose favorable dependence survives a blowout stress test. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2114 — NFL quarterback plus receiver stacks:** Choose stacks whose favorable dependence survives a blowout stress test. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2115 — CFB game total plus offensive stacks:** Choose stacks whose favorable dependence survives a blowout stress test. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2116 — NBA favorite spread plus starter production:** Model adverse dependence between a dominant favorite and starter fourth-quarter overs. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2117 — NBA total plus opposing scorers:** Model adverse dependence between a dominant favorite and starter fourth-quarter overs. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2118 — NHL team total plus shot stacks:** Model adverse dependence between a dominant favorite and starter fourth-quarter overs. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2119 — NFL quarterback plus receiver stacks:** Model adverse dependence between a dominant favorite and starter fourth-quarter overs. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2120 — CFB game total plus offensive stacks:** Model adverse dependence between a dominant favorite and starter fourth-quarter overs. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2121 — NBA favorite spread plus starter production:** Include opponent-response production in a high-total game stack. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2122 — NBA total plus opposing scorers:** Include opponent-response production in a high-total game stack. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2123 — NHL team total plus shot stacks:** Include opponent-response production in a high-total game stack. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2124 — NFL quarterback plus receiver stacks:** Include opponent-response production in a high-total game stack. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2125 — CFB game total plus offensive stacks:** Include opponent-response production in a high-total game stack. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2126 — NBA favorite spread plus starter production:** Compare same-team stacks with matched cross-game tickets at equal payout. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2127 — NBA total plus opposing scorers:** Compare same-team stacks with matched cross-game tickets at equal payout. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2128 — NHL team total plus shot stacks:** Compare same-team stacks with matched cross-game tickets at equal payout. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2129 — NFL quarterback plus receiver stacks:** Compare same-team stacks with matched cross-game tickets at equal payout. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2130 — CFB game total plus offensive stacks:** Compare same-team stacks with matched cross-game tickets at equal payout. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2131 — NBA favorite spread plus starter production:** Use explicit joint uncertainty haircuts when pair data are sparse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2132 — NBA total plus opposing scorers:** Use explicit joint uncertainty haircuts when pair data are sparse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2133 — NHL team total plus shot stacks:** Use explicit joint uncertainty haircuts when pair data are sparse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2134 — NFL quarterback plus receiver stacks:** Use explicit joint uncertainty haircuts when pair data are sparse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2135 — CFB game total plus offensive stacks:** Use explicit joint uncertainty haircuts when pair data are sparse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2136 — NBA favorite spread plus starter production:** Avoid treating a quoted correlation discount as proof of model edge. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2137 — NBA total plus opposing scorers:** Avoid treating a quoted correlation discount as proof of model edge. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2138 — NHL team total plus shot stacks:** Avoid treating a quoted correlation discount as proof of model edge. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2139 — NFL quarterback plus receiver stacks:** Avoid treating a quoted correlation discount as proof of model edge. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2140 — CFB game total plus offensive stacks:** Avoid treating a quoted correlation discount as proof of model edge. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2141 — NBA favorite spread plus starter production:** Test whether exchange prices already incorporate the proposed dependence mechanism. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2142 — NBA total plus opposing scorers:** Test whether exchange prices already incorporate the proposed dependence mechanism. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2143 — NHL team total plus shot stacks:** Test whether exchange prices already incorporate the proposed dependence mechanism. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2144 — NFL quarterback plus receiver stacks:** Test whether exchange prices already incorporate the proposed dependence mechanism. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2145 — CFB game total plus offensive stacks:** Test whether exchange prices already incorporate the proposed dependence mechanism. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2146 — NBA favorite spread plus starter production:** Validate stack types separately by game state and sport before reuse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2147 — NBA total plus opposing scorers:** Validate stack types separately by game state and sport before reuse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2148 — NHL team total plus shot stacks:** Validate stack types separately by game state and sport before reuse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2149 — NFL quarterback plus receiver stacks:** Validate stack types separately by game state and sport before reuse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+- **I2150 — CFB game total plus offensive stacks:** Validate stack types separately by game state and sport before reuse. Test against the unchanged pipeline; readout: joint edge after correlation-aware pricing.
+
+## 44. Dabble slip rules and payout modeling
+
+Expected impact 4/5 · Ease 4/5 · Priority 16/25. Inputs: actual Dabble board, current entry payout table and teams. Main readout: complete-slip outcomes and rule validity.
+
+- **I2151 — NBA 16-pick slips:** Enforce one player per slip across every statistic and team representation. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2152 — NHL 16-pick slips:** Enforce one player per slip across every statistic and team representation. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2153 — NFL 16-pick slips:** Enforce one player per slip across every statistic and team representation. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2154 — CFB-eligible Dabble boards:** Enforce one player per slip across every statistic and team representation. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2155 — mixed-sport Dabble slips:** Enforce one player per slip across every statistic and team representation. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2156 — NBA 16-pick slips:** Limit points props to one player per team before ranking the remaining pool. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2157 — NHL 16-pick slips:** Limit points props to one player per team before ranking the remaining pool. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2158 — NFL 16-pick slips:** Limit points props to one player per team before ranking the remaining pool. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2159 — CFB-eligible Dabble boards:** Limit points props to one player per team before ranking the remaining pool. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2160 — mixed-sport Dabble slips:** Limit points props to one player per team before ranking the remaining pool. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2161 — NBA 16-pick slips:** Require More-only touchdown contracts and verify that the side is offered. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2162 — NHL 16-pick slips:** Require More-only touchdown contracts and verify that the side is offered. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2163 — NFL 16-pick slips:** Require More-only touchdown contracts and verify that the side is offered. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2164 — CFB-eligible Dabble boards:** Require More-only touchdown contracts and verify that the side is offered. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2165 — mixed-sport Dabble slips:** Require More-only touchdown contracts and verify that the side is offered. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2166 — NBA 16-pick slips:** Filter to today's actual scheduled games in Pacific time. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2167 — NHL 16-pick slips:** Filter to today's actual scheduled games in Pacific time. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2168 — NFL 16-pick slips:** Filter to today's actual scheduled games in Pacific time. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2169 — CFB-eligible Dabble boards:** Filter to today's actual scheduled games in Pacific time. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2170 — mixed-sport Dabble slips:** Filter to today's actual scheduled games in Pacific time. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2171 — NBA 16-pick slips:** Group the final slip by game in scheduled tip-off order. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2172 — NHL 16-pick slips:** Group the final slip by game in scheduled tip-off order. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2173 — NFL 16-pick slips:** Group the final slip by game in scheduled tip-off order. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2174 — CFB-eligible Dabble boards:** Group the final slip by game in scheduled tip-off order. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2175 — mixed-sport Dabble slips:** Group the final slip by game in scheduled tip-off order. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2176 — NBA 16-pick slips:** Use entry-specific adjusted payouts rather than a universal per-leg multiplier. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2177 — NHL 16-pick slips:** Use entry-specific adjusted payouts rather than a universal per-leg multiplier. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2178 — NFL 16-pick slips:** Use entry-specific adjusted payouts rather than a universal per-leg multiplier. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2179 — CFB-eligible Dabble boards:** Use entry-specific adjusted payouts rather than a universal per-leg multiplier. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2180 — mixed-sport Dabble slips:** Use entry-specific adjusted payouts rather than a universal per-leg multiplier. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2181 — NBA 16-pick slips:** Reject unavailable or moved lines instead of silently substituting the new strike. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2182 — NHL 16-pick slips:** Reject unavailable or moved lines instead of silently substituting the new strike. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2183 — NFL 16-pick slips:** Reject unavailable or moved lines instead of silently substituting the new strike. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2184 — CFB-eligible Dabble boards:** Reject unavailable or moved lines instead of silently substituting the new strike. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2185 — mixed-sport Dabble slips:** Reject unavailable or moved lines instead of silently substituting the new strike. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2186 — NBA 16-pick slips:** Backtest fixed 16-leg constructions without shrinking failed slips afterward. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2187 — NHL 16-pick slips:** Backtest fixed 16-leg constructions without shrinking failed slips afterward. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2188 — NFL 16-pick slips:** Backtest fixed 16-leg constructions without shrinking failed slips afterward. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2189 — CFB-eligible Dabble boards:** Backtest fixed 16-leg constructions without shrinking failed slips afterward. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2190 — mixed-sport Dabble slips:** Backtest fixed 16-leg constructions without shrinking failed slips afterward. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2191 — NBA 16-pick slips:** Separate a qualified candidate pool from a fully executable 16-pick slip. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2192 — NHL 16-pick slips:** Separate a qualified candidate pool from a fully executable 16-pick slip. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2193 — NFL 16-pick slips:** Separate a qualified candidate pool from a fully executable 16-pick slip. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2194 — CFB-eligible Dabble boards:** Separate a qualified candidate pool from a fully executable 16-pick slip. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2195 — mixed-sport Dabble slips:** Separate a qualified candidate pool from a fully executable 16-pick slip. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2196 — NBA 16-pick slips:** Abstain when fewer than sixteen distinct eligible players meet the validated floor. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2197 — NHL 16-pick slips:** Abstain when fewer than sixteen distinct eligible players meet the validated floor. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2198 — NFL 16-pick slips:** Abstain when fewer than sixteen distinct eligible players meet the validated floor. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2199 — CFB-eligible Dabble boards:** Abstain when fewer than sixteen distinct eligible players meet the validated floor. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+- **I2200 — mixed-sport Dabble slips:** Abstain when fewer than sixteen distinct eligible players meet the validated floor. Test against the unchanged pipeline; readout: complete-slip outcomes and rule validity.
+
+## 45. Execution, liquidity and maker prices
+
+Expected impact 5/5 · Ease 3/5 · Priority 15/25. Inputs: timestamped bid-ask depth, fees, RFQs and order receipts. Main readout: fill-adjusted value and adverse selection.
+
+- **I2201 — NBA Kalshi props:** Compute the maximum acceptable price from a conservative probability and explicit fees. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2202 — NHL Kalshi props:** Compute the maximum acceptable price from a conservative probability and explicit fees. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2203 — NFL Kalshi props:** Compute the maximum acceptable price from a conservative probability and explicit fees. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2204 — CFB Kalshi props:** Compute the maximum acceptable price from a conservative probability and explicit fees. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2205 — game-line and mixed combos:** Compute the maximum acceptable price from a conservative probability and explicit fees. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2206 — NBA Kalshi props:** Distinguish maker fees by series rather than assuming every resting order is free. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2207 — NHL Kalshi props:** Distinguish maker fees by series rather than assuming every resting order is free. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2208 — NFL Kalshi props:** Distinguish maker fees by series rather than assuming every resting order is free. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2209 — CFB Kalshi props:** Distinguish maker fees by series rather than assuming every resting order is free. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2210 — game-line and mixed combos:** Distinguish maker fees by series rather than assuming every resting order is free. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2211 — NBA Kalshi props:** Evaluate quote depth at the intended stake instead of using the best displayed cent. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2212 — NHL Kalshi props:** Evaluate quote depth at the intended stake instead of using the best displayed cent. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2213 — NFL Kalshi props:** Evaluate quote depth at the intended stake instead of using the best displayed cent. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2214 — CFB Kalshi props:** Evaluate quote depth at the intended stake instead of using the best displayed cent. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2215 — game-line and mixed combos:** Evaluate quote depth at the intended stake instead of using the best displayed cent. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2216 — NBA Kalshi props:** Measure adverse movement after hypothetical maker fills before assuming a fill creates edge. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2217 — NHL Kalshi props:** Measure adverse movement after hypothetical maker fills before assuming a fill creates edge. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2218 — NFL Kalshi props:** Measure adverse movement after hypothetical maker fills before assuming a fill creates edge. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2219 — CFB Kalshi props:** Measure adverse movement after hypothetical maker fills before assuming a fill creates edge. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2220 — game-line and mixed combos:** Measure adverse movement after hypothetical maker fills before assuming a fill creates edge. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2221 — NBA Kalshi props:** Expire unfilled research quotes before a scheduled news or lineup update. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2222 — NHL Kalshi props:** Expire unfilled research quotes before a scheduled news or lineup update. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2223 — NFL Kalshi props:** Expire unfilled research quotes before a scheduled news or lineup update. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2224 — CFB Kalshi props:** Expire unfilled research quotes before a scheduled news or lineup update. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2225 — game-line and mixed combos:** Expire unfilled research quotes before a scheduled news or lineup update. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2226 — NBA Kalshi props:** Use actual combo RFQ prices and reject missing quotes. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2227 — NHL Kalshi props:** Use actual combo RFQ prices and reject missing quotes. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2228 — NFL Kalshi props:** Use actual combo RFQ prices and reject missing quotes. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2229 — CFB Kalshi props:** Use actual combo RFQ prices and reject missing quotes. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2230 — game-line and mixed combos:** Use actual combo RFQ prices and reject missing quotes. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2231 — NBA Kalshi props:** Include price rounding and minimum contract quantity in stake feasibility. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2232 — NHL Kalshi props:** Include price rounding and minimum contract quantity in stake feasibility. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2233 — NFL Kalshi props:** Include price rounding and minimum contract quantity in stake feasibility. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2234 — CFB Kalshi props:** Include price rounding and minimum contract quantity in stake feasibility. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2235 — game-line and mixed combos:** Include price rounding and minimum contract quantity in stake feasibility. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2236 — NBA Kalshi props:** Track acceptance slippage between the displayed quote and the reviewable final price. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2237 — NHL Kalshi props:** Track acceptance slippage between the displayed quote and the reviewable final price. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2238 — NFL Kalshi props:** Track acceptance slippage between the displayed quote and the reviewable final price. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2239 — CFB Kalshi props:** Track acceptance slippage between the displayed quote and the reviewable final price. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2240 — game-line and mixed combos:** Track acceptance slippage between the displayed quote and the reviewable final price. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2241 — NBA Kalshi props:** Reserve cash for pending orders when simulating simultaneous exposures. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2242 — NHL Kalshi props:** Reserve cash for pending orders when simulating simultaneous exposures. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2243 — NFL Kalshi props:** Reserve cash for pending orders when simulating simultaneous exposures. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2244 — CFB Kalshi props:** Reserve cash for pending orders when simulating simultaneous exposures. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2245 — game-line and mixed combos:** Reserve cash for pending orders when simulating simultaneous exposures. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2246 — NBA Kalshi props:** Keep paper recommendations separate from any order-placement permission. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2247 — NHL Kalshi props:** Keep paper recommendations separate from any order-placement permission. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2248 — NFL Kalshi props:** Keep paper recommendations separate from any order-placement permission. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2249 — CFB Kalshi props:** Keep paper recommendations separate from any order-placement permission. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+- **I2250 — game-line and mixed combos:** Keep paper recommendations separate from any order-placement permission. Test against the unchanged pipeline; readout: fill-adjusted value and adverse selection.
+
+## 46. Kelly sizing and ruin protection
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: joint win scenarios, net payouts and bankroll ledger. Main readout: log growth, ruin and drawdown.
+
+- **I2251 — NBA ticket portfolios:** Size from net payout after fees rather than the headline gross multiple. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2252 — NHL ticket portfolios:** Size from net payout after fees rather than the headline gross multiple. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2253 — NFL ticket portfolios:** Size from net payout after fees rather than the headline gross multiple. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2254 — CFB ticket portfolios:** Size from net payout after fees rather than the headline gross multiple. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2255 — mixed pregame and live portfolios:** Size from net payout after fees rather than the headline gross multiple. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2256 — NBA ticket portfolios:** Apply fractional Kelly to an uncertainty-adjusted joint probability. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2257 — NHL ticket portfolios:** Apply fractional Kelly to an uncertainty-adjusted joint probability. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2258 — NFL ticket portfolios:** Apply fractional Kelly to an uncertainty-adjusted joint probability. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2259 — CFB ticket portfolios:** Apply fractional Kelly to an uncertainty-adjusted joint probability. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2260 — mixed pregame and live portfolios:** Apply fractional Kelly to an uncertainty-adjusted joint probability. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2261 — NBA ticket portfolios:** Optimize all simultaneous stakes against shared outcome scenarios. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2262 — NHL ticket portfolios:** Optimize all simultaneous stakes against shared outcome scenarios. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2263 — NFL ticket portfolios:** Optimize all simultaneous stakes against shared outcome scenarios. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2264 — CFB ticket portfolios:** Optimize all simultaneous stakes against shared outcome scenarios. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2265 — mixed pregame and live portfolios:** Optimize all simultaneous stakes against shared outcome scenarios. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2266 — NBA ticket portfolios:** Cap daily bankroll exposure before allocating across ticket candidates. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2267 — NHL ticket portfolios:** Cap daily bankroll exposure before allocating across ticket candidates. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2268 — NFL ticket portfolios:** Cap daily bankroll exposure before allocating across ticket candidates. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2269 — CFB ticket portfolios:** Cap daily bankroll exposure before allocating across ticket candidates. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2270 — mixed pregame and live portfolios:** Cap daily bankroll exposure before allocating across ticket candidates. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2271 — NBA ticket portfolios:** Model minimum stake rounding as part of the risk calculation. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2272 — NHL ticket portfolios:** Model minimum stake rounding as part of the risk calculation. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2273 — NFL ticket portfolios:** Model minimum stake rounding as part of the risk calculation. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2274 — CFB ticket portfolios:** Model minimum stake rounding as part of the risk calculation. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2275 — mixed pregame and live portfolios:** Model minimum stake rounding as part of the risk calculation. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2276 — NBA ticket portfolios:** Use date-block bootstrap paths rather than independent resampling of overlapping tickets. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2277 — NHL ticket portfolios:** Use date-block bootstrap paths rather than independent resampling of overlapping tickets. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2278 — NFL ticket portfolios:** Use date-block bootstrap paths rather than independent resampling of overlapping tickets. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2279 — CFB ticket portfolios:** Use date-block bootstrap paths rather than independent resampling of overlapping tickets. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2280 — mixed pregame and live portfolios:** Use date-block bootstrap paths rather than independent resampling of overlapping tickets. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2281 — NBA ticket portfolios:** Stress the bankroll under zero true edge and mild negative edge. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2282 — NHL ticket portfolios:** Stress the bankroll under zero true edge and mild negative edge. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2283 — NFL ticket portfolios:** Stress the bankroll under zero true edge and mild negative edge. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2284 — CFB ticket portfolios:** Stress the bankroll under zero true edge and mild negative edge. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2285 — mixed pregame and live portfolios:** Stress the bankroll under zero true edge and mild negative edge. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2286 — NBA ticket portfolios:** Track probability of losing half the bankroll before a target win. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2287 — NHL ticket portfolios:** Track probability of losing half the bankroll before a target win. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2288 — NFL ticket portfolios:** Track probability of losing half the bankroll before a target win. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2289 — CFB ticket portfolios:** Track probability of losing half the bankroll before a target win. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2290 — mixed pregame and live portfolios:** Track probability of losing half the bankroll before a target win. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2291 — NBA ticket portfolios:** Reserve a winnings-protection balance outside the active staking pool. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2292 — NHL ticket portfolios:** Reserve a winnings-protection balance outside the active staking pool. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2293 — NFL ticket portfolios:** Reserve a winnings-protection balance outside the active staking pool. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2294 — CFB ticket portfolios:** Reserve a winnings-protection balance outside the active staking pool. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2295 — mixed pregame and live portfolios:** Reserve a winnings-protection balance outside the active staking pool. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2296 — NBA ticket portfolios:** Set stake to zero when the lower edge estimate is nonpositive. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2297 — NHL ticket portfolios:** Set stake to zero when the lower edge estimate is nonpositive. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2298 — NFL ticket portfolios:** Set stake to zero when the lower edge estimate is nonpositive. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2299 — CFB ticket portfolios:** Set stake to zero when the lower edge estimate is nonpositive. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+- **I2300 — mixed pregame and live portfolios:** Set stake to zero when the lower edge estimate is nonpositive. Test against the unchanged pipeline; readout: log growth, ruin and drawdown.
+
+## 47. Scaling, drawdowns and stake ladders
+
+Expected impact 5/5 · Ease 4/5 · Priority 20/25. Inputs: settled cash flows, CLV receipts and independent dates. Main readout: risk-adjusted scaling performance.
+
+- **I2301 — ten-dollar starter bankroll:** Require a positive lower confidence bound on realized net return before scaling. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2302 — post-100-dollar-hit bankroll:** Require a positive lower confidence bound on realized net return before scaling. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2303 — post-200-dollar-hit bankroll:** Require a positive lower confidence bound on realized net return before scaling. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2304 — five-to-ten-dollar stakes:** Require a positive lower confidence bound on realized net return before scaling. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2305 — eventual large-stake portfolios:** Require a positive lower confidence bound on realized net return before scaling. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2306 — ten-dollar starter bankroll:** Require persistent exact-contract CLV as a second scaling gate. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2307 — post-100-dollar-hit bankroll:** Require persistent exact-contract CLV as a second scaling gate. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2308 — post-200-dollar-hit bankroll:** Require persistent exact-contract CLV as a second scaling gate. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2309 — five-to-ten-dollar stakes:** Require persistent exact-contract CLV as a second scaling gate. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2310 — eventual large-stake portfolios:** Require persistent exact-contract CLV as a second scaling gate. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2311 — ten-dollar starter bankroll:** Scale down after a preset peak-to-trough drawdown threshold. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2312 — post-100-dollar-hit bankroll:** Scale down after a preset peak-to-trough drawdown threshold. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2313 — post-200-dollar-hit bankroll:** Scale down after a preset peak-to-trough drawdown threshold. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2314 — five-to-ten-dollar stakes:** Scale down after a preset peak-to-trough drawdown threshold. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2315 — eventual large-stake portfolios:** Scale down after a preset peak-to-trough drawdown threshold. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2316 — ten-dollar starter bankroll:** Tie each ladder step to a fixed bankroll fraction rather than a memorable recent win. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2317 — post-100-dollar-hit bankroll:** Tie each ladder step to a fixed bankroll fraction rather than a memorable recent win. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2318 — post-200-dollar-hit bankroll:** Tie each ladder step to a fixed bankroll fraction rather than a memorable recent win. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2319 — five-to-ten-dollar stakes:** Tie each ladder step to a fixed bankroll fraction rather than a memorable recent win. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2320 — eventual large-stake portfolios:** Tie each ladder step to a fixed bankroll fraction rather than a memorable recent win. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2321 — ten-dollar starter bankroll:** Re-estimate effective sample size after ticket overlap. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2322 — post-100-dollar-hit bankroll:** Re-estimate effective sample size after ticket overlap. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2323 — post-200-dollar-hit bankroll:** Re-estimate effective sample size after ticket overlap. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2324 — five-to-ten-dollar stakes:** Re-estimate effective sample size after ticket overlap. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2325 — eventual large-stake portfolios:** Re-estimate effective sample size after ticket overlap. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2326 — ten-dollar starter bankroll:** Increase the minimum liquidity requirement as stake size rises. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2327 — post-100-dollar-hit bankroll:** Increase the minimum liquidity requirement as stake size rises. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2328 — post-200-dollar-hit bankroll:** Increase the minimum liquidity requirement as stake size rises. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2329 — five-to-ten-dollar stakes:** Increase the minimum liquidity requirement as stake size rises. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2330 — eventual large-stake portfolios:** Increase the minimum liquidity requirement as stake size rises. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2331 — ten-dollar starter bankroll:** Protect a fixed fraction of every large payout before increasing active risk. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2332 — post-100-dollar-hit bankroll:** Protect a fixed fraction of every large payout before increasing active risk. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2333 — post-200-dollar-hit bankroll:** Protect a fixed fraction of every large payout before increasing active risk. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2334 — five-to-ten-dollar stakes:** Protect a fixed fraction of every large payout before increasing active risk. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2335 — eventual large-stake portfolios:** Protect a fixed fraction of every large payout before increasing active risk. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2336 — ten-dollar starter bankroll:** Pause a strategy when a monitored calibration bucket drifts beyond its limit. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2337 — post-100-dollar-hit bankroll:** Pause a strategy when a monitored calibration bucket drifts beyond its limit. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2338 — post-200-dollar-hit bankroll:** Pause a strategy when a monitored calibration bucket drifts beyond its limit. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2339 — five-to-ten-dollar stakes:** Pause a strategy when a monitored calibration bucket drifts beyond its limit. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2340 — eventual large-stake portfolios:** Pause a strategy when a monitored calibration bucket drifts beyond its limit. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2341 — ten-dollar starter bankroll:** Simulate the chance of reaching the next ladder rung without fresh deposits. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2342 — post-100-dollar-hit bankroll:** Simulate the chance of reaching the next ladder rung without fresh deposits. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2343 — post-200-dollar-hit bankroll:** Simulate the chance of reaching the next ladder rung without fresh deposits. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2344 — five-to-ten-dollar stakes:** Simulate the chance of reaching the next ladder rung without fresh deposits. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2345 — eventual large-stake portfolios:** Simulate the chance of reaching the next ladder rung without fresh deposits. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2346 — ten-dollar starter bankroll:** Require a new capacity backtest before moving from retail-sized to large stakes. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2347 — post-100-dollar-hit bankroll:** Require a new capacity backtest before moving from retail-sized to large stakes. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2348 — post-200-dollar-hit bankroll:** Require a new capacity backtest before moving from retail-sized to large stakes. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2349 — five-to-ten-dollar stakes:** Require a new capacity backtest before moving from retail-sized to large stakes. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+- **I2350 — eventual large-stake portfolios:** Require a new capacity backtest before moving from retail-sized to large stakes. Test against the unchanged pipeline; readout: risk-adjusted scaling performance.
+
+## 48. Experiment design and false discovery
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: immutable experiment plans, real-line contracts and outcomes. Main readout: replication rate and corrected uncertainty.
+
+- **I2351 — NBA model changes:** Freeze candidate definitions before inspecting validation outcomes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2352 — NHL model changes:** Freeze candidate definitions before inspecting validation outcomes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2353 — NFL model changes:** Freeze candidate definitions before inspecting validation outcomes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2354 — CFB model changes:** Freeze candidate definitions before inspecting validation outcomes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2355 — game-line and live model changes:** Freeze candidate definitions before inspecting validation outcomes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2356 — NBA model changes:** Select hyperparameters on earlier dates and open the final block only once. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2357 — NHL model changes:** Select hyperparameters on earlier dates and open the final block only once. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2358 — NFL model changes:** Select hyperparameters on earlier dates and open the final block only once. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2359 — CFB model changes:** Select hyperparameters on earlier dates and open the final block only once. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2360 — game-line and live model changes:** Select hyperparameters on earlier dates and open the final block only once. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2361 — NBA model changes:** Report the complete attempted-test ledger rather than only successful variants. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2362 — NHL model changes:** Report the complete attempted-test ledger rather than only successful variants. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2363 — NFL model changes:** Report the complete attempted-test ledger rather than only successful variants. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2364 — CFB model changes:** Report the complete attempted-test ledger rather than only successful variants. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2365 — game-line and live model changes:** Report the complete attempted-test ledger rather than only successful variants. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2366 — NBA model changes:** Keep paired forecast comparisons on identical contracts and sides. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2367 — NHL model changes:** Keep paired forecast comparisons on identical contracts and sides. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2368 — NFL model changes:** Keep paired forecast comparisons on identical contracts and sides. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2369 — CFB model changes:** Keep paired forecast comparisons on identical contracts and sides. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2370 — game-line and live model changes:** Keep paired forecast comparisons on identical contracts and sides. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2371 — NBA model changes:** Separate predictive skill from selection coverage changes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2372 — NHL model changes:** Separate predictive skill from selection coverage changes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2373 — NFL model changes:** Separate predictive skill from selection coverage changes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2374 — CFB model changes:** Separate predictive skill from selection coverage changes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2375 — game-line and live model changes:** Separate predictive skill from selection coverage changes. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2376 — NBA model changes:** Apply a multiplicity sensitivity analysis to large idea searches. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2377 — NHL model changes:** Apply a multiplicity sensitivity analysis to large idea searches. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2378 — NFL model changes:** Apply a multiplicity sensitivity analysis to large idea searches. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2379 — CFB model changes:** Apply a multiplicity sensitivity analysis to large idea searches. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2380 — game-line and live model changes:** Apply a multiplicity sensitivity analysis to large idea searches. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2381 — NBA model changes:** Use independent season replication before declaring a stable structural effect. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2382 — NHL model changes:** Use independent season replication before declaring a stable structural effect. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2383 — NFL model changes:** Use independent season replication before declaring a stable structural effect. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2384 — CFB model changes:** Use independent season replication before declaring a stable structural effect. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2385 — game-line and live model changes:** Use independent season replication before declaring a stable structural effect. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2386 — NBA model changes:** Track which historical periods prior repository research already examined. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2387 — NHL model changes:** Track which historical periods prior repository research already examined. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2388 — NFL model changes:** Track which historical periods prior repository research already examined. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2389 — CFB model changes:** Track which historical periods prior repository research already examined. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2390 — game-line and live model changes:** Track which historical periods prior repository research already examined. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2391 — NBA model changes:** Publish blocked tests and their missing input fields. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2392 — NHL model changes:** Publish blocked tests and their missing input fields. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2393 — NFL model changes:** Publish blocked tests and their missing input fields. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2394 — CFB model changes:** Publish blocked tests and their missing input fields. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2395 — game-line and live model changes:** Publish blocked tests and their missing input fields. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2396 — NBA model changes:** Require a rollbackable version flag and saved artifact for every promoted change. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2397 — NHL model changes:** Require a rollbackable version flag and saved artifact for every promoted change. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2398 — NFL model changes:** Require a rollbackable version flag and saved artifact for every promoted change. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2399 — CFB model changes:** Require a rollbackable version flag and saved artifact for every promoted change. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+- **I2400 — game-line and live model changes:** Require a rollbackable version flag and saved artifact for every promoted change. Test against the unchanged pipeline; readout: replication rate and corrected uncertainty.
+
+## 49. Unconventional but falsifiable signals
+
+Expected impact 3/5 · Ease 2/5 · Priority 6/25. Inputs: timestamped public signals with provenance. Main readout: incremental OOS logloss after controls.
+
+- **I2401 — NBA player and game forecasts:** Test warmup participation reports as a workload signal with publication-time controls. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2402 — NHL player and game forecasts:** Test warmup participation reports as a workload signal with publication-time controls. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2403 — NFL player and game forecasts:** Test warmup participation reports as a workload signal with publication-time controls. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2404 — CFB player and game forecasts:** Test warmup participation reports as a workload signal with publication-time controls. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2405 — live game-state forecasts:** Test warmup participation reports as a workload signal with publication-time controls. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2406 — NBA player and game forecasts:** Use abnormal venue arrival delays only when independently reported before the game. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2407 — NHL player and game forecasts:** Use abnormal venue arrival delays only when independently reported before the game. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2408 — NFL player and game forecasts:** Use abnormal venue arrival delays only when independently reported before the game. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2409 — CFB player and game forecasts:** Use abnormal venue arrival delays only when independently reported before the game. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2410 — live game-state forecasts:** Use abnormal venue arrival delays only when independently reported before the game. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2411 — NBA player and game forecasts:** Measure broadcast-identified role changes through a predeclared text classifier. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2412 — NHL player and game forecasts:** Measure broadcast-identified role changes through a predeclared text classifier. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2413 — NFL player and game forecasts:** Measure broadcast-identified role changes through a predeclared text classifier. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2414 — CFB player and game forecasts:** Measure broadcast-identified role changes through a predeclared text classifier. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2415 — live game-state forecasts:** Measure broadcast-identified role changes through a predeclared text classifier. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2416 — NBA player and game forecasts:** Test equipment-change announcements as a temporary variance feature. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2417 — NHL player and game forecasts:** Test equipment-change announcements as a temporary variance feature. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2418 — NFL player and game forecasts:** Test equipment-change announcements as a temporary variance feature. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2419 — CFB player and game forecasts:** Test equipment-change announcements as a temporary variance feature. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2420 — live game-state forecasts:** Test equipment-change announcements as a temporary variance feature. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2421 — NBA player and game forecasts:** Use betting-market disagreement topology rather than a single consensus average. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2422 — NHL player and game forecasts:** Use betting-market disagreement topology rather than a single consensus average. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2423 — NFL player and game forecasts:** Use betting-market disagreement topology rather than a single consensus average. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2424 — CFB player and game forecasts:** Use betting-market disagreement topology rather than a single consensus average. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2425 — live game-state forecasts:** Use betting-market disagreement topology rather than a single consensus average. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2426 — NBA player and game forecasts:** Estimate strategic incentives from standings simulations rather than media sentiment. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2427 — NHL player and game forecasts:** Estimate strategic incentives from standings simulations rather than media sentiment. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2428 — NFL player and game forecasts:** Estimate strategic incentives from standings simulations rather than media sentiment. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2429 — CFB player and game forecasts:** Estimate strategic incentives from standings simulations rather than media sentiment. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2430 — live game-state forecasts:** Estimate strategic incentives from standings simulations rather than media sentiment. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2431 — NBA player and game forecasts:** Test coach quote embeddings against a baseline using the same timestamped corpus. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2432 — NHL player and game forecasts:** Test coach quote embeddings against a baseline using the same timestamped corpus. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2433 — NFL player and game forecasts:** Test coach quote embeddings against a baseline using the same timestamped corpus. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2434 — CFB player and game forecasts:** Test coach quote embeddings against a baseline using the same timestamped corpus. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2435 — live game-state forecasts:** Test coach quote embeddings against a baseline using the same timestamped corpus. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2436 — NBA player and game forecasts:** Compare model errors across statistically matched travel-and-rest analog games. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2437 — NHL player and game forecasts:** Compare model errors across statistically matched travel-and-rest analog games. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2438 — NFL player and game forecasts:** Compare model errors across statistically matched travel-and-rest analog games. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2439 — CFB player and game forecasts:** Compare model errors across statistically matched travel-and-rest analog games. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2440 — live game-state forecasts:** Compare model errors across statistically matched travel-and-rest analog games. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2441 — NBA player and game forecasts:** Use counterfactual lineup simulations to identify fragile prop recommendations. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2442 — NHL player and game forecasts:** Use counterfactual lineup simulations to identify fragile prop recommendations. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2443 — NFL player and game forecasts:** Use counterfactual lineup simulations to identify fragile prop recommendations. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2444 — CFB player and game forecasts:** Use counterfactual lineup simulations to identify fragile prop recommendations. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2445 — live game-state forecasts:** Use counterfactual lineup simulations to identify fragile prop recommendations. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2446 — NBA player and game forecasts:** Test whether rapid within-book quote reversals predict stale data rather than genuine information. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2447 — NHL player and game forecasts:** Test whether rapid within-book quote reversals predict stale data rather than genuine information. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2448 — NFL player and game forecasts:** Test whether rapid within-book quote reversals predict stale data rather than genuine information. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2449 — CFB player and game forecasts:** Test whether rapid within-book quote reversals predict stale data rather than genuine information. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+- **I2450 — live game-state forecasts:** Test whether rapid within-book quote reversals predict stale data rather than genuine information. Test against the unchanged pipeline; readout: incremental OOS logloss after controls.
+
+## 50. Monitoring, capture gaps and operational reliability
+
+Expected impact 5/5 · Ease 5/5 · Priority 25/25. Inputs: capture logs, parser versions, state clocks and validation receipts. Main readout: missingness, stale recommendations and recovery time.
+
+- **I2451 — NBA production pipeline:** Capture actual game lines and official finals before building more derived features. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2452 — NHL production pipeline:** Capture actual game lines and official finals before building more derived features. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2453 — NFL production pipeline:** Capture actual game lines and official finals before building more derived features. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2454 — CFB production pipeline:** Capture actual game lines and official finals before building more derived features. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2455 — pregame/live mixed-combo pipeline:** Capture actual game lines and official finals before building more derived features. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2456 — NBA production pipeline:** Record unsupported team-total and live-market gaps explicitly. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2457 — NHL production pipeline:** Record unsupported team-total and live-market gaps explicitly. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2458 — NFL production pipeline:** Record unsupported team-total and live-market gaps explicitly. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2459 — CFB production pipeline:** Record unsupported team-total and live-market gaps explicitly. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2460 — pregame/live mixed-combo pipeline:** Record unsupported team-total and live-market gaps explicitly. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2461 — NBA production pipeline:** Alert when a market starts returning probabilities without matching line receipts. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2462 — NHL production pipeline:** Alert when a market starts returning probabilities without matching line receipts. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2463 — NFL production pipeline:** Alert when a market starts returning probabilities without matching line receipts. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2464 — CFB production pipeline:** Alert when a market starts returning probabilities without matching line receipts. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2465 — pregame/live mixed-combo pipeline:** Alert when a market starts returning probabilities without matching line receipts. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2466 — NBA production pipeline:** Monitor the fraction of forecasts depending on missing prior-history fields. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2467 — NHL production pipeline:** Monitor the fraction of forecasts depending on missing prior-history fields. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2468 — NFL production pipeline:** Monitor the fraction of forecasts depending on missing prior-history fields. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2469 — CFB production pipeline:** Monitor the fraction of forecasts depending on missing prior-history fields. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2470 — pregame/live mixed-combo pipeline:** Monitor the fraction of forecasts depending on missing prior-history fields. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2471 — NBA production pipeline:** Detect parser changes through raw-hash and schema-difference checks. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2472 — NHL production pipeline:** Detect parser changes through raw-hash and schema-difference checks. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2473 — NFL production pipeline:** Detect parser changes through raw-hash and schema-difference checks. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2474 — CFB production pipeline:** Detect parser changes through raw-hash and schema-difference checks. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2475 — pregame/live mixed-combo pipeline:** Detect parser changes through raw-hash and schema-difference checks. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2476 — NBA production pipeline:** Track dropped events so silent feed failures do not inflate apparent hit rate. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2477 — NHL production pipeline:** Track dropped events so silent feed failures do not inflate apparent hit rate. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2478 — NFL production pipeline:** Track dropped events so silent feed failures do not inflate apparent hit rate. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2479 — CFB production pipeline:** Track dropped events so silent feed failures do not inflate apparent hit rate. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2480 — pregame/live mixed-combo pipeline:** Track dropped events so silent feed failures do not inflate apparent hit rate. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2481 — NBA production pipeline:** Run a shadow model version before any default serving switch. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2482 — NHL production pipeline:** Run a shadow model version before any default serving switch. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2483 — NFL production pipeline:** Run a shadow model version before any default serving switch. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2484 — CFB production pipeline:** Run a shadow model version before any default serving switch. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2485 — pregame/live mixed-combo pipeline:** Run a shadow model version before any default serving switch. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2486 — NBA production pipeline:** Verify recorder and user-facing service health without restarting them. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2487 — NHL production pipeline:** Verify recorder and user-facing service health without restarting them. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2488 — NFL production pipeline:** Verify recorder and user-facing service health without restarting them. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2489 — CFB production pipeline:** Verify recorder and user-facing service health without restarting them. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2490 — pregame/live mixed-combo pipeline:** Verify recorder and user-facing service health without restarting them. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2491 — NBA production pipeline:** Preserve frozen lists and real-bet receipts while appending separate research outputs. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2492 — NHL production pipeline:** Preserve frozen lists and real-bet receipts while appending separate research outputs. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2493 — NFL production pipeline:** Preserve frozen lists and real-bet receipts while appending separate research outputs. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2494 — CFB production pipeline:** Preserve frozen lists and real-bet receipts while appending separate research outputs. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2495 — pregame/live mixed-combo pipeline:** Preserve frozen lists and real-bet receipts while appending separate research outputs. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2496 — NBA production pipeline:** Write reproducible local experiment commands and verify the commit contains only task-owned files. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2497 — NHL production pipeline:** Write reproducible local experiment commands and verify the commit contains only task-owned files. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2498 — NFL production pipeline:** Write reproducible local experiment commands and verify the commit contains only task-owned files. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2499 — CFB production pipeline:** Write reproducible local experiment commands and verify the commit contains only task-owned files. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.
+- **I2500 — pregame/live mixed-combo pipeline:** Write reproducible local experiment commands and verify the commit contains only task-owned files. Test against the unchanged pipeline; readout: missingness, stale recommendations and recovery time.

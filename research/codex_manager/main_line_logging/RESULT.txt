@@ -1,0 +1,22 @@
+main_line logging patch (not applied)
+date: Friday Dec 4, 2026, 1:25 AM PT
+
+patch: research/codex_manager/main_line_logging/main_line_logging.patch
+against: HEAD a04148043
+patch -p1 --dry-run: clean
+
+files touched by the patch (not applied live):
+- research/live_snipe/dec03_hp/main_line_log.py (new)
+- research/live_snipe/dec03_hp/build5.py (copy/lookup onto U.append legs)
+- research/live_snipe/dec03_hp/pool.py (attach at candidate construction)
+
+place2.py / place_combo.py / guards.py unchanged. Fields ride the existing legs array into data/real_kalshi_combos.jsonl via append_combo_row.
+
+tests: 13 passed
+PYTHONDONTWRITEBYTECODE=1 MAIN_LINE_INDEX=0 python3 -m pytest -q -p no:cacheprovider research/codex_manager/main_line_logging/test_main_line_logging.py
+
+dry-run pick identity: identical sel and cand vs unpatched HEAD on a frozen 3:00 PM PT Dec 3 clock, MINLEAD=0, FLOOR=0.80, TARGET=100, livegate stubbed, MAIN_LINE_INDEX=0, no RFQ. With the index disabled, selected legs have main_line=dist_below_main=null. Injecting a synthetic book anchor (line 24.5) on one selected NBA leg filled main_line=24.5 and dist_below_main=24.5-k and left the pick set unchanged.
+
+first slate after apply: Friday Dec 4, 2026 NBA slate, on the next pool.py + build5.py run (no daemon restart). Current nba_2026-12-04.json tips: ATL-PHI 4:00 PM PT, DAL-SA 6:30 PM PT.
+
+live builder files were not modified.

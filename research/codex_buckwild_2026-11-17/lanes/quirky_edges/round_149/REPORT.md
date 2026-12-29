@@ -1,0 +1,1 @@
+WAITING: R148 found no eligible new score; R146 remains open and sealed until January 7, 2027 noon PT and satisfaction of its original finality and settlement conditions; no new preregistration, capture, economic test, ticket or model promotion; next drill is authenticated settlement and the original adequately powered grade after the seal.

@@ -1,0 +1,18 @@
+# FBQ-866: Parlays built only from tight-quote (<=2c wide) 85-95c legs, priced at the mid
+
+## Objective / Hypothesis
+- CLA-368 killed random and safest-first small tickets at the ask (-4% to -21% per $1). Hypothesis: restricting to legs with bid-ask width <=1c or <=2c and pricing at the mid (maker) removes most of the loss.
+- Test 3/5/8-leg cross-game tickets (one leg per game, fixed seed). Report at the ask, at the mid, and at mid + maker fee stress. Counterargument first: tight-quote legs may already be the efficiently priced ones, leaving zero edge even at the mid.
+
+## Data & Fixed Split
+- Read-only inputs (verify row counts and columns first): research/daex_cloud/exports/kalshi_legs_85_95_pregame_2025-11-03_2026-12-26.jsonl (50,022 Kalshi legs at 85-95c with bid, ask, quote_minutes_before_start, outcome_hit), research/runpod_gpu/batch19_build/data/kalshi_pregame_snapshots.parquet (pregame bid/ask path by minutes_to_tip), research/freebuff_runs/xres042_work/inputs/shadow_sim.parquet.
+- Split: train <= 2026-09-30, test 2026-10-01..2026-11-30, holdout 2026-12-01..2026-12-26. Choose rules on train only. Never read results for games on or after 2026-12-27.
+- Fee: taker 0.07*P*(1-P); maker fee stress 0.0175*P*(1-P). Cluster SE by game and by date, report the larger. Count every variant in a ledger table.
+- These dates were used before: results can only KILL or NOMINATE for a forward paper test. Say so in the first line.
+
+## Rules
+- Research only. No orders, no RFQs, no network, no protected DBs (master.db, pm.db, snapshots.db), no live code edits.
+- Deliverable: the report path below with the ledger and a KILL / NOMINATE verdict.
+
+## Report
+- Write research/freebuff_runs/fbqx866_tight_quote_leg_parlays_report.md

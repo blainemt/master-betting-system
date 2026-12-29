@@ -1,0 +1,18 @@
+# Pre-outcome grading matrix: existing college protocols
+
+This is a protocol/code review, not verification of actual captured selections or outcomes. All four remain sealed until **Dec 5, 2026, noon PT (20:00 UTC)** AND all selected contracts are final; no outcome accesses before both conditions. Use independent status-only information for finality; if only outcome-revealing status information is available, preserve the seal and wait for a permitted independent finality check.
+
+| Study | Fixed qualifying condition | Capture schedule | Total selection | Planned family / descriptive gate |
+|---|---|---|---|---|
+| R136 | Both winner YES asks 0.40–0.65 | Dec 1–3 ET, once per date; Dec 3 attempt remains unused | Valid noninteger over, nearest YES ask .50, lexical ticker tiebreak | m=2 two-sided comparisons; <30 games or <10 PT dates descriptive only |
+| R137 | Exactly one winner YES ask >=.70 and its opponent <=.35 | Dec 1 ET, once | Explicit Over N.5, nearest YES ask .50, lexical ticker tiebreak | m=2, same threshold |
+| R138 | Eastern-clock tip as fixed in its prereg | Dec 1 ET, once | Explicit Over N.5, nearest YES ask .50, lexical ticker tiebreak | m=2, same threshold |
+| R139 | Larger winner YES ask .80–.99 | Dec 1 ET, once | Explicit Over N.5, nearest YES ask .50, lexical ticker tiebreak | m=2, same threshold |
+
+These are overlapping studies, so never pool counts as independent games. Each cohort has at most three PT game dates and is insufficient for its inference gate. All require 95-minute lead, pregame identity and complete pagination. An ask-derived q = a/(a+b) is not an independent calibrated forecast. Prices are offered quotes, not proven fills. Authenticate original terms (including overtime, cancellation and void treatment), exact final exchange payouts, official final, and original raw response hashes, times, units, selection and displayed sizes before using the R141 scorer. Verify fixed q and logit shifts against actual asks; separately recompute fee ceiling and void stress rather than assume a binary payout. Do not infer that changed rules at grading time were in force at capture. Account for unavailable cases and global adaptive searches. No CI, p, q or promotion from these short pilots.
+
+## Advisory gate and trust boundary
+
+`release_gate.py` is an opt-in input-read guard; it is not integrated into the R141 scorer. It accepts a caller-provided time, selection hash, purported selected IDs, finality statuses and boolean attestations; it does not independently authenticate any of them, bind IDs to the selection bytes, check that original commitments were made before capture, verify a game count or check the historical rules. Fabricated claims and an invented contract set can pass, demonstrated explicitly by one synthetic test. An uncooperative caller can also bypass the gate and call R141 `score()` directly. Use this only as a checklist, never as proof of a gate being satisfied. Payout verification requires separately obtained evidence **after** the time and finality requirements; do not read outcomes merely to make the guard pass. There is no proof that an outcome-free finality source exists for every selected contract.
+
+After release: 1. independently verify all finality and the original immutable selection; 2. independently authenticate rules and final payouts; 3. reproduce frozen forecasts from asks and independently audit nonbinary/void handling; 4. use unchanged original specifications to calculate descriptive results, with no unsupported p/q/CI; 5. evaluate a new independent replication only after the lane's open-cohort cap permits it. Do not change preregistered cohorts or original code.

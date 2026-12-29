@@ -1,0 +1,1 @@
+- R27875 | NFL team offensive touchdowns >=2, historical dispersion equation | ABORTED_UNSCORED: 107 source rows lack player IDs; n scored = 0 | model/market loss, calibration, ask ROI and priced 750x+ ticket metrics unavailable | no promotion; see round report.

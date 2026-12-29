@@ -1,0 +1,1 @@
+CURRENT 13 WAITING: next scoreable event is a new identity-verified final priced frozen game, with no poll before 6:54:27 AM Pacific December 2 and the CURRENT 16 novelty gate. This round did not poll or alter the cumulative freeze.

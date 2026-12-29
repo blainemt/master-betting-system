@@ -1,0 +1,2 @@
+### R27884 — soccer halftime comeback, exposed historical research
+432 trailing teams: venue-and-deficit candidate log loss 0.575515 and Brier 0.197521, mean p 28.81% and hit rate 31.02%; deficit baseline 0.576484 / 0.198193, both Holm p=1.000. Candidate 70–90% band empty. No matched market log loss, ROI at ask, fill-adjusted ticket EV or 750x+ ticket/hit; no promotion. Third and final sample/broad-family look. See [report](round_27884/REPORT.md).

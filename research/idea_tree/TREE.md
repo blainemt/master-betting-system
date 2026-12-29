@@ -1,0 +1,174 @@
+# Idea tree (internal working tool)
+
+Center: **Hit big parlays for a lot of money**. Source of truth: tree.jsonl. Regenerate with python3 grow.py --render.
+
+Nodes: 121. By depth: d0=1, d1=9, d2=34, d3=50, d4=23, d5=4. Evidence: ● supported 9, ◐ partly 30, ○ hint 82. Status: inconclusive 4, lost 11, testing 12, untested 87, won 7. ★ = feeds a ticket build.
+
+- ◐ **GOAL** Hit big parlays for a lot of money [testing]
+  - result: Checked tonight: 378 unique settled Kalshi combos, 5 full wins (plus 1 scalar partial settle, which explains the 5-vs-6 win-count gap). All 5 full wins were priced 23%+ implied (1.5x-4.3x). 0 full wins in 342 combos priced under 10% implied (about 4.2 expected at the price).
+  - ○ **T1** Blaine's ideas and builds [untested]
+    - ● **T1.1** Blaine: "a parlay that starts near 0.7% might really be 60%+, or 40%, or another number above 0.7%" [lost]
+      - result: OT736F did not start at 0.7%: payout-implied 4.7%, leg-mid product 3.26%, first tracker reading 4.57%. Season-rate product 3.08%. The 0.71% was a 9:13 PM PT live tracker reading caused by wide quotes. Recomputed live chance then: 6.4-8.0%. Nothing supports 40% or 60%.
+      - sibling angle: Sibling: look for tickets where an independent estimate beats the price by a measured margin, not by a factor of 10.
+      - ● **T1.1.1** Price-implied chance is roughly calibrated for combos under 10% [won]
+        - result: Unique settled combos: <0.5% 181 tickets 0 wins (0.37 expected); 0.5-1% 59 tickets 0 wins (0.43); 1-2% 47 0 (0.68); 2-5% 33 0 (1.10); 5-10% 22 0 (1.59); 10-25% 17 2 (2.98); 25%+ 14 3 full + 1 scalar (6.71). Under 10%: 0 of 342 vs ~4.2 expected, so long shots hit no more often than priced, possibly less.
+        - ○ **T1.1.1.1** Exact test of 0 wins in 342 combos under 10% implied [untested]
+      - ◐ **T1.1.2** Model-vs-market gap on low-priced parlays [lost]
+        - result: Dropped by Ideas as a duplicate: scouts #354/#285 and playbook C2 show model-favored legs hit at the market rate. Dec 12 model-favored legs: 7 misses vs 5.49 at mid (n=37).
+        - sibling angle: Sibling: use player-level season distributions instead of the model where the model falls back to the ask (NBA cal_p = ask on Dec 12).
+        - ○ **T1.1.2.1** Season-distribution estimate where the model falls back to the ask [untested]
+      - ○ **T1.1.3** Find tickets whose independent estimate beats the price by 2x or more, and measure how often they win [untested]
+        - ○ **T1.1.3.1** Use each player's full season distribution, not just the under-rate, and shrink small samples [untested]
+    - ◐ **T1.2** Parlays whose live chance climbs (0.7% to 8.4%) [lost]
+      - result: OT736F's climb back to 8.4% was the quotes tightening after a wide-book artifact. Past climbs did not predict wins: Dec 8 FW2 0.6%->16.1%, FW3 0.7%->8.1%, Dec 10 GB100 0.6%->18.7%, Dec 11 K30 2.2%->18.5%, all lost.
+      - sibling angle: Sibling: study real climbs driven by NO legs surviving as time runs out, priced from box scores.
+      - ○ **T1.2.1** Separate real climbs from quote-artifact climbs before learning from them [untested]
+      - ○ **T1.2.2** Live entry after early legs resolve [lost]
+        - result: Dropped by Ideas as a duplicate of IDEA-193/47.
+    - ◐ **T1.3** Blaine's OT736F build: all 28 legs NO on points, lines well above season norms, only 3 games [testing] ★
+      - result: OT736F settled YES Dec 15 with all 28 legs hit (cashed out early at YES 0.633). Leg-level check C1: NHL points NO 3+ hit 93.9% vs ask 89.0% (n=98, +5.3pp); NHL points NO 2+ 85.6% vs 83.9% (n=555, +1.4pp); NBA points NO 20+ 88.4% vs 87.7% (n=206, +0.9pp). NHL assists NO 2+ 83.8% vs 92.1% (n=37, -8.4pp). Direction favors high points-NO bars, but gaps are small and not game-cluster tested; one winning ticket does not move evidence.
+      - ◐ **T1.3.1** NHL points 3+ NO as a core leg type [testing] ★
+        - result: C1: 92/98 hit (93.9%) vs mean ask 89.0%; ask>=0.85 subset 75/78 (96.2%) vs 90.1%. Small n.
+        - ○ **T1.3.1.1** NHL 3+ points NO only for players whose season points-per-game is well below 3 [untested]
+        - ○ **T1.3.1.2** NHL points 3+ NO split by ask at or above 0.85 [untested]
+        - ○ **T1.3.1.3** Game-clustered CI on the NHL points 3+ NO edge (n=98) [untested]
+        - ○ **T1.3.1.4** Red-team: does NHL points 3+ NO hold outside the Dec 1-16 window? [untested]
+      - ○ **T1.3.2** Few games per ticket (3) vs many (7-16) [inconclusive]
+        - result: Only 32 graded tickets carry a ticket_won flag and none span 1-3 games, so real tickets cannot answer this yet; needs synthetic tickets.
+        - ◐ **T1.3.2.1** Synthetic 2-4 leg vs 16-leg ticket ROI on the FBQ-017 forward leg pool [untested]
+      - ○ **T1.3.3** All-NO, same-stat-family tickets [untested]
+      - ○ **T1.3.4** Blaine-style paper build: all points NO, high cushion, one rung safer, max 3 NO legs per game [untested] ★
+        - ○ **T1.3.4.1** Replay the paper build filter on graded points NO legs [untested] ★
+        - ◐ **T1.3.4.2** Paper build restricted to NHL points 3+ NO legs with ask at or above 0.85 [untested]
+    - ○ **T1.4** Blaine: "extrapolate from ideas" and keep a never-ending tree [testing]
+      - result: This tree is the implementation.
+  - ○ **T2** Leg selection and construction [untested]
+    - ◐ **T2.1** NO legs that lose by landing exactly on the line: move one rung safer [testing] ★
+      - result: C3: of 288 NO player-prop misses, 188 (65%) landed exactly on the line; NHL points/assists/goals 136 of 174 (78%); NBA assists/rebounds 25 of 55 (45%); NBA points 8 of 33 (24%). C3b: one rung safer lifts NO hit rate from 86.2% to 95.2% overall (+9.0pp), NHL points +11.1pp, NHL goals +12.4pp, NBA points +3.0pp (n=2,093). The price of the safer rung is not yet measured, so this is not an EV result.
+      - ○ **T2.1.1** Measure the price cost of the safer rung [untested]
+        - result: Only 43 adjacent-rung pairs exist in graded legs, too few; needs candle pull.
+      - ◐ **T2.1.2** Apply the safer rung only where the boundary mass is largest (NHL count stats) [untested]
+        - result: C3b gain: NHL assists +15.8pp (n=57), NHL goals +12.4pp, NHL points +11.1pp.
+        - ○ **T2.1.2.1** Two rungs safer on NHL 1+ goals/points NO [untested]
+        - ○ **T2.1.2.2** Safer rung on NHL assists NO: hit minus price by rung [untested]
+        - ○ **T2.1.2.3** Safer rung on NHL goals NO only where prop ask is at or above 0.85 [untested]
+      - ○ **T2.1.3** Integer point mass implied by adjacent rungs (Ideas V-106a) [untested]
+        - result: Ideas queued V-106a: 7 of 22 Dec 12 NO misses landed exactly on the threshold.
+      - ○ **T2.1.4** Combine safer rung with high cushion [untested]
+    - ◐ **T2.2** Leg cushion: how far a NO line sits above the player's season average (IDEA-356) [testing]
+      - result: C8 (NBA points NO, n=188 with >=5 prior games): low cushion (1.5-7.3 pts) hit 77.4% vs ask 81.4% (-4.0pp); mid (7.4-9.5) 87.1% vs 88.3% (-1.2pp); high (9.5-14.0) 93.8% vs 90.4% (+3.4pp). Monotone, but ~62 legs per tercile and ask already rises with cushion. NHL not covered (name matching found no NHL averages).
+      - ○ **T2.2.1** Cushion relative to the player's spread, not just the average [untested]
+      - ○ **T2.2.2** Cushion using minutes-adjusted per-minute rates [untested]
+      - ○ **T2.2.3** Extend cushion test to NHL points NO [untested]
+    - ◐ **T2.3** Avoid low-bar NO legs (NHL assists NO, NHL 1+ points NO) [testing]
+      - result: C1: NHL assists NO 2+ 83.8% vs ask 92.1% (n=37); NHL points NO 1+ 55.4% vs 66.9% (n=17 with ask). Ideas dropped the assists angle as a duplicate of IDEA-19/200.
+      - ○ **T2.3.1** NHL assists NO 2+ only for players under 0.25 assists per game [untested] ★
+      - ○ **T2.3.2** Sibling: NHL assists NO at 3+ instead of 2+ [untested] ★
+      - ◐ **T2.3.3** NHL assists NO 2+: model-expected hit rate vs realized, same 37 legs [untested]
+    - ○ **T2.4** YES low lines and off games (Dec 14 style) [inconclusive]
+      - result: C2: NBA YES legs hit at or above ask (rebounds YES +1.5pp, assists YES +2.6pp, points YES +1.0pp). Dec 14 misses: Podziemski 10+ pts YES (4), Herro 15+ pts YES (8), Strange 10+ rec yds YES (0), none pre-checked.
+    - ◐ **T2.5** Market-fallback legs (no model, p = ask) in combos [lost]
+      - result: Dec 11 fallback legs hit 90.2% vs ask 90.0%: priced right, no edge. Proposed fix F1.
+      - sibling angle: Sibling: only use fallback legs in leg types with a scored positive hit-minus-ask record (e.g. NHL pts 3+ NO if confirmed).
+      - ○ **T2.5.1** Fallback legs only from leg types with a scored positive record [untested]
+      - ○ **T2.5.2** Share of fallback (p = ask) legs in real Dec 1-16 tickets, by leg type [untested]
+  - ○ **T3** Player on/off-game signals [untested]
+    - ◐ **T3.1** Role and minutes flags for YES low-line busts [won] ★
+      - result: off_on_game: flagged YES legs hit 72.8% vs ask 76.3% (n=114); unflagged 86.9% vs 84.3% (n=199), Dec 1-10 Kalshi legs.
+      - ○ **T3.1.1** Apply the YES off-game flags to the Dec 14 YES misses [untested]
+    - ◐ **T3.2** On-game flags for high NO lines [lost]
+      - result: off_on_game: weak separation; unflagged NO 90.3% vs ask 86.9% (n=226), flagged 86.4% vs ~85.7% (n=110); ~13 winners dropped per miss caught.
+      - sibling angle: Sibling: use live in-game state instead of pregame flags to detect an on game early.
+      - ○ **T3.2.1** Live on-game detection: flag a NO leg once the player passes a pace threshold in the 1st half [untested]
+    - ○ **T3.3** DeMar DeRozan (DEN @ POR) [testing]
+      - result: DeRozan 20+ NO fell from ~93% pregame to ~19.5% live.
+      - ○ **T3.3.1** Repeat-miss players: players who break NO legs on several nights [untested]
+      - ○ **T3.3.2** Quarter-burst risk: players with a history of huge single quarters [untested]
+    - ◐ **T3.4** NHL season rates overstate "he always scores" [won]
+      - result: off_on_game: NHL players at 80% season rate hit 67%; at 90% hit 75%.
+      - ○ **T3.4.1** NHL points NO hit rate by season points-per-game bucket [untested]
+      - ◐ **T3.4.2** NHL points NO hit rate by season points-per-game bucket, shrunk toward league rate [untested] ★
+        - ○ **T3.4.2.1** NHL points NO: shrinkage prior-strength sweep vs raw season rate [untested] ★
+  - ○ **T4** Live-game state [untested]
+    - ◐ **T4.1** Price open legs from live stats plus time left [untested]
+      - result: OT736F 9:13 PM: simple Poisson on season rate and ~3 min left gave 92% for the 7 WSH@DAL NO legs; all 7 won.
+      - ● **T4.1.1** Weakest-open-leg ceiling [won]
+        - result: OT736F: DeRozan NO ~19.5% ruled out 40-60%.
+        - ○ **T4.1.1.1** Weakest-open-leg rule for sell decisions [untested]
+      - ○ **T4.1.2** Calibrate Poisson remaining-time pricing on graded NHL NO legs [untested]
+    - ○ **T4.2** Early pace warning: a player far ahead of pace by halftime [untested]
+    - ○ **T4.3** Blowout minutes cuts [untested]
+  - ○ **T5** Pricing and tracker artifacts [untested]
+    - ◐ **T5.1** Wide-book midpoint artifact (IDEA-353) [testing]
+      - result: Ideas preliminary: 147 drops of 50%+ or jumps of 2x+ with no new lost leg, 47 bounced back within 6 snapshots. Fixes a displayed number; creates no edge by itself.
+      - ◐ **T5.1.1** Simultaneous drops across tickets point to a quote artifact [untested]
+        - result: Dec 11: 16/20 and 17/20 live tickets dropped 50%+ at the same snapshot.
+        - ◐ **T5.1.1.1** Artifact rule for simultaneous live-chance drops [untested]
+      - ○ **T5.1.2** Price decided-but-unsettled legs from the box score [untested]
+        - result: OT736F: 7 WSH@DAL legs decided at 9:19 PM stayed "open".
+    - ○ **T5.2** Is the tracker's live chance calibrated? (IDEA-354) [testing]
+      - result: Dec 15: 3 late sells at YES 0.395/0.633/0.876 (mean 0.635) all settled YES. n=3, too small to call calibration.
+      - ○ **T5.2.1** Sell-side markup: late-game combo bids vs product of open-leg live chances [untested]
+      - ○ **T5.2.2** Tracker live-chance reliability on all paired settlements, Dec 1-16 [untested]
+    - ● **T5.3** Fill price vs fair product (combo markup) [won]
+      - result: Dec 12: price/prod(mid) 1.38-3.06; all six failed the logged-only 1.05 EV gate and were placed.
+      - ○ **T5.3.1** Honest EV at prod(mid) as a paper refusal (V-173b) [untested]
+      - ○ **T5.3.2** Fill/fair split by posted multiple, Dec 9-16 only (post-rule window) [untested]
+        - ○ **T5.3.2.1** Staged vs single ticket in the 547.93-622.07x trap window [untested] ★
+        - ◐ **T5.3.2.2** Posted-multiple haircut drift: Dec 1-8 vs Dec 9-16 fill/fair by bucket [untested]
+          - ○ **T5.3.2.2.1** Is the post-rule haircut drift driven by the 3-sport mix? [untested]
+      - ○ **T5.3.3** Fill/fair floor 0.85 counterfactual on Dec 9-16 post-rule fills only [untested] ★
+        - ○ **T5.3.3.1** Forward paper-log of 0.85 fill/fair floor blocks (no orders placed) [untested]
+      - ◐ **T5.3.4** Sport-mix RFQ fill/fair: 3-sport vs 1-sport tickets at matched posted multiple [untested]
+  - ○ **T6** Correlation [untested]
+    - ◐ **T6.1** Same-game NO player-prop misses cluster (H24) [testing] ★
+      - result: C4: 168 games with 2+ NO player legs; dispersion ratio 1.61 (NBA 1.40 over 81 games, NHL 1.81 over 87 games); 54 games had 2+ misses. Above 1 means clustering; no CI yet.
+      - ○ **T6.1.1** Cap same-game NO legs per ticket (F2: 3 per game) [untested]
+        - ◐ **T6.1.1.1** Same-game NO leg cap at 3: RFQ fill/fair give-up avoided [untested] ★
+          - ◐ **T6.1.1.1.1** Break-even RFQ markup ceiling for a 3-legs-per-game cap, by sport [untested]
+        - ○ **T6.1.1.2** Dec 1-16 real tickets that a 3-NO-legs-per-game cap would have blocked [untested]
+      - ○ **T6.1.2** Game-script driver: high-scoring games break many NO scoring legs together [untested]
+      - ○ **T6.1.3** Correlation plus safer rung: do on-the-line misses cluster by game? [untested]
+      - ○ **T6.1.4** Same-game NO miss dispersion with a game-cluster CI, by sport [untested]
+      - ○ **T6.1.5** Dedupe same-player ladders and duplicate game events before pricing joint chance [untested]
+        - ○ **T6.1.5.1** Ladder-deduplicated ticket cap (max 1 leg per game/market/side) on small RFQ tickets [untested]
+      - ○ **T6.1.6** Same-game NO dispersion split by number of NO legs per game [untested] ★
+    - ○ **T6.2** Same-game same-side NO stacks on high lines (IDEA-355) [untested]
+      - result: Low confidence. OT736F same-team stacks: DEN 7 legs joint 43.5% vs 42.0% independent; POR 5 legs 64.0% vs 67.7%. No boost.
+    - ○ **T6.3** Shared legs across tickets on one night [inconclusive]
+      - result: C6: legs reused in 3+ tickets hit 87.0% (n=368), in 2 tickets 87.3% (n=268), single-ticket 80.2% (n=5,654). Reused legs are not worse, but the groups differ in leg type and price.
+    - ○ **T6.4** Market-type night shocks (IDEA-352) [untested]
+      - result: Held by parent check: one night; cross-game same-day correlation ~0.
+  - ○ **T7** Timing [untested]
+    - ○ **T7.1** Entry timing (IDEA-344) [lost]
+      - result: Ideas: lost; 6.4% of legs bought >8h out; +0.41c saving at 8h.
+    - ○ **T7.2** Late injury/lineup news before tip [untested]
+    - ○ **T7.3** Pregame-only vs in-game builds [untested]
+    - ○ **T7.4** Hold vs cash out on near-complete combos [untested]
+      - ○ **T7.4.1** Hold vs cash-out on paired tracker closes, need n>=30 [untested]
+  - ○ **T8** Loss lessons [untested]
+    - ● **T8.1** Dec 11: 0 for 18 [lost]
+      - result: All 18 lost; 16 unique missed legs; 7 in NYR@DET; 2 CBB NO totals on the line.
+      - ○ **T8.1.1** CBB totals NO landing on or over the line [untested]
+    - ● **T8.2** Dec 12: six losses, NO legs on or just over the line [lost]
+      - result: Misses per ticket 5/6/6/6/7/9 vs 4.42-6.98 expected; CBB legs below 0.80 floor all hit.
+      - ◐ **T8.2.1** Model-favored legs missed more than expected [testing]
+        - result: Dec 12: n=37, 7 misses vs 3.99 model-expected and 5.49 at mid.
+        - ◐ **T8.2.1.1** NCAAB 90%+ legs priced at ask or 0.945 instead of raw p in joint math [untested] ★
+          - ◐ **T8.2.1.1.1** NCAAB 90%+ parlay legs: 0.945 cap vs ask, fee-adjusted ticket EV [untested] ★
+          - ○ **T8.2.1.1.2** Sensitivity of NCAAB 90%+ ticket EV to the 0.94 vs 0.945 vs 0.95 cap [untested]
+      - ○ **T8.2.2** Does the 0.80 NCAAB floor discard winners? Legs with p in 0.70-0.80 [untested]
+    - ● **T8.3** Dec 14: YES-heavy ticket lost on 3 YES legs [lost]
+      - result: Missed: Podziemski 10+ pts YES (4), Herro 15+ pts YES (8), Strange 10+ rec yds YES (0); no Pre-Flight check.
+  - ○ **T9** Tonight's tickets, teams and situations [untested]
+    - ● **T9.1** OT736F (Blaine, 28 legs, 3 games) [won]
+      - result: OT736F settled YES at 11:04 PM PT Dec 15 with all 28 legs hit; it was cashed out at 10:41 PM PT at YES 0.633 for +$18.18 instead of $31.91 held.
+      - ◐ **T9.1.1** Break-even per-leg hit rate for a 28-leg all-NO ticket at its fill price [untested]
+    - ● **T9.2** WSH @ DAL wide late-game books [won]
+      - result: YES asks 0.78-0.96 with bids 0.00-0.02; all 7 NO legs won.
+      - ○ **T9.2.1** Stale YES bid with high ask in late-game books: NO hit rate vs ask [untested]
+    - ○ **T9.3** D4OJFS and JSAQWU (Blaine, Dec 15) lost on NHL assists NO [lost]
+      - ○ **T9.3.1** Were the Dec 15 NHL assists NO misses on the line? [untested]
+    - ○ **T9.4** NYI @ UTA legs all won early [inconclusive]
+
+Every leaf stays open: a leaf with no children can always get new children (grow.py --add).

@@ -1,0 +1,11 @@
+# Collection and identity handoff — F3
+
+Do not change a running collector as part of this round. Before a separately authorized collector change or forward scoring:
+
+1. Archive every NBA public-split response as immutable raw bytes with source event ID, away/home source team IDs, exact market, side/line, ticket and money percentage definitions, source and local receipt times, poll schedule, revisions, empty responses and failures. Preserve the independently versioned game schedule and tip changes. Record extraction completion and source-to-signal provenance; publication date or a pre-tip flag alone is insufficient.
+2. Require a unique two-team, ordered home/away match to a source-authenticated schedule/event ID with a documented time tolerance. Explicit, independently verified team-code aliases are permitted only if unambiguous. Reject zero or multiple matches, invalid times, and postponed or rescheduled cases until reconciled; retain all rejected attempts with reasons. Do not assign a different opponent on a one-team match. An exact ordered-team match itself is not proof that a schedule or source revision was known at decision time.
+3. Capture the exact Kalshi contract, rules and game ID, side, bid, ask, positive displayed depth, unsuspended status, exchange and local receipt timestamps after signal receipt and by decision, including missing snapshots and both native sides. Record post-event exchange settlement, voids and corrections. Neither a display nor a synthetic opposite side proves a fill.
+4. Preserve all eligible and ineligible games, independent source origins, duplicates, and missingness; validate the complete event-to-contract chain before analysis. The lane-local `strict_identity.py` is a proposed fail-closed research-only starting point, not integrated or tested on real schedule variants. Evaluate rejection/coverage and independently validate any aliases on a future permitted cohort.
+5. Follow existing 30/90/5-minute lead rules, Firecrawl credit controls and the original F3 prereg. Keep the Nov 25–Dec 21 cohort sealed through Dec 21; the round 139 prospective extension has its own later date boundaries. Do not request RFQs or place orders.
+
+Explicit round-only scope prevents writing `research/firecrawl_sources/REQUESTS.md`; this is the concrete lane-local handoff.

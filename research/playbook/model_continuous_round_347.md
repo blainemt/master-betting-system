@@ -1,0 +1,3 @@
+# Claim — intentional-foul substitution × opponent free-throw lineup
+
+**OPEN, untested.** After intentional fouls, a defense's substitution pattern may interact with the opponent's free-throw lineup in either direction when forecasting the next possession's rebound and scoring. The effect may instead reflect game state, the bonus or personnel selection. Authenticate foul intent, ordered lineups and possessions, roster/coach continuity and prequote custody. Fit additive and interaction terms on strictly earlier games and score a separately frozen later multi-date cohort against timed, sized exact-side Kalshi asks after fees, with game/date clustering and multiple-test correction. Round 347 tests no such hypothesis and makes no claim of an edge.

@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "base_rate_prior_shift_vs_isotonic_90pct_asks",
+    "title": "Frozen base-rate prior shift vs isotonic and Platt for real-ask 90%+ leg calibration (NCAAB and NBA)",
+    "hypothesis": "Following Zajac and Dyrek (arXiv 2611.26716), shifting market-anchored probabilities toward the stat/league base rate with a frozen, outcome-free rule reduces calibration error on real Kalshi asks for 90%+ legs more than isotonic or Platt recalibration, which previously degraded 2027 NCAAB calibration (FBQ-004).",
+    "test_plan": "1) Using read-only sqlite via file:<path>?mode=ro, build a leg panel with ask, outcome, sport, stat and date. 2) Fit the base-rate shift weight and the isotonic and Platt maps on 2024-25 and 2025-26 only; freeze all parameters. 3) Score Dec 1-16 2026 real-ask legs with 90%+ asks: Brier, ECE, and joint-probability error for 10-40 leg products. 4) Report date-clustered bootstrap CIs and BH across the three calibrators and the two sports. Pass only if the prior shift has lower Brier and ECE than both the raw ask and the isotonic/Platt maps with a CI excluding zero against the raw ask. No bets and no changes to live models.",
+    "source_urls": [
+      "https://arxiv.org/abs/2611.26716",
+      "https://arxiv.org/abs/2602.19520"
+    ]
+  },
+  {
+    "slug": "volume_weighted_vs_count_weighted_leg_calibration",
+    "title": "Volume-weighted vs count-weighted calibration of Kalshi leg prices: does the thin-market sign flip hold on our legs?",
+    "hypothesis": "Following Kampakis et al. (arXiv 2612.15568), our per-price-bucket calibration findings (NBA/NCAAB 90%+ over-prediction, thin-market miscalibration in FBQ-022) are driven by low-volume contracts. Weighting by traded contract volume from the public trade tape will change the sign or size of bucket-level gaps, and the sign of any apparent edge will depend on weighting.",
+    "test_plan": "1) From existing read-only derived files, build a leg-level panel with price, outcome, sport, series, and traded volume per market (no secrets, no live APIs). 2) On 2024-25 and 2025-26 only, compute calibration gap per price bucket under count weighting and under volume weighting, with game and date clustered bootstrap CIs. 3) Freeze the bucket gaps, then test whether they predict Dec 1-16 2026 realized hit rates better under count or volume weighting. 4) Pass only if a single weighting scheme beats the other on out-of-sample Brier with a CI excluding zero, after BH across buckets and sports. Report fee-adjusted ROI for any surviving bucket. No bets or order actions."
+    ,
+    "source_urls": [
+      "https://arxiv.org/abs/2612.15568",
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  },
+  {
+    "slug": "learn_then_test_leg_filter_selection",
+    "title": "Learn-Then-Test risk-controlled leg-filter selection with a fixed familywise error budget across seasons",
+    "hypothesis": "Calibrating filter thresholds with Learn-Then-Test (Angelopoulos et al., implemented in MAPIE) on pre-2026 seasons will give a finite-sample guarantee on the false-selection rate of leg filters, and will select fewer filters than BH on the Dec 2026 forward sample with no loss in realized post-fee ROI. This directly tests whether our current filter zoo is over-selected.",
+    "test_plan": "1) Define a grid of frozen filter thresholds (stat, alt rung, prior-miss, minutes cushion) on 2024-25 and 2025-26 legs with real or proxy asks, using read-only sqlite. 2) Apply Learn-Then-Test with a fixed familywise error of 0.05 on the calibration seasons to pick a risk-controlled set; apply BH at the same level as the baseline. 3) Freeze both selected sets and score Dec 1-16 2026 real-ask legs: post-fee ROI, hit rate versus ask, and number of selected filters. 4) Use date-clustered bootstrap CIs. Pass only if the LTT set has a positive lower CI on ROI versus ask or has a lower false-selection rate with equal ROI. Report negative results as well. No bets and no edits to queue or live models."
+    ,
+    "source_urls": [
+      "https://github.com/scikit-learn-contrib/MAPIE",
+      "https://arxiv.org/abs/2607.14430"
+    ]
+  }
+]

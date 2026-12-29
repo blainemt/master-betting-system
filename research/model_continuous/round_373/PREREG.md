@@ -1,0 +1,7 @@
+# Round 373 — frozen CBB paper cohort
+
+Before any new outcome checks, use the existing December 2 CBB freeze, SHA-256 `5c09f3b86d5469a071484c9ac8755d55dc57fd17bd91132fe48589e93141e1ce`, and its unchanged protocol. CURRENT 16 requires first identifying newly final priced games, then at most one scoring poll, no earlier than 10:53:11 AM Pacific December 2. Exclude Army–UMBC game 401912233 and every previously scored game from new counts. If none has newly become final, do not poll the exchange or rewrite cumulative scores.
+
+For each eligible new final, apply the round 371 paper guard, and independently check the full market rules, exact teams, model and ask times, game timing and terminal binary settlement. Exclude saturated, capped or flagged probabilities. Keep a compact delta with evidence and reject ambiguous cases. Calculate Brier and natural-log loss against the recorded ask and report newly scored prospective priced, exposed, qualifying November 29 holdout, timed live-ask and unpriced counts separately. A recorded ask is not a fill. One or a few games cannot establish an edge. Do not promote or kill this policy before approximately 400 priced games; no trading, spending or production changes.
+
+CURRENT 6's grades match the last scored hash and its stop rule applies. The December 2 reliability refresh exists; the frozen clock test is not repeated without new synchronized timed asks. The November 29 holdout and P1 are blocked by the queue and are not reopened. Do not open November 29 live-ticket settlements to fit or choose a rule.

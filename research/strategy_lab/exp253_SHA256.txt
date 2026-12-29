@@ -1,0 +1,15 @@
+# Exp 253/254/255 hash lock, written 12:13 PM PT Dec 9 2026, BEFORE any prewarm/score/freeze/snap
+fedb2d39adf68d74ff8fa446f1ad07e1292442e1f4a47d25e803377116e5e88e  exp253_SPEC_scout252.md
+7e09f9c3304b4caed97bd9f0a650c4ea193fe8c6fd78eadb9e0d4a49e640dda7  exp253_scout252.py
+592df98d147d7cf88ce923dccae7cf71990dc5f9837277646b5ea54c9a1c3732  exp254_nfl_td_forward.py
+NOTE 12:13 PM PT: first score run crashed before any output (event_game_map has unmapped events with game_id None); one-line skip fix. New hash:
+17996b2951846181288ca9067d9d9ecb71eef329762224abb261ddb759f3158d  exp253_scout252.py
+NOTE 12:14 PM PT: second score run showed slice R n=0 (my loader skipped the rows that carry the legs). Found that Exp 249's tickets() did NOT skip leg_grades rows (it filtered event rows only; the 350 leg_grades rows supplied most of its 352 tickets), contrary to the standing instruction. Fix: exp249_reuse_noLG.py = exp249_reuse.py + a leg_grades skip (sole diff, writes exp249b_reuse_noLG_results.*); slice R in exp253 now uses it. Hashes:
+ce2c6c67cd673b4b63b09b4d8214f8cdddf6d15c11fd39b838a95d1ecf5e5d48  exp253_scout252.py
+52877224c577b3dcbb4b3306c01fad55eeae9a08c023066e30a5b99bdd3243d2  exp249_reuse_noLG.py
+NOTE 12:14 PM PT: added slice_RS (scout replicate INCLUDING leg_grades rows, labelled non-independent; used for the 29-unders list, week table, date halves, netting and a spec-curve sensitivity) and TD replicate cells, because the no-leg_grades slice R is tiny. T/R2 exclude events in R or RS. Verdict rules unchanged (T and R2 only). New hash:
+95b85b78342dff22ef6cf2836831ecba0c98fdd268f7e00835ceabc6cc13e356  exp253_scout252.py
+NOTE 12:16 PM PT: exp249_reuse_noLG.py first score run crashed (p_cal subset empty without leg_grades rows: singular matrix); guarded M2/M3 with a >=50 check. New hash:
+046945e0e01a3b1d912d827ea771c3545ae6a83199103fc7598073ab161a1a4d  exp249_reuse_noLG.py
+NOTE 12:16 PM PT: second crash fix (reading/print tolerate missing M2/M3). New hash:
+0139a6799138aa6dc3e3386540ee426b2928fd5e1618db67f95f96800966d61f  exp249_reuse_noLG.py

@@ -1,0 +1,38 @@
+[
+ {
+  "parent": "T6.1.1.1",
+  "title": "Break-even RFQ markup ceiling for a 3-legs-per-game cap, by sport",
+  "idea": "Same-game concentration worsens RFQ fill/fair, but FBQ-003 found the empirical markup (2.47x-57.9x) already exceeds the break-even ceiling for 2/3-game 50x-1000x stacks. Check whether a cap of 3 NO legs per game brings the required markup under the observed fill/fair for NHL and NBA separately.",
+  "why": "MASTER_FINDINGS FBQ-003 gives break-even markup ceilings of 1.23x-2.96x (model) and 1.35x-6.13x (empirical) for 2/3-game stacks. FBQ-016 and parlay_correlation give RFQ fill/fair median 0.545 for >=3 legs/game vs 0.715 for <3, coefficient -0.124 per max legs/game (p<0.001). A cap only helps if the give-up it avoids exceeds the EV of the legs it drops.",
+  "test": "On Dec 9-16 post-rule RFQ fills, tag each ticket by max same-game legs. For cap=3 vs uncapped, compute the break-even markup from FBQ-003 for the remaining legs and compare with each ticket's observed posted/fair markup. Report by sport: tickets where the cap moves the markup below break-even, legs dropped, and dropped legs' own EV at ask. Pass only if the net (give-up avoided minus dropped-leg EV) is positive in both sports.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"],
+  "evidence": "partly"
+ },
+ {
+  "parent": "T1.3.1",
+  "title": "Game-clustered CI on the NHL points 3+ NO edge (n=98)",
+  "idea": "The +5.3pp hit-minus-ask gap for NHL points 3+ NO (93.9% vs 89.0%, n=98) has no game-cluster CI. Check whether it survives when the 98 legs are grouped by game, since same-game NO misses cluster (dispersion 1.81 for NHL).",
+  "why": "TREE T1.3 says the gap is small and not game-cluster tested. MASTER_FINDINGS T6.1 (C4) reports NHL same-game NO dispersion of 1.81, so 98 legs from fewer games carry less independent information than n=98 suggests.",
+  "test": "Using graded NHL points NO 3+ legs (the same C1 population, n=98), compute hit-minus-ask with a game-clustered bootstrap (resample games, 10,000 draws) and a date-clustered bootstrap. Report the mean gap, both 95% CIs and the number of distinct games. Proceed only if the game-clustered lower bound is above zero.",
+  "sources": ["research/idea_tree/TREE.md", "research/freebuff_runs/MASTER_FINDINGS.md"],
+  "evidence": "hint"
+ },
+ {
+  "parent": "T9.2",
+  "title": "Stale YES bid with high ask in late-game books: NO hit rate vs ask",
+  "idea": "In WSH @ DAL, YES asks sat at 0.78-0.96 while YES bids were 0.00-0.02 and all 7 NO legs won. Check whether this stale-bid pattern appears across other late-game NO legs and whether those NO legs hit at or above their ask.",
+  "why": "TREE T5.1 reports 147 drops of 50%+ or 2x+ jumps with no new lost leg, and 47 bounced back within 6 snapshots, so the wide-book midpoint is a tracker artifact. If NO legs with a stale bid still hit at ask, the artifact could mislead live pricing but not the ticket outcome. The T9.2 result is a single game.",
+  "test": "From tracker snapshots and graded NO legs, select legs where the YES bid is at most 0.02 and the YES ask is at least 0.78 at any point with 2+ quarters or 1+ period left. Report n, games, hit rate and mean ask for those NO legs, vs all other NO legs in the same sport and time window. Use a game-clustered CI. Do not trade or change pricing from this alone.",
+  "sources": ["research/idea_tree/TREE.md"],
+  "evidence": "hint"
+ },
+ {
+  "parent": "T9.1",
+  "title": "Break-even per-leg hit rate for a 28-leg all-NO ticket at its fill price",
+  "idea": "OT736F hit all 28 legs, but a 28-leg joint at ~0.89 average ask is only about 4% likely under independence. Compute the per-leg hit rate needed to break even at the actual posted price, and compare it with the NHL points 3+ NO and NBA points 20+ NO rates to see how large the per-leg edge must be.",
+  "why": "TREE T1.3 lists NHL points 3+ NO 93.9% vs ask 89.0% (n=98), NHL points 2+ NO +1.4pp, NBA points 20+ NO +0.9pp. MASTER_FINDINGS FBQ-012 says a 40-leg 500x ticket needs +1.44pp per leg at u=1.0 and a 70-leg 1000x needs +1.05pp. One winning 28-leg ticket does not establish per-leg edge.",
+  "test": "For OT736F's leg list, take each leg's posted ask and the leg-type hit rate from the graded data. Compute the product of hit rates vs the product of asks and the per-leg hit rate needed to break even at the actual fill price (with the RFQ haircut from FBQ-016 if applicable). Report the gap per leg type, and state explicitly that n=1 cannot confirm edge.",
+  "sources": ["research/idea_tree/TREE.md", "research/freebuff_runs/MASTER_FINDINGS.md"],
+  "evidence": "partly"
+ }
+]

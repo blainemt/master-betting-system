@@ -1,0 +1,7 @@
+# Round 400 preregistration — CURRENT 6 increment gate
+
+Paper only. Before opening any outcome for a new test, compare the SHA-256 of the read-only CURRENT 6 grades file to the last scored round 310 fingerprint. If unchanged, do not reopen or rescore the settled rows. If changed, evaluate only genuinely new eligible exact-side joins, obeying the sample-look closure, saturated-probability exclusion, protected windows and the unchanged original protocol. Distinguish exposed from prospective and qualifying November 29 held-out comparisons; do not call already-seen games held-out. No tuning or promotion from an exposed sample.
+
+Check whether today's printed Model % reliability refresh already exists; if it does, do not repeat it. Honor CURRENT 10d: do not repeat live-clock source checks until new timed asks exist. For the frozen clock test report only genuinely new eligible synchronized and timed comparisons, or explicitly say none were established and metrics are unavailable. Do not open November 29 live-ticket settlements to fit or choose a rule. Honor CURRENT 16's final-game and polling gate; do not reopen blocked CURRENT 4, P1 or other blocked work. Do not re-score closed exposed samples or preregister an unscoreable prospective capture.
+
+Record the source fingerprint, checks and exact incremental counts. No bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes.

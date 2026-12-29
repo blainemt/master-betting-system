@@ -1,0 +1,3 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient or quant-equation cohort no earlier than December 4, 2026 at noon Pacific, subject to settlement, frozen eligibility, and at least 150 settled observations per test; register each permitted look before outcome access and report Holm-adjusted results.
+
+The December 2 priced CBB freeze is reconciled: 20 previously scored and 34 excluded, with no unprocessed priced games. All four samples in the main look ledger are closed. No new look, preregistration, score, promotion, or commit. Available disk is below 25 GB; this round produced no bulky derived files eligible for compression.

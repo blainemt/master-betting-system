@@ -1,0 +1,8 @@
+# Exp 186 Addendum 1 (post-hoc, descriptive; written Dec 4 ~3:25 AM PT after seeing Part A; hashed BEFORE exp186_partA2_posthoc.py runs). exp186_SPEC_exploratory.md is NOT edited.
+Why: the spec's default comparator (median shape of the ACTUAL Dec 2-3 tickets, rebuilt from the >=.80 pool) is INFEASIBLE_MAX_WEIGHT at 250x/750x/1000x on both nights and at 100x on Dec 3 (the actual tickets used 70-75% floor legs). The spec pass rule is therefore evaluable only at 50x (both nights) and 100x (Dec 2 only). Part A's pass rule result stands as written. This addendum adds DESCRIPTIVE decompositions that do not change it:
+(a) Shape effect at fixed n: for every (night, M, n) with >= 3 built shapes, the max/min and max/median ratio of typed-signed EV/$1 (cal_cap and ask) across (share cap, G). If the spread at fixed n is small relative to the spread across n, shape is not the lever; leg count (via mu0(n)) is.
+(b) Best FEASIBLE typed EV/$1 per (night, M) and the n that achieves it, vs the Exp 180 builder shape (cap = none, G = 4) at the same n and M. Not a pass test.
+(c) V-241b per-rung table from (b). 1000x pays min(M, 780) so it cannot beat 750x.
+(d) V-241a NHL-only EV>1 cells at ask: deflate by the scout-173 NHL NO gap using the pool's median NHL-NO ask (.865, band .80-.90, g .0150 -> per-leg multiplier .9827) ^ n legs, labelled approximate (leg-level asks not stored in the cell JSON).
+(e) Sign-convention check: ratio of typed-signed to typed-agnostic EV/$1 over every OK cell (median, 10th-90th pct).
+Multiplicity note data: number of shape cells built on both nights, number whose ratio >= 1.15 on one measure only.

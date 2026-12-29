@@ -1,0 +1,9 @@
+# Round 153 — forward predictions, unregistered proposals
+
+Predictions are directional conjectures, not established facts, and are not new economic studies. Each needs a future committed protocol, cohort slot, genuinely prospective dated quotes and later authorized settlements. Novelty against the entire existing idea bank is unverified.
+
+- F153-1: Publicly distributed last-minute schedule corrections will reach high-handle NCAAB game lines faster than isolated low-depth alternate rungs, because cheap common feeds are adopted first where money at risk is largest. The reverse or no difference is possible. Test matched, independently timestamped correction receipts and sized quotes; compare lag distributions by same-game market with game clusters and both signs, then assess actual fee-adjusted asks.
+- F153-2: When a common injury-feed correction reaches multiple markets, thin alternate contracts will withdraw depth more often before their prices change than a matched main line, because withdrawal reduces monitoring cost. The reverse or no difference is possible. Require independent news timestamps, native depth snapshots and same-rules pairs across dates; both directions, game clustering, fees and price stress.
+- F153-3: Confirmed-goalie updates will synchronize retail and exchange main lines more rapidly when news is carried by a cheap standardized feed, but could create larger temporary venue gaps when automatic reactions differ. Require verifiable feed-receipt times and synchronized game-matched native asks and settlement rules; test both signs and economic outcomes on a separately frozen cohort.
+
+F1/P1–P3, B18/C8.7, F6/B25 and F12 remain open absent verified eligible mature matched-price and settlement evidence. No regrading is asserted merely from a lack of evidence.

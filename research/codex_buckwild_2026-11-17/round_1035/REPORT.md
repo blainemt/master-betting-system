@@ -1,0 +1,1 @@
+WAITING: next scoreable seal-disjoint settled cohort or Dec 3 noon PT gate; possible indirect R223 exposure from reading model_continuous round 260 report before checking game overlap; actual overlap unknown.

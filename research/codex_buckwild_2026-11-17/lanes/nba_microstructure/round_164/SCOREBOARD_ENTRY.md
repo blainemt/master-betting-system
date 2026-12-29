@@ -1,0 +1,5 @@
+## NBA microstructure R164 — exposed tail refit, Nov 25–27
+
+Reused R1208 player-prop sides, raw p >90%; no new independent legs. Columns: n, hits, candidate / ask log loss, candidate hit−p, hypothetical net / cost at recorded ask + rounded per-contract fee. NBA: 100, 77, .45570/.43214, −7.49 pp, −$6.12/$83.12. NFL: 42, 32, .57683/.57162, −9.39 pp, −$3.70/$35.70. NHL: 73, 69, .23716/.24467, +5.46 pp, +$3.93/$65.07. Per-market breakdown and confidence limits: lanes/nba_microstructure/round_164/results.json. Combined: 215, 178, .40516/.39573, −3.46 pp, −$5.89/$183.89. Original 70–90% control: 1,792/2,272, mean p 79.65%, raw/ask log loss .50878/.48719, fixed-population net −$53.32/$1,845.32. All are exposed hypothetical one-contract results, not actual fills.
+
+Candidate-selected high tail: 89/116, −$5.68/$94.68 (−6.00% ROI), +1c −$6.78/$95.78 (−7.08%). No new independent forward legs, 750x+ paper tickets, maker payouts or hits; joint probability and fill haircut unknown. Verdict NOT_GO for promotion.

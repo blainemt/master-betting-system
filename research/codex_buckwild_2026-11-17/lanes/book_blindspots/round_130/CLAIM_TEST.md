@@ -1,0 +1,5 @@
+# Proposed original claim (local inbox; OPEN)
+
+A forecast can improve the unconditional outcome loss while making an action-conditional contract forecast worse; settlement alignment is a separate gate from forecast accuracy. Falsifier: on prespecified independent action-settled cohorts the allegedly conditional product is no worse in paired LL and Brier than the properly conditioned forecast, or the contract settles DNP as a loss. Round 130 only tests an appearance-conditioned synthetic surrogate, not a real contract or a fresh cohort.
+
+Future protocol: authenticate contract and action rules before opening outcomes; freeze model forecasts before quotes and starts; discovery 2021–2024, validation 2025–26, keep 2026–27 sealed; prospectively enroll future games after commitment. Test both directions, dates/games clustered, all attempted comparisons in BH/BY and complete historical test registry, actual sized native ask, fee 0.07*P*(1-P), and +1 cent stress. No promotion absent independent forward evidence.

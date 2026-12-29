@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college basketball round 274 freeze after finals and required identity, settlement, and applicable seal checks; first scheduled tip 8:00 AM PT. Exposed cap and coaching, fatigue, hot-streak proxy studies were already scored in rounds 1208–1211 and 1218–1226; no new independent edge.

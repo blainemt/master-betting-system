@@ -1,0 +1,13 @@
+# Exp 206 SPEC (exploratory, hash-locked BEFORE any bucket gap is computed): IDEA-275 bounce-back / letdown after a 20+ point margin, NBA player props
+Claimed Tue Dec 8 2026 (exact time in exp206_SHA256_spec.txt). Paper only; read-only; m not changed beyond the cells below.
+## Pre-seen
+Only schema and row counts: quotes_nba.pkl 448,805 rows (modal 385,889; 75,614 unique gid x pid x market modal groups), player_features.pkl 79,146 player-game rows, 2023-10-24 to 2026. No margin bucket, hit or gap computed.
+## Method
+Population: quotes_nba.pkl rows with modal == True, markets player_points, player_rebounds, player_assists, player_threes; one row per (gid, pid, market): p = mean p_over_nv across books, y = over hit (line .5 so no push; drop line integers if y missing). Join player_features on (gid, pid) for team, home, b2b, rest_days, starter, min, min_ewm10. Prior-game team margin = margin (team view) of the same team's previous game in the same season from the team-game table built from player_features (distinct gid, team); drop rows with no prior game in season. Buckets: B (bounce) prior margin <= -20; M (middle) -19..+19; L (letdown) >= +20.
+Statistic: over gap = mean(y - p) (under gap = its negative, same n). Control (as the idea asks): each row's (y - p) is reduced by the middle-bucket mean of (y - p) within its (home, b2b) stratum (same market), so the cell value is the control-adjusted gap; raw gap is also reported. Cells: bucket B and bucket L x {points, rebounds, assists, threes, pooled}. Game-clustered bootstrap by gid (B=2000, seed 20261208), 95% CI. Season splits by quotes season (2023, 2024, 2025 = 2023-24, 2024-25, 2025-26); the 2025 season is the OOS holdout (the rule, a fade or follow of the sign found in 2023-24, is frozen as: trade the over if the pooled bucket gap in 2023-24 is positive, else the under; score vs price in 2024 and 2025).
+Minutes: starters only (starter == 1), min - min_ewm10 by bucket with game-clustered CI.
+Scoring vs price: the price here is the no-vig book probability, NOT a Kalshi ask (no historical Kalshi asks exist for 2023-25). A fee-adjusted score vs ask cannot be produced from this data; stated plainly in the results.
+## Bar (idea)
+A bucket cell with |adjusted gap| >= 2.5pp, CI excluding 0, same sign in at least 2 of 3 seasons, n >= 400 rows in the cell (pooled-market cells count as cells too; individual market cells must meet n >= 400 themselves). Otherwise null. IDEA-56 fields (n_rows, n_games, n_days, date_min, date_max) on each cell; TOO SHORT n/a (3 seasons) but TOO THIN if CI width > 6pp.
+## Files
+exp206_SPEC_exploratory.md, exp206_margin_bounce.py, exp206_margin_bounce_results.json, exp206_margin_bounce_run.log, SHA files. git add -N then git commit --only; never push.

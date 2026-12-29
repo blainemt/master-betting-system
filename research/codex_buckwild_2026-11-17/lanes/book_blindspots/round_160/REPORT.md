@@ -1,0 +1,1 @@
+WAITING: next identified gate Dec 3, 2026 noon PT; K2 remains open through Dec 21 and the current-season holdout is sealed, while R136/R139 require their specified future cohorts. No eligible newly settled lane cohort established; no new preregistration, score, promotion, or commit.

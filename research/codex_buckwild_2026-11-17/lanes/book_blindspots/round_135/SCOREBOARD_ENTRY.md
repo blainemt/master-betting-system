@@ -1,0 +1,5 @@
+### Book blind spots round 135 — historical appearance-proxy research
+
+NBA prior-team appearance proxy: pooled 2024–26, 40,837 player-games / 2,282 games. Frozen baseline log loss .31830745 and Brier .09077199; + minutes-instability interaction .31830583 / .09077170; + points-instability interaction .31827725 / .09076664. These are not comparable market contracts, not independent prospective validation, and not Kalshi prices. Model-vs-ask log loss/Brier, calibration and ROI at ask and +1¢: **unknown**, NBA and all other sport/market cells. No independent forward 75–<85% / 85–<95% legs were graded: **0 / 0**; parlay readiness remains unknown.
+
+Round-created ≥750x paper tickets / authenticated maker prices / proven +EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**. Day-wide count, joint probability, quoted payout, realized fill haircut and paper ROI are unknown. Gross payout-implied chances: 750x **0.133333%**, 1000x **0.100000%**, before fees. No executable 99%-vs-50% opportunity established. [Round report](lanes/book_blindspots/round_135/REPORT.md).

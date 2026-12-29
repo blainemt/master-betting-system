@@ -1,0 +1,7 @@
+# Round 295 — sealed December 1 cohort incremental score
+
+The strongest counterargument is that a single-night cohort and recorded asks cannot demonstrate a deployable edge or actual fills. Before inspecting any new outcomes, use the existing frozen rule and the round 293 eligibility algorithm, with the earliest next poll at 12:47:36 AM Pacific December 2, 2026. Verify both freeze hashes and preserve prior scores. Never repair or override identity checks. If there are zero newly eligible priced games, stop without a grade snapshot or cumulative-score rewrite; log the next scoreable event.
+
+If eligible priced games exist, score those and any eligible unpriced games using the unchanged grader. Verify identities, timestamps, binary settlement, frozen hashes, prior-score retention, and arithmetic independently. Keep unpriced games separate; report model versus ask Brier, log loss and hit minus p, 70–90% bucket, fixed one-contract fee sensitivity and game-cluster intervals (2,000 draws, seed 20261201). One date cannot support date-cluster inference. These scores are prospective to the December 1 freeze, not the separate November 29 holdout. Do not promote or kill until approximately 400 priced games are pooled.
+
+Today's printed reliability refresh already exists. The queue suspends repeated clock tests until new synchronized timed asks exist. CURRENT 4 and P1 are blocked and are not reopened. Do not open November 29 live ticket settlements. Paper only: no bets, orders, RFQs, spending, Firecrawl, live DB writes, production changes, or promotions.

@@ -1,0 +1,27 @@
+SPEC ID: XRES-043
+TITLE: Maker-vs-Taker Fill Attribution — Resting-Limit Entry, Rebate/Fee Net Edge & Conditional-on-Fill Adverse Selection on Kalshi Sports (P1kaso Polymarket Grinder Template)
+AUTHORED BY: X Alpha Scanner
+SOURCE: https://x.com/SharpWallets/status/2136937295005753750 | https://x.com/helicerat0x/status/2136886967048516048 | related lead-lag: https://x.com/HiddenTerps/status/2136952075145838812
+OUTPUT REPORT: research/freebuff_runs/xres043_maker_vs_taker_fill_attribution.md
+OUTPUT JSON: research/freebuff_runs/xres043_maker_vs_taker_fill_attribution.json
+
+OBJECTIVE:
+The source wallet earns a 0.85% edge on $16.65M volume with ~97.6% maker fills; rebates+LP rewards ($5.1K) exceed fees ($807), and "same trades as a taker would turn rebates into fees." Test whether converting our model-positive Kalshi single-leg and pre-combo entries from taker to resting limit orders (at microprice - delta) improves net OOS edge after fees, without unacceptable adverse selection or missed fills on our best legs.
+
+CONSTRAINTS & SAFETY:
+- Read-only use of historical snapshot/orderbook exports; NEVER write to master.db, odds_hist.db, pm.db, snapshots.db, WAL files, live orders, or :8787. Recommendations only; do not alter the live executor or cash-out logic.
+- Chronological walk-forward; core 6 sports only.
+
+KEY QUANTITIES:
+- Conditional-on-fill bad-trade rate: P(bad | filled) = bad_fills / total_fills (source example: 10/100 unconditional -> 10/28 = 36% conditional on fill). Estimate this for resting orders at offsets of 1,2,3,5 cents.
+- Net edge = model_p - fill_price - fee(fill_price) + rebate; cost of trade = fee + half-spread + own impact (impact ~ 0.84*(4/3)*vol*sqrt(order/daily_volume)).
+- Fill rate and time-to-fill vs offset, regime (pregame >30m, late pregame 0-30m, live).
+
+EXPERIMENTAL DESIGN:
+1. Replay historical model-positive legs. Baseline: taker at ask. Variants: rest at bid+1, microprice-1, microprice-2, fair-3 with cancel at T-5m or on adverse microprice move.
+2. Measure fill rate, +30s/+120s/+close markouts, CLV vs sharp close, P(bad|filled), net ROI, t-stat (t >= 3 gate), and missed-edge cost (EV of legs that never filled).
+3. Stratify by sport, market type (player-floor YES, totals, spreads), price bucket (<60c, 60-85c, >85c), and whether Kalshi led Polymarket repricing in that minute (lead-lag flag).
+
+DELIVERABLES:
+- Optimal resting offset per segment, or "taker only" where adverse selection dominates.
+- Expected annual fee savings / rebate capture at current volume.

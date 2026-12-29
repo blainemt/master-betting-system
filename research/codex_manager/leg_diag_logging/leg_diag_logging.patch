@@ -1,0 +1,256 @@
+--- a/research/live_snipe/dec03_hp/leg_diag_log.py
++++ b/research/live_snipe/dec03_hp/leg_diag_log.py
+@@ -0,0 +1,142 @@
++"""Logging-only diagnostic fields for live Kalshi combo legs.
++
++Persists book_nb, model_incumbent, model_source, ts_quote, and lead_h.
++book_nb / model_incumbent / model_source reuse scripts/daily_plan.py list_a
++(QuoteIndex.fields + book_floor.blended). The blend is never applied to
++model_p and nothing here gates, prices, or changes selection. Missing
++coverage stays None; nothing is invented.
++
++Set MAIN_LINE_INDEX=0 to skip database I/O when a caller uses
++main_line_log.load_index (this module does not open DBs itself).
++"""
++from __future__ import annotations
++
++import math
++from datetime import datetime, timezone
++
++from engine import book_floor
++
++
++def _finite_unit(value):
++    if value is None:
++        return None
++    try:
++        val = float(value)
++    except (TypeError, ValueError):
++        return None
++    if not math.isfinite(val) or not 0 <= val <= 1:
++        return None
++    return val
++
++
++def parse_dt(value):
++    """Parse an ISO timestamp (or datetime) to an aware datetime; else None."""
++    if value is None or value == '':
++        return None
++    if isinstance(value, datetime):
++        dt = value
++    else:
++        try:
++            dt = datetime.fromisoformat(str(value).strip().replace('Z', '+00:00'))
++        except (TypeError, ValueError):
++            return None
++    if dt.tzinfo is None:
++        dt = dt.replace(tzinfo=timezone.utc)
++    return dt
++
++
++def iso_with_offset(value):
++    """Return an ISO-8601 string with a UTC offset, or None."""
++    dt = parse_dt(value)
++    if dt is None:
++        return None
++    return dt.isoformat(timespec='seconds')
++
++
++def lead_hours(ts_quote, start_utc):
++    """Hours from ts_quote to scheduled start; None if either is missing."""
++    tq, st = parse_dt(ts_quote), parse_dt(start_utc)
++    if tq is None or st is None:
++        return None
++    return (st - tq).total_seconds() / 3600.0
++
++
++def quote_times(ts_quote, start_utc):
++    """Return {ts_quote, lead_h} for a Kalshi ask timestamp and a tip."""
++    ts = iso_with_offset(ts_quote)
++    return dict(ts_quote=ts, lead_h=lead_hours(ts, start_utc))
++
++
++def book_components(index, league, event_id, player, market, alt_k, start_utc, asof,
++                    model_incumbent, slate_date):
++    """book_nb, model_incumbent, model_source — same functions as daily_plan.
++
++    book_nb is QuoteIndex.fields(...)['book_nb'] = P(X >= k) (over / YES scale),
++    or None if there is no usable book line. model_incumbent is the caller's
++    pre-blend model on that same scale (the live parlay path's analogue of
++    daily_plan's p_floor). model_source is book_floor.blended(...)[1].
++    The blended probability is discarded; model_p is not changed. Never raises.
++    """
++    book_nb = None
++    try:
++        if (index is not None and event_id is not None and player is not None
++                and start_utc is not None and asof is not None):
++            packed = index.fields(league, event_id, player, market, alt_k, start_utc, asof)
++            if isinstance(packed, dict):
++                book_nb = _finite_unit(packed.get('book_nb'))
++    except Exception:
++        book_nb = None
++    inc = _finite_unit(model_incumbent)
++    try:
++        _, source = book_floor.blended(inc, book_nb, slate_date)
++    except Exception:
++        source = None
++    return dict(book_nb=book_nb, model_incumbent=inc, model_source=source)
++
++
++def for_pool_leg(c, index, games=None, asof=None, slate_date=None, default_ts_quote=None):
++    """All five diagnostic fields for a pool/build5 candidate. Never raises.
++
++    Copies already-logged values (including explicit None) when all five keys
++    are present. Otherwise looks up book components and fills quote times.
++    model_incumbent on the over / P(X>=k) scale is taken from an existing
++    field, else from model_p when the bought side is YES (the live path does
++    not apply a book blend, so model_p is the pre-blend incumbent on YES).
++    NO legs without a stored YES incumbent leave model_incumbent as logged
++    or None rather than inventing 1 - model_p.
++    """
++    try:
++        keys = ('book_nb', 'model_incumbent', 'model_source', 'ts_quote', 'lead_h')
++        if all(k in c for k in keys):
++            return {k: c.get(k) for k in keys}
++        games = games or {}
++        g = games.get(f"{c.get('lg')}:{c.get('game')}") or {}
++        eid = g.get('eid') or c.get('event_id') or c.get('eid')
++        start = c.get('tip') or g.get('tip')
++        if 'model_incumbent' in c:
++            inc = c.get('model_incumbent')
++        elif str(c.get('side') or '').lower() == 'yes':
++            inc = c.get('model_p')
++        else:
++            inc = c.get('yes_model_p')
++        book = book_components(
++            index, c.get('lg'), eid, c.get('player'), c.get('mk'), c.get('k'),
++            start, asof, inc, slate_date,
++        )
++        ts = c.get('ts_quote') or c.get('ask_refetched_pt') or default_ts_quote
++        times = quote_times(ts, start)
++        return dict(book, **times)
++    except Exception:
++        return dict(book_nb=None, model_incumbent=None, model_source=None,
++                    ts_quote=None, lead_h=None)
++
++
++def for_cbb_leg(c, default_ts_quote=None):
++    """CBB game lines have no Book-NB; only quote time / lead are filled."""
++    try:
++        start = c.get('tip')
++        ts = c.get('ts_quote') or c.get('ask_refetched_pt') or default_ts_quote
++        return dict(book_nb=None, model_incumbent=None, model_source=None, **quote_times(ts, start))
++    except Exception:
++        return dict(book_nb=None, model_incumbent=None, model_source=None,
++                    ts_quote=None, lead_h=None)
+--- a/research/live_snipe/dec03_hp/build5.py
++++ b/research/live_snipe/dec03_hp/build5.py
+@@ -9,6 +9,7 @@
+ sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/workspace/master-betting/research/live_snipe'); import kq
+ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import guards
+ import main_line_log
++import leg_diag_log
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+ from research.risk.overlap import default_posted_mult, waived_posted_check, is_quote_floor_waived
+ P='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles'); TC=int(os.environ.get('TC','10600'))
+@@ -34,6 +35,11 @@
+ _ASOF=datetime.now(timezone.utc).isoformat()
+ def _ml(c):
+     return main_line_log.for_pool_leg(c, _MLX, games=NB.get('games') or {}, asof=_ASOF)
++# Logging only: book_nb / model_incumbent / model_source (daily_plan QuoteIndex + blended) plus ts_quote / lead_h. Never used for filters, policy_p, or selection.
++_SLATE=(os.environ.get('SLATE_DATE') or (NB.get('built_pt') or '')[:10] or datetime.now(PT).strftime('%Y-%m-%d'))
++_TSQ=NB.get('asks_refetched_pt') or NB.get('built_pt')
++def _diag(c):
++    return leg_diag_log.for_pool_leg(c, _MLX, games=NB.get('games') or {}, asof=_ASOF, slate_date=_SLATE, default_ts_quote=_TSQ)
+ 
+ import livegate
+ LIVEBAD,_LIVEINFO=livegate.blocked(10)   # Dec 3 4:10 PM: real ESPN game state; drop any game not 'pre' or tipping within 10 min
+@@ -62,7 +68,7 @@
+     U.append(dict(sport=lg,ticker=c['t'],ev=c['ev'],game=c['game'],tip=c['tip'],leg=c['player'],team=c['team'],market=c['ser'],line=f"{c['k']}+",side=sd,ask=a,bid=b,spread=round(a-b,3),ask_size=c.get('ask_size'),
+       model_p=c['model_p'],p_adj=c['p_adj'],shrink_mult=c['shrink_mult'],shrink_cell=c['shrink_cell'],cal_p=c['p_adj'],cal_use=policy_p(lg,sd,a),fee=kalshi_taker_fee(a,1),
+       grp=(lg,c['game'],c['player'],c['ser']),pkey=(lg,c['game'],c['player']),espn_status=c['espn_status'],off_status=c['off_status'],snap_status=c['snap_status'],fc_status=c['fc_status'],
+-      inj_age_min_at_tip=c['inj_age_min_at_tip'],fc_injury_fetched_at=c['fc_injury_fetched_at'],status=c['status'],floor_rule='p_adj_ge_floor',**_ml(c)))
++      inj_age_min_at_tip=c['inj_age_min_at_tip'],fc_injury_fetched_at=c['fc_injury_fetched_at'],status=c['status'],floor_rule='p_adj_ge_floor',**_ml(c),**_diag(c)))
+ for c in CB:
+     if 'cbb' not in ONLY or c['game'] in EXG or c['p_cal'] is None: continue
+     if datetime.fromisoformat(c['tip'])<NOW+MINLEAD or datetime.fromisoformat(c['tip'])<TIPFLOOR: continue
+@@ -77,7 +83,7 @@
+     grp='ST' if c['mkt'] in('ML','SPREAD') else 'TOT'
+     U.append(dict(sport='cbb',ticker=c['t'],ev=c['ev'],game=c['game'],tip=c['tip'],leg=f"{c['teams']} {c['mkt']} {c.get('X','')} {sd} ({c.get('yes_sub','')})",team=c['teams'],market='KXNCAAMB'+c['mkt'],line=str(c.get('X','')),side=sd,ask=a,bid=b,spread=round(a-b,3),
+       ask_size=(c.get('ask_size') if sd=='yes' else c.get('no_ask_size')),model_p=c['model_p'],p_adj=c['p_cal'],shrink_mult=None,shrink_cell='cbb_reliability_regular',cal_p=c['p_cal'],cal_use=cal_use,fee=kalshi_taker_fee(a,1),floor_rule='cal_use_ge_floor',
+-      grp=('cbb',c['game'],grp),pkey=('cbb',c['game'],grp),espn_status='n/a',off_status='n/a',snap_status='n/a',fc_status='n/a',inj_age_min_at_tip=None,fc_injury_fetched_at=None,status='active',main_line=None,dist_below_main=None))
++      grp=('cbb',c['game'],grp),pkey=('cbb',c['game'],grp),espn_status='n/a',off_status='n/a',snap_status='n/a',fc_status='n/a',inj_age_min_at_tip=None,fc_injury_fetched_at=None,status='active',main_line=None,dist_below_main=None,**leg_diag_log.for_cbb_leg(c, default_ts_quote=c.get('ask_refetched_pt'))))
+ # tickers used by other dec03 tickets (placed or pending RFQ variants of other bases)
+ USED=set()
+ for f in glob.glob('placed_*.json'):
+--- a/research/live_snipe/dec03_hp/pool.py
++++ b/research/live_snipe/dec03_hp/pool.py
+@@ -8,7 +8,7 @@
+ from engine.alt_ladder import cal_prob, load_params
+ from models.serve_cap import serve_p_or_none
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+-OFF=json.load(open('family_offsets.json')); import shrink; import main_line_log; P=load_params(); API='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles'); ET=ZoneInfo('America/New_York'); DATE='2026-12-03'; D8='20261203'
++OFF=json.load(open('family_offsets.json')); import shrink; import main_line_log; import leg_diag_log; P=load_params(); API='/trade-api/v2'; PT=ZoneInfo('America/Los_Angeles'); ET=ZoneInfo('America/New_York'); DATE='2026-12-03'; D8='20261203'
+ def J(u): return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=30))
+ def norm(n): return re.sub(r'[^a-z ]','',n.lower().replace(' jr.','').replace(' sr.','').replace(' iii','').replace(' iv','').replace(' ii','')).strip()
+ FX={'NY':'NYK','UTAH':'UTA','GS':'GSW','SJ':'SJS','NJ':'NJD','TB':'TBL','SA':'SAS','NO':'NOP','WSH':'WAS'}
+@@ -97,7 +97,7 @@
+                 ph=min(0.99,max(0.01,ask+off))
+                 p_adj,mult,cell=shrink.adj(lg,mk,side,mp)
+                 C.append(dict(p_adj=p_adj,shrink_mult=mult,shrink_cell=cell,side=side,p_hist=ph,fam_off=off,t=m['ticker'],ev=m['event_ticker'],lg=lg,game=g,tip=G['tip'],player=name,team=team,ser=ser,mk=mk,k=k,ask=ask,bid=bid,model_p=mp,cal_p=cp,cal_use=cu,fee=kalshi_taker_fee(ask,1),
+-                  yes_ask=ya,ask_size=float((m.get('yes_ask_size_fp') if side=='yes' else m.get('yes_bid_size_fp')) or 0),proj_min=(v.get('projected_minutes') if lg=='nba' else None),flip_no=bool(side=='no' and lg=='nba' and ya<=0.25 and mp>=0.85 and (v.get('projected_minutes') or 0)>=28),tag=('flip_no' if (side=='no' and lg=='nba' and ya<=0.25 and mp>=0.85 and (v.get('projected_minutes') or 0)>=28) else None),off_status=rs,espn_status=es,snap_status=ss,fc_status=(v.get('injury_effective_status') if lg=='nba' else 'n/a'),inj_age_min_at_tip=age,fc_injury_fetched_at=fa,status=m['status'],**main_line_log.fields_from_index(_MLX,lg,G['eid'],name,mk,k,G['tip'],FETCH)))
++                  yes_ask=ya,ask_size=float((m.get('yes_ask_size_fp') if side=='yes' else m.get('yes_bid_size_fp')) or 0),proj_min=(v.get('projected_minutes') if lg=='nba' else None),flip_no=bool(side=='no' and lg=='nba' and ya<=0.25 and mp>=0.85 and (v.get('projected_minutes') or 0)>=28),tag=('flip_no' if (side=='no' and lg=='nba' and ya<=0.25 and mp>=0.85 and (v.get('projected_minutes') or 0)>=28) else None),off_status=rs,espn_status=es,snap_status=ss,fc_status=(v.get('injury_effective_status') if lg=='nba' else 'n/a'),inj_age_min_at_tip=age,fc_injury_fetched_at=fa,status=m['status'],**main_line_log.fields_from_index(_MLX,lg,G['eid'],name,mk,k,G['tip'],FETCH),**leg_diag_log.for_pool_leg(dict(lg=lg,game=g,player=name,mk=mk,k=k,tip=G['tip'],side=side,model_p=mp,yes_model_p=serve_p_or_none(raw),ts_quote=FETCH),_MLX,games={f"{lg}:{g}":G},asof=FETCH,slate_date=DATE,default_ts_quote=FETCH)))
+         cur=j.get('cursor')
+         if not cur or not ms: break
+ print(len(C),drop)
+--- a/research/live_snipe/dec03_hp/refresh_asks.py
++++ b/research/live_snipe/dec03_hp/refresh_asks.py
+@@ -18,7 +18,11 @@
+     if side=='no': l['ask']=na; l['bid']=nb; l['ask_size']=float(m.get('yes_bid_size_fp') or 0); l['fee']=kalshi_taker_fee(na,1) if na else l.get('fee')
+     else: l['ask']=ya; l['bid']=yb; l['ask_size']=float(m.get('yes_ask_size_fp') or 0); l['fee']=kalshi_taker_fee(ya,1) if ya else l.get('fee')
+     l['yes_ask']=ya; l['yes_bid']=yb; l['no_ask']=na; l['no_bid']=nb; l['no_ask_size']=float(m.get('yes_bid_size_fp') or 0)
+-    l['status']=m.get('status') or l.get('status'); l['ask_refetched_pt']=datetime.now(PT).isoformat(timespec='seconds')
++    l['status']=m.get('status') or l.get('status'); l['ask_refetched_pt']=datetime.now(PT).isoformat(timespec='seconds'); l['ts_quote']=l['ask_refetched_pt']
++    try:
++        import leg_diag_log; l['lead_h']=leg_diag_log.lead_hours(l['ts_quote'], l.get('tip'))
++    except Exception:
++        pass
+ C=json.load(open('cbbpool.json')); M=fetch_map(c['t'] for c in C); n=0
+ for c in C:
+     m=M.get(c['t'])
+--- a/research/live_snipe/dec03_hp/cbbpool.py
++++ b/research/live_snipe/dec03_hp/cbbpool.py
+@@ -3,9 +3,10 @@
+ sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/tmp')
+ import kq, pandas as pd
+ from datetime import datetime,timezone,timedelta
++from zoneinfo import ZoneInfo
+ from scipy.stats import norm
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+-NOW=datetime.now(timezone.utc)
++NOW=datetime.now(timezone.utc); PT=ZoneInfo('America/Los_Angeles'); FETCH=datetime.now(PT).isoformat(timespec='seconds')
+ rows=[json.loads(l) for l in open('/workspace/master-betting/research/cbb_track_2026-11-30/shadow/forecasts.jsonl')]
+ last=max(r['run_id'] for r in rows)
+ F=[r for r in rows if r['run_id']==last and r['pacific_date']=='2026-12-03' and datetime.fromisoformat(r['start_utc'])>NOW+timedelta(minutes=4)]
+@@ -56,7 +57,7 @@
+     na=float(m.get('no_ask_dollars') or 0); nb=float(m.get('no_bid_dollars') or 0)
+     obs,n=bucket_obs(kind,p)
+     if obs is None: return
+-    base=dict(ev=m['event_ticker'],game=str(g['game_id']),teams=f"{g['away']}@{g['home']}",tip=g['start_utc'],kind=kind,n_bucket=n,title=m['title'],yes_sub=m.get('yes_sub_title'),yes_ask=ya,yes_bid=yb,no_ask=na,no_bid=nb,ask_size=float(m.get('yes_ask_size_fp') or 0),no_ask_size=float(m.get('yes_bid_size_fp') or 0))
++    base=dict(ev=m['event_ticker'],game=str(g['game_id']),teams=f"{g['away']}@{g['home']}",tip=g['start_utc'],kind=kind,n_bucket=n,title=m['title'],yes_sub=m.get('yes_sub_title'),yes_ask=ya,yes_bid=yb,no_ask=na,no_bid=nb,ask_size=float(m.get('yes_ask_size_fp') or 0),no_ask_size=float(m.get('yes_bid_size_fp') or 0),ts_quote=FETCH)
+     if 0.03<ya<0.97:
+         C.append(dict(base,t=m['ticker'],bet_side='yes',model_p=p,p_cal=obs,p_cal_regular=obs,p_cal_all=bucket_obs_all(kind,p)[0],cal_cohort='regular',ask=ya,bid=yb,fee=kalshi_taker_fee(ya,1),**extra))
+     if extra.get('mkt')!='ML' and 0.03<na<0.97:
+@@ -84,6 +85,12 @@
+     X=float(re.search(r'Over ([\d.]+)',m['yes_sub_title']).group(1))
+     p=1-norm.cdf((X-g['mean_total'])/g['sd_total'])
+     add(m,'synthetic_alt_total',p,g,dict(side='over',mkt='TOTAL',X=X))
++try:
++    import leg_diag_log
++    for _c in C:
++        _c['lead_h']=leg_diag_log.lead_hours(_c.get('ts_quote'), _c.get('tip'))
++except Exception:
++    pass
+ json.dump(C,open('cbbpool.json','w'))
+ import collections
+ print(len(C),collections.Counter(c['kind'] for c in C))

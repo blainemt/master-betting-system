@@ -1,0 +1,1 @@
+WAITING: next scoreable NBA human round 138 after 1:30 AM PT December 2, subject to its finality and eight-hour gates; December 2 college freeze after its first game, scheduled for 8:00 AM PT, is final and its market settles.

@@ -1,0 +1,17 @@
+# Round 27894 — synthetic live-clock walk-forward harness
+
+## Coach review
+
+R27893 built a useful pre-snap adapter, but it did not fit or score a model. The earlier college clock comparison beat a weak no-clock baseline on exposed data without authenticated pregame prices or possession. Across the longer program, repeated status reports, recycled samples, weak comparators and missing execution evidence have not demonstrated a betting edge. Individual substantive reviews of all earlier rounds remain unfinished.
+
+## Work and result
+
+This round advances the unfinished clock item with an in-memory [walk-forward scoring harness](clock_harness.py), tested **only on fabricated rows**. It fits separate no-clock and clock logistic models on strictly earlier game dates; both receive margin, possession, period and spread, while the illustrative candidate adds regulation time and margin-by-time and spread-by-time interactions. Each game's training weight totals one. The scorer averages states inside each game, then averages games, and reports paired game-bootstrap intervals and two-sided centered-bootstrap p-values Holm-adjusted across Brier and log loss. The game bootstrap does not account for date or team dependence. Synthetic tests verify date isolation, equal game weights, input rejection, loss arithmetic, clustered resampling and Holm adjustment; all five pass. The first test run exposed two incorrect test-fixture expectations, which were corrected before the successful run.
+
+The [engineering specification](PREREG.md) was committed as `89ddcbf6a` before tests. It is not an empirical registration. The harness does not read files, fetch data, validate receipt timestamps or custody, determine ledger eligibility, place bets, or operate a service. This does **not** complete the requested historical walk-forward test: the 2025 football archive's possession semantics, snap eligibility, spread timing and sign, source integrity, historical overlap, family cap and any embargoes still require an eligible protocol. An actual look also needs a separately committed preregistration and ledger entry and compliance with the close-as-many-as-you-open rule. Synthetic scores say nothing about predictive ability. No new statistical look was opened or scored and no existing preregistration was retired.
+
+R27761 previously reported the separate college test: clock minus no-clock Brier −0.000439 (game-cluster 95% CI [−0.000632, −0.000251]) and log loss −0.001245 ([−0.001693, −0.000827]); both Holm p=0.000800. That test lacked verifiable possession and authenticated pregame spread and live prices; its sample must not be rescored here. See its [report](../round_27761/REPORT.md).
+
+## Verification and economics
+
+Run `PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m unittest discover -s research/codex_buckwild_2026-11-17/round_27894 -p 'test_clock_harness.py' -v`. No historical outcomes, sealed data, fwd_dec3 gate check, live database, real-bet data, placement code or protected process was touched. No market comparison, calibrated 750x+ ticket, fill or paper ROI was produced. The shared scoreboard already had unrelated edits, so the [round scoreboard entry](SCOREBOARD_ENTRY.md) records the absence of new evidence without staging those edits. Space was about 18 GiB, below the 25 GiB threshold; this round produced no bulky derived files to compress and deleted nothing.

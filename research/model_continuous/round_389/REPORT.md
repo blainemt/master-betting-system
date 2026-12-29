@@ -1,0 +1,15 @@
+# Round 389 — frozen paper-clock test
+
+The strongest counterargument is decisive: **no new comparison was scored, so this round provides no evidence that the clock-aware model improves predictions or beats Kalshi.** The requested nonempty research result remains unfinished. **Verdict: WAITING; confidence: high in the stated incremental counts, unknown in model advantage and in the availability of suitable sources outside the checked evidence.**
+
+The [round protocol](PREREG.md) was committed as `fb7a96e1e` before any round-specific scoring. It retains the original [live-clock protocol](../live_clock_2026-11-29/PREREG.md). No newly eligible synchronized player state, pregame distribution and timestamped exact-side live ask were established or scored. Thus this round has **n=0 snapshots, n_games=0, n_ask=0**; clock-minus-ignore and clock-minus-ask Brier and log-loss differences are unavailable. This is not a claim that suitable evidence cannot exist elsewhere. The existing clock report and the more recent bounded source checks describe the prior work; those earlier observations were not scored again. No November 29 live-ticket settlements were opened to fit or select a rule.
+
+The December 2 [printed Model % reliability refresh](../reliability_2026-11-29/2026-12-02_REFRESH.md) already exists and was not repeated; it predates CURRENT 18's saturation exclusion. CURRENT 4 and P1 are blocked in the queue and were not reopened. CURRENT 6's grade file has SHA-256 `775acdefbae08f441f4881336d53e68d046c3afd7e11f3b5cb8a99a7240264ed`, matching its last scored increment, so its no-new-grades stop rule applies.
+
+The preceding [saved-record check](../round_388/gate_check.json) identifies the earliest remaining recorded priced tip as **3:00 PM Pacific on December 2**. It is not a fresh independent status or schedule check. This round made no new status or exchange query and cannot establish present game status or a fill. The queue's CURRENT 16 requires a newly final priced game before an exchange scoring poll and at least 30 minutes between scoring polls.
+
+This round adds **0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, and 0 unpriced scores**. **0 models or policies were promoted.** No bets, orders, RFQs, spending, Firecrawl calls, production changes, live-database writes or push were made.
+
+Next, score a newly final eligible priced frozen game after authenticating identity, timestamps, contract, settlement and prior-score history, or score a genuinely new synchronized player-state and exact-side ask under the unchanged clock protocol. Keep the work paper-only and promotion gates unchanged.
+
+VERDICT_SUMMARY: WAITING with 0 newly scored prospective comparisons against real Kalshi asks, 0 newly scored exposed comparisons, 0 newly scored qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced scores, and 0 models or policies promoted; confidence: high

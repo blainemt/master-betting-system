@@ -1,0 +1,5 @@
+# Coach note — preserve the probability's origin
+
+The useful lesson is not that a fallback to the ask beats the market: it reproduces the market by construction. A replay that computes today's rule also cannot tell us which rule generated a historical probability. Here the grading export discards `p_method`, so the saved grades cannot measure whether raw, blended and fallback probabilities separately succeeded or failed. This is a data-lineage claim, not a new betting factor or an edge.
+
+Falsifiable playbook claim: a result file that drops the original method label cannot, by itself, support a method-stratified calibration conclusion. Test by matching immutable original candidate records to the graded ticker, side, date and version, preserving the originally recorded method; independently verify the match and coverage, then score the actual labels rather than inventing them from today's configuration. If a method is not retained in the original record, classify it unknown. This round did not perform that join or change collection.

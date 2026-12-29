@@ -1,0 +1,3 @@
+# Coaching: measure the actual mechanism
+
+The after-sack formation proxy is easy to compute but does not reveal how many players stayed in protection, and a repeat sack does not establish a repeated blitz. Its tiny estimated effect and losses versus the recorded ask provide no reason to change the model. The next meaningful test of the queued claim needs authenticated protection and rush assignments, prequote availability, fixed earlier-data estimates, and a later, independently frozen passing-volume or sack cohort with exact-side timed asks. Keep that original claim open; this proxy is not a substitute for it.

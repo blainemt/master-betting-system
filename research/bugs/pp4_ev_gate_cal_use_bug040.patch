@@ -1,0 +1,12 @@
+--- a/research/live_snipe/dec11_hp/pp4.py
++++ b/research/live_snipe/dec11_hp/pp4.py
+@@ -272,7 +272,8 @@
+ # Dec 11 Step A(4): spend guard again right before the accept; EV gate on calibrated p (cal_use) of every leg
+ try: SPEND_CHECKS.append(bp_guard.check_spend(kq,P,mt,chosen['allin'],'accept'))
+ except bp_guard.GuardRefused as _g: kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'spend guard: '+str(_g)); print('SPEND GUARD REFUSED',_g,flush=True); sys.exit(21)
+-_cal=[c.get('cal_use') for c in sel]
++from ev_gate_cal import gate_cal_p  # Bugs BUG-040: calibrated p as logged (cal_use, else applied cal_p); never raw/ask
++_cal=[gate_cal_p(c) for c in sel]
+ if any(v is None for v in _cal): kq.req('DELETE',P+f'/communications/rfqs/{rid}'); logq(False,'EV gate: leg without calibrated p'); print('EV GATE: leg lacks calibrated p'); sys.exit(22)
+ CAL_JOINT=math.prod(_cal); QUOTE_EV=CAL_JOINT*chosen['n']/chosen['allin']; EV_MIN=float(os.environ.get('EV_MIN','1.05'))
+ print('EV gate cal_joint',round(CAL_JOINT,6),'quote_ev',round(QUOTE_EV,4),'min',EV_MIN,flush=True)

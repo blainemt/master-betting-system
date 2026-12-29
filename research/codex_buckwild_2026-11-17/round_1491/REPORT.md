@@ -1,0 +1,24 @@
+# Round 1491 — NCAAB forward scoring preparation, paper only
+
+## Head-coach review
+R1490 added 56 prospective forecasts, but no priced outcome or edge. R1481–R1486 already built scoring and custody helpers, so duplicating their calculations is not progress unless an independent check finds a concrete defect. Earlier NBA game-winner window-hopping exceeded the family cap. The drill now is to protect the single planned college look and fix its scoring rules before any eligible result is opened.
+
+## Eligibility
+The manager's [one authorized R1464 2026–27 NBA look](../../codex_manager/builds/2026-12-04_r1464_202627/REPORT.md) was registered and scored already. On 310 games candidate / Elo / de-vigged DK-field log losses were 0.62336 / 0.64255 / 0.59929; Holm-adjusted p = 0.142 for each paired comparison and both simultaneous intervals include zero. The DK-field timestamps do not establish pre-tip closing prices. The NBA family is closed and this round did not rerun it.
+
+No due and gate-met manager look was identified. The Dec 2 college freeze was previously reconciled in model_continuous R441; the NHL v1 and v2 initial assessments are not scheduled before Dec 5 07:45 PT and Dec 6 noon PT, respectively. The Dec 3 forward looks are sealed until Dec 4 noon PT. The [existing NCAAB plan](../../codex_manager/builds/2026-12-03_ncaab/PREREG_NOTE.md), sample `CBB-CM-2026-12-04-PRESAFE`, starts Dec 4 and requires 14 Pacific game dates, 200 eligible settled games, release of all applicable seals, verified exclusions and pre-score registration. It cannot meet those gates yet. No outcomes, sealed cohort data or interim performance were accessed. No new study or look was registered.
+
+## Forward preparation and finding
+An independent pure calculation module, [paper_score_math.py](paper_score_math.py), and [synthetic tests](test_paper_score_math.py) were prepared for the existing plan. Six tests passed. The module makes no file, database or network access and has no cohort gate or ledger integration; it is **not** an authorized production scorer. Its calculations cover side selection, probability losses, calibration, contract fees, date-clustered entry tests and three-family Holm adjustment. It treats unavailable tests as p=1 for adjustment while reporting them as unavailable. All input and gates would still need independent verification.
+
+The independent synthetic comparison found a concrete issue in the earlier scoring path: with equal decimal edges `0.7 - 0.6` and `0.8 - 0.7`, ticker A and ticker B respectively, the preregistered tie-break chooses **A**; R1481's `select_sides` chooses **B** because it subtracts binary floating-point values. R1484's adapter uses the same floating-point ranking pattern before its settlement provider. The new module uses exact decimal representations for ranking and for the 0.05 entry boundary and selects A. This is a synthetic counterexample, not evidence the defect affected any real cohort. Before a permitted real look, independently review how recorded model and price precision defines an exact tie, integrate a consistent selector into the gated adapter, and test the complete custody-to-score path. Do not simply call this ungated helper on outcomes.
+
+The calculations themselves do not validate source timestamps, contract terms, duplicate selections, eligible first forecasts, quote depth, seals, family closure, settlements or look registration. They intentionally refuse non-interior scoring probabilities rather than silently clipping them. They are not wired into the earlier adapter or production code and are not ready to score a cohort.
+
+## Ideas for independently eligible future work
+Untested and unregistered: (1) lineup-news arrival versus ask repricing; (2) neutral-site team-identity mismatches; (3) displayed depth versus actual fills; (4) same-game spread/total dependence versus quoted combinations; (5) roster-change effects on stale ratings. Each requires a permitted family, prospective preregistration, timestamped prices, unsealed outcomes and its own family-cap check.
+
+## Scoreboard and next action
+Newly scored games / Kalshi-ask comparisons / forward legs / 750x+ paper tickets / hits: **0 / 0 / 0 / 0 / 0**. New model-versus-market loss, calibration, Holm-adjusted p, paper ROI and fill-adjusted joint EV are unavailable. No promotion, bet, order, RFQ, database write or protected-process change. Free space was approximately 9.4 GiB; no bulky derived files from this round can be safely compressed while its log is active. No files were deleted.
+
+At or after noon PT, assess the Dec 3 forward looks against their individual gates and seals. This is permitted pre-noon preparation, not an economic score. The close-as-many-as-you-open and no-score/no-commit rules mean no new preregistration or report-only commit is made.

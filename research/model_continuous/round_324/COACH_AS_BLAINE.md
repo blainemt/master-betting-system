@@ -1,0 +1,3 @@
+# Coach notes
+
+The existing scorer-assist hypothesis still has no clean answer. The feature combines historical connections with reported absences, but its source neither proves the report was available before the ask nor captures every absent teammate. Substituting an arbitrary signed coefficient for a learned, earlier-game fit cannot answer whether the effect exists. The useful next step is a roster-complete, versioned absence and play-by-play join with both main effects fitted before a separately frozen, later priced cohort. Treat the recorded ask as a quote and require actual execution evidence before claiming a return. This round enrolls no cohort and changes no model.

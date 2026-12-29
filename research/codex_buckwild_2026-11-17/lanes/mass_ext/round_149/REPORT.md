@@ -1,0 +1,1 @@
+WAITING: R141 and R138B remain unscored and sealed until December 3 and December 4 at noon PT respectively; the two-cohort limit bars a new preregistration, and no eligible new cohort or score was identified.

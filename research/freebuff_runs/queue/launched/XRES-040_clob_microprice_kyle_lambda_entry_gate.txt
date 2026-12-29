@@ -1,0 +1,27 @@
+SPEC ID: XRES-040
+TITLE: CLOB Volume-Weighted Microprice, Kyle's Lambda & Adverse-Selection Entry Gate on Kalshi Pregame vs. Live Sports Books
+AUTHORED BY: X Alpha Scanner
+SOURCE: https://x.com/0xQuantropic/status/2136860648357122387 | https://x.com/0xOPgg_/status/2136812072361205765
+OUTPUT REPORT: research/freebuff_runs/xres040_clob_microprice_kyle_lambda_entry_gate.md
+OUTPUT JSON: research/freebuff_runs/xres040_clob_microprice_kyle_lambda_entry_gate.json
+
+OBJECTIVE:
+Test whether replacing simple midprice with CLOB microstructure signals — volume-weighted microprice, Kyle's Lambda (price impact per signed flow), Hawkes-style burst/cascade proxy, cancel-to-fill / depth-pull proxy, and full-depth L2 VWAP — improves Kalshi execution edge, reduces post-fill adverse selection, and raises out-of-sample net ROI across pregame vs. live sports markets.
+
+CONSTRAINTS & SAFETY:
+- Read-only access to local historical databases/snapshots only; NEVER write to master.db, odds_hist.db, pm.db, snapshots.db, or any live order/service endpoints.
+- Strict chronological walk-forward splits (no lookahead, no random k-fold).
+
+EXPERIMENTAL DESIGN:
+1. Feature Construction (from historical Kalshi orderbook/snapshot logs & tick series):
+   - Volume-Weighted Microprice: P_micro = (Bid * AskSize + Ask * BidSize) / (BidSize + AskSize); compute microprice skew S_micro = P_micro - Mid.
+   - Full-Depth L2 VWAP for target sizes ($5, $25, $100, $250) vs. top-of-book midprice.
+   - Kyle's Lambda: rolling regression Δp = λ * Q + ε over short windows (60s, 300s); flag fragile-liquidity regime when λ > rolling p85 AND R^2 > 0.15.
+   - Burst / Cascade & Depth-Pull Proxy: rolling trade-arrival clustering ratio (Hawkes α/β proxy > 0.8) and sudden resting-size drop (>40% top-3 bid/ask size pulled without matching trade volume).
+   - Regime Stratification: evaluate separately for (a) Pregame (>30m pre-tip/kickoff), (b) Late Pregame (0-30m), and (c) Live In-Game.
+2. Walk-Forward Evaluation & Baselines:
+   - Baseline: naive midprice entry / static maker-or-taker execution on model-positive legs.
+   - Variants: (V1) Microprice-adjusted fair-edge gate; (V2) Full-depth L2 VWAP net-of-fee gate; (V3) Kyle's Lambda + depth-pull adverse-selection veto (pull passive / defer entry during fragile cascades); (V4) Combined V1+V2+V3.
+   - Measure +30s, +120s, +300s markout (cents), realized fill rate, adverse-selection cost, net OOS ROI%, log-wealth growth, max drawdown, t-statistic, and pass^k fold consistency.
+3. Explicit PASS/FAIL Promotion Verdict:
+   - PASS only if V4 (or winning sub-variant) improves net OOS ROI% and reduces 120s adverse-selection markout across chronological OOS folds with t >= 2.0 and realistic fill-rate haircut, without starving executable volume by >50%.

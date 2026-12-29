@@ -1,0 +1,9 @@
+# Round 244 protocol
+
+Strongest counterargument: the Dec 1 cohort may not have any final games yet, and the separate clock test previously lacked timed player-state and price joins. Neither a waiting check nor previously scored rows establishes a market edge.
+
+Before inspecting any new outcomes, check the existing Dec 1 freeze and its recorded seal, and the current time against included scheduled starts. If any could have finished, check only those games for finality and grade eligible sides using the unchanged `../freeze_2026-12-01/FREEZE.md` protocol, preserving the seal and recording exclusions, timing, source and paired scores. A scheduled tip alone is not proof of actual start or settlement. The freeze has limitations stated in its own file; its later analysis is not automatically a Nov 29 holdout comparison. Do not access sealed or protected cohorts. Do not score games before final settlement or invent asks or model probabilities.
+
+For the independently assigned live-clock paper test, use `../live_clock_2026-11-29/PREREG.md` unchanged. Check for new, independently timed, scoreable input artifacts since the previous documented checks; do not re-run repeatedly searched sources or rescore previously analyzed snapshots. A scored row needs a pre-end clock and player count, prior-only pregame distribution and unambiguous final; a market comparison additionally needs the synchronized exact-side live ask. Do not open Nov 29 live-ticket settlements. If none is found, no metric is estimated and no market conclusion is drawn.
+
+The Nov 29 holdout is explicitly BLOCKED in the queue; do not reopen it. Today's printed-reliability refresh exists; do not repeat it. Counts of previously exposed and genuinely new observations stay distinct; Nov 29 held-out counts follow its separate preregistration exactly. No promotion, bets, orders, RFQs, spending, Firecrawl, production changes or live database writes.

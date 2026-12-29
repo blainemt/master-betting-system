@@ -1,0 +1,10 @@
+# Exp 219 — IDEA-289 selection lift (picked legs vs matched skipped pool legs). PAPER ONLY. Written 12:05 AM PT Dec 9 2026, hashed before the retro script ran.
+Strongest counterargument first: the only prior look (Exp 218 V-288a) is post hoc, n 28 picked legs on 2 dates in one band; Exp 214 found picked CBB legs lagged the pool on Dec 4 and Dec 8. Placed tickets exist on only Dec 3, Dec 4 and Dec 8 in the overlap with a pool, so the retro is at most 3 dates and cannot pass.
+- Unit: unique (ticker, side) leg per legdate. e = y - ask - 0.07*ask*(1-ask) (exp217_lib). Voids dropped.
+- PICKED = leg_grades unique legs (exp218_lib.load_lg, i.e. on a placed ticket). POOL = tracker legs (exp218_lib.load_tr; Dec 8 = scout cache, CBB only). SKIPPED = pool legs on the same legdate not picked. Only picked legs that are also in the pool are used (so both arms share the same ask source).
+- Stratum = series (ticker prefix) x side x floor(ask/0.05). Strata need >= 1 picked and >= 3 skipped legs.
+- Statistic: LIFT = sum over strata of n_picked_s * (mean e picked_s - mean e skipped_s) / sum n_picked_s. Game-clustered bootstrap B 2000 (exp217_retro.cellboot), CI95, one-sided p(LIFT <= 0).
+- Retro windows (descriptive, cannot pass): R1 Dec 3-7 tracker; R2 Dec 8 scout cache; R12 both. Also report the unmatched raw gap (picked minus all skipped) and per-category lift (exp218 cat) where n picked >= 30.
+- Forward (pre-registered, legdate >= 2026-12-09, same code path, run with --forward): PASS = LIFT >= +2pp AND CI95 lower > 0 AND >= 300 matched picked legs AND >= 10 dates. KILL = CI95 upper < 0 at >= 300 / 10. Else INCONCLUSIVE. One look when the n/dates trigger is first met. Requires a pool source covering Dec 9+ (tracker ended Dec 7; if no pool rows exist the ledger logs NOT SCOREABLE, not a fail).
+- V-289a (per builder source): descriptive only, by the first ticket label of each picked leg, if the field exists. V-289b (Dabble 16 vs pool): not testable here (no Dabble leg grades in leg_grades); logged, not run.
+- No live change on any outcome. Report to Ideas Bot via the log.

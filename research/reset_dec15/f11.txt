@@ -1,0 +1,81 @@
+    # Substitute complete JSON values after formatting, preserving their bytes.
+    markers = {}
+    copy = dict(result)
+    copy['players'] = dict(result['players'])
+    for index, (name, raw) in enumerate(raw_rows.items()):
+        marker = '__CARRY_ROW_%d__' % index
+        while marker in raw or marker in json.dumps(result): marker += '_'
+        markers[json.dumps(marker)] = raw
+        copy['players'][name] = marker
+    text = json.dumps(copy, indent=2, allow_nan=False)
+    for marker, raw in markers.items(): text = text.replace(marker, raw, 1)
+    return text
+
+
+def write_result(result, raw_rows, destination, now):
+    text = serialize_result(result, raw_rows)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Exclusive creation prevents two builds in the same minute from overwriting.
+    stem = destination.stem + '_' + now.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%H%M')
+    index = 0
+    while True:
+        window = destination.parent / (stem + (('_' + str(index)) if index else '') + '.json')
+        try:
+            with window.open('x') as file: file.write(text)
+            break
+        except FileExistsError:
+            index += 1
+    temp = destination.with_suffix('.tmp')
+    temp.write_text(text)
+    temp.replace(destination)
+
+def run(date):
+    now=dt.datetime.now(dt.timezone.utc); today=now.astimezone(ZoneInfo('America/Los_Angeles')).date(); requested=dt.date.fromisoformat(date)
+    # Offline release switch: already-running consumers may have legacy imports.
+    # Do not emit a new schema to them until writer/consumer acceptance is done.
+    participation_semantics = os.environ.get('NBA_CONDITIONAL_PARTICIPATION', '0') == '1'
+    if not eligible: raise ValueError('No pre-game events remain; refusing retrospective daily predictions')
+    entries = [(name, entry, asof) for name, entry, asof in entries if entry['event_id'] in eligible]
+    for _, entry, _ in entries:
+        entry['forecast_built_at'] = finished_at.isoformat()
+    players={name:entry for name,entry,_ in entries}
+    if len(players)!=len(entries): raise ValueError('Normalized roster name collision; cannot safely overwrite player')
+    destination=ROOT/'data/predictions'/('nba_'+date+'.json')
+    started = [e for e in all_events if parse_time(e['date']) <= finished_at
+               or e['competitions'][0]['status']['type'].get('state') in ('in', 'post')
+               or e['competitions'][0]['status']['type'].get('completed', False)]
+    carried = carry_started(date, started, destination)
+    raw_rows = {}
+    for (_, name), (_, row, raw) in carried.items():
+        if name in players: raise ValueError('Normalized roster name collision with carried row')
+        players[name] = row
+        raw_rows[name] = raw
+    found = {event_id for event_id, _ in carried}
+    skipped = [str(e['id']) for e in started if str(e['id']) not in found]
+    result=dict(skipped_started_games=skipped, generated=now.isoformat(),league='nba',date=date,model_version='nba-p0-cv-selected',
+                injuries_asof=injuries.get('timestamp',today.isoformat()),fetched_at=injury_fetched_at,rosters_retrieved_date=today.isoformat(),
+                notes='Conditional-on-playing means; OUT zeroed; availability features, when selected, use current explicit OUT statuses. Current roster/injury snapshot.',players=players)
+    if participation_semantics:
+        result.update(participation_schema=prop_participation.SCHEMA,
+                      notes='Conditional-on-appearance forecasts preserved separately from participation evidence. Excluded, stale or unresolved availability has no usable runtime probability. Current roster/injury snapshot.')
+        for name, entry in players.items():
+            if name in raw_rows: continue
+            for market, value in entry['markets'].items():
+                checked = prop_participation.review(result, entry, market, as_of=now)
+                value['participation_review_at_generation'] = dict(
+                    resolved=checked['resolved'], reasons=checked['reasons'],
+                    reviewed_at=now.isoformat(), certified=False)
+    write_result(result, raw_rows, destination, now)
+    scope = 'OUT exclusions; conditional forecasts retained' if participation_semantics else 'OUT zeroed'
+    print(f"NBA {date}: {len(events)} games, {len(players)} players, {sum(e.get('injury_status', '').strip().lower()=='out' for e in players.values())} {scope}; {destination.relative_to(ROOT)}")
+
+=== cached
+14:def cached(url, path):
+25:            temp.write_text(json.dumps(obj)); temp.replace(path)
+48:def fetch_injuries_fresh(day, events, now=None, max_age=dt.timedelta(minutes=90)):
+123:    path.parent.mkdir(parents=True, exist_ok=True); path.write_text(json.dumps(out))
+149:    (RAW / 'fetch_report.json').write_text(json.dumps(reports, indent=2))
+models/v2/games/fetch.py:5:def get(url,path):
+models/v2/games/fetch.py-10-   r=requests.get(url,timeout=30);r.raise_for_status();j=r.json();p.write_text(json.dumps(j));return j
+models/v2/nhl/fetch.py:3:def get(url,path):
+models/v2/nhl/fetch.py-8-   r=requests.get(url,timeout=40);r.raise_for_status();d=r.json();path.write_text(json.dumps(d));return d

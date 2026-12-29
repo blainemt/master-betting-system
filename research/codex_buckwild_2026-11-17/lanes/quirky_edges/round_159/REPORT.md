@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2, 2026 college basketball frozen games after finals; quirky_edges R146 remains sealed until at least Jan 7, 2027 noon PT and its original finality and settlement-rule gates.

@@ -1,0 +1,8 @@
+# Round 163 preregistration
+
+Written before this round's settlement requests or clock-source calculations. The unchanged holdout and live-clock preregistrations govern this paper-only work.
+
+1. Recheck the Nov 29 scheduled games, frozen candidate captures and public Kalshi binary market results by the prior round's procedure, excluding already scored sides. Verify the first preregistration commit, rule/config hashes and capture seals; independently check eligibility, prior-scored overlap and any remaining nonbinary exclusions. Report only newly eligible sides as held-out, and exposed comparisons separately. Leave CURRENT 4 open for future qualifying settlements.
+2. The Nov 29 printed Model % reliability report already exists; cite it without recalculating or counting its observations as new.
+3. Perform the existing frozen clock-aware paper test: inspect already-saved in-game data and quote provenance for an eligible, previously unscored player-state and contemporaneously timed native Kalshi ask paired with valid pregame inputs. Do not open either prohibited Nov 29 live-ticket settlement. If an eligible source exists, fix the prescribed on-floor rule before inspecting outcomes and score the unchanged estimators and metrics; otherwise report zero new priced comparisons and explain the limiting evidence. The prior reconstructed historical replay is unpriced and exposed, not a live-market edge or held-out OOS.
+4. Verify reported counts independently; do not change the production rule, ranking, gates, live daemons or live databases. No bets, orders, RFQs, spending, Firecrawl, or promotion.

@@ -1,0 +1,41 @@
+# FBQ-303: Edge-Sensitivity & Regime-Switching Compounding Architecture ($10 -> $1M)
+
+## Mechanism & Branching Hypothesis (from FBQ-281)
+In FBQ-281, every single wave and unpartitioned ticket strategy suffered `ruin = 1.000` across `$20..$1000` because the underlying unconditioned legs had negative net EV after fees and ask-gaps. That conflates **signal quality** (edge `e`) with **ticket/compounding architecture**.
+
+**Hypothesis:** Decoupling architecture from signal quality via an empirical-distribution + parametric edge-shift simulation (`e in {0%, +1%, +2%, +3%, +5%}` net per leg) reveals the exact **crossover bankroll thresholds** where Blaine's optimal path from `$10 -> $1M` switches regimes: e.g., high-multiplier `$1` tickets / 2-stage rollovers while `B < $200` (escaping integer `$1` minimum-bet friction), switching to fractional-Kelly singles + water-filling under Kalshi `$50/$250/$1k` per-market liquidity caps once `B >= $200`.
+
+## Verified Read-Only Inputs
+- `research/freebuff_runs/fs_parlay_legs.parquet` (empirical slate-day opportunity counts, price distributions, and same-day correlation structure across F1/F2)
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (empirical Kalshi fee & ask-gap distributions)
+- `research/freebuff_runs/fbq281_tip_wave_partitioned_staggered_rr_k1_hedge_scheduler.json` (reference baseline)
+
+## Experimental Design
+1. Using actual historical F1/F2 slate calendars (preserving true daily opportunity counts and empirical same-date cross-game correlation), simulate `N = 5,000` Monte Carlo compounding paths from `B0 = $10` (and `$100`) over 365 and 730 betting days for true leg edge `e in {0%, +1%, +2%, +3%, +5%}` under exact Kalshi taker/maker fees, `$1` min bet, and per-market liquidity caps (`$50, $250, $1000`).
+2. Compare 6 architectures:
+   - (A) Fractional Kelly singles (`0.25x, 0.50x` Kelly),
+   - (B) 2-stage rollover ladders (roll winnings of ticket 1 into ticket 2),
+   - (C) 4-leg & 6-leg staggered tickets with Kelly K-1 partial hedge (from FBQ-302),
+   - (D) Dabble-style hedged multi-leg payout schedule (16-leg / 8-leg partial-miss insurance),
+   - (E) Fixed `$1` lotto parlays (`50x-500x`),
+   - (F) **Two-Phase Regime-Switching Policy** (small-bankroll bootstrap below `B_switch in {$100, $250, $500}` -> capped fractional-Kelly singles above `B_switch`).
+3. Report `P(ruin)`, `P(hit $1k)`, `P(hit $10k)`, `P(hit $100k)`, `P(hit $1M)`, median log-wealth, and 5th/50th/95th percentile terminal wealth, with paired bootstrap CIs and BH/Holm dominance tests across all `e x architecture` cells.
+
+## Outputs
+- `research/freebuff_runs/fbq303_edge_sensitivity_10_to_1m_compounding_architecture_comparison.py`
+- `research/freebuff_runs/fbq303_edge_sensitivity_10_to_1m_compounding_architecture_comparison.json`
+- `research/freebuff_runs/fbq303_edge_sensitivity_10_to_1m_compounding_architecture_comparison.md`
+
+## Non-Negotiable Hard Limits & Validation Protocol
+1. **Strictly Read-Only Data:** If querying `data/odds_hist.db`, open ONLY via SQLite URI `file:/workspace/master-betting/data/odds_hist.db?mode=ro` (`uri=True`). NEVER open, read, lock, or touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM file, recorder, `:8787`, `forever2.sh`, live daemons, or live models. NEVER edit `data/real_kalshi_combos.jsonl`.
+2. **No Live Trading / No Secrets:** NEVER place bets, NEVER call Kalshi order or RFQ endpoints, and NEVER read or print any secret/credential/env variable.
+3. **Strict Chronological Walk-Forward OOS:**
+   - Primary folds: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24 + 2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real-ask sanity check where schema supports it.
+   - Assert ZERO `gid` overlap between train and test; exclude Nov 28-29 (strictly no Nov 28-29 fitting or evaluation leakage); all rolling stats / quantiles / thresholds computed strictly from prior dates `t < d`.
+4. **Statistical Rigor & Exact Fees:**
+   - Report both **game-clustered (`gid`) and date-clustered** 95% percentile bootstrap CIs (`B >= 1000`), exact Kalshi taker fee `ceil(0.07 * p * (1 - p) * 100) / 100` (and maker stress `ceil(0.0175 * p * (1 - p) * 100) / 100`), and **Benjamini-Hochberg (BH) + Holm** multiplicity corrections across the FULL family of tested cells (never subset-only local BH).
+   - Apply explicit pass/fail gates: **EDGE** (positive post-fee ROI in both F1 & F2 with date- and gid-clustered 95% CI > 0 and BH q <= 0.05), **DEPLOYABLE FIX** (statistically significant OOS improvement over baseline on the full test universe across both folds with BH q <= 0.05), or **NO EDGE**.
+5. **Clean Deliverables & Git Hygiene:**
+   - Write self-contained script, JSON summary, and Markdown report under `research/freebuff_runs/`. Do NOT retain large raw row-level prediction dumps after evaluation.
+   - Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+   - Local `git commit --only` on your new files if committing; NEVER `git push`.

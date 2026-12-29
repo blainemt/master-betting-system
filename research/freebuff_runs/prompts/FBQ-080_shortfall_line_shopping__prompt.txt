@@ -1,0 +1,53 @@
+# FBQ-080: Can the over shortfall be harvested at all? Vig break-even map of under/NO prices: per cell required shortfall vs observed, with best-book line shopping and Kalshi NO-on-high-alt-rung asks
+
+Pillar: betting_strategies | Parent studies: FBQ-068, FBQ-062, FBQ-064 | Runtime budget: 45 min wall clock
+
+## Hypothesis
+FBQ-068's under-only ROI at best_pu was -4.12% because hold (~6.5-6.9 pp) exceeds the -1.57 pp shortfall. Hypothesis: there exist pre-identifiable cells (stat x line-height x nbooks x best-vs-consensus price gap) where the best available under/NO price is cheap enough that observed shortfall exceeds the price-implied break-even, and those cells are stable across seasons; Kalshi NO on high alt rungs (Blaine's Dec 15 11:12 PM idea, 'the no on high alt lines') is tested as one such cell family on the Dec real-ask panel.
+
+## Mechanism from parents
+FBQ-068: structural shortfall exists but is smaller than retail vig. FBQ-062: fixed per-ticket fees dominate long combos, so any harvest must be single-leg or short. FBQ-064: an e-process gives anytime-valid promotion of cell families.
+
+## Data & Fixed Split (verified paths/columns, checked 2026-12-17 ~6:10 AM PT, read-only)
+- `research/freebuff_runs/fs_nba_base.parquet` (73,943 NBA main-line props; seasons 2023-24 24,712 / 2024-25 25,256 / 2025-26 23,975; every main line is a half-point; columns gid, pid, date_et, season, stat, player, team, opp, line, nv_over (vig-free consensus over prob), po/pu (consensus vig-inclusive implied over/under), best_po/best_pu (best book implied), nbooks_all, open_med, max_span, move, has_move (rare: 0% 2023-24, ~3% 2024-25, ~6% 2025-26), n_prior, mean_stat, med_stat, sd_stat, cv, min_mean, min_sd, pct_min24, pct_min20, p_min_lt24, p_min_lt20, rest_days, b2b, three_in_four, travel_miles, tz_shift, altitude_visitor, opp_rest_days, opp_b2b, dvp_posg_pts/reb/ast/tpm, dvp_stat, t_pace, ot_pace, pace_game, t_net_rtg, ot_net_rtg, blowout_proxy, blowout_rate_prior, blowout_sens, starter_pf, p_pf36, spread_proxy_home, prior_hit_*/prior_miss_* rung history). LEAKAGE (same-game actuals, never features): actual, min, pts, reb, ast, tpm, over, pf_actual, min_actual, margin_actual, t_blowout_game, t_garbage_game, hit_yes_k / hit_no_k.
+- `research/freebuff_runs/fs_parlay_legs.parquet` (949,971 rows; NBA 2023-24..2025-26 ast/pts/reb/tpm alt rungs with price_source `translated_main_fair` = vig-free proxy where ask==fair, plus `consensus_main`; NFL 2023-24..2025-26 `book_contract` 82,076 rows (markets player_reception_yds / player_rush_yds / player_receptions) and NHL 2023-24..2025-26 `book_contract` 20,302 rows = vig-inclusive book prices; NCAAB 2024-25..2025-26 `book_game_contract`; columns leg_id, sport, season, date, gid, entity, player_key, market, side, line, alt_dist, ask, fair, hit, price_source, f_* pregame features incl. NFL f_target_share, f_wopr, f_route, f_snap, f_spread, f_total, f_implied, f_wind, f_temp, f_is_qb/rb/wr/te). LEAKAGE: `actual` and `hit` are targets; `f_p_model`/`f_p_market` are empty for NFL and may be fit on later data elsewhere — never use them as features.
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (59,814 Kalshi-ask legs: NBA 7,280 (2026-12-01..12-16) / NHL 1,483 (2026-10-13..12-15) / NCAAB 51,051 (2026-11-01..12-16); sport, season, date, gid, player_key, market, side, line, alt_dist, ask, fair, hit, price_source=`kalshi_ask`, f_p_model) — zero-refit secondary sanity check only; no NFL rows.
+- `data/odds_hist.db` (READ-ONLY via `file:...?mode=ro`): table `prop_lines`(sport, event_id, commence_time, home, away, snapshot_ts, book, market, player, line, over_price, under_price; American odds) — americanfootball_nfl 144,692 rows / 11 books / 2023-09-08..2026-01-04 (player_reception_yds, player_receptions, player_rush_yds); basketball_nba 480,392 rows / 13 books / 2023-10-24..2026-04-12 (player_points, player_rebounds, player_threes, player_assists); icehockey_nhl 64,828 rows / 12 books / 2023-10-10..2026-10-21 (player_shots_on_goal, player_points); avg 1.2-1.5 distinct snapshot_ts per event (open/close depth is thin). Table `events`(sport, event_id, commence_time, home, away). Join players by normalized name + event_id; commence_time/snapshot_ts are UTC 'Z' strings.
+- Reference: `research/freebuff_runs/fbq068_sharp_retail_vig_allocation_under_bias.md` / `.json` / `.py`, `fbq068_eval/` (main-line over shortfall hit_over - fair_over -1.57 pp, game CI [-2.04, -1.11], n=87,400; survives every de-vig method except odds-ratio (-0.78 pp); sharp -1.64 pp vs retail -1.58 pp; under-only best_pu post-fee proxy ROI -4.12%; Dec 2026 real-ask under ROI -2.75%, n=13,774).
+- Reference: `research/freebuff_runs/fbq064_anytime_valid_evalue_pooled_tests.md` / `.json` / `.py` / `_preds.csv`, `fbq064_work/` (date-block e-process + mixture-SPRT with EB family prior, e-BH FDR 0.10; WF1 K200 EPROC next-season proxy ROI +2.68% date CI [+1.09%, +4.13%], n=5,370; +2pp power 0.279 overall, ~0.78-0.82 at K=200, <=0.065 at K=10/50; Dec 2026 real-ask K200 n=328 ROI -2.15%).
+- FIXED SPLIT: walk-forward by season — train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; train 2023-24..2025-26 -> test 2026-27 YTD where the sport has it; zero gid overlap; Dec 1-16 2026 real asks held out as zero-refit secondary check; Nov 28-29 2026 excluded from fitting.
+
+## Method
+On train seasons build per-cell break-even = best_pu (or Kalshi NO ask + fee) minus fair_under; observed = realized under rate minus fair_under. Select cells where lower CI of (observed - break-even) > 0 on train; evaluate next season at best_pu (vig-inclusive, executable on the quoting book) and on Dec 1-16 Kalshi NO asks for high alt rungs (alt_dist buckets). Use odds_hist prop_lines for per-book best price reconstruction.
+
+## Success metric / Pass-Fail Gate
+Next-season post-fee ROI at best-book prices (game/date CIs), cell persistence rate, Dec real-ask NO ROI by alt_dist; BH/Holm over all cells (count every cell scanned).
+
+## Risks
+Best-book prices across 11-13 books are 'shoppable' only in hindsight if snapshots are stale — require same-snapshot best price; book limits not modelled.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq080_shortfall_line_shopping_vig_breakeven_map.md` (sections: hypothesis, data, folds, results table per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/fbq080_shortfall_line_shopping_vig_breakeven_map.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/fbq080_shortfall_line_shopping_vig_breakeven_map.py`; predictions CSV `research/freebuff_runs/fbq080_shortfall_line_shopping_vig_breakeven_map_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available), zero `gid` overlap between train and test, no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (and report it separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id FBQ-080 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE (post-fee ROI > 0 with game- and date-clustered CI lower bound > 0 on executable prices, n >= 50, BH q <= 0.05, blind_recompute PROMOTE_OK) / DEPLOYABLE FIX (supported calibration/pricing/execution/risk change, no standalone edge) / NO EDGE. Never invent numbers; every number in the report must come from your own run output.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Strict chronological season-by-season walk-forward OOS validation only; no fitting on Nov 28-29 2026 rows; no peeking at test seasons.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- No PyTorch / statsmodels on this box: use numpy, pandas, scipy, scikit-learn, LightGBM, XGBoost, CatBoost only.
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

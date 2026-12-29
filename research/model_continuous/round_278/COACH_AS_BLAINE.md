@@ -1,0 +1,3 @@
+The one newly scored game offers no credible basis for changing the model.
+
+Original untested lead: a coach's historical full-court pressure frequency may interact with the opposing bench's prior turnover rate against pressure to affect late-game total tails; either sign is possible and the market may already price it. Authenticate prior possession and lineup sequences, coaching tenure and prequote availability; fit main effects and a fixed interaction on earlier games, then score an independently frozen cohort against timed sized native exact-side asks after fees, clustered by game and date. No cohort is enrolled and this round provides no evidence.

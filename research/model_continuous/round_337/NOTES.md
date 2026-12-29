@@ -1,0 +1,1 @@
+CURRENT 13 was not polled before its next permitted time, 6:24:15 AM Pacific December 2. WAITING: next scoreable newly final, identity-verified priced game in the frozen cohort. No cumulative score was rewritten.

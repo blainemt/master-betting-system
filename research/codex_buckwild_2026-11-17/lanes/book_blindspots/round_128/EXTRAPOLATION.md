@@ -1,0 +1,9 @@
+# Round 128 forward predictions — local proposals
+
+The adoption law (cheap data × money at risk × public visibility) is a testable heuristic, not a demonstrated causal law. All predictions are OPEN and explicitly two-sided; no current-season or sealed outcomes are read.
+
+- F128-1: As verified active-status feeds become cheap and public, major-book and exchange player-market withdrawal after official inactive news will accelerate; alternatively added settlement checks will slow withdrawal. Compare timestamped official news to first sustained removal of sized asks, with censoring, event clustering, and separately frozen regime cutoffs.
+- F128-2: Conditional-on-action player models will diverge more from unconditional box-stat probabilities when projected nonappearance is high; alternatively listing selection or accurate availability modeling suppresses the difference. Compare prospective prequote estimates and rule-audited active/void settlements, grouped by game. Statistical difference alone is not a profitable market edge.
+- F128-3: Thin-book same-game combinations with mixed DNP settlement treatments will show larger quote revisions after availability news than matched single-rule combinations, because settlement-specific dependency is expensive; alternatively common automated pricing makes the revision smaller. Match on event, quote age and depth, use timestamped read-only receipts and event-clustered uncertainty.
+
+F1/P1–P3, B18/C8.7, B25, F12, F125–F127 remain OPEN absent a mature eligible nonsealed cohort; no fresh comparable cohort has been established by this round. Future tests must be separately frozen before outcomes, use both directions, record family and cumulative test counts, and correct by BH/BY. Native asks plus 0.07*P*(1-P), +1c stress, settlement and execution evidence are mandatory for economic claims.

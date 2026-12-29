@@ -1,0 +1,11 @@
+# Round 72 — no new eligible settlements in the checked paper candidates
+
+The strongest counterargument is that this was a limited source check, not proof that no other eligible settled comparison exists. No new comparison was scored, so this round adds no evidence that the model beats the Kalshi ask.
+
+**WAITING; confidence: high** in the checked-source counts and market statuses, moderate in source coverage, and unknown in model performance from this round. CURRENT 4 remains OPEN. The [round preregistration](PREREG.md) preceded this check. The unchanged [holdout rule](../holdout_2026-11-29/PREREG.md) was first committed at 12:25:44 a.m. Pacific on November 29; the engine and configuration hashes match its frozen values.
+
+At 4:17 p.m. Pacific, the [schedule](schedule_check.json) and [candidate audit](audit.json) identified 1,804 included paper-candidate sides in five returned final games. The [set comparison](absence_verification.json) found 1,545 of those ticker-side pairs in earlier saved cohorts, including round 71, leaving 259 unscored sides from New England at the Los Angeles Chargers. All 259 were props. Kalshi returned all 148 distinct markets for those sides; all 259 sides were still active and had no result. An independent [recheck](verification.json) obtained the same statuses for all 148 markets. Therefore **0 new held-out OOS comparisons** were scored against recorded real Kalshi asks. A recorded ask is not a fill.
+
+The check covers included paper candidates in the returned schedules, not every market or source; the college basketball response returned 50 events and may be incomplete. Ticket-associated sides were not independently rescored; the 51 untimed NFL ticket sides documented in round 47 remain excluded from held-out counts. No exposed comparisons were scored, and no model or policy was promoted. No production changes, bets, orders, RFQs, spending, Firecrawl calls, or live database writes were made. Recheck the remaining candidates as their markets settle under the unchanged rule, without rescoring prior ticker-side pairs.
+
+VERDICT_SUMMARY: WAITING for this round; 0 exposed real-Kalshi comparisons scored, 0 new held-out OOS comparisons, and 0 models or policies promoted; confidence: high.

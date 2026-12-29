@@ -1,0 +1,73 @@
+{
+  "study": "NHL v3 prior 5v5 unblocked attempt-share differential",
+  "status": "exposed historical exploratory; no promotion",
+  "family_id": "nhl|game_winner|prior_5v5_unblocked_attempt_share",
+  "sample_id": "NHL-PRICEFREE-SEASON-WF-2023-2026",
+  "feature": "home minus away rolling share over prior <=10 regular-season games; attempts are shot-on-goal, goal, missed-shot in situationCode 1551; at least 5 prior games per team",
+  "v3_fit": "daily expanding training set; StandardScaler plus L2 LogisticRegression(C=1.0); predictors logit(frozen v2 OOS p) and attempt-share differential",
+  "dates": [
+    "2024-01-03",
+    "2026-12-02"
+  ],
+  "n_games": 3787,
+  "n_dates": 511,
+  "min_prior_training_games": 500,
+  "bootstrap": {
+    "unit": "game",
+    "draws": 5000,
+    "seed": 31841
+  },
+  "source": {
+    "v2_csv_sha256": "a5370527259fe805a8770d4e1d8b0f8894749a6555d3f7dcb0129110520ba7bd",
+    "files_hashed": 4395,
+    "regular_games_through_cutoff": 4383,
+    "attempt_events_missing_owner": 0,
+    "pbp_manifest_sha256": "6ba6b9566ea684444765f50b9baf57aa1b90104b611ec6e69a3ed57a7eb1e1ed"
+  },
+  "coverage": {
+    "v2_rows_through_cutoff": 4383,
+    "v2_ids_with_regular_pbp": 4383,
+    "v2_ids_without_regular_pbp": 0,
+    "feature_eligible_games": 4288,
+    "identity_or_winner_mismatches": 0
+  },
+  "scores": [
+    {
+      "metric": "log_loss",
+      "v2": 0.6706374628136229,
+      "v3": 0.6699547814060962,
+      "v3_minus_v2": -0.0006826814075266856,
+      "game_cluster_bootstrap_95_ci": [
+        -0.0027222230136038474,
+        0.0013476285967974444
+      ],
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "metric": "brier",
+      "v2": 0.23906780851028497,
+      "v3": 0.23874876524743482,
+      "v3_minus_v2": -0.000319043262850152,
+      "game_cluster_bootstrap_95_ci": [
+        -0.0012892507721772774,
+        0.000660837980629482
+      ],
+      "holm_adjusted_p": 1.0
+    }
+  ],
+  "attempt_share_coefficient_stability": {
+    "n_folds": 511,
+    "median_log_odds_per_training_sd": 0.16148276252034183,
+    "p05_log_odds_per_training_sd": 0.13131288971038663,
+    "p95_log_odds_per_training_sd": 0.23064008543093745,
+    "positive_fold_fraction": 1.0,
+    "last_fold_log_odds_per_training_sd": 0.1531039112644598,
+    "last_fold_training_games": 4285
+  },
+  "limitations": [
+    "Previously exposed historical seasons and model outcomes; not independent forward confirmation.",
+    "Retrospective NHL PBP may be revised; feature dates are isolated, but receipt-time availability is not proven.",
+    "No timestamped matched game-market prices or fees; market score and paper ROI unavailable.",
+    "Game bootstrap does not model shared-team or date dependence."
+  ]
+}

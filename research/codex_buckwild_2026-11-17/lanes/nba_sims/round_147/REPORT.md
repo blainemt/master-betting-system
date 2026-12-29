@@ -1,0 +1,11 @@
+# Head coach: R146 checked arithmetic but did not produce an edge
+
+WAITING: R137, R138 and R140 are unscored and embargoed until December 2, 2026 at 10:00 AM PT and all selected games and markets are final; three frozen cohorts prevent a new lane preregistration under the manager's two-cohort cap.
+
+**NEEDS_FORWARD_DATA; no promotion.** R137 has 12 captured contracts / 1 game, R138 12 / 1, and R140 27 / 3; these cohorts overlap. This formally reports their status; it does not score or retire them. R138 and R140 also require 200 binary settlements and 30 games for their registered inferential tests, so their single-slate samples cannot support those tests. The Dec 1 6:20 AM PT fast-exit instruction applies: no eligible new outcome was scored, no cohort captured, no economic test or new prereg opened, and no old outcome rescored. The requested new PREREG cannot be created consistently with the newer lane-cap rule. Do not infer that the cohort clocks guarantee normal finality or settlement.
+
+**Scoreboard, NBA points:** new model/ask log loss, calibration, paper ROI at ask plus `0.07*P*(1-P)`, +1-cent stress, effect sizes, confidence intervals and adjusted p-values: unavailable; zero newly scored contracts, zero tests. Other sports and markets were not assessed. Existing exposed reference only: NBA ask/raw-model Brier 0.18101/0.1872 with approximately zero model blend weight; it does not validate these cohorts. Round-built 750x+ paper constructions / authenticated payout quotes / settled constructions / hits: 0 / 0 / 0 / 0; day-wide counts, joint probability, EV and fill haircut unknown. Gross break-even is 0.133333% at 750x and 0.1% at 1000x, before costs.
+
+**Next drill:** after the original time and complete finality gates, independently authenticate identity, rules and native settlement; preserve voids and ambiguities; disclose missing candidate books and label R140 baseline and mixture blends separately. Score the original unchanged cohorts using only their own permitted inference. With three unscored cohorts now, two must be scored or explicitly retired before the lane falls below the two-cohort cap. No held-out outcomes or protected files were accessed.
+
+The 768 top-level prior round reports were mechanically read for status terms and fingerprinted; this is not a substantive individual review of each report.

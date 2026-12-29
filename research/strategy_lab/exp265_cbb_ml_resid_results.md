@@ -1,0 +1,24 @@
+# Exp 265 IDEA-324 (2026-12-24T06:19:44-08:00) cells 13
+- spec: "exp265_SPEC_batch.md section B"
+- run_at: "2026-12-24T06:19:44-08:00"
+- coverage: {"status_ok": 692, "status_no_run_with_both": 105, "events_total": 797, "events_ok": 374, "events_with_margin": 374, "legs_settled": 2982}
+- margin_vs_kalshi: {"agree": 2958, "disagree": 24}
+- r_cutoffs: [-0.03013, -0.00844, 0.01307, 0.07243]
+- r_summary: {"mean": 0.0459, "sd": 0.1661, "p5": -0.0598, "p95": 0.3339}
+- Q1_e: {"label": "IS r quintile 1 e at ask", "n": 558, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": -1.56, "CI95_game": [-9.32, 6.96], "ask": 0.3506}
+- Q1_hit_mid: {"label": "IS r quintile 1 hit-mid", "n": 558, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": 0.44, "CI95_game": [-7.31, 8.96], "ask": 0.3506}
+- Q2_e: {"label": "IS r quintile 2 e at ask", "n": 494, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 8, "flag": "TOO SHORT", "mean_c": -4.66, "CI95_game": [-12.05, 2.76], "ask": 0.3256}
+- Q2_hit_mid: {"label": "IS r quintile 2 hit-mid", "n": 494, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 8, "flag": "TOO SHORT", "mean_c": -2.68, "CI95_game": [-10.09, 4.74], "ask": 0.3256}
+- Q3_e: {"label": "IS r quintile 3 e at ask", "n": 541, "n_games": 74, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": -1.01, "CI95_game": [-8.47, 6.58], "ask": 0.3286}
+- Q3_hit_mid: {"label": "IS r quintile 3 hit-mid", "n": 541, "n_games": 74, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": 0.98, "CI95_game": [-6.49, 8.56], "ask": 0.3286}
+- Q4_e: {"label": "IS r quintile 4 e at ask", "n": 617, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": -6.9, "CI95_game": [-13.38, -0.23], "ask": 0.3612}
+- Q4_hit_mid: {"label": "IS r quintile 4 hit-mid", "n": 617, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "mean_c": -4.96, "CI95_game": [-11.44, 1.71], "ask": 0.3612}
+- Q5_e: {"label": "IS r quintile 5 e at ask", "n": 772, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 8, "flag": "TOO SHORT", "mean_c": 1.5, "CI95_game": [-5.1, 8.02], "ask": 0.4388}
+- Q5_hit_mid: {"label": "IS r quintile 5 hit-mid", "n": 772, "n_games": 75, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 8, "flag": "TOO SHORT", "mean_c": 3.55, "CI95_game": [-3.04, 10.09], "ask": 0.4388}
+- TOP_minus_rest_e: {"label": "IS TOP quintile minus rest e", "n": 2982, "n_games": 374, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 772, "n_b": 2210, "diff_c": 5.1, "CI95_game": [-2.34, 13.05]}
+- TOP_minus_rest_hit_mid: {"label": "IS TOP quintile minus rest hit-mid", "n": 2982, "n_games": 374, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "flag": "TOO SHORT", "n_a": 772, "n_b": 2210, "diff_c": 5.19, "CI95_game": [-2.29, 13.08]}
+- slope: {"n_events": 374, "date_min": "2026-12-01", "date_max": "2026-12-09", "n_days": 9, "intercept": -0.742, "slope_pts_per_logit": 8.33, "CI95_event": [2.09, 16.844], "r_sd": 0.1661, "resid_mean": -0.359}
+- verdict: "INCONCLUSIVE (TOO SHORT: n_days 9 < 14 -> forward ledger)"
+- nov28_29: "none (recorder starts Dec 1)"
+- V324a_NBA: "no data: no synchronous NBA winner + spread ladder extract exists; not run (no new snapshots.db pass per spec)"
+- m_cells: 13

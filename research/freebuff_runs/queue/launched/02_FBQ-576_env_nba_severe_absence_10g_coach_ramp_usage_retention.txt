@@ -1,0 +1,32 @@
+# FBQ-576: Branching FBQ-551 (Fixing >=5g Dilution): NBA Severe-Absence (>=10g) Return x Coach Ramp-Conservatism x Blowout/B2B -> Star Minutes-Cap NO & Secondary-Creator Usage Retention
+
+## Objective / Hypothesis
+FBQ-551's >=5g absence filter mixed minor/rest absences with major injuries (yielding only -0.64 min NS). Test whether restricting strictly to severe absences (>=10g), conditioned on coach-specific historical return-ramp conservatism and blowout-spread / B2B contexts, isolates a real minutes-restriction shock that beats B1_market_close on star PTS/REB/AST NO and secondary-creator YES.
+
+## Data & Fixed Split
+- Read-only: local multi-season NBA/NFL/NCAAB/NHL parquets, PBP/inactives/snaps & box scores (`fs_nba_base.parquet`, `fs_nhl_base.parquet`, `fs_nfl_base.parquet`, `data/raw/`, `research/matchup_features/`, `data/real_kalshi_combos.jsonl`), `data/odds_hist.db` (`?mode=ro`), `research/strategy_lab/shadow_quotes.db` (`?mode=ro`), `fbq404_work/shadow_sim.parquet` & `maker_fill_simulator.py`, `quote_time_log` + `results.jsonl` (15+ ET `slate_date` Dec-2026 F3).
+- Expanding WF: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (full 15+ ET `slate_date` Dec-2026 real Kalshi asks; NFL uses full multi-season chronological expanding WF folds `2020/2021-2025`). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Build a leak-free local Python + NumPy/SciPy + DuckDB script building causal >=10g absence-return flags, team/coach historical return-minutes-ratio shrinkage estimators, and blowout/B2B interaction terms over logit(B1_market_close), plus creative t2735u post-injury touch-rate & substitution-stint features. Script path: `research/freebuff_runs/fbq576_env_nba_severe_absence_10g_coach_ramp_usage_retention.py` (zero runtime tokens, zero live wiring).
+2. Benchmark head-to-head strictly against **`B1_market_close` / real Kalshi ask** (residual over `logit(B1_market_close)`, never a Gaussian strawman alone) across F1, F2 (real-vig `consensus_main` only — zero `translated_main_fair`), and full 15+ ET-date Dec-2026 F3 real Kalshi asks (`spread <= 0.05`, exact ceil taker fees, DNP excluded).
+3. Run `shadow_quotes.db` / `maker_fill_simulator.py` fill-conditional maker simulation (`E[y | ask_crosses_bid_pretip]`) for any maker arm, with `B=2000` game- and ET-date-clustered 95% bootstrap CIs and BH/Holm multiplicity control across all formal cells.
+
+## Output Artifacts
+- Script: `research/freebuff_runs/fbq576_env_nba_severe_absence_10g_coach_ramp_usage_retention.py` (0 live wiring)
+- Report: `research/freebuff_runs/fbq576_env_nba_severe_absence_10g_coach_ramp_usage_retention.md`
+- Metrics: `research/freebuff_runs/fbq576_env_nba_severe_absence_10g_coach_ramp_usage_retention.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: Beats `B1_market_close` on F1 & F2 OOS Brier/log-loss (clustered CI, BH q <= 0.05) AND delivers positive net-of-fee real-ask taker or fill-conditional maker ROI on 15+ ET `slate_date` Dec-2026 F3 (clustered 95% CI > 0, BH q <= 0.05).
+- `DEPLOYABLE FIX`: Strictly beats `B1_market_close` / real Kalshi ask OOS on F1 & F2 Brier/log-loss or fill-conditional adverse-selection reduction (`|Delta_AS|`) with BH q <= 0.05 (beating `B1_cont` alone or tautological bust-reduction does NOT qualify).
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **Mandatory B1_market_close Baseline (89b878857):** Every `DEPLOYABLE FIX` and `EDGE` claim MUST beat `B1_market_close` / real Kalshi ask OOS (clustered 95% CI, BH q <= 0.05). Beating a Gaussian strawman (`B1_cont`) or tautological `bust_reduction` without beating `B1_market_close` is `NO EDGE`.
+- **Local Compute Efficiency (t2729u/t2735u):** Offload ALL heavy data crunching, DuckDB joins, PMF/copula fits, and walk-forward sweeps into local **Python + NumPy/SciPy + DuckDB** scripts (free, zero runtime tokens); print only compact JSON/Markdown summary tables. Proactively invent and WF-test additional creative candidate variables from local PBP/DuckDB tables (`t2735u`).
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` (`?mode=ro`). NEVER touch `master.db`, `pm.db`, `snapshots.db`, `-wal`/`-shm`, live daemons, or live models. Zero live wiring; never print secrets; local `git commit --only` only (never `git push`).
+- **CoS-064 Guardrail 1:** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims (real-vig `consensus_main` or real Kalshi asks, exact ceil fees, `spread <= 0.05`, DNP excluded).
+- **CoS-064 Guardrail 2:** Fix ET `slate_date` vs UTC joins and require full 15+ date `quote_time_log` + `results.jsonl` Dec-2026 F3.
+- **CoS-064 Guardrail 3:** Any maker-ROI claim MUST run `shadow_quotes.db` / `maker_fill_simulator.py` fill-conditional maker sim (`E[y | ask_crosses_bid_pretip]`).

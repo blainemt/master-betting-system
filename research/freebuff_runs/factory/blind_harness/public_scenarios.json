@@ -1,0 +1,59 @@
+{
+  "schema_version": "blind-scenario/1.0",
+  "suite": "public_smoke",
+  "sealed": false,
+  "note": "Builder-visible smoke scenarios. They show the contract only and are NOT Maya's audit scenarios.",
+  "cases": [
+    {
+      "case_id": "P-01",
+      "task": "kalshi_fee",
+      "input": {"contracts": 2, "price": 0.50, "liquidity": "taker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.04, "tol": 1e-12}],
+      "description": "public smoke: 2 taker contracts at 50c -> 4 cents"
+    },
+    {
+      "case_id": "P-02",
+      "task": "kalshi_fee",
+      "input": {"contracts": 25, "price": 0.60, "liquidity": "maker", "fee_series": "standard"},
+      "checks": [{"path": "fee_usd", "op": "approx", "value": 0.0, "tol": 1e-12}],
+      "description": "public smoke: standard maker fees are zero"
+    },
+    {
+      "case_id": "P-03",
+      "task": "holdout_check",
+      "input": {"dates": ["2026-11-20", "2026-12-26"]},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": true},
+        {"path": "max_allowed", "op": "eq", "value": "2026-12-26"},
+        {"path": "violations", "op": "len_eq", "value": 0}
+      ],
+      "description": "public smoke: dates on/before cutoff are allowed"
+    },
+    {
+      "case_id": "P-04",
+      "task": "protected_refs",
+      "input": {"text": "exported parquet snapshot only"},
+      "checks": [
+        {"path": "ok", "op": "eq", "value": true},
+        {"path": "hits", "op": "len_eq", "value": 0}
+      ],
+      "description": "public smoke: clean research export"
+    },
+    {
+      "case_id": "P-05",
+      "task": "hypothesis_hash",
+      "input": {"text": "Factory Gate Test!"},
+      "checks": [
+        {"path": "hash", "op": "eq", "value": "42f8f2d7743107dc6ee008937f156ad94c4127ed7d8dcf9dd8f6ea798f08a1a5"}
+      ],
+      "description": "public smoke: canonical hash"
+    },
+    {
+      "case_id": "P-06",
+      "task": "net_pnl",
+      "input": {"contracts": 1, "price": 0.50, "fee_usd": 0.02, "won": true},
+      "checks": [{"path": "net_usd", "op": "approx", "value": 0.48, "tol": 1e-9}],
+      "description": "public smoke: net PnL on a winning contract"
+    }
+  ]
+}

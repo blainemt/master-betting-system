@@ -1,0 +1,160 @@
+
+def metrics(D,track,label,sport='CORE5',market='All',extra=None,kind='strategy'):
+ D=pd.DataFrame() if D is None else D.copy().reset_index(drop=True)
+ if len(D):
+  assert int((D.game_date.astype(str)>='2026-12-27').sum())==0
+  D=D[np.isfinite(D.profit.astype(float))].reset_index(drop=True)
+ pid=PMAP.get((track,label))
+ row=dict(version='AFL-17',track=track,shard=SHARD,hypothesis=f'{track}|{label}',
+  primary=bool(pid),primary_id=pid,testing_family='primary_preregistered' if pid else 'exploratory_diagnostic',
+  description=label,sport=sport,market=market,kind=kind,
+  shadow=bool(sport=='NCAAB' or (len(D) and 'sport' in D and D.sport.eq('NCAAB').any())),
+  forward=bool('|forward|' in '|'+label+'|' or label.startswith('forward265|')),
+  n=int(len(D)),games=0,dates=0,roi=None,effect=None,t_game=None,t_date=None,p_game=None,p_date=None,
+  p_conservative=None,ex_top=None,lodo_min=None,lodo_max=None,profit=None,stake=None,max_game_date=None)
+ if len(D):
+  y=D.profit.to_numpy(float)
+  w=D.stake.to_numpy(float) if 'stake' in D else np.ones(len(D))
+  row.update(ratio_stats(D,y,w));row['roi']=row['effect']
+  pay=D.payout.to_numpy(float);top=int(np.nanargmax(pay))
+  keep=np.ones(len(D),bool);keep[top]=False
+  agg=pd.DataFrame({'d':D.game_date.to_numpy(),'y':y,'w':w}).groupby('d').sum()
+  den=w.sum()-agg.w
+  lo=((y.sum()-agg.y)/den.where(den>0)).replace([np.inf,-np.inf],np.nan).dropna()
+  if 'game_list' in D:
+   games=set(g for x in D.game_list for g in x)
+  else:games=set(D.game_key.astype(str))
+  row.update(games=len(games),dates=int(D.game_date.nunique()),profit=float(y.sum()),stake=float(w.sum()),
+   ex_top=float(y[keep].sum()/w[keep].sum()) if keep.any() and w[keep].sum()>0 else None,
+   lodo_min=float(lo.min()) if len(lo) else None,lodo_max=float(lo.max()) if len(lo) else None,
+   max_game_date=str(D.game_date.max()),hit_rate=float((D.result==1).mean()) if 'result' in D else None,
+   clv_n=int(D.clv.notna().sum()) if 'clv' in D else 0,clv_pp=avg(D,'clv',100),
+   exec_clv_pp=avg(D,'exec_clv',100),close_ev=avg(D,'close_ev'),line_clv=avg(D,'line_clv'),mean_ask=avg(D,'ask'))
+  if 't' in D and 'signal_t' in D:row['median_delay_min']=float(np.median((D.t-D.signal_t)/60))
+ if extra:row.update(extra)
+ LEDGER.append(clean(row));return row
+
+BASECFG='s0.02|e0.00|sp0.03|all'
+CONFIGS=[f's{th:.2f}|e{et:.2f}|sp{sf:.2f}|{b}' for th in [.02,.03] for et in [0.,.02,.03,.04] for sf in [.03,.05] for b in ['all','mid','no']]
+
+def kdata():
+ if 'k17' not in CACHE:
+  D=data('kalshi17.parquet').copy()
+  assert ((D.steam_t<D.signal_t)&(D.sb_t<D.signal_t)&(D.signal_t<D.tipoff)&(D.t<D.tipoff)).all()
+  assert not D.duplicated(['config','execution','game_key']).any()
+  assert np.allclose(D.cost,D.ask+.07*D.ask*(1-D.ask))
+  D['stake']=D.cost
+  D['payout']=D.hit
+  D['profit']=D.hit-D.cost
+  CACHE['k17']=D
+ return CACHE['k17']
+
+def krec(cfg,ex,period='forward',sp='CORE5',suffix='',maskfun=None,conditional=False):
+ D=kdata();cut=forward_cut(D)
+ z=scope(D[D.config==cfg],sp)
+ if period=='forward':z=z[z.game_date>=cut]
+ sig=z[z.execution=='contemporaneous']
+ x=z[z.execution==ex].copy()
+ if maskfun is not None:
+  sig=sig[maskfun(sig)];x=x[maskfun(x)].copy()
+ exname=ex
+ if conditional:
+  th=float(cfg.split('|')[0][1:]);et=float(cfg.split('|')[1][1:])
+  x=x[(x.exec_steam>=th-1e-12)&(x.exec_edge>=et-1e-12)].copy()
+  spf=float(cfg.split('|')[2][2:]);bucket=cfg.split('|')[3]
+  if bucket=='mid':x=x[x.ask.between(.25-1e-12,.85+1e-12)]
+  if bucket=='no':x=x[x.ask.between(.50-1e-12,.80+1e-12)]
+  exname='next_conditional'
+ label=f'{cfg}|{period}|{exname}'
+ if sp!='CORE5':label+=f'|sport={sp}'
+ if suffix:label+='|'+suffix
+ assert not x.game_key.duplicated().any()
+ return metrics(x,'T1',label,sp,extra=dict(signals=int(len(sig)),fill_rate=float(len(x)/len(sig)) if len(sig) else None))
+
+def make_combos(cfg,ex,k,ratio,period='forward',sp='CORE5'):
+ D=kdata();cut=forward_cut(D)
+ z=scope(D[D.config==cfg],sp)
+ if period=='forward':z=z[z.game_date>=cut]
+ sig=z[z.execution=='contemporaneous'].sort_values(['game_date','signal_t','game_key'],kind='stable')
+ fills={r.game_key:r for r in z[z.execution==ex].itertuples(index=False)}
+ rows=[];eligible_dates=0;attempted=0
+ for day,g in sig.groupby('game_date',sort=True):
+  # Form groups online in signal order. Do not use later games or outcomes.
+  group=[]
+  if g.game_key.nunique()>=k:eligible_dates+=1
+  for r in g.itertuples(index=False):
+   group.append(r)
+   if len(group)<k:continue
+   attempted+=1
+   legs=[fills.get(a.game_key) for a in group];group=[]
+   if any(a is None for a in legs):continue
+   decision=max(float(a.t) for a in legs)
+   if any(decision>=float(a.tipoff) for a in legs):continue
+   games=[str(a.game_key) for a in legs]
+   assert len(set(games))==k
+   posted=float(np.prod([a.ask for a in legs]))
+   mult=ratio/posted
+   hit=float(all(a.hit==1 for a in legs))
+   rows.append(dict(game_date=str(day),game_key='+'.join(games),game_list=games,sport=sp,
+      profit=hit*mult-1,payout=hit*mult,stake=1.,result=1 if hit else -1,multiplier=mult,
+      fair_prob=float(np.prod([a.signal_fair for a in legs]))))
+ return pd.DataFrame(rows),dict(eligible_dates=eligible_dates,attempted_combos=attempted)
+
+def crec(cfg,ex,k,ratio=.983,period='forward',sp='CORE5'):
+ D,info=make_combos(cfg,ex,k,ratio,period,sp)
+ label=f'combo{k}|{cfg}|{period}|{ex}|rfq{ratio:.3f}'
+ if sp!='CORE5':label+=f'|sport={sp}'
+ if len(D):info['mean_multiplier']=float(D.multiplier.mean())
+ return metrics(D,'T1',label,sp,'Combo',extra=info)
+
+def track1(s):
+ D=kdata()
+ if s<8:
+  for cfg in CONFIGS[s::8]:
+   for period in ['forward','all']:
+    for ex in ['contemporaneous','next']:
+     krec(cfg,ex,period)
+  if s==0:
+   D[D.config==BASECFG].to_parquet(OUT/'kalshi_base_trades.parquet',index=False,compression='zstd')
+  return dict(forward_start=forward_cut(D))
+ refs=[BASECFG,'s0.03|e0.02|sp0.05|mid','s0.02|e0.00|sp0.05|no']
+ if s in [8,9,10]:
+  cfg=refs[s-8]
+  for sp in NONSHADOW:
+   for period in ['forward','all']:
+    for ex in ['contemporaneous','next']:
+     krec(cfg,ex,period,sp)
+  return {}
+ if s==11:
+  C=scope(D,'CORE5')
+  for cfg in refs:
+   for month in sorted(C.game_date.str[:7].unique()):
+    for ex in ['contemporaneous','next']:
+     krec(cfg,ex,'all',suffix='month='+month,maskfun=lambda x,m=month:x.game_date.str[:7]==m)
+  return {}
+ if s in [12,13]:
+  k=2 if s==12 else 3
+  for cfg in [BASECFG,'s0.02|e0.02|sp0.05|all','s0.03|e0.02|sp0.05|mid','s0.02|e0.00|sp0.05|no']:
+   for period in ['forward','all']:
+    for ex in ['contemporaneous','next']:
+     for ratio in [.983,.97,.95]:
+      crec(cfg,ex,k,ratio,period)
+  return {}
+ if s==14:
+  for cfg in refs:
+   for period in ['forward','all']:
+    krec(cfg,'next',period,conditional=True)
+    z=scope(D[(D.config==cfg)&(D.execution=='contemporaneous')],'CORE5')
+    if period=='forward':z=z[z.game_date>=forward_cut(D)]
+    # Equal-dollar sensitivity, preserving the same selected contracts.
+    q=z.copy();q['stake']=1.;q['payout']=q.hit/q.cost;q['profit']=q.payout-1
+    metrics(q,'T1',f'{cfg}|{period}|contemporaneous|equal_dollar')
+  return {}
+ if s==15:
+  for cfg in CONFIGS:
+   if cfg.endswith('|all') or cfg in refs:
+    for ex in ['contemporaneous','next']:
+     krec(cfg,ex,'forward','NCAAB')
+  for k in [2,3]:crec(BASECFG,'contemporaneous',k,.983,'forward','NCAAB')
+  return {}
+ raise ValueError(s)

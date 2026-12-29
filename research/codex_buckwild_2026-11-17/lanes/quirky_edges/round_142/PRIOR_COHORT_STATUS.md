@@ -1,0 +1,6 @@
+# Formal report of existing cohorts
+
+- **R136 v1 — OPEN, unscored.** Its report records zero eligible Dec 1 target neutral games, and no later frozen capture file was found in the round directory. Its protocol permits at most 14 target dates and requires 15 PT dates for directional discovery; the numerical date gate is impossible. Its separate 10-date descriptive confidence-interval minimum is not logically impossible from the calendar alone. No assumptions about future coverage or score are made. Keep the Jan 5 noon PT embargo and all original finality/rules requirements. No current-season outcome was opened; no retirement or re-registration.
+- **R141 — OPEN, unscored.** Its original report describes one apparent priced rung, not an adjudicated enrolled leg; the prior protocol lacks a numerical quote-age cutoff and did not implement the selector. A one-day snapshot cannot meet its 10-date inference or 20-date economic gate. Preserve the Dec 4 noon PT embargo and complete-finality/rules requirements. No receipt or outcome was reopened and no retrospective freshness rule was imposed.
+
+**Accounting:** two pre-existing preregs formally reported, zero scored, zero retired, zero new economic cohorts. Neither pending study should be relabeled a negative economic result. R136 v2/R137/R140 and all other protected seals remain unchanged.

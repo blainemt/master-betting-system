@@ -1,0 +1,1 @@
+WAITING: historical-trends R136–R139 remain sealed until noon PT Dec 5, 2026 and all selected contracts settle; the lane exceeds its unscored-cohort cap, so no new preregistration or status-only commit is permitted.

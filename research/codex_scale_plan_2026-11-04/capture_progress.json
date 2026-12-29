@@ -1,0 +1,123 @@
+{
+  "started_at": "2026-11-05T06:34:26.987266+00:00",
+  "access": "SQLite mode=ro, query_only; one SELECT read snapshot per extract; databases are not atomically synchronized",
+  "extracts": {
+    "ladder.csv.gz": {
+      "rows": 694001,
+      "sha256": "189c53075eed1414e621755ef2ef2ad8dac8c18578c25b25d1477ca23710f315",
+      "database": "data/snapshots.db",
+      "query": "SELECT id,league,event_id,start_utc,series,ticker,market,player,player_norm,line,threshold,yes_bid,yes_ask,no_bid,no_ask,yes_bid_size,yes_ask_size,no_bid_size,no_ask_size,last_price,fetched_at,slot,json_extract(raw_json,'$.volume_fp') volume,json_extract(raw_json,'$.status') status,json_extract(raw_json,'$.updated_time') updated_time FROM kalshi_ladder_snapshot WHERE id<=(SELECT max(id) FROM kalshi_ladder_snapshot)",
+      "schema": {
+        "snapshot_run": "CREATE TABLE snapshot_run(id INTEGER PRIMARY KEY, league TEXT, event_id TEXT, slot TEXT, started_at TEXT, finished_at TEXT, status TEXT, source TEXT, error TEXT, rows_added INTEGER, payload_hash TEXT NOT NULL UNIQUE)",
+        "event_snapshot": "CREATE TABLE event_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, home TEXT, away TEXT, home_abbr TEXT, away_abbr TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "line_snapshot": "CREATE TABLE line_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, market TEXT, player TEXT, selection TEXT, line REAL, price REAL, fetched_at TEXT, source_updated_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "injury_snapshot": "CREATE TABLE injury_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, team TEXT, player TEXT, status TEXT, detail TEXT, report_time TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "goalie_snapshot": "CREATE TABLE goalie_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, goalie TEXT, status TEXT CHECK(status IN ('confirmed','probable','unknown')), backup INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "lineup_snapshot": "CREATE TABLE lineup_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, player TEXT, starter INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE, status TEXT)",
+        "raw_blob": "CREATE TABLE raw_blob(id INTEGER PRIMARY KEY, source TEXT, league TEXT, url TEXT, body BLOB, sha256 TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "http_backoff": "CREATE TABLE http_backoff(origin TEXT PRIMARY KEY, blocked_until REAL)",
+        "news_event": "CREATE TABLE news_event(id INTEGER PRIMARY KEY, sport TEXT, event_id TEXT, team TEXT, player TEXT, kind TEXT, old_status TEXT, new_status TEXT, source TEXT, first_seen_at TEXT, prev_seen_at TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_lag": "CREATE TABLE news_lag(id INTEGER PRIMARY KEY, news_event_id INTEGER, book TEXT, player TEXT, market TEXT, selection TEXT, as_of TEXT, pre_quote_at TEXT, first_move_at TEXT, seconds REAL, line_move REAL, prob_move REAL, payload TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_host_request": "CREATE TABLE news_host_request(origin TEXT PRIMARY KEY, requested_at REAL)",
+        "kalshi_ladder_snapshot": "CREATE TABLE kalshi_ladder_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, series TEXT, ticker TEXT, kalshi_event TEXT, market TEXT, player TEXT, player_norm TEXT, line REAL, threshold REAL, floor_strike REAL, yes_bid REAL, yes_ask REAL, no_bid REAL, no_ask REAL, yes_bid_size REAL, yes_ask_size REAL, no_bid_size REAL, no_ask_size REAL, last_price REAL, raw_json TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "kalshi_alt_cache": "CREATE TABLE kalshi_alt_cache(key TEXT PRIMARY KEY,body TEXT,fetched_at TEXT)",
+        "kalshi_alt_series_run": "CREATE TABLE kalshi_alt_series_run(series TEXT PRIMARY KEY,fetched_at TEXT)",
+        "kalshi_alt_freeze": "CREATE TABLE kalshi_alt_freeze(event_id TEXT PRIMARY KEY,run_at TEXT,status TEXT,n INTEGER)"
+      }
+    },
+    "lines.csv.gz": {
+      "rows": 1249617,
+      "sha256": "cab626e89e2a23f508c62e33ef8fce82048918c4bed97058a02791128cf15089",
+      "database": "data/snapshots.db",
+      "query": "SELECT id,source,league,event_id,market,player,selection,line,price,fetched_at,source_updated_at FROM line_snapshot",
+      "schema": {
+        "snapshot_run": "CREATE TABLE snapshot_run(id INTEGER PRIMARY KEY, league TEXT, event_id TEXT, slot TEXT, started_at TEXT, finished_at TEXT, status TEXT, source TEXT, error TEXT, rows_added INTEGER, payload_hash TEXT NOT NULL UNIQUE)",
+        "event_snapshot": "CREATE TABLE event_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, home TEXT, away TEXT, home_abbr TEXT, away_abbr TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "line_snapshot": "CREATE TABLE line_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, market TEXT, player TEXT, selection TEXT, line REAL, price REAL, fetched_at TEXT, source_updated_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "injury_snapshot": "CREATE TABLE injury_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, team TEXT, player TEXT, status TEXT, detail TEXT, report_time TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "goalie_snapshot": "CREATE TABLE goalie_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, goalie TEXT, status TEXT CHECK(status IN ('confirmed','probable','unknown')), backup INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "lineup_snapshot": "CREATE TABLE lineup_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, player TEXT, starter INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE, status TEXT)",
+        "raw_blob": "CREATE TABLE raw_blob(id INTEGER PRIMARY KEY, source TEXT, league TEXT, url TEXT, body BLOB, sha256 TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "http_backoff": "CREATE TABLE http_backoff(origin TEXT PRIMARY KEY, blocked_until REAL)",
+        "news_event": "CREATE TABLE news_event(id INTEGER PRIMARY KEY, sport TEXT, event_id TEXT, team TEXT, player TEXT, kind TEXT, old_status TEXT, new_status TEXT, source TEXT, first_seen_at TEXT, prev_seen_at TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_lag": "CREATE TABLE news_lag(id INTEGER PRIMARY KEY, news_event_id INTEGER, book TEXT, player TEXT, market TEXT, selection TEXT, as_of TEXT, pre_quote_at TEXT, first_move_at TEXT, seconds REAL, line_move REAL, prob_move REAL, payload TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_host_request": "CREATE TABLE news_host_request(origin TEXT PRIMARY KEY, requested_at REAL)",
+        "kalshi_ladder_snapshot": "CREATE TABLE kalshi_ladder_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, series TEXT, ticker TEXT, kalshi_event TEXT, market TEXT, player TEXT, player_norm TEXT, line REAL, threshold REAL, floor_strike REAL, yes_bid REAL, yes_ask REAL, no_bid REAL, no_ask REAL, yes_bid_size REAL, yes_ask_size REAL, no_bid_size REAL, no_ask_size REAL, last_price REAL, raw_json TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "kalshi_alt_cache": "CREATE TABLE kalshi_alt_cache(key TEXT PRIMARY KEY,body TEXT,fetched_at TEXT)",
+        "kalshi_alt_series_run": "CREATE TABLE kalshi_alt_series_run(series TEXT PRIMARY KEY,fetched_at TEXT)",
+        "kalshi_alt_freeze": "CREATE TABLE kalshi_alt_freeze(event_id TEXT PRIMARY KEY,run_at TEXT,status TEXT,n INTEGER)"
+      }
+    },
+    "picks.csv.gz": {
+      "rows": 121566,
+      "sha256": "583f5cbe809b6006e010bbd1a040e94a9d8a3f769ae23e189f855690812e3aed",
+      "database": "data/master.db",
+      "query": "SELECT p.id,p.shown_at,p.venue,p.league,p.event_id,p.player,p.market,p.selection,p.line,p.model_prob,p.venue_implied,p.result,p.actual,p.flags,p.model_version,p.ranking_source,p.entry_snapshot_json,p.prob_clv,p.clv_status,e.start_utc event_start FROM pick_log p LEFT JOIN events e USING(event_id)",
+      "schema": {
+        "receipts": "CREATE TABLE receipts(id INTEGER PRIMARY KEY, source_url TEXT, fetched_at TEXT, sha256 TEXT, bytes INTEGER)",
+        "events": "CREATE TABLE events(event_id TEXT PRIMARY KEY, league TEXT, start_utc TEXT, home TEXT, away TEXT,\n            status TEXT, completed INTEGER, home_score INTEGER, away_score INTEGER, updated_at TEXT, home_abbr TEXT, away_abbr TEXT, home_logo TEXT, away_logo TEXT, state TEXT)",
+        "decisions": "CREATE TABLE decisions(id INTEGER PRIMARY KEY, idem_key TEXT UNIQUE, event_id TEXT, league TEXT,\n            market TEXT, selection TEXT, line REAL, price INTEGER, book TEXT, quote_id INTEGER, decision TEXT,\n            stake REAL, notes TEXT, created_at TEXT, supersedes INTEGER, superseded_by INTEGER, player TEXT, manual_result TEXT, payout REAL, nv_prob REAL, model_prob REAL)",
+        "meta": "CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)",
+        "parlay_legs": "CREATE TABLE parlay_legs(id INTEGER PRIMARY KEY, decision_id INTEGER, event_id TEXT, league TEXT, market TEXT,\n            selection TEXT, line REAL, price INTEGER, book TEXT, player TEXT, quote_id INTEGER, nv_prob REAL, model_prob REAL)",
+        "oa_log": "CREATE TABLE oa_log(id INTEGER PRIMARY KEY, at TEXT, league TEXT, kind TEXT, cost INTEGER, remaining TEXT)",
+        "forecasts": "CREATE TABLE forecasts(id INTEGER PRIMARY KEY, model TEXT, league TEXT, event_id TEXT, player TEXT, market TEXT, line REAL,\n            prob REAL, mean REAL, nv_prob REAL, best_over INTEGER, best_under INTEGER, locked_at TEXT, start_utc TEXT, source TEXT,\n            actual REAL, y INTEGER, status TEXT DEFAULT 'locked', graded_at TEXT, close_nv REAL, base_prob REAL, ext_id TEXT, UNIQUE(model, event_id, player, market, line))",
+        "sched_log": "CREATE TABLE sched_log(id INTEGER PRIMARY KEY, at TEXT, job TEXT, detail TEXT)",
+        "angles": "CREATE TABLE angles(id INTEGER PRIMARY KEY,tested_at TEXT,league TEXT,market TEXT,angle TEXT,n INTEGER,effect REAL,delta_logloss REAL,ci_lo REAL,ci_hi REAL,p_value REAL,bh_pass INTEGER,holdout_confirmed INTEGER,verdict TEXT,notes TEXT)",
+        "capper_picks": "CREATE TABLE capper_picks(id INTEGER PRIMARY KEY,created_at TEXT,capper TEXT,source_url TEXT,league TEXT,event_id TEXT,player TEXT,market TEXT,selection TEXT,line REAL,price REAL,stake_units REAL,posted_at TEXT,result TEXT,graded_at TEXT,notes TEXT,prob REAL,close_prob REAL)",
+        "news_log": "CREATE TABLE news_log(id INTEGER PRIMARY KEY, league TEXT, source TEXT, kind TEXT, team TEXT, player TEXT, status TEXT, detail TEXT, first_seen TEXT, sha TEXT)",
+        "p0_ledger": "CREATE TABLE p0_ledger(id TEXT PRIMARY KEY,kind TEXT NOT NULL,payload TEXT NOT NULL)",
+        "pick_log": "CREATE TABLE pick_log(id INTEGER PRIMARY KEY, shown_at TEXT, page TEXT, ticket_key TEXT, leg_key TEXT, league TEXT, event_id TEXT, player TEXT, market TEXT, selection TEXT, line REAL, venue TEXT, venue_price REAL, venue_implied REAL, book_prices_json TEXT, n_books INTEGER, fair_prob REAL, model_prob REAL, blended_prob REAL, abs_edge REAL, rel_edge REAL, confidence TEXT, dabble_line REAL, flags TEXT, close_fair REAL, close_at TEXT, result TEXT, actual REAL, graded_at TEXT, projected_stat REAL, projection_margin REAL, projection_margin_sd REAL, start_utc TEXT, model_version TEXT, market_nv REAL, ranking_source TEXT, pick_id TEXT, angle TEXT, paper_only INTEGER, entry_snapshot_json TEXT, close_snapshot_json TEXT, line_clv REAL, prob_clv REAL, clv_result TEXT, clv_status TEXT, freeze_slot TEXT, cal_p REAL)",
+        "ticket_log": "CREATE TABLE ticket_log(id INTEGER PRIMARY KEY, shown_at TEXT, venue TEXT, mode TEXT, size INTEGER, legs_keys_json TEXT, p_joint REAL, ev REAL, stake REAL, payout_table_json TEXT, result TEXT, payout REAL, graded_at TEXT, legs_ids_json TEXT, rules_json TEXT)",
+        "dabble_lines": "CREATE TABLE dabble_lines(date TEXT, league TEXT, player TEXT, market TEXT, line REAL, created_at TEXT, source TEXT DEFAULT 'manual', UNIQUE(date,league,player,market))",
+        "tickets": "CREATE TABLE tickets(id INTEGER PRIMARY KEY, created_at TEXT, mode TEXT, book TEXT, legs_json TEXT, p_joint REAL, ev REAL, status TEXT, stake REAL DEFAULT 5, bankroll REAL DEFAULT 500)",
+        "direct_feed_state": "CREATE TABLE direct_feed_state(book TEXT PRIMARY KEY, enabled INTEGER DEFAULT 1, last_success TEXT, last_error TEXT, blocked_until REAL DEFAULT 0, failures INTEGER DEFAULT 0, retry_at REAL DEFAULT 0)",
+        "direct_feed_cache": "CREATE TABLE direct_feed_cache(url TEXT PRIMARY KEY, captured REAL, body BLOB)",
+        "direct_feed_runs": "CREATE TABLE direct_feed_runs(book TEXT, league TEXT, captured REAL, PRIMARY KEY(book,league))",
+        "quotes": "CREATE TABLE \"quotes\"(id INTEGER PRIMARY KEY, event_id TEXT, league TEXT, book TEXT, market TEXT,\n            selection TEXT, line REAL, price INTEGER, fetched_at TEXT, pregame INTEGER, receipt_id INTEGER, player TEXT, spread REAL, volume REAL, ask REAL,\n            UNIQUE(event_id,book,market,selection,line,price,receipt_id,player))",
+        "direct_feed_audit": "CREATE TABLE direct_feed_audit(book TEXT, league TEXT, tested_at TEXT, http_status TEXT, events INTEGER, quotes INTEGER, error TEXT, blocked INTEGER, elapsed REAL, PRIMARY KEY(book,league))",
+        "pick_settlement": "CREATE TABLE pick_settlement(pick_id INTEGER PRIMARY KEY,payload TEXT NOT NULL)",
+        "pregame_freeze_run": "CREATE TABLE pregame_freeze_run(event_id TEXT, slot TEXT, run_at TEXT, frozen INTEGER, PRIMARY KEY(event_id, slot))",
+        "list_snapshots": "CREATE TABLE list_snapshots(id INTEGER PRIMARY KEY, tag TEXT NOT NULL, list_date TEXT NOT NULL, version INTEGER NOT NULL,\n  created_at TEXT NOT NULL, content_sha TEXT NOT NULL, n INTEGER NOT NULL, rows_json TEXT NOT NULL, params_json TEXT, UNIQUE(tag,list_date,version))",
+        "list_grades": "CREATE TABLE list_grades(snapshot_id INTEGER NOT NULL, idx INTEGER NOT NULL, result TEXT NOT NULL, graded_at TEXT NOT NULL, PRIMARY KEY(snapshot_id,idx))",
+        "list_row_voids": "CREATE TABLE list_row_voids(id INTEGER PRIMARY KEY, snapshot_id INTEGER, tag TEXT, list_date TEXT, version INTEGER, row_key TEXT, reason TEXT, voided_at TEXT, UNIQUE(snapshot_id,row_key))"
+      }
+    },
+    "news_lag.csv.gz": {
+      "rows": 552917,
+      "sha256": "5d3a815e932e7ea21c0c859639f097cb27a1494eac4ddee573643d2b397727d8",
+      "database": "data/snapshots.db",
+      "query": "SELECT id,news_event_id,book,player,market,selection,as_of,pre_quote_at,first_move_at,seconds,line_move,prob_move FROM news_lag",
+      "schema": {
+        "snapshot_run": "CREATE TABLE snapshot_run(id INTEGER PRIMARY KEY, league TEXT, event_id TEXT, slot TEXT, started_at TEXT, finished_at TEXT, status TEXT, source TEXT, error TEXT, rows_added INTEGER, payload_hash TEXT NOT NULL UNIQUE)",
+        "event_snapshot": "CREATE TABLE event_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, home TEXT, away TEXT, home_abbr TEXT, away_abbr TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "line_snapshot": "CREATE TABLE line_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, market TEXT, player TEXT, selection TEXT, line REAL, price REAL, fetched_at TEXT, source_updated_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "injury_snapshot": "CREATE TABLE injury_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, team TEXT, player TEXT, status TEXT, detail TEXT, report_time TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "goalie_snapshot": "CREATE TABLE goalie_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, goalie TEXT, status TEXT CHECK(status IN ('confirmed','probable','unknown')), backup INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "lineup_snapshot": "CREATE TABLE lineup_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, team TEXT, player TEXT, starter INTEGER, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE, status TEXT)",
+        "raw_blob": "CREATE TABLE raw_blob(id INTEGER PRIMARY KEY, source TEXT, league TEXT, url TEXT, body BLOB, sha256 TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "http_backoff": "CREATE TABLE http_backoff(origin TEXT PRIMARY KEY, blocked_until REAL)",
+        "news_event": "CREATE TABLE news_event(id INTEGER PRIMARY KEY, sport TEXT, event_id TEXT, team TEXT, player TEXT, kind TEXT, old_status TEXT, new_status TEXT, source TEXT, first_seen_at TEXT, prev_seen_at TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_lag": "CREATE TABLE news_lag(id INTEGER PRIMARY KEY, news_event_id INTEGER, book TEXT, player TEXT, market TEXT, selection TEXT, as_of TEXT, pre_quote_at TEXT, first_move_at TEXT, seconds REAL, line_move REAL, prob_move REAL, payload TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "news_host_request": "CREATE TABLE news_host_request(origin TEXT PRIMARY KEY, requested_at REAL)",
+        "kalshi_ladder_snapshot": "CREATE TABLE kalshi_ladder_snapshot(id INTEGER PRIMARY KEY, source TEXT, league TEXT, event_id TEXT, start_utc TEXT, series TEXT, ticker TEXT, kalshi_event TEXT, market TEXT, player TEXT, player_norm TEXT, line REAL, threshold REAL, floor_strike REAL, yes_bid REAL, yes_ask REAL, no_bid REAL, no_ask REAL, yes_bid_size REAL, yes_ask_size REAL, no_bid_size REAL, no_ask_size REAL, last_price REAL, raw_json TEXT, fetched_at TEXT, slot TEXT, payload_hash TEXT NOT NULL UNIQUE)",
+        "kalshi_alt_cache": "CREATE TABLE kalshi_alt_cache(key TEXT PRIMARY KEY,body TEXT,fetched_at TEXT)",
+        "kalshi_alt_series_run": "CREATE TABLE kalshi_alt_series_run(series TEXT PRIMARY KEY,fetched_at TEXT)",
+        "kalshi_alt_freeze": "CREATE TABLE kalshi_alt_freeze(event_id TEXT PRIMARY KEY,run_at TEXT,status TEXT,n INTEGER)"
+      }
+    },
+    "game_lines.csv.gz": {
+      "rows": 26522,
+      "sha256": "064fed7c9ab511a8e9ed06cee5ea2ec42f7e3489da7e7b7a034b1c071800b735",
+      "database": "data/game_lines.db",
+      "query": "SELECT l.*,e.completed,e.source_event_id,r.home_score,r.away_score FROM game_lines l JOIN game_events e USING(event_key) LEFT JOIN game_results r USING(event_key)",
+      "schema": {
+        "game_events": "CREATE TABLE game_events(event_key TEXT PRIMARY KEY,sport TEXT,season INTEGER,game_date TEXT,home TEXT,away TEXT,source_event_id TEXT,completed INTEGER)",
+        "game_lines": "CREATE TABLE game_lines(sport TEXT,season INTEGER,game_date TEXT,event_key TEXT,home TEXT,away TEXT,book_or_source TEXT,market TEXT,line REAL,home_price REAL,away_price REAL,over_price REAL,under_price REAL,is_open INTEGER,is_close INTEGER,source TEXT,source_url TEXT,fetched_at TEXT,sha256 TEXT,price_assumed INTEGER,closing_status TEXT,notes TEXT,UNIQUE(event_key,book_or_source,market,is_open,is_close,source))",
+        "game_results": "CREATE TABLE game_results(sport TEXT,event_key TEXT PRIMARY KEY,home_score REAL,away_score REAL,h1_home REAL,h1_away REAL,period_scores_json TEXT,ot INTEGER)",
+        "game_context": "CREATE TABLE game_context(event_key TEXT PRIMARY KEY,features_json TEXT)",
+        "provenance": "CREATE TABLE provenance(source TEXT,url TEXT PRIMARY KEY,robots_status TEXT,terms_note TEXT,rows INTEGER,fetched_at TEXT,sha256 TEXT,price_note TEXT)",
+        "raw_manifest": "CREATE TABLE raw_manifest(path TEXT PRIMARY KEY,url TEXT,fetched_at TEXT,sha256 TEXT,status INTEGER)"
+      }
+    }
+  }
+}

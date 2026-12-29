@@ -1,0 +1,1 @@
+WAITING: R138–R140 earliest possible score Dec 2, 2026 4 a.m. PT, subject to original finality, identity and rule gates; Dec 2 college games are not yet played. No new preregistration, cohort, score or promotion.

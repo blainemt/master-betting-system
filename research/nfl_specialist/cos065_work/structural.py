@@ -1,0 +1,36 @@
+import pandas as pd, numpy as np, json
+P=pd.read_pickle('/tmp/cos065_panel.pkl')
+P['played']=P.offense_snaps.fillna(0)>0
+g=P.groupby(['player_id','season'],sort=False)
+# lagged (strictly prior games within season)
+def lag_roll(col, n=None, fn='mean'):
+    s=g[col].shift(1)
+    gg=s.groupby([P.player_id,P.season])
+    r=gg.rolling(n, min_periods=1) if n else gg.expanding(min_periods=1)
+    out=getattr(r,fn)().reset_index(level=[0,1],drop=True)
+    return out.reindex(P.index)
+P['prior_gp']=g.cumcount()
+for c in ['targets','receptions','receiving_yards','carries','rushing_yards','attempts','passing_yards','offense_pct','carry_share','receiving_air_yards','tgt']:
+    P['l_'+c]=lag_roll(c)
+    P['l3_'+c]=lag_roll(c,3)
+P['l3_snap_min']=lag_roll('offense_pct',3,'min')
+P['l_snap_std']=lag_roll('offense_pct',None,'std')
+P['l_snap_cv']=P.l_snap_std/P.l_offense_pct.replace(0,np.nan)
+P['l3_snap']=lag_roll('offense_pct',3)
+P['l_adot']=P.l_receiving_air_yards/P.l_targets.replace(0,np.nan)
+P['l_maxrec_max']=lag_roll('max_rec',None,'max')
+P['l_rec25_rate']=lag_roll('rec25')
+P['l_deep_rate']=lag_roll('deep_tgt')/P.l_tgt.replace(0,np.nan)
+P['l_maxrush_max']=lag_roll('max_rush',None,'max')
+P['l_tds']=lag_roll('tds')
+# zero-game rates
+P['zero_rec']=(P.receptions==0).astype(float); P['l_zero_rec']=lag_roll('zero_rec')
+P['rec_le1']=(P.receptions<=1).astype(float); P['l_rec_le1']=lag_roll('rec_le1')
+P['rush_lt10']=(P.rushing_yards<10).astype(float); P['l_rush_lt10']=lag_roll('rush_lt10')
+P['rush_lt25']=(P.rushing_yards<25).astype(float); P['l_rush_lt25']=lag_roll('rush_lt25')
+P['recyds_lt10']=(P.receiving_yards<10).astype(float); P['l_recyds_lt10']=lag_roll('recyds_lt10')
+P['l3_tgt_min']=lag_roll('targets',3,'min'); P['l3_car_min']=lag_roll('carries',3,'min')
+# team pass attempts lagged
+T=P.groupby(['game_id','team']).attempts.max().reset_index()
+P.to_pickle('/tmp/cos065_panel2.pkl')
+print('ok',len(P))

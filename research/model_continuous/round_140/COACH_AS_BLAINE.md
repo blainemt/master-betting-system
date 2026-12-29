@@ -1,0 +1,1 @@
+The model must beat a price I can actually pay. Lower error than a clock-ignoring proxy is useful calibration evidence, but it says nothing by itself about the live ask. Preserve timestamps and compare against the native ask before treating this as a betting improvement; count repeated player states and correlated rungs honestly.

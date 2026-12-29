@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+import collections, hashlib, json, math
+from pathlib import Path
+import numpy as np
+D=Path('research/model_continuous/round_318'); SRC=D.parent/'round_208/rows.jsonl'; ROOT=Path('data/nba_factors/summary_slim')
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def alias(s): return {'UTAH':'UTA','NO':'NOP','SA':'SAS','GS':'GSW','NY':'NYK','PHO':'PHX','WSH':'WAS'}.get(s,s)
+def secs(c):
+ try:
+  a=str(c).split(':'); return float(a[0]) if len(a)==1 else int(a[0])*60+float(a[1]) if len(a)==2 and 0<=float(a[1])<60 else None
+ except (TypeError,ValueError): return None
+def shot(e):
+ t=str(e.get('t','')).lower(); s=str(e.get('x','')).lower()
+ return any(x in t for x in ('shot','jumper','layup','dunk','hook','tip shot')) and 'free throw' not in t and (' makes ' in s or ' misses ' in s)
+hashes={str(SRC):sha(SRC),str(D/'PREREG.md'):sha(D/'PREREG.md')};cache={};problems=collections.Counter()
+def game(gid):
+ if gid in cache:return cache[gid]
+ path=ROOT/(gid+'.json')
+ try:
+  j=json.loads(path.read_text()); ids={str(c['id']):alias(c['abbr']) for c in j['competitors']}; assert len(ids)==2 and len(set(ids.values()))==2
+  periods=collections.defaultdict(list)
+  for e in j['plays']:
+   per=e.get('p'); s=secs(e.get('c'))
+   if not isinstance(per,int) or per<1 or s is None or not 0<=s<=(720 if per<=4 else 300):raise ValueError('clock')
+   periods[per].append((s,e))
+  if not periods or any(any(a[0]<b[0] for a,b in zip(es,es[1:])) for es in periods.values()):raise ValueError('order')
+  stats={v:{'own_sub':0,'allow':0,'opp_sub':0,'attack':0} for v in ids.values()}
+  for events in periods.values():
+   i=0
+   while i<len(events):
+    t,e=events[i]; team=ids.get(str(e.get('tm')))
+    if str(e.get('t','')).lower()!='substitution':i+=1;continue
+    if team is None:raise ValueError('unidentified substitution team')
+    opponent=next(v for v in ids.values() if v!=team); k=i+1
+    while k<len(events) and events[k][0]==t and str(events[k][1].get('t','')).lower()=='substitution' and ids.get(str(events[k][1].get('tm')))==team:k+=1
+    stats[team]['own_sub']+=1;stats[opponent]['opp_sub']+=1
+    for s,f in events[k:]:
+     if t-s>12 or str(f.get('t','')).lower()=='substitution':break
+     if shot(f):
+      st=ids.get(str(f.get('tm')))
+      if st is None:raise ValueError('unidentified shot team')
+      if st==opponent:stats[team]['allow']+=1;stats[opponent]['attack']+=1
+      break
+    i=k
+  hashes[str(path)]=sha(path);cache[gid]=stats
+ except (OSError,ValueError,AssertionError,KeyError,TypeError) as exc:
+  problems['invalid_game']+=1;cache[gid]=None
+ return cache[gid]
+source=[json.loads(s) for s in SRC.open()];rows=[];excluded=collections.Counter()
+for r in source:
+ if r['game_date']>='2026-11-29':excluded['date']+=1;continue
+ p,ask,y=r['p'],r['ask'],r['hit'];sign={'yes':1,'no':-1}.get(r['side'])
+ if not sign or not (isinstance(y,int) and y in (0,1) and 0<p<1 and 0<ask<1):excluded['invalid_side']+=1;continue
+ histories=[]
+ for key,team in [('player_history',alias(r['team'])),('opponent_history',alias(r['opponent']))]:
+  seen=set();hist=[]
+  for day,gid,*_ in r[key]:
+   day,gid=str(day),str(gid)
+   if day>=r['game_date'] or gid in seen:problems['future_or_duplicate']+=1;continue
+   seen.add(gid);g=game(gid)
+   if g is None or team not in g:continue
+   hist.append({'date':day,'game_id':gid,'value':g[team]})
+  histories.append(hist)
+ a,b=histories
+ if len(a)<5 or len(b)<5:excluded['insufficient_games']+=1;continue
+ xden=sum(h['value']['own_sub'] for h in a); zden=sum(h['value']['opp_sub'] for h in b)
+ if xden<20 or zden<20:excluded['insufficient_opportunities']+=1;continue
+ xnum=sum(h['value']['allow'] for h in a);znum=sum(h['value']['attack'] for h in b);x=xnum/xden;z=znum/zden
+ logit=math.log(p/(1-p)); sigmoid=lambda v:1/(1+math.exp(-v)); base=logit+sign*(.2*x+.2*z)
+ row={k:r[k] for k in ('ticker','side','game','game_date','team','opponent','player_id','p','ask','hit')};row.update(x=x,z=z,xnum=xnum,xden=xden,znum=znum,zden=zden,player_history=a,opponent_history=b,control=sigmoid(base),plus=sigmoid(base+sign*.4*x*z),minus=sigmoid(base-sign*.4*x*z));rows.append(row)
+assert len(source)==len(rows)+sum(excluded.values())
+y=np.array([r['hit'] for r in rows]); games=sorted({r['game'] for r in rows});loss={};metrics={}
+for k in ['p','ask','control','plus','minus']:
+ p=np.array([r[k] for r in rows]);q=np.clip(p,.001,.999);loss[k]=np.column_stack(((p-y)**2,-y*np.log(q)-(1-y)*np.log1p(-q))); metrics[k]={'mean':float(p.mean()),'brier':float(loss[k][:,0].mean()),'logloss':float(loss[k][:,1].mean())}
+rng=np.random.default_rng(318);idx={g:np.array([i for i,r in enumerate(rows) if r['game']==g]) for g in games}; draws=[np.concatenate([idx[games[i]] for i in rng.integers(0,len(games),len(games))]) for _ in range(5000)] if len(games)>=10 else []
+paired={}
+for a,b in [('p','ask'),('control','ask'),('plus','control'),('minus','control'),('plus','ask'),('minus','ask')]:
+ d=loss[a]-loss[b];ci=np.quantile([d[i].mean(axis=0) for i in draws],[.025,.975],axis=0) if draws else None
+ paired[a+'-'+b]={'brier':float(d[:,0].mean()),'logloss':float(d[:,1].mean()),'brier_ci':ci[:,0].tolist() if ci is not None else None,'logloss_ci':ci[:,1].tolist() if ci is not None else None}
+def span(k):return [min(r[k] for r in rows),max(r[k] for r in rows)]
+res={'source':len(source),'scored':len(rows),'exclusions':dict(excluded),'history_problems':dict(problems),'games':len(games),'dates':len({r['game_date'] for r in rows}),'hits':int(sum(y)),'sides':dict(collections.Counter(r['side'] for r in rows)),'ranges':{k:span(k) for k in ['x','z','xnum','xden','znum','zden']},'metrics':metrics,'paired':paired,'inputs_sha256':hashes}
+(D/'rows.jsonl').write_text(''.join(json.dumps(r,sort_keys=True)+'\n' for r in rows));(D/'results.json').write_text(json.dumps(res,indent=2,sort_keys=True)+'\n');print(json.dumps({k:v for k,v in res.items() if k!='inputs_sha256'},indent=2))

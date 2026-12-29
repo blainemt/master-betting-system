@@ -1,0 +1,15 @@
+"""Validate timing, side outcomes, fits and complementary recorder labels."""
+import json,gzip,hashlib,sys
+from pathlib import Path
+import numpy as np,pandas as pd
+R=Path(__file__).resolve().parents[2];O=Path(__file__).resolve().parent;sys.path.insert(0,str(R))
+from engine.alt_ladder import cal_prob
+from models.serve_cap import serve_p_or_none
+P=json.loads((R/'data/engine/alt_ladder_v1.json').read_text());g=pd.read_parquet(O/'joined.parquet');d=g[(g.date=='2026-12-02')&(g.horizon==60)&g.y.isin([0,1])].copy(); assert not d[['sport','gid','ticker','side']].duplicated().any(); f=pd.to_datetime(d.fetched_at,utc=True,format='ISO8601');s=pd.to_datetime(d.start_utc,utc=True,format='ISO8601');assert (f<=s-pd.Timedelta(minutes=60)).all();pairs=d.pivot_table(index=['sport','gid','ticker'],columns='side',values='y',aggfunc='first').dropna();assert ((pairs.yes+pairs.no)==1).all();assert all(abs(cal_prob(serve_p_or_none(r.p),r.ask,r.sport,'GAME:'+r.market,P)-r.ask)<1e-12 for r in d.itertuples())
+t=json.loads((O/'ticket_results.json').read_text());a=t['graded'];assert len(a)==t['ticket_graded'];assert len({(r['ticker'],r['side']) for r in a})==len(a);assert all(abs(r['production']-cal_prob(serve_p_or_none(r['raw_p']),r['ask'],r['sport'],'PROP:'+r['market'],P))<1e-12 for r in a)
+z=json.loads((O/'frozen_refits.json').read_text());assert set(z['fits'])=={'nba|SPREAD','nba|TOTAL','nhl|SPREAD','nhl|TOTAL'};assert z['fitted_through_pt']=='2026-12-02';assert all(x['dates'][-1]<='2026-12-02' for x in z['fits'].values())
+with gzip.open(O/'cbb_prereg_receipts.json.gz','rt') as f:c=json.load(f)['graded']
+for key,freeze in [('2026-12-01',pd.Timestamp('2026-12-01T01:09:00-08:00')),('2026-12-02',pd.Timestamp('2026-12-02T01:30:17-08:00'))]:
+ x=pd.DataFrame(c[key]);assert not x.ticker.duplicated().any();assert (pd.to_datetime(x.observed_at,utc=True)>freeze).all();assert (pd.to_datetime(x.observed_at,utc=True)<pd.to_datetime(x.start_utc,utc=True)).all();assert (pd.to_datetime(x.settlement_ts,utc=True)>freeze).all()
+f=json.loads((O/'frozen_sigma.json').read_text());e=json.loads((O/'experiment_results.json').read_text());pred=pd.read_csv(O/'experiment_predictions.csv');assert f['training_seasons']==[2024,2025,2026];assert pred.season.eq(2027).all() and pred.date.max()<='2026-11-27';assert not pred.duplicated(['family','game_id']).any();assert all(f['fits'][k]['b']==e['markets'][k]['train_game']['b'] for k in f['fits']);assert all(abs(v['w']-round(v['w'],2))<1e-9 for v in z['fits'].values())
+out={'recorder_sides':len(d),'recorder_complementary_pairs':len(pairs),'unique_binary_ticket_sides':len(a),'cbb_matching_sides':{k:len(v) for k,v in c.items()},'experiment_priced_games_by_family':pred.groupby('family').game_id.nunique().to_dict(),'frozen_game_fit_count':len(z['fits']),'checks':'pass','limits':'Timestamp/label checks cannot prove candidate forecast issuance, team identity, fill, or prequote custody.'};(O/'verification.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

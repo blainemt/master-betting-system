@@ -1,0 +1,5 @@
+# Ideas Bot Checklist
+
+- **CoS-022 Paid-Feed & Coaching SLA (added 2026-12-26):** Every Blaine-Proxy `AP-*` hypothesis and newly subscribed paid feed (Cleaning the Glass, Basketball Index, KenPom, Evolving-Hockey, PFF, Odds API 5M/mo, Firecrawl Particle) MUST be queued in `research/freebuff_runs/queue/queue.json` or explicitly dispositioned within one cycle.
+- **FBQ-667 OOS-Panel Artifact Retention Hygiene (added 2026-12-26):** Every brief that earns `EDGE` or `DEPLOYABLE FIX` MUST retain its compact per-row OOS prediction panel (`_preds.csv` or `.parquet`) until triage closes; any downstream follow-up brief MUST deterministically regenerate a missing upstream OOS panel from its prior script before computing frontiers or slippage stress tests.
+- **Dual-Baseline & Guardrail Gate:** Every queued brief must pass `validate_queue_brief.py --strict`, require beating BOTH `B1_market_close` AND Kalshi mid/ask OOS (clustered 95% CI, BH/Holm `q <= 0.05`), enforce all 3 `CoS-064` guardrails + `07007884a` SGP/RFQ guardrail (no nth-root smearing, no naive `pA * pB` SGP baseline), and use read-only `?mode=ro` SQLite only.

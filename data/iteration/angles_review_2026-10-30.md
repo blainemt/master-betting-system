@@ -1,0 +1,11 @@
+# Real-line and paper-angle review — 2026-10-30
+
+No new strategy/model promotion. Existing game-clustered bootstrap and at least two slate dates remain required. Synthetic thresholds are not price evidence.
+
+- Edge R5: no candidate clears the preregistered GO rule. NHL points' already published positive median-price ROI endpoint has BH q=.0936, but only 67 bets/47 games and worse log loss than market calibration. Preserve as an underpowered paper clue; no new finding today. Source: research/edge_lab/RESULTS_R5.md.
+- Edge R6: zero BH discoveries across 24 endpoints; R6-05 nuisance optimizer failure is recorded as unavailable, not a measured null. No survivor. Source: research/edge_lab/RESULTS_R6.md. The concurrent R7 session has now published R7-05: real-price ROI +20.55% (95% game CI +4.24 to +35.07%), BH q=.0516, 66 bets/47 games. This is a notable newly published statistical signal, but all 66 bets overlap exposed R5 selections; incremental LL/Brier fail and sample sizes miss GO. No independent replication or promotion. Sources: research/edge_lab/R7_SURVIVOR.md and RESULTS_R7.md.
+- Fixed postmortem F1 improves calibration loss but lowers Best20 selected hit rate; F2 NHL alt-spread intervals cross zero and incumbent provenance is unproven. Neither passes its established gate. Source: research/postmortems/final_2026-10-29.md.
+- Same-line real sportsbook closing comparison: see clv_report.json. Aggregate CLV is negative. The previously reported >=10pp model-lean direction now has a CI spanning zero; it is not a new significant edge.
+- Passed-on analysis: saved first-capture unlisted cohort N=1,054/15 games, predicted 40.30%, hit 45.54%, hit-minus-model game CI +1.62 to +10.46pp. This does not establish profit at executable prices or justify changing selection. The postmortem separately lists 480 passed-on winners and 82 high-confidence easy hits as outcome-conditioned descriptive cohorts.
+- Prospective feature eligibility is refreshed in signal_clues_2026-10-30.json; N>=300 alone does not waive the eight chronological-date requirement. No clue refit/promotion without that gate.
+- Paper outcomes use normal iterate.py grading. DFS proxy single-leg ROI and fair-close-minus-entry-price are not actual ticket ROI or reference-price movement; no such proxy is promoted.

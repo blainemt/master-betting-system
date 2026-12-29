@@ -1,0 +1,7 @@
+# Round 355 — frozen CBB settlement gate, paper only
+
+A status check cannot establish an edge. Under CURRENT 13 and CURRENT 16, inspect the sealed December 2 freeze and check the game status of priced included games whose recorded scheduled tips have passed. Do not revisit previously rejected December 1 identities. A scheduled tip alone is not evidence of a final; a recorded ask is not a fill. Reconcile counts to the sealed freeze SHA-256 and save the status receipt.
+
+Only if a genuinely newly final priced game is established and the existing 30-minute scoring-poll gate has elapsed, use the unchanged cohort scorer after verifying freeze integrity, actual game and contract identity, pregame forecast and ask timing, terminal binary Kalshi settlement and saturation exclusions. Keep priced and unpriced results separate, preserve prior scores, and make no promote-or-kill decision before about 400 priced games. December 2 comparisons are not November 29 held-out comparisons. If no newly final priced game is established, write WAITING and do not run a scoring poll or rewrite cumulative scores. Do not repeat closed exposed samples.
+
+CURRENT 6 sleeps when its grade hash has not changed. CURRENT 4 and P1 remain blocked by later queue instructions; do not re-audit them. Today's reliability refresh and the frozen clock paper test already exist; CURRENT 10d stops repeats pending new timed asks. Do not open November 29 live-ticket settlements to fit or select a rule. No bets, orders, RFQs, spending, production changes, Firecrawl or live-database writes.

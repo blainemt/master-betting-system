@@ -1,0 +1,14 @@
+# NCAAB PRESAFE quote preparation
+
+This is preparation for the existing [PRESAFE plan](../../codex_manager/builds/2026-12-03_ncaab/PREREG_NOTE.md), not a new preregistration, look or score. Do not run on a sealed or otherwise ineligible sample. The cohort's 14-date and 200-game gates, other seals, overlap exclusions, and advance look registration remain mandatory. An independent reviewer must verify the full inputs and selection before the official look.
+
+`prepare_quotes.py` accepts a separately supplied JSONL file of already normalized observations and prints preliminary candidates to standard output. It neither captures quotes nor reads forecasts, databases or outcomes on its own. The caller must assemble rows only from an eligible, independently maintained archive, and must retain the original receipts. Each row requires:
+
+* String fields `game_id`, `ticker`, `family` (`winner`, `spread`, or `total`), `model_id`, `quote_source`, `quote_receipt_sha256`, `identity_evidence`, and `settlement_rule_evidence`.
+* Timezone-aware `start_utc`, `forecast_known_at`, and `quote_observed_at`; the last two must be strictly before tip.
+* `yes_model_probability`, `yes_bid`, and `yes_ask` in (0,1), with bid no higher than ask. Optional `no_bid` and `no_ask` take precedence; otherwise the corresponding complementary YES quote is used.
+* Numeric `strike` for spread or total, restricted to half-points. The caller must compute the YES probability for the actual contract and strike from the first forecast and verify the exact contract direction. This script does not derive or validate that probability.
+
+Per game, family and ticker, it retains the latest eligible quote, rejects conflicting latest records, a ticker mapped to multiple games or families, or inconsistent forecast and contract identity within a ticker, then selects the side with maximum model-minus-ask, with the preregistered ticker/YES tie-break. It retains the quote and evidence fields. It reports exclusions; missing or rejected inputs must not be interpreted as a complete market inventory. A filename or hash supplied by the caller is only an assertion: receipt hashes, collection timestamps, independent event identity, rule semantics, earliest forecasts, schedule changes and actual observation coverage still require verification. Midpoints are descriptive; no fee, size, queue, fill, terminal settlement or outcome is inferred.
+
+Run `PYTHONDONTWRITEBYTECODE=1 python3 prepare_quotes.py PATH_TO_ELIGIBLE_JSONL` after confirming that the data are eligible. No archive adapter is included, and no real cohort was processed in this round. Seven synthetic unit tests run with `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_prepare_quotes` from this directory. They test pre-tip boundaries, NO quotes, conflicting records, tie handling and evidence/strike rejection; they cannot establish source integrity or performance.

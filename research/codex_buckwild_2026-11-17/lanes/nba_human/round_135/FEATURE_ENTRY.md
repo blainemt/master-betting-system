@@ -1,0 +1,3 @@
+### NBA human round 135 — P5 directional overnight travel and road streak
+
+**NOT_GO for all three forecast challengers; NEEDS_FORWARD_DATA for executable economics.** On 2,110 repeatedly exposed 2024–26 NBA home-win games, baseline/challenger log loss was .624843/.626349 for eastward next-day travel (gain −.001507 [−.003611,+.000516]), .624843/.625301 for westward (−.000458 [−.001164,+.000237]), and .624843/.627100 for prior road streak × next-day (−.002257 [−.004227,−.000392]). Game-cluster CIs; BY q=1, 1, .564 over nine slots. All three worsened in each season. Native feature-matched price economics unavailable; no promotion. [Report](lanes/nba_human/round_135/REPORT.md), prereg `966585868`.

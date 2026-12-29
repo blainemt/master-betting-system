@@ -1,0 +1,5 @@
+# Coach idea — timeout immediately after entering the bonus
+
+A coach's historical response to the opposing team entering the free-throw bonus may interact with the opponent's pregame foul-drawing tendency: an immediate timeout could change defensive personnel or prevent future fouls, but it could equally reflect an already deteriorating game. Both signs are plausible. This is an OPEN claim, not measured in round 429. The existing foul proxy does not observe the bonus, timeout decision, substitution, referee, or next possession.
+
+A future test needs pregame coach and lineup continuity, authenticated foul counts and bonus rules, timeout and substitution order, score/clock and possession, opponent history, and timestamped exact-side Kalshi asks. Estimate the interaction and main effects on earlier games; freeze the rule before a later independent cohort, evaluate both Brier and log loss and fee-adjusted paper returns, cluster by game/date and adjust for multiple looks. No cohort is enrolled here.

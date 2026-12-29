@@ -1,0 +1,1 @@
+WAITING: next scoreable December 2 college basketball frozen-cohort final, after the first scheduled 8:00 AM PT tip and settlement and identity verification; the cited >90% calibration comes from one exposed date and cannot supply the requested held-out date split.

@@ -1,0 +1,2 @@
+## Alt-line coefficients R113 — exploratory, no market comparison
+NCAAB player points, manufactured 10+/20+ thresholds: form log loss 0.344120 vs baseline 0.344470; opponent proxy 0.340572 vs baseline 0.341061 on its paired subset. Both improve Brier and log loss after Holm; a documented historical-row matching deviation and unauthenticated source timing prevent confirmation or promotion. Kalshi ask log loss, calibration buckets, fee-adjusted ROI and priced 750x+ tickets: unavailable; zero tickets built or graded. See [report](REPORT.md).

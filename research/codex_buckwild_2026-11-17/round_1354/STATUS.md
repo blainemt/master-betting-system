@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-line coefficient cohort no earlier than Dec 4, 2026 noon PT, subject to settlement, at least 150 eligible legs per test, frozen gates, look-ledger registration and Holm-adjusted inference. The Dec 2 priced CBB freeze is already reconciled (20 scored, 34 excluded); closed and embargoed samples remain untouched.

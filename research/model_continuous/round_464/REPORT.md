@@ -1,0 +1,13 @@
+# Round 464 — no new scored evidence
+
+The strongest counterargument is decisive: **no prediction was scored and no factor was fitted**. This round supplies no evidence of improved prediction or an edge over Kalshi. The assigned clock test remains unfinished. **Verdict: PARTIAL; confidence: high in this round's counts, unknown in predictive benefit.**
+
+The [clock-aware paper protocol](../live_clock_2026-11-29/PREREG.md) requires a recorded player state, game clock and pregame distribution; a price comparison also requires a synchronized timed live ask. The queue says not to repeat source screens until a new eligible capture exists. None was established in this round. The protocol directory contains no new capture file, but that is not an exhaustive search elsewhere. Therefore **0 snapshots, 0 games and 0 timed live-ask comparisons** were newly scored; Brier and log-loss differences are unavailable. November 29 live-ticket settlements were not opened to fit or choose a rule.
+
+The [December 3 printed Model % reliability refresh](../reliability_2026-11-29/2026-12-03_REFRESH.md) already exists and was not repeated. The November 29 holdout is marked BLOCKED after repeated checks in the queue and was not re-audited. This round adds **0 qualifying November 29 held-out OOS comparisons**; that is a count of this round's work, not a claim that no qualifying game ever settled. Earlier dates were not scored as holdout.
+
+The [round 450 CBB capture](../round_450/PREREG.md) has a frozen first look after at least 14 Pacific dates, approximately December 14 at the earliest. The later queue coaching requests a score after December 3 finals, but that would violate the existing seal. At 23:02 UTC on December 3, the earliest paired game's recorded 23:00 UTC scheduled tip had just passed; no capture outcomes were opened. No model or policy was promoted.
+
+Next, stop repeated zero-score rounds. Score a genuinely new eligible settled and priced cohort under its frozen rules and look limits, and run the clock test when an eligible synchronized capture is delivered. Preserve the CBB first-look seal. The queue's later coaching asks for no new report in this situation, but this round's explicit request requires a preregistration and report. No bets, orders, RFQs, spending, Firecrawl, production changes or live-database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 0 newly scored exposed real-Kalshi comparisons, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 timed live-ask comparisons, 0 unpriced prospective scores, and 0 models or policies promoted; confidence: high

@@ -1,0 +1,6 @@
+# Exp 211 ADDENDUM 1 — IDEA-281 Dec 8 look graded from leg_grades (written 10:13 PM PT Dec 8 2026)
+Hashed before the look. exp211_IDEA281_SPEC.md, exp211_freeze_gap8.py and the frozen list (c1761be0...ead5a) are not edited.
+- exp211_freeze_gap8.py --slate 2026-12-08 --grade ran at 10:13 PM PT and logged "not all tickets finally regraded: no look": the spec's outcome source (missed_legs_final_regrade rows) does not exist for any Dec 8 ticket.
+- Source change: outcomes come from the latest row_type leg_grades row of each of the 10 frozen-list tickets (Results & Grading, commit 194518c45; all 10 graded_complete, n_unfinalized 0). hit -> y 1, miss -> y 0, void -> excluded. A leg on several tickets has one outcome (0 conflicts across tickets in leg_grades).
+- Everything else as the spec: membership and features from the frozen list only; e = y - side_ask - fee (logged per-leg fee); contrast gap8 minus non-gap8, game-clustered B 2000 seed 20261208, 90% CI; expectation <= -5pp; R278 precision vs .19 and vs the slate base. One look; written to exp211_LOOK_281_dec08.json; a state row is appended to exp211_ledger_281_log.jsonl.
+- This is one slate: a single-night data point for the rolling count, not a promotion.

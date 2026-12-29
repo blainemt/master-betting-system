@@ -1,0 +1,5 @@
+### Book blindspots round 134 — NBA appearance proxy, no executable contracts
+
+Exposed replay only. There are no market asks, so native model/market log loss, Brier, calibration and fee-adjusted paper ROI remain **unknown** for NBA appearance and every unassessed sport/market. Pooled model 75–<85%: n=3,697, log loss .49496, Brier .15789, observed/model 80.23%/80.84%; observed minus predicted −0.61 pp [−1.91,+0.67]. Model 85–<95%: n=20,656, LL .29447, Brier .07951, observed/model 91.24%/91.55%; residual −0.31 pp [−0.91,+0.25]. Date-clustered 95% CIs; both NULL under local gate, not equivalence or independent OOS. [Report](lanes/book_blindspots/round_134/REPORT.md).
+
+New independently graded 75–<85% / 85–<95% legs: 0 / 0. Round-built ≥750x paper constructions / authenticated maker prices / proven positive EV / newly settled / hits: 0 / 0 / 0 / 0 / 0. Whole-day ticket counts, actual fill haircut and calibrated joint forecast unknown. Gross break-even 750x / 1000x = .133333% / .100000%; gap unknown.

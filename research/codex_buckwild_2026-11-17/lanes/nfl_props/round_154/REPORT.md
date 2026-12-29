@@ -1,0 +1,1 @@
+WAITING: next global gate Dec 3 noon PT; first NFL lane cohort gate Dec 9 noon PT, subject to original finality requirements; at least two frozen cohorts remain unscored, preventing a new preregistration.

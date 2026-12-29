@@ -1,0 +1,92 @@
+# CLA-257 scripts: MLB-03 pull-air / barrel × wind shadow prototype
+
+Written 2026-12-27 by Claude Architect Worker 6. Research files only.
+
+## What ran and what did not
+
+- **Ran:** the six inline `jq` programs below (P1–P6), from the repo root, each pasted as one line. Every number in the report comes from them.
+- **Did not run:** `mlb03_pull_air_wind.py` and `test_mlb03_pull_air_wind.py`. `python3 -c "print(1)"` returned "This command requires approval" in this runner. The Python file is a port of P1, P2 and P5 plus the leg annotators; its tests assert the jq outputs saved here. Treat it as unverified until `python3 -m unittest -v test_mlb03_pull_air_wind` passes (20 tests; run from this folder).
+- A saved `.jq` file cannot be executed in the runner (`jq -f` and module loading are refused), so the programs live in this README.
+
+`D` = `research/claude_architect/reports/CLA-257_scripts`. Type paths in full where shell variables are refused.
+
+## Files
+
+| File | Rows | Content |
+|---|---:|---|
+| `bg_20250704.jsonl` | 324 | Stage A output on the one readable day of pitch-level Statcast: one row per game, batter and batting side (`pk`, `d`, `bat`, `stand`, `pth`, `team`, `opp`, `home`, `pa`, `bbe`, `bbe_xy`, `brl`, `air`, `pull_air`, `hr`, `tb`) |
+| `gw.jsonl` | 7,289 | Stage C output for every final regular-season game 2023–2025: `pk`, `d`, `v`, `vn`, `roof`, `ws`, `wd`, `travel_deg`, `w_cf`, `w_lat`, `w_pull_R`, `w_pull_L`, `so_class`, `wclass` |
+| `wf257.jsonl` | 35 | Walk-forward scoreboard: 1 parity row, 2 baseline checks, 10 tilt rows, 12 flag rows (each with `on` = flagged and `off` = unflagged, so 24 cells), 10 calibration bins |
+| `shadow_mlb03_example_20250705.jsonl` | 307 | Stage B + D output: batter feed rows for the 2025-07-05 slate from state as of the end of 2025-07-04 (schema `cla257.mlb03.v1`) |
+| `fixtures/golden_small.json` | 1 | Golden values for the azimuth fit, the floor tilt, `shr` and the spray angle |
+| `mlb03_pull_air_wind.py` | – | Python port (not executed) |
+| `test_mlb03_pull_air_wind.py` | – | 20 unit tests (not executed) |
+
+Inputs read, not modified: `CLA-070_scripts/sc_slim.jsonl`, `CLA-167_scripts/wx.jsonl`, `CLA-063_scripts/games_pp.jsonl`, `CLA-121_scripts/feat.jsonl`, `wf_ceiling.json`, `wf_floor.json`.
+
+## Golden values
+
+- P1: 324 rows, 307 batters, 15 games, 1,161 plate appearances, 797 batted balls (all with coordinates), 85 barrels, 428 air balls, 140 pulled air balls, 48 home runs; left-handed 351 / 36 / 66, right-handed 446 / 49 / 74 (batted balls / barrels / pulled air); 17 batter-games with both batting sides. Matches `CLA-070_scripts/r_pull_air.json`.
+- P2: 7,289 games; roof 1,273, out 2,354, in 1,385, cross 1,931, calm/none/varies 346. Target Field 2025-07-04 (15 mph, Out To LF): `w_cf` 10.607, `w_lat` −10.607, `w_pull_R` 14.489, `w_pull_L` 3.882.
+- P3: 6,352 games joined, 0 mismatches against `feat.jsonl` on signed wind, roof and speed; baseline means 0.06652084 (ceilings 2024) and 0.06076423 (floors 2024), equal to the CLA-121 stored values; `in10` on floors −27 ± 29, equal to CLA-167.
+- P5: 307 rows, 15 games, 30 teams, 0 flags, league barrel 0.0912, league pull-air 0.1676 (R) and 0.1710 (L); 48 rows with `w_pull_mph` ≥ 8 and 12 with ≤ −8; largest `x_pa_pull` 0.1324 (batter 664023, `pull_air_b` 0.1897, `w_pull_mph` 12.124).
+- P6: estimates 37, 37, 60, 20, 0 → azimuth 30.854027, R 0.940495; tilt 0.05 → 0.057691 (12 mph in) and 0.059780 (capped at 15); `shr(1, 7; 0.085, 100)` = 0.088785.
+
+## Programs
+
+### P1. Stage A: batter-game batted-ball counts
+
+```sh
+jq -c -s 'map(. + {a:(if (.ty == "X" and .hcx != "" and .hcy != "") then ((((.hcx|tonumber) - 125.42) as $x | (198.27 - (.hcy|tonumber)) as $y | ($x | atan2(.; $y))) * 57.29578) else null end)}) | map(. + {x:(.ty == "X"), air:(.bbt == "fly_ball" or .bbt == "line_drive"), brl:(.lsa == "6"), hr:(.ev == "home_run"), tbv:(if .ev == "single" then 1 elif .ev == "double" then 2 elif .ev == "triple" then 3 elif .ev == "home_run" then 4 else 0 end)}) | map(. + {pull:(if .a == null then false elif .st == "R" then .a < (0 - 15) else .a > 15 end)}) | group_by([.gp, .bat, .st]) | map({pk:(.[0].gp|tonumber), d:.[0].dt, bat:(.[0].bat|tonumber), stand:.[0].st, pth:.[0].pth, team:(if .[0].tb == "Top" then .[0].away else .[0].home end), opp:(if .[0].tb == "Top" then .[0].home else .[0].away end), home:.[0].home, pa:(map(.ab)|unique|length), bbe:(map(select(.x))|length), bbe_xy:(map(select(.x and .a != null))|length), brl:(map(select(.x and .brl))|length), air:(map(select(.x and .air and .a != null))|length), pull_air:(map(select(.x and .air and .pull))|length), hr:(map(select(.hr))|length), tb:(map(.tbv)|add)}) | .[]' research/claude_architect/reports/CLA-070_scripts/sc_slim.jsonl > D/bg_20250704.jsonl
+```
+
+### P2. Stage C: wind projections
+
+```sh
+jq -c -s 'def rel: if .wd == "Out To CF" then 0 elif .wd == "Out To RF" then 45 elif .wd == "L To R" then 90 elif .wd == "In From LF" then 135 elif .wd == "In From CF" then 180 elif .wd == "In From RF" then (0 - 135) elif .wd == "R To L" then (0 - 90) elif .wd == "Out To LF" then (0 - 45) else null end; def r3: (. * 1000 | round) / 1000; group_by(.pk) | map(.[-1]) | .[] | (.cond == "Dome" or .cond == "Roof Closed") as $roof | (.ws // 0) as $s | rel as $t | (if $roof or $t == null then 0 else $s end) as $e | (($t // 0) / 57.29578) as $q | {pk, d, v, vn, roof:$roof, ws:$s, wd, travel_deg:(if $roof then null else $t end), w_cf:($e * ($q|cos) | r3), w_lat:($e * ($q|sin) | r3), w_pull_R:($e * (($q + 0.5235988)|cos) | r3), w_pull_L:($e * (($q - 0.5235988)|cos) | r3), so_class:(if $roof then 0 elif (.wd|startswith("Out To")) then $s elif (.wd|startswith("In From")) then (0 - $s) else 0 end), wclass:(if $roof then "roof" elif $t == null then "calm_none_varies" elif (.wd|startswith("Out To")) then "out" elif (.wd|startswith("In From")) then "in" else "cross" end)}' research/claude_architect/reports/CLA-167_scripts/wx.jsonl > D/gw.jsonl
+```
+
+Frequency summary (report §7.7): `jq -c -s 'def pc(f): ((map(select(f))|length) / length * 10000 | round) / 100; map(select(.roof|not)) | {pR8:pc(.w_pull_R >= 8), pL8:pc(.w_pull_L >= 8), either8:pc(.w_pull_R >= 8 or .w_pull_L >= 8), pR8_only:pc(.w_pull_R >= 8 and .w_pull_L < 8), pL8_only:pc(.w_pull_L >= 8 and .w_pull_R < 8), pR8in:pc(.w_pull_R <= (0 - 8)), pL8in:pc(.w_pull_L <= (0 - 8)), so10:pc(.so_class >= 10), in10:pc(.so_class <= (0 - 10)), cf10:pc(.w_cf >= 10)}' D/gw.jsonl`
+
+### P3. Walk-forward scoreboard (`wf257.jsonl`)
+
+Market-only baseline `M0` rebuilt from the CLA-121 per-fold coefficients; one-parameter tilt γ fitted on the training seasons by eight Newton steps and frozen; folds train 2023 → test 2024, train 2023–24 → test 2025. `dB`, `se` in millionths of Brier (negative = better than `M0`), `se` clustered by date. In the flag cells `ph0` is the `M0` predicted hit rate, `ph1` the tilted one (the `xflag` tilt), `z0` the date-clustered z of the excess failures against `M0`.
+
+```sh
+cat D/gw.jsonl research/claude_architect/reports/CLA-121_scripts/feat.jsonl research/claude_architect/reports/CLA-121_scripts/wf_ceiling.json research/claude_architect/reports/CLA-121_scripts/wf_floor.json | jq -c -n 'def r5: (.*100000|round)/100000; def r4: (.*10000|round)/10000; def sg: 1/(1 + ((0 - .)|exp)); def sb: (map(.y - .p0)|add) as $ex | (group_by(.d)|map(map(.y - .p0)|add)|map(.*.)|add|sqrt) as $s | {n:length, g:(map(.pk)|unique|length), hit:(1 - (map(.y)|add)/length | r4), ph0:(1 - (map(.p0)|add)/length | r4), ph1:(1 - (map(.p1)|add)/length | r4), b0:((map((.y-.p0)*(.y-.p0))|add)/length | r5), b1:((map((.y-.p1)*(.y-.p1))|add)/length | r5), z0:(if $s > 0 then ($ex/$s|r4) else 0 end)}; (reduce inputs as $r ({W:{}, F:[], CC:{}, CF:{}}; if ($r|has("coef")) then (if ($r|has("preds")) then .CC = ($r.coef|map(select(.m=="M0"))|map({key:(.f|tostring), value:.b})|from_entries) else .CF = ($r.coef|map(select(.m=="M0"))|map({key:(.f|tostring), value:.b})|from_entries) end) elif ($r|has("tl")) then .F += [$r] else .W[$r.pk|tostring] = $r end)) as $S | [$S.F[] | ($S.W[.pk|tostring]) as $w | select($w != null) | (if .roof then 0 elif ($w.wd|startswith("Out To")) then .ws elif ($w.wd|startswith("In From")) then (0 - .ws) else 0 end) as $so | (if .roof then 0 else $w.w_cf end) as $cf | (if .roof then 0 else $w.w_lat end) as $lat | (if $so < 0 then (0 - $so) else 0 end) as $in | {pk, y, d, tl, tp, tot, mm:(if $so != .wo then 1 else 0 end), rm:(if .roof != $w.roof then 1 else 0 end), sm:(if .ws != $w.ws then 1 else 0 end), half:(if (.tl - (.tl|floor)) > 0.25 then 1 else 0 end), fin:($in >= 10), fout:($so >= 10), x:{so10:($so/10), in10:($in/10), wcf10:($cf/10), wlat10:($lat/10), xflag:(if $in >= 10 then (([$in, 15]|min)/10) else 0 end)}}] as $G | def legs($T; $Y): [$G[] | select(.y <= $Y) | . as $g | (if $T == "ceil" then ($S.CC[$Y|tostring]) else ($S.CF[$Y|tostring]) end) as $b | (if $T == "ceil" then (6,7,8,9) else (5,6,7) end) as $k | {d:$g.d, pk:$g.pk, k:$k, fin:$g.fin, fout:$g.fout, tr:($g.y < $Y), x:$g.x, y:(if $T == "ceil" then (if $g.tot > (($g.tl + $k)|floor) then 1 else 0 end) else (if $g.tot <= (($g.tl - $k)|floor) then 1 else 0 end) end), e:(if $T == "ceil" then ($b[$k-6] + $b[4]*($g.tl - 8.5) + $b[5]*$g.half + $b[6]*(($g.tp - 0.5)*10)) else ($b[$k-5] + $b[3]*($g.tl - 8.5) + $b[4]*$g.half + $b[5]*(($g.tp - 0.5)*10)) end)}]; def fitg($L; $x): reduce range(0;8) as $i (0; . as $g | (reduce $L[] as $l ([0,0]; (($l.e + $g*$l.x[$x])|sg) as $q | [.[0] + $l.x[$x]*($l.y - $q), .[1] + $l.x[$x]*$l.x[$x]*$q*(1-$q)])) as $s | $g + $s[0]/$s[1]); {parity:{games:($G|length), so_mismatch:($G|map(.mm)|add), roof_mismatch:($G|map(.rm)|add), ws_mismatch:($G|map(.sm)|add)}}, (("ceil","floor") as $T | [(2024,2025) as $Y | legs($T; $Y) as $L | {Y:$Y, tr:($L|map(select(.tr))), te:($L|map(select(.tr|not)))}] as $FO | ({T:$T, chk:($FO|map({Y, ntr:(.tr|length), n:(.te|length), p0:((.te|map(.e|sg)|add)/(.te|length)), y:((.te|map(.y)|add)/(.te|length)|r4)}))}), (("so10","in10","wcf10","wlat10","xflag") as $x | [$FO[] | .Y as $Y | fitg(.tr; $x) as $g | {Y:$Y, g:$g, te:[.te[] | (.e|sg) as $p0 | ((.e + $g*.x[$x])|sg) as $p1 | {d, pk, k, f:$Y, fin, fout, y, p0:$p0, p1:$p1, dv:((.y-$p1)*(.y-$p1) - (.y-$p0)*(.y-$p0))}]}] as $R | ([$R[].te[]]) as $A | ({T:$T, x:$x, g24:($R[0].g|r5), g25:($R[1].g|r5), n:($A|length), dB:((($A|map(.dv)|add)/($A|length))*1000000|round), se:(((($A|group_by(.d)|map(map(.dv)|add)|map(.*.)|add|sqrt)/($A|length)))*1000000|round), dB24:((($R[0].te|map(.dv)|add)/($R[0].te|length))*1000000|round), dB25:((($R[1].te|map(.dv)|add)/($R[1].te|length))*1000000|round)}), (if $x == "xflag" then ((("fin","fout") as $fl | ("all",2024,2025) as $f | ($A | map(select($f == "all" or .f == $f))) as $B | {T:$T, flag:$fl, f:$f, on:($B|map(select(.[$fl]))|sb), off:($B|map(select(.[$fl]|not))|sb)}), ($A | group_by((1 - .p0) as $h | if $h < 0.9 then 0 elif $h < 0.93 then 1 elif $h < 0.95 then 2 elif $h < 0.97 then 3 else 4 end) | map({T:$T, cal_bin:((1 - .[0].p0) as $h | if $h < 0.9 then "lt90" elif $h < 0.93 then "90_93" elif $h < 0.95 then "93_95" elif $h < 0.97 then "95_97" else "97up" end)} + sb) | .[])) else empty end)))' > D/wf257.jsonl
+```
+
+Runs in the foreground in about a minute.
+
+### P4. One-day batter-game replay (report §7.6; printed, not saved)
+
+```sh
+cat D/gw.jsonl D/bg_20250704.jsonl | jq -c -n 'def r3: (.*1000|round)/1000; (reduce inputs as $r ({W:{}, B:[]}; if ($r|has("w_cf")) then .W[$r.pk|tostring] = $r else .B += [$r] end)) as $S | [$S.B | group_by([.pk, .bat])[] | {pk:.[0].pk, bat:.[0].bat, stand:(max_by(.pa).stand), sw:(length > 1), pa:(map(.pa)|add), bbe:(map(.bbe)|add), brl:(map(.brl)|add), pull_air:(map(.pull_air)|add), hr:(map(.hr)|add), tb:(map(.tb)|add)} | ($S.W[.pk|tostring]) as $w | . + {roof:$w.roof, wp:(if .stand == "R" then $w.w_pull_R else $w.w_pull_L end), wcf:$w.w_cf}] as $R | def st: {n:length, pa:(map(.pa)|add), hr_bg:(map(select(.hr >= 1))|length), no_hr_hit:((map(select(.hr == 0))|length)/length|r3), tb4:(map(select(.tb >= 4))|length), bbe:(map(.bbe)|add), brl:(map(.brl)|add), pull_air:(map(.pull_air)|add), hr:(map(.hr)|add)}; ($R | map(select(.pa >= 3))) as $Q | {all:($R|st), starters:($Q|st)}, ($Q | group_by(if .roof then "roof" elif .wp >= 4 then "toward_pull_4plus" elif .wp <= (0 - 4) then "against_pull_4plus" else "weak" end) | map({c:(.[0] | if .roof then "roof" elif .wp >= 4 then "toward_pull_4plus" elif .wp <= (0 - 4) then "against_pull_4plus" else "weak" end)} + st) | .[]), ($Q | group_by(if .roof then "roof" elif .wp >= 8 then "toward8" elif .wp <= (0 - 8) then "against8" else "mid" end) | map({c8:(.[0] | if .roof then "roof" elif .wp >= 8 then "toward8" elif .wp <= (0 - 8) then "against8" else "mid" end)} + st) | .[])'
+```
+
+### P5. Stages B and D: as-of state and the example feed
+
+```sh
+cat D/gw.jsonl research/claude_architect/reports/CLA-063_scripts/games_pp.jsonl D/bg_20250704.jsonl | jq -c -n 'def r4: (.*10000|round)/10000; "2025-07-05" as $D | {brl:0.085, pa:0.168, mL:2000, mb:100, mp:120, qual:60, minq:150, fb:1.15, wflag:8} as $K | (reduce inputs as $r ({W:{}, GP:[], B:[]}; if ($r|has("w_cf")) then .W[$r.pk|tostring] = $r elif ($r|has("hid")) then (if ($r.d == $D or $r.d == "2025-07-04") then .GP += [$r] else . end) else .B += [$r] end)) as $S | ($S.B | map(select(.d < $D))) as $H | ($S.GP | map({key:(.pk|tostring), value:.}) | from_entries) as $GPK | (reduce $H[] as $b ({}; ($GPK[$b.pk|tostring]) as $g | if $g == null then . else .[$b.team] = (if $b.team == $b.home then $g.hid else $g.aid end) end)) as $TID | ($H | group_by(.stand) | map({key:.[0].stand, value:{bbe:(map(.bbe_xy)|add), pa:(map(.pull_air)|add)}}) | from_entries) as $LS | ((($H|map(.brl)|add) + $K.mL*$K.brl) / (($H|map(.bbe)|add) + $K.mL)) as $mub | def mup($s): ((($LS[$s].pa // 0) + $K.mL*$K.pa) / (($LS[$s].bbe // 0) + $K.mL)); ($H | group_by(.bat) | map({bat:.[0].bat, team:(max_by(.d).team), stands:(group_by(.stand) | map({stand:.[0].stand, pa:(map(.pa)|add), bbe:(map(.bbe)|add), bbe_xy:(map(.bbe_xy)|add), brl:(map(.brl)|add), pull_air:(map(.pull_air)|add), last_d:(map(.d)|max)}))})) as $ST | ($ST | map(.stands[] | select(.bbe_xy >= $K.qual) | (.pull_air + $K.mp*mup(.stand))/(.bbe_xy + $K.mp)) | sort) as $Qv | (if ($Qv|length) >= $K.minq then $Qv[(($Qv|length)*2/3|floor)] else null end) as $cut | ($S.GP | map(select(.d == $D))) as $SL | $ST[] as $b | ($TID[$b.team]) as $tid | $SL[] | select(.hid == $tid or .aid == $tid) | . as $g | ($S.W[$g.pk|tostring]) as $w | ($b.stands | max_by(.pa)) as $s | mup($s.stand) as $mp | ((($b.stands|map(.brl)|add) + $K.mb*$mub) / (($b.stands|map(.bbe)|add) + $K.mb)) as $bb | (($s.pull_air + $K.mp*$mp)/($s.bbe_xy + $K.mp)) as $pb | (if $w == null then null elif $s.stand == "R" then $w.w_pull_R else $w.w_pull_L end) as $wp | (if $cut != null then $cut else $K.fb*$mp end) as $thr | {schema:"cla257.mlb03.v1", row_type:"batter", sport:"mlb", slate_date:$D, game_pk:$g.pk, first_pitch_utc:$g.t, batter_id:$b.bat, team:$b.team, is_home:($g.hid == $tid), stand_used:$s.stand, asof_max_game_date:($b.stands|map(.last_d)|max), n_bbe:($b.stands|map(.bbe)|add), n_bbe_xy_stand:$s.bbe_xy, barrel_b:($bb|r4), pull_air_b:($pb|r4), lg_barrel:($mub|r4), lg_pull_air:($mp|r4), pull_air_idx:($pb/$mp|r4), barrel_idx:($bb/$mub|r4), pull_air_cut:($thr|r4), pull_air_cut_source:(if $cut != null then "asof_tercile" else "fallback_1.15x_league" end), roof:($w.roof), wx_source:"observed_first_pitch_label", w_cf_mph:$w.w_cf, w_lat_mph:$w.w_lat, w_pull_mph:$wp, x_pa_pull:((($pb/$mp) - 1) * $wp / 10 | r4), x_brl_cf:((($bb/$mub) - 1) * $w.w_cf / 10 | r4), pf_hr_log:null, x_brl_park:null, flags:([(if ($pb >= $thr and $wp >= $K.wflag) then "MLB03_PULLAIR_WIND_OUT" else empty end), (if ($pb >= $thr and $wp <= (0 - $K.wflag)) then "MLB03_PULLAIR_WIND_IN" else empty end)]), audit:{asof_ok:(($b.stands|map(.last_d)|max) < $D), flags:([(if (($b.stands|map(.bbe)|add) < 40) then "LOW_BBE_UNDER_40" else empty end), (if ($b.stands|length) > 1 then "SWITCH_HITTER_STAND_ASSUMED" else empty end), "WX_OBSERVED_NOT_FORECAST", "PARK_HR_FACTOR_MISSING", (if $cut == null then "PULL_AIR_CUT_FALLBACK" else empty end)])}, consumer:{parlay_builder:{use:"log_only", veto:false, prot_required_on_yes:true, protected_picks_required:true}, dabble_16:{use:"log_only", leg_count_required:16}, prebet_audit:{use:"log_only", veto:false}}, shadow_only:true, p_adjust:0, stake_impact_usd:0, action:"none", graded:null}' > D/shadow_mlb03_example_20250705.jsonl
+```
+
+The example uses the first-pitch wind label of the slate day, which a pre-game feed would not have; every row therefore carries `WX_OBSERVED_NOT_FORECAST` and none may be scored for promotion.
+
+### P6. Small golden values
+
+```sh
+jq -n -c 'def r6: (.*1000000|round)/1000000; [[217,0],[262,45],[150,(0 - 90)],[20,180],[90,(0 - 90)]] as $S | ($S | map((.[0] + 180 - .[1]) as $a | ($a - 360*(($a/360)|floor)))) as $E | ($E|map(. / 57.29578|sin)|add) as $sn | ($E|map(. / 57.29578|cos)|add) as $cs | {est:$E, mean_deg:((($sn|atan2(.; $cs)) * 57.29578) as $m | ($m - 360*(($m/360)|floor)) | r6), R:((($sn*$sn + $cs*$cs)|sqrt)/($E|length)|r6), tilt12:((((0.05/0.95)|log) + 0.126*1.2) as $z | 1/(1 + ((0 - $z)|exp)) | r6), tilt20:((((0.05/0.95)|log) + 0.126*1.5) as $z | 1/(1 + ((0 - $z)|exp)) | r6), shr:((1 + 100*0.085)/(7 + 100) | r6), spray45:((100|atan2(.; 100)) * 57.29578 | r6)}' > D/fixtures/golden_small.json
+```
+
+## Differences between the jq stages and the Python port
+
+- Row order: `group_by([.gp, .bat, .st])` sorts ids as strings in P1; the port sorts them as integers. The tests compare by key.
+- Rounding: jq rounds half away from zero, Python rounds half to even on the binary value. The tests allow 0.0011 on wind fields and 0.00011 on rates.
+- The port adds a forecast mode (`wind_from_deg` + `park_azimuth_deg`), `fit_park_azimuth`, the leg annotators and `postmortem_row`. None of those has a jq twin beyond the P6 golden values.
+- P5 would fail on a slate game with no wind row (`null` arithmetic); the port emits `WX_MISSING` instead. All 15 games of the example had a wind row.
+
+## Traps met
+
+- `def pc($f)` binds the argument as a value against the whole array; a predicate has to be passed as a filter, `def pc(f)`.
+- Test the roof before the wind label: 2025-07-04 has two roofed games whose label is "None", and other dates carry stale labels under a closed roof.
+- `In From RF` travels toward −135°, not +135°: the label names where the wind comes from.

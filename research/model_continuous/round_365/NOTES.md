@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly final priced December 2 frozen CBB game with terminal, identity-verified Kalshi settlement, subject to the 30-minute scoring-poll gate. The most recent saved status check was round 364 at 9:26:52 AM Pacific; this round did not run a new final-status or scoring poll.

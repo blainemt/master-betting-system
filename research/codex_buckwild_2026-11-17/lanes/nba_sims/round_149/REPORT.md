@@ -1,0 +1,1 @@
+WAITING: R148 made no progress against market prices; R137, R138 and R140 remain sealed until Dec 2, 2026 at 10:00 AM PT and all selected games and markets are final, exceeding the two-cohort cap; next drill is to grade the original cohorts after their gates, not open another prereg; 0 new scores, captures, paper tickets or promotions.

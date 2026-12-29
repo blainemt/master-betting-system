@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2 college freeze after an eligible final and identity, settlement, and applicable seal checks; lane R141 and R138B remain unscored and sealed, preventing a new preregistration.

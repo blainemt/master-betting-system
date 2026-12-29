@@ -1,0 +1,44 @@
+[
+ {
+  "parent": "T5.3",
+  "title": "Fill/fair floor 0.85 counterfactual on Dec 9-16 post-rule fills only",
+  "idea": "Replay post-rule RFQ fills with a hard 0.85 fill/fair floor and count fills lost versus EV give-up avoided.",
+  "why": "MASTER_FINDINGS RFQ study: floor 0.85 avoids $55.01 (97.4%) of give-up on the full Dec 1-16 set, but post-rule only 15/46 fills were >=0.85 and the 0.85 requote rule was not binding. Need the post-rule window to see whether the floor is a real filter.",
+  "test": "On Dec 9-16 fills only: fills blocked by a 0.85 floor, their posted EV, and EV given up vs posted; report the same by posted multiple bucket (<25x, >=1000x).",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md"],
+  "feeds_build": true
+ },
+ {
+  "parent": "T8.2.1",
+  "title": "NCAAB 90%+ legs priced at ask or 0.945 instead of raw p in joint math",
+  "idea": "For NCAAB legs with p >= 0.90, compare joint-probability error and Brier when p is raw model, ask, or a fixed 0.945.",
+  "why": "MASTER_FINDINGS NCAAB calibration: raw p overstates a 60-leg joint chance by ~3.5x; ask beats model Brier 0.1549 vs 0.1665; Dec 1-16 p>=0.90 claimed 0.952 vs hit 0.932. Full-season note: 2027 90%+ legs overconfident by -2.35pp.",
+  "test": "Dec 1-16 NCAAB legs with p>=0.90: Brier and mean (claimed - hit) for raw p vs ask vs 0.945; n and 95% CI by game cluster.",
+  "status": "untested",
+  "evidence": "partly",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md"],
+  "feeds_build": true
+ },
+ {
+  "parent": "T6.1",
+  "title": "Dedupe same-player ladders and duplicate game events before pricing joint chance",
+  "idea": "Count each same-player ladder or duplicated game event as one leg, then recompute the ticket joint probability and compare to the un-deduped product.",
+  "why": "MASTER_FINDINGS parlay correlation: structural same-player ladders and duplicate game events must be treated as one leg. C4 showed same-game NO misses cluster (dispersion 1.61) so inflated leg counts may distort joint math.",
+  "test": "On graded Kalshi tickets: count ladder/duplicate legs per ticket; compare deduped vs raw product of p and the realized hit rate, split by number of same-game legs.",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T1.3.2",
+  "title": "Synthetic 2-4 leg vs 16-leg ticket ROI on the FBQ-017 forward leg pool",
+  "idea": "Rebuild synthetic mini (2-4 leg) and mega (100-1000x) tickets from the same 1,922 forward legs and compare ROI by leg count with date-block bootstrap.",
+  "why": "MASTER_FINDINGS FBQ-017: synthetic mini ROI -1.18% [-1.91, -0.34] vs sweet -5.96% and mega -7.44%. Gives a leg-count answer for T1.3.2, which real tickets cannot yet supply.",
+  "test": "Using the FBQ-017 forward legs: ROI by ticket leg count (2-4, 5-8, 9-16) with date-block bootstrap CI; report fraction of tickets that hit.",
+  "status": "untested",
+  "evidence": "partly",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ }
+]

@@ -1,0 +1,3 @@
+### NFL props round 147 — 2026-12-01
+
+NFL receptions R137–139: 0 newly scored independent legs; model/ask log loss, Brier, calibration, fee-adjusted ROI and +1¢ ROI unavailable because the studies remain sealed. Other sport/market types not assessed. Existing selected mixed-sport Nov 13–15 reference: n=473, model/ask log loss 0.375/0.313, hit/model/ask 89.6%/79.8%/90.6%; not a new NFL-specific OOS score. No new 75–<85% or 85–<95% bucket observations. Round-built ≥750x paper candidates / maker-priced / proven positive EV / settled / hits = 0/0/0/0/0; day-wide totals, joint probability and fill haircut unknown. [Report](REPORT.md).

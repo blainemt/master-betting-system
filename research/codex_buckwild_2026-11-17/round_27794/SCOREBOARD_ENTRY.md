@@ -1,0 +1,3 @@
+### R27794 — NFL defensive-back passes defended, historical and exposed
+
+7,326 player-games / 544 games; 1+ event, recency model Brier .216732 and log loss .695825 vs equal-weight .209992 / .670928; 2+ recency .073182 / .291944 vs equal-weight .070933 / .278185. In the 1+ model's inclusive 70–90% band, n=165, mean prediction 74.44%, hit 49.70%; 2+ band empty. No matched Kalshi ask, market log loss, fee-adjusted ROI, or priced 750x+ ticket and hit; joint probability and fill-adjusted EV unknown. Fair gross break-even: 0.1333% for 750x, 0.1000% for 1000x, before costs. Neither model is promoted.

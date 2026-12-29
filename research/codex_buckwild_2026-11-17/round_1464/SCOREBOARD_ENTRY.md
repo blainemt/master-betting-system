@@ -1,0 +1,3 @@
+## R1464 — NBA game winner, exposed historical development (look 3; CLOSED)
+
+3,186 date-walk-forward games: opponent-adjusted form / R1462 / R1463 / Elo log loss 0.60754 / 0.60819 / 0.60880 / 0.61508 and Brier 0.21001 / 0.21035 / 0.21056 / 0.21342. Candidate versus Elo Holm p 0.328 / 0.223; versus R1462 1.000 / 1.000; versus R1463 0.804 / 0.804. All simultaneous game-bootstrap intervals include zero. Both-side calibration 70–80%: 523/712 wins, mean p 74.65%; 80–90%: 415/505, mean p 84.39%. De-vigged game close, Kalshi ask, fee and paper ROI unavailable; no authenticated as-of injury inputs. New forward legs / 750x+ tickets / verified payouts / hits: 0 / 0 / 0 / 0. No promotion. The historical winner sample is CLOSED after this third look. [Report](round_1464/REPORT.md).

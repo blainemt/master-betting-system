@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 2, 2026 at 4:00 AM PT for NBA rounds 138–140, subject to their original settlement, identity, and rule gates; the priority Dec 2 college freeze requires finals after the earliest scheduled tip at 8:00 AM PT.

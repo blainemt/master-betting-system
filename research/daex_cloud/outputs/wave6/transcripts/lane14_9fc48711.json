@@ -1,0 +1,62 @@
+{
+  "sessionId": "9fc48711-5ea3-4eb7-a29f-97b17dd362a1",
+  "entries": [
+    {
+      "role": "user",
+      "text": "DAEX note: this message came through DAEX from a terminal on another computer, not from the person in this chat.\n\nPlease execute Lane 14 NFL QB Prototypes from the standalone brief below (core 6 sports only; zero DBs/secrets; NO git push; NO PRs).\n\nFirst: ensure you are on a new local branch 'daex/lane14-nfl-qb-prototypes' branched cleanly from local 'main' (do NOT push or touch origin). Save the brief text verbatim to 'bundles/LANE14_nfl_qb_pressure_prototypes_cla217_222.md', build all requested Python stdlib deliverables under 'outputs/' using PYTHONDONTWRITEBYTECODE=1 python3 and LF line endings, run all requested unit tests and synthetic harness, remove any outputs/__pycache__ if created, and commit locally on 'daex/lane14-nfl-qb-prototypes' with a clean worktree.\n\n--- BRIEF ---\n# Lane 14 — NFL QB accuracy, pressure & scramble implementation prototypes: CLA-217..222\nRead COMMON_RULES.md first.\n\nScope: NFL only (core 6 sports only). Zero overlap with Lane 5 (PFF WR/TE splits) or Lane 8 (general NFL walk-forward feature audit) — focus strictly on standalone implementation prototypes for the queued QB accuracy, directional miss, pressure-response, and scramble-vs-man features.\n\nTarget CLA topics:\n- CLA-217: QB off-target / inaccurate throw %\n- CLA-218: Directional overthrows vs underthrows (air-yard miss polarity & WR/TE/RB catchability impact)\n- CLA-219: Catchable target rate (receiver-side opportunity quality separated from QB accuracy)\n- CLA-220: Time-to-throw vs opponent pressure (quick-release vs extended-play regime splits)\n- CLA-221: Opponent blitz rate and QB response (blitzed vs unblitzed EPA/completion/sack/INT/scramble deltas)\n- CLA-222: QB scramble rate vs man coverage (designed rush excluded; man vs zone scramble & rushing-yard tail distribution)\n\nWhat to build (Python stdlib only — no external installs required):\n1. `outputs/lane14_nfl_qb_prototypes.py`:\n   - Clean dataclass schemas and exact feature estimators for CLA-217..222 with explicit pre-game availability lags (`available_ts < kickoff_ts`, prior-game PBP/tracking finalized before kickoff, rolling team/opponent windows excluding target game).\n   - Empirical-Bayes shrinkage toward league/position/QB-tier priors with minimum-dropback and pressure-snap gating (preventing noisy single-game blitz or scramble spikes).\n   - Strict PIT leakage assertions: fail closed on missing `available_ts`, `source_ts >= kickoff_ts`, garbage-time/kneeldown contamination if unflagged, or designed-run leakage inside CLA-222 scramble rate.\n   - Stability diagnostics (split-half correlation, autocorrelation, signal-to-noise ratio) and tail-risk helpers showing how QB miss polarity / scramble rate affects player rushing floors, passing-yard ceilings, and receiving-yard 90%+ protected floors (`*PROT`).\n2. `outputs/lane14_nfl_qb_harness.py`:\n   - Chronological expanding-window walk-forward evaluator (strictly pre-Dec-28-2026 dates, optional purge gap) scoring baseline market-implied probability vs baseline + CLA-217..222 features on Brier score, log-loss, ECE / reliability bins (90%+ legs, protected floors, extreme NO ceilings), and hit-rate lift with bootstrap CI.\n   - Deterministic synthetic NFL game/dropback panel generator containing: (a) a deliberately future-dated injury/pressure row that MUST be rejected by leakage guards, (b) a pure-noise blitz proxy, (c) a designed-run contamination trap for CLA-222, and (d) true QB-accuracy / scramble-vs-man signals.\n   - Export `outputs/lane14_synthetic_results.json` and `outputs/lane14_synthetic_slates.csv` (LF line endings only).\n3. `outputs/lane14_nfl_qb_audit.md`:\n   - Feature-by-feature table (CLA-217..222): exact formula, numerator/denominator, shrinkage prior & min sample, pre-game availability lag, expected failure mode (weather/wind, backup OL, garbage-time prevent defense, scripted opening drives, spy coverage), primary prop bucket affected, and promotion gate.\n   - Synthetic demo results table and preregistered real-data validation protocol (Dec 28, 2026 – Feb 25, 2027 holdout used once only).\n4. `outputs/lane14_test_nfl_qb.py`: unit tests passing under `python3 -m unittest discover -s outputs -p 'lane14_test_*.py' -v`, covering leakage rejection, designed-run exclusion, shrinkage monotonicity, directional overthrow/underthrow conservation, stability diagnostics, and null-vs-signal separation.\n\nRules specific to this lane:\n- Core 6 sports only (NFL here).\n- Stay strictly clear of the Dec 28, 2026 – Feb 25, 2027 holdout window; preregister that any real-data final check uses it once.\n- Skip the shelved slow-price / stale-price idea.\n- Use `python3` (no `python` binary) with `PYTHONDONTWRITEBYTECODE=1`. Write deliverables under `outputs/` with LF line endings.\n- Commit locally on branch `daex/lane14-nfl-qb-prototypes`. Never push. Never open a PR.",
+      "timestamp": "2026-12-27T10:53:08.393Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "9efa0629-6c88-4fb3-a29e-4bfa3521a086"
+    },
+    {
+      "role": "assistant",
+      "text": "I’ll first load the DAEX lane/git guidance and verify the local branch/worktree and repository rules; then I’ll build, test, and commit the requested prototypes without touching `origin`.",
+      "timestamp": "2026-12-27T10:53:17.452Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "9ef36652-1674-485e-8d04-8023aa2c80fc",
+      "itemId": "708f4484-9c59-4994-8f75-f6229cea962d"
+    },
+    {
+      "role": "assistant",
+      "text": "The worktree is clean, and local `main` is the intended base. I’ve read `COMMON_RULES.md` and the existing Lane 11 implementation as a format reference; I’m now switching this worktree onto the requested branch from local `main` before adding Lane 14 files.",
+      "timestamp": "2026-12-27T10:55:22.881Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "347dc57f-e551-458b-9bb9-0dbc4f873010",
+      "itemId": "c4662379-1f4f-4fc9-a7b7-2ae8a57601fc"
+    },
+    {
+      "role": "assistant",
+      "text": "The core implementation and deterministic generator are in place, including fail-closed PIT checks, hierarchical shrinkage, designed-run exclusion, and OOS slate predictions. I’m validating the estimators and synthetic separation now; I’ll use those measured results to complete the audit table rather than inventing demo numbers.",
+      "timestamp": "2026-12-27T12:21:23.674Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "215d219a-693c-435c-bcd8-3c930d53e7ab",
+      "itemId": "484b0998-91ba-49cd-b965-80f9f69a945a"
+    },
+    {
+      "role": "assistant",
+      "text": "The focused unit suite passes. The synthetic test now separates the signal-bearing CLA features from the noise blitz proxy; I’m generating the committed JSON/CSV evidence next, then I’ll insert the measured summary into the audit and verify line endings, clean-up, and commit state.",
+      "timestamp": "2026-12-27T12:26:28.553Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "436ae137-b7a6-4b27-81f4-e10a87452483",
+      "itemId": "6975ee69-7a1d-4b6d-a43c-09a59515685f"
+    },
+    {
+      "role": "assistant",
+      "text": "Both the required tests and synthetic harness now pass; the exported slate has 160 strictly pre-holdout OOS rows, both leakage traps are rejected, and all seven deliverables are LF-only. I’m staging only the requested Lane 14 files and will commit locally on this branch.",
+      "timestamp": "2026-12-27T12:32:56.687Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "535fb84b-ec9b-4177-8a94-ee45922c4974",
+      "itemId": "44865a1f-2ee5-4f7c-bee7-2a7793b5cced"
+    },
+    {
+      "role": "assistant",
+      "text": "Implemented and committed locally on `daex/lane14-nfl-qb-prototypes` (`3c1bd29`). The worktree is clean; no push or PR was made. All seven requested deliverables are included, and no `outputs/__pycache__` remains.\n\nAll 10 unit tests passed. The synthetic harness rejected both leakage traps and used zero holdout games. CLA features improved synthetic Brier score over baseline (0.217832 vs. 0.221631), but ECE worsened and the hit-rate confidence interval crossed zero, so the audit correctly does not recommend promotion.",
+      "timestamp": "2026-12-27T12:33:48.328Z",
+      "turnId": "43967453-10dc-4385-8522-fd57dc3af66c",
+      "messageId": "79b1d4f6-e78a-4cfb-aa10-55f6c2387b65",
+      "itemId": "02b7ce71-208e-4ed4-b55a-24f43158b69f"
+    }
+  ],
+  "truncated": false,
+  "totalEntries": 7
+}

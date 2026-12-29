@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a genuinely new eligible CURRENT 6 grade increment, a newly final eligible priced college game after CURRENT 16's gates, or an eligible timed live-clock cohort. Recorded next college tip was 3:00 PM Pacific December 2; tip is not proof of a final.

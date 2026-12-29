@@ -1,0 +1,3 @@
+# Handoff to an authorized shared-playbook editor
+
+C3.2 remains OPEN / SPEC: round 130 is a repeatedly exposed discovery diagnostic, not its frozen validation or sealed test. No integration or model change is supported. The local original T-C-R130-ROSTER-QUOTE-DEPTH proposal and falsifier are in PREREG.md; they are unfiled and not an enrolled operational test. Review its novelty and operational definitions before adding it to the Inbox/claims registry under the playbook lock. Shared files are outside this round's explicit write boundary. Round findings and scoreboard are in REPORT.md and SCOREBOARD_ENTRY.md.

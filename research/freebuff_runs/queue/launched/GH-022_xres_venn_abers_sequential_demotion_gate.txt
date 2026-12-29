@@ -1,0 +1,23 @@
+GH-022: Venn-Abers uncertainty-aware sequential keep/test/switch and demotion gate for prop-parlay legs
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-25.md. Source repos: https://github.com/ip200/venn-abers, https://github.com/mickmov3s/parlayresearchlab
+
+## Hypothesis
+Using Venn-Abers p0/p1 calibration intervals as the confidence bound inside an anytime-valid sequential gate (and as a kill-switch trigger) reduces false promotions and late bleed on real-ask leg filters compared with point-calibrated log-loss gates, while preserving true OOS edge candidates.
+
+## Test plan
+Use read-only research/freebuff_runs/slq037_pools.parquet (232,884 rows / 394 ET dates) and F3 real Kalshi quote_time_log history (20 ET dates) with existing ET slate_date alignment and zero translated_main_fair rows. For each eligible leg cell fit inductive Venn-Abers on expanding seasonal windows (NBA/NHL/NFL 2022-23 through 2025-26) with date-clustered calibration splits; derive p0/p1 and uncertainty half-width. Feed the lower calibrated bound into the XRES-LIVE anytime-valid paired gate and a parlayresearchlab-style segment kill-switch (Shrink/Pause thresholds) across sport x market x price-band segments. Evaluate multi-season walk-forward OOS promotion/demotion rates, false-switch rate on synthetic null streams, expected log-wealth, pre/post-fee ROI, Brier/log-loss, with B=2000 date-clustered bootstrap, BH/Holm correction, and independent blind recomputation; compare against the point-calibrated gate using the same cells.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh022_xres_venn_abers_sequential_demotion_gate.md
+- JSON metrics: research/freebuff_runs/gh022_xres_venn_abers_sequential_demotion_gate.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

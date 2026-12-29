@@ -1,0 +1,3 @@
+# Coaching note
+
+A team's history of making the first fourth-down attempt is affected by game context, its opponents, and which games had any recorded attempt. A team-level statistic is not a coach's causal tendency, and using the opponent difference is not a test of the same-game first-mover/game-total claim. The fixed two-direction sensitivity is useful as a falsifiable stress test only; it does not estimate a coefficient. This selected ticket sample is not evidence that the apparently better direction will repeat. Treat the exact-side ask as the benchmark, preserve forecast and price timestamps prospectively, and require a separately frozen, relevant game-total cohort and unchanged gates before any deployment.

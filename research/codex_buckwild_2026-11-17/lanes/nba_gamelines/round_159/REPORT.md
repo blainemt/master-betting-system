@@ -1,0 +1,1 @@
+WAITING: next gate Dec 3, 2026 noon PT; R137 and R139 remain unscored, their validation windows are incomplete, and their frozen protocols separately require authorization for current-season outcome access.

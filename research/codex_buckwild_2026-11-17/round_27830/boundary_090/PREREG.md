@@ -1,0 +1,13 @@
+# Exact 90% boundary of the published player-line curve
+
+R27829's result is an exposed historical comparison against an unpriced baseline; it cannot establish an executable edge. R74 usefully published the existing market/side curve, but excluded exactly 90%, leaving the requested inclusive boundary unanswered. Many previous rounds recycled outcomes or changed windows. Do not mistake a descriptive boundary for a fresh prospective validation.
+
+Possible future ideas include clock-by-possession, coach-specific late fouling, travel-adjusted fatigue, matchup-by-side effects and correlation-aware ticket pricing. Only the exact 90% player-line boundary is addressed here.
+
+## Frozen descriptive protocol
+
+Use the previously published `research/codex_manager/builds/2026-12-03_player_overconf/oos_predictions.csv` (SHA-256 `a54ce001423767741c3c68fe68867abc2a49eb14a750f6e108f32979564d4c78`). Select only rows whose original `p`, interpreted as an exact decimal string, equals 0.90 and whose outcome is binary. Summarize count, mean probability and hit rate by sport, market, side and event count. Do not refit, calculate a new score on other probabilities, select subgroups by results, inspect forward or sealed outcomes, or use a database. All exact-boundary rows will be reported, including zero or sparse groups if applicable. The previously published R74 curve supplies the other 0.70–0.90 cells verbatim, with the new 0.90 cell labeled separately. The observations were exposed and this is the second conservative descriptive look on the earlier source, not an untouched holdout. Do not reopen any independently closed sample. Report no statistical significance or p-values; the many groups and repeated players/games make naive binomial intervals misleading.
+
+Freeze a research-only proposal extending the prior unvalidated two-point cut to the inclusive boundary: for 0.70 <= p <= 0.90, use p-0.02 once; otherwise retain p. This is a new proposal, not an amendment to the existing R74 freeze or any prospective preregistration, and no outcome-based optimization or validation is claimed. No serving changes. Existing source observations exclude nonbinary grades, and availability or settlement provenance is limited as described in the source report. No prices or EV are inferred.
+
+The previous full source study was one scored look; this boundary summary is conservatively counted as look two on that exposed sample, conditional on eligibility. If source hashes differ, a competing identical look appears, or the sample is closed, abort without scoring. No correction is needed because no hypothesis tests or inferential claims are planned.

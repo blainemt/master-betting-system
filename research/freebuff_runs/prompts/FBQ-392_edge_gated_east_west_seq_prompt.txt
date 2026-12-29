@@ -1,0 +1,40 @@
+TASK: FBQ-392 — Zero-RFQ-Cut Edge-Gated 2-Stage East-to-West Sequential Singles Rollover vs Split-Ticket Profit-Skim on High-Confidence (0.65-0.88) Calibrated Legs
+
+PARENT DIAGNOSIS & BRANCHING RATIONALE:
+- SLQ-020 proved decisively (NO EDGE, 0/614 positive cells, -47% to -90% ROI) that unconditional staggered multi-leg Kalshi RFQ combos + K-1 hedging cannot overcome the empirical median RFQ haircut (H=0.589, a ~41% payout tax!) and low 4.57% survival rate to leg K.
+- FBQ-379 also failed (NO EDGE) on ultra-selective top-2%/5% tactical combos because n collapsed to 4-70 trades with massive variance, though NHL East/West sequential rollover showed the highest point ROI (+146% F1 / +200% F2, n=4 each).
+- HYPOTHESIS: Eliminating the ~41% Kalshi RFQ tax ENTIRELY by executing 2-stage sequential SINGLES across non-overlapping tipoff waves (Wave 1 East <=7:30 PM ET -> Wave 2 West >=9:30 PM ET, paying ONLY exact single-leg Kalshi fee, 0% RFQ cut) and gating strictly on high-confidence (p_fair in [0.65, 0.88]) calibrated edge (FBQ-356/316 model) can deliver 2x-4x ticket multiples with higher survival (>40%) and strictly higher log-wealth than either RFQ combos or unrolled flat singles.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fs_parlay_legs.parquet and fs_parlay_forward_legs.parquet
+- data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (read-only commence_time timestamps to enforce STRICT non-overlapping wave separation >= 150 minutes between Wave 1 start and Wave 2 start!)
+- data/real_kalshi_combos.jsonl (read-only benchmark RFQ haircut comparison)
+
+EXPERIMENTAL DESIGN:
+1. Enforce strict chronological wave pairing: Wave 1 game commence_time + 150 min <= Wave 2 game commence_time (verified via odds_hist.db events.commence_time, zero same-game pairing, zero gid/date overlap across F1 2024-25 and F2 2025-26, Nov 28-29 excluded).
+2. Score legs using strict walk-forward calibrated residual models (FBQ-316 monotonic LGBM + Temperature/Beta calibration) restricted to high-confidence band p_ask in [0.65, 0.88] and calibrated edge >= tau in {0.00, 0.01, 0.02, 0.03}.
+3. Compare 5 architectures on identical wave-paired opportunities (taker and maker fees + 0c/1c/2c spread stress):
+   - A0: Matched Kalshi 2-leg RFQ combo (with empirical H from real_kalshi_combos.jsonl)
+   - A1: Unrolled flat singles (same legs, independent $1 stakes)
+   - A2: 2-stage All-In Sequential Singles Rollover (stake S on Wave 1 -> full payout P1 on Wave 2)
+   - A3: 2-stage Principal-Lock Rollover (stake S on Wave 1 -> lock S, roll profit P1-S on Wave 2)
+   - A4: 2-stage 50% Profit-Skim Rollover (roll S + 0.5*(P1-S) on Wave 2)
+4. Evaluate post-fee ROI, date-resampled terminal log-wealth (B0 in {$10, $25, $100}), P(ruin), and paired deltas vs A0 and A1 with game- and date-clustered 95% CIs (B=1000) and BH+Holm correction, plus F3 Dec-2026 zero-refit check.
+
+PASS/FAIL GATES:
+- DEPLOYABLE FIX: Sequential singles rollover (A2/A3/A4) strictly beats Kalshi 2-leg RFQ combo (A0) on BOTH ROI and log-wealth in F1 and F2 (paired clustered 95% CI > 0, BH q <= 0.05) AND beats or matches A1 on log-wealth at B0=$10/$25.
+- EDGE: DEPLOYABLE FIX + strictly positive absolute post-fee ROI (clustered 95% CI > 0, BH q <= 0.05) in BOTH F1 and F2 and non-negative in F3 Dec-2026.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq392_edge_gated_east_west_sequential_singles_rollover_zero_rfq.py
+- JSON summary: research/freebuff_runs/fbq392_edge_gated_east_west_sequential_singles_rollover_zero_rfq.json
+- Markdown report: research/freebuff_runs/fbq392_edge_gated_east_west_sequential_singles_rollover_zero_rfq.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (NEVER touch, open, or query master.db, pm.db, snapshots.db, game_lines.db, news_watch.db, any WAL/SHM file, recorder, :8787, forever2.sh, live daemons, or live models).
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only).
+3. NEVER place bets or call any Kalshi order/RFQ/live API endpoints.
+4. Strict chronological / season-by-season expanding walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real Kalshi asks where available (spread <= 0.05, non-live, DNP excluded, exact Kalshi ceil-fee ceil(0.07*p*(1-p)*100)/100 for taker and ceil(0.0175*p*(1-p)*100)/100 for maker). Zero gid/date overlap; exclude Nov 28-29 from any fitting or evaluation; game-clustered AND date-clustered 95% bootstrap CIs (B>=1000); pre-registered hypothesis family with Benjamini-Hochberg (BH) AND Holm multiplicity correction.
+5. NEVER print, echo, or log any secret or environment variable.
+6. Append a concise 5-line verified summary (exact OOS metrics, clustered CIs, BH/Holm q-values, and verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commit ONLY (git commit --only on your own created artifacts); NEVER git push.

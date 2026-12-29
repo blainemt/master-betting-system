@@ -1,0 +1,42 @@
+{
+  "lagged_starter": "Within each player, sort unique player-games by date_et then gid. Use the mean of starter_pf on the preceding five player-games (strict shift by one); classify as starter when mean >= 0.5. If fewer than three preceding flags exist, use the row's prior-only pct_min24 >= 0.5. No current-game actuals enter the replacement feature.",
+  "leakage_target": "min_actual >= 24 minutes (role proxy; not official lineup status)",
+  "folds": [
+    {
+      "test": "2024-25",
+      "train": [
+        "2023-24"
+      ]
+    },
+    {
+      "test": "2025-26",
+      "train": [
+        "2023-24",
+        "2024-25"
+      ]
+    }
+  ],
+  "primary_variants": [
+    "original_starter_pf",
+    "strict_lagged_starter"
+  ],
+  "fbq092_headline": "NBA surv_weighted vs baseline_ew dBrier; model recipe unchanged",
+  "fbq096_headline": "pooled OOS meta_logit selected-slice fee-adjusted ROI",
+  "fbq105_headline": "starter/bench market-offset logistic dBrier vs nv_over; binary threshold 0.5",
+  "fees": "fee=ceil(7*a*(1-a))/100 per $1-face contract; ROI=sum(y-a-fee)/sum(a+fee)",
+  "bootstrap": "1000 game-clustered and 1000 date-clustered resamples; 95% percentile CIs",
+  "multiplicity": "BH and Holm across every registered test, including all folds and variants",
+  "headline_slices": [
+    "F1 2024-25",
+    "F2 2025-26",
+    "pooled F1+F2"
+  ],
+  "bins_thresholds": {
+    "starter_lag_classification": 0.5,
+    "lag_window_player_games": 5,
+    "lag_minimum_history": 3,
+    "fbq105_binary_bin_cutpoint": 0.5,
+    "fbq096_meta_score_thresholds": "parent grid {0.50,0.55,...,0.90}, selected on final 20% of train dates only"
+  },
+  "forward": "Dec 1-16 2026 NBA Kalshi asks only; zero refit; YES only to enforce one row per prop-line"
+}

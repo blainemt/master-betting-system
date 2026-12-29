@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly eligible, final and settled December 2 frozen CBB game after the next recorded priced tip at 3:00 PM PT, subject to identity, timing, prior-score and settlement checks; alternatively, fresh eligible settled forward data for alt-line coefficients. All four recorded exposed samples in the look ledger are closed.

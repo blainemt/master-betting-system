@@ -1,0 +1,1 @@
+WAITING: next scoreable CURRENT 6 grade increment, a newly final eligible priced college game under CURRENT 16, or a new eligible timed live-clock cohort. Round 388 recorded the next remaining priced college tip at 3:00 PM Pacific on December 2; that saved tip does not establish actual status or settlement.

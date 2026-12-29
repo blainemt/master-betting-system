@@ -1,0 +1,45 @@
+TASK: FBQ-391 — Joint Composition of Verified Fixes: FBQ-352 Asymmetric Hysteresis (ASYM_UP_DN) + FBQ-378 Tail-Dependence Kelly Haircut + FBQ-337 Singles Under Real Ask-Gap & Exact $1 Integer Stakes
+
+PARENT DIAGNOSIS & BRANCHING RATIONALE:
+- Three separate studies just produced verified DEPLOYABLE FIXES on bankroll compounding:
+  (1) FBQ-352: Asymmetric drawdown hysteresis (ASYM_UP40_DN20: enter Kelly at $40, drop back to rollover only below $20) jumped 730d logW from +0.344 to +0.502 and halved ruin (2.18% -> 1.09%), while HWM drawdown halving (GOV) hurt logW.
+  (2) FBQ-378: Tail-dependence Kelly haircut (C) improved Sharpe (+0.0274 F1 / +0.0024 F2) and cut p95 maxDD (-1.07% / -0.96%, p=0.001) on multi-stream S1-S4 portfolios.
+  (3) FBQ-337: Calibrated fractional-Kelly singles (A4_k050) outperformed all-in rollovers in 0.65-0.95 bands.
+- HYPOTHESIS: No study has yet tested whether these three fixes COMPOUND additively or interfere with each other when combined under REAL execution friction: exact $1 integer contract/stake rounding, empirical Dec-2026 +3.4c/+4.0c ask-gap stress, and empirical RFQ haircut bootstrap (data/real_kalshi_combos.jsonl) starting from B0 in {$10, $25, $50, $100} targeting $1k / $10k / $100k / $1M.
+
+VERIFIED READ-ONLY INPUTS:
+- research/freebuff_runs/fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, and S1-S4 stream definitions from read-only reference scripts:
+  - research/freebuff_runs/fbq352_drawdown_hysteresis_phase_down_ratchet_around_bcrit.py
+  - research/freebuff_runs/fbq378_regime_switching_tail_dependence_cvar_kelly_governance.py
+  - research/freebuff_runs/fbq337_calibrated_maker_rollover_principal_lock_vs_kelly.py
+- data/real_kalshi_combos.jsonl (read-only empirical RFQ haircuts)
+
+EXPERIMENTAL DESIGN:
+1. Build an exact paired date-block bootstrap simulator (N=3000 paths, 365d and 730d horizons, B=1000 paired bootstrap CIs) on F1 (2024-25) and F2 (2025-26) real OOS multi-stream S1-S4 legs (zero gid/date overlap, Nov 28-29 excluded).
+2. Enforce exact discrete $1 minimum stake & integer contract rounding, exact Kalshi taker/maker fees, and 3 stress scenarios: (a) baseline, (b) empirical RFQ haircut bootstrap from data/real_kalshi_combos.jsonl, (c) real +3.4c ask-gap stress.
+3. Compare 6 pre-registered policies across B0 in {$10, $25, $50, $100} and stake caps in {$50, $250, $1000}:
+   - P0: Flat $1 singles baseline
+   - P1: Pure 0.50x fractional Kelly singles (FBQ-337 A4_k050)
+   - P2: One-way B_up=$40 phase switch (FBQ-352 BASE_UP40)
+   - P3: FBQ-352 ASYM_UP40_DN20 alone (with 2-leg vs 3-leg rollover below B_dn)
+   - P4: FBQ-352 ASYM_UP_DN (grid B_up in {$30,$40,$60} x B_dn in {$15,$20,$30}) + FBQ-378 tail-dependence Kelly haircut above B_up
+   - P5: P4 + pure sequential singles rollover (0% RFQ haircut) below B_dn vs RFQ combo below B_dn
+4. Report terminal log-wealth, P(ruin < $1), p95 max-drawdown, Sharpe, P(>=$1k), P(>=$10k), P(>=$100k), P(>=$1M), and paired deltas vs P1 and P2 with BH+Holm multiplicity correction.
+
+PASS/FAIL GATES:
+- DEPLOYABLE FIX: Combined policy P4 or P5 strictly beats BOTH P1 (pure Kelly) AND P2 (one-way switch) on terminal log-wealth OR Sharpe without increasing P(ruin) in BOTH F1 and F2 (paired 95% CI > 0, BH q <= 0.05).
+- EDGE: DEPLOYABLE FIX + strictly positive terminal log-wealth growth (95% CI > 0, BH q <= 0.05) under empirical RFQ haircut / realistic maker-or-taker friction in BOTH F1 and F2, plus F3 Dec-2026 zero-refit sanity check.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq391_joint_hysteresis_tail_governor_discrete_kelly_escape_engine.py
+- JSON summary: research/freebuff_runs/fbq391_joint_hysteresis_tail_governor_discrete_kelly_escape_engine.json
+- Markdown report: research/freebuff_runs/fbq391_joint_hysteresis_tail_governor_discrete_kelly_escape_engine.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect("file:data/odds_hist.db?mode=ro", uri=True) (NEVER touch, open, or query master.db, pm.db, snapshots.db, game_lines.db, news_watch.db, any WAL/SHM file, recorder, :8787, forever2.sh, live daemons, or live models).
+2. NEVER edit data/real_kalshi_combos.jsonl (read-only).
+3. NEVER place bets or call any Kalshi order/RFQ/live API endpoints.
+4. Strict chronological / season-by-season expanding walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus zero-refit F3 Dec-2026 real Kalshi asks where available (spread <= 0.05, non-live, DNP excluded, exact Kalshi ceil-fee ceil(0.07*p*(1-p)*100)/100 for taker and ceil(0.0175*p*(1-p)*100)/100 for maker). Zero gid/date overlap; exclude Nov 28-29 from any fitting or evaluation; game-clustered AND date-clustered 95% bootstrap CIs (B>=1000); pre-registered hypothesis family with Benjamini-Hochberg (BH) AND Holm multiplicity correction.
+5. NEVER print, echo, or log any secret or environment variable.
+6. Append a concise 5-line verified summary (exact OOS metrics, clustered CIs, BH/Holm q-values, and verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commit ONLY (git commit --only on your own created artifacts); NEVER git push.

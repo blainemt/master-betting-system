@@ -1,0 +1,48 @@
+# FBQ-164: NBA foul trouble: effect on minutes and on production after returning from the bench
+
+Pillar: models_features | Runtime budget: 60 min wall clock
+
+## Source
+Blaine, Dec 17 2026 (after the Ja Morant NO 8+ assists bust, POR@IND: Morant had 10 AST in 19 MIN): "you need to analyze matchups recent form and motivation much much better", "personal fouls play a huge role in how many minutes players get and how not being in the game affects their psychology", "Have a psychological factor too". Also his rule: for stars/high-usage players prefer YES on a lowered alt rung of their core stat over a NO on that stat.
+
+## Hypothesis
+Personal fouls strongly affect minutes (early foul trouble -> bench, fewer total minutes) and production after returning (rhythm loss, altered aggression). Features for player foul rate, opponent foul-drawing rate, referee-crew strictness, and early-foul probability improve minutes and stat projections; players returning after foul trouble produce at a different per-minute rate.
+
+## Test plan
+1. From play-by-play (`data/nba_factors/summary_slim/*.json` plays) derive foul timing per player (fouls by quarter, 2 fouls in Q1 / 3 by halftime flags), bench/return stints, and per-minute production before vs after foul trouble. From player_features.pkl use `pf`, `p_pf36`; officials from summary_slim/officials.pkl for crew foul rates (strictly lagged crew history).
+2. Model minutes as a function of foul-trouble risk; model stat rates conditional on foul trouble.
+3. Evaluate OOS minutes MAE and prop log-loss/Brier vs baseline; check live relevance: given current foul count, how minutes/stat distributions shift (for live legs).
+4. Note coverage limits of summary_slim (1,237 games) explicitly.
+
+
+## Local Data (verify paths/columns before use; all read-only)
+- `research/freebuff_runs/fs_nba_base.parquet` (73,943 NBA main-line props, 2023-24/2024-25/2025-26, with alt-rung columns alt_line_yes_k/hit_yes_k/p_implied_yes_k and NO equivalents; includes dvp_stat, pace_game, blowout_proxy, min_mean, min_sd, rest features, p_pf36; LEAKAGE never as features: actual, min, pts, reb, ast, tpm, over, pf_actual, min_actual, margin_actual, starter_pf).
+- `data/nba_factors/player_features.pkl` (79,146 player-games 2023-10 to 2026-10; pf, min, pts, reb, ast, starter, dnp, plus prior-rate features), `data/nba_factors/team_games.pkl` (national TV flag `national`, rest/travel), `data/nba_factors/officials.pkl` and `data/nba_factors/pbp_team.pkl`.
+- Play-by-play: `data/nba_factors/summary_slim/*.json` (1,237 games; `plays` with period `p`, clock `c`, type `t`, text `x`, scores, athlete ids `ath`; plus broadcasts, officials). ESPN box scores in `data/raw/nba_box/`.
+- `research/freebuff_runs/fs_parlay_forward_legs.parquet` (Dec 2026 real Kalshi asks incl. NBA props) for 2026-27 YTD / forward check.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq164_nba_foul_trouble_minutes_return_production.md` (sections: hypothesis, data, folds, results per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, why it worked/failed, next hypothesis, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/fbq164_nba_foul_trouble_minutes_return_production.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/fbq164_nba_foul_trouble_minutes_return_production.py`; predictions CSV `research/freebuff_runs/fbq164_nba_foul_trouble_minutes_return_production_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available). Zero `gid` overlap between train and test; no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (report separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Judge every entry by its effective cost: ask + slippage + fees. Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). A high hit rate is not an edge if the price is above the true probability. Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id FBQ-164 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE. Close the verdict with "Why it missed:" and "Next hypothesis:". Never invent numbers; every number in the report must come from your own run output. If a required input does not exist locally, say so and use the closest local proxy, clearly labelled.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, *.box-store-snap-* files, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- No PyTorch / statsmodels on this box: use numpy, pandas, scipy, scikit-learn, LightGBM, XGBoost, CatBoost only.
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- DISK HYGIENE: delete intermediate raw prediction dumps after evaluation; keep compact eval JSONs, reports and scripts.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

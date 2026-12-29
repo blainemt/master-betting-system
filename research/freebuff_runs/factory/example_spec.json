@@ -1,0 +1,91 @@
+{
+  "schema_version": "factory-spec/1.0",
+  "study_id": "FBQ-DEMO-001",
+  "title": "Factory preflight demo spec (sample, non-trading)",
+  "owner": "Sam",
+  "team": "platform_ops",
+  "stage": "preflight",
+  "hypothesis": {
+    "text": "Hidden holdout scenarios improve first-pass quality of deterministic factory tooling versus public smoke tests alone",
+    "hash": "bbd024cf561fbe794a566802c5d6ebc1f695a6cbf528235f486880a56e337c8f",
+    "family": "factory_engineering",
+    "parent_studies": [],
+    "novelty_claim": "New factory tooling hypothesis; not a betting market edge claim."
+  },
+  "data": {
+    "inputs": [
+      {
+        "path": "research/freebuff_runs/factory/blind_harness/public_scenarios.json",
+        "kind": "json",
+        "read_only": true
+      }
+    ],
+    "max_date": "2026-12-26",
+    "cutoff": "2026-12-26",
+    "coverage_required": "sample spec only"
+  },
+  "split": {
+    "type": "walk_forward",
+    "folds": 3,
+    "train_end": "2026-10-31",
+    "eval_start": "2026-11-01",
+    "eval_end": "2026-12-26",
+    "sealed_holdout": true
+  },
+  "fee_model": {
+    "formula": "ceil(rate*contracts*price*(1-price)*100)/100",
+    "taker_rate": 0.07,
+    "maker_rates": {
+      "standard": 0.0,
+      "maker_fee": 0.0175,
+      "combo": 0.035
+    },
+    "fee_series": "standard"
+  },
+  "metrics": {
+    "primary": "satisfaction",
+    "secondary": ["case_pass_rate", "checks_pass_rate", "elapsed_ms"],
+    "min_n": 50
+  },
+  "gates": {
+    "preflight_required": true,
+    "pass_criteria": "satisfaction >= 0.95 on sealed scenarios; preflight PASS; verify_study_evidence PASS",
+    "min_dates": 15,
+    "min_legs": 23000,
+    "edge_rule": "No taker/maker ROI claim from synthetic-ask (zero-vig) rows; real-vig consensus or real Kalshi asks only."
+  },
+  "outputs": {
+    "report": "research/freebuff_runs/factory/FACTORY_TELEMETRY.md",
+    "json": "research/freebuff_runs/00_FBQ-SOFTWARE_FACTORY_DEEP_DIVE.json",
+    "artifacts": [
+      "research/freebuff_runs/factory/preflight_gates.py",
+      "research/freebuff_runs/factory/blind_harness/run_blind_audit.py"
+    ]
+  },
+  "compute": {
+    "lane": "freebuff",
+    "script": "research/freebuff_runs/factory/example_job.py",
+    "inputs": [
+      "research/freebuff_runs/factory/blind_harness/public_scenarios.json"
+    ],
+    "max_cost_usd": 0.0
+  },
+  "safety": {
+    "protected_dbs_untouched": true,
+    "no_live_bets": true,
+    "no_grok": true,
+    "sealed_holdout_respected": true
+  },
+  "cost": {
+    "estimated_usd": 0.0,
+    "budget_usd": 1.0
+  },
+  "holdout_lock": {
+    "max_date": "2026-12-26",
+    "sealed_from": "2026-12-27",
+    "sealed_until": "2027-02-25"
+  },
+  "timestamps": {
+    "created_pt": "2026-12-28 01:30:00 PST"
+  }
+}

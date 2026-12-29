@@ -1,0 +1,3 @@
+# R27831 scoreboard entry
+
+NCAAB team 70+ points; 2025–26 encoded seasons, exposed historical team-games: candidate log loss **0.597159**, Brier **0.206045**; no-tempo baseline **0.597990 / 0.206409**. Mean candidate p **63.38%**, hit **61.96%**. Candidate 70–90% band: **8,022 team-games**, mean p **78.61%**, hit **77.25%**, descriptive and correlated. Kalshi ask score, paper ROI, fees and fills: **unavailable**. No priced 750x+ paper ticket or new hit; joint probability and fill-adjusted EV unavailable. Gross fair break-even chance before costs: 750x **0.1333%**, 1000x **0.1000%**. Not promoted.

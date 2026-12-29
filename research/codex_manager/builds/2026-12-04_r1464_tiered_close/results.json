@@ -1,0 +1,220 @@
+{
+  "scope": "Benchmark audit of frozen R1464 2026-27 predictions against the official Data Guardian three-tier close (commit d0b6ad36a). Not a new look. Family remains EXHAUSTED / CLOSED. Candidate predictions were not changed or refit.",
+  "audit_id": "NBA-R1464-2026-27-TIERED-CLOSE-AUDIT",
+  "sample_id": "NBA-R1464-2026-27-DK-CLOSE-HOME-WIN",
+  "family_id": "nba|game_winner|elo_form_rest_travel_oppadj",
+  "family_status": "EXHAUSTED / CLOSED (audit does not add a look)",
+  "record_type": "benchmark_audit_not_a_new_look",
+  "n_frozen": 310,
+  "date_min": "2026-10-21",
+  "date_max": "2026-12-02",
+  "original_look": {
+    "n": 310,
+    "candidate_ll": 0.62336,
+    "dk_ll": 0.59929,
+    "delta_ll": 0.02407,
+    "ci": [
+      -0.0049,
+      0.0544
+    ],
+    "verdict": "FAIL",
+    "note": "Original CI used 10,000 game-clustered bootstrap draws, seed 202627, Bonferroni simultaneous 95% limits after Holm over 2 tests. This audit uses B=2000 and an unadjusted 95% percentile CI."
+  },
+  "blindspots_note": "research/blindspots/2026-12-04_espn-posttip-close-is-real-close.md",
+  "blindspots_commit": "9cb63b413",
+  "close_select_commit": "651d97174",
+  "close_three_tier_commit": "d0b6ad36a",
+  "close_three_tier_csv": "research/data_guardian/close_three_tier_nba_2026-27.csv",
+  "db_open": "sqlite URI mode=ro&immutable=1 (WAL ignored on snapshots.db); official tiered prices taken from Data Guardian CSV",
+  "bootstrap_games": 2000,
+  "seed": 202627,
+  "pass_bar": "candidate minus benchmark log loss < 0 with paired-game 95% CI excluding 0",
+  "original_sanity": {
+    "candidate_ll": 0.6233590943470101,
+    "dk_ll": 0.5992867019768273,
+    "expected_candidate_ll": 0.6233590943470102,
+    "expected_dk_ll": 0.5992867019768273,
+    "candidate_ll_match": true,
+    "dk_ll_match": true
+  },
+  "mismatch_vs_first_pass": {
+    "first_pass_rule": "last pregame Pinnacle else FanDuel (no 30-min cut), else ESPN post-tip, else close_select",
+    "official_rule": "Data Guardian close_three_tier.py / close_three_tier_nba_2026-27.csv (d0b6ad36a): (a) last Pinnacle else FanDuel at or before tip AND within 30 min; (b) else ESPN post-tip close; (c) else close_select, flagged stale",
+    "n_frozen_matched_to_csv": 310,
+    "first_pass_counts": {
+      "a": 244,
+      "b": 66,
+      "c": 0
+    },
+    "official_counts_on_frozen_310": {
+      "a": 165,
+      "b": 145,
+      "c": 0
+    },
+    "data_guardian_universe_324": {
+      "a": 177,
+      "b": 145,
+      "c": 2,
+      "note": "2 tier-(c) games are tonight (Dec 4) not-yet-tipped; of 14 games not in the frozen 310, 12 are played (9 Nov 6 + 3 Dec 3, all tier a) and 2 are tonight tier c"
+    },
+    "n_tier_label_mismatches": 79,
+    "n_explained_by_30min_cutoff": 79,
+    "n_unexpected_mismatches": 0,
+    "price_agreement": {
+      "both_a_n": 165,
+      "both_a_max_abs_p_diff": 1.1102230246251565e-16,
+      "both_a_n_p_diff_gt_1e-9": 0,
+      "both_b_n": 66,
+      "both_b_max_abs_p_diff": 8.326672684688674e-17,
+      "both_b_n_p_diff_gt_1e-9": 0,
+      "rule_diff_games_my_espn_posttip_vs_their_b_max_abs_p_diff": 5.551115123125783e-17,
+      "rule_diff_n_p_diff_gt_1e-9": 0
+    },
+    "conclusion": "All 79 label mismatches are first-pass recorder rows older than 30 minutes; Data Guardian correctly places those games in tier (b). No unexpected game-level mismatches. Prices agree to machine precision wherever the same source is compared."
+  },
+  "tier_counts": {
+    "a_recorder_within_30min": 165,
+    "a_pinnacle": 165,
+    "a_fanduel": 0,
+    "b_espn_posttip": 145,
+    "c_close_select_stale": 0,
+    "none": 0,
+    "n_with_a_tier": 310,
+    "n_frozen_sample": 310,
+    "rule": "official Data Guardian three-tier close (d0b6ad36a): (a) within 30 min of tip"
+  },
+  "recorder_counts": {
+    "n_with_recorder_within_30min": 165,
+    "pinnacle": 165,
+    "fanduel_fallback": 0,
+    "within_30min": 165,
+    "within_15min": 136
+  },
+  "timing": {
+    "official_tier_a_lead_min": {
+      "n": 165,
+      "min": 0.02,
+      "p25": 1.55,
+      "median": 5.28,
+      "p75": 13.19,
+      "p90": 23.18,
+      "max": 27.25
+    },
+    "official_tier_b_lead_min": {
+      "n": 145,
+      "min": -11168.45,
+      "p25": -4088.54,
+      "median": -2841.21,
+      "p75": -2808.85,
+      "p90": -2701.85,
+      "max": -2631.23
+    },
+    "close_select_minutes_before_tip": {
+      "n": 215,
+      "min": 5.06484365,
+      "p25": 43.77726845,
+      "median": 72.10615979999999,
+      "p75": 178.14028736666666,
+      "p90": 311.98674618333337,
+      "max": 610.7816842833333
+    },
+    "coverage": {
+      "frozen_n": 310,
+      "official_a": 165,
+      "official_b": 145,
+      "official_c": 0,
+      "has_close_select": 215
+    }
+  },
+  "benchmarks": [
+    {
+      "benchmark": "original_dk",
+      "n": 310,
+      "candidate_log_loss": 0.6233590943470101,
+      "candidate_brier": 0.21800791902888447,
+      "benchmark_log_loss": 0.5992867019768273,
+      "benchmark_brier": 0.20728432932201202,
+      "delta_ll_candidate_minus_benchmark": 0.02407239237018281,
+      "ci95": [
+        -0.0006904855867299631,
+        0.04932619378653897
+      ],
+      "bootstrap_p": 0.06096951524237881,
+      "passed": false,
+      "verdict": "FAIL",
+      "original_verdict": "FAIL",
+      "verdict_flipped": false,
+      "pass_bar": "candidate minus benchmark log loss < 0 with paired-game 95% CI excluding 0 (B=2000, seed=202627); no Holm"
+    },
+    {
+      "benchmark": "tiered_a_then_b_then_c",
+      "n": 310,
+      "candidate_log_loss": 0.6233590943470101,
+      "candidate_brier": 0.21800791902888447,
+      "benchmark_log_loss": 0.5980355183548012,
+      "benchmark_brier": 0.20675751610352003,
+      "delta_ll_candidate_minus_benchmark": 0.025323575992208996,
+      "ci95": [
+        -0.00020600359567422464,
+        0.05255390549803847
+      ],
+      "bootstrap_p": 0.06496751624187906,
+      "passed": false,
+      "verdict": "FAIL",
+      "original_verdict": "FAIL",
+      "verdict_flipped": false,
+      "pass_bar": "candidate minus benchmark log loss < 0 with paired-game 95% CI excluding 0 (B=2000, seed=202627); no Holm"
+    },
+    {
+      "benchmark": "close_select_alone",
+      "n": 215,
+      "candidate_log_loss": 0.6472645594732402,
+      "candidate_brier": 0.22778167369857635,
+      "benchmark_log_loss": 0.6124847921868659,
+      "benchmark_brier": 0.21289047084170798,
+      "delta_ll_candidate_minus_benchmark": 0.034779767286374386,
+      "ci95": [
+        0.00618184530673645,
+        0.06412006049670368
+      ],
+      "bootstrap_p": 0.01649175412293853,
+      "passed": false,
+      "verdict": "FAIL",
+      "original_verdict": "FAIL",
+      "verdict_flipped": false,
+      "pass_bar": "candidate minus benchmark log loss < 0 with paired-game 95% CI excluding 0 (B=2000, seed=202627); no Holm"
+    },
+    {
+      "benchmark": "recorder_pregame_only",
+      "n": 165,
+      "candidate_log_loss": 0.6235514683879799,
+      "candidate_brier": 0.21674641552193893,
+      "benchmark_log_loss": 0.5849917345691416,
+      "benchmark_brier": 0.2007688912888129,
+      "delta_ll_candidate_minus_benchmark": 0.038559733818838225,
+      "ci95": [
+        0.0017131556953011863,
+        0.07627328753648055
+      ],
+      "bootstrap_p": 0.04247876061969016,
+      "passed": false,
+      "verdict": "FAIL",
+      "original_verdict": "FAIL",
+      "verdict_flipped": false,
+      "pass_bar": "candidate minus benchmark log loss < 0 with paired-game 95% CI excluding 0 (B=2000, seed=202627); no Holm"
+    }
+  ],
+  "edge_rule": {
+    "statement": "If the candidate beats close_select but not (a) or (b), that is not an edge.",
+    "beats_close_select_alone": false,
+    "beats_tiered_a_then_b": false,
+    "beats_recorder_only_a": false,
+    "candidate_beats_close_select_but_not_a_or_b": false,
+    "edge_claimed": false,
+    "note": "An edge requires beating the recorder/ESPN-post-tip standard, not only the stale close_select subset."
+  },
+  "any_verdict_flipped": false,
+  "promotion": "NO",
+  "timestamp_pt": "2026-12-04T08:29:56.397394-08:00",
+  "timestamp_utc": "2026-12-04T16:29:56.397419+00:00"
+}

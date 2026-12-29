@@ -1,0 +1,158 @@
+# exp264_frozen_on_ladder_results (2026-12-09T14:01:07-08:00) cells 26
+- spec: "exp264_SPEC_frozen_on_ladder.md"
+- run_at: "2026-12-09T14:00:55-08:00"
+- coverage_counts|tickers_total: 60286
+- coverage_counts|tickers_lead_ok: 57867
+- coverage_counts|legs_scored_universe: 106946
+- coverage_counts|mid_out_003_097: 2206
+- coverage_counts|unsettled_or_scalar: 3180
+- coverage_counts|side_bad_quote: 3402
+- coverage_counts|tickers_lead_out: 2419
+- coverage_counts|legs_mid_ge_75: 29877
+- coverage_counts|top: 14605
+- coverage_counts|bottom: 8716
+- coverage_counts|middle: 6556
+- coverage_counts|q_quantiles_mid_ge_75: [-0.0205, -0.00114, 0.0112, 0.02227, 0.04222]
+- coverage_features|logit(mid)|nonzero: 106728
+- coverage_features|logit(mid)|of: 106946
+- coverage_features|logit(mid)|weight: 0.002
+- coverage_features|logit(mid)|status: "mapped"
+- coverage_features|yes|nonzero: 53684
+- coverage_features|yes|of: 106946
+- coverage_features|yes|weight: -0.0102
+- coverage_features|yes|status: "mapped"
+- coverage_features|wide>=2.5c|nonzero: 50308
+- coverage_features|wide>=2.5c|of: 106946
+- coverage_features|wide>=2.5c|weight: 0.1829
+- coverage_features|wide>=2.5c|status: "mapped"
+- coverage_features|sport_nba|nonzero: 88050
+- coverage_features|sport_nba|of: 106946
+- coverage_features|sport_nba|weight: 0.0332
+- coverage_features|sport_nba|status: "mapped"
+- coverage_features|sport_nhl|nonzero: 18896
+- coverage_features|sport_nhl|of: 106946
+- coverage_features|sport_nhl|weight: -0.1103
+- coverage_features|sport_nhl|status: "mapped"
+- coverage_features|fav(mid>=.5)|nonzero: 53366
+- coverage_features|fav(mid>=.5)|of: 106946
+- coverage_features|fav(mid>=.5)|weight: -0.4743
+- coverage_features|fav(mid>=.5)|status: "mapped"
+- coverage_features|yes*fav|nonzero: 18903
+- coverage_features|yes*fav|of: 106946
+- coverage_features|yes*fav|weight: -0.2049
+- coverage_features|yes*fav|status: "mapped"
+- coverage_features|mkt_spread|nonzero: 0
+- coverage_features|mkt_spread|of: 106946
+- coverage_features|mkt_spread|weight: -0.0614
+- coverage_features|mkt_spread|status: "absent in ladder (always 0)"
+- coverage_features|mkt_player_points|nonzero: 41004
+- coverage_features|mkt_player_points|of: 106946
+- coverage_features|mkt_player_points|weight: 0.0612
+- coverage_features|mkt_player_points|status: "mapped"
+- coverage_features|mkt_player_rebounds|nonzero: 24753
+- coverage_features|mkt_player_rebounds|of: 106946
+- coverage_features|mkt_player_rebounds|weight: -0.1745
+- coverage_features|mkt_player_rebounds|status: "mapped"
+- coverage_features|mkt_player_threes|nonzero: 23782
+- coverage_features|mkt_player_threes|of: 106946
+- coverage_features|mkt_player_threes|weight: 0.141
+- coverage_features|mkt_player_threes|status: "mapped"
+- coverage_features|mkt_player_assists|nonzero: 17407
+- coverage_features|mkt_player_assists|of: 106946
+- coverage_features|mkt_player_assists|weight: -0.1048
+- coverage_features|mkt_player_assists|status: "mapped"
+- coverage_features|reference classes (not in ladder): "sport ncaab, market total/moneyline: none in ladder; spread dummy always 0"
+- primary|top: {"label": "TOP e", "n": 14605, "n_games": 442, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 32, "flag": "ok", "hit": 0.8527, "ask": 0.8797, "value_c": -3.42, "CI95_game": [-4.09, -2.77]}
+- primary|bottom: {"label": "BOTTOM e", "n": 8716, "n_games": 271, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 30, "flag": "ok", "hit": 0.8706, "ask": 0.8729, "value_c": -0.98, "CI95_game": [-1.73, -0.22]}
+- primary|diff: {"label": "TOP-BOTTOM e", "n": 23321, "n_games": 444, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 32, "flag": "ok", "n_a": 14605, "n_b": 8716, "games_a": 442, "games_b": 271, "e_a_c": -3.42, "e_b_c": -0.98, "diff_c": -2.44, "CI95_game": [-3.46, -1.49]}
+- verdict: "KILL"
+- composition|TOP|by_sport|nba: {"n": 12539, "share": 0.859, "e_c": -3.25}
+- composition|TOP|by_sport|nhl: {"n": 2066, "share": 0.141, "e_c": -4.46}
+- composition|TOP|by_market|nba:player_threes: {"n": 5825, "share": 0.399, "e_c": -4.06}
+- composition|TOP|by_market|nba:player_points: {"n": 4390, "share": 0.301, "e_c": -2.23}
+- composition|TOP|by_market|nhl:player_points: {"n": 2066, "share": 0.141, "e_c": -4.46}
+- composition|TOP|by_market|nba:player_assists: {"n": 1194, "share": 0.082, "e_c": -2.31}
+- composition|TOP|by_market|nba:player_rebounds: {"n": 1130, "share": 0.077, "e_c": -4.04}
+- composition|TOP|by_side|no: {"n": 12972, "share": 0.888, "e_c": -3.54}
+- composition|TOP|by_side|yes: {"n": 1633, "share": 0.112, "e_c": -2.5}
+- composition|TOP|by_sidemkt|no:nba:player_threes: {"n": 4811, "share": 0.329, "e_c": -4.27}
+- composition|TOP|by_sidemkt|no:nba:player_points: {"n": 3771, "share": 0.258, "e_c": -2.34}
+- composition|TOP|by_sidemkt|no:nhl:player_points: {"n": 2066, "share": 0.141, "e_c": -4.46}
+- composition|TOP|by_sidemkt|no:nba:player_assists: {"n": 1194, "share": 0.082, "e_c": -2.31}
+- composition|TOP|by_sidemkt|no:nba:player_rebounds: {"n": 1130, "share": 0.077, "e_c": -4.04}
+- composition|TOP|by_sidemkt|yes:nba:player_threes: {"n": 1014, "share": 0.069, "e_c": -3.07}
+- composition|TOP|by_sidemkt|yes:nba:player_points: {"n": 619, "share": 0.042, "e_c": -1.58}
+- composition|BOTTOM|by_sport|nba: {"n": 8670, "share": 0.995, "e_c": -0.99}
+- composition|BOTTOM|by_sport|nhl: {"n": 46, "share": 0.005, "e_c": 1.1}
+- composition|BOTTOM|by_market|nba:player_rebounds: {"n": 4646, "share": 0.533, "e_c": -0.31}
+- composition|BOTTOM|by_market|nba:player_assists: {"n": 3086, "share": 0.354, "e_c": -1.9}
+- composition|BOTTOM|by_market|nba:player_points: {"n": 938, "share": 0.108, "e_c": -1.35}
+- composition|BOTTOM|by_market|nhl:player_points: {"n": 46, "share": 0.005, "e_c": 1.1}
+- composition|BOTTOM|by_side|yes: {"n": 5528, "share": 0.634, "e_c": -0.84}
+- composition|BOTTOM|by_side|no: {"n": 3188, "share": 0.366, "e_c": -1.22}
+- composition|BOTTOM|by_sidemkt|yes:nba:player_rebounds: {"n": 2938, "share": 0.337, "e_c": -0.78}
+- composition|BOTTOM|by_sidemkt|no:nba:player_rebounds: {"n": 1708, "share": 0.196, "e_c": 0.49}
+- composition|BOTTOM|by_sidemkt|yes:nba:player_assists: {"n": 1606, "share": 0.184, "e_c": -0.7}
+- composition|BOTTOM|by_sidemkt|no:nba:player_assists: {"n": 1480, "share": 0.17, "e_c": -3.2}
+- composition|BOTTOM|by_sidemkt|yes:nba:player_points: {"n": 938, "share": 0.108, "e_c": -1.35}
+- composition|BOTTOM|by_sidemkt|yes:nhl:player_points: {"n": 46, "share": 0.005, "e_c": 1.1}
+- within|sport=nba: {"label": "TOP-BOTTOM within sport=nba", "n": 21209, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "n_a": 12539, "n_b": 8670, "games_a": 234, "games_b": 234, "e_a_c": -3.25, "e_b_c": -0.99, "diff_c": -2.26, "CI95_game": [-3.28, -1.26]}
+- within|sport=nhl: {"label": "TOP-BOTTOM within sport=nhl", "n": 2112, "n_games": 210, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 31, "flag": "ok", "n_a": 2066, "n_b": 46, "games_a": 208, "games_b": 37, "e_a_c": -4.46, "e_b_c": 1.1, "diff_c": -5.57, "CI95_game": [-16.28, 7.11]}
+- within|market=nba:player_assists: {"label": "TOP-BOTTOM within market=nba:player_assists", "n": 4280, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "n_a": 1194, "n_b": 3086, "games_a": 220, "games_b": 234, "e_a_c": -2.31, "e_b_c": -1.9, "diff_c": -0.41, "CI95_game": [-2.69, 1.81]}
+- within|market=nba:player_points: {"label": "TOP-BOTTOM within market=nba:player_points", "n": 5328, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "n_a": 4390, "n_b": 938, "games_a": 234, "games_b": 209, "e_a_c": -2.23, "e_b_c": -1.35, "diff_c": -0.88, "CI95_game": [-3.65, 1.91]}
+- within|market=nba:player_rebounds: {"label": "TOP-BOTTOM within market=nba:player_rebounds", "n": 5776, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "n_a": 1130, "n_b": 4646, "games_a": 225, "games_b": 234, "e_a_c": -4.04, "e_b_c": -0.31, "diff_c": -3.73, "CI95_game": [-6.22, -1.34]}
+- within|market=nhl:player_points: {"label": "TOP-BOTTOM within market=nhl:player_points", "n": 2112, "n_games": 210, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 31, "flag": "ok", "n_a": 2066, "n_b": 46, "games_a": 208, "games_b": 37, "e_a_c": -4.46, "e_b_c": 1.1, "diff_c": -5.57, "CI95_game": [-16.28, 7.11]}
+- within|side=no: {"label": "TOP-BOTTOM within side=no", "n": 16160, "n_games": 442, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 32, "flag": "ok", "n_a": 12972, "n_b": 3188, "games_a": 442, "games_b": 228, "e_a_c": -3.54, "e_b_c": -1.22, "diff_c": -2.32, "CI95_game": [-3.71, -0.86]}
+- within|side=yes: {"label": "TOP-BOTTOM within side=yes", "n": 7161, "n_games": 271, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 30, "flag": "ok", "n_a": 1633, "n_b": 5528, "games_a": 227, "games_b": 271, "e_a_c": -2.5, "e_b_c": -0.84, "diff_c": -1.66, "CI95_game": [-3.63, 0.28]}
+- ask_band_counts|0|n_top: 1411
+- ask_band_counts|0|n_bottom: 1185
+- ask_band_counts|1|n_top: 3145
+- ask_band_counts|1|n_bottom: 1927
+- ask_band_counts|2|n_top: 3935
+- ask_band_counts|2|n_bottom: 2153
+- ask_band_counts|3|n_top: 5179
+- ask_band_counts|3|n_bottom: 3210
+- ask_band_matched_diff|bands_used: ["1", "2", "3", "0"]
+- ask_band_matched_diff|diff_c: -2.45
+- ask_band_matched_diff|CI95_game: [-3.46, -1.49]
+- ask_band_matched_diff|n_top: 13670
+- ask_band_matched_diff|n_bottom: 8475
+- halves|H1 <=Nov10: {"label": "TOP-BOTTOM H1 <=Nov10", "n": 9160, "n_games": 172, "date_min": "2026-10-21", "date_max": "2026-11-10", "n_days": 14, "flag": "ok", "n_a": 6438, "n_b": 2722, "games_a": 171, "games_b": 111, "e_a_c": -4.14, "e_b_c": -0.37, "diff_c": -3.78, "CI95_game": [-5.38, -2.34]}
+- halves|H2 >Nov10: {"label": "TOP-BOTTOM H2 >Nov10", "n": 14161, "n_games": 272, "date_min": "2026-11-11", "date_max": "2026-12-01", "n_days": 18, "flag": "ok", "n_a": 8167, "n_b": 5994, "games_a": 271, "games_b": 160, "e_a_c": -2.86, "e_b_c": -1.26, "diff_c": -1.6, "CI95_game": [-2.81, -0.35]}
+- halves|Nov28-29 only: {"label": "TOP-BOTTOM Nov28-29 only", "n": 1505, "n_games": 29, "date_min": "2026-11-28", "date_max": "2026-11-29", "n_days": 2, "flag": "TOO SHORT (n_days<14)", "n_a": 848, "n_b": 657, "games_a": 28, "games_b": 17, "e_a_c": -1.92, "e_b_c": -0.86, "diff_c": -1.06, "CI95_game": [-4.79, 2.86]}
+- halves|ex Nov28-29: {"label": "TOP-BOTTOM ex Nov28-29", "n": 21816, "n_games": 415, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 30, "flag": "ok", "n_a": 13757, "n_b": 8059, "games_a": 414, "games_b": 254, "e_a_c": -3.52, "e_b_c": -0.99, "diff_c": -2.53, "CI95_game": [-3.56, -1.47]}
+- exp255_overlap|all_nba_prop_NO_mid75: {"label": "all NBA prop NO mid>=.75 e", "n": 17019, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "hit": 0.8707, "ask": 0.8934, "value_c": -2.9, "CI95_game": [-3.53, -2.25]}
+- exp255_overlap|top_nba_NO: {"label": "TOP NBA prop NO e", "n": 10906, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "hit": 0.8561, "ask": 0.8828, "value_c": -3.36, "CI95_game": [-4.15, -2.55]}
+- exp255_overlap|bottom_nba_NO: {"label": "BOTTOM NBA prop NO e", "n": 3188, "n_games": 228, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "hit": 0.8664, "ask": 0.871, "value_c": -1.22, "CI95_game": [-2.52, 0.08]}
+- exp255_overlap|top_nba_NO_share_of_top: 0.747
+- exp255_overlap|top_minus_rest_of_nba_NO: {"label": "TOP NBA NO minus other NBA NO mid>=.75", "n": 17019, "n_games": 234, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 29, "flag": "ok", "n_a": 10906, "n_b": 6113, "games_a": 234, "games_b": 234, "e_a_c": -3.36, "e_b_c": -2.07, "diff_c": -1.29, "CI95_game": [-2.39, -0.31]}
+- lead_cap_sensitivity|lead<=1.0h|diff: {"label": "TOP-BOTTOM lead<=1.0h", "n": 20619, "n_games": 398, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 31, "flag": "ok", "n_a": 12865, "n_b": 7754, "games_a": 396, "games_b": 241, "e_a_c": -3.33, "e_b_c": -0.7, "diff_c": -2.62, "CI95_game": [-3.64, -1.55]}
+- lead_cap_sensitivity|lead<=1.0h|n_top: 12865
+- lead_cap_sensitivity|lead<=1.0h|n_bottom: 7754
+- lead_cap_sensitivity|lead<=2.0h|diff: {"label": "TOP-BOTTOM lead<=2.0h", "n": 22996, "n_games": 440, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 32, "flag": "ok", "n_a": 14384, "n_b": 8612, "games_a": 438, "games_b": 267, "e_a_c": -3.38, "e_b_c": -0.93, "diff_c": -2.45, "CI95_game": [-3.44, -1.45]}
+- lead_cap_sensitivity|lead<=2.0h|n_top: 14384
+- lead_cap_sensitivity|lead<=2.0h|n_bottom: 8612
+- lead_cap_sensitivity|lead<=6.0h|diff: {"label": "TOP-BOTTOM lead<=6.0h", "n": 24107, "n_games": 469, "date_min": "2026-10-21", "date_max": "2026-12-01", "n_days": 34, "flag": "ok", "n_a": 15166, "n_b": 8941, "games_a": 467, "games_b": 281, "e_a_c": -3.37, "e_b_c": -0.99, "diff_c": -2.38, "CI95_game": [-3.34, -1.43]}
+- lead_cap_sensitivity|lead<=6.0h|n_top: 15166
+- lead_cap_sensitivity|lead<=6.0h|n_bottom: 8941
+- V322a_weekly_walkforward|weeks: ["w0", "w1", "w2", "w3", "w4", "w5"]
+- V322a_weekly_walkforward|per_week|w1|n_top: 1266
+- V322a_weekly_walkforward|per_week|w1|n_bottom: 1455
+- V322a_weekly_walkforward|per_week|w1|diff_c: 1.39
+- V322a_weekly_walkforward|per_week|w2|n_top: 1439
+- V322a_weekly_walkforward|per_week|w2|n_bottom: 1272
+- V322a_weekly_walkforward|per_week|w2|diff_c: -0.03
+- V322a_weekly_walkforward|per_week|w3|n_top: 1237
+- V322a_weekly_walkforward|per_week|w3|n_bottom: 1112
+- V322a_weekly_walkforward|per_week|w3|diff_c: 3.59
+- V322a_weekly_walkforward|per_week|w4|n_top: 1764
+- V322a_weekly_walkforward|per_week|w4|n_bottom: 1697
+- V322a_weekly_walkforward|per_week|w4|diff_c: 2.68
+- V322a_weekly_walkforward|per_week|w5|n_top: 1715
+- V322a_weekly_walkforward|per_week|w5|n_bottom: 1764
+- V322a_weekly_walkforward|per_week|w5|diff_c: 1.12
+- V322a_weekly_walkforward|top: {"label": "WF TOP e", "n": 7421, "n_games": 311, "date_min": "2026-10-28", "date_max": "2026-12-01", "n_days": 30, "flag": "ok", "hit": 0.8565, "ask": 0.8626, "value_c": -1.42, "CI95_game": [-2.34, -0.55]}
+- V322a_weekly_walkforward|bottom: {"label": "WF BOTTOM e", "n": 7300, "n_games": 436, "date_min": "2026-10-28", "date_max": "2026-12-01", "n_days": 31, "flag": "ok", "hit": 0.8351, "ask": 0.8584, "value_c": -3.15, "CI95_game": [-4.05, -2.23]}
+- V322a_weekly_walkforward|diff: {"label": "WF TOP-BOTTOM e", "n": 14721, "n_games": 437, "date_min": "2026-10-28", "date_max": "2026-12-01", "n_days": 31, "flag": "ok", "n_a": 7421, "n_b": 7300, "games_a": 311, "games_b": 436, "e_a_c": -1.42, "e_b_c": -3.15, "diff_c": 1.73, "CI95_game": [0.45, 3.06]}
+- cells: 26
+- m_cells: 26

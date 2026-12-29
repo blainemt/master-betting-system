@@ -1,0 +1,5 @@
+# Round 193 — CURRENT 6 new-grade stop check
+
+Freeze before comparing the saved round 192 source fingerprint with the current read-only grade file or opening any new outcomes. The assigned CURRENT 6 stop rule forbids rerunning the same grades. Compare the SHA-256 and row count of the assigned round-6 grades file to the source fingerprint and count saved in round 192 results. An exact match proves the file is unchanged; in that case do not score, fit, or reslice it. Leave CURRENT 6 OPEN / WAITING and report zero new comparisons and zero promotions. If the file differs, distinguish new settled tickers from modifications without opening embargoed outcomes, and follow CURRENT 6 with a separately frozen analysis protocol before scoring any new grades.
+
+The Nov 29 holdout is BLOCKED under the newer queue instruction; do not re-audit it. The printed reliability report and frozen live-clock paper test already exist; do not repeat their completed work or re-slice the blocked historical replay. No Nov 29 live ticket settlements, production changes, orders, bets, RFQs, spending, or live database writes.

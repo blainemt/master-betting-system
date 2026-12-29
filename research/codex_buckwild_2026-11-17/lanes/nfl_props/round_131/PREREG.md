@@ -1,0 +1,19 @@
+# R131 preregistration — quarterback role loss and receiver feed selection
+
+Commit this file and COACH_PROMPTS.md before reading or calculating this round's endpoint. Paper only. Do not inspect P4/P5 payloads, selections or outcomes, H_SPREAD, PREREG_R18F_NFL_QBREC, or 2026 season rows. No retrospective model promotion.
+
+## Hypothesis and cohort
+
+A selected QB's last-game passing-attempt share below 50% (versus at least 50%) might predict either higher or lower probability that his team's selected receiver has zero or multiple weekly-stat rows in the next game. This checks feed-selection risk, not injuries, player participation, contract voids, prices or profitability. Use R130's already-extracted, date-restricted `cohort.csv` unchanged: QB and WR/TE selected as prior-three-scheduled-game attempt and target leaders respectively, present in each prior stats frame; share is selected QB's last prior-game attempts divided by all team attempts, with positive valid denominator; selection tie-breaking and filters exactly as R130's preregistered study. Eligible games require both leaders, complete valid prior team frames, and an existing current team frame. Current receiver row count `rn` is endpoint; use outcome 1 if `rn != 1`, else 0. No prior outcome-based filtering, no filtering by QB current row, and no other endpoint exploration. Report exclusions as carried from R130 and flag the current-frame postgame selection. Both directions matter.
+
+## Dates, metric and tests
+
+2021–22 construct prior history; 2023 discovery, 2024 and 2025 separately and pooled as chronological validation. This repeatedly exposed archive is a development replay, not independent OOS proof. 2026–27 and protected forward cohorts are sealed. The primary endpoint is pooled 2024–25 difference in receiver missing-or-duplicate rate: QB share <50% minus >=50%. Report rates, counts and physical games for each period and group.
+
+Cluster bootstrap physical games with both team sides together, 10,000 draws, seed 1312026; percentile 95% CI, two-sided centered p=(1 + number of valid bootstrap |difference−observed| >= |observed|)/(1 + valid draws). Draw separately for 2023, 2024, 2025, pooled validation in that order. Disclose empty-group draws and repeated-player/team/slate and data-vintage limitations. If a group is empty no estimate or p is asserted.
+
+Three planned family slots: one historical endpoint, two reserved separate prospective YES/NO economic endpoints, assigned p=1 if unrun. Apply BH and BY to all three; report tests actually run. Local correction does not cover earlier adaptive exploration. A developmental lead requires pooled validation >=100 team-games and >=50 physical games in each exposure group, matching nonzero signs in 2023, 2024 and 2025, CI excluding zero and BY q<=0.10. Otherwise NOT_GO for historical gate; zero-group estimates result in NEEDS_FORWARD_DATA. No historical lead authorizes promotion.
+
+## Economic and forward gate
+
+Only disjoint future games, forecast custody before quote, valid timestamped pre-kickoff native bid/ask and available size, documented venue scratch rules and final venue settlement can qualify the two future economic tests. Compare model and ask log loss, Brier, calibration, per-contract profit `y - ask - 0.07*ask*(1-ask)` and ROI `sum(profit)/sum(ask+fee)` with physical-game clustered CIs; stress ask +1 cent with fee recomputed, excluding stressed prices >1. Merely recorded quotes do not prove fills. Correct both YES and NO and the historical endpoint in the above family. No qualifying sample is assumed. A prospective positive OOS test is required for promotion. Report >=750x paper ticket count, actual maker price, correlation-aware model joint and settled hits only when supported; break-even at 750x and 1000x before fees is 1/750 and 1/1000.

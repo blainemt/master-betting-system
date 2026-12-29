@@ -1,0 +1,1 @@
+WAITING: next scoreable event is terminal binary Kalshi settlement for the already-final Memphis–Jackson State game, or another newly final priced frozen game; next exchange scoring poll no earlier than 11:30:22 AM Pacific December 2, subject to CURRENT 16. Do not count the earlier Army score again.

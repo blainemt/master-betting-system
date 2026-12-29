@@ -1,0 +1,671 @@
+                           Bayesian Online Prediction of Change Points
+
+
+
+        Diego Agudelo-España                    Sebastian Gomez-Gonzalez                      Stefan Bauer
+       MPI for Intelligent Systems               MPI for Intelligent Systems             MPI for Intelligent Systems
+
+                       Bernhard Schölkopf                                         Jan Peters
+                     MPI for Intelligent Systems                   MPI for Intelligent Systems, TU Darmstadt
+
+
+                         Abstract                                 [1, 7] from a Bayesian perspective. The core idea behind
+                                                                  Bayesian Online Change Point Detection (BOCPD) is
+                                                                  to keep a probability distribution over the run length rt ,
+     Online detection of instantaneous changes in
+                                                                  i.e., the elapsed time since the most recent change point
+     the generative process of a data sequence gener-
+                                                                  (CP). When a new observation is available, the belief over
+     ally focuses on retrospective inference of such
+                                                                  the run length is updated accordingly. Importantly, as we
+     change points without considering their future
+                                                                  explain in Section 2.2, the updated run length distribution
+     occurrences. We extend the Bayesian Online
+                                                                  enables one-step-ahead prediction in contrast with the
+     Change Point Detection algorithm to also infer
+                                                                  offline approaches.
+     the number of time steps until the next change
+     point (i.e., the residual time). This enables to             However, all these approaches have in common that they
+     handle observation models which depend on                    do not explicitly address inference of future CPs. We
+     the total segment duration, which is useful to               argue that this is of high practical importance for certain
+     model data sequences with temporal scaling.                  applications. Consider the scenario of medical time series,
+     The resulting inference algorithm for segment                even though real-time classification or segmentation of
+     detection can be deployed in an online fashion,              time series is a challenging problem and already some
+     and we illustrate applications to synthetic and              solutions exist in many disciplines, online planning of
+     to two medical real-world data sets.                         interventions is often the ultimate goal and has received
+                                                                  significantly less attention. For instance, in sleep research
+                                                                  it was shown that acoustic stimulation has positive effects
+1    INTRODUCTION                                                 (for more details we refer to Section 5.2) only if the in-
+                                                                  tervention is done in the up-shift of the slow wave. Thus,
+An underlying assumption in time series models is often           not only is online labeling required but likewise a predic-
+that the parameters of the data generative process remain         tion and uncertainty quantification of the current location
+fixed across a sequence of observations. Yet, it is not           within the current segment (i.e., slow wave phase). While
+uncommon to encounter phenomena where this assump-                the EEG time series used for sleep research might look
+tion does not hold. Switching models [5], also known as           rough and irregular at first, an endogenous circadian clock
+change point models, account for the time-variability in a        and regular sleep dynamics ensure that even in this case
+time series model by splitting a sequence of observations         certain personalized duration patterns indeed exist.
+into non-overlapping segments, each with fixed model              We propose to extend the BOCPD framework along mul-
+parameters. Change point detection (CPD) algorithms               tiple directions in this work in order to predict future CPs.
+aim to identify the boundaries of these segments, given           In particular,
+the observed time series and an underlying predictive
+model (UPM) from which the segments of observations
+are generated.                                                      • We show how to extend the original BOCPD algo-
+                                                                      rithm to infer when the next CP will occur.
+Many of the previous approaches to CPD focus on the
+offline setting [10, 22], i.e., the detection algorithm treats      • We generalize such extension to perform segment
+the observations in batch mode, and they are focused                  detection. The term segment detection is deliberately
+on retrospective segmentation as opposed to predictive                preferred to emphasize that our approach not only in-
+modeling. Online methods for CPD were proposed by                     fers the segment starting time but explicitly accounts
+
+Proceedings of the 36th Conference on Uncertainty in Artificial
+Intelligence (UAI), PMLR volume 124, 2020.
+      for its ending position as well.                               other given the corresponding hidden variables. More-
+                                                                     over, they could even potentially depend on the total seg-
+    • We point out the connections between Hidden semi-              ment duration d. This allows to express more complex
+      Markov Models (HSMMs) and BOCPD and show                       emission processes than with HMMs and to capture richer
+      that the proposed model is equivalent to an HSMM               dependencies among distant observations.
+      which, however, supports online segment inference.
+
+    • The presented framework leads to a new class of                2.2   BAYESIAN ONLINE CHANGE POINT
+      UPMs that not only depend on the run length and                      DETECTION
+      the most recent observed data but also on the total
+      segment duration dt . This class of UPMs is suitable           Definition 1 (run length). Let the run length rt be a non-
+      for modeling time series that share the same under-            negative discrete variable denoting the number of time
+      lying functional shape but with a different time scale         steps elapsed at time t since the last CP. It holds that
+      (e.g., ECG data while walking and running).                    rt = 0 at a CP.
+
+    • We propose an algorithm to learn the model hyper-              The BOCPD [1] generative model assumes that the seg-
+      parameters in a supervised fashion using maximum               ments composing a sequence of observations Y1,T form
+      likelihood estimation (MLE). We provide implemen-              a product partition [3]. This means that every sequence
+      tations for both online inference and learning algo-           block ρk = [ak , bk ] (i.e., segments for HSMMs) is gen-
+      rithms.                                                        erated from a fixed observation model p(Yρk |ω k ) =
+                                                                     Qbk
+                                                                        t=ak p(yt |ω k ). The parameters ω k are drawn i.i.d.
+2     BACKGROUND                                                     across segments from some fixed distribution parame-
+                                                                     terized by θ. Formally, the UPM represents the distri-
+In the following we provide more details about the mod-              bution p(yt+1 |rt , Y1,t , θ) which generates observations
+els we are building on top of (HSMMs and BOCPD)                      based on the current run length rt and observed values
+and point out the differences concerning inference and               Y1,t . Under this model a CP occurs when the underlying
+modeling assumptions.                                                generative model changes and a new segment is gener-
+                                                                     ated. BOCPD relies on computing the run length posterior
+                                                                     p(rt |Y1,t ) to find change points in an online manner. This
+2.1    HIDDEN SEMI-MARKOV MODELS
+                                                                     posterior can be conveniently written in terms of the joint
+Hidden semi-Markov Models (HSMMs) represent a par-                   p(rt , Y1,t ), for which the following recursion holds:
+ticular way to define a probability distribution over a data                            X
+sequence Y = y1 , y2 , . . . , yT . As with Hidden Markov             p(rt ,Y1,t ) =           p(rt , rt−1 Y1,t )                  (2)
+Models (HMMs), the observed data is assumed to be                                       rt−1
+generated from a hidden sequence of discrete random
+                                                                                X
+                                                                            =          p(yt |rt , Yrt )p(rt |rt−1 )p(rt−1 , Y1,t−1 ).
+variables z = z1 , z2 , . . . , zT , where zt ∈ {1, 2, . . . , K},              rt−1
+through the so-called emission process. The semi-Markov
+property defines how the hidden variables are generated              The predictive distribution for yt in (2) is assumed to
+in a sequential manner. Namely, an HSMM explicitly                   be independent of the entire history of observations Y1,t
+models the number of consecutive time steps dt that the              given the subset of observations Yrt since the last change
+hidden process remains in a particular state zt through the          point according to the run length rt . The subset is empty
+duration model p(dt |zt ) [16]. HSMMs are fully param-               if rt = 0. The CP prior model p(rt |rt−1 ) is defined
+eterized by the transition model p(zt |zt−1 ) represented            through a hazard function H(rt−1 ) ∈ [0, 1] which pa-
+by the matrix A = {Ai,j }, the probability mass function             rameterizes the two possible outcomes for rt . Namely,
+(p.m.f.) p(z1 ) of the initial hidden state π = {πi }, the           p(rt = 0|rt−1 ) = H(rt−1 ) or p(rt = rt−1 + 1|rt−1 ) =
+duration model induced by matrix D = {Di,d } and the                 1 − H(rt−1 ).
+emission parameters θ = {θi }. Given that the i-th hidden
+state generates a segment of total duration d at time step t,        Note that the hazard function H(.) implicitly induces a
+the emission likelihood for the sequence of observations             distribution over the duration d of the segments compos-
+Yt,t+d−1 = yt , yt+1 , . . . , yt+d−1 is                             ing an observation sequence. In the HSMM framework
+                                                                     this is explicitly modeled through the duration distribu-
+              p(Yt,t+d−1 |θ, zt = i, dt = d).                 (1)    tion p(dt |zt ) introduced in Section 2.1. For instance, a
+                                                                     constant hazard function H(r) = c induces a geometric
+Note that the observations in the sequence Yt,t+d−1 are              distribution over the segment duration d. The latter is
+not necessarily conditionally independent among each                 indeed the case for the standard HMM.
+The joint probability in (2) is not only useful for detecting   or handle the subsequently introduced duration-dependent
+change points, but can also be used to perform predic-          emission models (Section 4.3).
+tions about future observations. The predictive distribu-
+                                                                More broadly, similar change point and segmentation
+tion for the next observation (shown in (3)) is derived by
+                                                                models have also been used under a Bayesian treatment to
+marginalizing over the current run length posterior, which
+                                                                model concept drift [2] (i.e., time-varying learning tasks)
+is obtained from (2).
+                                                                and as a meta-algorithm for sequence prediction and task-
+                    X
+   p(yt |Y1,t−1 ) =      p(yt |rt , Yrt )p(rt |Y1,t−1 ). (3)    segmentation for piecewise stationary observation models
+                     rt                                         [15].
+
+2.3   HSMMs vs BOCPD                                            4     BAYESIAN ONLINE PREDICTION
+Note that an HSMM (Section 2.1) with a single hidden                  OF CHANGE POINTS
+state K = 1 leads to an equivalent generative model for
+BOCPD. One of the key differences is that HSMMs are             We now extend the BOCPD inference procedure to predict
+traditionally parameterized in terms of the total segment       future CP occurrences. First, we show how to perform
+duration, whereas the BOCPD parameterization is based           such inference out-of-the-box in the original BOCPD
+on the run length through the hazard function instead.          model. Second, we consider an augmented model with a
+The equivalence between the hazard function and the du-         discrete number of different UPMs with Markovian dy-
+ration model is well-understood—refer to [1] for details.       namics (i.e., an HSMM) and extend the online inference
+However, the chosen parameterization has relevant impli-        procedure for this setting to estimate, in addition to the
+cations for the UPMs, as discussed in Section 4.3.              run length, the total segment duration, and the hidden
+                                                                state accounting for different UPMs. We refer to the aug-
+Another key difference between HSMMs and BOCPD is               mented inference procedure as segment detection rather
+related with how inference is performed and its ultimate        than CP detection since we jointly infer both the most
+goal. HSMMs have been mostly used for batch processing          recent (past) CP and the next (future) CP, which in turn
+of time series and retrospective inference of hidden states     define the segment enclosing boundaries. Third, we de-
+through the celebrated Forward-Backward and Viterbi             scribe a new family of observation models that can be
+algorithms [20]. On the other hand, BOCPD focuses on            handled with the proposed approach which incorporate
+the filtering setting (i.e., online updating) and on events     the total segment duration (Definition 3) into the emission
+which are relevant for the most recent observation. It does     process. We finally present a learning algorithm based on
+so by explicitly accounting for potentially incomplete          MLE and discuss computational aspects of the resulting
+segment realizations.                                           inference procedure.
+
+3     RELATED WORK                                              4.1    RESIDUAL TIME PREDICTION FOR
+                                                                       BOCPD
+The original BOCPD model [1] has been extended by
+adding more structure to the generative model, and new          Definition 2 (residual time). Let the residual time lt ∈
+algorithms for learning and online inference have likewise      N ∪ {0} be the number of remaining observations after
+been proposed. [7] and [12] handle different classes of         time t to reach the end of the segment active at t.
+UPMs simultaneously to describe the segments of data
+                                                                The residual time lt can be expressed in terms of the run
+between CPs. Furthermore, dependencies across seg-
+                                                                length as the event (rt+1 > 0) ∧ (rt+2 > 0) ∧ · · · ∧
+ments can be modeled by assuming Markov structure
+                                                                (rt+lt > 0) ∧ (rt+lt +1 = 0). Given observations Y1,t ,
+over either different UPMs [9] or the generative param-
+                                                                the posterior over the residual time within the BOCPD
+eters ω k [8]. UPMs based on Gaussian processes have
+                                                                framework can be expressed in terms of the run length
+been used to model temporal structure within segments
+                                                                posterior presented in (2) as
+[21]. More generally, non-exponential family UPMs can
+be used within the BOCPD framework without losing                              p(lt |Y1,t ) =
+                                                                                              X
+                                                                                                 p(lt |rt )p(rt |Y1,t ), (4)
+the original computational advantages by leveraging vari-                                      rt
+ational Bayes approximations [24]. Recently, BOCPD                                                  rt +l t −1
+was made robust to outliers using β-Divergences [13].               with p(lt |rt ) = H(rt + lt )
+                                                                                                       Y
+                                                                                                             (1 − H(γ)),
+Regarding hyperparameter learning, the offline [9] and                                               γ=rt
+online [25, 21, 4] settings have been considered from an
+unsupervised perspective. To the best of our knowledge          where H(·) denotes the aforementioned hazard function.
+none of these works either address the prediction of CPs        We highlight that p(lt |rt ) allows efficient offline compu-
+tation since it does not depend on the observations given                   According to (5) and (8) γt can be written in terms of
+the run length rt . Note the assumption of independence                     itself but with a temporal shift of one time step (γt−1 ).
+of the observation model with respect to the residual time                  This fact enables its recursive estimation by processing
+and the segment duration.                                                   one observation yt at a time and updating the joint in (5)
+                                                                            accordingly, i.e., online updating.
+It can be shown that for the particular case of a con-
+stant hazard H(r) = c Equation 4 becomes p(lt |Y1,t ) =                                                                        duration
+p(lt ) = c(1 − c)lt ; i.e., it is independent of the actual
+                                                                                                                     z        }|         {
+                                                                              p(rt , dt , zt |rt−1 , dt−1 , zt−1 ) = p(dt |rt , zt , dt−1 )
+observations Y1,t . This suggests that online prediction of                                                                                   (9)
+                                                                                             × p(zt |rt , zt−1 ) × p(rt |rt−1 , dt−1 ),
+CPs is more meaningful for non-constant hazard settings.                                       |      {z      } |          {z       }
+                                                                                                    transition               run length
+
+4.2     BAYESIAN ONLINE SEGMENT                                                                      (
+        DETECTION                                                                                     p(dt |zt )       if rt = 0
+                                                                            p(dt |rt , zt , dt−1 ) =
+                                                                                                       δ(dt = dt−1 ) otherwise,
+Definition 3 (segment duration). Let the segment dura-                                               (
+tion dt ∈ N be the number of observations jointly emitted                                             p(zt |zt−1 )    if rt = 0
+with the observation at time t.                                                p(zt |rt , zt−1 ) =
+                                                                                                      δ(zt = zt−1 ) otherwise,
+                                                                                                     (
+As in the original formulation (Section 2.2), an observa-                                             δ(rt = 0)      if rt−1 = dt−1 − 1
+tion sequence is composed of non-overlapping segments                        p(rt |rt−1 , dt−1 ) =
+                                                                                                      δ(rt = rt−1 + 1) otherwise.
+Y1,t = Yρ1 , Yρ2 , . . . , YρS . But the parameters ω k gov-
+erning the ρk segment are now sampled according to                          The δ(x = y) function is 1 iff x is equal to y and 0
+ω k |zk ∼ p(. |θ zk ), where the discrete random variable                   otherwise. The initial state p.m.f. p(z1 ) is omitted for
+zk indexes a particular distribution over ω k . We also                     the sake of brevity but must be taken into account at the
+constrain the hidden variables z1 , z2 , . . . , zt to follow a             moment of defining the recursion base case γ0 .
+semi-Markov chain as described in 2.1.
+                                                                            The desired posterior distribution p(rt , dt , zt |Y1,t ) can be
+Additionally, we reformulate the model in terms of two                      computed from (5) using the fact that p(rt , dt , zt |Y1,t ) ∝
+extra variables for dt (Definition 3) and zt , in addition to               p(rt , dt , zt , Y1,t ). Given that rt , dt and zt are all dis-
+the run length rt defined in Section 2.2.                                   crete quantities, the posterior normalization constant
+Our goal is to compute the posterior p(rt , dt , zt |Y1,t ) in              P computed straightforwardly as c = p(Y1,t ) =
+                                                                            is
+an online manner. It turns out that we can write a similar                     rt ,dt ,zt p(rt , dt , zt , Y1,t ). A similar recursion to (5) for
+recursion to (2) for the joint γt = p(rt , dt , zt , Y1,t ):                p(rt , dt , zt |Y1,t ) can also be derived. The latter recursion
+                                                                            behaves better in terms of numerical stability given that it
+γt = p(rt , dt , zt , Y1,t )                                      (5)       is a p.m.f.; therefore, the probability mass is distributed
+   XXX                                                                      over a discrete set, as opposed to the joint γt . This scaling
+ =                   p(rt , dt , zt , rt−1 , dt−1 , zt−1 , Y1,t )           procedure is well-known in the HMM literature [20].
+      rt−1 dt−1 zt−1
+      XXX                                                                   Prediction for future observations is performed similarly
+=                      p(rt , dt , zt , yt |rt−1 , dt−1 , zt−1 , Y1,t−1 )   to the BOCPD prediction in (3), but marginalizing over
+      rt−1 dt−1 zt−1
+                                                                            the new latent variables, in addition to the run length.
+     × p(rt−1 , dt−1 , zt−1 , Y1,t−1 )                                                          XXX
+  XXX                                                                          p(yt |Y1,t−1 ) =             p(yt |rt , dt , zt , Yrt )
+=     p(yt |rt , dt , zt , Yrt )                                    (6)                             rt   dt      zt
+      rt−1 dt−1 zt−1
+                                                                                                                      × p(rt , dt , zt |Y1,t−1 ).
+                   × p(rt , dt , zt |rt−1 , dt−1 , zt−1 )           (7)                                                                       (10)
+                   × p(rt−1 , dt−1 , zt−1 , Y1,t−1 ) .              (8)
+                     |             {z             }
+                                       γt−1                                 4.3   DURATION DEPENDENT UNDERLYING
+                                                                                  PREDICTIVE MODELS
+The UPM factor in (6) accounts for the generative process
+of observations and only takes into account the relevant                    There are fundamental differences between the UPM
+observations Yrt according to the run length rt . The                       contribution p(yt |rt , dt , zt , Yrt ) derived in Equation 5)
+factor accounting for the underlying semi-Markov dynam-                     and p(yt |rt , Yrt ), which is the analogous expression for
+ics in the latent discrete process is further expanded in                   BOCPD (Equation 2). Apart from the fact that we now
+Equation 9 using a similar notation to the one used in                      account for a discrete number of observation models in-
+explicit-duration modeling of Markov models [6].                            dexed by zt , we also handle UPMs which not only depend
+on the run length rt but could also potentially depend on              can be shown from Equation (11) that
+the total segment duration dt . A dependence on dt is
+present, for instance, in temporal settings where the emis-                                  D
+                                                                                             X                           T
+                                                                                                                         X
+sion process is invariant to different time scales. We give                          πi? ∝         si,d,d ,     ?
+                                                                                                               Di,d ∝          si,t,d ,
+a particular example of such setting in Section 5.1. Notice                                  d=1                         t=1
+                                                                                             T X D
+                                                                                               D X
+that the UPM contribution of BOCPD is a special case                                         X
+of ours; i.e., it implicitly assumes a single hidden state                         A?i,j ∝                    (si,t−d0 ,d )(sj,t,d0 ),    (13)
+                                                                                             t=2 d=1 d0 =1
+and an emission model independent of the total segment
+duration dt given the run length rt .
+                                                                       are maximum-likelihood estimators for π, A and D. Sim-
+Whether or not to make the UPM duration dependent is                   ilarly, we choose the UPM parameters θ in such a way
+a design choice that must ultimately be informed by the                that (12) is maximized, which depends on the particular
+data of the task at hand. We propose to use the likelihood             choice of UPM. Note that maximum a posteriori (MAP)
+as decision criteria; the duration is incorporated into the            estimators can also be derived by assuming suitable pri-
+UPM if it leads to a higher marginal likelihood or im-                 ors for the model parameters. We emphasize that having
+proves the likelihood of a predictive task of interest (e.g.,          access to a subset of labeled sequences allows us to set
+residual time prediction).                                             the hyperparameters in a principled way.
+                                                                       The complete-data likelihood written in (11) and (12)
+                                                                       could be used to estimate the parameters in an unsuper-
+                                                                       vised fashion using the EM algorithm assuming the ran-
+4.4    HYPERPARAMETER LEARNING
+                                                                       dom variables S as unobserved. In such case, the estima-
+                                                                       tors in (13) remain unchanged after replacing si,t,d and
+The described algorithm for change point online inference              (si,t−d0 ,d )(sj,t,d0 ) for their corresponding expected val-
+relies on the transition matrix A, the duration matrix D,              ues (i.e., E[si,t,d ], E[(si,t−d0 ,d )(sj,t,d0 )]) with respect to
+observation model hyperparameters θ = {θ z }K       z=1 and            its conditional distribution given the current values of the
+initial state p.m.f. π (Section 2.1). Domain knowledge                 hyperparameters. These conditional expectations can be
+might be available to choose these hyperparameters, but                efficiently computed using forward-backward algorithms
+it is usually limited for most real-world applications. We             for HSMMs (e.g., α and β recursions in [16]).
+adopt a data-driven approach by using labeled observation
+sequences where the change point locations have been                   4.5       COMPUTATIONAL COST
+marked. We define an equivalent joint encoding of the
+variables rt , dt and zt in terms of a set of binary random            Note that a naive implementation of Equation (5) would
+variables S = {si,t,d }, where si,t,d = 1 if and only if               be impractical. Using Dynamic Programming over the
+the hidden state i generates the segment of observations               recursive structure of (5), in a similar way to HSMMs
+Yt−d+1,t (i.e., the segment of length d ending at time step            inference algorithms [16], we devised an update algo-
+t). The complete model likelihood can then be written as               rithm with complexity O(K 2 + D3 K) per time-step
+log p(Y, S) = log p(Y|S) + log p(S), where                             for arbitrary UPMs. However, if we deal with UPMs
+                                                                       whose likelihood function can be calculated incremen-
+                                                                       tally through a set of sufficient statistics (i.e., exponential
+             K
+             X D
+               X             T
+                             X                                         family likelihoods), then the cost per time-step reduces to
+logp(S) =                         (si,t−d0 ,d )(sj,t,d0 ) log Ai,j +   O(K 2 + D2 K) because p(yt |rt , dt , zt , Yrt ) can be eval-
+             i,j=1 d,d0 =1 t=d0 +1                                     uated in constant time in such setting leveraging memoiza-
+      K X
+      X D X
+          T                             K X
+                                        X D                            tion. For a detailed description of the devised algorithms
+                    si,t,d log Di,d +             si,d,d log πi ,      we refer to the Appendix1 .
+      i=1 d=1 t=d                       i=1 d=1
+                                                                (11)   It turns out that if the UPM is agnostic to the total segment
+                                                                       duration p(yt |rt , dt , zt , Yrt ) = p(yt |rt , zt , Yrt ), then
+                K X
+                  D X
+                    T
+                X                                                      the cost per online update is still O(K 2 + D2 K). We
+logp(Y|S) =                    si,t,d log p(Yt−d+1,t |θ i , d),
+                                                                       leave as an open question whether it is possible to achieve
+                i=1 d=1 t=d
+                                                                (12)   a more efficient update to exactly infer the residual time lt
+                                                                       for this class of UPMs. An example of this type of UPM
+                                                                       is presented in Section 5.2.
+
+and K, D, and T stand for the number of hidden states,                       1
+                                                                          Source code and data are available at a public repository:
+maximum duration and sequence length respectively. It                  https://github.com/DiegoAE/BOSD
+5     RESULTS
+
+                                                                                       1
+
+
+
+
+                                                                   Observations
+                                                                                       0
+
+                                                                                  −1
+5.1   SYNTHETIC EXPERIMENT
+                                                                                  GT                                                                          S0
+                                                                                                                                                              S1
+                                                                         MAP                                                                                  S2
+                                                                                                                                                              S3
+                                                                                  100
+
+
+
+
+                                                                 Run length
+We first illustrate the proposed inference procedure using                         50
+
+a synthetic 2D data set. The data are generated using an
+                                                                                    0
+HSMM with 4 hidden states and with some fixed initial                             100
+
+
+
+
+                                                                 Residual time
+p.m.f. π, transition matrix A, and duration matrix D. The
+                                                                                   50
+observation model for a hidden state k and for a particu-
+lar segment duration of d + 1 observations has the form                                0
+                                                                                           0   100         200    300        400           500   600    700
+yt = (bk sin(t/d), ck sin(t/d)) + , ∀t ∈ {0, 1, . . . , d} ,                                                           Time steps
+where {bk , ck } denote state-specific constants and  ∼
+N (0, σ 2 I) accounts for output noise with fixed variance                                                 (a) Synthetic experiment
+σ 2 . Note that the sine functions input t/d is always in                              6
+
+
+
+                                                                             ECG[mV]
+the interval [0, 1] regardless of the total segment duration.
+This constraint encodes the property that realizations of                              5
+
+the same hidden state with different length share the same
+                                                                                  GT                                                                          S0
+functional shape. However, those trajectories might ex-                  MAP
+                                                                                                                                                              S1
+
+
+hibit different time scales (e.g., linear time warping). This
+is an example of an observation model which jointly de-
+                                                                 Run length
+
+
+
+
+                                                                                  100
+pends on the hidden state and the total segment duration,
+as described in Section 4.3. A trajectory sampled from                                 0
+the described model is depicted in the top row of Figure
+                                                                 Residual time
+
+
+
+
+1a.                                                                               100
+
+
+Note the alignment between the ground truth labels (GT)                                0
+                                                                                           0         200          400                600          800
+and the inferred most likely hidden state sequence (MAP)                                                                Time steps
+in the second row of Figure 1a. The run length and resid-
+ual time inference are also plotted alongside. Remarkably,                                                  (b) ECG segmentation
+the run length inference has almost no uncertainty as it
+can be seen from the sudden color change from white (0          Figure 1: Inferences drawn from the proposed method
+CDF mass) to black (1 CDF mass) around the blue-dashed          in two different tasks. Both plots share the same struc-
+line depicting the true run length. This high confidence        ture where the 1st row corresponds to the observations.
+occurs as a consequence of using the actual generative          The 2nd row depicts the ground truth (GT) sequence of
+models to process the synthetic observations. The run           hidden states aligned with the sequence of states which
+length is sometimes overestimated (e.g., around time step       maximizes the marginal filtering distribution (MAP)—
+300), but it gets updated to the right value after observing    each state is represented with a different color. 3rd and
+the first few observations of a new segment.                    4th rows: the marginal run length CDF and the marginal
+                                                                residual time CDF are depicted as column vectors (white
+The residual time posterior is also fairly confident but        denotes 0 and black denotes 1). The corresponding true
+exhibits higher uncertainty during the first observations of    functions are plotted along as blue-dashed lines. Note
+a new segment (e.g., time step 700). However, note that it      how the true run length and remaining time functions lie
+gets more confident after seeing a few more observations.       in regions of high probability of the CDFs. In contrast to
+This is a consequence of the observations being depen-          the experiment in Figure 2, the shown residual time pos-
+dent on the total duration of the segment they belong to.       teriors are less uncertain after seeing a few observations
+Intuitively, the very first observations in a segment can       of a segment thanks to the duration-dependent UPM. We
+give insights about its time scale which in turn reduces        refer to the Appendix for larger visualizations of all plots.
+the uncertainty about the remaining time until the next CP.
+In both cases, the inferred posteriors are consistent with
+the true functions of run length and residual time.
+                  0.05
+ φ(y)
+
+
+                  0.00
+                   GT                                                                                                          Wake
+                                                                                                                               NREM
+                  MAP                                                                                                          REM
+  Run length
+
+
+
+
+                  1000
+
+                     0
+  Residual time
+
+
+
+
+                  1000
+
+                     0
+                         0    1000      2000           3000        4000                        5000              6000
+                                                      EEG/EMG Epochs
+
+Figure 2: Mice sleep staging through Bayesian online segment detection. First row: shows frequency-based EEG/EMG
+features φ(yt ) from a validation subject. Second row: the sequence of sleep states provided by an expert (GT)
+is aligned with the sequence of states which maximizes the marginal filtering distribution p(zt |Y1,t ) (MAP). The
+considered sleep states are wake (red), REM (green) and NREM (blue). We recover the GT with an average F1 score of
+0.91 (See Table 1). In the 3rd and 4th rows the marginal run length and marginal residual-time CDFs are plotted as
+columns for each epoch along ground truth functions (blue-dashed lines).
+
+
+5.2                SLEEP CLASSIFICATION FROM EEG/EMG          ion using maximum likelihood estimation (MLE) (See
+                   DATA                                       Section 4.4).
+                                                              We test our method with a maximum duration D = 1500
+Sleep staging is a fundamental but labor intensive process    and with K = 3 hidden states. We choose an observa-
+and numerous sleep stage classification schemes have          tion model which does not depend on the total segment
+been proposed [19, 23]. Reliable and online sleep scoring     duration for computational reasons given that it allows to
+in combination with stage dependent interventions poten-      handle large segment durations, as explained in Section
+tially allows for acoustic stimulation [17], which has been   4.5. In particular, we assume the likelihood for a partic-
+shown to have positive effects, e.g., for declarative mem-    ular epoch yt to be p(yt |zt , φ) = N (φ(yt )|µzt , Σzt ),
+ory. However, interventions require the phase tracking        where φ(.) denotes a frequency-band feature mapping
+of raw EEG signals in real-time, which is in general a        and zt denotes the corresponding hidden state. As fea-
+difficult task [19].                                          tures we use the amplitudes present in different frequency
+                                                              bands similarly to [23].
+In particular, sleep staging requires identifying differ-
+ent sleep states from time-varying measurements; typi-
+                                                              Table 1: Mice sleep state classification evaluation for the
+cally electroencephalography (EEG) and electromyogra-
+                                                              proposed method (BOSD) and FASTER.
+phy (EMG). In mice, sleep researchers are usually inter-
+ested in distinguishing among the following states: rapid
+                                                                                     BOSD                         FASTER
+eye movement sleep (REM), non-rapid eye movement               S TATE   P RECISION    R ECALL     F1    P RECISION R ECALL      F1
+sleep (NREM) and the wake status. The standard ap-             WAKE       0.94          0.93     0.93     1.00          0.83   0.91
+proach to stage the EEG/EMG time series is based on            REM        0.90          0.91     0.91     0.76          0.98   0.86
+                                                               NREM       0.81          0.87     0.84     0.57          0.37   0.45
+frequency-band features, and it has been traditionally ap-
+                                                               AVG        0.91          0.91     0.91     0.87          0.86   0.85
+plied by inspection of well-trained experts.
+We consider a data set with three-channel measurements        In Table 1, we compare the sleep state classification
+(2 EEG and 1 EMG) of 3 mice recorded at a frequency of        performance with respect to FASTER [23], which is a
+128Hz for 24h. The data are split into 4-second epochs        fully-automated sleep staging methods designed for mice
+yielding a sequence of 21600 epochs per subject. We           recordings. Notice that the occurrence of different sleep
+use one mouse as test subject and the other two and their     states is not balanced. For instance, the test sequence
+respective labels to train the model in a supervised fash-    shown in Figure 2 has 11240 epochs labeled as wake,
+8653 as NREM and only 1707 as REM. According to                 the heart cycle stages (Diastole and Systole), the elapsed
+our experiments, FASTER does not perform well identi-           time on them, and the remaining time until the next stage
+fying the state NREM (F1 = 0.45), whereas our method            transition in Figure 1b.
+gets a much higher score (F1 = 0.84) for the same class.
+                                                                We leverage two properties of the ECG waves to fully
+Note that our algorithm performed online inference while
+                                                                exploit our inference procedure. Namely, bell-shaped du-
+FASTER considered the significantly easier offline case.
+                                                                ration models and consistent temporal patterns associated
+In the last two rows of Figure 2 we show the posterior          with the different heart stages. Furthermore, the func-
+CDFs over the run length and the residual time derived          tional shape of such patterns exhibit time scaling. This
+from the central object of our method p(rt , lt , zt |Y1,t ).   motivates the use of an UPM that takes the total duration
+In both cases, the probability mass is represented by a         into account, as explained in Section 4.3.
+gray scale ranging from white (0 mass) to black (1 mass).
+                                                                Formally, we model the ECG signal yt in terms of a
+The obtained run length inference is clearly much more
+                                                                vector of N basis functions φ(x) (parameterized as a
+confident than the corresponding residual time inference
+                                                                neural network) and their corresponding weights ω, with
+given the sharp pattern of its probabilities as opposed to
+                                                                i.i.d. Gaussian noise added. In addition, a conjugate
+the shadowed pattern obtained in the last row of Figure
+                                                                prior is assumed over the weights ω ∼ N (µzt , Σzt ),
+2. This is mostly due to the fact that the residual time
+                                                                whose mean and covariance depend on the particular
+prediction is inherently a predictive task, whereas the run
+                                                                hidden state zt associated with the segment. Given the
+length estimation accounts for an event that has already
+                                                                run length rt , the segment hidden state zt and the total
+happened and from which there must be more evidence
+                                                                stage duration dt , the observation model takes the form:
+about. The run length estimation tends to be particularly
+                                                                yt = φ(rt /dt )> ω + ,  ∼ N (0, σz2t ).
+accurate for long segments as shown by the inference per-
+formed over the consecutive runs of the red color (wake         Note that the basis function vector is a function of the
+state).                                                         ratio xt = rt /dt , therefore 0 ≤ xt < 1 holds. Intuitively,
+                                                                this means that the shape of the functions generated by
+Regarding the residual time prediction, we highlight that
+                                                                this emission process can be temporally stretched, and
+the confidence fades out in a way that is consistent with
+                                                                they can still be well represented by the same underly-
+the ground truth. Consider the residual time posterior for
+                                                                ing model. A similar model is known in the robotics
+the three longest segments of the wake state and notice
+                                                                community as Probabilistic Movement Primitives [18].
+how the range of plausible values is much more con-
+strained at the end of such segments. In fact, the true         In the top row of Figure 1b we depict the ECG waves
+remaining time function is within 2 standard deviations of      for the last 5 heart cycles of the subject sequence under
+the expected residual time for all the considered epochs        study. We use the first part of the sequence with its cor-
+(not shown).                                                    responding annotations to learn the basis functions φ(·),
+                                                                the observation model parameters θ = {µzt , Σzt , σzt },
+In contrast with the synthetic experiment, the observa-
+                                                                the transition matrix (A) and the duration matrix (D) in
+tions themselves can not provide much insight about the
+                                                                a supervised manner (Section 4.4). In the second row
+residual time in this case because in this experiment the
+                                                                of Figure 1b, we show the segmentation resulting from
+emission process does not depend on the total segment
+                                                                the annotations (GT) on top of the inferred one (MAP)
+duration. This is why we do not get a more peaked pos-
+                                                                by maximizing the marginal state posterior. Regarding
+terior over the remaining time after seeing the first few
+                                                                classification performance, we get precision = 0.99 and
+observations of a new segment.
+                                                                recall = 0.81 (F 1 = 0.89) for S0 and precision = 0.84
+                                                                and recall = 0.99 for S1 (F 1 = 0.91). This shows that
+5.3   ECG ANALYSIS                                              our method could be used to stage ECG waves in addition
+                                                                to detecting and predicting their change points. In the
+The measurement of the duration cycle of ECG (Elec-             third and fourth rows, we illustrate the resulting inference
+trocardiogram) waves is a useful indicator to determine         over the run length and residual time after observing each
+abnormalities (e.g., cardiac arrhythmia) in the heart func-     ECG measurement yt . The inference is consistent with
+tion. Moreover, within any complete ECG cycle, there            the ground truth values (blue-dashed line) except for some
+are events (e.g., R peak) which encode different stages         segments located around the time step 100 and time step
+of the heart cycle, and their locations are useful mark-        300.
+ers for diagnosing heart rhythm problems, myocardial            We emphasize that the used UPM depends on the total
+damage and even in the drug development process [11].           segment duration as opposed to the one used for the EEG
+We use one of the labeled ECG recordings (sel100) of            in Section 5.2. The main consequence of this is that, in
+the QT database [14] to showcase joint inference over
+the former case, the observations directly influence the         [5] S. Chiappa. Explicit-duration Markov switching
+residual time estimate, while in the latter case this happens        models. Foundations and Trends in Machine Learn-
+only indirectly via the run length posterior. The residual           ing, 7(6):803–886, 2014.
+time inference of the first S1 segment in Figure 1b serves
+as an example to show how, after observing the initial part      [6] S. Chiappa and J. R. Peters. Movement extraction
+of a segment, the uncertainty reduces abruptly around                by detecting dynamics switches and repetitions. In
+the true values. Comparing the last rows of Figures 2                Advances in Neural Information Processing Systems,
+and 1b, it is clear that in the duration agnostic case the           pages 388–396, 2010.
+estimates are more conservative, i.e., they have higher
+                                                                 [7] P. Fearnhead and Z. Liu. On-line inference for mul-
+uncertainty, as opposed to the posteriors obtained in the
+                                                                     tiple changepoint problems. Journal of the Royal
+duration dependent case where the inferred posteriors
+                                                                     Statistical Society: Series B (Statistical Methodol-
+reduce their uncertainty early on in the segments.
+                                                                     ogy), 69(4):589–605, 2007.
+
+6   CONCLUSIONS                                                  [8] P. Fearnhead and Z. Liu. Efficient bayesian anal-
+                                                                     ysis of multiple changepoint models with depen-
+We extend the Bayesian Online Change Point Detection                 dence across segments. Statistics and Computing,
+algorithm to infer when the next change point will occur             21(2):217–229, 2011.
+in a stream of observations. We further generalize the
+inference procedure to perform Bayesian Online Segment           [9] P. Fearnhead and D. Vasileiou. Bayesian analysis
+Detection (i.e., joint inference of enclosing CPs) which             of isochores. Journal of the American Statistical
+leads to a new family of observation models that were                Association, 104(485):132–141, 2009.
+not supported so far: UPMs that depend on the total seg-        [10] Z. Harchaoui and O. Cappé. Retrospective mutiple
+ment duration in addition to the run length. We illustrate           change-point estimation with kernels. In Statistical
+the method using different observation models, with syn-             Signal Processing, pages 768–772, 2007.
+thetic and real world medical data sets. We emphasize that
+the modularity of the proposed method enables its com-          [11] N. P. Hughes, L. Tarassenko, and S. J. Roberts.
+position with existing extensions of BOCPD and more                  Markov models for automated ECG interval analy-
+flexible UPMs, which we leave for future work together               sis. In Advances in Neural Information Processing
+with strategies to speed up inference.                               Systems, pages 611–618, 2004.
+
+Acknowledgements                                                [12] J. Knoblauch and T. Damoulas. Spatio-temporal
+                                                                     Bayesian on-line changepoint detection with model
+The authors thank Djordje Miladinovic for providing one              selection. In Proceedings of the 35th International
+of the datasets and members of the Empirical Inference               Conference on Machine Learning (ICML-18), pages
+department at the MPI for Intelligent Systems for proof-             2718–2727, 2018.
+reading and providing useful feedback.
+                                                                [13] J. Knoblauch, J. E. Jewson, and T. Damoulas. Dou-
+                                                                     bly robust bayesian inference for non-stationary
+References                                                           streaming data with β-divergences. In Advances
+ [1] R. P. Adams and D. J. MacKay.      Bayesian                     in Neural Information Processing Systems, pages
+     online changepoint detection. arXiv preprint                    64–75, 2018.
+     arXiv:0710.3742, 2007.                                     [14] P. Laguna, R. G. Mark, A. Goldberg, and G. B.
+ [2] S. Bach and M. Maloof. A bayesian approach to                   Moody. A database for evaluation of algorithms for
+     concept drift. In Advances in neural information                measurement of QT and other waveform intervals in
+     processing systems, pages 127–135, 2010.                        the ECG. In Computers in cardiology 1997, pages
+                                                                     673–676. IEEE, 1997.
+ [3] D. Barry and J. A. Hartigan. A bayesian analysis
+     for change point problems. Journal of the American         [15] K. Milan, J. Veness, J. Kirkpatrick, M. Bowling,
+     Statistical Association, 88(421):309–319, 1993.                 A. Koop, and D. Hassabis. The forget-me-not pro-
+                                                                     cess. In Advances in Neural Information Processing
+ [4] F. Caron, A. Doucet, and R. Gottardo. On-line                   Systems, pages 3702–3710, 2016.
+     changepoint detection and parameter estimation
+     with application to genomic data. Statistics and           [16] K. P. Murphy. Hidden semi-Markov models
+     Computing, 22(2):579–595, 2012.                                 (HSMMs). Technical report, 2002.
+[17] H.-V. V. Ngo, T. Martinetz, J. Born, and M. Mölle.
+     Auditory closed-loop stimulation of the sleep slow
+     oscillation enhances memory. Neuron, 78(3):545–
+     553, 2013.
+[18] A. Paraschos, C. Daniel, J. R. Peters, and G. Neu-
+     mann. Probabilistic movement primitives. In Ad-
+     vances in Neural Information Processing Systems,
+     pages 2616–2624, 2013.
+[19] A. Patanaik, J. L. Ong, J. J. Gooley, S. Ancoli-Israel,
+     and M. W. Chee. An end-to-end framework for
+     real-time automatic sleep stage classification. Sleep,
+     2018.
+[20] L. R. Rabiner. A tutorial on hidden Markov mod-
+     els and selected applications in speech recognition.
+     Proceedings of the IEEE, 77(2):257–286, 1989.
+
+[21] Y. Saatçi, R. D. Turner, and C. E. Rasmussen. Gaus-
+     sian process change point models. In Proceedings
+     of the 27th International Conference on Machine
+     Learning (ICML-10), pages 927–934, 2010.
+[22] D. Stephens. Bayesian retrospective multiple-
+     changepoint identification. Applied Statistics, pages
+     159–178, 1994.
+[23] G. A. Sunagawa, H. Séi, S. Shimba, Y. Urade, and
+     H. R. Ueda. Faster: an unsupervised fully auto-
+     mated sleep staging method for mice. Genes to
+     Cells, 18(6):502–518, 2013.
+[24] R. D. Turner, S. Bottone, and C. J. Stanek. On-
+     line variational approximations to non-exponential
+     family change point models: with application to
+     radar tracking. In Advances in Neural Information
+     Processing Systems, pages 306–314, 2013.
+
+[25] R. C. Wilson, M. R. Nassar, and J. I. Gold. Bayesian
+     online learning of the hazard rate in change-point
+     problems. Neural computation, 22(9):2452–2476,
+     2010.
+

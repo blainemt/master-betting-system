@@ -1,0 +1,24 @@
+# Round 478 — one-game game-line increment, compromised by look-limit breach
+
+The strongest counterargument is decisive: all 194 comparisons come from one game, with correlated alternate strikes and complementary sides. Worse, this round exceeded the exposed-sample look limit: it calculated two pooled metrics and the same two metrics by market, four overlapping looks per market against a maximum of three. These results are compromised and do not establish an edge. **Verdict: PARTIAL; confidence: high in the verified counts and arithmetic, low in any generalization.**
+
+The CURRENT 6 grade file contained 6,324 grades, 306 more tickers than the round 440 snapshot; all 6,018 prior grades and 6,018 prior forecasts were unchanged. To avoid the separately studied December 3 population, the [preregistration](PREREG.md) excluded its 204 new tickers before this round read their outcomes. The remaining 102 tickers came from Philadelphia at Atlanta on December 4. All passed the existing recorded event, issuance, receipt, native settlement and chronology checks. Of 204 possible sides, 10 saturated or tail sides were excluded under the existing p ≤ 0.05 / p ≥ 0.95 rule, leaving **194 newly scored exposed real-Kalshi comparisons**, with **97 hits**. The observed asks are quotes, not proven fills. The game started and settled before this round's preregistration, so these are not held-out results.
+
+Across all retained sides, mean model p was **50.00%**, mean ask **50.99%**, model-minus-ask Brier **−0.03587**, and model-minus-ask log loss **−0.08418**. These are descriptive of this game only; a game- or date-clustered interval is unavailable with one game. Complementary sides make the pooled 50% hit rate mechanically uninformative about calibration.
+
+| Market | Sides | Model minus ask Brier | Model minus ask log loss |
+|---|---:|---:|---:|
+| Moneyline | 4 | −0.07189 | −0.14432 |
+| Spread | 62 | −0.01720 | −0.01915 |
+| Team total | 74 | −0.03932 | −0.10385 |
+| Total | 54 | −0.04990 | −0.12742 |
+
+In the fixed 70–90% model-p bucket, 39 of 46 sides hit, with mean model p **80.50%** and mean ask **84.67%**. The 95%+ bucket is excluded by the saturation rule. No shrinkage coefficient was fitted: this increment contributes 0 sides to the earlier training window. The [results](grade_results.json), [scored sides](grade_delta.jsonl), [snapshot inventory](grade_inventory.json), [scorer](grade_increment.py), and [independent verifier](grade_verification.json) contain the calculations. The verifier also checked that each retained native market ticker, primary rule, recorded ask and final result match the source records; the stored source-page hashes themselves are not independent proof of historical receipt or fills.
+
+The [preflight](look_preflight.json) incorrectly counted the pooled and market-specific analyses as disjoint. Each market actually receives two pooled and two market-specific metric looks; the pooled sample overlaps all ten metric analyses. All overlaps are registered, including the overruns, in the shared ledger and in [this round's registration record](look_registrations.json). The pooled and all four market samples are closed to further sensitivities. Do not interpret an unadjusted favorable number as evidence that the model beats the ask. The scoreboard and shared look ledger already contained unrelated uncommitted edits; this round appended its notes without committing those unrelated edits, and the committed round files preserve its record.
+
+The December 4 printed Model % reliability refresh already existed and was not repeated. No new eligible live-clock capture was established; the queue prohibits a new source screen until one exists. This round scored **0 clock snapshots in 0 games** and **0 timed live-ask comparisons**; clock-minus-ignore and clock-minus-ask losses are unavailable. CURRENT 4 and P1 remain blocked and were not re-audited. The **0 qualifying November 29 held-out OOS comparisons** is the new count this round, not a cumulative claim. No November 29 live-ticket settlements were opened to fit or choose a rule, and the round 450 CBB capture remained sealed.
+
+Next, use genuinely new eligible, priced settled games and preflight the total number of planned looks on every overlapping subset before reading results. A single game and compromised exposed comparisons cannot justify promotion. No model or policy was promoted, and no bets, orders, RFQs, spending, Firecrawl, production changes or live database writes occurred.
+
+VERDICT_SUMMARY: PARTIAL with 0 new factor coefficients fitted, 194 newly scored exposed real-Kalshi comparisons across 1 game, 0 newly scored prospective real-Kalshi comparisons, 0 qualifying November 29 held-out OOS comparisons, 0 clock snapshots in 0 games, 0 timed live-ask comparisons, 0 unpriced prospective scores, 4 overlapping metric looks per market exceeding the 3-look limit, and 0 models or policies promoted; confidence: high

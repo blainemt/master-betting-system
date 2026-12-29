@@ -1,0 +1,29 @@
+# Round 152 — holdout check and replay shot parsing
+
+The strongest counterargument to the historical clock result is that it has no synchronized Kalshi asks and its sample is selected using final-game information. This round also found a shot-parsing defect that helps explain why many high-probability player records were excluded. The favorable historical calibration result does not establish a live-market edge, and the post-hoc diagnostic below does not repair or validate it.
+
+**Verdict: WAITING for additional qualifying holdout settlements; no model or policy promoted. Confidence: high in the checked counts and the parser's behavior, moderate that the score-change diagnostic identifies actual missed threes in most affected records, and unknown for a live Kalshi edge.**
+
+At 10:13 a.m. Pacific on November 30, the unchanged [November 29 holdout](../holdout_2026-11-29/PREREG.md) yielded **0 new held-out OOS real-Kalshi paper-side comparisons**, **0 new exposed real-Kalshi comparisons**, and **0 new timed live-ask comparisons**. Of 5,374 included candidate sides in the returned final-game schedules, 5,262 had already been scored and all 112 remaining sides had finalized scalar results, excluded by the frozen binary rule. An independent request rechecked all 62 underlying tickers without a status, result or settlement-time change. The frozen rule and engine hashes and all four forecast seals matched. This covers the saved candidates and returned schedules, not every Kalshi market; schedule coverage can be incomplete. Recorded native asks are not verified fills. See [results](results.json), [independent market check](verification.json), [candidate partition](absence_verification.json), [schedule](schedule_check.json), and [freeze checks](freeze_verification.json). CURRENT 4 remains OPEN.
+
+The [printed Model % reliability report](../reliability_2026-11-29/REPORT.md) was already completed and corrected for November 29; it was not rerun or counted as new evidence. The frozen [clock paper test](../live_clock_2026-11-29/PREREG.md) was scored in [round 125](../round_125/REPORT.md): 484,280 exposed historical snapshots from 1,232 NBA games and 166 dates, with 0 synchronized asks. Clock-minus-ignore Brier was −0.04876 and clipped log loss was −0.13626. These are historical unpriced calibration comparisons, not held-out OOS or real-Kalshi comparisons; this round adds 0 scored replay observations.
+
+The round 125 parser assigns two points to a made non-free-throw shot unless its description contains “three point” or “three pointer.” Some descriptions lack those words even though the archived scoreboard rises by three on that event. For example, the saved event for Donovan Mitchell's 25-foot running pullup in game 401809234 at 1:32 in Q3 reads “makes 25-foot running pullup jump shot”; the preceding archived score was 85–83 and this event's score was 85–86. This supports a missed-three explanation, but an archived score change can include a correction and does not prove the shot value on its own.
+
+For the same 128,719 previously audited player-game-market records, I reconstructed the original final PBP counts and checked every exclusion flag against round 151. Across all plays in the 1,232-game universe, 2,719 made-shot events in 979 games had the parser's two-point classification and a simultaneous one-team three-point score increase. As a **post-hoc diagnostic only**, I assigned three points and one made three to those events and compared final PBP totals to final boxes. The result is not an independently established shot-by-shot correction and was not used to recalculate probabilities or scores.
+
+| Player-game-market records | Originally excluded | Would reconcile under diagnostic | Previously included records newly mismatched | Mismatches remaining under diagnostic |
+|---|---:|---:|---:|---:|
+| Points 10+ | 2,376 | 2,353 | 4 | 27 |
+| Threes 2+ | 2,354 | 2,351 | 4 | 7 |
+| Points + rebounds + assists 15+ | 2,634 | 2,335 | 4 | 303 |
+| Rebounds 2+ | 199 | 0 | 0 | 199 |
+| Assists 2+ | 86 | 0 | 0 | 86 |
+
+Market rows overlap: a player-game can appear in multiple rows. Among original points exclusions, the PBP count was one below the box in 2,059 cases; among threes exclusions it was one below in 2,052 cases. Rebounds and assists still have unresolved differences. The four newly mismatched points and threes records show that blindly using score jumps is not reliable enough. Neither the post-hoc adjustment nor a final-box reconciliation filter establishes what was available live. It also does not establish the direction or size of any bias in the original clock-minus-ignore scores.
+
+The [audit](reconciliation_cause.py), [counts and event examples](reconciliation_cause.json), and [per-record deltas](reconciliation_deltas.csv.gz) reproduce the diagnostic. A separate shifted-score reconstruction checked all 2,719 candidate events, all 50,611 point and threes records, and 12 source examples ([verification](cause_verification.json), [code](verify_cause.py)). No November 29 live-ticket settlements were opened for the replay investigation.
+
+Next, independently authenticate shot values and timing before considering a corrected replay, and test the frozen clock approach against actual contemporaneous player states and native asks with subsequent settlements. Check later qualifying holdout settlements without recounting sides. No production change, certification, bet, order, RFQ, spending, Firecrawl use, or live database write was made.
+
+VERDICT_SUMMARY: WAITING with 0 exposed real-Kalshi comparisons, 0 new held-out OOS real-Kalshi paper-side comparisons, 0 new timed live-ask comparisons, 484280 previously scored clock-replay observations across 1232 games and 166 dates with 0 asks, 2719 candidate misclassified shots across 979 games, and 0 models or policies promoted; confidence: high

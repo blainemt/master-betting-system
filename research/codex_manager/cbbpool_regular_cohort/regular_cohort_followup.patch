@@ -1,0 +1,38 @@
+--- a/research/cbb/regular_cohort.py
++++ b/research/cbb/regular_cohort.py
+@@ -9,12 +9,23 @@
+ from pathlib import Path
+ import pandas as pd
+ 
+-CSV = Path(__file__).with_name('reliability.csv')
++def _csv_path():
++    here = Path(__file__).with_name('reliability.csv')
++    if here.exists():
++        return here
++    return Path('/workspace/master-betting/research/cbb/reliability.csv')
++
++
++CSV = _csv_path()
+ 
+ 
+ def regular_table(df=None):
+     if df is None:
+         df = pd.read_csv(CSV)
++    # Prefer an explicit cohort written by evaluate.py; otherwise derive n-weighted all-minus-early.
++    explicit = df[df.cohort == 'regular']
++    if len(explicit):
++        return explicit.copy()
+     all_ = df[df.cohort == 'all']
+     early = df[df.cohort == 'early_min_games_lt5']
+     rows = []
+@@ -88,3 +99,10 @@
+     out['n_bucket_all'] = n_all
+     out['cal_cohort'] = 'regular'
+     return out
++
++
++def cbb_cal_use(ask, p_cal):
++    """Builder policy: CBB cal_use is min(ask, p_cal_regular), never the raw ask."""
++    if ask is None or p_cal is None:
++        return None
++    return min(float(ask), float(p_cal))

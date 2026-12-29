@@ -1,0 +1,9 @@
+DISC-012: Base-rate prior shift for 90%+ sports legs, walk-forward across seasons
+
+Source: research/discovery/2026-12-28_discovery.md. Source URLs: ['https://arxiv.org/abs/2611.26716', 'https://arxiv.org/abs/2609.12878']
+
+Hypothesis: Per arXiv:2611.26716, shifting a decision model's probabilities toward the historical base rate of the same market class (using no test-period outcomes) removes overconfidence more than Platt or isotonic recalibration. Applied to our 90%+ NCAAB and NBA legs it should cut calibration gap and Brier loss out of sample, where prior isotonic attempts failed.
+
+Test plan: Read-only, on the existing walk-forward panels (NBA 2023-26, NCAAB 2024-27). Define the base rate per sport x stat x side from training seasons only. Compare three predictors per test season: raw p, Platt/isotonic (already tested, as a control), and p_shift = p + lambda*(base_rate - mean_p_train) with lambda chosen on the training season only. Metrics: ECE in the 90%+ bin, Brier, and fee-adjusted ROI at the real ask where available. Pass requires ECE and Brier to improve in at least three of four season blocks, with the test cluster CI excluding 0. Verdict only; no model or production change.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc012_base_rate_prior_shift_90pct_legs_multise.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a settled December 2 frozen college game independently cleared of overlapping seals and meeting all original identity, timing and settlement gates; remaining priced games have recorded tips from 3:00 PM PT, and the R803 forward holdout remains sealed until at least December 18 noon PT. All ledger-listed exposed samples are closed.

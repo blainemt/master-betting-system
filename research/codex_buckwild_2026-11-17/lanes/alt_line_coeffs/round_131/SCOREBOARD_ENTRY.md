@@ -1,0 +1,3 @@
+# Scoreboard entry — R131
+
+NCAAB manufactured alternate team totals; exploratory historical 2020–21, no matched market. Opponent scoring-allowed candidate versus simple baseline: log loss 0.545777 vs 0.565340; Brier 0.182202 vs 0.189559; n=10,660 threshold events / 2,665 games. Holm p=0.0040 for both; unadjusted whole-game 95% delta intervals [−0.022985, −0.016190] and [−0.008637, −0.006113]. Fatigue and form did not survive; coaching unavailable. No market score, ask-based ROI, paper 750x+ tickets, joint price, fill or realized hits available. No promotion. Three scored coefficient families are closed.

@@ -1,0 +1,17 @@
+# Preregistration: NFL QB sacks suffered, prior exposure and rate shrinkage
+
+## Question and family
+
+From IDEAS_BANK.md item “NFL sacks versus quarterback pass plays,” test whether a fixed empirical-Bayes-style shrink of an individual QB's sack rate toward the earlier league rate improves forecast scores, or worsens them. This target is **sacks suffered by a quarterback**, not defender sacks, QB attempts, or the sealed reception cohorts. No live wiring or promotion. Prior defender-sack studies and other NFL data were exposed; this archive is not a globally blind sample. This is a first look for `nfl|qb_sacks_suffered|dropback_rate_league_shrink`, subject to pre-score ledger and git checks.
+
+## Data and features
+
+Use only local `data/raw/nfl_week_2020.csv` through `nfl_week_2025.csv`. Include regular-season QB rows with valid player/game IDs, numeric season/week, and finite nonnegative integer attempts and sacks suffered. Remove all members of duplicate player/game and player/season/week groups before history. The test is 2024 and 2025; earlier seasons supply only history. For each QB, take up to eight earlier recorded appearances, minimum five; require their mean attempts >= 15. Within a season, only strictly earlier weeks count; never use current-week rows as inputs, even if game times differ. For each target week calculate the pooled earlier-league rate as total sacks divided by total (attempts+sacks) on all valid QB rows from prior season/weeks, strictly excluding the whole target week; require positive denominator. Attempts+sacks is a pass-play proxy, omits scrambles and is not full dropbacks. Data are retrospective with no independently certified publication timestamps. Filter uses observed appearance; no claim of pregame roster coverage or DNP handling.
+
+With prior QB sacks S, attempts+sacks D and recorded games n, baseline lambda=S/n. The alternative lambda=(D/n)*(S+50*r_league)/(D+50), where 50 pseudo pass plays is fixed here, not fit to the test. Forecast the chance of sacks >=1 and >=3 using Poisson survival at thresholds 0 and 2. Forecasts depend only on earlier records. Compare candidate minus baseline Brier and binary log loss at each threshold, lower is better; clip only for log loss to [0.001, 0.999]. No post-result choice of thresholds, shrinkage strength, subgroups, model variants, or time windows.
+
+## Evaluation and custody
+
+Four comparisons form one Holm family: Brier and log loss at each of two thresholds. Use 5,000 bootstrap resamples of whole games, fixed seed 75075, percentile 95% game-clustered intervals and two-sided centered bootstrap p-values with plus-one correction. Report only Holm-adjusted p-values; intervals are unadjusted. This does not separately cluster repeated QBs or common week effects. Report n, games, season counts, score means, hit rates, forecast means, exclusion counts, source hashes, and descriptive [70%,90%] candidate calibration; no performance gate is implied by descriptive bins.
+
+Register this single look before reading data outcomes. If the inputs fail the fixed specification, report the blocker without changing the test. No matched Kalshi ask, fees, fill, settlement or ticket result will be invented. No live DB, forward gate, sealed outcomes, real-bet data, protected processes or placement code will be touched. The model is purely historical and the test seasons are held out from equation choice, not from all previous research.

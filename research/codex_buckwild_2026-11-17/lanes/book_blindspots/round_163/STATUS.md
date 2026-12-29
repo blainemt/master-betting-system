@@ -1,0 +1,1 @@
+WAITING: next scoreable event is an identity-verified final from the December 2 frozen college basketball cohort, subject to its applicable seal gates; first scheduled tip 8:00 AM PT. Exposed cap and coaching, fatigue, and hot-streak proxy tests were already scored in R1208–R1211 and concurrent lanes; no independent forward coefficient cohort identified.

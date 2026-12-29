@@ -1,0 +1,9 @@
+# Round 300 — assigned paper checks
+
+The strongest counterargument is that a source availability check and an old exposed diagnostic cannot establish a trading edge. Before any new scoring, use the unchanged `../live_clock_2026-11-29/PREREG.md`: only score a new, synchronized, timestamped player state and exact-side live ask with an authenticated pregame distribution and settlement. Keep clock-minus-ignore and clock-minus-ask Brier and log loss distinct, cluster by game, and report snapshots, games and asks. Do not re-score previously used snapshots or open November 29 live ticket settlements to fit or choose the rule. The queue stops repeated source checks until new timed asks exist.
+
+Check whether today's printed reliability refresh exists; if it does, do not repeat it. CURRENT 4 is explicitly blocked in the later queue and must not be reopened; do not count earlier or exposed games as November 29 held-out. CURRENT 13 has a zero-score stop and no poll before 1:58:04 AM Pacific December 2. No fresh outcome poll before then. CURRENT 6 has a no-new-grades stop and its source is within the offload-protected tree; do not access it. CURRENT 9 waits for an independently produced fill-level union with pass evidence; do not manufacture it or call portfolio APIs.
+
+Paper only. No betting, orders, RFQs, spending, Firecrawl, production changes, live database writes, or promotion. If no new scoreable evidence is established, report zero new comparisons and the specific limitation, not an invented edge.
+
+After 1:58:04 AM Pacific, check the December 1 sealed cohort using the existing identity and terminal-market rules, with the round 296 baseline preserved. Under CURRENT 16, if zero newly eligible priced games are found, record WAITING in NOTES, do not create a grade snapshot or change cumulative scores. If priced games are eligible, retain prior scores, score only the delta, and keep unpriced games separate.

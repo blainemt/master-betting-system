@@ -1,0 +1,48 @@
+--- a/research/live_snipe/dec03_hp/cbbpool.py
++++ b/research/live_snipe/dec03_hp/cbbpool.py
+@@ -1,21 +1,26 @@
+-"""Dec 2 CBB/game-line candidate legs: forecasts (shadow capture, frozen travel_v1) x Kalshi NCAAMB ML / alt spread / alt total (YES side). p_cal = reliability-bucket-observed (research/cbb/reliability.csv, cohort all)."""
++"""Dec 2 CBB/game-line candidate legs: forecasts (shadow capture, frozen travel_v1) x Kalshi NCAAMB ML / alt spread / alt total (YES side). p_cal = reliability-bucket-observed from the regular-season (non-early) cohort (research/cbb/reliability.csv: explicit 'regular' if present, else n-weighted 'all' minus early_min_games_lt5)."""
+ import json,sys,re,math,difflib
+ sys.path.insert(0,'/workspace/master-betting'); sys.path.insert(0,'/tmp')
+ import kq, pandas as pd
++from research.cbb.regular_cohort import regular_table, bucket_obs as bucket_obs_reg, bucket_obs_all, recalibrate_leg
+ from datetime import datetime,timezone,timedelta
+ from scipy.stats import norm
+ from research.live_snipe.preplacement_check import kalshi_taker_fee
+ NOW=datetime.now(timezone.utc)
++if '--recalibrate' in sys.argv:
++    i=sys.argv.index('--recalibrate')
++    src=sys.argv[i+1] if i+1 < len(sys.argv) and not sys.argv[i+1].startswith('-') else 'cbbpool.json'
++    C=[recalibrate_leg(c) for c in json.load(open(src))]
++    json.dump(C, open(src,'w'))
++    print('recalibrated', src, 'legs', len(C), 'p_cal None', sum(1 for c in C if c['p_cal'] is None))
++    sys.exit(0)
+ rows=[json.loads(l) for l in open('/workspace/master-betting/research/cbb_track_2026-11-30/shadow/forecasts.jsonl')]
+ last=max(r['run_id'] for r in rows)
+ F=[r for r in rows if r['run_id']==last and r['pacific_date']=='2026-12-03' and datetime.fromisoformat(r['start_utc'])>NOW+timedelta(minutes=4)]
+-rel=pd.read_csv('/workspace/master-betting/research/cbb/reliability.csv'); rel=rel[rel.cohort=='all']
++# p_cal uses the regular-season (non-early) cohort (Blindspots 2026-12-03: 'all' overstates regular-season spread/ML by 5-10 pts).
++rel=regular_table(pd.read_csv('/workspace/master-betting/research/cbb/reliability.csv'))
+ def bucket_obs(kind,p):
+-    sub=rel[rel.kind==kind]
+-    for r in sub.itertuples():
+-        lo,hi=[float(x.strip('%'))/100 for x in r.bucket.split('-')]
+-        if lo<=p<hi+(1e-9 if hi>=1 else 0): return r.observed,r.n
+-    return None,0
++    return bucket_obs_reg(kind,p,rel)
+ def nt(s):
+     s=s.lower().replace('st.','state').replace('(fl)','').replace('&',' ').replace("'",'')
+     s=re.sub(r'[^a-z ]',' ',s); return ' '.join(s.split())
+@@ -50,9 +55,9 @@
+     if obs is None: return
+     base=dict(ev=m['event_ticker'],game=str(g['game_id']),teams=f"{g['away']}@{g['home']}",tip=g['start_utc'],kind=kind,n_bucket=n,title=m['title'],yes_sub=m.get('yes_sub_title'),yes_ask=ya,yes_bid=yb,no_ask=na,no_bid=nb,ask_size=float(m.get('yes_ask_size_fp') or 0),no_ask_size=float(m.get('yes_bid_size_fp') or 0))
+     if 0.03<ya<0.97:
+-        C.append(dict(base,t=m['ticker'],bet_side='yes',model_p=p,p_cal=obs,ask=ya,bid=yb,fee=kalshi_taker_fee(ya,1),**extra))
++        C.append(dict(base,t=m['ticker'],bet_side='yes',model_p=p,p_cal=obs,p_cal_regular=obs,p_cal_all=bucket_obs_all(kind,p)[0],cal_cohort='regular',ask=ya,bid=yb,fee=kalshi_taker_fee(ya,1),**extra))
+     if extra.get('mkt')!='ML' and 0.03<na<0.97:
+-        C.append(dict(base,t=m['ticker'],bet_side='no',model_p=1-p,p_cal=bucket_obs(kind,1-p)[0],ask=na,bid=nb,fee=kalshi_taker_fee(na,1),**extra))
++        obs_no,n_no=bucket_obs(kind,1-p); C.append(dict(base,t=m['ticker'],bet_side='no',model_p=1-p,p_cal=obs_no,p_cal_regular=obs_no,p_cal_all=bucket_obs_all(kind,1-p)[0],cal_cohort='regular',n_bucket=n_no,ask=na,bid=nb,fee=kalshi_taker_fee(na,1),**extra))
+ for e,(sc,g,side_of) in EG.items():
+     for m in ev[e]:
+         side=side_of[m['ticker']]; ph=g['p_home_win']; p=ph if side=='home' else 1-ph

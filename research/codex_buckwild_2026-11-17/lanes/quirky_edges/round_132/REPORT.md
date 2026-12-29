@@ -1,0 +1,27 @@
+# Head coach: a better weak model is still a loser against the market
+
+Round 131 spent five tests on visitor assists after selecting players who actually appeared, without a tradeable quote. None passed correction. This round changed the drill to a whole-game forecast using only prior-date half-scoring histories and one side per game. The best nominal feature improved a weak baseline, but did not clear correction and still lost to the no-vig book benchmark. Stop treating a positive unadjusted interval as a discovery; next get authentic native prices and test a different physical mechanism on genuinely prospective data.
+
+**Verdict: NOT_GO for all five fixed developmental specifications; NEEDS_FORWARD_DATA for native economics. Confidence: moderate for the arithmetic on these source rows, low for generalization. No model or ticket rule was promoted.** The [preregistration](PREREG.md) was committed as `7dd1f942c` before outcomes. The five separately fitted features are in the [round catalog](QUIRKS_CATALOG.csv); they are original working hypotheses for this round, not proven globally novel.
+
+The replay has 2,301 validation games over 307 dates: 1,151 in 2024–25 and 1,150 in 2025–26. Training has 1,149 games from 2023–24 and **zero from 2022–23**, because the 2022–23 source lacks paired over/under prices. That materially weakens the planned multi-season training; the two validation seasons have been repeatedly exposed, so none is an independent OOS certification. Only earlier dates and the last five *observed* same-season games enter each feature; missing games can make histories incomplete. PBP and line provenance, as-of correction timestamps, close timestamps, and full schedule completeness are not independently authenticated. No 2026–27 or other sealed pool was opened.
+
+Each challenger adds one feature to a baseline using no-vig closing-book over probability, closing total, home spread and average prior regulation total. The positive metric is baseline-minus-challenger log loss. The interval clusters dates, keeping games within dates together; it does not resolve repeated-team dependence.
+
+| Prior-five-game half-profile feature | 2024–25 gain | 2025–26 gain | Pooled gain, 95% date CI | BH q / BY q |
+|---|---:|---:|---:|---:|
+| Sum of both teams' mean 2H−1H totals | +.001108 | +.001450 | +.001279 [+.000208, +.002368] | .228 / .669 |
+| Home minus away mean | −.002312 | −.000328 | −.001321 [−.003391, +.000766] | .687 / 1.000 |
+| Sum of latest minus preceding-four mean | +.000236 | −.000398 | −.000081 [−.001077, +.000921] | 1.000 / 1.000 |
+| Sum of within-team standard deviations | −.000070 | −.000341 | −.000206 [−.001387, +.000977] | 1.000 / 1.000 |
+| Absolute mismatch of absolute team means | −.000825 | −.000206 | −.000516 [−.001276, +.000244] | .687 / 1.000 |
+
+The first feature's unadjusted 95% interval excludes zero, but its BY q=.669 fails the preregistered .10 gate. Its pooled log loss was .694451 versus baseline .695730 and no-vig book .692652: it still underperformed the market proxy. Pooled over rate was 50.543%, versus no-vig 50.013%, baseline 49.775%; no native ask calibration is available. Baseline/no-vig Brier were .251278/.249753. None of these comparisons establishes an executable advantage.
+
+For the first feature, the prespecified one-side selector picked 540 games. Converting listed book odds to hypothetical binary prices and applying the stipulated Kalshi-style fee gives aggregate ROI **−7.06%** [−14.51%, +0.36%] and, after +1¢, **−8.76%** [−16.10%, −1.68%], date-cluster 95% intervals. These are counterfactual conversions of book prices, not recorded Kalshi asks, executable fills or actual Kalshi paper ROI. The other four hypothetical converted-price point ROIs ranged from −9.18% to −10.74% before stress. Source names label lines/odds as closes, but exact close timestamps and depth were not verified.
+
+Multiplicity: five predictive tests and five unavailable economic slots at p=1, with BH and BY across all ten. The documented lane cumulative lower bound is 298 predictive tests, or 303 including both round-126 versions; wider project selection count is unknown. [Results and source hashes](results.json), [replay](study.py), and [accounting checks](verification.json) are included. The independent checks cover multiplicity and aggregation, not row reconstruction or source authenticity. The replay was rerun after adding per-season training counts and avoiding harmless division warnings; its fixed rules were unchanged.
+
+**750x readiness:** zero round-built paper tickets; whole-day count and hits are unknown. The gross 750x and 1000x break-even joint chances are .133333% and .100000%, before fees. A calibrated joint prediction, actual fill haircut and the gap to those thresholds are unknown. [Scoreboard contribution](SCOREBOARD_ENTRY.md).
+
+**Incomplete work:** the guarded Firecrawl tool writes outside the explicitly allowed round directory; it was not run or bypassed. Five new sourced quirks, podcast/transcript/paper intake, hidden-instruction checks, new regime-change testing, native half-line capture and the QS forward economics remain outstanding. Shared playbook, catalog and universe updates likewise fall outside this round's write scope; [handoff](HANDOFF.md) records the MLB data-hygiene issue and an open methodological claim. Existing QO19 and QO10 protocols were not regraded or changed. Paper only; no bets, orders, RFQs, or tickets; no protected services touched.

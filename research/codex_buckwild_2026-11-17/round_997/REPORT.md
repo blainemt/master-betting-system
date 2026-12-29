@@ -1,0 +1,1 @@
+WAITING: next identified gate December 3, 2026 noon PT, subject to original full-settlement and rule-authentication conditions; no eligible unscored cohort established in bounded checks, and the paper gate monitor remains guarded pending independent seal/source review.

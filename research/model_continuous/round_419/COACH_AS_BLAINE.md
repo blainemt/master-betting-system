@@ -1,0 +1,3 @@
+# Coach note — round 419
+
+The streak-by-close-game interaction had two signs across differently specified fits, and neither feature-set comparison has a decisive three-date interval. A streak may proxy team strength, while close games may reflect opponent quality or luck. Separate main effects and a market baseline help describe this, but the market-plus fit also recalibrates the baseline, so it does not isolate incremental interaction skill. The practical lesson is to demand a fixed future cohort, actual pregame information custody and exact-side timed Kalshi prices before calling this a betting signal. The present test does not justify a new rule or promotion; do not repeatedly re-slice these exposed games.

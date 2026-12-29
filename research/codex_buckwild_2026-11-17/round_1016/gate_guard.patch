@@ -1,0 +1,26 @@
+--- a/scripts/daily_model_reliability_20261115.py
++++ b/scripts/daily_model_reliability_20261115.py
+@@ -275,20 +275,11 @@
+             continue
+         cost = sum(r['ask'] + r['fee'] for r in rs)
+         net = wins - cost
+-        by_game = defaultdict(list)
+-        for row in rs:
+-            if row['game'] and row['game'] != 'unknown':
+-                by_game[row['game']].append(row['y'] - row['ask'] - row['fee'])
++        # Ticker suffixes are not validated physical-game identifiers.
++        # Suppress inferred game counts and intervals until a validated join exists.
+         ci = None
+-        # A partial-cluster bootstrap would silently discard missing game IDs.
+-        if len(by_game) >= 2 and sum(map(len, by_game.values())) == n:
+-            clusters = list(by_game.values()); rng = Random(seed); vals = []
+-            for _ in range(draws):
+-                sample = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+-                vals.append(sum(map(sum, sample)) / sum(map(len, sample)))
+-            vals.sort(); ci = [vals[int(.025 * (draws-1))], vals[int(.975 * (draws-1))]]
+         result.append(dict(week=week, sport=sport, selection=selection, n=n, wins=wins,
+-            games=len(by_game), hit=wins/n, model=sum(r['p'] for r in rs)/n,
++            games=None, hit=wins/n, model=sum(r['p'] for r in rs)/n,
+             cal_p=sum(r['cp'] for r in rs)/n, ask=sum(r['ask'] for r in rs)/n,
+             hit_minus_cal_p=wins/n-sum(r['cp'] for r in rs)/n,
+             cost_dollars=cost, net_dollars=net, roi=net/cost,

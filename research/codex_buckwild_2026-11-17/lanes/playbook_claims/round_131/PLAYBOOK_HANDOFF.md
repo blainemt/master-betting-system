@@ -1,0 +1,5 @@
+# Deferred playbook reconciliation
+
+The round-only write boundary prevents modifying the shared playbook. A separately authorized editor working under `flock research/playbook/.lock` should keep C5.5 OPEN / SPEC and cite [round 131](REPORT.md): exposed selected samples, 1+/2+ YES midpoint residual +3.49/+3.42 pp with game intervals crossing zero, NO net −8.20/−6.66¢ with local BY .0117, n=304/471 ticker pairs over 43 game proxies and six dates. These selected 20–80¢-mid discovery data cannot establish an independent validation, execution or refutation. Reconcile claims.json and MODEL_INTEGRATION.md without modifying frozen preregs.
+
+T-C-R131-ROLE-SYNCHRONY is an OPEN, untested original proposed interaction; correct its falsifier and operational details through a separately committed prospective protocol before enrollment. Its archive-wide novelty is not verified. Source-labeled literature and trends should remain attributed to their sources, not this round. File any outstanding inbox items, update accurate counts and class outline when authorized. No model feature has passed the gate.

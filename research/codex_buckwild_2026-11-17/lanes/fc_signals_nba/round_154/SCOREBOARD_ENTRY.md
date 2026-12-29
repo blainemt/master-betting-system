@@ -1,0 +1,3 @@
+### Firecrawl NBA lane round 154 — Dec 1 PT
+
+No real economic test or new graded leg. F1 NBA props/game lines and F3 NBA moneylines: model/ask log loss, calibration, ask-plus-fee ROI, +1¢ ROI and game-cluster CIs unknown. Two prior preregs formally reported as unscored; no new economic cohort or promotion. Offline evidence-screen tests use fabricated data only and cannot establish receipt authenticity or execution. Round-built ≥750x tickets / maker-priced / proven +EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**; day-wide total, calibrated joint, actual payout and haircut unknown. Gross break-even is **0.133333% at 750x** and **0.100000% at 1000x**. [Report](lanes/fc_signals_nba/round_154/REPORT.md).

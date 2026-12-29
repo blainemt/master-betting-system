@@ -1,0 +1,33 @@
+# Head coach: waiting is not a scored market test
+
+Round 153 had no score, and repeated status checks alone have not recovered a priceable signal. The drill is to make the existing study harder to contaminate while its evidence matures: an offline screen now rejects internally inconsistent timing and books. It has only seen fabricated examples; it has not found an NBA edge or verified a single source receipt. The next real test remains an authenticated signal, native sized asks and final settlement under the frozen protocol.
+
+**Verdict: NEEDS_FORWARD_DATA.** Two open economic preregs are formally reported below; neither has been scored, retired or modified. New economic preregs / cohorts / real economic tests / graded legs / games: **0 / 0 / 0 / 0 / 0**. Four primary slots apiece in F1 and F3 remain unrun; this round's economic BY m=0, so all empirical effects, 95% game-cluster CIs, adjusted p-values, model-versus-market scores, calibration and ROI are undefined. F1/F3 follow and fade remain unestimated, not disproven. No feature or ticket rule was promoted. Confidence is high in the synthetic checks below; confidence in a real signal edge is unknown.
+
+## Existing frozen studies and coverage
+
+- **F1, round 138:** exactly three independent shows, two against one on the exact NBA contract; assess follow and fade using the frozen midpoint ±3-point rules and separate native asks. As previously reported in [round 138](../round_138/REPORT.md), exposed discovery had 152 linked pick rows across a schedule of 194 games and validation had 419 rows across 61 scheduled games. None passed its local source-receipt proxy at any of 90/30/5 minutes. These are rows, not independent shows or verified decisions; eligible exact-ticker mapping is **0/0, undefined**. Its [daily table](../round_72/coverage_daily.csv) contains the prior day-by-day counts and zero dates.
+- **F3, round 139:** money-minus-ticket share ≥15 points on an exact moneyline at a fixed 30-minute decision; assess follow and fade at separate native asks. [Prior coverage](../round_146/REPORT.md) found 4,246 linked discovery rows / 187 games and 868 validation rows / 59 games, all close-only and failing the pre-tip flag for that test. At 90/30/5-minute proxy checks none qualified. Eligible exact-ticker mapping is **0/0, undefined**; the [daily table](../round_139/coverage_daily.csv) is prior, not a fresh census. Do not interpret 0/0 as a zero percent exchange listing rate.
+- **F2/F5 context:** the previous [dated news table](../round_120/news_coverage_daily.csv) reported 1,405 discovery mention rows / 37 games and 4,042 validation rows / 61 games, with zero passing its known-time plus recorded-document-receipt proxy at the three lead times; no schedule-linked monitor status rows. Repricing and economic effects remain unknown.
+
+The discovery and validation dates are exposed development, not new independent OOS proof. The parent Nov 25–Dec 21 forward period, including metadata, prices and outcomes, remains sealed until Dec 22; the subsequent F1/F3 extension windows and confirmations retain their own original gates. No sealed data was accessed. The source-to-quote-to-settlement collection requirements are in [round 146's handoff](../round_146/REQUEST_UPDATE.md) and [round 138's F1 handoff](../round_138/REQUEST_UPDATE.md); the round-only write restriction prevents altering the shared request file.
+
+## A small drill that can prevent bad inputs
+
+The [preflight](preflight.py) checks supplied assertions for the F3 15-point threshold, source and schedule custody, source/derivation/quote ordering, clock uncertainty, timely quotes, two separately sized active books and binary/complementary contract claims. It fails closed on missing fields and crossed or invalid books and exposes rejection reasons. The +1¢ helper recomputes the specified fee proxy. The [test suite](test_preflight.py) passed **4 test methods covering 17 distinct negative subcases**, plus exact-threshold, exact-age, uncertain ordering, and stressed-fee boundary checks. Plan and coaching were committed as `c7231bad4` before testing.
+
+This tool validates only the coherence of caller-supplied assertions. It does **not** verify raw receipt bytes, hashes, identities, exact source side or ticker, show independence, correct schedule vintage, settlement, quote persistence, actual fill, frozen forecasts, study windows or global multiplicity. It accepts no real observations and has no DB or network access. Its conservative assumptions can reject some valid records; every rejection and denominator must be preserved, and the original prereg must govern any actual score. It is not an execution or production component.
+
+The original F3 net-return sign-flip method is not automatically valid for its zero-mean binary-return null: [round 145's exact counterexample](../round_145/REPORT.md) showed 14.8028% rejection at nominal 5% under one synthetic fair contract. BY cannot repair invalid marginal p-values. Independent statistical review and a prospectively permissible inference plan remain necessary; the frozen protocol is not amended retrospectively.
+
+## Scoreboard and parlay readiness
+
+| Sport / market | Newly priced / graded | Model vs ask log loss / calibration | Ask + fee ROI / +1¢ ROI |
+|---|---:|---|---|
+| NBA F1 props and game lines | 0 / 0 | Unknown / unknown | Unknown / unknown |
+| NBA F3 moneylines | 0 / 0 | Unknown / unknown | Unknown / unknown |
+| Other sports and markets | Not evaluated | Unknown / unknown | Unknown / unknown |
+
+This round constructed **0** paper tickets at 750x+, authenticated **0** maker payouts, and observed **0** new settled tickets or hits. Day-wide counts, actual payout-implied probability, calibrated model joint probability and fill haircut are unknown. Gross pre-cost break-even is **0.133333% at 750x** and **0.100000% at 1000x**; the gap to a validated joint probability is unknown. No executable 99%-versus-50% gap was demonstrated. The mixed-sport selected Nov 13–15 reference, n=473, model/ask log loss .375/.313 and hit/model/ask 89.6%/79.8%/90.6%, is exposed context, not this round's OOS result.
+
+Next: use existing budgeted collectors to capture source versions, independently timed extraction and schedule revisions, exact sides and both native sized books, missing polls and final settlement; retain every attempt. Score only when each frozen window and all its finality and independent-custody gates permit; do not open another cohort while the lane cap applies. Paper only: no bets, orders, RFQs, tickets, Firecrawl calls or changes to protected services or models.

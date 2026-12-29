@@ -1,0 +1,28 @@
+title = "master-betting mirror"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+  [rules.allowlist]
+  regexTarget = "match"
+  regexes = [
+    '(?i)"?(game_key|leg_key|player_key|ladder_key|hockey_team|hockey_player|odds_api_totals|player_token|unit_key|ap_player_key|pool_game_key|ukey|expo_key|game_token|market_key|e_key|evidence_key|lock_key|lock_key_yes|next_token|previous_token|key)"?\s*[:=]',
+    '(?i)LOCK_KEY(_YES)?\s*=',
+  ]
+
+[[rules]]
+id = "private-key"
+  [rules.allowlist]
+  regexTarget = "line"
+  regexes = [
+    'BEGIN PRIVATE KEY',
+    'Private key in PEM format',
+  ]
+
+[[rules]]
+id = "curl-auth-header"
+  [rules.allowlist]
+  regexTarget = "line"
+  regexes = ['Bearer YOUR_[A-Z_]+']

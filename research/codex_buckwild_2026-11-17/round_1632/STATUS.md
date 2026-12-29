@@ -1,0 +1,1 @@
+WAITING: fwd_dec3_altcoef and fwd_dec3_quant require at least 150 eligible binary-settled observations per test; availability-only checks returned zero for all tests on Dec 5 at approximately 5:00 AM PT, subject to incomplete settlement-cache coverage. NHL v1 is not eligible before Dec 5 7:45 AM PT; NHL v2 is sealed until Dec 6 noon PT.

@@ -1,0 +1,22 @@
+The strongest counterargument is that these are previously exposed NCAAB markets, and the midpoint is built from the same quotes as the ask. The broadest spread group has only seven games and extremely wide books; no result establishes a tradable edge or a model coefficient. Candle closes also do not prove the bid and ask were simultaneously executable. **Verdict: no promotion; confidence high in the checked arithmetic, low in generalizing a width effect.**
+
+For Scout `scout-2026-11-28-12`, the [preregistration](PREREG.md) was committed as `376ed7fef` before this round inspected price rows or outcomes. One near-even over-total rung per game was selected using the midpoint, without selecting on the result. The sample is **1,165 exposed real-Kalshi comparisons**, from **1,165 games and 28 Pacific dates**; these are not held-out OOS comparisons. The quotes are pre-start archived candle values, not verified fills. The selection excludes other sports and most price ranges, so it cannot settle the broader Scout claim.
+
+| Quoted YES spread | Games | Dates | YES hits | Mean midpoint / ask | Midpoint minus ask Brier | Midpoint minus ask log loss |
+|---|---:|---:|---:|---:|---:|---:|
+| All | 1,165 | 28 | 575 | 0.5020 / 0.5098 | +0.000800 [−0.000369, +0.002275] | +0.002385 [−0.000706, +0.006532] |
+| ≤1¢ | 1,000 | 27 | 502 | 0.5022 / 0.5072 | −0.000027 [−0.000394, +0.000337] | −0.000054 [−0.000788, +0.000675] |
+| >1–3¢ | 158 | 24 | 67 | 0.5007 / 0.5110 | −0.001734 [−0.003887, +0.000304] | −0.003481 [−0.007804, +0.000605] |
+| >3¢ | 7 | 4 | 6 | 0.5036 / 0.8600 | +0.176075 | +0.483133 |
+
+Negative differences favor the midpoint. The displayed 95% intervals resample dates, and no interval is reported for the four-date group under the preregistered minimum. All three groups are descriptive; neither the intervals nor the test correct for previous searches. In the seven wide books, the ask was much higher than the midpoint and happened to track six YES outcomes; that small, selected group drives the pooled midpoint disadvantage and is not a reliable trading signal.
+
+The recorded last trade was a usable probability on **1,022** of the same games; on this subset its Brier minus midpoint was **+0.000132 [−0.000170, +0.000427]**, and log loss minus midpoint was **+0.000267 [−0.000341, +0.000858]**. Both intervals include zero. The archive does not establish the trade's timing relative to the book, so this cannot prove that current last trades are worse references.
+
+The source had 323,341 rows, of which 20,426 were last-horizon NCAAB totals. There were 19,470 rows within the start window with a pre-start candle and unique ticker, and 19,328 passed the contract, binary-result, and quote filters; no games with multiple event tickers were excluded. Source fingerprints, full point estimates, and bootstrap results are in [results.json](results.json); the [cohort](cohort.csv) preserves selected rows. [verify.py](verify.py) independently checked game uniqueness, quote timing, width classification, source prices and outcomes, and paired loss differences. Selection and the bootstrap implementation remain retrospective calculations, not proof of historic custody or execution.
+
+The Nov 29 reliability report was already written. The frozen live-clock test was already scored in [round 125](../round_125/REPORT.md) on **484,280** historical snapshots across **1,232** NBA games, with **0 synchronized live asks**; its clock-minus-ignore Brier was **−0.04876** and log loss **−0.13626**. Those are unpriced, exposed historical calibration comparisons, not evidence of a Kalshi edge. The current queue marks the repeatedly checked Nov 29 holdout blocked and assigns further live-clock work to its dedicated bot; neither was reopened here. No Nov 29 live-ticket settlements were opened.
+
+This round produced **0 new held-out OOS comparisons**, **0 new timed live-ask comparisons**, and **0 promotions**. Next, preserve the R223 outcome embargo and require a prospectively captured, synchronized quote and player state for live-clock testing. Do not deploy a width rule on this diagnostic. No bets, orders, RFQs, spending, production changes, or live database writes were made.
+
+VERDICT_SUMMARY: DONE with 1165 exposed real-Kalshi comparisons across 1165 games and 28 dates, 0 new held-out OOS comparisons, 0 new timed live-ask comparisons, and 0 models or policies promoted; confidence: high

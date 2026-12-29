@@ -1,0 +1,1 @@
+# Exp  SPEC STUB (claimed 8:01 AM PT Dec 9 2026): . The manager's brief asked for numbers 232/233, but Exp 232 was claimed at 7:58 AM by the routine (exp232_SPEC_scout237_independence.md, commit 566eeb51e), so this work uses . Full spec follows before any scoring.

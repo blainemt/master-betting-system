@@ -1,0 +1,60 @@
+{
+  "study": "00_FBQ-DREAM-20261227-C1-rfq-inventory-skew",
+  "title": "Contrarian prototype: RFQ market-maker inventory/skew exploitation via quote-revision streaks",
+  "registered_utc": "2026-12-28T00:00:00Z",
+  "hypothesis": "Repeated one-way ask revisions (and ask-only revisions with an unchanged bid, i.e. a lagging opposite-side quote) act as market-maker inventory/skew signals. They should predict next-quote reversion and positive real-fee EV on the faded side (taker) and on a passive bid on the cheapened side (maker, fill-conditional).",
+  "fixed_split": {
+    "fit_calibrate": "slate_date <= 2026-12-02 (ET)",
+    "walk_forward_test": "2026-12-03..2026-12-26 ET (max_date <= 2026-12-26)",
+    "sealed_holdout": "2026-12-27 and later",
+    "note": "quote_time_log begins 2026-12-03, so the fit window has zero quote rows; all rules below are pre-registered with no fitted parameters and the whole evaluation is out-of-sample walk-forward."
+  },
+  "quote_filters": {
+    "source": "research/model_continuous/quote_time_log/log/snap_*.parquet (real Kalshi yes/no quotes only; no translated_main_fair)",
+    "side": "yes book rows only (no_ask = 1 - yes_bid, no_bid = 1 - yes_ask exactly)",
+    "pregame": true,
+    "ask_valid": true,
+    "minutes_to_tip": "> 0",
+    "price": "0 < yes_bid < yes_ask < 1",
+    "spread_max": 0.05,
+    "slate_date": "game_start_utc converted to America/New_York; 2026-12-03..2026-12-26; snapshot ET date <= 2026-12-26",
+    "dedupe": "one row per (ticker, snapshot_ts_utc)",
+    "step_max_gap_minutes": 360,
+    "tick": 0.01
+  },
+  "signal_definitions": {
+    "ask_revision": "round((yes_ask_t - yes_ask_{t-1}) / 0.01), only if gap(prev pregame snapshot) <= 360 min",
+    "bid_revision": "round((yes_bid_t - yes_bid_{t-1}) / 0.01), same gap rule",
+    "streak_ask": "signed length of consecutive same-sign non-zero ask revisions ending at t (0 if last ask revision is 0 or gap > 360 min; reset on gap > 360 min)",
+    "streak_askonly": "same as streak_ask but only steps where bid_revision == 0 (lagging opposite-side quote unchanged)",
+    "side_specific_ask_streak_shadow": "on shadow_sim row side: side=yes uses yes ask series; side=no uses no_ask = 1 - yes_bid series (sign-flipped yes bid revision)"
+  },
+  "preregistered_cells": {
+    "quote_reversion": [
+      {"id": "Q1", "signal": "|streak_ask| >= 2", "target": "-sign(streak_ask) * (mid_{t+1} - mid_t) in ticks; next pregame snapshot gap <= 360 min"},
+      {"id": "Q2", "signal": "|streak_ask| >= 3", "target": "same"},
+      {"id": "Q3", "signal": "|streak_askonly| >= 2", "target": "same"},
+      {"id": "Q4", "signal": "|streak_askonly| >= 3", "target": "same"}
+    ],
+    "taker_fade_ev": [
+      {"id": "T1", "signal": "|streak_ask| >= 2"},
+      {"id": "T2", "signal": "|streak_ask| >= 3"},
+      {"id": "T3", "signal": "|streak_askonly| >= 2"},
+      {"id": "T4", "signal": "|streak_askonly| >= 3"}
+    ],
+    "maker_fade_ev_shadow_sim": [
+      {"id": "M1_2", "signal": "side-specific ask streak <= -2 (cheapened side), post passive bid at L=bid"},
+      {"id": "M1_3", "signal": "side-specific ask streak <= -3, post passive bid at L=bid"},
+      {"id": "M2_2", "signal": "side-specific ask-only streak <= -2 (bid unchanged), post passive bid at L=bid"},
+      {"id": "M2_3", "signal": "side-specific ask-only streak <= -3, post passive bid at L=bid"}
+    ],
+    "taker_trade_rule": "One bet per ticker: first signal event chronologically. Fade the streak: streak > 0 (yes ask rose) buy NO at no_ask = 1 - yes_bid_t; streak < 0 (yes ask fell) buy YES at yes_ask_t. Real Kalshi ask, exact taker fee ceil(0.07 * p * (1-p) * 100)/100. Settle from research/forward_tracker/results.jsonl.",
+    "maker_simulator": "research/freebuff_runs/fbq667_work/maker_fill_simulator.py against research/freebuff_runs/fbq404_work/shadow_sim.parquet; strict fill min ask <= L (fill_bid) and bid+1c (fill_1c); maker fee exact ceil(0.0175 * p * (1-p) * 100)/100; report fill-conditional EV, y_given_fill, adverse selection, date/gid cluster bootstrap CI."
+  },
+  "gates": {
+    "pass_edge": "Pre-registered cell clears date-cluster t >= 3.0, BH q <= 0.05, n >= 50, and real-fee positive EV; maker cells must also clear fill-conditional EV after exact fee and adverse-selection sim.",
+    "kill": "Fill-conditional EV <= 0 after exact fee and adverse-selection sim, OR no revision-streak reversion signal with date-cluster t >= 2.5.",
+    "reversion_signal_threshold": 2.5
+  },
+  "multiplicity": "BH q adjustment across the four pre-registered cells within each endpoint family (quote, taker, maker) and across all 12 pre-registered cells combined."
+}

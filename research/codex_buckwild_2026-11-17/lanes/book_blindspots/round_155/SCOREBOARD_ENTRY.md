@@ -1,0 +1,5 @@
+## Book blindspots round 155 — Dec 1 PT
+
+Newly settled model-priced legs: **0**. The original NBA prop K2 and NCAAB winner/spread/total economic results are ungraded; model/ask log loss, calibration, Brier and paper ROI at ask plus fee and +1¢ are unknown for this round. [Prior selected NBA/NHL sport and market breakdown](../../../round_922/SCOREBOARD_ENTRY.md) is exposed, incomplete historical context, not this round's OOS result or verified fills. Overall n=476, hit/model/ask 85.92%/84.59%/85.80%; model/ask log loss 0.39956/0.37802; hypothetical fee-proxy ROI −0.80%. Do not combine with other populations without identity reconciliation.
+
+Round-built ≥750x / authenticated maker payout / proven +EV / newly settled / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, model joint, payout-implied chance and actual haircut are unknown. Gross pre-cost break-even is **0.133333% at 750x**, **0.100000% at 1000x**. [Round report](REPORT.md). Live-tier only, understates historical loss (−$2.8k lifetime).

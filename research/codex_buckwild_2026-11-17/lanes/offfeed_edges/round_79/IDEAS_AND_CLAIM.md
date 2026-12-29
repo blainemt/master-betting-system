@@ -1,0 +1,10 @@
+# New off-feed ideas — round 79 handoff
+
+Ranked subjectively by possible edge × frequency ÷ collection cost; none is a measured edge. The explicit round-only boundary prevents changes to the shared catalog, feature universe or playbook.
+
+1. **Higher: NHL arena switch in blocked-shot coding.** Record scorer guidance changes and the first timestamp they become public; test whether visiting-team block rates change in either direction after the change, with team and opponent opportunity controls and unchanged arenas. This may be common enough to test, but provenance is essential.
+2. **Medium: NBA shot-clock malfunctions and player role disruption.** Capture public game-delay incident receipts and independently recorded game time; evaluate changes to live prop prices in either direction only when executable same-side asks and size coexist. Need enough events and settlement-rule checks.
+3. **Medium-low: NFL protected-practice status vs subsequent inactive news.** Compare independently timed official practice-designation revisions with actual inactives and pregame prop repricing in both directions. Distinguish a first-public timestamp from the page receipt; stop if no authentic timing exists.
+4. **Low: NHL backup-goalie emergency equipment problems.** Collect independently timestamped team reports and matched game/prop quotes; an unexpected goalie change can move saves and opponent shot props either way, but frequency may be low.
+
+[OURS, OPEN] A rink factor measured from unadjusted counts can look useful merely because the baseline is badly calibrated. Falsifier: on a previously unexposed prospective sample, a locked team/opponent baseline with independently validated calibration is consistently improved by a fixed prior-season rink factor in both log loss and Brier, after game clustering and BY correction. Record real native asks and sizes, settlement, fee .07*p*(1-p), +1¢ stress, and both signs; preserve the 2026–27 seal unless a separate authorized final check is explicitly opened. Round 79 illustrates the risk; it does not establish that it always occurs.

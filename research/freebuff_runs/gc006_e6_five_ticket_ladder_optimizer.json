@@ -1,0 +1,430 @@
+{
+  "study": "GC006-E6",
+  "title": "Joint 5-ticket daily ladder portfolio optimizer prototype (shared-anchor vs diversified)",
+  "generated_utc": "2026-12-28T07:20:30.424840+00:00",
+  "verdict": "NO EDGE",
+  "EDGE": false,
+  "DEPLOYABLE_FIX": false,
+  "red_team": {
+    "exact_kalshi_fee": "combo order exact ceil(0.07*C*P*(1-P)*100)/100 per ticket with C=$5/P contracts; fee documented per order",
+    "synthetic_ask_ban": "real Kalshi asks from f3_legs.parquet (85-95c side-legs, real bid/ask); no translated_main_fair or synthetic asks",
+    "rfq_premium_stress": "empirical RFQ combo price premium price=prod_ask/h applied for h=0.862 and h=0.834 from FBQ-853/W4-DISC-002; none baseline shown",
+    "leakage": "realized F3 outcomes per leg; selection random by date with fixed seed; no future info; chronological train <=Dec12 / test >Dec12",
+    "multiplicity": "6 formal strategy x haircut cells BH/Holm adjusted; certified=0",
+    "dependence": "leg outcomes in ticket may be correlated within same game/player; realized historical outcomes used directly (no independence assumption for outcomes); shared-anchor makes nested tickets strongly correlated, diversified disjoint legs",
+    "selection_seeds": 100
+  },
+  "data_audit": {
+    "f3_legs_rows": 12168,
+    "leg_ask_band": [
+      0.85,
+      0.95
+    ],
+    "f3_dates": 18,
+    "date_min": "2026-12-03",
+    "date_max": "2026-12-25",
+    "targets": [
+      50,
+      100,
+      250,
+      500,
+      1000
+    ],
+    "stake_per_ticket": 5.0,
+    "init_bankroll": 1000.0,
+    "haircuts": {
+      "none": 1.0,
+      "h_0.862": 0.862,
+      "h_0.834": 0.834
+    },
+    "split_date": "2026-12-12"
+  },
+  "selection_diagnostics": {
+    "avg_shared_ticket_legs": [
+      38.166666666666664,
+      44.666666666666664,
+      53.77777777777778,
+      60.333333333333336,
+      67.05555555555556
+    ],
+    "avg_div_ticket_legs": [
+      38.166666666666664,
+      44.77777777777778,
+      53.666666666666664,
+      60.5,
+      65.83333333333333
+    ],
+    "avg_shared_pair_leg_overlap": 45.45555555555555,
+    "avg_div_pair_leg_overlap": 0.0
+  },
+  "formal_variants": [
+    {
+      "strategy": "diversified",
+      "haircut": "h_0.834",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.4806,
+      "total_net": -208.83882858231993,
+      "roi_post_fee": -0.4337429765234984,
+      "cluster_t": -1.6946380528401186,
+      "p_one_sided": 0.945808707522568,
+      "train_roi": -0.3411869685938736,
+      "test_roi": -0.5494295958441563,
+      "hit_rate_ticket": 0.0057777777777777775,
+      "day_any_ticket_hit_rate": 0.028888888888888888,
+      "mean_tickets_hit_per_day": 0.028888888888888888,
+      "terminal_bankroll": 791.1611714176801,
+      "bankroll_growth_multiple": 0.79116117141768,
+      "max_drawdown_dollars": 313.82739702282413,
+      "max_drawdown_pct": 0.28592963378085007,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.0077777777777777776,
+          "mean_combo_price": 0.009434849678540087,
+          "implied_multiplier": 106.1539396318967,
+          "avg_legs": 44.77777777777778
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.003781793455038376,
+          "implied_multiplier": 264.8043993245775,
+          "avg_legs": 53.666666666666664
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.002777777777777778,
+          "mean_combo_price": 0.0018919914458023165,
+          "implied_multiplier": 529.3173416706095,
+          "avg_legs": 60.5
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0038888888888888888,
+          "mean_combo_price": 0.003924096151771382,
+          "implied_multiplier": 1000.7297080264099,
+          "avg_legs": 65.83333333333333
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 0.945808707522568,
+      "certified": false
+    },
+    {
+      "strategy": "diversified",
+      "haircut": "h_0.862",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.4812,
+      "total_net": -199.68598781529948,
+      "roi_post_fee": -0.4147326786908803,
+      "cluster_t": -1.567733372180902,
+      "p_one_sided": 0.9323161044495749,
+      "train_roi": -0.31907007290735817,
+      "test_roi": -0.5343025319156629,
+      "hit_rate_ticket": 0.0057777777777777775,
+      "day_any_ticket_hit_rate": 0.028888888888888888,
+      "mean_tickets_hit_per_day": 0.028888888888888888,
+      "terminal_bankroll": 800.3140121847005,
+      "bankroll_growth_multiple": 0.8003140121847004,
+      "max_drawdown_dollars": 309.99551538809897,
+      "max_drawdown_pct": 0.2813684175513621,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.0077777777777777776,
+          "mean_combo_price": 0.009434849678540087,
+          "implied_multiplier": 106.1539396318967,
+          "avg_legs": 44.77777777777778
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.003781793455038376,
+          "implied_multiplier": 264.8043993245775,
+          "avg_legs": 53.666666666666664
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.002777777777777778,
+          "mean_combo_price": 0.0018919914458023165,
+          "implied_multiplier": 529.3173416706095,
+          "avg_legs": 60.5
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0038888888888888888,
+          "mean_combo_price": 0.003924096151771382,
+          "implied_multiplier": 1000.7297080264099,
+          "avg_legs": 65.83333333333333
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 1.0,
+      "certified": false
+    },
+    {
+      "strategy": "diversified",
+      "haircut": "none",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.4869,
+      "total_net": -154.57830117784167,
+      "roi_post_fee": -0.32104362793222757,
+      "cluster_t": -1.0461058005604922,
+      "p_one_sided": 0.8449203638303101,
+      "train_roi": -0.21007492245110027,
+      "test_roi": -0.45974771683951615,
+      "hit_rate_ticket": 0.0057777777777777775,
+      "day_any_ticket_hit_rate": 0.028888888888888888,
+      "mean_tickets_hit_per_day": 0.028888888888888888,
+      "terminal_bankroll": 845.4216988221583,
+      "bankroll_growth_multiple": 0.8454216988221583,
+      "max_drawdown_dollars": 291.1125559026668,
+      "max_drawdown_pct": 0.2593862210304758,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.0077777777777777776,
+          "mean_combo_price": 0.009434849678540087,
+          "implied_multiplier": 106.1539396318967,
+          "avg_legs": 44.77777777777778
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.003781793455038376,
+          "implied_multiplier": 264.8043993245775,
+          "avg_legs": 53.666666666666664
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.002777777777777778,
+          "mean_combo_price": 0.0018919914458023165,
+          "implied_multiplier": 529.3173416706095,
+          "avg_legs": 60.5
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0038888888888888888,
+          "mean_combo_price": 0.003924096151771382,
+          "implied_multiplier": 1000.7297080264099,
+          "avg_legs": 65.83333333333333
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 1.0,
+      "certified": false
+    },
+    {
+      "strategy": "shared_anchor",
+      "haircut": "h_0.834",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.5,
+      "total_net": -214.92825037823667,
+      "roi_post_fee": -0.4463722749288404,
+      "cluster_t": -1.5697489366558715,
+      "p_one_sided": 0.9325507909178194,
+      "train_roi": -0.8102596019323816,
+      "test_roi": 0.008486883825585925,
+      "hit_rate_ticket": 0.004333333333333333,
+      "day_any_ticket_hit_rate": 0.012222222222222223,
+      "mean_tickets_hit_per_day": 0.021666666666666667,
+      "terminal_bankroll": 785.0717496217633,
+      "bankroll_growth_multiple": 0.7850717496217633,
+      "max_drawdown_dollars": 299.83054357594153,
+      "max_drawdown_pct": 0.2998305435759415,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.005,
+          "mean_combo_price": 0.009443366292291576,
+          "implied_multiplier": 106.05305683856749,
+          "avg_legs": 44.666666666666664
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.0037737908223169805,
+          "implied_multiplier": 265.4013225676833,
+          "avg_legs": 53.77777777777778
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0018871139635717993,
+          "implied_multiplier": 530.6784981973575,
+          "avg_legs": 60.333333333333336
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0009458512165466181,
+          "implied_multiplier": 1058.8170044521028,
+          "avg_legs": 67.05555555555556
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 1.0,
+      "certified": false
+    },
+    {
+      "strategy": "shared_anchor",
+      "haircut": "h_0.862",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.5,
+      "total_net": -205.97859931179852,
+      "roi_post_fee": -0.4277852529840052,
+      "cluster_t": -1.4555179965001876,
+      "p_one_sided": 0.9181277678023085,
+      "train_roi": -0.8038894207022935,
+      "test_roi": 0.04234495666385504,
+      "hit_rate_ticket": 0.004333333333333333,
+      "day_any_ticket_hit_rate": 0.012222222222222223,
+      "mean_tickets_hit_per_day": 0.021666666666666667,
+      "terminal_bankroll": 794.0214006882015,
+      "bankroll_growth_multiple": 0.7940214006882015,
+      "max_drawdown_dollars": 294.6294107463568,
+      "max_drawdown_pct": 0.29462941074635685,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.005,
+          "mean_combo_price": 0.009443366292291576,
+          "implied_multiplier": 106.05305683856749,
+          "avg_legs": 44.666666666666664
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.0037737908223169805,
+          "implied_multiplier": 265.4013225676833,
+          "avg_legs": 53.77777777777778
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0018871139635717993,
+          "implied_multiplier": 530.6784981973575,
+          "avg_legs": 60.333333333333336
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0009458512165466181,
+          "implied_multiplier": 1058.8170044521028,
+          "avg_legs": 67.05555555555556
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 1.0,
+      "certified": false
+    },
+    {
+      "strategy": "shared_anchor",
+      "haircut": "none",
+      "n_dates": 18,
+      "n_seeds": 100,
+      "n_ticket_observations": 9000,
+      "total_stake_capital": 481.5,
+      "total_net": -161.869604770068,
+      "roi_post_fee": -0.33617778768446105,
+      "cluster_t": -0.9859798763431195,
+      "p_one_sided": 0.8310154238437846,
+      "train_roi": -0.7724935274968603,
+      "test_roi": 0.20921688708103828,
+      "hit_rate_ticket": 0.004333333333333333,
+      "day_any_ticket_hit_rate": 0.012222222222222223,
+      "mean_tickets_hit_per_day": 0.021666666666666667,
+      "terminal_bankroll": 838.1303952299321,
+      "bankroll_growth_multiple": 0.8381303952299322,
+      "max_drawdown_dollars": 268.9952560862607,
+      "max_drawdown_pct": 0.26899525608626074,
+      "per_target": [
+        {
+          "target": 50,
+          "hit_rate": 0.012222222222222223,
+          "mean_combo_price": 0.018911031114003985,
+          "implied_multiplier": 52.96012404828377,
+          "avg_legs": 38.166666666666664
+        },
+        {
+          "target": 100,
+          "hit_rate": 0.005,
+          "mean_combo_price": 0.009443366292291576,
+          "implied_multiplier": 106.05305683856749,
+          "avg_legs": 44.666666666666664
+        },
+        {
+          "target": 250,
+          "hit_rate": 0.0022222222222222222,
+          "mean_combo_price": 0.0037737908223169805,
+          "implied_multiplier": 265.4013225676833,
+          "avg_legs": 53.77777777777778
+        },
+        {
+          "target": 500,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0018871139635717993,
+          "implied_multiplier": 530.6784981973575,
+          "avg_legs": 60.333333333333336
+        },
+        {
+          "target": 1000,
+          "hit_rate": 0.0011111111111111111,
+          "mean_combo_price": 0.0009458512165466181,
+          "implied_multiplier": 1058.8170044521028,
+          "avg_legs": 67.05555555555556
+        }
+      ],
+      "bh_q": 0.945808707522568,
+      "holm_p": 1.0,
+      "certified": false
+    }
+  ],
+  "certified_winners": 0,
+  "strongest_counterargument": "Leg pool is 85-95c favorites where each leg is priced with vig, so multiplying 30-55 legs compounds vig into deeply negative expected ticket ROI; real historical outcomes are sparse for jackpot tickets (few thousand-dollar hits across 18 dates x seeds), so terminal bankroll/drawdown are heavily seed-dependent; RFQ haircut only makes it worse, and shared-anchor vs diversified difference is mostly variance not positive EV."
+}

@@ -1,0 +1,3 @@
+### Round 27818 — MLB batter strikeout recent form, exposed historical starts
+
+84,844 starts / 4,850 games, 2024–25, conditional on actual starts: for 1+ strikeouts, recent-weighted log loss / Brier 0.685627 / 0.243985 versus equal-weight 0.678262 / 0.240971; for 2+, 0.540246 / 0.174968 versus 0.533602 / 0.173232. All four comparisons favor equal weights (Holm p=0.000800). Candidate 1+ probability 54.08% vs 62.01% observed; its 70–90% band n=11,204, 74.53% vs 71.54%. Candidate 2+ overall 22.70% vs 22.30%; its 70–90% band n=2. Market log loss and ask-based ROI unavailable; no priced 750x+ paper ticket or hit, fill-adjusted EV or promotion. [Report](round_27818/REPORT.md).

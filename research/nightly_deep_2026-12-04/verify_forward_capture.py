@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Check forecast-before-quote chronology and hashes without examining outcomes."""
+import datetime as dt,hashlib,json
+from pathlib import Path
+O=Path(__file__).resolve().parent;p=O/'forecast_2026020460.json';q=O/'quotes_forward_2026020460.json';c=O/'capture_2026020460.json';f=json.loads(p.read_text());x=json.loads(c.read_text());parse=lambda s:dt.datetime.fromisoformat(s.replace('Z','+00:00'));sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();assert x['forecast_sha256']==sha(p) and x['quote_file_sha256']==sha(q) and f['freeze_sha256']==sha(O/'frozen_nhl_regime.json');start=parse(f['game_start_utc']);at=parse(f['generated_utc']);assert parse(f['freeze_commit_time'])<parse(f['schedule_observed_at'])<at<start
+assert len(f['pbp_manifest'])==f['prior_games'];assert all(z['game_date_pt']<f['game_date_pt'] and parse(z['mtime_utc'])<=at for z in f['pbp_manifest'])
+for r in x['records']:
+ q0=r['quote'];t=parse(q0['observed_at_utc']);assert at<t<start and q0['side']=='yes' and 0<q0['bid']<=q0['ask']<1 and q0['ask_size']>=1 and r['forecast']['served_p'] is not None;assert q0['native_market']['ticker']==q0['ticker'] and q0['native_market']['status'] in ('active','open')
+out={'checks':'pass','game_id':f['game_id'],'game_start_utc':f['game_start_utc'],'forecast_created_utc':f['generated_utc'],'quote_start_utc':min(r['quote']['observed_at_utc'] for r in x['records']),'quote_end_utc':max(r['quote']['observed_at_utc'] for r in x['records']),'sides_captured':len(x['records']),'markets':{m:sum(r['quote']['market']==m for r in x['records']) for m in ('spread','total')},'prior_games':f['prior_games'],'source_custody':'Local hashes, file mtime and direct market response checked; completeness and historical source receipt/settlement provenance still require independent audit before promotion. No future result read.'};(O/'forward_verification.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

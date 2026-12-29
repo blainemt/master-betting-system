@@ -1,0 +1,2 @@
+### R27899 — soccer second-half goals, exposed historical
+612 matches, model log loss 0.696668 / Brier 0.251757 versus pooled baseline 0.695133 / 0.250992. Predicted 50.47%, observed 54.41%; no 70–90% forecasts. Market log loss and ask-based ROI unavailable; no priced 750x+ tickets, joint probability, fill or paper hits. No promotion. The Dutch sample is closed after its third look. See [report](REPORT.md).

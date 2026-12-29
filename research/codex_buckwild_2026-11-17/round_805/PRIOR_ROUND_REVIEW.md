@@ -1,0 +1,809 @@
+# Head coach film index: rounds 1–804
+
+Each available report was read completely as text and hashed; notes are mechanical triage, not a substantive independent replication. Missing reports cannot be critiqued on their merits.
+
+Available: 713; missing: 91.
+- R1: missing report; no critique possible.
+- R2: missing report; no critique possible.
+- R3 `f2e84ce075f0`: Head-coach review: finish the rep, stop multiplying unfinished attempts — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R4 `b6c3fef214b1`: Head-coach review: a finished measurement beats another unfinished attempt — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R5 `a108e370eb54`: Head-coach review: stop asking marginal signals to solve a joint-pricing problem — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R6 `1741fc8ffab5`: Head-coach review: finish the scoreboard, then test a real scoring pathway — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R7 `4f33eb1f4019`: Head-coach review: stop leaving reps unfinished, and fix the joint calibration — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R8 `a0ea42693981`: Head coach: the joint model looked sharp on its practice film; it did not win the next drill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R9 `79b600e626c0`: Head coach: the last rep did not prove the play works — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R10: missing report; no critique possible.
+- R11 `0c4a326482a3`: Head-coach review: the scoreboard is not a maker quote — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R12: missing report; no critique possible.
+- R13: missing report; no critique possible.
+- R14 `1e0d792be31b`: Head-coach review: stop counting unfinished reps and unpriced math — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R15: missing report; no critique possible.
+- R16: missing report; no critique possible.
+- R17 `1f7288f13d30`: Head coach: stop calling an order ID a fill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R18 `96365dcffc1c`: Head coach: find the actual price chain, not another impressive multiple — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R19 `91a83c3a2c4c`: Head coach: stop choosing a drill shorter than the capture cadence — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R20: missing report; no critique possible.
+- R21: missing report; no critique possible.
+- R22 `4f1c5ec091e0`: Head coach: stop running drills without coverage or a final score — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R23 `c66504719d71`: Head coach: we have been practicing without closing the scorecard — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R24 `73652c3357fc`: Head coach: the ledger still isn't the whole game — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R25 `6a4df491f1db`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R26 `d81572434038`: Head coach: a requested hour is not an hour of market coverage — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R27 `297f7d53359d`: Head-coach review: a planned hour is not a completed rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R28 `461bc7a785c7`: Head coach: the scoreboard is still incomplete — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R29 `99578512d7c9`: Head coach: stop polishing a scorecard that cannot price the ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R30 `69836d111448`: Round 30 — skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R31: missing report; no critique possible.
+- R32 `6e3ca9e5cb79`: Head coach: a repeated scoreboard is not a complete ledger — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R33 `96a23aab830f`: Head coach: stop rechecking the same box scores and start timing a real signal — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R34 `208493b37377`: Head coach: a running collector is not a working collector — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R35 `d003c38b3bdb`: Head coach: the watch missed almost everything, and we still cannot call a quote executable — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R36: missing report; no critique possible.
+- R37 `c183f7a7c2fc`: Head coach: round 36 left the report on the field; fix the feed and finish the rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R38 `7c76e7bcc92a`: Head coach: the feed has to show up before the model gets to claim a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R39: missing report; no critique possible.
+- R40 `87eb82f72650`: Head coach: the clock is running; a pending watch is not evidence — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R41 `78e47d4b093c`: Head coach: one clean snapshot is not a working game plan — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R42 `3267fcff9333`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R43 `e31766bbe015`: Head coach: round 42 delivered a duplicate marker, not a rep — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R44: missing report; no critique possible.
+- R45: missing report; no critique possible.
+- R46 `04c180df8972`: Head coach: a scheduled watch is not a working watch — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R47 `24b0497b37d9`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R48 `d9cdf9377a06`: Head-coach review: stop treating a scheduled drill as a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R49 `a61b39b4ae0b`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R50 `61aea689e407`: Head coach: stop running away from the work and finish the rep — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R51 `f325704918ca`: Head coach: identity is not a price edge; finish the next rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R52 `2bee916ca2d8`: Head coach: round 51 built the stopwatch; it has not timed a play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R53 `61da84749b33`: Head coach: round 52 scored a slate, not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R54 `99c74564d79e`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R55 `582a033b0808`: Head coach: another placeholder is not a rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R56: missing report; no critique possible.
+- R57 `f7ebe330979f`: Head coach: round 56 registered a drill and walked off before the whistle — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R58 `7ba21ce4e0ae`: Head coach: round 57 found the price problem; now prove exactly where it is — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R59: missing report; no critique possible.
+- R60 `08c3eb8bc2ee`: Round 60 — duplicate worker — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R61 `cc0752b86437`: Head coach: stop letting placeholders and mismatched prices pass as progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R62: missing report; no critique possible.
+- R63 `350194c257d6`: Head coach: stop calling an available price an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R64: missing report; no critique possible.
+- R65 `8f2fc316f7b5`: Head coach: close the drill before calling a result — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R66 `e9046c2aaa2c`: Head-coach review: skipped: duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R67: missing report; no critique possible.
+- R68 `fddafbd9c55f`: Head coach: stop declaring the drill won before the ball lands — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R69: missing report; no critique possible.
+- R70 `e982d56fe7fa`: Head coach: make the next test earn its keep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R71 `01516d728575`: Head coach: close the price gap before calling a play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R72 `0e34e85baecd`: Head coach: another clean snapshot is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R73: missing report; no critique possible.
+- R74 `f06aa600a1a0`: Head coach: a watch without coverage and a report is a missed rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R75: missing report; no critique possible.
+- R76 `1291c5431674`: Head coach: unfinished rounds do not win games — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R77 `612cfc6b4811`: Head coach: close the rep, then demand coverage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R78: missing report; no critique possible.
+- R79 `f69196b99183`: Head coach: finish the rep and measure the actual play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R80 `fc4ba1f5b4a1`: Head coach: incomplete execution is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R81: missing report; no critique possible.
+- R82: missing report; no critique possible.
+- R83 `1362eab75724`: Head coach: finish the play, then prove the price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R84 `2b1220827698`: Head coach: a clean count is not a winning ticket — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R85 `11ba5e6b955e`: Head coach: a cluster count does not buy an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R86 `181c29b030e6`: Head coach: a launched watch is not a model improvement — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R87 `d73ef8c43995`: Head coach: a scheduled comparison cannot fix missing inputs — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R88 `2dbad71d1772`: Head coach: duplicate round — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R89 `ae3cbb124760`: Head coach: a duplicate rep does not move the score — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R90 `1ce541a80e1d`: Head coach: a settled count is not a working forward test — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R91 `9fd1bb7289f6`: Head coach: round 90 diagnosed the hole, but did not fill it — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R92 `aaca2ac40795`: Head coach: round 91 stopped safely, but still delivered no forecast — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R93 `e2c65755adff`: Round 93 duplicate — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R94 `b4bcff474859`: Head coach: we got the forecast out, but we still have no edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R95 `b6b2136ef3b0`: Head coach: a forecast without a verifiable history is not a model win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R96 `64f982591fc5`: Head coach: do not run two agents on one round — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R97 `3a7674c34187`: Head coach: a duplicate report and an unpriced forecast do not score — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R98 `29a72a9c2945`: Head coach: another clean snapshot is not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R99 `cf063dbaf91d`: Head coach: round 98 bought time, not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R100 `56c02a936bd6`: Head coach: round 99 lost to its own baseline — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R101 `73102d8d3d52`: Head coach: stop calling unfinished coverage an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R102 `0225564bba44`: Head coach: a registered drill is not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R103 `f93bdaafc532`: Head coach: a broken game-line screen does not earn a starting spot — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R104 `2f97a898f5a9`: Head coach: a better practice score still has to beat the price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R105 `85101f2fe689`: Head coach: a better score on the practice squad still has to survive selection — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R106 `253ff6380a54`: Head coach: a historical gain that misses its gate cannot earn the starting job — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R107: missing report; no critique possible.
+- R108 `88b6e06e88fa`: Head coach: a one-slate hot streak is not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R109 `a0c3da10ff67`: Head coach: finish the rep before counting the yards — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R110 `facd9a738899`: Head coach: a stopwatch that has not timed a game does not win one — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R111 `68fd80ff50c2`: Head coach: round 110 had no priced NO legs, so it proved no game-script edge — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R112 `7e4293be8443`: Head coach: one bye game is not an edge — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R113 `c0987fd842eb`: Head coach: seven legs and an unpriced paper combo are not progress toward a winning system — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R114 `e69d9f83d4d0`: Head coach: round 113's cleaner curve still found no winning play — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R115 `d96997ab52ed`: Head coach: the total-line tweak lost the drill and selected nothing — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R116: missing report; no critique possible.
+- R117 `1ed9f2712874`: Head coach: an absent report is a missed rep; a recycled sample is not a win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R118 `5da9d388d262`: Head coach: round 117's new curve still lost to the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R119 `883afacbec8b`: Head coach: round 118 measured a warning, not a winning combo — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R120 `9c3f4bee916e`: Head coach: round 119 set up a drill; it has not scored — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R121 `3b1136a07860`: Head coach: stop replaying the same seven games — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R122 `661318c5944b`: Head coach: the last drill did not reach the tail — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R123 `5ef5cdb232ee`: Head coach: a scheduled drill has not won a game — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R124 `eae0bc781636`: Head coach: round 123 found no data, not a winning method — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R125 `81a9c5ed6c39`: Head coach: three binary legs did not move the scoreboard — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R126 `db087609a039`: Head coach: the wind drill never reached the field — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R127 `aff9e5d0b39f`: Head coach: round 126 had one game, not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R128 `38801ea6cee6`: Head coach: a scheduled test is not a win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R129 `e82dfc236f54`: Head coach: fourteen checked boxes did not fix the model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R130 `f39c732f0353`: Head coach: another weather drill must earn its place — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R131 `e0a1c18fe539`: Head coach: weather practice did not beat the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R132 `c7391c5a8bf1`: Head coach: the last win rested on an answer we supplied ourselves — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R133 `c5d18f1f8807`: Head coach: checking the label is not beating the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R134 `d95895c3af2f`: Head coach: round 133 did not earn the starting job — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R135 `9722b9bf3b1e`: Head coach: round 134 registered a drill; it did not win one — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R136 `b72028cf79b9`: Head coach: round 135 lost the drill; stop promoting practice reps — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R137: missing report; no critique possible.
+- R138 `1f115346ecb3`: Head coach: round 137 left the field without a report — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R139: missing report; no critique possible.
+- R140 `a5eabfc1fb72`: Head coach: round 139 never came back from practice — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R141: missing report; no critique possible.
+- R142 `c980ead7a29c`: Head coach: finish the drill, then prove it against a real price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R143 `8d96cdba5a26`: Head coach: a tiny rest improvement is not a win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R144: missing report; no critique possible.
+- R145 `ffe06066d791`: Head coach: an empty report doesn't win, and a snapshot isn't an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R146 `2ff8be91c46f`: Head coach: the market is still ahead — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R147 `5763526cbe94`: Head coach: a tiny practice gain does not beat the book — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R148 `43111585c06c`: Head coach: round 147 still lost to the book — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R149 `d48b774f4fa8`: Head coach: ledger accuracy is not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R150 `2863724caa6e`: Head coach: stop losing to the book and calling practice progress — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R151: missing report; no critique possible.
+- R152 `9ad990a234cb`: Head coach: a failed handoff and a tiny audit do not beat the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R153 `f30aee61f680`: Head coach: four ledger rows do not beat the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R154 `5abd33c4e2ab`: Head coach: stop rerunning the same tape and calling it a win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R155 `3d4e26f461df`: Head coach: stop replaying losses and call the price what it is — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R156 `16bf3e6f0819`: Head coach: fixing one missed grade is not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R157 `50af11047157`: Head coach: fixing grades is practice, not a win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R158: missing report; no critique possible.
+- R159: missing report; no critique possible.
+- R160 `d8a4542aa481`: Head coach: the last two rounds left the field without a score — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R161 `8b80d7fd9ed2`: Head coach: a lock diagnosis does not beat the book — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R162 `e8365f448542`: Head coach: a clean null and an unexplained timeout do not beat the book — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R163 `ae1a248e18e2`: Head coach: instrumentation did not beat the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R164 `7460beb5c1ea`: Head coach: 754 unpriced triples still did not beat the book — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R165 `286a04035777`: Head coach: three old grades did not get us closer to beating the market — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R166 `6710be0891cc`: Head coach: the last watch counted a two-minute hole as coverage — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R167 `f28289ed1fbe`: Head coach: the stopwatch still failed before the market could be tested — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R168 `7dd755013ae7`: Head coach: 167 rounds and we still cannot price a winning ticket — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R169 `47cf1ba07a7d`: Head coach: round 168 checked old boxes; it did not build a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R170: missing report; no critique possible.
+- R171: missing report; no critique possible.
+- R172 `918a6e0139cb`: Head coach: round 171 missed kickoff and left no report — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R173 `6239f33c37d5`: Head coach: old grades are not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R174 `86e2859d0fac`: Head coach: tape coverage is not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R175 `f6417f973de2`: Head coach: a weaker model and no price do not win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R176 `2be139039aeb`: Head coach: promising practice is still not a priced win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R177: missing report; no critique possible.
+- R178: missing report; no critique possible.
+- R179: missing report; no critique possible.
+- R180 `51c88297db1f`: Head coach: three empty rounds and another narrow regrade are not the breakthrough — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R181: missing report; no critique possible.
+- R182: missing report; no critique possible.
+- R183 `cff682a3de1c`: Head coach: round 182 left the field without a score — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R184: missing report; no critique possible.
+- R185: missing report; no critique possible.
+- R186 `65b7768c4299`: Head coach: four games and an unpriced scenario are not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R187 `bb2b2e1d48f7`: Head coach: scenario math is not a calibrated winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R188: missing report; no critique possible.
+- R189 `76682297a46b`: Head coach: a corrected pair is still not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R190 `f08668f23065`: Head coach: a corrected pair is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R191 `aa813b9022b5`: Head coach: repeating the same game is not forward progress — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R192: missing report; no critique possible.
+- R193: missing report; no critique possible.
+- R194 `fa53fd64dea4`: Head coach: stop counting the same game as a breakthrough — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R195 `88bc35b9a67f`: Head coach: a timed watch is not a price or a proven edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R196 `081b656c73b1`: Head coach: we repeated a drill and still cannot price the ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R197 `f26c02743f2b`: Head coach: we still have no priced joint — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R198 `2e045055afbc`: Head coach: we chose a bigger slate without checking when inventory opens — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R199: missing report; no critique possible.
+- R200 `62f4ba5d9e36`: Head coach: an illustration without a fill still cannot win the drill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R201 `61a49df90268`: Head coach: one reconciled leg does not price the ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R202 `0dcb5f3681f0`: Head coach: scenario math is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R203 `d0e43db3a2a9`: Head coach: the last challenger lost, and this rep never got a book — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R204 `cbfa77e5715c`: Head coach: a 400 and no error body are not a market test — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R205 `69edd5e802cc`: Head coach: clean old grades do not price the ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R206 `afa1073187bd`: Head coach: bounds are not a betting model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R207 `0dd7d946176e`: Head coach: another snapshot is not a model that beats the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R208 `1b3ee53e2451`: Head coach: a completed watch has no value if nobody scores it — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R209 `316469cb42f7`: Head coach: a scored watch that missed most of its cycles is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R210 `b4b47ad01ba9`: Head coach: a scheduled pair study still needs prices and results — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R211 `9c03ce70261a`: Head coach: depth isn't an edge, and this forecast lost the drill — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R212: missing report; no critique possible.
+- R213 `75890e41d4d2`: Head coach: round 212 never finished, and another pilot is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R214 `9f9e6299254b`: Head coach: one pair is not a joint model, and an unfinished round is not a score — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R215: missing report; no critique possible.
+- R216 `577d77df73c1`: Head coach: unfinished work is not a win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R217 `000872940dab`: Head coach: unfinished accounting and pair forecasts do not price a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R218 `22ad478be68d`: Head coach: zero coverage is not a joint forecast — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R219 `5b81042e7aaf`: Head coach: an empty pilot and another price screen do not win the game — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R220 `253ecb053da7`: Head coach: a negative screen and another unfinished scorecard do not win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R221 `7d07561de50a`: Head coach: clean old grades still do not price a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R222 `3eb67b2347a3`: Head coach: six comeback pairs are a drill, not a calibrated joint — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R223 `1d5475fdcdeb`: Head coach: six comeback pairs are not a calibrated joint — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R224 `b7d262625f9b`: Head coach: R223 froze a drill, not a winning joint — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R225 `f06b03c4ce08`: Head coach: another partial regrade will not get us a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R226 `fc9bacacfd37`: Head coach: R225 screened quotes, but we still cannot price a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R227 `64ad7282dc69`: Head coach: the scorer is safer, but we still have no joint edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R228 `c9eb717fe8e5`: Head coach: R227 got the payoff backwards; stop passing arithmetic as an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R229 `e5097436f7e9`: Head coach: R228 caught a failure but did not identify the shot column — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R230 `8cdc561466bb`: Head coach: stop scoring uncertain labels as progress — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R231 `30ea97dca608`: Head coach: the last round saw no edge; fix the scoreboard before claiming one — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R232 `b375ea36e1c4`: Head coach: R231 checked 21 shots, but we still cannot prove an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R233 `d3b762e28af3`: Head coach: R232 cleaned the film, but clean film does not price a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R234: missing report; no critique possible.
+- R235 `91e1fc858e00`: Head coach review: duplicate round skipped — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R236 `a24d75dcac16`: Head coach: another duplicate round and another missing joint are not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R237 `25e9b6fa4ef6`: Head coach: a narrow reconciliation is not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R238 `3cdb493987b1`: Head coach: stop counting hypothetical floors as wins — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R239 `75954defac4c`: Head coach: a payoff floor is not a winning joint — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R240 `ab7b79895c10`: Head coach: simulation precision is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R241 `8ef0a166cb63`: Head coach: checking 48 boxes did not fix the scoreboard — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R242 `2f3e60e0675e`: Head coach: R241 checked the guards, but left the live scoreboard empty — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R243 `7fb2e6bf1a0c`: Head coach: one settled game exposed a weakness, but still does not build a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R244 `1acdc60e9b79`: Head coach: round 243 counted prices, not wins — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R245 `e0d4b47ee307`: Head coach: R244 counted grades; it still did not price a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R246 `3902d28cd5d9`: Head coach: R245 got its missing game back, but still did not score a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R247 `586425a0ac96`: Head coach: R246 scored an exposed drill, not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R248 `86a09464ec5c`: Head coach: R247 gave us another retrospective, not a priced winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R249 `fa5882e36927`: Head coach: R248 cleaned old film but still did not find a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R250 `030eabf7bb1c`: Head coach: R249 secured prices but not a model or an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R251 `f36539287423`: Head coach: R250 still failed the fundamentals — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R252 `0d3bf27aa8f6`: Head coach: R251 counted historical pairs but still did not price a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R253 `2f8e2c48f3ad`: Head coach: another reconciliation is not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R254 `1306b11d1b17`: Head coach: R253 tested a tiny holiday sample, not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R255: missing report; no critique possible.
+- R256: missing report; no critique possible.
+- R257 `3d03e5edfe15`: Head coach: unfinished work is not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R258 `a4e68dd97c50`: Head coach: stop mistaking a tiny holiday sample for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R259: missing report; no critique possible.
+- R260 `b7b5e43e3852`: Head coach: a two-game winner in the leg table is not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R261 `ef1151adb430`: Head coach: 18 of 20 is still a losing ticket; price the whole play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R262 `bf3b1dd6d392`: Head coach: a paper winner is not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R263 `b7ad1294bed0`: Head coach: a tiny positive leg sample is not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R264 `0d368d193c28`: Head coach: the wider tape erased most of the apparent gain — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R265 `f81e5453562d`: Head coach: the correction made the forecast worse — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R266 `788255a3f0d3`: Head coach: round 265's 60 exposed legs are not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R267 `e7f970cdf7ee`: Head coach: the portfolio replay did not price a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R268 `5850259cdb86`: Head coach: R267 priced an invented pair and called a pile of overlaps a drill — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R269 `69d816fd5125`: Head coach: R268 exposed ledger weakness but did not deliver an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R270 `47464e4b6e8d`: Head coach: R269 lost the spread drill and still did not price a ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R271 `12a4332aa932`: Head coach: R270 measured totals but did not price a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R272 `b10fd45d6ed6`: Head coach: R271 still cannot price the parlay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R273 `079489e3c459`: Head coach: R272 graded one ticket, but still cannot price the parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R274 `0ae2fd42625f`: Head coach: the last round still did not price a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R275 `21bb8d1ba4ac`: Head coach: stop calling a price product a ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R276 `03872cdd9e8b`: Head coach: a losing proxy is not a winning parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R277 `ea5c7fd06558`: Head coach: 398 legs lost to the ask; stop dressing up weak prices — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R278 `323467d4f6f0`: Head coach: stop confusing a screen with an edge — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R279 `c9c13f5a911f`: Head coach: a price screen is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R280 `d62a96e405ab`: Head coach: R279 froze a slate, but a freeze is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R281 `17e2db45758d`: Head coach: stop confusing a regrade with a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R282 `079182c60585`: Head coach: the cheap side is not the edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R283 `c4e454652197`: Head coach: another cheap reverse does not win a parlay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R284 `1d1110873eec`: Head coach: more cheap displays still have not beaten the book — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R285 `3c94b00b8820`: Head coach: the model is still not earning its place — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R286 `f23b48583f45`: Head coach: better-looking loss is still a loss — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R287 `7b00e4351c5d`: Head coach: a losing YES is not a winning NO — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R288 `6d3d8ab02373`: Head coach: three paper losses and an exposed leg average are not a winning system — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R289 `def04e3118fb`: Head coach: the fourth day erased the easy story — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R290 `8f3212aa3382`: Head coach: two drills, no scorable reps — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R291 `9212637a27e2`: Head coach: stop running drills with no eligible reps — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R292 `1cf71348bb85`: Head coach: a historical loss is not a winning model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R293 `e03557e400a1`: Head coach: another losing replay cannot earn a promotion — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R294 `ed5fc6474f02`: Head coach: another unproven under is not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R295: missing report; no critique possible.
+- R296 `a398afcca713`: Head coach: we repeated a drill and still have no ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R297: missing report; no critique possible.
+- R298 `bfbd91d5fb99`: Head coach: stop calling our own loop a duplicate — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R299 `f34d6cd4924d`: Head coach: quit mistaking a plausible story for a priced play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R300 `6e4015ecabc6`: Head coach: no edge until the price and grade survive contact — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R301 `b5b492f98452`: Head coach: stop paying for unproven protection — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R302 `1ad36b3c237c`: Head coach: we are still grading film instead of proving a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R303 `9e62253353e2`: Head coach: avoid duplicating work — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R304 `d1d6953c2506`: Head coach: a duplicate notice is not a completed rep — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R305 `5a9a1380a5cc`: Head coach: direction alone still loses; verify the price before calling a play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R306 `dadac2d9654d`: Head coach: we found a price shape, not a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R307 `1ba3db5fcb0e`: Head coach: the forward freeze is only the first half of the drill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R308 `7929a1edabe0`: Head coach: R307 replayed old film and still has no winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R309: missing report; no critique possible.
+- R310: missing report; no critique possible.
+- R311 `1ebb51645ecf`: Head coach: the last drill still has not earned a play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R312: missing report; no critique possible.
+- R313: missing report; no critique possible.
+- R314 `eb7c6cb95dba`: Head coach: the last rounds still have not earned a winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R315 `f83de06511a0`: Head coach: a partial scoreboard is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R316 `6af66ae9fecd`: Head coach: quit grading a moving target — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R317 `cefaa3c5e644`: Head coach: we are still losing to the price, and more slices will not make it a win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R318 `734f4a8dce79`: Head coach: the scoreboard is still partial, and partial winners do not prove an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R319 `510fd7e85f09`: Head coach: complete the drill, but do not confuse practice film with a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R320 `9adc23e46f85`: Head coach: close the evidence gap, not just the tickets — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R321 `ccbbc0b0fbe5`: Head coach: stop mistaking a recycled score for a winning play — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R322: missing report; no critique possible.
+- R323: missing report; no critique possible.
+- R324 `29036d544f5f`: Head coach: finish the last rep and stop confusing saved prices with winners — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R325 `87677658baf3`: Head coach: round 324 found a warning, not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R326 `ab882fdbbce6`: Head coach: round 325 saw a gap on practice film, not a winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R327 `3acdc4b596fa`: Head coach: round 326 still practiced on old tape — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R328 `0d8bae518258`: Head coach: round 327 missed the test and exposed the wrong film — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R329 `dd9f5aa81017`: Head coach: round 328 captured prices, but still did not price a winner — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R330 `fc83a5b33cbe`: Head coach: round 329 found no cheap cover and still cannot price a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R331 `8323f338ffd2`: Head coach: R330's exposed, tiny replay did not find a Kalshi edge — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R332 `471a36834107`: Head coach: R331 found a mathematical dead end, not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R333 `aa45613692f3`: Head coach: R332 checked old arithmetic; it did not earn a new edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R334 `d0b0691e6a31`: Head coach: R333 ran real plays, but still did not price a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R335 `a1e5d6b58d27`: Head coach: R334 found a clean bound, but it did not score a play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R336 `e4a1b5371851`: Head coach: R335 ran old plays; now grade the frozen ones — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R337 `e50be11c83c7`: Head coach: R336 finally scored some plays, but one slate does not win the season — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R338 `5002fd95836f`: Head coach: R337 picked a matchup that never showed up — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R339 `adde714b2480`: Head coach: R338 froze a slate but still could not price the play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R340 `a8ac5a565509`: Head coach: R339 studied a script without pricing the play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R341 `8c6551913bee`: Head coach: R340 checked the rules but did not put an economic test on the board — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R342: missing report; no critique possible.
+- R343 `36824ae31563`: Head coach: the last completed round still did not price the play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R344 `badfd82f5a0e`: Head coach: R343 measured an old proxy and still did not price the play — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R345 `5e47c53e1249`: Head coach: R344 replayed the scoreboard but did not find the winning price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R346: missing report; no critique possible.
+- R347 `84360d14b51b`: Head coach: the last drill still did not find a price we can win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R348 `e23263b08690`: Head coach: R347 checked a quote but left the actual scoring undone — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R349 `69227297a695`: Head coach: R348 found no edge and crossed a boundary — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R350: missing report; no critique possible.
+- R351: missing report; no critique possible.
+- R352 `fa85d9057160`: Head coach: no report means no score; stop mistaking old prices for a winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R353 `d6024602b2b0`: Head coach: R352 ran four old proxy contrasts and still could not price the play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R354: missing report; no critique possible.
+- R355 `a4ba62674d0b`: Head coach: unfinished drills and practice prices do not win tickets — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R356 `70cf4b51a54a`: Head coach: R355 repeated a coverage error; this round repeated an audit — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R357 `fcb42c23ef06`: Head coach: stop replaying old tape and calling it new evidence — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R358 `3416ddb4b5b7`: Head coach: stop calling old practice tape a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R359 `82a768b10956`: Head coach: round 358 was a proxy screen; this round failed the holdout check — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R360 `49879f67f02a`: Head coach: R359 looked before checking the seal; this time check custody first — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R361 `70d0206c4a3a`: Head coach: four practice dates are not a winning system — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R362 `10e182433a42`: Head coach: R361 saw a promising bucket, but still had one game and no depth — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R363: missing report; no critique possible.
+- R364 `5733d53c0ed8`: Head coach: round 363 left the drill without a scorecard — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R365: missing report; no critique possible.
+- R366 `a3c966e148f7`: Head coach: no scorecard means no completed rep — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R367 `7cac5066294a`: Head coach: R366 proved we need better data, not another story — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R368 `f803fba7f7df`: Head coach: R367 produced another story, not a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R369 `04b0cec49c62`: Head coach: R368 found another weak model, not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R370 `8fa08733da98`: Head coach: R369 had a possible signal and no control — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R371: missing report; no critique possible.
+- R372 `5e0a477fd53d`: Head coach: a missing report and another replay do not move the scoreboard — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R373: missing report; no critique possible.
+- R374 `39fd6e6f6c25`: Head coach: a fast lookup is not a repaired grader — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R375 `be24ba77ce29`: Head coach: stop mistaking diagnostics for wins — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R376 `aabe74bd3552`: Head coach: R375 found a data hole and then another weak slice — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R377 `34a07689a85a`: Head coach: round 376 still did not prove an edge — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R378 `59124e3cb58b`: Head coach: empty markets do not make a model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R379 `155ef8198ec1`: Head coach: practice film still has to beat a real price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R380 `ce07eb211fab`: Head coach: R379 found another story, not a winning price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R381 `72e4393d4b62`: Head coach: quit mistaking a price-proxy replay for a winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R382: missing report; no critique possible.
+- R383: missing report; no critique possible.
+- R384 `ec82b1fb4083`: Head coach: an unfinished ledger is not a model edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R385 `fa6c0ed6f82e`: Head coach: a preserved forecast is still not a priced, gradeable leg — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R386 `8d740f2f7396`: Head coach: preserving forecasts without a usable identity join is not a graded edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R387 `3c8f7c8a4bab`: Head coach: a quick synthetic fix is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R388 `bb08de27f807`: Head coach: the identity bridge is progress, but we still cannot grade a bet — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R389 `5a0ce643b892`: Head coach: a tidy reconciliation still has not beaten a price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R390 `7ec18af5599b`: Head coach: we still do not know where the grader stopped — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R391 `0c37b5f323e4`: Head coach: R390 diagnosed nothing about the real timeout — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R392 `47f915d782cd`: Head coach: R391 found players, not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R393 `2fa9ba88039c`: Head coach: R392 counted the same film and timed a fake — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R394 `2149f490eeac`: Head coach: R393 counted the old tape again; fix the custody gap — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R395 `bb9ecdb148b5`: Head coach: a safe guard is not a price edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R396 `8172b70c1f72`: Head coach: R395 scored a screen, not a model edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R397 `20f3d2e5b0cf`: Head coach: close the whole rep, then prove it on new games — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R398 `966ee954abf9`: Head coach: R397 finished a score, but three games and no model are not a winning play — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R399 `4e885642a8e8`: Head coach: R398 finished one game, not the model — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R400: missing report; no critique possible.
+- R401 `b54de3022064`: Head coach: R400 did not finish the rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R402 `df5e17d8f38b`: Head coach: R401 got prices, but cannot score the play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R403 `43bc8ed6f787`: Head coach: R402 protected the score, but did not finish the game — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R404 `29eeb6962b63`: Head coach: R403 timed a drill but still did not score the game — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R405 `6b9e5c3fa64b`: Head coach: a three-game win is a lead, not a winning system — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R406 `66f9fbdea373`: Head coach: R405 captured the next game; we still cannot grade the season — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R407 `63d7074b6cb3`: Head coach: stop calling a stalled drill a repaired grader — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R408 `6c21f0189907`: Head coach: R407 measured a slow query, but still didn't grade the game — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R409 `d182b80f14af`: Head coach: one game is feedback, not a winning playbook — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R410 `8301a681553f`: Head coach: one game is not a system, and conditional forecasts cannot score themselves — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R411 `300c894f5ed2`: Head coach: stop calling a partial rep a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R412 `1a3e24945592`: Head coach: R411 caught the fumble but didn't finish the play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R413 `261e677e0bf3`: Head coach: R412 made a promising cut, but still hasn't fixed the grader — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R414 `aed9023de28a`: Head coach: R413 timed out before the first quote; finish the actual rep — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R415: missing report; no critique possible.
+- R416 `ed64d1e29140`: Head coach: R415 has no report, and R414 still has not fixed the grader — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R417 `2b16f155e147`: Head coach: R416 checked the arithmetic, but still left the team without a gradeable forecast chain — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R418 `e0b9b0c5a46b`: Head coach: R417 still has no gradeable forward economics — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R419 `53a5cd0cbb57`: Round 419 — duplicate worker status — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R420 `850e8e986258`: Head coach: R419 left only a duplicate marker; the chain still is not fixed — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R421: missing report; no critique possible.
+- R422 `f24f325ba285`: Head coach: R421 left no report; R420 still hasn't fixed the grader — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R423 `2c3a5abb9456`: Head coach: R422 counted the same losses; it still did not find a new edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R424 `ad2746e56941`: Head coach: R423 froze a clever feature and enrolled nothing — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R425 `af38ff41661e`: Head coach: R424 froze a feature but put no priced legs on the field — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R426 `77de019125fb`: Head coach: R425 had seven pairs and no clean shot at the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R427 `a21d1b2ec4f5`: Head coach: R426 built a drill but never got a shot on goal — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R428 `294978e8b373`: Head coach: R427 had four pairs, not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R429 `025a518f73cb`: Head coach: R428 never got a shot off — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R430: missing report; no critique possible.
+- R431 `223db6544827`: Head coach: R430 did not finish the drill — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R432: missing report; no critique possible.
+- R433 `bf957e94eb25`: Head coach: R432 left the drill unfinished — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R434 `fc9b49ac6b11`: Head coach: R433 needs a result, not another trophy for a freeze — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R435: missing report; no critique possible.
+- R436 `e8c35bbfd466`: Head coach: R435 missed the shot — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R437 `29835c132ba2`: Head coach: R436 missed the market, and the team keeps mistaking replays for wins — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R438 `36f2c076b97a`: Head coach: R437 found a lead, not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R439 `07f4c082eab8`: Head coach: R438's travel drill did not move the model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R440: missing report; no critique possible.
+- R441 `bb5ee8315502`: Head coach: another weak model is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R442 `69c60a6d95fd`: Head coach: the tail model lost; stop mistaking replays for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R443 `0b650abf6958`: Head coach: the last drill missed the market again — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R444 `435a5dad2155`: Head coach: round 443 produced a sliver, not a price advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R445 `19c17503ac41`: Head coach: round 444 did not deliver fresh economic evidence — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R446: missing report; no critique possible.
+- R447 `0fd19426e256`: Head coach review — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R448 `6df4a0e92594`: Head coach: we are still failing the handoff — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R449 `37cf5d117053`: Head coach: the last handoff scored a pilot, not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R450 `742d4c6fbe05`: Head coach: round 449 didn't move the score — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R451 `434ecd4878a5`: Head coach: a synthetic tail is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R452 `dea62df27694`: Head coach: another unpriced model replay is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R453 `89434f1a61a5`: Head coach: the last round left the market unchallenged — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R454 `8e179263413f`: Head coach: a tiny baseline win is not a market win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R455 `732143ce6b96`: Head coach: a baseline win is not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R456 `7c83ea61f06c`: Head coach: stop calling a weak baseline a market win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R457 `0b08d675d9e9`: Head coach: quit mistaking repeat replays for a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R458 `2be020dbdfc9`: Head coach: quit awarding points for another tiny exposed replay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R459 `fb29cdcbd7dd`: Head coach: another tiny price replay is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R460 `51177de3ff18`: Head coach: stop confusing repetition with proof — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R461 `2eecfe5b77ef`: Head coach: the last round counted overlap, but we still have no edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R462 `dfb9dfc979d3`: Head coach: a better story is still not a better market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R463 `58cabe866979`: Head coach: stop mistaking a better story for a better ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R464 `ffa9bc21582b`: Head coach: the last round still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R465 `179e95d12f70`: Head coach: stop confusing a lead with a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R466 `1e1c172065b2`: Head coach: the last matchup still did not beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R467 `81828863dc98`: Head coach: stop calling a tiny replay gain a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R468 `c925bd066f31`: Head coach: the last round didn't earn a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R469 `956f41c04634`: Head coach: another unpriced replay cannot win a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R470 `ba9b50e03c8d`: Head coach: a model lead is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R471 `f4352c35192f`: Head coach: stop mistaking a proxy for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R472 `dd631737d8ab`: Head coach: we still have no priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R473 `d29f9c67bc79`: Head coach: stop treating a rotation story as an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R474 `71acabba840f`: Head coach: an absence story is not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R475 `e5dc8ee8f5cf`: Head coach: stop counting small, exposed signals as edges — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R476 `d0ce88f2ae00`: Head coach: stop running winner proxies for a player-floor problem — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R477 `d8ea8e1b0757`: Head coach: a clean player-floor test that fails still doesn't win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R478 `13634d2e3ec1`: Head coach: pooled significance is not replication — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R479 `61aac47738cd`: Head coach: a price-shaped lead is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R480 `38497e447a51`: Head coach: a plausible matchup is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R481 `97408df0f527`: Head coach: stop giving weak baselines medals — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R482 `54239af73b7f`: Head coach: the last drill missed the target — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R483 `e8c7a2a04f55`: Head coach: a small historical gain is not a betting edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R484 `56df11fd79fc`: Head coach: quit mistaking a proxy for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R485 `f4a5516ef900`: Head coach: a story and a weak price sample are not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R486 `0a113faf2f77`: Head coach: stop calling a tiny historical replay a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R487 `daf77f0de8e5`: Head coach: stop replaying thin stories and call missing execution what it is — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R488 `3301baad92fe`: Head coach: a historical lead is not a market-beating model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R489 `1acfb87315a5`: Head coach: a small replay gain is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R490 `21c53a54def8`: Head coach: quit calling an unpriced proxy a winning leg — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R491 `5e438ddb06ba`: Head coach: the model still hasn't earned a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R492 `bf3d2bf2cb90`: Head coach: R491 still did not earn a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R493 `d3ad0f4298ce`: Head coach: R492 still didn't produce a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R494 `b08f482bdc84`: Head coach: R493 still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R495 `e8f537e43505`: Head coach: R494 still didn't beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R496 `2f2516e964f1`: Head coach: R495 still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R497 `13dca1f2dfc1`: Head coach: R496 still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R498 `06f5459c84ba`: Head coach: R497 drilled a weak floor proxy and never priced it — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R499 `ff376e43c79e`: Head coach: R498's pace drill missed, and it still did not price a total — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R500: missing report; no critique possible.
+- R501 `98b89914f6f7`: Head coach: R500 left no report; R499's referee drill did not earn a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R502 `9b24d8bc7b5d`: Head coach: R501 found a tiny signal but still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R503 `8051b24ee208`: Head coach: R502 did not earn its next repetition — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R504 `01fcf8b5ad6b`: Head coach: R503 found no edge and left the economic chain open — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R505 `74d4a4569114`: Head coach: R504 found a lead, but it still has not beaten an executable price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R506 `761ae732256a`: Head coach: R505 still did not price its idea — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R507 `97d340d8a9aa`: Head coach: R506 found a microscopic signal and still could not price it — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R508 `3382bdb2170f`: Head coach: R507 failed to beat a price, and we nearly repeated R496 — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R509 `80e69202be1d`: Head coach: R508 repeated a drill and still did not beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R510 `da9d33f7c8d6`: Head coach: R509 found a story, not a priced advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R511 `36de3eebf4ce`: Head coach: R510 had one priced game; that is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R512 `8aaf0db537e3`: Head coach: R511 put up a better decimal and still lost to the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R513 `cbb275985a64`: Head coach: R512 beat a weak baseline, not the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R514 `0ec875522d25`: Head coach: R513 found another decimal, not a market advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R515 `ab712ff58a1e`: Head coach: R514 had the wrong data and still no price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R516 `b51c92ad5011`: Head coach: R515 missed the basket, and the ledger is still incomplete — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R517 `835491e9e884`: Head coach: R516 confirmed the deficit but did not find an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R518 `88627f83cb27`: Head coach: R517 showed a price-shaped mirage, not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R519 `0bdcfdbd3087`: Head coach: stop confusing a promising story with a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R520 `15ea6cff3879`: Head coach: R519 did not prove a priced advantage, and the ledger is still incomplete — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R521 `91e9e3414ccd`: Head coach: R520 had no priced edge; stop mistaking a tiny replay effect for progress — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R522 `7a61c9228362`: Head coach: R521 did not beat a price; quit treating tiny replay gains as an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R523 `b47dfd9b8667`: Head coach: R522's lead is not an edge; stop counting tiny replays as market wins — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R524 `615fe1067bd7`: Head coach: R523 barely moved the needle, and the pricing chain is still broken — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R525 `5fda26989f77`: Head coach: R524 didn't find an edge; stop polishing proxies and prove a price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R526 `a5bc8e655215`: Head coach: R525 lost accuracy and still never proved a price — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R527 `cf62b35ed211`: Head coach: R526 found a proxy, not a price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R528 `4919cfd27d91`: Head coach: R527 missed the target, and R528 still has not priced it — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R529: missing report; no critique possible.
+- R530 `9e34ec113fab`: Head coach: R529 has no score; R528 did not clear the bar — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R531 `716a3cbddfd7`: Head coach: stop mistaking a weak replay for a win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R532 `3dbfb6d83629`: Head coach: stop celebrating uncovered prices and microscopic improvements — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R533 `bd7e90144f2e`: Head coach: stop dressing up weak controls as an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R534 `b243505696e0`: Head coach: stop treating microscopic replay gains as an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R535 `b82b377db2f4`: Head coach: a tiny score improvement is not a winning floor — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R536 `8fcce7e22560`: Head coach: stop calling a microscopic, unpriced replay a breakthrough — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R537 `06daa5319fe4`: Head coach: a better decimal without a price still cannot win a parlay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R538 `163630faabff`: Head coach: a better decimal without a market price does not win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R539: missing report; no critique possible.
+- R540 `11fc13096078`: Head coach: no report and no priced edge is not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R541 `40650e07eb5e`: Head coach: a microscopic model gain is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R542 `2e732572984b`: Head coach: microscopic gains do not buy a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R543 `7b83a0e3125b`: Head coach: the last round didn't find a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R544 `70dc59f0db42`: Head coach: another unpriced gain is not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R545 `54a60fdc1384`: Head coach: stop confusing a stronger replay with a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R546 `1f1a5db49323`: Head coach: nine copied prices are not a betting edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R547 `672bd3b4ed60`: Head coach: nine copied prices and a microscopic gain do not build a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R548 `3fb6c929981c`: Head coach: a third microscopic replay does not put a priced edge on the board — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R549 `3aa731daa37e`: Head coach: settlement recovery is not a priced advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R550 `e8a9652e486c`: Head coach: a worse forecast and a missing price are not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R551 `bef2a8da8fff`: Head coach: round 550 found a decimal, not a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R552 `612ce9ac4a1b`: Head coach: a microscopic travel replay is not a priced advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R553 `92cf5e42754b`: Head coach: another unpriced replay is not a winning edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R554 `6ac5ceb9e552`: Head coach: stop mistaking a microscopic replay for an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R555 `fce9d2fa20d7`: Head coach: stop calling an unpriced decimal a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R556 `270ec329c862`: Head coach: another unpriced historical gain is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R557 `3282e103d3b0`: Head coach: another unpriced proxy is not a winning system — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R558 `94de5e3720b0`: Head coach: the last drill didn't reach the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R559 `8c6f898dcc53`: Head coach: a tiny replay gain is not a market win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R560 `f52ec35bdc18`: Head coach: another decimal does not beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R561 `51dccd4dffc1`: Head coach: a tiny improvement is not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R562 `3a1e87a3eea9`: Head coach: stop mistaking old decimals for a market advantage — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R563 `0b38e093e297`: Head coach: tail stories are cheap; beat a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R564 `77b55b9509f5`: Head coach: a recycled decimal still isn't a winning price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R565 `89a925296a95`: Head coach: a historical proxy still hasn't beaten a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R566 `5c7eed3defb0`: Head coach: another interaction cannot rescue missing prices — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R567 `384a4391bb25`: Head coach: stop calling unpriced decimals progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R568 `455deb7eb093`: Head coach: the scoreboard still isn't a trading edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R569 `273bfad00708`: Head coach: R568 counted the losses; it still didn't find a price edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R570 `bafbb228a262`: Head coach: the last round failed the geometry test, and this one failed replication — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R571 `e3f438fbb80c`: Head coach: another interaction without a price is not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R572 `078587c455b9`: Head coach: another exposed replay is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R573 `f902194b57a0`: Head coach: recycled prices and weak interactions are not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R574 `e6d25d54774a`: Head coach: an impressive decimal fell apart against a fairer baseline — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R575 `079352b62ccd`: Head coach: stop congratulating ourselves for fragile decimals — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R576 `970b75363de6`: Head coach: stop calling a mismatched replay a breakthrough — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R577 `339709660086`: Head coach: stop mistaking a lopsided baseline for an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R578 `a6e0c5ec9b60`: Head coach: another pretty backtest is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R579 `5ec1e4663a96`: Head coach: a statistical lead is not a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R580 `b739ca5fd88e`: Head coach: a nice historical lead still cannot buy a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R581 `1fd84c38fdc1`: Head coach: stop mistaking faint historical lift for a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R582 `cc800218ac23`: Head coach: stop calling an old replay a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R583 `27d0b9f7af08`: Head coach: another tiny replay cannot buy a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R584 `1b2fe6487577`: Head coach: another unpriced decimal is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R585 `ffdbfd6bf9c3`: Head coach: no trophy for a rebound proxy — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R586 `3f2838d26b08`: Head coach: the last drill still did not meet the price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R587 `32c8e96788db`: Head coach: stop mistaking another proxy for an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R588 `d31c7d905713`: Head coach: more exposed history is not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R589 `63428b6e20a7`: Head coach: stop mistaking another old replay for an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R590 `1d9d88b62503`: Head coach: the last drill did not beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R591 `1dab238492f4`: Head coach: another tiny replay improvement is not a winning leg — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R592 `b3328555a674`: Head coach: another unpriced decimal is not a winning parlay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R593: missing report; no critique possible.
+- R594 `0760ed23d9d4`: Head coach: a missing handoff and another unpriced model do not win parlays — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R595 `64ef0e9c98b5`: Head coach: R594's tiny replay gains are not winning prices — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R596 `6ae3ffa366ff`: Head coach: R595 found no edge and we still cannot prove execution — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R597 `def1e21c21d4`: Head coach: R596 did not put a winning price on the board — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R598 `dfa900206e4d`: Head coach: R597 swung at an exposed season and missed the price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R599 `728afe333365`: Head coach: R598 found no edge and failed to price its own hypothesis — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R600 `9ba4b6001a17`: Head coach: R599 missed the gate and still did not reach a real ask — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R601 `ce377cc3e525`: Head coach: R600 measured receipt age, not a tradable stale quote — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R602 `c3de8f24a77e`: Head coach: R601 made the forecast worse and still never faced a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R603 `97271da57a75`: Head coach: R602 still did not get to a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R604 `80f6feb2801e`: Head coach: R603 failed the forecast and still did not face an executable price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R605 `d91db44e4c76`: Head coach: R604 failed to design an estimable test — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R606 `bb0def9e9256`: Head coach: R605 still has no repeatable edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R607 `14aea98abce6`: Head coach: R606 found no edge and never faced a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R608 `a7716c20e129`: Head coach: R607 found a statistical lead, not a betting edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R609 `14643ea5262a`: Head coach: R608 still didn't reach a price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R610 `956e6639bdff`: Head coach: R609 found a feature lead, not a price edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R611 `5fd8f82b329e`: Head coach: R610 missed, and we still need prices we can trust — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R612: missing report; no critique possible.
+- R613 `ed673004b44a`: Head coach: stop repeating drills and stop calling thin receipts an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R614 `1faf0159ef6f`: Head coach: another recycled decimal is not a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R615 `310e2e17bfc8`: Head coach: another unpriced feature is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R616 `6c728f7fccef`: Head coach: recycled tape is not a winning play — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R617 `beef3cf6fddf`: Head coach: four wide pairs do not win a championship — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R618 `9cae4bc0db17`: Head coach: another zero is a failed offensive possession — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R619 `d0021d24547f`: Head coach: stop mistaking more features for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R620 `196494515d61`: Head coach: we are still running the same film — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R621 `ebf57fd014fd`: Head coach: the tape still does not prove a winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R622 `63c3b7f2292e`: Head coach: stop rerunning nearly the same drill and calling it discovery — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R623 `510cbd5ddcc4`: Round 623 — coach's review: P7 opposing steal pressure — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R624 `2830357edda1`: Head coach: stop calling recycled film a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R625 `d441cbb4229d`: Head coach: another recycled decimal does not beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R626 `df059cd10fad`: Head coach: the decimals are not a price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R627 `c2d8ed46de90`: Head coach: the price is still missing — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R628 `95990c5db355`: Head coach: a small model gain is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R629 `359e22ef3044`: Head coach: a decimal without a price does not win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R630 `2864bcc0c1a6`: Head coach: stop confusing an unpriced idea with progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R631 `3371fbee4f35`: Head coach: another unpriced decimal is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R632 `2e9978dc1177`: Head coach: another decimal is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R633 `e8b8bf899b1c`: Head coach: stop calling an unpriced decimal progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R634 `26ecfdce3746`: Head coach: stop rewarding unpriced decimals — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R635 `e8ef65ac89a3`: Head coach: a game-total idea still has to beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R636 `9a4b4b1ca75f`: Head coach: another model-only result is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R637 `d5b85ade5133`: Head coach: stop mistaking tiny historical gains for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R638: missing report; no critique possible.
+- R639 `33761da5535e`: Head coach: we ignored a known source error and learned nothing tradable — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R640 `db35607e950d`: Head coach: R639 repeated a known source error; R640 repeated an old audit — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R641 `58e8a4d39cc7`: Head coach: stop mistaking recycled film for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R642 `69abcac47743`: Head coach: stop confusing a priced replay with a proven edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R643: missing report; no critique possible.
+- R644 `0bc2ea8ca7f8`: Head coach: stop handing off incomplete work — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R645 `6d3cec771afa`: Head coach: an empty stale cohort is not progress toward a price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R646 `9ad4c154a40f`: Head coach: a tiny unpriced signal is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R647 `0b95ef608d0e`: Head coach: unpriced progress is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R648 `dcb136658232`: Head coach: a tiny historical gain is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R649 `24bec0a8680c`: Head coach: the last round found a weak-baseline gain, not a winning system — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R650 `e98da50e478a`: Head coach: another weak-baseline replay is not a winning price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R651 `7dfc60e4bc7f`: Head coach: stop mistaking replay profits for executable edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R652 `e83f9935091c`: Head coach: replaying the same tape does not win the game — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R653 `dadff908892d`: Head coach: stop calling an exposed replay a victory — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R654 `6200f307d3d6`: Head coach: a tiny gain cannot cover a broken save forecast — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R655 `6e77c72e2445`: Head coach: duplicate round — Duplicate or skip claims require worker identity evidence; finish the actual drill.
+- R656 `bbd2f3f19920`: Head coach: the last substantive drill missed the market again — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R657 `2d7c203b0a4c`: Head coach: the last drill couldn't even reach the news hour — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R658 `1ee3ba9b0ed7`: Head coach: we beat a weak model, not the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R659 `76bdc1b02474`: Head coach: beating a weak model is not beating the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R660 `398ed1a7484c`: Head coach: stop calling a weak baseline progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R661 `427be4ae8a37`: Head coach: stop treating more replays as a proven edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R662 `b689bb96e639`: Head coach: the last round still did not beat a real price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R663 `a46c1765fdf3`: Head coach: another historical tweak is not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R664: missing report; no critique possible.
+- R665 `6cec52862764`: Head coach: a statistical gain still does not beat the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R666 `c1c3a04f3b56`: Head coach: stop mistaking a marginal signal for a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R667 `772d3b29c2b9`: Head coach: stop polishing models that lose to the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R668 `c7a20e36cd85`: Head coach: stop celebrating forecasts that cannot beat a priced market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R669 `a5c92d04f220`: Head coach: another tiny replay is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R670 `9b1db9b626f4`: Head coach: another unpriced signal does not beat the book — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R671 `20ca6a45035d`: Head coach: stop mistaking a marginal model gain for a market win — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R672 `12521c2bdac6`: Head coach: stop claiming a replay beats the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R673 `ed53cf7ade2c`: Head coach: one more weak replay does not build a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R674 `ba74f29b4d4a`: Head coach: a tiny replay gain is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R675: missing report; no critique possible.
+- R676 `623ce582a2ab`: Head coach: finish the play, don't celebrate a replay — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R677 `6572fa818ca9`: Head coach: finish the attack at a real price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R678 `d4cfb06ce7c6`: Head coach: no edge until the price is beaten — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R679 `621deddf6c8e`: Head coach: a tail model still has to beat a real price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R680 `7521827210b9`: Head coach: stop confusing a drill with an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R681 `a1e0c6f6e9a5`: Head coach: nine high-risk players is not a discovery — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R682 `2f9d23326260`: Head coach: nine players and copied quotes do not win a parlay — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R683 `38cc82de6484`: Head coach: another proxy is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R684 `9a758e75bbee`: Head coach: stop calling a replay progress toward a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R685 `2415b49a1f78`: Head coach: a clean drill is not a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R686 `0521ffa42d05`: Head coach: the wind drill missed, and another unpriced replay is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R687 `8779793c1711`: Head coach: we are still practicing without a priced win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R688 `3d6ba5144fa6`: Head coach: the market is still beating us; stop confusing another replay with a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R689 `923ba7e270be`: Head coach: stop turning tiny replay wins into a ticket strategy — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R690 `878b74477de9`: Head coach: another tiny replay gain is not a parlay edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R691 `f5e5daf74861`: Head coach: stop mistaking microscopic historical gains for a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R692 `7f6557ca8139`: Head coach: the minutes lead did not beat the market; tighten the drill — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R693 `c42caa79c8e8`: Head coach: a noisy subset is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R694 `175755130c23`: Head coach: we still have no priced win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R695 `5fcb34963574`: Head coach: stop mistaking a repeat venue for an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R696 `ce1076945bc5`: Head coach: the team still has no authenticated win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R697 `79d596ecbc94`: Head coach: stop calling recycled regressions a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R698 `b758bda87b6b`: Head coach: stop grading a decimal like it is a ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R699 `a48f15a2c955`: Head coach: stop polishing models without a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R700 `9d11f19b93e9`: Head coach: another exposed replay is not a breakthrough — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R701 `48a2349aafec`: Head coach: a reconciliation is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R702 `66d28473c282`: Head coach: another tiny backtest is not a ticket edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R703 `82bbad6586ec`: Head coach: a better backtest still isn't a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R704 `a767b2cf04a7`: Head coach: don't confuse a tiny replay gain with a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R705 `177fb0385658`: Head coach: stop mistaking another replay for a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R706 `89505dbeef13`: Head coach: a better replay is still not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R707 `b6c2c8dc1347`: Head coach: a tiny gain is worthless if the solver manufactures it — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R708 `61181adbe5a2`: Head coach: stop celebrating numbers the market cannot price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R709 `8b14efde41cc`: Head coach: stop mistaking repeated replays for a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R710: missing report; no critique possible.
+- R711 `fcd10beae1a2`: Head coach: quit confusing a replay win with an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R712 `6cf0cad15484`: Head coach: a replay gain is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R713 `69101bed0177`: Head coach: the market still wins; stop calling a replay an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R714 `761432199c76`: Head coach: the travel story lost the drill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R715 `a6eb54d0fbba`: Head coach: the matchup story did not beat the drill — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R716 `02bbd5d856ce`: Head coach: stop replaying the same matchup and calling it progress — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R717 `cff157c5440b`: Head coach: quit mistaking replays for a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R718 `eae030afa0e5`: Head coach: a tiny replay gain is not a ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R719 `9de930dd4ad5`: Head coach: stop confusing replay progress with a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R720 `735cea773e3b`: Head coach: stop replaying the same tape and calling it progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R721 `2d6feb2431b4`: Head coach: stop mistaking a replay for a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R722 `32dcfa2f494e`: Head coach: a small replay gain is not a priced edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R723 `671ebfde5b54`: Head coach: quit grading our own practice film as a win — Audit chronology, market cost, native settlement and independent OOS proof before claiming a win.
+- R724 `c554b6581c61`: Head coach: the model still has not earned the ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R725 `8cb721b9e6bf`: Head coach: stop calling tiny practice gains progress — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R726 `bf4c428631e8`: Head coach: stop mistaking tiny gains for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R727 `5e3b3b4c1bfb`: Head coach: the priced proof is still missing — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R728 `837b9f48199e`: Head coach: the model still has not earned the price — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R729 `d0c13d78ea59`: Head coach: another tiny historical signal is not a winning ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R730 `f3809ba67883`: Head coach: the scoreboard still demands executable proof — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R731 `cbf08b47e40d`: Head coach: we are still practicing, not beating the market — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R732 `25d21cd4b4c3`: Head coach: tiny gains do not pay for missing prices — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R733 `7a5fb28d0a74`: Head coach: another tiny historical signal cannot substitute for a market edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R734 `1d4c5681efc8`: Head coach: a plausible rotation story still has to beat a real baseline — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R735 `540eb5a663c9`: Head coach: quit mistaking a story for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R736 `362ee5ba21e8`: Head coach: stop passing off more history as a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R737 `0dc009ab2d2e`: Head coach: stop celebrating a tiny number that changes when the ruler changes — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R738 `a46ccc56d6b8`: Head coach: tiny historical effects still are not priced edges — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R739 `758fb22d9758`: Head coach: the last drill failed; a sharper story is still not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R740 `66d495763c94`: Head coach: the tape is honest, but we still have no priced winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R741 `4bbb4fc0b3f5`: Head coach: a better story is not a priced winner — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R742 `42127415cf24`: Head coach: the last result looked promising until we checked the mechanics — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R743 `337be59b0baa`: Head coach: the last drill was clean, but clean losses do not win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R744 `d53270352215`: Head coach: stop calling repeated paper prices a winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R745 `3200add72f78`: Head coach: a winning-looking replay is not a winning system — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R746 `605422f5059d`: Head coach: another unpriced backtest is not progress against the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R747 `48d38aaf5467`: Head coach: another microscopic feature is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R748 `b4e8a481d74e`: Head coach: stop confusing another replay with a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R749 `9a2fb2a07c99`: Head coach: stop mistaking a different replay for a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R750 `832e0572fdd3`: Head coach: a clever correlation without a price is not a winning ticket — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R751 `bf99617a7ead`: Head coach: stop calling unpriced backtests progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R752 `241518316f86`: Head coach: stop putting a number where proof should be — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R753 `483875b99b74`: Head coach: a timing test without late quotes cannot win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R754 `83a3ee6a6238`: Head coach: a better story still needs a priced, independent win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R755 `79049683db5f`: Head coach: stop running an unpriced story through old tape — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R756 `677de6a28449`: Head coach: stop calling recycled tape an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R757 `0864b0382c03`: Head coach: the scoreboard needs a priced winner, not another story — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R758: missing report; no critique possible.
+- R759 `1e16c2b0fd07`: Head coach: stop confusing another historical story with a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R760 `3a1b6fa2c272`: Head coach: stop mistaking volume for proof — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R761 `b3fc25bcd17b`: Head coach: another story lost to the baseline — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R762 `b2f3a7877f51`: Head coach: another matchup story, still no priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R763 `52538aae53a4`: Head coach: another matchup story without a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R764 `5684b64dcc5a`: Head coach: stop confusing another story with an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R765 `faa34b1e7196`: Head coach: stop mistaking more feature stories for a priced edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R766 `07de5f799eef`: Head coach: quit calling a story an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R767 `9b0d3c07a19a`: Head coach: another story is not an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R768 `29064680cee2`: Head coach: another historical idea failed; finish the evidence chain — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R769 `58f8cc731a64`: Head coach: we are replaying history while the evidence chain stays broken — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R770 `be27ad797fd5`: Head coach: a tiny positive direction is not a winning system — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R771 `62a98afbe425`: Head coach: the edge is still unproven — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R772 `43368fa5306b`: Head coach: stop dressing recycled film as progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R773 `56fdd880fcaf`: Head coach: exposed replays still aren't a winning offense — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R774 `0052d22188d1`: Head coach: stop mistaking replays for a winning offense — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R775 `94cc01d36579`: Head coach: stop mistaking a small positive slice for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R776 `b5ad196dadaa`: Head coach: stop calling recycled data a breakthrough — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R777 `bf451d769143`: Head coach: stop mistaking more box-score replays for a winning offense — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R778 `28be1749fcd3`: Round 778 — head-coach review — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R779 `897ed1a2bbf4`: Head coach: no more mistaking a replay for an edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R780 `751f06208744`: Head coach: quit calling a tiny copied-price slice progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R781 `69905aa98aa7`: Head coach: a replay is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R782 `d7ae77755147`: Head coach: another small replay signal is not an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R783 `f1200ee143e2`: Head coach: the last round had no edge and this one has no price — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R784 `d7516bbee7d6`: Head coach: another tiny replay without a price is not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R785 `7e9c29de716d`: Head coach: stop confusing a replay with an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R786 `875179d8720e`: Head coach: a tiny replay is not a market edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R787 `c2e62c1674c7`: Head coach: a tiny improvement is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R788 `4b72a327ca40`: Head coach: tiny replay gains still aren't a ticket — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.
+- R789 `d9e1ac5ae560`: Head coach: the last round rehearsed history and still couldn't beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R790 `ff8d31b54bd5`: Head coach: Round 789 failed to get a usable cohort; stop making parser misses look like market evidence — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R791 `2b92eb0c6c1f`: Head coach: 790 got prices but still has no proof of an edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R792 `e3f58da88661`: Head coach: round 791 captured a spread but still has no edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R793 `c872e61aa2a9`: Head coach: the scoreboard still has no winner — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R794 `e986bf48a713`: Head coach: one price screen does not win a game — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R795 `e0814989d325`: Head coach: a screen is not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R796 `10057f8af942`: Head coach: the last drill produced no edge — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R797 `de201ff69741`: Head coach: four screens still prove nothing — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R798 `175a7179c30f`: Head coach: four screens and no settled proof are not progress — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R799 `c2ae595bf1a8`: Head coach: R798 ran another clean screen, but clean screens are not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R800 `1be05a849153`: Head coach: R799 found no screens, and the team still has no forward win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R801 `fc466948ab89`: Head coach: R800's wide-book screen was a mirage, not a win — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R802 `5f2d16582575`: Head coach: R801 tightened the book but still did not beat the market — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R803 `adeb3e06083f`: Head coach: a clean capture is not a winning model — Cohort is unfinished or contains pending outcomes; settle the entire registered window before claiming performance.
+- R804 `a51bc0128a71`: Head coach: R803 left us with a plan, not a price edge — Negative or gated evidence: diagnose the failure and require an independent priced replication before promotion.

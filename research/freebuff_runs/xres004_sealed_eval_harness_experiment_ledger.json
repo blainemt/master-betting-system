@@ -1,0 +1,1498 @@
+{
+  "study_id": "XRES-004",
+  "title": "Sealed evaluation harness + append-only experiment ledger for Freebuff/OpenCode studies",
+  "generated_at_pt": "2026-12-17T11:57:40-08:00",
+  "research_only": true,
+  "betting_edge_claim": false,
+  "verdict": "DEPLOYABLE FIX",
+  "verdict_scope": "Harness engineering fix only: canonical re-scoring and exact variant counting. No betting EDGE claim.",
+  "harness_versions": {
+    "eval_harness": "eval_harness/1.0.0",
+    "split_spec": "split_spec/1.0",
+    "frozen_evaluator": "frozen_evaluator/1.0.0",
+    "frozen_evaluator_sha256": "395483be4b68fdc696cbe1c264f53c7fd0418ace18e7472528853bf53905ef22",
+    "eval_harness_sha256": "632349c324af5c09d407485d6eeae98aa2e5cc3ad5152c08ab6755c86cd6cd51",
+    "experiment_ledger_sha256": "e512a0d4e4b830e74ead0e204e14b7366c4711df6a20f07ca5f1247008cd63c1"
+  },
+  "files": {
+    "eval_harness": "research/freebuff_runs/eval_harness.py",
+    "experiment_ledger": "research/freebuff_runs/experiment_ledger.py",
+    "report": "research/freebuff_runs/xres004_sealed_eval_harness_experiment_ledger.md",
+    "metrics_json": "research/freebuff_runs/xres004_sealed_eval_harness_experiment_ledger.json",
+    "canonical_ledger": "research/freebuff_runs/experiment_log.jsonl"
+  },
+  "inventory_conventions": [
+    {
+      "study": "FBQ-001",
+      "report": "fbq001_nba_residual_gbdt.md",
+      "splits": "Season walk-forward: 2023-24 -> 2024-25, +2024-25 -> 2025-26; inner chronological validation; no 2026 in fit; exclude Nov 28-29.",
+      "fees_haircut": "Per-contract net = hit - ask - 0.07*ask*(1-ask); derived consensus ask proxy; ROI divides net by ask+fee. No RFQ fill haircut; consensus under price proxy.",
+      "metrics": "Delta Brier/log-loss vs closing market, always-under hit edge pp, fee ROI, game/date cluster bootstrap (B=500), BH/Holm across predeclared families.",
+      "price_source": "Derived consensus implied-price proxy (not real Kalshi ask)."
+    },
+    {
+      "study": "FBQ-002",
+      "report": "fbq002_monotonic_tail_risk.md",
+      "splits": "Sport-specific season walk-forward 2023-24 -> 2024-25 and +2024-25 -> 2025-26; NCAAB one window Nov 1-27 train -> Dec 1-16 test; train-frozen q70/q80/q90 cutoffs; exclude Nov 28-29.",
+      "fees_haircut": "Fee-adjusted ROI at p_market; NBA/NHL translated fair proxies; NCAAB real ask. No fill/fair haircut; selection filter.",
+      "metrics": "Kept-vs-dropped hit/excess gap pp, Brier/AUC/log-loss, fee ROI, game/date cluster bootstrap B=1000, BH/Holm on 18 primary tests.",
+      "price_source": "NBA/NHL translated proxies; NCAAB real ask."
+    },
+    {
+      "study": "FBQ-003",
+      "report": "fbq003_nhl_same_game_stacks.md",
+      "splits": "Walk-forward seasons 2024-25, 2025-26, 2026-27 with prior-only features; marginal models on prior seasons with OOF Platt on training seasons; RFQ surface fit on train-after-filters.",
+      "fees_haircut": "Empirical RFQ concentration markup surface on 133 fills/13 slate dates (median fill/fair 0.672, markup 1.49x); net EV after markup; synthetic p-range lines.",
+      "metrics": "Joint hit lift vs independent product, Brier/log-loss, OOS EV, game/date bootstrap B=1000/800/500, BH/Holm.",
+      "price_source": "Translated/synthetic p-range prices; RFQ fill/fair for haircut."
+    },
+    {
+      "study": "FBQ-004",
+      "report": "fbq004_ncaab_residual_ensemble.md",
+      "splits": "Walk-forward: train 2024 -> test 2025; train 2024-25 -> test 2026; train 2024-26 -> test 2027 Kalshi (Nov 1-Dec 16 and Dec 1-16 FWD); no test-season fit.",
+      "fees_haircut": "r = y - a - 0.07*a*(1-a); 2027 Kalshi real ask, historical closing book proxies. No RFQ fill haircut.",
+      "metrics": "Brier/log-loss vs market anchor, calibration gap, fee ROI, game-cluster and date-cluster bootstrap CIs, BH/Holm over 120 ROI and 114 Brier tests.",
+      "price_source": "2027 Kalshi real ask; historical book proxies."
+    },
+    {
+      "study": "FBQ-005",
+      "report": "fbq005_rfq_haircut_frontier.md",
+      "splits": "Chronological: earlier fills train, Dec 9-16 OOS (51 fills, 5 dates), Nov 28-29 holdout (29 fills, 2 dates).",
+      "fees_haircut": "Predicts log(fill/fair) RFQ haircut; exact Kalshi fee formula without cent rounding in EV; empirical markup buckets by posted multiple.",
+      "metrics": "OOS R2, MAE(log fill/fair), bootstrap date/game B=2000, BH/Holm over 15 feature + 8 rule tests.",
+      "price_source": "RFQ observed fills (fill/fair), not posted asks."
+    },
+    {
+      "study": "FBQ-006",
+      "report": "fbq006_nfl_props_oos.md",
+      "splits": "Season walk-forward: 2023 -> 2024, 2023-24 -> 2025; prior-only features; route_proxy excluded.",
+      "fees_haircut": "net = y - a - 0.07*a*(1-a) cents per $1 contract; best-price and consensus book proxies. No fill/fair haircut.",
+      "metrics": "Model-vs-market Brier/log-loss/ECE, hit edge pp, fee ROI, game/date bootstrap B=1000, BH.",
+      "price_source": "Book closing quotes / best-price proxies."
+    },
+    {
+      "study": "FBQ-007",
+      "report": "fbq007_live_pricing_cashout.md",
+      "splits": "No season walk-forward possible; ticket tracker snapshots, latest snapshot per ticket (21 tickets, 183 rows); no training.",
+      "fees_haircut": "Realized sale proceeds vs held payouts; paired hold-minus-sell uses 0.07*P*(1-P); no leg quote history.",
+      "metrics": "Descriptive Brier/log-loss and ticket-cluster bootstrap; no BH/Holm executable edge claim possible.",
+      "price_source": "Ticket tracker displayed probability / paired close quotes; sparse."
+    },
+    {
+      "study": "FBQ-008",
+      "report": "fbq008_nba_cross_stat_alt.md",
+      "splits": "Season walk-forward 2024-25 and 2025-26 held-out tests; 184 model x bucket x fold Brier contrasts; exclude Nov 28-29.",
+      "fees_haircut": "Fee benchmark y - a - 0.07*a*(1-a) with a=p_market proxy; no historical alt asks. No fill/fair haircut.",
+      "metrics": "Calibration gap pp, Brier delta, fee ROI pp, game/date cluster bootstrap B=300, BH/Holm.",
+      "price_source": "Poisson-translated main-line alt proxy (no real alt ask)."
+    },
+    {
+      "study": "FBQ-009",
+      "report": "fbq009_parlay_optimizer.md",
+      "splits": "Walk-forward pair correlation fit on dates strictly before each of 34 test dates; synthetic ticket construction.",
+      "fees_haircut": "RFQ markup model cost with base, +20%, +50% stress; tickets priced prod(ask)*markup; fee-adjusted ROI.",
+      "metrics": "Ticket ROI/hit, slate-date cluster bootstrap, leg calibration, BH q and Holm p.",
+      "price_source": "Synthetic tickets from prod(ask) and fitted RFQ markup."
+    },
+    {
+      "study": "FBQ-010",
+      "report": "fbq010_dabble_hedge_opt.md",
+      "splits": "Archive -> recent calibration; LODO CV; recent Dec 1-11 primary choice dates; walk-forward within recent window.",
+      "fees_haircut": "Dabble multiplier schedule and proportional-scaling anchor (table vs 0.7 anchor vs observed scale); no RFQ fill/fair; leg fee-adjusted ROI uses 0.07 fee.",
+      "metrics": "Brier/calibration gap, realized net EV per $1, exact Poisson-binomial tier probabilities, date/game bootstrap B=2000, BH/Holm.",
+      "price_source": "Dabble slips/multiplier schedule plus leg ask."
+    },
+    {
+      "study": "full_season_nba_edge",
+      "report": "full_season_nba_edge.md",
+      "splits": "Full-season chronological walk-forward 2024-25, 2025-26 plus Dec 1-16 2026 forward; prior-only features.",
+      "fees_haircut": "Fee ceil(7*p*(1-p))/100 per contract; historical translated main-line fair proxies; real ask for Dec Kalshi; no RFQ fill/fair haircut.",
+      "metrics": "Hit edge pp, fee ROI, Brier/log-loss, game-cluster bootstrap, BH q_edge across 363 primary tests.",
+      "price_source": "Translated historical fair proxies; Dec real Kalshi ask."
+    },
+    {
+      "study": "full_season_ncaab_edge",
+      "report": "full_season_ncaab_edge.md",
+      "splits": "Walk-forward: test 2024 fit 2023; test 2025 fit 2024; test 2026 fit 2024-25; test 2027 fit 2024-26; 2027 Kalshi Nov 1-Dec 16 forward.",
+      "fees_haircut": "cost = price + 0.07*price*(1-price); ROI=(y-cost)/cost*100; historical closing book price, 2027 real ask; no RFQ fill/fair haircut.",
+      "metrics": "Brier/log-loss, calibration, closing-line gap, game-cluster bootstrap B=1000/500/300/200, BH over 392 ROI tests.",
+      "price_source": "Historical book closes; 2027 Kalshi real ask."
+    },
+    {
+      "study": "full_season_nfl_edge",
+      "report": "full_season_nfl_edge.md",
+      "splits": "Strict season walk-forward 2023-2025 test seasons, prior-only features; 2026 forward stat check (no 2026 prop odds).",
+      "fees_haircut": "Fee ceil(7*p*(1-p))/100; edge = hit minus vig-free implied probability; game-cluster bootstrap B=300. No fill/fair haircut.",
+      "metrics": "Brier/log-loss/ECE, edge pp, filter fee ROI, BH across 161 filter tests.",
+      "price_source": "Book vig-free implied / best-price proxies."
+    },
+    {
+      "study": "reliability_alt_study",
+      "report": "reliability_alt_study.md",
+      "splits": "Trains 2023-24/2024-25, tests 2025-26 OOS; checks real Dec 1-16 2026 Kalshi ticket legs.",
+      "fees_haircut": "Historical benchmark 90c ask; real ticket legs use actual ask (edge = hit - ask); no RFQ fill/fair haircut.",
+      "metrics": "Hit rate vs ask/tier/cushion pp, game-cluster 95% CI; real-ticket slices n=115/44; no executable fee-ROI edge claim.",
+      "price_source": "Historical 90c benchmark; Dec 2026 real ticket ask."
+    },
+    {
+      "study": "ncaab_calibration_study",
+      "report": "ncaab_calibration_study.md",
+      "splits": "Nov 1-27 train -> Dec 1-16 test OOS; walk-forward within Dec refit daily on earlier dates; FWD real Kalshi ask.",
+      "fees_haircut": "r = (y - a - 0.07*a*(1-a))*100 cents per $1; real Kalshi ask; no RFQ fill/fair haircut.",
+      "metrics": "Brier/log-loss, calibration gap pp, fee-adjusted cents/$1 ROI, game-cluster bootstrap B=2000, BH/Holm.",
+      "price_source": "Real Kalshi ask."
+    }
+  ],
+  "inventory_summary": {
+    "studies_inventoried": 15,
+    "splits_difference": "Most studies use chronological season walk-forward, but windows differ (2023-24 -> 2025-26, Nov->Dec 2026, single 34-date walk-forward, archive->recent) and three are not walk-forward OOS (FBQ-007 descriptive tracker; FBQ-010 recent choice-date window; reliability real Dec ticket slice).",
+    "fee_difference": "Formulas range from unrounded r=y-a-0.07*a*(1-a) to cent-rounded ceil(7*p*(1-p))/100, cents/$1 vs fraction ROI, and several studies use derived/translated book proxies rather than real Kalshi asks.",
+    "haircut_difference": "Only FBQ-003/005/009 model RFQ fill/fair or concentration markup; FBQ-007 uses cashout sale proceeds; the rest apply fee only and ignore fill/fair haircut.",
+    "metric_difference": "Bootstrap draws range B=200 to 2000 and cluster by game, date, ticket, slate date or row; multiplicity families range from 12 to 392 tests; some report hit edge pp, some Brier/log-loss, some ROI or EV.",
+    "price_source_difference": "Historical NBA/NHL/NFL prices are mostly book/book-vig-free/translated proxies; real Kalshi asks appear mainly in Dec 2026 forward slices and NCAAB/FBQ-004/127."
+  },
+  "backtest": {
+    "studies_rescored": 5,
+    "evaluated": 4,
+    "crashes": 1,
+    "split_note": "Saved prediction files contain OOS/test rows only (no train rows), so split_check is CLEAN_ROW_FILE_ONLY: dates fall in the reported OOS window, but the original train/test boundary cannot be re-verified from these files alone. The harness does raise LookaheadError when a train/test split column or walk-forward spec is supplied; leakage smoke test caught shared group id.",
+    "results": [
+      {
+        "study_id": "FBQ-125",
+        "preds_file": "fbq125_ncaab_early_season_overconfidence_drift_preds.csv",
+        "preds_sha256": "2dae366cd606f6566957dc3c3641b5cd97c071975f23faa490e9f26d2797b0de",
+        "reported": {
+          "source": "fbq125_ncaab_early_season_overconfidence_drift.json (calibrator_test_metrics_F1.C2; saved preds matches C2)",
+          "n": 16972,
+          "brier": 0.2353514732509187,
+          "log_loss": 0.6598168261622972,
+          "hit_rate": 0.5646947914211643,
+          "raw_headline_brier": 0.2413369410261686,
+          "raw_headline_log_loss": 0.6744301109973714,
+          "roi_proxy_F1_C2": {
+            "roi": -0.09329436949856358,
+            "n": 7528
+          }
+        },
+        "harness_status": "EVALUATED",
+        "harness": {
+          "n": 16972,
+          "hit_rate": 0.5646947914211643,
+          "brier": 0.2353514732509187,
+          "brier_model": 0.2353514732509187,
+          "brier_market": 0.22746292109426255,
+          "brier_skill_vs_market": -0.03468060692576391,
+          "log_loss": 0.6598168261622972,
+          "ece_10bin": 0.041735000573328886,
+          "roi_pre_fee": -0.050166622303123146,
+          "roi_post_fee": -0.08204202604861624,
+          "roi_post_fee_boot95_row": [
+            -0.09447309870894341,
+            -0.06897223934692175
+          ],
+          "roi_post_fee_boot95_cluster": [
+            -0.09608655442306539,
+            -0.068391133657837
+          ],
+          "p_value_roi_post_fee_le0": 1.0,
+          "cluster_col": "gid",
+          "n_clusters": 5748,
+          "n_effective_cluster": 5714.346611648944,
+          "preds_sha256": "2dae366cd606f6566957dc3c3641b5cd97c071975f23faa490e9f26d2797b0de",
+          "split_check": {
+            "mode": "date_range",
+            "status": "CLEAN_ROW_FILE_ONLY",
+            "checks": [
+              "selected 16972 rows in date range 2025-11-03..2026-04-06"
+            ]
+          }
+        }
+      },
+      {
+        "study_id": "FBQ-126",
+        "preds_file": "fbq126_nhl_sog_heterogeneous_dispersion_nb_preds.csv",
+        "preds_sha256": "25d9c0fb208ef9bca8b2664c596de9b2ed6a727360158f61fd94e94af4deca3b",
+        "reported": {
+          "source": "fbq126_nhl_sog_heterogeneous_dispersion_nb.json results[cell=pooled, variant=heterogeneous_nb2]",
+          "n": 4958,
+          "brier": 5.555602475001551,
+          "market_brier": 5.467348193058679,
+          "delta_brier_vs_market": 0.08825428194287266,
+          "log_loss": 0.8911392442882182,
+          "market_log_loss": 0.7026951673544641,
+          "roi_post_fee": null
+        },
+        "harness_status": "CRASH",
+        "harness_error": "InputError: 3001 outcome values are not 0/1 (e.g. [2.0, 4.0, 2.0, 2.0, 2.0])",
+        "harness": {
+          "n": null
+        }
+      },
+      {
+        "study_id": "FBQ-127",
+        "preds_file": "fbq127_nhl_opponent_shot_suppression_total_regime_preds.csv",
+        "preds_sha256": "1f1689dac2a1c78605e8aca7e7963dfa44a275d42ba2792aa26ea1dca98e6b55",
+        "reported": {
+          "source": "fbq127_work/fbq127_headline_claim.json / frozen_evaluator record",
+          "n": 2806,
+          "brier": 0.23816071965989444,
+          "brier_market": 0.2378032991697912,
+          "brier_skill_vs_market": -0.0015030089630843069,
+          "log_loss": 0.6689942454734297,
+          "ece_10bin": 0.025579408863759624,
+          "roi_pre_fee": -0.019847919940117434,
+          "roi_post_fee": -0.05382068060616481
+        },
+        "harness_status": "EVALUATED",
+        "harness": {
+          "n": 2806,
+          "hit_rate": 0.5477548111190307,
+          "brier": 0.23816071965989444,
+          "brier_model": 0.23816071965989444,
+          "brier_market": 0.2378032991697912,
+          "brier_skill_vs_market": -0.0015030089630843069,
+          "log_loss": 0.6689942454734297,
+          "ece_10bin": 0.025579408863759624,
+          "roi_pre_fee": -0.019847919940117434,
+          "roi_post_fee": -0.05382068060616481,
+          "roi_post_fee_boot95_row": [
+            -0.08573769298865926,
+            -0.020222254877023067
+          ],
+          "roi_post_fee_boot95_cluster": [
+            -0.09792292173137501,
+            -0.009732202083404393
+          ],
+          "p_value_roi_post_fee_le0": 0.992503748125937,
+          "cluster_col": "gid",
+          "n_clusters": 111,
+          "n_effective_cluster": 96.0433764332764,
+          "preds_sha256": "1f1689dac2a1c78605e8aca7e7963dfa44a275d42ba2792aa26ea1dca98e6b55",
+          "split_check": {
+            "mode": "date_range",
+            "status": "CLEAN_ROW_FILE_ONLY",
+            "checks": [
+              "selected 2806 rows in date range 2024-10-08..2026-10-20"
+            ]
+          }
+        }
+      },
+      {
+        "study_id": "SLQ-007",
+        "preds_file": "slq007_preds.csv",
+        "preds_sha256": "9e9f25148536915d3ecfc24e60f39b892215d0b061e56d540a2ecd7feb0f72fd",
+        "reported": {
+          "source": "slq007_realized_stream_stake_sizing_ruin_replay.json primary_window; slq007_frozen_eval.json descriptive",
+          "n": 360,
+          "headline_realized_stream_roi": -0.5066394341118743,
+          "stake_allin": 688.84711,
+          "frozen_eval_brier": 0.33664198252828637,
+          "frozen_eval_roi_post_fee": -0.9424310392332202
+        },
+        "harness_status": "EVALUATED",
+        "harness": {
+          "n": 360,
+          "hit_rate": 0.03611111111111111,
+          "brier": 0.33664198252828637,
+          "brier_model": 0.33664198252828637,
+          "brier_market": 0.33664198252828637,
+          "brier_skill_vs_market": 0.0,
+          "log_loss": 1.1050126871067694,
+          "ece_10bin": 0.5138835836539806,
+          "roi_pre_fee": -0.9403153799250412,
+          "roi_post_fee": -0.9424310392332202,
+          "roi_post_fee_boot95_row": [
+            -0.9717761789622342,
+            -0.9090112203004809
+          ],
+          "roi_post_fee_boot95_cluster": [
+            -0.9717761789622342,
+            -0.9090112203004809
+          ],
+          "p_value_roi_post_fee_le0": 1.0,
+          "cluster_col": "gid",
+          "n_clusters": 360,
+          "n_effective_cluster": 360.0,
+          "preds_sha256": "9e9f25148536915d3ecfc24e60f39b892215d0b061e56d540a2ecd7feb0f72fd",
+          "split_check": {
+            "mode": "date_range",
+            "status": "CLEAN_ROW_FILE_ONLY",
+            "checks": [
+              "selected 360 rows in date range 2026-10-21..2026-12-16"
+            ]
+          }
+        }
+      },
+      {
+        "study_id": "SLQ-009",
+        "preds_file": "slq009_preds.csv",
+        "preds_sha256": "5a29e2bd7fe741c66462a27b3f4db0093b5bf9da01e6ac092acce25b2ecf558f",
+        "reported": {
+          "source": "slq009_rfq_drag_timing_requote_window.md / slq009_eval_always_send.json",
+          "n": 114,
+          "brier": 0.018584054026920083,
+          "roi_post_fee": -0.9882113680011345,
+          "p_value_roi_post_fee_le0": 1.0
+        },
+        "harness_status": "EVALUATED",
+        "harness": {
+          "n": 114,
+          "hit_rate": 0.008771929824561403,
+          "brier": 0.018584054026920083,
+          "brier_model": 0.018584054026920083,
+          "brier_market": 0.018483865526315788,
+          "brier_skill_vs_market": -0.005420321872697809,
+          "log_loss": 0.05773795547872817,
+          "ece_10bin": 0.03236222869097426,
+          "roi_pre_fee": -0.9873919262939217,
+          "roi_post_fee": -0.9882113680011345,
+          "roi_post_fee_boot95_row": [
+            -1.0,
+            -0.9613454228291342
+          ],
+          "roi_post_fee_boot95_cluster": [
+            -1.0,
+            -0.9604763981820212
+          ],
+          "p_value_roi_post_fee_le0": 1.0,
+          "cluster_col": "gid",
+          "n_clusters": 73,
+          "n_effective_cluster": 48.492537313432834,
+          "preds_sha256": "5a29e2bd7fe741c66462a27b3f4db0093b5bf9da01e6ac092acce25b2ecf558f",
+          "split_check": {
+            "mode": "date_range",
+            "status": "CLEAN_ROW_FILE_ONLY",
+            "checks": [
+              "selected 114 rows in date range 2026-11-25..2026-12-16"
+            ]
+          }
+        }
+      }
+    ],
+    "mismatches": [
+      {
+        "study": "FBQ-125",
+        "field": "brier / log_loss (raw headline vs saved preds)",
+        "reported": 0.2413369410261686,
+        "harness": 0.2353514732509187,
+        "delta": -0.0059854677752479,
+        "cause": "Saved prediction file is the C2 calibrated variant, not the raw model. Harness matches reported C2 exactly (Brier 0.23535147, log-loss 0.65981683); the raw F1 numbers in the report cannot be recomputed from this file.",
+        "severity": "label/variant mismatch, not arithmetic"
+      },
+      {
+        "study": "FBQ-125",
+        "field": "roi_post_fee vs roi_proxy_F1|C2",
+        "reported": -0.09329436949856358,
+        "harness": -0.08204202604861624,
+        "delta": 0.0112523434499473,
+        "cause": "Reported ROI proxy was computed on a selected subset (n=7528); harness scores all 16972 saved rows at their p_market proxy price. The filter/subset column is not stored in the saved prediction file.",
+        "severity": "subset/definition mismatch"
+      },
+      {
+        "study": "FBQ-126",
+        "field": "pooled Brier/log-loss + ROI",
+        "reported": 5.555602475001551,
+        "harness": null,
+        "cause": "Saved preds store count outcomes (0-7 SOG, 3001 non-binary rows) and a count-scale Brier; canonical harness requires binary 0/1 leg outcomes and p_market as buy price (market_p was mapped). Harness correctly refuses (InputError) instead of inventing a comparable binary metric.",
+        "severity": "schema/target mismatch (crash logged)"
+      },
+      {
+        "study": "SLQ-007",
+        "field": "headline realized stream ROI vs harness flat-$1 ROI",
+        "reported": -0.5066394341118743,
+        "harness": -0.9424310392332202,
+        "delta": -0.4357916051213459,
+        "cause": "Headline ROI is stake-weighted realized ticket-stream PnL (-$348.997 on $688.847 all-in stake). Harness uses flat-$1 per prediction row at its p_market price; this matches the study's own frozen_evaluator descriptive record (-0.94243104, CI [-0.97178, -0.90901]).",
+        "severity": "definition/stake-weight mismatch, not arithmetic"
+      },
+      {
+        "study": "SLQ-009",
+        "field": "brier / roi_post_fee",
+        "reported": -0.9882113680011345,
+        "harness": -0.9882113680011345,
+        "delta": 0.0,
+        "cause": "Exact match (brier 0.018584054026920083, n=114).",
+        "severity": "none"
+      },
+      {
+        "study": "FBQ-127",
+        "field": "brier / log_loss / roi_post_fee",
+        "reported": -0.05382068060616481,
+        "harness": -0.05382068060616481,
+        "delta": 0.0,
+        "cause": "Exact match across all canonical metrics and n=2806.",
+        "severity": "none"
+      }
+    ]
+  },
+  "ledger_counts": {
+    "ledger": "experiment_log.jsonl",
+    "raw_rows": 6012,
+    "corrupt_rows": 0,
+    "distinct_studies": 89,
+    "distinct_families": 26,
+    "status_counts_raw_rows": {
+      "keep": 761,
+      "discard": 5240,
+      "crash": 11
+    },
+    "variants_per_study": {
+      "FBQ-062": {
+        "variants_tried": 348,
+        "status_counts": {
+          "keep": 1,
+          "discard": 347,
+          "crash": 0
+        },
+        "rows_in_scope": 348
+      },
+      "FBQ-082": {
+        "variants_tried": 348,
+        "status_counts": {
+          "keep": 1,
+          "discard": 347,
+          "crash": 0
+        },
+        "rows_in_scope": 348
+      },
+      "FBQ-032": {
+        "variants_tried": 289,
+        "status_counts": {
+          "keep": 0,
+          "discard": 289,
+          "crash": 0
+        },
+        "rows_in_scope": 289
+      },
+      "FBQ-055": {
+        "variants_tried": 276,
+        "status_counts": {
+          "keep": 221,
+          "discard": 55,
+          "crash": 0
+        },
+        "rows_in_scope": 332
+      },
+      "FBQ-060": {
+        "variants_tried": 226,
+        "status_counts": {
+          "keep": 16,
+          "discard": 210,
+          "crash": 0
+        },
+        "rows_in_scope": 226
+      },
+      "ESS-003": {
+        "variants_tried": 114,
+        "status_counts": {
+          "keep": 0,
+          "discard": 108,
+          "crash": 6
+        },
+        "rows_in_scope": 240
+      },
+      "FBQ-034": {
+        "variants_tried": 101,
+        "status_counts": {
+          "keep": 101,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 101
+      },
+      "FBQ-097": {
+        "variants_tried": 89,
+        "status_counts": {
+          "keep": 1,
+          "discard": 88,
+          "crash": 0
+        },
+        "rows_in_scope": 249
+      },
+      "FBQ-043": {
+        "variants_tried": 86,
+        "status_counts": {
+          "keep": 0,
+          "discard": 86,
+          "crash": 0
+        },
+        "rows_in_scope": 86
+      },
+      "FBQ-076": {
+        "variants_tried": 77,
+        "status_counts": {
+          "keep": 0,
+          "discard": 77,
+          "crash": 0
+        },
+        "rows_in_scope": 385
+      },
+      "FBQ-040": {
+        "variants_tried": 70,
+        "status_counts": {
+          "keep": 0,
+          "discard": 70,
+          "crash": 0
+        },
+        "rows_in_scope": 70
+      },
+      "FBQ-110": {
+        "variants_tried": 70,
+        "status_counts": {
+          "keep": 0,
+          "discard": 70,
+          "crash": 0
+        },
+        "rows_in_scope": 70
+      },
+      "FBQ-009": {
+        "variants_tried": 60,
+        "status_counts": {
+          "keep": 0,
+          "discard": 60,
+          "crash": 0
+        },
+        "rows_in_scope": 120
+      },
+      "PPA-002": {
+        "variants_tried": 56,
+        "status_counts": {
+          "keep": 0,
+          "discard": 56,
+          "crash": 0
+        },
+        "rows_in_scope": 112
+      },
+      "FBQ-063": {
+        "variants_tried": 53,
+        "status_counts": {
+          "keep": 0,
+          "discard": 53,
+          "crash": 0
+        },
+        "rows_in_scope": 106
+      },
+      "FBQ-057": {
+        "variants_tried": 51,
+        "status_counts": {
+          "keep": 51,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 102
+      },
+      "FBQ-054": {
+        "variants_tried": 49,
+        "status_counts": {
+          "keep": 1,
+          "discard": 48,
+          "crash": 0
+        },
+        "rows_in_scope": 49
+      },
+      "FBQ-077": {
+        "variants_tried": 49,
+        "status_counts": {
+          "keep": 0,
+          "discard": 49,
+          "crash": 0
+        },
+        "rows_in_scope": 49
+      },
+      "FBQ-092": {
+        "variants_tried": 48,
+        "status_counts": {
+          "keep": 2,
+          "discard": 46,
+          "crash": 0
+        },
+        "rows_in_scope": 96
+      },
+      "FBQ-106": {
+        "variants_tried": 48,
+        "status_counts": {
+          "keep": 14,
+          "discard": 34,
+          "crash": 0
+        },
+        "rows_in_scope": 384
+      },
+      "EDGE-BRK-DEC16": {
+        "variants_tried": 44,
+        "status_counts": {
+          "keep": 0,
+          "discard": 44,
+          "crash": 0
+        },
+        "rows_in_scope": 44
+      },
+      "FBQ-031": {
+        "variants_tried": 41,
+        "status_counts": {
+          "keep": 1,
+          "discard": 40,
+          "crash": 0
+        },
+        "rows_in_scope": 80
+      },
+      "PPA-004-NHL": {
+        "variants_tried": 38,
+        "status_counts": {
+          "keep": 0,
+          "discard": 38,
+          "crash": 0
+        },
+        "rows_in_scope": 76
+      },
+      "FBQ-064": {
+        "variants_tried": 36,
+        "status_counts": {
+          "keep": 0,
+          "discard": 36,
+          "crash": 0
+        },
+        "rows_in_scope": 144
+      },
+      "FBQ-067": {
+        "variants_tried": 36,
+        "status_counts": {
+          "keep": 1,
+          "discard": 35,
+          "crash": 0
+        },
+        "rows_in_scope": 72
+      },
+      "FBQ-081": {
+        "variants_tried": 36,
+        "status_counts": {
+          "keep": 0,
+          "discard": 36,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "PPA-003": {
+        "variants_tried": 36,
+        "status_counts": {
+          "keep": 0,
+          "discard": 36,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "FBQ-033": {
+        "variants_tried": 34,
+        "status_counts": {
+          "keep": 34,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 34
+      },
+      "FBQ-002": {
+        "variants_tried": 33,
+        "status_counts": {
+          "keep": 0,
+          "discard": 33,
+          "crash": 0
+        },
+        "rows_in_scope": 129
+      },
+      "FBQ-036": {
+        "variants_tried": 33,
+        "status_counts": {
+          "keep": 6,
+          "discard": 27,
+          "crash": 0
+        },
+        "rows_in_scope": 33
+      },
+      "FBQ-038": {
+        "variants_tried": 30,
+        "status_counts": {
+          "keep": 0,
+          "discard": 30,
+          "crash": 0
+        },
+        "rows_in_scope": 90
+      },
+      "FBQ-065": {
+        "variants_tried": 30,
+        "status_counts": {
+          "keep": 4,
+          "discard": 26,
+          "crash": 0
+        },
+        "rows_in_scope": 30
+      },
+      "FBQ-111": {
+        "variants_tried": 30,
+        "status_counts": {
+          "keep": 1,
+          "discard": 29,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "PPA-ENGINE": {
+        "variants_tried": 30,
+        "status_counts": {
+          "keep": 0,
+          "discard": 30,
+          "crash": 0
+        },
+        "rows_in_scope": 30
+      },
+      "FBQ-050": {
+        "variants_tried": 27,
+        "status_counts": {
+          "keep": 0,
+          "discard": 27,
+          "crash": 0
+        },
+        "rows_in_scope": 135
+      },
+      "FBQ-052": {
+        "variants_tried": 27,
+        "status_counts": {
+          "keep": 8,
+          "discard": 19,
+          "crash": 0
+        },
+        "rows_in_scope": 27
+      },
+      "FBQ-101": {
+        "variants_tried": 25,
+        "status_counts": {
+          "keep": 1,
+          "discard": 24,
+          "crash": 0
+        },
+        "rows_in_scope": 50
+      },
+      "FBQ-122": {
+        "variants_tried": 25,
+        "status_counts": {
+          "keep": 1,
+          "discard": 24,
+          "crash": 0
+        },
+        "rows_in_scope": 25
+      },
+      "FBQ-053": {
+        "variants_tried": 23,
+        "status_counts": {
+          "keep": 0,
+          "discard": 23,
+          "crash": 0
+        },
+        "rows_in_scope": 45
+      },
+      "FBQ-056": {
+        "variants_tried": 19,
+        "status_counts": {
+          "keep": 15,
+          "discard": 4,
+          "crash": 0
+        },
+        "rows_in_scope": 19
+      },
+      "FBQ-072": {
+        "variants_tried": 18,
+        "status_counts": {
+          "keep": 0,
+          "discard": 18,
+          "crash": 0
+        },
+        "rows_in_scope": 18
+      },
+      "FBQ-094": {
+        "variants_tried": 18,
+        "status_counts": {
+          "keep": 0,
+          "discard": 18,
+          "crash": 0
+        },
+        "rows_in_scope": 72
+      },
+      "FBQ-116": {
+        "variants_tried": 18,
+        "status_counts": {
+          "keep": 18,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 18
+      },
+      "FBQ-078": {
+        "variants_tried": 17,
+        "status_counts": {
+          "keep": 0,
+          "discard": 17,
+          "crash": 0
+        },
+        "rows_in_scope": 17
+      },
+      "MU-001": {
+        "variants_tried": 17,
+        "status_counts": {
+          "keep": 0,
+          "discard": 17,
+          "crash": 0
+        },
+        "rows_in_scope": 17
+      },
+      "FBQ-061": {
+        "variants_tried": 16,
+        "status_counts": {
+          "keep": 0,
+          "discard": 16,
+          "crash": 0
+        },
+        "rows_in_scope": 32
+      },
+      "FBQ-075": {
+        "variants_tried": 16,
+        "status_counts": {
+          "keep": 1,
+          "discard": 15,
+          "crash": 0
+        },
+        "rows_in_scope": 16
+      },
+      "FBQ-105": {
+        "variants_tried": 16,
+        "status_counts": {
+          "keep": 0,
+          "discard": 16,
+          "crash": 0
+        },
+        "rows_in_scope": 48
+      },
+      "FBQ-107": {
+        "variants_tried": 16,
+        "status_counts": {
+          "keep": 1,
+          "discard": 15,
+          "crash": 0
+        },
+        "rows_in_scope": 48
+      },
+      "FBQ-068": {
+        "variants_tried": 15,
+        "status_counts": {
+          "keep": 0,
+          "discard": 15,
+          "crash": 0
+        },
+        "rows_in_scope": 60
+      },
+      "FBQ-074": {
+        "variants_tried": 14,
+        "status_counts": {
+          "keep": 1,
+          "discard": 13,
+          "crash": 0
+        },
+        "rows_in_scope": 42
+      },
+      "FBQ-096": {
+        "variants_tried": 14,
+        "status_counts": {
+          "keep": 1,
+          "discard": 13,
+          "crash": 0
+        },
+        "rows_in_scope": 14
+      },
+      "FBQ-114": {
+        "variants_tried": 14,
+        "status_counts": {
+          "keep": 1,
+          "discard": 13,
+          "crash": 0
+        },
+        "rows_in_scope": 14
+      },
+      "FBQ-079": {
+        "variants_tried": 13,
+        "status_counts": {
+          "keep": 0,
+          "discard": 13,
+          "crash": 0
+        },
+        "rows_in_scope": 16
+      },
+      "FBQ-108": {
+        "variants_tried": 13,
+        "status_counts": {
+          "keep": 1,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 39
+      },
+      "FBQ-070": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 0,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 72
+      },
+      "FBQ-085": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 0,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-087": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 4,
+          "discard": 8,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "FBQ-093": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 1,
+          "discard": 11,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "FBQ-113": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 0,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 14
+      },
+      "FBQ-084": {
+        "variants_tried": 11,
+        "status_counts": {
+          "keep": 1,
+          "discard": 10,
+          "crash": 0
+        },
+        "rows_in_scope": 33
+      },
+      "FBQ-115": {
+        "variants_tried": 11,
+        "status_counts": {
+          "keep": 1,
+          "discard": 10,
+          "crash": 0
+        },
+        "rows_in_scope": 22
+      },
+      "FBQ-039": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 7,
+          "discard": 3,
+          "crash": 0
+        },
+        "rows_in_scope": 20
+      },
+      "FBQ-071": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 1,
+          "discard": 9,
+          "crash": 0
+        },
+        "rows_in_scope": 10
+      },
+      "FBQ-073": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 0,
+          "discard": 10,
+          "crash": 0
+        },
+        "rows_in_scope": 30
+      },
+      "FBQ-088": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 0,
+          "discard": 10,
+          "crash": 0
+        },
+        "rows_in_scope": 20
+      },
+      "FBQ-125": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 1,
+          "discard": 9,
+          "crash": 0
+        },
+        "rows_in_scope": 10
+      },
+      "FBQ-022": {
+        "variants_tried": 9,
+        "status_counts": {
+          "keep": 0,
+          "discard": 9,
+          "crash": 0
+        },
+        "rows_in_scope": 9
+      },
+      "FBQ-003": {
+        "variants_tried": 8,
+        "status_counts": {
+          "keep": 0,
+          "discard": 8,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-035": {
+        "variants_tried": 8,
+        "status_counts": {
+          "keep": 0,
+          "discard": 8,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-083": {
+        "variants_tried": 8,
+        "status_counts": {
+          "keep": 0,
+          "discard": 8,
+          "crash": 0
+        },
+        "rows_in_scope": 20
+      },
+      "FBQ-112": {
+        "variants_tried": 8,
+        "status_counts": {
+          "keep": 0,
+          "discard": 8,
+          "crash": 0
+        },
+        "rows_in_scope": 32
+      },
+      "FBQ-127": {
+        "variants_tried": 8,
+        "status_counts": {
+          "keep": 1,
+          "discard": 7,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-048": {
+        "variants_tried": 7,
+        "status_counts": {
+          "keep": 0,
+          "discard": 7,
+          "crash": 0
+        },
+        "rows_in_scope": 7
+      },
+      "FBQ-004": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-014": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-015": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-102": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "FBQ-119": {
+        "variants_tried": 5,
+        "status_counts": {
+          "keep": 0,
+          "discard": 5,
+          "crash": 0
+        },
+        "rows_in_scope": 7
+      },
+      "FBQ-091": {
+        "variants_tried": 4,
+        "status_counts": {
+          "keep": 0,
+          "discard": 4,
+          "crash": 0
+        },
+        "rows_in_scope": 4
+      },
+      "SLQ-009": {
+        "variants_tried": 3,
+        "status_counts": {
+          "keep": 0,
+          "discard": 3,
+          "crash": 0
+        },
+        "rows_in_scope": 3
+      },
+      "FBQ-044": {
+        "variants_tried": 2,
+        "status_counts": {
+          "keep": 2,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 2
+      },
+      "FBQ-109": {
+        "variants_tried": 2,
+        "status_counts": {
+          "keep": 2,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 2
+      },
+      "SLQ-008": {
+        "variants_tried": 2,
+        "status_counts": {
+          "keep": 0,
+          "discard": 2,
+          "crash": 0
+        },
+        "rows_in_scope": 6
+      },
+      "FBQ-060-T": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 0,
+          "discard": 1,
+          "crash": 0
+        },
+        "rows_in_scope": 1
+      },
+      "FBQ-098": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 0,
+          "discard": 1,
+          "crash": 0
+        },
+        "rows_in_scope": 1
+      },
+      "FBQ-099": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 1,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 3
+      },
+      "SLQ-003": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 1,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 3
+      },
+      "SLQ-006": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 0,
+          "discard": 1,
+          "crash": 0
+        },
+        "rows_in_scope": 1
+      }
+    },
+    "variants_per_family": {
+      "FBQ": {
+        "variants_tried": 2407,
+        "status_counts": {
+          "keep": 504,
+          "discard": 1903,
+          "crash": 0
+        },
+        "rows_in_scope": 4687
+      },
+      "audit_dec16": {
+        "variants_tried": 122,
+        "status_counts": {
+          "keep": 0,
+          "discard": 122,
+          "crash": 0
+        },
+        "rows_in_scope": 348
+      },
+      "ESS": {
+        "variants_tried": 114,
+        "status_counts": {
+          "keep": 0,
+          "discard": 108,
+          "crash": 6
+        },
+        "rows_in_scope": 240
+      },
+      "FBQ-040": {
+        "variants_tried": 70,
+        "status_counts": {
+          "keep": 0,
+          "discard": 70,
+          "crash": 0
+        },
+        "rows_in_scope": 70
+      },
+      "FBQ-110": {
+        "variants_tried": 70,
+        "status_counts": {
+          "keep": 0,
+          "discard": 70,
+          "crash": 0
+        },
+        "rows_in_scope": 70
+      },
+      "ppa_teammate_redistribution": {
+        "variants_tried": 56,
+        "status_counts": {
+          "keep": 0,
+          "discard": 56,
+          "crash": 0
+        },
+        "rows_in_scope": 112
+      },
+      "edge_breakthrough_dec16": {
+        "variants_tried": 44,
+        "status_counts": {
+          "keep": 0,
+          "discard": 44,
+          "crash": 0
+        },
+        "rows_in_scope": 44
+      },
+      "PPA-004": {
+        "variants_tried": 38,
+        "status_counts": {
+          "keep": 0,
+          "discard": 38,
+          "crash": 0
+        },
+        "rows_in_scope": 76
+      },
+      "ppa_referee_crew": {
+        "variants_tried": 36,
+        "status_counts": {
+          "keep": 0,
+          "discard": 36,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "ppa_player_engine": {
+        "variants_tried": 30,
+        "status_counts": {
+          "keep": 0,
+          "discard": 30,
+          "crash": 0
+        },
+        "rows_in_scope": 30
+      },
+      "ncaab_overconfidence": {
+        "variants_tried": 18,
+        "status_counts": {
+          "keep": 18,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 18
+      },
+      "FBQ-078": {
+        "variants_tried": 17,
+        "status_counts": {
+          "keep": 0,
+          "discard": 17,
+          "crash": 0
+        },
+        "rows_in_scope": 17
+      },
+      "model_upgrade_dec16": {
+        "variants_tried": 17,
+        "status_counts": {
+          "keep": 0,
+          "discard": 17,
+          "crash": 0
+        },
+        "rows_in_scope": 17
+      },
+      "environments_regimes": {
+        "variants_tried": 16,
+        "status_counts": {
+          "keep": 0,
+          "discard": 16,
+          "crash": 0
+        },
+        "rows_in_scope": 48
+      },
+      "vig_regime": {
+        "variants_tried": 15,
+        "status_counts": {
+          "keep": 0,
+          "discard": 15,
+          "crash": 0
+        },
+        "rows_in_scope": 60
+      },
+      "skew_equation": {
+        "variants_tried": 13,
+        "status_counts": {
+          "keep": 0,
+          "discard": 13,
+          "crash": 0
+        },
+        "rows_in_scope": 16
+      },
+      "FBQ-085": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 0,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 24
+      },
+      "FBQ-113": {
+        "variants_tried": 12,
+        "status_counts": {
+          "keep": 0,
+          "discard": 12,
+          "crash": 0
+        },
+        "rows_in_scope": 14
+      },
+      "FBQ125_month_calibration": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 1,
+          "discard": 9,
+          "crash": 0
+        },
+        "rows_in_scope": 10
+      },
+      "spread_blowout": {
+        "variants_tried": 10,
+        "status_counts": {
+          "keep": 0,
+          "discard": 10,
+          "crash": 0
+        },
+        "rows_in_scope": 20
+      },
+      "bench_minutes_shock": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 36
+      },
+      "liquidity_m1": {
+        "variants_tried": 6,
+        "status_counts": {
+          "keep": 0,
+          "discard": 6,
+          "crash": 0
+        },
+        "rows_in_scope": 6
+      },
+      "slq009_rfq_timing": {
+        "variants_tried": 3,
+        "status_counts": {
+          "keep": 0,
+          "discard": 3,
+          "crash": 0
+        },
+        "rows_in_scope": 3
+      },
+      "slq008": {
+        "variants_tried": 2,
+        "status_counts": {
+          "keep": 0,
+          "discard": 2,
+          "crash": 0
+        },
+        "rows_in_scope": 6
+      },
+      "SLQ": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 1,
+          "discard": 0,
+          "crash": 0
+        },
+        "rows_in_scope": 3
+      },
+      "SLQ-006": {
+        "variants_tried": 1,
+        "status_counts": {
+          "keep": 0,
+          "discard": 1,
+          "crash": 0
+        },
+        "rows_in_scope": 1
+      }
+    }
+  },
+  "proposal_verify_study_evidence": {
+    "enforced": false,
+    "proposed_gate": "After the coordinator approves, require for promotion: (1) verify_study_evidence.py PASS, (2) blind_recompute.py PROMOTE_OK, (3) a harness metrics JSON from eval_harness.py with matching preds sha256 and harness_version, (4) a ledger count showing variants_tried for the study/family and BH/Holm applied with that count.",
+    "checks": [
+      "verify_study_evidence.py checks that the report/JSON names the harness metrics JSON and that its preds sha256 matches the referenced prediction artifact.",
+      "Require harness_version == frozen_evaluator current version; block promotion on mismatch.",
+      "Require split_check status CLEAN (or CLEAN_ROW_FILE_ONLY only for already-frozen OOS row files with documented parent split) and zero LookaheadError.",
+      "Read experiment_ledger.py count for study_id and family; require the reported p-value is corrected with variants_tried including discards and crashes.",
+      "Fail promotion if prediction file has non-binary outcomes or missing date/group/price fields needed for canonical metrics; force the worker to save canonical predictions.",
+      "Never let the worker self-edit eval_harness.py, experiment_ledger.py, or frozen_evaluator.py; owner bumps HARNESS_VERSION on changes."
+    ],
+    "note": "Proposal only; no edit made to verify_study_evidence.py, HARNESS_CONTRACT.md, or queue.json."
+  },
+  "limitations": [
+    "Only 5 of the 15 inventoried studies saved per-row predictions, and 1 of those (FBQ-126) used a non-binary count target and is refused by the canonical evaluator.",
+    "Saved prediction files are OOS row files without training rows, so split re-verification is limited to date-window containment rather than re-running the original train/test boundary.",
+    "FBQ-125 saved file is calibrated C2, not raw, and its ROI subset is not recoverable; FBQ-126 count Brier is not comparable to binary Brier.",
+    "Experiment ledger was already populated (6012 rows) by earlier harness work; this run only read it and did not append backtest rows to avoid polluting shared multiplicity counts."
+  ]
+}

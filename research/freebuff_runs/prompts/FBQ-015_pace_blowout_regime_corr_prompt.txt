@@ -1,0 +1,30 @@
+# FBQ-015: Pace, Game-Total, and Blowout-Margin Correlation Regimes (NBA/NHL/NFL)
+
+## Parent Findings & Radial Extrapolation
+`parlay_correlation_study.md` reported overall teammate/opponent |phi| <= 0.04 unconditionally, while `nba_3pt_blowout_risk_study.md` flagged blowout/minutes risk on low-alt YES legs (-4.41 pp vs fair). Unconditional correlation averages out opposing regimes (blowout starters-sit-4th-quarter vs overtime shootout). This study tests conditional correlation and mispricing inside extreme pregame spread/total regimes.
+
+## Data Sources (Read-Only)
+- `data/odds_hist.db` (`?mode=ro`) for game spreads, totals, and player prop lines (2023-2026)
+- `research/freebuff_runs/fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `fs_nfl_dataset.parquet`, `corr_legs.parquet`
+
+## Concrete Research Plan
+1. Bucket games strictly using *pregame* lines only: huge favorites/blowout risk (`|spread| >= 10` NBA, `>= 7` NFL, `>= 1.5` NHL), tight coin-flips (`|spread| <= 3`), high-total shootouts (top decile total), and low-total grinds (bottom decile total).
+2. Measure within-game starter-pair and opponent-pair prop residual correlation in each regime (do starters on a -12.5 favorite correlate positively on UNDERs/NOs because both sit Q4 when the blowout hits?).
+3. Test conditional calibration and best-price / fee-adjusted ROI of:
+   - Same-team starter UNDER/NO 2-leg and 3-leg stacks in high-spread blowout-risk games.
+   - Cross-team OVER/YES stacks in tight high-total games.
+4. Validate walk-forward season-by-season (2023-24 -> 2024-25 -> 2025-26) with game-clustered 95% CIs and BH correction.
+
+## Deliverables
+- Markdown report: `research/freebuff_runs/fbq015_pace_blowout_corr.md`
+- JSON metrics: `research/freebuff_runs/fbq015_pace_blowout_corr.json`
+- Verdict: `EDGE`, `DEPLOYABLE FIX`, or `NO EDGE`.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation across all available seasons: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap confidence intervals, fee-adjusted ROI (Kalshi fee formula `ceil(0.07 * p * (1-p))` or exact realized spread/fee), and Benjamini-Hochberg / Holm multiplicity correction across all tested subgroups/models.
+- Verify every file path, schema, and column name before running; never invent numbers or extrapolate unverified figures.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only (never `git push`).

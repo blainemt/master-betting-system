@@ -1,0 +1,873 @@
+#!/usr/bin/env python3
+"""FBQ-FS-20261228-0809-0005: MLB umpire strike-zone tendencies vs pregame totals.
+
+Research only.  Uses derived parquet/JSON files only (no SQLite, no network, no
+live model code).  Fit/evaluation data are all seasons <= 2026-09-27 (<= 2026-12-26).
+Causal features: for every game, umpire tendency uses only dates strictly before
+that game's ET slate date (earlier seasons + earlier dates in same season).
+Pregame market baseline: real multi-book SBR consensus closing total and real-vig
+consensus_p_over (games_panel.parquet, 2023-2025; 2025 through 2025-08-16).
+2026 has no local SBR totals -> outcome-only baseline fold (F3).
+"""
+import json
+import os
+import warnings
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+warnings.filterwarnings("ignore")
+
+ROOT = "/workspace/master-betting"
+FR = ROOT + "/research/freebuff_runs"
+WORK = FR + "/fbq_fs_20261228_0809_0005_work"
+os.makedirs(WORK, exist_ok=True)
+
+SEASONS = [2023, 2024, 2025, 2026]
+MAX_DATE = "2026-12-26"
+SEED = 20261228
+B_BOOT = 1000
+
+FEATURES = [
+    "ump_close_cs_rate",  # called-strike rate on close takes (|d_in| <= 2 in)
+    "ump_all_cs_rate",    # called-strike rate on all takes
+    "ump_oz_cs_rate",     # outside-zone called-strike rate (Statcast agg)
+    "ump_iz_cs_rate",     # inside-zone called-strike rate (Statcast agg)
+    "ump_k_pa",           # umpire game K/PA prior
+    "ump_bb_pa",          # umpire game BB/PA prior
+]
+
+# Pre-season fixed priors for empirical-Bayes shrinkage (no test-season data used).
+PRIORS = {
+    "close_cs": {"const": 0.50, "m": 150.0, "m0": 2000.0},
+    "all_cs": {"const": 0.33, "m": 300.0, "m0": 3000.0},
+    "oz_cs": {"const": 0.035, "m": 150.0, "m0": 2000.0},
+    "iz_cs": {"const": 0.29, "m": 300.0, "m0": 3000.0},
+    "k_pa": {"const": 0.225, "m": 150.0, "m0": 1500.0},
+    "bb_pa": {"const": 0.085, "m": 150.0, "m0": 1500.0},
+}
+
+rng_global = np.random.default_rng(SEED)
+
+
+def bh_q(pvals):
+    p = np.asarray(pvals, dtype=float)
+    n = len(p)
+    q = np.full(n, np.nan)
+    ok = np.isfinite(p)
+    if ok.sum() == 0:
+        return q
+    pv = p[ok]
+    m = len(pv)
+    order = np.argsort(pv)
+    ranked = pv[order] * m / np.arange(1, m + 1)
+    qs = np.minimum.accumulate(ranked[::-1])[::-1]
+    qq = np.clip(qs, 0.0, 1.0)
+    out = np.empty(m)
+    out[order] = qq
+    q[ok] = out
+    return q
+
+
+def holm_adj(pvals):
+    p = np.asarray(pvals, dtype=float)
+    q = np.full(len(p), np.nan)
+    ok = np.isfinite(p)
+    if ok.sum() == 0:
+        return q
+    pv = p[ok]
+    m = len(pv)
+    order = np.argsort(pv)
+    adj = np.empty(m)
+    running = 0.0
+    for i, idx in enumerate(order):
+        running = max(running, min(1.0, (m - i) * pv[idx]))
+        adj[idx] = running
+    q[ok] = adj
+    return q
+
+
+def boot_stat(per_date, idx, stat="mean"):
+    """per_date: (n_dates, k) sufficient stats; idx: (B, n_dates) resample indices.
+
+    stat options:
+      'mean': col0 = sum, col1 = n -> sum/n
+      'slope': cols [sum_z, sum_y, sum_zy, sum_z2, n]
+      'diff': cols [sum_s_hi, n_hi, sum_s_lo, n_lo]
+    """
+    arr = np.asarray(per_date, dtype=float)
+    samp = arr[idx].sum(axis=1)
+    if stat == "mean":
+        n = samp[:, 1]
+        out = np.where(n > 0, samp[:, 0] / np.where(n > 0, n, 1.0), np.nan)
+    elif stat == "slope":
+        sz, sy, szy, sz2, n = samp[:, 0], samp[:, 1], samp[:, 2], samp[:, 3], samp[:, 4]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            den = sz2 - sz * sz / np.where(n > 0, n, np.nan)
+            num = szy - sz * sy / np.where(n > 0, n, np.nan)
+            out = np.where((n > 2) & (den > 1e-12), num / den, np.nan)
+    elif stat == "diff":
+        shi, nhi, slo, nlo = samp[:, 0], samp[:, 1], samp[:, 2], samp[:, 3]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            mhi = np.where(nhi > 0, shi / np.where(nhi > 0, nhi, 1.0), np.nan)
+            mlo = np.where(nlo > 0, slo / np.where(nlo > 0, nlo, 1.0), np.nan)
+            out = mhi - mlo
+    else:
+        raise ValueError(stat)
+    return out
+
+
+def boot_summary(obs, bs):
+    bs = np.asarray(bs, dtype=float)
+    bs = bs[np.isfinite(bs)]
+    if len(bs) < 10:
+        return {"ci_low": None, "ci_high": None, "p": None, "boot_sd": None}
+    lo, hi = np.percentile(bs, [2.5, 97.5])
+    B = len(bs)
+    p = 2.0 * min((np.sum(bs <= 0.0) + 1.0) / (B + 1.0),
+                  (np.sum(bs >= 0.0) + 1.0) / (B + 1.0))
+    p = min(1.0, float(p))
+    return {"ci_low": float(lo), "ci_high": float(hi), "p": p, "boot_sd": float(np.std(bs))}
+
+
+def make_date_sums(df, date_col, cols):
+    """Aggregate df[cols] by date; returns dates list, matrix (n_dates, len(cols))."""
+    g = df.groupby(date_col, sort=True)[cols].sum()
+    return list(g.index), g.to_numpy(dtype=float)
+
+
+# ---------------------------------------------------------------------------
+# 1) Games + umpire map (all 4 seasons)
+# ---------------------------------------------------------------------------
+games_list = []
+for s in SEASONS:
+    g = pd.read_parquet(
+        f"{FR}/fbq529_work/games_{s}.parquet",
+        columns=[
+            "game_pk", "official_date", "venue_id", "away_id", "home_id",
+            "away_score", "home_score", "hp_ump_id", "hp_ump",
+        ],
+    )
+    g["season"] = s
+    games_list.append(g)
+games = pd.concat(games_list, ignore_index=True)
+games["slate_date"] = games["official_date"].astype(str)
+# fill missing scores from the SBR games_panel (all 2023-2025 games have scores there)
+_panel_scores = pd.read_parquet(
+    f"{FR}/fbq530_work/games_panel.parquet", columns=["game_pk", "home_score", "away_score"]
+).rename(columns={"home_score": "home_score_panel", "away_score": "away_score_panel"})
+games = games.merge(_panel_scores, on="game_pk", how="left")
+games["home_score"] = games["home_score"].fillna(games["home_score_panel"])
+games["away_score"] = games["away_score"].fillna(games["away_score_panel"])
+games = games.drop(columns=["home_score_panel", "away_score_panel"])
+games["total_runs"] = games["away_score"] + games["home_score"]
+games = games.sort_values(["slate_date", "game_pk"]).reset_index(drop=True)
+games = games[games["slate_date"] <= MAX_DATE].copy()
+assert games["game_pk"].is_unique
+
+# ---------------------------------------------------------------------------
+# 2) Per-game umpire raw counts (takes + Statcast game aggregates)
+# ---------------------------------------------------------------------------
+raw_list = []
+date_align_checks = {}
+for s in SEASONS:
+    # --- takes: close takes and all takes (exclude blocked_ball) ---
+    t = pd.read_parquet(
+        f"{FR}/fbq822_work/takes_{s}.parquet",
+        columns=["game_pk", "description", "d_in", "game_date"],
+    )
+    t["description"] = t["description"].astype(str)
+    t["game_date"] = t["game_date"].astype(str)
+    # date alignment check (ET game_date from derived takes vs games official_date)
+    td = t[["game_pk", "game_date"]].drop_duplicates()
+    td = td.merge(games[["game_pk", "slate_date"]], on="game_pk", how="left")
+    date_align_checks[str(s)] = int((td["game_date"] != td["slate_date"]).sum())
+    t = t[t["description"].isin(["ball", "called_strike"])].copy()
+    t["is_cs"] = (t["description"] == "called_strike").astype(np.int64)
+    t["is_close"] = (t["d_in"].abs() <= 2.0).astype(np.int64)
+    t["is_close_cs"] = t["is_cs"] * t["is_close"]
+    agg = t.groupby("game_pk", sort=False).agg(
+        n_take=("is_cs", "size"),
+        n_cs=("is_cs", "sum"),
+        n_close=("is_close", "sum"),
+        n_close_cs=("is_close_cs", "sum"),
+    ).reset_index()
+    del t
+
+    # --- ug: game-level Statcast aggregates ---
+    ug = pd.read_parquet(
+        f"{FR}/fbq529_work/sc_agg/ug_{s}.parquet",
+        columns=["game_pk", "oz_called", "oz_pitch", "iz_pitch", "iz_called", "pa", "k", "bb"],
+    )
+    m = games.loc[games["season"] == s, ["game_pk", "hp_ump_id", "slate_date"]]
+    agg = m.merge(agg, on="game_pk", how="left")
+    agg = agg.merge(ug, on="game_pk", how="left")
+    raw_list.append(agg)
+
+raw = pd.concat(raw_list, ignore_index=True)
+count_cols = [
+    "n_take", "n_cs", "n_close", "n_close_cs",
+    "oz_called", "oz_pitch", "iz_pitch", "iz_called", "pa", "k", "bb",
+]
+for c in count_cols:
+    raw[c] = raw[c].fillna(0).astype(float)
+raw = raw.sort_values(["slate_date", "game_pk"]).reset_index(drop=True)
+
+# ---------------------------------------------------------------------------
+# 3) Causal prior-only umpire features (strictly earlier slate dates)
+# ---------------------------------------------------------------------------
+feat_rows = []
+ump_cum = {}  # ump_id -> dict of cumulative counts + games
+league_tot = {k: 0.0 for k in count_cols}
+
+def rate(num, den, const, m, m0, lnum, lden):
+    league_rate = (lnum + m0 * const) / (lden + m0) if (lden + m0) > 0 else const
+    return (num + m * league_rate) / (den + m) if (den + m) > 0 else league_rate
+
+for date, grp in raw.groupby("slate_date", sort=True):
+    # features use cumulative stats strictly from prior dates
+    for _, r in grp.iterrows():
+        uid = r["hp_ump_id"]
+        c = ump_cum.get(uid, {k: 0.0 for k in count_cols})
+        pri_ump_games = c.get("games", 0.0)
+        f_close = rate(c["n_close_cs"], c["n_close"], PRIORS["close_cs"]["const"],
+                       PRIORS["close_cs"]["m"], PRIORS["close_cs"]["m0"],
+                       league_tot["n_close_cs"], league_tot["n_close"])
+        f_all = rate(c["n_cs"], c["n_take"], PRIORS["all_cs"]["const"],
+                     PRIORS["all_cs"]["m"], PRIORS["all_cs"]["m0"],
+                     league_tot["n_cs"], league_tot["n_take"])
+        f_oz = rate(c["oz_called"], c["oz_pitch"], PRIORS["oz_cs"]["const"],
+                    PRIORS["oz_cs"]["m"], PRIORS["oz_cs"]["m0"],
+                    league_tot["oz_called"], league_tot["oz_pitch"])
+        f_iz = rate(c["iz_called"], c["iz_pitch"], PRIORS["iz_cs"]["const"],
+                    PRIORS["iz_cs"]["m"], PRIORS["iz_cs"]["m0"],
+                    league_tot["iz_called"], league_tot["iz_pitch"])
+        f_k = rate(c["k"], c["pa"], PRIORS["k_pa"]["const"],
+                   PRIORS["k_pa"]["m"], PRIORS["k_pa"]["m0"],
+                   league_tot["k"], league_tot["pa"])
+        f_bb = rate(c["bb"], c["pa"], PRIORS["bb_pa"]["const"],
+                    PRIORS["bb_pa"]["m"], PRIORS["bb_pa"]["m0"],
+                    league_tot["bb"], league_tot["pa"])
+        feat_rows.append((
+            r["game_pk"], r["slate_date"], r["hp_ump_id"], pri_ump_games,
+            f_close, f_all, f_oz, f_iz, f_k, f_bb,
+        ))
+    # update cumulative state AFTER the whole date (no same-date feedback)
+    for _, r in grp.iterrows():
+        uid = r["hp_ump_id"]
+        if pd.isna(uid):
+            continue
+        c = ump_cum.setdefault(uid, {k: 0.0 for k in count_cols})
+        c["games"] = c.get("games", 0.0) + 1.0
+        for k in count_cols:
+            c[k] += r[k]
+            league_tot[k] += r[k]
+
+feat = pd.DataFrame(
+    feat_rows,
+    columns=["game_pk", "slate_date_feat", "ump_id", "ump_prior_games"] + FEATURES,
+)
+# Basic leakage assertions: first date must have zero prior games for every umpire
+first_date = raw["slate_date"].min()
+first_ids = set(raw.loc[raw["slate_date"] == first_date, "game_pk"])
+assert feat.loc[feat["game_pk"].isin(first_ids), "ump_prior_games"].max() == 0.0
+# feature date must equal game date (join key)
+assert (feat["slate_date_feat"].values == raw["slate_date"].values).all()
+
+# ---------------------------------------------------------------------------
+# 4) Causal expected-total baseline (team off/def + park, prior dates only)
+# ---------------------------------------------------------------------------
+# constants
+L0_TEAM_RPG = 4.4
+M0_LEAGUE = 500.0
+M_TEAM = 40.0
+M_PARK = 100.0
+bank = {
+    "league_runs": 0.0, "league_games": 0.0,
+    "team_scored": {}, "team_allowed": {}, "team_games": {},
+    "venue_runs": {}, "venue_games": {},
+}
+exp_rows = []
+for date, grp in games.groupby("slate_date", sort=True):
+    lg_games = bank["league_games"]
+    lg_runs = bank["league_runs"]
+    league_avg = (lg_runs + M0_LEAGUE * 2 * L0_TEAM_RPG) / (2 * (lg_games + M0_LEAGUE))
+    for _, r in grp.iterrows():
+        th, ta, v = r["home_id"], r["away_id"], r["venue_id"]
+        ng_h = bank["team_games"].get(th, 0.0)
+        ng_a = bank["team_games"].get(ta, 0.0)
+        off_h = ((bank["team_scored"].get(th, 0.0) + M_TEAM * league_avg) / (ng_h + M_TEAM)) - league_avg
+        off_a = ((bank["team_scored"].get(ta, 0.0) + M_TEAM * league_avg) / (ng_a + M_TEAM)) - league_avg
+        def_h = ((bank["team_allowed"].get(th, 0.0) + M_TEAM * league_avg) / (ng_h + M_TEAM)) - league_avg
+        def_a = ((bank["team_allowed"].get(ta, 0.0) + M_TEAM * league_avg) / (ng_a + M_TEAM)) - league_avg
+        nv = bank["venue_games"].get(v, 0.0)
+        park_adj = ((bank["venue_runs"].get(v, 0.0) + M_PARK * 2 * league_avg) / (nv + M_PARK)) - 2 * league_avg
+        exp_total = 2 * league_avg + off_h + off_a + def_h + def_a + park_adj
+        exp_rows.append((r["game_pk"], exp_total))
+    # update after date
+    for _, r in grp.iterrows():
+        th, ta, v = r["home_id"], r["away_id"], r["venue_id"]
+        if pd.notna(r["home_score"]) and pd.notna(r["away_score"]):
+            hs, as_ = float(r["home_score"]), float(r["away_score"])
+            bank["league_runs"] += hs + as_
+            bank["league_games"] += 1.0
+            for tm, sc, al in ((th, hs, as_), (ta, as_, hs)):
+                bank["team_scored"][tm] = bank["team_scored"].get(tm, 0.0) + sc
+                bank["team_allowed"][tm] = bank["team_allowed"].get(tm, 0.0) + al
+                bank["team_games"][tm] = bank["team_games"].get(tm, 0.0) + 1.0
+            bank["venue_runs"][v] = bank["venue_runs"].get(v, 0.0) + hs + as_
+            bank["venue_games"][v] = bank["venue_games"].get(v, 0.0) + 1.0
+
+exp_df = pd.DataFrame(exp_rows, columns=["game_pk", "exp_total_base"])
+games = games.merge(exp_df, on="game_pk", how="left")
+games["resid_outcome"] = games["total_runs"] - games["exp_total_base"]
+
+# ---------------------------------------------------------------------------
+# 5) Market panel (SBR real multi-book consensus totals) + real book odds
+# ---------------------------------------------------------------------------
+panel = pd.read_parquet(f"{FR}/fbq530_work/games_panel.parquet")
+books = ["betmgm", "fanduel", "caesars", "bet365", "draftkings", "bet_rivers_ny"]
+over_cols = [b + "_over" for b in books]
+under_cols = [b + "_under" for b in books]
+for c in over_cols + under_cols:
+    if c not in panel.columns:
+        panel[c] = np.nan
+# Only use a book's odds when that book's total equals the consensus_total line
+# (otherwise its over/under price refers to a different line).
+for b in books:
+    eq = panel[b + "_total"].sub(panel["consensus_total"]).abs() <= 1e-9
+    panel[b + "_over"] = panel[b + "_over"].where(eq)
+    panel[b + "_under"] = panel[b + "_under"].where(eq)
+panel["over_odds_mean"] = panel[over_cols].mean(axis=1, skipna=True)
+panel["under_odds_mean"] = panel[under_cols].mean(axis=1, skipna=True)
+panel["over_odds_best"] = panel[over_cols].max(axis=1, skipna=True)
+panel["under_odds_best"] = panel[under_cols].max(axis=1, skipna=True)
+market = panel[[
+    "game_pk", "season", "slate_date", "consensus_total", "consensus_p_over",
+    "n_books", "total_runs", "over_odds_mean", "under_odds_mean",
+    "over_odds_best", "under_odds_best",
+]].copy()
+market = market[market["slate_date"] <= MAX_DATE].copy()
+
+# join features + baseline
+model = games.merge(
+    feat.drop(columns=["slate_date_feat"]), on="game_pk", how="left"
+)
+model = model.merge(
+    market[["game_pk", "consensus_total", "consensus_p_over", "n_books",
+            "over_odds_mean", "under_odds_mean", "over_odds_best", "under_odds_best"]],
+    on="game_pk", how="left",
+)
+model = model[model["total_runs"].notna()].copy()
+model["resid_market"] = model["total_runs"] - model["consensus_total"]
+model["push"] = model["resid_market"].eq(0) & model["consensus_total"].notna()
+model["dist"] = model["resid_market"]
+model["near_sign"] = np.where((model["dist"] > 0) & (model["dist"] <= 1.0), 1.0,
+                       np.where((model["dist"] < 0) & (model["dist"] >= -1.0), -1.0, 0.0))
+model.loc[model["consensus_total"].isna(), "near_sign"] = np.nan
+model["over_won"] = np.where(model["consensus_total"].notna(),
+                             (model["total_runs"] > model["consensus_total"]).astype(float), np.nan)
+# threshold for over probability with integer-run continuity correction
+model["over_threshold"] = np.floor(model["consensus_total"]) + 0.5
+
+# ---------------------------------------------------------------------------
+# 6) Folds & evaluation
+# ---------------------------------------------------------------------------
+FOLDS = [
+    {"name": "F1_2024", "train": [2023], "test": 2024},
+    {"name": "F2_2025", "train": [2023, 2024], "test": 2025},
+    {"name": "F3_2026", "train": [2023, 2024, 2025], "test": 2026},
+]
+
+ledger = []
+results = {
+    "study": "FBQ-FS-20261228-0809-0005",
+    "spec": "MLB umpire strike-zone tendencies vs pregame totals (prior-only causal features)",
+    "max_date_used": MAX_DATE,
+    "seasons": SEASONS,
+    "n_games_all": int(len(games)),
+    "n_games_features": int(feat["game_pk"].nunique()),
+    "market_rows_total": int(model["consensus_total"].notna().sum()),
+    "market_rows_by_season": {
+        str(int(k)): int(v) for k, v in
+        model.loc[model["consensus_total"].notna()].groupby("season").size().items()
+    },
+    "push_rows_market": int(model["push"].sum()),
+    "date_alignment_mismatch_takes_vs_games": date_align_checks,
+    "leakage_checks": {},
+    "fold_meta": {},
+    "calibration": {},
+    "near_miss": {},
+    "strategy_baseline": {},
+    "feature_summary": {},
+}
+
+# feature distribution summary
+for v in FEATURES:
+    results["feature_summary"][v] = {
+        "n": int(model[v].notna().sum()),
+        "mean": float(model[v].mean()),
+        "sd": float(model[v].std()),
+        "min": float(model[v].min()),
+        "max": float(model[v].max()),
+    }
+
+def add_ledger(family, fold, variant, metric, n, effect, boot, notes=""):
+    ledger.append({
+        "family": family,
+        "fold": fold,
+        "variant": variant,
+        "metric": metric,
+        "n": int(n),
+        "effect": None if effect is None or not np.isfinite(effect) else float(effect),
+        "ci_low": boot.get("ci_low"),
+        "ci_high": boot.get("ci_high"),
+        "p": boot.get("p"),
+        "notes": notes,
+    })
+
+def standardized_fit(train_df, test_df, ycol, v):
+    tr = train_df[[v, ycol]].dropna()
+    te = test_df.copy()
+    mu, sd = float(tr[v].mean()), float(tr[v].std())
+    if not np.isfinite(sd) or sd <= 0:
+        return None
+    z_tr = (tr[v].values - mu) / sd
+    y_tr = tr[ycol].values
+    X = np.column_stack([np.ones(len(z_tr)), z_tr])
+    beta = np.linalg.lstsq(X, y_tr, rcond=None)[0]
+    resid_tr = y_tr - X @ beta
+    sigma = float(np.std(resid_tr, ddof=2))
+    a, b = float(beta[0]), float(beta[1])
+    # intercept-only (no-feature) baseline model
+    a_base = float(np.mean(y_tr))
+    sigma_base = float(np.std(y_tr - a_base, ddof=1))
+    te["z"] = (te[v].values - mu) / sd
+    te["pred"] = a + b * te["z"]
+    te["pred_base"] = a_base
+    return {"mu": mu, "sd": sd, "a": a, "b": b, "sigma": sigma,
+            "a_base": a_base, "sigma_base": sigma_base, "test": te}
+
+# ---- Market folds F1, F2 ----
+for fold in FOLDS[:2]:
+    fname, train_seasons, test_season = fold["name"], fold["train"], fold["test"]
+    mdf = model[model["consensus_total"].notna()].copy()
+    train = mdf[mdf["season"].isin(train_seasons)].copy()
+    test = mdf[mdf["season"] == test_season].copy()
+    # gap check
+    train_max = str(train["slate_date"].max())
+    test_min = str(test["slate_date"].min())
+    results["leakage_checks"][fname] = {
+        "train_max_date": train_max,
+        "test_min_date": test_min,
+        "train_before_test": bool(train_max < test_min),
+        "n_train": int(len(train)),
+        "n_test": int(len(test)),
+        "n_test_nonpush": int((~test["push"]).sum()),
+        "n_test_dates": int(test["slate_date"].nunique()),
+        "feature_prior_games_min_test": float(test["ump_prior_games"].min()),
+        "feature_prior_games_median_test": float(test["ump_prior_games"].median()),
+        "n_test_prior_games_zero": int((test["ump_prior_games"] == 0).sum()),
+        "all_seasons_data_max_date": str(raw["slate_date"].max()),
+        "data_max_date": MAX_DATE,
+    }
+    results["fold_meta"][fname] = {
+        "train_seasons": train_seasons,
+        "test_season": test_season,
+        "n_train": int(len(train)),
+        "n_test": int(len(test)),
+        "n_test_nonpush": int((~test["push"]).sum()),
+        "n_test_dates": int(test["slate_date"].nunique()),
+        "test_max_date": str(test["slate_date"].max()),
+        "market_mean_line": float(test["consensus_total"].mean()),
+        "market_mean_total_runs": float(test["total_runs"].mean()),
+        "test_over_rate": float(test.loc[~test["push"], "over_won"].mean()),
+    }
+
+    # shared date bootstrap indices for this fold (based on all test dates)
+    date_list = sorted(test["slate_date"].unique())
+    n_dates = len(date_list)
+    idx = rng_global.integers(0, n_dates, size=(B_BOOT, n_dates))
+    date_pos = {d: i for i, d in enumerate(date_list)}
+
+    # calibration baseline: market p_over on non-push rows
+    test_np = test[~test["push"]].copy()
+    y_all = test_np["over_won"].values
+    p_mkt = test_np["consensus_p_over"].values
+    results["fold_meta"][fname]["market_brier"] = float(np.mean((p_mkt - y_all) ** 2))
+    results["fold_meta"][fname]["market_logloss"] = float(np.mean(
+        -(y_all * np.log(np.clip(p_mkt, 1e-6, 1 - 1e-6)) + (1 - y_all) * np.log(np.clip(1 - p_mkt, 1e-6, 1 - 1e-6)))
+    ))
+    results["fold_meta"][fname]["brier_p05"] = float(np.mean((0.5 - y_all) ** 2))
+    # market probability calibration
+    bins_m = [0.0, 0.45, 0.49, 0.51, 0.55, 1.0]
+    cal_m = []
+    for lo_i, hi_i in zip(bins_m[:-1], bins_m[1:]):
+        mask = (p_mkt >= lo_i) & (p_mkt < hi_i) if hi_i < 1.0 else (p_mkt >= lo_i)
+        cal_m.append({"bin": f"[{lo_i:.2f},{hi_i:.2f})", "n": int(mask.sum()),
+                      "pred_mean": float(p_mkt[mask].mean()) if mask.sum() else None,
+                      "obs_over": float(y_all[mask].mean()) if mask.sum() else None})
+    ece_m = float(np.sum([abs((c["pred_mean"] - c["obs_over"]) * c["n"])
+                          for c in cal_m if c["n"] > 0 and c["pred_mean"] is not None]) / len(test_np))
+    results["fold_meta"][fname]["market_ece"] = ece_m
+    results["fold_meta"][fname]["market_calibration_bins"] = cal_m
+    # near-miss overall summary for this fold
+    dists = test_np["total_runs"].values - test_np["consensus_total"].values
+    just_over = int(((dists > 0) & (dists <= 1.0)).sum())
+    just_under = int(((dists < 0) & (dists >= -1.0)).sum())
+    results["near_miss"][f"{fname}_overall"] = {
+        "n_nonpush": int(len(test_np)),
+        "just_over_le_1run": just_over,
+        "just_under_le_1run": just_under,
+        "near_miss_sign_balance": float((just_over - just_under) / len(test_np)),
+        "push_rows": int(test["push"].sum()),
+    }
+
+    # strategy baselines: all-over / all-under at mean book odds
+    for side in ["over", "under"]:
+        dec = test_np[f"{side}_odds_mean"].values
+        won = test_np["over_won"].values if side == "over" else 1 - test_np["over_won"].values
+        ok = np.isfinite(dec) & (dec > 1.01)
+        prof = np.where(won[ok] == 1, dec[ok] - 1.0, -1.0)
+        results["strategy_baseline"][f"{fname}_all_{side}"] = {
+            "n": int(ok.sum()), "hit": float(won[ok].mean()) if ok.sum() else None,
+            "roi": float(prof.mean()) if len(prof) else None,
+        }
+
+    for v in FEATURES:
+        fit = standardized_fit(train, test, "resid_market", v)
+        if fit is None:
+            continue
+        te = fit["test"]
+        te = te[te["resid_market"].notna()].copy()
+        te_np = te[~te["push"]].copy()
+
+        # --- A) OOS residual slope (market) ---
+        z = te["z"].values
+        y = te["resid_market"].values
+        d = te["slate_date"].values
+        df_sl = pd.DataFrame({"d": d, "z": z, "y": y, "zy": z * y, "z2": z * z, "n": 1.0})
+        dates, mat = make_date_sums(df_sl, "d", ["z", "y", "zy", "z2", "n"])
+        per_date = np.zeros((n_dates, 5))
+        for i, dt in enumerate(dates):
+            per_date[date_pos[dt]] = mat[i]
+        N = mat[:, 4].sum()
+        den = mat[:, 3].sum() - mat[:, 0].sum() ** 2 / N
+        obs_slope = (mat[:, 2].sum() - mat[:, 0].sum() * mat[:, 1].sum() / N) / den if den > 1e-12 else np.nan
+        bs = boot_stat(per_date, idx, "slope")
+        bs_sum = boot_summary(obs_slope, bs)
+        add_ledger("residual_slope_market", fname, v, "oos_slope_runs_per_train_sd",
+                   len(te), obs_slope, bs_sum,
+                   f"train_slope={fit['b']:.4f}")
+
+        # --- B) Score gains vs real-vig market p_over ---
+        if len(te_np) > 30:
+            line_t = te_np["consensus_total"].values
+            pred_total = line_t + te_np["pred"].values
+            thr = np.floor(line_t) + 0.5
+            sig = fit["sigma"]
+            p_over = 1.0 - norm.cdf((thr - pred_total) / sig)
+            is_int = np.abs(line_t - np.round(line_t)) < 1e-9
+            # conditional on no push for integer lines (matches de-vig p_over convention)
+            p_under = norm.cdf((thr - pred_total) / sig)
+            push_p = np.where(is_int, np.maximum(0.0, 1.0 - p_over - p_under), 0.0)
+            p_model = np.where(is_int & ((1.0 - push_p) > 1e-9), p_over / np.maximum(1.0 - push_p, 1e-9), p_over)
+            p_model = np.clip(p_model, 1e-6, 1 - 1e-6)
+            yv = te_np["over_won"].values
+            pm = te_np["consensus_p_over"].values
+            brier_model = (p_model - yv) ** 2
+            brier_mkt = (pm - yv) ** 2
+            gain_b = brier_mkt - brier_model
+            ll_model = -(yv * np.log(np.clip(p_model, 1e-6, 1 - 1e-6)) +
+                         (1 - yv) * np.log(np.clip(1 - p_model, 1e-6, 1 - 1e-6)))
+            ll_mkt = -(yv * np.log(np.clip(pm, 1e-6, 1 - 1e-6)) +
+                       (1 - yv) * np.log(np.clip(1 - pm, 1e-6, 1 - 1e-6)))
+            gain_ll = ll_mkt - ll_model
+            # no-feature baseline model (same intercept-only train residual adjustment)
+            pb_total = line_t + te_np["pred_base"].values
+            pb_over = 1.0 - norm.cdf((thr - pb_total) / fit["sigma_base"])
+            pb_under = norm.cdf((thr - pb_total) / fit["sigma_base"])
+            pb_push = np.where(is_int, np.maximum(0.0, 1.0 - pb_over - pb_under), 0.0)
+            p_base = np.where(is_int & ((1.0 - pb_push) > 1e-9), pb_over / np.maximum(1.0 - pb_push, 1e-9), pb_over)
+            p_base = np.clip(p_base, 1e-6, 1 - 1e-6)
+            brier_base = (p_base - yv) ** 2
+            ll_base = -(yv * np.log(p_base) + (1 - yv) * np.log(1 - p_base))
+            gain_b_base = brier_base - brier_model
+            gain_ll_base = ll_base - ll_model
+            for metric_name, g in [("brier_gain_vs_market", gain_b), ("logloss_gain_vs_market", gain_ll)]:
+                dfg = pd.DataFrame({"d": te_np["slate_date"].values, "g": g, "n": 1.0})
+                dates, mat = make_date_sums(dfg, "d", ["g", "n"])
+                per_date = np.zeros((n_dates, 2))
+                for i, dt in enumerate(dates):
+                    per_date[date_pos[dt]] = mat[i]
+                obs = mat[:, 0].sum() / mat[:, 1].sum()
+                bs = boot_stat(per_date, idx, "mean")
+                add_ledger("score_gain_market", fname, v, metric_name,
+                           len(te_np), obs, boot_summary(obs, bs),
+                           f"brier_model={brier_model.mean():.5f};brier_mkt={brier_mkt.mean():.5f};"
+                           f"ll_model={ll_model.mean():.5f};ll_mkt={ll_mkt.mean():.5f}")
+            for metric_name, g in [("brier_gain_vs_basemodel", gain_b_base), ("logloss_gain_vs_basemodel", gain_ll_base)]:
+                dfg = pd.DataFrame({"d": te_np["slate_date"].values, "g": g, "n": 1.0})
+                dates, mat = make_date_sums(dfg, "d", ["g", "n"])
+                per_date = np.zeros((n_dates, 2))
+                for i, dt in enumerate(dates):
+                    per_date[date_pos[dt]] = mat[i]
+                obs = mat[:, 0].sum() / mat[:, 1].sum()
+                bs = boot_stat(per_date, idx, "mean")
+                add_ledger("score_gain_vs_basemodel", fname, v, metric_name,
+                           len(te_np), obs, boot_summary(obs, bs),
+                           f"brier_model={brier_model.mean():.5f};brier_base={brier_base.mean():.5f};"
+                           f"ll_model={ll_model.mean():.5f};ll_base={ll_base.mean():.5f}")
+            # calibration on this variant
+            bins = [0.0, 0.45, 0.49, 0.51, 0.55, 1.0]
+            cal = []
+            for lo_i, hi_i in zip(bins[:-1], bins[1:]):
+                mask = (p_model >= lo_i) & (p_model < hi_i) if hi_i < 1.0 else (p_model >= lo_i)
+                cal.append({
+                    "bin": f"[{lo_i:.2f},{hi_i:.2f})",
+                    "n": int(mask.sum()),
+                    "pred_mean": float(p_model[mask].mean()) if mask.sum() else None,
+                    "obs_over": float(yv[mask].mean()) if mask.sum() else None,
+                })
+            ece = float(np.sum([abs((c["pred_mean"] - c["obs_over"]) * c["n"])
+                                for c in cal if c["n"] > 0 and c["pred_mean"] is not None]) / len(te_np))
+            results["calibration"][f"{fname}_{v}"] = {
+                "n": int(len(te_np)), "ece_model": ece,
+                "mean_p_model": float(p_model.mean()), "mean_p_market": float(pm.mean()),
+                "obs_over_rate": float(yv.mean()), "bins": cal,
+                "sigma_train": fit["sigma"],
+                "brier_market": float(brier_mkt.mean()),
+                "brier_model": float(brier_model.mean()),
+                "brier_basemodel": float(brier_base.mean()),
+                "logloss_market": float(ll_mkt.mean()),
+                "logloss_model": float(ll_model.mean()),
+                "logloss_basemodel": float(ll_base.mean()),
+            }
+
+            # --- E) Strategy ROI (signal & inverse), real mean book odds ---
+            # signal side = model's over probability vs real-vig market probability
+            for strat in ["signal", "inverse"]:
+                want_over = (p_model > pm)
+                if strat == "inverse":
+                    want_over = ~want_over
+                dec = np.where(want_over, te_np["over_odds_mean"].values, te_np["under_odds_mean"].values)
+                won = np.where(want_over, te_np["over_won"].values, 1 - te_np["over_won"].values)
+                ok = np.isfinite(dec) & (dec > 1.01)
+                if ok.sum() < 30:
+                    continue
+                prof = np.where(won[ok] == 1, dec[ok] - 1.0, -1.0)
+                obs_roi = float(prof.mean())
+                dfr = pd.DataFrame({"d": te_np["slate_date"].values[ok], "p": prof, "n": 1.0})
+                dates, mat = make_date_sums(dfr, "d", ["p", "n"])
+                per_date = np.zeros((n_dates, 2))
+                for i, dt in enumerate(dates):
+                    per_date[date_pos[dt]] = mat[i]
+                bs = boot_stat(per_date, idx, "mean")
+                add_ledger("strategy_roi_real_vig", fname, v, f"{strat}_roi",
+                           int(ok.sum()), obs_roi, boot_summary(obs_roi, bs),
+                           f"hit={won[ok].mean():.4f};mean_odds={dec[ok].mean():.4f}")
+
+        # --- D) Near-miss signed score high vs low tercile ---
+        tr_flat = train[v].dropna()
+        if len(tr_flat) > 100 and len(te_np) > 50:
+            q_lo, q_hi = np.quantile(tr_flat, [1.0 / 3.0, 2.0 / 3.0])
+            zz = te_np["z"].values
+            # z thresholds from train (already standardized)
+            # convert quantile thresholds to z using train mu/sd
+            z_lo = (q_lo - fit["mu"]) / fit["sd"]
+            z_hi = (q_hi - fit["mu"]) / fit["sd"]
+            s = te_np["near_sign"].values
+            hi_mask = zz > z_hi
+            lo_mask = zz < z_lo
+            dfnm = pd.DataFrame({
+                "d": te_np["slate_date"].values,
+                "s_hi": np.where(hi_mask, s, 0.0), "n_hi": hi_mask.astype(float),
+                "s_lo": np.where(lo_mask, s, 0.0), "n_lo": lo_mask.astype(float),
+            })
+            dates, mat = make_date_sums(dfnm, "d", ["s_hi", "n_hi", "s_lo", "n_lo"])
+            per_date = np.zeros((n_dates, 4))
+            for i, dt in enumerate(dates):
+                per_date[date_pos[dt]] = mat[i]
+            nhi = mat[:, 1].sum()
+            nlo = mat[:, 3].sum()
+            if nhi >= 20 and nlo >= 20:
+                obs_diff = mat[:, 0].sum() / nhi - mat[:, 2].sum() / nlo
+                bs = boot_stat(per_date, idx, "diff")
+                add_ledger("near_miss_zone", fname, v, "nearmiss_signed_hi_minus_lo",
+                           int(nhi + nlo), obs_diff, boot_summary(obs_diff, bs),
+                           f"n_hi={int(nhi)};n_lo={int(nlo)}")
+                results["near_miss"][f"{fname}_{v}"] = {
+                    "n_hi": int(nhi), "n_lo": int(nlo),
+                    "signed_nearmiss_hi": float(mat[:, 0].sum() / nhi),
+                    "signed_nearmiss_lo": float(mat[:, 2].sum() / nlo),
+                    "diff": float(obs_diff),
+                    "just_over_share_hi": float((s[hi_mask] == 1).mean()) if hi_mask.sum() else None,
+                    "just_under_share_hi": float((s[hi_mask] == -1).mean()) if hi_mask.sum() else None,
+                    "just_over_share_lo": float((s[lo_mask] == 1).mean()) if lo_mask.sum() else None,
+                    "just_under_share_lo": float((s[lo_mask] == -1).mean()) if lo_mask.sum() else None,
+                }
+        # outcome-baseline residual quintile calibration for this variant (test rows all seasons)
+        te_all = fit["test"]
+        te_all = te_all[te_all["resid_outcome"].notna()].copy()
+        if len(te_all) > 50:
+            zz = te_all["z"].values
+            edges = np.quantile((train["z"].values if "z" in train.columns else
+                                 (train[v].values - fit["mu"]) / fit["sd"]), [0.2, 0.4, 0.6, 0.8])
+            bins = [-np.inf] + list(edges) + [np.inf]
+            qtab = []
+            for j in range(5):
+                mask = (zz >= bins[j]) & (zz < bins[j + 1]) if j < 4 else (zz >= bins[j])
+                if mask.sum() == 0:
+                    continue
+                qtab.append({
+                    "quintile": j + 1, "n": int(mask.sum()),
+                    "mean_feature": float(te_all[v].values[mask].mean()),
+                    "mean_resid_market": float(te_all["resid_market"].values[mask].mean())
+                    if te_all["resid_market"].notna().values[mask].any() else None,
+                    "mean_resid_outcome": float(te_all["resid_outcome"].values[mask].mean()),
+                })
+            results["calibration"][f"{fname}_{v}_quintiles"] = qtab
+
+# ---- Outcome-only folds F1, F2, F3 (all settled games) ----
+for fold in FOLDS:
+    fname, train_seasons, test_season = fold["name"], fold["train"], fold["test"]
+    odf = model[model["resid_outcome"].notna()].copy()
+    train = odf[odf["season"].isin(train_seasons)].copy()
+    test = odf[odf["season"] == test_season].copy()
+    results["leakage_checks"][fname + "_outcome"] = {
+        "train_max_date": str(train["slate_date"].max()),
+        "test_min_date": str(test["slate_date"].min()),
+        "train_before_test": bool(str(train["slate_date"].max()) < str(test["slate_date"].min())),
+        "n_train": int(len(train)),
+        "n_test": int(len(test)),
+        "n_test_dates": int(test["slate_date"].nunique()),
+        "feature_prior_games_min_test": float(test["ump_prior_games"].min()),
+        "n_test_prior_games_zero": int((test["ump_prior_games"] == 0).sum()),
+    }
+    date_list = sorted(test["slate_date"].unique())
+    n_dates = len(date_list)
+    idx = rng_global.integers(0, n_dates, size=(B_BOOT, n_dates))
+    date_pos = {d: i for i, d in enumerate(date_list)}
+    # baseline RMSE/MAE
+    base_rmse = float(np.sqrt(np.mean(test["resid_outcome"].values ** 2)))
+    results["fold_meta"][fname + "_outcome"] = {
+        "n_train": int(len(train)), "n_test": int(len(test)),
+        "n_test_dates": int(n_dates),
+        "base_rmse": base_rmse,
+        "base_mae": float(np.mean(np.abs(test["resid_outcome"].values))),
+        "mean_resid_outcome": float(test["resid_outcome"].mean()),
+    }
+    for v in FEATURES:
+        fit = standardized_fit(train, test, "resid_outcome", v)
+        if fit is None:
+            continue
+        te = fit["test"]
+        z = te["z"].values
+        y = te["resid_outcome"].values
+        df_sl = pd.DataFrame({
+            "d": te["slate_date"].values, "z": z, "y": y, "zy": z * y,
+            "z2": z * z, "n": 1.0,
+        })
+        dates, mat = make_date_sums(df_sl, "d", ["z", "y", "zy", "z2", "n"])
+        per_date = np.zeros((n_dates, 5))
+        for i, dt in enumerate(dates):
+            per_date[date_pos[dt]] = mat[i]
+        N = mat[:, 4].sum()
+        den = mat[:, 3].sum() - mat[:, 0].sum() ** 2 / N
+        obs_slope = (mat[:, 2].sum() - mat[:, 0].sum() * mat[:, 1].sum() / N) / den if den > 1e-12 else np.nan
+        bs = boot_stat(per_date, idx, "slope")
+        add_ledger("outcome_baseline_slope", fname, v, "oos_slope_runs_per_train_sd",
+                   len(te), obs_slope, boot_summary(obs_slope, bs),
+                   f"train_slope={fit['b']:.4f}")
+        pred = te["pred"].values
+        rmse_model = float(np.sqrt(np.mean((y - pred) ** 2)))
+        mae_model = float(np.mean(np.abs(y - pred)))
+        results["fold_meta"][fname + "_outcome"][v] = {
+            "rmse_model": rmse_model, "mae_model": mae_model,
+            "rmse_gain_vs_base": base_rmse - rmse_model,
+            "train_slope": fit["b"], "oos_slope": float(obs_slope),
+        }
+
+# ---------------------------------------------------------------------------
+# 7) Multiple-testing ledger with BH/Holm per family and global
+# ---------------------------------------------------------------------------
+led = pd.DataFrame(ledger)
+led["q_bh_family"] = np.nan
+led["q_holm_family"] = np.nan
+for fam, idxs in led.groupby("family").groups.items():
+    led.loc[idxs, "q_bh_family"] = bh_q(led.loc[idxs, "p"].values)
+    led.loc[idxs, "q_holm_family"] = holm_adj(led.loc[idxs, "p"].values)
+led["q_bh_global"] = bh_q(led["p"].values)
+led["holm_global"] = holm_adj(led["p"].values)
+led["sig_bh_family_0_05"] = led["q_bh_family"] <= 0.05
+led["sig_holm_family_0_05"] = led["q_holm_family"] <= 0.05
+led.to_csv(WORK + "/multiple_testing_ledger.csv", index=False, float_format="%.6g")
+
+results["multiplicity"] = {
+    "n_tests": int(len(led)),
+    "by_family": {k: int(v) for k, v in led["family"].value_counts().items()},
+    "n_present": int(led["p"].notna().sum()),
+    "n_bh_family_0_05": int((led["q_bh_family"] <= 0.05).sum()),
+    "n_holm_family_0_05": int((led["q_holm_family"] <= 0.05).sum()),
+    "n_bh_global_0_05": int((led["q_bh_global"] <= 0.05).sum()),
+    "method": "date-cluster bootstrap (ET slate_date, B=1000), two-sided p; BH+Holm per family and global",
+}
+results["significance_rows"] = led[led["q_bh_family"] <= 0.05].to_dict("records")
+results["ledger_pairs"] = [{"family": r["family"], "fold": r["fold"], "variant": r["variant"],
+                            "metric": r["metric"], "effect": r["effect"],
+                            "p": r["p"], "q_bh_family": r["q_bh_family"]}
+                           for _, r in led.sort_values("p").head(15).iterrows()]
+
+# verdict gates
+all_sig = led["q_bh_family"] <= 0.05
+# EDGE requires positive/robust multi-fold market evidence; none expected
+market_slope_sig = led[(led["family"] == "residual_slope_market") & (led["q_bh_family"] <= 0.05)]
+results["gates"] = {
+    "EDGE": False,
+    "DEPLOYABLE_FIX": False,
+    "f3_market_coverage": False,
+    "note": (
+        "No 2026 SBR/Kalshi MLB total market quotes exist locally (MLB offseason; "
+        "games_panel ends 2025-08-16, fs_parlay_legs MLB=0). F1/F2 use real "
+        "multi-book SBR consensus totals/p_over; F3 (2026) is outcome-only vs a "
+        "causal team/park expected-total baseline. EDGE requires stable multi-fold "
+        "market improvement + real-vig positive ROI; no maker claim is made."
+    ),
+    "n_market_slope_sig_family_bh": int(len(market_slope_sig)),
+}
+
+# compact outputs
+results["artifacts"] = {
+    "script": "fbq_fs_20261228_0809_0005_umpire_zone_and_totals.py",
+    "work_dir": "fbq_fs_20261228_0809_0005_work",
+    "results_json": "fbq_fs_20261228_0809_0005_work/results.json",
+    "ledger_csv": "fbq_fs_20261228_0809_0005_work/multiple_testing_ledger.csv",
+}
+
+def jsonable(o):
+    if isinstance(o, dict):
+        return {str(k): jsonable(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [jsonable(v) for v in o]
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating,)):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    if isinstance(o, float):
+        return o if np.isfinite(o) else None
+    return o
+
+with open(WORK + "/results.json", "w") as f:
+    json.dump(jsonable(results), f, indent=1, allow_nan=False)
+
+print(json.dumps(jsonable({
+    "n_tests": results["multiplicity"]["n_tests"],
+    "by_family": results["multiplicity"]["by_family"],
+    "n_bh_family_0_05": results["multiplicity"]["n_bh_family_0_05"],
+    "sig_rows": results["significance_rows"][:5],
+    "top_pairs": results["ledger_pairs"][:8],
+    "market_rows_by_season": results["market_rows_by_season"],
+}), indent=1))

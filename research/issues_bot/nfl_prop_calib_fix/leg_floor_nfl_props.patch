@@ -1,0 +1,34 @@
+--- a/engine/leg_floor.py	2026-12-09 00:34:53.405509163 -0800
++++ b/engine/leg_floor.py	2026-12-09 00:34:53.429509274 -0800
+@@ -23,8 +23,30 @@
+     return aliases[name]
+ 
+ 
++NFL_PROP_STATS = {'receptions', 'reception_yds', 'rush_yds', 'pass_yds',
++                  'player_receptions', 'player_reception_yds', 'player_rush_yds', 'player_pass_yds'}
++
++
++def _is_nfl_prop(leg):
++    league = str(leg.get('league', leg.get('sport', ''))).lower()
++    stat = str(leg.get('stat', leg.get('market', ''))).lower().replace('prop:', '')
++    return 'nfl' in league and stat in NFL_PROP_STATS
++
++
+ def probability(leg):
+-    """Explicit model fields only; no ask/book/est fallback or percent guessing."""
++    """Explicit model fields only; no ask/book/est fallback or percent guessing.
++
++    NFL player props (Issues Bot, Dec 9 2026; research/issues_bot/nfl_prop_calib_fix/README.md):
++    raw model_prob is not calibrated (served >=80% legs hit 56.8%), so only the calibrated
++    'nfl_props_fixed_p' from scripts/nfl_props_fixed.py counts; without it the leg has no
++    valid probability and fails closed."""
++    if _is_nfl_prop(leg):
++        value = leg.get('nfl_props_fixed_p')
++        try:
++            value = float(value)
++        except (TypeError, ValueError):
++            return None
++        return value if math.isfinite(value) and 0 <= value <= 1 else None
+     for key in ('model_probability', 'model_prob', 'model', 'model_p', 'hit_prob', 'p_model'):
+         if key in leg:
+             value = leg[key]

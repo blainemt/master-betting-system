@@ -1,0 +1,17 @@
+# Round 92 — NCAAB walk-forward evaluator, synthetic verification
+
+## Head-coach review
+
+Round 91 delivered useful player feature code but no actual fit, coefficient estimate, or edge. This round drills the missing evaluation machinery rather than repeating a status report. It still does not prove that any feature predicts a real outcome.
+
+## Delivered
+
+[walkforward.py](walkforward.py) implements an in-memory chronological evaluator for four feature families against caller-supplied side-specific base probabilities. It uses UTC calendar-month folds, trains only on earlier-month labels known strictly before the first decision in the evaluation month, prevents a game crossing folds, and learns feature normalization only from the training set. It fits separate penalized logistic-offset models with an opposite feature sign for NO. Candidate-minus-baseline Brier and log loss are paired, and uncertainty resamples entire games; eight p-values are Holm-adjusted across four families and two losses. Bootstrap allocations are batched to limit temporary memory.
+
+The engineering contract was committed before implementation and tests in `a5921b335`. The [synthetic suite](test_walkforward.py) passed six tests, including late settlement, future-label perturbation, YES/NO symmetry, hand-calculated losses, game-cluster resampling, Holm adjustment, invalid inputs and constant-feature or single-class folds. The six team and seven player extractor tests from rounds 90–91 also passed. Run the new tests with `PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s research/codex_buckwild_2026-11-17/lanes/alt_line_coeffs/round_92 -p 'test_*.py' -v`.
+
+## Limitations and next drill
+
+**NEEDS_ELIGIBLE_DATA; historical scoring remains unfinished.** No historical row or price was loaded, no real coefficient, delta, CI, adjusted p-value, calibration, paper ROI or ticket was produced, and no model was promoted. The function assumes its caller provides authentic pre-decision base probabilities, features and label observation times; it cannot independently verify source provenance, complete schedules, current coaching identity, thresholds, market settlement or sample eligibility. Constant-feature folds produce no prediction for that family; the eight-test summary fails if a family has fewer than two evaluation games. The game bootstrap conditions on already-fitted predictions and omits fit uncertainty; its sign-tail p-values are approximate and require a prespecified real-study inference review. Fitting uses complete numeric rows, so a real protocol must prespecify missingness and enforce a common eligible population. No coefficient confidence interval is implemented.
+
+The requested four-family college walk-forward still needs an eligible sample and family-cap audit, authenticated as-of source times, a baseline and thresholds, a complete real-data protocol including coefficient CIs, and advance shared-ledger registration before any scoring. The retrospective college player-appearance sample reported in [round 90](../round_90/REPORT.md) is already closed; changing its window cannot reopen it. This round's explicit write scope excludes the shared ledger, so no substitute or retrospective registration was created. The existing scoreboard has no new empirical result to add. The as-of forward fit, fwd_dec3 gate and sealed cohorts were not touched; no live databases, placement code, protected process or real-bet data was accessed.

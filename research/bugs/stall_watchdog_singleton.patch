@@ -1,0 +1,11 @@
+--- a/research/stall_watchdog.sh
++++ b/research/stall_watchdog.sh
+@@ -3,6 +3,8 @@
+ # (3:09 AM Nov 5 froze 16 runs for an hour). Every 5 min, stop a run whose codex.log hasn't changed in 25 min (was 50; lowered Nov 5 12:10 PM after an 11:54 AM blip froze 12 runs)
+ # AND whose process group isn't using CPU (so long-running real jobs are left alone). The supervisor restarts it.
+ L=/workspace/master-betting/research/overnight_nov3/supervisor.log
++# BUG-028 (Dec 10 2026): singleton guard; a second launch exits instead of running a duplicate loop.
++exec 9>/tmp/stall_watchdog.lock; flock -n 9 || exit 0
+ while true; do now=$(date +%s)
+  for p in $(pgrep -f '^timeout [0-9]+h (nice -n 5 )?codex exec'); do
+   log=$(readlink /proc/$p/fd/1 2>/dev/null) || continue; [ -f "$log" ] || continue

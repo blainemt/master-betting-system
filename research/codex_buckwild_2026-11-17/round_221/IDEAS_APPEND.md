@@ -1,0 +1,48 @@
+# Round 221 idea board
+
+Scores are subjective edge / testability / speed / scale, each 1–5; novelty against the entire bank is unverified. The top available question is college first-half/full-game joint dependence, because it targets joint pricing outside active NBA lanes.
+- weather: wind acceleration by quarter — 3/2/2/3; direction unknown.
+- weather: roof transition and drive pace — 3/2/2/3; direction unknown.
+- weather: cold receiver catch rate — 3/2/2/3; direction unknown.
+- weather: crosswind versus kicking side — 3/2/2/3; direction unknown.
+- weather: rain interaction with run script — 3/2/2/3; direction unknown.
+- travel/rest: back-to-back road start versus finish — 3/2/2/3; direction unknown.
+- travel/rest: cross-time-zone early-game shooting — 3/2/2/3; direction unknown.
+- travel/rest: long trip end and second-half pace — 3/2/2/3; direction unknown.
+- travel/rest: altitude visitor first-half efficiency — 3/2/2/3; direction unknown.
+- travel/rest: travel delay uncertainty — 3/2/2/3; direction unknown.
+- byes: post-bye first-drive strength — 3/2/2/3; direction unknown.
+- byes: post-bye second-half adjustment — 3/2/2/3; direction unknown.
+- byes: pre-bye injury protection — 3/2/2/3; direction unknown.
+- byes: opponent bye asymmetry — 3/2/2/3; direction unknown.
+- byes: short-week after long travel — 3/2/2/3; direction unknown.
+- blowout/garbage: first-half lead and final win dependence — 3/2/2/3; direction unknown.
+- blowout/garbage: large lead and bench scoring — 3/2/2/3; direction unknown.
+- blowout/garbage: trailing-team assist dependence — 3/2/2/3; direction unknown.
+- blowout/garbage: blowout probability and under co-hits — 3/2/2/3; direction unknown.
+- blowout/garbage: late foul pressure and totals — 3/2/2/3; direction unknown.
+- play types: first-half pass mix and late rushing — 3/2/2/3; direction unknown.
+- play types: tempo change after turnover — 3/2/2/3; direction unknown.
+- play types: run-heavy favorite total dependence — 3/2/2/3; direction unknown.
+- play types: red-zone pass rate and receiver correlation — 3/2/2/3; direction unknown.
+- play types: fourth-down aggressiveness and totals — 3/2/2/3; direction unknown.
+- game lines: first-half and full-game winner joint — 3/2/2/3; direction unknown.
+- game lines: first-half total versus final total shape — 3/2/2/3; direction unknown.
+- game lines: first-half margin versus game winner — 3/2/2/3; direction unknown.
+- game lines: team total and opponent under overlap — 3/2/2/3; direction unknown.
+- game lines: halftime tie and final totals — 3/2/2/3; direction unknown.
+- correlation: same-team 1H and full-game co-hits — 4/4/4/4; direction unknown.
+- correlation: opponent 1H and full-game co-hits — 3/2/2/3; direction unknown.
+- correlation: same-game alternating under and over — 3/2/2/3; direction unknown.
+- correlation: multiple games exposed to same weather system — 3/2/2/3; direction unknown.
+- correlation: shared team rotation shock across players — 3/2/2/3; direction unknown.
+- original: dynamic copula uncertainty bands — 3/2/2/3; direction unknown.
+- original: venue quote update simultaneity gate — 3/2/2/3; direction unknown.
+- original: team-ID collision under neutral sites — 3/2/2/3; direction unknown.
+- original: OT settlement disparity — 3/2/2/3; direction unknown.
+- original: box score revision latency — 3/2/2/3; direction unknown.
+- original: quote age conditional on size depletion — 3/2/2/3; direction unknown.
+- original: half-time market tie branch — 3/2/2/3; direction unknown.
+- original: capital locked by correlated voids — 3/2/2/3; direction unknown.
+- original: date-code and UTC midnight mismatch — 3/2/2/3; direction unknown.
+- original: forecast selection sensitivity to decimal ticks — 3/2/2/3; direction unknown.

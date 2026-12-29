@@ -1,0 +1,21 @@
+# Round 1112 protocol — protect the live college ladder test
+
+Paper only. No bets, orders, RFQs, tickets, portfolio calls, collector changes, protected data or outcomes. This round opens **zero new economic cohorts**. Its primary economic hypothesis is the already-frozen R789C NCAAB middle-total ladder interpolation, which may outperform or underperform its same-contract native ask on log loss and fee-adjusted ROI. Selection, all gates, embargo, costs and promotion criteria remain exactly those in R789/789C. R789C remains WAITING for Dec 3's one-shot pregame capture and no earlier than Dec 5 noon PT plus all finality, rules and overlapping-seal gates, potentially later. Formally report the existing prereg without claiming a score. Do not access its future capture before it occurs.
+
+## Coach's competing hypotheses, directions unknown
+
+1. **Priority: ladder interpolation** — adjacent rung price curvature may make the middle total richer or cheaper than the forecast; test against the timed middle ask and settlement under R789C's frozen protocol.
+2. Integer-score mass can make strictly-over and N-or-more contracts resolve differently exactly at the rung; investigate venue terms before comparing any such pair.
+3. A neutral-court favorite can have an unusual narrow-win distribution relative to its winner/spread pair, in either direction; requires authenticated same-game native prices and an independent forward forecast.
+4. Back-to-back travel may compress or expand the conditional total ladder at equal midpoint; requires schedule timestamps and separately preregistered real-ask forward data.
+5. Last-minute rotation news may move one neighboring rung faster than another, creating temporary positive or negative ladder curvature; needs time-aligned news and executable depth.
+6. Same-game foul-driven comeback scripts can strengthen or weaken spread/total dependence relative to independent singles; requires actual independently available combo maker prices and no RFQs.
+7. Uneven rung spacing can make interpolation substantially more or less sensitive to one quoted side than the other; an economic claim needs real asks and settlement, not simulated winnings.
+
+## This round's pre-outcome drill
+
+R1111 showed that duplicate tickers and floating threshold rounding can corrupt R789C. Test a *different* contract-meaning risk using only fictional fixtures: the selector allows both `over N points` and `N or more` while demanding `strike_type=greater`. Probe integer and half-integer N with otherwise identical fictional books and inspect whether both subtitles can be selected. Compare the plain-language predicates `score > N` and `score >= N` on integer scores; exact venue semantics, native rules and actual source conventions remain unverified. Do not assume that a synthetically accepted row exists on Kalshi or that raw subtitle overrides official rules. If both variants are accepted and predicates differ for integer N, require independent native rule adjudication before grading any affected actual cohort; do not alter the capture, freeze, cohort membership, worker or original prereg. Report if no distinction appears. Test excludes all real target quotes and results.
+
+Run the existing fictional selector tests to reproduce prior guardrails; quantify which pass or are expected failures. Verify native source bytes and prepare a read-only, in-memory fictional predicate checker; do not run retrospective boxes or real-market outcomes. This is a safeguard for a real-price test, not its economic result, not independent OOS evidence and not a reason to waive the embargo. Report zero new eligible scores if no seal-disjoint matured cohort is established. Do not imply all other cohorts are unavailable without an exhaustive inventory.
+
+Scoreboard: preserve previously reported, selected and exposed NBA/NHL sport/market log loss, calibration and hypothetical ask plus fee-proxy ROI with limitations; current eligible fresh scores unavailable unless independently established. Report 750x+ constructions, authenticated payouts, provably positive EV, settlements, and hits separately; unknown full-day totals, joint probabilities and execution. Break-even before fees: 1/750 and 1/1000.

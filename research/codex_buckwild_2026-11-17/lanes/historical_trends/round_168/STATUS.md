@@ -1,0 +1,1 @@
+WAITING: next scoreable event is a newly settled, independently verified priced game in the December 2 college freeze; the next remaining recorded tip is 3:00 PM PT. All four samples listed in the look ledger are closed, and no eligible coefficient forward holdout has been established.

@@ -1,0 +1,1 @@
+WAITING: CBB R139 pilot remains sealed until Dec 2 noon PT and its other gates; NHL R135/R136 lacks verified exact-contract settlement and actual puck-drop evidence. Two unscored cohorts bar a new prereg; next manager status gate Dec 3 noon PT.

@@ -1,0 +1,60 @@
+{
+ "version": "AFL-14",
+ "created_pt": "12/27/2026, 3:39:00 AM",
+ "cutoff": "2026-12-26",
+ "research_only": true,
+ "opening": "Earliest observed two-sided sportsbook snapshot at least 6 hours before the scheduled start. These are early observed snapshots, not necessarily the bookmaker's first-ever posted line.",
+ "closing": "Latest observed pregame snapshot within 6 hours before start.",
+ "track1": {
+  "model": "AFL-13 no_observed_weather ridge, lambda 0.03, expanding seasonal training on 1999 onward",
+  "edges": [
+   0.02,
+   0.04,
+   0.06
+  ],
+  "primary_period": "2022-2026",
+  "excluded": [
+   "observed weather",
+   "actual starting QB"
+  ],
+  "pricing": [
+   "best",
+   "consensus",
+   "pinnacle",
+   "soft",
+   "sharp"
+  ]
+ },
+ "track2": {
+  "models": [
+   "market-anchored outcome ridge",
+   "ridge predicting closing movement"
+  ],
+  "edges": [
+   0.02,
+   0.04,
+   0.06
+  ]
+ },
+ "track3": {
+  "price_edges": [
+   0.02,
+   0.03,
+   0.04
+  ],
+  "line_lags": [
+   1,
+   1.5
+  ],
+  "reference": "Pinnacle, else other sharp books"
+ },
+ "track4": {
+  "net_edges_after_fee": [
+   0.02,
+   0.03
+  ],
+  "kalshi_fee": "0.07*p*(1-p)"
+ },
+ "promotion": "Non-shadow core sport; >=30 forward games; >=5 dates; game and date clustered t>=3; BH q<=0.05; Bonferroni p<=0.05; positive net ROI; positive ROI excluding top payout; positive both halves and leave-one-date-out.",
+ "nfl_opening_amendment": "Before evaluating AFL-14, NFL primary opening lines were defined as the earliest two-sided snapshot between 192 and 6 hours before kickoff, matching the requested weekly Tuesday/Wednesday snapshots. Earliest unrestricted snapshots are retained as a sensitivity test."
+}

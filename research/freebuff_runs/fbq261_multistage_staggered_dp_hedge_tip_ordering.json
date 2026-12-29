@@ -1,0 +1,333 @@
+{
+  "study": "FBQ-261",
+  "title": "Multi-Stage (K-2 & K-1) Staggered-Tip Dynamic Programming Hedge Policy & Anchor-Last vs Anchor-First Tip-Ordering",
+  "seed": 2372026,
+  "bootstrap_replicates": 5000,
+  "sources": {
+    "nba": "research/freebuff_runs/fs_nba_base.parquet",
+    "odds_hist_sqlite": "file:/workspace/master-betting/data/odds_hist.db?mode=ro (events.commence_time only)"
+  },
+  "fixed_folds": {
+    "F1": {
+      "train": [
+        "2023-24"
+      ],
+      "test": "2024-25"
+    },
+    "F2": {
+      "train": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test": "2025-26"
+    },
+    "excluded_mmdd": [
+      "11-28",
+      "11-29"
+    ],
+    "zero_gid_overlap": 1
+  },
+  "fee_formula": {
+    "taker": "ceil(0.07*p*(1-p)*100)/100",
+    "maker": "ceil(0.0175*p*(1-p)*100)/100"
+  },
+  "closed_form": {
+    "x_definition": "x = ticket_payout / bankroll_before_stake (stake = 10% of bankroll)",
+    "stake_fraction": 0.1,
+    "hedge_cost": "c = (1-p_K) + fee(1-p_K); fee uses symmetric price*(1-price)",
+    "x_star_formula": "(1-s0) * [ p_K*c / ((1-p_K)*(1-c)) - 1 ]",
+    "kelly_formula": "s* = [(1-p)(1-c)(1-s0+x) - p*c*(1-s0)] / [x*c*(1-c)]",
+    "cash_constraint": "s_max = min(1, (1-s0)/(x*c)); s_opt = clip(s*, 0, s_max)",
+    "x_star_table": {},
+    "x_star_max_p_grid": 0.23684210526315683
+  },
+  "simulation_spec": {
+    "target_multiples": [
+      20,
+      50,
+      100,
+      250,
+      500,
+      1000
+    ],
+    "tickets_per_season_per_target": 800,
+    "n_tickets_total": 770,
+    "stagger_gap_hours": 2.5,
+    "stake_units": 10.0,
+    "initial_bankroll": 100.0,
+    "x_mapping": "x = 0.1*M (M=20..1000 -> x~2..100)",
+    "thresholds": [
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      25.0,
+      50.0,
+      100.0
+    ],
+    "policies": [
+      "ride",
+      "full_hedge_smax",
+      "kelly_partial_sopt",
+      "two_stage_dp",
+      "tip_ordering"
+    ],
+    "generation_meta": {
+      "2023-24": {
+        "n_qualifying_final_games": 0,
+        "n_earlier_leg_pool_max": 0
+      },
+      "2024-25": {
+        "n_qualifying_final_games": 0,
+        "n_earlier_leg_pool_max": 0
+      },
+      "2025-26": {
+        "n_qualifying_final_games": 0,
+        "n_earlier_leg_pool_max": 0
+      }
+    },
+    "tickets_by_season_target": {
+      "2023-24_20": 240,
+      "2024-25_20": 230,
+      "2025-26_20": 300
+    }
+  },
+  "limitations": {
+    "nba_seasons": [
+      "2023-24",
+      "2024-25",
+      "2025-26"
+    ],
+    "f3_2026_27": "No priced 2026-27 NBA props in fs_nba_base.parquet (seasons end 2025-26) and odds_hist.db NBA events end 2026-04-13."
+  },
+  "folds": {
+    "F1": {
+      "train": [
+        "2023-24"
+      ],
+      "test": "2024-25"
+    },
+    "F2": {
+      "train": [
+        "2023-24",
+        "2024-25"
+      ],
+      "test": "2025-26"
+    }
+  },
+  "multiplicity": {
+    "n_tests": 16,
+    "n_bh_le_005": 0,
+    "n_holm_le_005": 0,
+    "min_bh_q": 1.0,
+    "min_holm_q": 1.0
+  },
+  "gate": {
+    "definition": "2-stage DP hedging OR optimal tip-ordering beats FBQ-237 K-1-only on OOS mean dLogW in BOTH F1 and F2 (date & game 95% CI lower bound > 0, BH q <= 0.05) under maker and taker fees.",
+    "all_cells_pass": 0,
+    "deployable_fix": 0,
+    "edge": 0,
+    "no_edge": 1
+  },
+  "verdict": "NO EDGE",
+  "comparison_results_by_fold": {
+    "F1_maker": {
+      "fold": "F1",
+      "fee": "maker",
+      "n_tickets": 230,
+      "dlogw_ride_kelly": 0.1719994913416365,
+      "dlogw_ride_full": 0.17212643635529426,
+      "dlogw_kelly_full": 0.000126945013657732,
+      "dlogw_2stage_kelly": -0.19985766292805418,
+      "dlogw_2stage_full": -0.19998460794171188,
+      "br_ride_kelly_lo": 0.1719994913416365,
+      "br_ride_kelly_hi": 0.1719994913416365,
+      "br_ride_kelly_p": 1.0,
+      "br_ride_full_lo": 0.17212643635529426,
+      "br_ride_full_hi": 0.17212643635529426,
+      "br_ride_full_p": 1.0,
+      "br_kelly_full_lo": 0.000126945013657732,
+      "br_kelly_full_hi": 0.000126945013657732,
+      "br_kelly_full_p": 1.0,
+      "br_2stage_kelly_lo": -0.19985766292805418,
+      "br_2stage_kelly_hi": -0.19985766292805418,
+      "br_2stage_kelly_p": 1.0,
+      "br_2stage_full_lo": -0.19998460794171188,
+      "br_2stage_full_hi": -0.19998460794171188,
+      "br_2stage_full_p": 1.0,
+      "br_ride_kelly_lo_game": 0.1719994913416365,
+      "br_ride_kelly_hi_game": 0.1719994913416365,
+      "br_ride_kelly_p_game": 1.0,
+      "br_ride_full_lo_game": 0.17212643635529426,
+      "br_ride_full_hi_game": 0.17212643635529426,
+      "br_2stage_kelly_lo_game": -0.19985766292805418,
+      "br_2stage_kelly_hi_game": -0.19985766292805418,
+      "br_2stage_kelly_p_game": 1.0,
+      "br_2stage_full_lo_game": -0.19998460794171188,
+      "br_2stage_full_hi_game": -0.19998460794171188,
+      "br_2stage_full_p_game": 1.0
+    },
+    "F1_taker": {
+      "fold": "F1",
+      "fee": "taker",
+      "n_tickets": 230,
+      "dlogw_ride_kelly": 0.16227382553987857,
+      "dlogw_ride_full": 0.16251475875726482,
+      "dlogw_kelly_full": 0.00024093321738623142,
+      "dlogw_2stage_kelly": -0.1972879685921639,
+      "dlogw_2stage_full": -0.19752890180955016,
+      "br_ride_kelly_lo": 0.16227382553987857,
+      "br_ride_kelly_hi": 0.16227382553987857,
+      "br_ride_kelly_p": 1.0,
+      "br_ride_full_lo": 0.16251475875726482,
+      "br_ride_full_hi": 0.16251475875726482,
+      "br_ride_full_p": 1.0,
+      "br_kelly_full_lo": 0.00024093321738623142,
+      "br_kelly_full_hi": 0.00024093321738623142,
+      "br_kelly_full_p": 1.0,
+      "br_2stage_kelly_lo": -0.1972879685921639,
+      "br_2stage_kelly_hi": -0.1972879685921639,
+      "br_2stage_kelly_p": 1.0,
+      "br_2stage_full_lo": -0.19752890180955016,
+      "br_2stage_full_hi": -0.19752890180955016,
+      "br_2stage_full_p": 1.0,
+      "br_ride_kelly_lo_game": 0.16227382553987857,
+      "br_ride_kelly_hi_game": 0.16227382553987857,
+      "br_ride_kelly_p_game": 1.0,
+      "br_ride_full_lo_game": 0.16251475875726482,
+      "br_ride_full_hi_game": 0.16251475875726482,
+      "br_2stage_kelly_lo_game": -0.1972879685921639,
+      "br_2stage_kelly_hi_game": -0.1972879685921639,
+      "br_2stage_kelly_p_game": 1.0,
+      "br_2stage_full_lo_game": -0.19752890180955016,
+      "br_2stage_full_hi_game": -0.19752890180955016,
+      "br_2stage_full_p_game": 1.0
+    },
+    "F2_maker": {
+      "fold": "F2",
+      "fee": "maker",
+      "n_tickets": 300,
+      "dlogw_ride_kelly": 0.14736875016530657,
+      "dlogw_ride_full": 0.1471494376795834,
+      "dlogw_kelly_full": -0.0002193124857231421,
+      "dlogw_2stage_kelly": -0.19952284235858755,
+      "dlogw_2stage_full": -0.1993035298728644,
+      "br_ride_kelly_lo": 0.14736875016530657,
+      "br_ride_kelly_hi": 0.14736875016530657,
+      "br_ride_kelly_p": 1.0,
+      "br_ride_full_lo": 0.1471494376795834,
+      "br_ride_full_hi": 0.1471494376795834,
+      "br_ride_full_p": 1.0,
+      "br_kelly_full_lo": -0.0002193124857231421,
+      "br_kelly_full_hi": -0.0002193124857231421,
+      "br_kelly_full_p": 1.0,
+      "br_2stage_kelly_lo": -0.19952284235858755,
+      "br_2stage_kelly_hi": -0.19952284235858755,
+      "br_2stage_kelly_p": 1.0,
+      "br_2stage_full_lo": -0.1993035298728644,
+      "br_2stage_full_hi": -0.1993035298728644,
+      "br_2stage_full_p": 1.0,
+      "br_ride_kelly_lo_game": 0.14736875016530657,
+      "br_ride_kelly_hi_game": 0.14736875016530657,
+      "br_ride_kelly_p_game": 1.0,
+      "br_ride_full_lo_game": 0.1471494376795834,
+      "br_ride_full_hi_game": 0.1471494376795834,
+      "br_2stage_kelly_lo_game": -0.19952284235858755,
+      "br_2stage_kelly_hi_game": -0.19952284235858755,
+      "br_2stage_kelly_p_game": 1.0,
+      "br_2stage_full_lo_game": -0.1993035298728644,
+      "br_2stage_full_hi_game": -0.1993035298728644,
+      "br_2stage_full_p_game": 1.0
+    },
+    "F2_taker": {
+      "fold": "F2",
+      "fee": "taker",
+      "n_tickets": 300,
+      "dlogw_ride_kelly": 0.13823615244802195,
+      "dlogw_ride_full": 0.13771445642938834,
+      "dlogw_kelly_full": -0.000521696018633645,
+      "dlogw_2stage_kelly": -0.19742039904801975,
+      "dlogw_2stage_full": -0.19689870302938606,
+      "br_ride_kelly_lo": 0.13823615244802195,
+      "br_ride_kelly_hi": 0.13823615244802195,
+      "br_ride_kelly_p": 1.0,
+      "br_ride_full_lo": 0.13771445642938834,
+      "br_ride_full_hi": 0.13771445642938834,
+      "br_ride_full_p": 1.0,
+      "br_kelly_full_lo": -0.000521696018633645,
+      "br_kelly_full_hi": -0.000521696018633645,
+      "br_kelly_full_p": 1.0,
+      "br_2stage_kelly_lo": -0.19742039904801975,
+      "br_2stage_kelly_hi": -0.19742039904801975,
+      "br_2stage_kelly_p": 1.0,
+      "br_2stage_full_lo": -0.19689870302938606,
+      "br_2stage_full_hi": -0.19689870302938606,
+      "br_2stage_full_p": 1.0,
+      "br_ride_kelly_lo_game": 0.13823615244802195,
+      "br_ride_kelly_hi_game": 0.13823615244802195,
+      "br_ride_kelly_p_game": 1.0,
+      "br_ride_full_lo_game": 0.13771445642938834,
+      "br_ride_full_hi_game": 0.13771445642938834,
+      "br_2stage_kelly_lo_game": -0.19742039904801975,
+      "br_2stage_kelly_hi_game": -0.19742039904801975,
+      "br_2stage_kelly_p_game": 1.0,
+      "br_2stage_full_lo_game": -0.19689870302938606,
+      "br_2stage_full_hi_game": -0.19689870302938606,
+      "br_2stage_full_p_game": 1.0
+    }
+  },
+  "all_pvals": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bh_q_values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "holm_q_values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ]
+}

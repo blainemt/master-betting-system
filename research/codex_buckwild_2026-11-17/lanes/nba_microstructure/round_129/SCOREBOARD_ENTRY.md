@@ -1,0 +1,5 @@
+### NBA microstructure round 129 — deterministic points/threes coherence
+
+NEEDS_FORWARD_DATA: 211 selected historical pairs, with 96 / 115 in the two exposed replay seasons. The first misses the preregistered 100-pair minimum, so 0/4 predictive comparisons and 0/4 native economic tests ran; no effect size, CI, q value or promotion. No source label contradicts the basketball scoring implication; venue compatibility is unverified. Independent NBA model vs native combo ask LL and calibration, fee-adjusted paper ROI, +1¢ stress and CIs remain unknown. Other sports/markets not newly assessed. [Report](lanes/nba_microstructure/round_129/REPORT.md); prereg `9cdd2c22f`.
+
+New independent graded model legs 75–<85% / 85–<95%: 0 / 0. Round-built ≥750x paper constructs / priced / positive-EV proved / settled / hits: 0 / 0 / 0 / 0 / 0. Whole-day count, maker offer, fill haircut and validated joint chance vs payout unknown. Before-fee break-even 750x / 1000x = .133333% / .100000%; validated gap unknown. Prior exposed selected mixed-sport reference n=473; model/ask LL ~.375/.313, hit/model/ask 89.6/79.8/90.6%; not new NBA evidence.

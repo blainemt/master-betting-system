@@ -1,0 +1,37 @@
+# FBQ-729: AP-2026-12-26-0020 (P1): Inverting Maker Adverse Selection into a 35-70c Taker Hidden-Lock Signal
+
+## Objective / Hypothesis
+- **Coaching Directive (`AP-2026-12-26-0020`, `CoS-096(a)`)**: `XRES-038` (-21% to -39% maker ROI) and `FBQ-646` proved pre-tip crossed Kalshi bids are informed flow; `FBQ-665` showed `quote_time_log` runs at ~30-min cadence.
+- **Hypothesis**: Invert maker adverse selection into a positive-EV 35-70c taker hidden-lock signal by testing (a) direct opposite-side taker follow (buying 35-70c NO ask after a sharp-aligned >=4-8c YES sweep) and (b) same-game sibling contagion lag (illiquid teammate props, adjacent alt rungs, or opposing alt-spreads lagging a >=5c liquid anchor ML/spread/star-PTS sweep by 1-2 snapshots).
+
+## Data & Fixed Split
+- **Read-only local inputs**: `research/forward_tracker/results.jsonl`, `research/forward_tracker/log.jsonl`, `research/model_continuous/quote_time_log/`, `data/odds_hist.db` (?mode=ro), `research/strategy_lab/shadow_quotes.db` (?mode=ro), and local DuckDB/PBP/paid-feed caches under `data/` and `research/`.
+- **Fixed chronological expanding walk-forward split**: F1 (train `2023-24` -> test `2024-25`), F2 (train `2023-24..2024-25` -> test `2025-26`), F3 (zero-refit Dec-2026 real Kalshi asks across full 15+ ET `slate_date` coverage from `research/model_continuous/quote_time_log/` + `research/forward_tracker/results.jsonl`; multi-season expanding WF for NFL/NCAAB/NHL). Zero `gid` overlap across folds; Nov 28-29 excluded.
+- **CoS-064 Guardrail 1**: Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims. Require real-vig `consensus_main` (F1/F2) or real Kalshi asks (F3), exact Kalshi ceil fees `ceil(7 * p * (1 - p)) / 100`, `spread <= 0.05`, and DNP/scalar-void excluded.
+- **CoS-064 Guardrail 2**: Explicitly align ET `slate_date` vs UTC box-score dates on all joins and verify full 15+ ET-date F3 coverage before any F3 claim.
+- **CoS-064 Guardrail 3**: Any maker-ROI claim MUST run fill-conditional maker simulation (`E[y | ask_crosses_bid_pretip]`) on `research/strategy_lab/shadow_quotes.db` (`?mode=ro`) / `research/freebuff_runs/fbq404_work/shadow_sim.parquet` + `maker_fill_simulator.py` across >=15 ET dates.
+- **07007884a SGP/RFQ Guardrail**: Strictly BAN nth-root multi-leg RFQ smearing (`1.029x`/`1.0854x`) and naive independent `pA * pB` baselines for same-player SGPs; require true 2-leg/3-leg RFQ quotes or fair-correlation markup.
+
+## Concrete Research Plan
+1. **Local Compute Efficiency (t2729u)**: Write a fast, leak-free local Python + NumPy/SciPy + DuckDB script (`research/freebuff_runs/fbq729_ap_2026_12_26_0020_invert_maker_adverse_selection_35_70c_taker_hidden_lock.py`) to perform all data joins, feature aggregation, walk-forward sweeps, and bootstrap/Monte Carlo simulations locally (zero runtime tokens); print only compact JSON/Markdown summary tables.
+2. **Core Test**: Build point-in-time snapshot deltas from `research/model_continuous/quote_time_log/` and `research/strategy_lab/shadow_quotes.db` (?mode=ro) aligned to sharp sportsbook sweeps (`data/odds_hist.db` ?mode=ro). Train non-linear CatBoost/LightGBM classifiers with isotonic and Venn-Abers calibration on F1/F2 multi-season walk-forward and zero-refit F3 real Kalshi asks (35-70c taker band, exact ceil taker fees), testing both (a) opposite-side sweep follow and (b) same-game sibling contagion lag at 1-2 snapshot horizons.
+3. **Creative Variable Expansion (t2735u)**: Autonomously invent and walk-forward test 2-3 additional creative candidate variables from local PBP/DuckDB tables relevant to this mechanism, applying strict chronological OOS + global Benjamini-Hochberg (BH) / Holm multiplicity correction.
+4. **Dual-Baseline & Uncertainty**: Benchmark head-to-head against BOTH `B1_market_close` (F1/F2) AND Kalshi mid/ask (F3) with game- and ET-date-clustered 95% bootstrap CIs (B=2000), exact ceil taker fee-adjusted ROI, and strongest counterargument tested head-on.
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq729_ap_2026_12_26_0020_invert_maker_adverse_selection_35_70c_taker_hidden_lock.md`
+- Machine-readable metrics: `research/freebuff_runs/fbq729_ap_2026_12_26_0020_invert_maker_adverse_selection_35_70c_taker_hidden_lock.json`
+- Per-row OOS predictions CSV (`p_model, p_market, outcome, date, gid`, retained per FBQ-667 hygiene): `research/freebuff_runs/fbq729_ap_2026_12_26_0020_invert_maker_adverse_selection_35_70c_taker_hidden_lock_preds.csv`
+- Reproducible script: `research/freebuff_runs/fbq729_ap_2026_12_26_0020_invert_maker_adverse_selection_35_70c_taker_hidden_lock.py`
+- Append a verified 5-line summary (OOS metric, clustered 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- **Verdict labels**: `EDGE`, `DEPLOYABLE FIX`, `NO EDGE`, or `INCONCLUSIVE`.
+- **Promotion bar**: EDGE if either (a) opposite-side taker follow or (b) same-game sibling contagion lag achieves >=+2.0% post-fee taker ROI in the 35-70c band AND strictly beats BOTH `B1_market_close` (F1/F2) AND Kalshi mid/ask (F3) with game/ET-date-clustered 95% CI > 0 and BH/Holm q <= 0.05.
+- Must pass BH/Holm multiplicity correction across all tested arms/slices; fail-closed to `NO EDGE` if CIs cross 0 or F3 coverage gate (<15 ET dates) fails.
+
+## Hard Limits
+- **Read-only SQLite ONLY** on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` via `?mode=ro`. NEVER touch `master.db`, `pm.db`, `snapshots.db`, any WAL/SHM files, recorder, `:8787`, `forever2.sh`, live daemons, or live models (`game_model.py`, `picks.py`).
+- **FBQ-667 Artifact Retention Hygiene**: Retain compact OOS prediction panels (`_preds.csv` / `.parquet`) for every `EDGE` or `DEPLOYABLE FIX` run until triage closes; if a referenced upstream OOS panel was deleted, regenerate it deterministically from its upstream script before computing downstream frontiers.
+- Never edit `data/real_kalshi_combos.jsonl`; never place bets or call Kalshi order/RFQ endpoints; never print or access secrets/env keys.
+- Local `git commit --only` of research artifacts is allowed; **NEVER `git push`**.

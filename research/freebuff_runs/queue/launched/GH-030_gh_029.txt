@@ -1,0 +1,23 @@
+GH-030: 3x4 covering-ticket architecture vs straight parlays and singles under RFQ haircut and correlated legs
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-27.md. Source repos: https://github.com/Mrio10086/football-3x4-skill, https://github.com/betcode-org/flumine, https://github.com/Polytutor-AI-Labs/polymarket-black-scholes-hft-bot
+
+## Hypothesis
+Failure-tolerant 3x4-style covering tickets (three doubles plus one treble) can increase probability of partial return and E[log wealth] versus a straight 3-leg parlay or singles when legs are correlated and RFQ fills take a 0.64 median haircut, but only for selected correlation/price regimes.
+
+## Test plan
+Read-only data: multi-season legs from research/freebuff_runs/fs_*_dataset.parquet, corr_legs.parquet and dabble_hedge_legs.csv; calibrate haircut using real combo fill receipts and SLQ-086/084 distributions. Build homogeneous 3-leg sets (all-same-game correlated, cross-game independent controls, mixed sports) with empirical or copula joint probabilities. Constructions: 3 singles, straight 3-leg parlay, 3x4 covering (three 2-legs + one 3-leg), and 2x3 alternative. Price with real leg asks, exact Kalshi fees, median 0.64 RFQ haircut and 0.22 sensitivity. Walk-forward: select construction policy on 2023-24/2024-25, OOS on 2025-26 and 2026-27. Simulate $10/$100/$1k bankrolls with fractional Kelly, staging floors and sport-specific settlement lag; metrics E[log W], P(partial return), ruin probability, turnover and max drawdown. Cluster bootstrap by game and ET slate date; BH/Holm across architecture cells.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh030_gh_029.md
+- JSON metrics: research/freebuff_runs/gh030_gh_029.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

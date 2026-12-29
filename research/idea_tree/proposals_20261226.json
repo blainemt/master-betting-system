@@ -1,0 +1,38 @@
+[
+ {
+  "parent": "T6.1.5",
+  "title": "Ladder-deduplicated ticket cap (max 1 leg per game/market/side) on small RFQ tickets",
+  "idea": "HYBRID_2G's positive 25x result depends on nested same-game, same-market-side NCAAB ladders (91% of 25x tickets). Test whether a dedupe rule that counts each ladder as one leg, with at least 4 games per ticket, keeps the ROI sign on real small-ticket fills.",
+  "why": "MASTER_FINDINGS FBQ-009: HYBRID_2G 25x ROI 4.85 [1.88, 7.89] but the edge relies on nested ladders, and its next hook is a ladder-deduplicated HYBRID cap on real small-ticket RFQ fills. FBQ-009 frozen audit: the 34-ticket result is a nested-ladder artifact priced at prod(ask), so the synthetic CI is not executable evidence.",
+  "test": "On Dec 1-16 real RFQ fills with 2-6 legs, tag each ticket by distinct (game, market, side) groups. Keep only tickets with at least 4 distinct games after dedupe. Report n tickets before and after dedupe, the fill/fair median and its game-clustered CI, and the fee-adjusted ROI sign at the realized fills. Do not size or change the live ticket builder from this.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"],
+  "evidence": "hint"
+ },
+ {
+  "parent": "T5.3.2",
+  "title": "Posted-multiple haircut drift: Dec 1-8 vs Dec 9-16 fill/fair by bucket",
+  "idea": "The post-rule window (Dec 9-16) was used to estimate the posted-multiple haircut. Check whether the gap between the under-25x and 1000x+ buckets is stable across the pre-rule (Dec 1-8) and post-rule (Dec 9-16) windows, or whether it is a period effect.",
+  "why": "MASTER_FINDINGS RFQ study: pre-rule median fill/fair 0.589, post-rule 0.722; <25x median 0.938 vs >=1000x 0.476 overall. FBQ-005 names drift in the <25x vs >25x buckets across Dec 9-16 as a forward check before sizing. A bucket gap that exists only in one window cannot support a fixed floor.",
+  "test": "Using the RFQ fill table, split fills into posted-multiple buckets (<25x, 25-100x, 100-1000x, >=1000x) within Dec 1-8 and Dec 9-16 separately. For each bucket and window, report n, median fill/fair and a date-clustered bootstrap CI. Pass only if the <25x vs >=1000x gap has the same sign and overlapping CIs in both windows.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"],
+  "evidence": "partly"
+ },
+ {
+  "parent": "T2.3",
+  "title": "NHL assists NO 2+: model-expected hit rate vs realized, same 37 legs",
+  "idea": "The -8.4pp gap on NHL assists NO 2+ (83.8% vs ask 92.1%, n=37) could be a model miss or a sample effect. Compare the realized rate with the NB2 model's per-leg expected hit rate on the same legs, to see whether the shortfall is already predicted by the model.",
+  "why": "MASTER_FINDINGS NHL goals/assists study: NB2 beats the base rate OOS for 1+ assists (Brier -0.00414, CI [-0.00647, -0.00199]), but against 124 Kalshi NO legs model Brier 0.1097 is worse than ask 0.1077. The assists gap is therefore either a model fault or a leg-selection effect, and the two readings predict different things for the same legs.",
+  "test": "For the 37 graded NHL assists NO 2+ legs, compute each leg's NB2 expected hit rate from its pregame season assists per game and the line. Report mean expected vs realized hit rate, the ask, and a game-clustered CI on realized minus expected. If the expected rate is at or above the ask on these legs, the -8.4pp gap is not a model-explained edge loss; if the expected rate is near 0.84, the gap is already in the model.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"],
+  "evidence": "partly"
+ },
+ {
+  "parent": "T5.3",
+  "title": "Sport-mix RFQ fill/fair: 3-sport vs 1-sport tickets at matched posted multiple",
+  "idea": "3-sport RFQ tickets fill far below 1-sport tickets (median 0.514 vs 0.860). Check whether this gap survives when tickets are matched on posted multiple and leg count, so that splitting a mixed ticket into single-sport tickets is not just a size effect.",
+  "why": "MASTER_FINDINGS FBQ-016: 3-sport median fill/fair 0.514 [0.424, 0.627] vs 1-sport 0.860 [0.674, 0.983]; controlled log-fill three-sport coefficient -0.497 (p=0.0014, date CI [-1.376, -0.147]), about 81% of the raw gap. The same study says the no-edge result for cap/split is not a standalone bet, so the fill gap is the only piece with support.",
+  "test": "On Dec 1-16 RFQ fills (n=123 in the study), match 3-sport and 1-sport tickets within posted-multiple bands and leg-count bands. Report matched n per band, the within-band fill/fair difference, and a date-clustered bootstrap CI. Pass only if the matched difference is negative in both posted-multiple bands with CIs excluding zero.",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"],
+  "evidence": "partly"
+ }
+]

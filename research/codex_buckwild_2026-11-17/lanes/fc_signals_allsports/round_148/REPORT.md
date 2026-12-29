@@ -1,0 +1,1 @@
+WAITING: The CBB pilot remains sealed until Dec 2 noon PT; NHL discovery lacks verified Kalshi settlement and actual puck-drop evidence, and no newly gradeable cohort was identified. The Dec 1 6:20 AM PT fast-exit rule applies; no new prereg or test was opened.

@@ -1,0 +1,34 @@
+leg diagnostic logging patch (not applied)
+date: Friday Dec 4, 2026, 6:23 AM PT
+
+patch: research/codex_manager/leg_diag_logging/leg_diag_logging.patch
+against: current HEAD 5d3496de6 (includes main_line apply 38fe5c2ca)
+patch -p1 --dry-run: clean
+
+files touched by the patch (not applied live):
+- research/live_snipe/dec03_hp/leg_diag_log.py (new)
+- research/live_snipe/dec03_hp/pool.py
+- research/live_snipe/dec03_hp/build5.py
+- research/live_snipe/dec03_hp/refresh_asks.py (ts_quote / lead_h on refetch)
+- research/live_snipe/dec03_hp/cbbpool.py (ts_quote at fetch; book fields stay null)
+
+field sources:
+- book_nb = QuoteIndex.fields(...)['book_nb'] (daily_plan list_a; P(X>=k) over scale)
+- model_incumbent = pre-blend YES-side served PMF p (live analogue of daily_plan p_floor; floor_cal is not re-run)
+- model_source = book_floor.blended(model_incumbent, book_nb, slate_date)[1] (daily_plan; blend not applied to model_p)
+- ts_quote = ISO-with-offset time of the Kalshi ask used (pool FETCH / built_pt, or ask_refetched_pt)
+- lead_h = hours from ts_quote to scheduled tip
+- CBB: book_nb / model_incumbent / model_source are null; quote times still fill
+
+tests: 8 passed
+PYTHONDONTWRITEBYTECODE=1 MAIN_LINE_INDEX=0 python3 -m pytest -q -p no:cacheprovider research/codex_manager/leg_diag_logging/test_leg_diag_logging.py
+
+dry-run pick identity (frozen 3:00 PM PT Dec 3, livegate stubbed, MAIN_LINE_INDEX=0, no RFQ):
+  unpatched: n_sel=11  n_cand=11  n_u=160
+  patched:   n_sel=11  n_cand=11
+  selected legs: identical
+  candidate legs: identical
+
+first slate after apply: Friday Dec 4, 2026 NBA slate, next pool.py + build5.py run (no daemon restart). First tip ATL-PHI 4:00 PM PT; then DAL-SA 6:30 PM PT.
+
+live builder files were not modified.

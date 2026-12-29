@@ -1,0 +1,1 @@
+WAITING: next scoreable newly final, identity-verified priced game in the sealed December 1 cohort. The next poll is no earlier than 11:46:31 PM Pacific December 1. No cumulative score or grade snapshot was rewritten.

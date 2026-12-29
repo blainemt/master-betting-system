@@ -1,0 +1,42 @@
+# FBQ-234 — Main-Line Opening-to-Closing Steam (CLV) as a Leading Indicator for Lagged Alt-Rung Mispricing
+
+## Pillar & Lineage
+- **Pillar:** `environments_regimes`
+- **Domain:** `mainline_clv_steam_lagged_altrung_repricing`
+- **Parent Studies:** FBQ-209, FBQ-200
+- **Parent Diagnosis (Why we are branching here):** FBQ-209 failed because `odds_hist.db` has rich multi-timestamp quotes ONLY on main lines (open -> T-6h -> T-1h -> close), with almost zero multi-timestamp alt rungs. Turning that exact data structure into an advantage: when main lines or game totals/spreads steam sharply, secondary alt rungs often lag in repricing.
+
+## Concrete Testable Hypothesis
+Large main-line player-prop steam (`close_main - open_main`) and game-total/spread steam in `odds_hist.db` predict systematic OOS hit-rate residuals on corresponding alt rungs in `fs_nba_base.parquet` and `fs_nfl_dataset.parquet`.
+
+## Verified Read-Only Data Sources & Fixed Split
+- **Sources:** `data/odds_hist.db` (`?mode=ro`), `research/freebuff_runs/fs_nba_base.parquet`, `research/freebuff_runs/fs_nfl_dataset.parquet`, `research/freebuff_runs/sharp_legs.parquet`.
+- **Fixed Chronological Walk-Forward Folds:**
+  - **F1:** train 2023-24 -> test 2024-25
+  - **F2:** train 2023-24..2024-25 -> test 2025-26
+  - **F3 (secondary where real-ask data exists):** 2026-27 forward real-ask panel
+  - Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+
+## Concrete Research Plan
+1. Extract strictly chronological opening, midday (T-6h), and pre-tip (T-1h / close) main-line player-prop and game spread/total movements from `data/odds_hist.db` (`?mode=ro`) for F1 (2024-25) and F2 (2025-26).
+2. Join main-line steam features (`delta_main_line`, `delta_main_prob`, `delta_game_total`, `delta_game_spread`, `sharp_book_lead`) onto alt-rung outcomes in `fs_nba_base.parquet` and `fs_nfl_dataset.parquet`.
+3. Test whether alt rungs where main-line/game steam exceeds 1-2 sigma exhibit positive residual hit rates and positive post-fee ROI (both following steam and checking if Kalshi/soft alt rungs lag); report date/game-clustered 95% CIs and BH/Holm q-values.
+
+## Output Artifacts
+- Python script: `research/freebuff_runs/fbq234_mainline_steam_lagged_altrungs.py`
+- Markdown report: `research/freebuff_runs/fbq234_mainline_steam_lagged_altrungs.md`
+- JSON metrics: `research/freebuff_runs/fbq234_mainline_steam_lagged_altrungs.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass / Fail Gate
+`EDGE` if main-line steam predicts positive post-fee alt-rung ROI across BOTH F1 and F2 (date-clustered CI > 0, BH q<=0.05); `DEPLOYABLE FIX` if steam features strictly improve alt-rung Brier/log-loss over closing-proxy baseline in both folds.
+
+## Hard Limits (Non-Negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- Strict chronological / season-by-season walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25), F2 (train 2023-24..2024-25 -> test 2025-26), plus forward 2026-27 secondary check where real-ask data exists. Zero `gid` overlap between train and test; exclude Nov 28-29 from fitting/evaluation.
+- Report game- and date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker `ceil(0.0175*p*(1-p)*100)/100`), and Benjamini-Hochberg + Holm multiplicity correction across ALL tested hypotheses/cells.
+- Run `frozen_evaluator.py` and `blind_recompute.py` where applicable; delete any huge intermediate raw prediction CSV dumps after evaluation so disk stays clean.
+- NEVER print, log, or write any secrets or API keys.
+- Append a concise 5-line verified summary (OOS metric, 95% CI/multiplicity, Mechanism, Verdict, Artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only (`git commit --only ...`), NEVER `git push`.

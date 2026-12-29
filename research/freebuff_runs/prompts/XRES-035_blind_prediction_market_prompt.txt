@@ -1,0 +1,22 @@
+# XRES-035: Blind Internal Prediction-Market Sub-Model Ensemble (Bankroll Weighting & Bankruptcy Pruning)
+
+Pillar: ml_methods_equations | Runtime budget: 45 min wall clock | Authored by X Alpha Scanner (2026-12-24), grounded in @ShipItDanny (Dec 14 2026 blind internal prediction market with bankrolls & bankruptcy across 5 sub-models cutting Brier error by 71.7% and lifting weak-model accuracy from 68% to 80%) and @sharpbetsclub (Dec 9 2026 bi-temporal PIT & retroactive stat-correction hygiene).
+
+## Objective / Hypothesis
+Our betting stack combines multiple distinct signal/model families (e.g., consensus/Pinnacle devigged fair probabilities, player-prop component projections, rolling recent-form/minutes/usage features, matchup/physicality adjustments, and market-implied alt-ladder probabilities). Static equal-weight or hand-tuned blends allow temporarily miscalibrated or overconfident sub-models to inject fat-tail "poison legs" into tickets.
+Hypothesis: Replacing static blending with a **walk-forward Blind Internal Prediction-Market Aggregator**—where each sub-model starts with unit bankroll `W_i(0) = 1.0`, stakes fractional-Kelly / log-score wealth on each resolved event using only strictly prior OOS performance, and is pruned/floored (`W_i = 0` or `W_min`) upon bankruptcy drawdown—will strictly improve out-of-sample Brier score, log-loss, calibration ECE, and post-fee ROI vs (a) equal-weight average, (b) static ridge/logistic meta-blend, and (c) best-in-sample single sub-model across multi-season NBA/NHL/NFL/MLB datasets.
+
+## Hard Constraints & Data Hygiene
+- **Read-only on all protected DBs** (`master.db`, `odds_hist.db`, `pm.db`, `snapshots.db`). Never modify them, never touch WAL files, `:8787`, `fb_*` sessions, or live orders.
+- **Strict chronological walk-forward**: wealth updates `W_i(t)` use ONLY outcomes resolved strictly before date `t` (no same-day or future leakage; enforce `t_known <= t_decision - Delta_ingest`).
+- **Compare across multiple wealth-update / bankruptcy rules** (tuned only on training seasons/folds, tested on held-out OOS seasons/dates):
+  - Log-score / Bayes multiplicative weights (Hedge / exponential weights)
+  - Fractional-Kelly bankroll market (`f in {0.10, 0.25, 0.50}`) with bankruptcy floor `W_min in {0.0, 0.05, 0.15}` and optional slow capital rebirth/reset to handle regime shifts
+  - Logit-space wealth-weighted consensus vs linear probability-space wealth-weighted consensus
+- **Poison-leg isolation test**: measure whether high-conviction legs where surviving wealthy sub-models agree (low wealth-weighted disagreement variance) achieve significantly higher OOS hit rate and fewer tail busts than consensus legs under equal weighting.
+- **Multiple-testing control**: report Diebold-Mariano / paired bootstrap p-values on Brier & log-loss, plus Holm-Bonferroni / BH-adjusted p-values across all sports/segments.
+
+## Deliverables
+1. Standalone Python script `research/freebuff_runs/xres035_blind_prediction_market_ensemble.py` (pure Python/DuckDB/NumPy/SciPy, zero paid APIs).
+2. Markdown report `research/freebuff_runs/xres035_blind_prediction_market_ensemble.md` with multi-season OOS Brier, log-loss, ECE, post-fee ROI, sub-model bankruptcy timeline, and poison-leg bust-rate comparison.
+3. Structured JSON summary `research/freebuff_runs/xres035_blind_prediction_market_ensemble.json` containing `verdict`, OOS metric deltas vs baselines, surviving sub-model weights, and Holm/BH p-values.

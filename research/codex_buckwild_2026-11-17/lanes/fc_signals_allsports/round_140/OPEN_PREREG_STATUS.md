@@ -1,0 +1,7 @@
+# Formal status of already-open lane preregistrations — 2026-12-01, about 03:15 PT
+
+- Round 139 CBB early-tip totals: **WAITING**. Four sized prospective pilot books, games scheduled later today. Zero terminal settlements and zero of four planned inferential slots scored. This pilot is excluded from its later discovery, validation and sealed holdout; the holdout remains sealed through its specified Dec 28 gate. Do not substitute scores or fake an ROI. This is a formal status report, not a claim that the study is closed or a new frozen cohort.
+- Rounds 135/136 NHL totals: **WAITING / source-blocked**, same nine-contract exposed discovery cohort; round 136 found nine official 403 responses and no documented actual puck drop. It remains open under its original evidence guards; do not repeat the blocked request unchanged or retire it merely to open another test.
+- Round 138: empty priced cohort, 0 observations; no target outcome to grade, and no inspection before its separate Dec 5 timing gate. Parent Firecrawl F1–F6 forward Nov 25–Dec 21 is sealed through Dec 22.
+
+This cycle opens **zero new research hypotheses and zero new cohorts**. Round 140's PREREG is an implementation and validation protocol for the existing R139 frozen study only. Thus zero newly opened research preregs require zero closures; this status explicitly reports already-open work without claiming an outcome score. No frozen list or preregistration is modified.

@@ -1,0 +1,80 @@
+{
+ "study": "FBQ-863 two-stage rollover vs combo at real asks",
+ "parent": "SLQ-087 (combo-beats-singles = product-pricing artifact)",
+ "generated_utc": "2026-12-28T01:39:04.784524+00:00",
+ "verdict": "INCONCLUSIVE",
+ "deployable_fix": false,
+ "confidence": "high",
+ "counterargument_first": "Strongest counterargument (and what the data show): a two-stage rollover can only compound twice, so its all-hit multiplier is 1/(avg_allin_early*avg_allin_late) while the combo multiplies across every leg. For any ticket with more than ~2-3 legs the structural penalty of two-stage compounding swamps any RFQ markup, so the rollover needs MORE upfront cash for the same payout; on top of that the re-entry legs are bought at fresh (usually wider) asks with a second full taker fee.",
+ "data_verification": {
+  "real_kalshi_combos_rows": 2229,
+  "dec_tickets_with_legs": 253,
+  "results_jsonl_rows": 31540,
+  "results_unique_tickers": 31540,
+  "legs_export_rows": 19098,
+  "dec_legs": 10305,
+  "snap_parquet_matched_rows": 147788,
+  "snap_parquet_matched_tickers": 3381,
+  "nba_games_rows": 3904,
+  "nhl_games_rows": 4547,
+  "nfl_games_rows": 1127,
+  "book_game_snapshots_rows": 1515041,
+  "sharp_event_odds_rows": 5442994,
+  "legs_with_settlement": 5071,
+  "legs_with_game_start": 9320,
+  "legs_with_outcome": 9628,
+  "eligibility_funnel": {
+   "0_dec_tickets_with_legs": 250,
+   "excl_no_valid_split": 62,
+   "excl_missing_outcome": 89,
+   "excl_missing_game_start": 37,
+   "excl_missing_settlement": 43,
+   "excl_live_leg": 10,
+   "excl_missing_place_ask": 8,
+   "excl_stage2_quote_missing": 1
+  }
+ },
+ "f3_coverage": {
+  "n_files": 564,
+  "n_rows": 3257442,
+  "unique_tickers": 72966,
+  "n_et_dates": 26,
+  "et_dates_min": "2026-12-03",
+  "et_dates_max": "2026-12-28",
+  "results_jsonl_rows": 31540,
+  "results_unique_tickers": 31540,
+  "quote_results_matched_tickers": 31336,
+  "gate_15_et_dates": true,
+  "gate_23k_legs": true,
+  "gate_pass": true,
+  "scan_seconds": 3.6
+ },
+ "stats": {},
+ "placebos": {},
+ "features": {
+  "features": [],
+  "note": "too few tickets for feature WF"
+ },
+ "brier_gate": {
+  "status": "no eligible tickets (empty two-stage universe)"
+ },
+ "multiple_testing": {
+  "n_tests": 0,
+  "bh_q_le_0_05": 0,
+  "holm_q_le_0_05": 0,
+  "table": {}
+ },
+ "fee_formula": "taker fee per $1-face contract = ceil(7*p*(1-p) - 1e-12)/100 dollars (codebase standard; sensitivity = continuous 0.07*p*(1-p))",
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "synthetic_fair_rows_used": 0,
+  "maker_roi_claims": 0,
+  "et_slate_date_joins": true,
+  "nov_28_29_fitting": "excluded (Dec-2026 study window starts 2026-12-03)",
+  "single_date_f3_slice": false,
+  "live_bets_placed": 0,
+  "rfq_calls": 0,
+  "db_access": "parquet/jsonl/csv read-only; odds_hist.db not required by this study"
+ },
+ "runtime_seconds": 14.1
+}

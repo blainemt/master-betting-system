@@ -1,0 +1,1 @@
+WAITING: next scoreable event is the first eligible final from the frozen December 2 college basketball cohort; earliest scheduled tip is 8:00 AM PT, subject to identity, actual-start, and settlement verification.

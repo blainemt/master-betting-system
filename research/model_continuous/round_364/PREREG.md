@@ -1,0 +1,7 @@
+# Round 364 — frozen CBB settlement gate
+
+Before checking game status or outcomes, check the sealed December 2 CBB cohort (freeze.csv SHA-256 `5c09f3b86d5469a071484c9ac8755d55dc57fd17bd91132fe48589e93141e1ce`). Check status only for included priced games whose recorded tips have passed; save and reconcile the receipt. Recorded tip is not proof of actual start and ESPN final is not exchange settlement.
+
+If a newly final priced game is established, observe the 30-minute minimum between scoring polls. Before reporting any score, verify actual start, pre-start forecast and ask timing, freeze commit timing, exact market identity and contract wording, terminal binary Kalshi settlement and arithmetic. Exclude saturated or capped probabilities per CURRENT 18; count only newly scored eligible sides and distinguish unpriced outcomes. Do not promote or kill before the approximately 400 priced games gate. If no newly final priced game is established, do not run a scoring poll or rewrite cumulative scores.
+
+CURRENT 6 stops on unchanged grades; blocked CURRENT 4 and P1 are not re-audited. The December 2 printed reliability report and the frozen live-clock test already exist; CURRENT 10d stops repeat clock checks without new timed asks. Do not open November 29 live-ticket settlements to fit or choose a rule. Report incremental counts, confidence and limitations. Paper only: no bets, orders, RFQs, spending, production changes or live database writes.

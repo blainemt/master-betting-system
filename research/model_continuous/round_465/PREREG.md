@@ -1,0 +1,5 @@
+# Round 465 preregistration
+
+Paper only. The assigned clock-aware live-p paper protocol is the unchanged `research/model_continuous/live_clock_2026-11-29/PREREG.md`. The later queue coaching forbids re-screening it without a new eligible capture. Score only an already-established new synchronized capture satisfying that protocol; if none is established, report zero new scores and leave it OPEN / WAITING. Do not open the November 29 live-ticket settlements to fit, select a rule, or report an outcome. No rule is fitted or selected using outcomes.
+
+The December 3 printed Model % refresh already exists, so do not repeat it. CURRENT 4 is marked BLOCKED after repeated checks; do not re-audit it. Report newly scored exposed, prospective, and qualifying November 29 held-out comparisons separately. The round 450 CBB capture's preregistered first look requires at least 14 Pacific dates, approximately December 14 earliest; preserve that seal, even though later coaching asks for an earlier look. No new unscoreable capture, production changes, promotion, bets, orders, RFQs, spending, or live-database writes.

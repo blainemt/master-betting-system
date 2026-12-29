@@ -1,0 +1,3 @@
+### Round 27819 — MLB batter strikeout calibration, exposed historical starts
+
+Held-out-from-fit 2025: 42,443 starts / 2,425 games after 42,401 training starts in 2024; conditional on actual start. For 1+, calibrated log loss / Brier 0.653342 / 0.230414 vs raw 0.677759 / 0.240561; for 2+, 0.516394 / 0.168092 vs 0.527824 / 0.171114. All four favor calibration (Holm p=0.000800). For 1+, calibrated 61.87% vs 61.89% observed; 70–90% n=2,670, 72.01% vs 73.37%. For 2+, overall 22.40% vs 21.99%; 70–90% n=0. Exposed sample; no market log loss, ask ROI, fee, fill or promotion. No priced 750x+ paper ticket or paper hit; joint fill-adjusted EV unavailable. [Report](round_27819/REPORT.md).

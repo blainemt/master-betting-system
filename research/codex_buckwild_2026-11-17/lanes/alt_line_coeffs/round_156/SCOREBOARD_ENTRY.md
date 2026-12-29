@@ -1,0 +1,2 @@
+### Alt-line coefficients R156 — NBA shot-attempt interactions
+Exposed, unpriced 2001–02 walk-forward, 37,588 manufactured events / 964 games: fatigue × form versus main effects improved log loss −0.00000976 and Brier −0.00000279 (each Holm p=0.0100); matchup × baseline-favored orientation did not pass. Market loss, selected-leg calibration, ask ROI and 750x+ ticket EV unavailable; zero tickets built or graded; no promotion. See lanes/alt_line_coeffs/round_156/REPORT.md.

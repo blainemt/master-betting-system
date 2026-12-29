@@ -1,0 +1,1 @@
+WAITING: next scoreable event for CURRENT 13 is a newly final, identity-verified priced game in the December 1 freeze. The next eligibility poll must be no earlier than 12:17:25 AM Pacific December 2, 2026. This round did not poll or rewrite cumulative scores.

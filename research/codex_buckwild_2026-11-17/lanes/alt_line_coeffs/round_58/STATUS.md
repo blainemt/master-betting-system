@@ -1,0 +1,1 @@
+WAITING: next scoreable fwd_dec3_altcoef or fwd_dec3_quant look requires at least 150 eligible settled observations per test; gate-only checks Dec 4 about 7:05 PM PT returned zero for all tests. Settlement-cache coverage may be incomplete.

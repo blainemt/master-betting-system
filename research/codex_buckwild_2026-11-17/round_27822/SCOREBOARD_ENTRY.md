@@ -1,0 +1,3 @@
+### R27822 — MLB nonstarter 1+ strikeout, exposed historical appearances
+
+9,029 appearances / 3,990 games in 2024–25, conditional on actual appearance: training-fitted shrinkage log loss / Brier **0.633881 / 0.221043**, versus lightly smoothed historical rate **0.674475 / 0.235691**. Both differences favor shrinkage (Holm p=0.000400). Candidate p **33.19%**, observed strikeouts **33.27%**; 70–90% band n=0. The data were previously exposed; Kalshi ask log loss, fees and paper ROI are unavailable. No priced 750x+ paper ticket or paper hit, fill-adjusted EV or promotion. Gross break-even before costs is 0.1333% at 750x and 0.1000% at 1000x. [Report](round_27822/REPORT.md).

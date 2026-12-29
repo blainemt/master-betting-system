@@ -1,0 +1,99 @@
+{
+  "created_pt": "2026-11-30 21:53 PT America/Los_Angeles",
+  "updated_pt": "2026-12-01 03:09 PT America/Los_Angeles",
+  "notes": "Project-owned queue because `at` and systemd timers are unavailable on this box. The scheduler (grader_scheduler.py) is restartable via ensure_scheduler.sh. Sealed jobs must not run before fire_after; the scripts also refuse early. Settlement jobs use local Python only (no Codex). Dec 1 3:09 AM PT split: the original bundled settlement_forward_slates job is superseded and must stay paused. No source prereg (r191/r209/r202/r213/r217/r223) has a complete forward window as of Dec 1 2026 3:09 AM PT, and all of them forbid partial outcome reads, so nothing was un-paused to fire today. Split jobs are queued with fire_after matching the seals (Dec 9 6:00 AM PT after the Dec 8 window for the r191 family; Dec 11 noon PT for r223). run_settlement_grade.py also refuses official scoring before those gates and if any selected market is still unsettled. r119 remains sealed until Dec 22 8:00 AM PT; after the seal, grade only once research/codex_manager/grades/r119_independent_schedule.json exists. Do not invent that audit from receipts before the seal.",
+  "jobs": [
+    {
+      "id": "sealed_r101",
+      "fire_after": "2026-12-22T16:00:00+00:00",
+      "description": "Backup sealed grader for round_101 P4 NFL prop NO. r101/worker.py also self-grades after the same seal. Output under research/codex_manager/grades/ only.",
+      "cmd": [
+        "python3",
+        "/workspace/master-betting/research/codex_manager/run_sealed_grade.py",
+        "r101"
+      ],
+      "repeat": "none",
+      "status": "done",
+      "last_run": "2026-12-22T16:06:31.092313+00:00",
+      "last_status": "rc=0"
+    },
+    {
+      "id": "sealed_r119",
+      "fire_after": "2026-12-22T16:00:00+00:00",
+      "description": "Sealed grader for round_119 lit-NO. Fire no earlier than Dec 22 2026 8:00 AM PT (2026-12-22T16:00:00+00:00). After the seal, still WAITING until research/codex_manager/grades/r119_independent_schedule.json exists (required by run_sealed_grade.py / grade.py: independent_verified, named source, audit_note). Do not invent that audit, and do not open receipts before the seal. Commission a real independent schedule audit only after the seal, then grade. r119/worker.py does not self-grade. No other job in this queue grades r119.",
+      "cmd": [
+        "python3",
+        "/workspace/master-betting/research/codex_manager/run_sealed_grade.py",
+        "r119"
+      ],
+      "repeat": "none",
+      "status": "done",
+      "last_run": "2026-12-22T16:06:31.092313+00:00",
+      "last_status": "rc=0",
+      "requires_independent_schedule": true,
+      "independent_schedule_path": "research/codex_manager/grades/r119_independent_schedule.json",
+      "do_not_invent_audit": true
+    },
+    {
+      "id": "settlement_forward_slates",
+      "fire_after": "2026-12-01T14:00:00+00:00",
+      "description": "SUPERSEDED Dec 1 3:09 AM PT. Original bundled job for r191/r209/r202/r213/r217/r223. Do not re-enable: a single run would open r223 before its Dec 11 noon PT seal if the r191-family window were already complete. Use settlement_r191_family and settlement_r223 instead.",
+      "cmd": [
+        "python3",
+        "/workspace/master-betting/research/codex_manager/run_settlement_grade.py",
+        "--rounds",
+        "191,209,202,213,217,223"
+      ],
+      "repeat": "none",
+      "repeat_until": "2026-12-09T14:00:00+00:00",
+      "status": "paused_embargo",
+      "last_run": null,
+      "last_status": null,
+      "pause_reason": "Round 792: source preregs prohibit partial outcome reads before complete forward windows and settlement; r223 additionally seals until Dec 11 noon PT. Dec 1 3:09 AM PT: left paused and superseded by settlement_r191_family and settlement_r223. Do not un-pause this bundled job.",
+      "superseded_by": [
+        "settlement_r191_family",
+        "settlement_r223"
+      ]
+    },
+    {
+      "id": "settlement_r191_family",
+      "fire_after": "2026-12-09T14:00:00+00:00",
+      "description": "Grade already-captured forward slates for r191/r209/r202/r213/r217 vs public Kalshi settlements, WITHOUT opening r223. First fire Wed Dec 9, 2026, 6:00 AM PT (America/Los_Angeles), after the Nov 25\u2013Dec 8 capture windows end, so Dec 8 late games can settle. Repeats daily at 06:00 PT through Sat Dec 12, 2026, 6:00 AM PT only as a retry if the script still returns PENDING_INCOMPLETE. Source preregs (read Dec 1): none of these rounds allow partial outcome reads. r191/r209/r213 windows are Nov 25\u2013Dec 8 inclusive; r202 waits for r191's full-settlement gate; r217 waits for r209's. As of Dec 1 3:09 AM PT no window is complete. run_settlement_grade.py refuses official scoring before this fire_after and if any selected market is still unsettled. Skips unsettled / pre-grace legs. Does not modify frozen captures. No Codex.",
+      "cmd": [
+        "python3",
+        "/workspace/master-betting/research/codex_manager/run_settlement_grade.py",
+        "--rounds",
+        "191,209,202,213,217"
+      ],
+      "repeat": "daily",
+      "repeat_until": "2026-12-12T14:00:00+00:00",
+      "status": "ran",
+      "last_run": "2026-12-11T14:00:20.148411+00:00",
+      "last_status": "rc=0",
+      "prereg_windows": {
+        "191": "Nov 25\u2013Dec 8 PT; do not inspect or score any forward outcomes until all selected games in the full window are final and settlement/void handling authenticated",
+        "209": "Nov 25\u2013Dec 8 PT; no inspection of any forward outcome before the full window is closed and every selected contract is terminal",
+        "202": "Scores the r191 cohort; only after the entire r191 window ends, all selected games are settled, and r191's own full-settlement gate",
+        "213": "Nov 25\u2013Dec 8 PT; after the full cohort window ends AND every selected market settles; unsettled forbids partial outcome inspection",
+        "217": "After all Nov 25\u2013Dec 8 dates elapsed, r209 parent window closed, and all selected contracts terminal; never inspect or score partial results"
+      }
+    },
+    {
+      "id": "settlement_r223",
+      "fire_after": "2026-12-11T20:00:00+00:00",
+      "description": "Grade already-captured r223 CBB half/full forward slates vs public Kalshi settlements, alone. Prereg embargo: do not request or inspect any cohort outcome or partial result before noon PT Dec 11, 2026 (2026-12-11T20:00:00+00:00), after the Nov 26\u2013Dec 9 ET collection window ends. First fire Fri Dec 11, 2026, 12:00 PM PT. Repeats daily at 12:00 PM PT through Mon Dec 14, 2026, 12:00 PM PT only as a retry if the script still returns PENDING_INCOMPLETE. run_settlement_grade.py also refuses official scoring before this gate and if any selected market is still unsettled. Does not modify frozen captures. Does not open r191/r209/r202/r213/r217. No Codex.",
+      "cmd": [
+        "python3",
+        "/workspace/master-betting/research/codex_manager/run_settlement_grade.py",
+        "--rounds",
+        "223"
+      ],
+      "repeat": "daily",
+      "repeat_until": "2026-12-14T20:00:00+00:00",
+      "status": "ran",
+      "last_run": "2026-12-13T20:00:04.953336+00:00",
+      "last_status": "rc=0",
+      "prereg_window": "Nov 26\u2013Dec 9 ET capture; explicit outcome embargo until noon PT Dec 11, 2026; then only if every enrolled market is terminal and void/OT/tie rules are authenticated"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+## Round 1001 — December 1, 2026 PT
+
+R247's previously frozen Nov 25 NHL totals: **12 games / one date**, with **2 of 14 scheduled games unmatched**. OVER hit **4/12**, mean ask **49.58%**, hypothetical one-contract ask-plus-rounded-fee-proxy ROI **−35.38%**. UNDER hit **8/12**, mean ask **51.67%**, hypothetical ROI **+24.22%**. No as-issued model forecast exists. These complementary sides are not independent; displayed depth is not a fill. This descriptive single date is insufficient for inference or promotion, and the full study waits for its original >=30-game, >=3-Thanksgiving-date gate. [Report](round_1001/REPORT.md); [score](round_1001/score.json).
+
+Previously published **selected, exposed, incomplete** 476-side NBA/NHL reference: hit/model/ask **85.92% / 84.59% / 85.80%**, model/ask log loss **0.39956 / 0.37802**, hypothetical recorded-ask plus unrounded fee-proxy ROI **−0.80%**. [Sport/market log loss, calibration and ROI](round_956/SCOREBOARD_ENTRY.md). Do not pool the new NHL totals with this reference. Neither sample establishes verified execution or a profitable edge. **Live-tier only, understates historical loss (−$2.8k lifetime).**
+
+Round-built ≥750x paper tickets / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, calibrated joint chance, actual payout-implied chance and haircut are unknown. Before costs, gross break-even chance is **0.133333% at 750x** and **0.100000% at 1000x**.

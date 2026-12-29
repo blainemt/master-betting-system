@@ -1,0 +1,7 @@
+# Round 247 protocol
+
+The strongest counterargument is that even a fully scored first night would be underpowered, the CBB probability source is an uncertified shadow model, and observed asks are not fills. No promotion or kill decision until approximately 400 priced games are pooled.
+
+For CURRENT 13, score the unmodified December 1 freeze (`669514fd0`) using the existing round 246 fail-closed grader. Verify the frozen SHA-256 seals and actual-start, identity, finality and exchange-settlement evidence. Include only eligible rows, keep priced and unpriced CBB games separate, and report exclusions and the frozen probability buckets. For priced rows report paired model-minus-ask Brier and log loss, hit minus p, and game-clustered percentile intervals where at least 10 games are available, using the frozen seed and 2,000 draws. Unpriced rows have no market comparison. NBA rows have no model probability. Save the evidence outside the freeze. Do not fit, tune, or change the rule after seeing results. This cohort does not automatically satisfy the distinct Nov 29 holdout definition; count qualifying held-out OOS only with all its evidence, otherwise zero. No promotion.
+
+Today's printed reliability refresh already exists. Honor the queue's instruction to stop repeating the live-clock paper check until new timed asks exist; do not open Nov 29 live-ticket settlements. CURRENT 4 and other blocked items remain untouched. Paper only; no bets, orders, RFQs, spending, Firecrawl, operational model changes, or live database writes.

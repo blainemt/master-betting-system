@@ -1,0 +1,42 @@
+[
+ {
+  "parent": "T5.2",
+  "title": "Tracker live-chance reliability on all paired settlements, Dec 1-16",
+  "idea": "Live-chance calibration needs more than the three late sells in T5.2. Pool every tracker snapshot that has a known settlement and check whether the displayed live chance matches the realized hit rate by bucket.",
+  "why": "T5.2 notes n=3 late sells (mean 0.635, all YES), too small to call calibration. MASTER_FINDINGS FBQ-007 says tracker Brier is only available on 21 tickets, so the sample is the constraint.",
+  "test": "Dec 1-16 tracker snapshots joined to final ticket settlement. Bucket live chance into 0-0.1, 0.1-0.3, 0.3-0.6, 0.6-1.0. Report n, mean live chance, realized hit rate, and a ticket-clustered bootstrap CI per bucket. Do not claim calibration if any bucket has n<30.",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T2.5",
+  "title": "Share of fallback (p = ask) legs in real Dec 1-16 tickets, by leg type",
+  "idea": "Fallback legs price at the ask, so they carry no model edge. Measure how many real ticket legs use the fallback and whether those legs are concentrated in leg types with a positive scored record.",
+  "why": "T2.5 is lost: Dec 11 fallback legs hit 90.2% vs ask 90.0%, which is priced right but gives no edge. The proposed fix F1 needs a count of how often it would bind.",
+  "test": "Dec 1-16 real ticket legs flagged as market-fallback (p = ask). Report count and share per ticket, per sport, per leg type. For each leg type, report hit minus ask with a game-clustered CI. Count how many tickets would lose at least one leg under rule T2.5.1.",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T1.3.4",
+  "title": "Paper build restricted to NHL points 3+ NO legs with ask at or above 0.85",
+  "idea": "The high-cushion paper build mixes leg types. Restrict it to the one leg type with a positive leg-level check and a high-ask subset, then count how many Dec 1-16 combinations would have qualified.",
+  "why": "T1.3.1 C1: NHL points 3+ NO hit 93.9% vs ask 89.0% (n=98); ask>=0.85 subset 75/78 (96.2%) vs 90.1%. Small n, not yet cluster-tested.",
+  "test": "Dec 1-16 graded NHL points 3+ NO legs with ask>=0.85. Report n, games, hit rate, mean ask, hit minus ask with a game-clustered bootstrap CI. Count how many same-night 3-leg combinations of these legs could have been built, and the fraction of those that hit. Report n games and state that the sample is too small to confirm edge.",
+  "status": "untested",
+  "evidence": "partly",
+  "sources": ["research/idea_tree/TREE.md"]
+ },
+ {
+  "parent": "T6.1.1",
+  "title": "Dec 1-16 real tickets that a 3-NO-legs-per-game cap would have blocked",
+  "idea": "Before pricing a cap, measure how many real tickets it would have changed and how many of the blocked legs actually missed. A cap that blocks mostly winners is not useful.",
+  "why": "T6.1.1 F2 proposes a cap of 3 NO legs per game. MASTER_FINDINGS parlay_correlation_study: RFQ fill/fair drops with same-game concentration (>=3 vs <3 legs/game median 0.545 vs 0.715). T6.1 dispersion ratio 1.61 is not yet cluster-tested.",
+  "test": "Replay Dec 1-16 real tickets under the cap. Report tickets changed, legs blocked, hit rate of blocked legs vs ask, and misses avoided per winner blocked, by sport. Report game-cluster bootstrap CI on the misses-avoided-per-winner ratio.",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md", "research/idea_tree/TREE.md"]
+ }
+]

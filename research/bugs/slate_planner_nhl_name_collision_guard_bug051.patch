@@ -1,0 +1,72 @@
+--- a/scripts/slate_planner.py
++++ b/scripts/slate_planner.py
+@@ -599,6 +599,8 @@
+         for key, v in d['players'].items():
+             mm = (v.get('markets') or {}).get('player_points')
+             if not mm or not mm.get('pmf'): continue
++            if norm_name(v.get('display', key)) in nhl_duplicate_names(date):
++                meta['excluded_nhl_name_collision'] = meta.get('excluded_nhl_name_collision', 0) + 1; continue  # BUG-051
+             g = by_team.get(('NHL', v.get('team')))
+             if not g: continue
+             nn = norm_name(v.get('display', key))
+@@ -893,6 +895,49 @@
+     return str(pth.with_name(pth.stem + '_uncalibrated' + (pth.suffix or '.csv')))
+ 
+ 
++_NHL_DUP_CACHE = {}
++
++
++def nhl_duplicate_names(date):
++    """BUG-051 guard: normalized names shared by 2+ skaters on the cached NHL rosters (league-wide).
++
++    data/predictions/nhl_<date>.json is keyed by normalized name, so such a name holds only one
++    entry, which can carry the other skater's distribution (VAN Elias Pettersson #40 priced off
++    D #25). Uses, per team, the latest cached roster dated on/before `date`, else the latest.
++    Returns {} (guard inactive, noted by caller) if no roster cache is readable.
++    """
++    if date in _NHL_DUP_CACHE:
++        return _NHL_DUP_CACHE[date]
++    import unicodedata
++    def nn(x):
++        x = unicodedata.normalize('NFKD', x or '').encode('ascii', 'ignore').decode().lower().replace('.', '').replace("'", '')
++        for suf in (' jr', ' sr', ' iii', ' ii'):
++            if x.endswith(suf):
++                x = x[: -len(suf)]
++        return ' '.join(x.split())
++    by_team = {}
++    for f in sorted(glob.glob(str(ROOT / 'data' / 'raw' / 'nhl_v2' / 'rosters' / '*.json'))):
++        m = re.match(r'([A-Z]+)_(\d{4})_(\d{4}-\d{2}-\d{2})\.json$', Path(f).name)
++        if m:
++            by_team.setdefault(m.group(1), []).append((m.group(3), f))
++    ids = {}
++    for team, lst in by_team.items():
++        lst.sort()
++        before = [x for x in lst if x[0] <= str(date)]
++        pick = (before or lst)[-1][1]
++        try:
++            r = json.load(open(pick))
++        except Exception:
++            continue
++        for grp in ('forwards', 'defensemen'):
++            for p in r.get(grp) or []:
++                nm = nn(f"{(p.get('firstName') or {}).get('default', '')} {(p.get('lastName') or {}).get('default', '')}")
++                ids.setdefault(nm, set()).add(str(p.get('id')))
++    dup = {k: sorted(v) for k, v in ids.items() if len(v) > 1}
++    _NHL_DUP_CACHE[date] = dup
++    return dup
++
++
+ def build_listed_pool(date, games, args, min_cal=0.80, include_stale_nba=False):
+     """Leg pool from the latest quote-time-log snapshot (listed Kalshi markets + current asks).
+ 
+@@ -941,6 +986,10 @@
+         mtype = str(r.market_type)
+         fam = SNAP_FAM.get(mtype)
+         fc = None
++        if sport == 'NHL' and norm_name(r.player or '') in nhl_duplicate_names(date):
++            # BUG-051: name shared by 2+ rostered NHL skaters; the name-keyed model entry may hold the other skater's distribution
++            meta['excluded_nhl_name_collision'] = meta.get('excluded_nhl_name_collision', 0) + 1
++            continue
+         if sport == 'NBA':
+             rec = nba_by.get(norm_name(r.player or ''))
+             if not rec:

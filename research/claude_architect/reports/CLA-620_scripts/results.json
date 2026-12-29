@@ -1,0 +1,68 @@
+{
+  "brief": "CLA-620 live and sharp-market integration: referee whistle rate (catalog NHL-08)",
+  "engine": "inline jq; python3 not run (requires approval in this runner)",
+  "holdout": "games with Pacific date >= 2026-12-27 excluded at extraction (13 ESPN NHL files dropped)",
+  "inputs": {
+    "g620": "317 ESPN NHL summaries (data/raw/grading/espn_nhl_*.json), 2026-10-28..2026-12-26 PT, officials, DK open/close total line and odds, penalty plays with game clock",
+    "j620": "251 of those joined to CLA-427 gt.jsonl NHL crew z (as-of rating, post-game identity; pregame identity equals it, r 1.000 on 50 December games)",
+    "l620": "1550 in-game Kalshi KXNHLTOTAL rung quotes (CLA-075 kq_join.jsonl) for 15 graded games Dec 9-11 PT, with penalties-so-far",
+    "gp620": "per-period goals and power-play goals for the 317 games"
+  },
+  "T1_sharp_absorption": {
+    "implied_mean_open": 6.420, "implied_mean_close": 6.409, "final_mean": 6.426, "sd_open_to_close_move_goals": 0.282,
+    "z_to_open_mean": {"b": -0.021, "t": -1.13},
+    "z_to_move_raw": {"n": 251, "b": 0.041, "se": 0.016, "t": 2.61},
+    "z_to_move_date_demeaned": {"b": 0.037, "t": 2.76},
+    "z_to_move_controlling_open_reversion": {"b": 0.037, "se": 0.015, "t": 2.41},
+    "open_reversion_slope": {"b": -0.192, "t": -3.53},
+    "cyclic_shift_placebo": {"shifts": 119, "abs_t_ge_2.61": 1, "placebo_t_sd": 0.97},
+    "z_to_final_minus_close": {"b": 0.040, "se": 0.135, "t": 0.30},
+    "z_to_final_minus_open": {"b": 0.081, "se": 0.140, "t": 0.58},
+    "split_before_dec8": {"n": 201, "move_b": 0.042, "move_t": 2.41, "res_b": 0.067, "res_t": 0.44},
+    "split_dec8_on": {"n": 50, "move_b": 0.042, "move_t": 1.17, "res_b": -0.043, "res_t": -0.15},
+    "terciles_by_z": [
+      {"zmean": -1.33, "move": -0.041, "final_minus_close": 0.030, "n": 84},
+      {"zmean": -0.22, "move": -0.017, "final_minus_close": 0.081, "n": 84},
+      {"zmean": 1.07, "move": 0.026, "final_minus_close": -0.060, "n": 83}
+    ],
+    "games_with_nonzero_move": 220
+  },
+  "mechanism": {
+    "z_to_penalties": {"b": 0.285, "se": 0.178, "t": 1.60},
+    "z_to_pp_opps_per60": {"n": 240, "b": 0.466, "se": 0.132, "t": 3.54},
+    "penalties_to_final_minus_close": {"b": 0.131, "se": 0.045, "t": 2.88},
+    "implied_crew_goal_effect_per_z": 0.037,
+    "power_play_goals_per_penalty_play": 0.200,
+    "mean_penalty_plays_per_game": 6.37,
+    "per_period_penalties": [2.05, 2.44, 1.85]
+  },
+  "T2_timing": {
+    "last_40min_drift_dec8_14": {"n": 43, "nonzero": 8, "mean_abs_p_over_change": 0.0025, "slope_p_over_per_z": 0.0015, "se": 0.0008},
+    "bp88_veto_vs_steam_dec8_26": [
+      {"veto": true, "n": 9, "move": 0.039, "final_minus_close": 0.127, "over9_5": 1},
+      {"veto": false, "n": 36, "move": -0.017, "final_minus_close": -0.243, "over9_5": 3},
+      {"veto": null, "n": 5, "move": 0.133, "final_minus_close": 1.274, "over9_5": 1}
+    ]
+  },
+  "T3_live": {
+    "rows": 849, "games": 15, "dates": {"2026-12-09": 153, "2026-12-10": 621, "2026-12-11": 75},
+    "mean_resid_yes_minus_mid": -0.075,
+    "slope_penalty_z": {"b": -0.020, "se": 0.025, "t": -0.81},
+    "slope_power_play_active": {"b": 0.006, "se": 0.019, "t": 0.31},
+    "slope_penalty_z_P2": {"n": 323, "b": -0.023, "t": -0.79},
+    "slope_penalty_z_P3": {"n": 133, "b": -0.024, "t": -0.75},
+    "by_date_slope": {"2026-12-09": 0.008, "2026-12-10": -0.027, "2026-12-11": 0.061},
+    "first_obs_85_97": [
+      {"dir": "headwind", "n": 16, "games": 7, "hit": 93.8, "mid": 93.1, "ask": 94.5, "brier": 0.0628},
+      {"dir": "neutral", "n": 71, "games": 13, "hit": 97.2, "mid": 90.8, "ask": 92.0, "brier": 0.0303},
+      {"dir": "tailwind", "n": 22, "games": 8, "hit": 86.4, "mid": 90.5, "ask": 91.6, "brier": 0.1166},
+      {"dir": "ALL", "n": 109, "games": 15, "hit": 94.5, "mid": 91.0, "ask": 92.3, "brier": 0.0525}
+    ],
+    "first_obs_by_side": {"no": [65, 96.9, 90.3], "yes": [44, 90.9, 92.1]},
+    "halftime_analogue_P1_penalties_to_P2P3_goals_resid": {"b": 0.054, "se": 0.067, "t": 0.81},
+    "P1_penalties_to_P2P3_penalties": {"b": 0.199, "se": 0.099, "t": 2.00},
+    "P1_goals_to_P2P3_goals_resid": {"b": 0.091, "t": 0.99}
+  },
+  "poisson_rung_sensitivity_mu_6.4": {"dP_over5.5": 0.149, "dP_over6.5": 0.159, "dP_over7.5": 0.145, "dP_over8.5": 0.116, "dP_over9.5": 0.082, "note": "Poisson overstates the 10+ tail (CLA-084), so these are upper bounds for NO Over 9.5"},
+  "looks_added_to_multiple_testing_ledger": 31
+}

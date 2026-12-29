@@ -1,0 +1,50 @@
+# FBQ-036: Coherent ZINB/Hurdle marginals + same-player/same-game copula: joint pricing of cross-stat and same-game stacks
+
+Pillar: correlations | Parent studies: FBQ-023, FBQ-013, FBQ-003 | Runtime budget: 75 min wall clock
+
+## Hypothesis
+FBQ-013 found conditional same-player dependence uplift (NBA pts-under x 3PT-under 2025-26 J 1.465 [1.439, 1.493]; NFL rec-yds-under x receptions-under J 1.572) and FBQ-003 found NHL same-game all-NO k=20 lift 1.514x [1.433, 1.596]. Both used empirical or generic marginals. Hypothesis: joint probabilities priced from FBQ-023-style coherent count marginals (ZINB/Hurdle) linked by a Gaussian or Student-t copula on the latent count scale reproduce realized joint hit rates better OOS than (a) the independent product and (b) empirical-pair-rate tables, and the gain is largest for far-rung (tail) combos where empirical pair counts are sparse.
+
+## Mechanism from parents
+Coherent marginals remove rung inversions (FBQ-023) so the copula is applied to correct tails; a parametric dependence parameter shrinks noisy pair-cell estimates (FBQ-013 tested 225 cells, only 19 survived BH). If FBQ-026 (copula equations, launched) has written `research/freebuff_runs/fbq026_*.json` by the time you run, read it and do not repeat its generic-marginal tests: this study's novelty is the coherent-marginal + latent-count copula.
+
+## Data (verified paths/columns)
+- `research/freebuff_runs/fbq013/nba_legs.parquet` (73,146 rows: pid,gid,stat,player,date,season,line,actual,mO_hit,mO_p,mU_hit,mU_p,nv_over,aYlo_*,aYhi_*,aNlo_*,aNhi_*), `fbq013/nfl_legs.parquet`, `fbq013/nhl_legs.parquet`.
+- `research/freebuff_runs/fs_nba_base.parquet` (marginal fitting, pregame features only), `fs_nhl_dataset.parquet` (pregame columns only: toi_prior, pp_toi_prior, pp_share_prior, *_rate60_prior/_prior3/_career, n_prior, close_p_ml, close_tot; NEVER cur_toi/cur_pp_toi/y_* as features), `fbq003_legs.parquet`, `fbq003_copula_fit.json` (prior copula fit for reference).
+- `research/freebuff_runs/rfq_fills.csv` (posted_mult, fill_fair_a, n_legs, n_sports, won) for the RFQ haircut comparison; `fbq005_fills.csv` (fill_fair, max_legs_per_game, n_games) for the FBQ-005 markup surface.
+
+## Method
+1. Walk-forward per season: fit marginals (ZINB/Hurdle/NB2) on prior seasons; fit copula dependence (Gaussian rho, t (rho, nu)) per pair-type (same-player pts/3PT, pts/reb, pts/ast; NHL same-game teammate NO) on prior seasons only.
+2. Score 2-leg and 3-leg combos in test season: joint log-loss/Brier vs independent product, empirical pair table, and copula-on-generic-marginals.
+3. Break-even RFQ haircut per combo type = p_joint_model / prod(ask); compare to observed fill/fair from rfq_fills.csv by posted_mult bucket (<25x vs larger).
+
+## Success metric
+Joint log-loss improvement vs independence and vs empirical table with clustered CIs per season; DEPLOYABLE FIX if better joint calibration OOS in >= 2 of 3 test folds after BH/Holm.
+
+## Risks
+Discrete-copula identification (use latent-uniform jittering or rank-based Kendall tau); same-player combos may not be RFQ-able on Kalshi; NHL n is small (~6-8k legs/season).
+
+## Output Artifacts
+- Report: `research/freebuff_runs/fbq036_coherent_copula_joint.md` (sections: hypothesis, data, folds, results table per season + pooled, Dec 2026 forward sanity check, multiplicity, verdict, limitations, 5-line summary).
+- JSON: `research/freebuff_runs/fbq036_coherent_copula_joint.json` (all headline numbers, CIs, q-values, n, verdict).
+- Code: `research/freebuff_runs/fbq036_coherent_copula_joint.py`; predictions CSV `research/freebuff_runs/fbq036_coherent_copula_joint_preds.csv`.
+
+## Full-Season Primary Evaluation Requirement (Blaine, Dec 16 2026 11:41 PM PT)
+- PRIMARY WINDOW (required): strict multi-season walk-forward folds across ALL available full seasons (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available), zero `gid` overlap between train and test, no tuning on test seasons. Report per-season AND pooled OOS.
+- SECONDARY WINDOW: the Dec 1-16 2026 real-ask panel (`research/freebuff_runs/fs_parlay_forward_legs.parquet`, price_source `kalshi_ask`) is a zero-refit forward execution sanity check only. Never split Dec 1-16 into a tiny train/test gate.
+- Exclude every row dated 2026-11-28 or 2026-11-29 from fitting (and report it separately if used at all).
+
+## Statistics & Evaluation (mandatory)
+- Game-clustered AND date-clustered 95% bootstrap CIs (>= 1,000 draws) for every headline metric.
+- Fee-adjusted ROI with the exact Kalshi taker fee `fee = ceil(7*a*(1-a))/100` per $1-face contract (a = ask of the side bought), ROI = sum(y - a - fee)/sum(a + fee). Proxy/translated/book prices must be labelled as proxies; proxy ROI alone can never earn EDGE.
+- Benjamini-Hochberg AND Holm correction over EVERY test you run (count all variants, including discarded ones).
+- Save canonical row-level predictions `outcome,date,gid,p_market,p_model` (CSV) for the headline slices and run `python3 research/freebuff_runs/frozen_evaluator.py eval --preds <csv> --study-id FBQ-036 --variant-id <variant>` for every variant; run `python3 research/freebuff_runs/blind_recompute.py --preds <csv> --claimed <json>` on the headline slice before claiming anything.
+- Verdict labels: EDGE (post-fee ROI > 0 with game- and date-clustered CI lower bound > 0 on executable prices, n >= 50, BH q <= 0.05, blind_recompute PROMOTE_OK) / DEPLOYABLE FIX (supported calibration/pricing/execution/risk change, no standalone edge) / NO EDGE. Never invent numbers; every number in the report must come from your own run output.
+
+## Hard Limits (non-negotiable)
+- Read-only SQLite ONLY on `data/odds_hist.db`, opened as `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorders, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live/production models, or fb_* sessions.
+- NEVER edit `data/real_kalshi_combos.jsonl`. NEVER place bets, send RFQs, or call any Kalshi order/quote/RFQ endpoint. NEVER print, log or write secrets/API keys.
+- Strict chronological season-by-season walk-forward OOS validation only; no fitting on Nov 28-29 2026 rows; no peeking at test seasons.
+- Do not edit frozen_evaluator.py, blind_recompute.py, experiment_log.jsonl by hand, or queue.json directly (use `research/freebuff_runs/queue_lock.py`).
+- Write only under research/freebuff_runs/. When finished, append a verified 5-line summary (OOS metric, 95% CI, mechanism, verdict, artifacts) to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only, using `git commit --only <your files>`; NEVER git push.

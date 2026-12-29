@@ -1,0 +1,36 @@
+--- a/guards.py	2026-12-02 18:38:28.342830402 -0800
++++ b/guards.py	2026-12-02 18:38:28.354830458 -0800
+@@ -7,7 +7,7 @@
+ import os,re,json,glob,time,hashlib
+ from datetime import datetime
+ BENIGN={None,'','not listed','Available','Active','Probable','Healthy'}
+-MAX_PULL_AGE_S=120; PCT_DEFAULT=0.40; MIN_SHOP_S=30; MIN_QUOTES=2
++MAX_PULL_AGE_S=120; PCT_DEFAULT=0.40; PCT_HARD_FLOOR=0.60; MIN_SHOP_S=30; MIN_QUOTES=2
+ HERE=os.path.dirname(os.path.abspath(__file__))
+ class GuardError(Exception): pass
+ class InjuryPullError(GuardError): pass
+@@ -64,18 +64,20 @@
+     if side!='yes': return True,''
+     ask=max([float(a) for a in (leg.get('ask'),leg.get('live_ask'),leg.get('ask_at_place')) if a is not None] or [0.0])
+     why=None
+-    if leg.get('sport')=='nba' and ask>=0.95: why=f'NBA YES ask {ask:.2f}>=0.95'
++    if ask>=0.95: why=f'YES ask {ask:.2f}>=0.95 (hard reject, all sports, no override)'
+     elif ask<0.25: why=f'YES ask {ask:.2f}<0.25'
+     if not why: return True,''
+-    if os.environ.get('FORCE_HIGH_YES')=='1':
++    if ask<0.95 and os.environ.get('FORCE_HIGH_YES')=='1':  # only the <0.25 rule is overridable; >=0.95 never
+         open(os.path.join(log_dir,'force_high_yes.log'),'a').write(json.dumps(dict(ts=datetime.now().isoformat(timespec='seconds'),ticker=leg.get('ticker'),why=why))+'\n')
+         return True,'FORCED:'+why
+     return False,why
+ # ---------- 3 quote floor ----------
+ def quote_policy(env=None,wait_s=0):
+     env=os.environ if env is None else env
+-    minpct=float(env.get('MINPCT',PCT_DEFAULT)); minq_raw=env.get('MINQ'); minq=float(minq_raw) if minq_raw not in(None,'') else None
+-    lowered=minpct<PCT_DEFAULT-1e-9
++    minpct=float(env.get('MINPCT',PCT_HARD_FLOOR)); minq_raw=env.get('MINQ'); minq=float(minq_raw) if minq_raw not in(None,'') else None
++    if not (minpct==minpct): minpct=PCT_HARD_FLOOR
++    minpct=max(minpct,PCT_HARD_FLOOR)  # MINPCT can only RAISE the floor, never lower it (standing order Dec 2 6:30 PM PT)
++    lowered=False
+     pol=dict(minpct=minpct,minq=minq or 0.0,lowered=lowered,shop_wait=max(MIN_SHOP_S,int(env.get('MINSHOP',MIN_SHOP_S))) if lowered else 0,min_quotes=MIN_QUOTES if lowered else 1)
+     if lowered:
+         if not minq or minq<1.0: raise GuardError('MINPCT lowered below 0.40 but MINQ (absolute multiple floor >=1) not explicitly set')

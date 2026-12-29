@@ -1,0 +1,10 @@
+FBQ-AC1228-6 (Assistant Coach self-prompt AP-2026-12-28-0819): NBA "YES90" winning-construction replication + hold-vs-cash-out EV.
+
+Context: Dec 27 D27_NBA_YES90_250X and D27_NBA_YES90_100X both WON (cashed out 7:23 PM PT for +$516.42; holding would have paid $1,527.26). Source: research/calibration/2026-12-28.md, data/real_kalshi_combos.jsonl (read-only). North star: all tickets should win. We have to work out why these won so we can build more tickets like them on purpose.
+
+Tasks:
+1. Win autopsy: list every leg on both winners (market type, side, ask, model_p, line distance from projection, minutes/role status, game). Compare the leg-class signature to the 27 Dec 27 losers and to all graded tickets since Nov 10 (leg_grades). Which leg classes (price band ~85-95c, market type, role certainty) held up, and which killed the losers?
+2. Replication backtest: write the YES90 construction as a frozen rule (leg price band, market-type whitelist, max legs per game, role/minutes certainty gate). Run it on all available NBA seasons with strict walk-forward. Report empirical per-leg hit rate and joint hit rate against the market-implied joint (correlation-adjusted), with fee-adjusted ROI on real Kalshi asks only (no translated_main_fair) and game/date-clustered 95% CIs, Benjamini-Hochberg across looks. Use a dual baseline: market ask, and the vig-free fair price. Never trust raw model_p without calibration.
+3. Hold vs cash-out: use the recorded combo marks/bids, and use FBQ-881 if it has already produced a policy. Estimate EV of holding vs selling at bid, conditioned on legs remaining and the remaining joint probability, net of fees and spread. Produce a pre-registered cash-out rule.
+4. Verdict: EDGE / NO EDGE, plus a deployable spec for Bet Placer if it passes. If it fails, name the next branch that could beat it.
+Hygiene: research only, no bets, no protected DB writes, no secrets. Holdout Dec 28+ unopened. Output to research/freebuff_runs/fbq-ac1228-6_nba_yes90_win_replication.{py,json,md}; append a summary to MASTER_FINDINGS.md.

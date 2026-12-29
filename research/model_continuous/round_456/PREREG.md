@@ -1,0 +1,5 @@
+# Round 456 preregistration — new-grade stop and assigned paper work
+
+Before looking at any new outcomes, check the CURRENT 6 grade and forecast fingerprints against round 440. If unchanged, do not rescore the old sample. If changed, stop and determine which genuinely new grades are eligible, fix the comparisons and look-ledger entries before opening their outcomes, and classify previously seen games as exposed. Do not use closed samples or saturated probabilities as model opinions.
+
+The December 3 reliability refresh already exists. The queue parks repeated live-clock screens until a new eligible capture exists; run the frozen clock test only on a genuinely new eligible synchronized capture, without opening November 29 live-ticket settlements to fit or choose a rule. The November 29 holdout is marked BLOCKED; do not re-audit it. The round 450 CBB capture remains sealed until its preregistered window; check its scheduled timing without opening outcomes or scoring it. No prospective capture, bets, orders, RFQs, spending, promotion, production edits or live-database writes.

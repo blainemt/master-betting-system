@@ -1,0 +1,3 @@
+### NBA human round 136 — game-script history × next-day
+
+**NOT_GO** for three historical winner challengers; **NEEDS_FORWARD_DATA** for executable economics. Exposed 2024–26 n=2,110: close-game interaction gain −.002706 [−.004359, −.001045], BY q=.0293; prior 15+ wins −.001455 [−.002481, −.000479], q=.0433; prior 15+ losses −.000781 [−.002048, +.000509], q=1. Both corrected significant effects are worsening. Copied-price side diagnostics only 6–8 games across 4–5 dates, unauthenticated; none qualifies as independent forward economics. No model promotion. [Report](lanes/nba_human/round_136/REPORT.md), prereg `cbac1d2b4`.

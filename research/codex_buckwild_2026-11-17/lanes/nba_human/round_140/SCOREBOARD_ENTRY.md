@@ -1,0 +1,2 @@
+### NBA human round 140 — NBA totals, starter workload
+Five games with native asks and fixed ±3pp trial forecasts; zero settled, so model/ask log loss, Brier, calibration and ROI at ask plus fee or +1¢ remain unknown. Other sport and market cells not evaluated. 750x+ constructs/maker-priced/verified positive EV/settled/hits = 0/0/0/0/0 this round; daily-wide count unknown. 750x/1000x gross breakeven: 0.133333% / 0.1%, with calibrated joint and fill gap unknown. [Report](lanes/nba_human/round_140/REPORT.md).

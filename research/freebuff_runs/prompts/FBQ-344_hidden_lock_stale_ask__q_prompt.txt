@@ -1,0 +1,39 @@
+# FBQ-344: Hidden Lock Detector #1: Stale Kalshi Ask (35-65c) vs Live Sharp-Book Steam & News Lag
+
+## Objective / Hypothesis
+Hypothesis: Legs priced in the 35-65c band on Kalshi (or lagging soft books) can become genuine high-hit-rate 'hidden locks' (realized hit rate >> ask) ONLY when a verified external information mechanism moves sharp books (Pinnacle/Circa/FD) sharply while the Kalshi/soft ask stays stale. Measuring exact lag windows (1m, 5m, 15m, 30m, 60m) and steam magnitude (+10pp, +15pp, +20pp, +30pp) reveals the true achievable hit-rate ceiling and post-fee ROI in 35-65c asks.
+
+## Data & Fixed Split
+- Read-only sources: `data/odds_hist.db` (`?mode=ro` — multi-timestamp book snapshots across NBA, NHL, NFL, NCAAB), `sharp_legs.parquet`, `rfq_fills.csv`, `data/real_kalshi_combos.jsonl` (read-only).
+- Fixed chronological walk-forward folds: F1 (2023-24 -> 2024-25), F2 (2023-24..2024-25 -> 2025-26), F3 (2026-27 YTD), plus zero-refit Dec 2026 real-ask forward check. Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Filter strictly to legs whose executable ask at entry is in `[0.35, 0.65]`.
+2. Identify sharp-book steam events where sharp-book vig-free probability jumps by `>= +8pp, +12pp, +18pp, +25pp` while a lagging book/Kalshi ask has not yet repriced.
+3. Measure exact stale-quote half-life, empirical OOS hit rate vs `ask` AND vs `model_p`, realized-minus-ask, realized-minus-model_p, and post-fee ROI (taker & maker) across lag windows (`<=5m, 5-15m, 15-60m`).
+4. Compare directly against a negative control: raw uncalibrated `model_p - ask >= +15pp` WITHOUT sharp-book steam (confirming raw model gaps fail while real steam succeeds).
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq344_hidden_lock_stale_ask_steam.md`
+- JSON metrics: `research/freebuff_runs/fbq344_hidden_lock_stale_ask_steam.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: verified stale-ask steam regime in 35-65c achieves positive post-fee OOS ROI (date-clustered 95% CI > 0) AND `realized_hit_rate > ask` replicated in BOTH F1 and F2, BH q <= 0.05, and non-negative on Dec 2026 real asks.
+- `DEPLOYABLE FIX`: proves statistically significant lag window / CLV gain across both folds even if Kalshi reprices too fast for taker fees.
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- **CoS-058 Wave-1 Guardrails (Exp 308 `4cb8f32f5` + NHL `d2f7f1f78` / NBA `cad54f6e3`):**
+  1. Enforce a strict `bid_ask_spread <= 0.05` (or `<= 0.06` sensitivity) liquidity filter on Kalshi asks to eliminate phantom-ask adverse-selection traps (Exp 308 showed stale alt-line asks lose `-27.4%` to `-40.5%` ROI).
+  2. **DNP scalar-settlement exclusion:** Scratched/DNP players on Kalshi player-prop markets resolve **scalar at last fair price**, NOT as a winning NO — exclude all DNP scalar settlements before scoring hit rates or ROI.
+  3. **No soft retail DK-vs-Kalshi triggers:** DraftKings is less sharp than Kalshi (`-23.3%` ROI in Exp 308); use sharp books (Pinnacle/Circa/FD) or confirmed causal lineup/injury/weather shocks ONLY. Never trade raw uncalibrated `model_p >> ask` gaps without a verified external trigger.
+- Read-only SQLite ONLY on `data/odds_hist.db` via `sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True)`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Full-Season Primary Evaluation Rule (Blaine Dec 16 11:41 PM PT): primary evaluation MUST be full multi-season chronological walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; plus 2026-27 YTD where available) with zero `gid` overlap and Nov 28-29 excluded. Score one row per line. Treat Dec 1-23 real-ask legs strictly as a zero-refit secondary forward execution sanity check.
+- Anti-Overconfidence Requirement (Blaine Dec 23 8:44 AM PT): EVERY table MUST report side-by-side `mean(ask)`, `mean(model_p)`, `realized_hit_rate`, `realized - ask`, and `realized - model_p` so any uncalibrated model overconfidence illusion is immediately exposed and killed.
+- Statistical rigor: game-clustered AND date-clustered 95% bootstrap CIs (B>=1000), exact Kalshi fee formula (`ceil(0.07 * p * (1-p) * 100)/100` taker; `ceil(0.0175 * p * (1-p) * 100)/100` maker stress test), and Benjamini-Hochberg + Holm multiplicity correction across all tested cells/variants.
+- Verify every file path, schema, and column name before running; never invent numbers.
+- Write all code/artifacts under `research/freebuff_runs/` only. Append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

@@ -1,0 +1,9 @@
+DISC-010: Venue-halt risk in fractional-Kelly sizing: how much bankroll drawdown does a sudden sports-contract shutoff add across $10-$1M ladders?
+
+Source: research/discovery/2026-12-27_discovery.md. Source URLs: ['https://www.cnbc.com/2026/12/08/sports-indexes-kalshi-cme-nba.html', 'https://hn.algolia.com/api/v1/search?query=kalshi%20sports&tags=story', 'https://www.reuters.com/legal/government/new-york-ag-says-court-bars-kalshi-offering-sports-bets-user-under-21-2026-12-02/']
+
+Hypothesis: Adding a Poisson-arrival venue-halt hazard (calibrated from 2026 state actions) to the bankroll simulator lowers the median terminal wealth and raises ruin probability for 250x-1000x ladders more than for singles, so an optimal stake cap exists below the current Kelly fraction.
+
+Test plan: Extend the existing compounding simulator (not a duplicate of its edge model) with a halt process: hazard per week estimated from the dated event list (count of restriction events per season, Bayesian prior). Simulate true-edge scenarios (0, +1, +2 pp on real asks) with forced flat-out at halt, across ticket architectures. Report median log-wealth, P(ruin), and 5th-percentile terminal wealth with bootstrap over seasons. Compare cap levels to find the stake fraction that maximizes 5th-percentile wealth. Verdict is a DEPLOYABLE FIX only if the cap is robust across edge scenarios.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc010_venue_halt_kelly_drawdown_policy.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

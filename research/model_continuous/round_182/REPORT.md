@@ -1,0 +1,24 @@
+# Round 182 — reported teammate absence and prior role
+
+The strongest counterargument is decisive: **no eligible training or test pair had a high-shot-volume teammate explicitly reported out**, so this experiment cannot estimate the proposed absence effect. The apparent score changes come from an additional smoothing layer, not an observed absence contrast. **Verdict: exposed paper diagnostic complete; no promotion. Confidence: high in the checked counts and arithmetic, unknown about the proposed effect and any market value.**
+
+The [preregistered test](PREREG.md) used previously studied NBA player component/PRA pairs. A high-shot-volume teammate was someone other than the target player who took at least 20% of team field-goal attempts over the target's five prior role-history games. The flag required that teammate to be explicitly listed as Out in the official 1 PM Eastern report for the target team and matchup. A zero means only that no such Out row was matched; it does **not** mean a teammate was confirmed available. Prior boxes and report receipt times were not independently authenticated, and the recorded individual quote times are unknown. Thus the report is not established to precede the quote.
+
+Training retained **160 repeated interval triads across 21 games and 3 dates**, November 23–25; **28** source triads lacked the required team/matchup report and were excluded. Test retained **84 hypothetical pairs across 62 player-games, 11 games and 1 date**, November 27; **5** lacked the required report and were excluded. All **160 training triads and 84 test pairs** had flag 0; neither set contained a flagged observation. In fact, **122 training triads and 70 test pairs** had no teammate meeting the specified shot-share threshold, before considering report status. These are overlapping selected observations, not independent replications. There were **16 joint hits** among the 84 pairs.
+
+| Hypothetical joint forecast | Mean probability | Brier | Log loss |
+|---|---:|---:|---:|
+| Independent product | 0.280321 | 0.157626 | 0.492138 |
+| Component-conditioned | 0.139366 | 0.157583 | 0.498498 |
+| Role- and component-conditioned | 0.140655 | 0.157140 | 0.498091 |
+| Additional flag-conditioned smoothing | 0.141208 | 0.156934 | 0.498888 |
+
+The last row minus the role baseline is **−0.000206 Brier and +0.000797 log loss**. With only flag 0 in the training and test data, the added layer reuses the same observations and smooths them again. It does not identify an effect of teammate absence. The pairs have no native combo asks, so these joint scores cannot be compared with the price of an actual combo. One test date cannot support a date-clustered interval.
+
+The same pairs use **270 distinct exposed individual-side real-Kalshi comparisons**, with **198 hits**, across the same 11 games and one date. Mean recorded model probability was **0.673461**, with Brier **0.193279** and log loss **0.568034**. Mean recorded same-side ask was **0.729741**, with Brier **0.183052** and log loss **0.543923**. Model minus ask was **+0.010227 Brier and +0.024111 log loss**, worse on both. These are already studied, outcome-selected sides, not new independent observations, and the recorded asks are not verified fills. They do not price the hypothetical joint.
+
+[Analysis](analyze.py), [cohort](cohort.json), [results](results.json), and [verification](verification.json) preserve the work. The separate [verifier](verify.py) checked all 244 eligible feature reconstructions, input hashes, conditional arithmetic, scores and side deduplication. It did not independently reconstruct exclusions or establish source completeness, historical custody, quote timing, contract identity, void rules or execution. There are **0 new held-out OOS comparisons** and **0 new timed live-ask comparisons**. The November 29 holdout remains blocked in the current queue, the printed reliability study already exists, and the live-clock model is assigned to its owner. No November 29 live-ticket settlements were opened to fit or select a rule.
+
+Next, use independently timed official reports and earlier player histories to form a sample with both confirmed high-volume teammate absences and appropriate comparators; freeze forecasts before tip and compare with actual sized asks and settlements after fees across multiple dates. Do not infer availability from final boxes. No model or policy was promoted; no production changes, bets, orders, RFQs, spending, Firecrawl calls or live database writes were made.
+
+VERDICT_SUMMARY: DONE with 270 exposed real-Kalshi individual-side comparisons across 11 games and 1 date, 84 hypothetical pairs, 0 flagged training triads and 0 flagged test pairs, 0 new held-out OOS comparisons, 0 new timed live-ask comparisons, and 0 models or policies promoted; confidence: high

@@ -1,0 +1,1848 @@
+{
+  "study_id": "FBQ-847",
+  "parent": "W3-D27",
+  "title": "Pinnacle/Circa game-line moves as a lead signal for stale Kalshi game/spread/total asks",
+  "generated_at": "2026-12-27T17:32:16-08:00",
+  "verdict": "INCONCLUSIVE",
+  "edge_true": false,
+  "deployable_fix": false,
+  "confidence": "medium-low",
+  "strongest_counterargument": "30-minute book/Kalshi snapshot cadence means Kalshi has usually already repriced before a Pinnacle move can be acted on, and matching Kalshi alt-ladder game lines to the single Pinnacle/Circa main line is lossy (only a small fraction of Kalshi tickers have an exact book selection); both are quantified below and dominate the test result.",
+  "data_inputs_audit": {
+    "kalshi_pregame_snapshots_rows": 3028906,
+    "kalshi_pregame_snapshots_cols": [
+      "snapshot_id",
+      "sport",
+      "series",
+      "ticker",
+      "game_start_utc",
+      "minutes_to_tip",
+      "pregame",
+      "side",
+      "bid",
+      "ask",
+      "market_status"
+    ],
+    "book_game_snapshots_dec_rows": 1515041,
+    "book_game_snapshots_dec_cols": [
+      "sport",
+      "snapshot_ts",
+      "event_id",
+      "commence_time",
+      "home_team",
+      "away_team",
+      "bookmaker",
+      "market",
+      "outcome",
+      "point",
+      "price",
+      "lead_h"
+    ],
+    "sharp_event_odds_rows": 5442994,
+    "sharp_event_odds_cols": [
+      "sport",
+      "kind",
+      "snapshot_ts",
+      "commence_time",
+      "event_id",
+      "home_team",
+      "away_team",
+      "bookmaker",
+      "market",
+      "outcome",
+      "player",
+      "point",
+      "price"
+    ],
+    "nba_games_rows": 3904,
+    "nba_games_cols": [
+      "sport",
+      "gid",
+      "date",
+      "start_utc",
+      "away",
+      "home",
+      "away_score",
+      "home_score",
+      "src"
+    ],
+    "nhl_games_rows": 4547,
+    "nhl_games_cols": [
+      "sport",
+      "gid",
+      "date",
+      "start_utc",
+      "away",
+      "home",
+      "away_score",
+      "home_score",
+      "src",
+      "state"
+    ],
+    "nfl_games_rows": 1127,
+    "nfl_games_cols": [
+      "game_id",
+      "gameday",
+      "away_team",
+      "home_team",
+      "away_score",
+      "home_score",
+      "location"
+    ],
+    "nba_box_player_games_rows": 6579,
+    "nba_box_player_games_cols": [
+      "sport",
+      "game_id",
+      "date",
+      "team",
+      "pid",
+      "player",
+      "jersey",
+      "dnp",
+      "reason",
+      "starter",
+      "minutes",
+      "pts",
+      "reb",
+      "ast",
+      "tpm",
+      "stl",
+      "blk",
+      "team_pts",
+      "opp",
+      "opp_pts",
+      "margin"
+    ],
+    "nhl_box_player_games_rows": 17712,
+    "nhl_box_player_games_cols": [
+      "sport",
+      "game_id",
+      "date",
+      "team",
+      "pid",
+      "player",
+      "jersey",
+      "position",
+      "minutes",
+      "goals",
+      "ast",
+      "pts",
+      "sog",
+      "team_score",
+      "opp_score"
+    ],
+    "sharp_event_odds_pinnacle_rows": 0,
+    "book_pinnacle_rows": 49802,
+    "book_circasports_rows": 47400,
+    "book_game_snapshots_pinnacle_circa_rows": 97202,
+    "results_jsonl_lines": 31540,
+    "results_jsonl_finalized_tickers": 31141,
+    "results_jsonl_cols": [
+      "ticker",
+      "result",
+      "status",
+      "settled",
+      "fetched_at"
+    ],
+    "kalshi_paired_rows_matched_tickers": 65780,
+    "kalshi_paired_tickers": 2240,
+    "settled_side_rows_spread_le_0p05": 95943,
+    "settled_side_rows_tickers": 1493,
+    "settled_side_rows_games": 479,
+    "settled_side_rows_dates": 23,
+    "aligned_pin_rows": 8970,
+    "aligned_pin_dates": 21,
+    "aligned_pin_games": 356,
+    "aligned_pin_tickers": 932
+  },
+  "guardrails": {
+    "translated_main_fair_used": 0,
+    "synthetic_fair_eq_ask_rows": 0,
+    "real_kalshi_asks_only": true,
+    "spread_max": 0.05,
+    "taker_fee_formula": "ceil(0.07*C*P*(1-P)*100)/100 per order (frozen_evaluator canonical)",
+    "et_slate_date_america_new_york": true,
+    "nov28_29_excluded": true,
+    "f3_full_quote_time_log_results_coverage": {
+      "quote_time_log_rows_pregame_valid": 3058648,
+      "quote_time_log_tickers": 68815,
+      "quote_time_log_et_dates": 25,
+      "quote_time_log_date_min": "2026-12-03",
+      "quote_time_log_date_max": "2026-12-27",
+      "quote_time_log_snapshots": 534,
+      "joined_results_tickers": 30952,
+      "joined_results_et_dates": 20,
+      "joined_date_min": "2026-12-03",
+      "joined_date_max": "2026-12-25",
+      "gate_min_dates": 15,
+      "gate_min_legs": 23000,
+      "gate_pass": true
+    },
+    "sqlite_opened": false,
+    "maker_roi_claim": false,
+    "maker_fill_simulator_available": false,
+    "bet_or_trading_api_calls": 0,
+    "live_processes_touched": false,
+    "secrets_read_or_printed": false,
+    "git_commit_or_push": false,
+    "sgp_or_rfq_used": false
+  },
+  "fixed_split": {
+    "train_et_start": "2026-12-03",
+    "train_et_end": "2026-12-12",
+    "test_et_start": "2026-12-13",
+    "test_et_end": "2026-12-26",
+    "expanding_by_et_date": true,
+    "zero_game_overlap": true,
+    "prior_season_folds": "N/A (no prior-season Pinnacle/Circa game-line snapshots in local derived data; sharp_event_odds has no pinnacle and no main h2h/spreads/totals; odds_hist.db has only prop_lines)",
+    "prior_season_note": "Fixed Dec-2026 split used; prior-season limitation reported explicitly."
+  },
+  "matching": {
+    "NBA": {
+      "kalshi_events": 132,
+      "matched_events": 128
+    },
+    "NFL": {
+      "kalshi_events": 39,
+      "matched_events": 37
+    },
+    "NHL": {
+      "kalshi_events": 144,
+      "matched_events": 134
+    },
+    "NCAAB": {
+      "kalshi_events": 779,
+      "matched_events": 307,
+      "ambiguous": 0
+    },
+    "ALL": {
+      "kalshi_events": 1094,
+      "matched_events": 605,
+      "matched_row_fraction": 0.55393053
+    },
+    "tickers_matched_to_book_event": 21631,
+    "tickers_with_exact_book_selection": 2240,
+    "ticker_exact_selection_fraction": 0.10355508
+  },
+  "coverage": {
+    "kalshi_pregame_rows_total": 3028906,
+    "kalshi_game_tickers_matched_to_book_event": 21631,
+    "kalshi_game_tickers_exact_book_selection": 2240,
+    "kalshi_paired_rows_matched_tickers": 65780,
+    "settled_side_rows_spread_le_0p05": 95943,
+    "aligned_pin_rows": 8970,
+    "aligned_pin_dates": 21,
+    "aligned_pin_games": 356,
+    "aligned_pin_tickers": 932,
+    "aligned_rows_abs_delta_ge_1pp": 334,
+    "aligned_rows_abs_delta_ge_1pp_frac": 0.03723523,
+    "train_aligned_rows": 3896,
+    "test_aligned_rows": 5074,
+    "train_dates": 10,
+    "test_dates": 11,
+    "aligned_by_sport": {
+      "NHL": 4744,
+      "NBA": 1902,
+      "NCAAB": 1872,
+      "NFL": 452
+    },
+    "aligned_by_kind": {
+      "moneyline": 4512,
+      "spread": 2750,
+      "total": 1708
+    },
+    "aligned_by_mtt_bucket": {
+      "360+": 4864,
+      "60-180": 1752,
+      "180-360": 1340,
+      "0-60": 1014
+    },
+    "counterargument_kalshi_already_moved": {
+      "X_0.5pp_test_moves": {
+        "n": 295,
+        "moved_up_gt_0": 124,
+        "moved_up_frac": 0.42033898,
+        "moved_up_ge_1c": 124,
+        "moved_up_ge_1c_frac": 0.42033898,
+        "stale_le_0": 171,
+        "stale_le_0_frac": 0.57966102,
+        "median_ask_move": 0.0
+      },
+      "X_1.0pp_test_moves": {
+        "n": 122,
+        "moved_up_gt_0": 66,
+        "moved_up_frac": 0.54098361,
+        "moved_up_ge_1c": 66,
+        "moved_up_ge_1c_frac": 0.54098361,
+        "stale_le_0": 56,
+        "stale_le_0_frac": 0.45901639,
+        "median_ask_move": 0.01
+      },
+      "X_1.5pp_test_moves": {
+        "n": 63,
+        "moved_up_gt_0": 41,
+        "moved_up_frac": 0.65079365,
+        "moved_up_ge_1c": 41,
+        "moved_up_ge_1c_frac": 0.65079365,
+        "stale_le_0": 22,
+        "stale_le_0_frac": 0.34920635,
+        "median_ask_move": 0.01
+      },
+      "X_2.0pp_test_moves": {
+        "n": 33,
+        "moved_up_gt_0": 23,
+        "moved_up_frac": 0.6969697,
+        "moved_up_ge_1c": 23,
+        "moved_up_ge_1c_frac": 0.6969697,
+        "stale_le_0": 10,
+        "stale_le_0_frac": 0.3030303,
+        "median_ask_move": 0.01
+      }
+    }
+  },
+  "threshold_selection": {
+    "rule": "train n>=10 and train dates>=4; choose max flat-$1 fee-adjusted ROI; tie -> smaller X then strict lag",
+    "grid": [
+      {
+        "n": 70,
+        "n_dates": 8,
+        "n_games": 25,
+        "n_tickers": 39,
+        "hit": 0.42857143,
+        "roi": -0.1900189,
+        "p_used": 0.28311083,
+        "p_date": 0.26988599,
+        "p_game": 0.28311083,
+        "t_date": -1.19804231,
+        "t_game": -1.09797132,
+        "placebo": {
+          "n_matched": 70,
+          "placebo_roi": -0.21850405,
+          "signal_roi_matched": -0.18890798,
+          "diff_mean": 0.02959607,
+          "diff_ci_date": [
+            -0.45157166,
+            0.49745709
+          ],
+          "diff_ci_game": [
+            -0.39249551,
+            0.5463718
+          ],
+          "diff_p_date": 0.90822319,
+          "diff_p_game": 0.90157535,
+          "diff_p_used": 0.90822319
+        },
+        "X_pp": 0.5,
+        "lag": 0.0
+      },
+      {
+        "n": 104,
+        "n_dates": 8,
+        "n_games": 35,
+        "n_tickers": 61,
+        "hit": 0.48076923,
+        "roi": -0.07421349,
+        "p_used": 0.66526289,
+        "p_date": 0.66526289,
+        "p_game": 0.59318236,
+        "t_date": -0.45153286,
+        "t_game": -0.53931743,
+        "placebo": {
+          "n_matched": 104,
+          "placebo_roi": -0.18291015,
+          "signal_roi_matched": -0.07346266,
+          "diff_mean": 0.10944749,
+          "diff_ci_date": [
+            -0.35302389,
+            0.5046672
+          ],
+          "diff_ci_game": [
+            -0.22399961,
+            0.53539418
+          ],
+          "diff_p_date": 0.62846539,
+          "diff_p_game": 0.58182003,
+          "diff_p_used": 0.62846539
+        },
+        "X_pp": 0.5,
+        "lag": 0.01
+      },
+      {
+        "n": 8,
+        "n_dates": 4,
+        "n_games": 6,
+        "n_tickers": 6,
+        "hit": 0.625,
+        "roi": 0.40420752,
+        "p_used": 0.54297472,
+        "p_date": 0.49747356,
+        "p_game": 0.54297472,
+        "t_date": 0.76981071,
+        "t_game": 0.65234591,
+        "placebo": {
+          "n_matched": 8,
+          "placebo_roi": 0.42758198,
+          "signal_roi_matched": 0.39711306,
+          "diff_mean": -0.03046892,
+          "diff_ci_date": [
+            -1.40306122,
+            0.90060062
+          ],
+          "diff_ci_game": [
+            -1.07256578,
+            1.20080083
+          ],
+          "diff_p_date": 0.96638702,
+          "diff_p_game": 0.96320309,
+          "diff_p_used": 0.96638702
+        },
+        "X_pp": 1.0,
+        "lag": 0.0
+      },
+      {
+        "n": 24,
+        "n_dates": 7,
+        "n_games": 15,
+        "n_tickers": 19,
+        "hit": 0.625,
+        "roi": 0.32769426,
+        "p_used": 0.28039221,
+        "p_date": 0.25322021,
+        "p_game": 0.28039221,
+        "t_date": 1.26368654,
+        "t_game": 1.1228416,
+        "placebo": {
+          "n_matched": 24,
+          "placebo_roi": 0.25723727,
+          "signal_roi_matched": 0.32393722,
+          "diff_mean": 0.06669995,
+          "diff_ci_date": [
+            -0.63346124,
+            0.47572194
+          ],
+          "diff_ci_game": [
+            -0.63930012,
+            0.8057035
+          ],
+          "diff_p_date": 0.81486219,
+          "diff_p_game": 0.86348672,
+          "diff_p_used": 0.86348672
+        },
+        "X_pp": 1.0,
+        "lag": 0.01
+      },
+      {
+        "n": 5,
+        "n_dates": 3,
+        "n_games": 4,
+        "n_tickers": 4,
+        "hit": 0.4,
+        "roi": 0.25433315,
+        "p_used": 0.82332625,
+        "p_date": 0.78867109,
+        "p_game": 0.82332625,
+        "t_date": 0.30577002,
+        "t_game": 0.24349002,
+        "placebo": {
+          "n_matched": 5,
+          "placebo_roi": 0.66770337,
+          "signal_roi_matched": 0.24187919,
+          "diff_mean": -0.42582418,
+          "diff_ci_date": [
+            -1.92307692,
+            1.71703297
+          ],
+          "diff_ci_game": [
+            -1.64835165,
+            1.28777473
+          ],
+          "diff_p_date": 0.69070254,
+          "diff_p_game": 0.65509851,
+          "diff_p_used": 0.69070254
+        },
+        "X_pp": 1.5,
+        "lag": 0.0
+      },
+      {
+        "n": 13,
+        "n_dates": 5,
+        "n_games": 9,
+        "n_tickers": 11,
+        "hit": 0.53846154,
+        "roi": 0.22158421,
+        "p_used": 0.61899252,
+        "p_date": 0.51762045,
+        "p_game": 0.61899252,
+        "t_date": 0.70871522,
+        "t_game": 0.51722403,
+        "placebo": {
+          "n_matched": 13,
+          "placebo_roi": 0.38548664,
+          "signal_roi_matched": 0.21880754,
+          "diff_mean": -0.1666791,
+          "diff_ci_date": [
+            -1.34615385,
+            0.48032033
+          ],
+          "diff_ci_game": [
+            -0.96204628,
+            0.63458076
+          ],
+          "diff_p_date": 0.76160477,
+          "diff_p_game": 0.72424485,
+          "diff_p_used": 0.76160477
+        },
+        "X_pp": 1.5,
+        "lag": 0.01
+      },
+      {
+        "n": 1,
+        "n_dates": 1,
+        "n_games": 1,
+        "n_tickers": 1,
+        "hit": 1.0,
+        "roi": 3.49236298,
+        "p_used": 1.0,
+        "p_date": null,
+        "p_game": null,
+        "t_date": null,
+        "t_game": null,
+        "placebo": {
+          "n_matched": 1,
+          "placebo_roi": 3.49236298,
+          "signal_roi_matched": 3.49236298,
+          "diff_mean": 0.0,
+          "diff_ci_date": [
+            null,
+            null
+          ],
+          "diff_ci_game": [
+            null,
+            null
+          ],
+          "diff_p_date": null,
+          "diff_p_game": null,
+          "diff_p_used": null
+        },
+        "X_pp": 2.0,
+        "lag": 0.0
+      },
+      {
+        "n": 5,
+        "n_dates": 3,
+        "n_games": 4,
+        "n_tickers": 5,
+        "hit": 0.6,
+        "roi": 0.62033359,
+        "p_used": 0.52689477,
+        "p_date": 0.36033201,
+        "p_game": 0.52689477,
+        "t_date": 1.17690183,
+        "t_game": 0.71375891,
+        "placebo": {
+          "n_matched": 5,
+          "placebo_roi": 0.9969141,
+          "signal_roi_matched": 0.61229871,
+          "diff_mean": -0.38461538,
+          "diff_ci_date": [
+            -0.96153846,
+            0.0
+          ],
+          "diff_ci_game": [
+            -1.44230769,
+            0.0
+          ],
+          "diff_p_date": 0.38915278,
+          "diff_p_game": 0.42399903,
+          "diff_p_used": 0.42399903
+        },
+        "X_pp": 2.0,
+        "lag": 0.01
+      },
+      {
+        "n": 0,
+        "n_dates": 0,
+        "n_games": 0,
+        "roi": null,
+        "hit": null,
+        "p_used": 1.0,
+        "p_date": null,
+        "p_game": null,
+        "X_pp": 2.5,
+        "lag": 0.0
+      },
+      {
+        "n": 3,
+        "n_dates": 3,
+        "n_games": 3,
+        "n_tickers": 3,
+        "hit": 0.66666667,
+        "roi": 0.1885005,
+        "p_used": 0.78458207,
+        "p_date": 0.78458207,
+        "p_game": 0.78458207,
+        "t_date": 0.31197143,
+        "t_game": 0.31197143,
+        "placebo": {
+          "n_matched": 3,
+          "placebo_roi": 0.83073584,
+          "signal_roi_matched": 0.1897102,
+          "diff_mean": -0.64102564,
+          "diff_ci_date": [
+            -1.92307692,
+            0.0
+          ],
+          "diff_ci_game": [
+            -1.92307692,
+            0.0
+          ],
+          "diff_p_date": 0.42264973,
+          "diff_p_game": 0.42264973,
+          "diff_p_used": 0.42264973
+        },
+        "X_pp": 2.5,
+        "lag": 0.01
+      },
+      {
+        "n": 0,
+        "n_dates": 0,
+        "n_games": 0,
+        "roi": null,
+        "hit": null,
+        "p_used": 1.0,
+        "p_date": null,
+        "p_game": null,
+        "X_pp": 3.0,
+        "lag": 0.0
+      },
+      {
+        "n": 2,
+        "n_dates": 2,
+        "n_games": 2,
+        "n_tickers": 2,
+        "hit": 0.5,
+        "roi": -0.2208197,
+        "p_used": 1.0,
+        "p_date": 0.8278514,
+        "p_game": 0.8278514,
+        "t_date": -0.2772,
+        "t_game": -0.2772,
+        "placebo": {
+          "n_matched": 2,
+          "placebo_roi": 0.74450119,
+          "signal_roi_matched": -0.21703727,
+          "diff_mean": -0.96153846,
+          "diff_ci_date": [
+            -1.92307692,
+            0.0
+          ],
+          "diff_ci_game": [
+            -1.92307692,
+            0.0
+          ],
+          "diff_p_date": 0.5,
+          "diff_p_game": 0.5,
+          "diff_p_used": 0.5
+        },
+        "X_pp": 3.0,
+        "lag": 0.01
+      }
+    ],
+    "selected_X_pp": 1.0,
+    "selected_lag": 0.01,
+    "selected_train": {
+      "n": 24,
+      "n_dates": 7,
+      "n_games": 15,
+      "n_tickers": 19,
+      "hit": 0.625,
+      "roi": 0.32769426,
+      "p_used": 0.28039221,
+      "p_date": 0.25322021,
+      "p_game": 0.28039221,
+      "t_date": 1.26368654,
+      "t_game": 1.1228416,
+      "placebo": {
+        "n_matched": 24,
+        "placebo_roi": 0.25723727,
+        "signal_roi_matched": 0.32393722,
+        "diff_mean": 0.06669995,
+        "diff_ci_date": [
+          -0.63346124,
+          0.47572194
+        ],
+        "diff_ci_game": [
+          -0.63930012,
+          0.8057035
+        ],
+        "diff_p_date": 0.81486219,
+        "diff_p_game": 0.86348672,
+        "diff_p_used": 0.86348672
+      },
+      "X_pp": 1.0,
+      "lag": 0.01
+    }
+  },
+  "primary_oos": {
+    "label": "primary_oos_selected_threshold",
+    "n": 87,
+    "n_dates": 10,
+    "n_games": 48,
+    "n_tickers": 62,
+    "n_sports": {
+      "NCAAB": 33,
+      "NBA": 30,
+      "NHL": 17,
+      "NFL": 7
+    },
+    "n_kinds": {
+      "moneyline": 50,
+      "spread": 27,
+      "total": 10
+    },
+    "hit_rate": 0.44827586,
+    "ask_mean": 0.52,
+    "spread_mean": 0.01022989,
+    "stake_usd": 87.0,
+    "pnl_pre_fee_usd": -17.55824043,
+    "pnl_post_fee_usd": -20.93824043,
+    "capital_post_fee_usd": 90.38,
+    "roi_pre_fee": -0.20181886,
+    "roi_post_fee": -0.23166896,
+    "roi_one_contract_pre_fee": -0.13793103,
+    "roi_one_contract_post_fee": -0.16950596,
+    "t_date": -2.27831581,
+    "p_date": 0.04869642,
+    "n_date_clusters": 10,
+    "t_game": -1.91201111,
+    "p_game": 0.06198135,
+    "n_game_clusters": 48,
+    "p_used_roi": 0.06198135,
+    "ci_date_95": [
+      -0.41825442,
+      -0.03171904
+    ],
+    "ci_game_95": [
+      -0.46078816,
+      0.01620461
+    ],
+    "boot_p_le0_date": 0.98850287,
+    "boot_p_le0_game": 0.9660085,
+    "fees_total_usd": 3.38,
+    "brier_p_model": 0.21597722,
+    "logloss_p_model": 0.62093813,
+    "delta_brier_vs_mid": 0.00269532,
+    "delta_brier_vs_mid_ci_date": [
+      0.00018161,
+      0.00523459
+    ],
+    "delta_brier_vs_mid_p": 0.07493894,
+    "delta_logloss_vs_mid": 0.00586257,
+    "delta_logloss_vs_mid_ci_date": [
+      0.00058166,
+      0.01090427
+    ],
+    "delta_logloss_vs_mid_p": 0.06326594,
+    "delta_brier_vs_close_mid": 0.00196055,
+    "delta_brier_vs_close_mid_ci_date": [
+      -0.00240391,
+      0.00656228
+    ],
+    "delta_brier_vs_close_mid_p": 0.4470753,
+    "delta_logloss_vs_close_mid": 0.00468292,
+    "delta_logloss_vs_close_mid_ci_date": [
+      -0.00520814,
+      0.01452993
+    ],
+    "delta_logloss_vs_close_mid_p": 0.40250958,
+    "delta_brier_vs_ask": 0.0020048,
+    "delta_brier_vs_ask_ci_date": [
+      0.00010098,
+      0.00391044
+    ],
+    "delta_brier_vs_ask_p": 0.07528386,
+    "delta_logloss_vs_ask": 0.00445302,
+    "delta_logloss_vs_ask_ci_date": [
+      0.00054261,
+      0.00837037
+    ],
+    "delta_logloss_vs_ask_p": 0.05697522,
+    "brier_model": 0.21597722,
+    "logloss_model": 0.62093813,
+    "X_pp": 1.0,
+    "lag": 0.01,
+    "placebo": {
+      "n_matched": 87,
+      "placebo_roi": 0.16109517,
+      "signal_roi_matched": -0.22919435,
+      "diff_mean": -0.39028952,
+      "diff_ci_date": [
+        -0.66806707,
+        -0.14720893
+      ],
+      "diff_ci_game": [
+        -0.74695232,
+        -0.03540732
+      ],
+      "diff_p_date": 0.01930976,
+      "diff_p_game": 0.03601343,
+      "diff_p_used": 0.03601343
+    },
+    "source": "pin"
+  },
+  "robustness": {
+    "circa": {
+      "label": "robust_circa",
+      "n": 75,
+      "n_dates": 9,
+      "n_games": 44,
+      "n_tickers": 54,
+      "n_sports": {
+        "NCAAB": 36,
+        "NHL": 18,
+        "NBA": 16,
+        "NFL": 5
+      },
+      "n_kinds": {
+        "moneyline": 59,
+        "spread": 12,
+        "total": 4
+      },
+      "hit_rate": 0.57333333,
+      "ask_mean": 0.51986667,
+      "spread_mean": 0.01053333,
+      "stake_usd": 75.0,
+      "pnl_pre_fee_usd": 16.73484919,
+      "pnl_post_fee_usd": 13.79484919,
+      "capital_post_fee_usd": 77.94,
+      "roi_pre_fee": 0.22313132,
+      "roi_post_fee": 0.17699319,
+      "roi_one_contract_pre_fee": 0.10284688,
+      "roi_one_contract_post_fee": 0.06646825,
+      "t_date": 1.23068007,
+      "p_date": 0.25339714,
+      "n_date_clusters": 9,
+      "t_game": 0.70482633,
+      "p_game": 0.48471869,
+      "n_game_clusters": 44,
+      "p_used_roi": 0.48471869,
+      "ci_date_95": [
+        -0.11514201,
+        0.41632295
+      ],
+      "ci_game_95": [
+        -0.23584596,
+        0.75186855
+      ],
+      "boot_p_le0_date": 0.11872032,
+      "boot_p_le0_game": 0.2451887,
+      "fees_total_usd": 2.94,
+      "brier_p_model": 0.19937348,
+      "logloss_p_model": 0.57850218,
+      "delta_brier_vs_mid": -0.00291419,
+      "delta_brier_vs_mid_ci_date": [
+        -0.00679634,
+        -0.00048139
+      ],
+      "delta_brier_vs_mid_p": 0.13465603,
+      "delta_logloss_vs_mid": -0.00607752,
+      "delta_logloss_vs_mid_ci_date": [
+        -0.01401572,
+        0.00069616
+      ],
+      "delta_logloss_vs_mid_p": 0.16872094,
+      "delta_brier_vs_close_mid": -0.00309786,
+      "delta_brier_vs_close_mid_ci_date": [
+        -0.00822362,
+        0.00300217
+      ],
+      "delta_brier_vs_close_mid_p": 0.32151222,
+      "delta_logloss_vs_close_mid": -0.00685073,
+      "delta_logloss_vs_close_mid_ci_date": [
+        -0.01793298,
+        0.00694275
+      ],
+      "delta_logloss_vs_close_mid_p": 0.34304151,
+      "delta_brier_vs_ask": -0.00235052,
+      "delta_brier_vs_ask_ci_date": [
+        -0.00541199,
+        -0.00032347
+      ],
+      "delta_brier_vs_ask_p": 0.13822809,
+      "delta_logloss_vs_ask": -0.0038664,
+      "delta_logloss_vs_ask_ci_date": [
+        -0.01070615,
+        0.0015051
+      ],
+      "delta_logloss_vs_ask_p": 0.27581287,
+      "brier_model": 0.19937348,
+      "logloss_model": 0.57850218,
+      "train_n": 24,
+      "train_roi": -0.1207172,
+      "placebo": {
+        "n_matched": 75,
+        "placebo_roi": -0.22700108,
+        "signal_roi_matched": 0.17334426,
+        "diff_mean": 0.40034533,
+        "diff_ci_date": [
+          0.09321195,
+          0.72351142
+        ],
+        "diff_ci_game": [
+          0.01928937,
+          0.9827416
+        ],
+        "diff_p_date": 0.05288397,
+        "diff_p_game": 0.11337104,
+        "diff_p_used": 0.11337104
+      }
+    },
+    "cons": {
+      "label": "robust_cons",
+      "n": 96,
+      "n_dates": 10,
+      "n_games": 54,
+      "n_tickers": 69,
+      "n_sports": {
+        "NCAAB": 34,
+        "NBA": 28,
+        "NHL": 27,
+        "NFL": 7
+      },
+      "n_kinds": {
+        "moneyline": 46,
+        "spread": 31,
+        "total": 19
+      },
+      "hit_rate": 0.47916667,
+      "ask_mean": 0.53427083,
+      "spread_mean": 0.010625,
+      "stake_usd": 96.0,
+      "pnl_pre_fee_usd": -14.99225859,
+      "pnl_post_fee_usd": -18.64225859,
+      "capital_post_fee_usd": 99.65,
+      "roi_pre_fee": -0.15616936,
+      "roi_post_fee": -0.18707736,
+      "roi_one_contract_pre_fee": -0.10313901,
+      "roi_one_contract_post_fee": -0.13419913,
+      "t_date": -1.7926828,
+      "p_date": 0.1066178,
+      "n_date_clusters": 10,
+      "t_game": -1.56295569,
+      "p_game": 0.12401493,
+      "n_game_clusters": 54,
+      "p_used_roi": 0.12401493,
+      "ci_date_95": [
+        -0.36963832,
+        0.02264844
+      ],
+      "ci_game_95": [
+        -0.4141741,
+        0.04317248
+      ],
+      "boot_p_le0_date": 0.96175956,
+      "boot_p_le0_game": 0.94101475,
+      "fees_total_usd": 3.65,
+      "brier_p_model": 0.21157637,
+      "logloss_p_model": 0.60502232,
+      "delta_brier_vs_mid": -0.00033665,
+      "delta_brier_vs_mid_ci_date": [
+        -0.00400218,
+        0.0022556
+      ],
+      "delta_brier_vs_mid_p": 0.84265199,
+      "delta_logloss_vs_mid": -0.00012656,
+      "delta_logloss_vs_mid_ci_date": [
+        -0.00736046,
+        0.00510267
+      ],
+      "delta_logloss_vs_mid_p": 0.97046254,
+      "delta_brier_vs_close_mid": 0.00024954,
+      "delta_brier_vs_close_mid_ci_date": [
+        -0.00698436,
+        0.0062292
+      ],
+      "delta_brier_vs_close_mid_p": 0.94449482,
+      "delta_logloss_vs_close_mid": 0.00116494,
+      "delta_logloss_vs_close_mid_ci_date": [
+        -0.01326863,
+        0.01356035
+      ],
+      "delta_logloss_vs_close_mid_p": 0.87974713,
+      "delta_brier_vs_ask": -0.00108717,
+      "delta_brier_vs_ask_ci_date": [
+        -0.00448287,
+        0.00176053
+      ],
+      "delta_brier_vs_ask_p": 0.51974245,
+      "delta_logloss_vs_ask": -0.00155031,
+      "delta_logloss_vs_ask_ci_date": [
+        -0.00857306,
+        0.00403238
+      ],
+      "delta_logloss_vs_ask_p": 0.64976898,
+      "brier_model": 0.21157637,
+      "logloss_model": 0.60502232,
+      "train_n": 32,
+      "train_roi": 0.18970625,
+      "placebo": {
+        "n_matched": 96,
+        "placebo_roi": -0.31609858,
+        "signal_roi_matched": -0.18469856,
+        "diff_mean": 0.13140001,
+        "diff_ci_date": [
+          -0.16576142,
+          0.4073567
+        ],
+        "diff_ci_game": [
+          -0.15288623,
+          0.41663502
+        ],
+        "diff_p_date": 0.41412825,
+        "diff_p_game": 0.38469016,
+        "diff_p_used": 0.41412825
+      }
+    },
+    "strict_lag0": {
+      "label": "robust_strict_lag0",
+      "n": 56,
+      "n_dates": 10,
+      "n_games": 37,
+      "n_tickers": 43,
+      "n_sports": {
+        "NCAAB": 22,
+        "NBA": 21,
+        "NHL": 10,
+        "NFL": 3
+      },
+      "n_kinds": {
+        "moneyline": 32,
+        "spread": 18,
+        "total": 6
+      },
+      "hit_rate": 0.41071429,
+      "ask_mean": 0.52035714,
+      "spread_mean": 0.01017857,
+      "stake_usd": 56.0,
+      "pnl_pre_fee_usd": -15.72807525,
+      "pnl_post_fee_usd": -17.87807525,
+      "capital_post_fee_usd": 58.15,
+      "roi_pre_fee": -0.28085849,
+      "roi_post_fee": -0.30744755,
+      "roi_one_contract_pre_fee": -0.21070693,
+      "roi_one_contract_post_fee": -0.23941799,
+      "t_date": -2.49627363,
+      "p_date": 0.0340695,
+      "n_date_clusters": 10,
+      "t_game": -2.23443013,
+      "p_game": 0.03175444,
+      "n_game_clusters": 37,
+      "p_used_roi": 0.0340695,
+      "ci_date_95": [
+        -0.54651806,
+        -0.09299309
+      ],
+      "ci_game_95": [
+        -0.57011343,
+        -0.04813697
+      ],
+      "boot_p_le0_date": 0.9980005,
+      "boot_p_le0_game": 0.98900275,
+      "fees_total_usd": 2.15,
+      "brier_p_model": 0.21227041,
+      "logloss_p_model": 0.61179069,
+      "delta_brier_vs_mid": 0.00293157,
+      "delta_brier_vs_mid_ci_date": [
+        0.0002686,
+        0.0059286
+      ],
+      "delta_brier_vs_mid_p": 0.10024374,
+      "delta_logloss_vs_mid": 0.00633773,
+      "delta_logloss_vs_mid_ci_date": [
+        0.00037086,
+        0.01296622
+      ],
+      "delta_logloss_vs_mid_p": 0.08687535,
+      "delta_brier_vs_close_mid": 0.00023068,
+      "delta_brier_vs_close_mid_ci_date": [
+        -0.00373845,
+        0.00399352
+      ],
+      "delta_brier_vs_close_mid_p": 0.91832112,
+      "delta_logloss_vs_close_mid": 0.00086949,
+      "delta_logloss_vs_close_mid_ci_date": [
+        -0.0081017,
+        0.0087929
+      ],
+      "delta_logloss_vs_close_mid_p": 0.85015759,
+      "delta_brier_vs_ask": 0.00177398,
+      "delta_brier_vs_ask_ci_date": [
+        -0.00019966,
+        0.00400415
+      ],
+      "delta_brier_vs_ask_p": 0.17628758,
+      "delta_logloss_vs_ask": 0.00405386,
+      "delta_logloss_vs_ask_ci_date": [
+        -0.00030581,
+        0.00867012
+      ],
+      "delta_logloss_vs_ask_p": 0.13316079,
+      "brier_model": 0.21227041,
+      "logloss_model": 0.61179069,
+      "X_pp": 1.0,
+      "placebo": {
+        "n_matched": 56,
+        "placebo_roi": 0.17570146,
+        "signal_roi_matched": -0.30478677,
+        "diff_mean": -0.48048824,
+        "diff_ci_date": [
+          -0.95269845,
+          -0.11655997
+        ],
+        "diff_ci_game": [
+          -0.95292003,
+          -0.02250133
+        ],
+        "diff_p_date": 0.06210102,
+        "diff_p_game": 0.05242865,
+        "diff_p_used": 0.06210102
+      }
+    }
+  },
+  "brier_logloss_comparisons": {
+    "test_panel_all_sides": {
+      "n": 5074,
+      "brier_pinnacle_fair": 0.21413613,
+      "logloss_pinnacle_fair": 0.61294154,
+      "brier_pinnacle_calibrated": 0.214277,
+      "logloss_pinnacle_calibrated": 0.61307381,
+      "brier_kalshi_mid": 0.21410906,
+      "logloss_kalshi_mid": 0.61236859,
+      "brier_b1_market_close": 0.21368052,
+      "logloss_b1_market_close": 0.61173383,
+      "brier_ask": 0.21414539,
+      "logloss_ask": 0.61245262,
+      "delta_brier_pinnacle_fair_vs_kalshi_mid": 2.707e-05,
+      "delta_brier_pinnacle_fair_vs_kalshi_mid_ci_date": [
+        -0.00089719,
+        0.00067452
+      ],
+      "delta_brier_pinnacle_fair_vs_kalshi_mid_p": 0.95365863,
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid": 0.00057295,
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid_ci_date": [
+        -0.00304494,
+        0.00269181
+      ],
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid_p": 0.70214264,
+      "delta_brier_pinnacle_fair_vs_b1_market_close": 0.00045561,
+      "delta_brier_pinnacle_fair_vs_b1_market_close_ci_date": [
+        -0.00232429,
+        0.00217963
+      ],
+      "delta_brier_pinnacle_fair_vs_b1_market_close_p": 0.69071243,
+      "delta_logloss_pinnacle_fair_vs_b1_market_close": 0.00120771,
+      "delta_logloss_pinnacle_fair_vs_b1_market_close_ci_date": [
+        -0.00616954,
+        0.00524149
+      ],
+      "delta_logloss_pinnacle_fair_vs_b1_market_close_p": 0.66227319,
+      "delta_brier_pinnacle_calibrated_vs_kalshi_mid": 0.00016794,
+      "delta_brier_pinnacle_calibrated_vs_kalshi_mid_ci_date": [
+        -0.00039385,
+        0.00082593
+      ],
+      "delta_brier_pinnacle_calibrated_vs_kalshi_mid_p": 0.73031268,
+      "delta_logloss_pinnacle_calibrated_vs_kalshi_mid": 0.00070522,
+      "delta_logloss_pinnacle_calibrated_vs_kalshi_mid_ci_date": [
+        -0.00067309,
+        0.0022918
+      ],
+      "delta_logloss_pinnacle_calibrated_vs_kalshi_mid_p": 0.55337248,
+      "delta_brier_pinnacle_calibrated_vs_b1_market_close": 0.00059649,
+      "delta_brier_pinnacle_calibrated_vs_b1_market_close_ci_date": [
+        -0.00161165,
+        0.00207117
+      ],
+      "delta_brier_pinnacle_calibrated_vs_b1_market_close_p": 0.61018403,
+      "delta_logloss_pinnacle_calibrated_vs_b1_market_close": 0.00133998,
+      "delta_logloss_pinnacle_calibrated_vs_b1_market_close_ci_date": [
+        -0.00326512,
+        0.00413098
+      ],
+      "delta_logloss_pinnacle_calibrated_vs_b1_market_close_p": 0.59427927
+    },
+    "test_primary_signal_bets": {
+      "n": 87,
+      "brier_pinnacle_fair": 0.21597722,
+      "logloss_pinnacle_fair": 0.62093813,
+      "brier_kalshi_mid": 0.2132819,
+      "logloss_kalshi_mid": 0.61507556,
+      "brier_b1_market_close": 0.21401667,
+      "logloss_b1_market_close": 0.61625521,
+      "brier_ask": 0.21397241,
+      "logloss_ask": 0.61648512,
+      "delta_brier_pinnacle_fair_vs_kalshi_mid": 0.00269532,
+      "delta_brier_pinnacle_fair_vs_kalshi_mid_ci_date": [
+        0.00029325,
+        0.0053392
+      ],
+      "delta_brier_pinnacle_fair_vs_kalshi_mid_p": 0.07493894,
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid": 0.00586257,
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid_ci_date": [
+        0.0004895,
+        0.01082782
+      ],
+      "delta_logloss_pinnacle_fair_vs_kalshi_mid_p": 0.06326594,
+      "delta_brier_pinnacle_fair_vs_b1_market_close": 0.00196055,
+      "delta_brier_pinnacle_fair_vs_b1_market_close_ci_date": [
+        -0.00261041,
+        0.00666687
+      ],
+      "delta_brier_pinnacle_fair_vs_b1_market_close_p": 0.4470753,
+      "delta_logloss_pinnacle_fair_vs_b1_market_close": 0.00468292,
+      "delta_logloss_pinnacle_fair_vs_b1_market_close_ci_date": [
+        -0.00489462,
+        0.01415358
+      ],
+      "delta_logloss_pinnacle_fair_vs_b1_market_close_p": 0.40250958
+    }
+  },
+  "feature_discovery": {
+    "candidate_variables": {
+      "f_rest_edge": "selected-team rest days minus opponent rest days from local nba/nhl/nfl games tables (schedule/fatigue/physicality); back-to-back prior excluded by using only previous game dates strictly before slate date",
+      "f_rotation_conc": "prior-3-game top-3 player points share (rotation concentration / opportunity quality) from local nba_box_player_games and nhl_box_player_games; strictly prior games (shift 1, rolling 3)"
+    },
+    "coverage": {
+      "f_rest_edge": {
+        "coverage_all": 0.55250836,
+        "by_sport": {
+          "NBA": 0.59411146,
+          "NHL": 0.73482293,
+          "NFL": 0.75221239,
+          "NCAAB": 0.0
+        },
+        "n_nonmissing": 4956
+      },
+      "f_rotation_conc": {
+        "coverage_all": 0.59152731,
+        "by_sport": {
+          "NBA": 0.7681388,
+          "NHL": 0.81049747,
+          "NFL": 0.0,
+          "NCAAB": 0.0
+        },
+        "n_nonmissing": 5306
+      }
+    },
+    "walk_forward_tests": {
+      "f_rest_edge": {
+        "n_test": 5074,
+        "n_dates": 11,
+        "feature_coverage_test": 0.43594797,
+        "delta_brier_feat_minus_base": 2.876e-05,
+        "delta_brier_ci_date": [
+          -7.685e-05,
+          0.00022017
+        ],
+        "delta_brier_p_date": 0.69752127,
+        "delta_brier_p_game": 0.77600982,
+        "delta_brier_p_used": 0.77600982,
+        "delta_logloss_feat_minus_base": 8.33e-05,
+        "delta_logloss_ci_date": [
+          -0.00015011,
+          0.00046497
+        ],
+        "delta_logloss_p_used": 0.70817677,
+        "signal_roi_high": {
+          "n": 5,
+          "n_dates": 2,
+          "n_games": 3,
+          "n_tickers": 4,
+          "hit": 0.4,
+          "roi": -0.21657723,
+          "p_used": 0.85708848,
+          "p_date": 0.85708848,
+          "p_game": 0.79317521,
+          "t_date": -0.22833333,
+          "t_game": -0.29895851,
+          "placebo": {
+            "n_matched": 5,
+            "placebo_roi": 0.28601333,
+            "signal_roi_matched": -0.21507064,
+            "diff_mean": -0.50108397,
+            "diff_ci_date": [
+              -2.14335554,
+              1.96232339
+            ],
+            "diff_ci_game": [
+              -2.64550265,
+              1.96232339
+            ],
+            "diff_p_date": 0.84148965,
+            "diff_p_game": 0.76749625,
+            "diff_p_used": 0.84148965
+          }
+        },
+        "signal_roi_low": {
+          "n": 26,
+          "n_dates": 7,
+          "n_games": 14,
+          "n_tickers": 20,
+          "hit": 0.30769231,
+          "roi": -0.41942019,
+          "p_used": 0.06108549,
+          "p_date": 0.02967241,
+          "p_game": 0.06108549,
+          "t_date": -2.83728763,
+          "t_game": -2.05010146,
+          "placebo": {
+            "n_matched": 26,
+            "placebo_roi": 0.26352661,
+            "signal_roi_matched": -0.41885176,
+            "diff_mean": -0.68237837,
+            "diff_ci_date": [
+              -1.43208233,
+              -0.1738366
+            ],
+            "diff_ci_game": [
+              -1.3950922,
+              0.19291666
+            ],
+            "diff_p_date": 0.08836103,
+            "diff_p_game": 0.13533098,
+            "diff_p_used": 0.13533098
+          }
+        },
+        "train_median": 0.0
+      },
+      "f_rotation_conc": {
+        "n_test": 5074,
+        "n_dates": 11,
+        "feature_coverage_test": 0.46413086,
+        "delta_brier_feat_minus_base": -5.387e-05,
+        "delta_brier_ci_date": [
+          -0.00015089,
+          7.988e-05
+        ],
+        "delta_brier_p_date": 0.33905158,
+        "delta_brier_p_game": 0.25132861,
+        "delta_brier_p_used": 0.33905158,
+        "delta_logloss_feat_minus_base": -0.00012503,
+        "delta_logloss_ci_date": [
+          -0.0003058,
+          0.00013708
+        ],
+        "delta_logloss_p_used": 0.27446505,
+        "signal_roi_high": {
+          "n": 21,
+          "n_dates": 6,
+          "n_games": 13,
+          "n_tickers": 15,
+          "hit": 0.33333333,
+          "roi": -0.38893935,
+          "p_used": 0.11819916,
+          "p_date": 0.11819916,
+          "p_game": 0.08594563,
+          "t_date": -1.88445092,
+          "t_game": -1.87082871,
+          "placebo": {
+            "n_matched": 21,
+            "placebo_roi": -0.06408718,
+            "signal_roi_matched": -0.3882506,
+            "diff_mean": -0.32416342,
+            "diff_ci_date": [
+              -0.8216666,
+              0.20070162
+            ],
+            "diff_ci_game": [
+              -1.06883496,
+              0.49964173
+            ],
+            "diff_p_date": 0.26072288,
+            "diff_p_game": 0.43252695,
+            "diff_p_used": 0.43252695
+          }
+        },
+        "signal_roi_low": {
+          "n": 13,
+          "n_dates": 4,
+          "n_games": 8,
+          "n_tickers": 12,
+          "hit": 0.23076923,
+          "roi": -0.57648705,
+          "p_used": 0.07275858,
+          "p_date": 0.04413622,
+          "p_game": 0.07275858,
+          "t_date": -3.34763742,
+          "t_game": -2.11027777,
+          "placebo": {
+            "n_matched": 13,
+            "placebo_roi": 0.60650017,
+            "signal_roi_matched": -0.57513577,
+            "diff_mean": -1.18163595,
+            "diff_ci_date": [
+              -1.95251177,
+              0.0
+            ],
+            "diff_ci_game": [
+              -1.88913767,
+              0.04539498
+            ],
+            "diff_p_date": 0.05901909,
+            "diff_p_game": 0.04630454,
+            "diff_p_used": 0.05901909
+          }
+        },
+        "train_median": 0.57405543
+      }
+    },
+    "note": "Expanding ET-date walk-forward logistic incremental tests vs base Pinnacle logit; BH/Holm ledger includes feature cells."
+  },
+  "multiplicity": {
+    "n_cells_tested": 994,
+    "n_cells_nonempty": 460,
+    "n_bh_q_le_0.05": 0,
+    "n_holm_le_0.05": 0,
+    "n_positive_roi_cells_q_le_0.05": 0,
+    "n_positive_roi_cells_holm_le_0.05": 0
+  },
+  "primary_ledger_row": {
+    "cell_id": "test_X1.0_lag0.01_pin_ALL_ALL_ALL",
+    "family": "primary_oos",
+    "kind": "roi",
+    "split": "test",
+    "n": 87,
+    "n_dates": 10,
+    "n_games": 48,
+    "roi": -0.23166896,
+    "hit": 0.44827586,
+    "p_used": 0.06198135,
+    "p_date": 0.04869642,
+    "p_game": 0.06198135,
+    "placebo_roi": 0.16109517,
+    "placebo_diff_mean": -0.39028952,
+    "placebo_diff_p_used": 0.03601343,
+    "bh_q": 1.0,
+    "holm_p": 1.0
+  },
+  "ledger_summary": {
+    "families": {
+      "brier_compare": 12,
+      "feature_discovery": 6,
+      "primary_oos": 1,
+      "robustness": 3,
+      "test_grid": 960,
+      "train_selection": 12
+    },
+    "top_positive_cells": [
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_NCAAB_moneyline_60-180",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 14,
+        "n_dates": 4,
+        "n_games": 11,
+        "roi": 0.61371381,
+        "hit": 0.57142857,
+        "p_used": 0.48311367,
+        "p_date": 0.40696597,
+        "p_game": 0.48311367,
+        "placebo_roi": 0.73516591,
+        "placebo_diff_mean": -0.14098325,
+        "placebo_diff_p_used": 0.57709772,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.01_pin_NBA_moneyline_0-60",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 14,
+        "n_dates": 3,
+        "n_games": 12,
+        "roi": 0.58410222,
+        "hit": 0.78571429,
+        "p_used": 0.4152447,
+        "p_date": 0.4152447,
+        "p_game": 0.17107328,
+        "placebo_roi": 0.98695469,
+        "placebo_diff_mean": -0.33479518,
+        "placebo_diff_p_used": 0.78074966,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_NCAAB_ALL_60-180",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 20,
+        "n_dates": 5,
+        "n_games": 14,
+        "roi": 0.50679275,
+        "hit": 0.6,
+        "p_used": 0.41474122,
+        "p_date": 0.35683727,
+        "p_game": 0.41474122,
+        "placebo_roi": 0.59938543,
+        "placebo_diff_mean": -0.10616168,
+        "placebo_diff_p_used": 0.71038309,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_NBA_ALL_0-60",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 13,
+        "n_dates": 3,
+        "n_games": 9,
+        "roi": 0.47670751,
+        "hit": 0.69230769,
+        "p_used": 0.59028861,
+        "p_date": 0.59028861,
+        "p_game": 0.39735058,
+        "placebo_roi": 0.85726237,
+        "placebo_diff_mean": -0.35742351,
+        "placebo_diff_p_used": 0.7131354,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_ALL_moneyline_60-180",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 28,
+        "n_dates": 7,
+        "n_games": 19,
+        "roi": 0.46094086,
+        "hit": 0.60714286,
+        "p_used": 0.31612167,
+        "p_date": 0.17379663,
+        "p_game": 0.31612167,
+        "placebo_roi": 0.62723729,
+        "placebo_diff_mean": -0.17643965,
+        "placebo_diff_p_used": 0.56351988,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.01_pin_NBA_ALL_180-360",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 13,
+        "n_dates": 3,
+        "n_games": 4,
+        "roi": 0.41777162,
+        "hit": 0.69230769,
+        "p_used": 0.2614615,
+        "p_date": 0.14282042,
+        "p_game": 0.2614615,
+        "placebo_roi": 0.10725817,
+        "placebo_diff_mean": 0.30773899,
+        "placebo_diff_p_used": 0.62546673,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_ALL_moneyline_0-60",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 19,
+        "n_dates": 6,
+        "n_games": 18,
+        "roi": 0.39678035,
+        "hit": 0.73684211,
+        "p_used": 0.40201048,
+        "p_date": 0.40201048,
+        "p_game": 0.22437053,
+        "placebo_roi": 0.23621783,
+        "placebo_diff_mean": 0.15632317,
+        "placebo_diff_p_used": 0.66857446,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_NBA_ALL_180-360",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 12,
+        "n_dates": 3,
+        "n_games": 4,
+        "roi": 0.33159836,
+        "hit": 0.66666667,
+        "p_used": 0.36188801,
+        "p_date": 0.31476913,
+        "p_game": 0.36188801,
+        "placebo_roi": 0.19952968,
+        "placebo_diff_mean": 0.1298837,
+        "placebo_diff_p_used": 0.81520692,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "train_X1.0_lag0.01",
+        "family": "train_selection",
+        "kind": "roi",
+        "split": "train",
+        "n": 24,
+        "n_dates": 7,
+        "n_games": 15,
+        "roi": 0.32769426,
+        "hit": 0.625,
+        "p_used": 0.28039221,
+        "p_date": 0.25322021,
+        "p_game": 0.28039221,
+        "placebo_roi": 0.25723727,
+        "placebo_diff_mean": 0.06669995,
+        "placebo_diff_p_used": 0.86348672,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.0_pin_NBA_moneyline_60-180",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 10,
+        "n_dates": 5,
+        "n_games": 5,
+        "roi": 0.31366631,
+        "hit": 0.7,
+        "p_used": 0.50894546,
+        "p_date": 0.50894546,
+        "p_game": 0.50894546,
+        "placebo_roi": 1.01798799,
+        "placebo_diff_mean": -0.7024108,
+        "placebo_diff_p_used": 0.20336183,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.01_pin_NBA_ALL_0-60",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 26,
+        "n_dates": 4,
+        "n_games": 15,
+        "roi": 0.28499516,
+        "hit": 0.65384615,
+        "p_used": 0.60920914,
+        "p_date": 0.60920914,
+        "p_game": 0.39435799,
+        "placebo_roi": 0.77317957,
+        "placebo_diff_mean": -0.47872186,
+        "placebo_diff_p_used": 0.48613714,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      },
+      {
+        "cell_id": "test_X0.5_lag0.01_pin_NCAAB_moneyline_60-180",
+        "family": "test_grid",
+        "kind": "roi",
+        "split": "test",
+        "n": 19,
+        "n_dates": 4,
+        "n_games": 15,
+        "roi": 0.26968618,
+        "hit": 0.47368421,
+        "p_used": 0.67975368,
+        "p_date": 0.64900307,
+        "p_game": 0.67975368,
+        "placebo_roi": 0.48165751,
+        "placebo_diff_mean": -0.22457948,
+        "placebo_diff_p_used": 0.26185774,
+        "bh_q": 1.0,
+        "holm_p": 1.0
+      }
+    ]
+  },
+  "frozen_evaluator": {
+    "harness_version": "frozen_evaluator/1.0.1",
+    "n": 87,
+    "columns_used": {
+      "date": "date",
+      "outcome": "outcome",
+      "p_market": "p_market",
+      "p_model": "p_model",
+      "p_close": "p_close",
+      "fee_type": "fee_type",
+      "split": "split",
+      "group": "gid"
+    },
+    "hit_rate": 0.44827586,
+    "hit_rate_wilson95": [
+      0.34817177,
+      0.55275452
+    ],
+    "prob_source": "p_model",
+    "n_prob": 87,
+    "brier": 0.21597722,
+    "log_loss": 0.62093813,
+    "ece_10bin": 0.15028006,
+    "calibration_bins": [
+      {
+        "bin": "[0.2,0.3)",
+        "n": 3,
+        "mean_pred": 0.24826,
+        "hit_rate": 0.0
+      },
+      {
+        "bin": "[0.3,0.4)",
+        "n": 9,
+        "mean_pred": 0.364043,
+        "hit_rate": 0.111111
+      },
+      {
+        "bin": "[0.4,0.5)",
+        "n": 13,
+        "mean_pred": 0.452804,
+        "hit_rate": 0.307692
+      },
+      {
+        "bin": "[0.5,0.6)",
+        "n": 40,
+        "mean_pred": 0.519636,
+        "hit_rate": 0.4
+      },
+      {
+        "bin": "[0.6,0.7)",
+        "n": 18,
+        "mean_pred": 0.634125,
+        "hit_rate": 0.777778
+      },
+      {
+        "bin": "[0.7,0.8)",
+        "n": 2,
+        "mean_pred": 0.744963,
+        "hit_rate": 1.0
+      },
+      {
+        "bin": "[0.8,0.9)",
+        "n": 2,
+        "mean_pred": 0.857257,
+        "hit_rate": 1.0
+      }
+    ],
+    "brier_model": 0.21597722,
+    "brier_market": 0.21397241,
+    "brier_skill_vs_market": -0.00936945,
+    "log_loss_market": 0.61648512,
+    "stake": "flat_$1",
+    "liquidity_default": "taker",
+    "fee_series_default": "standard",
+    "n_priced": 87,
+    "fees_total_usd": 3.38,
+    "capital_pre_fee_usd": 87.0,
+    "pnl_pre_fee_usd": -17.55824043,
+    "pnl_post_fee_usd": -20.93824043,
+    "roi_pre_fee": -0.20181886,
+    "roi_post_fee": -0.23166896,
+    "roi_one_contract_pre_fee": -0.13793103,
+    "roi_one_contract_post_fee": -0.16950596,
+    "roi_post_fee_boot95_row": [
+      -0.40691279,
+      -0.04646436
+    ],
+    "p_value_roi_post_fee_le0_row": 0.99150425,
+    "roi_post_fee_boot95_cluster": [
+      -0.45311774,
+      0.00203865
+    ],
+    "cluster_col": "gid",
+    "n_clusters": 48,
+    "n_effective_cluster": 29.0,
+    "p_value_roi_post_fee_le0": 0.97451274,
+    "n_clv": 87,
+    "avg_clv": -0.00310345,
+    "avg_clv_pct_of_price": -0.00754386,
+    "clv_positive_frac": 0.24137931,
+    "dates_unparseable": 0,
+    "date_min": "2026-12-13 00:00:00+00:00",
+    "date_max": "2026-12-25 00:00:00+00:00",
+    "dropped_rows": {
+      "outcome_missing": 0,
+      "price_invalid": 0
+    },
+    "label_sanity": "OK",
+    "label_sanity_code": null,
+    "label_check": {
+      "label_sanity": "OK",
+      "label_sanity_code": null,
+      "promotion": null,
+      "n": 87,
+      "checked": true,
+      "corr": 0.44844909,
+      "brier": 0.21397241,
+      "brier_inverse": 0.3142023,
+      "std_p_mkt": 0.11699298,
+      "diagnostic": "label sanity OK: n=87, corr(p_mkt, y)=0.448449, brier(p_mkt, y)=0.213972, brier(1 - p_mkt, y)=0.314202",
+      "groups": []
+    }
+  },
+  "blind_recompute": {
+    "rc": 0,
+    "result": "REPRO_OK_NO_EDGE",
+    "label_sanity": "OK",
+    "reproduction_ok": true,
+    "promotion_edge": "FAIL",
+    "brier_skill_vs_market": -0.00936945,
+    "n_recomputed": 87,
+    "split": {
+      "status": "CLEAN",
+      "checks": [
+        "dates parseable (2026-12-13 .. 2026-12-25)",
+        "train rows precede predictions: train_max 2026-12-12 00:00:00+00:00 < test_min 2026-12-13 00:00:00+00:00"
+      ]
+    },
+    "blocks": [],
+    "notes": [
+      "split column 'split' has no recognizable train/test labels (labels seen: test)"
+    ],
+    "edge_notes": [
+      "brier_skill_vs_market -0.00936945 <= 0: claims reproduce but the model does not beat the market price on Brier; not promotable"
+    ],
+    "tol": 0.005,
+    "harness_version": "frozen_evaluator/1.0.1"
+  },
+  "gates": {
+    "oos_roi_positive": false,
+    "ci_date_lower_gt_0": false,
+    "ci_game_lower_gt_0": false,
+    "bh_q_le_0.05": false,
+    "holm_le_0.05": false,
+    "n_ge_50": true,
+    "dates_ge_15": false,
+    "beats_b1_market_close_brier": false,
+    "beats_kalshi_mid_brier": false,
+    "beats_b1_market_close_logloss": false,
+    "beats_kalshi_mid_logloss": false,
+    "f3_coverage_gate": true
+  },
+  "artifacts": {
+    "script": "research/freebuff_runs/fbq847_env_pinnacle_circa_to_kalshi_lead_lag_game_lines.py",
+    "report": "research/freebuff_runs/fbq847_env_pinnacle_circa_to_kalshi_lead_lag_game_lines.md",
+    "metrics_json": "research/freebuff_runs/fbq847_env_pinnacle_circa_to_kalshi_lead_lag_game_lines.json",
+    "oos_preds_kept": false
+  },
+  "limitations": [
+    "Book_game_snapshots_dec only spans Dec 1-26 2026 with sparse per-event snapshots (6-22 per event) and ~547 distinct snapshot_ts; prior-season Pinnacle/Circa game-line snapshots are absent, so prior-season F1/F2 walk-forward is N/A.",
+    "Only exact cross-book selections match: Kalshi spread ladders are win-by-over thresholds while Pinnacle/Circa quote one main spread line; integer book lines and underdog positive spreads do not match, so 2,240 of 21,631 matched tickers have an exact book selection (and 605 of 1,094 Kalshi events match a book event).",
+    "Pinnacle/Circa snapshots are sparse and mostly unchanged between snapshots: only 3.7% of aligned side rows show |delta| >= 1pp, so stale-signal cell counts are small (selected threshold test n=87, 10 ET dates < 15-date EDGE gate).",
+    "No maker-ROI claim: the maker fill simulator and the fbq404 shadow_sim input were not available locally (shadow sim data absent); taker real-ask ROI only.",
+    "No DNP issue for game lines; no SGP/RFQ pricing used; no SQLite opened.",
+    "Kalshi game/spread/total price moves were measured with the previous Kalshi snapshot nearest the previous book snapshot; ~5-10 minute snapshot misalignment can attenuate staleness detection."
+  ],
+  "hygiene": {
+    "intermediate_dumps_deleted": true,
+    "preds_csv_kept": false
+  }
+}

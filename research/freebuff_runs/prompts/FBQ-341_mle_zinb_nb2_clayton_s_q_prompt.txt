@@ -1,0 +1,35 @@
+FBQ-341 — Exact MLE Zero-Inflated Negative Binomial (ZINB) for 3PM + Shifted-NB2 for Non3PTS Coupled via MLE Clayton / Student-t / Frank Copulas (Fixing FBQ-309's MOM Failure)
+Pillar: ml_methods_equations | Priority: P1 | Created: 2026-12-23T07:56:00-0800
+Parent Studies: fbq309_algebraic_shooting_bivariate_nb2_clayton_same_player_no.json, fbq308_shooting_coupled_same_player_archetype_k2_k4_no_hcrit.json
+
+BACKGROUND & DIAGNOSIS:
+In FBQ-309 (DEPLOYABLE FIX), Clayton copula (M2) beat independence on log-loss/Brier (BH+Holm q=0.0027), while the algebraic latent-Gamma shooting model (M3) degraded log-loss (+0.0719/+0.0656) because it relied on crude Method-of-Moments (MOM) estimation and ignored zero-inflation in 3PM (many players have a sharp point-mass at 3PM=0!). Meanwhile FBQ-308 proved 3PA-share tercile stratification dramatically amplifies shooting-NO correlation.
+
+HYPOTHESIS TO TEST:
+Replace FBQ-309's MOM approximation with exact Maximum Likelihood Estimation (MLE) statistical equations on research/freebuff_runs/fs_parlay_legs.parquet (NBA same-player K=2 `pts+tpm` and K=3 `pts+reb+tpm`, `pts+ast+tpm` NO bundles, strictly train-only fits):
+- Marginals:
+  - `3PM`: Exact MLE Zero-Inflated Negative Binomial (ZINB: zero-inflation pi, mean mu, dispersion alpha) vs standard NB2
+  - `Non3PTS = max(0, PTS - 3*3PM)`, `REB`, `AST`: Exact MLE NB2
+- Dependence equations (fit strictly on train folds, stratified by causal 3PA-share terciles from FBQ-308):
+  - M0: Independence baseline
+  - M1: FBQ-309 Gaussian copula baseline
+  - M2: MLE Clayton copula (lower-tail dependence for joint cold-shooting NO)
+  - M3: MLE Student-t copula (symmetric heavy-tail dependence, nu estimated by MLE)
+  - M4: MLE Frank copula (non-tail symmetric dependence)
+  - M5: Exact discrete convolution `PTS = 3*3PM + Non3PTS` via MLE ZINB x NB2 + Clayton copula
+- Evaluate on OOS log-loss, Brier, calibration slope/ECE, break-even h_crit, and post-fee ROI across H in {0.60, 0.70, 0.7705, 0.85}, with B=1000 date+gid clustered bootstrap and BH/Holm.
+
+REQUIRED OUTPUT ARTIFACTS:
+- Script: research/freebuff_runs/fbq341_mle_zinb_nb2_clayton_student_t_copula_shooting_no.py
+- JSON summary: research/freebuff_runs/fbq341_mle_zinb_nb2_clayton_student_t_copula_shooting_no.json
+- Markdown report: research/freebuff_runs/fbq341_mle_zinb_nb2_clayton_student_t_copula_shooting_no.md
+- Append 5-line verified summary to: research/freebuff_runs/MASTER_FINDINGS.md
+
+NON-NEGOTIABLE HARD LIMITS:
+1. Read-only inputs ONLY: use verified read-only parquet files under research/freebuff_runs/ (e.g. fs_parlay_legs.parquet, fs_parlay_forward_legs.parquet, fs_parlay_scored_nfl.parquet, fs_parlay_scored_nhl.parquet), read-only data/real_kalshi_combos.jsonl (NEVER edit it), and if SQLite is needed, read-only URI `file:data/odds_hist.db?mode=ro` ONLY. NEVER touch master.db, pm.db, snapshots.db, any WAL/SHM files, recorder, :8787, forever2.sh, live daemons, or live models.
+2. NEVER place bets or call Kalshi order/RFQ/trading endpoints. NEVER print or inspect secrets/env vars.
+3. Strict chronological walk-forward OOS validation: F1 (train 2023-24 -> test 2024-25) and F2 (train 2023-24+2024-25 -> test 2025-26), plus F3 Dec-2026 zero-refit sanity check where data exists. Exclude Nov 28-29 dates from all fitting/evaluation. Assert zero `gid` and date overlap between train and test.
+4. Statistical rigor: B=1000 paired date-clustered and gid-clustered 95% bootstrap CIs, exact Kalshi fee-adjusted ROI (taker `ceil(0.07*p*(1-p)*100)/100`, maker stress `ceil(0.0175*p*(1-p)*100)/100`), full-family Benjamini-Hochberg (BH) and Holm multiplicity correction. State explicit EDGE and DEPLOYABLE_FIX gate verdicts.
+5. Inspect exact column names/schemas before coding; never invent columns or numbers. Delete any temporary raw prediction CSV/parquet dumps before finishing.
+6. Write concise Python script, JSON summary, and Markdown report to the exact output paths below, and append a 5-line verified summary to research/freebuff_runs/MASTER_FINDINGS.md.
+7. Local git commits only (`git commit --only <your artifacts>`) or leave clean; NEVER run `git push`.

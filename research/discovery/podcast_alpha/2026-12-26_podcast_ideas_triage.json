@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-26",
+  "source": "research/discovery/podcast_alpha/2026-12-25_pricing_math_podcasts.md",
+  "searched": [
+    "research/freebuff_runs/MASTER_FINDINGS.md",
+    "research/STRATEGY_CONCLUSIONS.md",
+    "research/scout/hypotheses.jsonl",
+    "research/ideas/ideas.jsonl",
+    "research/freebuff_runs/queue/queue.json",
+    "research/freebuff_runs/queue/ (standalone task files)"
+  ],
+  "summary": {
+    "NOVEL (queueable)": 0,
+    "PARTIAL OVERLAP (specific novel angle)": 6,
+    "DUPLICATE / ALREADY TESTED": 2
+  },
+  "constraints": "Shadow/research only. Kalshi mid remains the leg probability; model only vetoes. No bets, RFQs, live database access or live changes.",
+  "ideas": [
+    {
+      "number": 1,
+      "title": "Combo audit for logically implied legs and correlation sign flips",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "Implied legs and repeated-quote dispersion are already covered. The remaining test is a passive audit for same-game pairs with positive historical correlation whose archived combo quote is below the independent product of leg mids.",
+      "citations": [
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-01-131",
+          "note": "Quote-only comparison of combos with and without a logically implied leg, including spread implying moneyline."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-032",
+          "note": "Completed nested same-game ladder test: NO EDGE; price nested ladders at the hardest rung only."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "SCH-P03",
+          "note": "Repeated RFQs on identical leg sets to measure quote dispersion."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-11-28-16",
+          "note": "Off-peak, nested and strongly correlated RFQ legs and quote dispersion."
+        }
+      ],
+      "novel_angle": "Detect correlation-direction inconsistencies in archived combo quotes.",
+      "test_brief": {
+        "data_needed": "Archived Kalshi combo quotes and fills with simultaneous leg mids, fees, leg definitions and settlement rules; pre-2026-27 box scores for pair correlations. Use existing records only; send no RFQs.",
+        "metric": "Flag pairs when training residual correlation >= +0.10 and archived combo price < product of contemporaneous leg mids. Compare joint Brier and log loss of flagged quotes, the independent product and a frozen empirical joint model; report net dollars per $1 paper ticket after fees.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill if fewer than 100 flagged independent games exist at the end of 2026-27 (insufficient evidence), if settled frequency minus fee-inclusive price has a game-clustered 95% CI that includes zero or is negative, or if joint Brier improvement is <= 0."
+      }
+    },
+    {
+      "number": 2,
+      "title": "CFB key-number mass for bowl and late-season alt spreads",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "CFB margin mass at 3, 7 and 10 and the same 80% football alt-spread hooks are already recorded. Only a bowl/late-season-specific deviation from pooled CFB remains.",
+      "citations": [
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-11-30-95",
+          "note": "CFB exact margins at 3, 7 and 10 versus Kalshi alt-spread rungs; 2026 holdout."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-11-30-91",
+          "note": "CFB spread clustering around 3 and 7, distinguishing regular season and bowls."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-01-106",
+          "note": "CFB team-total key numbers."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-26-406",
+          "note": "NFL/NCAAF ~80% alt-spread hooks around 3, 7 and 10."
+        },
+        {
+          "file": "research/STRATEGY_CONCLUSIONS.md",
+          "id": "line 320",
+          "note": "NFL key-number frequencies for 3 and 7."
+        }
+      ],
+      "novel_angle": "Test a partially pooled bowl/late-season adjustment against the existing pooled CFB key-number distribution.",
+      "test_brief": {
+        "data_needed": "Existing CFB results under research/cfb with season, week, bowl indicator, final scores and pregame closing spreads; frozen current CFB alt-spread pricer; archived Kalshi KXNCAAFSPREAD mids where available.",
+        "metric": "Fit pooled and partially pooled late-season (week 12+) / bowl distributions before the holdout. Compare P(|margin|=3), P=7 and P=10, and paired Brier and log loss on rungs adjacent to 3, 7 and 10 against pooled CFB and Kalshi mid.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill the separate adjustment if the lower end of the game-clustered 95% CI for Brier improvement over pooled CFB is <= 0, or mark inconclusive if fewer than 150 eligible holdout games exist."
+      }
+    },
+    {
+      "number": 3,
+      "title": "NBA props split into volume and regressed conversion",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "Volume-times-conversion and blowout-minute adjustments already exist separately. The source report itself calls the blowout adjustment a re-test. Combining separate 2PA, 3PA and FTA components into one points model is a limited extension.",
+      "citations": [
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-12-03-172",
+          "note": "NBA 3PM model using prior 3PA and long-run 3P%, including shrinkage."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-058",
+          "note": "Minutes hazard mixture times NB2 per-minute rate for low YES and high NO props."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-169",
+          "note": "NBA blowout risk and minutes haircut for alt rungs; also recorded in MASTER_FINDINGS.md."
+        },
+        {
+          "file": "research/blowout/RESULTS.md",
+          "id": "research/blowout/RESULTS.md",
+          "note": "Existing blowout adjustment is disabled because the prior evaluation was not evaluable, not because it proved no effect."
+        }
+      ],
+      "novel_angle": "Ablate a full points decomposition using 0.75×L10 + 0.25×season minutes, separate 2PA/3PA/FTA rates and strongly shrunk conversion rates.",
+      "test_brief": {
+        "data_needed": "Point-in-time NBA box scores and pregame minutes forecasts, pregame spreads, archived current prop-model probabilities and Kalshi points-rung mids; optional Cleaning the Glass snapshots captured before tip.",
+        "metric": "Paired Brier and log loss across NBA points alt rungs, plus minutes MAE. Compare with the current model and Kalshi mid; separately ablate shooting shrinkage and the blowout adjustment.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill if Brier improvement versus the current model is < 0.001 or its game-clustered 95% CI includes zero after at least 1,000 player-games, or if log loss does not improve."
+      }
+    },
+    {
+      "number": 4,
+      "title": "Early-exit injury spike separate from Protected settlement",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "Dud-game and early-exit mixtures already exist, and Protected settlement has prior records. The remaining piece is an injury-labeled exit component scored under each contract's settlement rule.",
+      "citations": [
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-12-04-196",
+          "note": "Validated NBA dud-game mixture for zero or low outcomes."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-12-04-197",
+          "note": "Dud-game mixture across points, threes and rebounds."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-058",
+          "note": "Explicit early-exit state in a minutes mixture for low YES and high NO legs."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-04-254",
+          "note": "NFL port of the dud-game mixture."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "SCH-P15",
+          "note": "Kalshi DNP and Protected settlement behavior."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-25-400",
+          "note": "Protected versus standard series pricing audit."
+        }
+      ],
+      "novel_angle": "Separate medically identified early exits from foul-outs and blowout benching, and score actual payouts for Protected and standard legs.",
+      "test_brief": {
+        "data_needed": "Play-by-play and injury reports identifying in-game exits; pregame injury status; box scores; archived standard and Protected Kalshi contract rules, prices and settlement payouts.",
+        "metric": "Fit P(injury exit | pregame status) and the resulting stat distribution. Compare Brier and calibration for low YES and high NO rungs against scout #196 and FBQ-058; compare predicted and actual settlement payouts in dollars for Protected and standard series.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill if Brier improvement over the existing mixture is <= 0 or its 95% game-clustered CI includes zero. Mark inconclusive if fewer than 100 injury exits are observed."
+      }
+    },
+    {
+      "number": 5,
+      "title": "Median versus mean for skewed prop alt rungs",
+      "verdict": "DUPLICATE / ALREADY TESTED",
+      "rationale": "Already a standing strategy conclusion and directly queued as EXT-001. Attach any role-specific question to EXT-001.",
+      "citations": [
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "EXT-001",
+          "note": "Unabated median-to-mean market inversion for alt-rung prop pricing; status launched."
+        },
+        {
+          "file": "research/STRATEGY_CONCLUSIONS.md",
+          "id": "line 421, item 12",
+          "note": "Mean differs from median for skewed props; price from the full distribution."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-12-04-192",
+          "note": "NFL yardage negative-binomial dispersion keyed to main-line level."
+        },
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "FBQ-079",
+          "note": "NBA mean-versus-median skew analysis."
+        }
+      ],
+      "novel_angle": null,
+      "test_brief": null
+    },
+    {
+      "number": 6,
+      "title": "Role-conditioned same-game correlation features",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "Reception/yardage dependence conditioned on aDOT and generic role-conditional correlations are covered. No matching test was found for NBA blocks–minutes–fouls, NFL starter/backup RB dependence conditioned on pregame injury uncertainty, or QB rushing versus team win.",
+      "citations": [
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "FBQ-659",
+          "note": "Same-player reception and receiving-yard model conditioned on role, aDOT and weather; NO EDGE."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-648",
+          "note": "Block-structured empirical-Bayes correlation shrinkage for parlays."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-707",
+          "note": "Hierarchical cross-stat covariance and role-conditional teammate usage."
+        },
+        {
+          "file": "research/STRATEGY_CONCLUSIONS.md",
+          "id": "TL;DR item 4",
+          "note": "NBA player correlations are small; NFL QB–receiver correlation is the large known case."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-11-30-87",
+          "note": "Pace by lead/trail state; generic game-script overlap only."
+        }
+      ],
+      "novel_angle": "Test NBA blocks with minutes and fouls; NFL starter RB with backup RB by pregame starter injury status; NFL QB rushing with QB team win. Drop the duplicate aDOT arm.",
+      "test_brief": {
+        "data_needed": "NBA and NFL box scores and play-by-play, timestamped pregame injury reports and depth charts, pregame spreads, and archived Kalshi two-leg combo quotes with simultaneous leg mids.",
+        "metric": "Fit shrunk residual correlations on earlier seasons. Compare holdout joint Brier and log loss against pooled pair-type correlations and Kalshi combo prices. Apply Holm correction across the three pair families.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill each pair if joint Brier improves by less than 0.001 over the pooled baseline, if the corrected result is not significant, or if the correlation reverses sign. Mark inconclusive below 200 independent holdout games."
+      }
+    },
+    {
+      "number": 7,
+      "title": "Combo quote timing and maker competition",
+      "verdict": "DUPLICATE / ALREADY TESTED",
+      "rationale": "The regression of combo fill/fair on time, leg count and sport has already been run; maker-count competition is separately recorded.",
+      "citations": [
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "SLQ-009",
+          "note": "RFQ fill/fair drag versus request timing, sport mix and requote count; all three frozen variants discarded."
+        },
+        {
+          "file": "research/scout/hypotheses.jsonl",
+          "id": "scout-2026-12-11-332",
+          "note": "Combo markup by fill time on 80 real fills."
+        },
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "FBQ-405",
+          "note": "RFQ requote regimes by time of day, sport and protected-leg share."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-01-130",
+          "note": "Number of responding makers and best quote."
+        },
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "FBQ-506",
+          "note": "Sub-1.00 RFQ cuts; mostly sub-cent rounding, NO EDGE."
+        }
+      ],
+      "novel_angle": null,
+      "test_brief": null
+    },
+    {
+      "number": 8,
+      "title": "Live cash-out latency and stoppages",
+      "verdict": "PARTIAL OVERLAP (specific novel angle)",
+      "rationale": "Prior work covers cash-out bids lagging live leg prices and general cash-out policies. No prior test was found comparing stoppage-only paper cash-outs with mid-play cash-outs while measuring game-state feed age.",
+      "citations": [
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-12-01-126",
+          "note": "Exit-bid lag relative to live prices of remaining legs."
+        },
+        {
+          "file": "research/ideas/ideas.jsonl",
+          "id": "IDEA-2026-11-28-06",
+          "note": "Cash-out rule comparing YES bid with remaining-leg fair value; notes stale tracker observations."
+        },
+        {
+          "file": "research/freebuff_runs/MASTER_FINDINGS.md",
+          "id": "FBQ-212",
+          "note": "Optimal live cash-out threshold on staggered multi-leg tickets."
+        },
+        {
+          "file": "research/freebuff_runs/queue/queue.json",
+          "id": "FBQ-293",
+          "note": "Live remaining-time scoring and cash-out thresholds."
+        }
+      ],
+      "novel_angle": "Paired paper comparison of stoppage-only and mid-play cash-outs, stratified by game-state feed age at the bid timestamp.",
+      "test_brief": {
+        "data_needed": "Existing archived paper cash-out monitor logs: game-event and receipt timestamps, play/stoppage state, cash-out bid timestamps and prices, fees, remaining legs and final settlements. Do not modify the live cash-out system.",
+        "metric": "For the same tickets and trigger, compare net cash-out value in dollars and absolute error between bid-time fair estimate and a later synchronized fair estimate. Pair mid-play decisions with the next stoppage within 120 seconds; stratify feed age at <=5 s, 5–15 s and >15 s.",
+        "holdout": "2026-27 only",
+        "kill_rule": "Kill if stoppage-only decisions improve neither net value by at least $0.01 per $1 ticket nor absolute valuation error by at least 10%, or if the game-clustered 95% CI for the claimed improvement includes zero. Mark inconclusive below 200 paired tickets across 10 slates."
+      }
+    }
+  ],
+  "handoff": {
+    "recipients": [
+      "Ideas (58a9387d-f2ad-48c0-a859-c86e9515e453)",
+      "Strategy Lab (61add192-86b3-458c-8a3b-c94094d10c57)"
+    ],
+    "status": "prepared; not sent",
+    "recommended_priority": [
+      8,
+      6,
+      1,
+      4,
+      2,
+      3
+    ],
+    "queue_format": "research/freebuff_runs/queue/queue.json is owned by Ideas and consumed by Freebuff/OpenCode. It contains version, updated_pt, owner_bot, consumer_bot, items and consumer_bots. Each item has id, priority, status, pillar, domain, title, parent_studies, prompt_file, output_report, output_json, authored_by and created_pt. The only subdirectory is launched/. No Scout drop-in folder exists.",
+    "instructions": "Parent may send the partial-overlap items to Ideas and Strategy Lab. Ideas, as queue owner, assigns IDs and registers accepted items. Do not queue ideas 5 or 7."
+  }
+}

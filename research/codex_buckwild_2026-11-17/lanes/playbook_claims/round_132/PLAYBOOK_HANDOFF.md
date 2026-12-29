@@ -1,0 +1,5 @@
+# Handoff for an authorized playbook editor
+
+C1.8 and C5.5 remain OPEN; keep both in their existing integration status. The round 132 four-cell diagnostic used previously exposed selected low-three data and did not pass its local BY family; it cannot validate or refute the frozen tests. The narrower and wider NO groups lose at their saved quotes after fee proxies, with unverified size/time/settlement. See REPORT.md and results.json; prospective data and original frozen windows remain untouched by this study.
+
+Candidate [OURS] to evaluate for future filing: adjacent soft/hard threes-rung depth inversion may change the paired midpoint-residual difference in either direction. PREREG.md states an equivalence/contrary-direction falsifier and the missing components of an operational prospective prereg; it is not yet enrolled or tested. Do not change CLASS_OUTLINE or engine based on this replay. Any status, claims.json, MODEL_INTEGRATION, inbox, feature-universe or class changes require a later round authorized to edit outside its own directory and must use the playbook lock.

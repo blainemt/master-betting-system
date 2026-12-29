@@ -1,0 +1,1 @@
+WAITING: next scoreable event is fresh, settled, independently frozen data with eligible Kalshi asks; the December 2 college freeze has no unprocessed priced games (20 previously scored, 34 rejected), the listed exposed samples are closed, and the available coefficient holdout remains sealed. No new look, preregistration, score, or commit.

@@ -1,0 +1,21 @@
+# Round 31846 — Dec 8 research queue disposition
+
+## Head-coach review
+
+R31845 correctly avoided repeating a test or opening gated outcomes, but it mostly restated the queue. Its as-of capture count was 12 league-date slates at that check. I recounted the present capture filenames: 15 distinct league-date pairs across 45 scheduled capture files. That is new gate evidence, but still not enough to fit or score. R31842 and R31844 already did the live-clock and held-out equation work; reopening those samples would add exposure, not progress.
+
+## Queue review
+
+| Item | Disposition | Evidence and limits |
+|---|---|---|
+| Clock-aware live-game model | **Complete** | R31842 tested 156 chronological NBA holdout games / 1,248 states against a no-clock baseline, using score difference, time, period, pregame spread and an event-team possession proxy. Candidate-minus-baseline log loss was −0.00815 (95% game-cluster CI [−0.01301, −0.00368]); Brier was −0.00284 ([−0.00453, −0.00125]); Holm-adjusted p=0.0014 for each. The possession field is a proxy, not verified possession. The retrospective sample has no matched Kalshi market or ROI, and the model was not promoted. See [R31842](../round_31842/REPORT.md).
+| As-of alt-line coefficients | **Blocked by preregistered gate** | The as-of capture directory now has 15 distinct date/league pairs, below the required 30 distinct slates. Forty-five capture files do not create more independent slates, and filename counts do not prove feature coverage. The protocol also requires adequate input coverage, at least 150 eligible settled observations per test, and registration before scoring. No coefficient was fit; no coefficient outcome or sealed-look outcome was opened. Continue the existing capture until all gates can be checked prospectively. |
+| Quant equation on held-out seasons | **Complete; no promotion** | R31844 fit an NCAAB shared-score covariance equation on the 2024 season and tested 2025–26. Candidate-minus-independence Brier was +0.00118 (95% game-bootstrap CI [−0.00013, +0.00245]); log loss was +0.00263 ([−0.00046, +0.00564]); Holm-adjusted p=0.143 for both. Both point estimates favored independence. The candidate overpredicted and was not promoted. See [R31844](../round_31844/REPORT.md).
+| 70–90% player-line reliability | **Complete; research only** | The existing reliability study covers 1,694 exposed observations in the band: mean forecast 78.2%, hit rate 69.5%. Its walk-forward correction moved pooled log loss from 0.6240 to 0.6195 and Brier from 0.2150 to 0.2134, while the 80–90% subgroup ECE worsened. This supports retaining the frozen proposed correction for research only; it does not authorize live wiring or another fit on the same sample. The completed assessment is summarized in [R31840](../round_31840/REPORT.md) and [R31845](../round_31845/REPORT.md).
+| Price-free NHL model | **Historical work complete; new forward assessment gated** | R31841's walk-forward 5-on-5 attempt-share feature did not improve either proper score after Holm adjustment (p=1.000); the exposed feature family/sample is closed. The original frozen v1 16-game and v2 four-game forecasts were already graded, so no settled original forecast remains ungraded. R31841 proposed timestamped expected starters, shot-quality data and lineup availability for future work. A separate forward assessment still requires at least 100 settled games, a closed cutoff, expired overlapping seals and its own registration. No gated forward outcomes were read. See [R31841](../round_31841/REPORT.md) and [R31845](../round_31845/REPORT.md).
+
+## Decision
+
+The clock, quant, reliability and historical NHL items are complete. The as-of coefficient fit remains blocked at 15 of 30 required slates, and the new NHL forward assessment remains gated. The only concrete next step is to let the already-authorized as-of capture accumulate more distinct slates, then verify feature coverage and preregister before fitting. No new preregistration or score is appropriate now.
+
+This report is the single queue disposition for the round. There is no new market comparison, paper ROI, parlay EV or scoreboard result. No model or placement behavior changed; no bets, live-database writes or protected-process actions occurred.

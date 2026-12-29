@@ -1,0 +1,34 @@
+# FBQ-397: CoS-065 Track 3 #3: OT & Blowout Minute-Tail Hazards (YES Blowout Truncation & NO Overtime Bust Elimination)
+
+## Objective / Hypothesis
+Hypothesis: Game-script minute tails destroy `>=80%`/`>=90%` legs asymmetrically: close-spread/high-pace games carry elevated OT probability (+5 extra minutes that bust `>=80%` NO props), while wide-spread mismatches carry Q4 starter bench-pull hazard (-8 lost minutes that bust `>=80%` YES props). A competing-risks OT/blowout minute-tail hazard filter that vetoes YES legs in high-blowout spots and NO legs in high-OT spots cuts tail-bust rates on both sides.
+
+## Data & Fixed Split
+- Read-only sources: `fs_nba_base.parquet`, `fs_nhl_dataset.parquet`, `data/odds_hist.db` (`?mode=ro`), `research/strategy_lab/shadow_quotes.db` (`?mode=ro`), `quote_time_log` + `results.jsonl` (15+ dates Dec-2026 F3, ET `slate_date` join).
+- Fixed expanding chronological walk-forward folds: F1 (`2023-24 -> 2024-25`), F2 (`2023-24..2024-25 -> 2025-26`), F3 (full 15+ date Dec-2026 real Kalshi asks). Zero `gid` overlap; Nov 28-29 excluded.
+
+## Concrete Research Plan
+1. Fit strictly causal pregame competing-risks models for `P(OT | |spread|, total, pace)` and `P(starter_Q4_pull | |spread|, coach_pull_rate, starter_tier)` across NBA and NHL.
+2. Quantify empirical `>=80%` and `>=90%` bust-rate elevation in top-decile OT-hazard games (NO side) and top-decile blowout-pull games (YES side).
+3. Score OOS tail Brier/log-loss vs `B1`, net bust-rate reduction, and real Kalshi taker + `shadow_quotes.db` fill-conditional maker ROI with game/date-clustered 95% CIs and BH/Holm.
+
+## Output Artifacts
+- Markdown report: `research/freebuff_runs/fbq397_cos065_ot_blowout_minute_tail_hazards.md`
+- JSON metrics: `research/freebuff_runs/fbq397_cos065_ot_blowout_minute_tail_hazards.json`
+- 5-line verified summary appended to `research/freebuff_runs/MASTER_FINDINGS.md`.
+
+## Pass/Fail Gate
+- `EDGE`: cuts `>=80%`/`>=90%` YES/NO bust rate AND beats `B1` OOS Brier/log-loss across F1 & F2 (clustered 95% CI, BH q <= 0.05) AND delivers positive real-ask taker or fill-conditional maker ROI on 15+ date Dec-2026 F3.
+- `DEPLOYABLE FIX`: cuts `>=80%`/`>=90%` bust rate and beats `B1` OOS tail Brier/log-loss across F1 & F2 (clustered CI, BH q <= 0.05).
+- `NO EDGE`: otherwise.
+
+## Hard Limits
+- Read-only SQLite ONLY on `data/odds_hist.db` and `research/strategy_lab/shadow_quotes.db` via `?mode=ro`. NEVER open, copy, touch, or query `master.db`, `pm.db`, `snapshots.db`, any `-wal`/`-shm` file, recorder processes, `:8787`, `forever2.sh`, live daemons, or live production models.
+- NEVER edit `data/real_kalshi_combos.jsonl` (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints. Zero live wiring.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- **CoS-064 Guardrail 1 (No Synthetic Zero-Vig ROI):** Strictly BAN `translated_main_fair` (`fair == ask`) zero-vig synthetic rows from all ROI/EDGE claims. Every ROI claim MUST use real-vig `consensus_main` or real Kalshi asks with exact ceil fees (`ceil(0.07 * p * (1-p) * 100)/100`, `spread <= 0.05` liquidity filter, DNP scalar-settlement exclusion).
+- **CoS-064 Guardrail 2 (ET `slate_date` & Multi-Date Dec-2026 F3):** Fix ET `slate_date` vs UTC box-score date joins explicitly and require full multi-date `quote_time_log` + `results.jsonl` (15+ settled dates) for Dec-2026 F3 forward validation — never judge F3 on a 1-date join.
+- **CoS-064 Guardrail 3 (Maker Adverse-Selection Sim):** Any maker-ROI claim MUST run a `shadow_quotes.db` fill-conditional maker simulation measuring `P(fill | bid, spread, time_to_tip)` and `E[y | ask_crosses_bid_pretip]` (never assume unconditional 100% fills).
+- **Zero raw uncalibrated `model_p`:** Always use prior-season calibrated probabilities and report `mean(ask)`, `mean(p_cal)`, `realized_hit_rate`, `realized - ask`, tail-bust rate (`1 - hit_rate` in `>=80%` and `>=90%` bands), game- AND date-clustered 95% CIs (`B>=1000`), and BH/Holm multiplicity correction.
+- Verify every file path, schema, and column name before running; never invent numbers. Write all code/artifacts under `research/freebuff_runs/` only and append a concise 5-line verified summary to `research/freebuff_runs/MASTER_FINDINGS.md`.
+- Local git commits only via `git commit --only` (never `git push`).

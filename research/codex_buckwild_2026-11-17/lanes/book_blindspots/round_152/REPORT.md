@@ -1,0 +1,32 @@
+# Head coach: another waiting round is not an edge
+
+Round 151 respected the seals but delivered no economic score, no fresh evidence and no model improvement. The next drill is to close an eligible frozen, real-price study under its original protocol—not to register another cohort, repackage an exposed backtest, or manufacture a release. This round rederived the R136 entry-rule failure over its entire price domain and formally reports the original open studies. It **did not** score a settled economic test. Verdict: **NEEDS_FORWARD_DATA; NOT_GO for promotion**. Confidence: high in the algebra; unknown for actual market profitability.
+
+## What was checked
+
+The [operational protocol](PREREG.md) and [coaching prompts](COACH_PROMPTS.md) were committed as `718c5d91f` before the synthetic diagnostic. This was not a new economic preregistration, captured cohort, or alteration of an existing study. The previously reported [R144 result](../round_144/REPORT.md) already established that R136 cannot generate entries; the proof below is a rederivation, not an independent market result.
+
+R136 sets favorite and underdog asks `a` and `b`, overround `m=a+b−1`, baseline `p0=a/(a+b)`, and fixed forecasts `p±=logistic(logit(p0)±0.5m)`. It permits `0.40≤a≤0.95`, `0.05≤b≤0.95`, `0≤m≤0.20`, with the favorite having the larger ask. For either side, entry requires forecast greater than its ask plus `0.07*p*(1−p)`.
+
+For `m>0`, favorite entry is impossible even before fees: `p+<a` iff `m/2 < log(1+m/(1−a))`. The right-hand side is at least `m/(1−a+m)`, which is at least `m/0.8`, strictly greater than `m/2`. Because `p−≤p+`, both forecasts lie below the favorite ask. Underdog entry is also impossible: `1−p−<b` iff `m/2 < −log(1−m/a)`; since `b≤0.95`, `0<m/a<1`, and the right-hand side is at least `m/a≥m/0.95>m/2`. Because `1−p+≤1−p−`, both underdog forecasts lie below their ask. At `m=0` each forecast equals its side's ask; positive fees then rule out the strict entry condition. Thus both directions and both sides are excluded for every valid registered quote. A +1c ask stress raises cost and cannot change that conclusion; none of this proves the forecasts themselves are inaccurate.
+
+The deterministic [synthetic grid](check_bounds.py), with .001 increments, checked **80,551** valid ask pairs and **322,204** forecast-side combinations, finding **0 positive fee-adjusted entries**. Its largest net surplus was **−0.003325 dollars per contract**. These are artificial prices, not observed legs, outcomes, CI, actual orders, or a new ROI; the analytical proof covers the continuum beyond the grid.
+
+## Formal report of open registrations
+
+- **R136 NCAAB winner: OPEN / UNGRADED.** The current-season outcomes remain sealed and its protocol requires a separately preregistered 2027–28 prospective outcome cohort. Its entry rule is unusable as shown above; the separate forecast endpoints remain open. The previously documented 43-game price capture is not settled evidence.
+- **R139 NCAAB ladder: OPEN / UNGRADED.** Its previously reported one-date price-only screen is not an outcome test; the separate prospective 2027–28 outcome evaluation remains subject to its original requirements. No current-season settlement read.
+- **K2 NBA props: OPEN / UNGRADED.** Its Nov 25–Dec 21 interval is incomplete as of Dec 1 and the season holdout remains sealed. Preserve its original confidence-bound ambiguity described in [R143](../round_143/REPORT.md), and apply its unchanged matching, timing and settlement rules after all applicable releases.
+- **F1/P1–P3, B18/C8.7, B25/F6 and F12: OPEN.** The reviewed lane reports and protocol metadata establish no newly eligible released, mature, native-ask and settlement cohort for these studies. This is not a claim that no eligible cohort exists elsewhere. No C8 claim was confirmed or refuted.
+
+This cycle formally reports three existing registrations and opens **0** new economic preregistrations or cohorts, with **0** retirements and **0** economic scores. The lane-specific requirement to produce a newly settled test is **not met**. Earlier releases must not be inferred from this report. R191/R209/R202/R213/R217, R223, R101/R119, H_SPREAD and R18F remain unopened, including the independent audit required for R119.
+
+## Candidates, measurement and next drill
+
+[Five proposed blind spots](BLINDSPOTS.csv) are **UNTESTABLE** with the eligible evidence used here; [three forward predictions](EXTRAPOLATION.md) are unregistered proposals, not additional open economic studies. Data requirements include independently received news, comparable timestamped sized asks, matching settlement rules and prospective outcomes. They cannot be counted as preregistered or tested until a lane slot is legitimately available. The round-only write restriction prevents editing the shared book-evolution and playbook registries.
+
+No economic/inferential tests were run: family **m=0**, with no BH/BY q-values, effect estimates or confidence intervals. The previously reported cumulative **433,547** is a count-only lower bound, not a current complete global test count; missing historical p-values preclude a valid cumulative adjusted q-value. No standalone model or rule is promoted. The [local scoreboard](SCOREBOARD_ENTRY.md) reports model versus ask, calibration, ROI and 750x+ metrics as unknown where no eligible data were scored. Shared SCOREBOARD.md already contained uncommitted changes, so this round did not overwrite or include them in its commit.
+
+Next, identify and score a completed nonsealed frozen native-Kalshi-ask cohort under its own fixed protocol. If none is released, preserve the seals and avoid repeatedly opening planning-only rounds. When K2's interval **and** the applicable holdout release are complete, verify exact market identity, pregame ask and native settlement, then run the original test. R136/R139 require their originally specified separate future-season designs; no revised entry rule is authorized merely by the mathematical failure.
+
+Firecrawl search/scrape credits spent this round: **0**. A direct read-only credit-balance request at **2026-12-01 17:33:16 UTC** returned **50,310** remaining; the floor is **15,000**, and concurrent use can change the balance. The shared guard and harvest were not run because they write outside the round folder; no scraped source or hidden instruction was consumed. No bet, order, RFQ, venue ticket, push, deletion, protected-service change or sealed-outcome inspection occurred.

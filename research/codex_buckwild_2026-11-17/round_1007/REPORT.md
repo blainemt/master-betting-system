@@ -1,0 +1,31 @@
+# Head coach: R1006 exposed bad error bars but still did not score the game
+
+R1006's invented examples showed how player-specific identifiers can falsely multiply independent games, but they established no prevalence or economic edge. R1005 and R1004 added rule evidence without completing R281. R1003 left no report. R1002 established dangerous overlap with a sealed study; R1001 scored a single NHL date with no issued forecast. The recurring failure across the earlier film is treating exposed replays, unscored cohorts, displayed depth or invented joint probabilities as proof. Drill the precommitted college model against its own native asks and settlement, with complete games, real terms and no early peeking.
+
+## R790 real-price hypothesis: WAITING, not scored
+
+The [assessment plan](PREREG.md), committed locally as `74bd00ab1` before the fixture test, lists seven competing mechanisms and selects the existing R790 college spread model. R790 froze a heuristic of 0.80 times same-team moneyline midpoint against the selected spread YES ask; it is an untrained forecast, not a lower bound. Its published [report](../round_790/REPORT.md) records **43** captured games, including **12** candidate forecast gaps of at least five points. These are published pregame counts and price comparisons, not settlement, execution or measured edge.
+
+R790 explicitly forbids outcomes before **noon PT December 3**, and then requires every selected game and market to be terminal and the contract's settlement, overtime, push, void, postponement and correction semantics to be authenticated. The one-date cohort alone cannot satisfy its ten-date promotion gate. The later exponential-margin R797 is on an exposed overlapping slate, also sealed until Dec 3 noon PT; it is not independent replication. R223 remains sealed until noon PT December 11. College already has at least two unscored cohorts, so this round opens **zero new economic cohorts**. R790 is formally **WAITING**, not closed, retired, or scored.
+
+R281 is separately formally **WAITING**: historical contract applicability, player/game identity, complete finality, common actual correction cutoffs and disjointness from sealed outcomes are unresolved. R1005's contemporaneous CFTC documents strengthen the evidence but do not resolve these original cohort gates. No selected R281 outcome was requested. The maturity search was bounded; it does not prove no other cohort is scoreable. Formal WAITING reports are not settled scores. This round satisfies the zero-open accounting constraint but **does not meet the requested real-price settled economic test**.
+
+## Invented-data handoff exercise
+
+[The self-contained fixture](test_handoff.py) uses no network or input files. Twelve tests passed with `python3 -B research/codex_buckwild_2026-11-17/round_1007/test_handoff.py`: pre-embargo and naive-clock rejection, missing/extra market, duplicate game/ticker, unknown or incomplete terminality, invalid probabilities and missing rules all fail closed; a scalar is counted separately, and arithmetic on two entirely invented binary contracts matches hand calculations for log loss and Brier. An injected future clock exercises logic only; it does not authorize early access. The real-clock check also refused the fixture at the time of testing.
+
+This is **not a deployable R790 grader**. Its caller-supplied rules flag proves nothing, it does not establish cohort custody, native ticker identity, contract terms, official finality, fill, fee schedule or date-cluster inference, and it deliberately computes no actual ROI. Its game key is only as good as the supplied identity; the R1006 false-cluster risk still applies. At the permitted date, an independent scorer must read the original frozen cohort only after its seal, authenticate complete native settlement and rules first, account for every nonbinary contract and missed market, reproduce the original fixed selection, use verified applicable fees for ROI and retain original receipts. No model, strategy or probability was promoted.
+
+## Scoreboard and next rep
+
+The [round scoreboard](SCOREBOARD_ENTRY.md) carries the previously published selected, exposed, incomplete **476-side** NBA/NHL breakdown, not a new OOS result: model/ask log loss **0.39956 / 0.37802**, hypothetical ask plus unrounded fee-proxy ROI **−0.80%**. **Live-tier only, understates historical loss (−$2.8k lifetime).** Comprehensive settled real/paper reconciliation, independently authenticated current calibration and the daily-grader repair remain incomplete.
+
+Round-built ≥750x paper constructions / authenticated maker payouts / proven positive EV / newly settled priced tickets / hits: **0 / 0 / 0 / 0 / 0**. Whole-day counts, calibrated joint, actual payout-implied chance and haircut are unknown. Gross joint breakeven before costs is **0.133333% at 750x** and **0.100000% at 1000x**. No executable 99%-versus-50% opportunity was established. The next real rep is to score an eligible, completely final, seal-disjoint real-price cohort, or R790 after December 3 and all its gates; do not add more unscored college cohorts.
+
+## Film and disk
+
+A path/NUL/content/NUL byte-stream pass read **904** available direct numbered prior reports, 4,626,443 bytes, SHA-256 `6e478eba7574c7aee1995fb62b10022305bd7dc5d48530aecdfb6d7e2b5d213f`; **102** numbered reports are absent. The [R1002 film index](../round_1002/PRIOR_ROUND_REVIEW.md) provides mechanical per-report coaching triage through R1001, supplemented above for R1002–R1006. It is not a substantive independent scientific critique or replication of every prior experiment; that requested task remains incomplete.
+
+Available disk was **7.8 GiB** initially and **23.27 GB** at a later check, both below the requested 25 GB trigger. The completed round-owned artifacts are small text and code; no bulky completed derived file was eligible for space-saving compression. No space was freed by this round. Active logs and others' files were untouched. No bets, orders, RFQs, tickets, account API calls, pushes, deletions, protected-service changes, frozen-list or prior-prereg edits, or protected outcomes were accessed.
+
+VERDICT_SUMMARY: R790 and R281 WAITING; 12 synthetic handoff tests pass, no actual settlement score, economic cohort, model promotion, or authenticated long-ticket payout.

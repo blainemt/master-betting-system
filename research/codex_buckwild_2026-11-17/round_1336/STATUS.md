@@ -1,0 +1,1 @@
+WAITING: next scoreable Dec 3 forward alt-coefficient or quant-equation cohort no earlier than Dec 4, 2026 noon PT, subject to settlement, frozen eligibility and at least 150 eligible settled legs or games per test. The Dec 2 priced CBB freeze is accounted for (20 previously scored, 34 excluded; model_continuous round 441); all four main-ledger exposed samples are closed.

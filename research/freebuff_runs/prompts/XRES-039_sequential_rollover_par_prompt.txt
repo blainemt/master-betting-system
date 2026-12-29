@@ -1,0 +1,26 @@
+STUDY ID: XRES-039
+TITLE: Sequential Rollover Parlays vs. Native Kalshi Combos — Best-Price Routing, Early-Kill & Profit-Lock Walk-Forward Audit
+AUTHORED BY: X Alpha Scanner
+SOURCE: https://x.com/gaserdgg/status/2135644104549609863 | https://x.com/FieldToFuture/status/2136348717716492541 | https://x.com/rbathula/status/2135847412052983972
+OUTPUT REPORT: research/freebuff_runs/xres039_sequential_rollover_parlay_vs_native_combo_ev.md
+OUTPUT JSON: research/freebuff_runs/xres039_sequential_rollover_parlay_vs_native_combo_ev.json
+
+OBJECTIVE:
+Evaluate whether Sequential Rollover Parlays (executing non-overlapping legs one-by-one at the best available single-leg price / Kalshi maker quote and rolling bankroll forward across k in {2, 3, 4, 6, 10} legs, with optional early profit-lock at k-1 legs) outperform native Kalshi RFQ combos and single-book parlays out-of-sample after fees, slippage, and line-movement risk.
+
+SAFETY & DATA RULES:
+- Read-only access ONLY to local databases (master.db, odds_hist.db, snapshots.db, pm.db). NEVER write to or modify any protected DB or WAL file.
+- Strict multi-season chronological walk-forward split with zero lookahead.
+
+METHODOLOGY:
+1. Universe: Historical NBA, NFL, and NHL slates with timestamped tipoff/kickoff times allowing non-overlapping sequential windows (e.g., early East slate -> late West slate, or multi-day ladder legs) and multi-book / Kalshi single-leg pricing.
+2. Execution Architectures Compared:
+   - (A) Native Single-Book / Kalshi RFQ Combo (applying realistic combo haircut / vig).
+   - (B) Sequential Rollover Parlay — Taker: stake S on Leg 1; if Leg 1 wins, roll full payout P1 into Leg 2, ..., up to k legs.
+   - (C) Sequential Rollover Parlay — Maker: same sequential rollover using maker fees + realistic fill-rate / line-drift haircut between slate windows.
+   - (D) Early Profit-Lock Variant: at leg k-1 hit, hedge/cashout fraction h in {0.0, 0.25, 0.50} of accumulated payout vs riding to leg k.
+3. Simple-Baseline & Statistical Gates (QuantModelBench + @rbathula 3-Gate Playbook):
+   - Benchmark every model-selected leg pool against a simple shrunk market-implied favorite baseline (selecting highest de-vigged consensus probability legs).
+   - Report per-fold OOS ROI%, geometric bankroll growth rate (log-wealth), max drawdown, hit rate, t-statistic (require t >= 2.0 to avoid +8% / t=0.83 noise), and pass^k fold consistency across all chronological OOS folds.
+4. Explicit PASS/FAIL Promotion Verdict:
+   - Promote sequential rollover over native combos only if OOS geometric growth and net ROI exceed native combos across all OOS folds after 1c-2c line-movement/slippage stress with t >= 2.0.

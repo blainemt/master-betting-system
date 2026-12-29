@@ -1,0 +1,23 @@
+GH-029: Quote-age decay, conflicting-pair rejection and stale-consensus haircut across multi-book snapshots
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-27.md. Source repos: https://github.com/JacobiusMakes/parlayapi-sheets, https://github.com/fernando-cortes-tejada/nba-surebets, https://github.com/MetaphorOS/Websocket_Sportsbook_Scraper, https://github.com/declanwalpole/sportsbook-odds-scraper
+
+## Hypothesis
+A large share of apparent historical prop edges are stale quotes; an age-decay blend toward consensus and a same-book conflict/staleness gate will shrink measured edge, improve CLV, and remove negative-CLV false positives when evaluated on multi-season snapshots.
+
+## Test plan
+Read-only data: data/odds_hist.db multi-book timestamps 2023-2026 and research/freebuff_runs/fs_*_dataset.parquet where timestamped; use Kalshi quote_time_log only as a 2026 holdout check, never for training. Normalize book/team/player/line keys using nba-surebets-style rules; detect conflicting same-book pairs and cross-book outliers. Estimate reversion of outlier edges to consensus after 1/5/15/30/60 minutes and fit a quote-age decay/haircut function by sport/book/price bucket. Walk-forward by season: train decay/gate on prior seasons, OOS test on the next season. Metrics: apparent-edge shrinkage, CLV versus closing/consensus, real-vig and ask-anchored Brier/log-loss, and post-fee ROI for a gate policy versus ungated baseline. Block bootstrap by game/date and BH/Holm correction.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh029_gh_028.md
+- JSON metrics: research/freebuff_runs/gh029_gh_028.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

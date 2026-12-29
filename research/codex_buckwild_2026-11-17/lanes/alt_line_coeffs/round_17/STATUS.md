@@ -1,0 +1,5 @@
+BLOCKED: A1/A3/A4 do not have a verified decision-time training panel; no defensible coefficient fit or forward addendum can yet be frozen.
+Missing sources: historical coach assignments/tenure, 20 eligible starter-minute games and 30 comparable closes; complete as-of 30-game player histories and team ratings; complete as-of opponent-position histories and league pace/rating baselines.
+Round 16's later-captured summaries cannot be backdated to earlier quotes. Its five source timestamp/identity guard tests passed again; they do not establish source completeness or economic performance.
+No new preregistration, coefficient fit, scoring look, promotion, or commit. Frozen A2's first scoring look remains Dec 4 noon PT or later, with at least 150 settled legs per test and prior ledger registration.
+Process error: a bulk report-reading command directed output to /dev/null but read sealed round reports, including rounds 223 and 803; no report contents were displayed or analyzed. Stopped the bulk read and will exclude all embargoed paths.

@@ -1,0 +1,230 @@
+{
+  "audit_id": "CoS-074_CoS-022_deployable_fixes_audit",
+  "date_pt": "2026-12-25",
+  "owner": "Model Researcher",
+  "live_wiring": false,
+  "part1_cleanup": {
+    "fbq416_stage": "RETIRED (RETRACTED/INVALIDATED; Blindspots Pass 176 270e9fcc1)",
+    "master_findings_downgraded": [
+      "FBQ-416",
+      "FBQ-435",
+      "FBQ-457",
+      "FBQ-463",
+      "FBQ-464"
+    ],
+    "mr52_prereg_path": "research/model_researcher/mr52_cbb_jan_mar_fav_shrink_prereg_2026-12-25/PREREG.md",
+    "mr52_prereg_sha256": "179e86f131201b25eb3632f84378ecc3229d40bb69f5db612f6168ed646e583a"
+  },
+  "verdicts": [
+    {
+      "id": "FBQ-494",
+      "topic": "NBA 1Q/1H non-sqrt(t) variance scaling ratios (1Q tot=0.908, spr=1.210; 1H tot=0.935, spr=1.131)",
+      "verdict": "KILL (NO LIVE WIRING; REFERENCE PRIORS ONLY)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher: close. Zero live 1Q/1H NBA model exists in engine/ or models/. Keep empirical scaling ratios as reference if a future 1Q/1H model is built.",
+      "key_numbers": {
+        "f3_n": 7525,
+        "f3_games": 118,
+        "f3_dates": 18,
+        "independent_verify_script": "verify_fbq494_f3.py",
+        "brier_vs_kalshi_mid": {
+          "1Q_total": {
+            "mid": 0.161678,
+            "fbq494": 0.165733,
+            "delta_vs_mid": -0.004055,
+            "ci_date": [
+              -0.009677,
+              0.00247
+            ]
+          },
+          "1Q_spread": {
+            "mid": 0.17412,
+            "fbq494": 0.174486,
+            "delta_vs_mid": -0.000366,
+            "ci_date": [
+              -0.003023,
+              0.002017
+            ]
+          },
+          "1H_total": {
+            "mid": 0.146157,
+            "fbq494": 0.15135,
+            "delta_vs_mid": -0.005194,
+            "ci_date": [
+              -0.009965,
+              -0.000647
+            ],
+            "p_date": 0.032
+          },
+          "1H_spread": {
+            "mid": 0.157692,
+            "fbq494": 0.158647,
+            "delta_vs_mid": -0.000956,
+            "ci_date": [
+              -0.003135,
+              0.000856
+            ]
+          }
+        },
+        "taker_roi_ceil": {
+          "ALL_YES": -0.04214,
+          "ALL_NO": -0.04788,
+          "EDGE_GE_0": -0.03383,
+          "EDGE_GE_2C": -0.05876,
+          "EDGE_GE_5C": -0.13684
+        }
+      },
+      "counterargument": "Beats naive sqrt(t) on 1Q spread (+0.00292 Brier, p=0.008), but Kalshi already prices non-sqrt(t) period variance; 0/4 markets beat real Kalshi mid (1H total significantly worse, p_date=0.032), and taker ROI deteriorates monotonically from -3.38% to -13.68% as FBQ-494 edge rises (adverse selection)."
+    },
+    {
+      "id": "FBQ-470",
+      "topic": "Live halftime total variance/pace-shock hedge frontier (HALF_BOX / HALF_REGIME)",
+      "verdict": "KILL (PREGAME STRAWMAN; NO LIVE WIRING)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher / Strategy Lab: close. Do not wire into live betting. Flag live-game execution only if re-tested strictly against live halftime market mid.",
+      "key_numbers": {
+        "f3_nba_n": 3013,
+        "f3_nba_dates": 16,
+        "brier_b1_static_pregame": 0.158561,
+        "brier_b1_naive_halftime": 0.116708,
+        "brier_half_basic": 0.11638,
+        "brier_half_box": 0.116383,
+        "brier_half_box_regime": 0.119824,
+        "f3_live_taker_roi_half_basic_alt_tau03": -0.03538,
+        "f3_live_primary_1c_slippage_roi": -0.09062,
+        "f3_live_dates": 15,
+        "f3_live_games": 89
+      },
+      "counterargument": "DEPLOYABLE_FIX passed ONLY by comparing halftime-conditioned models against a pregame static baseline (B1_CLOSING_STATIC). Against a halftime-conditioned naive baseline (B1_NAIVE=0.11671), HALF_BOX adds 0.00033 Brier and HALF_BOX_REGIME is worse (0.11982). All F3 live taker arms are negative ROI (-3.54% to -9.06% with 1c slippage); shadow maker has only 10 NCAAB dates (<15)."
+    },
+    {
+      "id": "FBQ-507",
+      "topic": "FBQ-470 C1 halftime shock decomposition (structural pace/FTr vs 1H 3P% luck)",
+      "verdict": "KILL (PREGAME STRAWMAN; NO LIVE WIRING)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher / Strategy Lab: close alongside FBQ-470.",
+      "key_numbers": {
+        "f3_nba_n": 3013,
+        "brier_b1_naive_halftime": 0.116708,
+        "brier_half_decomp": 0.115823,
+        "brier_half_decomp_micro": 0.116002,
+        "f3_live_taker_roi_half_decomp_alt_tau03": -0.09406,
+        "f3_live_primary_1c_slippage_roi": -0.13445,
+        "f3_live_dates": 15
+      },
+      "counterargument": "Same pregame B1_CLOSING_STATIC strawman as FBQ-470. On F3 live NBA 3Q real Kalshi asks (15 ET dates), HALF_DECOMP loses -6.88% to -10.03% taker ROI (and -13.45% on primary with 1c slippage), worse than FBQ-470's HALF_BASIC."
+    },
+    {
+      "id": "FBQ-501",
+      "topic": "Hidden Locks 35-70c: Kalshi alt-ladder divergence vs sharp consensus curve",
+      "verdict": "KILL (NO LIVE WIRING)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher: close. Do not wire alt-ladder divergence selection or M_PLATT.",
+      "key_numbers": {
+        "formal_tests": 1222,
+        "hist_pass_cells": 1,
+        "hist_m_platt_nba_f1_dbrier": 0.000629,
+        "hist_m_platt_nba_f2_dbrier": 0.000539,
+        "f3_m_stu_all_n": 5460,
+        "f3_m_stu_all_roi_ceil": -0.044612,
+        "f3_m_stu_all_dbrier_vs_mid": -0.000904,
+        "f3_m_stu_edge2_roi_ceil": -0.061694,
+        "f3_m_platt_all_n": 2385,
+        "f3_m_platt_all_roi_ceil": -0.050389,
+        "f3_m_platt_all_dbrier_vs_mid": -0.0005,
+        "f3_m_platt_edge2_roi_ceil": -0.002325
+      },
+      "counterargument": "Only 1 of 1,222 formal cells (M_PLATT|NBA|BAND_ALL) passed historical F1/F2 (+0.00063/+0.00054 Brier, q_gid=0.043). On F3 real Kalshi asks (17 ET dates), BOTH M_STU and M_PLATT lose to Kalshi mid on Brier (-0.00090 / -0.00050) and have negative taker ROI (-4.46% / -5.04% overall; -6.17% / -0.23% on EDGE_2)."
+    },
+    {
+      "id": "FBQ-508",
+      "topic": "FBQ-470 C2 halftime conditional cash-out & partial-hedge on pregame positions",
+      "verdict": "KILL (WORSE THAN HOLD ON F3; EXECUTION-LAYER)",
+      "confidence": "high",
+      "owner_next_step": "Strategy Lab / Bet Placer: close. Do NOT wire halftime cash-out or partial-hedge — every policy loses money vs HOLD on real live quotes.",
+      "key_numbers": {
+        "f3_positions": 3369,
+        "f3_games": 89,
+        "f3_dates": 15,
+        "hold_roi": -0.04903,
+        "cash_full_tau02_roi": -0.06111,
+        "cash_full_tau02_dprofit": -0.0063,
+        "cash_full_tau03_roi": -0.05907,
+        "hedge_kelly_tau02_roi": -0.04928,
+        "hedge_kelly_tau02_dlogw": -0.000743,
+        "cash_literal_tau05_roi": -0.06017
+      },
+      "counterargument": "DEPLOYABLE_FIX came from the same pregame B1_CLOSING_STATIC halftime-score strawman. On real live F3 both-side Kalshi quotes (n=3,369, 89 games, 15 ET dates), EVERY SINGLE cash-out and partial-hedge policy underperforms HOLD (-4.90% ROI) on both profit and log-wealth because paying a second spread + taker fee destroys value."
+    },
+    {
+      "id": "FBQ-506",
+      "topic": "Forensic sub-1.00 RFQ cuts (IDEA-388) & leg-count fee frontier",
+      "verdict": "HOLD / ROUTE TO STRATEGY LAB & BET PLACER (EXECUTION-LAYER; 0 PREGAME MODEL WIRING)",
+      "confidence": "high",
+      "owner_next_step": "Strategy Lab / Bet Placer: treat as execution/quoting diagnostic only. Sub-1.00 RFQ cuts (23/215 = 10.7% pregame combos) are rounding/stale-leg artifacts, not a repeatable edge. Maker AS reduction (8 BH hits, 0 Holm hits) is strictly an execution-routing observation (prefer NCAAB/YES/ask<35c passive bids over blind all-market maker posting), with 0 positive F3 ROI arms.",
+      "key_numbers": {
+        "hist_pass": false,
+        "f3_roi_pass_both": false,
+        "formal_tests": 356,
+        "bh_005": 81,
+        "holm_005": 0,
+        "rfq_pregame_total": 215,
+        "rfq_sub1_count": 23,
+        "rfq_median_cut": 1.6005,
+        "f3_all_taker_roi_ceil": -0.04577,
+        "as_reduction_bh_hits": 8,
+        "as_reduction_holm_hits": 0
+      },
+      "counterargument": "0 historical calibration passes and 0 F3 positive ROI arms (ALL_MODEL taker ROI = -4.58%, n=50,314). DEPLOYABLE_FIX triggered solely via 8 BH-significant (0 Holm) maker adverse-selection subset contrasts vs pooled baseline (e.g. ask<35c bid1c AS=+0.66pp vs base -3.69pp, 17 ET dates), which is an execution/quoting filter rather than a pregame probability model fix."
+    },
+    {
+      "id": "SLQ-046",
+      "topic": "Leak-free pregame NHL B-low Gaussian copula joint calibration lift (close_tot <= 6.0)",
+      "verdict": "HOLD (CALIBRATION-ONLY; DO NOT WIRE LIVE — NO MONETIZATION PATH)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher: keep as documented calibration reference only (zero live wiring). Revisit only if Kalshi offers liquid 2-leg NHL parlay RFQs below break-even cut* (0.70–0.96 vs empirical median 1.806).",
+      "key_numbers": {
+        "post_game_f1_b_dbrier": 0.015837,
+        "pregame_f1_b_dbrier": 0.002637,
+        "pregame_f1_b_dll": 0.008318,
+        "pregame_f2_b_dbrier": 0.002714,
+        "pregame_f2_b_dll": 0.006109,
+        "pregame_d_f2_pass": false,
+        "breakeven_cut_f1_b": 0.7,
+        "breakeven_cut_f2_b": 0.96,
+        "empirical_rfq_median_cut_any_nhl": 1.806,
+        "empirical_rfq_all_nhl_n": 1,
+        "empirical_rfq_all_nhl_cut": 1.435
+      },
+      "counterargument": "Replacing SLQ-040's leaky post-game realized-goals stratum with a leak-free pregame close_tot<=6.0 filter shrinks F1 B-low Brier gain by 6x (0.01584 -> 0.00264), F2 D-low fails, and ALL 4 monetization architectures fail (break-even RFQ cut* 0.70–0.96 vs empirical 1.435–1.806; correlated Kelly negative EV; rollover untestable; hedging fails)."
+    },
+    {
+      "id": "XRES-030",
+      "topic": "Conformal seasonal pools / conformal LCB ranking for hidden locks",
+      "verdict": "KILL (NO LIVE WIRING; CONFIRMED DEAD BY SLQ-045)",
+      "confidence": "high",
+      "owner_next_step": "Model Researcher: close. Do not wire conformal LCB ranking into live selection.",
+      "key_numbers": {
+        "formal_tests": 84,
+        "bh_sig": 51,
+        "holm_sig": 0,
+        "hidden_lock_proper_improvement": false,
+        "f3_40_65_n": 432,
+        "f3_40_65_roi_ceil": -0.04016,
+        "f3_40_65_ci": [
+          -0.13159,
+          0.05592
+        ],
+        "f3_65_90_n": 236,
+        "f3_65_90_roi_ceil": -0.05857,
+        "f3_65_90_ci": [
+          -0.12972,
+          0.00824
+        ],
+        "slq045_joint_holm_pass": 0,
+        "slq045_grid_cells": 216
+      },
+      "counterargument": "DEPLOYABLE_FIX triggered solely on historical prediction-interval coverage (rcWIS/PFVA vs uncalibrated parametric NB), while hidden_lock_proper_improvement=False (0/84 Holm-significant tests). Forward F3 real-ask taker ROI is negative in both bands (-4.02% on 40–65c, -5.86% on 65–90c), and SLQ-045 confirmed 0/216 cells survive Holm when paired with early-window maker execution."
+    }
+  ]
+}

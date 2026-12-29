@@ -1,0 +1,11 @@
+# Off-feed idea handoff
+
+Subjective ranking is expected edge × frequency ÷ collection cost; novelty against every prior idea and any profit are unverified. The shared catalog and playbook are outside this round's explicit write boundary.
+
+1. **NHL recording-system transition × shot-location mix:** archive dated vendor or rule changes and historical location distributions, then test whether a league-wide step or moving shot mix better explains shot/miss drift. Both signs; distinguish measurement from behavior. Frequency high; cost moderate.
+2. **NFL Friday report revision → availability:** archive independent timestamps of Friday practice revisions and final inactives, match roster and exact game, and compare initial versus revised participation conditional on position and prior status. Both directions; use an authenticated prop quote for economics. Frequency moderate; cost low to moderate.
+3. **Goalie announcement correction lag:** independently archive first starter report, any correction, and exact-side quote/depth around each event; compare moves after initial and corrected announcements with matched stable-news controls. Frequency low; cost moderate.
+4. **Arena scorer turnover × cross-stat discontinuity:** obtain dated public staffing changes, compare SOG, misses and blocks before/after against stable arenas, correcting for the fact that the same event can shift categories. Frequency low; cost high.
+5. **Covered end-zone wind direction × kicker outcomes:** measure forecast direction relative to verified stadium openings and kick direction known before the kick; compare both tails to contemporaneous lines. Frequency moderate; cost high; no inference from postgame direction.
+
+**[OURS, OPEN]** A league-wide recent-season correction may improve conditional NHL shot classification more consistently than a fixed multi-year team baseline, but may miss abrupt rule or recording changes. Falsifier: a separately frozen prospective comparison on future games after complete previous-season source validation finds no positive paired game-clustered log-loss improvement or a reversal; include both signs, game/date dependence, BY for all tests and a native exact-side ask/size with fees .07P(1−P) and +1¢ for any economic claim. Round 84's previously exposed historical diagnostic is not a market test.

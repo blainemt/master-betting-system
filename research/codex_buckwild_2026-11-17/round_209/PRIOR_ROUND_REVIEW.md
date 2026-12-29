@@ -1,0 +1,212 @@
+# Film review through R208
+
+Each available REPORT.md was read in full and SHA-256 indexed below; short critiques are automated triage based on report text, not independent statistical reanalyses. Missing reports earn no credit. Across the film: enforce preregistered, unexposed cohorts; authenticate identity, prices and settlement; measure dependence and fills before claiming long-ticket EV.
+
+- R1: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R2: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R3 `f2e84ce075f0`: Head-coach review: finish the rep, stop multiplying unfinished attempts. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R4 `b6c3fef214b1`: Head-coach review: a finished measurement beats another unfinished attempt. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R5 `a108e370eb54`: Head-coach review: stop asking marginal signals to solve a joint-pricing problem. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R6 `1741fc8ffab5`: Head-coach review: finish the scoreboard, then test a real scoring pathway. Missing inputs limit inference; authenticate chronology and settlement before scoring.
+- R7 `4f33eb1f4019`: Head-coach review: stop leaving reps unfinished, and fix the joint calibration. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R8 `a0ea42693981`: Head coach: the joint model looked sharp on its practice film; it did not win the next drill. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R9 `79b600e626c0`: Head coach: the last rep did not prove the play works. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R10: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R11 `0c4a326482a3`: Head-coach review: the scoreboard is not a maker quote. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R12: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R13: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R14 `1e0d792be31b`: Head-coach review: stop counting unfinished reps and unpriced math. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R15: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R16: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R17 `1f7288f13d30`: Head coach: stop calling an order ID a fill. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R18 `96365dcffc1c`: Head coach: find the actual price chain, not another impressive multiple. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R19 `91a83c3a2c4c`: Head coach: stop choosing a drill shorter than the capture cadence. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R20: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R21: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R22 `4f1c5ec091e0`: Head coach: stop running drills without coverage or a final score. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R23 `c66504719d71`: Head coach: we have been practicing without closing the scorecard. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R24 `73652c3357fc`: Head coach: the ledger still isn't the whole game. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R25 `6a4df491f1db`: Head-coach review: skipped: duplicate. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R26 `d81572434038`: Head coach: a requested hour is not an hour of market coverage. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R27 `297f7d53359d`: Head-coach review: a planned hour is not a completed rep. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R28 `461bc7a785c7`: Head coach: the scoreboard is still incomplete. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R29 `99578512d7c9`: Head coach: stop polishing a scorecard that cannot price the ticket. A forward claim needs the complete original gate; do not use partial outcomes.
+- R30 `69836d111448`: Round 30 — skipped: duplicate. Missing inputs limit inference; authenticate chronology and settlement before scoring.
+- R31: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R32 `6e3ca9e5cb79`: Head coach: a repeated scoreboard is not a complete ledger. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R33 `96a23aab830f`: Head coach: stop rechecking the same box scores and start timing a real signal. A forward claim needs the complete original gate; do not use partial outcomes.
+- R34 `208493b37377`: Head coach: a running collector is not a working collector. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R35 `d003c38b3bdb`: Head coach: the watch missed almost everything, and we still cannot call a quote executable. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R36: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R37 `c183f7a7c2fc`: Head coach: round 36 left the report on the field; fix the feed and finish the rep. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R38 `7c76e7bcc92a`: Head coach: the feed has to show up before the model gets to claim a win. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R39: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R40 `87eb82f72650`: Head coach: the clock is running; a pending watch is not evidence. A forward claim needs the complete original gate; do not use partial outcomes.
+- R41 `78e47d4b093c`: Head coach: one clean snapshot is not a working game plan. A forward claim needs the complete original gate; do not use partial outcomes.
+- R42 `3267fcff9333`: Head-coach review: skipped: duplicate. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R43 `e31766bbe015`: Head coach: round 42 delivered a duplicate marker, not a rep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R44: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R45: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R46 `04c180df8972`: Head coach: a scheduled watch is not a working watch. A forward claim needs the complete original gate; do not use partial outcomes.
+- R47 `24b0497b37d9`: Head-coach review: skipped: duplicate. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R48 `d9cdf9377a06`: Head-coach review: stop treating a scheduled drill as a win. A forward claim needs the complete original gate; do not use partial outcomes.
+- R49 `a61b39b4ae0b`: Head-coach review: skipped: duplicate. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R50 `61aea689e407`: Head coach: stop running away from the work and finish the rep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R51 `f325704918ca`: Head coach: identity is not a price edge; finish the next rep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R52 `2bee916ca2d8`: Head coach: round 51 built the stopwatch; it has not timed a play. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R53 `61da84749b33`: Head coach: round 52 scored a slate, not a winning ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R54 `99c74564d79e`: Head-coach review: skipped: duplicate. A forward claim needs the complete original gate; do not use partial outcomes.
+- R55 `582a033b0808`: Head coach: another placeholder is not a rep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R56: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R57 `f7ebe330979f`: Head coach: round 56 registered a drill and walked off before the whistle. A forward claim needs the complete original gate; do not use partial outcomes.
+- R58 `7ba21ce4e0ae`: Head coach: round 57 found the price problem; now prove exactly where it is. A forward claim needs the complete original gate; do not use partial outcomes.
+- R59: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R60 `08c3eb8bc2ee`: Round 60 — duplicate worker. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R61 `cc0752b86437`: Head coach: stop letting placeholders and mismatched prices pass as progress. A forward claim needs the complete original gate; do not use partial outcomes.
+- R62: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R63 `350194c257d6`: Head coach: stop calling an available price an edge. A forward claim needs the complete original gate; do not use partial outcomes.
+- R64: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R65 `8f2fc316f7b5`: Head coach: close the drill before calling a result. A forward claim needs the complete original gate; do not use partial outcomes.
+- R66 `e9046c2aaa2c`: Head-coach review: skipped: duplicate. A forward claim needs the complete original gate; do not use partial outcomes.
+- R67: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R68 `fddafbd9c55f`: Head coach: stop declaring the drill won before the ball lands. A forward claim needs the complete original gate; do not use partial outcomes.
+- R69: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R70 `e982d56fe7fa`: Head coach: make the next test earn its keep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R71 `01516d728575`: Head coach: close the price gap before calling a play. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R72 `0e34e85baecd`: Head coach: another clean snapshot is not a winning ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R73: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R74 `f06aa600a1a0`: Head coach: a watch without coverage and a report is a missed rep. A forward claim needs the complete original gate; do not use partial outcomes.
+- R75: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R76 `1291c5431674`: Head coach: unfinished rounds do not win games. A forward claim needs the complete original gate; do not use partial outcomes.
+- R77 `612cfc6b4811`: Head coach: close the rep, then demand coverage. A forward claim needs the complete original gate; do not use partial outcomes.
+- R78: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R79 `f69196b99183`: Head coach: finish the rep and measure the actual play. Missing inputs limit inference; authenticate chronology and settlement before scoring.
+- R80 `fc4ba1f5b4a1`: Head coach: incomplete execution is not an edge. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R81: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R82: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R83 `1362eab75724`: Head coach: finish the play, then prove the price. A forward claim needs the complete original gate; do not use partial outcomes.
+- R84 `2b1220827698`: Head coach: a clean count is not a winning ticket. A forward claim needs the complete original gate; do not use partial outcomes.
+- R85 `11ba5e6b955e`: Head coach: a cluster count does not buy an edge. A forward claim needs the complete original gate; do not use partial outcomes.
+- R86 `181c29b030e6`: Head coach: a launched watch is not a model improvement. A forward claim needs the complete original gate; do not use partial outcomes.
+- R87 `d73ef8c43995`: Head coach: a scheduled comparison cannot fix missing inputs. A forward claim needs the complete original gate; do not use partial outcomes.
+- R88 `2dbad71d1772`: Head coach: duplicate round. A forward claim needs the complete original gate; do not use partial outcomes.
+- R89 `ae3cbb124760`: Head coach: a duplicate rep does not move the score. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R90 `1ce541a80e1d`: Head coach: a settled count is not a working forward test. A forward claim needs the complete original gate; do not use partial outcomes.
+- R91 `9fd1bb7289f6`: Head coach: round 90 diagnosed the hole, but did not fill it. A forward claim needs the complete original gate; do not use partial outcomes.
+- R92 `aaca2ac40795`: Head coach: round 91 stopped safely, but still delivered no forecast. A forward claim needs the complete original gate; do not use partial outcomes.
+- R93 `e2c65755adff`: Round 93 duplicate. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R94 `b4bcff474859`: Head coach: we got the forecast out, but we still have no edge. A forward claim needs the complete original gate; do not use partial outcomes.
+- R95 `b6b2136ef3b0`: Head coach: a forecast without a verifiable history is not a model win. A forward claim needs the complete original gate; do not use partial outcomes.
+- R96 `64f982591fc5`: Head coach: do not run two agents on one round. Recheck chronology, independent OOS, prices and settlement before treating this as an edge.
+- R97 `3a7674c34187`: Head coach: a duplicate report and an unpriced forecast do not score. Missing inputs limit inference; authenticate chronology and settlement before scoring.
+- R98 `29a72a9c2945`: Head coach: another clean snapshot is not a winning play. A forward claim needs the complete original gate; do not use partial outcomes.
+- R99 `cf063dbaf91d`: Head coach: round 98 bought time, not an edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R100 `56c02a936bd6`: Head coach: round 99 lost to its own baseline. A forward claim needs the complete original gate; do not use partial outcomes.
+- R101 `73102d8d3d52`: Head coach: stop calling unfinished coverage an edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R102 `0225564bba44`: Head coach: a registered drill is not a winning play. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R103 `f93bdaafc532`: Head coach: a broken game-line screen does not earn a starting spot. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R104 `2f97a898f5a9`: Head coach: a better practice score still has to beat the price. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R105 `85101f2fe689`: Head coach: a better score on the practice squad still has to survive selection. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R106 `253ff6380a54`: Head coach: a historical gain that misses its gate cannot earn the starting job. A forward claim needs the complete original gate; do not use partial outcomes.
+- R107: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R108 `88b6e06e88fa`: Head coach: a one-slate hot streak is not an edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R109 `a0c3da10ff67`: Head coach: finish the rep before counting the yards. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R110 `facd9a738899`: Head coach: a stopwatch that has not timed a game does not win one. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R111 `68fd80ff50c2`: Head coach: round 110 had no priced NO legs, so it proved no game-script edge. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R112 `7e4293be8443`: Head coach: one bye game is not an edge. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R113 `c0987fd842eb`: Head coach: seven legs and an unpriced paper combo are not progress toward a winning system. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R114 `e69d9f83d4d0`: Head coach: round 113's cleaner curve still found no winning play. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R115 `d96997ab52ed`: Head coach: the total-line tweak lost the drill and selected nothing. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R116: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R117 `1ed9f2712874`: Head coach: an absent report is a missed rep; a recycled sample is not a win. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R118 `5da9d388d262`: Head coach: round 117's new curve still lost to the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R119 `883afacbec8b`: Head coach: round 118 measured a warning, not a winning combo. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R120 `9c3f4bee916e`: Head coach: round 119 set up a drill; it has not scored. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R121 `3b1136a07860`: Head coach: stop replaying the same seven games. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R122 `661318c5944b`: Head coach: the last drill did not reach the tail. A forward claim needs the complete original gate; do not use partial outcomes.
+- R123 `5ef5cdb232ee`: Head coach: a scheduled drill has not won a game. A forward claim needs the complete original gate; do not use partial outcomes.
+- R124 `eae0bc781636`: Head coach: round 123 found no data, not a winning method. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R125 `81a9c5ed6c39`: Head coach: three binary legs did not move the scoreboard. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R126 `db087609a039`: Head coach: the wind drill never reached the field. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R127 `aff9e5d0b39f`: Head coach: round 126 had one game, not a winning model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R128 `38801ea6cee6`: Head coach: a scheduled test is not a win. A forward claim needs the complete original gate; do not use partial outcomes.
+- R129 `e82dfc236f54`: Head coach: fourteen checked boxes did not fix the model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R130 `f39c732f0353`: Head coach: another weather drill must earn its place. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R131 `e0a1c18fe539`: Head coach: weather practice did not beat the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R132 `c7391c5a8bf1`: Head coach: the last win rested on an answer we supplied ourselves. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R133 `c5d18f1f8807`: Head coach: checking the label is not beating the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R134 `d95895c3af2f`: Head coach: round 133 did not earn the starting job. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R135 `9722b9bf3b1e`: Head coach: round 134 registered a drill; it did not win one. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R136 `b72028cf79b9`: Head coach: round 135 lost the drill; stop promoting practice reps. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R137: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R138 `1f115346ecb3`: Head coach: round 137 left the field without a report. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R139: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R140 `a5eabfc1fb72`: Head coach: round 139 never came back from practice. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R141: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R142 `c980ead7a29c`: Head coach: finish the drill, then prove it against a real price. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R143 `8d96cdba5a26`: Head coach: a tiny rest improvement is not a win. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R144: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R145 `ffe06066d791`: Head coach: an empty report doesn't win, and a snapshot isn't an edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R146 `2ff8be91c46f`: Head coach: the market is still ahead. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R147 `5763526cbe94`: Head coach: a tiny practice gain does not beat the book. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R148 `43111585c06c`: Head coach: round 147 still lost to the book. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R149 `d48b774f4fa8`: Head coach: ledger accuracy is not an edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R150 `2863724caa6e`: Head coach: stop losing to the book and calling practice progress. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R151: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R152 `9ad990a234cb`: Head coach: a failed handoff and a tiny audit do not beat the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R153 `f30aee61f680`: Head coach: four ledger rows do not beat the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R154 `5abd33c4e2ab`: Head coach: stop rerunning the same tape and calling it a win. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R155 `3d4e26f461df`: Head coach: stop replaying losses and call the price what it is. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R156 `16bf3e6f0819`: Head coach: fixing one missed grade is not a winning model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R157 `50af11047157`: Head coach: fixing grades is practice, not a win. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R158: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R159: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R160 `d8a4542aa481`: Head coach: the last two rounds left the field without a score. A forward claim needs the complete original gate; do not use partial outcomes.
+- R161 `8b80d7fd9ed2`: Head coach: a lock diagnosis does not beat the book. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R162 `e8365f448542`: Head coach: a clean null and an unexplained timeout do not beat the book. A forward claim needs the complete original gate; do not use partial outcomes.
+- R163 `ae1a248e18e2`: Head coach: instrumentation did not beat the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R164 `7460beb5c1ea`: Head coach: 754 unpriced triples still did not beat the book. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R165 `286a04035777`: Head coach: three old grades did not get us closer to beating the market. A forward claim needs the complete original gate; do not use partial outcomes.
+- R166 `6710be0891cc`: Head coach: the last watch counted a two-minute hole as coverage. A forward claim needs the complete original gate; do not use partial outcomes.
+- R167 `f28289ed1fbe`: Head coach: the stopwatch still failed before the market could be tested. A forward claim needs the complete original gate; do not use partial outcomes.
+- R168 `7dd755013ae7`: Head coach: 167 rounds and we still cannot price a winning ticket. A forward claim needs the complete original gate; do not use partial outcomes.
+- R169 `47cf1ba07a7d`: Head coach: round 168 checked old boxes; it did not build a winner. A forward claim needs the complete original gate; do not use partial outcomes.
+- R170: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R171: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R172 `918a6e0139cb`: Head coach: round 171 missed kickoff and left no report. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R173 `6239f33c37d5`: Head coach: old grades are not a winning model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R174 `86e2859d0fac`: Head coach: tape coverage is not a winning system. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R175 `f6417f973de2`: Head coach: a weaker model and no price do not win. A forward claim needs the complete original gate; do not use partial outcomes.
+- R176 `2be139039aeb`: Head coach: promising practice is still not a priced win. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R177: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R178: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R179: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R180 `51c88297db1f`: Head coach: three empty rounds and another narrow regrade are not the breakthrough. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R181: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R182: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R183 `cff682a3de1c`: Head coach: round 182 left the field without a score. A forward claim needs the complete original gate; do not use partial outcomes.
+- R184: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R185: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R186 `65b7768c4299`: Head coach: four games and an unpriced scenario are not a winning ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R187 `bb2b2e1d48f7`: Head coach: scenario math is not a calibrated winner. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R188: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R189 `76682297a46b`: Head coach: a corrected pair is still not a winning ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R190 `f08668f23065`: Head coach: a corrected pair is not a winning model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R191 `aa813b9022b5`: Head coach: repeating the same game is not forward progress. A forward claim needs the complete original gate; do not use partial outcomes.
+- R192: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R193: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R194 `fa53fd64dea4`: Head coach: stop counting the same game as a breakthrough. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R195 `88bc35b9a67f`: Head coach: a timed watch is not a price or a proven edge. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R196 `081b656c73b1`: Head coach: we repeated a drill and still cannot price the ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R197 `f26c02743f2b`: Head coach: we still have no priced joint. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R198 `2e045055afbc`: Head coach: we chose a bigger slate without checking when inventory opens. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R199: Missing report; inspect artifacts before repeating and do not claim a completed result.
+- R200 `62f4ba5d9e36`: Head coach: an illustration without a fill still cannot win the drill. A forward claim needs the complete original gate; do not use partial outcomes.
+- R201 `61a49df90268`: Head coach: one reconciled leg does not price the ticket. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R202 `0dcb5f3681f0`: Head coach: scenario math is not a winning ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R203 `d0e43db3a2a9`: Head coach: the last challenger lost, and this rep never got a book. Coverage or power is a constraint; earn independent games before drawing conclusions.
+- R204 `cbfa77e5715c`: Head coach: a 400 and no error body are not a market test. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R205 `69edd5e802cc`: Head coach: clean old grades do not price the ticket. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R206 `afa1073187bd`: Head coach: bounds are not a betting model. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R207 `0dd7d946176e`: Head coach: another snapshot is not a model that beats the market. No promotion established; drill preregistered replication and actual fee-inclusive prices.
+- R208 `1b3ee53e2451`: Head coach: a completed watch has no value if nobody scores it. Coverage or power is a constraint; earn independent games before drawing conclusions.

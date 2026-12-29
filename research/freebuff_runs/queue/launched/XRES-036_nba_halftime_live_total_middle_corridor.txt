@@ -1,0 +1,26 @@
+STUDY ID: XRES-036
+TITLE: NBA Halftime Live-Total Middle Corridor & Asymmetric 2H Under Weighting (Walk-Forward)
+AUTHORED BY: X Alpha Scanner
+SOURCE: https://x.com/igor_mikerin/status/2135087759710880135 | https://x.com/MSELiveTerminal/status/2136216911771759036
+OUTPUT REPORT: research/freebuff_runs/xres036_nba_halftime_live_total_middle_corridor.md
+OUTPUT JSON: research/freebuff_runs/xres036_nba_halftime_live_total_middle_corridor.json
+
+OBJECTIVE:
+Test whether an NBA pregame-Over + live-halftime-Under middle corridor strategy produces positive out-of-sample ROI after Kalshi fees and realistic execution slippage, and measure whether asymmetric Under overweighting (exploiting 2H pace/3PT% regression after fast 1H scoring) improves Sharpe and tail drawdown.
+
+SAFETY & DATA RULES:
+- Read-only access ONLY to local databases (master.db, odds_hist.db, snapshots.db, pm.db). NEVER write to or modify any protected DB or WAL file.
+- Strict multi-season chronological walk-forward split (train/calibrate on earlier seasons, test out-of-sample on subsequent seasons with zero lookahead).
+
+METHODOLOGY:
+1. Universe: Historical NBA games with pregame closing total (L_pre), 1H total score (S_1H), live halftime total line (L_ht, or implied live total from snapshots.db / odds_hist.db where available; if live halftime lines are sparse in DB, document exact coverage and construct a calibrated halftime-line model strictly out-of-sample from 1H score + pregame total, clearly separating observed-live vs modeled-live results).
+2. Entry Trigger Grid:
+   - Fast 1H shift: delta_L = L_ht - L_pre in {+8, +10, +12, +15, +18} points.
+   - Cost-cap filter (from @igor_mikerin): p_over + p_under + kalshi_fees <= C_max, testing C_max in {1.03, 1.05, 1.07}.
+3. Sizing Variants:
+   - Equal shares (1.0x Over / 1.0x Under): max loss outside corridor = C_total - 1.00; profit inside corridor = 2.00 - C_total.
+   - Asymmetric Under overweight (1.0x Over / w_u Under with w_u in {1.25, 1.50}) conditioned on extreme 1H 3PT% or pace anomaly.
+4. Slippage & Adverse Selection Stress:
+   - Apply 0c, 1c, 2c, and 3c execution slippage per leg plus Kalshi taker/maker fee schedules.
+5. Metrics to Report (in JSON and Markdown):
+   - Sample count per season and delta_L bucket, empirical middle hit rate vs break-even hit rate (C_total - 1.00), net ROI%, Brier/calibration of 2H regression, max drawdown, bootstrap 95% CI on out-of-sample ROI, and explicit PASS/FAIL promotion verdict (promote only if OOS ROI > 0 at 2c slippage with >= 100 qualifying games and positive CI lower bound or clear high-Sharpe sub-regime).
