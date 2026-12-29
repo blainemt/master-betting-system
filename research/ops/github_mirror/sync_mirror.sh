@@ -1,140 +1,106 @@
 #!/usr/bin/env bash
-# Daily sanitized sync of /workspace/master-betting to the private GitHub mirror.
-# Code, docs, ledgers, and small data sync every run. DB snapshots refresh on Sundays
-# (weekly) or when SYNC_DBS=1. Never pushes if the secret scan finds anything.
-# Usage: sync_mirror.sh [--loop]
+# Daily sanitized sync of /workspace/master-betting to the GitHub mirror.
+# 1. Re-exports code, docs, ledgers and small data (export_lean.py excludes secrets,
+#    .env files, bank records, databases and the protected game_model.py / picks.py).
+# 2. Refreshes db_snapshots/betting_clean.db.zst from the latest clean-DB build.
+# 3. Runs the personal-data scrub (scrub_mirror.py) and a personal-data grep.
+# 4. Runs gitleaks. Pushes a normal commit to main only if every check is clean.
+# Never force-pushes. Never pushes protected originals or secrets.
+# Usage: sync_mirror.sh        (cron: 0 2 * * * America/Los_Angeles)
 set -u
 ROOT=/workspace/master-betting
 OPS=$ROOT/research/ops/github_mirror
 BASE=/home/box/master-betting-mirror
 REPO=$BASE/repo
-SNAP=$BASE/db_snapshots
 LOG=$BASE/sync.log
 LOCK=$BASE/sync.lock
 GITLEAKS=$BASE/bin/gitleaks
 CFG=$OPS/gitleaks.toml
-REMOTE=https://github.com/blainemt/master-betting-system.git
+CLEAN_SRC=/var/tmp/clean_db/betting_clean.db
 export TZ=America/Los_Angeles
 
-mkdir -p "$BASE" "$SNAP"
+mkdir -p "$BASE"
 exec 9>"$LOCK"
 if ! flock -n 9; then
   echo "$(date '+%F %T %Z') another sync holds the lock; exiting" >> "$LOG"
   exit 0
 fi
-
 log() { echo "$(date '+%F %T %Z') $*" >> "$LOG"; }
 
-mem_ok() {
-  awk '/MemAvailable:/ { exit !($2 >= 3*1024*1024) }' /proc/meminfo
-}
+cd "$REPO" || exit 1
+log "sync start"
+git fetch -q origin main && git checkout -q main && git merge -q --ff-only origin/main || { log "cannot fast-forward to origin/main; aborting"; exit 1; }
 
-scan() {
-  local report=$BASE/gitleaks_sync.json
-  rm -f "$report"
-  if [ ! -x "$GITLEAKS" ]; then
-    log "gitleaks missing at $GITLEAKS; aborting push"
-    return 1
-  fi
-  nice -n 19 ionice -c3 "$GITLEAKS" dir "$REPO" --no-banner --redact -c "$CFG" \
-    --report-format json --report-path "$report" >> "$LOG" 2>&1
-  local n
-  n=$(python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$report" 2>/dev/null || echo error)
-  if [ "$n" != "0" ]; then
-    log "secret scan findings: $n; aborting push"
-    return 1
-  fi
-  log "secret scan clean"
-  return 0
-}
+# Keep mirror-only files that the export would otherwise delete.
+KEEPDIR=$(mktemp -d /var/tmp/gb183/keep.XXXXXX)
+for k in README.md .devcontainer; do
+  [ -e "$REPO/$k" ] && cp -a "$REPO/$k" "$KEEPDIR/"
+done
 
-sync_once() {
-  log "sync start"
-  cd "$ROOT" || return 1
-  nice -n 19 ionice -c3 python3 "$OPS/export_lean.py" >> "$LOG" 2>&1 || { log "export failed"; return 1; }
+nice -n 19 ionice -c3 python3 "$OPS/export_lean.py" >> "$LOG" 2>&1 || { log "export failed"; exit 1; }
 
-  # Keep generated mirror docs. export_lean.py preserves README.md, DATA.md, ARCHITECTURE.md, DATA_MODEL.md.
-  cp -f /workspace/system_architecture_overview.md "$REPO/ARCHITECTURE.md" 2>/dev/null || true
-  cp -f "$ROOT/DATA_MODEL.md" "$REPO/DATA_MODEL.md" 2>/dev/null || true
-  if [ -f "$ROOT/README.md" ] && [ ! -f "$REPO/README_APP.md" ]; then
-    cp -f "$ROOT/README.md" "$REPO/README_APP.md"
+for k in README.md .devcontainer; do
+  if [ -e "$KEEPDIR/$k" ]; then
+    rm -rf "$REPO/$k"
+    cp -a "$KEEPDIR/$k" "$REPO/$k"
   fi
-  # The export copies the source README.md over the mirror README. Restore the mirror README if that happened.
-  if [ -f "$OPS/MIRROR_README.md" ]; then
-    if ! cmp -s "$OPS/MIRROR_README.md" "$REPO/README.md"; then
-      if [ -f "$REPO/README.md" ] && ! grep -q "private mirror" "$REPO/README.md"; then
-        cp -f "$REPO/README.md" "$REPO/README_APP.md"
-      fi
-      cp -f "$OPS/MIRROR_README.md" "$REPO/README.md"
-    fi
-  fi
+done
+rm -rf "$KEEPDIR"
+cp -f /workspace/system_architecture_overview.md "$REPO/ARCHITECTURE.md" 2>/dev/null || true
+cp -f "$ROOT/DATA_MODEL.md" "$REPO/DATA_MODEL.md" 2>/dev/null || true
 
-  local dow
-  dow=$(date +%u)   # 7 = Sunday
-  if [ "${SYNC_DBS:-0}" = "1" ] || [ "$dow" = "7" ]; then
-    if pgrep -f "github_mirror/snapshot_dbs.py" >/dev/null 2>&1; then
-      log "snapshot already running; skipping DB refresh"
-    else
-      log "weekly DB snapshot refresh start"
-      mkdir -p "$SNAP"
-      # Priority order. Each DB is snapshotted read-only, one at a time.
-      nice -n 19 ionice -c3 python3 "$OPS/snapshot_dbs.py" \
-        data/odds_hist.db data/pm.db data/master.db data/snapshots.db \
-        data/game_lines.db research/offfeed_edges/data/offfeed.db data/edge_watch/news_watch.db \
-        data/live_snipe/shadow/wave16.sqlite3 research/line_movement/clv/cache/ladder.sqlite \
-        data/live_snipe/shadow/ledger.sqlite3 data/dabble_board.db data/nhl_goalie_pretip.sqlite3 \
-        data/lineups.db data/predictions/p0_ledger.db data/x_news.db >> "$LOG" 2>&1
-      if [ -f "$OPS/stage_lfs.py" ]; then
-        nice -n 19 ionice -c3 python3 "$OPS/stage_lfs.py" >> "$LOG" 2>&1 || log "staging LFS snapshots failed"
-      fi
-    fi
-  fi
+# Hard exclusions, in case the export rules ever change.
+find "$REPO" -path "$REPO/.git" -prune -o \( -name '.env' -o -name '.env.*' -o -name 'game_model.py' -o -name 'picks.py' -o -name '*.pem' -o -name '*.key' \) -type f -print -delete >> "$LOG" 2>&1
+find "$REPO" -path "$REPO/.git" -prune -o \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -type f -print -delete >> "$LOG" 2>&1
 
-  cd "$REPO" || return 1
-  if [ ! -d .git ]; then
-    git init -q -b main
-    git lfs install --local >/dev/null
-  fi
-  git remote get-url origin >/dev/null 2>&1 || git remote add origin "$REMOTE"
-  git config user.name "blainemt"
-  git config user.email "48420644+blainemt@users.noreply.github.com"
-
-  if ! scan; then
-    return 1
-  fi
-
-  git add -A
-  if git diff --cached --quiet; then
-    log "no changes"
-    return 0
-  fi
-  git commit -q -m "Daily mirror sync $(date '+%F %H:%M %Z')" || { log "commit failed"; return 1; }
-  if git push -q origin main >> "$LOG" 2>&1; then
-    log "pushed $(git rev-parse --short HEAD)"
+# Refresh the clean DB snapshot from the latest daily build (read-only copy, then scan).
+if [ -f "$CLEAN_SRC" ]; then
+  TMPD=$(mktemp -d /var/tmp/gb183/clean.XXXXXX)
+  python3 - "$CLEAN_SRC" "$TMPD/betting_clean.db" <<'PY' >> "$LOG" 2>&1
+import sqlite3, sys
+s = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+s.execute("PRAGMA query_only=ON")
+d = sqlite3.connect(sys.argv[2])
+s.backup(d)
+d.close(); s.close()
+PY
+  if [ -f "$TMPD/betting_clean.db" ] && ! grep -a -q -i -E 'blaine''mtanner|8a38''929e-c66c|9951''6d7e' "$TMPD/betting_clean.db"; then
+    nice -n 19 zstd -3 -q -f -T2 "$TMPD/betting_clean.db" -o "$REPO/db_snapshots/betting_clean.db.zst" && log "clean DB snapshot refreshed"
   else
-    log "push failed"
-    return 1
+    log "clean DB copy missing or failed personal-data scan; keeping previous snapshot"
   fi
-}
+  rm -rf "$TMPD"
+fi
 
-if [ "${1:-}" = "--loop" ]; then
-  echo $$ > "$BASE/sync_loop.pid"
-  log "sync loop started"
-  while true; do
-    now=$(date +%s)
-    target=$(date -d "today 02:00" +%s)
-    if [ "$now" -ge "$target" ]; then
-      target=$(date -d "tomorrow 02:00" +%s)
-    fi
-    sleep $(( target - now ))
-    # Skip if today's sync already succeeded.
-    if grep -q "$(date '+%F').*pushed\|$(date '+%F').*no changes" "$LOG" 2>/dev/null; then
-      log "already synced today"
-      continue
-    fi
-    sync_once || log "sync failed"
-    date '+%F %T %Z' > "$BASE/sync_loop.heartbeat"
-  done
+# Personal-data scrub, then verify.
+nice -n 19 python3 "$OPS/scrub_mirror.py" "$REPO" >> "$LOG" 2>&1 || { log "scrub failed; aborting push"; exit 1; }
+for p in "blaine""mtanner" "8a38""929e-c66c" "9951""6d7e"; do
+  if git -C "$REPO" grep -I -i -q "$p" -- . ':!*.zst'; then
+    log "personal data pattern still present after scrub; aborting push"
+    exit 1
+  fi
+done
+
+# Secret scan.
+REPORT=$BASE/gitleaks_sync.json
+rm -f "$REPORT"
+nice -n 19 ionice -c3 "$GITLEAKS" dir "$REPO" --no-banner --redact -c "$CFG" --report-format json --report-path "$REPORT" >> "$LOG" 2>&1
+N=$(python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$REPORT" 2>/dev/null || echo error)
+if [ "$N" != "0" ]; then
+  log "gitleaks findings: $N; aborting push"
+  exit 1
+fi
+log "scans clean"
+
+git add -A
+if git diff --cached --quiet; then
+  log "no changes"
+  exit 0
+fi
+git -c user.name=blainemt -c user.email=48420644+blainemt@users.noreply.github.com commit -q -m "Daily mirror sync $(date '+%F %H:%M %Z')" || { log "commit failed"; exit 1; }
+if git push -q origin main >> "$LOG" 2>&1; then
+  log "pushed $(git rev-parse --short HEAD)"
 else
-  sync_once
+  log "push failed"
+  exit 1
 fi
