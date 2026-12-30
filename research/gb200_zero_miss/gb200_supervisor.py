@@ -29,6 +29,52 @@ SPORTS = ["NBA", "NHL", "NCAAB", "NFL", "NCAAF"]
 THEMES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
 
 
+# CoS-111: Runpod first; Agent37 only after Runpod is exhausted or unavailable.
+def compute_budget():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "cos111_runpod_budget", ROOT / "research/runpod_gpu/runpod_budget.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def compute_provider():
+    try:
+        return compute_budget().select_provider()
+    except Exception:
+        return "agent37"
+
+
+def compute_error(detail):
+    try:
+        return compute_budget().report_error(detail)
+    except Exception:
+        return False
+
+
+_SOURCE = Path(__file__).resolve()
+_SOURCE_MTIME = _SOURCE.stat().st_mtime_ns
+
+
+def reload_if_changed(lock):
+    """Between cycles, load updated routing code without a supervisor restart."""
+    try:
+        changed = _SOURCE.stat().st_mtime_ns != _SOURCE_MTIME
+    except OSError:
+        return
+    if changed:
+        import py_compile
+        try:
+            py_compile.compile(str(_SOURCE), doraise=True)
+        except Exception as e:
+            log(f"reload skipped: {e}")
+            return
+        lock.close()
+        os.execv(sys.executable, [sys.executable] + (
+            ["-S"] if sys.flags.no_site else []) + ["-u", str(_SOURCE)] + sys.argv[1:])
+
+
 def log(m):
     with open(LOG, "a") as f:
         f.write(f"[{datetime.now().strftime('%F %T')} PT] {m}\n")
@@ -85,9 +131,14 @@ def runpod(s):
     for sj in local.glob("*/summary_*.json"):
         ledger(s, f"runpod:{sj.parent.name}", sj, "runpod")
     info = {"gb200_running": running, "inverse_running": inverse, "collected": len(list(local.glob('*/summary_*.json')))}
+    if running == 0 and compute_provider() != "runpod":
+        info["action"] = "budget_routed_to_agent37"
+        return info
     if running == 0:
         w0 = s["next_runpod_wave"]
         rc, o = ssh(f"cd /root/gb200 && rm -f exit_* && nohup bash run_waves.sh {w0} {w0+15} 32 > runpod_w{w0}.log 2>&1 < /dev/null & echo STARTED")
+        if "STARTED" not in o:
+            compute_error(o)
         if "STARTED" in o:
             s["next_runpod_wave"] = w0 + 16
             log(f"runpod launched waves {w0}-{w0+15}")
@@ -124,6 +175,9 @@ def agent37(s):
             except Exception:
                 pass
     if not direct.exists():
+        return info
+    if compute_provider() == "runpod" and (s.get("runpod") or {}).get("status") != "unreachable":
+        info["action"] = "standby_runpod_first"
         return info
     if list(A37_Q.glob("*gb200*.json")) or list((A37_Q.parent / "daemon_state/running").glob("*gb200*.json")):
         info["action"] = "gb200 batch queued_or_running"
@@ -204,6 +258,7 @@ def main():
             print(json.dumps({k: s.get(k) for k in ("runpod", "agent37", "llm")}, indent=1))
             return
         time.sleep(300)
+        reload_if_changed(lock)
 
 
 if __name__ == "__main__":

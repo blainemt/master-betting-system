@@ -51,64 +51,38 @@ A = sp.csr_matrix((vals, (rows, cols)), shape=(N, N))
 A.sum_duplicates()
 
 # ------------------------------------------------------------------ node2vec
-def node2vec_embeddings(A, dim=48, walks_per_node=6, walk_len=20, p=1.0, q=0.5, window=4,
-                        epochs=2, neg=3, seed=7):
-    rng = np.random.default_rng(seed)
-    indptr, indices, data = A.indptr, A.indices, A.data
-    nbrs = [indices[indptr[i]:indptr[i + 1]] for i in range(N)]
-    wts = [data[indptr[i]:indptr[i + 1]] for i in range(N)]
-    nbrset = [set(x.tolist()) for x in nbrs]
-    walks = []
-    for _ in range(walks_per_node):
-        for s in rng.permutation(N):
-            if len(nbrs[s]) == 0:
-                continue
-            walk = [int(s)]
-            while len(walk) < walk_len:
-                cur = walk[-1]
-                nb = nbrs[cur]
-                if len(nb) == 0:
-                    break
-                w = wts[cur].astype(float).copy()
-                if len(walk) > 1:
-                    prev = walk[-2]
-                    for j, x in enumerate(nb):
-                        if x == prev:
-                            w[j] /= p
-                        elif x not in nbrset[prev]:
-                            w[j] /= q
-                w /= w.sum()
-                walk.append(int(rng.choice(nb, p=w)))
-            walks.append(walk)
+def node2vec_embeddings(A, dim=32, window=2, seed=7):
+    """node2vec via its matrix-factorisation form (Levy & Goldberg 2014):
+    PPMI of the walk co-occurrence matrix M = A~ + A~^2/2 + ... + A~^w/w, where
+    A~ is the row-normalised weighted adjacency (the expected visit distribution
+    of second-order walks with p=q=1). Embedding = U * sqrt(S) from truncated SVD.
+    Deterministic and fast on CPU; explicit random-walk skip-gram was too slow in
+    pure Python on this 6.7k-node graph."""
+    from scipy.sparse.linalg import svds
     deg = np.asarray(A.sum(axis=1)).ravel()
-    noise = np.power(deg + 1e-9, 0.75); noise /= noise.sum()
-    W_in = (rng.random((N, dim)) - 0.5) / dim
-    W_out = np.zeros((N, dim))
-    lr0 = 0.025
-    total = epochs * len(walks)
-    step = 0
-    for ep in range(epochs):
-        for wi in rng.permutation(len(walks)):
-            walk = walks[wi]
-            step += 1
-            lr = max(lr0 * (1 - step / total), lr0 * 0.0001)
-            for i, u in enumerate(walk):
-                lo, hi = max(0, i - window), min(len(walk), i + window + 1)
-                for j in range(lo, hi):
-                    if j == i:
-                        continue
-                    v = walk[j]
-                    negs = rng.choice(N, size=neg, p=noise)
-                    vu = W_in[u].copy()
-                    s_pos = 1 / (1 + np.exp(-np.clip(vu @ W_out[v], -10, 10)))
-                    grad_u = (1 - s_pos) * W_out[v]
-                    W_out[v] += lr * (1 - s_pos) * vu
-                    for k in negs:
-                        s_neg = 1 / (1 + np.exp(-np.clip(vu @ W_out[k], -10, 10)))
-                        grad_u -= s_neg * W_out[k]
-                        W_out[k] -= lr * s_neg * vu
-                    W_in[u] += lr * grad_u
-    E = W_in + W_out
+    dinv = 1.0 / np.maximum(deg, 1e-12)
+    P = sp.diags(dinv) @ A
+    M = None
+    Pk = P.copy()
+    for k in range(1, window + 1):
+        term = Pk / k
+        M = term if M is None else M + term
+        if k < window:
+            Pk = Pk @ P
+    M = M.tocoo()
+    # PPMI with context smoothing^0.75
+    tot = M.data.sum()
+    row_sum = np.asarray(M.sum(axis=1)).ravel()
+    col_sum = np.asarray(M.sum(axis=0)).ravel()
+    col_s = np.power(col_sum, 0.75)
+    col_s_tot = col_s.sum()
+    with np.errstate(divide="ignore"):
+        pmi = np.log((M.data * col_s_tot) / (row_sum[M.row] * col_s[M.col] + 1e-30) + 1e-30)
+    ppmi = np.maximum(pmi, 0.0)
+    keep = ppmi > 0
+    S = sp.csr_matrix((ppmi[keep], (M.row[keep], M.col[keep])), shape=(N, N))
+    U, sv, _ = svds(S, k=dim, random_state=seed) if hasattr(svds, "__call__") else (None, None, None)
+    E = U * np.sqrt(sv)
     E /= (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)
     return E
 
@@ -166,13 +140,14 @@ def verdict_score(h):
     return None  # untested
 
 def neighbourhood_prior(hs):
+    """Shrunk mean verdict score in [-1, 1]; shrink toward 0 with pseudo-count 5."""
     vals = [verdict_score(h) for h in hs]
     vals = [v for v in vals if v is not None]
     if not vals:
         return 0.0, 0, 0, 0
     pos = sum(1 for v in vals if v > 0)
     neg = sum(1 for v in vals if v < 0)
-    return float(np.mean(vals)), len(vals), pos, neg
+    return float(sum(vals) / (len(vals) + 5.0)), len(vals), pos, neg
 
 # ------------------------------------------------------------------ keyword dedupe corpus
 def load_corpus():
@@ -280,6 +255,16 @@ SPORT_ONLY_SIGNALS = {
     "weather_wind": {"NFL", "NCAAF", "MLB"}, "surface": {"NFL", "NCAAF", "MLB"},
     "officials": set(CORE),
 }
+GAME = {"spread", "total", "moneyline", "team_total", "period_1h_1q", "alt_ladder", "combo_parlay"}
+VALID_MARKETS = {
+    "NBA": GAME | {"prop_points", "prop_rebounds", "prop_assists", "prop_threes", "prop_pra", "props_generic"},
+    "NCAAB": GAME | {"prop_points", "prop_rebounds", "prop_assists", "prop_threes", "prop_pra", "props_generic"},
+    "NFL": GAME | {"prop_pass_yds", "prop_rush_yds", "prop_rec_yds", "prop_receptions", "prop_td", "props_generic"},
+    "NCAAF": GAME | {"prop_pass_yds", "prop_rush_yds", "prop_rec_yds", "prop_receptions", "prop_td", "props_generic"},
+    "NHL": GAME | {"prop_points", "prop_goals", "prop_assists", "prop_shots", "props_generic"},
+    "MLB": GAME | {"prop_strikeouts", "props_generic"},
+}
+
 PROP_ONLY = {"dnp_minutes_collapse", "leg_shape_yes_low_no_high", "minutes_rotation", "vacated_usage",
              "same_player_cross_stat", "foul_trouble", "bench_depth"}
 
@@ -289,9 +274,7 @@ def plausible(left_id, sport, market):
         return False
     if key in PROP_ONLY and not (market.startswith("prop") or market in ("alt_ladder", "combo_parlay")):
         return False
-    if market.startswith("prop") and sport == "NCAAF":
-        return False
-    if key == "prop_strikeouts":
+    if market not in VALID_MARKETS.get(sport, set()):
         return False
     return True
 
@@ -299,12 +282,29 @@ def plausible(left_id, sport, market):
 def main():
     n2v = node2vec_embeddings(A)
     spec = spectral_embeddings(A)
-    # projection neighbours for AA / CN: left -> hypotheses -> cells
-    left_cells_via = defaultdict(set)
-    for l in left:
-        for h in left_hyps[l]:
-            left_cells_via[l] |= hyp_cells[h]
+    # bipartite projection for length-3 path CN / AA: left <-> cell via tested/proposed edges
+    left_cells_all = defaultdict(set)
+    cell_lefts = defaultdict(set)
+    for (l, c), pe in pair_edges.items():
+        if l in left and c in cells:
+            left_cells_all[l].add(c)
+            cell_lefts[c].add(l)
     deg_h = {h: len(hyp_left[h]) + len(hyp_cells[h]) for h in VERD}
+
+    # length-3 path matrices on the bipartite left<->cell graph
+    li = {l: i for i, l in enumerate(left)}
+    ci = {c: i for i, c in enumerate(cells)}
+    rr, cc = [], []
+    for (l, c) in pair_edges:
+        if l in li and c in ci:
+            rr.append(li[l]); cc.append(ci[c])
+    B = sp.csr_matrix((np.ones(len(rr)), (rr, cc)), shape=(len(left), len(cells)))
+    dl = np.asarray(B.sum(axis=1)).ravel(); dc = np.asarray(B.sum(axis=0)).ravel()
+    CN3 = (B @ B.T @ B).toarray()
+    Wl = sp.diags(1.0 / np.log(np.maximum(dl, 2)))
+    Wc = sp.diags(1.0 / np.log(np.maximum(dc, 2)))
+    AA3 = (B @ Wc @ B.T @ Wl @ B).toarray()
+    # drop paths that revisit the endpoints' direct edge contribution is irrelevant for unlinked pairs
 
     killed_pairs = set()
     for h, v in VERD.items():
@@ -335,10 +335,9 @@ def main():
             kh = keyword_hits(l, sport, market)
             if sum(kh.values()) > 0:
                 excluded["keyword_comentions"] += 1; continue
-            # common neighbours = hypotheses touching both
-            common = left_hyps[l] & cell_hyps[c]
-            cn = len(common)
-            aa = sum(1.0 / math.log(deg_h[h]) for h in common if deg_h.get(h, 0) > 1)
+            # Bipartite graph (left nodes <-> cells), so common neighbours are empty.
+            # Length-3 paths l - c' - l' - c computed once as sparse products (see below).
+            cn, aa = float(CN3[li[l], ci[c]]), float(AA3[li[l], ci[c]])
             s_n2v = float(n2v[idx[l]] @ n2v[idx[c]])
             s_spec = float(spec[idx[l]] @ spec[idx[c]])
             c_prior, c_n, c_pos, c_neg = neighbourhood_prior(cell_hyps[c])
@@ -355,17 +354,26 @@ def main():
             # positive inconclusive ledger cells
             inc_pos = pe.get("inconclusive_positive", 0)
             fail_share = l_neg / max(1, l_pos + l_neg)
-            prior = 0.5 * l_prior + 0.3 * c_prior + 0.2 * math.tanh(t_bonus)
-            ev = max(0.0, prior + 0.05) * (1.0 + 0.1 * inc_pos)
-            ev *= (1.0 - 0.5 * max(0.0, fail_share - 0.8) / 0.2)  # penalise failure-dominated neighbourhoods
+            # transfer evidence: helped/fix results of this signal on the same market in other sports,
+            # discounted by failures there
+            t_ev = 0.0
+            for _, hp, fl in transfer:
+                t_ev += hp / (hp + fl + 2.0)
+            t_ev = min(1.0, t_ev)
+            base = 0.10  # small base rate so link-prediction structure can rank low-prior pairs
+            ev = base + 0.6 * max(0.0, l_prior) + 0.3 * max(0.0, c_prior) + 0.8 * t_ev + 0.05 * inc_pos
+            ev -= 0.3 * max(0.0, -l_prior) + 0.2 * max(0.0, -c_prior)
+            if fail_share > 0.85 and l_pos + l_neg >= 10:
+                ev *= 0.6  # neighbourhood dominated by failures
+            ev = max(0.0, ev)
             cost, notes = cost_for(sport, market)
             cands.append({
                 "left": l, "cell": c, "sport": sport, "market": market,
-                "cn": cn, "aa": round(aa, 4), "n2v": round(s_n2v, 4), "spectral": round(s_spec, 4),
+                "cn3": cn, "aa3": round(aa, 4), "n2v": round(s_n2v, 4), "spectral": round(s_spec, 4),
                 "left_prior": round(l_prior, 4), "left_n": l_n, "left_pos": l_pos, "left_neg": l_neg,
                 "cell_prior": round(c_prior, 4), "cell_n": c_n,
                 "transfer": [(t[0], round(t[1], 2), t[2]) for t in sorted(transfer, key=lambda x: -x[1])[:4]],
-                "transfer_bonus": round(t_bonus, 4), "fail_share": round(fail_share, 3),
+                "transfer_bonus": round(t_bonus, 4), "transfer_ev": round(t_ev, 4), "fail_share": round(fail_share, 3),
                 "ev": round(ev, 5), "cost": cost, "cost_notes": notes,
             })
     # normalise link-prediction scores to ranks in [0,1] and blend
@@ -374,7 +382,7 @@ def main():
         order = vals.argsort().argsort()
         return order / max(1, len(vals) - 1)
     if cands:
-        r_aa, r_cn, r_n2v, r_spec = rank01("aa"), rank01("cn"), rank01("n2v"), rank01("spectral")
+        r_aa, r_cn, r_n2v, r_spec = rank01("aa3"), rank01("cn3"), rank01("n2v"), rank01("spectral")
         for i, c in enumerate(cands):
             lp = 0.3 * r_aa[i] + 0.2 * r_cn[i] + 0.3 * r_n2v[i] + 0.2 * r_spec[i]
             c["link_score"] = round(float(lp), 4)
@@ -384,15 +392,208 @@ def main():
         "generated_at_pt": datetime.datetime.now().astimezone().strftime("%Y-%m-%d %I:%M %p PT"),
         "graph_built_at_pt": META.get("built_at_pt"),
         "n_candidates": len(cands), "excluded": dict(excluded),
-        "methods": ["adamic_adar", "common_neighbours", "node2vec(numpy skip-gram, p=1,q=0.5)", "spectral(normalised Laplacian)"],
+        "methods": ["adamic_adar", "common_neighbours", "node2vec_ppmi_svd (Levy-Goldberg factorisation of skip-gram, window=2)", "spectral(normalised Laplacian)"],
         "candidates": cands[:300],
     }
     with open(os.path.join(HERE, "candidates.json"), "w") as f:
         json.dump(out, f, indent=1)
+    write_ideas(cands, out)
     print(json.dumps({k: out[k] for k in ("generated_at_pt", "n_candidates", "excluded")}))
     for c in cands[:40]:
-        print(f"{c['score']:.4f} {c['left']} -> {c['cell']} | lp={c['link_score']} aa={c['aa']} n2v={c['n2v']} spec={c['spectral']} "
+        print(f"{c['score']:.4f} {c['left']} -> {c['cell']} | lp={c['link_score']} aa3={c['aa3']} n2v={c['n2v']} spec={c['spectral']} "
               f"lprior={c['left_prior']} cprior={c['cell_prior']} transfer={c['transfer']} cost={c['cost']}")
+
+
+# ------------------------------------------------------------------ IDEAS.md
+COMMON_SPLIT = (
+    "Walk-forward on non-holdout data only: F1 train 2023-24 -> test 2024-25, F2 -> test 2025-26, "
+    "F3 2026-27 YTD only if it has 15+ ET slate dates. Nov 28-29 2026 excluded. "
+    "Dec 2026 real Kalshi asks (pre-Dec 28) are a zero-refit secondary check. Nothing on or after Dec 28 2026 is used."
+)
+COMMON_METRIC = (
+    "Beat both B1_market_close and the Kalshi mid out of sample on the same rows (Brier and log loss for probability tests; "
+    "fee-adjusted ROI at the real ask with taker fee ceil(7*p*(1-p)*100)/100 for selection tests). "
+    "Date-clustered 95% CI must exclude 0 in the favourable direction, and BH q<=0.05 across this family of 10 tests."
+)
+GUARDS = (
+    "CoS-064: no translated_main_fair synthetic rows, no maker-ROI claims (shadow_quotes.db is empty), "
+    "no naive pA*pB or nth-root RFQ baselines."
+)
+
+PREREG = [
+ dict(id="SG-01", title="NO-high vs YES-low on NCAAB full-game spreads",
+  left="signal:leg_shape_yes_low_no_high", cell="cell:NCAAB:spread",
+  hyp="On real Kalshi NCAAB spread ladders, NO contracts priced 0.85-0.95 (NO on a high margin) have a higher hit-minus-ask gap than YES contracts priced 0.85-0.95 (YES on a low margin), and a NO-high-only leg rule beats both baselines after fees.",
+  why="Shape family has CI-positive but not BH-significant rows elsewhere: NBA points 85-95 +0.091 [+0.009,+0.173] q=0.429; NFL totals 85-95 +0.249 [+0.020,+0.477] q=0.429; NFL pass yards 80-85 +0.358 [+0.164,+0.552] q=0.089. NCAAB totals shape was null (+0.011 [-0.009,+0.032]). The ledger has no NCAAB spread shape comparison. NBA/NFL/NHL spread ladders barely list YES-low rungs (NBA 11, NFL 0, NHL 0 in rungs_graded_raw), which is why spreads were never compared; NCAAB spreads do list them.",
+  data="research/freebuff_runs/gh029_work/kalshi_settled_with_quotes.parquet, series KXNCAAMBSPREAD, 2026-12-03 to 2026-12-23 (19 ET dates). One snapshot per ticker, the one nearest 30 minutes before tip inside 5-120 minutes. At that rule: NO 0.85-0.95 n=1329, YES 0.85-0.95 n=228, 17 ET dates.",
+  split="Only 2026-27 real asks exist, so F1/F2 cannot be run. Primary = the 17 pre-holdout ET dates (meets the 15-date gate). No closing-line reconstruction is used as a price (CoS-064).",
+  cost="Low: one local script, data already on disk.",
+  risk="Counterargument first: a descriptive, unclustered look I ran while checking sample size went the other way at 0.85-0.95 (NO-high gap -0.0137, n=1329; YES-low gap +0.0154, n=228). At 0.80-0.85 it leaned the hypothesised way (NO -0.0098 vs YES -0.0246). Treat that peek as a warning, not a result; the preregistered test is the clustered one. Also YES-low n is small, and the graph's own 'tested' edges on this pair are co-mention noise (FBQ-946 Kelly staking, Exp 332 PROT).",
+  conf="low", novelty="Untried as a NO-high vs YES-low comparison. Placed-side NO vs YES on NCAAB spreads exists (I-85-95-cbb-spread -0.028 [-0.134,+0.079]) but that is side, not ladder shape."),
+ dict(id="SG-02", title="Conformal abstention on NCAAF alt ladders",
+  left="signal:conformal_abstain", cell="cell:NCAAF:alt_ladder",
+  hyp="The FBQ-296 split-conformal abstain rule, applied to NCAAF spread/total alt ladders, selects legs whose fee-adjusted ROI beats B1_market_close and the Kalshi mid.",
+  why="Raw graph rank 3. Transfer edges from NBA alt ladder (helped weight 4, failed 7) and NCAAB alt ladder (helped 2, failed 1). Left-node prior is negative (-0.46).",
+  data="No historical NCAAF Kalshi alt ladder found. NCAAF closing_lines_espn covers main lines for 2023 (16125 rows) and 2024 (3140 rows) only. Forward shadow snapshots (research/creative/work/shadow_markets/KXNCAAFSPREAD.json, KXNCAAFTOTAL.json) exist from Dec 29 2026.",
+  split="Cannot meet the walk-forward split now. Run only as a forward shadow once 15+ settled ET dates after listing exist; do not score it on closing-line reconstructions.",
+  cost="Medium-high: needs forward collection.",
+  risk="FBQ-296 NFL <1h conformal abstain is a recorded EDGE (F1 n=811 ROI +10.79% CI [+2.25%,+19.39%]), but FBQ-312 ported it to NBA <45m and NHL <30m and got NO EDGE. Transfer has already failed once.",
+  conf="low", novelty="No prior NCAAF conformal test found by keyword search. It is a port of a known rule, not a new mechanism."),
+ dict(id="SG-03", title="Early-listing mispricing on NCAAB spreads and totals",
+  left="signal:early_listing_timing", cell="cell:NCAAB:spread",
+  hyp="NCAAB spread and total asks quoted 12+ hours before tip are less accurate than the same ticker near tip, and fading the early price (or waiting) beats both baselines after fees.",
+  why="The graph shows failed x25 edges on this pair, but they come from co-mention inside unrelated NCAAB sections (e.g. FBQ-004 residual ensemble, MASTER_FINDINGS.md:177), not an early-listing test. gh029 NCAAB snapshots reach back well before tip (median minutes_to_tip about 860; 3875 tickers have a snapshot 24h+ before tip).",
+  data="gh029 kalshi_settled_with_quotes.parquet, KXNCAAMBSPREAD and KXNCAAMBTOTAL, Dec 3-23 2026. Compare first snapshot >=12h before tip with the snapshot nearest 30 minutes before tip.",
+  split="2026-27 YTD only, 19 ET dates pre-holdout. F1/F2 not available.",
+  cost="Low.",
+  risk="FBQ-902 tested first-snapshot vs close for NBA/NHL/NFL and returned NO EDGE. FBQ-563 is still only launched. Same mechanism, new sport.",
+  conf="low", novelty="Untried for NCAAB specifically; the mechanism failed in three other sports."),
+ dict(id="SG-04", title="Alt-ladder distance on NCAAF team totals",
+  left="signal:alt_ladder_distance", cell="cell:NCAAF:team_total",
+  hyp="On NCAAF team-total ladders, the calibration gap depends on distance from the main line, and a distance-conditioned rule beats both baselines.",
+  why="Raw rank 57, score 0.0643. alt_ladder_distance is one of the few left nodes with a non-negative prior (+0.025).",
+  data="NCAAF closing lines are main lines only; no NCAAF team-total ladder history found. Needs forward Kalshi snapshots.",
+  split="Forward only until 15+ settled ET dates exist.",
+  cost="Medium.",
+  risk="Distance effects (ledger family 'distance') have not produced a BH-significant edge in NBA/NFL/NHL.",
+  conf="low", novelty="Untried cell, known signal."),
+ dict(id="SG-05", title="Overtime fatigue on NCAAB rebound props",
+  left="signal:overtime_fatigue", cell="cell:NCAAB:prop_rebounds",
+  hyp="After a previous game went to overtime, NCAAB rebound props are mispriced relative to the close, and a fatigue adjustment beats both baselines.",
+  why="Raw rank 41, link score 0.92, but left prior -0.66. Its 'helped_fix' neighbours (FBQ-028 survival models, FBQ-399 structural leg filter) are not overtime tests; the positive evidence is co-mention noise.",
+  data="NCAAB props exist only Dec 15-24 2026 (<15 dates). NCAAB schedule/box in the lake can flag overtime.",
+  split="Fails the 15 ET date gate. Park until more prop dates are recorded.",
+  cost="High (cost multiplier 2.5).",
+  risk="No real positive evidence; small sample.",
+  conf="very low", novelty="No keyword hits for overtime x NCAAB props."),
+ dict(id="SG-06", title="Shrinkage pooling on NCAAF moneylines",
+  left="signal:shrinkage_pooling", cell="cell:NCAAF:moneyline",
+  hyp="Shrinking team ratings toward a pooled prior improves NCAAF moneyline probabilities over B1_market_close and the Kalshi mid.",
+  why="Raw rank 9, score 0.4974. Transfer from NBA and NFL moneyline helped edges, left prior -0.63.",
+  data="NCAAF schedule 2001-2026 and closing_lines_espn 2023-2024.",
+  split="Closing lines exist for 2023-2024 only, so F2 (2025-26) has no closing price. Compare against closing line on 2024 only; cannot claim a Kalshi-mid win without Kalshi prices.",
+  cost="Low compute, weak price coverage.",
+  risk="Generic modelling change; shrinkage has mostly failed elsewhere (prior negative).",
+  conf="very low", novelty="Repackaged generic method."),
+ dict(id="SG-07", title="Pace on NCAAB PRA props",
+  left="signal:pace", cell="cell:NCAAB:prop_pra",
+  hyp="Expected pace shifts NCAAB points+rebounds+assists distributions enough to beat both baselines on alt rungs.",
+  why="Raw rank 38, score 0.1424, left prior -0.64.",
+  data="NCAAB props only Dec 15-24 2026.",
+  split="Fails the 15-date gate.",
+  cost="High (2.5).",
+  risk="NCAAB totals tempo features were null (adj tempo/eff side accuracy 0.5012, n=23563).",
+  conf="very low", novelty="Known feature family."),
+ dict(id="SG-08", title="Spread width / liquidity on MLB moneylines",
+  left="signal:spread_width_liquidity", cell="cell:MLB:moneyline",
+  hyp="Wide Kalshi bid-ask spreads on MLB moneylines mark mispriced quotes that a width filter can exploit.",
+  why="Raw rank 36, score 0.1525, left prior -0.65.",
+  data="MLB lacks historical prices (picklog cache has 5 MLB spread and 7 MLB total rows, 1 date).",
+  split="Not runnable until 2027 MLB Kalshi ladders exist.",
+  cost="High (3.0).",
+  risk="No price history; liquidity filters have not produced edges elsewhere.",
+  conf="very low", novelty="Untried because untestable now."),
+ dict(id="SG-09", title="Weather and wind on NCAAF totals",
+  left="signal:weather_wind", cell="cell:NCAAF:total",
+  hyp="High wind lowers NCAAF totals more than the closing total reflects.",
+  why="Graph edge is proposed_together only (4). Weather helped edges elsewhere are co-mention noise.",
+  data="No NCAAF weather table in the lake manifest. Closing lines 2023-2024.",
+  split="Needs a weather source joined point-in-time; otherwise blocked.",
+  cost="Medium-high.",
+  risk="Outdoor weather edges in NFL have not survived fees in prior tests.",
+  conf="very low", novelty="Proposed before, not tested."),
+ dict(id="SG-10", title="Neural net on NCAAB moneylines",
+  left="model:neural_net", cell="cell:NCAAB:moneyline",
+  hyp="A neural net on NCAAB pregame features beats B1_market_close and the Kalshi mid.",
+  why="Raw rank 1, score 0.8156, driven by link prediction and transfer edges from NBA/NFL/NHL moneyline; left prior -0.50.",
+  data="NCAAB schedule, team box, closing_lines_espn.",
+  split=COMMON_SPLIT,
+  cost="Low.",
+  risk="Included to show what the raw ranking prefers. Model-family swaps have not beaten the close in this repo's record.",
+  conf="very low", novelty="Repackaged generic model family."),
+]
+
+def _pair_evidence(left, cell):
+    out = []
+    for e in EDGES:
+        if {e["source"], e["target"]} == {left, cell}:
+            src = e["evidence"][0] if e.get("evidence") else {}
+            out.append(f"{e['type']} x{e['count']} ({src.get('file','?')}:{src.get('line','?')})")
+    return out
+
+def write_ideas(cands, out_meta):
+    rank = {(c["left"], c["cell"]): (i + 1, c) for i, c in enumerate(cands)}
+    now = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %I:%M %p PT")
+    L = []
+    L.append("# Strategy graph ideas")
+    L.append("")
+    L.append(f"Generated {now} by research/strategy_graph/suggest.py from graph.json built {META.get('built_at_pt')}. Zero-token refresh.")
+    L.append("")
+    L.append("## Bottom line")
+    L.append("")
+    L.append("The graph did not find a new, well-supported edge. Its raw ranking is dominated by generic model families "
+             "(neural net, GBDT, bandit/Kelly, calibration, conformal) paired with under-studied NCAAF and MLB cells. "
+             "That is repackaging, and those left nodes have negative neighbourhood priors because failures dominate the record.")
+    L.append("One comparison looks genuinely untried: NO-high vs YES-low on NCAAB full-game spreads (SG-01). "
+             "It is a transfer of a known, not-yet-significant shape pattern, and a descriptive peek while checking sample size leaned against it at 0.85-0.95. Confidence: low.")
+    L.append("Co-mention tagging links a signal to every sport and market named in the same document, so some 'tested' and 'helped' edges are noise. "
+             "SG-01 is missing from candidates.json for that reason.")
+    L.append("")
+    L.append("## Shared preregistration rules")
+    L.append("")
+    L.append("- Split: " + COMMON_SPLIT)
+    L.append("- Success: " + COMMON_METRIC)
+    L.append("- " + GUARDS)
+    L.append("- Score = graph candidate score (expected value x link-prediction blend / cost). 'not ranked' means the pair was excluded as tested, proposed, or keyword co-mentioned, or is not plausible under the filters.")
+    L.append("")
+    L.append("## Top 10 preregistered tests")
+    L.append("")
+    for p in PREREG:
+        r = rank.get((p["left"], p["cell"]))
+        ev = _pair_evidence(p["left"], p["cell"])
+        L.append(f"### {p['id']}: {p['title']}")
+        L.append("")
+        L.append(f"- Pair: {p['left']} -> {p['cell']}")
+        if r:
+            c = r[1]
+            L.append(f"- Graph score: {c['score']:.4f} (raw rank {r[0]} of {len(cands)} evaluated candidates; link score {c['link_score']}, "
+                     f"aa3 {c['aa3']}, node2vec {c['n2v']}, spectral {c['spectral']}, left prior {c['left_prior']}, cell prior {c['cell_prior']}, cost {c['cost']})")
+        else:
+            L.append("- Graph score: not ranked (pair excluded from candidates.json)")
+        L.append("- Direct graph edges: " + ("; ".join(ev) if ev else "none"))
+        L.append(f"- Hypothesis: {p['hyp']}")
+        L.append(f"- Graph evidence: {p['why']}")
+        L.append(f"- Data: {p['data']}")
+        L.append(f"- Split: {p['split']}")
+        L.append(f"- Success metric: {COMMON_METRIC}")
+        L.append(f"- Cost: {p['cost']}")
+        L.append(f"- Risk: {p['risk']}")
+        L.append(f"- Novelty: {p['novelty']}")
+        L.append(f"- Confidence: {p['conf']}")
+        L.append("")
+    L.append("## Raw automatic ranking (top 15, for audit)")
+    L.append("")
+    for i, c in enumerate(cands[:15]):
+        L.append(f"{i+1}. {c['score']:.4f} {c['left']} -> {c['cell']} (link {c['link_score']}, cost {c['cost']})")
+    L.append("")
+    L.append("## Novel but low-confidence ideas")
+    L.append("")
+    L.append("- NCAAB 1H spread NO-high vs YES-low: lean_groups_ncaab has only 1 YES-low rung at 0.80-0.95 (50 NO-high), so it cannot be compared yet.")
+    L.append("- Quote-age / stale-quote filter on NCAAB spreads: gh029 has quote_age_min and quote_unchanged_prev. Not checked for prior tests; treat as unchecked.")
+    L.append("- NHL goals model-lean alignment: the positive NHL lean result is on points with lean_model (+0.136 [+0.053,+0.219], q=0.12, 5 clusters). Goals only has lean_base rows, which are null. Needs the model lean attached to goals.")
+    L.append("- Side-first lean on NCAAF spreads/totals: graph shows proposed_together only. Closing lines exist for 2023-2024; no Kalshi history found.")
+    L.append("- Entry timing inside the last hour for NCAAB totals, comparing 60-minute and 10-minute snapshots. Related early-listing tests failed elsewhere (FBQ-902).")
+    L.append("")
+    L.append("## Limits")
+    L.append("")
+    L.append("- Link prediction uses length-3 paths for Adamic-Adar / common neighbours, node2vec as PPMI-SVD (window 2, dim 32) and spectral embeddings (deterministic, CPU).")
+    L.append("- Verdict labels were tightened so negated EDGE text and DEPLOYABLE_FIX=False are not counted as helped; helped edges from later-killed studies (FBQ-587, FBQ-625) are relabelled failed.")
+    L.append("- No dedicated killed-list file exists; killed status comes from KILLED/RETRACTED verdict text and retired queue status.")
+    L.append("")
+    with open(os.path.join(HERE, "IDEAS.md"), "w") as f:
+        f.write("\n".join(L))
+
+
 
 if __name__ == "__main__":
     main()

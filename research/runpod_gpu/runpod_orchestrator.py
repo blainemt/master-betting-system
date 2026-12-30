@@ -104,8 +104,29 @@ def job_status(key, host, port, log, pattern="run_gpu_batch.py"):
     return {"running": running, "done": done, "failed": failed and not running, "tail": out}
 
 # ----------------------------------------------------------------------------- REST lifecycle
+def budget_module():
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runpod_budget.py")
+    spec = importlib.util.spec_from_file_location("cos111_runpod_budget", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def api_key():
-    return os.environ.get("RUNPOD_API_KEY")
+    return budget_module().api_key()
+
+
+def require_runpod_budget():
+    try:
+        state = budget_module().get_state()
+    except Exception:
+        state = {"provider": "agent37", "reason": "check_error"}
+    if state.get("provider") != "runpod":
+        raise RuntimeError(
+            "Runpod unavailable (%s); send this heavy job to Agent37 only via "
+            "research/agent37_fleet/agent37_runner.py run-batch. Never run it locally."
+            % state.get("reason", "check_error"))
 
 def rest(method, path, body=None):
     key = api_key()
@@ -126,6 +147,7 @@ def rest_list_pods():
     return r if isinstance(r, list) else r.get("pods", r)
 
 def rest_create_pod(name, gpu_id, hours, image=DEFAULT_IMAGE, disk=30, cloud="SECURE", fallback_gpus=None):
+    require_runpod_budget()
     stop_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + hours * 3600))
     tried = []
     for g in [gpu_id] + list(fallback_gpus or []):
@@ -137,6 +159,9 @@ def rest_create_pod(name, gpu_id, hours, image=DEFAULT_IMAGE, disk=30, cloud="SE
             return pod
         except Exception as e:
             tried.append(f"{g}: {e}")
+            if budget_module().report_error(str(e)):
+                break
+    require_runpod_budget()
     raise RuntimeError("could not place pod: " + " | ".join(tried))
 
 def rest_terminate(pod_id):
@@ -191,6 +216,7 @@ def refresh_endpoints(m):
 
 def cmd_dispatch(a):
     m = load_manifest(a.manifest)
+    require_runpod_budget()
     if api_key():
         refresh_endpoints(m)
     for j in m["jobs"]:

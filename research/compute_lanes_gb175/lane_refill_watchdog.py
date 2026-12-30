@@ -37,6 +37,52 @@ INTERVAL = int(os.environ.get("GB175_INTERVAL", "180"))
 SSH_OPTS = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"]
 
 
+# CoS-111: Runpod first; Agent37 only after Runpod is exhausted or unavailable.
+def compute_budget():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "cos111_runpod_budget", ROOT / "research/runpod_gpu/runpod_budget.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def compute_provider():
+    try:
+        return compute_budget().select_provider()
+    except Exception:
+        return "agent37"
+
+
+def compute_error(detail):
+    try:
+        return compute_budget().report_error(detail)
+    except Exception:
+        return False
+
+
+_SOURCE = Path(__file__).resolve()
+_SOURCE_MTIME = _SOURCE.stat().st_mtime_ns
+
+
+def reload_if_changed(lock):
+    """Between cycles, load updated routing code without a supervisor restart."""
+    try:
+        changed = _SOURCE.stat().st_mtime_ns != _SOURCE_MTIME
+    except OSError:
+        return
+    if changed:
+        import py_compile
+        try:
+            py_compile.compile(str(_SOURCE), doraise=True)
+        except Exception as e:
+            log(f"reload skipped: {e}")
+            return
+        lock.close()
+        os.execv(sys.executable, [sys.executable] + (
+            ["-S"] if sys.flags.no_site else []) + ["-u", str(_SOURCE)] + sys.argv[1:])
+
+
 def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -109,6 +155,10 @@ def agent37_cycle(state):
             s = jload(sj)
             if s:
                 ledger_add(state, f"agent37:{sj.relative_to(W)}", s, "agent37")
+    rp_status = (state.get("runpod_status") or {}).get("status")
+    if compute_provider() == "runpod" and rp_status != "pod_unreachable":
+        info["action"] = "standby_runpod_first"
+        return info
     if q or r or status == "running":
         info["action"] = "busy_or_queued"
         return info
@@ -164,13 +214,18 @@ def suite_script(waves):
 
 
 def launch_suite(rp, waves, tag):
+    if compute_provider() != "runpod":
+        return False, "Runpod budget gate: routed to Agent37"
     local = W / f"jobs/runpod_suite_{tag}.sh"
     local.write_text(suite_script(waves))
     up = subprocess.run(["scp", "-i", KEY, "-P", str(rp["port"])] + SSH_OPTS + [str(local), str(SCRIPT),
                          f"root@{rp['host']}:/root/batch21/"], capture_output=True, text=True, timeout=120)
     if up.returncode != 0:
+        compute_error(up.stderr)
         return False, up.stderr[-300:]
     rc, out, err = ssh(rp, f"cd /root/batch21 && rm -f exit_code && nohup bash runpod_suite_{tag}.sh > suite_{tag}.log 2>&1 < /dev/null & echo STARTED $!")
+    if "STARTED" not in out:
+        compute_error(out + err)
     return "STARTED" in out, (out + err)[-300:]
 
 
@@ -216,6 +271,9 @@ def runpod_cycle(state):
     if nproc > 0:
         info["status"] = "running"
         return info
+    if compute_provider() != "runpod":
+        info["status"] = "budget_routed_to_agent37"
+        return info
     if exit_code == "0":
         w0 = int(state.get("next_runpod_wave", 9))
         waves = [w0, w0 + 1, w0 + 2]
@@ -249,16 +307,17 @@ def runpod_cycle(state):
 
 def cycle():
     state = load_state()
-    try:
-        state["agent37"] = agent37_cycle(state)
-    except Exception as e:
-        state["agent37"] = {"error": repr(e)}
-        log(f"agent37 error {e!r}")
+    state["compute_provider"] = compute_provider()
     try:
         state["runpod_status"] = runpod_cycle(state)
     except Exception as e:
         state["runpod_status"] = {"error": repr(e)}
         log(f"runpod error {e!r}")
+    try:
+        state["agent37"] = agent37_cycle(state)
+    except Exception as e:
+        state["agent37"] = {"error": repr(e)}
+        log(f"agent37 error {e!r}")
     save_state(state)
     return state
 
@@ -278,6 +337,7 @@ def main():
             print(json.dumps({"agent37": s.get("agent37"), "runpod": s.get("runpod_status")}, indent=1))
             return
         time.sleep(INTERVAL)
+        reload_if_changed(lock)
 
 
 if __name__ == "__main__":

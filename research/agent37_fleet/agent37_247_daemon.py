@@ -262,6 +262,16 @@ class Daemon:
                 self.log(f"status error: {err}")
             ok, why = self.budget_ok(status)
             if not ok:
+                # Agent37's budget guard must not block new work that can still run on Runpod.
+                try:
+                    p = subprocess.run([sys.executable, "-S",
+                                        str(ROOT / "research/runpod_gpu/runpod_budget.py"), "route"],
+                                       capture_output=True, text=True, timeout=45)
+                    if p.returncode == 0 and p.stdout.strip() == "runpod":
+                        ok, why = True, "CoS-111: Runpod available"
+                except Exception:
+                    pass
+            if not ok:
                 self.log(f"budget guard stop dispatch: {why}")
                 self.state["status"] = "budget_guard"
                 self.save()

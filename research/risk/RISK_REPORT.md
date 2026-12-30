@@ -18,7 +18,7 @@ This report uses the live Kalshi `/portfolio/*` endpoints **and** `/historical/*
 | Open tickets / open exposure (all-in) | 10 / $43.4278 | **11 / $45.9266** |
 | Live fills / settlements | 428 / 378 | 429 / 378 (no new settlements) |
 
-Cash check: <redacted> − <redacted> = <redacted>, matches. Dec 16 staked so far **$55.5909** all-in across 13 tickets; $9.6643 already lost. Lifetime realized is unchanged at ≈ −$2,876.99 (the new stake moved from cash into open exposure); window realized stays <redacted>.
+Cash check: <redacted> − <redacted> = $22.5411, matches. Dec 16 staked so far **$55.5909** all-in across 13 tickets; $9.6643 already lost. Lifetime realized is unchanged at ≈ −$2,876.99 (the new stake moved from cash into open exposure); window realized stays <redacted>.
 
 **Checklist for D16_MIX85_500:**
 - **Model EV at fill: 0.141** (p_cal joint 0.01442 × 24.48 / $2.4988; logged raw_ev 0.141, ev_gate_pass false, ladder_override true). Big ticket (500x target) → **gate violation, forced attempt**.
@@ -46,7 +46,7 @@ Cash check: <redacted> − <redacted> = <redacted>, matches. Dec 16 staked so fa
 | Live fills / settlements | 428 / 378 (noon: 411 / 376) |
 | Deposits / withdrawals | 259 / 15, unchanged; no deposit or withdrawal since Dec 15 8:12 PM PT |
 
-Cash check: <redacted> (noon) − <redacted> placed today = <redacted>. Matches the API to the cent.
+Cash check: <redacted> (noon) − <redacted> placed today = $25.0399. Matches the API to the cent.
 
 ### Dec 16 tickets (verified on /portfolio/fills, /portfolio/positions, /portfolio/settlements)
 Top-ups on the same combo ticker are folded into their ticket. All-in = cost + fees from the API.
@@ -72,7 +72,7 @@ The voided legs are scalar settlements "Sleeper OUT in Q2 or later": Payton Prit
 - **Window (live tier):** 378 closed tickets, $911.61 all-in, realized **−$659.2551** (noon −$649.5998; change −$9.6643 from the two Dec 16 losses, plus +$0.0090 from the correction below).
 - **Correction to earlier window figures (+$0.0090):** the Oct 29 A2 ticket QOQU5M375 settled scalar with API revenue_dollars **$4.4190**, so its P&L is +$3.0306. The jsonl recorded revenue 4.41 and P&L +$3.0216, and earlier reports followed the jsonl. The API wins.
 - **Historical tier:** 493 events, unchanged. Realized −$2,030.10, fees $187.60, all-in **−$2,217.71**. Cutoff unchanged (Oct 17 00:00Z). No overlap with live-tier events.
-- **Lifetime realized (live + historical):** union **−$2,876.96**. Cash identity: <redacted> + <redacted> open all-in − <redacted> net deposits = **<redacted>**, within 3¢. Report **≈ −$2,876.99** on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> applied withdrawals). Mark-to-market (cash + mark − net deposits) is −$2,878.44.
+- **Lifetime realized (live + historical):** union **−$2,876.96**. Cash identity: <redacted> + $43.4278 open all-in − <redacted> net deposits = **<redacted>**, within 3¢. Report **≈ −$2,876.99** on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> applied withdrawals). Mark-to-market (cash + mark − net deposits) is −$2,878.44.
 - Lifetime, about 97.7% of net deposits has been lost. Ruin and sizing use this lifetime figure.
 - **jsonl vs API:** at 5:58 PM PT the jsonl had 16 Dec 16 rows summing to $49.1030 all-in, against $53.0921 on the API. The $3.9891 gap was VIVKZAHDM. At 6:10 PM PT Results & Grading added `U16_VIVKZAHDM` ($3.9891) and settlement rows for D16_NO3PT500 (−$4.8552) and D16_NO3PT1000 (−$4.8091). The jsonl now matches the API for Dec 16 stakes and P&L. For older tickets, the jsonl realized sum equals the API once the 77 `missed_legs_final_regrade` rows are not double counted, except QOQU5M375 (+$0.0090, above).
 
@@ -495,7 +495,7 @@ Change vs prior: the Dec 11 noon tracker file (12:08 PM PT) already had flags []
 
 **Bankroll (live API):** cash **<redacted>** (/portfolio/balance), open mark **$0.00** (portfolio_value), true bankroll ≈ **$0.11**. 0 open positions, 0 resting orders. Fills 370, settlements 346 (+10 since 6:06 PM). Historical cutoffs unchanged: trades/settlements Oct 9 2026, orders Nov 24 2026 (historical tier 536 fills, 487 event positions, 737 orders).
 
-**Window vs lifetime:** window realized **−$714.00** (−$698.53 at 6:06 PM − $15.47 from 10 new settlements, all losses). Lifetime realized **−$2,886.52** (−$2,871.05 − $15.47) on **<redacted>** net deposits (<redacted> deposits − $60.60 fees − <redacted> withdrawals; no new deposits). Cash identity: <redacted> + <redacted> open − $2,886.66 = **−$2,886.55**, within 3¢. Ruin and sizing use lifetime.
+**Window vs lifetime:** window realized **−$714.00** (−$698.53 at 6:06 PM − $15.47 from 10 new settlements, all losses). Lifetime realized **−$2,886.52** (−$2,871.05 − $15.47) on **<redacted>** net deposits (<redacted> deposits − $60.60 fees − <redacted> withdrawals; no new deposits). Cash identity: <redacted> + $0 open − $2,886.66 = **−$2,886.55**, within 3¢. Ruin and sizing use lifetime.
 
 **What settled since 8:23 PM:** FW1 ($1.05, 25x), FW2 ($1.05, 39x), FW3 ($1.04, 58x): all lost, −$3.14. The whole Dec 8 slate (16 tickets, $21.68 all-in, API cost+fee matches jsonl stake to the cent) lost. Since Dec 4 12:00 AM PT on the API: **25 settled, 0 wins, −$30.91**, all at 8x+.
 
@@ -548,7 +548,7 @@ Full write-up: `research/risk/SIZING_AND_SCALEUP.md`. Scripts: `sizing_sim.py`, 
 
 **Bankroll (live API):** cash **<redacted>** (/portfolio/balance), open mark **$5.88** (portfolio_value), true bankroll ≈ **$15.18**. Open all-in cost $6.29 (5 tickets). 0 resting orders. Fills 365 (+17 since Dec 4 6 AM), settlements 336 (+15). Historical cutoffs: trades/settlements Oct 9 2026, orders Nov 24 2026 (historical tier 534 fills, 487 event positions, 735 orders).
 
-**Window vs lifetime (side by side):** window realized **−$698.53** (−$683.09 − $15.44 from 15 new settlements, all losses). Lifetime realized **−$2,871.05** (−$2,855.61 − $15.44) on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals; 253 deposits, incl. $10 on Dec 4 10:19 AM, Dec 8 1:57 PM and 2:50 PM PT). Cash identity: <redacted> + <redacted> open all-in − $2,886.66 = **−$2,871.08**, within 3¢. Ruin and sizing math uses lifetime.
+**Window vs lifetime (side by side):** window realized **−$698.53** (−$683.09 − $15.44 from 15 new settlements, all losses). Lifetime realized **−$2,871.05** (−$2,855.61 − $15.44) on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals; 253 deposits, incl. $10 on Dec 4 10:19 AM, Dec 8 1:57 PM and 2:50 PM PT). Cash identity: <redacted> + $6.2850 open all-in − $2,886.66 = **−$2,871.08**, within 3¢. Ruin and sizing math uses lifetime.
 
 **Since Dec 4: 0 wins in 15 settled tickets (−$15.44).** Dec 4: 7 high-payout tickets (ACa…APa), all lost. Dec 7: 1 ticket (…J7A2Q2TVG, $0.94), lost. Dec 8: 11 tickets, 6 lost (BAa, BBa, BCb, BFa, BGa, CCa), 5 open (CBa, DAa, HAa, QBa, FW1). Every ticket type is still a net loser lifetime; the 40+ leg / high-payout type added −$13.5 since Dec 4 with no hit.
 
@@ -605,7 +605,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 
 ## 0x. Previous update — Thursday, December 3, 2026, 12:05 PM PT (live re-pull, GET only)
 
-**What changed since 6:05 AM PT:** one <redacted> deposit at 10:15 AM PT ($0.20 fee, +$9.80 net). Seven new $1 tickets were filled from 10:21 to 10:42 AM PT, costing $7.3025 all-in. These are the Dec 3 leg-floor tests (85/80/75/70%). No new settlements, no resting orders, no withdrawals. Cash identity: <redacted> + <redacted> − $7.3025 = **$15.0107**, which matches `/portfolio/balance` to the cent.
+**What changed since 6:05 AM PT:** one <redacted> deposit at 10:15 AM PT ($0.20 fee, +$9.80 net). Seven new $1 tickets were filled from 10:21 to 10:42 AM PT, costing $7.3025 all-in. These are the Dec 3 leg-floor tests (85/80/75/70%). No new settlements, no resting orders, no withdrawals. Cash identity: <redacted> + $9.80 − $7.3025 = **$15.0107**, which matches `/portfolio/balance` to the cent.
 
 **Bankroll now:** cash **<redacted>** (`/portfolio/balance`) + open mark **$7.7851** (`portfolio_value`, 8 open tickets: the 7 new ones plus Q5COT2EIU) = **true bankroll ≈ $22.80**, above the $1 floor. Open exposure is $8.28 all-in ($7.3025 new + $0.9726 Q5COT2EIU).
 
@@ -643,7 +643,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 
 **Bankroll now:** cash **<redacted>** (`/portfolio/balance`) + open mark **$0.90** (`portfolio_value`; Q5COT2EIU, Blaine's) = **true bankroll ≈ $13.41**, above the $1 unbet floor.
 
-**Window vs lifetime (side by side):** window realized **−$651.63** (unchanged). Lifetime realized **−$2,824.15** (unchanged) on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals). Cash identity: <redacted> + <redacted> open all-in − $2,837.66 = **−$2,824.17**, within 2¢ of the ticket union.
+**Window vs lifetime (side by side):** window realized **−$651.63** (unchanged). Lifetime realized **−$2,824.15** (unchanged) on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals). Cash identity: <redacted> + $0.9726 open all-in − $2,837.66 = **−$2,824.17**, within 2¢ of the ticket union.
 
 **Ladder (item 9):** min(6, floor((12.5132 − 1)/1.06)) = **6 tickets** allowed today (the full 50x–1000x ladder), max $2 ladder cash per game, each ticket labeled with model EV. Every ticket type is still a net loser lifetime. Stakes stay at $1: with no proven edge, Kelly on a ~$13 bankroll is below the $1 minimum, so $1 is already over-Kelly for any ticket with EV ≤ 1.
 
@@ -657,7 +657,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 
 **Bankroll now:** cash **<redacted>** (`/portfolio/balance`) + open mark **$0.909** (`portfolio_value`; 1 open ticket, Q5COT2EIU, Blaine's, unchanged) = **true bankroll ≈ $3.62**. That is above the new **$1 unbet floor** (Blaine, Dec 2 10:41 PM PT). Under checklist item 9, today's ladder can fund **1 ticket**: min(6, floor((2.7132 − 1)/1.06)) = 1, the 50x rung.
 
-**Window vs lifetime (side by side):** live-window realized is **−$651.63** (was −$632.68; Dec 2 day −$18.95). Historical tier is −$2,172.53 (unchanged). **Lifetime realized is −$2,824.15** on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals). Cash identity: <redacted> + <redacted> open all-in − $2,827.86 = **−$2,824.17**, matching the ticket union within 2¢. No jsonl-vs-API P&L discrepancy: the jsonl `results_grading_20261202` rows match live settlements on all 18.
+**Window vs lifetime (side by side):** live-window realized is **−$651.63** (was −$632.68; Dec 2 day −$18.95). Historical tier is −$2,172.53 (unchanged). **Lifetime realized is −$2,824.15** on **<redacted>** net deposits (<redacted> deposits − <redacted> deposit fees − <redacted> withdrawals). Cash identity: <redacted> + $0.9726 open all-in − $2,827.86 = **−$2,824.17**, matching the ticket union within 2¢. No jsonl-vs-API P&L discrepancy: the jsonl `results_grading_20261202` rows match live settlements on all 18.
 
 ### Dec 2 tickets: 0 of 18, −$18.95 all-in
 
@@ -692,7 +692,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 2. **Seven tickets were logged with cal EV above 1 (1.47–6.87) because build2.py wrote raw model p as calibrated p.** Results grading corrected them to 0.11–0.76 (correction 428fbac93). Any placer relying on stored cal_EV would have been misled. Served paths must use models/serve_cap.py.
 3. **Duplicate fills:** the same 14-leg Cb combo filled three times (launcher bug), putting $3.17 on one bet. This breaks "distinct tickets, never near-duplicates" (Dec 2 4:35 PM PT order).
 4. **Per-game concentration:** about $14.72 of the $18.95 rode on ORL–DAL, and about $13.67 each on CHA–BOS, IND–ATL and LAL–NOP. That is about 7× the $2/game ladder cap (item 9, added at 10:35 PM PT, after these fills) and broke item 8 as it was written at the time.
-5. **Floor:** the set took cash from about <redacted> to <redacted>, under the <redacted> floor in force until 10:41 PM PT. I found no override from Blaine for this set. It would be fine under the new $1 floor.
+5. **Floor:** the set took cash from about <redacted> to <redacted>, under the $3 floor in force until 10:41 PM PT. I found no override from Blaine for this set. It would be fine under the new $1 floor.
 6. **CCa (16 legs, about 5x)** had 1.96 expected misses. It was labeled high-payout, not safe, so item 2 does not strictly apply, but it was not a "safe" build.
 7. 18 tickets in a day is 3× the 6-ticket ladder cap in item 9. Item 9 was written after this set, so this is a note for today, not a retroactive violation.
 
@@ -728,7 +728,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 | **True bankroll (cash + mark)** | **<redacted>** |
 | True bankroll (cash + all-in cost) | <redacted> |
 
-**Window vs lifetime (side by side):** live-window all-in realized **−$632.68** (was −$628.40); historical tier **−$2,172.53** (unchanged); **lifetime realized −$2,805.20** on **<redacted>** net deposits. Cash identity: <redacted> + <redacted> − $2,808.26 = **−$2,805.22**, matching the ticket union within 3¢. No jsonl-vs-API discrepancy beyond that.
+**Window vs lifetime (side by side):** live-window all-in realized **−$632.68** (was −$628.40); historical tier **−$2,172.53** (unchanged); **lifetime realized −$2,805.20** on **<redacted>** net deposits. Cash identity: <redacted> + $0.9726 − $2,808.26 = **−$2,805.22**, matching the ticket union within 3¢. No jsonl-vs-API discrepancy beyond that.
 
 **Ticket types (live window, updated):** small safe stacks **23 tickets, 4 wins (17.4%), staked $59.05, −$19.87 — still losing money**. 40+ leg alt parlays unchanged: 28 tickets, 0 wins, −$60.58. Singles unchanged: −$0.01. "Other" parlays (8–39 legs) now 91 settled, 2 wins, staked $178.04, **−$165.32**. Calibration sample unchanged except +6 graded tickets (1 win vs 1.88 expected on the six) — no change to the §6 conclusions.
 
@@ -748,7 +748,7 @@ Nothing new. Live: fills 348, settlements 321, resting 0 (all unchanged since 12
 | **True bankroll (cash + mark)** | **<redacted>** | What the account is worth right now. |
 | True bankroll (cash + all-in cost) | <redacted> | |
 
-Cash identity still closes: <redacted> + <redacted> − <redacted> net deposits = **<redacted>** lifetime, matching the ticket-union −$2,800.92 within 3¢. Nothing has settled since noon, so lifetime realized P&L and all §3 figures are unchanged.
+Cash identity still closes: <redacted> + $7.1385 − <redacted> net deposits = **<redacted>** lifetime, matching the ticket-union −$2,800.92 within 3¢. Nothing has settled since noon, so lifetime realized P&L and all §3 figures are unchanged.
 
 **Window vs lifetime (side by side):** live-window all-in realized **−$628.40**; historical tier **−$2,172.53**; lifetime realized **−$2,800.92** on <redacted> net deposits (fees ≈ $246.36 lifetime). Sizing and ruin use lifetime.
 
@@ -846,7 +846,7 @@ Blindspots (`research/blindspots/2026-12-01_kalshi-historical-tier-pnl-window.md
 Two differences in how the pieces are combined, not in the raw API totals:
 
 1. Blindspots’ lifetime “about −$2,802” is −$2,172.53 + the Nov 30 window −$629.39 = −$2,801.92. That **double-counts the $0.99 Sep 24 ticket**, which is in both the old window snapshot and the historical tier. After dropping it from one side, the union is **−$2,800.92**, which matches cash + open all-in − net deposits (−$2,800.95) within 2 cents. The headline “about −$2.8k on about <redacted> net deposits” is right.
-2. The LEDGER / cash+mark identity of <redacted> is the same story plus a <redacted> unrealized dip on the open ticket. Blindspots already noted their gap was within $0.90 of that identity (the portfolio mark is $0.90).
+2. The LEDGER / cash+mark identity of <redacted> is the same story plus a $0.07 unrealized dip on the open ticket. Blindspots already noted their gap was within $0.90 of that identity (the portfolio mark is $0.90).
 
 The warning that the live “window P&L” will mechanically improve as the cutoff advances is also confirmed: `/portfolio/settlements` is already 270 vs 271. Future bankroll notes must keep quoting the historical tier and the lifetime union, not only whatever `/portfolio/*` still returns.
 
@@ -867,7 +867,7 @@ Both were placed around 2:13 PM PT Nov 30 after the <redacted> deposit, from `re
 | Result | **LOST, −$2.4972** |
 | Miss | Alperen Sengun 4+ rebounds (bet YES, settled NO). 13/14 legs resolved at settle; no pending legs. |
 
-A14 followed the safe-ticket math and the $1 minimum. Cash after A14+BIG44 was <redacted>, so the keep-about<redacted> floor was also kept. It still lost, on one prop floor.
+A14 followed the safe-ticket math and the $1 minimum. Cash after A14+BIG44 was <redacted>, so the keep-about-$3 floor was also kept. It still lost, on one prop floor.
 
 ### BIG44 — 44-leg alt parlay (Bet Placer)
 

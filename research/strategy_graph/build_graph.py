@@ -291,6 +291,9 @@ for s in SIGNAL_PAT:
 for m in MODEL_PAT:
     G.node(f"model:{m}", "model", m.replace("_", " "))
 
+def re_type_pre(verdict):
+    return verdict in ("helped", "helped_proxy", "fix", "failed", "killed", "inconclusive")
+
 RESULT_EDGE = {"helped": "helped", "helped_proxy": "helped", "fix": "helped_fix", "failed": "failed",
                "killed": "failed", "inconclusive": "inconclusive"}
 
@@ -337,6 +340,10 @@ def add_hypothesis(hid, kind, title, text, verdict_raw, status, source, line, pa
         for m in mk:
             cells.append((s, m))
     n["cells"] = [f"{s}|{m}" for s, m in cells]
+    for s, m in cells:
+        cid = f"cell:{s}:{m}"
+        G.node(cid, "sport_market", f"{s} {m.replace('_', ' ')}", sport=s, market=m)
+        G.edge(nid, cid, "tested_together" if re_type_pre(verdict) else "proposed_together", 1.0, source, line)
     if re_type:
         w = {"helped": 1.0, "helped_proxy": 0.5, "fix": 0.5}.get(verdict, 1.0)
         for x in sg + md:
@@ -611,6 +618,10 @@ def load_ledger():
                         G.node("market:gameline_generic", "market", "game lines generic")
                 rt = RESULT_EDGE[verdict]
                 w = 0.5 if verdict == "inconclusive" and not (lo is not None and lo > 0) else 1.0
+                for s, m in cells:
+                    cid = f"cell:{s}:{m}"
+                    G.node(cid, "sport_market", f"{s} {m.replace('_', ' ')}", sport=s, market=m)
+                    G.edge(nid, cid, "tested_together", 1.0, p, i)
                 for sg in sorted(sigs):
                     G.edge(nid, f"signal:{sg}", rt, w, p, i)
                     for s, m in cells:
@@ -949,6 +960,30 @@ def build():
     link_parents(q)
     add_correlations()
 
+    # A study retracted/killed after its first verdict must not keep helped edges.
+    fixed = 0
+    for key, e in list(G.edges.items()):
+        if e["type"] in ("helped", "helped_fix"):
+            for x in (e["source"], e["target"]):
+                n = G.nodes.get(x)
+                if n and n["type"] == "hypothesis" and n.get("verdict") in ("killed", "failed"):
+                    e["type"] = "failed"
+                    fixed += 1
+                    break
+    if fixed:
+        merged = {}
+        for e in G.edges.values():
+            k = (e["source"], e["target"], e["type"])
+            if k in merged:
+                merged[k]["weight"] += e["weight"]; merged[k]["count"] += e["count"]
+                for ev in e["evidence"]:
+                    if ev not in merged[k]["evidence"] and len(merged[k]["evidence"]) < 6:
+                        merged[k]["evidence"].append(ev)
+            else:
+                merged[k] = e
+        G.edges = merged
+    SRC_STATS["killed_edge_relabel"] = {"edges_relabelled_failed": fixed}
+
     nodes = sorted(G.nodes.values(), key=lambda n: n["id"])
     edges = sorted(G.edges.values(), key=lambda e: (e["type"], e["source"], e["target"]))
     for e in edges:
@@ -976,7 +1011,7 @@ def build():
     }
     out = {"metadata": meta, "nodes": nodes, "edges": edges}
     with open(os.path.join(HERE, "graph.json"), "w") as f:
-        json.dump(out, f, indent=1, sort_keys=False, default=str)
+        json.dump(out, f, separators=(",", ":"), sort_keys=False, default=str)
     with open(os.path.join(HERE, "stats.json"), "w") as f:
         json.dump(meta, f, indent=1, default=str)
     print(json.dumps({k: meta[k] for k in ("built_at_pt", "node_counts", "edge_counts", "hypothesis_verdicts", "hypothesis_kinds", "missing_sources")}, indent=1, default=str))

@@ -745,6 +745,25 @@ def run_batch(client, args):
         if any(client._key in a for a in job["args"]):
             raise FleetError("Refusing to send the Agent37 API key to a sandbox.")
 
+    # CoS-111 (Dec 29 2026, 11:23 PM PT): heavy compute uses Runpod first,
+    # then Agent37 only when Runpod is exhausted or unavailable.
+    if not getattr(args, "_cos111_agent37_only", False):
+        import copy
+        import importlib.util
+        helper = Path("/workspace/master-betting/research/runpod_gpu/runpod_batch.py")
+        if helper.is_file():
+            spec = importlib.util.spec_from_file_location("cos111_runpod_batch", str(helper))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def agent37_fallback(c, a):
+                a = copy.copy(a)
+                a._cos111_agent37_only = True
+                return run_batch(c, a)
+
+            return module.dispatch(sys.modules[__name__], client, args, jobs, bundles, workers, agent37_fallback)
+        print("CoS-111: Runpod routing helper missing; using Agent37 fallback.", file=sys.stderr, flush=True)
+
     store = Store()
     batch = uuid.uuid4().hex
     if args.dry_run:
@@ -846,8 +865,8 @@ def run_batch(client, args):
                 "env": {
                     "AGENT37_OUTPUT_DIR": f"{REMOTE}/output",
                     "AGENT37_INPUT_DIR": f"{REMOTE}/job",
-                    "AGENT37_SHARD_INDEX": str(index),
-                    "AGENT37_SHARD_COUNT": str(len(jobs)),
+                    "AGENT37_SHARD_INDEX": str(getattr(args, "_cos111_shard_map", range(len(jobs)))[index]),
+                    "AGENT37_SHARD_COUNT": str(getattr(args, "_cos111_shard_count", len(jobs))),
                     "AGENT37_JOB_NAME": job["name"],
                 }}
             wrapper = base64.b64encode(REMOTE_WRAPPER.encode()).decode()

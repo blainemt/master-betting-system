@@ -12647,3 +12647,475 @@ Next: multi-season NFL PBP (location/depth by down/zone) and NHL shot-location P
 3. **Primary sizing:** reserve_sleeve_rollover vs realized_normalized median log-wealth diff 0.3432 CI [-1.2674, 6.2146] p=0.8500; median maxDD diff -0.2696 CI [-0.5000, 0.2506] p=0.4560; chronological block replication 2/3; sensitivities B0=1104.06/100, excl close-only, excl Nov28-29 showed logW diff ['0.5947', '0.5628', '1.2474', '0.1998'].
 4. **F3/historical/features:** F3 real-ask Design B OOS n=48945 dates=18 ROI cap-wt -4.40% (date CI [-0.0456, -0.0424]), positive-edge n=0, coverage gate True, calibration vs mid Brier delta -0.000011 p_date=0.7030; historical consensus_main WF diagnostic completed 2024-25/2025-26; 19 feature candidates WF-tested (F3/historical/local PBP NFL), ledger rows=114, global BH<=0.05=24, Holm<=0.05=12, min BH q=0.0000.
 5. **Artifacts/next:** `research/freebuff_runs/fbq969_strat_reserve_sleeve_counterfactual_on_real_ticket_path.{py,json,md}`, `fbq969_preregistration.json`, `fbq969_strat_reserve_sleeve_counterfactual_on_real_ticket_path_multiple_testing_ledger.csv`, preds kept=False; next: prospective shadow tracking of both sizing rules on future tickets, monitor ticket-selection behavior, and extend F3 sample for any positive-edge real-ask cell.
+
+## Routine log 2026-12-30 — completed studies not previously logged
+
+### FBQ-841 — FBQ-841 — Venn-Abers / beta calibration of builder cal_p on real ticket legs vs side_ask
+- **Verdict: NO EDGE**. Report verdict: Verdict — NO EDGE - Verdict: NO EDGE (EDGE=False, DEPLOYABLE_FIX=False). Confidence: high for the Dec-2026 OOS test window; moderate-low beyond (9 primary test ET dates, 10 F3 test ET dates). - Strongest counterargument first: The market ask already dominates: on primary test ask
+- **OOS note:** - EDGE gate: test ET dates 9 < 15 required -> EDGE=False by construction; positive ROI selection with date-clustered CI lower > 0: False.
+- **Report:** research/freebuff_runs/fbq841_ml_venn_abers_cal_p_real_ticket_legs.md
+
+### FBQ-865 — FBQ-865: Resting limit at the mid on 85–95c Kalshi legs — fill rate and adverse selection
+- **Verdict: NO EDGE**. Report verdict: VERDICT: KILL. A resting limit at the mid on 85–95c legs does not have a positive, fee-adjusted out-of-sample edge. Fills are not strongly adversely selected, but the mid entry itself is worth roughly zero before fill risk, and the fill rate is low. No cell or train-selected rule
+- **OOS note:** Critical data limit: the snapshot path file only covers Dec 3–26, 2026 (holdout). There is no quote path for train or test, so fill rates and fill-conditional hit rates can only be measured on holdout. Train can only choose a mid-vs-ask calibration cell; it cannot choose or valid
+- **Report:** research/freebuff_runs/fbqx865_maker_at_mid_fill_rate_report.md
+
+### FBQ-866 — FBQ-866 — Parlays built only from tight-quote (<=2c wide) 85–95c legs, priced at the mid
+- **Verdict: NO EDGE**. Report verdict: Verdict: KILL — do not nominate for a forward paper test Do not run a forward paper test on tight-quote 85–95c parlay tickets. Across every tight-width random ticket variant and every train-selected rule, out-of-sample ROI is negative or statistically indistinguishable from zero,
+- **OOS note:** Do not run a forward paper test on tight-quote 85–95c parlay tickets. Across every tight-width random ticket variant and every train-selected rule, out-of-sample ROI is negative or statistically indistinguishable from zero, and every adverse-selection (AS) variant is negative. Sp
+- **Report:** research/freebuff_runs/fbq866_tight_quote_leg_parlays_report.md
+
+### FBQ-867 — FBQ-867: Expected cost of a parlay as a function of leg count and average half-spread
+- **Verdict: NO EDGE**. Report verdict: These dates were used before. Results can only KILL or NOMINATE for a forward paper test. Verdict: KILL. No train-selected rule, half-spread band, or ask band has a positive post-fee expected return on the test or holdout splits. The per-leg ask overpay compounds exponentially wi
+- **OOS note:** Average ask overpay across all rows is ~1.6c (1.3c in train, 2.0c in test, 1.0c in holdout). The prompt's ~1.7c figure is close to the overall and test values. Wide quotes have a much larger overpay (3–10c), so the compounding cost is dominated by quote width.
+- **Report:** research/freebuff_runs/fbqx867_leg_count_vs_half_spread_cost_report.md
+
+### FBQ-869 — FBQ-869 — Kalshi 85–95c game legs vs pre-quote Pinnacle/Circa no-vig price (sharp consensus gap)
+- **Verdict: NO EDGE**. Report verdict: Verdict - Verdict: KILL (no NOMINATE). Confidence: high for killing the stated 3–6c+ gap hypothesis on the available pre-quote sample; low for any broader claim because the joinable sample is tiny. - Strongest counterargument first: Earlier sharp-vs-Kalshi studies (CLA-284, FBQ-8
+- **OOS note:** - Primary finding: In the holdout split, the joinable universe is only 37 unique ML outcomes (31 NCAAB, 3 NBA, 3 NFL; 8 ET dates, 37 games). 0 legs satisfy gap 0–3c, 0 satisfy 3–6c, 0 satisfy 6c+, and 37 are negative. No rule-selection was possible because the train split has zer
+- **Report:** research/freebuff_runs/fbqx869_sharp_consensus_gap_report.md
+
+### FBQ-870 — FBQ-870: Do 12- and 16-leg anti-correlated tickets lose less than random ones?
+- **Verdict: NO EDGE**. Report verdict: Verdict KILL. Anti-correlated tickets do not beat random tickets. In the test and holdout splits the paired anti-minus-random difference is negative at every haircut, leg count and pricing that gates a nomination. No gate row reaches t >= 3.0, and none is positive. The one-leg-pe
+- **OOS note:** - Split: train <= 2026-09-30 (149 dates), test 2026-10-01..2026-11-30 (61 dates), holdout 2026-12-01..2026-12-26 (24 dates). No results on or after 2026-12-27 were read.
+- **Report:** research/freebuff_runs/fbq870_anticorrelated_12_16_leg_tickets_report.md
+
+### FBQ-871 — FBQ-871: NHL 85–95c tail-total and team-total NO legs by confirmed-starter status
+- **Verdict: NO EDGE**. Report verdict: VERDICT: KILL — research only; these dates were used before, so results can only KILL or NOMINATE for a forward paper test. FBQ-871: NHL 85–95c tail-total and team-total NO legs by confirmed-starter status
+- **OOS note:** - test (2026-10-01..2026-11-30): n=37 legs / 29 games; hit 89.2%, mean ask 91.62¢, taker net −2.96¢ ± 6.13¢, ROI −3.22%.
+- **Report:** research/freebuff_runs/fbq871_nhl_goalie_role_locked_tail_totals_report.md
+
+### FBQ-872 — FBQ-872: Where is the ask-over-mid overpay smallest (sport, family, ask band, minutes before start)?
+- **Verdict: NO EDGE**. Report verdict: These dates were used before. Results can only KILL or NOMINATE for a forward paper test. Verdict: KILL. FBQ-872: Where is the ask-over-mid overpay smallest (sport, family, ask band, minutes before start)?
+- **OOS note:** Quote-minute share by split: train: 0-30 15.7%, 30-60 15.8%, 60-180 67.5%, 180+ 1.1%; test: 0-30 16.1%, 30-60 19.0%, 60-180 61.4%, 180+ 3.5%; holdout: 0-30 90.8%, 30-60 1.5%, 60-180 3.2%, 180+ 4.6%.
+- **Report:** research/freebuff_runs/fbqx872_ask_minus_mid_cost_map_report.md
+
+### FBQ-924 — FBQ-924: Teammate negative dependence (PTS-PTS, REB-REB, AST-AST) pricing
+- **Verdict: NO EDGE**. Report verdict: Verdict NO EDGE. EDGE=False; DEPLOYABLE_FIX=False; calibration_win=False. Confidence: moderate.
+- **OOS note:** - Dependence model: Gaussian copula with rho fitted by Bernoulli 2x2 joint MLE on train pairs given market marginals (per stat), applied OOS to market marginals; compared to independent marginal product (dependence null/B1 close), never used as an SGP baseline; price-matched cros
+- **Report:** research/freebuff_runs/fbq924_corr_teammate_negative_dependence_pricing.md
+
+### FBQ-955 — FBQ-955: Distributional CLV model: predict sharp-book consensus movement rather than Kalshi ask drift
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (confidence: moderate) Strongest counterargument first Even if de-vigged sharp consensus movement is weakly predictable from pre-move price/line context, Kalshi asks may already incorporate it and taker fees+spread can erase gains; the executable real-ask ev
+- **Report:** research/freebuff_runs/fbq955_ml_cross_venue_clv_target_distributional.md
+
+### FBQ-966 — FBQ-966 — Realized RFQ correlation tax on real Kalshi combo fills, by leg structure
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False; generated 2026-12-30T05:09:38.108329+00:00; research only) 1. Strongest counterargument first - Real fills do not contain the tested structure classes. After field verification, 676 unique Kalshi combo tickets exist; the on
+- **OOS note:** - Multi-season / F3 baseline limits. Real combo fills exist only in the 2026-27 fall window (70 ET placement dates, 2026-09-26..2026-12-29; 66 after reserve-holdout exclusions). No 2023-24..2025-26 real Kalshi combo fill history exists, and combo-level B1_market_close / Kalshi mi
+- **Report:** research/freebuff_runs/fbq966_corr_realized_rfq_correlation_tax_by_leg_structure.md
+
+### FBQ-AC1228-1 — FBQ-AC1228-1 — NBA Minutes-Variance Budget
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE certified; exact ticket-level variance-budget effect remains unestimated. Existing walk-forward and real-ask evidence does not justify a per-ticket minutes-variance cap. The available studies test related minutes-fragility and mixture ideas, but none replays iden
+- **OOS note:** Across the registered fragility family, 240 tests produced zero BH q≤0.05 and zero Holm p≤0.05. The report's verdict was NO EDGE. These bundle prices used a historical sportsbook proxy and an observed RFQ haircut; they cannot be treated as real Kalshi taker ROI. FBQ-321's separat
+- **Report:** research/freebuff_runs/fbq-ac1228-1_nba_minutes_variance_budget.md
+
+### FBQ-AC1228-3 — FBQ-AC1228-3 — NBA Team-Points Conservation Lock (AP-2026-12-27-1215 / CoS-058)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE. No look reaches a positive, multiplicity-surviving effect. Across 44 historical walk-forward looks, the best cluster t-stat is -1.08, and every trigger-YES rule is negative after fees. In the Dec-2026 real-ask window (F3) the trigger sample is 6 games; no claim 
+- **OOS note:** Source: agent37_out/000/output/summary.json, rule_table.csv, oos_predictions.parquet, team_game_conservation.parquet.
+- **Report:** research/freebuff_runs/fbq-ac1228-3_nba_team_points_conservation_lock.md
+
+### FBQ-AC1229-2 — FBQ-AC1229-2 — Close-Distilled Leg Probability Model Study
+- **Verdict: DEPLOYABLE FIX**. Report verdict: - Verdict: DEPLOYABLE FIX (calibration only; NO EXECUTABLE EDGE) - EDGE = False - DEPLOYABLE_FIX = True (calibration only: use a calibrated / mid-anchored probability instead of raw model_p; do not trade the close-level gate) - Next branch: Residual close-drift model — target clo
+- **OOS note:** - Kalshi Dec-2026 holdout (ET dates 2026-12-11..2026-12-26, cutoff 2026-12-26), YES side, ask 0.35–0.95: n=6,491, 501 games, 13 dates.
+- **Report:** research/freebuff_runs/fbq_ac1229_2_close_distilled_leg_model.md
+
+### FBQ-AC1229-3 — FBQ-AC1229-3 — Residual Close-Drift Model on Information-Shock Features
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO_EDGE (EDGE=False, DEPLOYABLE_FIX=False) - Panel (Track K): 30,305 settled YES tickers → 60,610 both-side legs; cutoff ET ≤ 2026-12-26; pooled OOS 48,340 legs / 15 ET dates. Sports (legs): {'NBA': 30092, 'NCAAB': 25690, 'NHL': 4828}. - Target: logit(close_mid) − logi
+- **OOS note:** - Panel (Track K): 30,305 settled YES tickers → 60,610 both-side legs; cutoff ET ≤ 2026-12-26; pooled OOS 48,340 legs / 15 ET dates. Sports (legs): {'NBA': 30092, 'NCAAB': 25690, 'NHL': 4828}.
+- **Report:** research/freebuff_runs/fbq_ac1229_3_close_drift_shock.md
+
+### FBQ-FS-20261228-0809-0001 — FBQ-FS-20261228-0809-0001 — Same-player NBA points + threes joint overs
+- **Verdict: NO EDGE**. Report verdict: Verdict: POSITIVE DEPENDENCE CONFIRMED (research only; NO TRADEABLE EDGE CLAIM). Date: 2026-12-28 (queued PT). Scope: Test whether a player's points over and threes-made over hit jointly more often than the product of their marginals, using pregame lines only. Check near-miss lin
+- **OOS note:** Joint points-over + threes-over (OO) hit much more often than the product of the two marginals in every out-of-sample fold, including the Dec-2026 real-Kalshi holdout. Joint under-under (UU) is also above product, and the mixed cells (OU, UO) are below product. This is a strong p
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0001_same_player_points_threes_joint_overs.md
+
+### FBQ-FS-20261228-0809-0004 — FBQ-FS-20261228-0809-0004 — NFL late-season rest and locked-seed starters (player props; near-miss and inverse side)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. Strongest counte
+- **OOS note:** Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0004.md
+
+### FBQ-FS-20261228-0809-0005 — FBQ-FS-20261228-0809-0005 — MLB umpire strike-zone tendencies vs pregame totals
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only). Date: 2026-12-28 (queued PT). Focus sport: MLB. Scope: prior-only umpire strike-zone tendency features tested out-of-sample against real pregame SBR consensus totals, plus outcome-only 2026 validation, near-miss lines and inverse
+- **OOS note:** - Real prices only / no synthetic ask: no fs_parlay_legs.parquet rows used (MLB=0), no translated_main_fair/fair==ask rows. ROI uses real SBR book decimal over/under odds, only from books whose total equals consensus_total (mean across matching books; 1997/2299 non-push F1 rows a
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0005_umpire_zone_and_totals.md
+
+### FBQ-FS-20261228-0809-0007 — FBQ-FS-20261228-0809-0007 v3 — NHL empty-net / goalie-pull timing: team totals, player points, near-miss lines & inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only). Queued: 2026-12-28 08:09:48 PT. Cutoff: all fitting/validation data <= 2026-12-26. Scope: NHL coach goalie-pull timing effects on (a) team totals and (b) player points; near-miss lines and their inverse side. No bets/orders/APIs.
+- **OOS note:** Non-overwrite: v1 (FBQ-FS-20261228-0809-0007.md) and v2 (..._v2.md) were already present (untracked) and are left untouched. This v3 is a new file/script/work directory and adds what v1/v2 lacked: real-vig sportsbook team-total odds, a full multi-date Dec-2026 Kalshi F3 KXNHLTOTA
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0007_v3.md
+
+### FBQ-FS-20261228-0809-0009 — FBQ-FS-20261228-0809-0009 — Near-miss line inversion (NBA player props): inverse-side hit rate, pregame predictability, and prior-game near-miss gap rule
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. Strongest result
+- **OOS note:** Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0009_near_miss_line_inversion.md
+
+### FBQ-FS-20261228-0809-0011 — FBQ-FS-20261228-0809-0011 — Positive-correlation stacks II: new period, player-prop and NCAAB variants (walk-forward)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE (EDGE=False, DEPLOYABLE_FIX=False; research only). Generated: 2026-12-29T02:18:24.346119+00:00; runtime 48.25s. Prior family best: MA-03 1H total NO + 1Q total NO. New pre-registered variants: 33 period + 10 prop + 8 NCAAB = 51. Every tested variant and fold is i
+- **OOS note:** - No variant survived the full gate. Raw-gate winners with n>=50, >=15 dates, real-ask ROI>0 at both h=1 and h=0.834, date-cluster t>=3.0, global BH q<=0.05, game+date cluster CI lower>0 and Brier skill>0: 0.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-0809-0011_positive_corr_stacks_v2.md
+
+### FBQ-FS-20261228-1733-0018 — FBQ-FS-20261228-1733-0018 - ml_feature_models (ALL)
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE (EDGE=False; no calibration survivor beats base_fit/market_raw and no ROI cell survives BH+Holm under gates) - Resolution: Strongest counterargument: 14 calibration cells survive global BH+Holm, all versus the served F3 model (served_model, min q_BH 0.0007, min
+- **OOS note:** - F3 OOS coverage: canonical Design B folds 1-3 (train 12-03..12-06 / test 12-07..12-13; train 12-03..12-13 / test 12-14..12-19; train 12-03..12-19 / test 12-21..12-26) give 17 OOS ET dates and 21,977 contract observations (43,954 side legs; variant eligibility varies with missin
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1733-0018_ml_feature_models.md
+
+### FBQ-FS-20261228-1733-0019 — FBQ-FS-20261228-1733-0019 — v6 refill: game_lines_spread_total (sport ALL, near-miss + inverse side)
+- **Verdict: NO EDGE**. Report verdict: verdict "NO EDGE / inconclusive". The committed/prior reports and ledgers of refills v1–v5 (variants V01–V119, all NO EDGE) were left untouched. This refill adds 28 new variants V120–V147 (cumulative study-series test count 147).
+- **OOS note:** (roi > 0 AND cluster_t_date >= 3.0 AND BH q < 0.05). No variant is even
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1733-0019_refill_v6_direction_fav_magnitude.md
+
+### FBQ-FS-20261228-1733-0020 — FBQ-FS-20261228-1733-0020 — Goalie fatigue alt totals (NHL real alt odds + Dec-2026 Kalshi real asks)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-28T21:32:19-05:00 | Seed: 20261228 | Bootstrap B: 2000 | Primary new variant: V9_lowsv_rest2 Scope: hypothesis family goalie_fatigue_alt_totals (focus sport ALL -> goalie-sp
+- **OOS note:** - Model adjustment adds no OOS calibration skill. Variant coefficient estimates are tiny; dBrier/dLogLoss vs the B1 market-close anchor are near zero and CIs cross 0 in both historical folds. Real sportsbook no-vig consensus / Kalshi mid also beats the models on Brier in F2 and F
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1733-0020_goalie_fatigue_alt_totals.md
+
+### FBQ-FS-20261228-1733-0021 — FBQ-FS-20261228-1733-0021 — 1q 1h mispricing (ALL sports): walk-forward new variants, near-miss lines and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH / forward-shadow only). EDGE=False, DEPLOYABLE_FIX=False. Research only; no orders, bets, APIs, or live-model edits. 1. Hypothesis and new variants Family 1q_1h_mispricing had 227 logged versions (97% dead-end), best variant NBA 1H TEAMTOTAL YES
+- **OOS note:** - V2 near-miss lines + exact inverse side: train-only near-miss cells (train ROI>0, train date-t<3.0) evaluated on OOS folds alongside the exact same-ticker inverse (YES at ask p ↔ NO at 1-bid on the same contract), plus a strict walk-forward top-8 near-miss selector.
+- **Report:** research/freebuff_runs/fbqfs2026122817330021_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261228-1733-0022 — FBQ-FS-20261228-1733-0022 — microstructure_rfq_timing walk-forward (ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). EDGE=False. Generated: 2026-12-28 | Seed: 20261228 | Bootstrap B: 1500 (maker sim 1000) | Primary new variants: F1–F6 (6 variants; fbq886 previously tested A–E, also no edge) Scope: hypothesis
+- **OOS note:** - Maker fill-conditional adverse selection is priced in (F1, CoS-064): across sports, limits and ask bands, maker roi_fill_ceil is negative or insignificant once adequately powered (n_fill >= 30); edge_cents_fill <= 0 everywhere except tiny cells. E[y | fill] − E[y] is small (±6p
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1733-0022_microstructure_rfq_timing.md
+
+### FBQ-FS-20261228-1733-0024 — FBQ-FS-20261228-1733-0024 — calibration probability models (ALL)
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE — EDGE=False; DEPLOYABLE FIX=False Headline
+- **OOS note:** - CoS-064(1) synthetic-ask ban: translated_main_fair (fair == ask) rows were excluded at input build; 0 synthetic rows used. Historical rows are real-vig (consensus_main, book_contract, book_game_contract) and F3 rows are real Kalshi asks, reported separately. Historical ask ROI 
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1733-0024_calibration_probability_models.md
+
+### FBQ-FS-20261228-1812-0025 — FBQ-FS-20261228-1812-0025 — Same-player NBA points + threes joint overs
+- **Verdict: NO EDGE**. Report verdict: Verdict: POSITIVE DEPENDENCE CONFIRMED (research only; NO TRADEABLE EDGE CLAIM). Date: 2026-12-28 (queued PT 18:12). Scope: Test whether a player's points over and threes-made over hit jointly more often than the product of their marginals, using pregame lines only. Check near-mi
+- **OOS note:** Joint points-over + threes-over (OO) hits much more often than the product of the two marginals in every out-of-sample fold, including the Dec-2026 real-Kalshi holdout extended through 2026-12-26 (18 ET dates). Joint under-under (UU) is also above product, and the mixed cells (OU
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1812-0025_same_player_points_threes_joint_overs.md
+
+### FBQ-FS-20261228-1812-0027 — FBQ-FS-20261228-1812-0027: NCAAB large-spread favorite alt-spread cushions at 85-95c
+- **Verdict: NO EDGE**. Report verdict: Verdict: FAIL (no deployable edge certified). Primary F3 real-ask calibration gap is positive in point estimate but the date-clustered CI includes zero, the early F3 subset that was positive reverses in the late F3 window, and no F2 replication exists. Book closing-line F1 gap is
+- **OOS note:** - Historical F1 reference: Odds API close_alts 2024-25 NCAAB alternate spreads (Nov 4-Dec 28 2024), bookmaker/line paired de-vigged fair probability (p_fair), joined to data/cbb/games.parquet by ET date + team pair. F1 is used only to fit the logistic calibration and as a closing
+- **Report:** research/freebuff_runs/fbq_fs_20261228_1812_0027_ncaab_spread_fav_cushions.md
+
+### FBQ-FS-20261228-1812-0028 — FBQ-FS-20261228-1812-0028 — NFL late-season rest and locked-seed starters: player prop hit rates, near-miss lines, and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-28 (queued PT 18:12). Holdout max for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no SQLite database opened (master.db, pm.db, snapshots.db and WA
+- **OOS note:** Date: 2026-12-28 (queued PT 18:12). Holdout max for fitting: 2026-12-26.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1812-0028_late_season_rest_and_locked_seed_starters.md
+
+### FBQ-FS-20261228-1841-0029 — FBQ-FS-20261228-1841-0029 — MLB umpire strike-zone tendencies vs pregame totals
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only). Date: 2026-12-28 (queued PT). Focus sport: MLB. Scope: prior-only umpire strike-zone tendency features tested out-of-sample against real pregame SBR consensus totals, plus outcome-only 2026 validation, near-miss lines and inverse
+- **OOS note:** - Real prices only / no synthetic ask: no fs_parlay_legs.parquet rows used (MLB=0), no translated_main_fair/fair==ask rows. ROI uses real SBR book decimal over/under odds, only from books whose total equals consensus_total (mean across matching books; 1997/2299 non-push F1 rows a
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1841-0029_umpire_zone_and_totals.md
+
+### FBQ-FS-20261228-1841-0030 — FBQ-FS-20261228-1841-0030 — 1Q/1H team total mispricing vs full-game lines (NBA)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH / forward-shadow only). EDGE=False, DEPLOYABLE_FIX=False. Research only; no orders, bets, APIs, or live-model edits. 1. Hypothesis and test design - Test NBA 1Q and 1H team totals at 85-90c for systematic mispricing versus full-game lines. Kalsh
+- **OOS note:** - Real Kalshi asks/bids only; exact Kalshi taker fee ceil(0.07p(1-p)100)/100; no translated_main_fair/zero-vig asks; no maker ROI/EDGE claim. ET slate_date from UTC tip_ts -> America/New_York (never raw UTC [:10]); max date 2026-12-26; Nov 28-29 excluded; every row has quote_ts <
+- **Report:** research/freebuff_runs/fbqfs2026122818410030_1q_1h_team_total_mispricing_report.md
+
+### FBQ-FS-20261228-1841-0032 — FBQ-FS-20261228-1841-0032: NCAAF blowout garbage-time usage shifts for backups vs alt lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False). Research only; no bets/orders/APIs/secrets; no SQLite opened; no live model code edited; no git commit/push. 0. Strongest counterargument first - Local NCAAF data cover the 2026 season only (data/raw/cfb/games.jsonl 336 ga
+- **OOS note:** - Garbage-time participation is ex post: closing spreads already price blowout probability and teams pull starters differently; backup usage in blowouts is largely mechanical from the score state, not a pregame signal. No maker ROI claim is possible (shadow_sim has 0 NCAAF rows).
+- **Report:** research/freebuff_runs/fbq_fs_20261228_1841_0032_ncaaf_blowout_garbage_time_backup_usage_alt_lines.md
+
+### FBQ-FS-20261228-1901-0033 — FBQ-FS-20261228-1901-0033 — Near-miss line inversion (NBA player props): independent replication and extension
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. This study indep
+- **OOS note:** Date: 2026-12-28. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. This study independently replicates and extends the earlier NBA near-miss study (FBQ-FS-20261228-0809-0009); it
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1901-0033_near_miss_line_inversion.md
+
+### FBQ-FS-20261228-1901-0035 — FBQ-FS-20261228-1901-0035 — Positive-correlation stacks III: new period winner/spread/total and player-prop triple/4-leg variants (walk-forward)
+- **Verdict: NO EDGE**. Report verdict: Verdict: CANDIDATE EDGE — NOT PROMOTED (requires Maya 6-gate audit + real Blaine approval) (EDGE=True, DEPLOYABLE_FIX=False; research only). Generated: 2026-12-29T08:18:51.582862+00:00; runtime 12.22s. Prior family best: MA-03 1H total NO + 1Q total NO. New pre-registered variant
+- **OOS note:** - Multiple testing is large. 300 ledger rows; 136 formal fold/OOS rows; global BH q<=0.05 passes: lift 38, ROI 4. Lift significance does not imply fee-/haircut-positive ROI.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-1901-0035_positive_corr_stacks_v3.md
+
+### FBQ-FS-20261228-2322-0043 — FBQ-FS-20261228-2322-0043 — game_lines_spread_total v8 refill (sport ALL, near-miss + inverse side)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE. 0 of 33 new variants clear the promotion bar (roi > 0 AND cluster_t_date >= 3.0 AND global BH q < 0.05). No new variant is positive and significant. Three of the 33 are positive and all are statistically indistinguishable from zero (best: V212 +4.72%, n=212,
+- **OOS note:** (roi > 0 AND cluster_t_date >= 3.0 AND global BH q < 0.05).
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-2322-0043_game_lines_spread_total_v8_walkforward.md
+
+### FBQ-FS-20261228-2322-0044 — FBQ-FS-20261228-2322-0044 — Goalie fatigue alt totals (new variants, NHL real alt odds + Dec-2026 Kalshi real asks)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T03:18:35-05:00 | Seed: 20261228 | Bootstrap B: 2000 | Primary new variant: N17_rest_le2_sa25 Scope: hypothesis family goalie_fatigue_alt_totals (focus sport ALL -> goalie
+- **OOS note:** - New fatigue interactions and controls add no OOS calibration skill. Primary N17_rest_le2_sa25 coefficient estimates are tiny (-0.0538 F1, +0.0004 F2, +0.0039 F3); dBrier vs B1/Kalshi mid is +2.5e-06 (F1), +9.3e-07 (F2), +7.34e-06 (F3), all CIs cross 0 (p>=0.14). The best formal
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-2322-0044_goalie_fatigue_alt_totals.md
+
+### FBQ-FS-20261228-2322-0045 — FBQ-FS-20261228-2322-0045 — 1q 1h mispricing (ALL sports): new walk-forward variants, near-miss lines and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH / forward-shadow only). EDGE=False, DEPLOYABLE_FIX=False. Research only; no orders, bets, APIs, or live-model edits. 1. Hypothesis and new predeclared variants - Family 1q_1h_mispricing (ledger name 1q_1h_period_markets); best prior variant NBA 
+- **OOS note:** - Real asks/bids only; no translated_main_fair/zero-vig synthetic asks; exact Kalshi taker fee ceil(0.07p(1-p)100)/100; no maker-fill or ROI claim.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-2322-0045_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261228-2351-0049 — FBQ-FS-20261228-2351-0049 — Same-player NBA points + threes joint overs
+- **Verdict: NO EDGE**. Report verdict: Verdict: POSITIVE DEPENDENCE CONFIRMED (research only; NO TRADEABLE EDGE CLAIM). Date: 2026-12-29 (queued PT 2026-12-28 23:51). Scope: Test whether a player's points over and threes-made over hit jointly more often than the product of their marginals, using pregame lines only. Fo
+- **OOS note:** Joint points-over + threes-over (OO) hits more often than the product of the two marginals in every out-of-sample fold, including the Dec-2026 real-Kalshi holdout through 2026-12-26 (18 ET dates). Joint under-under (UU) is also above product, and the mixed cells (OU, UO) are belo
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-2351-0049_same_player_points_threes_joint_overs.md
+
+### FBQ-FS-20261228-2351-0050 — FBQ-FS-20261228-2351-0050 — Goalie fatigue / back-to-back unders (NHL team totals + saves props)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T10:42:32-05:00 | Seed: 20261228 | Bootstrap B: 2000 | Primary variant: V4_team_b2b_backup Scope: hypothesis family goalie_fatigue_b2b_unders (NHL only). Tests whether bac
+- **OOS note:** - One uncorrected formal ROI positive: V2_backup_both F1 all-over +12.7% (n=1,707, 216 games, CI [-1.9%, +28.7%], p=0.043, q_bh=1.0); one other uncorrected formal DESC positive is V2_backup_both F1 diff_total +0.48 (p=0.007, q_bh=0.21). Neither survives multiplicity.
+- **Report:** research/freebuff_runs/FBQ-FS-20261228-2351-0050_goalie_fatigue_b2b_unders.md
+
+### FBQ-FS-20261229-0500-0045 — FBQ-FS-20261229-0500-0045 - ml_feature_models (ALL)
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE (EDGE=False; no calibration survivor beats base_fit/market_raw and no ROI cell survives BH+Holm under gates) - Resolution: Strongest counterargument: 8 calibration cells survive global BH+Holm (baselines: {'served_model': 8}); 0 of them beat fitted base_fit or 
+- **OOS note:** - Resolution: Strongest counterargument: 8 calibration cells survive global BH+Holm (baselines: {'served_model': 8}); 0 of them beat fitted base_fit or raw market_raw. No ROI cell survives the gate.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-0500-0045_ml_feature_models.md
+
+### FBQ-FS-20261229-0502-0051 — FBQ-FS-20261229-0502-0051: NCAAB large-spread favorite alt-spread cushions at 85-95c
+- **Verdict: NO EDGE**. Report verdict: Verdict: FAIL (no deployable edge certified). Primary F3 real-ask calibration gap is positive in point estimate but the date-clustered CI includes zero, the early F3 subset that was positive reverses in the late F3 window, and no F2 replication exists. Book closing-line F1 gap is
+- **OOS note:** - Historical F1 reference: Odds API close_alts 2024-25 NCAAB alternate spreads (Nov 4-Dec 28 2024), bookmaker/line paired de-vigged fair probability (p_fair), joined to data/cbb/games.parquet by ET date + team pair. F1 is used only to fit the logistic calibration and as a closing
+- **Report:** research/freebuff_runs/fbq_fs_20261229_0502_0051_large_spread_favorite_alt_spread_cushions.md
+
+### FBQ-FS-20261229-0502-0054 — FBQ-FS-20261229-0502-0054 — 1Q/1H team-total mispricing (NBA) at 85-90c vs full-game lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE. EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commits. Primary 85-90c hypothesis is not supported. One fragile near-miss conditional (NBA 1H TEAMTOTAL 90-93 YES | parity_high) passe
+- **OOS note:** (n=51 OOS legs, only 8 train legs) and is listed for forward-shadow only, not deployment.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-0502-0054_1q_1h_team_total_mispricing_report.md
+
+### FBQ-FS-20261229-0502-0056 — FBQ-FS-20261229-0502-0056: NCAAF blowout garbage-time usage shifts for backups vs alt lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False). Research only; no bets/orders/APIs/secrets; no SQLite opened; no live model code edited; no git commit/push. 0. Strongest counterargument first - Local NCAAF data cover the 2026 season only (data/raw/cfb/games.jsonl 336 ga
+- **OOS note:** - Garbage-time participation is ex post: closing spreads already price blowout probability and teams pull starters differently; backup usage in blowouts is largely mechanical from the score state, not a pregame signal. No maker ROI claim is possible (shadow_sim has 0 NCAAF rows).
+- **Report:** research/freebuff_runs/fbq_fs_20261229_0502_0056_ncaaf_blowout_garbage_time_usage.md
+
+### FBQ-FS-20261229-0729-0062 — FBQ-FS-20261229-0729-0062 — other_research (ALL sports): cross-sport game total/spread near-miss line inversion and inverse-side walk-forward study
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false). Study: FBQ-FS-20261229-0729-0062 (family other_research; focus sport ALL). Date (PT): 2026-12-29. Data cutoff (ET): 2026-12-26. Research only: no bets/orders, no trading APIs, no SQLite/DB opened, no live model edi
+- **OOS note:** F2 pooled (2025-26): all 16 rules negative ROI (0 positive); top negative significant: T_any_nm_follow n=1,028 ROI −14.23% (p=6.3e-7, q=0.00014); S_any_nm_fade n=1,466 −11.32% (p=4.7e-6, q=0.00041); S_home_nm_fade n=847 −14.90% (p=5.5e-6, q=0.00041). F1 NCAAB tests are also negat
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-0729-0062_other_research.md
+
+### FBQ-FS-20261229-0739-0066 — FBQ-FS-20261229-0739-0066 - ml_feature_models (ALL)
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE (EDGE=False; no calibration survivor beats base_fit/market_raw and no ROI cell survives BH+Holm under gates) - Resolution: Strongest counterargument: 14 calibration cells survive global BH+Holm (baselines: {'served_model': 14}); 0 of them beat fitted base_fit o
+- **OOS note:** - Resolution: Strongest counterargument: 14 calibration cells survive global BH+Holm (baselines: {'served_model': 14}); 0 of them beat fitted base_fit or raw market_raw. No ROI cell survives the gate.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-0739-0066_ml_feature_models.md
+
+### FBQ-FS-20261229-0739-0068 — FBQ-FS-20261229-0739-0068 — Goalie fatigue alt totals V3 (new interaction variants, NHL real alt odds + Dec-2026 Kalshi real asks)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T17:46:40-05:00 | Seed: 20261229 | Bootstrap B: 2000 | Primary new variant: Q7_fatigue_team_lowsave Scope: hypothesis family goalie_fatigue_alt_totals (focus sport ALL -> 
+- **OOS note:** - No new interaction adds OOS calibration skill. Primary Q7_fatigue_team_lowsave coefficient estimates are tiny (F1 0.0098, F2 0.0516, F3 0.0487). dBrier vs B1/Kalshi mid is +1.19e-06 (F1, p=0.46), +8.31e-05 (F2, p=0.17), +1.28e-04 (F3, p=0.30); all CIs cross 0. Real sportsbook n
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-0739-0068_goalie_fatigue_alt_totals.md
+
+### FBQ-FS-20261229-1353-0073 — FBQ-FS-20261229-1353-0073 — Same-player NBA points + threes joint overs
+- **Verdict: NO EDGE**. Report verdict: Verdict: POSITIVE DEPENDENCE CONFIRMED (research only; NO TRADEABLE EDGE CLAIM). Date: 2026-12-29 (queued PT 13:53). Scope: Test whether a player's points over and three-pointers-made over hit jointly more often than the product of their marginals, using pregame lines only. Check
+- **OOS note:** Joint points-over + threes-over (OO) hit much more often than the product of the two observed marginals in every out-of-sample fold, including the Dec-2026 real-Kalshi holdout. Joint under-under (UU) is also above product, and mixed cells (OU, UO) are below product.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1353-0073_same_player_points_threes_joint_overs.md
+
+### FBQ-FS-20261229-1353-0075 — FBQ-FS-20261229-1353-0075: NCAAB large-spread favorite alt-spread cushions at 85-95c
+- **Verdict: NO EDGE**. Report verdict: Verdict: FAIL (no deployable edge certified). Primary F3 real-ask calibration gap is positive in point estimate but the date-clustered CI includes zero, the early F3 subset that was positive reverses in the late F3 window, and no F2 replication exists. Book closing-line F1 gap is
+- **OOS note:** - Historical F1 reference: Odds API close_alts 2024-25 NCAAB alternate spreads (Nov 4-Dec 28 2024), bookmaker/line paired de-vigged fair probability (p_fair), joined to data/cbb/games.parquet by ET date + team pair. F1 is used only to fit the logistic calibration and as a closing
+- **Report:** research/freebuff_runs/fbq_fs_20261229_1353_0075_ncaab_spread_fav_cushions.md
+
+### FBQ-FS-20261229-1353-0076 — FBQ-FS-20261229-1353-0076 — NFL late-season rest and locked-seed starters: player prop hit rates, market line adjustment, near-miss lines, and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-29 (queued PT 13:53). Holdout max for fitting: 2026-12-26. Focus sport: NFL. Research only: no bets/orders, no trading APIs, no SQLite opened (master.db, pm.db, snapshots.
+- **OOS note:** Date: 2026-12-29 (queued PT 13:53). Holdout max for fitting: 2026-12-26. Focus sport: NFL.
+- **Report:** research/freebuff_runs/fbq_fs_20261229_1353_0076_late_season_rest_and_locked_seed_starters.md
+
+### FBQ-FS-20261229-1353-0077 — FBQ-FS-20261229-1353-0077 — MLB umpire strike-zone geometry vs pregame totals
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only). Date: 2026-12-29 (queued PT). Focus sport: MLB. Scope: new prior-only pitch-level strike-zone geometry features tested out-of-sample against real pregame SBR consensus totals (F1 2024, F2 2025), plus outcome-only 2026 validation 
+- **OOS note:** - No maker claim: fbq404_work/shadow_sim.parquet has 0 MLB rows (sports NBA 5,536 / NCAAB 3,889 / NHL 564). No maker-priced ROI/EDGE claim is made; no maker-fill claim is presented.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1353-0077_umpire_zone_and_totals.md
+
+### FBQ-FS-20261229-1455-0083 — FBQ-FS-20261229-1455-0083 — Positive-correlation stacks IV: period/NHL completion, NBA teammate prop pairs, and player-prop + period-market hybrid stacks (walk-
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE (EDGE=False, DEPLOYABLE_FIX=False; research only). Generated: 2026-12-29T23:23:44.950009+00:00; runtime 12.67s. Prior family best: MA-03 1H total NO + 1Q total NO. New pre-registered variants: 15 period + 8 teammate prop + 8 hybrid = 31. Every tested variant and 
+- **OOS note:** - No variant survived the full gate. Raw-gate winners with n>=50, >=15 dates, real-ask ROI>0 at both h=1 and h=0.834, date-cluster t>=3.0, global BH q<=0.05, game+date cluster CI lower>0 and Brier skill>0: 0 / 31 primary OOS variants. Final certified winners after blind check: 0.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1455-0083_positive_corr_stacks_v4.md
+
+### FBQ-FS-20261229-1455-0084 — FBQ-FS-20261229-1455-0084 - In-game live markets: walk-forward new variants (focus sport ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only; data cutoff 2026-12-26; no bets/orders; no DB touched; no git commit/push) 1. Summary - Hypothesis family: in_game_live_markets (32 untested audit rows; no prior best variant). Propose/test new variants walk-forward, and check nea
+- **OOS note:** - Primary pre-registered variant V07_nearmiss_adjacent_NO: near-miss rung (main_line_rank 2-5 by |mid-0.5|); buy NO/inverse side at real ask. Pooled OOS n=23,933, 111 games, 15 dates; hit rate 0.5159 vs mean ask 0.5132; ROI post-fee -3.71% (game-cluster 95% CI -11.99% to +5.07%, 
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1455-0084_in_game_live_markets.md
+
+### FBQ-FS-20261229-1455-0086 — FBQ-FS-20261229-1455-0086 — other_research (ALL sports): cross-sport near-miss v2 — streak/cross-market rules, line-move & Kalshi-vs-book value, price-bucket in
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false). Study: FBQ-FS-20261229-1455-0086 (family other_research; focus sport ALL). Date (PT): 2026-12-29. Data cutoff (ET): 2026-12-26. Research only: no bets/orders, no trading APIs, no SQLite/DB opened, no live model edi
+- **OOS note:** 190 tests in the global ledger: rule 112, model 44, feature 32, canonical_oos 2. Rows with n<20 or <5 clusters keep ROI but get p=NaN (28 rows; avoids degenerate tiny-n p=0).
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1455-0086_other_research.md
+
+### FBQ-FS-20261229-1534-0091 — FBQ-FS-20261229-1534-0091 — game_lines_spread_total v9 refill (sport ALL, near-miss + inverse side)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE. 0 of 45 new variants clear the promotion bar (roi > 0 AND cluster_t_date >= 3.0 AND global BH q < 0.05). No new variant is a candidate. Only one new variant with a usable sample (n >= 30, dates >= 6) is positive: V248 (inverse NO of near & spread & team
+- **OOS note:** (roi > 0 AND cluster_t_date >= 3.0 AND global BH q < 0.05).
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1534-0091_game_lines_spread_total_v9_walkforward.md
+
+### FBQ-FS-20261229-1534-0092 — FBQ-FS-20261229-1534-0092 — Goalie fatigue alt totals V4 (new interaction variants, NHL real alt odds + Dec-2026 Kalshi real asks)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T18:46:11-05:00 | Seed: 20261230 | Bootstrap B: 2000 | Primary new variant: R7_fatigue_x_opp_rest_ge4 Scope: hypothesis family goalie_fatigue_alt_totals (focus sport ALL -
+- **OOS note:** - ROI is negative or insignificant. Primary real-price ROI is negative on all over/under cells in F1/F2; F3 all-over -6.96% (n=246 tickers / 28 games / 15 ET dates, CI [-21.13%, +7.97%], p=0.813), F3 all-under +0.10%, F3 near-main over -2.25% and near-main under -8.72%. The inver
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1534-0092_goalie_fatigue_alt_totals.md
+
+### FBQ-FS-20261229-1534-0093 — FBQ-FS-20261229-1534-0093 — 1q 1h mispricing (ALL sports): new walk-forward variants, boundary near-miss bands and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH only). EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commit/push. 1. Hypothesis, audit rows and new predeclared variants
+- **OOS note:** ceil(0.07p(1-p)100)/100; no maker-fill or maker-priced ROI/EDGE claim (no maker simulator
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1534-0093_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261229-1534-0094 — FBQ-FS-20261229-1534-0094 — microstructure_rfq_timing walk-forward (ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data ET slate_date <= 2026-12-26 | Bootstrap B: 400 (date + game cluster) | New variants: G1–G7 (7 variants; prior fbq886 tested A–E, FBQ-FS-20261228-1733-0022 tested F
+- **OOS note:** - OOS real-ask calibration is tight and slightly negative (13 dates, 41,290 legs). Pooled h90 OOS: mean ask 0.5077, realized hit 0.4989 (gap −0.88pp), Brier 0.1328, flat-$1 post-fee ROI −9.56% (one-contract −4.43%). Realized hit tracks price within ±1.0pp in every ±15c band; fees
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1534-0094_microstructure_rfq_timing.md
+
+### FBQ-FS-20261229-1534-0096 — FBQ-FS-20261229-1534-0096 (refill v2) — calibration probability models (ALL)
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE — EDGE=False; DEPLOYABLE FIX=False Headline
+- **OOS note:** Historical OOS calibration improvements exist but are smaller than v1's already-tiny gains: the largest beneficial survivor is -0.000100 log-loss (LADDER_MONOTONE_CALIBRATED hist_oos all vs raw fair; 390 dates). On the F3 real-ask holdout that variant's skill is only +0.000096 (n
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1534-0096_calibration_probability_models_v2.md
+
+### FBQ-FS-20261229-1554-0097 — FBQ-FS-20261229-1554-0097 — Same-player NBA points + threes joint overs (refill v2)
+- **Verdict: NO EDGE**. Report verdict: Verdict: POSITIVE DEPENDENCE CONFIRMED AND REPLICATED; NEW COHERENT 2x2 MODELS BEAT INDEPENDENCE OUT OF SAMPLE; NO PLAYER-HISTORY PERSISTENCE; F3 TIMING GRADIENT IS EXPLORATORY ONLY (research only; NO TRADEABLE EDGE CLAIM). Date: 2026-12-29 (queued PT 15:54). Scope: Test whether 
+- **OOS note:** - Adds coherent full 2x2 joint-distribution models trained only on the train fold (one-parameter odds-ratio lift preserving both marginals, and a Gaussian copula with a trained tetrachoric correlation), evaluated OOS on multiclass Brier/log loss against independence.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1554-0097_same_player_points_threes_joint_overs.md
+
+### FBQ-FS-20261229-1554-0098 — FBQ-FS-20261229-1554-0098 — Goalie fatigue / back-to-back unders (NHL team totals + saves props) — interaction variants S1-S12
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T19:25:54-05:00 | Seed: 20261229 | Bootstrap B: 2000 | Primary variant: S1_b2b_backup_fresh_opp Scope: hypothesis family goalie_fatigue_b2b_unders (NHL only). Tests whethe
+- **OOS note:** - 620 ledger rows (439 formal) from 14 team-total variants (2 anchors + 12 new) and saves-prop diagnostics. Formal cells with q_bh_gid<=0.05: 21, ALL in SAVES_OUTCOME outcome-only cells (no market line/price). q_bh_date<=0.05: 0; Holm: 0; family-wise BH: 33 (all SAVES_OUTCOME). N
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1554-0098_goalie_fatigue_b2b_unders.md
+
+### FBQ-FS-20261229-1610-0103 — FBQ-FS-20261229-1610-0103: NHL empty-net / goalie-pull timing, near-miss lines and inverse side
+- **Verdict: NO EDGE**. Report verdict: Research verdict: NO EDGE (not deployable). Research-only study; no bets, no trading APIs, no live-model edits, no SQLite opened. - Data cutoff: <= 2026-12-26 (all inputs asserted). Historical fit <= 2025-06-30, historical OOS >= 2025-10-01; Kalshi F3 fit <= 2026-12-12, OOS >= 20
+- **OOS note:** - Data cutoff: <= 2026-12-26 (all inputs asserted). Historical fit <= 2025-06-30, historical OOS >= 2025-10-01; Kalshi F3 fit <= 2026-12-12, OOS >= 2026-12-13.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1610-0103_empty_net_and_goalie_pull_timing.md
+
+### FBQ-FS-20261229-1633-0107 — FBQ-FS-20261229-1633-0107 — Positive-correlation stacks V: cross-sport player-prop pairs, period quarter/NHL completion stacks, NHL prop+period hybrids, and NCA
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE (EDGE=False, DEPLOYABLE_FIX=False; research only). Generated: 2026-12-30T01:50:52.129500+00:00; runtime 18.23s. Prior family best: MA-03 1H total NO + 1Q total NO. New pre-registered variants: 17 period + 8 book prop pair + 2 F3 NHL teammate + 3 F3 NHL hybrid + 4
+- **OOS note:** - No variant survived the full gate. Raw-gate winners with n>=50, >=15 dates, real-ask ROI>0 at both h=1 and h=0.834, date-cluster t>=3.0, global BH q<=0.05, game+date cluster CI lower>0 and Brier skill>0: 0 / 22 primary OOS real-ask variants. Final certified winners after blind 
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1633-0107_positive_corr_stacks_v5.md
+
+### FBQ-FS-20261229-1702-0109 — FBQ-FS-20261229-1702-0109 — longshot_right_tail walk-forward (ALL sports)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data slate_date <= 2026-12-26 | Bootstrap B: 1500 (game-cluster) | Variants: 61 (29 baseline V01-V29 + 32 new V30-V61; V45/V46 have zero eligible rows) Scope: hypothesi
+- **OOS note:** - Zero certified edges. 267 ledger rows (204 formal strategy cells + 63 calibration cells) across 61 variants; 0 formal cells pass BH q <= 0.05 and 0 pass Holm. 11 strategy cells had positive post-fee ROI; the best positive cell is V51_prior_two_nm_low_buy_yes_longshot with ROI +
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1702-0109_longshot_right_tail.md
+
+### FBQ-FS-20261229-1702-0113 — FBQ-FS-20261229-1702-0113 — bankroll_kelly_compounding walk-forward (ALL sports)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data slate_date <= 2026-12-26 | Bootstrap B: 400 (date/game cluster) | Variants: 12 (11 strategy/selection + 1 calibration diagnostic) Scope: hypothesis family bankroll
+- **OOS note:** - Real-ask taker environment is negative-EV. Flat-$1 post-fee all-leg ROI (B0): F1 -9.88% (n=108366); F2 -9.82% (n=109252); F3 -8.66% (n=57416). Every Kelly/fixed/bold policy sizes or abstains against this negative post-fee drift.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1702-0113_bankroll_kelly_compounding.md
+
+### FBQ-FS-20261229-1715-0116 — FBQ-FS-20261229-1715-0116 — Goalie fatigue alt totals V5 (new interaction variants: xG/PDO/form/pace-volatility, NHL real alt odds + Dec-2026 Kalshi real asks)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T20:35:17-05:00 | Seed: 20261231 | Bootstrap B: 2000 | Primary new variant: T1_fatigue_x_high_xgf_opp Scope: hypothesis family goalie_fatigue_alt_totals (focus sport ALL -
+- **OOS note:** - ROI is negative or insignificant. Primary real-price ROI is negative on all over/under cells in F1/F2; F3 all-over -19.72% (n=88 tickers / 10 games / 6 ET dates, CI [-39.73%, +0.00%], p=0.975), F3 all-under +18.20%, F3 near-main over -17.76% and near-main under +16.91%. The inv
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1715-0116_goalie_fatigue_alt_totals.md
+
+### FBQ-FS-20261229-1715-0117 — FBQ-FS-20261229-1715-0117 — 1q 1h mispricing (ALL sports): new walk-forward context variants and extended near-miss / inverse check
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH only). EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commit/push. 1. Hypothesis, audit rows and new predeclared variants
+- **OOS note:** fee ceil(0.07p(1-p)100)/100; no maker-priced ROI/EDGE claim (no maker simulator needed
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1715-0117_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261229-1735-0122 — FBQ-FS-20261229-1735-0122 — Goalie workload/congestion and back-to-back unders (NHL team totals + saves props) — new variants U1-U12
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed on strict dual baseline). Generated: 2026-12-29T21:10:59-05:00 | Seed: 20261229 | Bootstrap B: 2000 | Primary variant: U1_tb_backup_3in4 Scope: hypothesis family goalie_fatigue_b2b_unders (NHL only). Tests whether back
+- **OOS note:** - 650 ledger rows (468 formal) from 14 team-total variants (2 anchors + 12 new) and saves-prop diagnostics. Formal cells with q_bh_gid<=0.05: 29 (0 outside SAVES_OUTCOME); q_bh_date<=0.05: 0; Holm: 0; family-wise BH: 42. No ROI or calibration cell survives BH/Holm on both game an
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1735-0122_goalie_fatigue_b2b_unders.md
+
+### FBQ-FS-20261229-1735-0123 — FBQ-FS-20261229-1735-0123: NCAAB large spread favorite alt-spread cushions (85-95c) — full CBB grading + closing-line benchmark
+- **Verdict: NO EDGE**. Report verdict: Verdict: FAIL (no deployable edge certified). With full CBB-score grading (97.2% of NCAAB spread rows instead of results.jsonl-only settlement), the primary favorite-cushion 85-95c real-ask cell has positive point estimates but does not clear the promotion bar: n=285, hit 92.28%,
+- **OOS note:** - Cutoff: only data dated <= 2026-12-26 ET; max slate date used is 2026-12-23. No holdout breach.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1735-0123_large_spread_favorite_alt_spread_cushions.md
+
+### FBQ-FS-20261229-1735-0124 — FBQ-FS-20261229-1735-0124 — NFL late-season rest and locked-seed starters: player prop hit rates, market line adjustment, near-miss lines, and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-29 (queued PT 17:35). Holdout max for fitting: 2026-12-26. Focus sport: NFL. Research only: no bets/orders, no trading APIs, no SQLite opened (master.db, pm.db, snapshots.
+- **OOS note:** Date: 2026-12-29 (queued PT 17:35). Holdout max for fitting: 2026-12-26. Focus sport: NFL.
+- **Report:** research/freebuff_runs/fbq_fs_20261229_1735_0124_late_season_rest_and_locked_seed_starters.md
+
+### FBQ-FS-20261229-1749-0126 — FBQ-FS-20261229-1749-0126 — 1Q/1H team total mispricing (NBA) at 85-90c vs full-game lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH only). EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commits/pushes. Primary 85-90c hypothesis is not supported after exact Kalshi taker fees and multiple-testing control. The
+- **OOS note:** ceil(0.07p(1-p)100)/100; OOS ROI = sum(y - ask - fee)/sum(ask + fee). No maker-priced
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1749-0126_1q_1h_team_total_mispricing_report.md
+
+### FBQ-FS-20261229-1749-0127 — FBQ-FS-20261229-1749-0127: NHL empty-net / goalie-pull timing, near-miss lines and inverse side
+- **Verdict: NO EDGE**. Report verdict: Research verdict: NO EDGE (not deployable). Research-only study; no bets, no trading APIs, no live-model edits, no SQLite opened. - Data cutoff: <= 2026-12-26 (all inputs asserted). Historical fit <= 2025-06-30, historical OOS >= 2025-10-01; Kalshi F3 fit <= 2026-12-12, OOS >= 20
+- **OOS note:** - Data cutoff: <= 2026-12-26 (all inputs asserted). Historical fit <= 2025-06-30, historical OOS >= 2025-10-01; Kalshi F3 fit <= 2026-12-12, OOS >= 2026-12-13.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1749-0127_empty_net_and_goalie_pull_timing.md
+
+### FBQ-FS-20261229-1749-0128 — FBQ-FS-20261229-1749-0128: NCAAF blowout garbage-time usage shifts for backups vs alt lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False). Research only; no bets/orders/APIs/secrets; no SQLite opened; no live model code edited; no git commit/push. 0. Strongest counterargument first - Local NCAAF data cover the 2026 season only (data/raw/cfb/games.jsonl 336 ga
+- **OOS note:** - Garbage-time participation is ex post: closing spreads already price blowout probability and teams pull starters differently; backup usage in blowouts is largely mechanical from the score state, not a pregame signal. No maker ROI claim is possible (shadow_sim has 0 NCAAF rows).
+- **Report:** research/freebuff_runs/fbq_fs_20261229_1749_0128_ncaaf_blowout_garbage_time_usage.md
+
+### FBQ-FS-20261229-1749-0129 — FBQ-FS-20261229-1749-0129 — Near-miss line inversion (NBA player props): fresh replication, F3 extended through 2026-12-26
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Date: 2026-12-29. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. This is a fresh 
+- **OOS note:** Date: 2026-12-29. Holdout max used for fitting: 2026-12-26. Research only: no bets/orders, no trading APIs, no database opened, no live model edits, no git commit/push. This is a fresh independent run under study id FBQ-FS-20261229-1749-0129; the earlier near-miss studies (FBQ-FS
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1749-0129_near_m_line_inversion.md
+
+### FBQ-FS-20261229-1749-0130 — FBQ-FS-20261229-1749-0130 — Cross-book lead-lag (ALL): do sharp-book moves lead Kalshi game lines?
+- **Verdict: NO EDGE**. Report verdict: Verdict: EDGE = False (all variants). Sharp (Pinnacle) moves do not lead Kalshi prices in pre-tip snapshots in Dec 2026. Contemporaneous moves co-move, and if anything Kalshi changes lead the next sharp change (sampling-cadence confound, see Limitations). The pre-registered train
+- **OOS note:** pin / main / follow / TEST roi_post_fee = −12.99% (n=276, 15 ET dates, 177 games; date-cluster
+- **Report:** research/freebuff_runs/fbqfs2026122917490130_cross_book_lead_lag_report.md
+
+### FBQ-FS-20261229-1803-0132 — FBQ-FS-20261229-1803-0132 - In-game live markets: walk-forward new variants (focus sport ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only; data cutoff 2026-12-26; no bets/orders; no DB touched; no git commit/push) 1. Summary - Hypothesis family: in_game_live_markets (32 untested audit rows; prior study FBQ-FS-20261229-1455-0084 had no edge). This study proposes and t
+- **OOS note:** - Primary pre-registered variant V01_mom_fade_drop08: buy the side whose live mid fell >= 0.08 over the previous 5-min quote (live overreaction fade). Pooled OOS n=25,172, 111 games, 15 dates; hit rate 0.3780 vs mean ask 0.3928; ROI post-fee -12.58% (game-cluster 95% CI -16.60% t
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1803-0132_in_game_live_markets.md
+
+### FBQ-FS-20261229-1803-0134 — FBQ-FS-20261229-1803-0134 — other_research (ALL sports): cross-sport player-prop near-miss line inversion and inverse-side walk-forward study
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false). Study: FBQ-FS-20261229-1803-0134 (family other_research; focus sport ALL). Date (PT): 2026-12-29. Data cutoff (ET): 2026-12-26. Research only: no bets/orders, no trading APIs, no SQLite/DB opened, no live model edi
+- **OOS note:** - Validation guardrails: no synthetic-ask (translated_main_fair_used=false, fs_parlay_legs_used=false); taker-only, no maker ROI/EDGE claim; real-vig consensus asks (hist) / real Kalshi asks (F3); exact Kalshi taker fee; data ≤ 2026-12-26; no SQLite opened; near-miss inverse diag
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1803-0134_cross_sport_prop_near_miss.md
+
+### FBQ-FS-20261229-1819-0137 — FBQ-FS-20261229-1819-0137 — bankroll_kelly_compounding walk-forward refill (ALL sports)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data slate_date <= 2026-12-26 | Bootstrap B: 400 (date cluster) | Variants: 10 (baselines + calibration + 7 new strategy groups) Scope: hypothesis family bankroll_kelly
+- **OOS note:** - Real-ask taker environment is negative-EV. Flat-$1 post-fee all-leg ROI (B0): F1 -9.88% (n=108366); F2 -9.82% (n=109252); F3 -8.66% (n=57416). Every Kelly/fixed/bold policy sizes or abstains against this negative post-fee drift.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1819-0137_bankroll_kelly_compounding.md
+
+### FBQ-FS-20261229-1819-0138 — FBQ-FS-20261229-1819-0138 - ml_feature_models (ALL) - v3 refill
+- **Verdict: NO EDGE**. Report verdict: - Verdict: NO EDGE (EDGE=False; no calibration survivor beats base_fit/market_raw and no ROI cell survives BH+Holm under gates) - Resolution: Strongest counterargument: 18 calibration cells survive global BH+Holm (baselines: {'served_model': 18}); 0 of them beat fitted base_fit o
+- **OOS note:** - Resolution: Strongest counterargument: 18 calibration cells survive global BH+Holm (baselines: {'served_model': 18}); 0 of them beat fitted base_fit or raw market_raw. No ROI cell survives the gate.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1819-0138_ml_feature_models_v3.md
+
+### FBQ-FS-20261229-1846-0141 — FBQ-FS-20261229-1846-0141 — 1q 1h mispricing (ALL sports): new walk-forward variants, near-miss lines and inverse side
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (WATCH only). EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commit/push. 1. Hypothesis, audit rows and new predeclared variants
+- **OOS note:** - R5_nearmiss_spread_nhl (3): newly covered boundary near-miss cells on NBA 1H/1Q SPREAD NO 90-92 and NHL 1P SPREAD NO 90-92 (5 possible; 2 failed min-n OOS).
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1846-0141_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261229-1846-0142 — FBQ-FS-20261229-1846-0142 — microstructure_rfq_timing walk-forward (ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data ET slate_date <= 2026-12-26 | Bootstrap B: 400 (date + game cluster) | New variants: H1–H6 (6 variants; prior fbq886 tested A–E, FBQ-FS-20261228-1733-0022 tested F
+- **OOS note:** - Quote-staleness, pre-entry ask-path and flow features add nothing (H1–H3). Every pooled OOS real-ask taker cell at h90 is negative (flat-$1 ROI −6% to −14%); high/low splits never produce a positive calibrated cell (all formal p ~ 1.0 for the ROI<=0 test).
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1846-0142_microstructure_rfq_timing.md
+
+### FBQ-FS-20261229-1856-0143 — FBQ-FS-20261229-1856-0143 — matchup_dominant_side (focus sport: ALL)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (EDGE=False, DEPLOYABLE_FIX=False) · confidence: medium against a robust edge on the available 20-date Dec-2026 sample; one fragile mechanical pass is flagged but fails the binomial guard. - Study: FBQ-FS-20261229-1856-0143 · family: matchup_dominant_s
+- **OOS note:** - Data cutoff: ET 2026-12-03..2026-12-26 with all fits/labels dated <= 2026-12-26; fixed split fit <= 2026-12-12, late OOS >= 2026-12-13.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1856-0143_matchup_dominant_side.md
+
+### FBQ-FS-20261229-1856-0147 — FBQ-FS-20261229-1856-0147: NCAAB large spread favorite alt-spread cushions (85-95c) — multi-entry-time replication and calibration audit
+- **Verdict: NO EDGE**. Report verdict: Verdict: FAIL (no certified deployable edge). The headline rule is unchanged from FBQ-FS-20261229-1735-0123 and remains NO EDGE. With fuller CBB grading (31,029/31,030 rows) the T-60 primary cell has n=302, hit 92.38%, mean ask 90.37c, post-fee ROI +1.14%, date-cluster t=0.56, 95
+- **OOS note:** - Cutoff: only data dated <= 2026-12-26 ET; max slate date used is 2026-12-23. No holdout breach.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1856-0147_large_spread_favorite_alt_spread_cushions.md
+
+### FBQ-FS-20261229-1856-0148 — FBQ-FS-20261229-1856-0148 — NFL late-season rest and locked-seed starters: player prop hit rates, market line adjustment, open-to-close line movement, near-miss
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; high confidence for NO EDGE). Study: FBQ-FS-20261229-1856-0148 (independent refill replication with extensions; focus sport NFL). Date (PT): 2026-12-29. Data cutoff (ET): 2026-12-26 for fitting. Research only: no be
+- **OOS note:** B1 = real-vig consensus close no-vig fair; ask = real-vig consensus ask (fee sensitivity shown post-fee with the exact Kalshi taker fee). Price band 35–70c. All 29 variants below are counted in the ledger (including 0-row and n<30 extension cells); min n for BH = 30.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1856-0148_late_season_rest_and_locked_seed_starters.md
+
+### FBQ-FS-20261229-1856-0149 — FBQ-FS-20261229-1856-0149 — MLB umpire zone/total tendencies vs pregame totals
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only). Date: 2026-12-29 (queued PT). Focus sport: MLB. Scope: new prior-only umpire total-residual, platoon-zone and zone-boundary-steepness features tested out-of-sample against real pregame SBR consensus totals (F1 2024, F2 2025), plu
+- **OOS note:** - Real prices only / no synthetic ask: no fs_parlay_legs.parquet rows used and no translated_main_fair/fair==ask rows used. ROI uses real SBR book decimal over/under odds only from books whose total equals consensus_total; matched-line odds available on 1,997/2,299 non-push F1 ro
+- **Report:** research/freebuff_runs/fbqfs2026122918560149_umpire_zone_and_totals_report.md
+
+### FBQ-FS-20261229-1856-0150 — FBQ-FS-20261229-1856-0150 — 1Q/1H team total mispricing (NBA) at 85-90c vs full-game lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: CERTIFIED OOS GATE-PASS CANDIDATE — research only, forward-shadow required, NOT DEPLOYABLE. The predeclared gate produced 1 certified cell out of 72 formal new variants: NBA|1H|TEAMTOTAL|85-90|YES|hist1hshare_low (n=89 OOS legs, 21 dates, 74 games, hit 95.5% vs mean ask 
+- **OOS note:** - Predeclared min-n filter: 13 attempted cells failed (n_oos<30 or dates<6); they are listed in results JSON skipped_min_n and are not in the BH family.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1856-0150_1q_1h_team_total_mispricing_report.md
+
+### FBQ-FS-20261229-1942-0152 — FBQ-FS-20261229-1942-0152: NCAAF blowout garbage-time usage shifts for backups vs alt lines
+- **Verdict: NO EDGE**. Report verdict: Verdict: INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False). Research only; no bets/orders/APIs/secrets; no SQLite opened; no live model code edited; no git commit/push. 0. Strongest counterargument first - Local NCAAF data cover the 2026 season only (data/raw/cfb/games.jsonl 336 ga
+- **OOS note:** - Garbage-time participation is ex post: closing spreads already price blowout probability and teams pull starters differently; backup usage in blowouts is largely mechanical from the score state, not a pregame signal. No maker ROI claim is possible (shadow_sim has 0 NCAAF rows).
+- **Report:** research/freebuff_runs/fbq_fs_20261229_1942_0152_ncaaf_blowout_garbage_time_usage.md
+
+### FBQ-FS-20261229-1942-0154 — FBQ-FS-20261229-1942-0154 — Cross-book lead-lag (ALL): do sharp-book moves lead Kalshi game lines?
+- **Verdict: NO EDGE**. Report verdict: Verdict: EDGE = False (all variants). In Dec-2026 pre-tip snapshots, sharp-book moves do not lead Kalshi game-line prices. This run is an independent follow-up to lane 0130 (same fleet prompt, queued 19:42 PT) with three new tests—per-book lead-lag for all 12 books, a pre/post pr
+- **OOS note:** (pin / main / follow, train-selected X=1.0 pp, G=0.5 pp): TEST roi_post_fee = −16.94%
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1942-0154_cross_book_lead_lag.md
+
+### FBQ-FS-20261229-1948-0162 — FBQ-FS-20261229-1948-0162 — 1q 1h mispricing (ALL sports): pregame team pace, quote freshness and NHL goalie context variants
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO DEPLOYABLE EDGE (BH hits fragile/un-certified; WATCH only). EDGE=False, DEPLOYABLE_FIX=False. Research only. No orders, bets, trading APIs, live-model edits, DB writes, or git commit/push. 1. Hypothesis, audit rows and new predeclared variants
+- **OOS note:** - Real asks/bids only; no translated_main_fair/zero-vig synthetic asks; exact Kalshi taker fee ceil(0.07p(1-p)100)/100; no maker-priced ROI/EDGE claim (taker ROI only, so no maker-fill simulator claim is made).
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-1948-0162_1q_1h_mispricing_report.md
+
+### FBQ-FS-20261229-2011-0159 — FBQ-FS-20261229-2011-0159 — prop_markets_alt_lines (ALL sports): new walk-forward alt-line variants, near-miss lines and inverse sides
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (EDGE=false, deployable=false; research only). Study: FBQ-FS-20261229-2011-0159 (family prop_markets_alt_lines; focus sport ALL). Date (PT): 2026-12-29. Data cutoff (ET): 2026-12-26. Research only: no bets/orders, no trading APIs, no SQLite/DB op
+- **OOS note:** All variants were predeclared before scoring and counted in the multiple-testing ledger. Historical panel: real-vig consensus over/under asks; F3: real Kalshi asks. Exact Kalshi taker fee ceil(0.07p(1-p)100)/100 per contract, flat-$1 stake; no maker ROI/EDGE claim.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-2011-0159_prop_markets_alt_lines.md
+
+### FBQ-FS-20261229-2011-0161 — FBQ-FS-20261229-2011-0161 — bankroll_kelly_compounding walk-forward refill (ALL sports)
+- **Verdict: NO EDGE**. Report verdict: Verdict: NO EDGE / NOT DEPLOYABLE (research only, fail-closed). EDGE=False. Generated: 2026-12-29 | Cutoff: all data slate_date <= 2026-12-26 | Bootstrap B: 400 (date cluster) | Variants: 9 (baselines + calibration + 6 new strategy groups) Scope: hypothesis family bankroll_kelly_
+- **OOS note:** - Real-ask taker environment is negative-EV. Flat-$1 post-fee all-leg ROI (B0): F1 -9.88% (n=108366); F2 -9.82% (n=109252); F3 -8.66% (n=57416). Every Kelly/fixed/bold policy sizes or abstains against this negative post-fee drift.
+- **Report:** research/freebuff_runs/FBQ-FS-20261229-2011-0161_bankroll_kelly_compounding.md
+
+### GB200-005 — GB200-005 — NBA late-lead live states and live-price comparison
+- **Verdict: NO EDGE**. Report verdict: - Holdout state verdicts (40 unique frozen masks): 4 CONFIRMED, 19 NOT CONFIRMED, 17 INCONCLUSIVE. The confirmed rules are the tight late-clock/large-lead states: Q4 clock<=120s or <=180s with lead>=8 or >=10 (all 10/10 holdout games at 100% snapshot and game-level hit; all 3 dis
+- **OOS note:** - Discovery universe: 16,202 non-final, non-tied NBA snapshots across 120 games and 16 ET dates (2026-12-10..2026-12-27), from research/gb200_zero_miss/inputs/live_states_preholdout.jsonl. One event without a final (401910133) was dropped; duplicate consistent finals for 40191010
+- **Report:** research/freebuff_runs/gb200_005_work/GB200-005.md
+
+### GB200-006 — GB200-006 — NBA sub-market inefficiency (obscure props, wide spreads, early vs late lines)
+- **Verdict: NO EDGE**. Report verdict: - Verdict rule (fixed before holdout scoring): CONFIRMED requires (a) conservative BH q≤0.10, (b) fold-stable discovery sign, (c) holdout n≥20 and holdout edge same sign. Otherwise NOT CONFIRMED; INCONCLUSIVE reserved for discovery pass with untestable/tiny holdout. Under this ru
+- **OOS note:** - Universe U2 (distinct real Kalshi NBA ticket legs, 0.80–0.95 price): 4,367 pre-holdout legs, 263 games, 37 slates (2026-10-21..2026-12-27), hit 88.53% vs price 88.76% (edge −0.23pp). Holdout: 250 legs in the 0.80–0.95 band across 2 slates / 10 games (2026-12-28..2026-12-29), hi
+- **Report:** research/freebuff_runs/00_FBQ-GB200-006_work/GB200-006.md
+
+### GB200-013 — GB200-013 — NHL E_live_state: live score-margin / time / period states at 97%+ win rate
+- **Verdict: NO EDGE**. Report verdict: - Holdout: frozen_rules.json was written from discovery only; holdout_eval.py read Dec 28-29 capture once. No holdout rows were used to choose rules, thresholds, or verdicts. - Live prices: only derived joined_ladder files (SPREAD/TOTAL, Dec 9-13) and real_legs_preholdout.jsonl l
+- **OOS note:** - Universe: real live game-state snapshots, NHL only, from inputs/live_states_preholdout.jsonl. Discovery (ET slate dates 2026-12-09..2026-12-27): 10,045 distinct state rows, 97 games, 16 dates (16 dates; 15,726 raw in-play rows deduped to 10,045). Holdout (ET slate dates 2026-12
+- **Report:** research/freebuff_runs/gb200_013_nhl_live_state_work/GB200-013.md
+

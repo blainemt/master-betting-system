@@ -311,3 +311,27 @@ Append-only executive log written by `research/ops/blaine_clone_247.py` every 3-
 **Fleet directive:** research/freebuff_runs/queue/00_FBQ-CLONE-20261229-1944-prot-mirror-extreme-no-ceilings.md
 **Push:** Freebuff queue thin (9 < target 20): fill it with big-vision EE² directives — think 1000x, not 5-idea nibbling.; PAPER_TEST_READY has 0 approved candidates: push Maya+Devon to convert near-misses after real-fee red-team.; Agent37 rolling 24h spend $4.0876 > $3.0/day discipline ceiling: throttle paid compute.; Queued directives look too small (no 1000x/EE²/million-scale keywords): push the fleet to think 1000x.
 **Boundary:** research/simulation/sandboxes/bottleneck fixes only — no live bets, no live production edits, no protected DBs (:8787, master.db, pm.db, snapshots.db), no Dec 27+ holdout, no external messages; only real Blaine approves live promotions.
+
+---
+
+## Cycle 14 — 2026-12-29T23:14:18-0800 PT
+**Morning Brief hook:** top lines for Blaine's 8:00 AM PT Morning Brief are the highlights below.
+
+**Highlights**
+- DNA refreshed (cycle 14): 690 settled ticket rows, win_rate 0.042, net $-103.36; cash-out today $0 on 1 sold.
+- Directive skipped: queue depth allows not met (pending 44 >= target 20)
+- PUSH: PAPER_TEST_READY has 0 approved candidates: push Maya+Devon to convert near-misses after real-fee red-team. | Agent37 rolling 24h spend $4.6895 > $3.0/day discipline ceiling: throttle paid compute. | Queued directives look too small (no 1000x/EE²/million-scale keywords): push the fleet to think 1000x.
+
+**DNA update:** research/dreamer/BLAINE_DNA.md
+**Live state (read-only):**
+- UPTIME_LOG.md: missing
+- DREAM_JOURNAL.md: research/dreamer/DREAM_JOURNAL.md (age 15.49h, size 28133B, probe: ## Dream Pass 2026-12-29 (PT))
+- BOARD_MEETING_MINUTES.md: research/dreamer/BOARD_MEETING_MINUTES.md (age 47.59h, size 0B)
+- LEADERBOARD.md: research/edge_scout/LEADERBOARD.md (age 5.66h, size 73354B, probe: **Last updated: Dec 9 2026 PT (about 5:20 AM PT; new-markets intake E14-E16 added).** Owner: Edge Scout. Paper research only; nothing here places or changes bets. Every number is c)
+- PAPER_TEST_READY.md: research/freebuff_runs/PAPER_TEST_READY.md (age 48.62h, size 8891B, probe: **0 candidates are PAPER_TEST_READY. No live or paper promotion is recommended from this audit.** No captured idea has a certified forward out-of-sample t-stat >= 3.0 with real-fee)
+- Freebuff: pending prompt files=44, queued items=62, min_target=20, recent_running=8, backoff=hours_exhausted in 00_FBQ-LLMR-chief_of_staff_sw_q9.status.json
+- Agent37: queue=1, status=running, active=2, balance=<redacted>, estimated_spend=$9.46087671, rolling_24h=4.6895 (over_ceiling)
+- DAEX: queue=4, active_lanes=3/5, harvest=1
+**Fleet directive:** skipped: queue depth allows not met (pending 44 >= target 20)
+**Push:** PAPER_TEST_READY has 0 approved candidates: push Maya+Devon to convert near-misses after real-fee red-team.; Agent37 rolling 24h spend $4.6895 > $3.0/day discipline ceiling: throttle paid compute.; Queued directives look too small (no 1000x/EE²/million-scale keywords): push the fleet to think 1000x.
+**Boundary:** research/simulation/sandboxes/bottleneck fixes only — no live bets, no live production edits, no protected DBs (:8787, master.db, pm.db, snapshots.db), no Dec 27+ holdout, no external messages; only real Blaine approves live promotions.

@@ -143,12 +143,9 @@ def build_kalshi_legs(g, tg, matcher):
     if "team" in df.columns:
         df = df.drop(columns=["team"])
 
-    # chronological 3 folds by date volume (no outcome use)
-    dates = sorted(df["date"].dropna().unique())
-    counts = df.groupby("date").size().reindex(dates).fillna(0).values
-    cum = np.cumsum(counts)
-    cut1 = dates[int(np.searchsorted(cum, cum[-1] / 3.0))]
-    cut2 = dates[int(np.searchsorted(cum, 2.0 * cum[-1] / 3.0))]
+    # chronological, season-aware 3 folds (date-only, no outcome use):
+    # F1 = 2025-26 season; F2 = 2026-27 through 12-03; F3 = 2026-27 12-04..12-23
+    cut1, cut2 = "2026-04-30", "2026-12-03"
     df["fold"] = np.where(df["date"] <= cut1, 1, np.where(df["date"] <= cut2, 2, 3))
     df.attrs["fold_cuts"] = (cut1, cut2)
     return df

@@ -497,6 +497,16 @@ def run_feeder(cmd, timeout=300):
 
 def check_queues(state, queues, ram_low, actions, dry):
     rows = []
+    compute_provider = "agent37"
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cos111_runpod_budget", os.path.join(ROOT, "research/runpod_gpu/runpod_budget.py"))
+        budget = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(budget)
+        compute_provider = budget.select_provider()
+    except Exception:
+        compute_provider = "agent37"
     idle = state.setdefault("queue_idle_since", {})
     refill_last = state.setdefault("refill_last", {})
     for q in queues:
@@ -567,6 +577,15 @@ def check_queues(state, queues, ram_low, actions, dry):
         need = low or (is_idle and idle_min >= q.get("idle_min", 10))
         if name == "daex":
             row.update(daex_lane_check(q))
+        # CoS-111: Runpod first; Agent37 heavy-compute refill waits until Runpod runs dry.
+        standby = ((name == "agent37" and compute_provider == "runpod") or
+                   ((name == "runpod" or kind == "runpod") and compute_provider != "runpod"))
+        if standby:
+            need = False
+            row["status"] = "STANDBY"
+            row["note"] = (row["note"] + f" | CoS-111: heavy compute routed to {compute_provider}").strip(" |")
+            rows.append(row)
+            continue
         if not need:
             row["status"] = "OK" if depth is None or depth >= floor else "LOW"
             if depth is None:

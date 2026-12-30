@@ -20,7 +20,7 @@ Gates enforced (CoS-039 / CoS-037 / Blindspots / Memory Auditor audits):
 * Model coverage: every leg needs a recorded ``model_p`` (not None). Legs
   tagged ``market_fallback`` / ask-only / ``p_cal_ask_fallback`` and
   unmodeled ``*PROT*`` YES filler are refused. ``model_p >= model_floor``
-  (0.80 default). Optional ``require_model_beats_ask`` (off by default:
+  (0.87 default). Optional ``require_model_beats_ask`` (off by default:
   Blindspots pass 172 found p_cal >= ask does not outperform).
 * Ticket EV: ``cal_joint > price_paid`` where price_paid = 1 / filled
   multiplier. Both ``cal_ev`` and ``ask_ev`` are always computed and
@@ -92,7 +92,8 @@ def scheduled_stake_cap() -> float:
 
 HARD_CASH_FLOOR = 1.00
 WARN_CASH_FLOOR = 3.00
-DEFAULT_MODEL_FLOOR = 0.80
+DEFAULT_MODEL_FLOOR = 0.87
+DEFAULT_ASK_FLOOR = 0.87
 # CoS-085B Guardrail 1: hard per-leg wave exposure cap (<=2 tickets per leg across a wave).
 # BP-67 (Memory Auditor ask-mh6xqz, Dec 25 2026): NO per-game leg cap by default
 # (Blaine Rule 7, Dec 2 2026 "There's no 2 leg per game max"; reaffirmed Dec 25 2:49 PM PT).
@@ -2331,6 +2332,8 @@ def validate_pregame_ticket(
             res.fail(f"{tag}: side_ask_out_of_range")
         else:
             asks.append(ask)
+            if floor >= DEFAULT_MODEL_FLOOR - EPS and ask < DEFAULT_ASK_FLOOR - EPS:
+                res.fail(f"{tag}: side_ask_below_floor ({ask:.4f} < {DEFAULT_ASK_FLOOR:.4f})")
         if mp is None and is_model_cap_fallback_leg(leg):
             res.fail(f"{tag}: model_cap_ask_fallback_leg (MODEL_CAP degenerate model_p / cal_p = ask)")
         if is_nba3pt_no_veto_leg(leg):

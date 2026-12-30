@@ -380,6 +380,83 @@ class Context:
         return why, {"status": "rejected" if why else "aligned", "lean": lean, "main_line": main,
                      "line": line, "projection": projection, "source": source, "main_source": main_source}
 
+    def conviction(self, l, detail):
+        """Main-line model probability oriented to this leg. Ranking only; never changes the gate."""
+        info = parse(l)
+        if not info or not detail or detail.get("status") != "aligned":
+            return None
+        main = num(detail.get("main_line"))
+        side = str(l.get("side") or "").lower()
+        if main is None or side not in ("yes", "no"):
+            return None
+        date, sport = date_of(info, self.slate), sport_of(info)
+        over, source = None, None
+        if info["kind"] == "prop":
+            player = l.get("player") or str(l.get("yes_sub_title") or l.get("title") or "").split(":")[0]
+            players = self.cache.get(("players", sport, date))
+            if players is None:
+                self.prop(l, info, main, date, sport)
+                players = self.cache.get(("players", sport, date)) or {}
+            p = players.get(norm(player)) or {}
+            suffix = info["series"][2:]
+            for prefix in ("NCAAF", "NCAAMB", "NCAAB", "NBA", "NHL", "NFL", "MLB"):
+                if suffix.startswith(prefix):
+                    suffix = suffix[len(prefix):]
+                    break
+            markets = p.get("markets") or {}
+            m = markets.get(PROP.get(suffix, "")) or {}
+            if suffix == "SOG" and not m:
+                m = next((v for k, v in markets.items() if "shot" in k), {}) or {}
+            pmf = m.get("pmf")
+            if isinstance(pmf, list) and pmf:
+                vals = [float(x) for x in pmf]
+                o = sum(x for i, x in enumerate(vals) if i > main)
+                u = sum(x for i, x in enumerate(vals) if i < main)
+                if o + u > 0 and all(math.isfinite(x) and x >= 0 for x in vals):
+                    over, source = o / (o + u), "predictions_pmf"
+            elif m.get("quantiles"):
+                from research.live_snipe.prewarm_pool import _quantile_gt
+                over = num(_quantile_gt(m["quantiles"], main))
+                source = "predictions_quantiles"
+        elif sport == "ncaab":
+            from research.live_snipe import game_line_model as glm
+
+            def load():
+                return glm.ncaab_game_model_lookup(dict(l, side="yes", floor_strike=main, line=main))
+            key = ("conviction_ncaab", info["group"], main, l.get("ticker") if not info["subject"] else "")
+            m = self.cache.get(key)
+            if key not in self.cache:
+                m = load()
+                self.cache[key] = m
+            if m:
+                over, source = num(m.get("model_p")), "ncaab_calibrated_forecast"
+        else:
+            projection, source = self.team_projection(info, date, sport)
+            if isinstance(projection, list):
+                o = sum(1 for x in projection if x > main)
+                u = sum(1 for x in projection if x < main)
+                if o + u:
+                    over = o / (o + u)
+                source = "gameline_sim"
+        if over is None:
+            explicit = num(l.get("model_p_main"))
+            if explicit is not None and 0 <= explicit <= 1:
+                over, source = explicit, "leg.model_p_main"
+        if over is None or not 0 <= over <= 1:
+            return {"main_conviction": 0.0, "conviction_source": "unavailable"}
+        selected = over if side == "yes" else 1.0 - over
+        g = self.groups.get(info["group"]) or {}
+        market = g[main][1] if main in g else None
+        market_side = (market if side == "yes" else 1.0 - market) if market is not None else None
+        return {
+            "model_p_main_over": round(over, 4),
+            "model_p_main_side": round(selected, 4),
+            "main_conviction": round(max(0.0, selected - 0.5), 4),
+            "market_p_main_side": round(market_side, 4) if market_side is not None else None,
+            "main_line_edge": round(selected - market_side, 4) if market_side is not None else None,
+            "conviction_source": source,
+        }
+
     def filter(self, legs):
         self.preload(legs)
         kept, dropped = [], []
@@ -396,6 +473,22 @@ class Context:
             self.stats["checked"] += 1
             d = dict(l)
             d["side_first"] = detail
+            if not why:
+                # Annotation only. A missing distribution gives no ranking bonus.
+                if not hasattr(self, "_conviction_cache"):
+                    self._conviction_cache = {}
+                inf = parse(l)
+                ck = (inf["group"] if inf else None, l.get("side"), detail.get("main_line"),
+                      norm(l.get("player") or str(l.get("yes_sub_title") or l.get("title") or "").split(":")[0]),
+                      l.get("model_p_main"))
+                if ck not in self._conviction_cache:
+                    try:
+                        self._conviction_cache[ck] = self.conviction(l, detail)
+                    except Exception:
+                        self._conviction_cache[ck] = {"main_conviction": 0.0, "conviction_source": "unavailable"}
+                extra = self._conviction_cache[ck]
+                if extra:
+                    d["side_first"] = dict(detail, **extra)
             if why:
                 self.stats["rejected"] += 1
                 dropped.append({"ticker": l.get("ticker"), "side": l.get("side"), "title": l.get("title"),

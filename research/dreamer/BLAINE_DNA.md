@@ -1,6 +1,6 @@
 # BLAINE_DNA.md — Living Blaine-CEO Playbook
 
-**Auto-updated:** 2026-12-29T19:44:17-0800 PT | **Cycle:** 13 | **Driver:** `research/ops/blaine_clone_247.py`
+**Auto-updated:** 2026-12-29T23:14:18-0800 PT | **Cycle:** 14 | **Driver:** `research/ops/blaine_clone_247.py`
 **Scope:** research, simulation, sandboxes, bottleneck fixes ONLY — never live bets, live code, protected DBs, holdout, or external messages.
 
 This playbook is distilled from everything Blaine has said and from his live ticket & cash-out history. It refreshes every cycle; the live snapshots below are auto-generated.
@@ -86,27 +86,27 @@ This section is regenerated every cycle so the playbook stays living.
 
 ### Auto Snapshot — Live Ticket & Cash-Out Pattern
 
-- Ticket ledger (`data/real_kalshi_combos.jsonl`, streaming read-only): 653 settled ticket rows, wins=27, losses=615, win_rate=0.0413, stake_sum=$1930.57, net_pnl=$44.68, roi=0.0231, last_graded=2026-12-28.
-- Top settled leg counts: 35 legs x12, 34 legs x9, 77 legs x9, 24 legs x8, 33 legs x8, 47 legs x8, 36 legs x8, 15 legs x8
+- Ticket ledger (`data/real_kalshi_combos.jsonl`, streaming read-only): 690 settled ticket rows, wins=29, losses=650, win_rate=0.042, stake_sum=$2090.48, net_pnl=$-103.36, roi=-0.0494, last_graded=2026-12-29.
+- Top settled leg counts: 35 legs x14, 15 legs x10, 34 legs x9, 77 legs x9, 53 legs x9, 24 legs x8, 33 legs x8, 47 legs x8
 - Biggest recent winning tickets: $364.27 on $11.45 (2026-12-25, None legs); $259.09 on $3.4 (2026-12-27, 97 legs); $259.09 on $3.4 (2026-12-27, 97 legs); $257.32 on $3.49 (2026-12-27, 77 legs)
-- Cash-out snapshot (`research/live_tracker/latest.json` 2026-12-29): kalshi_pnl_today=$-117.53, sold_n=1, sold_pnl=$0.96, day_pnl=$-116.57, settled_today=22 (wins=0).
-  - Sold: D29_RINSER_NBA · 01a2c2db | cost=$4.98 back=$5.94 pnl=$0.96 multiple=49.25x | sold 245.09 of 245.09 contracts early
+- Cash-out snapshot (`research/live_tracker/latest.json` 2026-12-29): kalshi_pnl_today=$-149.03, sold_n=1, sold_pnl=$0, day_pnl=$-149.03, settled_today=35 (wins=0).
+  - Sold: D29_RINSER_NBA · 01a2c2db | cost=$4.98 back=$5.94 pnl=$0.96 multiple=49.25x | sold 245.09 of 245.09 contracts early; market later settled NO
 - Distilled cash-out pattern: lock profit on volatile remaining legs only when the live bid beats non-myopic hold EV (log-wealth/Kelly utility, exact Kalshi fees); never cash out big-upside tickets early; live auto-cash-out stays locked OFF; intuition + real fills over myopic rules (Dec 25 $549.71 Christmas cash-out; Dec 27 early NBA YES90 sales +$257.32 / +$259.09).
 
 ### Auto Snapshot — Fleet & Learning Deltas
 
-- Learning deltas vs prior cycle: research/live_tracker/latest.json; cashout_rows:0->1
+- Learning deltas vs prior cycle: BLAINE_STANDING_ORDERS.md; research/memory/BLAINE_INSTRUCTIONS.md; research/live_tracker/latest.json; data/real_kalshi_combos.jsonl; live_tickets:+37 rows / -148.04 USD P&L
 - Source ledger:
 
 | Source | Lines/Bytes | mtime PT | Fingerprint |
 |---|---:|---|---|
-| BLAINE_STANDING_ORDERS.md | 109643 B | 2026-12-26 22:52 | 3d840adfcfd2 |
+| BLAINE_STANDING_ORDERS.md | 131509 B | 2026-12-29 23:02 | abddd254a1e2 |
 | ORG_CHART_AND_KPIS.md | 11015 B | 2026-12-27 23:38 | 94f29cf1591d |
 | CLAUDE_TWIN_RUNBOOK.md | 19845 B | 2026-12-28 00:05 | d38451ad6734 |
-| research/memory/BLAINE_INSTRUCTIONS.md | 70440 B | 2026-12-26 14:59 | 3ada92c22389 |
+| research/memory/BLAINE_INSTRUCTIONS.md | 535799 B | 2026-12-29 22:40 | 5c385471eb96 |
 | BULLETPROOF_RECOVERY_BOOTSTRAP.md | 5463 B | 2026-12-27 22:54 | a8736c24b6a9 |
-| research/live_tracker/latest.json | 56960 B | 2026-12-29 19:41 | a7b91721054c |
-| data/real_kalshi_combos.jsonl | 43307729 B | 2026-12-29 16:05 | n/a |
+| research/live_tracker/latest.json | 52169 B | 2026-12-29 23:12 | a08a6ce448f3 |
+| data/real_kalshi_combos.jsonl | 47807666 B | 2026-12-29 22:25 | n/a |
 
 ### Auto Snapshot — Blaine's Recurring Correction Checklist
 

@@ -1,6 +1,6 @@
 # Pre-Flight Audit — 2026-12-29
 
-Updated: Dec 29, 2026 ~10:20 PM PT (Results & Grading evening settlement check).
+Updated: Dec 29, 2026 ~11:42 PM PT (Results & Grading evening settlement check).
 
 Scope: 36 Dec 29 tickets that have settled today, including `D29_NIGHT_2`, which settled at 10:06 PM PT.
 
@@ -34,3 +34,7 @@ Skipped:
 `D29_NIGHT_2` lost. Missed leg: Air Force/Utah full-game over 187.5 NO (side_ask 0.78). ESPN final/OT Air Force 98, Utah 95, total 193. The San Diego St./UCLA over 169.5 NO leg hit (total 169). Both legs had side asks under 0.80 (0.78 and 0.55). The fill note says the floor was lowered to model_p >= 0.80 per Blaine at 8:56 PM PT.
 
 Build-process note: `D29_NIGHT_2` and the 10 earlier live tickets were placed with no Pre-Flight receipt. Legs priced under an 80% ask were accepted because the floor was applied to model_p, not to the ask. That is a placement-process issue, not a model-tail change.
+
+## 11:13 PM PT check
+
+No tickets settled after the 10:08 PM PT check. Fourteen Houston/Lakers player-prop markets finalized later; on the already-lost Dec 29 tickets those legs were hits, except Tari Eason 2+ rebounds YES, which voided (Kalshi scalar, Cancelled) on D29_OPEN_50X and D29_OPEN_1000X. No new miss, so false-reject, false-pass, UNVERIFIED, and skipped-Pre-Flight counts are unchanged.

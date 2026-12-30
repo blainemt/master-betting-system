@@ -711,7 +711,7 @@ Recommended order: T0, T1, T2, T4, T10 on ticket-level data first. That gives a 
 | Bid ÷ tracker, six fills | 1.073, 0.802, 0.832, 0.997, 1.053, 1.114 | 0.001 | [C] |
 | `D25W4_45_PROT` winner capture: R3 / R4 / manual / OV-1 | 0.0341 / 0.2156 / 0.3596 / 0.5100 | 1e-4 | [C] from [C5] |
 | Example 1: c, hedge-implied bid, RFQ net | 0.4168, 0.5832, 0.5528 | 1e-4 | [C] |
-| Example 1: h\* (closed form and bisection agree), cash used | 964.2, <redacted> | 0.1, <redacted> | [C] |
+| Example 1: h\* (closed form and bisection agree), cash used | 964.2, <redacted> | 0.1, $0.05 | [C] |
 | Example 1: RFQ Kelly sale, contracts sold / kept | 828.2 / 216.6 | 0.1 | [C] |
 | Example 1: E ln W hold / RFQ all / RFQ Kelly / hedge Kelly | 6.9575 / 7.0350 / 7.0395 / 7.0631 | 1e-4 | [C] |
 | Example 1: CE hold / RFQ all / RFQ Kelly / hedge Kelly | $492.98 / $577.65 / $582.82 / $610.05 | $0.01 | [C] |

@@ -225,8 +225,8 @@ def _college_model_screen(l, cfg, now):
     if rec is not None and rec < mp:
         mp, gen, src = rec, rec_gen, rec_src or src
     why = []
-    floor = max(0.85, float(cfg.get("fallback_floor") or 0.85))
-    ask_floor = 0.85
+    floor = max(0.87, float(cfg.get("fallback_floor") or 0.87))
+    ask_floor = 0.87
     if cfg.get("_explicit_ticket_floor"):
         floor = float(cfg["_explicit_ticket_floor"])
         ask_floor = float(cfg.get("min_ask") or floor)
@@ -259,6 +259,31 @@ def _college_model_screen(l, cfg, now):
     return (d, out_p, source), why
 
 
+def veto_nhl_ast_no_enabled(cfg):
+    return bool((cfg or {}).get("veto_nhl_ast_no", True))
+
+
+def _is_nhl_ast_no(l):
+    if _sport(l) != "NHL":
+        return False
+    if str(l.get("side") or "").strip().lower() != "no":
+        return False
+    return parts(l)[0].upper().startswith("KXNHLAST")
+
+
+def veto_ncaab_total_yes_enabled(cfg):
+    return bool((cfg or {}).get("veto_ncaab_total_yes", True))
+
+
+def _is_ncaab_total_yes(l):
+    if _sport(l) != "NCAAB":
+        return False
+    if str(l.get("side") or "").strip().lower() != "yes":
+        return False
+    s0 = parts(l)[0].upper()
+    return "TOTAL" in s0
+
+
 def screen(legs, cfg, slate, twins, now=None, prior=None):
     now = now or datetime.now(timezone.utc)
     prior = prior or {}
@@ -285,6 +310,10 @@ def screen(legs, cfg, slate, twins, now=None, prior=None):
             why.append("started or imminent")
         if not cfg["min_ask"] - 1e-9 <= ask <= cfg["max_ask"] + 1e-9:
             why.append("ask %.2f outside band" % ask)
+        if veto_ncaab_total_yes_enabled(cfg) and _is_ncaab_total_yes(l):
+            why.append("NCAAB total YES vetoed (structural -2.7pp to -5.9pp drag)")
+        if veto_nhl_ast_no_enabled(cfg) and _is_nhl_ast_no(l):
+            why.append("NHL AST NO vetoed (84.6% hit at 91.6% ask, -7.0pp drag)")
         twin = twins.get(twin_ticker(l["ticker"])) if is_prop(l) else None
         lim = cfg["max_prot_spread_with_twin"] if twin_mid(twin, cfg) else cfg["max_spread"]
         if bid <= 0 or ask - bid > lim + 1e-9:
@@ -386,6 +415,172 @@ def _cost(l, pen, cfg=None):
     return (pen + _liquidity_penalty(l, cfg) - math.log(l["model_p"])) / -math.log(l["side_ask"])
 
 
+def sweet_spot_enabled(cfg):
+    return bool((cfg or {}).get("sweet_spot_preference", True))
+
+
+def main_conviction(l, cfg=None):
+    """Directional conviction on the main line. Missing or rejected directions get no bonus."""
+    if not (cfg or {}).get("main_conviction_ranking", True):
+        return 0.0
+    sf = l.get("side_first")
+    if isinstance(sf, dict):
+        if sf.get("status") != "aligned":
+            return 0.0
+        c = _f(sf.get("main_conviction"))
+        return min(0.5, max(0.0, c)) if c is not None else 0.0
+    # A moneyline is itself a main market; use the in-house model that passed the gate.
+    p = parts(l)
+    if p[0].upper().endswith("GAME"):
+        mg = l.get("model_gate")
+        if isinstance(mg, dict) and mg.get("ok") is True:
+            mp = _f(mg.get("model_p"))
+            if mp is not None:
+                return min(0.5, max(0.0, mp - 0.5))
+    return 0.0
+
+
+def sweet_spot_score(l, cfg):
+    p, ask = float(l["model_p"]), float(l["side_ask"])
+    mg = l.get("model_gate")
+    inhouse = _f(mg.get("model_p")) if isinstance(mg, dict) and mg.get("ok") is True else None
+    edge = p - ask
+    ranked_p = (p + inhouse) / 2.0 if inhouse is not None else p
+    ranked_edge = ranked_p - ask
+    epr = ranked_edge / max(1.0 - ask, 0.01)
+    payout = -math.log(ask)
+    efficiency = payout / max(-math.log(min(max(ranked_p, 0.000001), 0.999999)), 0.005)
+    conviction = main_conviction(l, cfg)
+    liquidity = _liquidity_penalty(l, cfg)
+    score = (2.0 * edge + 2.0 * ranked_edge
+             + 0.25 * max(-1.0, min(1.0, epr))
+             + 0.12 * min(efficiency, 4.0)
+             + 0.50 * payout
+             + float(cfg.get("main_conviction_weight", 0.2)) * conviction
+             - 5.0 * liquidity)
+    # Ranking by edge otherwise favors legs whose probability sharply disagrees with sportsbooks.
+    # Keep such legs available as last resort, matching the existing prebet audit's 7 pp flag.
+    sharp = None
+    for f in ("sharp_no_vig_p", "sharp_p"):
+        v = _f(l.get(f))
+        if v is not None and 0.0 < v < 1.0:
+            sharp = v
+            break
+    cal = next((v for v in (_f(l.get(f)) for f in
+                ("p_cal", "cal_p", "model_p_cal", "alt_ladder_cal_p", "calibrated_p")) if v is not None), p)
+    sharp_disagreement = sharp is not None and abs(cal - sharp) > 0.07 + 1e-12
+    if sharp_disagreement:
+        score -= 5.0
+    lo = float(cfg.get("sweet_spot_min", 0.87))
+    hi = float(cfg.get("sweet_spot_max", 0.92))
+    return {
+        "sharp_disagreement": sharp_disagreement,
+        "preferred_band": lo - 1e-9 <= ask <= hi + 1e-9,
+        "model_edge": round(edge, 4),
+        "inhouse_edge": round(inhouse - ask, 4) if inhouse is not None else None,
+        "value_per_risk": round(epr, 4),
+        "main_conviction": round(conviction, 4),
+        "score": round(score, 6),
+    }
+
+
+def sweet_spot_eligible(l, cfg, floor=None):
+    p, ask = _f(l.get("model_p")), _f(l.get("side_ask"))
+    if p is None or ask is None or not (0.0 < p <= 1.0 and 0.0 < ask < 1.0):
+        return False
+    if floor is None:
+        floor = float(cfg.get("floor", 0.87))
+    ask_floor = float(cfg.get("min_ask", 0.87))
+    max_ask = min(0.95, float(cfg.get("max_ask", 0.95)))
+    if p < floor - 1e-9 or ask < ask_floor - 1e-9 or ask > max_ask + 1e-9:
+        return False
+    mg = l.get("model_gate")
+    if mg is not None:
+        if not isinstance(mg, dict) or mg.get("ok") is not True:
+            return False
+        mp = _f(mg.get("model_p"))
+        gf = _f(cfg.get("_model_gate_floor"))
+        if gf is None:
+            gf = floor
+        if mp is None or mp < gf - 1e-9 or mp < ask - 1e-9:
+            return False
+    sf = l.get("side_first")
+    if isinstance(sf, dict) and cfg.get("side_first_gate", True):
+        if sf.get("status") == "rejected":
+            return False
+        if sf.get("status") == "aligned":
+            lean, side = sf.get("lean"), str(l.get("side") or "").lower()
+            main, line = _f(sf.get("main_line")), _f(sf.get("line"))
+            if lean == "over" and not (side == "yes" and (main is None or line is None or line < main)):
+                return False
+            if lean == "under" and not (side == "no" and (main is None or line is None or line > main)):
+                return False
+            if lean not in ("over", "under"):
+                return False
+    if veto_ncaab_total_yes_enabled(cfg) and _is_ncaab_total_yes(l):
+        return False
+    if veto_nhl_ast_no_enabled(cfg) and _is_nhl_ast_no(l):
+        return False
+    return True
+
+
+def _build_sweet(groups, target, cfg, fill, floor=None):
+    eligible = {}
+    for u, legs in groups.items():
+        kept = [l for l in legs if sweet_spot_eligible(l, cfg, floor)]
+        if kept:
+            eligible[u] = kept
+    scores = {}
+    for legs in eligible.values():
+        for l in legs:
+            scores[id(l)] = sweet_spot_score(l, cfg)
+
+    def rank(l):
+        sc = scores[id(l)]
+        return (1 if sc.get("sharp_disagreement") else 0, 0 if sc["preferred_band"] else 1,
+                -sc["score"], str(l["ticker"]), str(l.get("side")))
+
+    # One best-value qualifying rung per player / game line.
+    one = [min(legs, key=rank) for legs in eligible.values()]
+    one.sort(key=rank)
+    sel, m = fill(one)
+    reached = m >= target and len(sel) >= 2
+
+    if not reached:
+        # Capacity fallback: only other rungs that already passed the same floors.
+        trials = [(sel, m)]
+        by_unit = eligible
+        improved = list(sel)
+        current = m
+        for i in reversed(range(len(improved))):
+            if current >= target and len(improved) >= 2:
+                break
+            cur = improved[i]
+            alt = min(by_unit.get(unit(cur), [cur]), key=lambda l: (l["side_ask"], rank(l)))
+            if alt["side_ask"] >= cur["side_ask"] - 1e-9:
+                continue
+            rest = improved[:i] + improved[i + 1:]
+            if any(_conflicts(rest[:j + 1], alt) for j in range(len(rest))):
+                continue
+            improved[i] = alt
+            current = math.prod(1.0 / l["side_ask"] for l in improved)
+        trials.append((improved, current))
+        lowest = [min(legs, key=lambda l: (l["side_ask"], rank(l))) for legs in eligible.values()]
+        for order in (sorted(lowest, key=rank), sorted(lowest, key=lambda l: (l["side_ask"], rank(l)))):
+            trials.append(fill(order))
+        sel, m = max(trials, key=lambda x: (
+            x[1] >= target and len(x[0]) >= 2,
+            sum(scores[id(l)]["score"] for l in x[0]) / max(1, len(x[0]))
+                if x[1] >= target and len(x[0]) >= 2 else x[1]))
+
+    out = []
+    for l in sel:
+        d = dict(l)
+        d["sweet_spot"] = dict(scores[id(l)])
+        out.append(d)
+    return out
+
+
 def _conflicts(sel, l):
     """Don't pair a team's under with one of its own players' overs (or a game under with any prop)."""
     def tt_no(z):
@@ -401,7 +596,7 @@ def _conflicts(sel, l):
     return False
 
 
-def build(cands, target, cfg, used=None, shared_cap=2, leg_cap=None):
+def build(cands, target, cfg, used=None, shared_cap=2, leg_cap=None, floor=None):
     used = used or {}
     groups = {}
     for l in cands:
@@ -430,6 +625,9 @@ def build(cands, target, cfg, used=None, shared_cap=2, leg_cap=None):
             if m >= target and len(sel) >= 2:
                 break
         return sel, m
+
+    if sweet_spot_enabled(cfg):
+        return _build_sweet(groups, target, cfg, fill, floor=floor)
 
     for i in range(26):
         lvl = 0.85 + 0.005 * i
@@ -561,7 +759,7 @@ def _prop_alt_shape(l, cfg=None):
         return None
     d = _tie_ctx(l, cfg or {})
     ask = _f(l.get("side_ask"))
-    if ask is None or ask < 0.85 - 1e-9:
+    if ask is None or ask < 0.87 - 1e-9:
         return None
     p = parts(l)
     k = _f(p[3]) if p[3] else None
@@ -579,14 +777,14 @@ def _prop_alt_shape(l, cfg=None):
     return None
 
 
-def _tie_gate_ok(l, cfg, fl=0.85):
+def _tie_gate_ok(l, cfg, fl=0.87):
     """A tie-break participant must already have passed the mandatory model gate."""
-    floor = max(0.85, _f(cfg.get("min_ask")) or 0.0)
+    floor = max(0.87, _f(cfg.get("min_ask")) or 0.0)
     ask = _f(l.get("side_ask"))
     if ask is None or ask < floor - 1e-9:
         return False
     cal = _f(l.get("model_p"))
-    if cal is None or cal < max(0.85, fl) - 1e-9:
+    if cal is None or cal < max(0.87, fl) - 1e-9:
         return False
     mg = l.get("model_gate")
     if mg is not None:
@@ -597,7 +795,7 @@ def _tie_gate_ok(l, cfg, fl=0.85):
         return False
     else:
         mp = _f(l.get("raw_model_p")) if l.get("raw_model_p") is not None else cal
-    if mp is None or mp < max(0.85, _f(cfg.get("_tiebreak_gate_floor")) or 0.85) - 1e-9 or mp < ask - 1e-9:
+    if mp is None or mp < max(0.87, _f(cfg.get("_tiebreak_gate_floor")) or 0.87) - 1e-9 or mp < ask - 1e-9:
         return False
     d = _tie_ctx(l, cfg)
     if str(d.get("injury_status") or "").strip().lower() in (cfg.get("veto_injury_status") or []):
@@ -609,7 +807,7 @@ def _tie_gate_ok(l, cfg, fl=0.85):
     return True
 
 
-def apply_no_high_tiebreak(sel, cands, cfg, used=None, shared_cap=2, fl=0.85, want=None):
+def apply_no_high_tiebreak(sel, cands, cfg, used=None, shared_cap=2, fl=0.87, want=None):
     """Replace a selected YES-low prop on a minutes-risk player with an eligible, similarly priced NO-high prop.
     Only candidates already admitted by the normal pipeline are considered."""
     if not no_high_tiebreak_enabled(cfg):
@@ -669,15 +867,33 @@ def build_ladder(cands, ladder, cfg, shared_cap=2, leg_caps=None):
         want = posted_target(tier, cfg)
         cap = (leg_caps or {}).get(tier)
         for fl in (cfg["floor"], cfg["fallback_floor"]):
-            sel = build([l for l in cands if l["model_p"] >= fl - 1e-9], want, cfg, used, shared_cap, cap)
+            sel = build([l for l in cands if l["model_p"] >= fl - 1e-9], want, cfg, used, shared_cap, cap, floor=fl)
             pm = math.prod(1 / l["side_ask"] for l in sel)
             if pm >= want and len(sel) >= 2:
                 break
         tie_changes = 0
         if no_high_tiebreak_enabled(cfg) and sel:
-            sel, tie_changes = apply_no_high_tiebreak(
-                sel, [l for l in list(cands) + list(cfg.get("_tiebreak_extra") or [])
-                      if l["model_p"] >= fl - 1e-9], cfg, used, shared_cap, fl, want)
+            tie_cands = [l for l in list(cands) + list(cfg.get("_tiebreak_extra") or [])
+                         if l["model_p"] >= fl - 1e-9]
+            if sweet_spot_enabled(cfg):
+                tie_cands = [l for l in tie_cands if sweet_spot_eligible(l, cfg, fl)]
+                # Preserve NO-high tie-breaks, using the best-value rung of each replacement player.
+                chosen = {}
+                for l in tie_cands:
+                    sc = sweet_spot_score(l, cfg)
+                    key = (1 if sc.get("sharp_disagreement") else 0, 0 if sc["preferred_band"] else 1,
+                           -sc["score"], str(l["ticker"]))
+                    u = unit(l)
+                    if _prop_alt_shape(l, cfg) != "NO_high" or not _tie_gate_ok(l, cfg, fl):
+                        continue
+                    if u not in chosen or key < chosen[u][0]:
+                        chosen[u] = (key, l)
+                tie_cands = []
+                for _, l in chosen.values():
+                    d = dict(l)
+                    d["sweet_spot"] = sweet_spot_score(l, cfg)
+                    tie_cands.append(d)
+            sel, tie_changes = apply_no_high_tiebreak(sel, tie_cands, cfg, used, shared_cap, fl, want)
             if tie_changes:
                 pm = math.prod(1 / l["side_ask"] for l in sel)
         for l in (sel if pm >= want * cfg.get("min_build_ratio", 0) else []):

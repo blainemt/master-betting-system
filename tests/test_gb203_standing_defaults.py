@@ -89,7 +89,7 @@ def test_defaults_and_explicit_values(monkeypatch):
     monkeypatch.setattr(ss, "default_stake", lambda: 10.0)
     a = fp.build_parser().parse_args(["--pool", "x"])
     assert a.stake == 10.0
-    assert [getattr(a, k) for k in FLOORS] == [0.85] * 4
+    assert [getattr(a, k) for k in FLOORS] == [0.87] * 4
     assert a.leg_policy == "v2"
     assert a.min_fill_ratio == 0.0
     b = fp.build_parser().parse_args(["--pool", "x", "--stake", "1", "--min-fill-ratio", "0.7"])
@@ -141,9 +141,9 @@ def test_kq_default_ticket_and_environment(monkeypatch):
         kq._gb198_gate_accept(path)
     finally:
         mg.TICKET_GATE_FLOOR.reset(token)
-    assert seen == [0.85, 0.80, 0.90]
-    assert mg.DEFAULT_FLOOR == 0.85
-    assert v2.load_cfg()["floor"] == 0.85
+    assert seen == [0.87, 0.80, 0.90]
+    assert mg.DEFAULT_FLOOR == 0.87
+    assert v2.load_cfg()["floor"] == 0.87
 
 
 from tests.test_cos101_oos_tier_and_fill_floor import positive_lower_oos  # noqa: E402,F401

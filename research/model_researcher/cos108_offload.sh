@@ -4,8 +4,9 @@
 # CoS-108 (BLAINE_STANDING_ORDERS.md, Dec 26 8:20 PM PT): the 15 GiB shared box is the
 # control plane only (live execution, recorder, :8787, browser, light orchestration) and
 # must keep >= 3 GiB available RAM. ALL heavy Python training, feature rebuilds
-# (rebuild_freezes), and model backtests/sweeps go to Agent37
-# (research/agent37_fleet/agent37_runner.py), Runpod (research/runpod_gpu/), or DAEX Cloud.
+# (rebuild_freezes), and model backtests/sweeps go to Runpod first.
+# CoS-111 (Dec 29 2026, 11:23 PM PT): Runpod until exhausted, then Agent37 only.
+# The shared runner (research/agent37_fleet/agent37_runner.py) selects the provider automatically.
 #
 # This helper is pure bash + awk (a few MB). It NEVER runs the research script locally.
 # If the remote path is unavailable it refuses (exit 3); it never falls back to local.
@@ -17,7 +18,7 @@
 #   bash research/model_researcher/cos108_offload.sh plan   --manifest M [--input F]...
 #       Validate the job with `agent37_runner.py run-batch --dry-run` (creates no sandboxes).
 #   bash research/model_researcher/cos108_offload.sh submit --script S ... (same flags)
-#       Run the job on Agent37 for real (spends prepaid Agent37 balance).
+#       Run the job on Runpod, or on Agent37 only if Runpod is exhausted (spends prepaid balance).
 #
 # Runner flags accepted and passed through: --script --manifest --parallel --input --pip
 #   --memory {4,8,16,32} --disk --type --timeout --max-cost --total-budget --output-dir
@@ -41,6 +42,9 @@ refuse() { echo "CoS-108 REFUSED: $*" >&2; exit 3; }
 
 cmd=${1:-}; shift || true
 case "$cmd" in
+  route)
+    python3 -S "$REPO/research/runpod_gpu/runpod_budget.py" route || echo agent37
+    ;;
   ram)
     ram_report; exit $?
     ;;
@@ -59,6 +63,12 @@ case "$cmd" in
     [ "$has_job" -eq 1 ] || refuse "need --script or --manifest."
     ram_report || echo "CoS-108 note: local RAM is below the 3 GiB floor; remote run still allowed, keep this controller tiny." >&2
     cd "$REPO" || refuse "repo missing"
+    provider=$(python3 -S "$REPO/research/runpod_gpu/runpod_budget.py" route) || provider=agent37
+    case "$provider" in
+      runpod|agent37) ;;
+      *) refuse "unknown compute provider; do not run the job locally." ;;
+    esac
+    echo "CoS-111 compute route: $provider (Runpod first, then Agent37 only)" >&2
     if [ "$cmd" = plan ]; then
       exec python3 "$RUNNER" run-batch --dry-run "${pass[@]}"
     else

@@ -118,6 +118,55 @@ def run_once():
             n_tight_traded_85=sum(1 for r in thin_rows if (not r['zero_liq']) and r['spread'] <= 0.04 + 1e-9 and r['ask'] >= 0.85),
         )
         rec['thin_market_shadow'] = thin_summary
+        # GB-206 Attribution Shadow Telemetry (unproven / pending live L10 feed rules — shadow only)
+        _attr_min_floor, _attr_buf_z, _attr_no_bench, _attr_mp_gap = 0, 0, 0, 0
+        _game_counts = {}
+        _epr_ranked = []
+        for _l in legs:
+            _gk = str(_l.get('game_key') or '')
+            _game_counts[_gk] = _game_counts.get(_gk, 0) + 1
+            _ask = _l.get('side_ask')
+            _mp = _l.get('model_p')
+            _pm = _l.get('projected_minutes')
+            _sd = str(_l.get('side') or '').lower()
+            _sp = str(_l.get('sport') or '').upper()
+            _is_prop = 'PROT' in str(_l.get('ticker') or '').upper()
+            if _ask is not None and _mp is not None:
+                try:
+                    _fa, _fm = float(_ask), float(_mp)
+                    if _fm - _fa < -0.02:
+                        _attr_mp_gap += 1
+                    _epr = (_fm - _fa) / max(1.0 - _fa, 0.05)
+                    _epr_ranked.append((round(_epr, 4), _l.get('ticker'), _sd, round(_fa, 3), round(_fm, 3)))
+                except (TypeError, ValueError):
+                    pass
+            if _sp == 'NBA' and _is_prop:
+                if _pm is not None:
+                    try:
+                        _fpm = float(_pm)
+                        if _sd == 'yes' and _fpm < 24.0:
+                            _attr_min_floor += 1
+                        if _sd == 'no' and _fpm < 26.0:
+                            _attr_no_bench += 1
+                    except (TypeError, ValueError):
+                        pass
+                _mm, _msd, _ln = _l.get('model_mean'), _l.get('model_sd'), _l.get('rung') or _l.get('line')
+                if _mm is not None and _msd is not None and _ln is not None:
+                    try:
+                        _bz = (float(_mm) - float(_ln)) / max(float(_msd), 0.5) if _sd == 'yes' else (float(_ln) - float(_mm)) / max(float(_msd), 0.5)
+                        if _bz < 0.75:
+                            _attr_buf_z += 1
+                    except (TypeError, ValueError):
+                        pass
+        _epr_ranked.sort(reverse=True)
+        rec['attribution_shadow'] = dict(
+            r4_nba_yes_min_floor_flagged=_attr_min_floor,
+            r5_nba_buffer_z_lt_075_flagged=_attr_buf_z,
+            r6_nba_no_upside_bench_flagged=_attr_no_bench,
+            r7_mp_ask_gap_lt_m02_flagged=_attr_mp_gap,
+            r8_games_over_3_legs=sum(1 for _v in _game_counts.values() if _v > 3),
+            r10_top5_epr_legs=[dict(epr=x[0], ticker=x[1], side=x[2], ask=x[3], model_p=x[4]) for x in _epr_ranked[:5]],
+        )
         with open(LOG, 'a') as f:
             f.write(json.dumps(rec, default=str) + '\n')
         written += 1

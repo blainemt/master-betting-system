@@ -82,9 +82,9 @@ CANONICAL = [
      "re": r"\b(side.?first|secure side|normal line.*50/50|50/50.*alt|main line.*alt|right side of every bet|extrapolating in that idea|bet the alt lines pretty much perfectly)\b",
      "applies_to": ["market_kalshi", "entity_bet_placer", "entity_model_researcher"]},
     {"id": "rule_floor_85", "node_type": "rule", "topic": "Leg Selection & Side-First Strategy",
-     "label": "85%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders (declined 93% stricter proposal)",
+     "label": "87%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders; max ask 0.95; prefer 0.87-0.92 by model edge, value and main-line conviction (Dec 30; replaces 85%)",
      "tag": "RULE", "status": "ACTIVE", "in_active_block": True,
-     "enforced_by": "PARTLY LIVE: documented command passes 0.85, but fast_parlay_placer.py defaults are --min-price 0.80 and legacy leg-policy",
+     "enforced_by": "GB-208: documented command and defaults in fast_parlay_placer.py, kq.py, mandatory_model_gate.py, preplacement_gate.py and leg_policy_v2.json use 0.87; v2 is the default leg policy",
      "re": r"\b(85%\+|at least 85%|85% per leg|hard floor)\b",
      "applies_to": ["market_kalshi", "entity_bet_placer"], "supersedes": ["rule_floor_90_old", "rule_floor_80_old"]},
     {"id": "rule_floor_90_old", "node_type": "rule", "topic": "Leg Selection & Side-First Strategy",
@@ -110,7 +110,7 @@ CANONICAL = [
      "enforced_by": "Right-Tail & Calibration Lead; Ideas Freebuff queue", "re": r"\b(right.?tail|ceiling breakout|aaron jones|jordan mason|perine)\b", "applies_to": ["sport_all_6"]},
     {"id": "rule_model_gate", "node_type": "rule", "topic": "Model, Features & Minutes/Role",
      "label": "ALL bets and EVERY leg in EVERY parlay set MUST run through the model (no skipping)", "tag": "RULE", "status": "ACTIVE", "in_active_block": True,
-     "enforced_by": "research/live_snipe/fast_parlay_placer.py (--model-gate-floor 0.85; GB198_KQ_GATE_FLOOR=0.85)",
+     "enforced_by": "research/live_snipe/fast_parlay_placer.py (--model-gate-floor 0.87; GB198_KQ_GATE_FLOOR=0.87)",
      "re": r"\b(run through the model|through the model|model gate|no model_p)\b", "applies_to": ["market_kalshi", "entity_bet_placer", "entity_model_researcher"]},
     {"id": "rule_playing_time_tablestakes", "node_type": "rule", "topic": "Model, Features & Minutes/Role",
      "label": "Playing time / minutes, injuries, and trades are tablestakes in the model", "tag": "RULE", "status": "ACTIVE", "in_active_block": True,
@@ -532,3 +532,7 @@ print(f"Forgotten/unenforced items: {len(forgotten)}")
 print("\nTop 15 forgotten/unenforced:")
 for idx, f in enumerate(forgotten[:15], 1):
     print(f"  {idx:2d}. [x{f['repeat_count']:3d}] [{f['tag']}] {f['label'][:78]} ({ ', '.join(f['dates'][:5]) })")
+
+# Merge fine-grained directives & repeat-ignored audit into context_graph.json and CONTEXT_GRAPH.md
+from extend_context_graph import merge_fine_graph
+merge_fine_graph()

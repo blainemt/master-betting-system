@@ -8,7 +8,7 @@ Every placement path must call this before an RFQ is accepted. A leg passes only
    the original in-house value (raw_model_p) is used. For props the probability is
    recomputed from the newest forecast file when possible;
 2. that model probability is fresh (forecast generated within max_model_age_h);
-3. model_p >= floor (default 0.90; caller may pass the ticket floor, e.g. 0.80);
+3. model_p >= floor (default 0.87; caller may pass the ticket floor, e.g. 0.80);
 4. model_p >= side_ask (model at least as confident as the price paid);
 5. player props: starter or solid rotation role (NBA projected_minutes >= 25; NHL
    even-strength line f1-f3 or pair d1-d2), and no NBA blowout flag on YES props;
@@ -41,7 +41,7 @@ LOG_PATH = ROOT / "research" / "live_snipe" / "gate_logs" / "model_gate_rejectio
 TRADE_DIR = ROOT / "data" / "trade_feed"
 GATE_VERSION = "mandatory_model_gate_v1"
 
-DEFAULT_FLOOR = 0.85
+DEFAULT_FLOOR = 0.87
 import contextvars as _contextvars
 TICKET_GATE_FLOOR = _contextvars.ContextVar("ticket_gate_floor", default=None)
 MAX_MODEL_AGE_H = 24.0
@@ -203,8 +203,15 @@ def prop_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
     if yes is None:
         return None
     val = yes if side_of(leg) == "yes" else 1.0 - yes
-    return {"model_p": round(min(max(val, 0.0), 1.0), 4), "generated": mdl["generated"], "source": mdl["path"],
-            "player_rec": p}
+    out = {"model_p": round(min(max(val, 0.0), 1.0), 4), "generated": mdl["generated"], "source": mdl["path"],
+           "player_rec": p}
+    if sport == "nba":
+        try:
+            from research.live_snipe.promoted_mainline_models import promote_nba_prop
+            out = promote_nba_prop(leg, out, mk)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
 
 
 def recorded_model(leg: Mapping[str, Any]) -> tuple:
@@ -459,15 +466,16 @@ def check_leg(leg: Mapping[str, Any], *, floor: float, now: datetime, injuries: 
         if note:
             info["model_note"] = note
     lookup = prop_model_lookup(leg) if prop else None
-    if live_override is None and not prop and mp is None:
-        # GB-198: game lines get an in-house joint team-score model probability.
+    _is_ncaab_ml = (not prop) and series_of(leg).upper() == "KXNCAAMBGAME"
+    if live_override is None and not prop and (mp is None or _is_ncaab_ml):
+        # GB-198 / GB-209: game lines get an in-house model probability (and NCAAB ML gets promoted ens_res when enabled).
         try:
             from research.live_snipe.game_line_model import game_model_lookup
             gl = game_model_lookup(leg)
         except Exception as exc:  # noqa: BLE001
             gl = None
             info["game_model_error"] = "%s: %s" % (type(exc).__name__, exc)
-        if gl is not None:
+        if gl is not None and (mp is None or "gb209_ncaab_ml_ens_v1" in str(gl.get("source") or "")):
             mp, gen, src = gl["model_p"], gl["generated"], gl["source"]
             info["model_note"] = "game_line_model"
     if live_override is None and lookup is not None:

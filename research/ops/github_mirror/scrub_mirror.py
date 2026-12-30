@@ -211,7 +211,7 @@ def process(rel):
 
 
 def main():
-    files = subprocess.check_output(["git", "-C", str(REPO), "ls-files", "-z"]).decode().split("\0")
+    files = subprocess.check_output(["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]).decode().split("\0")
     for rel in files:
         if rel:
             process(rel)

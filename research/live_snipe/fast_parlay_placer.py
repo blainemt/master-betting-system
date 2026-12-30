@@ -976,7 +976,7 @@ def accept_quoted_rung(transport, res: dict, *, min_fill_ratio: float, sleep=tim
     # GB-198: mandatory shared model gate for every caller of this accept helper
     # (fast placer and manual RFQ scripts that reuse it).
     from research.live_snipe.mandatory_model_gate import gate_legs
-    _g = gate_legs(res.get("legs") or [], floor=float(res.get("model_gate_floor") or 0.85),
+    _g = gate_legs(res.get("legs") or [], floor=float(res.get("model_gate_floor") or 0.87),
                    ticket=str(res.get("label") or ""), path="fast_parlay_placer.accept_quoted_rung",
                    log=True, allow_trade_refresh=False, live_routing=True)
     res["mandatory_model_gate"] = _g["summary"]
@@ -1030,7 +1030,7 @@ def accept_quoted_rung(transport, res: dict, *, min_fill_ratio: float, sleep=tim
     qid = best.get("id") or best.get("quote_id")
     from research.live_snipe import mandatory_model_gate as _mg
     _ctx = getattr(_mg, "TICKET_GATE_FLOOR", None)
-    _token = _ctx.set(float(res.get("model_gate_floor") or 0.85)) if _ctx is not None else None
+    _token = _ctx.set(float(res.get("model_gate_floor") or 0.87)) if _ctx is not None else None
     try:
         s, b = transport("PUT", "%s/communications/rfqs/%s/quotes/%s/accept" % (TRADE, rid, qid),
                          {"accepted_side": "no"})
@@ -1231,12 +1231,13 @@ def run(args, req=None) -> dict:
             V2_CFG["fallback_floor"] = min(args.prob_floor, getattr(args, "prob_floor_fallback", V2_CFG["fallback_floor"]))
         V2_CFG["min_ask"] = v2_min_ask(args, V2_CFG)
         if getattr(args, "_explicit_floors", None):
-            V2_CFG["_explicit_ticket_floor"] = float(getattr(args, "model_gate_floor", None) or 0.85)
+            V2_CFG["_explicit_ticket_floor"] = float(getattr(args, "model_gate_floor", None) or 0.87)
         _tb = getattr(args, "no_high_tiebreak", None)
         if _tb is not None:
             V2_CFG["no_high_tiebreak"] = _tb == "on"
         V2_CFG["_tiebreak_require_gate"] = True
-        V2_CFG["_tiebreak_gate_floor"] = max(0.85, float(getattr(args, "model_gate_floor", None) or 0.90))
+        V2_CFG["_model_gate_floor"] = float(getattr(args, "model_gate_floor", None) or 0.87)
+        V2_CFG["_tiebreak_gate_floor"] = max(0.87, float(getattr(args, "model_gate_floor", None) or 0.90))
 
     rung_inputs: dict = {}
     pool: list = []
@@ -1314,7 +1315,7 @@ def run(args, req=None) -> dict:
             if keep_alts:
                 # GB-198: v2 keeps alternate lines here, but the mandatory model gate still applies.
                 from research.live_snipe.mandatory_model_gate import gate_legs
-                _floor = getattr(args, "model_gate_floor", None) or 0.85
+                _floor = getattr(args, "model_gate_floor", None) or 0.87
                 _g = gate_legs(kept, floor=_floor, ticket=str(getattr(args, "label", "") or ""),
                                path=PLACER_NAME + ":v2", log=True, allow_trade_refresh=True)
                 wave_report.setdefault("mandatory_model_gate", []).append(_g["summary"])
@@ -1325,7 +1326,7 @@ def run(args, req=None) -> dict:
         # GB-198: mandatory shared model gate. Every leg needs a fresh in-house model_p
         # >= floor and >= side_ask, plus prop minutes/role, injury and trade checks.
         from research.live_snipe.mandatory_model_gate import gate_legs
-        _floor = getattr(args, "model_gate_floor", None) or 0.85
+        _floor = getattr(args, "model_gate_floor", None) or 0.87
         _g = gate_legs(kept, floor=_floor, ticket=str(getattr(args, "label", "") or ""),
                        path=PLACER_NAME, log=True, allow_trade_refresh=True)
         kept = _g["kept"]
@@ -1345,7 +1346,7 @@ def run(args, req=None) -> dict:
         "--live-games" if args.live_games is not None else ("pool phase" if live_games is not None else "unknown")),
         "late_slate": late_slate, "late_slate_mode": args.late_slate}
 
-    # BP-92: per-leg model probability floor (0.90, fallback 0.85) and tag cap (1.25x tag).
+    # BP-92: per-leg model probability floor (0.90, fallback 0.87) and tag cap (1.25x tag).
     rq = _rq()
     prob_floor = getattr(args, "prob_floor", None)
     prob_fallback = getattr(args, "prob_floor_fallback", rq.FALLBACK_PROB_FLOOR)
@@ -1496,7 +1497,7 @@ def run(args, req=None) -> dict:
                "leg_types": _count_types(legs),
                "placed": False}
         fi = floor_info.get(rung) or {}
-        res["model_gate_floor"] = float(getattr(args, "model_gate_floor", None) or 0.85)
+        res["model_gate_floor"] = float(getattr(args, "model_gate_floor", None) or 0.87)
         res["side_first_gate"] = bool(side_first_on)
         res["prob_floor_used"] = fi.get("prob_floor_used")
         res["prob_floor_note"] = fi.get("prob_floor_note")
@@ -1560,7 +1561,7 @@ def run(args, req=None) -> dict:
                 # GB-198: re-run the mandatory model gate on the final legs (after swaps /
                 # inversion rebuilds) immediately before accepting the quote.
                 from research.live_snipe.mandatory_model_gate import gate_legs
-                _g = gate_legs(r.get("legs") or [], floor=getattr(args, "model_gate_floor", None) or 0.85,
+                _g = gate_legs(r.get("legs") or [], floor=getattr(args, "model_gate_floor", None) or 0.87,
                                ticket=str(r.get("label") or ""), path=PLACER_NAME + ":pre_accept",
                                log=True, allow_trade_refresh=False, live_routing=True)
                 r["mandatory_model_gate"] = _g["summary"]
@@ -1735,7 +1736,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--confirm-live", default="")
     ap.add_argument("--budget-s", type=float, default=90.0)
     ap.add_argument("--workers", type=int, default=32)
-    ap.add_argument("--min-price", type=float, action=_FloorAction, default=0.85)
+    ap.add_argument("--min-price", type=float, action=_FloorAction, default=0.87)
     ap.add_argument("--max-price", type=float, default=0.99)
     ap.add_argument("--max-spread", type=float, default=0.08)
     ap.add_argument("--date-token", default=None, help="e.g. 26DEC26; legs without it are dropped")
@@ -1765,18 +1766,18 @@ def build_parser() -> argparse.ArgumentParser:
                     help="round-1 fill/fair at or above this stops requoting (default 0.85)")
     ap.add_argument("--tag-cap-ratio", type=float, default=1.25,
                     help="stop adding legs once posted reaches this x the tag (default 1.25; <=0 disables)")
-    ap.add_argument("--prob-floor", type=float, action=_FloorAction, default=0.85,
-                    help="per-leg model_p floor (default 0.85; <=0 disables)")
-    ap.add_argument("--prob-floor-fallback", type=float, action=_FloorAction, default=0.85,
-                    help="floor used when a tier cannot be built at --prob-floor (default 0.85)")
+    ap.add_argument("--prob-floor", type=float, action=_FloorAction, default=0.87,
+                    help="per-leg model_p floor (default 0.87; <=0 disables)")
+    ap.add_argument("--prob-floor-fallback", type=float, action=_FloorAction, default=0.87,
+                    help="floor used when a tier cannot be built at --prob-floor (default 0.87)")
     ap.add_argument("--no-inversion-guard", action="store_true", default=False,
                     help="disable the ladder inversion rebuild")
     ap.add_argument("--receipt-dir", default=None)
     ap.add_argument("--slate-date", default=None)
     ap.add_argument("--combos-path", default=None)
     ap.add_argument("--real-bets-dir", default=None)
-    ap.add_argument("--model-gate-floor", type=float, action=_FloorAction, default=0.85,
-                    help="GB-198 mandatory model gate: per-leg model_p floor (default 0.85)")
+    ap.add_argument("--model-gate-floor", type=float, action=_FloorAction, default=0.87,
+                    help="GB-198 mandatory model gate: per-leg model_p floor (default 0.87)")
     ap.add_argument("--leg-policy", choices=("legacy", "v2"), default="v2")
     ap.add_argument("--side-first-gate", choices=("on", "off"), default=None,
                     help="v2 hard filter: reject alts against the model's main-line lean (default on)")

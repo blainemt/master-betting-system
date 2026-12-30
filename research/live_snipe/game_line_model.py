@@ -386,7 +386,14 @@ def ncaab_game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
         gen = pd.Timestamp(gen).tz_convert("UTC").isoformat() if pd.Timestamp(gen).tzinfo else pd.Timestamp(gen).tz_localize("UTC").isoformat()
     except Exception:  # noqa: BLE001
         gen = str(gen)
-    return {"model_p": round(float(min(max(prob, 0.0), 1.0)), 4), "generated": gen,
-            "source": "ncaab_capture_forecast:%s:cal_gb200" % Path(F["path"]).name,
-            "game": p["code"], "kind": kind, "team_side": team, "line": line,
-            "home_mean": (mt + mm) / 2.0, "away_mean": (mt - mm) / 2.0, "min_games": mg}
+    res = {"model_p": round(float(min(max(prob, 0.0), 1.0)), 4), "generated": gen,
+           "source": "ncaab_capture_forecast:%s:cal_gb200" % Path(F["path"]).name,
+           "game": p["code"], "kind": kind, "team_side": team, "line": line,
+           "home_mean": (mt + mm) / 2.0, "away_mean": (mt - mm) / 2.0, "min_games": mg}
+    if kind == "GAME":
+        try:
+            from research.live_snipe.promoted_mainline_models import promote_ncaab_ml
+            res = promote_ncaab_ml(leg, res, row)
+        except Exception:  # noqa: BLE001
+            pass
+    return res

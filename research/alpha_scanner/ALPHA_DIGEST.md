@@ -913,3 +913,48 @@ Sources: gnews 12/12
 _No item cleared the top-decile relevance/score floor this cycle._
 
 
+## Cycle 63 - 2026-12-29 23:15 PST
+
+Jobs: 13 run (9 ok, 4 failed) - raw 182, new after dedupe 1, hard-rejected 2, top-decile kept 0 - 98.5s
+Sources: arxiv 0/2, github 2/2, gnews 4/4, hn 2/2, pullpush 1/2, reddit_direct 0/1
+Failed jobs: arxiv(all:"sports betting":429); arxiv(all:"prediction markets":429); reddit_direct(parlay:403); pullpush(parlay:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 64 - 2026-12-29 23:51 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 207, new after dedupe 1, hard-rejected 1, top-decile kept 0 - 243.5s
+Sources: arxiv 3/3, github 2/2, gnews 3/3, hn 2/2, pullpush 1/2, reddit_direct 0/1
+Failed jobs: reddit_direct(player props:403); pullpush(player props:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 65 - 2026-12-30 00:23 PST
+
+Jobs: 13 run (10 ok, 3 failed) - raw 199, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 111.5s
+Sources: arxiv 2/2, github 2/3, gnews 2/2, hn 2/2, pullpush 2/3, reddit_direct 0/1
+Failed jobs: github(baseball analytics:403); reddit_direct(player props model:403); pullpush(player props model:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 66 - 2026-12-30 00:54 PST
+
+Jobs: 12 run (10 ok, 2 failed) - raw 218, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 46.6s
+Sources: arxiv 3/3, github 2/3, gnews 2/3, pullpush 3/3
+Failed jobs: gnews(site:papers.ssrn.com parlay:429); github(prediction market arbitrage:403)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 67 - 2026-12-30 01:30 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 193, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 277.8s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+

@@ -141,7 +141,7 @@ Live cash **<redacted>** (API `balance_dollars`). Kalshi `portfolio_value` <reda
 ### Settlements
 No new Kalshi settlements since the Nov 28 9:30 AM PT catch-up (and none since the 1:16 PM PT status check). Newest settlement remains Nov 27 7:47 PM PT (nov27 NBA 2DPROT 10-leg, already graded LOST). No open ticket has an officially missed leg yet (a ticket would settle NO as soon as any leg misses). The still-open 19-leg weekend CFB ticket is 9/9 resolved hit, 10 pending. Same-day NBA/NHL/CFB game-line and prop tickets are still all pending (games from ~4:00 PM PT tonight, plus Sunday NFL).
 ### Cashed out (sold; not formal settlements)
-Three CFB parlays were sold this afternoon and are no longer in open positions. Combined proceeds $28.3914, net P&L **−$0.7349**. These three fills also explain the cash jump from <redacted> at 1:16 PM to <redacted> before the 2:47 PM eve tickets ($1.2491 + $28.3914 = $29.6405).
+Three CFB parlays were sold this afternoon and are no longer in open positions. Combined proceeds $28.3914, net P&L **−$0.7349**. These three fills also explain the cash jump from <redacted> at 1:16 PM to $29.6405 before the 2:47 PM eve tickets ($1.2491 + $28.3914 = $29.6405).
 | When (PT) | Ticket | Close order | Stake | Proceeds | P&L | Legs at sale |
 |---|---|---|---|---|---|---|
 | 1:19 PM | nov28 CFB 25-leg (01a22322) | 01a22407-31c8-72a1-8e54-c54c0c9ee3a0 | $7.4897 | $8.3705 | +$0.8808 | 7/25 hit, 18 pending, 0 misses |
@@ -156,7 +156,7 @@ Proceeds = contracts × yes price − fee (the API recorded each close as a sell
 | 3:02:29 PM | 01a22465-4f88-7d83-b75d-ba906c35f985 | New 52-leg mixed parlay (NBA 5 / CFB 5 / NFL 20 / NHL 22), 1,111.11 ct @ 0.0008, outside local scripts | $0.9511 | $1,111.11 | kalshi_nov28_52leg_PYTEL2FZM_20261128 |
 | 3:04:32 PM | 01a22467-3000-74d5-bb5a-db0a8d040302 | Add-on 10,000 ct @ 0.0008 on the same PYTEL2FZM market | $8.5596 | $10,000 | kalshi_nov28_52leg_PYTEL2FZM_addon_10000ct_20261128 |
 | 3:06:58 PM | 01a22469-6a50-7527-ba9c-f597dd078cff | New 52-leg mixed parlay (NBA 5 / CFB 5 / NFL 20 / NHL 22), 250 ct @ 0.0037, outside local scripts | $0.9896 | $250 | kalshi_nov28_52leg_UCDHPLBAM_20261128 |
-Combined positions: eve BIG 47-leg is now 3,407.83 ct, $5.4192 all-in, pays $3,407.83; PYTEL2FZM is now 11,111.11 ct, $9.5107 all-in, pays $11,111.11. The 3:06 PM fill is what moved cash from the ledgered <redacted> after safe47 to the live <redacted> ($12.2127 − $0.9896 = $11.2231). The 2:53 PM add-ons and the 3:02/3:04 PM PYTEL2FZM fills were already reflected in that $12.2127 figure ("other agents/tickets also moved cash") but had not been written into the jsonl.
+Combined positions: eve BIG 47-leg is now 3,407.83 ct, $5.4192 all-in, pays $3,407.83; PYTEL2FZM is now 11,111.11 ct, $9.5107 all-in, pays $11,111.11. The 3:06 PM fill is what moved cash from the ledgered <redacted> after safe47 to the live $11.2231 ($12.2127 − $0.9896 = $11.2231). The 2:53 PM add-ons and the 3:02/3:04 PM PYTEL2FZM fills were already reflected in that $12.2127 figure ("other agents/tickets also moved cash") but had not been written into the jsonl.
 ### Open positions (22 markets, $82.6536 all-in cost)
 A ticket settles NO as soon as any leg misses. No open ticket has a missed leg in Kalshi market results as of 3:21 PM PT.
 | Order | Ticket | Legs | Placed (PT) | Cost all-in | Pays if win | Waiting on (PT) |
@@ -420,7 +420,7 @@ Live cash **<redacted>** (API `balance_dollars`; all in shard 1). Kalshi `portfo
 None since the 10:13 PM PT check. Newest formal settlement is still 8:57:20 PM PT Nov 28 (nov28 NHL pts NO T2). Overnight tickets won: 0. Lost: 0. Overnight realized P&L: $0.00.
 
 ### Fills since 10:13 PM PT
-Four one-time Sunday NFL 850-1000x tickets filled 1:09-1:14 AM PT Nov 29 (already in the jsonl, commit e31048a1e): T1 order 01a22691 $0.9636 + $0.0675 fee, T2 01a22692 $0.9422 + $0.0660 fee, T3 01a22693 $0.9636 + $0.0675 fee, T4 01a22695 $0.9636 + $0.0675 fee. Total $3.8331 + $0.2684 fees = $4.1015. Cash check: <redacted> - <redacted> = <redacted>, matches the API. No deposits, withdrawals or cash-outs.
+Four one-time Sunday NFL 850-1000x tickets filled 1:09-1:14 AM PT Nov 29 (already in the jsonl, commit e31048a1e): T1 order 01a22691 $0.9636 + $0.0675 fee, T2 01a22692 $0.9422 + $0.0660 fee, T3 01a22693 $0.9636 + $0.0675 fee, T4 01a22695 $0.9636 + $0.0675 fee. Total $3.8331 + $0.2684 fees = $4.1015. Cash check: <redacted> - <redacted> = $5.4027, matches the API. No deposits, withdrawals or cash-outs.
 
 ### Open positions (8 markets, $23.5555 all-in cost)
 | Ticket | Contracts (pays if win) | Cost all-in |
@@ -477,7 +477,7 @@ All still pending: NFL kickoffs from 10:00 AM PT today, CBB/NBA legs from 11 AM 
   | nov25 T2 | Watson Rec Yds 30+ YES | 30 | 142.1x → 66.81x (50%) | $0.9977 | $66.66 | 2.76% | 1.50% | 01a214de-4a10-71e7-8e3b-1bdd2468e340 |
   | nov25 T3 | Higbee Rec Yds 10+ YES | 30 | 145.5x → 85.02x (62%) | $0.9967 | $84.74 | 2.69% | 1.18% | 01a214de-f9d8-7554-91b8-476bc570c92e |
   | nov25 T4 | Golden 30+ YES + Higbee 10+ YES | 39 | 498.7x → 77.94x (17%) | $0.9945 | $77.51 | 1.10% | 1.28% | 01a214df-b940-7060-9a2b-1c5b4ab2d712 |
-  Total staked $3.9834. Live cash after T4: <redacted> (kept above the <redacted> floor). T4's fill haircut was severe (17% of posted), so its independent model joint 1.10% is a bit below the 1.28% payout-implied chance; left in place (do not cancel). T1–T3 still show independent model above the fill price. Receipts: data/real_bets/kalshi_nov25_T*_receipt_2026-11-25.json. Resting Kraft/Loveland NOs were already canceled at 2:34 PM PT and were not reused.
+  Total staked $3.9834. Live cash after T4: <redacted> (kept above the $3 floor). T4's fill haircut was severe (17% of posted), so its independent model joint 1.10% is a bit below the 1.28% payout-implied chance; left in place (do not cancel). T1–T3 still show independent model above the fill price. Receipts: data/real_bets/kalshi_nov25_T*_receipt_2026-11-25.json. Resting Kraft/Loveland NOs were already canceled at 2:34 PM PT and were not reused.
 - Nov 25 ~7:10 PM PT: Graded Nov 25 alt-parlay combos (Kalshi settlements 6:56 PM PT): T1 (77.9x), T2 (66.8x), T3 (85.0x), T4 (77.9x) all LOST (−$3.98 all-in). Live balance <redacted>. P5 NO singles (Kelce/Lamb/Mumpfield/Kraft) still open. Lesson for NEXT_FOCUS: 4-for-4 losses on ~70–85x alt stacks; check per-leg miss pattern (which leg types broke) before next slate.
 - Nov 25 ~8:15 PM PT: Thanksgiving NFL board (CHI@DET, PHI@DAL, KC@BUF; 1,096 markets) scored in research/live_snipe/nov26_altparlay. alt_parlay_build: 0 qualifying legs. The OOS calibration for nfl|prop gives the raw model almost no weight (coef ~0.03), so the raw 75–95% legs with 15–30pp gaps over the ask (e.g., Emmett Johnson NO 80+ rush yds 0.80 vs 0.52) show no calibrated edge. Placed nothing. Note: research/catchup_recovery_2026_11_03/game_model_artifacts_v2.json was archived to Drive (see research/ARCHIVED_TO_DRIVE.md), and NBA/NHL game forecasts need it restored before those slates.
 - Nov 25 ~8:50 PM PT: GB@LAR P5 NO singles settled (Kalshi 04:41-04:42Z): Mumpfield NOT 15+ rec yds LOST (-$0.20), Kraft NOT 15+ rec yds LOST (-$0.0165, 0.11 contracts). Live balance <redacted>. Kelce/Lamb NO singles still open (Nov 26). Such low-chance NO singles are now banned.
@@ -520,7 +520,7 @@ All still pending: NFL kickoffs from 10:00 AM PT today, CBB/NBA legs from 11 AM 
   |---|---|---|---|---|---|---|---|
   | nov27 NBA2DPROT 10-leg | 10 YES double-doubles, 5 games (LAL@SAS, DEN@UTA, ATL@BOS, PHI@IND, GSW@POR): Wembanyama, Jokic, Tatum, Zubac, Kessler, Clingan, Jalen Johnson, Avdija, Doncic, LeBron | 219.68x → 1,557.53x (758.7% of the wide PROT book) | $0.9172 | $1,428.57 | 0.00861% | 0.0642% | 01a21f06-47b8-7d01-8ed7-09d0c0f629e6 |
   Live cash before <redacted>, after fill $0.2814 (staked $0.9172; already under the $3 floor before this ticket; placed because Blaine explicitly asked for $1). Stake came in under the $1.00 target because of contract rounding at a 0.06¢ yes price (1,428.57 contracts × $0.0006 + $0.060058 fee). Best 10-leg quote 1,666.67x raw / 1,557.69x all-in from maker 91e827a3. Independent model joint 0.00861% vs payout-implied 0.0642%. All five games still pregame (earliest PHI@IND 4:30 PM PT). Receipt: data/real_bets/kalshi_nov27_NBA2DPROT_10leg_receipt_2026-11-27.json.
-- Nov 27 2:52 PM PT: Placed one live ~$1 Kalshi high-alt NBA P/R/A NO parlay on Blaine's 2:02 PM PT order (t1343u–t1344u: high alt line PRA w like 70 legs and put $1 on it, use best judgement) after he reloaded the account and said to try again (t1345u–t1346u). Live cash before <redacted> (was <redacted> at 2:04 PM PT, under the $0.90 floor). `KXNBAPRA` is listed and MVE-eligible on all 11 Friday games, but quality-filtered PRA-only could not fill ~70 legs, so this ticket mixes standard (not protected) high-alt NOs across `KXNBAPRA` + `KXNBAPTS` + `KXNBAREB` + `KXNBAAST`. Pregame only; ESPN injury recheck unlisted/OK at accept; skip OUT/Doubtful/Q/DTD; raw model PMF; ask <= 90c and ask <= model + 3c; no same-player PRA+PTS (Kalshi rejects those as implied legs). Two 25+ PTS asks drifted to 91c and were dropped (Nembhard, Trey Murphy III), leaving 68 legs.
+- Nov 27 2:52 PM PT: Placed one live ~$1 Kalshi high-alt NBA P/R/A NO parlay on Blaine's 2:02 PM PT order (t1343u–t1344u: high alt line PRA w like 70 legs and put $1 on it, use best judgement) after he reloaded the account and said to try again (t1345u–t1346u). Live cash before <redacted> (was $0.2814 at 2:04 PM PT, under the $0.90 floor). `KXNBAPRA` is listed and MVE-eligible on all 11 Friday games, but quality-filtered PRA-only could not fill ~70 legs, so this ticket mixes standard (not protected) high-alt NOs across `KXNBAPRA` + `KXNBAPTS` + `KXNBAREB` + `KXNBAAST`. Pregame only; ESPN injury recheck unlisted/OK at accept; skip OUT/Doubtful/Q/DTD; raw model PMF; ask <= 90c and ask <= model + 3c; no same-player PRA+PTS (Kalshi rejects those as implied legs). Two 25+ PTS asks drifted to 91c and were dropped (Nembhard, Trey Murphy III), leaving 68 legs.
   | Ticket | Legs | Posted → filled | Stake | Payout if win | Model joint (indep) | Payout-implied | Order |
   |---|---|---|---|---|---|---|---|
   | nov27 NBA high-alt P/R/A NO | 68 legs, 11 games, 52 players: 18 PRA / 18 PTS / 20 REB / 12 AST high-alt NOs; 46/68 official-PMF Model % >=85%, all >=80% (min/med/max 81.0%/87.2%/98.4%) | 286,440.47x → 1,869.08x (0.70%) | $0.8917 | $1,666.66 | 0.00904% | 0.0535% | 01a21f35-8960-716c-9ffd-0982f8e0934f |
@@ -528,19 +528,19 @@ All still pending: NFL kickoffs from 10:00 AM PT today, CBB/NBA legs from 11 AM 
 
 - Nov 28 9:30 AM PT: Catch-up ledger pass after the plan upgrade. Wrote Nov 27 settlements (7 lost) to data/real_kalshi_combos.jsonl, added the 13-leg ML/spread parlay and 8 other non-script tickets (3 NFL from Nov 27 3:22-3:33 PM PT, a 19-leg ML from 8:14 PM, two Nov 26 CFB tickets, two Nov 28 CFB tickets from this morning) as placed outside the local scripts. Live cash <redacted>. See 'Nov 27 results + open positions'.
 
-- Nov 28 10:15 AM PT: Placed three live Kalshi NHL 'NOT: 2+/3+ points' alt-line parlays on Blaine's 10:00 AM PT order (pt1348u, 'put stuff in... big alt lined parlays'). Live cash before <redacted>, after <redacted>. No CFB legs (CFB game-line model is market-only/uncalibrated; no CFB props on Kalshi); no NBA legs (calibrated Model % left none at 75%+ with ask<=model). All 13 NHL games, pregame, injury-gated, official Model % >=77%. Rejected/unfilled: 33% quotes only at <=27% of posted for several rebuilds (B, C, B2, B3, D no fair quote; C2 accept expired, nothing filled).
+- Nov 28 10:15 AM PT: Placed three live Kalshi NHL 'NOT: 2+/3+ points' alt-line parlays on Blaine's 10:00 AM PT order (pt1348u, 'put stuff in... big alt lined parlays'). Live cash before <redacted>, after $0.7908. No CFB legs (CFB game-line model is market-only/uncalibrated; no CFB props on Kalshi); no NBA legs (calibrated Model % left none at 75%+ with ask<=model). All 13 NHL games, pregame, injury-gated, official Model % >=77%. Rejected/unfilled: 33% quotes only at <=27% of posted for several rebuilds (B, C, B2, B3, D no fair quote; C2 accept expired, nothing filled).
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | Earliest | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_NHL_pts_NO_33leg_A | 33 legs, 13 NHL games | 172.4x -> 71.95x (44.6%) | $1.0998 | $79.13 | 3.193% | 13:00 PT | 01a22356-67f8-7f32-96d6-038c892f3d11 |
   | nov28_NHL_pts_NO_42leg_C3 | 42 legs, 13 NHL games | 867.89x -> 292.11x (36.0%) | $1.2715 | $371.42 | 0.341% | 13:00 PT | 01a2235a-86a8-79b8-ba67-202b24d432b4 |
   | nov28_NHL_pts_NO_32leg_E | 32 legs, 13 NHL games | 265.09x -> 77.94x (31.4%) | $1.0941 | $85.27 | 0.878% | 13:00 PT | 01a2235e-0918-790e-9210-df55dff84765 |
 
-- Nov 28 11:04 AM PT: Placed one live Kalshi NHL 'NOT: 2+/3+ points' alt parlay after Blaine deposited and asked for 250/500/750x tickets (10:47-10:49 AM PT). Live cash before <redacted>, after <redacted>. Could not get a fair 250/500/750x fill on leftover official legs (this morning's A/E/C3 already used the prime cheap asks; larger leftover tickets only drew 9-17% quotes). Placed a cleaner 25-leg, 2-per-game ticket instead. No CFB or NBA legs (same gates as this morning).
+- Nov 28 11:04 AM PT: Placed one live Kalshi NHL 'NOT: 2+/3+ points' alt parlay after Blaine deposited and asked for 250/500/750x tickets (10:47-10:49 AM PT). Live cash before <redacted>, after $9.5966. Could not get a fair 250/500/750x fill on leftover official legs (this morning's A/E/C3 already used the prime cheap asks; larger leftover tickets only drew 9-17% quotes). Placed a cleaner 25-leg, 2-per-game ticket instead. No CFB or NBA legs (same gates as this morning).
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | Earliest | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_NHL_pts_NO_25leg_T2 | 25 legs, 13 NHL games, 2/game | 157.92x -> 58.47x (39.6%) | $0.9942 | $58.13 | 3.252% | 13:00 PT | 01a2238b-3398-7885-b3d6-5c1e50150395 |
 
-- Nov 28 11:22 AM PT: Placed three live Kalshi cross-sport alt-line parlays (target ~250x/500x/750x) on Blaine's 11:17 AM PT 'Do it now!!' (pt1354u) after he OK'd a 70%+ leg floor on our model. Mixed tonight's NHL 'NOT: 2+/3+ points' NOs (not used in A/E/C3/T2), Sunday NFL rushing/receiving/passing alt props (YES and NO), and one NBA leg (Randle 2+ reb). All pregame, injury-gated, ask<=model, max 2 legs per game. All three filled on the first RFQ (maker 91e827a3 led each). Live cash before <redacted>, after <redacted> (>$3 floor). Legs overlap little across the three tickets (Randle in all three).
+- Nov 28 11:22 AM PT: Placed three live Kalshi cross-sport alt-line parlays (target ~250x/500x/750x) on Blaine's 11:17 AM PT 'Do it now!!' (pt1354u) after he OK'd a 70%+ leg floor on our model. Mixed tonight's NHL 'NOT: 2+/3+ points' NOs (not used in A/E/C3/T2), Sunday NFL rushing/receiving/passing alt props (YES and NO), and one NBA leg (Randle 2+ reb). All pregame, injury-gated, ask<=model, max 2 legs per game. All three filled on the first RFQ (maker 91e827a3 led each). Live cash before <redacted>, after $6.7532 (>$3 floor). Legs overlap little across the three tickets (Randle in all three).
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | Earliest | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_big_36leg_BIG250 | 36 legs, 23 games (NFL 18, NHL 17, NBA 1); min Model % 70.4% | 881.88x -> 623.06x (75.6%) | $0.9441 | $588.23 | 0.749% | 13:00 PT | 01a2239b-21b8-7e2a-87e5-8076897eefed |
@@ -554,24 +554,24 @@ All still pending: NFL kickoffs from 10:00 AM PT today, CBB/NBA legs from 11 AM 
   | nov28_altgames800_52leg | 52 legs, 25 games: 18 game lines (NBA 12, NHL 6) + 34 props (NFL 17, NHL 17); min Model % 80.2% | 3443.18x -> 1038.42x (32.3%) | $0.6741 | $700.00 | 0.240% | 14:00 PT | 01a223c3-bc40-7fea-9c07-d84ddd74cbd2 |
   Game-line model is uncertified and ignores injuries; directions injury-filtered by hand. Only ~27x of posted came from game lines at 80%+, so props carried most of the multiplier. Fill was 32% of posted (below the ~50% target) because the script's last-chance path took the best open quote. 20 props overlap the BIG tickets.
 
-- Nov 28 12:20 PM PT: Placed one live same-day Kalshi GAME-LINES-ONLY parlay (Blaine 12:17-12:19 PM PT: today only, from 12:30 PM PT, game lines only, super high probability). Cash before <redacted>, after <redacted>. 800x not reachable at 80%+: all eligible same-day game lines post only ~26x.
+- Nov 28 12:20 PM PT: Placed one live same-day Kalshi GAME-LINES-ONLY parlay (Blaine 12:17-12:19 PM PT: today only, from 12:30 PM PT, game lines only, super high probability). Cash before <redacted>, after $7.3257. 800x not reachable at 80%+: all eligible same-day game lines post only ~26x.
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | First-last | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_sameday800_GL16leg | 16 game lines, 11 games (10 NBA, 6 NHL); min Model % 80.2% | 26.19x -> 21.3x (86.8%) | $0.6991 | $14.89 | 8.26% | 14:00-18:00 PT | 01a223d1-2da8-7ece-ae20-53c4e9d56010 |
 
-- Nov 28 12:29 PM PT: Placed one live same-day Kalshi parlay at 750x+ (Blaine 12:25 PM PT pt1364u + 'a ton of legs'). Cash before <redacted>, after <redacted>. 74-leg 87.5%+ version drew only 550x (26% of posted) and was declined; 2-per-game 35-leg version filled.
+- Nov 28 12:29 PM PT: Placed one live same-day Kalshi parlay at 750x+ (Blaine 12:25 PM PT pt1364u + 'a ton of legs'). Cash before <redacted>, after $6.6599. 74-leg 87.5%+ version drew only 550x (26% of posted) and was declined; 2-per-game 35-leg version filled.
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | First-last | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_sameday750_35leg | 35 legs, 18 games (NBA game line 9, NHL game line 6, NHL prop 20); min Model % 80.2% | 2682.25x -> 1168.17x (46.6%) | $0.6658 | $777.77 | 0.255% | 13:00-19:00 PT | 01a223d8-f5d8-774a-8324-b606134a30d9 |
 
-- Nov 28 12:39 PM PT: Placed one live same-day Kalshi GAME-LINES-ONLY parlay (Blaine 12:33-12:40 PM PT pt1370u: 60-70 legs, game lines only, 750x+, today from 12:45 PM PT, CFB/CBB on market-implied OK). Cash before <redacted>, after <redacted>. First try (74 legs, 36 games) best 668x (30%) declined.
+- Nov 28 12:39 PM PT: Placed one live same-day Kalshi GAME-LINES-ONLY parlay (Blaine 12:33-12:40 PM PT pt1370u: 60-70 legs, game lines only, 750x+, today from 12:45 PM PT, CFB/CBB on market-implied OK). Cash before <redacted>, after $6.0045. First try (74 legs, 36 games) best 668x (30%) declined.
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Joint p (own+mkt) | First-last | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_GLonly60_63leg | 63 game lines, 40 games (NBA 12, NHL 6, CFB 32, CBB 13); 45 market-implied (>=88%); own-model legs >=80% | 3398.03x -> 1335.06x (42.0%) | $0.6554 | $875.00 | 0.051% | 13:15-20:00 PT | 01a223e2-9a98-77ec-a1dd-17770840f0c7 |
 
 - Nov 28 1:16 PM PT: Results & grading status check (read-only Kalshi API via /tmp/kq.py). Live cash <redacted>, portfolio marks $87.36, 20 open positions ($93.36 all-in), 0 resting orders. No new settlements since the 9:30 AM catch-up. Recorded three previously missing fills (11:40 AM 15-leg CFB 20,000-ct ticket $12.8395; 12:17 PM 5,000-ct add-on on altgames800 $4.8148; 12:42 PM 5,555.55-ct add-on on GLonly60 $4.7554 — the last of those reconciles cash <redacted> → $1.2491). Backfilled jsonl grade rows for 10 already-ledgered tickets (nov22 T1–T6, two P5 MNF singles, two P5 GB@LAR singles). See 'Nov 28 1:16 PM PT status'.
 
-- Nov 28 2:47 PM PT: Placed two live Kalshi alt-line parlays (executor, standing orders: parlays first + bankroll builder). Duplicate guard passed (last combo order 2:05 PM PT, 37 min earlier). Cash before <redacted>, after <redacted>. Pool: tonight's NBA/NHL (games from 4:00 PM PT), Sunday NFL props, Nov 29 NBA game lines; own-model legs >=75%, ask+fee < model, gap <8pp, >=40 min pregame, ESPN injury recheck OK; 2/game max. Dropped Zaccheaus (ATL WRs Branch/Dotson OUT), B. Strange (JAX WR P. Washington OUT), MIA@CLE lines (Mobley OUT), IND@CHI totals (Giddey DTD). Note: NHL/NFL prop Model % is the production pmf with tail_runtime 'raw-uncalibrated' (no fitted calibrator); game lines min(raw, cal). Max overlap with any open Nov 28 ticket 26%. The 2:01/2:05 PM PT CFB combo orders (01a2242d..., 01a22430...) were left for their own agents to record.
+- Nov 28 2:47 PM PT: Placed two live Kalshi alt-line parlays (executor, standing orders: parlays first + bankroll builder). Duplicate guard passed (last combo order 2:05 PM PT, 37 min earlier). Cash before <redacted>, after $27.9434. Pool: tonight's NBA/NHL (games from 4:00 PM PT), Sunday NFL props, Nov 29 NBA game lines; own-model legs >=75%, ask+fee < model, gap <8pp, >=40 min pregame, ESPN injury recheck OK; 2/game max. Dropped Zaccheaus (ATL WRs Branch/Dotson OUT), B. Strange (JAX WR P. Washington OUT), MIA@CLE lines (Mobley OUT), IND@CHI totals (Giddey DTD). Note: NHL/NFL prop Model % is the production pmf with tail_runtime 'raw-uncalibrated' (no fitted calibrator); game lines min(raw, cal). Max overlap with any open Nov 28 ticket 26%. The 2:01/2:05 PM PT CFB combo orders (01a2242d..., 01a22430...) were left for their own agents to record.
   | Ticket | Legs | Posted -> filled | Stake | Payout if win | Model joint (indep) | First-last | Order |
   |---|---|---|---|---|---|---|---|
   | nov28_eve_BIG_47leg | 47 legs, 25 games (NFL prop 20, NHL prop 22, NBA game line 5); min Model % 75.8% | 1245.28x -> 667.61x (57.4%) | $0.6990 | $466.66 | 1.246% | Nov 28 16:00 - Nov 29 17:20 PT | 01a22457-ca98-731d-936c-d71737ddc5cf |
@@ -592,7 +592,7 @@ All still pending: NFL kickoffs from 10:00 AM PT today, CBB/NBA legs from 11 AM 
 - Nov 28 10:05 PM PT: Sunday-only 90/90 scan. Live cash <redacted> (all index 1), 0 resting, last combo 5:47 PM. NBA: only LAC@GSW and PHX@UTA had non-adverse legs; CBB v1 added 5 one-per-game legs (spread/ML 95%+ and total 90%+ buckets that pass the holdout calibration gate; conservative p minus bucket gap still > ask+fee). RFQ'd base4 + 3 variants (logged); placed v7 7-leg: order 01a225e8, 1.82 ct @ $0.531 + $0.0318 fee = $0.9982, pays $1.82 (posted 1.684x, filled 1.883x pre-fee / 1.823x all-in, 112% of posted). Joint model p 0.776 (conservative 0.717) vs payout-implied 0.549 / ask product 0.594. Cash after <redacted>. CBB legs not injury-checked (ESPN CBB injury feed empty); CBB model is paper-mode/uncertified.
 - Nov 28 10:13 PM PT: Results & grading evening settlement check (read-only Kalshi API via /tmp/kq.py). Live cash <redacted>, portfolio value <redacted>, 4 open positions ($19.4540 all-in), 0 resting orders. No new settlements since the 9:11 PM check. The 10:05 PM Sunday 90/90 7-leg fill (order 01a225e8, $0.9982) was already in the jsonl; moved its open-book row out of the 1:16 PM historical table into this status and confirmed cash <redacted> − $0.9982 = $9.5042. No still-open ticket has a missed official binary leg. See 'Nov 28 10:13 PM PT status'.
 
-- Nov 29 1:20 AM PT ledger (fills 1:09-1:14 AM PT): ONE-TIME Blaine 850-1000x NFL attempt (Blaine via Grok Bot ~12:50-12:56 AM PT: "put $3 on each and make it like 1000x+", "Do what I told you please just attempt", "I want highhh payouts", "Make like 5" -> 5 x $1 all-in; "850-1000x+"). ALL LEGS UNCALIBRATED / NOT 90/90; NOT safe; standing 90/90 bar unchanged. Sunday Nov 29 NFL (10 v4 games) only, one leg per player, all NO side. 4 of 5 placed (5th: every candidate quoted <845x all-in or <40% of posted; not placed). Combos cash before <redacted>, after <redacted> (idx 0/2/3 $0). 0 resting. 01a225e8 untouched. Injury: ESPN NFL injuries + Sleeper players API (second source), both refreshed at each placement; Out/Doubtful/Questionable/IR or unmatched dropped.
+- Nov 29 1:20 AM PT ledger (fills 1:09-1:14 AM PT): ONE-TIME Blaine 850-1000x NFL attempt (Blaine via Grok Bot ~12:50-12:56 AM PT: "put $3 on each and make it like 1000x+", "Do what I told you please just attempt", "I want highhh payouts", "Make like 5" -> 5 x $1 all-in; "850-1000x+"). ALL LEGS UNCALIBRATED / NOT 90/90; NOT safe; standing 90/90 bar unchanged. Sunday Nov 29 NFL (10 v4 games) only, one leg per player, all NO side. 4 of 5 placed (5th: every candidate quoted <845x all-in or <40% of posted; not placed). Combos cash before <redacted>, after $5.4027 (idx 0/2/3 $0). 0 resting. 01a225e8 untouched. Injury: ESPN NFL injuries + Sleeper players API (second source), both refreshed at each placement; Out/Doubtful/Questionable/IR or unmatched dropped.
   | Ticket | Legs | Posted -> filled all-in | Contracts @ price | Fee | Stake | Payout if win | Ask joint / payout-implied | Order |
   |---|---|---|---|---|---|---|---|---|
   | kalshi_nov29_NFL1000x_T1_43leg_YKWL4GDTH (C1_midNO_rr_1800) | 43 legs, 10 games, {'KXNFLRECYDS': 14, 'KXNFLTD': 20, 'KXNFLRSHYDS': 7, 'KXNFLPASSYDS': 2} | 1808.91x -> 934.57x (55.3%) | 963.63 @ $0.001 | $0.06747 | $1.0311 | $963.63 | 0.0553% / 0.1070% | 01a22691-3bf0-7489-8998-58131c55cb45 |
@@ -959,7 +959,7 @@ UNCALIBRATED / NOT 90/90. All YES, all pregame NBA props (ATL@NYK, DEN@TOR, NOP@
 - Transfer 7a11f919-6815-42e8-aa8f-63e2575a2546: $2.60 shard 0->1 (internal). Before 0:$4.9728 1:$0.4901; after 0:$2.3728 1:$3.0901.
 - Ticket B (250x): order 01a2298c-3c10-7395-a1a8-76cd743eb02c, KXMVECROSSCATEGORY-S202666JIVKBM4T43WVWO-ME6K2CDXL, 73 legs, 261.25 @ $0.0037, cost $0.9666 + fee $0.0675 = $1.0341 all-in, payout $261.25. Posted 402.7x, quoted 270.3x (67.1%), all-in 252.6x (62.7%). 3:03:06 PM PT.
 - Ticket A (500x): order 01a2298d-45b0-7c2e-915d-f6c502f8a4a1, KXMVECROSSCATEGORY-S2026MOZVHRDY6JGPDCVF-VP3U2JXDK, 80 legs, 522.5 @ $0.0017 (accepted 0.0018 quote, price-improved), cost $0.8883 + fee $0.0622 = $0.9504 all-in (UNDER the $1.00 floor because of price improvement), payout $522.50. Posted 1102.7x, fill 588x (53.4%), all-in 549.8x (49.9%). 3:04:14 PM PT.
-- 12 RFQ variants; 10 unused deleted. Cash after: 0:<redacted> 1:<redacted> total $3.4784. Resting 0. Positions 10. No existing order touched.
+- 12 RFQ variants; 10 unused deleted. Cash after: 0:<redacted> 1:$1.1056 total $3.4784. Resting 0. Positions 10. No existing order touched.
 
 ## Nov 29 3:07 PM PT status (live Kalshi API)
 
@@ -1108,7 +1108,7 @@ Live cash **<redacted>** (API `balance_dollars`; shard 0 <redacted>, shard 1 <re
 
 ### Cash movements (not betting P&L)
 
-No deposits, withdrawals, or cash-outs since the 5:11 PM PT check. The two nov29_today250x_two fills already ledgered at 6:05 PM PT (B1 $0.9415 at 5:51:39 PM PT, B2 $1.2801 at 6:05:11 PM PT) moved cash from **<redacted>** to **<redacted>** (<redacted> − $2.2216 = $1.2568), which matches the live balance. Settlements below do not change cash (stakes were spent at fill).
+No deposits, withdrawals, or cash-outs since the 5:11 PM PT check. The two nov29_today250x_two fills already ledgered at 6:05 PM PT (B1 $0.9415 at 5:51:39 PM PT, B2 $1.2801 at 6:05:11 PM PT) moved cash from **<redacted>** to **<redacted>** ($3.4784 − $2.2216 = $1.2568), which matches the live balance. Settlements below do not change cash (stakes were spent at fill).
 
 ### Settlements (held to expiry; all LOST, revenue $0)
 
@@ -1185,7 +1185,7 @@ Live cash **<redacted>** (API `balance_dollars`; shard 0 <redacted>, shard 1 <re
 
 ### Cash movements (not betting P&L)
 
-No deposits or withdrawals since the Nov 30 2:13 PM PT placement. Newest deposit remains 01a22e7d ($10, already ledgered). Settlements below do not change cash (stakes were spent at fill). One new fill after those settlements (see below) moved cash from **<redacted>** to **<redacted>** (<redacted> − $0.9726 = $6.3422), which matches the live balance.
+No deposits or withdrawals since the Nov 30 2:13 PM PT placement. Newest deposit remains 01a22e7d ($10, already ledgered). Settlements below do not change cash (stakes were spent at fill). One new fill after those settlements (see below) moved cash from **<redacted>** to **<redacted>** ($7.3148 − $0.9726 = $6.3422), which matches the live balance.
 
 ### Settlements (held to expiry; all LOST, revenue $0)
 
@@ -1329,7 +1329,7 @@ Cash after: <redacted> (shard 1; shard 0 <redacted>). Unused own RFQs deleted. T
 Verified on Kalshi /settlements (market_result no, payout $0): T2a -$1.0149 (7:14 PM PT), H50 -$1.0357 (8:35 PM), H100 -$1.0491 (8:43 PM), H250b -$1.0339 (8:53 PM). Cash unchanged at <redacted> (stakes were spent at fill). Open: T3a (5 hits, 1 pending of 6, all-in $1.0178), T1a (4 hits, 2 pending of 6, all-in $1.0145), Q5COT2EIU (0/12 pending, all-in $0.9726); all-in at risk $3.0049, portfolio marks $2.88. Settlement rows appended to data/real_kalshi_combos.jsonl (source results_grading_20261201); backup in /workspace/scratch/jsonl_vs_api_20261201/real_kalshi_combos.jsonl.bak2.
 
 ## Dec 1 10:15 PM PT: T3a WON (+$0.8722)
-Kalshi /settlements: T3a (KXMVECROSSCATEGORY-S2026TL4PI4DQL3ZJ6CTL-7GL3BFDWF) settled yes at 9:43 PM PT, 6/6 legs, stake $1.0178, payout $1.89, P&L +$0.8722. Cash <redacted> (was <redacted>; <redacted> payout). Open: T1a (5/6 hit, 1 pending, all-in $1.0145) and Q5COT2EIU (0/12 pending, all-in $0.9726); all-in at risk $1.9871, portfolio <redacted>. Dec 1 net for the 7 tickets placed today (4:0 PM-5:44 PM fills): T3a +$0.8722, four losses -$4.1336, T1a pending. Backup: /workspace/scratch/jsonl_vs_api_20261201/real_kalshi_combos.jsonl.bak3.
+Kalshi /settlements: T3a (KXMVECROSSCATEGORY-S2026TL4PI4DQL3ZJ6CTL-7GL3BFDWF) settled yes at 9:43 PM PT, 6/6 legs, stake $1.0178, payout $1.89, P&L +$0.8722. Cash <redacted> (was <redacted>; +$1.89 payout). Open: T1a (5/6 hit, 1 pending, all-in $1.0145) and Q5COT2EIU (0/12 pending, all-in $0.9726); all-in at risk $1.9871, portfolio <redacted>. Dec 1 net for the 7 tickets placed today (4:0 PM-5:44 PM fills): T3a +$0.8722, four losses -$4.1336, T1a pending. Backup: /workspace/scratch/jsonl_vs_api_20261201/real_kalshi_combos.jsonl.bak3.
 
 ## Dec 1 11:15 PM PT: T1a lost (−$1.0145)
 Kalshi /settlements: T1a (KXMVECROSSCATEGORY-S2026X6W7HTWONEJOAKFQ-VO3BHZ4WH) settled no at 10:40 PM PT, stake $1.0145, payout $0, P&L −$1.0145. Cash unchanged at <redacted> (loss does not change cash; stake was spent at fill). Open: Q5COT2EIU only (0/12 pending, all-in $0.9726, Kalshi mark $0.90). Dec 1 settled net for the six tickets filled today: T3a +$0.8722, five losses −$5.1481, net −$4.2759. Backup: /workspace/scratch/jsonl_vs_api_20261201/real_kalshi_combos.jsonl.bak4.
@@ -1397,7 +1397,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 
 ## 2026-12-03 7:35 AM PT: morning pass (results grading)
 - No new fills or settlements overnight. Live cash <redacted> (shard0 12.10 + shard1 0.4132), up $9.80 from $2.7132 with no trade to explain it (likely a deposit, source not verified). Portfolio <redacted>, 1 open (Q5COT2EIU, pays $454.54, resolves ~Dec 6-7).
-- Verified 7:30 AM PT: the +$9.80 is a <redacted> deposit (fee $0.20) applied Dec 3 3:57 AM PT per Kalshi /deposits. Cash <redacted> = <redacted> + <redacted>.
+- Verified 7:30 AM PT: the +$9.80 is a <redacted> deposit (fee $0.20) applied Dec 3 3:57 AM PT per Kalshi /deposits. Cash <redacted> = <redacted> + $9.80.
 
 ## 2026-12-03 10:21 AM PT: Bd, 85% floor 53-leg ticket (floor_test 85, target 250x; forced attempt)
 - Bd 01a23d23-f768-71d2-9692-3c2bf63df178 (KXMVECROSSCATEGORY-S20264NRWHM6SZY3IRGUQ-GMRJPR5FU): 53 legs (32 NHL points NO, 14 NCAAB alt spread/total, 7 NBA: K. George AST 8+ NO, Adebayo REB 14+ NO, Jalen Smith PTS 25+ NO, Claxton REB 2+ YES, Sensabaugh 3PM 5+ NO, Holiday 3PM 1+ YES, Keyonte George 3PM 1+ YES), 25 games. Filled 155.82x (46% of posted 358.6x), all-in $1.0465 (163.07 contracts at $0.006 + $0.0681 fee), pays $163.07. Verified executed on /portfolio/orders and /portfolio/fills.
@@ -1486,7 +1486,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 - VAa 01a23e6e-6d10-7e51-8be1-5a936f4e129b: floor 0.75 target 1000x, 38 legs ({'nba': 12, 'nhl': 19, 'cbb': 7}), 519.25x filled (0.1092 of posted 5089.14), stake $1.0207, pays $530.0; joint policy 0.00011 / ask-.01 0.00013; EV policy 0.057; max legs one game 7; outside risk gate (ask<.825): True; cash after {'0': 1.05, '1': 1.6453, '2': 0.0, '3': 0.0}
 - VCa 01a23e70-ca88-76f0-bb33-a6658ff2567a: floor 0.75 target 1000x, 36 legs ({'nba': 10, 'nhl': 19, 'cbb': 7}), 467.32x filled (0.1325 of posted 3773.28), stake $1.031, pays $481.81; joint policy 0.00015 / ask-.01 0.00017; EV policy 0.068; max legs one game 6; outside risk gate (ask<.825): True; cash after {'0': 1.05, '1': 0.6143, '2': 0.0, '3': 0.0}
 ### 2026-12-03 4:27 PM PT (append-only)
-- 40%-of-posted accept rule waived for this attempt on Blaine words (4:03/4:09/4:21 PM PT). Filled under_target, pure 1000x@75: VAa 01a23e6e-6d10-7e51-8be1-5a936f4e129b 519.25x all-in, $1.0207, pays $530.00, 38 legs, quote 10.9% of posted 5089x, max overlap with filled tickets 16; VCa 01a23e70-ca88-76f0-bb33-a6658ff2567a 467.32x, $1.0310, pays $481.81, 36 legs, 13.3% of posted 3773x, overlap 35. Cash <redacted> after (<redacted> + <redacted>); $1 unbet kept. No cell credit.
+- 40%-of-posted accept rule waived for this attempt on Blaine words (4:03/4:09/4:21 PM PT). Filled under_target, pure 1000x@75: VAa 01a23e6e-6d10-7e51-8be1-5a936f4e129b 519.25x all-in, $1.0207, pays $530.00, 38 legs, quote 10.9% of posted 5089x, max overlap with filled tickets 16; VCa 01a23e70-ca88-76f0-bb33-a6658ff2567a 467.32x, $1.0310, pays $481.81, 36 legs, 13.3% of posted 3773x, overlap 35. Cash <redacted> after (<redacted> + $0.61); $1 unbet kept. No cell credit.
 
 ## 2026-12-03 Dec 3 floor-test ladder (Bet Placer, dec03_hp; forced attempts, corrected EV < 1)
 - WAa 01a23e74-9348-7a28-a4ce-5670889b8238: floor 0.75 target 1000x, 38 legs ({'cbb': 10, 'nba': 10, 'nhl': 18}), 549.81x filled (0.1173 of posted 5014.67), stake $1.0147, pays $557.89; joint policy 0.00011 / ask-.01 0.00012; EV policy 0.061; max legs one game 6; outside risk gate (ask<.825): True; cash after {'0': 0.5, '1': 0.1496, '2': 0.0, '3': 0.0}
@@ -1636,7 +1636,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 - Six earlier tickets re-checked at 7:01 PM PT. All still have unfinalized legs, so no _final_regrade rows were added. Newly finalized misses since 6:15 PM: BAa +1 (Vilardi 2+ points NO, Vilardi had 2); BBa +1 (Bryant@Kentucky Over 128.5, 117); BCb +1 (Wake Forest by 42+ NO, Wake won by 42); BFa +1 (Omaha@Texas Tech Over 130.5, 117); BGa +2 (Wake Forest by 42+ NO, Bryant@Kentucky Over 128.5); CCa +3 (Wake Forest by 42+ NO, Bryant@Kentucky Over 121.5, Omaha@Texas Tech Over 121.5).
 - Tonight's 9 settled Dec 8 tickets: -$10.4181 total (6.2124 from the 6:15 PM six + 1.0583 + 1.0543 + 2.0931). Losses do not change cash.
 - Live at 7:01 PM PT: cash <redacted>, 7 open (QBa WC3NB7R4V $1.0297, FW1 2SAWKR4AW $1.0498, FW2 OWYWPDKSP $1.0474, FW3 D5TEB4Y7E $1.0440, FX1 GXITMB42F $2.2965, FX2 N6PBSF2ZU $2.4498, FX3 WE72DK4L5 $2.3484), open all-in $11.2656, 0 resting orders.
-- Recon: cash <redacted> at 6:15 PM PT − FX1 <redacted> − FX2 <redacted> − FX3 $2.3484 = $0.1109.
+- Recon: cash <redacted> at 6:15 PM PT − FX1 <redacted> − FX2 $2.4498 − FX3 $2.3484 = $0.1109.
 
 ## 2026-12-08 7:20 PM PT: Results & Grading, QBa + FX1 settled NO
 - QBa WC3NB7R4V settled NO 7:04 PM PT, stake $1.0297 (0.962478 + fee 0.067222). 22 legs: 3 missed, 2 hit, 17 unfinalized. Missed: Bradley by 2+ YES at 0.52 (Green Bay won 70-60); UTRGV@Texas State Over 116.5 at 0.93 (57-51 = 108); UTSA@SMU Over 155.5 at 0.61 (103-46 = 149). Built with MODEL_FLOOR 0.50, so two coin-flip-priced legs were allowed.
@@ -1676,7 +1676,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 
 ## 2026-12-09 2:22 PM PT: Bet Placer DEC09A placed (7-leg CBB alt-spread NO parlay, $1.0476 all-in, 2.01x)
 - Order 01a25ce6-c3c8-7430-8525-d9f3f6a388bc, MVE KXMVECROSSCATEGORY-S2026CIKNXQW24SW57SAF-HRLV5F5D7, executed 2:22:37 PM PT (verified on /portfolio/orders): 2.11 contracts, cost $1.010690 + fee $0.036910 = $1.0476, payout $2.11, 2.01x all-in vs posted 1.94x (pct_of_posted_allin 1.037). Target 10x; modeled legs could not reach it, so it was placed at the lower multiple rather than loosening a gate.
-- Budget vs balance: pre-bet balance <redacted> (new <redacted> deposit 12:00 PM PT) -> floor(9.91/10) = 1 ticket at $1. Internal 0->1 shard transfer $1.00 (fund.py, transfer 8b82710a; nothing left the account). Cash after <redacted> (<redacted> idx0 + $0.0633 idx1), all of it held back as cushion.
+- Budget vs balance: pre-bet balance <redacted> (new <redacted> deposit 12:00 PM PT) -> floor(9.91/10) = 1 ticket at $1. Internal 0->1 shard transfer $1.00 (fund.py, transfer 8b82710a; nothing left the account). Cash after <redacted> ($8.80 idx0 + $0.0633 idx1), all of it held back as cushion.
 - Legs (all NO, CBB alt spread, one safest rung per game, 7 games, 1 leg each): CSN by 10.5+ (CSUN@Fresno St) 0.85/p .862; Marquette by 49.5+ (UNH@MARQ) 0.89/.929; BYU by 20.5+ (USU@BYU) 0.90/.912; Gonzaga by 57.5+ (UIW@GONZ) 0.93/.957; Utah by 31.5+ (CBU@UTAH) 0.93/.949; Xavier by 48.5+ (PFW@XAV) 0.93/.957; Murray St by 67.5+ (UAPB@MURR) 0.94/.957. p = market-anchored raw model p (cal UNCERTIFIED).
 - Shared legs / shared games vs other Dec 9 tickets: 0 / 0 (only Dec 9 ticket).
 - Provenance: research/leg_provenance/2026-12-09_kalshi_w3.json (2:20:33 PM PT, 2 min before accept): empty allowlist, 33/33 excluded RAW_P_CAL_NOT_CALIBRATED only (-1) -> "provenance: empty allowlist, raw model_p, ranked by ask"; calibrated p UNCERTIFIED. Pool exclusions upstream (fwpool): 142 market_fallback (87 NHL, 55 CBB), 107 NHL points-NO without TOI, 451 CBB totals YES, 120 ask>=0.95 ceiling; executor gate09.py dropped 10 out-of-band asks and 12 legs with p<=ask.
@@ -1822,7 +1822,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 - Early sale vs holding: the three cash-outs realized $12.1575 + $19.6801 + $36.4805 = $68.3181; held to settlement they would have paid $14.00 + $31.91 + $96.44 = $142.35, a difference of $74.03.
 - Already-settled Dec 15 losers now graded_complete (leg_grades v4; numbered v4 because duplicate v2 rows sit at jsonl lines 1313-1314): U15_XBAD4OJFS 34 legs, 33 hit, 1 miss (Matthew Schaefer 2+ assists NO, had 2). U15_VMKJSAQWU 24 legs, 20 hit, 4 miss: Victor Eklund 1+ assists NO (had 1), Aliaksei Protas 1+ assists NO (had 1), **Aaron Gordon 2+ steals NO (had 2, newly final)**, **Sidy Cissoko 2+ steals NO (had 2, newly final)**.
 - Live (research/live_snipe/kq.py, read-only GETs; /tmp/kq.py is gone): cash **<redacted>**, portfolio value <redacted>, **0 open**, 0 resting orders. No new buys.
-- Cash check: <redacted> (10:30 PM PT) + <redacted> + <redacted> = **$78.1320**, matches the API.
+- Cash check: <redacted> (10:30 PM PT) + <redacted> + $36.4805 = **$78.1320**, matches the API.
 - Dec 15 realized: 2 lost (-$2.6355) and 3 cashed out (+$11.1582 + $18.1821 + $31.7963 = +$61.1366), net **+$58.5011**; 0 open.
 
 ## 2026-12-16 ~7:55 AM PT: Results & Grading morning pass, no change
@@ -1845,7 +1845,7 @@ Expected total payout across the 14 tickets about $6.54 on ~$14.74 staked (about
 ## 2026-12-16 ~3:36 PM PT: Results & Grading evening settlement check, nothing settled; R1 placement recorded
 - Live (/tmp/kq.py, read-only GETs): cash **<redacted>** (Combos index 1 <redacted>, index 0 <redacted>), portfolio value <redacted>, **3 open**, 0 resting orders. Latest settlement is still W2OOXWOEE (YES, Dec 16 12:17 AM PT); every API settlement ticker already has a settlement row in data/real_kalshi_combos.jsonl.
 - New since the 3:05 PM PT entry: **R1 placed** 3:12 PM PT by Bet Placer (KXMVECROSSCATEGORY-S2026TBP4XRJMH2OTNKDR-TVGCHYMOC, 20 legs, all NO, NBA/NHL), all-in **$2.4977** (cost $2.34549 + fee $0.15221), pays **$32.13**, 12.86x filled vs 13.71x posted. Tracked in jsonl line 1327 and receipt data/real_bets/dec16_R1_receipt.json; not previously in this ledger. Its row cites Pre-Flight file research/preflight/2026-12-16_R1_STAGED.md, which does not exist (research/preflight/2026-12-16_D16_R1_STAGED.md does).
-- Cash check: <redacted> (3:05 PM PT) - <redacted> = **<redacted>**, matches the API.
+- Cash check: <redacted> (3:05 PM PT) - <redacted> = **$70.7567**, matches the API.
 - Open book: D16_250 (OI-RAUNHQKRO, 67 legs, $2.4576 all-in, pays $675.67), D16_500 (6M-CHZWFC6TW, 61 legs, $2.4200 all-in, pays $1,190.47), R1 (TVGCHYMOC, 20 legs, $2.4977 all-in, pays $32.13). Total all-in $7.3753. All 148 legs still active with no result; no ticket is dead.
 
 ### Dec 16 BP-36 ($2.50 NBA NO alt-rung tickets, Blaine 3:30 PM PT)
@@ -2000,7 +2000,7 @@ Cash after: main <redacted>, combos <redacted>
   - **U17_WX5MU5Y62** at 10:41 AM PT: 1,000 YES at $0.0009, fee $0.063, **$0.963 all-in**, pays $1,000. 16 NFL anytime-TD YES legs (Dec 17-21).
   - **U16_B2N3SQQSM add-on** at 10:42 AM PT: 5,000 YES at $0.0004, fee $0.140, **$2.140 all-in**. Position now 10,000 contracts, $4.815 all-in, pays $10,000.
   - **U17_M4ZR2KYBT** at 3:12 PM PT (two buys) and 3:53 PM PT: 15,000 YES at $0.0005, fees $0.525, **$8.025 all-in**, pays $15,000. 40 YES legs (25 NBA props, 15 SF@LAC props). Ja Morant 4+ ast YES already hit.
-- Cash reconciliation from the 7:50 AM PT cash <redacted>: +9.80 deposit − 0.9986 NFLTD15 − 0.963 WX5 − 2.140 B2N3 add-on − 5.8382 LAD ×6 − 2.9903 MAX 25/50/100 + 9.80 deposit − 0.9831 MAX_250 − 5.350 two M4ZR buys − 0.9629 MAX_500 − 0.9630 MAX_1000 − 2.675 third M4ZR buy = **$1.1638**, matches the API. The Bet Placer cash-after figures for MAX_500 (<redacted>) and MAX_1000 (<redacted>) already include the two 3:12 PM M4ZR buys.
+- Cash reconciliation from the 7:50 AM PT cash <redacted>: +9.80 deposit − 0.9986 NFLTD15 − 0.963 WX5 − 2.140 B2N3 add-on − 5.8382 LAD ×6 − 2.9903 MAX 25/50/100 + 9.80 deposit − 0.9831 MAX_250 − 5.350 two M4ZR buys − 0.9629 MAX_500 − 0.9630 MAX_1000 − 2.675 third M4ZR buy = **$1.1638**, matches the API. The Bet Placer cash-after figures for MAX_500 (<redacted>) and MAX_1000 ($3.8388) already include the two 3:12 PM M4ZR buys.
 - Live (research/live_snipe/kq.py, read-only): cash **<redacted>** (main <redacted> + combos <redacted>), portfolio value <redacted>, **17 open**, 0 resting.
 - Dec 16 P&L check (Blindspots QA): execution audit -$52.38 counts only tracked fills and leaves out the D16_250 top-up ($2.4645), the D16_500 top-up ($2.4689), the three 8:10 PM D16_LIVE_40P buys ($3.6714), and the untracked U16_VIVKZAHDM ($3.9891) and U16_TEIRXGR6S ($2.4882) losses. Those add $15.0821. From the 19 settlement rows, Dec 16 is **-$67.4624**.
 
@@ -2183,7 +2183,7 @@ Cash reconciles to the cent. $3.6241 at 7:33 AM PT + <redacted> deposits − $1.
 
 ## 2026-12-23 3:09–3:13 PM PT: Bet Placer BP-54 — Blaine-requested Dec 23 NBA Protected Picks round (t2659u), via scripts/place_combo.py (owner_requested=True, BUG-059 c6514f480 + 363f3351b)
 
-Live cash before **<redacted>** → after **<redacted>** (spent $6.4119). 0 resting orders. Receipts: data/real_bets/dec23_<ticket>_receipt.json.
+Live cash before **<redacted>** → after **$13.8163** (spent $6.4119). 0 resting orders. Receipts: data/real_bets/dec23_<ticket>_receipt.json.
 
 | ts_pt | ticket | order_id | legs (*PROT) | target | posted | filled mult | all-in | payout | fill/fair | cal_ev | cash after |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -2396,7 +2396,7 @@ No missed leg came from another game. Recorded prices (jsonl combo_fill legs; th
 
 Five tickets carry a Rui Hachimura leg whose Kalshi market is `inactive` with an empty result (DENGSW 25+ points NO on D25C_MAX, D25A_250, D25B_100; DENGSW 1+ threes YES protected on D25A_100, D25A_500). ESPN lists Hachimura Out for DEN @ GS (7:30 PM PT). These are counted as unfinalized, not voids, because the result is not `scalar`.
 
-Cash **<redacted>**, portfolio value **<redacted>**, **6 open**, 0 resting. Reconciliation from the Dec 25 7:53 AM PT cash <redacted>: <redacted> (9:52 AM PT deposit) <redacted> (10:20 AM PT deposit) -$24.9897 (NDZJIZTZN) -$1.4764 (34LI2IMEF) -$7.4929 (five D25 ladder tickets) = $4.3657; +$9.80 +$9.80 (10:42 and 10:46 AM PT deposits) -$10.4588 (Wave 2) = $13.5069; -$2.9683 (Wave 3) = **$10.5386**. Matches the API to the cent. The script's "ledger $4.3657 vs API $10.5386" is the post-ladder cash, before the two later deposits and Waves 2 and 3. No withdrawals. Settlements paid $0, so they do not change cash.
+Cash **<redacted>**, portfolio value **<redacted>**, **6 open**, 0 resting. Reconciliation from the Dec 25 7:53 AM PT cash <redacted>: <redacted> (9:52 AM PT deposit) +$24.50 (10:20 AM PT deposit) -$24.9897 (NDZJIZTZN) -$1.4764 (34LI2IMEF) -$7.4929 (five D25 ladder tickets) = $4.3657; +$9.80 +$9.80 (10:42 and 10:46 AM PT deposits) -$10.4588 (Wave 2) = $13.5069; -$2.9683 (Wave 3) = **$10.5386**. Matches the API to the cent. The script's "ledger $4.3657 vs API $10.5386" is the post-ladder cash, before the two later deposits and Waves 2 and 3. No withdrawals. Settlements paid $0, so they do not change cash.
 
 Open (6), none with a finalized missed leg:
 - D25A_50 (NOIZBRI42, $1.4998): 2 hit (Sam Hauser 1+ threes YES, Bam Adebayo 12+ rebounds NO, 7), 17 unfinalized.
@@ -2413,14 +2413,14 @@ Appended 11 settlement rows (jsonl rows 1800-1810).
 - Requested $1.50 each; maker fills came in at $1.4590 / $1.4266 / $1.4979 all-in ($4.3835 total). Zero *PROT. Max leg reuse across these 3 tickets: 2. Live cash after: <redacted> (0 resting orders, 0 open RFQs).
 
 ### 2026-12-25 Wave 4 35/45/50-leg 85c+ parlays with game lines (D25W4, ~4:44 PM PT, Blaine t2902u/t2903u: 35/45/50-leg at $2.50 each)
-- Live cash before Wave 4: <redacted> (>= <redacted>, so full $2.50 target stake per ticket). Pregame across OKC@MIN (5:00 PM PT), LAR@SEA (5:15 PM PT), DEN@GSW (7:30 PM PT). Zero *PROT, 0.85-0.96 ask, spread <= 4c, zero OUT/Q/D/DTD, zero negative-edge model legs, 9 non-contradictory game lines per ticket, max leg reuse across the 3 tickets = 2 (90 legs on 1 ticket, 20 on 2 tickets, 0 on all 3).
+- Live cash before Wave 4: <redacted> (>= $7.50, so full $2.50 target stake per ticket). Pregame across OKC@MIN (5:00 PM PT), LAR@SEA (5:15 PM PT), DEN@GSW (7:30 PM PT). Zero *PROT, 0.85-0.96 ask, spread <= 4c, zero OUT/Q/D/DTD, zero negative-edge model legs, 9 non-contradictory game lines per ticket, max leg reuse across the 3 tickets = 2 (90 legs on 1 ticket, 20 on 2 tickets, 0 on all 3).
 - D25W4_35 (35 legs, 9 game lines, 14 model-pos, fair 50.29x): FILLED - 75 contracts @ $0.0310 (stake $2.3343 + fee $0.1584 = $2.4927 all-in) -> $75.00 max payout (30.09x net / 32.26x gross, fill/fair=0.598), order 01a2afca-aca8-725e-9aec-6f4501862957, cash after <redacted>.
 - D25W4_45 (45 legs, 9 game lines, 14 model-pos, fair 193.66x): FILLED - 247 contracts @ $0.0094 (stake $2.3267 + fee $0.1614 = $2.4881 all-in) -> $247.00 max payout (99.27x net / 106.38x gross, fill/fair=0.513), order 01a2afca-df70-7954-9385-c83a48d93763, cash after <redacted>.
 - D25W4_50 (50 legs, 9 game lines, 14 model-pos, fair 376.75x): FILLED - 396 contracts @ $0.0058 (stake $2.3016 + fee $0.1602 = $2.4618 all-in) -> $396.00 max payout (160.86x net / 172.41x gross, fill/fair=0.427), order 01a2afcb-1620-7324-a83b-c274850456c6, cash after <redacted>.
 - Total Wave 4 deployed: $7.4426 all-in ($6.9626 stake + $0.4800 fees) for $718.00 total max payout. Live cash after: <redacted> (0 resting orders, 0 open RFQs).
 
 ### 2026-12-25 Wave 4 Protected Picks >$1k top-ups (D25W4_PROT, ~4:52 PM PT, Blaine t2911u/t2912u/t2913u: <redacted> deposit + protect them + push toward >$1k)
-- Blaine deposited <redacted> (+$9.8000 net after $0.20 fee): live cash before Wave 4 PROT = <redacted> (up from <redacted>). All eligible pregame YES player props converted to *PROT (8/8 on 50-leg, 8/8 on 45-leg, 7/8 on 35-leg where Sam Darnold 14+ pass completions has no *PROT market on Kalshi). All filled by 4:52:25 PM PT (before 5:00 PM PT OKC@MIN tip).
+- Blaine deposited <redacted> (+$9.8000 net after $0.20 fee): live cash before Wave 4 PROT = <redacted> (up from $8.5125). All eligible pregame YES player props converted to *PROT (8/8 on 50-leg, 8/8 on 45-leg, 7/8 on 35-leg where Sam Darnold 14+ pass completions has no *PROT market on Kalshi). All filled by 4:52:25 PM PT (before 5:00 PM PT OKC@MIN tip).
 - D25W4_50_PROT (50 legs, 8 *PROT YES props, fair 325.69x, ticker NSWF33GF5): FILLED - order 01a2afd4-4d80-708a-ae6c-0f8252289680: 542.02 contracts @ $0.0064 (stake $3.4689 + fee $0.2413 = $3.7102 all-in) -> $542.02 payout (146.09x net / 156.25x gross, fill/fair=0.449). Note: 2 concurrent fills on the exact same NSWF33GF5 ticker also executed (01a2afd3-a588-7284-be90-533963347b1b: 647.88 contracts @ $0.0066, $4.5734 all-in; 01a2afd4-ca80-7568-b176-d29a6e02d4bf: 676.47 contracts @ $0.0063, $4.5583 all-in), bringing total D25W4_50_PROT to 1,866.37 contracts ($12.8419 all-in) and combined 50-leg max payout (original $396.00 + PROT $1,866.37) to $2,262.37 ($2,263.19 exact fractional).
 - D25W4_45_PROT (45 legs, 8 *PROT YES props, fair 160.57x, ticker MZNGRATHN): FILLED - order 01a2afd5-7660-7bed-a34f-ebf27d2bac76: 336.44 contracts @ $0.0110 (stake $3.7008 + fee $0.2563 = $3.9571 all-in) -> $336.44 payout (85.02x net / 90.91x gross, fill/fair=0.530). Combined 45-leg max payout (original $247.00 + PROT $336.44) = $583.44 ($583.96 exact fractional).
 - D25W4_35_PROT (35 legs, 7 *PROT YES props + 1 std Darnold comp, fair 44.19x, ticker WVSQVM7KR): FILLED - order 01a2afd5-a540-76f2-99fe-3fd694b32629: 40.96 contracts @ $0.0310 (stake $1.2698 + fee $0.0861 = $1.3559 all-in) -> $40.96 payout (30.21x net / 32.26x gross, fill/fair=0.684). Combined 35-leg max payout (original $75.00 + PROT $40.96) = $115.96 ($116.26 exact fractional).
@@ -2601,7 +2601,7 @@ Owner order: "Put $1 on the spread one you Made". One $1.00 all-in 20-leg NCAAF 
 
 Fill price YES $0.0140 (gross 71.43x). Two API fill rows (66.00 + 0.66) are the same order. `verify_post_placement_fills` allowed, extra fills 0. Combo title matches all 20 requested spread legs and sides.
 
-Cash after **<redacted>**. Cash immediately before this RFQ was **<redacted>** (spent <redacted>). Earlier cash **<redacted>**. The $0.8560 gap is a separate fill at 10:45:36 PM PT on NCAAF moneyline combo `KXMVECROSSCATEGORY-S2026I67KB7DZU2ACX6BH-4Y2WL4CGT` (2000 contracts, cost $0.800000 + fee $0.056000), not this ticket.
+Cash after **<redacted>**. Cash immediately before this RFQ was **<redacted>** (spent $0.9977). Earlier cash **<redacted>**. The $0.8560 gap is a separate fill at 10:45:36 PM PT on NCAAF moneyline combo `KXMVECROSSCATEGORY-S2026I67KB7DZU2ACX6BH-4Y2WL4CGT` (2000 contracts, cost $0.800000 + fee $0.056000), not this ticket.
 
 Resting orders: 0. Our RFQ `4d9c4c2b-811a-4c5e-b2ed-a7b199c1b9b3` is not open. Three unrelated open RFQs remain on `KXMVECROSSCATEGORY-S20267QTESKJDKDNHBDIZ-7PK2V2QYI` (two $20, one $2, created ~10:08 PM PT) and were left untouched.
 
@@ -2611,7 +2611,7 @@ No admitted CFB model for these bowl spreads. Receipt `model_p` / `p_cal` / `cal
 ### 2026-12-26 7:32 AM PT — Morning Kalshi reconciliation & leg-grade catch-up (Results & Grading)
 
 Read-only Kalshi API check via `/tmp/kq.py`:
-- **Live cash:** **<redacted>** (exchange index 0 `<redacted>` + exchange index 1 `<redacted>`). Exact match with post-`BOWL20_SPREAD80` cash.
+- **Live cash:** **<redacted>** (exchange index 0 `$32.1403` + exchange index 1 `$547.8710`). Exact match with post-`BOWL20_SPREAD80` cash.
 - **Portfolio value:** **$1.5332**. **2 open positions**, **0 resting orders**:
   - `KXMVECROSSCATEGORY-S2026I67KB7DZU2ACX6BH-4Y2WL4CGT` (`BOWL20_ML`): 2,000.00 ct, `$0.800000` exposure + `$0.056000` fee = `$0.856000` all-in.
   - `KXMVECROSSCATEGORY-S2026AGCIOVF6UYWXQXC3-XKABV3R2D` (`BOWL20_SPREAD80`): 66.66 ct, `$0.933240` exposure + `$0.064460` fee = `$0.997700` all-in.
@@ -3143,8 +3143,8 @@ Read-only Kalshi API snapshot at **2026-12-27 3:07:06 PM PT** (`2026-12-27T23:07
 
 **Cash & open book reconciliation from <redacted> (Dec 26 11:06 PM PT):**
 - Dec 27 placements since `CB3VL4OFU`: **28 tracked** (`$80.8797`) + **1 untracked** (`AIZXQXLK5` `$9.9569`) = **29 tickets, -$90.8366**; 13 settlements returned **$0.00**.
-- Expected cash: `<redacted> - <redacted>` = **$264.2816**.
-- Live Kalshi cash at 3:07:06 PM PT: **<redacted>** (index 0 `<redacted>` + index 1 `$257.1413`). Difference **$0.0000**.
+- Expected cash: `<redacted> - $90.8366` = **$264.2816**.
+- Live Kalshi cash at 3:07:06 PM PT: **<redacted>** (index 0 `$7.1403` + index 1 `$257.1413`). Difference **$0.0000**.
 - Portfolio value (marks): **<redacted>** across **17 open positions** (0 dead, 0 resting orders; total cost `$45.7052` + fees `$3.1858` = `$48.8910` all-in): `D27_PROT_B_50X/100X/500X`, `D27_PROT_A_1000X`, `D27_NBA_NO90_100/250/500/1000X`, `D27_NBA_YES90_100/250/500/1000X`, `D27_PM_PROT_50/100/250/500/1000X`.
 
 **Pre-Flight audit:** Created `research/results_grading/preflight_audit_2026-12-27.md` (0 passed, 11 `BLOCK` overridden / 11 missed instances on 2 legs, 1 skipped PF / 3 missed instances, 1,485 UNVERIFIED checks, 0 false rejects [`REJECT_LOG.jsonl` stale since Dec 23]) and updated `preflight_audit_2026-12-26.md` with `D26LATE_BIG_PROT_5` (`BLOCK` overridden).
@@ -3196,7 +3196,7 @@ Read-only Kalshi API snapshot at **2026-12-27 ~9:07 PM PT** (`2026-12-28T05:08Z`
 - Debit withdrawal (7:45:50 PM PT): **-$300.0000**
 - Open untracked fill `36ZKWPHWD` (8:06:22 PM PT): **-$0.9967**
 - 15 losing settlements: **$0.0000**
-- Expected cash: `<redacted> + <redacted> + $260.8182 - $300.0000 - $0.9967` = **$486.5999**
+- Expected cash: `<redacted> + $262.4968 + $260.8182 - $300.0000 - $0.9967` = **$486.5999**
 - Live Kalshi cash: **<redacted>** (index 0 `<redacted>` + index 1 `<redacted>`). **Difference: $0.0000.**
 - Portfolio value (marks): **<redacted>** across **1 open position** (`36ZKWPHWD`, 0 dead, 0 resting orders).
 
@@ -3617,3 +3617,23 @@ Dec 28 evening tickets whose last open leg was Toronto/Anaheim full-game over 9.
 **Per-leg grading:** `append_leg_grades.py` appended 47 leg_grades rows (1 new, 46 versioned).
 
 **Pre-Flight:** see `research/results_grading/preflight_audit_2026-12-29.md`. `D29_NIGHT_2` has no receipt and no verdict.
+
+### 2026-12-29 11:13 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via `/tmp/kq.py`. **0 newly settled tickets** since the Dec 29 10:08 PM PT evening check. The newest settlement is still `D29_NIGHT_2` (`KTPJI6DCY`), settled 10:06 PM PT and already graded. No fills after that 9:28 PM PT placement, and no untracked fills.
+
+**Realized result this check: no new settlements. P&L unchanged.**
+
+**Cash:** live Kalshi cash **<redacted>** (`ex0` <redacted> + `ex1` <redacted>), unchanged from 10:08 PM PT. The +$25.0000 on `ex0` flagged Dec 27 10:13 PM PT is still unexplained by the read-only API.
+
+**Open book: 0 positions.** API portfolio value (marks): **<redacted>**. 0 resting orders.
+
+**Later leg finalizations, P&L unchanged:** 14 Houston/Lakers player-prop markets finalized between 10:22 PM and 10:42 PM PT. They updated 17 already-lost tickets. 39 ticket-legs finalized as hits and 2 as voids (Tari Eason 2+ rebounds YES, Kalshi result scalar, Cancelled, on D29_OPEN_50X and D29_OPEN_1000X). No newly finalized leg missed.
+
+Now graded_complete (12): D29_OPEN_50X, D29_OPEN_100X, D29_OPEN_250X, D29_OPEN_500X, D29_OPEN_1000X, D29_PM_50X, D29_PM_100X, D29_PM_250X, D29_PM_500X, D29_PM_1000X, D29_NBANHL_50X, D29_LIVE_50X.
+
+Still incomplete: D29_RETRY_1000X (Akron/UMass total 166 NO still open); D29_NBANHL_100X, D29_NBANHL_250X, D29_NBANHL_500X, D29_NBANHL_1000X (Dec 30 NHL legs still open); BOWL20_ML and BOWL20_SPREAD80 (10 later bowl legs each, games Dec 30–Jan 1).
+
+**Per-leg grading:** `append_leg_grades.py` appended 17 versioned leg_grades rows. Summary: 671 tickets with leg grades, 663 complete.
+
+**Pre-Flight:** `research/results_grading/preflight_audit_2026-12-29.md` counts unchanged. No new settled tickets, and the newly finalized legs were hits or voids.

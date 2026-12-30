@@ -5,7 +5,7 @@
 ## Design summary
 - Bankrolls B0 [10.0, 15.0, 20.0, 30.0, 40.0, 60.0, 80.0, 100.0], caps [50.0, 250.0, 1000.0], fees taker+maker, N=5000 paired date-resampled paths, horizons [365, 730]d.
 - Streams: parametric e in {0,1,2,3,5}pp on market fair + EMP296_NFL / EMP299_SHOOT (banded train lift) / EMPHC80 (fair 0.80-0.90; NHL-only >=0.80 legs near-absent in test folds, see fold_meta).
-- Policies: P1 flat $1 singles; P2 rollover N=3/4/5 (+25% profit-lock); P3 shooting-NO $1 clusters; P4 $1 10-50x staggered + SLQ-017 hedge (cash>=5); P5 P2_roll4->0.50x Kelly at <redacted>/<redacted>/$75/$100; REF_A025/A050 pure Phase-2 Kelly. $1-integer minimum friction in Kelly (forced $1 when f>0).
+- Policies: P1 flat $1 singles; P2 rollover N=3/4/5 (+25% profit-lock); P3 shooting-NO $1 clusters; P4 $1 10-50x staggered + SLQ-017 hedge (cash>=5); P5 P2_roll4->0.50x Kelly at <redacted>/$50/$75/$100; REF_A025/A050 pure Phase-2 Kelly. $1-integer minimum friction in Kelly (forced $1 when f>0).
 - Folds F1 (2023-24->2024-25) / F2 (2023-24+2024-25->2025-26), Nov 28-29 excluded, zero gid overlap=True; paths resample test dates (paired), leg outcomes Gaussian-copula with train rho_date (F1=0.0283, F2=0.0000); P3 joint via train rho_game/EMP299 lift.
 
 ## Fold summary

@@ -55,6 +55,36 @@ def cluster_p(r, clusters):
     return float(2 * stats.t.sf(abs(t), df=G - 1))
 
 
+def cluster_p_diff(df, mask, cluster="game_key"):
+    """Two-sided cluster-robust test for mean residual (hit - price) flagged vs rest."""
+    r = (df["hit"].values - df["price"].values).astype(float)
+    flag = np.asarray(mask.fillna(False) if hasattr(mask, "fillna") else mask, dtype=bool)
+    n1 = int(flag.sum())
+    n0 = int((~flag).sum())
+    if n1 < 3 or n0 < 3:
+        return np.nan, np.nan
+    cl = df[cluster].values if isinstance(cluster, str) else np.asarray(cluster)
+    codes, uniq = pd.factorize(pd.Series(cl))
+    G = len(uniq)
+    if G < 2:
+        return np.nan, np.nan
+    f = flag.astype(float)
+    nf = 1.0 - f
+    s1 = np.bincount(codes, weights=r * f, minlength=G)
+    n1g = np.bincount(codes, weights=f, minlength=G)
+    s0 = np.bincount(codes, weights=r * nf, minlength=G)
+    n0g = np.bincount(codes, weights=nf, minlength=G)
+    mu1 = s1.sum() / n1
+    mu0 = s0.sum() / n0
+    diff = mu1 - mu0
+    IF = (s1 - n1g * mu1) / n1 - (s0 - n0g * mu0) / n0
+    var = (G / (G - 1.0)) * np.sum(IF ** 2)
+    if var <= 1e-18:
+        return float(diff), (0.0 if abs(diff) > 1e-12 else 1.0)
+    t = diff / math.sqrt(var)
+    return float(diff), float(2 * stats.t.sf(abs(t), df=G - 1))
+
+
 def assign_folds_real(df):
     d = df["placed_date"].astype(str)
     f = np.zeros(len(df), dtype=int)
@@ -210,12 +240,13 @@ def load_role_game_features():
     agg["role_top3_share"] = agg["top3_min"] / agg["total_min"].replace(0, np.nan)
     agg["role_top1_share"] = agg["top1_min"] / agg["total_min"].replace(0, np.nan)
 
-    # Core-player absence / continuity from strictly prior games.
-    abs_rows = []
+    # Core-player absence / continuity: compute features for every prior-game
+    # position k (number of box games strictly before target date), so upcoming
+    # schedule games without a box row (e.g. holdout 12-29) still get pregame features.
+    abs_lookup = {}
     pb["played_min"] = np.where((pb["did_not_play"] != True) & (pb["minutes"] > 0),
                                  pb["minutes"], 0.0)
     for team, grp in pb.groupby("team_abbreviation", sort=False):
-        # one row per game (game_id), ordered by ET date
         g = grp.groupby(["game_id", "et_date"], as_index=False)["played_min"].sum().sort_values(["et_date", "game_id"])
         if len(g) == 0:
             continue
@@ -223,22 +254,17 @@ def load_role_game_features():
                               aggfunc="sum", fill_value=0.0)
         mat = mat.reindex(g["game_id"].values).fillna(0.0)
         vals = mat.values.astype(float)
+        dates = g["et_date"].astype(str).values
         n_games = len(g)
-        for i in range(n_games):
-            if i == 0:
-                abs_rows.append((g.iloc[i]["game_id"], team, g.iloc[i]["et_date"],
-                                 np.nan, np.nan, np.nan, np.nan, np.nan))
-                continue
-            lo = max(0, i - 5)
-            prior = vals[lo:i, :]
+        feats = np.full((n_games + 1, 5), np.nan)
+        for k in range(1, n_games + 1):
+            lo = max(0, k - 5)
+            prior = vals[lo:k, :]
             if prior.shape[0] == 0:
-                abs_rows.append((g.iloc[i]["game_id"], team, g.iloc[i]["et_date"],
-                                 np.nan, np.nan, np.nan, np.nan, np.nan))
                 continue
+            last = vals[k - 1, :]
             pmean = prior.mean(axis=0)
-            last = vals[i - 1, :]
             prior_played = (prior > 0)
-            # core: mean prior-5 minutes >= 15 and played at least 2 of prior games
             core = (pmean >= 15.0) & (prior_played.sum(axis=0) >= min(2, prior.shape[0]))
             core_absent = int(np.sum(core & (last <= 0)))
             if pmean.max() > 0:
@@ -249,14 +275,10 @@ def load_role_game_features():
             else:
                 star_absent = 0
                 cont = np.nan
-            abs_rows.append((g.iloc[i]["game_id"], team, g.iloc[i]["et_date"],
-                             float(core_absent), float(core_absent >= 1),
-                             float(star_absent), cont, float(core.sum())))
-    abs_df = pd.DataFrame(abs_rows, columns=[
-        "game_id", "team_abbreviation", "et_date", "core_absent_prev", "any_core_absent_prev",
-        "star_absent_prev", "continuity_prev", "core_count_prev"])
-    role = agg.merge(abs_df, on=["game_id", "team_abbreviation", "et_date"], how="left")
-    return role
+            feats[k, :] = [float(core_absent), float(core_absent >= 1), float(star_absent),
+                           cont, float(core.sum())]
+        abs_lookup[team] = (dates, feats)
+    return agg, abs_lookup
 
 
 def build_ncaab_game_features(include_role=True):
@@ -339,14 +361,26 @@ def build_ncaab_game_features(include_role=True):
     # minutes/role features (prior games only, merged to team-game)
     role_cols = []
     if include_role:
-        role = load_role_game_features()
+        role, abs_lookup = load_role_game_features()
         tg = tg.merge(role, left_on=["game_id", "team"], right_on=["game_id", "team_abbreviation"],
                       how="left", suffixes=("", "_role"))
         if "et_date" in tg.columns:
             tg = tg.drop(columns=["et_date"])
+        abs_cols = ["core_absent_prev", "any_core_absent_prev", "star_absent_prev",
+                    "continuity_prev", "core_count_prev"]
+        for c in abs_cols:
+            tg[c] = np.nan
+        tg["slate_date"] = tg["slate_date"].astype(str)
+        for team, idxs in tg.groupby("team").groups.items():
+            dates, feats = abs_lookup.get(team, (None, None))
+            if dates is None:
+                continue
+            sd = tg.loc[idxs, "slate_date"].values.astype(str)
+            ks = np.searchsorted(dates, sd, side="left")
+            for j, c in enumerate(abs_cols):
+                tg.loc[idxs, c] = feats[ks, j]
         role_cols = ["role_starter_share", "role_top3_share", "role_top1_share", "hhi",
-                     "n_used", "total_min", "core_absent_prev", "any_core_absent_prev",
-                     "star_absent_prev", "continuity_prev", "core_count_prev"]
+                     "n_used", "total_min"] + abs_cols
         for c in role_cols:
             if c not in tg.columns:
                 tg[c] = np.nan

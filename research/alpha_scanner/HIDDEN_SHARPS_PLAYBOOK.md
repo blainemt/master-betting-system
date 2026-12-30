@@ -1,6 +1,6 @@
 # Hidden Sharps Playbook - Zero-Grok Continuous Discovery
 
-- **Generated:** 2026-12-29 22:47 PST | **Crawl cycles:** 68
+- **Generated:** 2026-12-30 01:30 PST | **Crawl cycles:** 73
 - **Crawler:** `research/alpha_scanner/hidden_sharp_crawler.py` (stdlib only, zero Grok/LLM, read-only)
 - **Status:** READ-ONLY RESEARCH - every candidate and method here is **PENDING AUDIT / UNVERIFIED**. Nothing here is EDGE.
 - **Scope:** core 6 sports only (NBA, NFL, NHL, NCAAB, NCAAF, MLB). Zero non-sports. Anti-tout filter rejects promos, paid-pick sellers, VIP/Discord/Telegram, DFS pick'em promos, mainstream clout and generic picks.
@@ -217,18 +217,18 @@ Pending: **0** | Done: **2** (author archive, public code/dataset, critique expa
 
 | Engine | OK | Fail | Last status | Last error |
 |---|---:|---:|---:|---|
-| arxiv | 72 | 2 | 200 |  |
-| baseline_probe | 78 | 12 | 200 |  |
-| github | 201 | 12 | 200 |  |
-| gnews | 266 | 6 | 200 |  |
-| hf | 112 | 0 | 200 |  |
-| hn | 55 | 1 | 200 |  |
+| arxiv | 76 | 4 | 200 |  |
+| baseline_probe | 83 | 13 | 200 |  |
+| github | 220 | 12 | 200 |  |
+| gnews | 281 | 6 | 200 |  |
+| hf | 120 | 0 | 200 |  |
+| hn | 59 | 1 | 200 |  |
 | kalshi_leaderboard | 0 | 10 | 404 | leaderboard endpoint unavailable |
 | kalshi_series | 11 | 1 | 200 |  |
 | pm_leaderboard | 0 | 10 | 410 | leaderboard endpoint unavailable |
 | polymarket_gamma | 7 | 5 | 200 | bad json |
-| pullpush | 95 | 96 | 200 |  |
-| pypi | 122 | 20 | 200 |  |
+| pullpush | 99 | 103 | 429 | {"error":"Rate limit exceeded. This website does not provide free scraping resources for a |
+| pypi | 131 | 22 | 200 |  |
 | reddit_direct | 0 | 10 | 403 | .theme-light,:root{--rem360:22.5rem;--rem320:20rem;--rem192:12rem;--rem144:9rem;--rem128:8 |
 | x_mirror | 0 | 10 | 0 | https://nitter.poast.org HTTP 0 |
 

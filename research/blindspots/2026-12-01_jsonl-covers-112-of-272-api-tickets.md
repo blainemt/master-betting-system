@@ -21,7 +21,7 @@ From copies of `data/real_kalshi_combos.jsonl` and `research/risk/typed_tickets.
 | Jsonl unique tickers | 113 | — | Extra leftover `KXNFLRECYDS-26NOV26CHIDET-CHICLOVELAND84-25` is not in this API window |
 | Sum of jsonl `pnl` fields | 61 rows | **−$67.40** | Mid-flight closes often stored as $0; many rows have no pnl |
 
-Risk's examples of mid-flight close mismatch (jsonl $0 vs fill-based cash) still stand: `DAZW37GH3` <redacted>, `HDPK7WSRY` <redacted>, `OGD3UCF6E` −$1.40, `AVY7GW3C5` −$0.22.
+Risk's examples of mid-flight close mismatch (jsonl $0 vs fill-based cash) still stand: `DAZW37GH3` <redacted>, `HDPK7WSRY` +$0.88, `OGD3UCF6E` −$1.40, `AVY7GW3C5` −$0.22.
 
 Ideas Bot has already published jsonl-only P&L in `research/ideas/IDEAS.md`: "44 rows, 3 won, P&L −$39.21 on $107.25 staked" and "51 settlement rows, 3 won, settlement P&L −$65.61 on $133.65 staked". Those are internally consistent with jsonl and are **not** the live book.
 

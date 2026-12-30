@@ -760,3 +760,50 @@ The two 32 GB OpenCode chats dc89a570 and 1268827b were running daemon research 
 - Lane 75, an audit of Lane 72, was sent to idle chat b50a3214.
 - Safe local edit approvals were granted for Lanes 73 and 74.
 - Neither repo was pushed.
+
+## Update: Dec 30, 2026, ~12:50 AM PT (Waves 25–27 recorded; CLA retries running; safe approvals pumped)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~12:49 AM PT)
+- Pro plan: **3,949 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use, 5 awake**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7 (lane4), tilsgsykn9 (lane5), both running.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free), all running.
+- No new computer was launched. A new lane can start, but earlier headless Medium/Large launches required confirmation, so existing computers were reused.
+- `/workspace/master-betting` still has no git remote. `daex-cloud-bundles` is ahead of origin by 14 and was **not pushed**.
+
+### Waves 25–27 already harvested, recorded here
+LANES.md had stopped at Lane 75 launched. These harvests were already on disk.
+
+| Wave | Lane | Chat | Local tests | Result |
+|---|---|---|---|---|
+| 25 | 73 Audit Lane 69 *PROT | 253debb5 | 21/21 | REPRODUCED. 30 PAPER_PASS / 30 PAPER_REJECT of 60. |
+| 25 | 74 Audit Lane 71 NCAAF second half | c34e52d6 | 26/26 | REPRODUCED. NCAAF remains KILL. October 15 check-period test defect reproduces. |
+| 25 | 75 Audit Lane 72 dollar-stake/side | b50a3214 | 22/22 | REPRODUCED. 18 PAPER_PASS / 117 PAPER_REJECT of 135. |
+| 26 | 76 Audit Lane 73 *PROT | 253debb5 | 21/21 | REPRODUCED. 30 PAPER_PASS / 30 PAPER_REJECT of 60. |
+| 26 | 77 Audit Lane 74 NCAAF second half | c34e52d6 | 26/26 | REPRODUCED. NCAAF remains KILL. |
+| 26 | 78 Side-first alt direction | b50a3214 | 24/24 | 18 PAPER_PASS / 165 PAPER_REJECT of 183. Against-lean alts rejected. |
+| 27 | 79 Audit Lane 78 side-first | 253debb5 | 24/24 | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT of 183. |
+| 27 | 80 Side-first combo assembly | c34e52d6 | 24/24 | 14 PAPER_PASS / 38 PAPER_REJECT of 52 synthetic cases. No live placement path. |
+| 27 | 81 Side-first role gate | b50a3214 | 26/26 | 12 PAPER_PASS / 165 PAPER_REJECT of 177. Insecure-role and against-lean cases rejected. |
+
+Briefs LANE82–LANE84 exist locally and were not launched this run, because the three Small OpenCode chats are working CLA-815, CLA-816, and CLA-817 retries.
+
+### Active OpenCode retries
+| Chat | Computer | Task | Status ~12:50 AM PT |
+|---|---|---|---|
+| b50a3214 | tisa1c3qka | daexretry1 CLA-815 | running |
+| 253debb5 | 00rgvozd9z | daexretry1 CLA-816 | running after safe local edit approval |
+| c34e52d6 | 6z9sbpegsu | daexretry1 CLA-817 | running |
+
+Safe local read, edit, and Python approvals were granted one at a time on those chats, including local unittest runs under `outputs/daexretry1_*`. No git push, PR, or database access was approved. Stale Copilot `git switch -c` requests on e772ea64 (Lane 29) and 5a27a00f (Lane 30) were left unanswered; those lanes were already harvested earlier.
+
+### 32 GB daemon lanes
+- lane4 OpenCode dc89a570 and lane5 OpenCode 1268827b are running daemon follow-ups (latest dispatches daex247_01189 and daex247_01190).
+- Finished this run and left on the cloud computers: lane5 `daexretry1_00-cla-823` (4/4 tests, no commit, NO NOMINATION); lane4 commit `1bb7bd9` wave 1124 NHL maker-fills (10/10, NO NOMINATION); lane4 commit `3e5613b` wave 1128 NHL sharp-discounts (11/11, NO NOMINATION); lane5 commit `9a48065` wave 1129 NCAAB maker-fills (5/5, NO NOMINATION); lane5 commit `edc65ca` wave 1120 NHL rfq-sizing (4/4, NO NOMINATION).
+- Those cloud output files were not copied here. `daex files pull` is refused for these private DAEX Cloud computers, and the finished transcripts summarized the results without printing the deliverable files.
+- Small Copilot daemon chats still fail immediately with HTTP 402 quota_exceeded. The daemon was left running.
+
+### Next run
+- Pump safe local approvals on the CLA-815/816/817 OpenCode chats and harvest them when idle.
+- Launch LANE82–LANE84 only after those retries finish and the chats are idle.
+- Do not push either repo.

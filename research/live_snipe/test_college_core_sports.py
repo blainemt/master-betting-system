@@ -61,7 +61,7 @@ def test_v2_college_lines_use_in_house_model(models, t, side):
     (None, {}, "no in-house game model_p"),
     (None, {"model_p": 0.97, "model_generated": NOW.isoformat()}, "no in-house game model_p"),
     ("missing", {"sharp_p": 0.90, "sharp_source": "odds_api_h2h"}, "no in-house game model_p"),
-    (0.84, {}, "< floor 0.85"),
+    (0.84, {}, "< floor 0.87"),
     (0.88, {}, "< side_ask"),
     (0.95, {"model_p": 0.86, "model_generated": NOW.isoformat()}, "< side_ask"),
     (0.95, {"sharp_p": 0.40, "sharp_source": "odds_api_h2h"}, "sportsbook contradicts side"),
@@ -187,7 +187,8 @@ def test_college_high_model_probability_is_not_price_proxy(models, ticker):
     from research.preflight import prebet_audit
     models["value"] = dict(models["value"], model_p=0.9889)
     l = candidate(ticker, side_ask=0.98, side_bid=0.97)
-    k, d = v.screen([l], v.load_cfg(), "2026-12-30", {}, NOW)
+    cfg_98 = dict(v.load_cfg(), max_ask=0.98)
+    k, d = v.screen([l], cfg_98, "2026-12-30", {}, NOW)
     assert not d and len(k) == 1
     assert k[0]["cal_p"] == 0.9889
     assert prebet_audit.is_price_proxy_leg(k[0]) == (False, "")

@@ -1,0 +1,8 @@
+CRON_TZ=America/Los_Angeles
+0 2 * * * /usr/bin/env TZ=America/Los_Angeles /bin/bash /workspace/master-betting/research/ops/github_mirror/sync_mirror.sh >> /home/box/master-betting-mirror/cron.log 2>&1
+40 4 * * * cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/nice -n 10 /usr/bin/python3 research/live_snipe/side_first_diff.py >> /home/box/side-first-diff.log 2>&1
+40 7 * * * cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/python3 research/ops/daily_brief.py morning >> /home/box/daily-brief.log 2>&1
+15 12,18 * * * cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/python3 research/ops/daily_brief.py refresh >> /home/box/daily-refresh.log 2>&1
+30 10-15 * * * cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/python3 research/ops/daily_brief.py round-table >> /home/box/daily-round-table.log 2>&1
+15 3 * * * cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/python3 research/ops/sync_bot_profiles.py --apply >> /home/box/bot-profile-sync.log 2>&1
+20 0 * * 0 cd /workspace/master-betting && /usr/bin/env TZ=America/Los_Angeles /usr/bin/nice -n 10 /usr/bin/python3 scripts/weekly_full_backup.py >> /var/tmp/master-betting-backups-weekly.log 2>&1

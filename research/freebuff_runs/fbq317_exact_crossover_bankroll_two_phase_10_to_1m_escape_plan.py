@@ -1087,7 +1087,7 @@ def write_report(p):
          "## Design summary",
          f"- Bankrolls B0 {p['protocol']['B0_sweep']}, caps {p['protocol']['caps']}, fees taker+maker, N={p['protocol']['n_paths']} paired date-resampled paths, horizons {p['protocol']['horizons_days']}d.",
          f"- Streams: parametric e in {{0,1,2,3,5}}pp on market fair + EMP296_NFL / EMP299_SHOOT (banded train lift) / EMPHC80 (fair 0.80-0.90; NHL-only >=0.80 legs near-absent in test folds, see fold_meta).",
-         f"- Policies: P1 flat $1 singles; P2 rollover N=3/4/5 (+25% profit-lock); P3 shooting-NO $1 clusters; P4 $1 10-50x staggered + SLQ-017 hedge (cash>=5); P5 P2_roll4->0.50x Kelly at <redacted>/<redacted>/$75/$100; REF_A025/A050 pure Phase-2 Kelly. $1-integer minimum friction in Kelly (forced $1 when f>0).",
+         f"- Policies: P1 flat $1 singles; P2 rollover N=3/4/5 (+25% profit-lock); P3 shooting-NO $1 clusters; P4 $1 10-50x staggered + SLQ-017 hedge (cash>=5); P5 P2_roll4->0.50x Kelly at <redacted>/$50/$75/$100; REF_A025/A050 pure Phase-2 Kelly. $1-integer minimum friction in Kelly (forced $1 when f>0).",
          f"- Folds F1 (2023-24->2024-25) / F2 (2023-24+2024-25->2025-26), Nov 28-29 excluded, zero gid overlap={p['protocol']['zero_gid_overlap']}; paths resample test dates (paired), leg outcomes Gaussian-copula with train rho_date (F1={p['fold_meta']['F1']['same_date_cross_game_rho']:.4f}, F2={p['fold_meta']['F2']['same_date_cross_game_rho']:.4f}); P3 joint via train rho_game/EMP299 lift.",
          "", "## Fold summary",
          "| Fold | Test dates | Test legs | Distinct gids | rho_date | rho_game | NHL fair>=0.80 legs | Brier iso | Brier fair |",

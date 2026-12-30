@@ -159,7 +159,7 @@ def make_generated(topic, lens_idx, num):
     return {
         "id": cid, "priority": 3, "kind": kind, "status": "queued", "title": title,
         "report": f"research/claude_architect/reports/{cid.lower()}_{slug(title)}.md",
-        "model": "opus", "effort": "high", "max_turns": 75, "added_pt": now_pt(),
+        "model": "fable", "effort": "xhigh", "max_turns": 75, "added_pt": now_pt(),
         "inputs": topic["inputs"], "brief": brief, "source": "auto_replenish:generated",
         "gen_key": f"{topic['key']}|{lens_idx % len(LENSES)}",
     }
@@ -201,7 +201,7 @@ def replenish(dry_run=False, verbose=True):
             it.update({"id": cid, "status": "queued", "added_pt": now_pt(),
                        "report": f"research/claude_architect/reports/{cid.lower()}_{slug(b['title'])}.md",
                        "source": "auto_replenish:backlog"})
-            it.setdefault("model", "opus"); it.setdefault("effort", "high"); it.setdefault("max_turns", 75)
+            it.setdefault("model", "fable"); it.setdefault("effort", "xhigh"); it.setdefault("max_turns", 75)
             it.setdefault("priority", 2)
             if STANDING.strip() not in it.get("brief", ""):
                 it["brief"] = it.get("brief", "") + STANDING
@@ -234,6 +234,24 @@ def replenish(dry_run=False, verbose=True):
             num += 1
             added.append(cand); existing_titles.add(cand["title"].strip().lower())
 
+        if added:
+            # Claude remains an LLM lane; only its heavy compute follows CoS-111.
+            import subprocess
+            try:
+                p = subprocess.run([sys.executable, "-S", str(REPO / "research/runpod_gpu/runpod_budget.py"), "route"],
+                                   capture_output=True, text=True, timeout=45)
+                provider = p.stdout.strip() if p.returncode == 0 and p.stdout.strip() in ("runpod", "agent37") else "agent37"
+            except Exception:
+                provider = "agent37"
+            route_note = (
+                f" Heavy-compute routing (Dec 29 2026, 11:23 PM PT): Runpod first until its usage/credit is exhausted, "
+                f"then Agent37 only. Current provider: {provider}. Use "
+                "bash /workspace/master-betting/research/model_researcher/cos108_offload.sh submit "
+                "for heavy compute only where this brief's existing permissions allow it; never run heavy compute locally."
+            )
+            for it in added:
+                it["brief"] = it.get("brief", "") + route_note
+                it["compute_provider"] = provider
         if added and not dry_run:
             items.extend(added)
             q["updated_pt"] = now_pt()

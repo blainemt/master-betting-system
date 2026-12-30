@@ -1,14 +1,14 @@
 # Forgotten & Unenforced Blaine Rules / Repeated Requests
 
-> Update Dec 29, 2026, 11 PM PT: see research/ops/FORGOTTEN_ENFORCEMENT.md. The entries below are the earlier snapshot.
+> Enforcement update: see research/ops/FORGOTTEN_ENFORCEMENT.md for the status after this scan.
 
-Generated: Dec 29, 2026, 10:40 PM PT from full-history scan (3,294 betting-project Blaine messages across 18 chats, Oct 20-Dec 29, 2026).
+Generated: Dec 30, 2026, 12:02 AM PT from full-history scan (3,310 betting-project Blaine messages across 18 chats, Oct 20-Dec 29, 2026).
 Ranked by full-history repeat count. Includes every item said 2+ times or marked `[RULE][ACTIVE]` that is missing from `CURRENT ACTIVE RULES` or not yet fully enforced.
 
-1. **[RULE] (x121 across 22 dates: Oct 20, Oct 21, Nov 5, Nov 10, Nov 24, Nov 25, Nov 28, Nov 29, Nov 30, Dec 1 (+12 more)) -- Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits**
+1. **[RULE] (x122 across 23 dates: Oct 20, Oct 21, Nov 5, Nov 10, Nov 24, Nov 25, Nov 28, Nov 29, Nov 30, Dec 1 (+13 more)) -- Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits**
    - **Gap:** Recorded but NOT fully enforced
    - **Enforced by:** research/freebuff_runs/opencode_cron.py; Freebuff; Runpod GPU Lead; DAEX Cloud Lead (Firecrawl 45k cap wiring unverified)
-   - **Latest verbatim (Dec 28, 2026, 7:57 AM PST, Grok Bot):** "Why are agent37 or Runpod ever idle?? Why’s anything EVER idle???!"
+   - **Latest verbatim (Dec 29, 2026, 11:23 PM PST, Grok Bot):** "And don’t forget use Runpod until it’s usage is done then we only use only agent37"
 
 2. **[RULE] (x35 across 19 dates: Oct 21, Oct 30, Oct 31, Nov 2, Nov 22, Nov 24, Nov 25, Nov 26, Nov 30, Dec 1 (+9 more)) -- Never ask Blaine questions, choice menus, or permission prompts; pick the best safe default and execute autonomously**
    - **Gap:** Recorded but NOT fully enforced
@@ -35,15 +35,15 @@ Ranked by full-history repeat count. Includes every item said 2+ times or marked
    - **Enforced by:** SCHEDULED, NOT YET RUN: crontab 0 2 * * * sync_mirror.sh exists, but /home/box/master-betting-mirror/sync.log does not exist yet
    - **Latest verbatim (Dec 29, 2026, 8:46 AM PST, Grok Bot):** "Just update the GitHub make everything there and current stop asking me questions do what you think is best I’ve told you this 100 times"
 
-7. **[RULE] (x15 across 8 dates: Nov 4, Nov 5, Nov 9, Nov 16, Dec 2, Dec 8, Dec 15, Dec 26) -- NEVER raise disk space, storage, or plumbing issues with Blaine -- silently fix, offload to Google Drive, and delete what's needed**
+7. **[RULE] (x15 across 8 dates: Nov 3, Nov 22, Nov 30, Dec 2, Dec 16, Dec 21, Dec 25, Dec 29) -- College basketball (NCAAB) is ALLOWED -- no college ban; catch college basketball up to other sports**
+   - **Gap:** Recorded but NOT fully enforced
+   - **Enforced by:** PARTLY LIVE: preplacement_gate.py allows NCAAB, but Live Parlay Sniper profile.json still says 'excluding NCAAB on Kalshi'
+   - **Latest verbatim (Dec 29, 2026, 10:31 PM PST, Grok Bot):** "Yeah so I’m not using codex right now and college basketball we should dial in to the t"
+
+8. **[RULE] (x15 across 8 dates: Nov 4, Nov 5, Nov 9, Nov 16, Dec 2, Dec 8, Dec 15, Dec 26) -- NEVER raise disk space, storage, or plumbing issues with Blaine -- silently fix, offload to Google Drive, and delete what's needed**
    - **Gap:** Recorded but NOT fully enforced
    - **Enforced by:** Backup bot (offload_20261229T2022); BLAINE_STANDING_ORDERS.md Rule 22 (violated Dec 26 by DAEX Cloud Lead & Runpod GPU Lead)
    - **Latest verbatim (Dec 26, 2026, 9:58 PM PST, Runpod GPU Lead):** "$delete whateve you need to cmon you know this and backup up everything"
-
-8. **[RULE] (x14 across 8 dates: Nov 3, Nov 22, Nov 30, Dec 2, Dec 16, Dec 21, Dec 25, Dec 29) -- College basketball (NCAAB) is ALLOWED -- no college ban; catch college basketball up to other sports**
-   - **Gap:** Recorded but NOT fully enforced
-   - **Enforced by:** PARTLY LIVE: preplacement_gate.py allows NCAAB, but Live Parlay Sniper profile.json still says 'excluding NCAAB on Kalshi'
-   - **Latest verbatim (Dec 29, 2026, 8:41 PM PST, Grok Bot):** "Catch college basketball up too"
 
 9. **[IDEA] (x12 across 9 dates: Oct 21, Nov 22, Nov 23, Dec 8, Dec 10, Dec 17, Dec 22, Dec 23, Dec 27) -- Model granular matchup factors: height, physicality, recent form, motivation, officials, hidden locks**
    - **Gap:** Not in CURRENT ACTIVE RULES
@@ -120,15 +120,15 @@ Ranked by full-history repeat count. Includes every item said 2+ times or marked
    - **Enforced by:** NOT LIVE: fast_parlay_placer.py --stake defaults to 5.0; research/bankroll/stake_schedule.py untracked/uncalled; preplacement_gate.py DEFAULT_MAX_STAKE=1.00
    - **Latest verbatim (Dec 29, 2026, 8:34 PM PST, Grok Bot):** "And for a hit to count they need to be a 250x and a above"
 
-24. **[RULE] (x1 across 1 dates: Oct 20) -- Express stakes, P&L, and limits in plain dollars -- never units ('huh?I dont bet with units')**
+24. **[RULE] (x2 across 2 dates: Dec 23, Dec 29) -- No longer using OpenAI Codex (as of Dec 23 8:14 PM PT)**
+   - **Gap:** Recorded but NOT fully enforced
+   - **Enforced by:** NOT FULLY CLEANED: Codex Manager profile.json still says 'Blaine wants heavy research work run through Codex'
+   - **Latest verbatim (Dec 29, 2026, 10:31 PM PST, Grok Bot):** "Yeah so I’m not using codex right now and college basketball we should dial in to the t"
+
+25. **[RULE] (x1 across 1 dates: Oct 20) -- Express stakes, P&L, and limits in plain dollars -- never units ('huh?I dont bet with units')**
    - **Gap:** Recorded but NOT fully enforced
    - **Enforced by:** BLAINE_STANDING_ORDERS.md; Grok Bot memory (unverified across sub-agent outputs)
    - **Latest verbatim (Oct 20, 2026, 8:30 PM PDT, Grok Bot):** "huh?I dont bet with units"
-
-25. **[RULE] (x1 across 1 dates: Dec 23) -- No longer using OpenAI Codex (as of Dec 23 8:14 PM PT)**
-   - **Gap:** Recorded but NOT fully enforced
-   - **Enforced by:** NOT FULLY CLEANED: Codex Manager profile.json still says 'Blaine wants heavy research work run through Codex'
-   - **Latest verbatim (Dec 23, 2026, 8:14 PM PST, Grok Bot):** "Also I’m no longer using codex"
 
 26. **[RULE] (x1 across 1 dates: Dec 29) -- Every agent across the board is assigned a distinct personality based on their role to do their job better**
    - **Gap:** Recorded but NOT fully enforced

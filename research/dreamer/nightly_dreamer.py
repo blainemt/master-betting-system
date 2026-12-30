@@ -942,7 +942,7 @@ def render_queue_spec(facts: dict, spec_id: str, kind: str, title: str, hypothes
         "against `research/freebuff_runs/fbq404_work/shadow_sim.parquet` (raw `shadow_quotes.db` was offloaded by Backup Bot) "
         "for fill-conditional adverse-selection simulation (`E[y | ask_crosses_bid_pretip]`, strict `min ask <= L` at bid and "
         "bid+1c) so fill adverse selection (-0.81pp to -2.19pp) is priced in.",
-        "- CoS-108: offload heavy Python compute to Agent37 Tier 2 (`research/agent37_fleet/agent37_runner.py run-batch ...`) "
+        "- CoS-108: offload heavy Python compute to Runpod first until exhausted, then Agent37 only, via (`research/agent37_fleet/agent37_runner.py run-batch ...`) "
         "and keep local Python lightweight (<512 MB RAM); read concise JSON summaries only.",
         "- Disk hygiene: delete intermediate prediction dumps (`*_preds.csv`, `*_predictions.parquet`, etc.) after "
         "`frozen_evaluator.py` / `blind_recompute.py`; keep compact eval JSONs, report, and scripts only.",

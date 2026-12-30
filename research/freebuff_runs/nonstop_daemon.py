@@ -420,6 +420,13 @@ def avail_ram_mb():
 
 
 
+def pane(sess):
+    """Capture the visible Freebuff pane text for a tmux session."""
+    r = subprocess.run(["tmux", "capture-pane", "-p", "-J", "-t", "=" + sess, "-S", "-200"],
+                       capture_output=True, text=True)
+    return r.stdout or ""
+
+
 def midnight_daily_reset_guard(state, active):
     """At 12:01 AM PT each day, ensure Freebuff switches cleanly back to the fresh
     daily 130-hr allowance (walletSpend = max(0, price - daily.remaining) on admission):
@@ -427,7 +434,8 @@ def midnight_daily_reset_guard(state, active):
     on a stale pre-midnight wallet-confirm prompt without interrupting active studies."""
     now = time.time()
     lt = time.localtime(now)
-    if lt.tm_hour == 0 and lt.tm_min < 1:
+    # Act only in the 12:01-5:59 AM PT window (covers daemon restarts after midnight).
+    if lt.tm_hour >= 6 or (lt.tm_hour == 0 and lt.tm_min < 1):
         return
     today = time.strftime("%Y-%m-%d", lt)
     if state.get("last_midnight_daily_reset") == today:
@@ -802,6 +810,7 @@ def main():
             cleanup_finished()
             cleanup_stuck_research()
             active = tmux_sessions()
+            midnight_daily_reset_guard(state, active)
             if len(active) < before:
                 hygiene_sweep("after-cleanup")
                 last_hygiene = time.time()

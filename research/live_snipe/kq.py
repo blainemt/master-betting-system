@@ -72,10 +72,10 @@ def _gb198_gate_accept(path):
         legs.append(leg)
     from research.live_snipe import mandatory_model_gate as _mg
     _ticket_floor = _mg.TICKET_GATE_FLOOR.get()
-    _kw = {'floor': float(_ticket_floor) if _ticket_floor is not None else 0.85}
+    _kw = {'floor': float(_ticket_floor) if _ticket_floor is not None else 0.87}
     _fl = os.environ.get('GB198_KQ_GATE_FLOOR')
     if _fl:
-        _kw['floor'] = float(_fl)  # ticket floor set by the caller (Blaine Dec 29: ladders use 0.85)
+        _kw['floor'] = float(_fl)  # ticket floor set by the caller (Blaine Dec 30: ladders use 0.87)
     require_all_legs(legs, ticket=str(mt), path='kq.req:accept', allow_trade_refresh=True, live_routing=True, **_kw)
 
 

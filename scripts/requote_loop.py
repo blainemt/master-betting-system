@@ -9,7 +9,7 @@ Defaults (all configurable by the callers):
   * requote: up to 3 RFQ rounds or 60 s total, whichever comes first;
     a round-1 best quote with fill_over_fair >= 0.85 is accepted immediately.
   * tag cap: stop adding legs once the posted multiple reaches 1.25 x the tag.
-  * per-leg probability floor: model_p >= 0.90, falling back to 0.85 only when a
+  * per-leg probability floor: model_p >= 0.90, falling back to 0.87 only when a
     tier cannot be built at 0.90.
 There is no quote-rejection floor here: the loop always returns the best quote it
 saw, so a ticket is never left unfilled because of requoting.
@@ -27,7 +27,7 @@ DEFAULT_REQUOTE_TIME_CAP_S = 60.0
 DEFAULT_EARLY_ACCEPT_FILL_FAIR = 0.85
 DEFAULT_TAG_CAP_RATIO = 1.25
 DEFAULT_PROB_FLOOR = 0.90
-FALLBACK_PROB_FLOOR = 0.85
+FALLBACK_PROB_FLOOR = 0.87
 DEFAULT_TIER_BUILD_RATIO = 1.0
 
 
@@ -200,7 +200,7 @@ def filter_prob_floor(legs: Iterable[Mapping[str, Any]], floor: float) -> tuple:
 def choose_prob_floor(legs: Sequence[Mapping[str, Any]], buildable: Callable[[list], bool], *,
                       floor: float = DEFAULT_PROB_FLOOR, fallback: float = FALLBACK_PROB_FLOOR) -> dict:
     """Pick the per-leg floor for one tier: floor (0.90) unless the tier cannot be
-    built at that floor, then fallback (0.85).
+    built at that floor, then fallback (0.87).
 
     When no leg carries model_p the floor cannot be evaluated; the legs are kept
     unchanged and prob_floor_used is None (logged as model_p_unavailable)."""

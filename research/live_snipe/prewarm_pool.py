@@ -1132,7 +1132,7 @@ def placer_compatible(legs: list) -> list:
 def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: list, models: Mapping, now: datetime) -> list:
     """Separate protected NO-high alternatives; only the v2 tie-break may use them."""
     yes = [l for l in pool if l.get("kind") == "prot_prop" and l.get("side") == "yes"
-           and l.get("sport") in ("NBA", "NHL") and (fnum(l.get("side_ask")) or 0) >= 0.85]
+           and l.get("sport") in ("NBA", "NHL") and (fnum(l.get("side_ask")) or 0) >= 0.87]
     prices = {sp: [float(l["side_ask"]) for l in yes if l.get("sport") == sp] for sp in ("NBA", "NHL")}
     if not yes:
         return []
@@ -1146,7 +1146,7 @@ def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: lis
                 if m.get("status") not in ("active", "open"):
                     continue
                 ask, bid = side_prices(m, "no")
-                if not 0.85 <= ask <= 0.98 or bid <= 0 or ask - bid > 0.08 + 1e-9:
+                if not 0.87 <= ask <= 0.95 or bid <= 0 or ask - bid > 0.08 + 1e-9:
                     continue
                 if not any(abs(ask - x) <= 0.02 + 1e-9 for x in prices[sp]):
                     continue
@@ -1163,7 +1163,7 @@ def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: lis
                     continue
                 leg.update(mp)
                 mean, prob = fnum(leg.get("model_mean")), fnum(leg.get("model_p"))
-                if mean is None or prob is None or rung - 0.5 <= mean or prob < 0.85 or prob < ask - 1e-9:
+                if mean is None or prob is None or rung - 0.5 <= mean or prob < 0.87 or prob < ask - 1e-9:
                     continue
                 if sp == "NBA" and (fnum(leg.get("projected_minutes")) or 0) < 25:
                     continue
@@ -1190,6 +1190,31 @@ def run(args) -> dict:
                                        max_spread=args.max_spread, include_ncaab=args.include_ncaab)
     ncaab = [l for l in cands if l["sport"] == "NCAAB"]
     collapsed, drop_collapse = collapse_alternates(cands)
+    retained_alternates = set()
+    if not getattr(args, "all_rungs", False):
+        # Give v2 the qualifying price band on every line, not only the previously safest rung.
+        try:
+            from research.live_snipe import leg_policy_v2 as _v2
+            _pcfg = _v2.load_cfg()
+        except (OSError, ValueError):
+            _pcfg = {}
+        if _pcfg.get("sweet_spot_preference", False):
+            kept_ids = {id(l) for l in collapsed}
+            extra = []
+            remaining = []
+            removed = {(d["ticker"], d.get("side")) for d in drop_collapse}
+            for l in cands:
+                ask = fnum(l.get("side_ask"))
+                if (id(l) not in kept_ids and (l.get("ticker"), l.get("side")) in removed
+                        and l.get("sport") in _pcfg.get("allowed_sports", [])
+                        and ask is not None and _pcfg["min_ask"] - 1e-9 <= ask <= min(.95, _pcfg["max_ask"]) + 1e-9):
+                    extra.append(l)
+                    retained_alternates.add((l.get("ticker"), l.get("side")))
+            for d in drop_collapse:
+                if (d["ticker"], d.get("side")) not in retained_alternates:
+                    remaining.append(d)
+            collapsed = collapsed + extra
+            drop_collapse = remaining
     if getattr(args, "all_rungs", False):  # leg policy v2 chooses the rung itself
         collapsed, drop_collapse = [l for l in cands if l["sport"] in ("NBA", "NFL", "NHL", "NCAAB", "NCAAF")], []
 
@@ -1286,9 +1311,43 @@ def run(args) -> dict:
         except Exception as exc:
             tail_ctx, tail_ctx_source = {}, "error: %s" % exc
         kept, drop_tail = vet_tail_total_legs(kept, game_idx, tnames, tail_ctx)
-    pool, drop_dedupe = (kept, []) if getattr(args, "all_rungs", False) else dedupe_same_game(kept)
+    if getattr(args, "all_rungs", False):
+        pool, drop_dedupe = kept, []
+    elif retained_alternates:
+        primary = [l for l in kept if (l.get("ticker"), l.get("side")) not in retained_alternates]
+        alternates = [l for l in kept if (l.get("ticker"), l.get("side")) in retained_alternates]
+        pool, drop_dedupe = dedupe_same_game(primary)
+        rungs_primary = pool
+        # Retain alternatives for v2, excluding sides that directly contradict a retained primary leg.
+        seen_pool = {(l.get("ticker"), l.get("side")) for l in pool}
+        opposite = {}
+        for l in pool:
+            opposite.setdefault(l.get("ticker"), set()).add(l.get("side"))
+        for l in alternates:
+            k = (l.get("ticker"), l.get("side"))
+            if k in seen_pool:
+                continue
+            if opposite.get(l.get("ticker"), set()) - {l.get("side")}:
+                continue
+            from research.live_snipe import leg_policy_v2 as _v2
+            same_unit = [o for o in pool if _v2.unit(o) == _v2.unit(l)]
+            if any(o.get("side") != l.get("side") for o in same_unit):
+                drop_dedupe.append({"ticker":l.get("ticker"),"side":l.get("side"),
+                                    "reason":"alternate rung conflicts with retained side","stage":"dedupe"})
+                continue
+            pool.append(l)
+            seen_pool.add(k)
+    else:
+        pool, drop_dedupe = dedupe_same_game(kept)
     pool.sort(key=lambda l: (-leg_rank_p(l), l["ticker"]))
-    rungs = {} if getattr(args, "all_rungs", False) else build_rungs(pool)
+    if getattr(args, "all_rungs", False):
+        rungs = {}
+    elif retained_alternates:
+        # Prebuilt tickets keep their original one-rung construction.
+        primary_pool = [l for l in pool if (l.get("ticker"), l.get("side")) not in retained_alternates]
+        rungs = build_rungs(primary_pool)
+    else:
+        rungs = build_rungs(pool)
     compat = placer_compatible(pool)
 
     stamp = now.strftime("%Y%m%dT%H%M")

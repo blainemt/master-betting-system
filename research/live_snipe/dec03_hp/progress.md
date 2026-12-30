@@ -2,7 +2,7 @@
 
 ## 3:54 PM PT
 - Max legs: Kalshi collection KXMVECROSSCATEGORY-R reports size_max=0 (no cap; docs: size_max is per collection). Real test: 100, 101 and 110-leg combos all created (200) and 101/110 RFQs got 7 quotes each (deleted). Our own earlier RFQs maxed at 58 legs (the "150" was only the NMAX setting). So no enforced 100 cap; using 100 per Blaine.
-- FILLED MAa (100x@85, under_target): order 01a23e53-5778-701b-9fac-81cccf72d859, 39 legs, posted 71.5x, all-in 29.27x (29% of target, 44% of posted), stake $1.0589, pays $30.99, cash after <redacted> (<redacted> + $1.40). 85% pool only supports ~71x posted; no credit for the cell.
+- FILLED MAa (100x@85, under_target): order 01a23e53-5778-701b-9fac-81cccf72d859, 39 legs, posted 71.5x, all-in 29.27x (29% of target, 44% of posted), stake $1.0589, pays $30.99, cash after <redacted> ($4.13 + $1.40). 85% pool only supports ~71x posted; no credit for the cell.
 - MBa (250x@80, 38 legs, posted 1101.8x) RFQ out, quotes pending.
 
 ## 4:05 PM PT - fills 3:52-4:04 PM (all pure single-cell tickets, under_target, no cell credit)

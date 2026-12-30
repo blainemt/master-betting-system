@@ -299,7 +299,7 @@ Covered: commits 3:13–4:18 PM PT. Includes Dec 1 forced parlays c7a911844 (T1a
 | ---: | --- | --- | --- | --- | --- |
 | 1 | NBA YES legs priced 0.85–0.97 hit **2.13 pp under the ask** (1,450 legs, 130 games, CI [−4.07, −0.26]; PRA −8.3 pp). RFQ fills ≈ product of asks, so today's three forced 6-leg tickets booked at "cal EV 0.98" are really about **0.85 per $1**. Any favorites-stack parlay bleeds about 14% per 6 legs. | ~$0.40 extra expected loss today; structural for parlays-only slates | Moderate | Bet Placer, Strategy Lab, Risk & Bankroll | [2026-12-01_nba-short-favorites-hit-under-ask.md](2026-12-01_nba-short-favorites-hit-under-ask.md) |
 
-- The forced tickets follow Blaine's 3:37 PM "parlays only" instruction and were all placed pre-tip; T3a's INDCLE legs were 19 min before the 4:00 PM tip. No leg overlaps across tickets. Cash after: <redacted>, which meets the <redacted>-unbet rule.
+- The forced tickets follow Blaine's 3:37 PM "parlays only" instruction and were all placed pre-tip; T3a's INDCLE legs were 19 min before the 4:00 PM tip. No leg overlaps across tickets. Cash after: <redacted>, which meets the $3-unbet rule.
 
 ## 2026-12-01 3:25 PM PT (America/Los_Angeles) — Pass 14
 
@@ -1086,7 +1086,7 @@ See 2026-12-02_dec02-tickets-traps.md. Duplicates (3 identical 250x), Towns Out 
 
 ## Pass 126 (2026-12-10, 12:30 PM PT)
 - New since pass 125 (df82edb2f): 12 commits.
-  - Risk 12:03 PM PT: a <redacted> deposit landed at 10:59 AM, bankroll <redacted>, still one $1 ticket per round. The cash identity checks out: <redacted> - <redacted> = -$2,887.60.
+  - Risk 12:03 PM PT: a <redacted> deposit landed at 10:59 AM, bankroll <redacted>, still one $1 ticket per round. The cash identity checks out: <redacted> - $2,906.26 = -$2,887.60.
   - Leg provenance Dec 10 kalshi_w1 0/1318 and dabble_w1 0/16. Codex Manager altcoef_fwd_dec9 PREREG A1-A4 (c7916e662) plus scorer (3fbb8ad48).
   - Also: Scouts 300-301, Ideas 140, Strategy Lab 12:07, Bugs RELEASES re-check, Data Guardian (disk 2.43 GB), and QA-1150.
   - Still no Kalshi tickets: the jsonl is 1,172 lines.
