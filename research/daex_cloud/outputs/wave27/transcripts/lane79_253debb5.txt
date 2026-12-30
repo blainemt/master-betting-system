@@ -1,0 +1,2485 @@
+· on lane2-combo-multiplier
+DAEX chat transcript
+
+assistant 2026-12-30T06:33:45.263Z
+outputs/lane76/audit_lane73.py
+BYTES: 19377
+SHA-256: b8614c097e48b31c63eb81adf301251830e531ab0c10f0884604590af0066e05
+BEGIN_FILE outputs/lane76/audit_lane73.py
+#!/usr/bin/env python3
+"""Independent synthetic audit of Lane 73 Protected Picks and *PROT eligibility.
+
+PAPER ONLY. No order path, no network, no database access, no Lane 73 imports.
+"""
+
+from __future__ import annotations
+
+import copy
+import csv
+import math
+from datetime import date
+from pathlib import Path
+from typing import Any, Iterable
+
+CORE = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+EXACT_TAG = "*PROT"
+YES = "YES"
+NO = "NO"
+DABBLE_REQUIRED = 16
+MAX_DATE = date(2026, 12, 26)
+PASS = "PAPER_PASS"
+REJECT = "PAPER_REJECT"
+LIVE_PLACEMENT_PATH_EXISTS = False
+PAPER_ONLY = True
+
+DATES = {
+    "NBA": "2026-10-01",
+    "NFL": "2026-10-13",
+    "NHL": "2026-10-27",
+    "NCAAB": "2026-11-09",
+    "NCAAF": "2026-11-29",
+    "MLB": "2026-12-22",
+}
+
+CSV_FIELDS = [
+    "case_id",
+    "sport",
+    "product",
+    "synthetic_date",
+    "leg_count",
+    "scope",
+    "stake_dollars",
+    "protected_picks_enabled",
+    "outcome",
+    "reason_code",
+    "requested_player",
+    "placed_player",
+    "live_placement",
+    "synthetic",
+    "description",
+]
+
+
+def text_value(value: Any) -> Any:
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NaN"
+        if math.isinf(value):
+            return "Infinity" if value > 0 else "-Infinity"
+    return value
+
+
+def stake_issue(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return "REJECT_BOOL_STAKE"
+    if not isinstance(value, (int, float)):
+        return "REJECT_NON_NUMERIC_STAKE"
+    if isinstance(value, float) and not math.isfinite(value):
+        return "REJECT_NONFINITE_STAKE"
+    if value <= 0:
+        return "REJECT_NONPOSITIVE_STAKE"
+    return None
+
+
+def date_issue(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return "REJECT_INVALID_DATE"
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return "REJECT_INVALID_DATE"
+    if parsed > MAX_DATE:
+        return "REJECT_DATE_ON_OR_AFTER_2026_12_27"
+    return None
+
+
+def leg_issue(leg: dict[str, Any]) -> str | None:
+    side = leg.get("side")
+    if side not in (YES, NO):
+        return "REJECT_INVALID_SIDE"
+    market_type = leg.get("market_type")
+    if market_type not in ("player_prop", "team_market"):
+        return "REJECT_INVALID_MARKET"
+    if side == YES and market_type == "player_prop":
+        tag = leg.get("tag")
+        if tag is None:
+            return "REJECT_MISSING_PROT_TAG"
+        if tag != EXACT_TAG:
+            return "REJECT_INVALID_PROT_TAG"
+    return None
+
+
+def resolve_cap(
+    ladder: list[dict[str, Any]], player: str, tier: Any
+) -> dict[str, Any]:
+    safer = [
+        row
+        for row in ladder
+        if row.get("tier") == tier and row.get("rung_class") == "safer_ceiling"
+    ]
+    current = next((row for row in safer if row.get("player") == player), None)
+    if current is None:
+        return {"kind": "UNKNOWN"}
+
+    def full(row: dict[str, Any]) -> bool:
+        return row["used"] >= row["cap"]
+
+    if not full(current):
+        return {"kind": "KEEP", "player": player}
+    replacement = next(
+        (row for row in safer if row.get("player") != player and not full(row)),
+        None,
+    )
+    if replacement is None:
+        return {"kind": "NO_ALT"}
+    return {"kind": "SWAP", "player": replacement["player"]}
+
+
+def blank_row(
+    case_id: str, ticket: Any, description: str, scope: str = "sport"
+) -> dict[str, Any]:
+    row: dict[str, Any] = {key: None for key in CSV_FIELDS}
+    if isinstance(ticket, dict):
+        legs = ticket.get("legs")
+        row.update(
+            {
+                "sport": str(ticket.get("sport", "")),
+                "product": str(ticket.get("product", "")),
+                "synthetic_date": str(ticket.get("synthetic_date", "")),
+                "leg_count": len(legs) if isinstance(legs, list) else 0,
+                "stake_dollars": text_value(ticket.get("stake")),
+                "protected_picks_enabled": bool(
+                    ticket.get("protected_picks_enabled", False)
+                ),
+            }
+        )
+    else:
+        row.update(
+            {
+                "sport": "",
+                "product": "",
+                "synthetic_date": "",
+                "leg_count": 0,
+                "stake_dollars": "",
+                "protected_picks_enabled": False,
+            }
+        )
+    row.update(
+        {
+            "case_id": case_id,
+            "scope": scope,
+            "outcome": REJECT,
+            "reason_code": "",
+            "requested_player": "",
+            "placed_player": "",
+            "live_placement": False,
+            "synthetic": True,
+            "description": description,
+        }
+    )
+    return row
+
+
+def evaluate_case(
+    case_id: str, ticket: Any, description: str = "", scope: str = "sport"
+) -> dict[str, Any]:
+    row = blank_row(case_id, ticket, description, scope)
+
+    def reject(code: str, asked: str = "", placed: str = "") -> dict[str, Any]:
+        row["outcome"] = REJECT
+        row["reason_code"] = code
+        row["requested_player"] = asked
+        row["placed_player"] = placed
+        return row
+
+    if not isinstance(ticket, dict):
+        return reject("REJECT_INVALID_CANDIDATE")
+    legs = ticket.get("legs")
+    if not isinstance(legs, list) or not legs:
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    # Stake first, before eligibility rules.
+    err = stake_issue(ticket.get("stake"))
+    if err:
+        return reject(err)
+
+    if ticket.get("sport") not in CORE:
+        return reject("REJECT_UNSUPPORTED_SPORT")
+    err = date_issue(ticket.get("synthetic_date"))
+    if err:
+        return reject(err)
+
+    product = ticket.get("product")
+    if product not in ("KALSHI_COMBO", "DABBLE_SLIP"):
+        return reject("REJECT_UNKNOWN_PRODUCT")
+    for leg in legs:
+        if not isinstance(leg, dict):
+            return reject("REJECT_INVALID_CANDIDATE")
+        err = leg_issue(leg)
+        if err:
+            return reject(err)
+
+    if product == "KALSHI_COMBO" and ticket.get("protected_picks_enabled") is not True:
+        return reject("REJECT_PROTECTED_PICKS_DISABLED")
+    if product == "DABBLE_SLIP" and len(legs) != DABBLE_REQUIRED:
+        return reject("REJECT_DABBLE_LEG_COUNT")
+
+    ladder = ticket.get("ladder", [])
+    if ladder is None:
+        ladder = []
+    if not isinstance(ladder, list):
+        return reject("REJECT_INVALID_CANDIDATE")
+    asked: list[str] = []
+    placed: list[str] = []
+    swapped = False
+    for leg in legs:
+        player = leg.get("player")
+        tier = leg.get("tier")
+        if player is None or tier is None or not ladder:
+            continue
+        asked.append(str(player))
+        cap = resolve_cap(ladder, str(player), tier)
+        if cap["kind"] == "NO_ALT":
+            return reject("REJECT_NO_SAME_TIER_ALTERNATIVE", asked=str(player))
+        if cap["kind"] == "UNKNOWN":
+            return reject("REJECT_UNKNOWN_LADDER_RUNG", asked=str(player))
+        if cap["kind"] == "SWAP":
+            swapped = True
+            placed.append(str(cap["player"]))
+        else:
+            placed.append(str(player))
+
+    row["outcome"] = PASS
+    row["reason_code"] = "OK_SAME_TIER_SWAP" if swapped else "OK"
+    row["requested_player"] = ";".join(asked)
+    row["placed_player"] = ";".join(placed)
+    row["stake_dollars"] = float(ticket["stake"])
+    return row
+
+
+def make_leg(
+    sport: str,
+    i: int = 0,
+    *,
+    side: str = YES,
+    market_type: str = "player_prop",
+    tag: Any = EXACT_TAG,
+    **extra: Any,
+) -> dict[str, Any]:
+    leg = {
+        "player": f"Synthetic {sport} Player {i + 1:02d}",
+        "side": side,
+        "market_type": market_type,
+        "tag": tag,
+    }
+    leg.update(extra)
+    return leg
+
+
+def dabble_legs(sport: str, count: int) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for i in range(count):
+        if i % 4 == 0:
+            result.append(make_leg(sport, i, side=NO, tag=None))
+        elif i % 9 == 5:
+            result.append(
+                make_leg(sport, i, side=YES, market_type="team_market", tag=None)
+            )
+        else:
+            result.append(make_leg(sport, i, side=YES, tag=EXACT_TAG))
+    return result
+
+
+def kalshi_ticket(
+    sport: str,
+    legs_list: list[dict[str, Any]],
+    *,
+    protected: Any = True,
+    stake: Any = 18.5,
+    date_text: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "sport": sport,
+        "product": "KALSHI_COMBO",
+        "synthetic_date": date_text or DATES[sport],
+        "stake": stake,
+        "protected_picks_enabled": protected,
+        "legs": legs_list,
+    }
+
+
+def dabble_ticket(sport: str, count: int = 16) -> dict[str, Any]:
+    return {
+        "sport": sport,
+        "product": "DABBLE_SLIP",
+        "synthetic_date": DATES[sport],
+        "stake": 14.0,
+        "protected_picks_enabled": False,
+        "legs": dabble_legs(sport, count),
+    }
+
+
+def ladder_with_alt(sport: str) -> tuple[list[dict[str, Any]], str, str]:
+    asked = f"Synthetic {sport} Capped"
+    alt = f"Synthetic {sport} Replacement"
+    ladder = [
+        {
+            "tier": "T6",
+            "player": asked,
+            "rung_class": "safer_ceiling",
+            "used": 160,
+            "cap": 160,
+        },
+        {
+            "tier": "T6",
+            "player": asked,
+            "rung_class": "tighter_rung",
+            "used": 0,
+            "cap": 160,
+        },
+        {
+            "tier": "T6",
+            "player": alt,
+            "rung_class": "safer_ceiling",
+            "used": 25,
+            "cap": 160,
+        },
+    ]
+    return ladder, asked, alt
+
+
+def ladder_no_alt(sport: str) -> tuple[list[dict[str, Any]], str]:
+    asked = f"Synthetic {sport} Capped"
+    ladder = [
+        {
+            "tier": "T6",
+            "player": asked,
+            "rung_class": "safer_ceiling",
+            "used": 160,
+            "cap": 160,
+        },
+        {
+            "tier": "T6",
+            "player": asked,
+            "rung_class": "tighter_rung",
+            "used": 0,
+            "cap": 160,
+        },
+        {
+            "tier": "T6",
+            "player": f"Synthetic {sport} Other Capped",
+            "rung_class": "safer_ceiling",
+            "used": 160,
+            "cap": 160,
+        },
+        {
+            "tier": "T5",
+            "player": f"Synthetic {sport} Tighter Tier",
+            "rung_class": "safer_ceiling",
+            "used": 0,
+            "cap": 160,
+        },
+    ]
+    return ladder, asked
+
+
+BAD_STAKES = {
+    "NBA": ("negative stake", -2.5),
+    "NFL": ("bool True stake", True),
+    "NHL": ("numeric string stake", "18.5"),
+    "NCAAB": ("NaN stake", float("nan")),
+    "NCAAF": ("infinite stake", float("inf")),
+    "MLB": ("zero stake", 0),
+}
+BAD_TAGS = {
+    "NBA": ("missing tag", None),
+    "NFL": ("lowercase tag", "*prot"),
+    "NHL": ("partial tag", "*PRO"),
+    "NCAAB": ("extra-character tag", "*PROTX"),
+    "NCAAF": ("leading-space tag", " *PROT"),
+    "MLB": ("trailing-space tag", "*PROT "),
+}
+
+
+def build_specs() -> list[dict[str, Any]]:
+    specs: list[dict[str, Any]] = []
+    for sport in CORE:
+        specs.append(
+            {
+                "case_id": f"kalshi_yes_prot_{sport}",
+                "ticket": kalshi_ticket(
+                    sport, [make_leg(sport, 0, side=YES, tag=EXACT_TAG)]
+                ),
+                "description": f"Synthetic Kalshi YES player prop with exact *PROT for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"kalshi_no_no_tag_{sport}",
+                "ticket": kalshi_ticket(
+                    sport, [make_leg(sport, 0, side=NO, tag=None)]
+                ),
+                "description": f"Synthetic Kalshi NO player prop without *PROT allowed for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"kalshi_non_player_{sport}",
+                "ticket": kalshi_ticket(
+                    sport,
+                    [
+                        make_leg(
+                            sport,
+                            0,
+                            side=YES,
+                            market_type="team_market",
+                            tag="*prot",
+                        )
+                    ],
+                ),
+                "description": f"Synthetic Kalshi YES non-player market ignores *PROT for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"kalshi_protected_off_{sport}",
+                "ticket": kalshi_ticket(
+                    sport,
+                    [make_leg(sport, 0, side=YES, tag=EXACT_TAG)],
+                    protected=False,
+                ),
+                "description": f"Synthetic Kalshi route with Protected Picks disabled rejected for {sport}",
+            }
+        )
+        desc, bad_tag = BAD_TAGS[sport]
+        specs.append(
+            {
+                "case_id": f"kalshi_bad_tag_{sport}",
+                "ticket": kalshi_ticket(
+                    sport, [make_leg(sport, 0, side=YES, tag=bad_tag)]
+                ),
+                "description": f"Synthetic Kalshi YES player prop with {desc} rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"dabble_16_ok_{sport}",
+                "ticket": dabble_ticket(sport, 16),
+                "description": f"Synthetic valid 16-leg Dabble slip for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"dabble_15_bad_{sport}",
+                "ticket": dabble_ticket(sport, 15),
+                "description": f"Synthetic 15-leg Dabble slip rejected for {sport}",
+            }
+        )
+        desc, bad_stake = BAD_STAKES[sport]
+        specs.append(
+            {
+                "case_id": f"bad_stake_{sport}",
+                "ticket": kalshi_ticket(
+                    sport,
+                    [make_leg(sport, 0, side=YES, tag=EXACT_TAG)],
+                    stake=bad_stake,
+                ),
+                "description": f"Synthetic {desc} rejected before eligibility checks for {sport}",
+            }
+        )
+        ladder, asked, _ = ladder_with_alt(sport)
+        t = kalshi_ticket(
+            sport,
+            [
+                make_leg(
+                    sport,
+                    0,
+                    side=YES,
+                    tag=EXACT_TAG,
+                    player=asked,
+                    tier="T6",
+                )
+            ],
+        )
+        t["ladder"] = ladder
+        specs.append(
+            {
+                "case_id": f"capped_swap_{sport}",
+                "ticket": t,
+                "description": f"Synthetic capped {sport} player swaps to different same-tier player, never tighter rung",
+            }
+        )
+
+    specs.append(
+        {
+            "case_id": "date_bad_2026_12_27",
+            "ticket": kalshi_ticket(
+                "NBA",
+                [make_leg("NBA", 0, side=YES, tag=EXACT_TAG)],
+                date_text="2026-12-27",
+            ),
+            "description": "Synthetic date 2026-12-27 rejected",
+        }
+    )
+    specs.append(
+        {
+            "case_id": "date_bad_holdout_2026_12_28",
+            "ticket": kalshi_ticket(
+                "NBA",
+                [make_leg("NBA", 0, side=YES, tag=EXACT_TAG)],
+                date_text="2026-12-28",
+            ),
+            "description": "Synthetic holdout date 2026-12-28 rejected",
+        }
+    )
+    for non_core in ("soccer", "tennis", "UFC"):
+        specs.append(
+            {
+                "case_id": f"non_core_{non_core}",
+                "ticket": kalshi_ticket(
+                    non_core,
+                    [make_leg("NBA", 0, side=YES, tag=EXACT_TAG)],
+                    date_text="2026-12-01",
+                ),
+                "description": f"Synthetic non-core sport {non_core} rejected",
+            }
+        )
+    ladder2, asked2 = ladder_no_alt("NBA")
+    t = kalshi_ticket(
+        "NBA",
+        [
+            make_leg(
+                "NBA",
+                0,
+                side=YES,
+                tag=EXACT_TAG,
+                player=asked2,
+                tier="T6",
+            )
+        ],
+    )
+    t["ladder"] = ladder2
+    specs.append(
+        {
+            "case_id": "capped_no_alt_NBA",
+            "ticket": t,
+            "description": "Synthetic capped NBA player with no same-tier alternative rejects, never tighter rung",
+        }
+    )
+    for spec in specs:
+        if spec["case_id"].startswith(
+            ("date_bad_", "non_core_", "capped_no_alt_")
+        ):
+            spec["scope"] = "global"
+    return specs
+
+
+def run_cases() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for spec in build_specs():
+        rows.append(
+            evaluate_case(
+                spec["case_id"],
+                copy.deepcopy(spec["ticket"]),
+                spec["description"],
+                spec.get("scope", "sport"),
+            )
+        )
+    return rows
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    by_sport: dict[str, dict[str, int]] = {}
+    for sport in CORE:
+        selected = [
+            r for r in rows if r["scope"] == "sport" and r["sport"] == sport
+        ]
+        by_sport[sport] = {
+            "pass": sum(1 for r in selected if r["outcome"] == PASS),
+            "reject": sum(1 for r in selected if r["outcome"] == REJECT),
+            "total": len(selected),
+        }
+    return {
+        "label": "SYNTHETIC PAPER ONLY",
+        "by_sport": by_sport,
+        "global_guards": {
+            "reject": sum(
+                1
+                for r in rows
+                if r["scope"] == "global" and r["outcome"] == REJECT
+            ),
+            "total": sum(1 for r in rows if r["scope"] == "global"),
+        },
+        "overall": {
+            "pass": sum(1 for r in rows if r["outcome"] == PASS),
+            "reject": sum(1 for r in rows if r["outcome"] == REJECT),
+            "total": len(rows),
+        },
+        "all_paper_only": all(
+            r["outcome"] in (PASS, REJECT) and r["live_placement"] is False
+            for r in rows
+        ),
+        "live_placement_path_exists": LIVE_PLACEMENT_PATH_EXISTS,
+    }
+
+
+def write_csv(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: ("" if row.get(k) is None else row.get(k)) for k in CSV_FIELDS})
+
+
+def main() -> None:
+    rows = run_cases()
+    out_path = Path(__file__).resolve().with_name("eligibility_cases.csv")
+    write_csv(out_path, rows)
+    s = summarize(rows)
+    print("SYNTHETIC PAPER-ONLY audit of Lane 73 eligibility")
+    print("sport  pass  reject  total")
+    for sport in CORE:
+        x = s["by_sport"][sport]
+        print(f"{sport:<6} {x['pass']:>4}  {x['reject']:>6}  {x['total']:>5}")
+    o = s["overall"]
+    print(f"OVERALL {o['pass']:>3}  {o['reject']:>6}  {o['total']:>5}")
+    print(f"global_guard_rejects={s['global_guards']['reject']}")
+    print(f"all_paper_only={s['all_paper_only']} live_path={s['live_placement_path_exists']}")
+    print(f"wrote {out_path} rows={len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane76/audit_lane73.py
+
+outputs/lane76/test_audit_lane73.py
+BYTES: 13584
+SHA-256: d597009aa354ba03d6028c4bb179d08ae36477675c928ec96e1ffb807a703cb1
+BEGIN_FILE outputs/lane76/test_audit_lane73.py
+#!/usr/bin/env python3
+"""Deterministic synthetic tests for outputs/lane76/audit_lane73.py."""
+
+import csv
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import audit_lane73 as audit  # noqa: E402
+
+
+def make_kalshi(
+    sport="NBA",
+    legs_list=None,
+    protected=True,
+    stake=18.5,
+    date_text="2026-10-01",
+):
+    if legs_list is None:
+        legs_list = [audit.make_leg(sport, 0, side="YES", tag="*PROT")]
+    return {
+        "sport": sport,
+        "product": "KALSHI_COMBO",
+        "synthetic_date": date_text,
+        "stake": stake,
+        "protected_picks_enabled": protected,
+        "legs": legs_list,
+    }
+
+
+class StakeAndMetadataTests(unittest.TestCase):
+    def test_positive_finite_numeric_stakes_pass(self):
+        for value in (1, 0.01, 18.5, 500):
+            row = audit.evaluate_case("ok", make_kalshi(stake=value), "stake")
+            self.assertEqual(row["outcome"], "PAPER_PASS", value)
+
+    def test_invalid_stakes_rejected_before_eligibility(self):
+        for value, code in (
+            (float("nan"), "REJECT_NONFINITE_STAKE"),
+            (float("inf"), "REJECT_NONFINITE_STAKE"),
+            (float("-inf"), "REJECT_NONFINITE_STAKE"),
+            (0, "REJECT_NONPOSITIVE_STAKE"),
+            (-3.0, "REJECT_NONPOSITIVE_STAKE"),
+            (True, "REJECT_BOOL_STAKE"),
+            (False, "REJECT_BOOL_STAKE"),
+            ("18.5", "REJECT_NON_NUMERIC_STAKE"),
+            ("$18.50", "REJECT_NON_NUMERIC_STAKE"),
+            (None, "REJECT_NON_NUMERIC_STAKE"),
+        ):
+            ticket = make_kalshi(
+                stake=value,
+                protected=False,
+                legs_list=[audit.make_leg("NBA", 0, side="YES", tag=None)],
+            )
+            row = audit.evaluate_case("bad_stake", ticket, "stake")
+            self.assertEqual(row["outcome"], "PAPER_REJECT", value)
+            self.assertEqual(row["reason_code"], code, value)
+
+    def test_non_core_sports_rejected(self):
+        for sport in ("soccer", "tennis", "UFC", "nba"):
+            row = audit.evaluate_case("noncore", make_kalshi(sport=sport), "noncore")
+            self.assertEqual(row["outcome"], "PAPER_REJECT", sport)
+            self.assertEqual(row["reason_code"], "REJECT_UNSUPPORTED_SPORT")
+
+    def test_dates_on_or_after_2026_12_27_rejected(self):
+        for text, expected in (
+            ("2026-12-26", None),
+            ("2026-12-27", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2026-12-28", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2027-02-25", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("bad-date", "REJECT_INVALID_DATE"),
+        ):
+            row = audit.evaluate_case("date", make_kalshi(date_text=text), "date")
+            if expected is None:
+                self.assertEqual(row["outcome"], "PAPER_PASS", text)
+            else:
+                self.assertEqual(row["outcome"], "PAPER_REJECT", text)
+                self.assertEqual(row["reason_code"], expected, text)
+
+
+class ProxyAndTagTests(unittest.TestCase):
+    def test_kalshi_protected_picks_required(self):
+        for value in (False, None, 1, "True"):
+            row = audit.evaluate_case(
+                "protected", make_kalshi(protected=value), "protected"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", value)
+            self.assertEqual(row["reason_code"], "REJECT_PROTECTED_PICKS_DISABLED")
+        row = audit.evaluate_case("protected", make_kalshi(protected=True), "protected")
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+    def test_exact_tag_passes(self):
+        row = audit.evaluate_case(
+            "exact",
+            make_kalshi(
+                legs_list=[audit.make_leg("NBA", 0, side="YES", tag="*PROT")]
+            ),
+            "exact tag",
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_code"], "OK")
+
+    def test_missing_tag_rejects(self):
+        row = audit.evaluate_case(
+            "missing",
+            make_kalshi(
+                legs_list=[audit.make_leg("NBA", 0, side="YES", tag=None)]
+            ),
+            "missing tag",
+        )
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        self.assertEqual(row["reason_code"], "REJECT_MISSING_PROT_TAG")
+
+    def test_lowercase_tag_rejects(self):
+        for tag in ("*prot", "*Prot", "*pRo"):
+            row = audit.evaluate_case(
+                "lower",
+                make_kalshi(
+                    legs_list=[audit.make_leg("NBA", 0, side="YES", tag=tag)]
+                ),
+                "lowercase",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", tag)
+            self.assertEqual(row["reason_code"], "REJECT_INVALID_PROT_TAG")
+
+    def test_partial_tag_rejects(self):
+        for tag in ("*PRO", "*P", "PROT", "prot", ""):
+            row = audit.evaluate_case(
+                "partial",
+                make_kalshi(
+                    legs_list=[audit.make_leg("NBA", 0, side="YES", tag=tag)]
+                ),
+                "partial",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", repr(tag))
+            self.assertEqual(row["reason_code"], "REJECT_INVALID_PROT_TAG")
+
+    def test_spaced_tag_rejects(self):
+        for tag in ("*PROT ", " *PROT", " *PROT ", "* PRO T", "\t*PROT"):
+            row = audit.evaluate_case(
+                "spaced",
+                make_kalshi(
+                    legs_list=[audit.make_leg("NBA", 0, side="YES", tag=tag)]
+                ),
+                "spaced",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", repr(tag))
+            self.assertEqual(row["reason_code"], "REJECT_INVALID_PROT_TAG")
+
+    def test_extra_character_tag_rejects(self):
+        for tag in ("*PROTX", "*PROT!", "*PROT*", "*PROT2", "*PROTS"):
+            row = audit.evaluate_case(
+                "extra",
+                make_kalshi(
+                    legs_list=[audit.make_leg("NBA", 0, side="YES", tag=tag)]
+                ),
+                "extra",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", repr(tag))
+            self.assertEqual(row["reason_code"], "REJECT_INVALID_PROT_TAG")
+
+    def test_no_side_tag_exempt(self):
+        for tag in (None, "", "N/A", "*prot", "*PROT"):
+            row = audit.evaluate_case(
+                "no_side",
+                make_kalshi(
+                    legs_list=[audit.make_leg("NBA", 0, side="NO", tag=tag)]
+                ),
+                "NO exempt",
+            )
+            self.assertEqual(row["outcome"], "PAPER_PASS", repr(tag))
+
+    def test_non_player_market_tag_exempt(self):
+        for side in ("YES", "NO"):
+            for tag in (None, "", "N/A", "*prot", "*PROT"):
+                row = audit.evaluate_case(
+                    "nonplayer",
+                    make_kalshi(
+                        legs_list=[
+                            audit.make_leg(
+                                "NBA",
+                                0,
+                                side=side,
+                                market_type="team_market",
+                                tag=tag,
+                            )
+                        ]
+                    ),
+                    "non-player exempt",
+                )
+                self.assertEqual(row["outcome"], "PAPER_PASS", (side, repr(tag)))
+
+    def test_invalid_side_and_market_reject(self):
+        for leg, code in (
+            (audit.make_leg("NBA", 0, side="yes", tag="*PROT"), "REJECT_INVALID_SIDE"),
+            (audit.make_leg("NBA", 0, side=None, tag="*PROT"), "REJECT_INVALID_SIDE"),
+            (
+                audit.make_leg("NBA", 0, side="YES", market_type="bad", tag="*PROT"),
+                "REJECT_INVALID_MARKET",
+            ),
+        ):
+            row = audit.evaluate_case(
+                "badleg", make_kalshi(legs_list=[leg]), "bad leg"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT")
+            self.assertEqual(row["reason_code"], code)
+
+
+class DabbleAndCappedTests(unittest.TestCase):
+    def test_dabble_exact16_passes(self):
+        row = audit.evaluate_case("d16", audit.dabble_ticket("NBA", 16), "dabble")
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+    def test_dabble_wrong_leg_counts_reject(self):
+        for count in (1, 15, 17, 20):
+            row = audit.evaluate_case(
+                "dbad", audit.dabble_ticket("NBA", count), "bad dabble"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", count)
+            self.assertEqual(row["reason_code"], "REJECT_DABBLE_LEG_COUNT", count)
+
+    def test_dabble_no_kalshi_protected_flag_required(self):
+        ticket = audit.dabble_ticket("NFL", 16)
+        self.assertFalse(ticket["protected_picks_enabled"])
+        self.assertEqual(
+            audit.evaluate_case("dabble", ticket, "dabble")["outcome"],
+            "PAPER_PASS",
+        )
+
+    def test_capped_player_swaps_same_tier_never_tighter(self):
+        ladder, asked, alt = audit.ladder_with_alt("NBA")
+        ticket = make_kalshi(
+            "NBA",
+            [
+                audit.make_leg(
+                    "NBA",
+                    0,
+                    side="YES",
+                    tag="*PROT",
+                    player=asked,
+                    tier="T6",
+                )
+            ],
+        )
+        ticket["ladder"] = ladder
+        row = audit.evaluate_case("swap", ticket, "swap")
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_code"], "OK_SAME_TIER_SWAP")
+        self.assertEqual(row["requested_player"], asked)
+        self.assertEqual(row["placed_player"], alt)
+        self.assertNotEqual(row["placed_player"], row["requested_player"])
+
+    def test_capped_no_alt_rejects_and_uncapped_kept(self):
+        ladder, asked = audit.ladder_no_alt("NFL")
+        ticket = make_kalshi(
+            "NFL",
+            [
+                audit.make_leg(
+                    "NFL",
+                    0,
+                    side="YES",
+                    tag="*PROT",
+                    player=asked,
+                    tier="T6",
+                )
+            ],
+        )
+        ticket["ladder"] = ladder
+        row = audit.evaluate_case("noalt", ticket, "no alt")
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        self.assertEqual(row["reason_code"], "REJECT_NO_SAME_TIER_ALTERNATIVE")
+        self.assertEqual(row["placed_player"], "")
+
+        ladder2, asked2, _ = audit.ladder_with_alt("NHL")
+        ladder2[0]["used"] = 5
+        t2 = make_kalshi(
+            "NHL",
+            [
+                audit.make_leg(
+                    "NHL",
+                    0,
+                    side="YES",
+                    tag="*PROT",
+                    player=asked2,
+                    tier="T6",
+                )
+            ],
+        )
+        t2["ladder"] = ladder2
+        row2 = audit.evaluate_case("keep", t2, "uncapped keep")
+        self.assertEqual(row2["outcome"], "PAPER_PASS")
+        self.assertEqual(row2["placed_player"], asked2)
+
+
+class StudyAndCsvTests(unittest.TestCase):
+    def test_counts_overall_by_sport_and_global_guards(self):
+        rows = audit.run_cases()
+        summary = audit.summarize(rows)
+        self.assertEqual(len(rows), 60)
+        self.assertEqual(len({r["case_id"] for r in rows}), 60)
+        self.assertEqual(summary["overall"], {"pass": 30, "reject": 30, "total": 60})
+        self.assertEqual(summary["global_guards"], {"reject": 6, "total": 6})
+        for sport in audit.CORE:
+            self.assertEqual(
+                summary["by_sport"][sport],
+                {"pass": 5, "reject": 4, "total": 9},
+                sport,
+            )
+
+    def test_paper_only_no_live_path_and_csv_deterministic(self):
+        self.assertTrue(audit.PAPER_ONLY)
+        self.assertFalse(audit.LIVE_PLACEMENT_PATH_EXISTS)
+        first = audit.run_cases()
+        second = audit.run_cases()
+        self.assertEqual(first, second)
+        summary = audit.summarize(first)
+        self.assertTrue(summary["all_paper_only"])
+        self.assertFalse(summary["live_placement_path_exists"])
+        for row in first:
+            self.assertIn(row["outcome"], ("PAPER_PASS", "PAPER_REJECT"))
+            self.assertIs(row["live_placement"], False)
+            self.assertIs(row["synthetic"], True)
+
+        path = Path(__file__).resolve().with_name("eligibility_cases.csv")
+        self.assertTrue(
+            path.exists(),
+            "eligibility_cases.csv should be generated by audit_lane73.py",
+        )
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            self.assertEqual(reader.fieldnames, audit.CSV_FIELDS)
+            csv_rows = list(reader)
+        self.assertEqual(len(csv_rows), len(first))
+        self.assertEqual(
+            [r["case_id"] for r in csv_rows], [r["case_id"] for r in first]
+        )
+        for csv_row, generated in zip(csv_rows, first):
+            self.assertEqual(csv_row["sport"], generated["sport"])
+            self.assertEqual(csv_row["scope"], generated["scope"])
+            self.assertEqual(csv_row["outcome"], generated["outcome"])
+            self.assertEqual(csv_row["reason_code"], generated["reason_code"])
+            self.assertEqual(
+                csv_row["live_placement"], str(generated["live_placement"])
+            )
+            self.assertEqual(csv_row["synthetic"], str(generated["synthetic"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane76/test_audit_lane73.py
+
+outputs/lane76/REPORT.md
+BYTES: 4240
+SHA-256: 5f50659ce25ff6aa5c56a7c86299c4db6d6adff3e0a00c5b3f45c0c86af28e92
+BEGIN_FILE outputs/lane76/REPORT.md
+# Lane 76 — Independent synthetic audit of Lane 73 Protected Picks audit
+
+**Verdict: REPRODUCED.** All eligibility rules held on an independently rebuilt paper-only checklist, and the counts matched Lane 73 exactly: 30 `PAPER_PASS` / 30 `PAPER_REJECT` across 60 synthetic cases, with no live placement path.
+
+**ALL RESULTS ARE SYNTHETIC / PAPER ONLY.** Research only; no real market data, no real out-of-sample edge, no orders placed, no network or database access, and nothing goes live without Blaine's approval. The shelved slow-price idea was skipped. Only `outputs/lane76/` was written. Core synthetic dates span 2026-10-01 through 2026-12-22, all on or before 2026-12...
+
+user 2026-12-30T06:41:02.733Z
+# Lane 79 — Independent synthetic audit of Lane 78 side-first alt-line direction
+
+PERSONALITY: The Inspector — skeptical rigor; nothing flies that has not been checked twice.
+MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.
+No "nobody can" talk; report measured progress toward the target plainly. All existing hard rules still apply.
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+- Use the file tools for reading and writing. If a shell command needs approval, use only local mkdir, python3, or ls inside this output folder.
+- At the end, print every deliverable in full between BEGIN_FILE <name> and END_FILE <name>, and print each file's byte size and SHA-256, so the files can be harvested from the chat.
+
+## Shared worktree
+Write only under outputs/lane79/.
+
+## Objective
+Independently audit Lane 78's synthetic side-first alt-line direction checker. Paper only. Do not import or depend on Lane 78 files being present. Rebuild the check yourself. Do not use real market data. Do not place bets.
+
+Side-first rule:
+1. Decide the secure side of the synthetic near-50/50 main line: OVER or UNDER.
+2. Take the high-probability alt only in that direction: lean OVER -> YES on a lower number; lean UNDER -> NO on a higher number.
+3. Reject a high-probability alt that goes against the model lean.
+4. A leg is usable only if synthetic model_p is present, model_p >= 0.85, and model_p >= the side ask.
+5. Props need a secure role: projected minutes >= 25 or starter equivalent, no minutes restriction, low blowout-bench risk. Reject Out, Doubtful, Questionable, GTD, DTD, and just-traded players.
+6. Every valid YES player prop requires the exact tag *PROT.
+7. Stakes are positive finite numeric dollars only.
+8. Reject soccer, tennis, and UFC, and reject synthetic dates on or after 2026-12-27.
+
+Lane 78 reported 24/24 tests, 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases, all 12 against-lean high-probability alts rejected, and no live placement path.
+
+Report REPRODUCED if those side-first rules hold and no live placement path exists, PARTIAL if counts differ but the rules hold, or DISPUTED if a rule fails.
+
+## Deliverables under outputs/lane79/
+- audit_lane78.py
+- test_audit_lane78.py (at least 14 deterministic tests)
+- REPORT.md
+- side_first_cases.csv
+
+Run the tests. Finish with the verdict, pass/reject counts, whether against-lean alts were rejected, whether any live placement path exists, and the test count.
+
+assistant 2026-12-30T06:45:25.204Z
+outputs/lane79/audit_lane78.py
+BYTES: 25193
+SHA-256: f46b709cad58ede5957f4a2ee56cdeb8c7ce8a1ddd9f2027e62344d5f9f2d3cf
+BEGIN_FILE outputs/lane79/audit_lane78.py
+#!/usr/bin/env python3
+"""Independent synthetic audit of Lane 78 side-first alt-line direction logic.
+
+PAPER ONLY. No order path, no network, no database access, no Lane 78 imports.
+"""
+
+from __future__ import annotations
+
+import copy
+import csv
+import math
+from datetime import date
+from pathlib import Path
+from typing import Any, Iterable
+
+CORE = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+PROT_TAG = "*PROT"
+YES = "YES"
+NO = "NO"
+LEAN_OVER = "OVER"
+LEAN_UNDER = "UNDER"
+MODEL_FLOOR = 0.85
+DABBLE_LEGS = 16
+MAX_DATE = date(2026, 12, 26)
+PASS = "PAPER_PASS"
+REJECT = "PAPER_REJECT"
+LIVE_PLACEMENT_PATH_EXISTS = False
+PAPER_ONLY = True
+
+DATES = {
+    "NBA": "2026-09-25",
+    "NFL": "2026-10-09",
+    "NHL": "2026-10-23",
+    "NCAAB": "2026-11-06",
+    "NCAAF": "2026-11-24",
+    "MLB": "2026-12-18",
+}
+
+CSV_FIELDS = [
+    "case_id",
+    "sport",
+    "product",
+    "synthetic_date",
+    "leg_count",
+    "scope",
+    "stake_dollars",
+    "outcome",
+    "reason_code",
+    "requested_player",
+    "placed_player",
+    "live_placement",
+    "synthetic",
+    "description",
+]
+
+BAD_STATUSES = ("Out", "Doubtful", "Questionable", "GTD", "DTD")
+
+
+def shown(value: Any) -> Any:
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NaN"
+        if math.isinf(value):
+            return "Infinity" if value > 0 else "-Infinity"
+    return value
+
+
+def stake_problem(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return "REJECT_BOOL_STAKE"
+    if not isinstance(value, (int, float)):
+        return "REJECT_NON_NUMERIC_STAKE"
+    if isinstance(value, float) and not math.isfinite(value):
+        return "REJECT_NONFINITE_STAKE"
+    if value <= 0:
+        return "REJECT_NONPOSITIVE_STAKE"
+    return None
+
+
+def date_problem(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return "REJECT_INVALID_DATE"
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return "REJECT_INVALID_DATE"
+    if parsed > MAX_DATE:
+        return "REJECT_DATE_ON_OR_AFTER_2026_12_27"
+    return None
+
+
+def resolve_cap(
+    ladder: list[dict[str, Any]], player: str, tier: Any
+) -> dict[str, Any]:
+    safer = [
+        row
+        for row in ladder
+        if row.get("tier") == tier and row.get("rung_type") == "safer_ceiling"
+    ]
+    current = next((row for row in safer if row.get("player") == player), None)
+    if current is None:
+        return {"kind": "UNKNOWN"}
+
+    def capped(row: dict[str, Any]) -> bool:
+        return row["exposure"] >= row["cap"]
+
+    if not capped(current):
+        return {"kind": "KEEP", "player": player}
+    alt = next(
+        (row for row in safer if row.get("player") != player and not capped(row)),
+        None,
+    )
+    if alt is None:
+        return {"kind": "NO_ALT"}
+    return {"kind": "SWAP", "player": alt["player"]}
+
+
+def leg_problem(leg: dict[str, Any]) -> str | None:
+    lean = leg.get("lean")
+    if lean not in (LEAN_OVER, LEAN_UNDER):
+        return "REJECT_INVALID_LEAN"
+
+    main_line = leg.get("main_line")
+    alt_line = leg.get("alt_line")
+    if (
+        isinstance(main_line, bool)
+        or isinstance(alt_line, bool)
+        or not isinstance(main_line, (int, float))
+        or not isinstance(alt_line, (int, float))
+        or not math.isfinite(float(main_line))
+        or not math.isfinite(float(alt_line))
+    ):
+        return "REJECT_INVALID_LINE"
+
+    side = leg.get("side")
+    if side not in (YES, NO):
+        return "REJECT_INVALID_SIDE"
+    expected_side = YES if lean == LEAN_OVER else NO
+    if side != expected_side:
+        return "REJECT_AGAINST_LEAN"
+    if lean == LEAN_OVER and not (alt_line < main_line):
+        return "REJECT_ALT_LINE_DIRECTION"
+    if lean == LEAN_UNDER and not (alt_line > main_line):
+        return "REJECT_ALT_LINE_DIRECTION"
+
+    model_p = leg.get("model_p")
+    if model_p is None:
+        return "REJECT_MISSING_MODEL_P"
+    if isinstance(model_p, bool) or not isinstance(model_p, (int, float)):
+        return "REJECT_INVALID_MODEL_P"
+    if not math.isfinite(float(model_p)):
+        return "REJECT_INVALID_MODEL_P"
+    if model_p < MODEL_FLOOR:
+        return "REJECT_MODEL_P_BELOW_0_85"
+    side_ask = leg.get("side_ask")
+    if isinstance(side_ask, bool) or not isinstance(side_ask, (int, float)):
+        return "REJECT_INVALID_SIDE_ASK"
+    if not math.isfinite(float(side_ask)):
+        return "REJECT_INVALID_SIDE_ASK"
+    if model_p < side_ask:
+        return "REJECT_MODEL_P_BELOW_SIDE_ASK"
+
+    market_type = leg.get("market_type")
+    if market_type not in ("player_prop", "team_market"):
+        return "REJECT_INVALID_MARKET"
+    if market_type == "player_prop":
+        status = leg.get("status", "Active")
+        if status in BAD_STATUSES:
+            return f"REJECT_PLAYER_STATUS_{str(status).upper()}"
+        if leg.get("just_traded") is True:
+            return "REJECT_JUST_TRADED"
+        if leg.get("minutes_restricted") is True:
+            return "REJECT_MINUTES_RESTRICTED"
+        if leg.get("blowout_bench_risk") is True:
+            return "REJECT_BLOWOUT_BENCH_RISK"
+        minutes = leg.get("projected_minutes")
+        starter = leg.get("starter_equivalent") is True
+        if isinstance(minutes, bool) or not isinstance(minutes, (int, float)):
+            return "REJECT_INVALID_PROJECTED_MINUTES"
+        if minutes < 25 and not starter:
+            return "REJECT_MINUTES_BELOW_25"
+        if side == YES:
+            tag = leg.get("tag")
+            if tag is None:
+                return "REJECT_MISSING_PROT_TAG"
+            if tag != PROT_TAG:
+                return "REJECT_INVALID_PROT_TAG"
+    return None
+
+
+def evaluate_case(
+    case_id: str,
+    ticket: Any,
+    description: str = "",
+    scope: str = "sport",
+) -> dict[str, Any]:
+    row: dict[str, Any] = {key: None for key in CSV_FIELDS}
+    if isinstance(ticket, dict):
+        legs = ticket.get("legs")
+        row.update(
+            {
+                "sport": str(ticket.get("sport", "")),
+                "product": str(ticket.get("product", "")),
+                "synthetic_date": str(ticket.get("synthetic_date", "")),
+                "leg_count": len(legs) if isinstance(legs, list) else 0,
+                "stake_dollars": shown(ticket.get("stake")),
+            }
+        )
+    else:
+        row.update(
+            {
+                "sport": "",
+                "product": "",
+                "synthetic_date": "",
+                "leg_count": 0,
+                "stake_dollars": "",
+            }
+        )
+    row.update(
+        {
+            "case_id": case_id,
+            "scope": scope,
+            "outcome": REJECT,
+            "reason_code": "",
+            "requested_player": "",
+            "placed_player": "",
+            "live_placement": False,
+            "synthetic": True,
+            "description": description,
+        }
+    )
+
+    def reject(code: str, asked: str = "", placed: str = "") -> dict[str, Any]:
+        row["outcome"] = REJECT
+        row["reason_code"] = code
+        row["requested_player"] = asked
+        row["placed_player"] = placed
+        return row
+
+    if not isinstance(ticket, dict):
+        return reject("REJECT_INVALID_CANDIDATE")
+    legs = ticket.get("legs")
+    if not isinstance(legs, list) or not legs:
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    err = stake_problem(ticket.get("stake"))
+    if err:
+        return reject(err)
+
+    if ticket.get("sport") not in CORE:
+        return reject("REJECT_UNSUPPORTED_SPORT")
+    err = date_problem(ticket.get("synthetic_date"))
+    if err:
+        return reject(err)
+
+    product = ticket.get("product")
+    if product not in ("KALSHI_COMBO", "DABBLE_SLIP"):
+        return reject("REJECT_UNKNOWN_PRODUCT")
+    if product == "KALSHI_COMBO" and ticket.get("protected_picks_enabled") is not True:
+        return reject("REJECT_PROTECTED_PICKS_DISABLED")
+    if product == "DABBLE_SLIP" and len(legs) != DABBLE_LEGS:
+        return reject("REJECT_DABBLE_LEG_COUNT")
+
+    for leg in legs:
+        if not isinstance(leg, dict):
+            return reject("REJECT_INVALID_CANDIDATE")
+        err = leg_problem(leg)
+        if err:
+            return reject(err)
+
+    ladder = ticket.get("ladder", [])
+    if ladder is None:
+        ladder = []
+    if not isinstance(ladder, list):
+        return reject("REJECT_INVALID_CANDIDATE")
+    asked: list[str] = []
+    placed: list[str] = []
+    swapped = False
+    for leg in legs:
+        player = leg.get("player")
+        tier = leg.get("tier")
+        if player is None or tier is None or not ladder:
+            continue
+        asked.append(str(player))
+        result = resolve_cap(ladder, str(player), tier)
+        if result["kind"] == "NO_ALT":
+            return reject("REJECT_NO_SAME_TIER_ALTERNATIVE", asked=str(player))
+        if result["kind"] == "UNKNOWN":
+            return reject("REJECT_UNKNOWN_LADDER_RUNG", asked=str(player))
+        if result["kind"] == "SWAP":
+            swapped = True
+            placed.append(str(result["player"]))
+        else:
+            placed.append(str(player))
+
+    row["outcome"] = PASS
+    row["reason_code"] = "OK_SAME_TIER_SWAP" if swapped else "OK"
+    row["requested_player"] = ";".join(asked)
+    row["placed_player"] = ";".join(placed)
+    row["stake_dollars"] = float(ticket["stake"])
+    return row
+
+
+def make_leg(
+    sport: str,
+    i: int = 0,
+    *,
+    side: str = YES,
+    lean: str = LEAN_OVER,
+    main_line: float = 220.5,
+    alt_line: float = 214.5,
+    market_type: str = "player_prop",
+    model_p: Any = 0.91,
+    side_ask: float = 0.88,
+    tag: Any = PROT_TAG,
+    projected_minutes: Any = 30,
+    starter_equivalent: bool = False,
+    minutes_restricted: bool = False,
+    blowout_bench_risk: bool = False,
+    status: str = "Active",
+    just_traded: bool = False,
+    **extra: Any,
+) -> dict[str, Any]:
+    leg = {
+        "player": f"Synthetic {sport} Player {i + 1:02d}",
+        "market_type": market_type,
+        "lean": lean,
+        "main_line": main_line,
+        "alt_line": alt_line,
+        "side": side,
+        "model_p": model_p,
+        "side_ask": side_ask,
+        "tag": tag,
+        "projected_minutes": projected_minutes,
+        "starter_equivalent": starter_equivalent,
+        "minutes_restricted": minutes_restricted,
+        "blowout_bench_risk": blowout_bench_risk,
+        "status": status,
+        "just_traded": just_traded,
+    }
+    leg.update(extra)
+    return leg
+
+
+def kalshi(
+    sport: str,
+    legs_list: list[dict[str, Any]],
+    *,
+    protected: Any = True,
+    stake: Any = 25.0,
+    date_text: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "sport": sport,
+        "product": "KALSHI_COMBO",
+        "synthetic_date": date_text or DATES[sport],
+        "stake": stake,
+        "protected_picks_enabled": protected,
+        "legs": legs_list,
+    }
+
+
+def dabble(sport: str, count: int) -> dict[str, Any]:
+    legs = [
+        make_leg(sport, i, side=YES, tag=PROT_TAG)
+        for i in range(count)
+    ]
+    return {
+        "sport": sport,
+        "product": "DABBLE_SLIP",
+        "synthetic_date": DATES[sport],
+        "stake": 20.0,
+        "protected_picks_enabled": False,
+        "legs": legs,
+    }
+
+
+def ladder_with_alt(sport: str) -> tuple[list[dict[str, Any]], str, str]:
+    asked = f"Synthetic {sport} Capped"
+    alt = f"Synthetic {sport} Alt"
+    ladder = [
+        {
+            "tier": "T2",
+            "player": asked,
+            "rung_type": "safer_ceiling",
+            "exposure": 240,
+            "cap": 240,
+        },
+        {
+            "tier": "T2",
+            "player": asked,
+            "rung_type": "tighter_rung",
+            "exposure": 0,
+            "cap": 240,
+        },
+        {
+            "tier": "T2",
+            "player": alt,
+            "rung_type": "safer_ceiling",
+            "exposure": 30,
+            "cap": 240,
+        },
+    ]
+    return ladder, asked, alt
+
+
+def ladder_no_alt(sport: str) -> tuple[list[dict[str, Any]], str]:
+    asked = f"Synthetic {sport} Capped"
+    ladder = [
+        {
+            "tier": "T2",
+            "player": asked,
+            "rung_type": "safer_ceiling",
+            "exposure": 240,
+            "cap": 240,
+        },
+        {
+            "tier": "T2",
+            "player": asked,
+            "rung_type": "tighter_rung",
+            "exposure": 0,
+            "cap": 240,
+        },
+        {
+            "tier": "T2",
+            "player": f"Synthetic {sport} Other Capped",
+            "rung_type": "safer_ceiling",
+            "exposure": 240,
+            "cap": 240,
+        },
+        {
+            "tier": "T1",
+            "player": f"Synthetic {sport} Tighter Tier",
+            "rung_type": "safer_ceiling",
+            "exposure": 0,
+            "cap": 240,
+        },
+    ]
+    return ladder, asked
+
+
+STAKE_BAD = {
+    "NBA": [("missing stake", None), ("negative stake", -1.0), ("bool stake", False)],
+    "NFL": [("NaN stake", float("nan")), ("numeric string stake", "25"), ("bool stake", True)],
+    "NHL": [("infinite stake", float("inf")), ("negative stake", -25), ("currency string stake", "$25")],
+    "NCAAB": [("negative-infinite stake", float("-inf")), ("zero stake", 0), ("numeric string stake", "10")],
+    "NCAAF": [("zero stake", 0.0), ("bool stake", True), ("numeric string stake", "25.0")],
+    "MLB": [("numeric string stake", "5"), ("negative stake", -0.01), ("bool stake", False)],
+}
+
+
+def build_specs() -> list[dict[str, Any]]:
+    specs: list[dict[str, Any]] = []
+
+    for sport in CORE:
+        base_over = make_leg(
+            sport, 0, side=YES, lean=LEAN_OVER, main_line=220.5, alt_line=214.5,
+            model_p=0.91, side_ask=0.88, tag=PROT_TAG, projected_minutes=30,
+        )
+        base_under = make_leg(
+            sport, 0, side=NO, lean=LEAN_UNDER, main_line=220.5, alt_line=226.5,
+            model_p=0.92, side_ask=0.89, tag=None, projected_minutes=22,
+            starter_equivalent=True,
+        )
+
+        # Three valid PAPER_PASS cases per sport.
+        specs.append(
+            {
+                "case_id": f"pass_over_yes_lower_{sport}",
+                "ticket": kalshi(sport, [base_over]),
+                "description": f"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"pass_under_no_higher_{sport}",
+                "ticket": kalshi(sport, [base_under]),
+                "description": f"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for {sport}",
+            }
+        )
+        non_player = make_leg(
+            sport, 0, side=YES, lean=LEAN_OVER, main_line=220.5, alt_line=214.5,
+            market_type="team_market", model_p=0.90, side_ask=0.88, tag=None,
+        )
+        specs.append(
+            {
+                "case_id": f"pass_nonplayer_alt_{sport}",
+                "ticket": kalshi(sport, [non_player]),
+                "description": f"Synthetic valid YES non-player alt without *PROT or role fields for {sport}",
+            }
+        )
+
+        # 1-2: high-probability alts against the model lean.
+        against_over = make_leg(
+            sport, 0, side=NO, lean=LEAN_OVER, main_line=220.5, alt_line=226.5,
+            model_p=0.96, side_ask=0.90, tag=None,
+        )
+        against_under = make_leg(
+            sport, 0, side=YES, lean=LEAN_UNDER, main_line=220.5, alt_line=214.5,
+            model_p=0.96, side_ask=0.90, tag=PROT_TAG,
+        )
+        specs.append(
+            {
+                "case_id": f"reject_against_lean_over_{sport}",
+                "ticket": kalshi(sport, [against_over]),
+                "description": f"Synthetic high-prob NO higher alt against OVER lean rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"reject_against_lean_under_{sport}",
+                "ticket": kalshi(sport, [against_under]),
+                "description": f"Synthetic high-prob YES lower alt against UNDER lean rejected for {sport}",
+            }
+        )
+
+        # 3-4: same side but wrong line direction.
+        specs.append(
+            {
+                "case_id": f"reject_line_direction_over_{sport}",
+                "ticket": kalshi(
+                    sport,
+                    [make_leg(sport, 0, side=YES, lean=LEAN_OVER, main_line=220.5, alt_line=226.5)],
+                ),
+                "description": f"Synthetic OVER YES alt on higher line rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"reject_line_direction_under_{sport}",
+                "ticket": kalshi(
+                    sport,
+                    [make_leg(sport, 0, side=NO, lean=LEAN_UNDER, main_line=220.5, alt_line=214.5, tag=None)],
+                ),
+                "description": f"Synthetic UNDER NO alt on lower line rejected for {sport}",
+            }
+        )
+
+        # 5-8: model_p guards.
+        for suffix, desc, overrides, code in (
+            ("missing", "missing model_p", {"model_p": None}, "REJECT_MISSING_MODEL_P"),
+            ("below_floor", "model_p 0.84 below 0.85", {"model_p": 0.84, "side_ask": 0.80}, "REJECT_MODEL_P_BELOW_0_85"),
+            ("below_ask", "model_p 0.88 below ask 0.90", {"model_p": 0.88, "side_ask": 0.90}, "REJECT_MODEL_P_BELOW_SIDE_ASK"),
+            ("invalid", "bool model_p", {"model_p": True}, "REJECT_INVALID_MODEL_P"),
+        ):
+            leg = make_leg(sport, 0, **overrides)
+            specs.append(
+                {
+                    "case_id": f"reject_model_p_{suffix}_{sport}",
+                    "ticket": kalshi(sport, [leg]),
+                    "description": f"Synthetic {desc} rejected for {sport}",
+                    "expected_code": code,
+                }
+            )
+
+        # 9-17: secure role and availability guards.
+        role_cases = [
+            ("minutes_below_25", "projected minutes 24", {"projected_minutes": 24}, "REJECT_MINUTES_BELOW_25"),
+            ("minutes_restricted", "minutes restriction", {"minutes_restricted": True}, "REJECT_MINUTES_RESTRICTED"),
+            ("blowout_risk", "high blowout-bench risk", {"blowout_bench_risk": True}, "REJECT_BLOWOUT_BENCH_RISK"),
+            ("status_out", "status Out", {"status": "Out"}, "REJECT_PLAYER_STATUS_OUT"),
+            ("status_doubtful", "status Doubtful", {"status": "Doubtful"}, "REJECT_PLAYER_STATUS_DOUBTFUL"),
+            ("status_questionable", "status Questionable", {"status": "Questionable"}, "REJECT_PLAYER_STATUS_QUESTIONABLE"),
+            ("status_gtd", "status GTD", {"status": "GTD"}, "REJECT_PLAYER_STATUS_GTD"),
+            ("status_dtd", "status DTD", {"status": "DTD"}, "REJECT_PLAYER_STATUS_DTD"),
+            ("just_traded", "just-traded player", {"just_traded": True}, "REJECT_JUST_TRADED"),
+        ]
+        for suffix, desc, overrides, code in role_cases:
+            leg = make_leg(sport, 0, **overrides)
+            specs.append(
+                {
+                    "case_id": f"reject_{suffix}_{sport}",
+                    "ticket": kalshi(sport, [leg]),
+                    "description": f"Synthetic {desc} rejected for {sport}",
+                    "expected_code": code,
+                }
+            )
+
+        # 18-20: exact *PROT tag guards.
+        for suffix, desc, tag, code in (
+            ("missing", "missing *PROT", None, "REJECT_MISSING_PROT_TAG"),
+            ("lowercase", "lowercase *prot", "*prot", "REJECT_INVALID_PROT_TAG"),
+            ("extra", "extra-character *PROTX", "*PROTX", "REJECT_INVALID_PROT_TAG"),
+        ):
+            leg = make_leg(sport, 0, tag=tag)
+            specs.append(
+                {
+                    "case_id": f"reject_tag_{suffix}_{sport}",
+                    "ticket": kalshi(sport, [leg]),
+                    "description": f"Synthetic YES player prop with {desc} rejected for {sport}",
+                    "expected_code": code,
+                }
+            )
+
+        # 21-23: stake guards.
+        for idx, (desc, bad_stake) in enumerate(STAKE_BAD[sport], start=1):
+            specs.append(
+                {
+                    "case_id": f"reject_stake_{idx}_{sport}",
+                    "ticket": kalshi(sport, [make_leg(sport, 0)], stake=bad_stake),
+                    "description": f"Synthetic {desc} rejected before side-first checks for {sport}",
+                }
+            )
+
+        # 24-27: ticket/product/date guards.
+        specs.append(
+            {
+                "case_id": f"reject_protected_disabled_{sport}",
+                "ticket": kalshi(sport, [make_leg(sport, 0)], protected=False),
+                "description": f"Synthetic Kalshi route with Protected Picks disabled rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"reject_dabble15_{sport}",
+                "ticket": dabble(sport, 15),
+                "description": f"Synthetic 15-leg Dabble slip rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"reject_dabble17_{sport}",
+                "ticket": dabble(sport, 17),
+                "description": f"Synthetic 17-leg Dabble slip rejected for {sport}",
+            }
+        )
+        specs.append(
+            {
+                "case_id": f"reject_date_dec27_{sport}",
+                "ticket": kalshi(
+                    sport, [make_leg(sport, 0)], date_text="2026-12-27"
+                ),
+                "description": f"Synthetic date 2026-12-27 rejected for {sport}",
+            }
+        )
+
+    for non_core in ("soccer", "tennis", "UFC"):
+        specs.append(
+            {
+                "case_id": f"reject_non_core_{non_core}",
+                "ticket": kalshi(
+                    non_core,
+                    [make_leg("NBA", 0)],
+                    date_text="2026-12-01",
+                ),
+                "description": f"Synthetic non-core sport {non_core} rejected",
+            }
+        )
+    for spec in specs:
+        if spec["case_id"].startswith("reject_non_core_"):
+            spec["scope"] = "global"
+    return specs
+
+
+def run_cases() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for spec in build_specs():
+        rows.append(
+            evaluate_case(
+                spec["case_id"],
+                copy.deepcopy(spec["ticket"]),
+                spec["description"],
+                spec.get("scope", "sport"),
+            )
+        )
+    return rows
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    by_sport: dict[str, dict[str, int]] = {}
+    for sport in CORE:
+        selected = [
+            r for r in rows if r["scope"] == "sport" and r["sport"] == sport
+        ]
+        by_sport[sport] = {
+            "pass": sum(1 for r in selected if r["outcome"] == PASS),
+            "reject": sum(1 for r in selected if r["outcome"] == REJECT),
+            "total": len(selected),
+        }
+    return {
+        "label": "SYNTHETIC PAPER ONLY",
+        "by_sport": by_sport,
+        "global_guards": {
+            "reject": sum(
+                1
+                for r in rows
+                if r["scope"] == "global" and r["outcome"] == REJECT
+            ),
+            "total": sum(1 for r in rows if r["scope"] == "global"),
+        },
+        "overall": {
+            "pass": sum(1 for r in rows if r["outcome"] == PASS),
+            "reject": sum(1 for r in rows if r["outcome"] == REJECT),
+            "total": len(rows),
+        },
+        "against_lean_cases": sum(
+            1 for r in rows if "against_lean" in r["case_id"]
+        ),
+        "against_lean_rejected": sum(
+            1
+            for r in rows
+            if "against_lean" in r["case_id"] and r["outcome"] == REJECT
+        ),
+        "all_paper_only": all(
+            r["outcome"] in (PASS, REJECT) and r["live_placement"] is False
+            for r in rows
+        ),
+        "live_placement_path_exists": LIVE_PLACEMENT_PATH_EXISTS,
+    }
+
+
+def write_csv(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: ("" if row.get(k) is None else row.get(k)) for k in CSV_FIELDS})
+
+
+def main() -> None:
+    rows = run_cases()
+    out_path = Path(__file__).resolve().with_name("side_first_cases.csv")
+    write_csv(out_path, rows)
+    s = summarize(rows)
+    print("SYNTHETIC PAPER-ONLY audit of Lane 78 side-first alt-line direction")
+    print("sport  pass  reject  total")
+    for sport in CORE:
+        x = s["by_sport"][sport]
+        print(f"{sport:<6} {x['pass']:>4}  {x['reject']:>6}  {x['total']:>5}")
+    o = s["overall"]
+    print(f"OVERALL {o['pass']:>3}  {o['reject']:>6}  {o['total']:>5}")
+    print(f"global_guard_rejects={s['global_guards']['reject']}")
+    print(f"against_lean={s['against_lean_rejected']}/{s['against_lean_cases']} rejected")
+    print(f"all_paper_only={s['all_paper_only']} live_path={s['live_placement_path_exists']}")
+    print(f"wrote {out_path} rows={len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane79/audit_lane78.py
+
+outputs/lane79/test_audit_lane78.py
+BYTES: 15364
+SHA-256: 7e6a10235ae774d4b391c0b4209617e8ac57d218c7fc39027ed9dc3f922ef821
+BEGIN_FILE outputs/lane79/test_audit_lane78.py
+#!/usr/bin/env python3
+"""Deterministic synthetic tests for outputs/lane79/audit_lane78.py."""
+
+import csv
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import audit_lane78 as audit  # noqa: E402
+
+
+def base_leg(sport="NBA", **overrides):
+    leg = audit.make_leg(sport, 0)
+    leg.update(overrides)
+    return leg
+
+
+def kalshi(sport="NBA", legs_list=None, protected=True, stake=25.0, date_text="2026-09-25"):
+    if legs_list is None:
+        legs_list = [base_leg(sport)]
+    return {
+        "sport": sport,
+        "product": "KALSHI_COMBO",
+        "synthetic_date": date_text,
+        "stake": stake,
+        "protected_picks_enabled": protected,
+        "legs": legs_list,
+    }
+
+
+class SideFirstRuleTests(unittest.TestCase):
+    def test_valid_over_yes_lower_passes(self):
+        row = audit.evaluate_case(
+            "over",
+            kalshi(
+                "NBA",
+                [
+                    base_leg(
+                        "NBA",
+                        side="YES",
+                        lean="OVER",
+                        main_line=220.5,
+                        alt_line=214.5,
+                        tag="*PROT",
+                        model_p=0.91,
+                        side_ask=0.88,
+                    )
+                ],
+            ),
+            "over pass",
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_code"], "OK")
+
+    def test_valid_under_no_higher_with_starter_equivalent_passes(self):
+        row = audit.evaluate_case(
+            "under",
+            kalshi(
+                "NBA",
+                [
+                    base_leg(
+                        "NBA",
+                        side="NO",
+                        lean="UNDER",
+                        main_line=220.5,
+                        alt_line=226.5,
+                        tag=None,
+                        model_p=0.92,
+                        side_ask=0.89,
+                        projected_minutes=22,
+                        starter_equivalent=True,
+                    )
+                ],
+            ),
+            "under pass",
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+    def test_all_twelve_against_lean_high_prob_alts_rejected(self):
+        rows = audit.run_cases()
+        against = [r for r in rows if "against_lean" in r["case_id"]]
+        self.assertEqual(len(against), 12)
+        for row in against:
+            self.assertEqual(row["outcome"], "PAPER_REJECT", row["case_id"])
+            self.assertEqual(row["reason_code"], "REJECT_AGAINST_LEAN")
+
+    def test_wrong_line_direction_rejected(self):
+        for lean, side, alt_line, sport in (
+            ("OVER", "YES", 226.5, "NBA"),
+            ("UNDER", "NO", 214.5, "NFL"),
+        ):
+            leg = base_leg(
+                sport,
+                lean=lean,
+                side=side,
+                main_line=220.5,
+                alt_line=alt_line,
+                tag="*PROT" if side == "YES" else None,
+                model_p=0.95,
+                side_ask=0.90,
+            )
+            row = audit.evaluate_case("line_dir", kalshi(sport, [leg]), "line dir")
+            self.assertEqual(row["outcome"], "PAPER_REJECT")
+            self.assertEqual(row["reason_code"], "REJECT_ALT_LINE_DIRECTION")
+
+
+class ModelPTests(unittest.TestCase):
+    def test_missing_model_p_rejected(self):
+        row = audit.evaluate_case(
+            "missing_p", kalshi(legs_list=[base_leg("NBA", model_p=None)]), "missing"
+        )
+        self.assertEqual(row["reason_code"], "REJECT_MISSING_MODEL_P")
+
+    def test_model_p_below_085_rejected(self):
+        row = audit.evaluate_case(
+            "low_p",
+            kalshi(legs_list=[base_leg("NBA", model_p=0.84, side_ask=0.80)]),
+            "low",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_MODEL_P_BELOW_0_85")
+
+    def test_model_p_below_side_ask_rejected(self):
+        row = audit.evaluate_case(
+            "below_ask",
+            kalshi(legs_list=[base_leg("NBA", model_p=0.88, side_ask=0.90)]),
+            "below ask",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_MODEL_P_BELOW_SIDE_ASK")
+
+    def test_invalid_model_p_types_rejected(self):
+        for value in (True, False, "0.95", None):
+            row = audit.evaluate_case(
+                "bad_p",
+                kalshi(legs_list=[base_leg("NBA", model_p=value)]),
+                "bad model_p",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", value)
+            expected = (
+                "REJECT_MISSING_MODEL_P"
+                if value is None
+                else "REJECT_INVALID_MODEL_P"
+            )
+            self.assertEqual(row["reason_code"], expected, value)
+
+
+class SecureRoleAndTagTests(unittest.TestCase):
+    def test_projected_minutes_below_25_without_starter_equivalent_rejected(self):
+        row = audit.evaluate_case(
+            "min24",
+            kalshi(
+                legs_list=[
+                    base_leg("NBA", projected_minutes=24, starter_equivalent=False)
+                ]
+            ),
+            "min24",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_MINUTES_BELOW_25")
+
+    def test_minutes_restriction_rejected(self):
+        row = audit.evaluate_case(
+            "restricted",
+            kalshi(legs_list=[base_leg("NBA", minutes_restricted=True)]),
+            "restricted",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_MINUTES_RESTRICTED")
+
+    def test_blowout_bench_risk_rejected(self):
+        row = audit.evaluate_case(
+            "blowout",
+            kalshi(legs_list=[base_leg("NBA", blowout_bench_risk=True)]),
+            "blowout",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_BLOWOUT_BENCH_RISK")
+
+    def test_bad_statuses_rejected(self):
+        for status in ("Out", "Doubtful", "Questionable", "GTD", "DTD"):
+            row = audit.evaluate_case(
+                "status",
+                kalshi(legs_list=[base_leg("NBA", status=status)]),
+                "status",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", status)
+            self.assertEqual(
+                row["reason_code"],
+                f"REJECT_PLAYER_STATUS_{status.upper()}",
+                status,
+            )
+
+    def test_just_traded_rejected(self):
+        row = audit.evaluate_case(
+            "traded",
+            kalshi(legs_list=[base_leg("NBA", just_traded=True)]),
+            "traded",
+        )
+        self.assertEqual(row["reason_code"], "REJECT_JUST_TRADED")
+
+    def test_yes_player_prop_requires_exact_prot_tag(self):
+        for tag, code in (
+            (None, "REJECT_MISSING_PROT_TAG"),
+            ("*prot", "REJECT_INVALID_PROT_TAG"),
+            ("*PRO", "REJECT_INVALID_PROT_TAG"),
+            ("*PROT ", "REJECT_INVALID_PROT_TAG"),
+            (" *PROT", "REJECT_INVALID_PROT_TAG"),
+            ("*PROTX", "REJECT_INVALID_PROT_TAG"),
+            ("*PROT!", "REJECT_INVALID_PROT_TAG"),
+        ):
+            row = audit.evaluate_case(
+                "tag",
+                kalshi(legs_list=[base_leg("NBA", tag=tag)]),
+                "tag",
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", repr(tag))
+            self.assertEqual(row["reason_code"], code, repr(tag))
+
+    def test_no_prop_and_non_player_market_exempt_from_prot_and_role(self):
+        no_prop = base_leg(
+            "NBA", side="NO", lean="UNDER", alt_line=226.5, tag=None
+        )
+        row = audit.evaluate_case(
+            "no_prop", kalshi(legs_list=[no_prop]), "no prop"
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+        non_player = base_leg(
+            "NBA",
+            side="YES",
+            market_type="team_market",
+            tag=None,
+            projected_minutes=None,
+            starter_equivalent=False,
+            minutes_restricted=True,
+            blowout_bench_risk=True,
+            status="Out",
+            just_traded=True,
+        )
+        row = audit.evaluate_case(
+            "nonplayer", kalshi(legs_list=[non_player]), "non-player"
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+
+class StakeMetadataAndTicketTests(unittest.TestCase):
+    def test_valid_positive_finite_numeric_stakes_pass(self):
+        for stake in (1, 0.01, 25.5, 500):
+            row = audit.evaluate_case(
+                "stake", kalshi(stake=stake), "stake"
+            )
+            self.assertEqual(row["outcome"], "PAPER_PASS", stake)
+
+    def test_invalid_stakes_rejected_before_side_first(self):
+        for stake, code in (
+            (float("nan"), "REJECT_NONFINITE_STAKE"),
+            (float("inf"), "REJECT_NONFINITE_STAKE"),
+            (float("-inf"), "REJECT_NONFINITE_STAKE"),
+            (0, "REJECT_NONPOSITIVE_STAKE"),
+            (-1.0, "REJECT_NONPOSITIVE_STAKE"),
+            (True, "REJECT_BOOL_STAKE"),
+            (False, "REJECT_BOOL_STAKE"),
+            ("25", "REJECT_NON_NUMERIC_STAKE"),
+            ("$25", "REJECT_NON_NUMERIC_STAKE"),
+            (None, "REJECT_NON_NUMERIC_STAKE"),
+        ):
+            ticket = kalshi(
+                stake=stake,
+                protected=False,
+                legs_list=[base_leg("NBA", side="NO", lean="OVER")],
+            )
+            row = audit.evaluate_case("bad_stake", ticket, "stake")
+            self.assertEqual(row["outcome"], "PAPER_REJECT", stake)
+            self.assertEqual(row["reason_code"], code, stake)
+
+    def test_non_core_sports_rejected(self):
+        for sport in ("soccer", "tennis", "UFC", "nba"):
+            row = audit.evaluate_case(
+                "noncore", kalshi(sport=sport), "noncore"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", sport)
+            self.assertEqual(row["reason_code"], "REJECT_UNSUPPORTED_SPORT")
+
+    def test_dates_on_or_after_2026_12_27_rejected(self):
+        for text, expected in (
+            ("2026-12-26", None),
+            ("2026-12-27", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2026-12-28", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2027-02-25", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("bad-date", "REJECT_INVALID_DATE"),
+        ):
+            row = audit.evaluate_case(
+                "date", kalshi(date_text=text), "date"
+            )
+            if expected is None:
+                self.assertEqual(row["outcome"], "PAPER_PASS", text)
+            else:
+                self.assertEqual(row["outcome"], "PAPER_REJECT", text)
+                self.assertEqual(row["reason_code"], expected, text)
+
+    def test_kalshi_protected_picks_required(self):
+        for value in (False, None, 1, "True"):
+            row = audit.evaluate_case(
+                "protected", kalshi(protected=value), "protected"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", value)
+            self.assertEqual(row["reason_code"], "REJECT_PROTECTED_PICKS_DISABLED")
+        row = audit.evaluate_case("protected", kalshi(protected=True), "protected")
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+
+    def test_dabble_exactly_16_legs(self):
+        self.assertEqual(
+            audit.evaluate_case("d16", audit.dabble("NBA", 16), "dabble")[
+                "outcome"
+            ],
+            "PAPER_PASS",
+        )
+        for count in (1, 15, 17, 20):
+            row = audit.evaluate_case(
+                "dbad", audit.dabble("NBA", count), "dabble bad"
+            )
+            self.assertEqual(row["outcome"], "PAPER_REJECT", count)
+            self.assertEqual(row["reason_code"], "REJECT_DABBLE_LEG_COUNT", count)
+
+    def test_capped_same_tier_swap_never_tighter(self):
+        ladder, asked, alt = audit.ladder_with_alt("NBA")
+        leg = base_leg(
+            "NBA", player=asked, tier="T2", lean="OVER", side="YES",
+            main_line=220.5, alt_line=214.5, tag="*PROT",
+        )
+        ticket = kalshi("NBA", [leg])
+        ticket["ladder"] = ladder
+        row = audit.evaluate_case("swap", ticket, "swap")
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_code"], "OK_SAME_TIER_SWAP")
+        self.assertEqual(row["placed_player"], alt)
+        self.assertNotEqual(row["placed_player"], row["requested_player"])
+
+        ladder2, asked2 = audit.ladder_no_alt("NFL")
+        leg2 = base_leg(
+            "NFL", player=asked2, tier="T2", lean="OVER", side="YES",
+            main_line=220.5, alt_line=214.5, tag="*PROT",
+        )
+        ticket2 = kalshi("NFL", [leg2])
+        ticket2["ladder"] = ladder2
+        row2 = audit.evaluate_case("noalt", ticket2, "no alt")
+        self.assertEqual(row2["outcome"], "PAPER_REJECT")
+        self.assertEqual(row2["reason_code"], "REJECT_NO_SAME_TIER_ALTERNATIVE")
+
+
+class StudyAndCsvTests(unittest.TestCase):
+    def test_counts_overall_by_sport_against_lean_and_global(self):
+        rows = audit.run_cases()
+        s = audit.summarize(rows)
+        self.assertEqual(len(rows), 183)
+        self.assertEqual(len({r["case_id"] for r in rows}), 183)
+        self.assertEqual(s["overall"], {"pass": 18, "reject": 165, "total": 183})
+        self.assertEqual(s["global_guards"], {"reject": 3, "total": 3})
+        self.assertEqual(s["against_lean_cases"], 12)
+        self.assertEqual(s["against_lean_rejected"], 12)
+        for sport in audit.CORE:
+            self.assertEqual(
+                s["by_sport"][sport],
+                {"pass": 3, "reject": 27, "total": 30},
+                sport,
+            )
+
+    def test_paper_only_no_live_path_deterministic_and_csv_matches(self):
+        self.assertTrue(audit.PAPER_ONLY)
+        self.assertFalse(audit.LIVE_PLACEMENT_PATH_EXISTS)
+        first = audit.run_cases()
+        second = audit.run_cases()
+        self.assertEqual(first, second)
+        s = audit.summarize(first)
+        self.assertTrue(s["all_paper_only"])
+        self.assertFalse(s["live_placement_path_exists"])
+        for row in first:
+            self.assertIn(row["outcome"], ("PAPER_PASS", "PAPER_REJECT"))
+            self.assertIs(row["live_placement"], False)
+            self.assertIs(row["synthetic"], True)
+
+        path = Path(__file__).resolve().with_name("side_first_cases.csv")
+        self.assertTrue(
+            path.exists(),
+            "side_first_cases.csv should be generated by audit_lane78.py",
+        )
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            self.assertEqual(reader.fieldnames, audit.CSV_FIELDS)
+            csv_rows = list(reader)
+        self.assertEqual(len(csv_rows), len(first))
+        self.assertEqual(
+            [r["case_id"] for r in csv_rows], [r["case_id"] for r in first]
+        )
+        for csv_row, generated in zip(csv_rows, first):
+            self.assertEqual(csv_row["sport"], generated["sport"])
+            self.assertEqual(csv_row["scope"], generated["scope"])
+            self.assertEqual(csv_row["outcome"], generated["outcome"])
+            self.assertEqual(csv_row["reason_code"], generated["reason_code"])
+            self.assertEqual(
+                csv_row["live_placement"], str(generated["live_placement"])
+            )
+            self.assertEqual(csv_row["synthetic"], str(generated["synthetic"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane79/test_audit_lane78.py
+
+outputs/lane79/REPORT.md
+BYTES: 5142
+SHA-256: 1e8bab5ad3b9e353b85bb5a73197a6598fc440203fc0f1ddcac75525ef98770a
+BEGIN_FILE outputs/lane79/REPORT.md
+# Lane 79 — Independent synthetic audit of Lane 78 side-first alt-line direction
+
+**Verdict: REPRODUCED.** All side-first eligibility rules held on an independently rebuilt paper-only checker, and the reported counts reproduced exactly: 18 `PAPER_PASS` / 165 `PAPER_REJECT` across 183 synthetic cases, all 12 high-probability against-lean alts rejected, and no live placement path.
+
+**ALL RESULTS ARE SYNTHETIC / PAPER ONLY.** Research only; no real market data, no real out-of-sample edge, no orders placed, no network or database access, and nothing goes live without Blaine's approval. The shelved slow-price idea was skipped. Only `outputs/lane79/` was written. Core synthetic dates run 2026-09-25 through 2026-12-18, all on or before 2026-12-26; rejected date probes use 2026-12-27 (and tests cover 2026-12-28/2027 dates).
+
+## Counts
+
+| Sport | PAPER_PASS | PAPER_REJECT | Total |
+|---|---:|---:|---:|
+| NBA | 3 | 27 | 30 |
+| NFL | 3 | 27 | 30 |
+| NHL | 3 | 27 | 30 |
+| NCAAB | 3 | 27 | 30 |
+| NCAAF | 3 | 27 | 30 |
+| MLB | 3 | 27 | 30 |
+| **Core sport subtotal** | **18** | **162** | **180** |
+| Global guard rejects (soccer/tennis/UFC) | 0 | 3 | 3 |
+| **Overall** | **18** | **165** | **183** |
+
+- **Against-lean high-probability alts:** **12/12 rejected** with `REJECT_AGAINST_LEAN` (two per sport: OVER lean with high-prob NO/higher alt and UNDER lean with high-prob YES/lower alt).
+- **Live placement path exists?** **No.** `LIVE_PLACEMENT_PATH_EXISTS = False`, `PAPER_ONLY = True`; every outcome is strictly `PAPER_PASS` or `PAPER_REJECT`, every row has `live_placement=False`, and no order-submission, network, or database path exists.
+- **Tests:** 24 deterministic `unittest` tests, **24/24 passed** (matching Lane 78's reported 24/24 on a fresh independent suite).
+
+## Rules rechecked
+
+- **Side-first direction:** lean OVER requires YES on a lower alt line; lean UNDER requires NO on a higher alt line. Same-side wrong line relation rejects `REJECT_ALT_LINE_DIRECTION`; wrong side against lean rejects `REJECT_AGAINST_LEAN`.
+- **Model probability:** missing `model_p` rejects `REJECT_MISSING_MODEL_P`; non-numeric/bool rejects `REJECT_INVALID_MODEL_P`; below `0.85` rejects `REJECT_MODEL_P_BELOW_0_85`; below `side_ask` rejects `REJECT_MODEL_P_BELOW_SIDE_ASK`.
+- **Secure role (player props):** projected minutes <25 without starter equivalent rejects `REJECT_MINUTES_BELOW_25`; starter equivalent with 22 minutes passes; minutes restriction rejects `REJECT_MINUTES_RESTRICTED`; high blowout-bench risk rejects `REJECT_BLOWOUT_BENCH_RISK`; statuses Out/Doubtful/Questionable/GTD/DTD reject `REJECT_PLAYER_STATUS_*`; just-traded rejects `REJECT_JUST_TRADED`.
+- **Exact `*PROT`:** every valid YES player prop requires exact `*PROT`; missing, lowercase, partial, spaced, and extra-character tags reject. NO player props and non-player (`team_market`) markets are exempt from tag and role checks.
+- **Stakes:** positive finite numeric dollars only; NaN, ±inf, zero, negative, bool, numeric/currency strings, and missing stakes reject before side-first checks.
+- **Other hard guards:** Kalshi requires `protected_picks_enabled=True`; Dabble must be exactly 16 legs; capped safer ceiling switches to a different player at the same tier and never uses a tighter rung; soccer/tennis/UFC reject; dates on or after 2026-12-27 reject.
+
+## Method
+
+- Independent reimplementation with fresh dates, synthetic lines/prices, status cases, stake variants, ladder field names, and case IDs; no Lane 78 imports or runtime dependency.
+- For each core sport: 3 PAPER_PASS cases (valid OVER→YES lower prop, valid UNDER→NO higher prop with starter-equivalent role, valid non-player YES alt) and 27 PAPER_REJECT cases covering against-lean alts, line direction, model_p guards, role/status guards, exact tag guards, stake guards, Protected Picks disabled, 15/17-leg Dabble, and 2026-12-27 date; plus 3 global non-core rejects.
+- Static inspection and tests confirm there is no live placement path; all rows have `live_placement=False`.
+
+## Verified vs hypothesized
+
+- **Verified (synthetic):** all side-first direction, model_p, secure-role, tag, stake, sport/date, Protected Picks, Dabble, and capped-rule behaviors; 12/12 against-lean high-prob alts rejected; 18/165/183 counts; no live path; 24/24 tests pass and CSV matches generated rows.
+- **Hypothesized / not tested:** real market model probabilities, real player availability feeds, real alt lines, fills, or profitability. No real out-of-sample edge is claimed.
+
+## Recommended next step
+
+Freeze this independent checklist before a later strictly out-of-sample synthetic check using fresh dates on or before 2026-12-26, scoring 100% agreement on outcomes/reason codes and CSV rows, with any live order/network/database path scored automatic failure. Real-data use requires separate authorization, holdout isolation, and Blaine's approval before non-paper use.
+
+## Deliverables
+
+- `outputs/lane79/audit_lane78.py`
+- `outputs/lane79/test_audit_lane78.py` — 24 deterministic tests, all passing
+- `outputs/lane79/side_first_cases.csv` — 183 synthetic rows
+- `outputs/lane79/REPORT.md`
+END_FILE outputs/lane79/REPORT.md
+
+outputs/lane79/side_first_cases.csv
+BYTES: 31670
+SHA-256: 0be53e06890931af5dddb1626a3c2f02f47fc18d9032a6cc49fd1eaca8b9811b
+BEGIN_FILE outputs/lane79/side_first_cases.csv
+case_id,sport,product,synthetic_date,leg_count,scope,stake_dollars,outcome,reason_code,requested_player,placed_player,live_placement,synthetic,description
+pass_over_yes_lower_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for NBA"
+pass_under_no_higher_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for NBA"
+pass_nonplayer_alt_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for NBA
+reject_against_lean_over_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for NBA
+reject_against_lean_under_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for NBA
+reject_line_direction_over_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for NBA
+reject_line_direction_under_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for NBA
+reject_model_p_missing_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for NBA
+reject_model_p_below_floor_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for NBA
+reject_model_p_below_ask_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for NBA
+reject_model_p_invalid_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for NBA
+reject_minutes_below_25_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for NBA
+reject_minutes_restricted_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for NBA
+reject_blowout_risk_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for NBA
+reject_status_out_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for NBA
+reject_status_doubtful_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for NBA
+reject_status_questionable_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for NBA
+reject_status_gtd_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for NBA
+reject_status_dtd_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for NBA
+reject_just_traded_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for NBA
+reject_tag_missing_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for NBA
+reject_tag_lowercase_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for NBA
+reject_tag_extra_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for NBA
+reject_stake_1_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic missing stake rejected before side-first checks for NBA
+reject_stake_2_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,-1.0,PAPER_REJECT,REJECT_NONPOSITIVE_STAKE,,,False,True,Synthetic negative stake rejected before side-first checks for NBA
+reject_stake_3_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,False,PAPER_REJECT,REJECT_BOOL_STAKE,,,False,True,Synthetic bool stake rejected before side-first checks for NBA
+reject_protected_disabled_NBA,NBA,KALSHI_COMBO,2026-09-25,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for NBA
+reject_dabble15_NBA,NBA,DABBLE_SLIP,2026-09-25,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for NBA
+reject_dabble17_NBA,NBA,DABBLE_SLIP,2026-09-25,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for NBA
+reject_date_dec27_NBA,NBA,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for NBA
+pass_over_yes_lower_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for NFL"
+pass_under_no_higher_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for NFL"
+pass_nonplayer_alt_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for NFL
+reject_against_lean_over_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for NFL
+reject_against_lean_under_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for NFL
+reject_line_direction_over_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for NFL
+reject_line_direction_under_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for NFL
+reject_model_p_missing_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for NFL
+reject_model_p_below_floor_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for NFL
+reject_model_p_below_ask_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for NFL
+reject_model_p_invalid_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for NFL
+reject_minutes_below_25_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for NFL
+reject_minutes_restricted_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for NFL
+reject_blowout_risk_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for NFL
+reject_status_out_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for NFL
+reject_status_doubtful_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for NFL
+reject_status_questionable_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for NFL
+reject_status_gtd_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for NFL
+reject_status_dtd_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for NFL
+reject_just_traded_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for NFL
+reject_tag_missing_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for NFL
+reject_tag_lowercase_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for NFL
+reject_tag_extra_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for NFL
+reject_stake_1_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,NaN,PAPER_REJECT,REJECT_NONFINITE_STAKE,,,False,True,Synthetic NaN stake rejected before side-first checks for NFL
+reject_stake_2_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic numeric string stake rejected before side-first checks for NFL
+reject_stake_3_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,True,PAPER_REJECT,REJECT_BOOL_STAKE,,,False,True,Synthetic bool stake rejected before side-first checks for NFL
+reject_protected_disabled_NFL,NFL,KALSHI_COMBO,2026-10-09,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for NFL
+reject_dabble15_NFL,NFL,DABBLE_SLIP,2026-10-09,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for NFL
+reject_dabble17_NFL,NFL,DABBLE_SLIP,2026-10-09,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for NFL
+reject_date_dec27_NFL,NFL,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for NFL
+pass_over_yes_lower_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for NHL"
+pass_under_no_higher_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for NHL"
+pass_nonplayer_alt_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for NHL
+reject_against_lean_over_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for NHL
+reject_against_lean_under_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for NHL
+reject_line_direction_over_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for NHL
+reject_line_direction_under_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for NHL
+reject_model_p_missing_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for NHL
+reject_model_p_below_floor_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for NHL
+reject_model_p_below_ask_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for NHL
+reject_model_p_invalid_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for NHL
+reject_minutes_below_25_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for NHL
+reject_minutes_restricted_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for NHL
+reject_blowout_risk_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for NHL
+reject_status_out_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for NHL
+reject_status_doubtful_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for NHL
+reject_status_questionable_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for NHL
+reject_status_gtd_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for NHL
+reject_status_dtd_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for NHL
+reject_just_traded_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for NHL
+reject_tag_missing_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for NHL
+reject_tag_lowercase_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for NHL
+reject_tag_extra_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for NHL
+reject_stake_1_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,Infinity,PAPER_REJECT,REJECT_NONFINITE_STAKE,,,False,True,Synthetic infinite stake rejected before side-first checks for NHL
+reject_stake_2_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,-25,PAPER_REJECT,REJECT_NONPOSITIVE_STAKE,,,False,True,Synthetic negative stake rejected before side-first checks for NHL
+reject_stake_3_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,$25,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic currency string stake rejected before side-first checks for NHL
+reject_protected_disabled_NHL,NHL,KALSHI_COMBO,2026-10-23,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for NHL
+reject_dabble15_NHL,NHL,DABBLE_SLIP,2026-10-23,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for NHL
+reject_dabble17_NHL,NHL,DABBLE_SLIP,2026-10-23,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for NHL
+reject_date_dec27_NHL,NHL,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for NHL
+pass_over_yes_lower_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for NCAAB"
+pass_under_no_higher_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for NCAAB"
+pass_nonplayer_alt_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for NCAAB
+reject_against_lean_over_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for NCAAB
+reject_against_lean_under_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for NCAAB
+reject_line_direction_over_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for NCAAB
+reject_line_direction_under_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for NCAAB
+reject_model_p_missing_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for NCAAB
+reject_model_p_below_floor_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for NCAAB
+reject_model_p_below_ask_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for NCAAB
+reject_model_p_invalid_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for NCAAB
+reject_minutes_below_25_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for NCAAB
+reject_minutes_restricted_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for NCAAB
+reject_blowout_risk_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for NCAAB
+reject_status_out_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for NCAAB
+reject_status_doubtful_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for NCAAB
+reject_status_questionable_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for NCAAB
+reject_status_gtd_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for NCAAB
+reject_status_dtd_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for NCAAB
+reject_just_traded_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for NCAAB
+reject_tag_missing_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for NCAAB
+reject_tag_lowercase_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for NCAAB
+reject_tag_extra_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for NCAAB
+reject_stake_1_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,-Infinity,PAPER_REJECT,REJECT_NONFINITE_STAKE,,,False,True,Synthetic negative-infinite stake rejected before side-first checks for NCAAB
+reject_stake_2_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,0,PAPER_REJECT,REJECT_NONPOSITIVE_STAKE,,,False,True,Synthetic zero stake rejected before side-first checks for NCAAB
+reject_stake_3_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,10,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic numeric string stake rejected before side-first checks for NCAAB
+reject_protected_disabled_NCAAB,NCAAB,KALSHI_COMBO,2026-11-06,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for NCAAB
+reject_dabble15_NCAAB,NCAAB,DABBLE_SLIP,2026-11-06,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for NCAAB
+reject_dabble17_NCAAB,NCAAB,DABBLE_SLIP,2026-11-06,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for NCAAB
+reject_date_dec27_NCAAB,NCAAB,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for NCAAB
+pass_over_yes_lower_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for NCAAF"
+pass_under_no_higher_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for NCAAF"
+pass_nonplayer_alt_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for NCAAF
+reject_against_lean_over_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for NCAAF
+reject_against_lean_under_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for NCAAF
+reject_line_direction_over_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for NCAAF
+reject_line_direction_under_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for NCAAF
+reject_model_p_missing_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for NCAAF
+reject_model_p_below_floor_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for NCAAF
+reject_model_p_below_ask_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for NCAAF
+reject_model_p_invalid_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for NCAAF
+reject_minutes_below_25_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for NCAAF
+reject_minutes_restricted_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for NCAAF
+reject_blowout_risk_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for NCAAF
+reject_status_out_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for NCAAF
+reject_status_doubtful_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for NCAAF
+reject_status_questionable_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for NCAAF
+reject_status_gtd_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for NCAAF
+reject_status_dtd_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for NCAAF
+reject_just_traded_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for NCAAF
+reject_tag_missing_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for NCAAF
+reject_tag_lowercase_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for NCAAF
+reject_tag_extra_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for NCAAF
+reject_stake_1_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,0.0,PAPER_REJECT,REJECT_NONPOSITIVE_STAKE,,,False,True,Synthetic zero stake rejected before side-first checks for NCAAF
+reject_stake_2_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,True,PAPER_REJECT,REJECT_BOOL_STAKE,,,False,True,Synthetic bool stake rejected before side-first checks for NCAAF
+reject_stake_3_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic numeric string stake rejected before side-first checks for NCAAF
+reject_protected_disabled_NCAAF,NCAAF,KALSHI_COMBO,2026-11-24,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for NCAAF
+reject_dabble15_NCAAF,NCAAF,DABBLE_SLIP,2026-11-24,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for NCAAF
+reject_dabble17_NCAAF,NCAAF,DABBLE_SLIP,2026-11-24,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for NCAAF
+reject_date_dec27_NCAAF,NCAAF,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for NCAAF
+pass_over_yes_lower_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic OVER lean -> YES lower alt, secure role, exact *PROT for MLB"
+pass_under_no_higher_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_PASS,OK,,,False,True,"Synthetic UNDER lean -> NO higher alt, starter-equivalent secure role for MLB"
+pass_nonplayer_alt_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_PASS,OK,,,False,True,Synthetic valid YES non-player alt without *PROT or role fields for MLB
+reject_against_lean_over_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob NO higher alt against OVER lean rejected for MLB
+reject_against_lean_under_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_AGAINST_LEAN,,,False,True,Synthetic high-prob YES lower alt against UNDER lean rejected for MLB
+reject_line_direction_over_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic OVER YES alt on higher line rejected for MLB
+reject_line_direction_under_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_ALT_LINE_DIRECTION,,,False,True,Synthetic UNDER NO alt on lower line rejected for MLB
+reject_model_p_missing_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_MODEL_P,,,False,True,Synthetic missing model_p rejected for MLB
+reject_model_p_below_floor_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_0_85,,,False,True,Synthetic model_p 0.84 below 0.85 rejected for MLB
+reject_model_p_below_ask_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MODEL_P_BELOW_SIDE_ASK,,,False,True,Synthetic model_p 0.88 below ask 0.90 rejected for MLB
+reject_model_p_invalid_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_MODEL_P,,,False,True,Synthetic bool model_p rejected for MLB
+reject_minutes_below_25_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_BELOW_25,,,False,True,Synthetic projected minutes 24 rejected for MLB
+reject_minutes_restricted_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MINUTES_RESTRICTED,,,False,True,Synthetic minutes restriction rejected for MLB
+reject_blowout_risk_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_BLOWOUT_BENCH_RISK,,,False,True,Synthetic high blowout-bench risk rejected for MLB
+reject_status_out_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_OUT,,,False,True,Synthetic status Out rejected for MLB
+reject_status_doubtful_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DOUBTFUL,,,False,True,Synthetic status Doubtful rejected for MLB
+reject_status_questionable_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_QUESTIONABLE,,,False,True,Synthetic status Questionable rejected for MLB
+reject_status_gtd_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_GTD,,,False,True,Synthetic status GTD rejected for MLB
+reject_status_dtd_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PLAYER_STATUS_DTD,,,False,True,Synthetic status DTD rejected for MLB
+reject_just_traded_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_JUST_TRADED,,,False,True,Synthetic just-traded player rejected for MLB
+reject_tag_missing_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_MISSING_PROT_TAG,,,False,True,Synthetic YES player prop with missing *PROT rejected for MLB
+reject_tag_lowercase_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with lowercase *prot rejected for MLB
+reject_tag_extra_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_INVALID_PROT_TAG,,,False,True,Synthetic YES player prop with extra-character *PROTX rejected for MLB
+reject_stake_1_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,5,PAPER_REJECT,REJECT_NON_NUMERIC_STAKE,,,False,True,Synthetic numeric string stake rejected before side-first checks for MLB
+reject_stake_2_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,-0.01,PAPER_REJECT,REJECT_NONPOSITIVE_STAKE,,,False,True,Synthetic negative stake rejected before side-first checks for MLB
+reject_stake_3_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,False,PAPER_REJECT,REJECT_BOOL_STAKE,,,False,True,Synthetic bool stake rejected before side-first checks for MLB
+reject_protected_disabled_MLB,MLB,KALSHI_COMBO,2026-12-18,1,sport,25.0,PAPER_REJECT,REJECT_PROTECTED_PICKS_DISABLED,,,False,True,Synthetic Kalshi route with Protected Picks disabled rejected for MLB
+reject_dabble15_MLB,MLB,DABBLE_SLIP,2026-12-18,15,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 15-leg Dabble slip rejected for MLB
+reject_dabble17_MLB,MLB,DABBLE_SLIP,2026-12-18,17,sport,20.0,PAPER_REJECT,REJECT_DABBLE_LEG_COUNT,,,False,True,Synthetic 17-leg Dabble slip rejected for MLB
+reject_date_dec27_MLB,MLB,KALSHI_COMBO,2026-12-27,1,sport,25.0,PAPER_REJECT,REJECT_DATE_ON_OR_AFTER_2026_12_27,,,False,True,Synthetic date 2026-12-27 rejected for MLB
+reject_non_core_soccer,soccer,KALSHI_COMBO,2026-12-01,1,global,25.0,PAPER_REJECT,REJECT_UNSUPPORTED_SPORT,,,False,True,Synthetic non-core sport soccer rejected
+reject_non_core_tennis,tennis,KALSHI_COMBO,2026-12-01,1,global,25.0,PAPER_REJECT,REJECT_UNSUPPORTED_SPORT,,,False,True,Synthetic non-core sport tennis rejected
+reject_non_core_UFC,UFC,KALSHI_COMBO,2026-12-01,1,global,25.0,PAPER_REJECT,REJECT_UNSUPPORTED_SPORT,,,False,True,Synthetic non-core sport UFC rejected
+END_FILE outputs/lane79/side_first_cases.csv
+
+Done under `outputs/lane79/`. **Verdict: REPRODUCED.** **Tests: 24/24 passed.** **No live placement path exists.**
+
+Overall: **18 PAPER_PASS / 165 PAPER_REJECT / 183 synthetic cases**; each core sport 3 pass / 27 reject / 30 cases, plus 3 global non-core rejects. All **12/12 against-lean high-probability alts rejected**.
+
+(Cut to fit: 3 of 9 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

@@ -4421,3 +4421,25 @@ Walk-forward split of hit minus ask by side at the top of the band (Exp 337 OOS:
 Variants queue: V-412a lock 2x stake and hold the rest; V-412b sell only when <=N legs remain; V-413a NFL rush/rec PROT YES split; V-413b split by stat type inside 0.85-0.90; V-414a 2-block wheel on the D27 YES90 1000X pool; V-415a NHL.
 No p>=0.80 conflicts.
 
+
+
+## Run 200 — 2026-12-29 ~9:40 AM PST
+Trigger: Dec 28 settlements (combos 2294 -> 2497): all 30 Dec 28 tickets lost, -$149.09. 15 died on Detroit-Buffalo legs (Detroit 6-2; 'Detroit wins by over 1.5 goals NO' / 'Detroit over 5.5 goals NO', ask 0.93), 4 PM tickets on Podziemski 2+ ast / 2+ reb YES. Dec 28 fill_to_fair: all-PROT PM ladder 0.26-0.61, mixed EVE_90A/B 0.13-0.39. Dec 29 Rinser CBB tickets (53 and 40 legs) filled at 0.27/0.33 of fair with maker size caps forcing top-ups. MR rounds 584-591: all null, none on our ideas. EXPERIMENT_LOG unchanged (6645). No status changes.
+
+### IDEA-416 — Maker haircut by leg family (SL, high)
+The combo maker's haircut depends on which leg families are in the ticket, not just leg count. Dec 28 receipts: PM ladder (prot 32/33..81/82) fill_to_fair 0.61/0.53/0.43/0.34/0.26 at 33/63/70/77/82 legs; EVE_90A/90B (prot share 0.32-0.54) 0.13-0.39 at 60-91 legs; e.g. PM_100X 63 legs 0.5337 vs EVE_90B_100X 72 legs 0.1744. Test: Regress log(fill_to_fair) on counts of legs by family (NBA PROT prop, NFL prop, NHL game line/team total, NBA game line, CBB, other) plus n_legs, across every receipt with fill_to_fair. Report the per-leg haircut by family with game-clustered CIs. Then a quote-only A/B: same posted multiple built PROT-heavy vs mixed. Counter: One night of receipts; leg count and time of night may explain it, and Exp 335 already prices the leg-count part. Confidence ~45%.
+
+### IDEA-417 — Script-cluster exposure meter (SL, high)
+Wave losses come from many tickets betting the same game script, not from sharing a game. Dec 28: 'Detroit wins by over 1.5 goals NO' and 'Detroit over 5.5 goals NO' (both = no Detroit blowout) killed 15/30 tickets (Detroit 6, Buffalo 2). Tag each leg with the script it needs (fav blowout / close game / high total / low total / player minutes) and limit how many tickets carry the same script, while keeping many legs per game (standing order: no per-game leg cap). Test: Tag legs in all graded waves since Dec 15 with script direction (rule-based from market type + side). Replay: original waves vs waves where no script cluster sits in more than half the tickets (swap in same-ask legs from other scripts). Score P(at least one ticket hits) and lost-tickets-per-miss. Counter: IDEA-227 (cross-ticket game cap) lost; if pools are thin, swapping scripts lowers leg quality. Most tickets also have more than one miss when they lose. Confidence ~35%.
+
+### IDEA-418 — Nightly burn governor (SL, medium)
+Dec 28 placed 30 slips and all 30 lost (-$149.09). With correlated slips, the marginal slip adds little P(>=1 hit). Under the $5/slip rule, fewer, more disjoint slips may give the same P(hit) for much less burn. Test: For each night since Dec 15, compute P(>=1 hit) and spend as slips are added in placement order and in a greedy most-disjoint order. Simulate 60-day bankroll paths (log wealth, P(ruin), P(hit 10x)) for N slips/night in {5,10,20,30}, with leg-level resampling that keeps same-game correlation. Counter: Big multiples need many shots; cutting slips can cut the chance of the one big win that matters for Blaine's goal. Confidence ~40%.
+
+### IDEA-419 — NHL blowout tail (MR, medium)
+NHL margin and team-total NO legs miss more than their ask says because of score effects and empty-net goals (Detroit 6-2 on Dec 28 killed 15 tickets at ask 0.93). Test: All graded NHL 'wins by over X NO' and 'team over X goals NO' legs since Dec 1: hit minus ask by band, game-clustered. If short, add a blowout/empty-net term (pregame win prob, team total) and walk-forward. Counter: Kalshi NHL lines are liquid and probably priced right; Dec 28 may just be variance. Confidence ~25%.
+
+Variants queue: V-416a by side | V-416b marginal fill per added >=0.97 leg | V-416c time-of-quote | V-417a script hedge | V-417b player-minutes clusters | V-418a cash-tied slip count | V-419a NHL total NO.
+p>=0.80 note: Dec 28 CONV tickets used legs at ask 0.66-0.69 (Carolina over 4.5 NO, Winnipeg over 2.5 YES, Queta 2+ ast YES); check model p on those against the floor.
+
+
+Correction for run 200 (final grades checked at delivery): 15 tickets included a missed Detroit-Buffalo NHL leg. Detroit wins by over 1.5 NO was ask 0.93; Detroit over 5.5 goals NO was ask 0.93 on 5 tickets and 0.99 on 5. 16 tickets included a missed Podziemski leg; the count of 4 was the afternoon tickets first recorded as lost on him. All 30 tickets missed between 2 and 8 legs, and none depended only on either of these. Mixed OPEN_100X, OPEN_50X and EVE_85_250X filled at 0.97, 1.03 and 0.64 of fair.

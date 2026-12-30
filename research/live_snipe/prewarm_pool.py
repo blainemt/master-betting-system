@@ -15,9 +15,8 @@ Steps
        * team-level legs: moneyline YES favourites, spread NO (alt cushion),
          game-total NO (extreme tail unders, e.g. NHL NO Over 9.5), team-total NO/YES,
        * never player NO ceilings, never unprotected YES player props,
-       * never soccer / tennis / UFC. NCAAB is excluded by default to stay compatible
-         with fast_parlay_placer's standing rules (CoS-037 NCAAB ban); --include-ncaab
-         adds NCAAB team-level legs to a separate file only.
+       * never soccer / tennis / UFC or women's college basketball. Men's NCAAB and
+         NCAAF are included by default; --exclude-ncaab disables men's NCAAB.
   4. Join structured probabilities: model_p from data/predictions/*.json (pmf or
      quantile forecasts), sharp_p from The Odds API (devigged Pinnacle/sharp consensus,
      cached payloads reused when fresh). best_p = model/sharp blend; legs with no
@@ -62,9 +61,9 @@ PRED_DIR = REPO_ROOT / "data" / "predictions"
 PAID_DIR = REPO_ROOT / "data" / "_guardian_paid_feeds"
 RUNGS = (100, 250, 500, 1000)
 
-CORE_PREFIX = {"NBA": "nba", "NHL": "nhl", "NFL": "nfl", "NCAAF": "ncaaf", "MLB": "mlb"}
+CORE_PREFIX = {"NBA": "nba", "NHL": "nhl", "NFL": "nfl", "NCAAF": "ncaaf", "NCAAB": "ncaab", "MLB": "mlb"}
 NCAAB_PREFIXES = ("KXNCAAMB", "KXNCAAB")
-EXCLUDED_TOKENS = ("NCAAMB", "NCAAB", "NCAAWB", "SOCCER", "EPL", "MLS", "LALIGA", "SERIEA", "BUNDES",
+EXCLUDED_TOKENS = ("NCAAWB", "SOCCER", "EPL", "MLS", "LALIGA", "SERIEA", "BUNDES",
                    "LIGUE1", "UCL", "UEL", "FIFA", "TENNIS", "ATP", "WTA", "ITF", "UFC", "MMA")
 PERIOD_TOKENS = ("1H", "2H", "1Q", "2Q", "3Q", "4Q", "1P", "2P", "3P", "PRECISE")
 ODDS_SPORT = {"nba": "basketball_nba", "nhl": "icehockey_nhl", "nfl": "americanfootball_nfl",
@@ -114,6 +113,8 @@ def series_sport(series: str) -> Optional[str]:
         return None
     if s.startswith("KXNCAAF"):
         return "ncaaf"
+    if s.startswith(NCAAB_PREFIXES):
+        return "ncaab"
     for p, name in (("KXNBA", "nba"), ("KXNHL", "nhl"), ("KXNFL", "nfl"), ("KXMLB", "mlb")):
         if s.startswith(p):
             return name
@@ -205,15 +206,15 @@ def fetch_series_markets(transport, series: str) -> list:
     return out
 
 
-def scan_markets(transport, date_tokens: Iterable[str], *, include_ncaab=False, workers=12) -> dict:
+def scan_markets(transport, date_tokens: Iterable[str], *, include_ncaab=True, workers=12) -> dict:
     coll = get_json(transport, "%s/multivariate_event_collections/%s" % (TRADE, COLLECTION))
     mc = coll.get("multivariate_contract") or coll
     eligible = set(mc.get("associated_event_tickers") or [])
     toks = set(date_tokens)
     events = {e for e in eligible if event_date_token(e) in toks}
     series = sorted({e.split("-")[0] for e in events
-                     if market_kind(e.split("-")[0]) and (series_sport(e.split("-")[0]) or
-                                                        (include_ncaab and is_ncaab_series(e.split("-")[0])))})
+                     if market_kind(e.split("-")[0]) and series_sport(e.split("-")[0])
+                     and (include_ncaab or not is_ncaab_series(e.split("-")[0]))})
     markets_by_series: dict = {}
     errors: dict = {}
 
@@ -258,6 +259,8 @@ def base_leg(m: Mapping[str, Any], side: str, kind: str, sport: str, now: dateti
         "yes_sub_title": m.get("yes_sub_title"), "market_title": m.get("title"),
         "game_key": fp.game_key(t, m.get("event_ticker")),
         "side_ask": ask, "side_bid": bid, "spread": round(ask - bid, 4),
+        "volume": fnum(m.get("volume_fp") if m.get("volume_fp") is not None else m.get("volume")),
+        "open_interest": fnum(m.get("open_interest_fp") if m.get("open_interest_fp") is not None else m.get("open_interest")),
         "yes_ask": fnum(m.get("yes_ask_dollars")), "yes_bid": fnum(m.get("yes_bid_dollars")),
         "no_ask": fnum(m.get("no_ask_dollars")), "no_bid": fnum(m.get("no_bid_dollars")),
         "floor_strike": m.get("floor_strike"), "status": m.get("status"),
@@ -283,7 +286,7 @@ def prop_player_and_rung(m: Mapping[str, Any]):
 
 
 def build_candidates(markets_by_series: Mapping[str, list], now: datetime, *, min_price=0.80,
-                    max_price=0.99, max_spread=0.08, include_ncaab=False) -> tuple:
+                    max_price=0.99, max_spread=0.08, include_ncaab=True) -> tuple:
     legs, rejected = [], []
 
     def rej(m, side, why):
@@ -291,7 +294,9 @@ def build_candidates(markets_by_series: Mapping[str, list], now: datetime, *, mi
 
     for se, ms in markets_by_series.items():
         kind = market_kind(se)
-        sport = series_sport(se) or ("ncaab" if include_ncaab and is_ncaab_series(se) else None)
+        sport = series_sport(se)
+        if sport == "ncaab" and not include_ncaab:
+            continue
         if not kind or not sport:
             continue
         for m in ms:
@@ -321,6 +326,14 @@ def build_candidates(markets_by_series: Mapping[str, list], now: datetime, *, mi
                 leg.update(line=fp.total_line_of(dict(leg, floor_strike=m.get("floor_strike"))),
                            leg_type="tail_total_no")
                 floor = fp.TAIL_TOTAL_MIN_LINE.get(se.upper())
+                if se.upper() == "KXNCAAMBTOTAL":
+                    from research.live_snipe.college_game_lines import NCAAB_TOTAL_WATCH
+                    if leg["line"] is None:
+                        rej(m, "no", "game-total NO line unknown")
+                        continue
+                    leg.update(watch_item=True, watch_reason=NCAAB_TOTAL_WATCH)
+                    legs.append(leg)
+                    continue
                 if floor is None:
                     rej(m, "no", "game-total NO on %s has no vetted extreme-tail rule" % se)
                     continue
@@ -442,7 +455,8 @@ def _latest_prediction_files(slate_dates: list) -> dict:
     for sport in ("nba", "nhl", "nfl", "cfb", "mlb", "ncaab"):
         for d in slate_dates:
             cands = glob.glob(str(PRED_DIR / ("%s_%s*.json" % (sport, d.isoformat()))))
-            cands = [c for c in cands if not Path(c).name.startswith(("games", "%s_games_" % sport))]
+            cands = [c for c in cands if not Path(c).name.startswith(("games", "%s_games_" % sport))
+                     and not c.endswith(".provenance.json")]
             if cands:
                 files.setdefault(sport, {})[d.isoformat()] = max(cands, key=os.path.getmtime)
     return files
@@ -463,7 +477,8 @@ def load_models(slate_dates: list) -> dict:
                 for k, p in players.items():
                     idx[norm_name(p.get("display") or k)] = p
             models.setdefault(key, {})[d] = {"path": str(Path(path).relative_to(REPO_ROOT)),
-                                            "generated": data.get("generated"), "players": idx}
+                                            "generated": data.get("generated"), "players": idx,
+                                            "injuries_asof": data.get("injuries_asof") or data.get("fetched_at")}
     return models
 
 
@@ -553,7 +568,9 @@ def model_prob_for_prop(leg: Mapping[str, Any], models: Mapping[str, Any]) -> Op
         return None
     return {"model_p": round(min(max(val, 0.0), 1.0), 4), "model_market": mk, "model_method": method,
             "model_source": mdl["path"], "model_generated": mdl.get("generated"),
-            "injury_status": status or None}
+            "injury_status": status or None, "injury_fetched_at": p.get("injury_fetched_at") or mdl.get("injuries_asof"),
+            "projected_minutes": p.get("projected_minutes"), "game_tip_utc": p.get("game_tip_utc"),
+            "model_mean": m.get("mean")}
 
 
 # ---------------------------------------------------------------- sharp probabilities
@@ -985,6 +1002,11 @@ def vet_tail_total_legs(legs: list, game_idx: Mapping[str, list], team_names: Ma
         if l.get("kind") != "game_total":
             kept.append(l)
             continue
+        if fp.series_of(l.get("ticker")) == "KXNCAAMBTOTAL" and l.get("side") == "no":
+            from research.live_snipe.college_game_lines import NCAAB_TOTAL_WATCH
+            l.update(watch_item=True, watch_reason=NCAAB_TOTAL_WATCH)
+            kept.append(l)
+            continue
         sport = l["sport"].lower()
         names = team_names.get((sport, l["game_key"])) or {}
         match = None
@@ -1107,6 +1129,53 @@ def placer_compatible(legs: list) -> list:
     return out
 
 
+def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: list, models: Mapping, now: datetime) -> list:
+    """Separate protected NO-high alternatives; only the v2 tie-break may use them."""
+    yes = [l for l in pool if l.get("kind") == "prot_prop" and l.get("side") == "yes"
+           and l.get("sport") in ("NBA", "NHL") and (fnum(l.get("side_ask")) or 0) >= 0.85]
+    prices = {sp: [float(l["side_ask"]) for l in yes if l.get("sport") == sp] for sp in ("NBA", "NHL")}
+    if not yes:
+        return []
+    best = {}
+    for se, ms in markets_by_series.items():
+        sp = (series_sport(se) or "").upper()
+        if market_kind(se) != "prot_prop" or sp not in ("NBA", "NHL") or not prices[sp]:
+            continue
+        for m in ms:
+            try:
+                if m.get("status") not in ("active", "open"):
+                    continue
+                ask, bid = side_prices(m, "no")
+                if not 0.85 <= ask <= 0.98 or bid <= 0 or ask - bid > 0.08 + 1e-9:
+                    continue
+                if not any(abs(ask - x) <= 0.02 + 1e-9 for x in prices[sp]):
+                    continue
+                leg = base_leg(m, "no", "prot_prop", sp, now)
+                if fp.PROTECTED_RULE_TEXT not in leg["rules_secondary"]:
+                    continue
+                player, rung = prop_player_and_rung(m)
+                if rung is None:
+                    continue
+                leg.update(player=player, rung=rung, leg_type="prot_no_high_tiebreak",
+                           occurrence_utc=leg.get("start_utc"))
+                mp = model_prob_for_prop(leg, models)
+                if not mp:
+                    continue
+                leg.update(mp)
+                mean, prob = fnum(leg.get("model_mean")), fnum(leg.get("model_p"))
+                if mean is None or prob is None or rung - 0.5 <= mean or prob < 0.85 or prob < ask - 1e-9:
+                    continue
+                if sp == "NBA" and (fnum(leg.get("projected_minutes")) or 0) < 25:
+                    continue
+                # Keep multiple price levels so the placer can still find a close-price match.
+                key = (_player_key(leg), int(round(ask * 100)))
+                if key not in best or prob > best[key]["model_p"]:
+                    best[key] = leg
+            except (KeyError, TypeError, ValueError):
+                continue
+    return [strip_for_output(best[k]) for k in sorted(best)]
+
+
 def run(args) -> dict:
     t0 = time.monotonic()
     now = now_pt()
@@ -1120,8 +1189,28 @@ def run(args) -> dict:
     cands, rejected = build_candidates(mbs, now, min_price=args.min_price, max_price=args.max_price,
                                        max_spread=args.max_spread, include_ncaab=args.include_ncaab)
     ncaab = [l for l in cands if l["sport"] == "NCAAB"]
-    cands = [l for l in cands if l["sport"] != "NCAAB"]
     collapsed, drop_collapse = collapse_alternates(cands)
+    if getattr(args, "all_rungs", False):  # leg policy v2 chooses the rung itself
+        collapsed, drop_collapse = [l for l in cands if l["sport"] in ("NBA", "NFL", "NHL", "NCAAB", "NCAAF")], []
+
+    # Attach in-house college game-line probabilities and verified start times.
+    from research.live_snipe import college_game_lines as cg
+    college_starts = cg.StartTimes(REPO_ROOT)
+    for l in collapsed:
+        if cg.college_sport(l):
+            m, err = cg.model(l, now=now)
+            if m:
+                l.update(model_p=m["model_p"], model_generated=m["generated"], model_source=m["source"])
+            else:
+                l["college_model_note"] = err
+        if l.get("sport") in ("NCAAB", "NCAAF"):
+            info = college_starts.get(l)
+            if info:
+                l["game_tip_utc"] = info["start"]
+                l["start_utc"] = info["start"]
+                if info.get("state") in ("in", "post") or datetime.fromisoformat(info["start"]) <= now:
+                    l["phase"] = "live"
+
 
     models = load_models(dates)
     for l in collapsed:
@@ -1133,7 +1222,8 @@ def run(args) -> dict:
         l["occurrence_utc"] = l.get("start_utc")
     sports = sorted({l["sport"].lower() for l in collapsed})
     out_dir = Path(args.out_dir)
-    payloads, sharp_info = load_sharp_payloads(sports, out_dir / "odds_cache", max_age_min=args.odds_max_age_min,
+    cache = (OUT_DIR if out_dir.resolve() == (OUT_DIR / "all_rungs").resolve() else out_dir) / "odds_cache"
+    payloads, sharp_info = load_sharp_payloads(sports, cache, max_age_min=args.odds_max_age_min,
                                                allow_fetch=not args.no_odds_fetch)
     game_idx = build_sharp_game_index(payloads)
     prop_idx = build_sharp_prop_index(payloads)
@@ -1162,6 +1252,8 @@ def run(args) -> dict:
             l["start_utc"] = st.isoformat()
             l["start_source"] = "odds_api_commence"
             l["phase"] = "live" if st <= now else "pregame"
+        elif l.get("game_tip_utc") and l.get("sport") in ("NCAAB", "NCAAF"):
+            l["start_source"] = "espn_schedule"
         else:
             l["start_source"] = "kalshi_occurrence_datetime(unreliable)"
         if l["phase"] == "live":
@@ -1194,9 +1286,9 @@ def run(args) -> dict:
         except Exception as exc:
             tail_ctx, tail_ctx_source = {}, "error: %s" % exc
         kept, drop_tail = vet_tail_total_legs(kept, game_idx, tnames, tail_ctx)
-    pool, drop_dedupe = dedupe_same_game(kept)
+    pool, drop_dedupe = (kept, []) if getattr(args, "all_rungs", False) else dedupe_same_game(kept)
     pool.sort(key=lambda l: (-leg_rank_p(l), l["ticker"]))
-    rungs = build_rungs(pool)
+    rungs = {} if getattr(args, "all_rungs", False) else build_rungs(pool)
     compat = placer_compatible(pool)
 
     stamp = now.strftime("%Y%m%dT%H%M")
@@ -1219,7 +1311,10 @@ def run(args) -> dict:
         "model_files": {k: {d: {"path": v["path"], "generated": v["generated"]} for d, v in bd.items()}
                            for k, bd in models.items()},
         "sharp_info": sharp_info,
-        "ncaab_team_legs_excluded": len(ncaab),
+        "ncaab_team_legs_excluded": 0,
+        "ncaab_legs_included": sum(1 for l in pool if l.get("sport") == "NCAAB"),
+        "watch_items": [{"ticker": l["ticker"], "side": l["side"], "reason": l["watch_reason"]}
+                        for l in pool if l.get("watch_item")],
         "dropped": {"collapse": len(drop_collapse), "dedupe": len(drop_dedupe), "prob_gate": len(prob_drop),
                     "injury_out": len(inj_drop), "price_or_rules": len(rejected)},
         "placer_compatible_legs": len(compat),
@@ -1229,12 +1324,22 @@ def run(args) -> dict:
                           "team_legs": sum(1 for l in v if l["kind"] != "prot_prop")}
                   for r, v in rungs.items()},
     }
+    try:
+        no_high_alts = no_high_tiebreak_candidates(mbs, pool, models, now)
+    except Exception:
+        # Optional alternatives must not prevent the normal pool from being written.
+        no_high_alts = []
     latest = dict(summary, legs=[strip_for_output(l) for l in pool],
+                  no_high_tiebreak_legs=no_high_alts,
                   dropped_detail={"dedupe": drop_dedupe, "prob_gate": prob_drop, "tail_vet": drop_tail,
                                   "injury_out": [{"ticker": l["ticker"]} for l in inj_drop]},
                   placer_command=("python3 research/live_snipe/fast_parlay_placer.py --rungs "
                                   + " ".join("%d=data/prewarm_pool/rung_%dX.json" % (r, r) for r in RUNGS)
                                   + " --dry-run"))
+    if getattr(args, "all_rungs", False):
+        cmd = ("python3 research/live_snipe/fast_parlay_placer.py --leg-policy v2 --ladder 50,100,250,500,1000 "
+               "--pool %s/placer_compat_pool.json --dry-run" % out_dir)
+        latest["placer_command"] = summary["placer_command"] = cmd
     write_json(out_dir / "latest_pool.json", latest)
     write_json(out_dir / ("pool_%s.json" % stamp), latest)
     for r, v in rungs.items():
@@ -1244,7 +1349,7 @@ def run(args) -> dict:
         write_json(out_dir / ("rung_%dX.json" % r), doc)
     write_json(out_dir / "placer_compat_pool.json",
                {"generated_pt": generated, "note": "subset passing fast_parlay_placer standing rules",
-                "legs": [strip_for_output(l) for l in compat]})
+                "legs": [strip_for_output(l) for l in compat], "no_high_tiebreak_legs": no_high_alts})
     if ncaab:
         write_json(out_dir / "ncaab_team_legs_separate.json", {"generated_pt": generated,
                                                              "legs": [strip_for_output(l) for l in ncaab]})
@@ -1262,7 +1367,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--date", default=None, help="slate date YYYY-MM-DD (default today PT)")
     ap.add_argument("--include-next-day", action="store_true", help="also include tomorrow's pregame slate")
-    ap.add_argument("--include-ncaab", action="store_true")
+    ap.add_argument("--include-ncaab", action=argparse.BooleanOptionalAction, default=True,
+                    help="include men's NCAAB (default); --no-include-ncaab or --exclude-ncaab disables it")
+    ap.add_argument("--exclude-ncaab", dest="include_ncaab", action="store_false")
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--min-price", type=float, default=0.80)
@@ -1271,10 +1378,13 @@ def main(argv=None) -> int:
     ap.add_argument("--min-best-p", type=float, default=0.70)
     ap.add_argument("--odds-max-age-min", type=float, default=20.0)
     ap.add_argument("--no-odds-fetch", action="store_true", help="use cached Odds API payloads only")
+    ap.add_argument("--all-rungs", action="store_true", help="keep every rung for --leg-policy v2")
     ap.add_argument("--loop", action="store_true", help="refresh every --interval-min minutes")
     ap.add_argument("--interval-min", type=float, default=15.0)
     args = ap.parse_args(argv)
     args.req = None
+    if args.all_rungs and Path(args.out_dir).resolve() == OUT_DIR.resolve():
+        args.out_dir = str(OUT_DIR / "all_rungs")
     while True:
         s = run(args)
         print(json.dumps({k: s[k] for k in ("generated_pt", "date_tokens", "total_s", "markets_scanned", "pool_legs",

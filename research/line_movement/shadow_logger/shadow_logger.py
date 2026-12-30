@@ -572,7 +572,15 @@ class Books:
             url = f'https://sbapi.nj.sportsbook.fanduel.com/api/content-managed-page?page=CUSTOM&customPageId={FD_PAGE[sport]}&pbHorizontal=false&timezone=America/New_York&_ak={FD_AK}'
             req = urllib.request.Request('https://api.firecrawl.dev/v2/scrape', data=json.dumps({'url': url, 'formats': ['rawHtml'], 'onlyMainContent': False, 'maxAge': 0}).encode(),
                                          headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
-            r = json.load(urllib.request.urlopen(req, timeout=90))
+            import importlib.util as _fcu
+            _fcs = _fcu.spec_from_file_location('_fcl', os.path.abspath(os.path.join(os.path.dirname(__file__), '../../firecrawl_sources/fc_common.py')))
+            _fcm = _fcu.module_from_spec(_fcs)
+            _fcs.loader.exec_module(_fcm)
+            fc = _fcm.direct_guard(__file__)
+            def _fetch_fc():
+                with urllib.request.urlopen(req, timeout=90) as response:
+                    return json.load(response)
+            r = fc.guarded_direct('line_shadow_logger', 1, _fetch_fc)
             ok = bool(r.get('success')); credits = 1
             md = (r.get('data') or {}).get('metadata') or {}
             if isinstance(md.get('creditsUsed'), (int, float)): credits = md['creditsUsed']

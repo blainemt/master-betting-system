@@ -78,6 +78,20 @@ def finish_item(item_id: str, status: str, outcome: str, duration_s: int, refund
         q["updated_pt"] = now_pt()
         write_queue(q)
 
+PERSONALITY = (
+    "PERSONALITY: The Architect/Professor — methodical, deep, evidence-first; designs and verifies the research that improves the model.\n"
+    "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+    "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+)
+
+def _with_personality(prompt, identity=""):
+    ident = str(identity).lower()
+    if "psych_experiment" in ident or re.search(r"(^|[/_.-])(optimist|pessimist)([/_.-]|$)", ident):
+        return prompt
+    if "PERSONALITY: The " in prompt and "MINDSET: WE hit the targets" in prompt:
+        return prompt
+    return prompt + "\n\n" + PERSONALITY
+
 def run_brief(item: dict, worker_id: int) -> int:
     cid = item["id"]
     report = item["report"]
@@ -93,6 +107,7 @@ def run_brief(item: dict, worker_id: int) -> int:
         f"Key reference inputs:\n{inputs_str}\n\n"
         f"Brief:\n{item['brief']}\n"
     )
+    prompt = _with_personality(prompt, str(cid) + "/" + str(report))
     ts = dt.datetime.now(PT).strftime("%Y%m%dT%H%M%S")
     log_file = LOGS / f"{cid}_w{worker_id}_{ts}.log"
     cmd = [

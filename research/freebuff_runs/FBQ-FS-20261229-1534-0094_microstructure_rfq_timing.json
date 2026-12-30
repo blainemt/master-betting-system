@@ -1,0 +1,412 @@
+{
+  "study_id": "FBQ-FS-20261229-1534-0094",
+  "family": "microstructure_rfq_timing",
+  "cutoff": "2026-12-26",
+  "oos_test_window": [
+    "2026-12-09",
+    "2026-12-26"
+  ],
+  "verdict": "NO EDGE",
+  "edge": false,
+  "deployable": false,
+  "n_ledger_rows": 139,
+  "n_formal_cells": 112,
+  "n_formal_q_bh_le_05": 0,
+  "n_formal_holm_le_05": 0,
+  "n_certified_edges": 0,
+  "certified_variants": [],
+  "variants_tested": [
+    "CAL_oos_ask_band",
+    "G1_shadow_maker_adverse_selection",
+    "G2_full_f3_maker_adverse_selection",
+    "G3_quote_refresh_depth_imbalance",
+    "G4_taker_entry_timing_frontier",
+    "G5_spread_compression_timing",
+    "G6_liquidity_tier_maker_taker",
+    "G7_near_miss_inverse_full_F3"
+  ],
+  "gate_note": "Zero of 112 formal cells pass BH q<=0.05 or Holm p<=0.05 across the multiple-testing ledger (139 rows). Nominal small cells: G1 shadow NHL bid 80-95c +13.35% (n_fill=9, all 9 wins, degenerate bootstrap CI; fails n_fill>=30 power gate); NCAAB bid 65-80c +12.17% (n_fill=65, game-cluster CI spans zero, conservative p=0.055, q=1.0); G2 full-F3 OOS NHL bid1c 80-95c +5.53% (date CI [1.03%,10.71%], game-cluster CI spans zero, p=0.045, q=1.0). G7 near-miss vs main hit diff (+8.3pp YES / -8.4pp NO) is fully explained by ask-price composition (mean ask 0.325 vs 0.408 YES); paired hit-minus-ask gap diff +0.00pp (p=0.98) YES and -0.10pp (p=0.85) NO, so no pricing edge. No maker-priced claim is certified.",
+  "maker_sim_run": {
+    "module": "research/freebuff_runs/fbq667_work/maker_fill_simulator.py",
+    "input": "research/freebuff_runs/fbq404_work/shadow_sim.parquet",
+    "shadow_crossing_events": 1260,
+    "strict_rule": "fill = future_min_ask <= L at bid and bid+1c (passive cap ask-1c)",
+    "maker_fee_rate": 0.0175
+  },
+  "panel_coverage": {
+    "dates": 21,
+    "entry_dates": 19,
+    "legs_unique_sum_across_dates": 61394,
+    "entries_total": 168656,
+    "entries_by_horizon": {
+      "30": 672,
+      "60": 56243,
+      "90": 56940,
+      "180": 54801
+    },
+    "sports": {
+      "NBA": 30173,
+      "NCAAB": 26393,
+      "NHL": 4828
+    },
+    "n_quote_rows_kept": 994533
+  },
+  "calibration_oos": {
+    "n_oos_rows": 41290,
+    "n_oos_dates": 13,
+    "rows": [
+      {
+        "side": "yes",
+        "band": "35-65",
+        "n": 1388,
+        "n_dates": 13,
+        "mean_ask": 0.48834293948126795,
+        "hit": 0.48054755043227665,
+        "gap_pp": -0.7795389048991347,
+        "roi_post_fee": -0.060057291633743896,
+        "brier": 0.23765792507204614
+      },
+      {
+        "side": "yes",
+        "band": "65-80",
+        "n": 2460,
+        "n_dates": 13,
+        "mean_ask": 0.7422520325203252,
+        "hit": 0.751219512195122,
+        "gap_pp": 0.8967479674796743,
+        "roi_post_fee": -0.00956830850143245,
+        "brier": 0.1862251219512195
+      },
+      {
+        "side": "yes",
+        "band": "80-95",
+        "n": 3750,
+        "n_dates": 13,
+        "mean_ask": 0.8821706666666668,
+        "hit": 0.8725333333333334,
+        "gap_pp": -0.9637333333333333,
+        "roi_post_fee": -0.02383253922822413,
+        "brier": 0.10932554666666666
+      },
+      {
+        "side": "no",
+        "band": "35-65",
+        "n": 1385,
+        "n_dates": 13,
+        "mean_ask": 0.5171480144404332,
+        "hit": 0.5090252707581228,
+        "gap_pp": -0.8122743682310467,
+        "roi_post_fee": -0.058769896007913776,
+        "brier": 0.23744772563176894
+      },
+      {
+        "side": "no",
+        "band": "65-80",
+        "n": 3350,
+        "n_dates": 13,
+        "mean_ask": 0.7425880597014926,
+        "hit": 0.7519402985074627,
+        "gap_pp": 0.9352238805970146,
+        "roi_post_fee": -0.009183590915639665,
+        "brier": 0.18576785074626867
+      },
+      {
+        "side": "no",
+        "band": "80-95",
+        "n": 7217,
+        "n_dates": 13,
+        "mean_ask": 0.8864043231259526,
+        "hit": 0.8801441041984204,
+        "gap_pp": -0.6260218927532216,
+        "roi_post_fee": -0.01947486657311061,
+        "brier": 0.1038180961618401
+      }
+    ]
+  },
+  "leakage_checks": {
+    "max_slate_date": "2026-12-26",
+    "cutoff": "2026-12-26",
+    "all_dates_le_cutoff": true,
+    "n_dates_entries": 19,
+    "n_legs_unique_sum_across_dates": 61394,
+    "n_dates_coverage": 21,
+    "minutes_to_tip_positive_all": true,
+    "ask_valid_range_all": true,
+    "spread_0_5c_all": true,
+    "sides_yes_no_only": true,
+    "snapshot_ts_before_tip_all": true,
+    "folds": [
+      {
+        "fold": "F1",
+        "train_max_date": "2026-12-08",
+        "test_min_date": "2026-12-09",
+        "test_max_date": "2026-12-13",
+        "chronological": true,
+        "n_train": 15650,
+        "n_test": 15297,
+        "gid_overlap": 0,
+        "train_dates": 6,
+        "test_dates": 5
+      },
+      {
+        "fold": "F2",
+        "train_max_date": "2026-12-13",
+        "test_min_date": "2026-12-16",
+        "test_max_date": "2026-12-18",
+        "chronological": true,
+        "n_train": 30947,
+        "n_test": 10702,
+        "gid_overlap": 0,
+        "train_dates": 11,
+        "test_dates": 3
+      },
+      {
+        "fold": "F3",
+        "train_max_date": "2026-12-18",
+        "test_min_date": "2026-12-21",
+        "test_max_date": "2026-12-26",
+        "chronological": true,
+        "n_train": 41649,
+        "n_test": 15291,
+        "gid_overlap": 0,
+        "train_dates": 14,
+        "test_dates": 5
+      }
+    ],
+    "all_folds_chronological": true,
+    "all_folds_gid_overlap_zero": true,
+    "synthetic_fair_used": false,
+    "et_dates_native": true
+  },
+  "variant_summary": [
+    {
+      "variant_id": "CAL_oos_ask_band",
+      "definition": "OOS ask-band calibration table (diagnostic)",
+      "n_cells_tested": 6,
+      "n_formal_cells": 0,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": null,
+      "best_formal_stat_name": null,
+      "best_formal_sport": null,
+      "best_formal_period": null,
+      "best_formal_band": null,
+      "best_formal_n": null,
+      "best_formal_p": null,
+      "best_formal_q_bh": null
+    },
+    {
+      "variant_id": "G1_shadow_maker_adverse_selection",
+      "definition": "Maker fill-conditional adverse selection via reusable maker_fill_simulator on shadow_sim.parquet (strict min ask <= L at bid and bid+1c, exact maker ceil fee 0.0175, sport x limit x ask band, date/game cluster bootstrap; CoS-064).",
+      "n_cells_tested": 24,
+      "n_formal_cells": 24,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": 0.1335012594458437,
+      "best_formal_stat_name": "roi_fill_ceil_maker",
+      "best_formal_sport": "NHL",
+      "best_formal_period": "shadow",
+      "best_formal_band": "80-95",
+      "best_formal_n": 154,
+      "best_formal_p": 0.0024937655860349,
+      "best_formal_q_bh": 0.1862011637572734
+    },
+    {
+      "variant_id": "G2_full_f3_maker_adverse_selection",
+      "definition": "Same strict maker simulator on the full multi-date quote_time_log F3 panel (19 ET dates, 61,394 legs; walk-forward OOS test dates >= 2026-12-09) at horizon 90, sport x limit x ask band.",
+      "n_cells_tested": 28,
+      "n_formal_cells": 24,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": 0.0552525492055963,
+      "best_formal_stat_name": "roi_fill_ceil_maker",
+      "best_formal_sport": "NHL",
+      "best_formal_period": "h90",
+      "best_formal_band": "80-95",
+      "best_formal_n": 829,
+      "best_formal_p": 0.0448877805486284,
+      "best_formal_q_bh": 1.0
+    },
+    {
+      "variant_id": "G3_quote_refresh_depth_imbalance",
+      "definition": "FBQ-562 quote features (side-book depth imbalance, prior-snapshot ask change, prior snapshot count) high/low per train-fold median, OOS real-ask taker ROI/calibration, horizon 90.",
+      "n_cells_tested": 24,
+      "n_formal_cells": 24,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": -0.0698708529445944,
+      "best_formal_stat_name": "roi_post_fee_flat1usd",
+      "best_formal_sport": "NCAAB",
+      "best_formal_period": "h90",
+      "best_formal_band": "ALL35-95",
+      "best_formal_n": 1672,
+      "best_formal_p": 0.8728179551122195,
+      "best_formal_q_bh": 1.0
+    },
+    {
+      "variant_id": "G4_taker_entry_timing_frontier",
+      "definition": "FBQ-443 taker entry timing frontier: horizons 60/90/180 min (30 diag) x sport, OOS real-ask ROI/calibration.",
+      "n_cells_tested": 15,
+      "n_formal_cells": 12,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": -0.0949206480779194,
+      "best_formal_stat_name": "roi_post_fee_flat1usd",
+      "best_formal_sport": "ALL",
+      "best_formal_period": "h60",
+      "best_formal_band": "ALL35-95",
+      "best_formal_n": 40898,
+      "best_formal_p": 1.0,
+      "best_formal_q_bh": 1.0
+    },
+    {
+      "variant_id": "G5_spread_compression_timing",
+      "definition": "FBQ-536/FBQ-428 first-to-entry spread compression high/low per train-fold median, OOS real-ask taker ROI, horizon 90.",
+      "n_cells_tested": 8,
+      "n_formal_cells": 8,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": -0.0999997061976307,
+      "best_formal_stat_name": "roi_post_fee_flat1usd",
+      "best_formal_sport": "NHL",
+      "best_formal_period": "h90",
+      "best_formal_band": "ALL35-95",
+      "best_formal_n": 1382,
+      "best_formal_p": 0.9900249376558604,
+      "best_formal_q_bh": 1.0
+    },
+    {
+      "variant_id": "G6_liquidity_tier_maker_taker",
+      "definition": "FBQ-473 liquidity-tier regime: pre-tip spread tier 1c/2c/3-5c x sport (volume tier diag), OOS real-ask taker ROI, horizon 90.",
+      "n_cells_tested": 23,
+      "n_formal_cells": 12,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": -0.1009671118395254,
+      "best_formal_stat_name": "roi_post_fee_flat1usd",
+      "best_formal_sport": "NHL",
+      "best_formal_period": "h90",
+      "best_formal_band": "1c",
+      "best_formal_n": 1365,
+      "best_formal_p": 0.9950124688279302,
+      "best_formal_q_bh": 1.0
+    },
+    {
+      "variant_id": "G7_near_miss_inverse_full_F3",
+      "definition": "Max-volume main ladder rung vs adjacent near-miss rung and exact inverse side (YES/NO), full multi-date ALL-sport F3 panel horizon 90: hit/ask gap, post-fee ROI, paired hit and gap contrasts, exact same-ticker inverse.",
+      "n_cells_tested": 11,
+      "n_formal_cells": 8,
+      "n_formal_q_bh_le_05": 0,
+      "certified_edge": false,
+      "best_formal_stat": -0.0837255555342633,
+      "best_formal_stat_name": "hit_diff_near_minus_main",
+      "best_formal_sport": "ALL",
+      "best_formal_period": "h90",
+      "best_formal_band": "ALL35-95",
+      "best_formal_n": 13444,
+      "best_formal_p": 0.0049875311720698,
+      "best_formal_q_bh": 0.1862011637572734
+    }
+  ],
+  "frozen_evaluator_logged": [
+    {
+      "variant_id": "G1_shadow_maker_adverse_selection_fills_bid",
+      "n": 865,
+      "roi_post_fee": -0.010673437165164605,
+      "p_value": 0.6034912718204489,
+      "preds_sha256": "3eb048481e4e97212ac53c2c6c7f190967fc7cb827d826412aaafd7e4f868b4e"
+    },
+    {
+      "variant_id": "G2_full_f3_maker_adverse_selection_fills_bid",
+      "n": 2320,
+      "roi_post_fee": -0.03018938910946846,
+      "p_value": 0.940149625935162,
+      "preds_sha256": "25419742b375f6b030fecd20d39cfd80db45d3348b8b35ce5d0fe22603aee575"
+    },
+    {
+      "variant_id": "G3_quote_refresh_depth_imbalance_pooled_OOS",
+      "n": 41290,
+      "roi_post_fee": -0.09562084006628072,
+      "p_value": 1.0,
+      "preds_sha256": "39651a2976e1f071bf1ff7a24a4ca0a0772ea53bc733ca196cfc86d1c14deb24"
+    },
+    {
+      "variant_id": "G4_taker_entry_timing_frontier_h90_OOS",
+      "n": 41290,
+      "roi_post_fee": -0.09562084006628072,
+      "p_value": 1.0,
+      "preds_sha256": "39651a2976e1f071bf1ff7a24a4ca0a0772ea53bc733ca196cfc86d1c14deb24"
+    },
+    {
+      "variant_id": "G5_spread_compression_timing_pooled_OOS",
+      "n": 41290,
+      "roi_post_fee": -0.09562084006628072,
+      "p_value": 1.0,
+      "preds_sha256": "39651a2976e1f071bf1ff7a24a4ca0a0772ea53bc733ca196cfc86d1c14deb24"
+    },
+    {
+      "variant_id": "G6_liquidity_tier_maker_taker_pooled_OOS",
+      "n": 41290,
+      "roi_post_fee": -0.09562084006628072,
+      "p_value": 1.0,
+      "preds_sha256": "39651a2976e1f071bf1ff7a24a4ca0a0772ea53bc733ca196cfc86d1c14deb24"
+    },
+    {
+      "variant_id": "G7_near_miss_inverse_full_F3_pooled_OOS",
+      "n": 41290,
+      "roi_post_fee": -0.09562084006628072,
+      "p_value": 1.0,
+      "preds_sha256": "39651a2976e1f071bf1ff7a24a4ca0a0772ea53bc733ca196cfc86d1c14deb24"
+    }
+  ],
+  "blind_recompute": {
+    "reproduction_ok": true,
+    "result": "REPRO_OK_NO_EDGE",
+    "promotion_edge": "FAIL",
+    "n_recomputed": 41290,
+    "brier_skill_vs_market": -0.03577051722770874,
+    "comparisons": [
+      {
+        "claim_path": "headline_oos_h90_ALL.n",
+        "metric": "n",
+        "claimed_raw": 41290,
+        "claimed": 41290.0,
+        "units": "count",
+        "recomputed": 41290,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "headline_oos_h90_ALL.hit_rate",
+        "metric": "hit_rate",
+        "claimed_raw": 0.49886170985710826,
+        "claimed": 0.49886170985710826,
+        "units": "fraction",
+        "recomputed": 0.49886170985710826,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "headline_oos_h90_ALL.brier",
+        "metric": "brier",
+        "claimed_raw": 0.13277345341025934,
+        "claimed": 0.13277345341025934,
+        "units": "fraction",
+        "recomputed": 0.13277345341025934,
+        "diff": 0.0,
+        "status": "MATCH"
+      },
+      {
+        "claim_path": "headline_oos_h90_ALL.roi_post_fee",
+        "metric": "roi_post_fee",
+        "claimed_raw": -0.09562084006628072,
+        "claimed": -0.09562084006628072,
+        "units": "fraction",
+        "recomputed": -0.09562084006628072,
+        "diff": 0.0,
+        "status": "MATCH"
+      }
+    ],
+    "split_status": "CLEAN"
+  }
+}

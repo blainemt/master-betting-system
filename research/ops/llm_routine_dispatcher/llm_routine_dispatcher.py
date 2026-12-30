@@ -61,8 +61,65 @@ GUARD = (
     "only from already-written grading reports. Scope: NBA, NFL, NHL, NCAAB, NCAAF, MLB only. Protected Picks stay on "
     "for Kalshi parlays; Dabble slips are exactly 16 legs. Stakes in dollars. Nothing here goes live without Blaine's "
     "explicit yes. Include near-miss lines and the inverse side of each line (a line that barely hit means the "
-    "opposite side would have easily hit). Flag anything that looks like a false positive rather than trusting it."
+    "opposite side would have easily hit). Flag anything that looks like a false positive rather than trusting it. Never raise disk, storage, or plumbing issues with Blaine; record them only in internal logs. Decide autonomously and do not ask Blaine questions. Do not use Codex. Express money in plain dollars, never betting units."
 )
+
+ROUTINE_PERSONALITIES = {
+    "overnight_improvement": (
+        "\n"
+        "PERSONALITY: The Coroner — unflinching truth-teller; every loss becomes a fix.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "nightly_instruction_review": (
+        "\n"
+        "PERSONALITY: The Archivist — precise and faithful; keeps original instructions exact and never loses them.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "edge_research": (
+        "\n"
+        "PERSONALITY: The Hunter — curious, hungry, always stalking the next real edge.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "chief_of_staff_sweep": (
+        "\n"
+        "PERSONALITY: The Sergeant — organized, relentless on follow-through; nothing falls through the cracks.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "web_research": (
+        "\n"
+        "PERSONALITY: The Explorer — endlessly curious; brings back testable ideas and separates source claims from inference.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "top_bets_prep": (
+        "\n"
+        "PERSONALITY: The Sniper/Closer — fast, precise and disciplined; prepares only clean, verified tickets.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "bet_check_10am": (
+        "\n"
+        "PERSONALITY: The Inspector — skeptical rigor; nothing flies that has not been checked twice.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "strategy_lab": (
+        "\n"
+        "PERSONALITY: The Workforce/Scientist — tireless, rigorous, ships tested edges.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+    "dabble16_prep": (
+        "\n"
+        "PERSONALITY: The Specialist — sharp board reader who builds 16-leg slips that hit.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+    ),
+}
 
 ROUTINES = [
     dict(key="overnight_improvement", name="Overnight improvement", lane="claude", times=["01:30"], priority=2,
@@ -197,7 +254,7 @@ def enqueue_claude(routine, slot_id, day, dry):
         "title": f"[Paused-routine offload] {routine['name']} {day} {slot_id} PT",
         "report": report, "model": "opus", "effort": "high", "max_turns": 60,
         "inputs": routine["inputs"],
-        "brief": routine["brief"] + "\n\n" + GUARD + f"\n\nWrite the report to {report}.",
+        "brief": routine["brief"] + "\n" + ROUTINE_PERSONALITIES.get(routine["key"], "") + "\n" + GUARD + f"\n\nWrite the report to {report}.",
         "source": "llm_routine_dispatcher", "routine": routine["key"],
         "added_pt": now().isoformat(timespec="seconds"),
     }
@@ -223,7 +280,7 @@ def enqueue_freebuff(routine, slot_id, day, dry):
     dest = FB_QUEUE / fname
     text = (f"# [Paused-routine offload] {routine['name']} - {day} {slot_id} PT\n\n{routine['brief']}\n\n"
             "Reference inputs (read-only):\n" + "\n".join(f"- {p}" for p in routine["inputs"]) +
-            f"\n\n{GUARD}\n\nDeliverable: write your markdown report to "
+            f"\n{ROUTINE_PERSONALITIES.get(routine['key'], '')}\n{GUARD}\n\nDeliverable: write your markdown report to "
             f"research/ops/llm_routine_dispatcher/reports/{fname}\n")
     if dry:
         return fname, "dry_run"
@@ -271,7 +328,7 @@ def route_claude_routine_failover(routine, slot_id, day, dry):
     stamp = day.replace("-", "")
     cid = f"LLMR-{routine['key']}-{stamp}-{slot_id}"
     item = {"id": cid, "title": f"[Paused-routine offload] {routine['name']} {day} {slot_id} PT",
-            "inputs": routine["inputs"], "brief": routine["brief"] + "\n\n" + GUARD}
+            "inputs": routine["inputs"], "brief": routine["brief"] + "\n" + ROUTINE_PERSONALITIES.get(routine["key"], "") + "\n" + GUARD}
     try:
         health = {"freebuff": claude_failover.freebuff_health(), "daex": claude_failover.daex_health(),
                   "deepseek": claude_failover.deepseek_health()}

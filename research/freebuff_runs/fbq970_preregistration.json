@@ -1,0 +1,69 @@
+{
+  "study": "FBQ-970",
+  "title": "Staged two-wave tickets versus one mega-combo priced on the real Kalshi fill-multiple curve",
+  "registered_before_scoring": true,
+  "registered_utc": "2026-12-29",
+  "parent_reports": [
+    "research/freebuff_runs/fbq947_strat_staged_pregame_waves_tail_preserving_hedge.md",
+    "research/freebuff_runs/fbq946_strat_fractional_kelly_reserve_rollover_10_to_1m.md"
+  ],
+  "primary_test": {
+    "hypothesis": "Splitting a >=100x target into two sequential waves (wave 2 funded only by wave-1 payout) gets a higher realized all-in multiple and paired log-wealth than one mega-combo on the same leg set, because the real RFQ fill haircut falls with lower target/leg count. Strongest counterargument: the RFQ target itself caps the fill near target, so on binding targets splitting cannot beat target and only adds a second RFQ haircut; fees and selection bias may erase any gain.",
+    "population": "Real Blaine-selected Kalshi combo tickets in data/real_kalshi_combos.jsonl with recorded numeric target_multiple >= 100, all legs quoted with valid side_ask in leg_grades, full binary ticket_result, and ET date inside canonical Design B fold test windows (2026-12-07..13, 12-14..19, 12-21..27). Reserve dates 2026-12-28..29 are reported separately and excluded from primary.",
+    "split": "Canonical FBQ-911 Design B rolling-origin expanding folds parsed from research/freebuff_runs/fbq911_canonical_dec2026_split.json: fold 1 train ET dates < 2026-12-07, test 12-07..13; fold 2 train < 2026-12-14, test 12-14..19; fold 3 train < 2026-12-21, test 12-21..27. The fill-multiple curve is refit on each fold's earlier ET dates only. No fitting on 2026-11-28 or 2026-11-29. Each OOS date scored once.",
+    "curve_primary_S1": "Literal brief specification: y = log(fill_multiple / product_of_asks_multiple), where product_of_asks_multiple is posted_mult (verified equal to 1/prod(side_ask) on all quoted legs). Fit is a monotone non-increasing piecewise-linear function of log(target_multiple) and log(n_legs) on a hinge basis (train quartile knots) with intercept bounded <=0 and nonnegative slopes, fitted by L2-regularized least squares; predicted h=fill/fair is capped to (0,1]. ET-date clustered 95% bootstrap CI (B=500, seed 9702026).",
+    "curve_structural_sensitivity_S2": "Structural specification: fill_multiple = min(product_of_asks_multiple, target_multiple) * exp(g(log target_multiple, log n_legs)), g monotone non-increasing in both logs and bounded <=0, same hinge fit and clustering. This respects the observed binding/non-binding target behaviour and the upper bound fill <= fair.",
+    "simulation": {
+      "ONE_COMBO": "Same K-leg set, M0 = 1/prod(all side_ask). Under S1: M_one = M0 * h_hat(T, K). Under S2: M_one = min(M0, T) * g_hat(T, K). Stake $1 per ticket; payout if all K legs hit else 0; profit = y_all * M - 1.",
+      "TWO_WAVES": "Split the same leg set in stored leg order into A = first ceil(K/2) legs and B = remaining legs. Set T1 = T2 = sqrt(T) (log-equal target split, T1*T2 = T). M_A = M0(A) * h_hat(T1, |A|) (S1) or min(M0(A), T1) * g_hat(T1, |A|) (S2); M_B analogously. Wave 1 buys A with the $1 stake. Wave 2 is bought only if every A leg hits, funded solely by wave-1 payout. Combined M_two = M_A * M_B if every leg hits, else 0; profit = y_all * M_two - 1.",
+      "outcomes": "Binary all-legs-hit from the deduplicated leg_grades row for the same ticker (ticket_result yes/no). Per-wave hit indicators recorded for diagnostics.",
+      "log_wealth": "Bankroll fraction f = 0.01 per ticket: dlog = log(1 - f + f*M) when all legs hit, else log(1 - f). Paired difference TWO_WAVES minus ONE_COMBO per ticket.",
+      "primary_metrics": [
+        "fee-adjusted dollar ROI per policy = mean(profit) with $1 stake",
+        "paired ROI difference TWO_WAVES - ONE_COMBO",
+        "paired dlog difference",
+        "mean modeled multiple ratio TWO_WAVES/ONE_COMBO"
+      ],
+      "clustering": "Primary ET-date-clustered 95% bootstrap CI; secondary game-clustered CI with game cluster = modal game code among the ticket legs (from leg ticker date+game segment). B=2000, seed 9702026; two-sided 95% CI and two-sided bootstrap p.",
+      "selection_bias": "All tickets are Blaine-selected; results are conditional on that selection and not a random market sample. Reported explicitly."
+    },
+    "filters": {
+      "ask_valid": "0 < side_ask < 1 on all legs",
+      "outcomes": "binary yes/no only; void/scalar/DNP excluded",
+      "excluded_dates": [
+        "2026-11-28",
+        "2026-11-29"
+      ],
+      "release_prices": "real fills only; no translated_main_fair rows; no maker-ROI claim; no same-game product as ROI baseline; no nth-root smear",
+      "fee": "already embedded in fill_multiple (payout/all-in stake); single-leg asks used only to build product-of-asks multiple",
+      "multiplicity": "BH q and Holm p across all formal tests in this study (simulation folds, curves, F3, feature discovery)"
+    },
+    "verdict_rules": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, direction consistent across folds, and the leg-level model beats both B1_market_close and Kalshi mid on Brier and log-loss, with a price-matched placebo. DEPLOYABLE FIX for a replicated calibration/process improvement without ROI proof. NO EDGE when adequately evaluated and gate fails. INCONCLUSIVE when required data/sample missing."
+  },
+  "secondary_tests": {
+    "simulation_sensitivities": [
+      "S2 structural curve primary contrast",
+      "all-target cohort (target > 0, not only >=100)",
+      "pregame-only cohort (live is not True)",
+      "alternate leg splits (alternating indices; sorted by side_ask; 40/60 split)",
+      "reserve dates 12-28..29 reported separately (not primary)",
+      "cohort without outcome requirement (curve-only diagnostics)"
+    ],
+    "F3_secondary_execution_check": "Fresh F3 panel built from the full multi-date research/model_continuous/quote_time_log glob joined to research/forward_tracker/results.jsonl (ET slate_date from game_start_utc; pregame ask_valid; spread<=0.05 both side and yes spread; ask 0..1; latest pregame snapshot per ticker/side; 8 TARGET_SERIES; binary finalized result). Require >=15 ET dates and >=23000 sides. Canonical FBQ-911 Design B folds; fit leg-level logistic calibration on each fold's earlier dates only; score OOS Brier/log-loss vs Kalshi de-vigged/side mid and real-vig B1_market_close (sharp_event_odds Dec close, matched subset), plus real-ask fee ROI selection p_hat > ask + ceil(0.07*ask*(1-ask)*100)/100, date/game clustered CIs and BH/Holm.",
+    "historical_multiseason_WF": "fs_parlay_legs.parquet real-vig rows only (price_source in consensus_main/book_contract/book_game_contract; translated_main_fair excluded): train 2023-24 -> test 2024-25; train 2023-24+2024-25 -> test 2025-26; zero game overlap; no 2026-27 historical data available (Dec-2026 F3 is the 2026-27 proxy).",
+    "feature_discovery_candidates": [
+      "PBP_ROTATION_Q4_SHARE (research/feature_mart/pbp/nba_player_box: strictly prior-game q4_minutes/minutes_box average; coach/rotation microstructure)",
+      "PBP_SHOT_DIET_3PT_SHARE (nba_player_box: strictly prior-game tpa/fga average; scheme/shot-diet geometry)",
+      "PBP_OPPORTUNITY_USAGE_PER_MIN (nba_player_box: strictly prior-game usage_proxy_per_min average; opportunity quality)",
+      "PBP_HIDDEN_LUCK_FG_DELTA (nba_player_box: strictly prior-game fgm/fga minus league close-game mean fg; hidden luck)",
+      "PBP_SCHEDULE_LOAD_3D (nba_games/nba_stints/slate_date_et: team games in prior 3 ET days; schedule/fatigue micro-context)",
+      "PBP_TEAM_PACE_FGA48 (nba_player_box/nba_plays team prior-game FGA per 48 minutes; physicality/tempo context)",
+      "MKT_BOOK_OUTLIER_SIDE (research/feature_mart/prop_lines: max cross-book fair deviation from median at close, side-signed; market microstructure)",
+      "MKT_LINE_DRIFT_SIDE (prop_lines: latest minus earliest median side fair; market microstructure/motivation)",
+      "MKT_VIG_SKEW_SIDE (prop_lines: median over-vig minus under-vig, side-signed; market microstructure)",
+      "MKT_BOOK_COUNT (prop_lines: number of books at close; market coverage)",
+      "MKT_COVERAGE_HOURS (prop_lines: hours between earliest and latest pregame snapshot; market attention)"
+    ],
+    "feature_tests": "Each candidate tested in a strict chronological WF logistic increment on logit(market probability) (train earlier seasons/dates, score OOS Brier/log-loss delta vs calibration-only baseline and ROI where available), every cell in BH/Holm. PBP candidates tested on F3 NBA prop rows with strictly prior-game features and chronological folds (train 12-21..22 -> test 12-23; train 12-21..23 -> test 12-25..26). Market-structure candidates tested on historical NBA consensus_main 2023-24..2025-26 matched 100% to prop_lines keys."
+  }
+}

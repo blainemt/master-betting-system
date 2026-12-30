@@ -75,7 +75,7 @@ Aligned identically to Bet Placer `CoS-093A` (`abac22f92`, `scripts/cashout_comb
 
 Evaluated at exact Dec 25 actual Kalshi bids and `DEN@GSW` open legs (including `KXNBASTL` Derrick Jones Jr. 3+ steals NO & `KXNBA3PT` Cam Johnson 5+ NO, `n_volatile_open = 2`, `n_same_game_extra = 7`):
 
-| Ticket | Actual Net | Linear EV Gap | `W=$8.28` (Dec 25 live cash) | `W=<redacted>` | `W=$558` (Dec 26 cash) | `W=<redacted>` |
+| Ticket | Actual Net | Linear EV Gap | `W=$8.28` (Dec 25 live cash) | `W=<redacted>` | `W=<redacted>` (Dec 26 cash) | `W=<redacted>` |
 |---|---:|---:|---|---|---|---|
 | `D25W4_45_PROT` (`MZNGRATHN`) | **$375.7141** | -$18.32 | **CASH_OUT** (`CE=$30.63`, `+2.289 nats`) | **CASH_OUT** (`+1.156 nats`) | **CASH_OUT** (`CE=$223.59`, `+0.178 nats`) | **CASH_OUT** (`+0.091 nats`) |
 | `D25W4_45` (`E2I2NMAUR`) | **$99.7376** | +$6.39 | **CASH_OUT** (`CE=$16.48`, `+1.473 nats`) | **CASH_OUT** (`+0.527 nats`) | **CASH_OUT** (`CE=$69.41`, `+0.047 nats`) | **CASH_OUT** (`+0.024 nats`) |

@@ -1,0 +1,37 @@
+{
+  "primary_comparison": "On historical pooled OOS frozen top-gap-in-ticket legs (season walk-forward F1+F2), conditional/hierarchical Venn-Abers vs unconditional Venn-Abers Brier score; log-loss is co-primary.",
+  "primary_gate": "Negative delta with both game- and ET-date-clustered 95% bootstrap CI upper bounds < 0, prior-count-adjusted BH q <= 0.05 and Holm q <= 0.05; F3 Design B must agree in direction.",
+  "frozen_ticket_rule": {
+    "ticket_size": 3,
+    "max_tickets_per_et_date": 10,
+    "score": "model_p - market mid (pre-entry)",
+    "constraint": "distinct game_id per ticket; up to 3 legs; partial tickets when fewer than 3 distinct games are available; up to 10 tickets per ET date",
+    "strata": [
+      "top_gap (rank 1 within ticket)",
+      "other_selected (rank 2-3)",
+      "unselected"
+    ],
+    "side_rule": "one side per ticker/player-market selected by larger raw model-minus-mid gap"
+  },
+  "calibrators": [
+    "beta",
+    "platt",
+    "isotonic",
+    "venn_abers"
+  ],
+  "historical_folds": [
+    "hist_F1_train_2023-24_test_2024-25",
+    "hist_F2_train_2023-24_2024-25_test_2025-26"
+  ],
+  "f3_folds": [
+    "f3_B_fold1",
+    "f3_B_fold2",
+    "f3_B_fold3"
+  ],
+  "primary_metric": "Brier/log-loss difference, conditional minus unconditional, on top_gap legs",
+  "multiple_testing": "All new tests plus prior counts carried into BH/Holm ledger",
+  "study": "FBQ-952",
+  "frozen": true,
+  "generated_utc": "2026-12-29T19:26:53.082360+00:00",
+  "note": "Extracted from the finished FBQ-952 result JSON; this preregistration was built in the study script before scoring."
+}

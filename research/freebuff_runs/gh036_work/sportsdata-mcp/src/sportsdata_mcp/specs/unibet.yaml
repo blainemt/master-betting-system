@@ -1,0 +1,292 @@
+spec_version: 1
+
+# Unibet (Australia) — anonymous public data, two surfaces under one provider:
+#   * unibet.racing — persisted-query GraphQL at rsa.unibet.com.au/api/v1/graphql
+#     (the graphql_persisted dispatcher: the model sends an operation name +
+#     variables, the sha256 hash lives in the spec). The endpoint enforces Apollo
+#     CSRF protection, so a non-simple `Content-Type: application/json` header is
+#     required (carried in provider.default_headers).
+#   * unibet.sport — the Kambi offering API (*.kambicdn.com), the same open REST
+#     feed Unibet's web sportsbook reads. Market AU, channel_id 1.
+#
+# No auth. Persisted-query hashes can drift when the front-end bundle ships; a
+# PERSISTED_QUERY_NOT_FOUND error means a hash needs recapturing.
+
+provider:
+  id: unibet
+  display_name: "Unibet (Australia)"
+  # Licensed for the Australian market and geo-blocked elsewhere.
+  region: [AU]
+  doc_url: "https://github.com/DanielTomaro13/sportsdata-mcp/blob/main/documentation/Unibet.md"
+  base_urls:
+    racing_graphql: https://rsa.unibet.com.au
+    kambi_offering: https://ap.offering-api.kambicdn.com/offering/v2018/ubau
+    kambi_stats: https://ap1.offering-api.kambicdn.com
+    kambi_eu: https://eu-offering-api.kambicdn.com
+    # The Kambi Player Betting Interface (PBI) — the AUTHENTICATED write plane, a
+    # different host from the anonymous offering API above. Captured 2026-08-27 from a
+    # real placement on unibet.com.au. The `player/` path segment (vs `offering/`) is
+    # what marks it as the logged-in surface. Host is Cloudflare-fronted and may be
+    # region-specific; if placement 404s, recapture it from a live betslip.
+    kambi_player: https://cf-al-auth-api.kambicdn.com
+  default_headers:
+    User-Agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    Accept: "application/json, text/plain, */*"
+    Accept-Language: "en-AU,en;q=0.9"
+    # Non-simple content-type clears the racing GraphQL's Apollo CSRF guard; harmless on Kambi.
+    Content-Type: "application/json"
+    Origin: "https://www.unibet.com.au"
+    Referer: "https://www.unibet.com.au/"
+  auth:
+    default:
+      type: none
+    # ── account: the Kambi punter token for PLACING bets ────────────────────
+    # `Authorization: Bearer <token>` — OBSERVED on a live authenticated request
+    # 2026-08-27 (POST coupon/validate.json, HTTP 200, `validSession: true`).
+    #
+    # THIS REPLACES A WRONG GUESS, and the way it was wrong is worth keeping. The first
+    # version of this spec said the credential was a session COOKIE on .kambicdn.com,
+    # inferred from finding no bearer in Unibet's own storage plus the `player/` path
+    # segment. The inference was never checked against the request, because the capture
+    # recorder redacted every header matching `authorization|cookie|token` to a length —
+    # so the one field that would have settled it was the field that got blanked. Kambi
+    # is a cross-origin host (`Sec-Fetch-Site: cross-site`), which should have been the
+    # clue: a browser does not send cookies there by default.
+    #
+    # The token is an opaque UUID, not a JWT — nothing about it is decodable, so its
+    # expiry cannot be read locally and a dead one is only discoverable by a 401. It is
+    # minted by Unibet's own login through a Kambi SSO handshake and kept alive by the
+    # client (localStorage carries KAF_LAST_REFRESHED_AT / session_sync timers).
+    #
+    # STILL NOT ROUND-TRIPPED HEADLESSLY. The request contract is verbatim from a real
+    # browser placement, so the SHAPE is known; whether this header alone (plus the
+    # Origin/Referer defaults) satisfies Kambi from outside a browser is not. Treat
+    # `unibet_place_bet` as shape-verified but auth-unverified until a controlled
+    # minimum-stake bet says otherwise.
+    #
+    # `optional: true` so an unset env var degrades to an anonymous request (which Kambi
+    # answers 401) rather than breaking startup for everyone.
+    account:
+      type: static_header
+      header: Authorization
+      value_prefix: "Bearer "
+      env: UNIBET_ACCESS_TOKEN
+      optional: true
+      required_for_access: true
+  defaults:
+    rate_limit_rps: 5
+    request_timeout_seconds: 30
+    retry_statuses: [429, 500, 502, 503, 504]
+    max_retries: 2
+    retry_backoff_seconds: 0.5
+
+endpoints:
+  # ─── unibet.sport — Kambi statistics + odds ladder (other hosts) ───────
+  - name: unibet_kambi_live_stats
+    group: unibet.sport
+    capabilities: [sport.in_play]
+    summary: "Live in-event statistics (scores, match summary) for one Kambi event."
+    base: kambi_stats
+    path: /statistics/api/ubau/liveStatistics/event/{eventId}.json
+    auth: default
+    params:
+      - { name: eventId, in: path, type: integer, description: "Kambi event id (from a listView / betoffer call)." }
+      - { name: lang, in: query, type: string, default: en_AU, description: "Locale." }
+      - { name: market, in: query, type: string, default: AU, description: "Market." }
+      - { name: channel_id, in: query, type: integer, default: 1, description: "Kambi channel id." }
+    response_hint: "{eventId, summary:{...live stats}}"
+
+  - name: unibet_kambi_odds_ladder
+    group: unibet.sport
+    # Deliberately untagged. A decoder for THIS provider's own ids and market keys.
+    # Another provider's decoder answers a different question, so a shared tag would offer
+    # false alternatives.
+    capabilities: []
+    summary: "Kambi odds-ladder reference (the decimal-odds increments the book uses)."
+    base: kambi_eu
+    path: /offering/v2018/kambi/oddsLadder.json
+    auth: default
+    response_hint: "[{name, steps:[{odds, converted}]}]  (top-level array — fractional + decimal ladders)"
+
+  - name: unibet_sgm_price
+    group: unibet.sport
+    capabilities: [sport.same_game_multi, sport.prices]
+    summary: "PRICE A SAME GAME MULTI you choose — give it two or more outcome ids from one Unibet/Kambi event and get the correlation-adjusted Bet Builder price, plus the list of outcomes eligible to join it. Prices combinations Unibet has not pre-built (for those, see unibet_kambi_call operation='event_prepack')."
+    base: kambi_offering
+    path: /onDemandPricing/event/{eventId}/outcome/{outcomeIds}.json
+    auth: default
+    # The only SGM pricer in the catalogue that is a GET, and therefore the only one the
+    # response cache could ever serve stale. A quote read back from cache defeats the
+    # re-price check that automated betting depends on — measured returning the previous
+    # price in 0ms. Prices are never cached.
+    never_cache: true
+    params:
+      - { name: eventId, in: path, type: integer, required: true, description: "Kambi event id, e.g. 1028856020 — from unibet_kambi_call(operation=\"sport_matches\") or any Kambi event feed." }
+      - { name: outcomeIds, in: path, type: string, required: true, description: 'The legs, as outcome ids joined by COMMAS in one string: "4306981996,4309057043". Ids come from unibet_kambi_call(operation="event_betoffer") — `betOffers[].outcomes[].id` — and all must belong to THIS event. Give two or more: a single id returns the combinable list with NO price. Order does not matter and is not preserved in the echo.' }
+      - { name: lang, in: query, type: string, default: en_AU, description: "Locale. Leave as the default." }
+      - { name: market, in: query, type: string, default: AU, description: "Market. Leave as AU — Bet Builder availability and pricing are per market." }
+      - { name: channel_id, in: query, type: string, default: "1", description: "Kambi channel. Leave as 1 (web)." }
+    # The upstream repeats the event's whole bet-offer book (626 offers, 647 KB of a
+    # 610 KB response) which event_betoffer already serves. Keeping it would make the
+    # tool unusable under any response cap in order to return data already available.
+    response_pick: [eventId, selectedOutcomeIds, selectedOdds, combinableOutcomeIds]
+    response_hint: "{eventId, selectedOutcomeIds:[…], selectedOdds:{decimal: 3400, american, fractional}, combinableOutcomeIds:[…]}  — VERIFIED live 2026-08-27 against AFL Western Bulldogs v Collingwood (event 1028856020), unauthenticated.\n\nODDS ARE IN THOUSANDTHS. `decimal: 3400` MEANS 3.40, not 3400. Kambi does this everywhere — the `odds` and `line` on every outcome in the betoffer feed are scaled the same way (1920 = 1.92, line 1500 = +1.5) — and a price reported 1000x too large is the loudest wrong answer available. Divide by 1000.\n\nTHE PRICE IS NOT THE PRODUCT OF THE LEGS. Bulldogs head-to-head (1.92) with Over 170.5 (1.88) prices 3.40, against a naive 3.6096.\n\n1001.0 IS A CEILING, NOT A PRICE. Long multis stop moving at `decimal: 1001000` — six, eight, ten, twelve and fourteen legs all returned exactly that on the verified event while the naive product kept climbing. Treat 1001.0 as capped, never as a quote and never as an edge.\n\n`selectedOutcomeIds` IS THE ECHO, AND IT IS WHY THIS IS THE SAFE ONE. Unibet is the only book of the five that says exactly what it priced. Duplicate ids are deduplicated SILENTLY, so compare this list against what you sent before reporting anything.\n\nA SINGLE LEG RETURNS NO PRICE AT ALL — `selectedOdds` is simply ABSENT rather than an error, and the same happens when duplicates collapse to one leg. A missing key here means not priced, not zero.\n\n`combinableOutcomeIds` IS ELIGIBILITY, NOT COMPATIBILITY. It lists what can EVER appear in a bet builder on this event — 940 of the event's 1137 outcomes on the verified fixture — and does NOT drop what clashes with your current picks: both the opposite head-to-head side and the line the head-to-head already implies stayed listed, and both then failed with a 400. Its real use is separating a leg that is INELIGIBLE from one that merely CONFLICTS, which the error message does not do.\n\nREFUSALS ARE REAL HTTP STATUS CODES WITH A TYPED BODY — the only book of the five that uses them properly, so no error signal is needed here. Four seen live, and they mean different things: 400 'Combination is not supported by the selected strategy' for legs that clash or imply one another; 400 'Invalid outcomes' with an `invalidOutcomes` list naming ids that are not BET-BUILDER ELIGIBLE (an ordinary outcome from the betoffer feed can be rejected this way — check it against `combinableOutcomeIds` first); 409 'Impossible outcome selection', with `invalidOutcomes` EMPTY, when the combination cannot happen at all (Bulldogs to win with Collingwood by 1-39); and 400 'Unknown event'. The empty list on the 409 is not a bug to route around — the impossibility is in the COMBINATION, so no single id is at fault.\n\nThe upstream body also repeats the event's ENTIRE bet-offer book — 626 offers, 647 KB of a 610 KB response — which unibet_kambi_call(operation='event_betoffer') already returns. It is projected away here."
+    examples:
+      - description: "Price Bulldogs to win with over 170.5 points"
+        params: {eventId: 1028856020, outcomeIds: "4306981996,4309057043"}
+
+  # ─── unibet.sport — the Kambi Player API (PLACE plane) ─────────────────
+  # Contract captured 2026-08-27 from a real 2-leg SGM placement on unibet.com.au.
+  # The coupon body is Kambi's, shared by validate (preview) and coupon (place):
+  #   couponRows[]  — one row per LINE. An SGM is ONE row with group.operation="AND" and
+  #                   group.groups[] listing each leg's outcomeIds[] (each sub-group also
+  #                   "AND"), `type: "BET_BUILDER"`. `odds` is the combined price you
+  #                   priced, in Kambi thousandths — 3300 = 3.30.
+  #                   OBSERVED 2026-08-27; an earlier version of this spec said
+  #                   "COMBINATION" for both operation and type, which was a guess.
+  #   bets[]        — the money: each references couponRowIndexes[] and carries `stake`
+  #                   (major units, e.g. 1 = $1) and `eachWay`.
+  #   allowOddsChange / allowOddsChangeLive / allowOddsChangePreMatch — your drift policy.
+  #   requestId     — a client-generated id for the attempt; channel — "Internet".
+  #   trackingData  — analytics (selectedOutcomes[] mirrors the legs); not load-bearing.
+  - name: unibet_validate_coupon
+    group: unibet.sport
+    capabilities: [sport.prices]
+    read_only: true
+    method: POST
+    summary: "VALIDATE AND RE-PRICE a bet slip before placing it — the pre-placement go/no-go. Send the exact Kambi coupon you intend to place; it returns the current price and rejects an impossible or clashing combination, the same check Unibet's betslip fires. Anonymous (no login). Call IMMEDIATELY before unibet_place_bet and only place if this comes back clean."
+    # ANONYMOUS on purpose — proven: a cross-origin call with NO session cookie came back
+    # 400 with Kambi's {status, message} envelope, not 401, so validate prices/checks a
+    # coupon without login. It is the pre-placement authority: it re-prices the exact
+    # coupon you are about to place and rejects an impossible or clashing one, the same
+    # check the betslip fires on every change. Call it immediately before unibet_place_bet.
+    base: kambi_player
+    path: /player/api/v2019/ubau/coupon/validate.json
+    auth: default
+    params:
+      - { name: lang, in: query, type: string, default: en_AU, description: "Locale. Leave as the default." }
+      - { name: market, in: query, type: string, default: AU, description: "Market. Leave as AU." }
+      - { name: channel_id, in: query, type: integer, default: 1, description: "Kambi channel. Leave as 1 (web)." }
+      - { name: body, in: body, type: json, required: true, description: 'The Kambi coupon. VERIFIED live 2026-08-27: {"couponRows":[{"index":0,"odds":3300,"group":{"operation":"AND","groups":[{"operation":"AND","outcomeIds":[4306981997]},{"operation":"AND","outcomeIds":[4309036845]}]},"type":"BET_BUILDER"}],"bets":[{"couponRowIndexes":[0],"eachWay":false}],"isUserLoggedIn":true}. NOTE what validate does NOT carry: no `stake` on the bet, and none of allowOddsChange/requestId/channel — those belong to the placement only. `odds` is thousandths (3300 = 3.30).' }
+    response_hint: "VERIFIED live 2026-08-27: {status: \"SUCCESS\", validSession: <bool>, rewardInfo:{validRewards, validGroupRewards, implicitGroupRewards}}.\n\nTHE ANSWER IS `status`, and on a good coupon it is the STRING \"SUCCESS\" — not a number, not an absence. A rejection uses the same envelope with a different status and a `message`.\n\nIT DOES NOT ECHO A PRICE. There are no couponRows in the reply, so this call CANNOT be used to re-price a bet — an earlier version of the betting plane tried to read `couponRows[].odds` back from here and would have refused every placement. Use unibet_sgm_price (anonymous, returns selectedOdds.decimal in thousandths) to check drift, and use THIS call for the go/no-go.\n\n`validSession` reports whether the bearer is still good — the cheapest way to tell a dead token from a bad coupon.\n\n`rewardInfo.validGroupRewards[]` lists promotions that would apply, e.g. a PROFIT_BOOST with boostPercentage/maxStake/maxExtraWinnings. Ignore it for pricing: the boost changes the payout, not the odds struck.\n\nRate limits are published in headers: x-ratelimit-remaining and x-ratelimit-reset (seconds)."
+
+  - name: unibet_place_bet
+    group: unibet.write
+    # Empty, like every other book's place_bet: placement is not a discovery capability.
+    # It is reachable ONLY as unibet.write, by exact name, never through a preset or glob.
+    # A POST is never served from cache, so no never_cache flag is needed (matches the
+    # sportsbet/tab/entain placement endpoints).
+    capabilities: []
+    method: POST
+    summary: "PLACE A REAL BET WITH REAL MONEY on your own Unibet (Kambi) account. Irreversible. Price with unibet_sgm_price and CHECK with unibet_validate_coupon first, then send the odds validate confirmed — Kambi takes the odds you assert on the coupon, not a quote id."
+    base: kambi_player
+    path: /player/api/v2019/ubau/coupon.json
+    auth: account
+    params:
+      - { name: lang, in: query, type: string, default: en_AU, description: "Locale. Leave as the default." }
+      - { name: market, in: query, type: string, default: AU, description: "Market. Leave as AU." }
+      - { name: channel_id, in: query, type: integer, default: 1, description: "Kambi channel. Leave as 1 (web)." }
+      - { name: body, in: body, type: json, required: true, description: 'The Kambi coupon — the SAME shape unibet_validate_coupon accepted, PLUS the money. couponRows[]:[{index:0, odds:<the price you priced, in Kambi THOUSANDTHS — 3300 = 3.30>, group:{operation:"AND", groups:[{operation:"AND", outcomeIds:[<outcome id>]}, …one sub-group per leg…]}, type:"BET_BUILDER"}]. bets[]:[{couponRowIndexes:[0], eachWay:false, stake:<major units, 1 = $1>}] — the `stake` is what validate omits and THIS call adds; it is where the money is. `isUserLoggedIn: true` rides along. The operation/type strings were VERIFIED live 2026-08-27 ("AND"/"BET_BUILDER"); an earlier version of this spec guessed "COMBINATION" for both and was wrong. allowOddsChange/requestId/channel were also guessed and are NOT present on the verified validate request — send them only if a live placement shows the book wants them.' }
+    response_hint: "Kambi's coupon receipt. VERIFIED ONLY THAT THE REQUEST SHAPE IS REAL — this body is verbatim from a successful browser placement (a 2-leg SGM, 2026-08-27) — but the RESPONSE was not captured and a HEADLESS placement has NOT been round-tripped, so no success-field list is asserted here. On rejection Kambi uses {status, message} (its validate envelope), and HTTP 200 is NOT proof on Kambi any more than on Entain: read the `status` in the body. TREAT LIKE SPORTSBET/ENTAIN: `requestId` is yours and is NOT a proven idempotency key, so NEVER retry a timed-out placement — CONFIRM by reading the account/bet history instead. First live use: capture the success body and pin status + returned stake + returned odds, then hold every future placement to matching all three before reporting it on."
+
+dispatchers:
+  # ─── unibet.racing — persisted GraphQL (rsa.unibet.com.au) ─────────────
+  - name: unibet_racing_call
+    group: unibet.racing
+    kind: graphql_persisted
+    capabilities: [racing.meetings_by_date, racing.race_card, racing.futures]
+    summary: |
+      Call any of Unibet's persisted racing GraphQL operations against
+      rsa.unibet.com.au/api/v1/graphql by name + variables. The sha256 hash lives
+      server-side; a PERSISTED_QUERY_NOT_FOUND error means the bundle drifted. Race
+      identifiers are `eventKey`s like "202606040200.T.AUS.hawkesbury.1"
+      (date.raceType.country.track.raceNumber). Read unibet://racing/operations for
+      the op list + variable signatures.
+    method: GET
+    base: racing_graphql
+    endpoint: /api/v1/graphql
+    auth: default
+    catalog_resource: "unibet://racing/operations"
+    params:
+      - { name: operation, in: dispatch, type: string, required: true, description: "Operation name (see unibet://racing/operations)." }
+      - { name: variables, in: dispatch, type: object, required: false, description: 'Operation variables, e.g. {eventKey: "202606040200.T.AUS.hawkesbury.1"} or a meetings date range.' }
+
+  # ─── unibet.sport — Kambi offering API (ap.offering-api.kambicdn.com) ──
+  - name: unibet_kambi_call
+    group: unibet.sport
+    kind: templated_rest
+    capabilities: [sport.competitions_list, sport.competition_screen, sport.event_markets, sport.in_play, sport.same_game_multi]
+    summary: |
+      Fetch a Unibet/Kambi sportsbook resource by operation name (market AU). The
+      lang/market/channel_id defaults are carried, so the caller supplies only the
+      variable path/query params (eventId, sport, groupId). Read
+      unibet://sport/operations for the operation list.
+    base: kambi_offering
+    method: GET
+    auth: default
+    catalog_resource: "unibet://sport/operations"
+    params:
+      - { name: operation, in: dispatch, type: string, required: true, description: "Resource to fetch (see unibet://sport/operations)." }
+      - { name: path_params, in: dispatch, type: object, required: false, description: 'Path ids, e.g. {eventId: 1027885150} or {sport: "FOOTBALL"} or {groupId: 1000093193}.' }
+      - { name: query_params, in: dispatch, type: object, required: false, description: "Query overrides (rarely needed; lang/market/channel_id default)." }
+    operations:
+      - name: group
+        path: /group.json
+        query_params: [lang, market, channel_id, client_id, includeLive]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1", client_id: "2", includeLive: "true"}
+        summary: "Full sport → competition group tree (event counts per node)."
+      - name: highlights
+        path: /group/highlight.json
+        query_params: [lang, market, channel_id, depth]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1", depth: "0"}
+        summary: "Featured / highlighted groups (Unibet Featured, odds boosts, popular leagues)."
+      - name: group_events
+        path: /group/{groupId}.json
+        path_params: [groupId]
+        query_params: [lang, market, channel_id]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1"}
+        summary: "Events under one group id."
+      - name: sport_matches
+        path: /listView/{sport}/all/all/all/matches.json
+        path_params: [sport]
+        query_params: [lang, market, channel_id, useCombined]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1", useCombined: "true"}
+        summary: 'Match-list for one sport slug (e.g. "basketball", "football").'
+      - name: sport_competitions
+        path: /listView/{sport}/all/all/all/competitions.json
+        path_params: [sport]
+        query_params: [lang, market, channel_id, useCombined]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1", useCombined: "true"}
+        summary: 'Outright/competition events for one sport slug (premiership winners, futures) — the matches.json route excludes these.'
+      - name: sport_category
+        path: /category/pre_match_event,selected_pre_match/sport/{sport}.json
+        path_params: [sport]
+        query_params: [lang, market, channel_id]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1"}
+        summary: 'Pre-match events for one SPORT enum (e.g. "FOOTBALL", "ICE_HOCKEY").'
+      - name: inplay
+        path: /listView/all/all/all/all/in-play.json
+        query_params: [lang, market, channel_id, useCombined]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1", useCombined: "true"}
+        summary: "All events currently in-play."
+      - name: event_betoffer
+        path: /betoffer/event/{eventId}.json
+        path_params: [eventId]
+        query_params: [lang, market, channel_id]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1"}
+        summary: "All bet offers (markets + outcomes + prices) for one event."
+      - name: event_prepack
+        path: /prepackcoupon/event/{eventId}.json
+        path_params: [eventId]
+        query_params: [lang, market, channel_id]
+        query_defaults: {lang: en_AU, market: AU, channel_id: "1"}
+        summary: "Pre-packaged Bet Builder coupons (same-game multis) for one event."
+
+graphql:
+  operations:
+    - { name: FuturesQuery, sha256: "02384778de280ffcfef9e1de4a74e088e299e78ed264013bcdc0a17f58dd3aa8", variables: "", verified: true }
+    - { name: MeetingsByDateRange, sha256: "6126ca780c4d2e5092c50a8fb0dc15b3693eca18fa896372cf28829dd9a5e533", variables: "startDateTime: String!, endDateTime: String!, countryCodes: String, clientCountryCode: String, raceTypes: [String]!", verified: true }
+    - { name: EventQuery, sha256: "fd256aba334b359ae57e55a4eddf6d1ad8f4559a5d13b08dc924ccaa5bc51b38", variables: "clientCountryCode: String, eventKey: String!, fetchTRC: Boolean", verified: true }
+    - { name: FormQuery, sha256: "071b061653a4cddb6cbfc580b5ada3973ab2988afa8369a9f4b3432c3a347539", variables: "eventKey: String!", verified: true }
+    - { name: SpecialsQuery, sha256: "6b8e727b684563d3efd273ca0803328467f8e662a00e4bde51cd7f42fa956773", variables: "locationClass: String", verified: true }
+    - { name: OddsLadderQuery, sha256: "c3f78288424efcd900f09672ce34c26be20d344244eac679be23f6c17c010690", variables: "skipCodePromotion: Boolean, codeDefault: String, codePromotion: String", verified: true }

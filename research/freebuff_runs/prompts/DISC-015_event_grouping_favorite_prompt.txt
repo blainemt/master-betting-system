@@ -1,0 +1,9 @@
+DISC-015: Event-grouped vs contract-level favorite-longshot sign check on Kalshi sports legs
+
+Source: research/discovery/2026-12-29_discovery.md. Source URLs: ['https://arxiv.org/abs/2609.12878', 'https://arxiv.org/abs/2612.15568']
+
+Hypothesis: The sign of the favorite-longshot miscalibration in Kalshi sports legs depends on whether same-game contracts are grouped by event, so a contract-level FLB estimate overstates the tradeable mispricing in multi-leg same-game tickets.
+
+Test plan: Using the recorded Kalshi asks and settled outcomes already in the derived stores (read-only), bucket legs by ask price (5c bands) and compare the realized-minus-ask gap with two groupings: (a) each contract as an independent observation, (b) one observation per event (game x market x side) with the event's leg chosen at random or by rule. Use the date-clustered bootstrap for CIs and BH across price bands. Data caveat: multi-season Kalshi asks are not available, so this is run on the 2025-26 proxy panel first and only scored on real asks for Nov-Dec 2026. Kill criterion: the sign does not flip between groupings in at least one sport across both seasons, or the grouped gap CI includes 0. Do not place any bets.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc015_event_grouping_favorite_longshot_sign_ch.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

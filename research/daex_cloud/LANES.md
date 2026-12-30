@@ -585,3 +585,178 @@ Local bundles branch is ahead of origin by 13 and was **not pushed**. `/workspac
 - Keep the 32 GB OpenCode chats busy via the daemon while they are running.
 - Do not restart obsolete Lane 29/30 branch switches.
 - Do not push either repo.
+
+
+## Update: Dec 28, 2026, ~10:43 PM PT (Wave 17 recorded, Lane 48 harvested, Lanes 50 and 51 launched and harvested)
+
+### Account, credits & capacity (live CLI, Dec 28 2026 ~10:42 PM PT)
+- Pro plan: **5,053 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Ads on.
+- Cloud computers: **5 of 10 in use, 5 awake**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free)
+- No new computer was launched. Earlier headless Medium/Large launches required Blaine's confirmation, so existing computers were reused.
+- Provider limits: Claude weekly **0%**; Copilot monthly **0%**; Codex monthly **0%**. The three Small Copilot daemon chats still fail with HTTP 402 quota_exceeded.
+- Claude chat d99e40b1 remains idle and paused, auto-resume Dec 30, 2026, 1:01 AM PT. Grok chat 2c4f44c0 remains idle on a usage limit.
+
+### Wave 17 recorded
+Files were already in research/daex_cloud/outputs/wave17/ (lane47/, lane49/) but were not written into this log. Rechecked locally: Lane 47 **25/25**, Lane 49 **24/24**.
+
+| Lane | Computer | Chat | Provider | Result |
+|---|---|---|---|---|
+| 47 Guard regression | lane2-combo-multiplier (00rgvozd9z) | 253debb5 | opencode / deepseek-v4.1-flash | done, **25/25**. Verdict REPRODUCED. Already in outputs/wave17/lane47/. |
+| 49 Calibration and right-tail | lane3-nba-ceiling-risk (6z9sbpegsu) | c34e52d6 | opencode / deepseek-v4.1-flash | done, **24/24**. Synthetic train-only: NBA/NFL/NCAAB/NCAAF/MLB nominate for forward paper test; NHL KILL. Already in outputs/wave17/lane49/. |
+
+### Lane 48 unblocked and harvested
+Lane 48 on lane1 OpenCode chat b50a3214 had been blocked about 1h52m on a local edit of outputs/lane48/combo_multiplier_audit.py. Safe local edit, Python, and listing approvals were granted one at a time. It finished and was harvested to outputs/wave18/lane48/. **22/22** tests pass. No commit.
+
+Correlation adjustment reorders synthetic multiplier rankings in all six sports. Single combo-contract taker fees do not change rankings. Per-leg summed fees change the NBA ranking only. Exposure-cap replacement stays at the same ladder tier and changes the selected synthetic ticket in all six sports.
+
+Lane 48 REPORT.md harvested copy is 8436 bytes versus the chat's claimed 8440 bytes; the other three Lane 48 files match cloud SHA-256.
+
+### Lanes 50 and 51 launched and harvested
+The idle OpenCode chats that had finished Lanes 47 and 49 were given new standalone briefs. Briefs are local and untracked: bundles/LANE50_placement_path_tests.md and bundles/LANE51_feature_timing_audit.md. Not pushed.
+
+| Lane | Computer | Chat | Provider | Result |
+|---|---|---|---|---|
+| 50 Synthetic placement-path tests | lane2-combo-multiplier (00rgvozd9z) | 253debb5 | opencode / deepseek-v4.1-flash | done, **24/24**. Harvested to outputs/wave18/lane50/. 18 PAPER_PASS / 36 PAPER_REJECT over 54 synthetic cases; no live placement. |
+| 51 Synthetic feature-timing audit | lane3-nba-ceiling-risk (6z9sbpegsu) | c34e52d6 | opencode / deepseek-v4.1-flash | done, **23/23**. Harvested to outputs/wave18/lane51/. Usable only when feature timestamp is strictly before quote time. |
+
+Local bundles branch remains ahead of origin by 13 and was **not pushed**. /workspace/master-betting still has no git remote.
+
+### Approvals
+- Approved safe local edits and local Python checks for Lane 48, Lane 50, Lane 51, and the read-only harvest dumps.
+- Stale Copilot chats e772ea64 (Lane 29) and 5a27a00f (Lane 30) were left unanswered.
+
+### Active work
+- The two 32 GB OpenCode chats continue daemon research: dc89a570 and 1268827b.
+- daex_247_daemon.py is still running and was not restarted.
+- Small Copilot daemon dispatches still fail immediately on HTTP 402.
+
+### Next run
+- Keep the 32 GB OpenCode chats busy via the daemon.
+- The small OpenCode chats b50a3214, 253debb5, and c34e52d6 are idle after harvest and can take the next core-6 brief.
+- Do not push either repo.
+
+
+## Update: Dec 28, 2026, ~11:00 PM PT (Lanes 52–54 launched and harvested)
+
+### Account, credits & capacity (live CLI, Dec 28 2026 ~10:59 PM PT)
+- Pro plan: **5,037 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**. owdxcbmeb7 and tilsgsykn9 running (Standard 4 CPU / 32 GB). lane1 and lane2 Small running. lane3 Small asleep after Lane 54 finished.
+- No new computer was launched.
+- Small Copilot daemon chats still fail quickly with HTTP 402 and the daemon backs them off.
+
+### Lanes 52–54
+After Lanes 48, 50, and 51 were harvested, the three small OpenCode chats were idle, so they were given independent audit briefs. Local untracked briefs: bundles/LANE52_audit_lane48_multiplier.md, bundles/LANE53_audit_lane50_placement_path.md, bundles/LANE54_audit_lane51_feature_timing.md. Not pushed.
+
+| Lane | Computer | Chat | Provider | Result |
+|---|---|---|---|---|
+| 52 Audit Lane 48 | lane1-placement-audit (tisa1c3qka) | b50a3214 | opencode / deepseek-v4.1-flash | done, **22/22**, verdict REPRODUCED. Harvested to outputs/wave19/lane52/. |
+| 53 Audit Lane 50 | lane2-combo-multiplier (00rgvozd9z) | 253debb5 | opencode / deepseek-v4.1-flash | done, **24/24**, verdict REPRODUCED. Harvested to outputs/wave19/lane53/. |
+| 54 Audit Lane 51 | lane3-nba-ceiling-risk (6z9sbpegsu) | c34e52d6 | opencode / deepseek-v4.1-flash | done, **25/25**, timing rules REPRODUCED. Harvested to outputs/wave19/lane54/. |
+
+Safe local edit and Python approvals were granted one at a time. No git push, PR, or database access was approved.
+
+Local bundles branch remains ahead of origin by 13 and was **not pushed**. /workspace/master-betting still has no git remote.
+
+### Next run
+- Harvest is complete for Lanes 48 and 50–54.
+- The small OpenCode chats are idle after harvest. Lane 3's computer was asleep at the end of this run.
+- The 32 GB OpenCode chats dc89a570 and 1268827b were idle at about 10:59 PM PT; the daemon is still running and should dispatch the next queued core-6 wave.
+- Do not push either repo.
+
+## Update: Dec 29, 2026, ~10:26 AM PT (Wave 20 recorded, Wave 21 launched and harvested)
+
+### Account, credits & capacity (live CLI, Dec 29 2026 ~10:25 AM PT)
+- Pro plan: **4,719 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Ads on.
+- Cloud computers: **5 of 10 in use, 4 awake**. Both Standard 4 CPU / 32 GB computers running (`owdxcbmeb7`, `tilsgsykn9`). Small lane2 and lane3 running. Small lane1 asleep after Lane 58 finished.
+- `daex cloud status` says a new lane can start now. No new computer was launched, because a new cloud-computer launch asks for confirmation.
+- `/workspace/master-betting` still has no git remote. `daex-cloud-bundles` remains ahead of origin by 13 and was **not pushed**. New local briefs: bundles/LANE58_audit_lane55_calibration.md, bundles/LANE59_audit_lane56_fee_drag.md, bundles/LANE60_audit_lane57_placement_guards.md.
+
+### Wave 20 recorded
+Files are in `research/daex_cloud/outputs/wave20/`. Lane 55 had finished on chat b50a3214 but was not previously copied here.
+
+| Lane | Chat | Result |
+|---|---|---|
+| 55 Calibration / right-tail recheck | b50a3214 | done, **21/21**, REPRODUCED. NHL is the only sport whose verdict changes after the taker fee. |
+| 56 Combo fee drag and correlation | 253debb5 | done, **25/25**. Correlation and summed per-leg fees reorder rankings; single combo fee does not. |
+| 57 Placement guard regression | c34e52d6 | done, **26/26**. Paper-only, 24 pass / 24 reject. |
+
+### Wave 21 launched and harvested
+The three Small OpenCode chats were idle while the daemon kept retrying Copilot chats that fail with HTTP 402. Lanes 58–60 were sent to those OpenCode chats. Safe local edit and Python approvals were granted one at a time. No git push, PR, or database access was approved.
+
+| Lane | Computer | Chat | Result |
+|---|---|---|---|
+| 58 Audit Lane 55 | tisa1c3qka | b50a3214 | done, **21/21**, REPRODUCED. Harvested to outputs/wave21/lane58/. CSV size matches; CSV SHA-256 does not match the printed hash. |
+| 59 Audit Lane 56 | 00rgvozd9z | 253debb5 | done, **25/25**, REPRODUCED. Harvested to outputs/wave21/lane59/. Hashes match. |
+| 60 Audit Lane 57 | 6z9sbpegsu | c34e52d6 | done, **25/25**, REPRODUCED, no live placement path. Harvested to outputs/wave21/lane60/. |
+
+### 32 GB daemon lanes
+- lane4 OpenCode chat dc89a570 and lane5 OpenCode chat 1268827b continued the daemon's core-6 follow-up research. No pending approvals on those chats.
+- Small Copilot daemon chats still fail quickly with HTTP 402 and back off.
+
+### Next run
+- Harvest is complete for Lanes 55–60.
+- Small OpenCode chats are idle after Wave 21. Do not push either repo.
+
+
+## Update: Dec 29, 2026, ~8:52 PM PT (Wave 22 and Wave 23 harvested; Lanes 69, 71, 72 running)
+
+### Account, credits & capacity (live CLI, Dec 29 2026 ~8:52 PM PT)
+- Pro plan: **4,147 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**, all running.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free)
+- No new computer was launched. Earlier headless Medium/Large launches required Blaine's confirmation, so existing computers were reused.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles remains ahead of origin by 13 and was **not pushed**.
+
+### Wave 22 harvested
+Lanes 61–63 had been sitting blocked on safe local approvals since about 4:22 PM PT. Those approvals were granted this run. Files are in research/daex_cloud/outputs/wave22/.
+
+| Lane | Chat | Result |
+|---|---|---|
+| 61 Right-tail breakout stability | b50a3214 | done, **22/22**, PARTIAL. NCAAF changed to KILL because its second train half was negative. Hashes match. |
+| 62 Combo-multiplier leg cap | 253debb5 | done, **28/28**, REPRODUCED. 12 over-16 routes rejected; the 16-leg cap changes the selected ticket in all six sports. Code/tests/report hashes match. Regenerated ticket_cases.csv is 59,335 bytes vs printed 59,367. |
+| 63 Placement-path timing guards | c34e52d6 | done, **26/26**. PAPER_PASS=24 / PAPER_REJECT=42. No live placement path. Hashes match. |
+
+### Wave 23 harvested
+| Lane | Chat | Result |
+|---|---|---|
+| 64 Audit Lane 61 | b50a3214 | done, **21/21**, REPRODUCED. Harvested to outputs/wave23/lane64/. |
+| 65 Audit Lane 63 | c34e52d6 | done, **23/23**, REPRODUCED. Harvested to outputs/wave23/lane65/. |
+| 66 Audit Lane 62 | 253debb5 | done, **23/23**, REPRODUCED. Harvested to outputs/wave23/lane66/. |
+| 67 Feature-timing availability | b50a3214 | done, **20/20**. 12 usable / 57 rejected. Harvested to outputs/wave23/lane67/. |
+| 68 NCAAF second-half stability | c34e52d6 | done, cloud reported 23/23, local recheck **22/23**, REPRODUCED. Harvested to outputs/wave23/lane68/. |
+| 70 Audit Lane 67 | b50a3214 | done, **20/20**, REPRODUCED. Harvested to outputs/wave23/lane70/. |
+
+### Still running
+| Lane | Computer | Chat | Status ~8:52 PM PT |
+|---|---|---|---|
+| 69 Protected Picks and *PROT eligibility | 00rgvozd9z | 253debb5 | running after safe local approvals |
+| 71 Audit Lane 68, including the local 22/23 test defect | 6z9sbpegsu | c34e52d6 | running after safe local approvals |
+| 72 Dollar-stake and side validation | tisa1c3qka | b50a3214 | running after the first local edit approval |
+
+The two 32 GB OpenCode chats dc89a570 and 1268827b were running daemon research and were left alone. No git push, PR, or database access was approved.
+
+### Next run
+- Harvest Lanes 69, 71, and 72 when idle.
+- Pump safe local approvals on those OpenCode chats.
+- Do not push either repo.
+
+
+## Update: Dec 29, 2026, ~9:00 PM PT (Lanes 69 and 71 harvested; Lanes 73 and 74 launched)
+
+- Lane 69 Protected Picks and *PROT eligibility finished on chat 253debb5. Harvested to research/daex_cloud/outputs/wave24/lane69/. Local tests **21/21**. 30 PAPER_PASS / 30 PAPER_REJECT across 60 synthetic cases. No live placement path. Printed hashes match.
+- Lane 71 audit of Lane 68 finished on chat c34e52d6. Harvested to research/daex_cloud/outputs/wave24/lane71/. Local tests **26/26**. Verdict REPRODUCED. NCAAF remains KILL because the second train half is negative. Lane 71 confirmed the Lane 68 check-period test defect: October 15 rows fall in the first train half, so the check sample was empty.
+- Lane 72 dollar-stake and side validation is still running on chat b50a3214.
+- Lane 73, an audit of Lane 69, was sent to idle chat 253debb5. Lane 74, an audit of Lane 71, was sent to idle chat c34e52d6.
+- Credits were not re-read in this follow-up. No new computer was launched. Neither repo was pushed.
+- Next run: harvest Lane 72 and pump safe local approvals for Lanes 73 and 74.
+
+
+## Update: Dec 29, 2026, ~9:02 PM PT (Lane 72 harvested; Lane 75 launched)
+
+- Lane 72 harvested to research/daex_cloud/outputs/wave24/lane72/. Local tests **21/21**. 18 PAPER_PASS / 117 PAPER_REJECT across 135 synthetic cases. No live placement path. Printed hashes match.
+- Lane 75, an audit of Lane 72, was sent to idle chat b50a3214.
+- Safe local edit approvals were granted for Lanes 73 and 74.
+- Neither repo was pushed.

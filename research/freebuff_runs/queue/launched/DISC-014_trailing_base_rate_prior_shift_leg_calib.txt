@@ -1,0 +1,9 @@
+DISC-014: Trailing base-rate prior-shift correction for sports leg probabilities across NBA, NHL and NFL seasons
+
+Source: research/discovery/2026-12-29_discovery.md. Source URLs: ['https://arxiv.org/abs/2611.26716', 'https://arxiv.org/abs/2602.19520']
+
+Hypothesis: Shifting each leg's logit by the log-odds gap between a trailing-window base rate (per sport x stat x side, prior seasons only) and the training base rate reduces ECE and Brier out-of-sample across at least 2 of 3 sports, more than Platt or isotonic fit on the same window.
+
+Test plan: Build leg panels for NBA, NHL and NFL main-line and alt-line markets from odds_hist.db (read-only). For each season 2024-2026, compute the trailing base rate from the previous 1-2 seasons and apply the prior-shift correction; compare against raw p, Platt and isotonic fit on the same trailing window. Metrics: ECE, Brier, and log-loss with game-clustered bootstrap CIs and BH correction over sport x stat cells. Finally, score the best variant with frozen_evaluator.py on Dec 2026 real Kalshi asks as a zero-refit check. Kill criterion: no variant with a BH-significant ECE improvement that is also non-negative on real-ask Brier. Note that the sports transfer of the base-rate result (arXiv 2611.26716) is untested.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc014_trailing_base_rate_prior_shift_leg_calib.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

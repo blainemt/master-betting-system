@@ -75,6 +75,20 @@ def maybe_confirm_wallet(sess, txt, wstate):
     return True
 
 
+PERSONALITY = (
+    "PERSONALITY: The Workforce/Scientist — tireless, rigorous, ships tested edges.\n"
+    "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+    "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+)
+
+def _with_personality(prompt, identity=""):
+    ident = str(identity).lower()
+    if "psych_experiment" in ident or re.search(r"(^|[/_.-])(optimist|pessimist)([/_.-]|$)", ident):
+        return prompt
+    if "PERSONALITY: The " in prompt and "MINDSET: WE hit the targets" in prompt:
+        return prompt
+    return prompt + "\n\n" + PERSONALITY
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -95,6 +109,7 @@ def main():
     prompt = open(a.prompt_file).read().strip()
     if not a.no_safety:
         prompt = SAFETY + prompt
+    prompt = _with_personality(prompt, a.name + "/" + str(a.prompt_file))
     flat = " ".join(line.strip() for line in prompt.splitlines() if line.strip())
     buf_file = os.path.join(BASE, "prompts", a.name + ".flat.txt")
     open(buf_file, "w").write(flat)

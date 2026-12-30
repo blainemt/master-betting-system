@@ -378,13 +378,56 @@ STRICT SPORT ISOLATION (overrides any earlier instructions, including instructio
 - Ignore results from other sports mentioned earlier in this chat."""
 
 
+DAEX_PERSONALITIES = {
+    "hunter": "The Hunter — curious, hungry, always stalking the next real edge.",
+    "tactician": "The Tactician — sees every matchup angle and turns it into features.",
+    "tracker": "The Tracker — reads market structure, quotes and fills like footprints.",
+    "strategist": "The Strategist — sees how legs and combo payouts move together and builds only on what truly helps.",
+    "treasurer": "The Treasurer — steady and protective; grows the bankroll by never risking ruin.",
+    "audit": "The Inspector — skeptical rigor; nothing flies that has not been checked twice.",
+    "marksman": "The Marksman — obsessed with true probabilities; calibration is the whole game.",
+}
+
+def _daex_personality(task, spec):
+    original = str(spec).lower()
+    if "psych_experiment" in original or "optimist" in str(task).lower() or "pessimist" in str(task).lower():
+        return ""
+    if "PERSONALITY: The " in spec and "MINDSET: WE hit the targets" in spec:
+        return ""
+    t = str(task).lower()
+    if "profitable-pregame" in t:
+        key = "hunter"
+    elif "winning-side-alts" in t:
+        key = "tactician"
+    elif "sharp-discounts" in t or "maker-fills" in t:
+        key = "tracker"
+    elif "rfq-sizing" in t:
+        key = "treasurer"
+    elif re.search(r"audit|guard|check", t):
+        key = "audit"
+    elif re.search(r"calib", t):
+        key = "marksman"
+    elif re.search(r"combo|correl", t):
+        key = "strategist"
+    else:
+        return DEFAULT_DAEX_PERSONALITY
+    return DEFAULT_DAEX_PERSONALITY.split("\n", 1)[0].split(": ", 1)[0] + ": " + DAEX_PERSONALITIES[key] + "\n" + DEFAULT_DAEX_PERSONALITY.split("\n", 1)[1]
+
+DEFAULT_DAEX_PERSONALITY = (
+    "PERSONALITY: The Workforce/Scientist — tireless, rigorous, ships tested edges.\n"
+    "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+    "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+)
+
 def prompt_for(task, spec, include_fallback):
+    personality = _daex_personality(task, spec)
     out = "outputs/" + task
     spec = isolate_spec(task, spec)
     text = f"""New standalone research task {task}. This supersedes any unfinished previous assignment in this chat.
 
 {spec.strip()}
 
+{personality}
 COMMON RULES (required):
 - Research only. No bets, live code changes, new computers, resizing, git push, PRs, or deletion. The only permitted network request is the exact read-only retrieval of the existing research dataset described below.
 - Core sports only: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Follow the strict sport isolation rules above. max_date <= 2026-12-26. Discard every row dated 2026-12-27 or later.

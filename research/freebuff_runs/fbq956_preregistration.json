@@ -1,0 +1,60 @@
+{
+  "study": "FBQ-956",
+  "title": "NHL power-play promotion reversals: preregistered unders with hierarchical empirical-Bayes role-change decay",
+  "frozen_utc": "2026-12-29",
+  "research_only": true,
+  "direction_frozen_before_scoring": true,
+  "direction": "UNDER",
+  "primary_market": "player_points",
+  "secondary_market": "player_shots_on_goal",
+  "promotion_definition": {
+    "name": "PP_SHARE_PROMO_10_15",
+    "pp_share": "clip(cur_pp_toi / cur_toi, 0, 1) from strictly completed prior player-games (nhl_outcomes.parquet)",
+    "pp_share_last2": "mean pp_share over player's last 2 completed games before target game",
+    "pp_share_base10": "mean pp_share over completed games at lags 3..12 before target game (min 3)",
+    "event": "pp_share_last2 - pp_share_base10 >= 0.10 AND pp_share_last2 >= 0.15",
+    "active_window": "promo5: event observed in any of the player's last 5 completed games (ages 0..4 before target); state attached with merge_asof backward, allow_exact_matches=False (strictly prior)"
+  },
+  "shot_attempts_filter": {
+    "not_rising": "adv_icf60_5 <= adv_icf60_10 (individual shot attempts per 60, prior-5-game vs prior-10-game baseline; nhl_feat.parquet, verified strictly prior: same-game corr with y_sog 0.318 vs next-game 0.315)"
+  },
+  "primary_rule": {
+    "cell": "P1_points_under_promo5_not_rising",
+    "filter": "promo5 == True AND shot_not_rising == True",
+    "side": "under",
+    "price": "real-vig consensus under best ask (min implied across books) from data/odds_hist.db?mode=ro; no translated_main_fair rows; cross_spread <= 0.05; ask in (0.01,0.99)",
+    "fee": "ceil(0.07 * p * (1 - p) * 100) / 100 per $1 contract",
+    "stake": "ask + fee",
+    "net": "hit_under - ask - fee"
+  },
+  "fixed_splits": {
+    "historical_seasons": {
+      "fold_1": {"train": ["2023-24"], "test": "2024-25"},
+      "fold_2": {"train": ["2023-24", "2024-25"], "test": "2025-26"},
+      "fold_3": {"train": ["2023-24", "2024-25", "2025-26"], "test": "2026-27"}
+    },
+    "historical_cutoff": "2026-10-20 (real-vig panel end); exclude 2026-11-28 and 2026-11-29",
+    "f3_dec2026": "canonical FBQ-911 Design B rolling-origin folds from research/freebuff_runs/fbq911_canonical_dec2026_split.json; Kalshi KXNHLPTS only; real Kalshi asks (no_ask) with spread<=0.05 and exact fee; box-graded main line; DNP excluded"
+  },
+  "hierarchical_eb_model": {
+    "description": "Beta-binomial hierarchical empirical-Bayes shrinkage of promotion persistence: player posterior shrunk to team posterior shrunk to league prior; event persistence = next-game pp_share >= base10 + 0.5*jump. Prior strength grid-selected by marginal likelihood inside each training fold only.",
+    "models": ["M0_market", "M1_EB_min", "M2_EB_controls"]
+  },
+  "feature_discovery_candidates": {
+    "C1_eb_team_persist": "team-level EB persistence (no player term)",
+    "C2_pp_toi_per_shift_jump": "last2 minus prior10 pp_toi/shift deployment intensity",
+    "C3_opp_pens_drawn": "opponent penalties-drawn environment proxy from nhl_feat (pregame)",
+    "C4_promo_x_b2b": "promo5 * team back-to-back interaction from nhl_feat (pregame)",
+    "C5_iff_share_jump": "adv_iff60_5 - adv_iff60_10 (individual high-danger shot attempts change, pregame)"
+  },
+  "multiplicity": "BH q and Holm p across the full test ledger (all tested ROI cells, model proper-score improvements, feature-discovery candidates, residuals).",
+  "gate": {
+    "edge": "fee-adjusted OOS ROI at real prices > 0 AND game- and ET-date-clustered 95% bootstrap CI lower bounds > 0 AND BH q <= 0.05 AND Holm <= 0.05 AND n >= 50 bets over >= 15 ET dates AND consistent direction across full-season folds AND model beats both B1_market_close and Kalshi mid on Brier and log-loss",
+    "deployable_fix": "replicated calibration or process improvement without ROI proof",
+    "no_edge": "adequately evaluated and gate fails",
+    "inconclusive": "required data or sample size missing"
+  },
+  "seed": 956,
+  "bootstrap_B": 1000,
+  "disclosure": "Direction (fade promotion overs to unders) was informed by parent FBQ-935 discovery sample (same historical real-vig seasons). Direction is frozen here before any FBQ-956 scoring; Dec-2026 F3 is an independent out-of-sample execution check. Primary under cell filter (shot attempts not rising + hierarchical EB) differs from parent."
+}

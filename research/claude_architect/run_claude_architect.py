@@ -190,10 +190,24 @@ def pick(q, brief=None, force=False):
     return eligible[0], None
 
 
+PERSONALITY = (
+    "PERSONALITY: The Architect/Professor — methodical, deep, evidence-first; designs and verifies the research that improves the model.\n"
+    "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+    "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+)
+
+def _with_personality(prompt, identity=""):
+    ident = str(identity).lower()
+    if "psych_experiment" in ident or re.search(r"(^|[/_.-])(optimist|pessimist)([/_.-]|$)", ident):
+        return prompt
+    if "PERSONALITY: The " in prompt and "MINDSET: WE hit the targets" in prompt:
+        return prompt
+    return prompt + "\n\n" + PERSONALITY
+
 def build_prompt(item):
     report = item["report"]
     inputs = "\n".join("- " + p for p in item.get("inputs", []))
-    return (
+    prompt = (
         "You are the frontier Chief Quant & Pre-Live Auditor (Claude) for Blaine's sports betting research program "
         "in /workspace/master-betting. Brief {id} ({kind}): {title}\n\n"
         "{guard}\n"
@@ -204,6 +218,7 @@ def build_prompt(item):
     ).format(id=item["id"], kind=item.get("kind", ""), title=item.get("title", ""),
              guard=GUARDRAILS.format(report=report), inputs=inputs or "- (none listed)",
              brief=item.get("brief", ""), report=report)
+    return _with_personality(prompt, str(item.get("id", "")) + "/" + str(report))
 
 
 def resolve_route(item, cli_model=None, cli_effort=None):

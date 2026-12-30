@@ -1,0 +1,770 @@
+{
+ "study_id": "GH-036",
+ "source_repo": "DanielTomaro13/sportsdata-mcp (MIT, 46 stars, last push 2026-12-20)",
+ "port_components": {
+  "license": "MIT (LICENSE reviewed in gh036_work/sportsdata-mcp)",
+  "capability_tags": "src/sportsdata_mcp/specs/_capabilities.yaml (sport.prices, stats.closing_odds)",
+  "cross_book_best_price": "documentation/PuntersEdge.md (best_price, price_spread_pct, market_percentage, closing_only)",
+  "de_vigged_consensus": "README.md + documentation/Squiggle.md + documentation/Matchbook.md (de-vigged sharp line, model consensus vs book)",
+  "closing_clv_baseline": "documentation/FootballDataUK.md + documentation/ActionNetwork.md (closing odds / open-vs-close CLV)"
+ },
+ "verdict": "NO EDGE",
+ "deployable_fix": false,
+ "confidence": "high against an executable post-fee ROI or Dec-2026 calibration gain from the ported cross-book consensus; the small 2025-26 power de-vig calibration gain does not survive BH and does not transfer to Dec 2026",
+ "counterargument": "sportsdata-mcp is price infrastructure, not an alpha model; its de-vigged book consensus is less informative than Kalshi mid on Dec-2026 player props, and exact Kalshi taker fees absorb all book-consensus gaps",
+ "headline": {
+  "season_2025_26_devig_gamma": 1.15,
+  "season_2025_26_dbrier_vs_proportional": -0.000174,
+  "season_2025_26_dbrier_date_ci": [
+   -0.000305,
+   -5.2e-05
+  ],
+  "season_2025_26_dbrier_perm_p": 0.005,
+  "season_2025_26_dbrier_bh_q": 0.08,
+  "dec2026_causal_sharp_open_brier": 0.225817,
+  "dec2026_causal_kalshi_mid_brier": 0.185665,
+  "dec2026_causal_sharp_open_dbrier_vs_mid": 0.040152,
+  "dec2026_causal_sharp_open_dbrier_date_ci": [
+   0.020355,
+   0.054422
+  ],
+  "dec2026_causal_sharp_open_roi": -0.040969,
+  "dec2026_causal_sharp_open_roi_date_ci": [
+   -0.118123,
+   0.014693
+  ],
+  "dec2026_full_model_value_roi": -0.017251,
+  "dec2026_full_model_value_roi_date_ci": [
+   -0.025347,
+   -0.008014
+  ],
+  "promotion_cells": 0
+ },
+ "f3_coverage": {
+  "source": "derived fbq404_work/f3_audit.parquet (quote_time_log ET slate_date + results.jsonl)",
+  "rows": 53206,
+  "et_dates": 18,
+  "date_min": "2026-12-03",
+  "date_max": "2026-12-22",
+  "tickers": 26678,
+  "gate_15_dates_23k_legs": true,
+  "max_date_le_2026_12_26": true,
+  "nov28_29_rows": 0,
+  "raw_utc_slice_joins": 0
+ },
+ "season_fit": {
+  "method": "power de-vig p_yes = q_yes^gamma / (q_yes^gamma + q_no^gamma), inverse-overround sharp weighting in multi-book join",
+  "gamma_grid": [
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95,
+   1.0,
+   1.05,
+   1.1,
+   1.15,
+   1.2,
+   1.25,
+   1.3,
+   1.35,
+   1.4,
+   1.45,
+   1.5
+  ],
+  "gamma_by_brier_train_2024_25": 1.15,
+  "gamma_by_logloss_train_2024_25": 1.15,
+  "train_scores": [
+   {
+    "gamma": 0.7,
+    "brier": 0.244077,
+    "logloss": 0.681151
+   },
+   {
+    "gamma": 0.75,
+    "brier": 0.243871,
+    "logloss": 0.680717
+   },
+   {
+    "gamma": 0.8,
+    "brier": 0.243692,
+    "logloss": 0.680338
+   },
+   {
+    "gamma": 0.85,
+    "brier": 0.24354,
+    "logloss": 0.680014
+   },
+   {
+    "gamma": 0.9,
+    "brier": 0.243413,
+    "logloss": 0.679743
+   },
+   {
+    "gamma": 0.95,
+    "brier": 0.243313,
+    "logloss": 0.679525
+   },
+   {
+    "gamma": 1.0,
+    "brier": 0.243237,
+    "logloss": 0.67936
+   },
+   {
+    "gamma": 1.05,
+    "brier": 0.243186,
+    "logloss": 0.679248
+   },
+   {
+    "gamma": 1.1,
+    "brier": 0.243159,
+    "logloss": 0.679188
+   },
+   {
+    "gamma": 1.15,
+    "brier": 0.243156,
+    "logloss": 0.679179
+   },
+   {
+    "gamma": 1.2,
+    "brier": 0.243175,
+    "logloss": 0.679222
+   },
+   {
+    "gamma": 1.25,
+    "brier": 0.243217,
+    "logloss": 0.679315
+   },
+   {
+    "gamma": 1.3,
+    "brier": 0.24328,
+    "logloss": 0.679458
+   },
+   {
+    "gamma": 1.35,
+    "brier": 0.243364,
+    "logloss": 0.67965
+   },
+   {
+    "gamma": 1.4,
+    "brier": 0.243469,
+    "logloss": 0.679892
+   },
+   {
+    "gamma": 1.45,
+    "brier": 0.243594,
+    "logloss": 0.680182
+   },
+   {
+    "gamma": 1.5,
+    "brier": 0.243738,
+    "logloss": 0.68052
+   }
+  ],
+  "blend_coef": [
+   0.51357,
+   0.51596,
+   -0.01406,
+   -0.05489
+  ],
+  "blend_intercept": -0.01398,
+  "tau_model_q95_2024_25": -0.058925,
+  "tau_consensus_q95_2024_25": -0.044803
+ },
+ "season_panel": {
+  "train_rows": 36843,
+  "test_rows": 43754,
+  "train_dates": 162,
+  "test_dates": 160,
+  "fair_eq_prop_devig_max_abs": 0.0,
+  "overround_median_train": 1.0684450684450686,
+  "overround_median_test": 1.0672877846790891
+ },
+ "season_calibration": [
+  {
+   "cell": "S2_market_prop_baseline",
+   "n": 43754,
+   "dates": 160,
+   "brier": 0.2376464423774213,
+   "logloss": 0.667905328703288,
+   "ece": 0.01758942441322994,
+   "dbrier": 0.0,
+   "dlogloss": 0.0,
+   "dbrier_date_ci": [
+    0.0,
+    0.0
+   ],
+   "dbrier_perm_p": 1.0,
+   "dbrier_t_date": NaN
+  },
+  {
+   "cell": "S2_devig_power_fit",
+   "n": 43754,
+   "dates": 160,
+   "brier": 0.23747229515938093,
+   "logloss": 0.6675106229386281,
+   "ece": 0.011690823271426815,
+   "dbrier": -0.00017414721804037692,
+   "dlogloss": -0.00039470576465994167,
+   "dbrier_date_ci": [
+    -0.000305,
+    -5.2e-05
+   ],
+   "dbrier_perm_p": 0.005,
+   "dbrier_t_date": 2.5662,
+   "bh_q": 0.08,
+   "holm": 0.08
+  },
+  {
+   "cell": "S2_analyst_pbest",
+   "n": 43754,
+   "dates": 160,
+   "brier": 0.23747677378073026,
+   "logloss": 0.6675293216926748,
+   "ece": 0.004078498879575962,
+   "dbrier": -0.00016966859669104162,
+   "dlogloss": -0.00037600701061324404,
+   "dbrier_date_ci": [
+    -0.000484,
+    0.000142
+   ],
+   "dbrier_perm_p": 0.162,
+   "dbrier_t_date": 1.1131,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "S2_venue_consensus_blend",
+   "n": 43754,
+   "dates": 160,
+   "brier": 0.23738809854168882,
+   "logloss": 0.6673821619549956,
+   "ece": 0.006313080573230646,
+   "dbrier": -0.00025834383573247743,
+   "dlogloss": -0.0005231667482924474,
+   "dbrier_date_ci": [
+    -0.000605,
+    9.9e-05
+   ],
+   "dbrier_perm_p": 0.113,
+   "dbrier_t_date": 1.2147,
+   "bh_q": 0.08,
+   "holm": 1.0
+  }
+ ],
+ "season_roi_diagnostic": [
+  {
+   "cell": "S2_baseline_all_yesno",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 87508,
+   "dates": 160,
+   "roi": -0.05398247236380909,
+   "date_ci": [
+    -0.054034,
+    -0.053936
+   ],
+   "game_ci": [
+    -0.054018,
+    -0.053949
+   ],
+   "t_date": -1991.34,
+   "perm_p": 1.0
+  },
+  {
+   "cell": "S2_consensus_value",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 0,
+   "dates": 0
+  },
+  {
+   "cell": "S2_devig_power_value",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 0,
+   "dates": 0
+  },
+  {
+   "cell": "S2_analyst_value",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 245,
+   "dates": 47,
+   "roi": -0.06939612017304704,
+   "date_ci": [
+    -0.134826,
+    0.026728
+   ],
+   "game_ci": [
+    -0.129469,
+    0.004203
+   ],
+   "t_date": -0.8511,
+   "perm_p": 0.774,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "S2_blend_value",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 1175,
+   "dates": 154,
+   "roi": -0.016916136417422345,
+   "date_ci": [
+    -0.042937,
+    0.008351
+   ],
+   "game_ci": [
+    -0.042564,
+    0.00897
+   ],
+   "t_date": -1.3406,
+   "perm_p": 0.911,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "S2_analyst_and_consensus",
+   "family": "primary",
+   "horizon": "diagnostic_book_asks",
+   "n": 0,
+   "dates": 0
+  }
+ ],
+ "dec2026_causal_join": {
+  "rows": 3348,
+  "contracts": 554,
+  "et_dates": [
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-21",
+   "2026-12-22",
+   "2026-12-23"
+  ],
+  "n_dates": 6,
+  "books_median": 1.0,
+  "books_mean": 2.151,
+  "open_snapshot_le_quote_rate": 1.0,
+  "close_snapshot_gt_quote_rate": 0.992806,
+  "overround_median": 1.06716,
+  "disp_yes_median": 0.0,
+  "mid_eq_ask_rate": 0.0
+ },
+ "dec2026_causal_calibration": [
+  {
+   "cell": "D_causal_sharp_open_devig",
+   "n": 3348,
+   "dates": 6,
+   "brier": 0.22581690044529734,
+   "logloss": 0.64301319756996,
+   "ece": 0.033706190137958815,
+   "dbrier": 0.040152048294759685,
+   "dlogloss": 0.09061612041200406,
+   "dbrier_date_ci": [
+    0.020355,
+    0.054422
+   ],
+   "dbrier_perm_p": 1.0,
+   "dbrier_t_date": -3.9731,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_best_book_price_open",
+   "n": 3348,
+   "dates": 6,
+   "brier": 0.22799824682254016,
+   "logloss": 0.6475495751947428,
+   "ece": 0.031249994970510613,
+   "dbrier": 0.042333394672002506,
+   "dlogloss": 0.09515249803678683,
+   "dbrier_date_ci": [
+    0.022083,
+    0.056667
+   ],
+   "dbrier_perm_p": 1.0,
+   "dbrier_t_date": -4.1094,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_analyst_model_p",
+   "n": 2962,
+   "dates": 6,
+   "brier": 0.1856643241446212,
+   "logloss": 0.5541836299223366,
+   "ece": 0.04723577908051707,
+   "dbrier": 0.002427988898166117,
+   "dlogloss": 0.006976316121628967,
+   "dbrier_date_ci": [
+    -0.003849,
+    0.013872
+   ],
+   "dbrier_perm_p": 0.806,
+   "dbrier_t_date": -1.1791,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_kalshi_mid_baseline",
+   "n": 3348,
+   "dates": 6,
+   "brier": 0.18566485215053766,
+   "logloss": 0.5523970771579559,
+   "ece": 0.017609020310633217,
+   "dbrier": 0.0,
+   "dlogloss": 0.0,
+   "dbrier_date_ci": [
+    0.0,
+    0.0
+   ],
+   "dbrier_perm_p": 1.0,
+   "dbrier_t_date": NaN
+  },
+  {
+   "cell": "D_causal_sharp_open_devig_nbooks3",
+   "n": 862,
+   "dates": 6,
+   "brier": 0.2570408221195621,
+   "logloss": 0.7068692125909173,
+   "ece": 0.08744195264876976,
+   "dbrier": 0.10558220843046698,
+   "dlogloss": 0.23807508206246292,
+   "dbrier_date_ci": [
+    0.062641,
+    0.135062
+   ],
+   "dbrier_perm_p": 1.0,
+   "dbrier_t_date": -4.4354,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_sharp_close_LOOKAHEAD_DIAGNOSTIC",
+   "n": 5699,
+   "dates": 7,
+   "brier": 0.2336471438417902,
+   "logloss": 0.6590478333726694,
+   "ece": 0.05008508378037616,
+   "dbrier": 0.04286141388916692,
+   "dlogloss": 0.09610659704675073,
+   "dbrier_date_ci": [
+    0.017229,
+    0.0759
+   ],
+   "dbrier_perm_p": 0.983,
+   "dbrier_t_date": -2.2384
+  }
+ ],
+ "dec2026_causal_roi": [
+  {
+   "cell": "D_causal_p_sharp_value",
+   "family": "primary",
+   "horizon": "executable_kalshi_ask",
+   "n": 970,
+   "dates": 6,
+   "roi": -0.040969072164948474,
+   "date_ci": [
+    -0.118123,
+    0.014693
+   ],
+   "game_ci": [
+    -0.091012,
+    0.008699
+   ],
+   "t_date": -1.744,
+   "perm_p": 0.949,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_p_best_book_value",
+   "family": "primary",
+   "horizon": "executable_kalshi_ask",
+   "n": 976,
+   "dates": 6,
+   "roi": -0.036250000000000025,
+   "date_ci": [
+    -0.102994,
+    0.016699
+   ],
+   "game_ci": [
+    -0.084545,
+    0.01938
+   ],
+   "t_date": -1.5548,
+   "perm_p": 0.913,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_model_p_value",
+   "family": "primary",
+   "horizon": "executable_kalshi_ask",
+   "n": 1164,
+   "dates": 6,
+   "roi": 0.0036254295532645807,
+   "date_ci": [
+    -0.046784,
+    0.034391
+   ],
+   "game_ci": [
+    -0.041704,
+    0.049149
+   ],
+   "t_date": -0.6953,
+   "perm_p": 0.697,
+   "bh_q": 0.08,
+   "holm": 1.0
+  },
+  {
+   "cell": "D_causal_mid_value",
+   "family": "primary",
+   "horizon": "executable_kalshi_ask",
+   "n": 0,
+   "dates": 0
+  },
+  {
+   "cell": "D_causal_baseline_all",
+   "family": "primary",
+   "horizon": "executable_kalshi_ask",
+   "n": 3348,
+   "dates": 6,
+   "roi": -0.02563022700119476,
+   "date_ci": [
+    -0.026674,
+    -0.024674
+   ],
+   "game_ci": [
+    -0.026252,
+    -0.024907
+   ],
+   "t_date": -42.8942,
+   "perm_p": 1.0
+  }
+ ],
+ "dec2026_leakage_audit": {
+  "paired_rows": 2654,
+  "paired_dates": 6,
+  "open_brier": 0.236258,
+  "close_brier": 0.232859,
+  "paired_close_minus_open_brier": -0.003399,
+  "paired_date_ci": [
+   -0.006789,
+   0.000364
+  ],
+  "close_snapshot_after_quote_rate": 0.992806,
+  "note": "close snapshot occurs AFTER Kalshi T-60/T-90/T-180 quotes; used only as paired look-ahead diagnostic, never for executable ROI"
+ },
+ "dec2026_full_roi": {
+  "rows": 159398,
+  "et_dates": 18,
+  "date_min": "2026-12-03",
+  "date_max": "2026-12-25",
+  "cells": [
+   {
+    "cell": "D_full_baseline_all",
+    "family": "primary",
+    "horizon": "executable_kalshi_ask",
+    "n": 159398,
+    "dates": 18,
+    "roi": -0.02353649355700825,
+    "date_ci": [
+     -0.024042,
+     -0.023041
+    ],
+    "game_ci": [
+     -0.0238,
+     -0.023316
+    ],
+    "t_date": -56.4665,
+    "perm_p": 1.0
+   },
+   {
+    "cell": "D_full_model_value",
+    "family": "primary",
+    "horizon": "executable_kalshi_ask",
+    "n": 47325,
+    "dates": 18,
+    "roi": -0.017250501848917073,
+    "date_ci": [
+     -0.025347,
+     -0.008014
+    ],
+    "game_ci": [
+     -0.026201,
+     -0.007784
+    ],
+    "t_date": -2.6456,
+    "perm_p": 0.999,
+    "bh_q": 0.08,
+    "holm": 1.0
+   },
+   {
+    "cell": "D_full_model_value_tau",
+    "family": "primary",
+    "horizon": "executable_kalshi_ask",
+    "n": 47325,
+    "dates": 18,
+    "roi": -0.017250501848917073,
+    "date_ci": [
+     -0.02626,
+     -0.008378
+    ],
+    "game_ci": [
+     -0.027013,
+     -0.00925
+    ],
+    "t_date": -2.6456,
+    "perm_p": 0.999,
+    "bh_q": 0.08,
+    "holm": 1.0
+   },
+   {
+    "cell": "D_full_mid_value",
+    "family": "primary",
+    "horizon": "executable_kalshi_ask",
+    "n": 0,
+    "dates": 0
+   },
+   {
+    "cell": "D_full_model_and_mid_agree",
+    "family": "primary",
+    "horizon": "executable_kalshi_ask",
+    "n": 0,
+    "dates": 0
+   }
+  ]
+ },
+ "dec2026_corr_roi": {
+  "rows": 24050,
+  "et_dates": 16,
+  "cells": [
+   {
+    "cell": "C_corr_baseline_all",
+    "family": "primary",
+    "horizon": "executable_cent_tick_ask",
+    "n": 24050,
+    "dates": 16,
+    "roi": -0.02323326403326404,
+    "date_ci": [
+     -0.028859,
+     -0.017533
+    ],
+    "game_ci": [
+     -0.029055,
+     -0.017625
+    ],
+    "t_date": -4.1616,
+    "perm_p": 0.999
+   },
+   {
+    "cell": "C_corr_model_value",
+    "family": "primary",
+    "horizon": "executable_cent_tick_ask",
+    "n": 6473,
+    "dates": 16,
+    "roi": -0.026823729337247033,
+    "date_ci": [
+     -0.054475,
+     -0.001443
+    ],
+    "game_ci": [
+     -0.055075,
+     -0.000822
+    ],
+    "t_date": -0.6984,
+    "perm_p": 0.757,
+    "bh_q": 0.08,
+    "holm": 1.0
+   },
+   {
+    "cell": "C_corr_model_value_tau",
+    "family": "primary",
+    "horizon": "executable_cent_tick_ask",
+    "n": 6473,
+    "dates": 16,
+    "roi": -0.026823729337247033,
+    "date_ci": [
+     -0.052695,
+     -0.000811
+    ],
+    "game_ci": [
+     -0.056285,
+     -0.001062
+    ],
+    "t_date": -0.6984,
+    "perm_p": 0.748,
+    "bh_q": 0.08,
+    "holm": 1.0
+   }
+  ]
+ },
+ "dabble_joint_calibration": {
+  "slips": 18,
+  "dates": 10,
+  "mean_joint_p": 0.0017840489359727595,
+  "realized_joint": 0.0,
+  "gap": 0.0017840489359727595,
+  "gap_date_ci": [
+   0.000643,
+   0.004369
+  ]
+ },
+ "kalshi_top3_bundle_calibration": {
+  "bundles": 852,
+  "dates": 18,
+  "mean_joint_p": 0.8834865585233433,
+  "realized_joint": 0.7769953051643192,
+  "gap": 0.007803498414053844,
+  "gap_date_ci": [
+   -0.007884,
+   0.024639
+  ]
+ },
+ "multiplicity": {
+  "primary_family_tests": 16,
+  "bh_q_le_0_05": 0,
+  "holm_le_0_05": 0,
+  "min_bh_q": 0.08,
+  "min_holm": 0.08
+ },
+ "promotion_cells": [],
+ "maker_simulator_diagnostic": {
+  "maker_roi_claim": false,
+  "simulator_loaded": true,
+  "shadow_sim_parquet_rows": 9989,
+  "standardize_shadow_cache_ok": true,
+  "note": "taker asks only; no maker ROI/EDGE claim, FBQ-400 fill-conditional sim not required for any claim"
+ },
+ "guardrails": {
+  "sqlite_opened": false,
+  "bets_or_apis": 0,
+  "secrets_read": false,
+  "translated_main_fair_rows_used": 0,
+  "synthetic_ask_roi_rows": 0,
+  "raw_utc_slice_joins": 0,
+  "et_slate_joins": true,
+  "nov28_29_in_fit_or_eval": 0,
+  "max_date_le_2026_12_26": true,
+  "maker_roi_claim": false,
+  "maker_fill_simulator_applicable": false,
+  "causal_book_open_snapshot_rate": 1.0,
+  "lookahead_close_excluded_from_roi": true,
+  "kalshi_fee_formula": "ceil(0.07*p*(1-p))*100 cents"
+ },
+ "reproducibility": {
+  "seed": 20261236,
+  "agent37_batch_id": "4e2ba494e0a940bb85c4cdf61b2e613d",
+  "cloud_runtime_s": 39.53,
+  "port_module": "research/freebuff_runs/gh036_work/gh036_port.py",
+  "cloud_worker": "research/freebuff_runs/gh036_work/gh036_worker.py",
+  "cloud_result": "research/freebuff_runs/gh036_work/a37_out9/000/output/gh036_result.json",
+  "vendored_mit_source": "research/freebuff_runs/gh036_work/sportsdata-mcp",
+  "assembler": "research/freebuff_runs/gh036_sportsdata_mcp_reuse.py"
+ }
+}

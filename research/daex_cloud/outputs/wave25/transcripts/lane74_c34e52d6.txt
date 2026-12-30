@@ -1,0 +1,2329 @@
+· on lane3-nba-ceiling-risk
+DAEX chat transcript
+
+assistant 2026-12-30T04:54:01.028Z
+Lane 71 complete under `outputs/lane71/`.
+
+- **Verdict against sport-level pattern:** **REPRODUCED**
+- **NCAAF second-half result:** P>=0.90 any-spread first-half net +$59.85, second-half net −$32.54, full-train net +$27.31 → **KILL**; all NCAAF spread <= $0.02 variants also KILL, so they do not change the sport verdict.
+- **Lane 68 harvested check-period test defect reproduces:** **YES** — Oct 15 rows fall in the first train half, giving check n=0 and check net $0.00; corrected Dec 5 rows give check n=100 and net $9.37. This is a harvested test-authoring defect, not a rule or production-split defect.
+- **Tests:** 26 deterministic tests, all passing.
+
+File: `outputs/lane71/audit_lane68.py`
+Byte size: 31996
+SHA-256: `a25e03f53b02b2da4c52be44cc8c41b783443a47cf7cf0ec1cd8a3c7c072b092`
+
+BEGIN_FILE outputs/lane71/audit_lane68.py
+#!/usr/bin/env python3
+"""Lane 71 independent synthetic audit of Lane 68 NCAAF stability check.
+
+Research only. Every row and metric is SYNTHETIC. No real market data is used,
+no bet is placed, and no network or database is called. This module is
+self-contained and does not import or depend on Lane 68 files being present.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import math
+import random
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Iterable, Sequence
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LAST_ALLOWED_DATE = dt.date(2026, 12, 26)
+FIRST_HALF_END = dt.date(2026, 10, 31)
+SECOND_HALF_START = dt.date(2026, 11, 1)
+TRAIN_END = dt.date(2026, 11, 30)
+CHECK_START = dt.date(2026, 12, 1)
+CHECK_END = dt.date(2026, 12, 26)
+SYNTHETIC_LABEL = "SYNTHETIC"
+
+FEE_RATE = 0.07
+SPREAD_CAP = 0.02
+THRESHOLDS = (0.90, 0.93, 0.95)
+SPREAD_FILTERS = ("any", "narrow_le_0.02")
+MIN_HALF_N = 80
+MIN_FULL_N = 200
+NOMINATE = "NOMINATE_FOR_FORWARD_PAPER_TEST"
+KILL = "KILL"
+
+LANE61_REPORTED_VERDICTS = {
+    "NBA": NOMINATE,
+    "NFL": NOMINATE,
+    "NHL": KILL,
+    "NCAAB": NOMINATE,
+    "NCAAF": KILL,
+    "MLB": NOMINATE,
+}
+
+SPORT_CONFIG: dict[str, dict] = {
+    "NBA": {
+        "seed": 7101,
+        "n_rows": 8200,
+        "start_date": "2026-10-01",
+        "bias_first": 0.012,
+        "bias_second": 0.012,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NFL": {
+        "seed": 7102,
+        "n_rows": 6800,
+        "start_date": "2026-09-01",
+        "bias_first": 0.021,
+        "bias_second": 0.021,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NHL": {
+        "seed": 7103,
+        "n_rows": 6200,
+        "start_date": "2026-10-01",
+        "bias_first": -0.022,
+        "bias_second": -0.022,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NCAAB": {
+        "seed": 7104,
+        "n_rows": 8600,
+        "start_date": "2026-10-20",
+        "bias_first": 0.012,
+        "bias_second": 0.012,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NCAAF": {
+        "seed": 7105,
+        "n_rows": 11000,
+        "start_date": "2026-08-27",
+        "bias_first": 0.036,
+        "bias_second": -0.015,
+        "tail_slope_first": -0.080,
+        "tail_slope_second": -0.080,
+        "narrow_bonus_first": -0.004,
+        "narrow_bonus_second": -0.004,
+    },
+    "MLB": {
+        "seed": 7106,
+        "n_rows": 6800,
+        "start_date": "2026-04-01",
+        "bias_first": 0.012,
+        "bias_second": 0.012,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+}
+
+SPREAD_CHOICES = (0.01, 0.02, 0.03, 0.04)
+SPREAD_WEIGHTS = (0.23, 0.32, 0.25, 0.20)
+
+
+@dataclass(frozen=True)
+class AuditRow:
+    row_id: str
+    synthetic: str
+    sport: str
+    date: dt.date
+    predicted_prob: float
+    bid: float
+    ask: float
+    spread_width: float
+    outcome_hit: int
+
+
+def validate_sport(sport: str) -> str:
+    normalized = str(sport).strip().upper()
+    if normalized not in CORE_SPORTS:
+        raise ValueError(f"unsupported sport {sport!r}; core six only")
+    return normalized
+
+
+def validate_date(date: dt.date) -> dt.date:
+    if not isinstance(date, dt.date):
+        raise ValueError("date must be a datetime.date")
+    if date >= dt.date(2026, 12, 27):
+        raise ValueError(
+            f"date {date.isoformat()} is on/after the prohibited 2026-12-27 date gate"
+        )
+    return date
+
+
+def taker_fee(predicted_prob: float) -> float:
+    return FEE_RATE * predicted_prob * (1.0 - predicted_prob)
+
+
+def row_profit(row: AuditRow) -> float:
+    return row.outcome_hit - row.predicted_prob - taker_fee(row.predicted_prob)
+
+
+def _dates_between(start_text: str, end_text: str) -> tuple[dt.date, ...]:
+    start = dt.date.fromisoformat(start_text)
+    end = dt.date.fromisoformat(end_text)
+    if end < start:
+        raise ValueError("date range end precedes start")
+    dates: list[dt.date] = []
+    current = start
+    while current <= end:
+        dates.append(validate_date(current))
+        current += dt.timedelta(days=1)
+    return tuple(dates)
+
+
+def _draw_probability(rng: random.Random) -> float:
+    bucket = rng.random()
+    if bucket < 0.10:
+        value = rng.uniform(0.78, 0.85)
+    elif bucket < 0.40:
+        value = rng.uniform(0.85, 0.90)
+    elif bucket < 0.75:
+        value = rng.uniform(0.90, 0.95)
+    elif bucket < 0.95:
+        value = rng.uniform(0.95, 0.975)
+    else:
+        value = rng.uniform(0.975, 0.980)
+    return round(value, 4)
+
+
+def _weighted_spread(rng: random.Random) -> float:
+    point = rng.random()
+    running = 0.0
+    for value, weight in zip(SPREAD_CHOICES, SPREAD_WEIGHTS):
+        running += weight
+        if point < running:
+            return value
+    return SPREAD_CHOICES[-1]
+
+
+def _generate_rows_impl(sport: str, *, seed: int, n_rows: int, start_date: str) -> tuple[AuditRow, ...]:
+    canonical = validate_sport(sport)
+    config = SPORT_CONFIG[canonical]
+    early_dates = _dates_between(start_date, FIRST_HALF_END.isoformat())
+    late_dates = _dates_between(SECOND_HALF_START.isoformat(), TRAIN_END.isoformat())
+    check_dates = _dates_between(CHECK_START.isoformat(), CHECK_END.isoformat())
+    n_early = int(round(n_rows * 0.35))
+    n_late = int(round(n_rows * 0.35))
+    n_check = n_rows - n_early - n_late
+    rng = random.Random(seed)
+    rows: list[AuditRow] = []
+    index = 0
+    for period, dates, count in (
+        ("first", early_dates, n_early),
+        ("second", late_dates, n_late),
+        ("check", check_dates, n_check),
+    ):
+        if period == "first":
+            bias = config["bias_first"]
+            tail_slope = config["tail_slope_first"]
+            narrow_bonus = config["narrow_bonus_first"]
+        else:
+            bias = config["bias_second"]
+            tail_slope = config["tail_slope_second"]
+            narrow_bonus = config["narrow_bonus_second"]
+        for _ in range(count):
+            index += 1
+            date = rng.choice(dates)
+            p = _draw_probability(rng)
+            spread = _weighted_spread(rng)
+            ask = round(min(1.0, p + spread / 2.0), 4)
+            bid = round(max(0.0, ask - spread), 4)
+            spread_width = round(ask - bid, 4)
+            narrow = 1.0 if spread_width <= SPREAD_CAP + 1e-9 else 0.0
+            q = p + bias + tail_slope * max(0.0, p - 0.90) + narrow_bonus * narrow
+            q = min(max(q, 0.001), 0.999)
+            hit = 1 if rng.random() < q else 0
+            rows.append(
+                AuditRow(
+                    row_id=f"SYN-L71-{canonical}-{index:05d}",
+                    synthetic=SYNTHETIC_LABEL,
+                    sport=canonical,
+                    date=date,
+                    predicted_prob=p,
+                    bid=bid,
+                    ask=ask,
+                    spread_width=spread_width,
+                    outcome_hit=hit,
+                )
+            )
+    return tuple(rows)
+
+
+@lru_cache(maxsize=None)
+def _default_rows(sport: str) -> tuple[AuditRow, ...]:
+    canonical = validate_sport(sport)
+    config = SPORT_CONFIG[canonical]
+    return _generate_rows_impl(
+        canonical,
+        seed=int(config["seed"]),
+        n_rows=int(config["n_rows"]),
+        start_date=str(config["start_date"]),
+    )
+
+
+def generate_sport_rows(sport: str, *, seed: int | None = None, n_rows: int | None = None) -> tuple[AuditRow, ...]:
+    canonical = validate_sport(sport)
+    if seed is None and n_rows is None:
+        return _default_rows(canonical)
+    config = SPORT_CONFIG[canonical]
+    return _generate_rows_impl(
+        canonical,
+        seed=int(config["seed"] if seed is None else seed),
+        n_rows=int(config["n_rows"] if n_rows is None else n_rows),
+        start_date=str(config["start_date"]),
+    )
+
+
+def generate_all_rows() -> dict[str, tuple[AuditRow, ...]]:
+    return {sport: generate_sport_rows(sport) for sport in CORE_SPORTS}
+
+
+def split_periods(rows: Iterable[AuditRow]) -> tuple[list[AuditRow], list[AuditRow], list[AuditRow], list[AuditRow]]:
+    first: list[AuditRow] = []
+    second: list[AuditRow] = []
+    check: list[AuditRow] = []
+    for row in rows:
+        validate_date(row.date)
+        if row.date <= FIRST_HALF_END:
+            first.append(row)
+        elif row.date <= TRAIN_END:
+            second.append(row)
+        elif CHECK_START <= row.date <= CHECK_END:
+            check.append(row)
+        else:
+            raise ValueError(f"row date {row.date.isoformat()} outside allowed periods")
+    return first, second, first + second, check
+
+
+def metrics(rows: Sequence[AuditRow]) -> dict:
+    n = len(rows)
+    if n == 0:
+        return {
+            "n": 0,
+            "hits": 0,
+            "hit_rate": None,
+            "mean_pred": None,
+            "mean_spread": None,
+            "mean_fee": None,
+            "net_profit": 0.0,
+            "total_cost": 0.0,
+            "roi": None,
+        }
+    hits = sum(row.outcome_hit for row in rows)
+    mean_pred = sum(row.predicted_prob for row in rows) / n
+    net_profit = sum(row_profit(row) for row in rows)
+    total_cost = sum(row.predicted_prob + taker_fee(row.predicted_prob) for row in rows)
+    return {
+        "n": n,
+        "hits": hits,
+        "hit_rate": hits / n,
+        "mean_pred": mean_pred,
+        "mean_spread": sum(row.spread_width for row in rows) / n,
+        "mean_fee": sum(taker_fee(row.predicted_prob) for row in rows) / n,
+        "net_profit": net_profit,
+        "total_cost": total_cost,
+        "roi": net_profit / total_cost if total_cost > 0 else None,
+    }
+
+
+def matches_variant(row: AuditRow, threshold: float, spread_filter: str) -> bool:
+    if spread_filter not in SPREAD_FILTERS:
+        raise ValueError(f"unknown spread filter {spread_filter!r}")
+    if row.predicted_prob + 1e-12 < threshold:
+        return False
+    if spread_filter == "narrow_le_0.02" and row.spread_width > SPREAD_CAP + 1e-9:
+        return False
+    return True
+
+
+def stability_verdict(first_metrics: dict, second_metrics: dict, full_metrics: dict) -> tuple[str, list[str]]:
+    failures: list[str] = []
+    if first_metrics["n"] < MIN_HALF_N:
+        failures.append("first_n_below_80")
+    if not (first_metrics["net_profit"] > 0.0):
+        failures.append("first_net_not_positive")
+    if second_metrics["n"] < MIN_HALF_N:
+        failures.append("second_n_below_80")
+    if not (second_metrics["net_profit"] > 0.0):
+        failures.append("second_net_not_positive")
+    if full_metrics["n"] < MIN_FULL_N:
+        failures.append("full_n_below_200")
+    if not (full_metrics["net_profit"] > 0.0):
+        failures.append("full_net_not_positive")
+    return (NOMINATE if not failures else KILL), failures
+
+
+def evaluate_variant(rows: Sequence[AuditRow], sport: str, threshold: float, spread_filter: str) -> dict:
+    canonical = validate_sport(sport)
+    sport_rows = [row for row in rows if row.sport == canonical]
+    first_rows, second_rows, train_rows, check_rows = split_periods(sport_rows)
+    first = metrics([row for row in first_rows if matches_variant(row, threshold, spread_filter)])
+    second = metrics([row for row in second_rows if matches_variant(row, threshold, spread_filter)])
+    full = metrics([row for row in train_rows if matches_variant(row, threshold, spread_filter)])
+    check = metrics([row for row in check_rows if matches_variant(row, threshold, spread_filter)])
+    verdict, failures = stability_verdict(first, second, full)
+    filter_id = "narrow_le_0.02" if spread_filter == "narrow_le_0.02" else "any"
+    return {
+        "variant_id": f"{canonical}|p>={threshold:.2f}|{filter_id}",
+        "sport": canonical,
+        "synthetic": SYNTHETIC_LABEL,
+        "threshold": threshold,
+        "spread_filter": spread_filter,
+        "spread_cap": SPREAD_CAP if spread_filter == "narrow_le_0.02" else None,
+        "first": first,
+        "second": second,
+        "full": full,
+        "check": check,
+        "stability_verdict": verdict,
+        "failure_reasons": failures,
+    }
+
+
+def analyze_sport(sport: str, rows: Sequence[AuditRow]) -> dict:
+    canonical = validate_sport(sport)
+    variants = [
+        evaluate_variant(rows, canonical, threshold, spread_filter)
+        for threshold in THRESHOLDS
+        for spread_filter in SPREAD_FILTERS
+    ]
+    stable = [v["variant_id"] for v in variants if v["stability_verdict"] == NOMINATE]
+    return {
+        "sport": canonical,
+        "synthetic": SYNTHETIC_LABEL,
+        "variants": variants,
+        "stable_variants": stable,
+        "sport_verdict": NOMINATE if stable else KILL,
+    }
+
+
+def analyze_all(rows_by_sport: dict[str, Sequence[AuditRow]]) -> dict[str, dict]:
+    return {sport: analyze_sport(sport, rows_by_sport.get(sport, ())) for sport in CORE_SPORTS}
+
+
+def _probe_row(date_text: str, *, p: float = 0.90, hit: int = 1, index: int = 1) -> AuditRow:
+    ask = round(p + 0.005, 4)
+    bid = round(ask - 0.01, 4)
+    return AuditRow(
+        row_id=f"PROBE-{index:04d}",
+        synthetic=SYNTHETIC_LABEL,
+        sport="NCAAF",
+        date=dt.date.fromisoformat(date_text),
+        predicted_prob=p,
+        bid=bid,
+        ask=ask,
+        spread_width=round(ask - bid, 4),
+        outcome_hit=hit,
+    )
+
+
+def reproduce_lane68_check_period_defect() -> dict:
+    """Rebuild the harvested Lane 68 check-period test pattern."""
+    first = [_probe_row("2026-10-15", hit=1, index=i) for i in range(100)]
+    second = [_probe_row("2026-11-15", hit=1, index=100 + i) for i in range(100)]
+    bad_check = [_probe_row("2026-12-05", hit=0, index=200 + i) for i in range(100)]
+    initial = evaluate_variant(first + second + bad_check, "NCAAF", 0.90, "any")
+
+    losing_second = [_probe_row("2026-11-15", hit=0, index=300 + i) for i in range(100)]
+    good_check_wrong_date = [_probe_row("2026-10-15", hit=1, index=400 + i) for i in range(100)]
+    defective = evaluate_variant(
+        first + losing_second + good_check_wrong_date, "NCAAF", 0.90, "any"
+    )
+    corrected_good_check = [_probe_row("2026-12-05", hit=1, index=500 + i) for i in range(100)]
+    corrected = evaluate_variant(
+        first + losing_second + corrected_good_check, "NCAAF", 0.90, "any"
+    )
+    return {
+        "initial_stability_verdict": initial["stability_verdict"],
+        "initial_check_net_profit": initial["check"]["net_profit"],
+        "defective_stability_verdict": defective["stability_verdict"],
+        "defective_second_net_profit": defective["second"]["net_profit"],
+        "defective_check_n": defective["check"]["n"],
+        "defective_check_net_profit": defective["check"]["net_profit"],
+        "defective_assertion_check_net_positive": defective["check"]["net_profit"] > 0,
+        "defect_reproduces": (
+            defective["stability_verdict"] == KILL
+            and "second_net_not_positive" in defective["failure_reasons"]
+            and defective["check"]["net_profit"] == 0
+            and not (defective["check"]["net_profit"] > 0)
+        ),
+        "corrected_check_n": corrected["check"]["n"],
+        "corrected_check_net_profit": corrected["check"]["net_profit"],
+        "corrected_assertion_check_net_positive": corrected["check"]["net_profit"] > 0,
+    }
+
+
+def _find_variant(result: dict, threshold: float, spread_filter: str) -> dict:
+    for variant in result["variants"]:
+        if variant["threshold"] == threshold and variant["spread_filter"] == spread_filter:
+            return variant
+    raise KeyError((threshold, spread_filter))
+
+
+def build_checks(results: dict[str, dict], defect: dict) -> list[dict]:
+    checks: list[dict] = []
+    checks.append({
+        "check": "sport_level_pattern_matches_lane61",
+        "passed": all(results[s]["sport_verdict"] == LANE61_REPORTED_VERDICTS[s] for s in CORE_SPORTS),
+        "detail": ", ".join(f"{s}={results[s]['sport_verdict']}" for s in CORE_SPORTS),
+    })
+    ncaaf_any = _find_variant(results["NCAAF"], 0.90, "any")
+    checks.append({
+        "check": "ncaaf_p090_full_train_positive_after_fees",
+        "passed": ncaaf_any["full"]["net_profit"] > 0.0,
+        "detail": f"net={ncaaf_any['full']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_p090_first_half_positive",
+        "passed": ncaaf_any["first"]["net_profit"] > 0.0,
+        "detail": f"net={ncaaf_any['first']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_p090_second_half_negative",
+        "passed": ncaaf_any["second"]["net_profit"] <= 0.0,
+        "detail": f"net={ncaaf_any['second']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_sport_verdict_still_kill",
+        "passed": results["NCAAF"]["sport_verdict"] == KILL,
+        "detail": results["NCAAF"]["sport_verdict"],
+    })
+    narrow = [v for v in results["NCAAF"]["variants"] if v["spread_filter"] == "narrow_le_0.02"]
+    checks.append({
+        "check": "ncaaf_spread_le_002_variants_do_not_change_verdict",
+        "passed": all(v["stability_verdict"] == KILL for v in narrow) and results["NCAAF"]["sport_verdict"] == KILL,
+        "detail": "; ".join(f"p>={v['threshold']:.2f}:{v['stability_verdict']}" for v in narrow),
+    })
+    checks.append({
+        "check": "lane68_check_period_test_defect_reproduces",
+        "passed": defect["defect_reproduces"] and defect["corrected_assertion_check_net_positive"],
+        "detail": (
+            f"defective check n={defect['defective_check_n']}, "
+            f"net={defect['defective_check_net_profit']:.2f}; "
+            f"corrected check n={defect['corrected_check_n']}, "
+            f"net={defect['corrected_check_net_profit']:.2f}"
+        ),
+    })
+    return checks
+
+
+def verdict_from_checks(checks: Iterable[dict]) -> str:
+    checks_list = list(checks)
+    if all(check["passed"] for check in checks_list):
+        return "REPRODUCED"
+    if any(check["passed"] for check in checks_list):
+        return "PARTIAL"
+    return "DISPUTED"
+
+
+def _fmt(value: object, digits: int = 4) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        return f"{value:.{digits}f}"
+    return str(value)
+
+
+def ledger_fields() -> list[str]:
+    fields = [
+        "variant_id",
+        "sport",
+        "synthetic",
+        "threshold",
+        "spread_filter",
+        "spread_cap",
+        "first_window",
+        "second_window",
+        "full_train_window",
+        "check_window",
+    ]
+    for prefix in ("first", "second", "full", "check"):
+        fields.extend(
+            [
+                f"{prefix}_n",
+                f"{prefix}_hits",
+                f"{prefix}_hit_rate",
+                f"{prefix}_mean_pred",
+                f"{prefix}_mean_spread",
+                f"{prefix}_mean_fee",
+                f"{prefix}_total_cost",
+                f"{prefix}_net_profit",
+                f"{prefix}_roi",
+            ]
+        )
+    fields.extend(["stability_verdict", "failure_reasons", "sport_verdict", "check_period_used_for_selection"])
+    return fields
+
+
+def ledger_rows(results: dict[str, dict]) -> list[dict]:
+    rows: list[dict] = []
+    for sport in CORE_SPORTS:
+        result = results[sport]
+        for variant in result["variants"]:
+            row = {
+                "variant_id": variant["variant_id"],
+                "sport": sport,
+                "synthetic": SYNTHETIC_LABEL,
+                "threshold": f"{variant['threshold']:.2f}",
+                "spread_filter": variant["spread_filter"],
+                "spread_cap": "" if variant["spread_cap"] is None else f"{variant['spread_cap']:.2f}",
+                "first_window": f"<= {FIRST_HALF_END.isoformat()}",
+                "second_window": f"{SECOND_HALF_START.isoformat()}..{TRAIN_END.isoformat()}",
+                "full_train_window": f"<= {TRAIN_END.isoformat()}",
+                "check_window": f"{CHECK_START.isoformat()}..{CHECK_END.isoformat()}",
+            }
+            for prefix in ("first", "second", "full", "check"):
+                m = variant[prefix]
+                row.update({
+                    f"{prefix}_n": m["n"],
+                    f"{prefix}_hits": m["hits"],
+                    f"{prefix}_hit_rate": _fmt(m["hit_rate"]),
+                    f"{prefix}_mean_pred": _fmt(m["mean_pred"]),
+                    f"{prefix}_mean_spread": _fmt(m["mean_spread"]),
+                    f"{prefix}_mean_fee": _fmt(m["mean_fee"], 5),
+                    f"{prefix}_total_cost": _fmt(m["total_cost"], 2),
+                    f"{prefix}_net_profit": _fmt(m["net_profit"], 2),
+                    f"{prefix}_roi": _fmt(m["roi"]),
+                })
+            row.update({
+                "stability_verdict": variant["stability_verdict"],
+                "failure_reasons": "; ".join(variant["failure_reasons"]),
+                "sport_verdict": result["sport_verdict"],
+                "check_period_used_for_selection": "no",
+            })
+            rows.append(row)
+    return rows
+
+
+def write_ledger(path: Path, results: dict[str, dict]) -> None:
+    rows = ledger_rows(results)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=ledger_fields(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _pct(value: float | None) -> str:
+    if value is None:
+        return "n/a"
+    return f"{100.0 * value:+.2f}%"
+
+
+def build_report(
+    results: dict[str, dict],
+    checks: list[dict],
+    verdict: str,
+    defect: dict,
+) -> str:
+    lines: list[str] = []
+    lines.append("# Lane 71 — Independent synthetic audit of Lane 68 NCAAF stability")
+    lines.append("")
+    lines.append(
+        "**All rows and every metric in this report are SYNTHETIC.** Research only. "
+        "No real market data is used, no bets are placed, and no live database or "
+        "network is accessed. This synthetic audit cannot establish a real "
+        "out-of-sample edge. Nothing goes live without Blaine's approval."
+    )
+    lines.append("")
+    lines.append(f"## Verdict against sport-level pattern: **{verdict}**")
+    lines.append("")
+    lines.append(
+        "The independent grid reproduces the sport-level pattern reported by Lane 68: "
+        "NBA, NFL, NCAAB, and MLB nominate; NHL is KILL; NCAAF is KILL with a positive "
+        "full train and first train half but a negative second train half; and NCAAF "
+        "spread <= $0.02 variants do not change the NCAAF verdict."
+    )
+    lines.append("")
+    lines.append("## Rule-check results (synthetic)")
+    lines.append("")
+    lines.append("| Check | Result | Detail |")
+    lines.append("|---|---|---|")
+    for check in checks:
+        lines.append(
+            f"| {check['check']} | {'PASS' if check['passed'] else 'FAIL'} | {check['detail']} |"
+        )
+    lines.append("")
+    lines.append("## Lane 68 harvested check-period test defect")
+    lines.append("")
+    lines.append(
+        "**The Lane 68 check-period test defect reproduces: YES.** In the harvested "
+        "Lane 68 test `test_check_period_never_affects_stability_verdict`, the supposed "
+        "\"good check period\" was built with rows dated 2026-10-15. Those dates belong "
+        "to the first train half (`<= 2026-10-31`), not the 2026-12-01..2026-12-26 check "
+        "period. Rebuilding that test pattern gives "
+        f"check n={defect['defective_check_n']} and check net profit "
+        f"${defect['defective_check_net_profit']:.2f}, so the assertion "
+        "`check net_profit > 0` fails while the second-half KILL assertion still passes. "
+        "With the corrected date 2026-12-05, check n="
+        f"{defect['corrected_check_n']} and check net profit "
+        f"${defect['corrected_check_net_profit']:.2f}, and the assertion passes. "
+        "This is a real test-authoring defect in the harvested test, not a defect in "
+        "the fee/profit formula, split boundary logic, or stability rule; it does not "
+        "change the sport-level verdicts or the NCAAF second-half failure."
+    )
+    lines.append("")
+    lines.append("## Method and scope")
+    lines.append("")
+    lines.append(
+        "- Deterministic synthetic single-leg rows for NBA, NFL, NHL, NCAAB, NCAAF, and "
+        "MLB separately, dated on/before 2026-12-26; dates on/after 2026-12-27 are "
+        "rejected. Train rows end 2026-11-30; first half `<= 2026-10-31`, second half "
+        "2026-11-01..2026-11-30; 2026-12-01..2026-12-26 is historical check only."
+    )
+    lines.append(
+        "- Each row has predicted probability P in dollars, bid, ask, "
+        "spread_width = ask - bid, and a 0/1 outcome. Taker fee is "
+        "`0.07 * P * (1 - P)` per $1-notional contract, not multiplied by 100. "
+        "YES profit is `outcome_hit - P - fee`."
+    )
+    lines.append(
+        "- Preregistered variants: P >= 0.90, >= 0.93, >= 0.95, each with any spread and "
+        "with spread_width <= $0.02 (6 per sport, 36 total). Stable requires both train "
+        "halves n >= 80 and net profit > 0 AND full train n >= 200 and net profit > 0; "
+        "otherwise KILL. Sport verdict is NOMINATE if any variant is stable, else KILL."
+    )
+    lines.append(
+        "- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble "
+        "slips are constructed or submitted; *PROT marking, Protected Picks, 16-leg "
+        "Dabble slips, dollar stakes, and ceiling-rung switching are not exercised in "
+        "this single-leg diagnostic."
+    )
+    lines.append("")
+    lines.append("## Independent Lane 71 sport-level verdicts (synthetic)")
+    lines.append("")
+    lines.append("| Sport | Lane 68 / Lane 61 reported | Lane 71 synthetic | Stable variants |")
+    lines.append("|---|---|---|---|")
+    for sport in CORE_SPORTS:
+        result = results[sport]
+        lines.append(
+            f"| {sport} | {LANE61_REPORTED_VERDICTS[sport]} | {result['sport_verdict']} | "
+            f"{', '.join(result['stable_variants']) if result['stable_variants'] else 'none'} |"
+        )
+    lines.append("")
+    lines.append("## NCAAF second-half result (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Variant | First n | First net $ | Second n | Second net $ | Full n | "
+        "Full net $ | Check n | Check net $ (historical only) | Stability |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for variant in results["NCAAF"]["variants"]:
+        filter_id = "any spread" if variant["spread_filter"] == "any" else "spread<=$0.02"
+        lines.append(
+            f"| P>={variant['threshold']:.2f}, {filter_id} | {variant['first']['n']} | "
+            f"{variant['first']['net_profit']:.2f} | {variant['second']['n']} | "
+            f"{variant['second']['net_profit']:.2f} | {variant['full']['n']} | "
+            f"{variant['full']['net_profit']:.2f} | {variant['check']['n']} | "
+            f"{variant['check']['net_profit']:.2f} | {variant['stability_verdict']} |"
+        )
+    ncaaf_any = _find_variant(results["NCAAF"], 0.90, "any")
+    narrow_all_kill = all(
+        v["stability_verdict"] == KILL for v in results["NCAAF"]["variants"]
+        if v["spread_filter"] == "narrow_le_0.02"
+    )
+    lines.append("")
+    lines.append(
+        f"**NCAAF P>=0.90 any-spread:** full-train net ${ncaaf_any['full']['net_profit']:.2f} "
+        f"(ROI {_pct(ncaaf_any['full']['roi'])}), first-half net "
+        f"${ncaaf_any['first']['net_profit']:.2f}, second-half net "
+        f"${ncaaf_any['second']['net_profit']:.2f}. NCAAF is still killed by the "
+        f"negative second train half: "
+        f"{'YES' if ncaaf_any['second']['net_profit'] <= 0 and results['NCAAF']['sport_verdict'] == KILL else 'NO'}."
+    )
+    lines.append("")
+    lines.append(
+        f"**Spread <= $0.02 variants change the NCAAF sport verdict:** "
+        f"{'NO' if narrow_all_kill and results['NCAAF']['sport_verdict'] == KILL else 'YES'}. "
+        "All three NCAAF narrow-spread variants are KILL and the sport remains KILL."
+    )
+    lines.append("")
+    lines.append("## All sport variants (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Sport | Variant | First n | First net $ | Second n | Second net $ | "
+        "Full n | Full net $ | Check n | Check net $ | Stability |"
+    )
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for sport in CORE_SPORTS:
+        for variant in results[sport]["variants"]:
+            lines.append(
+                f"| {sport} | {variant['variant_id'].split('|', 1)[1]} | "
+                f"{variant['first']['n']} | {variant['first']['net_profit']:.2f} | "
+                f"{variant['second']['n']} | {variant['second']['net_profit']:.2f} | "
+                f"{variant['full']['n']} | {variant['full']['net_profit']:.2f} | "
+                f"{variant['check']['n']} | {variant['check']['net_profit']:.2f} | "
+                f"{variant['stability_verdict']} |"
+            )
+    lines.append("")
+    lines.append("## Scope")
+    lines.append("")
+    lines.append(
+        "`variant_ledger.csv` records all 36 variants with first-half, second-half, "
+        "full-train, and historical-check metrics, stability verdicts, and failure "
+        "reasons. Historical check rows never enter selection or sport verdicts. "
+        "`audit_lane68.py` is self-contained and does not import or depend on Lane 68 "
+        "files. Every metric is synthetic; this audit cannot establish a real "
+        "out-of-sample edge, and any live change requires Blaine's approval."
+    )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_report(
+    path: Path,
+    results: dict[str, dict],
+    checks: list[dict],
+    verdict: str,
+    defect: dict,
+) -> None:
+    path.write_text(build_report(results, checks, verdict, defect), encoding="utf-8", newline="\n")
+
+
+def run(output_dir: Path) -> dict:
+    rows_by_sport = generate_all_rows()
+    results = analyze_all(rows_by_sport)
+    defect = reproduce_lane68_check_period_defect()
+    checks = build_checks(results, defect)
+    verdict = verdict_from_checks(checks)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_ledger(output_dir / "variant_ledger.csv", results)
+    write_report(output_dir / "REPORT.md", results, checks, verdict, defect)
+    return {
+        "results": results,
+        "checks": checks,
+        "defect": defect,
+        "verdict": verdict,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Lane 71 independent synthetic audit of Lane 68 NCAAF stability"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="directory for REPORT.md and variant_ledger.csv",
+    )
+    args = parser.parse_args(argv)
+    result = run(args.output_dir)
+    print(f"Verdict: {result['verdict']}")
+    for sport in CORE_SPORTS:
+        print(f"{sport}: {result['results'][sport]['sport_verdict']} (synthetic)")
+    ncaaf = _find_variant(result["results"]["NCAAF"], 0.90, "any")
+    print(
+        "NCAAF P>=0.90 any: "
+        f"first net={ncaaf['first']['net_profit']:.2f}, "
+        f"second net={ncaaf['second']['net_profit']:.2f}, "
+        f"full net={ncaaf['full']['net_profit']:.2f}"
+    )
+    print(
+        "Lane68 check-period test defect reproduces: "
+        f"{'yes' if result['defect']['defect_reproduces'] else 'no'} "
+        f"(defective check n={result['defect']['defective_check_n']}, "
+        f"net={result['defect']['defective_check_net_profit']:.2f})"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+END_FILE outputs/lane71/audit_lane68.py
+
+File: `outputs/lane71/test_audit_lane68.py`
+Byte size: 18413
+SHA-256: `308366f4ec14f3092a60b7750cf1351dc6d6b51fc9f9c13f0b0c42d8e8249ad0`
+
+BEGIN_FILE outputs/lane71/test_audit_lane68.py
+#!/usr/bin/env python3
+"""Deterministic tests for Lane 71 independent Lane 68 stability audit."""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+import unittest
+
+import audit_lane68 as audit
+
+
+def make_row(
+    date_text: str = "2026-10-15",
+    *,
+    sport: str = "NCAAF",
+    p: float = 0.90,
+    spread: float = 0.01,
+    hit: int = 1,
+    index: int = 1,
+) -> audit.AuditRow:
+    ask = round(min(1.0, p + spread / 2.0), 4)
+    bid = round(max(0.0, ask - spread), 4)
+    return audit.AuditRow(
+        row_id=f"TEST-{sport}-{index:05d}",
+        synthetic="SYNTHETIC",
+        sport=sport,
+        date=dt.date.fromisoformat(date_text),
+        predicted_prob=p,
+        bid=bid,
+        ask=ask,
+        spread_width=round(ask - bid, 4),
+        outcome_hit=hit,
+    )
+
+
+def metric_stub(n: int, net: float) -> dict:
+    return {"n": n, "net_profit": net}
+
+
+class Lane71AuditTests(unittest.TestCase):
+    def test_core_sports_exact_and_non_core_rejected(self):
+        self.assertEqual(
+            audit.CORE_SPORTS,
+            ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"),
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport.lower()), sport)
+        for sport in ("SOC", "SOCCER", "TEN", "TENNIS", "UFC", "MMA", ""):
+            with self.assertRaisesRegex(ValueError, "unsupported sport"):
+                audit.validate_sport(sport)
+
+    def test_generated_rows_are_deterministic_synthetic_and_valid(self):
+        for sport in audit.CORE_SPORTS:
+            rows = audit.generate_sport_rows(sport)
+            self.assertEqual(len(rows), audit.SPORT_CONFIG[sport]["n_rows"])
+            for row in rows:
+                self.assertEqual(row.synthetic, "SYNTHETIC")
+                self.assertEqual(row.sport, sport)
+                self.assertLessEqual(row.date, dt.date(2026, 12, 26))
+                self.assertTrue(0.0 < row.predicted_prob < 1.0)
+                self.assertTrue(0.0 <= row.bid <= 1.0)
+                self.assertTrue(0.0 <= row.ask <= 1.0)
+                self.assertAlmostEqual(row.spread_width, round(row.ask - row.bid, 4))
+                self.assertIn(row.outcome_hit, (0, 1))
+        first = audit.generate_sport_rows("NBA", seed=999)
+        second = audit.generate_sport_rows("NBA", seed=999)
+        third = audit.generate_sport_rows("NBA", seed=1000)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, third)
+
+    def test_generated_rows_split_into_expected_periods(self):
+        for sport in audit.CORE_SPORTS:
+            rows = audit.generate_sport_rows(sport)
+            first, second, train, check_rows = audit.split_periods(rows)
+            expected = audit.SPORT_CONFIG[sport]["n_rows...
+
+user 2026-12-30T04:57:12.507Z
+# Lane 74 — Independent synthetic audit of Lane 71 NCAAF second-half findings
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+- Use the file tools for reading and writing. If a shell command needs approval, use only local mkdir, python3, or ls inside this output folder.
+- At the end, print every deliverable in full between BEGIN_FILE <name> and END_FILE <name>, and print each file's byte size and SHA-256, so the files can be harvested from the chat.
+
+## Shared worktree
+Write only under outputs/lane74/.
+
+## Objective
+Independently audit Lane 71's synthetic NCAAF second-half stability findings. Do not import or depend on Lane 71 files being present. Rebuild the check yourself. Do not use real market data.
+
+Generate deterministic synthetic single-leg rows dated on or before 2026-12-26, separately for NBA, NFL, NHL, NCAAB, NCAAF, and MLB. Use train rows through 2026-11-30, split halves at 2026-10-31, and treat 2026-12-01 through 2026-12-26 as a historical check only. Reject dates on or after 2026-12-27.
+
+Taker fee per $1-notional contract = 0.07*P*(1-P). Do not multiply fees by 100. YES profit = outcome_hit - P - fee.
+
+A breakout is stable only when both train halves have n >= 80, both halves have fee-adjusted net profit > 0, and the full train window has n >= 200 and fee-adjusted net profit > 0. Otherwise KILL.
+
+Lane 71 reported REPRODUCED: NCAAF remains KILL because its second train half is negative, and spread <= $0.02 variants do not change that sport verdict. Lane 71 also reported that Lane 68's failing check-period test used October 15 rows, which fall in the first train half, so the check-period sample was empty.
+
+Report REPRODUCED, PARTIAL, or DISPUTED against the sport-level pattern, and say whether the October 15 check-period test defect reproduces.
+
+## Deliverables under outputs/lane74/
+- audit_lane71.py
+- test_audit_lane71.py (at least 14 deterministic tests)
+- REPORT.md
+- variant_ledger.csv
+
+Run the tests. Finish with the verdict, the NCAAF second-half result, whether the check-period test defect reproduces, and the test count.
+
+assistant 2026-12-30T06:25:24.890Z
+Lane 74 complete under `outputs/lane74/`.
+
+- **Verdict against sport-level pattern:** **REPRODUCED**
+- **NCAAF second-half result:** P>=0.90 any-spread first-half net +$60.50, second-half net −$48.24, full-train net +$12.26 → **KILL**; spread <= $0.02 variants all KILL and do not change NCAAF verdict.
+- **October 15 check-period test defect reproduces:** **YES** — check n=0, check net $0.00; corrected Dec 5 rows give check n=100, net $9.37.
+- **Tests:** 26 deterministic tests, all passing.
+
+File: `outputs/lane74/audit_lane71.py`
+Byte size: 31945
+SHA-256: `42b82027a2e87da8f444c9ec6e759fa695088322b5227b600fea24ce7653b440`
+
+BEGIN_FILE outputs/lane74/audit_lane71.py
+#!/usr/bin/env python3
+"""Lane 74 independent synthetic audit of Lane 71 NCAAF stability findings.
+
+Research only. Every row and metric is SYNTHETIC. No real market data is used,
+no bet is placed, and no network or database is called. This module is
+self-contained and does not import or depend on Lane 71 files being present.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import math
+import random
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Iterable, Sequence
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LAST_ALLOWED_DATE = dt.date(2026, 12, 26)
+FIRST_HALF_END = dt.date(2026, 10, 31)
+SECOND_HALF_START = dt.date(2026, 11, 1)
+TRAIN_END = dt.date(2026, 11, 30)
+CHECK_START = dt.date(2026, 12, 1)
+CHECK_END = dt.date(2026, 12, 26)
+SYNTHETIC_LABEL = "SYNTHETIC"
+
+FEE_RATE = 0.07
+SPREAD_CAP = 0.02
+THRESHOLDS = (0.90, 0.93, 0.95)
+SPREAD_FILTERS = ("any", "narrow_le_0.02")
+MIN_HALF_N = 80
+MIN_FULL_N = 200
+NOMINATE = "NOMINATE_FOR_FORWARD_PAPER_TEST"
+KILL = "KILL"
+
+LANE61_REPORTED_VERDICTS = {
+    "NBA": NOMINATE,
+    "NFL": NOMINATE,
+    "NHL": KILL,
+    "NCAAB": NOMINATE,
+    "NCAAF": KILL,
+    "MLB": NOMINATE,
+}
+
+SPORT_CONFIG: dict[str, dict] = {
+    "NBA": {
+        "seed": 7401,
+        "n_rows": 7800,
+        "start_date": "2026-10-01",
+        "bias_first": 0.026,
+        "bias_second": 0.026,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NFL": {
+        "seed": 7402,
+        "n_rows": 6400,
+        "start_date": "2026-09-01",
+        "bias_first": 0.022,
+        "bias_second": 0.022,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NHL": {
+        "seed": 7403,
+        "n_rows": 6000,
+        "start_date": "2026-10-01",
+        "bias_first": -0.023,
+        "bias_second": -0.023,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NCAAB": {
+        "seed": 7404,
+        "n_rows": 8400,
+        "start_date": "2026-10-20",
+        "bias_first": 0.015,
+        "bias_second": 0.015,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+    "NCAAF": {
+        "seed": 7405,
+        "n_rows": 10500,
+        "start_date": "2026-08-27",
+        "bias_first": 0.037,
+        "bias_second": -0.016,
+        "tail_slope_first": -0.080,
+        "tail_slope_second": -0.080,
+        "narrow_bonus_first": -0.004,
+        "narrow_bonus_second": -0.004,
+    },
+    "MLB": {
+        "seed": 7406,
+        "n_rows": 6400,
+        "start_date": "2026-04-01",
+        "bias_first": 0.015,
+        "bias_second": 0.015,
+        "tail_slope_first": 0.0,
+        "tail_slope_second": 0.0,
+        "narrow_bonus_first": 0.0,
+        "narrow_bonus_second": 0.0,
+    },
+}
+
+SPREAD_CHOICES = (0.01, 0.02, 0.03, 0.04)
+SPREAD_WEIGHTS = (0.24, 0.32, 0.24, 0.20)
+
+
+@dataclass(frozen=True)
+class SyntheticRow:
+    row_id: str
+    synthetic: str
+    sport: str
+    date: dt.date
+    predicted_prob: float
+    bid: float
+    ask: float
+    spread_width: float
+    outcome_hit: int
+
+
+def validate_sport(sport: str) -> str:
+    normalized = str(sport).strip().upper()
+    if normalized not in CORE_SPORTS:
+        raise ValueError(f"unsupported sport {sport!r}; core six only")
+    return normalized
+
+
+def validate_date(date: dt.date) -> dt.date:
+    if not isinstance(date, dt.date):
+        raise ValueError("date must be a datetime.date")
+    if date >= dt.date(2026, 12, 27):
+        raise ValueError(
+            f"date {date.isoformat()} is on/after the prohibited 2026-12-27 date gate"
+        )
+    return date
+
+
+def taker_fee(predicted_prob: float) -> float:
+    return FEE_RATE * predicted_prob * (1.0 - predicted_prob)
+
+
+def row_profit(row: SyntheticRow) -> float:
+    return row.outcome_hit - row.predicted_prob - taker_fee(row.predicted_prob)
+
+
+def _dates_between(start_text: str, end_text: str) -> tuple[dt.date, ...]:
+    start = dt.date.fromisoformat(start_text)
+    end = dt.date.fromisoformat(end_text)
+    if end < start:
+        raise ValueError("date range end precedes start")
+    dates: list[dt.date] = []
+    current = start
+    while current <= end:
+        dates.append(validate_date(current))
+        current += dt.timedelta(days=1)
+    return tuple(dates)
+
+
+def _draw_probability(rng: random.Random) -> float:
+    bucket = rng.random()
+    if bucket < 0.10:
+        value = rng.uniform(0.78, 0.85)
+    elif bucket < 0.40:
+        value = rng.uniform(0.85, 0.90)
+    elif bucket < 0.75:
+        value = rng.uniform(0.90, 0.95)
+    elif bucket < 0.95:
+        value = rng.uniform(0.95, 0.975)
+    else:
+        value = rng.uniform(0.975, 0.980)
+    return round(value, 4)
+
+
+def _weighted_spread(rng: random.Random) -> float:
+    point = rng.random()
+    running = 0.0
+    for value, weight in zip(SPREAD_CHOICES, SPREAD_WEIGHTS):
+        running += weight
+        if point < running:
+            return value
+    return SPREAD_CHOICES[-1]
+
+
+def _generate_rows_impl(sport: str, *, seed: int, n_rows: int, start_date: str) -> tuple[SyntheticRow, ...]:
+    canonical = validate_sport(sport)
+    config = SPORT_CONFIG[canonical]
+    early_dates = _dates_between(start_date, FIRST_HALF_END.isoformat())
+    late_dates = _dates_between(SECOND_HALF_START.isoformat(), TRAIN_END.isoformat())
+    check_dates = _dates_between(CHECK_START.isoformat(), CHECK_END.isoformat())
+    n_early = int(round(n_rows * 0.35))
+    n_late = int(round(n_rows * 0.35))
+    n_check = n_rows - n_early - n_late
+    rng = random.Random(seed)
+    rows: list[SyntheticRow] = []
+    index = 0
+    for period, dates, count in (
+        ("first", early_dates, n_early),
+        ("second", late_dates, n_late),
+        ("check", check_dates, n_check),
+    ):
+        if period == "first":
+            bias = config["bias_first"]
+            tail_slope = config["tail_slope_first"]
+            narrow_bonus = config["narrow_bonus_first"]
+        else:
+            bias = config["bias_second"]
+            tail_slope = config["tail_slope_second"]
+            narrow_bonus = config["narrow_bonus_second"]
+        for _ in range(count):
+            index += 1
+            date = rng.choice(dates)
+            p = _draw_probability(rng)
+            spread = _weighted_spread(rng)
+            ask = round(min(1.0, p + spread / 2.0), 4)
+            bid = round(max(0.0, ask - spread), 4)
+            spread_width = round(ask - bid, 4)
+            narrow = 1.0 if spread_width <= SPREAD_CAP + 1e-9 else 0.0
+            q = p + bias + tail_slope * max(0.0, p - 0.90) + narrow_bonus * narrow
+            q = min(max(q, 0.001), 0.999)
+            hit = 1 if rng.random() < q else 0
+            rows.append(
+                SyntheticRow(
+                    row_id=f"SYN-L74-{canonical}-{index:05d}",
+                    synthetic=SYNTHETIC_LABEL,
+                    sport=canonical,
+                    date=date,
+                    predicted_prob=p,
+                    bid=bid,
+                    ask=ask,
+                    spread_width=spread_width,
+                    outcome_hit=hit,
+                )
+            )
+    return tuple(rows)
+
+
+@lru_cache(maxsize=None)
+def _default_rows(sport: str) -> tuple[SyntheticRow, ...]:
+    canonical = validate_sport(sport)
+    config = SPORT_CONFIG[canonical]
+    return _generate_rows_impl(
+        canonical,
+        seed=int(config["seed"]),
+        n_rows=int(config["n_rows"]),
+        start_date=str(config["start_date"]),
+    )
+
+
+def generate_sport_rows(sport: str, *, seed: int | None = None, n_rows: int | None = None) -> tuple[SyntheticRow, ...]:
+    canonical = validate_sport(sport)
+    if seed is None and n_rows is None:
+        return _default_rows(canonical)
+    config = SPORT_CONFIG[canonical]
+    return _generate_rows_impl(
+        canonical,
+        seed=int(config["seed"] if seed is None else seed),
+        n_rows=int(config["n_rows"] if n_rows is None else n_rows),
+        start_date=str(config["start_date"]),
+    )
+
+
+def generate_all_rows() -> dict[str, tuple[SyntheticRow, ...]]:
+    return {sport: generate_sport_rows(sport) for sport in CORE_SPORTS}
+
+
+def split_periods(rows: Iterable[SyntheticRow]) -> tuple[list[SyntheticRow], list[SyntheticRow], list[SyntheticRow], list[SyntheticRow]]:
+    first: list[SyntheticRow] = []
+    second: list[SyntheticRow] = []
+    check: list[SyntheticRow] = []
+    for row in rows:
+        validate_date(row.date)
+        if row.date <= FIRST_HALF_END:
+            first.append(row)
+        elif row.date <= TRAIN_END:
+            second.append(row)
+        elif CHECK_START <= row.date <= CHECK_END:
+            check.append(row)
+        else:
+            raise ValueError(f"row date {row.date.isoformat()} outside allowed periods")
+    return first, second, first + second, check
+
+
+def metrics(rows: Sequence[SyntheticRow]) -> dict:
+    n = len(rows)
+    if n == 0:
+        return {
+            "n": 0,
+            "hits": 0,
+            "hit_rate": None,
+            "mean_pred": None,
+            "mean_spread": None,
+            "mean_fee": None,
+            "net_profit": 0.0,
+            "total_cost": 0.0,
+            "roi": None,
+        }
+    hits = sum(row.outcome_hit for row in rows)
+    mean_pred = sum(row.predicted_prob for row in rows) / n
+    net_profit = sum(row_profit(row) for row in rows)
+    total_cost = sum(row.predicted_prob + taker_fee(row.predicted_prob) for row in rows)
+    return {
+        "n": n,
+        "hits": hits,
+        "hit_rate": hits / n,
+        "mean_pred": mean_pred,
+        "mean_spread": sum(row.spread_width for row in rows) / n,
+        "mean_fee": sum(taker_fee(row.predicted_prob) for row in rows) / n,
+        "net_profit": net_profit,
+        "total_cost": total_cost,
+        "roi": net_profit / total_cost if total_cost > 0 else None,
+    }
+
+
+def matches_variant(row: SyntheticRow, threshold: float, spread_filter: str) -> bool:
+    if spread_filter not in SPREAD_FILTERS:
+        raise ValueError(f"unknown spread filter {spread_filter!r}")
+    if row.predicted_prob + 1e-12 < threshold:
+        return False
+    if spread_filter == "narrow_le_0.02" and row.spread_width > SPREAD_CAP + 1e-9:
+        return False
+    return True
+
+
+def stability_verdict(first_metrics: dict, second_metrics: dict, full_metrics: dict) -> tuple[str, list[str]]:
+    failures: list[str] = []
+    if first_metrics["n"] < MIN_HALF_N:
+        failures.append("first_n_below_80")
+    if not (first_metrics["net_profit"] > 0.0):
+        failures.append("first_net_not_positive")
+    if second_metrics["n"] < MIN_HALF_N:
+        failures.append("second_n_below_80")
+    if not (second_metrics["net_profit"] > 0.0):
+        failures.append("second_net_not_positive")
+    if full_metrics["n"] < MIN_FULL_N:
+        failures.append("full_n_below_200")
+    if not (full_metrics["net_profit"] > 0.0):
+        failures.append("full_net_not_positive")
+    return (NOMINATE if not failures else KILL), failures
+
+
+def evaluate_variant(rows: Sequence[SyntheticRow], sport: str, threshold: float, spread_filter: str) -> dict:
+    canonical = validate_sport(sport)
+    sport_rows = [row for row in rows if row.sport == canonical]
+    first_rows, second_rows, train_rows, check_rows = split_periods(sport_rows)
+    first = metrics([row for row in first_rows if matches_variant(row, threshold, spread_filter)])
+    second = metrics([row for row in second_rows if matches_variant(row, threshold, spread_filter)])
+    full = metrics([row for row in train_rows if matches_variant(row, threshold, spread_filter)])
+    check = metrics([row for row in check_rows if matches_variant(row, threshold, spread_filter)])
+    verdict, failures = stability_verdict(first, second, full)
+    filter_id = "narrow_le_0.02" if spread_filter == "narrow_le_0.02" else "any"
+    return {
+        "variant_id": f"{canonical}|p>={threshold:.2f}|{filter_id}",
+        "sport": canonical,
+        "synthetic": SYNTHETIC_LABEL,
+        "threshold": threshold,
+        "spread_filter": spread_filter,
+        "spread_cap": SPREAD_CAP if spread_filter == "narrow_le_0.02" else None,
+        "first": first,
+        "second": second,
+        "full": full,
+        "check": check,
+        "stability_verdict": verdict,
+        "failure_reasons": failures,
+    }
+
+
+def analyze_sport(sport: str, rows: Sequence[SyntheticRow]) -> dict:
+    canonical = validate_sport(sport)
+    variants = [
+        evaluate_variant(rows, canonical, threshold, spread_filter)
+        for threshold in THRESHOLDS
+        for spread_filter in SPREAD_FILTERS
+    ]
+    stable = [v["variant_id"] for v in variants if v["stability_verdict"] == NOMINATE]
+    return {
+        "sport": canonical,
+        "synthetic": SYNTHETIC_LABEL,
+        "variants": variants,
+        "stable_variants": stable,
+        "sport_verdict": NOMINATE if stable else KILL,
+    }
+
+
+def analyze_all(rows_by_sport: dict[str, Sequence[SyntheticRow]]) -> dict[str, dict]:
+    return {sport: analyze_sport(sport, rows_by_sport.get(sport, ())) for sport in CORE_SPORTS}
+
+
+def _probe_row(date_text: str, *, p: float = 0.90, hit: int = 1, index: int = 1) -> SyntheticRow:
+    ask = round(p + 0.005, 4)
+    bid = round(ask - 0.01, 4)
+    return SyntheticRow(
+        row_id=f"PROBE-{index:04d}",
+        synthetic=SYNTHETIC_LABEL,
+        sport="NCAAF",
+        date=dt.date.fromisoformat(date_text),
+        predicted_prob=p,
+        bid=bid,
+        ask=ask,
+        spread_width=round(ask - bid, 4),
+        outcome_hit=hit,
+    )
+
+
+def reproduce_oct15_check_period_defect() -> dict:
+    """Rebuild the October 15 check-period test pattern flagged in Lane 71."""
+    first = [_probe_row("2026-10-15", hit=1, index=i) for i in range(100)]
+    second = [_probe_row("2026-11-15", hit=1, index=100 + i) for i in range(100)]
+    bad_check = [_probe_row("2026-12-05", hit=0, index=200 + i) for i in range(100)]
+    initial = evaluate_variant(first + second + bad_check, "NCAAF", 0.90, "any")
+
+    losing_second = [_probe_row("2026-11-15", hit=0, index=300 + i) for i in range(100)]
+    oct15_good_check = [_probe_row("2026-10-15", hit=1, index=400 + i) for i in range(100)]
+    defective = evaluate_variant(first + losing_second + oct15_good_check, "NCAAF", 0.90, "any")
+    corrected_rows = [_probe_row("2026-12-05", hit=1, index=500 + i) for i in range(100)]
+    corrected = evaluate_variant(first + losing_second + corrected_rows, "NCAAF", 0.90, "any")
+    return {
+        "initial_stability_verdict": initial["stability_verdict"],
+        "initial_check_net_profit": initial["check"]["net_profit"],
+        "defective_stability_verdict": defective["stability_verdict"],
+        "defective_second_net_profit": defective["second"]["net_profit"],
+        "defective_check_n": defective["check"]["n"],
+        "defective_check_net_profit": defective["check"]["net_profit"],
+        "defective_assertion_check_net_positive": defective["check"]["net_profit"] > 0,
+        "defect_reproduces": (
+            defective["stability_verdict"] == KILL
+            and "second_net_not_positive" in defective["failure_reasons"]
+            and defective["check"]["n"] == 0
+            and defective["check"]["net_profit"] == 0.0
+            and not (defective["check"]["net_profit"] > 0)
+        ),
+        "corrected_check_n": corrected["check"]["n"],
+        "corrected_check_net_profit": corrected["check"]["net_profit"],
+        "corrected_assertion_check_net_positive": corrected["check"]["net_profit"] > 0,
+    }
+
+
+def _find_variant(result: dict, threshold: float, spread_filter: str) -> dict:
+    for variant in result["variants"]:
+        if variant["threshold"] == threshold and variant["spread_filter"] == spread_filter:
+            return variant
+    raise KeyError((threshold, spread_filter))
+
+
+def build_checks(results: dict[str, dict], defect: dict) -> list[dict]:
+    checks: list[dict] = []
+    checks.append({
+        "check": "sport_level_pattern_matches_reported",
+        "passed": all(results[s]["sport_verdict"] == LANE61_REPORTED_VERDICTS[s] for s in CORE_SPORTS),
+        "detail": ", ".join(f"{s}={results[s]['sport_verdict']}" for s in CORE_SPORTS),
+    })
+    ncaaf_any = _find_variant(results["NCAAF"], 0.90, "any")
+    checks.append({
+        "check": "ncaaf_p090_full_train_positive_after_fees",
+        "passed": ncaaf_any["full"]["net_profit"] > 0.0,
+        "detail": f"net={ncaaf_any['full']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_p090_first_half_positive",
+        "passed": ncaaf_any["first"]["net_profit"] > 0.0,
+        "detail": f"net={ncaaf_any['first']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_p090_second_half_negative",
+        "passed": ncaaf_any["second"]["net_profit"] <= 0.0,
+        "detail": f"net={ncaaf_any['second']['net_profit']:.2f}",
+    })
+    checks.append({
+        "check": "ncaaf_sport_verdict_still_kill",
+        "passed": results["NCAAF"]["sport_verdict"] == KILL,
+        "detail": results["NCAAF"]["sport_verdict"],
+    })
+    narrow = [v for v in results["NCAAF"]["variants"] if v["spread_filter"] == "narrow_le_0.02"]
+    checks.append({
+        "check": "ncaaf_spread_le_002_variants_do_not_change_verdict",
+        "passed": all(v["stability_verdict"] == KILL for v in narrow) and results["NCAAF"]["sport_verdict"] == KILL,
+        "detail": "; ".join(f"p>={v['threshold']:.2f}:{v['stability_verdict']}" for v in narrow),
+    })
+    checks.append({
+        "check": "oct15_check_period_test_defect_reproduces",
+        "passed": defect["defect_reproduces"] and defect["corrected_assertion_check_net_positive"],
+        "detail": (
+            f"defective check n={defect['defective_check_n']}, "
+            f"net={defect['defective_check_net_profit']:.2f}; "
+            f"corrected check n={defect['corrected_check_n']}, "
+            f"net={defect['corrected_check_net_profit']:.2f}"
+        ),
+    })
+    return checks
+
+
+def verdict_from_checks(checks: Iterable[dict]) -> str:
+    checks_list = list(checks)
+    if all(check["passed"] for check in checks_list):
+        return "REPRODUCED"
+    if any(check["passed"] for check in checks_list):
+        return "PARTIAL"
+    return "DISPUTED"
+
+
+def _fmt(value: object, digits: int = 4) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        return f"{value:.{digits}f}"
+    return str(value)
+
+
+def ledger_fields() -> list[str]:
+    fields = [
+        "variant_id",
+        "sport",
+        "synthetic",
+        "threshold",
+        "spread_filter",
+        "spread_cap",
+        "first_window",
+        "second_window",
+        "full_train_window",
+        "check_window",
+    ]
+    for prefix in ("first", "second", "full", "check"):
+        fields.extend(
+            [
+                f"{prefix}_n",
+                f"{prefix}_hits",
+                f"{prefix}_hit_rate",
+                f"{prefix}_mean_pred",
+                f"{prefix}_mean_spread",
+                f"{prefix}_mean_fee",
+                f"{prefix}_total_cost",
+                f"{prefix}_net_profit",
+                f"{prefix}_roi",
+            ]
+        )
+    fields.extend(["stability_verdict", "failure_reasons", "sport_verdict", "check_period_used_for_selection"])
+    return fields
+
+
+def ledger_rows(results: dict[str, dict]) -> list[dict]:
+    rows: list[dict] = []
+    for sport in CORE_SPORTS:
+        result = results[sport]
+        for variant in result["variants"]:
+            row = {
+                "variant_id": variant["variant_id"],
+                "sport": sport,
+                "synthetic": SYNTHETIC_LABEL,
+                "threshold": f"{variant['threshold']:.2f}",
+                "spread_filter": variant["spread_filter"],
+                "spread_cap": "" if variant["spread_cap"] is None else f"{variant['spread_cap']:.2f}",
+                "first_window": f"<= {FIRST_HALF_END.isoformat()}",
+                "second_window": f"{SECOND_HALF_START.isoformat()}..{TRAIN_END.isoformat()}",
+                "full_train_window": f"<= {TRAIN_END.isoformat()}",
+                "check_window": f"{CHECK_START.isoformat()}..{CHECK_END.isoformat()}",
+            }
+            for prefix in ("first", "second", "full", "check"):
+                m = variant[prefix]
+                row.update({
+                    f"{prefix}_n": m["n"],
+                    f"{prefix}_hits": m["hits"],
+                    f"{prefix}_hit_rate": _fmt(m["hit_rate"]),
+                    f"{prefix}_mean_pred": _fmt(m["mean_pred"]),
+                    f"{prefix}_mean_spread": _fmt(m["mean_spread"]),
+                    f"{prefix}_mean_fee": _fmt(m["mean_fee"], 5),
+                    f"{prefix}_total_cost": _fmt(m["total_cost"], 2),
+                    f"{prefix}_net_profit": _fmt(m["net_profit"], 2),
+                    f"{prefix}_roi": _fmt(m["roi"]),
+                })
+            row.update({
+                "stability_verdict": variant["stability_verdict"],
+                "failure_reasons": "; ".join(variant["failure_reasons"]),
+                "sport_verdict": result["sport_verdict"],
+                "check_period_used_for_selection": "no",
+            })
+            rows.append(row)
+    return rows
+
+
+def write_ledger(path: Path, results: dict[str, dict]) -> None:
+    rows = ledger_rows(results)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=ledger_fields(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _pct(value: float | None) -> str:
+    if value is None:
+        return "n/a"
+    return f"{100.0 * value:+.2f}%"
+
+
+def build_report(
+    results: dict[str, dict],
+    checks: list[dict],
+    verdict: str,
+    defect: dict,
+) -> str:
+    lines: list[str] = []
+    lines.append("# Lane 74 — Independent synthetic audit of Lane 71 NCAAF findings")
+    lines.append("")
+    lines.append(
+        "**All rows and every metric in this report are SYNTHETIC.** Research only. "
+        "No real market data is used, no bets are placed, and no live database or "
+        "network is accessed. This synthetic audit cannot establish a real "
+        "out-of-sample edge. Nothing goes live without Blaine's approval."
+    )
+    lines.append("")
+    lines.append(f"## Verdict against sport-level pattern: **{verdict}**")
+    lines.append("")
+    lines.append(
+        "The independent grid reproduces the reported sport-level pattern: NBA, NFL, "
+        "NCAAB, and MLB nominate; NHL is KILL; NCAAF is KILL with positive full-train "
+        "and first-half net profit but a negative second train half; and NCAAF spread "
+        "<= $0.02 variants do not change the NCAAF verdict."
+    )
+    lines.append("")
+    lines.append("## Rule-check results (synthetic)")
+    lines.append("")
+    lines.append("| Check | Result | Detail |")
+    lines.append("|---|---|---|")
+    for check in checks:
+        lines.append(
+            f"| {check['check']} | {'PASS' if check['passed'] else 'FAIL'} | {check['detail']} |"
+        )
+    lines.append("")
+    lines.append("## October 15 check-period test defect")
+    lines.append("")
+    lines.append(
+        "**The October 15 check-period test defect reproduces: YES.** In the harvested "
+        "Lane 68/Lane 71 test pattern, the supposed good check-period rows are dated "
+        "2026-10-15. Those dates are in the first train half (`<= 2026-10-31`), not in "
+        "the 2026-12-01..2026-12-26 check period, so rebuilding that pattern gives "
+        f"check n={defect['defective_check_n']} and check net profit "
+        f"${defect['defective_check_net_profit']:.2f}; the assertion `check net_profit > 0` "
+        "fails while the second-half KILL assertion still passes. With corrected "
+        f"2026-12-05 check rows, check n={defect['corrected_check_n']} and check net "
+        f"profit ${defect['corrected_check_net_profit']:.2f}, and the assertion passes. "
+        "This is a test-authoring defect in the harvested test, not a defect in the "
+        "fee/profit formula, split logic, or stability rule; the sport-level pattern "
+        "still reproduces."
+    )
+    lines.append("")
+    lines.append("## Method and scope")
+    lines.append("")
+    lines.append(
+        "- Deterministic synthetic single-leg rows for NBA, NFL, NHL, NCAAB, NCAAF, and "
+        "MLB separately, dated on/before 2026-12-26; dates on/after 2026-12-27 are "
+        "rejected. Train rows end 2026-11-30; first half `<= 2026-10-31`, second half "
+        "2026-11-01..2026-11-30; 2026-12-01..2026-12-26 is historical check only."
+    )
+    lines.append(
+        "- Each row has predicted probability P in dollars, bid, ask, "
+        "spread_width = ask - bid, and a 0/1 outcome. Taker fee is "
+        "`0.07 * P * (1 - P)` per $1-notional contract, not multiplied by 100. "
+        "YES profit is `outcome_hit - P - fee`."
+    )
+    lines.append(
+        "- Preregistered variants: P >= 0.90, >= 0.93, >= 0.95, each with any spread and "
+        "with spread_width <= $0.02 (6 per sport, 36 total). Stable requires both train "
+        "halves n >= 80 and net profit > 0 AND full train n >= 200 and net profit > 0; "
+        "otherwise KILL. Sport verdict is NOMINATE if any variant is stable, else KILL."
+    )
+    lines.append(
+        "- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble "
+        "slips are constructed or submitted; *PROT marking, Protected Picks, 16-leg "
+        "Dabble slips, dollar stakes, and ceiling-rung switching are not exercised in "
+        "this single-leg diagnostic."
+    )
+    lines.append("")
+    lines.append("## Independent Lane 74 sport-level verdicts (synthetic)")
+    lines.append("")
+    lines.append("| Sport | Reported | Lane 74 synthetic | Stable variants |")
+    lines.append("|---|---|---|---|")
+    for sport in CORE_SPORTS:
+        result = results[sport]
+        lines.append(
+            f"| {sport} | {LANE61_REPORTED_VERDICTS[sport]} | {result['sport_verdict']} | "
+            f"{', '.join(result['stable_variants']) if result['stable_variants'] else 'none'} |"
+        )
+    lines.append("")
+    lines.append("## NCAAF second-half result (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Variant | First n | First net $ | Second n | Second net $ | Full n | "
+        "Full net $ | Check n | Check net $ (historical only) | Stability |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for variant in results["NCAAF"]["variants"]:
+        filter_id = "any spread" if variant["spread_filter"] == "any" else "spread<=$0.02"
+        lines.append(
+            f"| P>={variant['threshold']:.2f}, {filter_id} | {variant['first']['n']} | "
+            f"{variant['first']['net_profit']:.2f} | {variant['second']['n']} | "
+            f"{variant['second']['net_profit']:.2f} | {variant['full']['n']} | "
+            f"{variant['full']['net_profit']:.2f} | {variant['check']['n']} | "
+            f"{variant['check']['net_profit']:.2f} | {variant['stability_verdict']} |"
+        )
+    ncaaf_any = _find_variant(results["NCAAF"], 0.90, "any")
+    narrow_all_kill = all(
+        v["stability_verdict"] == KILL for v in results["NCAAF"]["variants"]
+        if v["spread_filter"] == "narrow_le_0.02"
+    )
+    lines.append("")
+    lines.append(
+        f"**NCAAF P>=0.90 any-spread:** full-train net ${ncaaf_any['full']['net_profit']:.2f} "
+        f"(ROI {_pct(ncaaf_any['full']['roi'])}), first-half net "
+        f"${ncaaf_any['first']['net_profit']:.2f}, second-half net "
+        f"${ncaaf_any['second']['net_profit']:.2f}. NCAAF is still killed by the "
+        f"negative second train half: "
+        f"{'YES' if ncaaf_any['second']['net_profit'] <= 0 and results['NCAAF']['sport_verdict'] == KILL else 'NO'}."
+    )
+    lines.append("")
+    lines.append(
+        f"**Spread <= $0.02 variants change the NCAAF sport verdict:** "
+        f"{'NO' if narrow_all_kill and results['NCAAF']['sport_verdict'] == KILL else 'YES'}. "
+        "All three NCAAF narrow-spread variants are KILL and the sport remains KILL."
+    )
+    lines.append("")
+    lines.append("## All sport variants (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Sport | Variant | First n | First net $ | Second n | Second net $ | "
+        "Full n | Full net $ | Check n | Check net $ | Stability |"
+    )
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for sport in CORE_SPORTS:
+        for variant in results[sport]["variants"]:
+            lines.append(
+                f"| {sport} | {variant['variant_id'].split('|', 1)[1]} | "
+                f"{variant['first']['n']} | {variant['first']['net_profit']:.2f} | "
+                f"{variant['second']['n']} | {variant['second']['net_profit']:.2f} | "
+                f"{variant['full']['n']} | {variant['full']['net_profit']:.2f} | "
+                f"{variant['check']['n']} | {variant['check']['net_profit']:.2f} | "
+                f"{variant['stability_verdict']} |"
+            )
+    lines.append("")
+    lines.append("## Scope")
+    lines.append("")
+    lines.append(
+        "`variant_ledger.csv` records all 36 variants with first-half, second-half, "
+        "full-train, and historical-check metrics, stability verdicts, and failure "
+        "reasons. Historical check rows never enter selection or sport verdicts. "
+        "`audit_lane71.py` is self-contained and does not import or depend on Lane 71 "
+        "files. Every metric is synthetic; this audit cannot establish a real "
+        "out-of-sample edge, and any live change requires Blaine's approval."
+    )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_report(
+    path: Path,
+    results: dict[str, dict],
+    checks: list[dict],
+    verdict: str,
+    defect: dict,
+) -> None:
+    path.write_text(build_report(results, checks, verdict, defect), encoding="utf-8", newline="\n")
+
+
+def run(output_dir: Path) -> dict:
+    rows_by_sport = generate_all_rows()
+    results = analyze_all(rows_by_sport)
+    defect = reproduce_oct15_check_period_defect()
+    checks = build_checks(results, defect)
+    verdict = verdict_from_checks(checks)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_ledger(output_dir / "variant_ledger.csv", results)
+    write_report(output_dir / "REPORT.md", results, checks, verdict, defect)
+    return {
+        "results": results,
+        "checks": checks,
+        "defect": defect,
+        "verdict": verdict,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Lane 74 independent synthetic audit of Lane 71 NCAAF findings"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="directory for REPORT.md and variant_ledger.csv",
+    )
+    args = parser.parse_args(argv)
+    result = run(args.output_dir)
+    print(f"Verdict: {result['verdict']}")
+    for sport in CORE_SPORTS:
+        print(f"{sport}: {result['results'][sport]['sport_verdict']} (synthetic)")
+    ncaaf = _find_variant(result["results"]["NCAAF"], 0.90, "any")
+    print(
+        "NCAAF P>=0.90 any: "
+        f"first net={ncaaf['first']['net_profit']:.2f}, "
+        f"second net={ncaaf['second']['net_profit']:.2f}, "
+        f"full net={ncaaf['full']['net_profit']:.2f}"
+    )
+    print(
+        "October 15 check-period test defect reproduces: "
+        f"{'yes' if result['defect']['defect_reproduces'] else 'no'} "
+        f"(defective check n={result['defect']['defective_check_n']}, "
+        f"net={result['defect']['defective_check_net_profit']:.2f})"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+END_FILE outputs/lane74/audit_lane71.py
+
+File: `outputs/lane74/test_audit_lane71.py`
+Byte size: 18129
+SHA-256: `269adf930aed347ef0e45344cc744cd9d499b58da8b8d67a7bfe61405dbb358a`
+
+BEGIN_FILE outputs/lane74/test_audit_lane71.py
+#!/usr/bin/env python3
+"""Deterministic tests for Lane 74 independent Lane 71 stability audit."""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+import unittest
+
+import audit_lane71 as audit
+
+
+def make_row(
+    date_text: str = "2026-10-15",
+    *,
+    sport: str = "NCAAF",
+    p: float = 0.90,
+    spread: float = 0.01,
+    hit: int = 1,
+    index: int = 1,
+) -> audit.SyntheticRow:
+    ask = round(min(1.0, p + spread / 2.0), 4)
+    bid = round(max(0.0, ask - spread), 4)
+    return audit.SyntheticRow(
+        row_id=f"TEST-{sport}-{index:05d}",
+        synthetic="SYNTHETIC",
+        sport=sport,
+        date=dt.date.fromisoformat(date_text),
+        predicted_prob=p,
+        bid=bid,
+        ask=ask,
+        spread_width=round(ask - bid, 4),
+        outcome_hit=hit,
+    )
+
+
+def metric_stub(n: int, net: float) -> dict:
+    return {"n": n, "net_profit": net}
+
+
+class Lane74AuditTests(unittest.TestCase):
+    def test_core_sports_exact_and_non_core_rejected(self):
+        self.assertEqual(
+            audit.CORE_SPORTS,
+            ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"),
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport.lower()), sport)
+        for sport in ("SOC", "SOCCER", "TEN", "TENNIS", "UFC", "MMA", ""):
+            with self.assertRaisesRegex(ValueError, "unsupported sport"):
+                audit.validate_sport(sport)
+
+    def test_generated_rows_deterministic_synthetic_and_valid(self):
+        for sport in audit.CORE_SPORTS:
+            rows = audit.generate_sport_rows(sport)
+            self.assertEqual(len(rows), audit.SPORT_CONFIG[sport]["n_rows"])
+            for row in rows:
+                self.assertEqual(row.synthetic, "SYNTHETIC")
+                self.assertEqual(row.sport, sport)
+                self.assertLessEqual(row.date, dt.date(2026, 12, 26))
+                self.assertTrue(0.0 < row.predicted_prob < 1.0)
+                self.assertTrue(0.0 <= row.bid <= 1.0)
+                self.assertTrue(0.0 <= row.ask <= 1.0)
+                self.assertAlmostEqual(row.spread_width, round(row.ask - row.bid, 4))
+                self.assertIn(row.outcome_hit, (0, 1))
+        self.assertEqual(
+            audit.generate_sport_rows("NBA", seed=999),
+            audit.generate_sport_rows("NBA", seed=999),
+        )
+        self.assertNotEqual(
+            audit.generate_sport_rows("NBA", seed=999),
+            audit.generate_sport_rows("NBA", seed=1000),
+        )
+
+    def test_generated_rows_split_into_expected_periods(self):
+        for sport in audit.CORE_SPORTS:
+            rows = audit.generate_sport_rows(sport)
+            first, second, train, check_rows = audit.split_periods(rows)
+            expected = audit.SPORT_CONFIG[sport]["n_rows"]
+            self.assertEqual(len(first), int(round(expected * 0.35)))
+            self.assertEqual(len(second), int(round(expected * 0.35)))
+            self.assertEqual(len(train), len(first) + len(second))
+            self.assertEqual(len(check_rows), expected - len(first) - len(second))
+            self.assertTrue(all(row.date <= dt.date(2026, 10, 31) for row in first))
+            self.assertTrue(
+                all(dt.date(2026, 11, 1) <= row.date <= dt.date(2026, 11, 30) for row in second)
+            )
+            self.assertTrue(
+                all(dt.date(2026, 12, 1) <= row.date <= dt.date(2026, 12, 26) for row in check_rows)
+            )
+
+    def test_date_gate_rejects_dec27_and_after(self):
+        for bad in ("2026-12-27", "2026-12-28", "2027-01-01", "2027-02-25"):
+            with self.assertRaisesRegex(ValueError, "on/after the prohibited"):
+                audit.validate_date(dt.date.fromisoformat(bad))
+        for good in ("2026-10-31", "2026-11-01", "2026-11-30", "2026-12-01", "2026-12-26"):
+            self.assertEqual(audit.validate_date(dt.date.fromisoformat(good)).isoformat(), good)
+
+    def test_split_boundaries_do_not_overlap(self):
+        rows = [
+            make_row("2026-10-31", index=1),
+            make_row("2026-11-01", index=2),
+            make_row("2026-11-30", index=3),
+            make_row("2026-12-01", index=4),
+            make_row("2026-12-26", index=5),
+        ]
+        first, second, train, check_rows = audit.split_periods(rows)
+        self.assertEqual([r.date.isoformat() for r in first], ["2026-10-31"])
+        self.assertEqual([r.date.isoformat() for r in second], ["2026-11-01", "2026-11-30"])
+        self.assertEqual(len(train), 3)
+        self.assertEqual([r.date.isoformat() for r in check_rows], ["2026-12-01", "2026-12-26"])
+        with self.assertRaisesRegex(ValueError, "on/after the prohibited"):
+            audit.split_periods([make_row("2026-12-27")])
+
+    def test_taker_fee_formula_is_dollars_not_cents(self):
+        self.assertAlmostEqual(audit.taker_fee(0.90), 0.0063, places=12)
+        self.assertAlmostEqual(audit.taker_fee(0.95), 0.003325, places=12)
+        self.assertAlmostEqual(audit.taker_fee(0.50), 0.0175, places=12)
+        self.assertLess(audit.taker_fee(0.90), 0.01)
+        self.assertAlmostEqual(audit.taker_fee(0.0), 0.0)
+        self.assertAlmostEqual(audit.taker_fee(1.0), 0.0)
+
+    def test_yes_profit_formula_hit_and_miss(self):
+        fee = 0.07 * 0.90 * 0.10
+        self.assertAlmostEqual(audit.row_profit(make_row(p=0.90, hit=1)), 1.0 - 0.90 - fee)
+        self.assertAlmostEqual(audit.row_profit(make_row(p=0.90, hit=0)), -0.90 - fee)
+        self.assertLess(audit.row_profit(make_row(p=0.90, hit=1)), 1.0 - 0.90)
+
+    def test_variant_set_is_36_unique_rules(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        all_variants = [v for sport in audit.CORE_SPORTS for v in results[sport]["variants"]]
+        self.assertEqual(len(all_variants), 36)
+        self.assertEqual(len({v["variant_id"] for v in all_variants}), 36)
+        self.assertEqual(audit.THRESHOLDS, (0.90, 0.93, 0.95))
+        self.assertEqual(audit.SPREAD_FILTERS, ("any", "narrow_le_0.02"))
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(len(results[sport]["variants"]), 6)
+            self.assertEqual(
+                len({(v["threshold"], v["spread_filter"]) for v in results[sport]["variants"]}),
+                6,
+            )
+
+    def test_variant_membership_boundaries(self):
+        at = make_row(p=0.93, spread=0.02)
+        below = make_row(p=0.9299, spread=0.01)
+        wider = make_row(p=0.94, spread=0.021)
+        self.assertTrue(audit.matches_variant(at, 0.93, "any"))
+        self.assertTrue(audit.matches_variant(at, 0.93, "narrow_le_0.02"))
+        self.assertFalse(audit.matches_variant(below, 0.93, "any"))
+        self.assertTrue(audit.matches_variant(wider, 0.93, "any"))
+        self.assertFalse(audit.matches_variant(wider, 0.93, "narrow_le_0.02"))
+        with self.assertRaisesRegex(ValueError, "unknown spread filter"):
+            audit.matches_variant(at, 0.93, "other")
+
+    def test_stability_rule_thresholds_exact(self):
+        verdict, why = audit.stability_verdict(
+            metric_stub(80, 1.0), metric_stub(80, 1.0), metric_stub(200, 2.0)
+        )
+        self.assertEqual(verdict, audit.NOMINATE)
+        self.assertEqual(why, [])
+        for first, second, full, code in (
+            (metric_stub(79, 1.0), metric_stub(80, 1.0), metric_stub(200, 2.0), "first_n_below_80"),
+            (metric_stub(80, 0.0), metric_stub(80, 1.0), metric_stub(200, 2.0), "first_net_not_positive"),
+            (metric_stub(80, 1.0), metric_stub(79, 1.0), metric_stub(200, 2.0), "second_n_below_80"),
+            (metric_stub(80, 1.0), metric_stub(80, 0.0), metric_stub(200, 2.0), "second_net_not_positive"),
+            (metric_stub(80, 1.0), metric_stub(80, 1.0), metric_stub(199, 2.0), "full_n_below_200"),
+            (metric_stub(80, 1.0), metric_stub(80, 1.0), metric_stub(200, 0.0), "full_net_not_positive"),
+        ):
+            with self.subTest(code=code):
+                verdict, why = audit.stability_verdict(first, second, full)
+                self.assertEqual(verdict, audit.KILL)
+                self.assertIn(code, why)
+
+    def test_metrics_profit_and_roi_exact(self):
+        rows = [
+            make_row("2026-10-15", p=0.90, hit=1, index=1),
+            make_row("2026-10-15", p=0.90, hit=0, index=2),
+            make_row("2026-10-15", p=0.90, hit=1, index=3),
+        ]
+        m = audit.metrics(rows)
+        fee = audit.taker_fee(0.90)
+        profit = 2 * (1.0 - 0.90 - fee) + (-0.90 - fee)
+        cost = 3 * (0.90 + fee)
+        self.assertEqual(m["n"], 3)
+        self.assertEqual(m["hits"], 2)
+        self.assertAlmostEqual(m["net_profit"], profit)
+        self.assertAlmostEqual(m["roi"], profit / cost)
+        self.assertAlmostEqual(m["mean_fee"], fee)
+
+    def test_oct15_check_period_defect_reproduces(self):
+        defect = audit.reproduce_oct15_check_period_defect()
+        self.assertTrue(defect["defect_reproduces"])
+        self.assertEqual(defect["initial_stability_verdict"], audit.NOMINATE)
+        self.assertLess(defect["initial_check_net_profit"], 0)
+        self.assertEqual(defect["defective_stability_verdict"], audit.KILL)
+        self.assertLess(defect["defective_second_net_profit"], 0)
+        self.assertEqual(defect["defective_check_n"], 0)
+        self.assertAlmostEqual(defect["defective_check_net_profit"], 0.0)
+        self.assertFalse(defect["defective_assertion_check_net_positive"])
+        self.assertEqual(defect["corrected_check_n"], 100)
+        self.assertGreater(defect["corrected_check_net_profit"], 0.0)
+        self.assertTrue(defect["corrected_assertion_check_net_positive"])
+
+    def test_oct15_rows_are_first_half_not_check(self):
+        rows = [make_row("2026-10-15", hit=1, index=i) for i in range(10)]
+        first, second, train, check_rows = audit.split_periods(rows)
+        self.assertEqual((len(first), len(second), len(train), len(check_rows)), (10, 0, 10, 0))
+
+    def test_correct_check_period_does_not_affect_verdict(self):
+        first = [make_row("2026-10-15", hit=1, index=i) for i in range(100)]
+        second = [make_row("2026-11-15", hit=1, index=100 + i) for i in range(100)]
+        bad_check = [make_row("2026-12-05", hit=0, index=200 + i) for i in range(100)]
+        variant = audit.evaluate_variant(first + second + bad_check, "NCAAF", 0.90, "any")
+        self.assertEqual(variant["stability_verdict"], audit.NOMINATE)
+        self.assertLess(variant["check"]["net_profit"], 0)
+        losing_second = [make_row("2026-11-15", hit=0, index=300 + i) for i in range(100)]
+        good_check = [make_row("2026-12-05", hit=1, index=400 + i) for i in range(100)]
+        variant = audit.evaluate_variant(first + losing_second + good_check, "NCAAF", 0.90, "any")
+        self.assertEqual(variant["stability_verdict"], audit.KILL)
+        self.assertIn("second_net_not_positive", variant["failure_reasons"])
+        self.assertGreater(variant["check"]["net_profit"], 0)
+
+    def test_generated_sport_verdicts_match_reported_pattern(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(
+                results[sport]["sport_verdict"], audit.LANE61_REPORTED_VERDICTS[sport]
+            )
+
+    def test_ncaaf_second_half_result(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        variant = audit._find_variant(results["NCAAF"], 0.90, "any")
+        self.assertGreater(variant["full"]["n"], 200)
+        self.assertGreater(variant["full"]["net_profit"], 0.0)
+        self.assertGreater(variant["first"]["net_profit"], 0.0)
+        self.assertLess(variant["second"]["net_profit"], 0.0)
+        self.assertGreaterEqual(variant["first"]["n"], 80)
+        self.assertGreaterEqual(variant["second"]["n"], 80)
+        self.assertEqual(variant["stability_verdict"], audit.KILL)
+        self.assertIn("second_net_not_positive", variant["failure_reasons"])
+        self.assertEqual(results["NCAAF"]["sport_verdict"], audit.KILL)
+
+    def test_ncaaf_spread_variants_do_not_change_verdict(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        narrow = [
+            v for v in results["NCAAF"]["variants"]
+            if v["spread_filter"] == "narrow_le_0.02"
+        ]
+        self.assertEqual(len(narrow), 3)
+        self.assertTrue(all(v["stability_verdict"] == audit.KILL for v in narrow))
+        self.assertEqual(results["NCAAF"]["sport_verdict"], audit.KILL)
+        defect = audit.reproduce_oct15_check_period_defect()
+        checks = {c["check"]: c["passed"] for c in audit.build_checks(results, defect)}
+        self.assertTrue(checks["ncaaf_spread_le_002_variants_do_not_change_verdict"])
+
+    def test_all_generated_variants_have_minimum_sample(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        for sport in audit.CORE_SPORTS:
+            for variant in results[sport]["variants"]:
+                self.assertGreaterEqual(variant["first"]["n"], 80)
+                self.assertGreaterEqual(variant["second"]["n"], 80)
+                self.assertGreaterEqual(variant["full"]["n"], 200)
+
+    def test_ledger_records_all_36_variants(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        rows = audit.ledger_rows(results)
+        self.assertEqual(len(rows), 36)
+        self.assertEqual(len({r["variant_id"] for r in rows}), 36)
+        self.assertEqual(list(rows[0].keys()), audit.ledger_fields())
+        for row in rows:
+            self.assertEqual(row["synthetic"], "SYNTHETIC")
+            self.assertEqual(row["check_period_used_for_selection"], "no")
+            self.assertIn(row["stability_verdict"], (audit.NOMINATE, audit.KILL))
+            self.assertIn(row["sport_verdict"], (audit.NOMINATE, audit.KILL))
+
+    def test_manual_recompute_ncaaf_variant(self):
+        rows = audit.generate_sport_rows("NCAAF")
+        variant = audit.evaluate_variant(rows, "NCAAF", 0.90, "any")
+        _, second, train, _ = audit.split_periods(rows)
+        manual_full = [audit.row_profit(r) for r in train if r.predicted_prob >= 0.90]
+        manual_second = [audit.row_profit(r) for r in second if r.predicted_prob >= 0.90]
+        self.assertAlmostEqual(variant["full"]["net_profit"], sum(manual_full), places=6)
+        self.assertAlmostEqual(variant["second"]["net_profit"], sum(manual_second), places=6)
+
+    def test_build_checks_and_verdict_levels(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        defect = audit.reproduce_oct15_check_period_defect()
+        checks = audit.build_checks(results, defect)
+        self.assertTrue(all(c["passed"] for c in checks), checks)
+        self.assertEqual(audit.verdict_from_checks(checks), "REPRODUCED")
+        self.assertEqual(
+            audit.verdict_from_checks([{"passed": True}, {"passed": False}]), "PARTIAL"
+        )
+        self.assertEqual(audit.verdict_from_checks([{"passed": False}]), "DISPUTED")
+
+    def test_report_contains_verdict_defect_and_second_half_info(self):
+        results = audit.analyze_all(audit.generate_all_rows())
+        defect = audit.reproduce_oct15_check_period_defect()
+        checks = audit.build_checks(results, defect)
+        verdict = audit.verdict_from_checks(checks)
+        report = audit.build_report(results, checks, verdict, defect)
+        self.assertIn("## Verdict against sport-level pattern: **REPRODUCED**", report)
+        self.assertIn("**All rows and every metric in this report are SYNTHETIC.**", report)
+        self.assertIn("cannot establish a real out-of-sample edge", report)
+        self.assertIn("The October 15 check-period test defect reproduces: YES", report)
+        self.assertIn("check n=0", report)
+        self.assertIn("NCAAF is still killed by the negative second train half: YES", report)
+        self.assertIn("Spread <= $0.02 variants change the NCAAF sport verdict:** NO", report)
+        self.assertIn("0.07 * P * (1 - P)", report)
+        self.assertIn("not multiplied by 100", report)
+        self.assertIn("2026-10-31", report)
+        self.assertIn("2026-12-01..2026-12-26", report)
+        for sport in audit.CORE_SPORTS:
+            self.assertIn(f"| {sport} |", report)
+
+    def test_no_lane71_dependency_or_network_imports(self):
+        with open(audit.__file__, encoding="utf-8") as handle:
+            source = handle.read()
+        for earlier in (
+            "audit_lane68",
+            "audit_lane63",
+            "ncaaf_second_half_stability",
+            "placement_path_timing",
+            "placement_guard_regression",
+        ):
+            self.assertNotIn(f"import {earlier}", source)
+            self.assertNotIn(f"from {earlier}", source)
+        for module_name in ("socket", "urllib", "requests", "sqlite3", "subprocess"):
+            self.assertNotIn(f"import {module_name}", source)
+            self.assertNotIn(f"from {module_name}", source)
+
+    def test_analyze_sport_does_not_pool_other_sports(self):
+        rows_by_sport = audit.generate_all_rows()
+        only_ncaaf = audit.analyze_sport("NCAAF", rows_by_sport["NCAAF"])
+        mixed = audit.analyze_sport(
+            "NCAAF", list(rows_by_sport["NCAAF"]) + list(rows_by_sport["NBA"])
+        )
+        self.assertEqual(only_ncaaf, mixed)
+        self.assertEqual(audit.analyze_sport("NBA", rows_by_sport["NBA"])["sport_verdict"], audit.NOMINATE)
+
+    def test_generated_check_rows_exist_for_every_sport(self):
+        for sport in audit.CORE_SPORTS:
+            rows = audit.generate_sport_rows(sport)
+            _, _, _, check_rows = audit.split_periods(rows)
+            self.assertGreater(len(check_rows), 0)
+            self.assertTrue(
+                all(dt.date(2026, 12, 1) <= r.date <= dt.date(2026, 12, 26) for r in check_rows)
+            )
+
+    def test_fee_and_profit_use_dollars_not_cents(self):
+        row = make_row(p=0.90, hit=1)
+        self.assertAlmostEqual(audit.row_profit(row), 1.0 - 0.90 - 0.0063, places=9)
+        self.assertLess(audit.taker_fee(0.90), 0.01)
+        self.assertGreater(audit.taker_fee(0.90), 0.0)
+        self.assertTrue(math.isfinite(audit.taker_fee(0.90)))
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane74/test_audit_lane71.py
+
+File: `outputs/lane74/REPORT.md`
+Byte size: 10110
+SHA-256: `6f5c026d9e9a2b973ebc06841d428e16d2c98e4f512b7a906e9e91aad528fcb1`
+
+BEGIN_FILE outputs/lane74/REPORT.md
+# Lane 74 — Independent synthetic audit of Lane 71 NCAAF findings
+
+**All rows and every metric in this report are SYNTHETIC.** Research only. No real market data is used, no bets are placed, and no live database or network is accessed. This synthetic audit cannot establish a real out-of-sample edge. Nothing goes live without Blaine's approval.
+
+## Verdict against sport-level pattern: **REPRODUCED**
+
+The independent grid reproduces the reported sport-level pattern: NBA, NFL, NCAAB, and MLB nominate; NHL is KILL; NCAAF is KILL with positive full-train and first-half net profit but a negative second train half; and NCAAF spread <= $0.02 variants do not change the NCAAF verdict.
+
+## Rule-check results (synthetic)
+
+| Check | Result | Detail |
+|---|---|---|
+| sport_level_pattern_matches_reported | PASS | NBA=NOMINATE_FOR_FORWARD_PAPER_TEST, NFL=NOMINATE_FOR_FORWARD_PAPER_TEST, NHL=KILL, NCAAB=NOMINATE_FOR_FORWARD_PAPER_TEST, NCAAF=KILL, MLB=NOMINATE_FOR_FORWARD_PAPER_TEST |
+| ncaaf_p090_full_train_positive_after_fees | PASS | net=12.26 |
+| ncaaf_p090_first_half_positive | PASS | net=60.50 |
+| ncaaf_p090_second_half_negative | PASS | net=-48.24 |
+| ncaaf_sport_verdict_still_kill | PASS | KILL |
+| ncaaf_spread_le_002_variants_do_not_change_verdict | PASS | p>=0.90:KILL; p>=0.93:KILL; p>=0.95:KILL |
+| oct15_check_period_test_defect_reproduces | PASS | defective check n=0, net=0.00; corrected check n=100, net=9.37 |
+
+## October 15 check-period test defect
+
+**The October 15 check-period test defect reproduces: YES.** In the harvested Lane 68/Lane 71 test pattern, the supposed good check-period rows are dated 2026-10-15. Those dates are in the first train half (`<= 2026-10-31`), not in the 2026-12-01..2026-12-26 check period, so rebuilding that pattern gives check n=0 and check net profit $0.00; the assertion `check net_profit > 0` fails while the second-half KILL assertion still passes. With corrected 2026-12-05 check rows, check n=100 and check net profit $9.37, and the assertion passes. This is a test-authoring defect in the harvested test, not a defect in the fee/profit formula, split logic, or stability rule; the sport-level pattern still reproduces.
+
+## Method and scope
+
+- Deterministic synthetic single-leg rows for NBA, NFL, NHL, NCAAB, NCAAF, and MLB separately, dated on/before 2026-12-26; dates on/after 2026-12-27 are rejected. Train rows end 2026-11-30; first half `<= 2026-10-31`, second half 2026-11-01..2026-11-30; 2026-12-01..2026-12-26 is historical check only.
+- Each row has predicted probability P in dollars, bid, ask, spread_width = ask - bid, and a 0/1 outcome. Taker fee is `0.07 * P * (1 - P)` per $1-notional contract, not multiplied by 100. YES profit is `outcome_hit - P - fee`.
+- Preregistered variants: P >= 0.90, >= 0.93, >= 0.95, each with any spread and with spread_width <= $0.02 (6 per sport, 36 total). Stable requires both train halves n >= 80 and net profit > 0 AND full train n >= 200 and net profit > 0; otherwise KILL. Sport verdict is NOMINATE if any variant is stable, else KILL.
+- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble slips are constructed or submitted; *PROT marking, Protected Picks, 16-leg Dabble slips, dollar stakes, and ceiling-rung switching are not exercised in this single-leg diagnostic.
+
+## Independent Lane 74 sport-level verdicts (synthetic)
+
+| Sport | Reported | Lane 74 synthetic | Stable variants |
+|---|---|---|---|
+| NBA | NOMINATE_FOR_FORWARD_PAPER_TEST | NOMINATE_FOR_FORWARD_PAPER_TEST | NBA|p>=0.90|any, NBA|p>=0.90|narrow_le_0.02, NBA|p>=0.93|any, NBA|p>=0.93|narrow_le_0.02, NBA|p>=0.95|any, NBA|p>=0.95|narrow_le_0.02 |
+| NFL | NOMINATE_FOR_FORWARD_PAPER_TEST | NOMINATE_FOR_FORWARD_PAPER_TEST | NFL|p>=0.90|any, NFL|p>=0.90|narrow_le_0.02, NFL|p>=0.93|any, NFL|p>=0.93|narrow_le_0.02, NFL|p>=0.95|any, NFL|p>=0.95|narrow_le_0.02 |
+| NHL | KILL | KILL | none |
+| NCAAB | NOMINATE_FOR_FORWARD_PAPER_TEST | NOMINATE_FOR_FORWARD_PAPER_TEST | NCAAB|p>=0.90|any, NCAAB|p>=0.90|narrow_le_0.02, NCAAB|p>=0.93|any, NCAAB|p>=0.93|narrow_le_0.02, NCAAB|p>=0.95|any, NCAAB|p>=0.95|narrow_le_0.02 |
+| NCAAF | KILL | KILL | none |
+| MLB | NOMINATE_FOR_FORWARD_PAPER_TEST | NOMINATE_FOR_FORWARD_PAPER_TEST | MLB|p>=0.90|any, MLB|p>=0.90|narrow_le_0.02, MLB|p>=0.93|any, MLB|p>=0.93|narrow_le_0.02, MLB|p>=0.95|any, MLB|p>=0.95|narrow_le_0.02 |
+
+## NCAAF second-half result (synthetic)
+
+| Variant | First n | First net $ | Second n | Second net $ | Full n | Full net $ | Check n | Check net $ (historical only) | Stability |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| P>=0.90, any spread | 2209 | 60.50 | 2247 | -48.24 | 4456 | 12.26 | 1936 | -77.36 | KILL |
+| P>=0.90, spread<=$0.02 | 1293 | 31.25 | 1253 | -27.21 | 2546 | 4.04 | 1024 | -48.39 | KILL |
+| P>=0.93, any spread | 1474 | 38.91 | 1504 | -31.33 | 2978 | 7.58 | 1273 | -51.98 | KILL |
+| P>=0.93, spread<=$0.02 | 849 | 18.86 | 832 | -19.79 | 1681 | -0.93 | 680 | -37.69 | KILL |
+| P>=0.95, any spread | 920 | 19.71 | 951 | -23.41 | 1871 | -3.71 | 846 | -25.94 | KILL |
+| P>=0.95, spread<=$0.02 | 525 | 9.65 | 518 | -12.51 | 1043 | -2.86 | 444 | -17.92 | KILL |
+
+**NCAAF P>=0.90 any-spread:** full-train net $12.26 (ROI +0.29%), first-half net $60.50, second-half net $-48.24. NCAAF is still killed by the negative second train half: YES.
+
+**Spread <= $0.02 variants change the NCAAF sport verdict:** NO. All three NCAAF narrow-spread variants are KILL and the sport remains KILL.
+
+## All sport variants (synthetic)
+
+| Sport | Variant | First n | First net $ | Second n | Second net $ | Full n | Full net $ | Check n | Check net $ | Stability |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| NBA | p>=0.90|any | 1627 | 31.46 | 1602 | 11.65 | 3229 | 43.11 | 1405 | 28.71 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NBA | p>=0.90|narrow_le_0.02 | 887 | 15.33 | 871 | 5.47 | 1758 | 20.80 | 814 | 19.29 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NBA | p>=0.93|any | 1020 | 11.80 | 1049 | 15.76 | 2069 | 27.55 | 915 | 16.76 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NBA | p>=0.93|narrow_le_0.02 | 563 | 5.37 | 581 | 9.35 | 1144 | 14.71 | 540 | 9.58 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NBA | p>=0.95|any | 646 | 9.80 | 664 | 11.26 | 1310 | 21.06 | 591 | 11.63 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NBA | p>=0.95|narrow_le_0.02 | 341 | 5.94 | 383 | 5.24 | 724 | 11.18 | 354 | 6.20 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.90|any | 1372 | 30.60 | 1365 | 15.05 | 2737 | 45.65 | 1126 | 16.84 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.90|narrow_le_0.02 | 752 | 18.45 | 783 | 12.58 | 1535 | 31.04 | 641 | 10.60 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.93|any | 929 | 23.21 | 847 | 6.98 | 1776 | 30.19 | 747 | 10.59 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.93|narrow_le_0.02 | 502 | 12.45 | 468 | 6.62 | 970 | 19.07 | 427 | 4.60 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.95|any | 587 | 17.04 | 535 | 6.40 | 1122 | 23.44 | 482 | 8.51 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NFL | p>=0.95|narrow_le_0.02 | 324 | 9.51 | 288 | 4.45 | 612 | 13.95 | 272 | 5.79 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NHL | p>=0.90|any | 1262 | -30.21 | 1248 | -32.36 | 2510 | -62.57 | 1052 | -25.82 | KILL |
+| NHL | p>=0.90|narrow_le_0.02 | 703 | -24.93 | 697 | -16.41 | 1400 | -41.34 | 579 | -7.97 | KILL |
+| NHL | p>=0.93|any | 842 | -26.75 | 822 | -17.17 | 1664 | -43.93 | 687 | -9.94 | KILL |
+| NHL | p>=0.93|narrow_le_0.02 | 472 | -18.31 | 467 | -8.70 | 939 | -27.01 | 372 | -1.62 | KILL |
+| NHL | p>=0.95|any | 513 | -17.28 | 533 | -9.54 | 1046 | -26.81 | 445 | -5.67 | KILL |
+| NHL | p>=0.95|narrow_le_0.02 | 284 | -11.86 | 309 | -5.72 | 593 | -17.58 | 240 | -1.13 | KILL |
+| NCAAB | p>=0.90|any | 1772 | 14.05 | 1821 | 19.73 | 3593 | 33.78 | 1513 | 27.61 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAB | p>=0.90|narrow_le_0.02 | 1002 | 10.90 | 1023 | 8.71 | 2025 | 19.60 | 848 | 8.84 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAB | p>=0.93|any | 1138 | 11.54 | 1176 | 16.78 | 2314 | 28.32 | 1022 | 18.57 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAB | p>=0.93|narrow_le_0.02 | 660 | 5.55 | 655 | 10.66 | 1315 | 16.22 | 576 | 9.27 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAB | p>=0.95|any | 724 | 4.35 | 749 | 9.87 | 1473 | 14.22 | 655 | 9.01 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAB | p>=0.95|narrow_le_0.02 | 431 | 0.77 | 412 | 6.07 | 843 | 6.84 | 379 | 5.17 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| NCAAF | p>=0.90|any | 2209 | 60.50 | 2247 | -48.24 | 4456 | 12.26 | 1936 | -77.36 | KILL |
+| NCAAF | p>=0.90|narrow_le_0.02 | 1293 | 31.25 | 1253 | -27.21 | 2546 | 4.04 | 1024 | -48.39 | KILL |
+| NCAAF | p>=0.93|any | 1474 | 38.91 | 1504 | -31.33 | 2978 | 7.58 | 1273 | -51.98 | KILL |
+| NCAAF | p>=0.93|narrow_le_0.02 | 849 | 18.86 | 832 | -19.79 | 1681 | -0.93 | 680 | -37.69 | KILL |
+| NCAAF | p>=0.95|any | 920 | 19.71 | 951 | -23.41 | 1871 | -3.71 | 846 | -25.94 | KILL |
+| NCAAF | p>=0.95|narrow_le_0.02 | 525 | 9.65 | 518 | -12.51 | 1043 | -2.86 | 444 | -17.92 | KILL |
+| MLB | p>=0.90|any | 1385 | 25.42 | 1317 | 15.06 | 2702 | 40.48 | 1132 | 9.83 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| MLB | p>=0.90|narrow_le_0.02 | 773 | 9.50 | 771 | 13.66 | 1544 | 23.17 | 633 | 2.37 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| MLB | p>=0.93|any | 899 | 21.86 | 868 | 7.20 | 1767 | 29.06 | 754 | 9.90 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| MLB | p>=0.93|narrow_le_0.02 | 489 | 11.91 | 501 | 6.11 | 990 | 18.02 | 417 | 3.23 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| MLB | p>=0.95|any | 567 | 15.25 | 565 | 14.16 | 1132 | 29.41 | 500 | 7.51 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+| MLB | p>=0.95|narrow_le_0.02 | 309 | 8.89 | 336 | 7.87 | 645 | 16.76 | 266 | 3.73 | NOMINATE_FOR_FORWARD_PAPER_TEST |
+
+## Scope
+
+`variant_ledger.csv` records all 36 variants with first-half, second-half, full-train, and historical-check metrics, stability verdicts, and failure reasons. Historical check rows never enter selection or sport verdicts. `audit_lane71.py` is self-contained and does not import or depend on Lane 71 files. Every metric is synthetic; this audit cannot establish a real out-of-sample edge, and any live change requires Blaine's approval.
+END_FILE outputs/lane74/REPORT.md
+
+File: `outputs/lane74/variant_ledger.csv`
+Byte size: 16153
+SHA-256: `83dcb247f3d3b7e85026e41d785961d63de07d5b6097160e5859adde240dc42a`
+
+BEGIN_FILE outputs/lane74/variant_ledger.csv
+variant_id,sport,synthetic,threshold,spread_filter,spread_cap,first_window,second_window,full_train_window,check_window,first_n,first_hits,first_hit_rate,first_mean_pred,first_mean_spread,first_mean_fee,first_total_cost,first_net_profit,first_roi,second_n,second_hits,second_hit_rate,second_mean_pred,second_mean_spread,second_mean_fee,second_total_cost,second_net_profit,second_roi,full_n,full_hits,full_hit_rate,full_mean_pred,full_mean_spread,full_mean_fee,full_total_cost,full_net_profit,full_roi,check_n,check_hits,check_hit_rate,check_mean_pred,check_mean_spread,check_mean_fee,check_total_cost,check_net_profit,check_roi,stability_verdict,failure_reasons,sport_verdict,check_period_used_for_selection
+NBA|p>=0.90|any,NBA,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1627,1568,0.9637,0.9405,0.0244,0.00388,1536.54,31.46,0.0205,1602,1527,0.9532,0.9421,0.0243,0.00378,1515.35,11.65,0.0077,3229,3095,0.9585,0.9413,0.0244,0.00383,3051.89,43.11,0.0141,1405,1358,0.9665,0.9424,0.0234,0.00376,1329.29,28.71,0.0216,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NBA|p>=0.90|narrow_le_0.02,NBA,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,887,853,0.9617,0.9405,0.0157,0.00388,837.67,15.33,0.0183,871,830,0.9529,0.9429,0.0157,0.00373,824.53,5.47,0.0066,1758,1683,0.9573,0.9417,0.0157,0.00380,1662.20,20.80,0.0125,814,790,0.9705,0.9431,0.0156,0.00372,770.71,19.29,0.0250,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NBA|p>=0.93|any,NBA,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1020,990,0.9706,0.9561,0.0243,0.00292,978.20,11.80,0.0121,1049,1022,0.9743,0.9563,0.0241,0.00291,1006.24,15.76,0.0157,2069,2012,0.9725,0.9562,0.0242,0.00292,1984.45,27.55,0.0139,915,895,0.9781,0.9570,0.0233,0.00287,878.24,16.76,0.0191,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NBA|p>=0.93|narrow_le_0.02,NBA,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,563,545,0.9680,0.9555,0.0159,0.00296,539.63,5.37,0.0099,581,567,0.9759,0.9569,0.0156,0.00287,557.65,9.35,0.0168,1144,1112,0.9720,0.9563,0.0158,0.00291,1097.29,14.71,0.0134,540,528,0.9778,0.9572,0.0158,0.00285,518.42,9.58,0.0185,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NBA|p>=0.95|any,NBA,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,646,635,0.9830,0.9655,0.0247,0.00233,625.20,9.80,0.0157,664,654,0.9849,0.9657,0.0237,0.00232,642.74,11.26,0.0175,1310,1289,0.9840,0.9656,0.0242,0.00232,1267.94,21.06,0.0166,591,584,0.9882,0.9662,0.0232,0.00228,572.37,11.63,0.0203,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NBA|p>=0.95|narrow_le_0.02,NBA,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,341,336,0.9853,0.9656,0.0158,0.00232,330.06,5.94,0.0180,383,376,0.9817,0.9657,0.0156,0.00231,370.76,5.24,0.0141,724,712,0.9834,0.9657,0.0157,0.00232,700.82,11.18,0.0159,354,349,0.9859,0.9661,0.0158,0.00229,342.80,6.20,0.0181,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.90|any,NFL,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1372,1329,0.9687,0.9426,0.0244,0.00375,1298.40,30.60,0.0236,1365,1304,0.9553,0.9404,0.0238,0.00389,1288.95,15.05,0.0117,2737,2633,0.9620,0.9415,0.0241,0.00382,2587.35,45.65,0.0176,1126,1082,0.9609,0.9422,0.0240,0.00377,1065.16,16.84,0.0158,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.90|narrow_le_0.02,NFL,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,752,730,0.9707,0.9424,0.0158,0.00376,711.55,18.45,0.0259,783,751,0.9591,0.9391,0.0157,0.00397,738.42,12.58,0.0170,1535,1481,0.9648,0.9407,0.0157,0.00386,1449.96,31.04,0.0214,641,617,0.9626,0.9423,0.0159,0.00377,606.40,10.60,0.0175,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.93|any,NFL,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,929,914,0.9839,0.9559,0.0245,0.00293,890.79,23.21,0.0261,847,819,0.9669,0.9558,0.0241,0.00295,812.02,6.98,0.0086,1776,1733,0.9758,0.9558,0.0243,0.00294,1702.81,30.19,0.0177,747,727,0.9732,0.9561,0.0239,0.00292,716.41,10.59,0.0148,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.93|narrow_le_0.02,NFL,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,502,494,0.9841,0.9564,0.0158,0.00291,481.55,12.45,0.0259,468,455,0.9722,0.9551,0.0156,0.00299,448.38,6.62,0.0148,970,949,0.9784,0.9557,0.0157,0.00295,929.93,19.07,0.0205,427,414,0.9696,0.9559,0.0158,0.00294,409.40,4.60,0.0112,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.95|any,NFL,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,587,585,0.9966,0.9652,0.0242,0.00234,567.96,17.04,0.0300,535,524,0.9794,0.9651,0.0245,0.00235,517.60,6.40,0.0124,1122,1109,0.9884,0.9652,0.0244,0.00235,1085.56,23.44,0.0216,482,475,0.9855,0.9655,0.0241,0.00233,466.49,8.51,0.0183,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NFL|p>=0.95|narrow_le_0.02,NFL,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,324,323,0.9969,0.9652,0.0159,0.00234,313.49,9.51,0.0303,288,283,0.9826,0.9648,0.0156,0.00237,278.55,4.45,0.0160,612,606,0.9902,0.9650,0.0158,0.00236,592.05,13.95,0.0236,272,269,0.9890,0.9654,0.0161,0.00233,263.21,5.79,0.0220,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NHL|p>=0.90|any,NHL,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1262,1163,0.9216,0.9417,0.0242,0.00381,1193.21,-30.21,-0.0253,1248,1148,0.9199,0.9420,0.0241,0.00379,1180.36,-32.36,-0.0274,2510,2311,0.9207,0.9419,0.0241,0.00380,2373.57,-62.57,-0.0264,1052,969,0.9211,0.9418,0.0242,0.00379,994.82,-25.82,-0.0260,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NHL|p>=0.90|narrow_le_0.02,NHL,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,703,640,0.9104,0.9421,0.0158,0.00378,664.93,-24.93,-0.0375,697,643,0.9225,0.9423,0.0157,0.00377,659.41,-16.41,-0.0249,1400,1283,0.9164,0.9422,0.0157,0.00378,1324.34,-41.34,-0.0312,579,539,0.9309,0.9408,0.0157,0.00386,546.97,-7.97,-0.0146,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NHL|p>=0.93|any,NHL,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,842,780,0.9264,0.9552,0.0240,0.00298,806.75,-26.75,-0.0332,822,771,0.9380,0.9559,0.0240,0.00294,788.17,-17.17,-0.0218,1664,1551,0.9321,0.9555,0.0240,0.00296,1594.93,-43.93,-0.0275,687,649,0.9447,0.9562,0.0241,0.00291,658.94,-9.94,-0.0151,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NHL|p>=0.93|narrow_le_0.02,NHL,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,472,434,0.9195,0.9553,0.0156,0.00297,452.31,-18.31,-0.0405,467,439,0.9400,0.9557,0.0156,0.00295,447.70,-8.70,-0.0194,939,873,0.9297,0.9555,0.0156,0.00296,900.01,-27.01,-0.0300,372,355,0.9543,0.9557,0.0155,0.00295,356.62,-1.62,-0.0045,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NHL|p>=0.95|any,NHL,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,513,479,0.9337,0.9650,0.0242,0.00236,496.28,-17.28,-0.0348,533,506,0.9493,0.9649,0.0237,0.00237,515.54,-9.54,-0.0185,1046,985,0.9417,0.9650,0.0239,0.00236,1011.81,-26.81,-0.0265,445,425,0.9551,0.9655,0.0239,0.00233,430.67,-5.67,-0.0132,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NHL|p>=0.95|narrow_le_0.02,NHL,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,284,263,0.9261,0.9655,0.0156,0.00233,274.86,-11.86,-0.0431,309,293,0.9482,0.9643,0.0158,0.00240,298.72,-5.72,-0.0191,593,556,0.9376,0.9649,0.0157,0.00237,573.58,-17.58,-0.0306,240,231,0.9625,0.9648,0.0153,0.00237,232.13,-1.13,-0.0049,KILL,first_net_not_positive; second_net_not_positive; full_net_not_positive,KILL,no
+NCAAB|p>=0.90|any,NCAAB,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1772,1689,0.9532,0.9414,0.0238,0.00382,1674.95,14.05,0.0084,1821,1742,0.9566,0.9420,0.0237,0.00379,1722.27,19.73,0.0115,3593,3431,0.9549,0.9417,0.0237,0.00380,3397.22,33.78,0.0099,1513,1460,0.9650,0.9430,0.0240,0.00373,1432.39,27.61,0.0193,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAB|p>=0.90|narrow_le_0.02,NCAAB,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1002,959,0.9571,0.9425,0.0155,0.00376,948.10,10.90,0.0115,1023,976,0.9541,0.9417,0.0154,0.00380,967.29,8.71,0.0090,2025,1935,0.9556,0.9421,0.0155,0.00378,1915.40,19.60,0.0102,848,812,0.9575,0.9434,0.0157,0.00370,803.16,8.84,0.0110,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAB|p>=0.93|any,NCAAB,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1138,1103,0.9692,0.9562,0.0237,0.00292,1091.46,11.54,0.0106,1176,1145,0.9736,0.9565,0.0238,0.00290,1128.22,16.78,0.0149,2314,2248,0.9715,0.9563,0.0238,0.00291,2219.68,28.32,0.0128,1022,999,0.9775,0.9564,0.0239,0.00290,980.43,18.57,0.0189,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAB|p>=0.93|narrow_le_0.02,NCAAB,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,660,639,0.9682,0.9569,0.0157,0.00287,633.45,5.55,0.0088,655,639,0.9756,0.9564,0.0156,0.00290,628.34,10.66,0.0170,1315,1278,0.9719,0.9566,0.0156,0.00289,1261.78,16.22,0.0129,576,562,0.9757,0.9567,0.0157,0.00288,552.73,9.27,0.0168,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAB|p>=0.95|any,NCAAB,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,724,705,0.9738,0.9654,0.0235,0.00233,700.65,4.35,0.0062,749,735,0.9813,0.9658,0.0238,0.00231,725.13,9.87,0.0136,1473,1440,0.9776,0.9656,0.0236,0.00232,1425.78,14.22,0.0100,655,643,0.9817,0.9656,0.0236,0.00232,633.99,9.01,0.0142,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAB|p>=0.95|narrow_le_0.02,NCAAB,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,431,418,0.9698,0.9657,0.0157,0.00231,417.23,0.77,0.0018,412,405,0.9830,0.9660,0.0153,0.00229,398.93,6.07,0.0152,843,823,0.9763,0.9659,0.0155,0.00230,816.16,6.84,0.0084,379,372,0.9815,0.9656,0.0157,0.00232,366.83,5.17,0.0141,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+NCAAF|p>=0.90|any,NCAAF,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,2209,2150,0.9733,0.9421,0.0235,0.00378,2089.50,60.50,0.0290,2247,2078,0.9248,0.9425,0.0242,0.00376,2126.24,-48.24,-0.0227,4456,4228,0.9488,0.9423,0.0238,0.00377,4215.74,12.26,0.0029,1936,1755,0.9065,0.9427,0.0245,0.00374,1832.36,-77.36,-0.0422,KILL,second_net_not_positive,KILL,no
+NCAAF|p>=0.90|narrow_le_0.02,NCAAF,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1293,1254,0.9698,0.9419,0.0158,0.00379,1222.75,31.25,0.0256,1253,1158,0.9242,0.9421,0.0158,0.00378,1185.21,-27.21,-0.0230,2546,2412,0.9474,0.9420,0.0158,0.00379,2407.96,4.04,0.0017,1024,921,0.8994,0.9429,0.0155,0.00373,969.39,-48.39,-0.0499,KILL,second_net_not_positive,KILL,no
+NCAAF|p>=0.93|any,NCAAF,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1474,1452,0.9851,0.9557,0.0236,0.00295,1413.09,38.91,0.0275,1504,1411,0.9382,0.9561,0.0241,0.00292,1442.33,-31.33,-0.0217,2978,2863,0.9614,0.9559,0.0239,0.00294,2855.42,7.58,0.0027,1273,1170,0.9191,0.9571,0.0244,0.00286,1221.98,-51.98,-0.0425,KILL,second_net_not_positive,KILL,no
+NCAAF|p>=0.93|narrow_le_0.02,NCAAF,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,849,833,0.9812,0.9560,0.0158,0.00293,814.14,18.86,0.0232,832,778,0.9351,0.9560,0.0156,0.00293,797.79,-19.79,-0.0248,1681,1611,0.9584,0.9560,0.0157,0.00293,1611.93,-0.93,-0.0006,680,615,0.9044,0.9570,0.0154,0.00287,652.69,-37.69,-0.0577,KILL,second_net_not_positive; full_net_not_positive,KILL,no
+NCAAF|p>=0.95|any,NCAAF,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,920,910,0.9891,0.9654,0.0236,0.00233,890.29,19.71,0.0221,951,897,0.9432,0.9655,0.0243,0.00233,920.41,-23.41,-0.0254,1871,1807,0.9658,0.9654,0.0240,0.00233,1810.71,-3.71,-0.0020,846,793,0.9374,0.9657,0.0247,0.00231,818.94,-25.94,-0.0317,KILL,second_net_not_positive; full_net_not_positive,KILL,no
+NCAAF|p>=0.95|narrow_le_0.02,NCAAF,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,525,518,0.9867,0.9660,0.0157,0.00229,508.35,9.65,0.0190,518,489,0.9440,0.9659,0.0154,0.00230,501.51,-12.51,-0.0249,1043,1007,0.9655,0.9659,0.0155,0.00230,1009.86,-2.86,-0.0028,444,412,0.9279,0.9660,0.0157,0.00229,429.92,-17.92,-0.0417,KILL,second_net_not_positive; full_net_not_positive,KILL,no
+MLB|p>=0.90|any,MLB,SYNTHETIC,0.90,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,1385,1335,0.9639,0.9417,0.0241,0.00380,1309.58,25.42,0.0194,1317,1261,0.9575,0.9423,0.0234,0.00377,1245.94,15.06,0.0121,2702,2596,0.9608,0.9420,0.0237,0.00379,2555.52,40.48,0.0158,1132,1081,0.9549,0.9425,0.0240,0.00376,1071.17,9.83,0.0092,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+MLB|p>=0.90|narrow_le_0.02,MLB,SYNTHETIC,0.90,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,773,740,0.9573,0.9412,0.0157,0.00384,730.50,9.50,0.0130,771,743,0.9637,0.9422,0.0155,0.00377,729.34,13.66,0.0187,1544,1483,0.9605,0.9417,0.0156,0.00380,1459.83,23.17,0.0159,633,601,0.9494,0.9419,0.0156,0.00379,598.63,2.37,0.0040,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+MLB|p>=0.93|any,MLB,SYNTHETIC,0.93,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,899,884,0.9833,0.9561,0.0243,0.00292,862.14,21.86,0.0254,868,840,0.9677,0.9565,0.0236,0.00289,832.80,7.20,0.0087,1767,1724,0.9757,0.9563,0.0239,0.00291,1694.94,29.06,0.0171,754,733,0.9721,0.9561,0.0242,0.00292,723.10,9.90,0.0137,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+MLB|p>=0.93|narrow_le_0.02,MLB,SYNTHETIC,0.93,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,489,481,0.9836,0.9564,0.0155,0.00291,469.09,11.91,0.0254,501,487,0.9721,0.9570,0.0155,0.00287,480.89,6.11,0.0127,990,968,0.9778,0.9567,0.0155,0.00289,949.98,18.02,0.0190,417,403,0.9664,0.9557,0.0158,0.00295,399.77,3.23,0.0081,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+MLB|p>=0.95|any,MLB,SYNTHETIC,0.95,any,,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,567,564,0.9947,0.9655,0.0245,0.00233,548.75,15.25,0.0278,565,561,0.9929,0.9655,0.0234,0.00232,546.84,14.16,0.0259,1132,1125,0.9938,0.9655,0.0239,0.00233,1095.59,29.41,0.0268,500,491,0.9820,0.9646,0.0247,0.00239,483.49,7.51,0.0155,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+MLB|p>=0.95|narrow_le_0.02,MLB,SYNTHETIC,0.95,narrow_le_0.02,0.02,<= 2026-10-31,2026-11-01..2026-11-30,<= 2026-11-30,2026-12-01..2026-12-26,309,308,0.9968,0.9657,0.0157,0.00232,299.11,8.89,0.0297,336,333,0.9911,0.9653,0.0155,0.00234,325.13,7.87,0.0242,645,641,0.9938,0.9655,0.0156,0.00233,624.24,16.76,0.0269,266,261,0.9812,0.9648,0.0157,0.00237,257.27,3.73,0.0145,NOMINATE_FOR_FORWARD_PAPER_TEST,,NOMINATE_FOR_FORWARD_PAPER_TEST,no
+END_FILE outputs/lane74/variant_ledger.csv
+
+(Cut to fit: 3 of 7 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

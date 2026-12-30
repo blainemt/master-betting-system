@@ -1,0 +1,2637 @@
+· on lane1-placement-audit
+DAEX chat transcript
+
+assistant 2026-12-29T06:39:08.209Z
+BEGIN_FILE outputs/lane48/combo_multiplier_audit.py
+#!/usr/bin/env python3
+"""Synthetic combo-multiplier, fee, stake, and exposure-cap audit (Lane 48).
+
+Research only. Every price, outcome, ticket, and metric here is synthetic.
+No live/real data is loaded. Python standard library only.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
+from pathlib import Path
+from statistics import NormalDist
+
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+REJECTED_SPORTS = ("SOCCER", "TENNIS", "UFC")
+SYNTHETIC_MAX_DATE = date(2026, 12, 26)
+HOLDOUT_START = date(2026, 12, 27)
+HOLDOUT_END = date(2027, 2, 25)
+TAKER_FEE_RATE = 0.07
+DABBLE_LEG_COUNT = 16
+PROTECTED_SUFFIX = "*PROT"
+SYNTHETIC_LABEL = "SYNTHETIC"
+OUTPUT_DIR = Path(__file__).resolve().parent
+CASES_PATH = OUTPUT_DIR / "multiplier_cases.csv"
+
+# Tier 1 is the safest (highest-price) ceiling rung; larger tier numbers are
+# tighter rungs. The exposure rule may never move to a larger tier number.
+LADDER_TIERS = (1, 2, 3, 4)
+
+CASES_FIELDS = (
+    "sport",
+    "ticket_id",
+    "ticket_style",
+    "date",
+    "leg_count",
+    "protected_picks",
+    "rho",
+    "raw_product",
+    "raw_multiplier",
+    "corr_joint_prob",
+    "ticket_ask",
+    "corr_adjusted_multiplier",
+    "ticket_fee",
+    "after_fee_multiplier_ticket",
+    "leg_fee_sum",
+    "after_fee_multiplier_legsum",
+    "outcome_hit",
+    "profit_per_contract_ticket",
+    "profit_per_contract_legsum",
+    "stake_dollars",
+    "contracts_from_dollar_stake",
+    "sized_pnl_dollars",
+    "rank_raw_multiplier",
+    "rank_corr_multiplier",
+    "rank_after_fee_ticket",
+    "rank_after_fee_legsum",
+    "rank_changed_after_ticket_fee",
+    "rank_changed_after_legsum_fee",
+    "exposure_capped_player",
+    "exposure_replacement_player",
+    "exposure_replacement_tier",
+    "exposure_selected_before",
+    "exposure_selected_after",
+    "exposure_selected_changed",
+    "synthetic_label",
+)
+
+
+@dataclass(frozen=True)
+class Leg:
+    sport: str
+    date: str
+    game: str
+    player: str
+    stat_family: str
+    leg_type: str
+    side: str
+    ticker: str
+    ask: float
+    outcome_hit: int
+    ladder_tier: int
+
+
+@dataclass(frozen=True)
+class Ticket:
+    ticket_id: str
+    sport: str
+    date: str
+    style: str
+    legs: tuple[Leg, ...]
+    protected_picks: bool
+    rho: float
+    stake_dollars: float
+
+
+def validate_sport(sport: object) -> str:
+    if not isinstance(sport, str):
+        raise ValueError(f"Sport must be a string, got {sport!r}")
+    value = sport.strip().upper()
+    if value in CORE_SPORTS:
+        return value
+    if value in REJECTED_SPORTS:
+        raise ValueError(f"Rejected non-core sport: {value}")
+    raise ValueError(f"Unsupported sport: {value!r}")
+
+
+def validate_date(day: object) -> date:
+    if isinstance(day, date):
+        parsed = day
+    elif isinstance(day, str):
+        try:
+            parsed = date.fromisoformat(day)
+        except ValueError as exc:
+            raise ValueError(f"Invalid ISO date: {day!r}") from exc
+        if parsed.isoformat() != day:
+            raise ValueError(f"Date must be canonical YYYY-MM-DD: {day!r}")
+    else:
+        raise ValueError(f"Date must be date or ISO string, got {day!r}")
+    if HOLDOUT_START <= parsed <= HOLDOUT_END:
+        raise ValueError(f"Holdout-window date rejected: {parsed.isoformat()}")
+    if parsed > SYNTHETIC_MAX_DATE:
+        raise ValueError(f"Date after synthetic cutoff rejected: {parsed.isoformat()}")
+    return parsed
+
+
+def validate_price(price: object) -> float:
+    if isinstance(price, bool) or not isinstance(price, (int, float)):
+        raise ValueError(f"Price must be numeric dollars, got {price!r}")
+    value = float(price)
+    if not math.isfinite(value):
+        raise ValueError(f"Price must be finite, got {price!r}")
+    if not 0.0 < value < 1.0:
+        raise ValueError(f"Price must be strictly between 0 and 1, got {price!r}")
+    return value
+
+
+def validate_outcome_hit(outcome_hit: object) -> int:
+    if isinstance(outcome_hit, bool) or not isinstance(outcome_hit, (int, float)):
+        raise ValueError(f"outcome_hit must be 0 or 1, got {outcome_hit!r}")
+    value = float(outcome_hit)
+    if not math.isfinite(value) or value not in (0.0, 1.0):
+        raise ValueError(f"outcome_hit must be 0 or 1, got {outcome_hit!r}")
+    return int(value)
+
+
+def validate_stake(stake_dollars: object) -> float:
+    """Validate a dollar stake before any multiplier math is attempted."""
+    if isinstance(stake_dollars, bool) or not isinstance(stake_dollars, (int, float)):
+        raise ValueError(f"Stake must be a positive numeric dollar amount, got {stake_dollars!r}")
+    value = float(stake_dollars)
+    if not math.isfinite(value):
+        raise ValueError(f"Stake must be finite, got {stake_dollars!r}")
+    if value <= 0.0:
+        raise ValueError(f"Stake must be positive dollars, got {stake_dollars!r}")
+    return value
+
+
+def validate_rho(rho: object) -> float:
+    if isinstance(rho, bool) or not isinstance(rho, (int, float)):
+        raise ValueError(f"rho must be numeric, got {rho!r}")
+    value = float(rho)
+    if not math.isfinite(value) or not 0.0 <= value < 1.0:
+        raise ValueError(f"rho must be finite in [0, 1), got {rho!r}")
+    return value
+
+
+def taker_fee(price: object) -> float:
+    """Per-contract taker fee in dollars: 0.07 * P * (1 - P), P in dollars."""
+    p = validate_price(price)
+    return TAKER_FEE_RATE * p * (1.0 - p)
+
+
+def contract_profit(outcome_hit: object, ask: object) -> float:
+    """Per-contract net profit in dollars, with fee applied once (never * 100)."""
+    hit = validate_outcome_hit(outcome_hit)
+    price = validate_price(ask)
+    return hit - price - taker_fee(price)
+
+
+def validate_leg(leg: Leg) -> Leg:
+    sport = validate_sport(leg.sport)
+    validate_date(leg.date)
+    validate_price(leg.ask)
+    validate_outcome_hit(leg.outcome_hit)
+    if leg.ladder_tier not in LADDER_TIERS or isinstance(leg.ladder_tier, bool):
+        raise ValueError(f"Invalid ladder tier: {leg.ladder_tier!r}")
+    if leg.side not in ("YES", "NO"):
+        raise ValueError(f"Invalid side: {leg.side!r}")
+    if leg.leg_type not in ("player_prop", "game_line"):
+        raise ValueError(f"Invalid leg_type: {leg.leg_type!r}")
+    if not isinstance(leg.ticker, str) or not leg.ticker.strip():
+        raise ValueError("Ticker must be non-empty")
+    if not isinstance(leg.player, str) and leg.leg_type == "player_prop":
+        raise ValueError("Player prop requires a player")
+    if leg.leg_type == "player_prop" and not leg.player.strip():
+        raise ValueError("Player prop requires a player")
+    if leg.leg_type == "player_prop" and leg.side == "YES":
+        if not leg.ticker.endswith(PROTECTED_SUFFIX):
+            raise ValueError(
+                f"YES player prop ticker must end with {PROTECTED_SUFFIX}: {leg.ticker!r}"
+            )
+    return leg
+
+
+def validate_ticket(ticket: Ticket) -> Ticket:
+    sport = validate_sport(ticket.sport)
+    validate_date(ticket.date)
+    validate_rho(ticket.rho)
+    if not isinstance(ticket.ticket_id, str) or not ticket.ticket_id.strip():
+        raise ValueError("ticket_id must be non-empty")
+    if not isinstance(ticket.protected_picks, bool):
+        raise ValueError("protected_picks must be bool")
+    if not ticket.legs:
+        raise ValueError("Ticket must contain at least one leg")
+    for leg in ticket.legs:
+        validate_leg(leg)
+        if validate_sport(leg.sport) != sport:
+            raise ValueError("Ticket cannot mix sports")
+    if ticket.style == "kalshi_combo":
+        if not ticket.protected_picks:
+            raise ValueError("Kalshi combos must keep Protected Picks enabled")
+        if len(ticket.legs) < 2:
+            raise ValueError("Synthetic Kalshi combo must have at least 2 legs")
+    elif ticket.style == "dabble_slip":
+        if len(ticket.legs) != DABBLE_LEG_COUNT:
+            raise ValueError(
+                f"Dabble slips must have exactly {DABBLE_LEG_COUNT} legs, got {len(ticket.legs)}"
+            )
+    else:
+        raise ValueError(f"Unknown ticket style: {ticket.style!r}")
+    return ticket
+
+
+def _normal_cdf(value: float) -> float:
+    return 0.5 * (1.0 + math.erf(value / math.sqrt(2.0)))
+
+
+def correlation_adjusted_joint_probability(
+    prices: list[float] | tuple[float, ...],
+    rho: float,
+    *,
+    step: float = 0.04,
+    bound: float = 8.0,
+) -> float:
+    """Gaussian equicorrelation copula joint probability via deterministic quadrature.
+
+    Each marginal price is treated as a synthetic probability and mapped through
+    the standard normal inverse CDF. Positive rho is a shared normal factor.
+    """
+    validated = [validate_price(price) for price in prices]
+    if not validated:
+        raise ValueError("At least one price is required")
+    correlation = validate_rho(rho)
+    if correlation == 0.0:
+        return math.prod(validated)
+    inv_cdf = NormalDist().inv_cdf
+    thresholds = [inv_cdf(price) for price in validated]
+    root_rho = math.sqrt(correlation)
+    scale = math.sqrt(1.0 - correlation)
+    normalizer = math.sqrt(2.0 * math.pi)
+    steps = int(round(2.0 * bound / step))
+    numerator = 0.0
+    denominator = 0.0
+    for index in range(steps + 1):
+        z_value = -bound + index * step
+        trapezoid_weight = 0.5 if index in (0, steps) else 1.0
+        density = math.exp(-0.5 * z_value * z_value) / normalizer
+        base_weight = trapezoid_weight * density * step
+        if base_weight == 0.0:
+            continue
+        joint = 1.0
+        for threshold in thresholds:
+            joint *= _normal_cdf((threshold - root_rho * z_value) / scale)
+        numerator += base_weight * joint
+        denominator += base_weight
+    probability = numerator / denominator if denominator else 0.0
+    return min(1.0, max(0.0, probability))
+
+
+def raw_product(prices: list[float] | tuple[float, ...]) -> float:
+    validated = [validate_price(price) for price in prices]
+    if not validated:
+        raise ValueError("At least one price is required")
+    return math.prod(validated)
+
+
+def compute_ticket_metrics(ticket: Ticket, stake_dollars: object) -> dict:
+    """Compute synthetic ticket math; stake validation happens before multipliers."""
+    stake = validate_stake(stake_dollars)
+    validate_ticket(ticket)
+    prices = tuple(leg.ask for leg in ticket.legs)
+    product = raw_product(prices)
+    raw_multiplier = 1.0 / product
+    corr_prob = correlation_adjusted_joint_probability(prices, ticket.rho)
+    ticket_ask = corr_prob
+    ticket_fee = taker_fee(ticket_ask)
+    leg_fee_sum = sum(taker_fee(price) for price in prices)
+    corr_multiplier = 1.0 / ticket_ask
+    after_fee_ticket = 1.0 / (ticket_ask + ticket_fee)
+    after_fee_legsum = 1.0 / (ticket_ask + leg_fee_sum)
+    outcome_hit = 1 if all(validate_outcome_hit(leg.outcome_hit) == 1 for leg in ticket.legs) else 0
+    profit_ticket = outcome_hit - ticket_ask - ticket_fee
+    profit_legsum = outcome_hit - ticket_ask - leg_fee_sum
+    cost_per_contract = ticket_ask + ticket_fee
+    contracts_from_stake = stake / cost_per_contract
+    sized_pnl = contracts_from_stake * profit_ticket
+    return {
+        "raw_product": product,
+        "raw_multiplier": raw_multiplier,
+        "corr_joint_prob": corr_prob,
+        "ticket_ask": ticket_ask,
+        "corr_adjusted_multiplier": corr_multiplier,
+        "ticket_fee": ticket_fee,
+        "after_fee_multiplier_ticket": after_fee_ticket,
+        "leg_fee_sum": leg_fee_sum,
+        "after_fee_multiplier_legsum": after_fee_legsum,
+        "outcome_hit": outcome_hit,
+        "profit_per_contract_ticket": profit_ticket,
+        "profit_per_contract_legsum": profit_legsum,
+        "stake_dollars": stake,
+        "contracts_from_dollar_stake": contracts_from_stake,
+        "sized_pnl_dollars": sized_pnl,
+    }
+
+
+def choose_ceiling_replacement(
+    candidates: list[Leg] | tuple[Leg, ...],
+    *,
+    sport: str,
+    target_tier: int,
+    capped_player: str,
+    capped_players: set[str] | None = None,
+) -> Leg:
+    """Choose a different player at the same ladder tier; never a tighter rung."""
+    validated_sport = validate_sport(sport)
+    if target_tier not in LADDER_TIERS:
+        raise ValueError(f"Invalid target tier: {target_tier!r}")
+    capped = set(capped_players or ())
+    capped.add(capped_player)
+    options = []
+    for candidate in candidates:
+        validate_leg(candidate)
+        if validate_sport(candidate.sport) != validated_sport:
+            continue
+        if candidate.ladder_tier != target_tier:
+            continue
+        if candidate.player == capped_player or candidate.player in capped:
+            continue
+        options.append(candidate)
+    if not options:
+        raise ValueError(
+            f"No available different player at ladder tier {target_tier} for {validated_sport}; "
+            "refusing to drop to a tighter rung"
+        )
+    options.sort(key=lambda leg: (-leg.ask, leg.player, leg.ticker))
+    selected = options[0]
+    if selected.sport != validated_sport or selected.ladder_tier != target_tier:
+        raise AssertionError("Replacement escaped sport or ladder tier")
+    if selected.player in capped or selected.player == capped_player:
+        raise AssertionError("Replacement reused a capped player")
+    return selected
+
+
+def tier_for_price(price: float) -> int:
+    value = validate_price(price)
+    if value >= 0.90:
+        return 1
+    if value >= 0.87:
+        return 2
+    if value >= 0.84:
+        return 3
+    return 4
+
+
+BASE_KALSHI_PROFILES = (
+    # Near-tied raw products with different leg counts let the audit observe
+    # whether correlation and fee adjustments can reorder synthetic tickets.
+    ("K1", [0.905, 0.900, 0.895], None),
+    ("K2", [0.925, 0.922, 0.920, 0.919], 1),
+    ("K3", [0.865, 0.860, 0.858, 0.855], None),
+    ("K4", [0.889, 0.886, 0.884, 0.883, 0.882], 4),
+)
+BASE_DABBLE_PRICES = [
+    0.93, 0.92, 0.91, 0.90, 0.94, 0.89, 0.88, 0.93,
+    0.92, 0.90, 0.89, 0.91, 0.94, 0.88, 0.87, 0.90,
+]
+SPORT_PLANS = {
+    "NBA": {"rho": 0.24, "shift": 0.000, "start": "2026-12-19", "dabble_miss": None},
+    "NFL": {"rho": 0.22, "shift": 0.005, "start": "2026-12-20", "dabble_miss": None},
+    "NHL": {"rho": 0.20, "shift": -0.005, "start": "2026-12-20", "dabble_miss": 7},
+    "NCAAB": {"rho": 0.28, "shift": -0.010, "start": "2026-12-21", "dabble_miss": 3},
+    "NCAAF": {"rho": 0.26, "shift": -0.015, "start": "2026-12-22", "dabble_miss": 11},
+    "MLB": {"rho": 0.18, "shift": 0.010, "start": "2026-12-23", "dabble_miss": None},
+}
+
+
+def _shift_prices(prices: list[float], shift: float) -> list[float]:
+    return [round(min(0.95, max(0.74, price + shift)), 4) for price in prices]
+
+
+def _make_ticket(
+    sport: str,
+    ticket_suffix: str,
+    style: str,
+    prices: list[float],
+    *,
+    ticket_date: date,
+    rho: float,
+    miss_index: int | None,
+    stake_dollars: float,
+    protected_picks: bool = True,
+    leg_prefix: str = "",
+) -> Ticket:
+    legs = []
+    for index, price in enumerate(prices):
+        ask = validate_price(price)
+        outcome = 0 if miss_index == index else 1
+        leg_type = "player_prop"
+        side = "YES"
+        ticker = f"KX{sport}-{ticket_suffix}-{leg_prefix}{index + 1:02d}{PROTECTED_SUFFIX}"
+        legs.append(
+            Leg(
+                sport=sport,
+                date=ticket_date.isoformat(),
+                game=f"{sport}-{ticket_suffix}-G{(index // 2) + 1}",
+                player=f"{sport} {ticket_suffix} {leg_prefix}Player {index + 1}",
+                stat_family=f"STAT{(index % 3) + 1}",
+                leg_type=leg_type,
+                side=side,
+                ticker=ticker,
+                ask=ask,
+                outcome_hit=outcome,
+                ladder_tier=tier_for_price(ask),
+            )
+        )
+    return Ticket(
+        ticket_id=f"{sport}-{ticket_suffix}",
+        sport=sport,
+        date=ticket_date.isoformat(),
+        style=style,
+        legs=tuple(legs),
+        protected_picks=protected_picks,
+        rho=rho,
+        stake_dollars=float(stake_dollars),
+    )
+
+
+def generate_tickets() -> list[Ticket]:
+    tickets: list[Ticket] = []
+    for sport in CORE_SPORTS:
+        plan = SPORT_PLANS[sport]
+        start = validate_date(plan["start"])
+        rho = validate_rho(plan["rho"])
+        shift = float(plan["shift"])
+        for ticket_index, (suffix, base_prices, miss_index) in enumerate(BASE_KALSHI_PROFILES):
+            day = start + timedelta(days=ticket_index % 2)
+            validate_date(day)
+            prices = _shift_prices(base_prices, shift)
+            stake = (25.0, 15.0, 20.0, 10.0)[ticket_index]
+            tickets.append(
+                _make_ticket(
+                    sport,
+                    suffix,
+                    "kalshi_combo",
+                    prices,
+                    ticket_date=day,
+                    rho=rho,
+                    miss_index=miss_index,
+                    stake_dollars=stake,
+                )
+            )
+        dabble_day = start + timedelta(days=3)
+        validate_date(dabble_day)
+        dabble_prices = _shift_prices(BASE_DABBLE_PRICES, shift)
+        tickets.append(
+            _make_ticket(
+                sport,
+                "D16",
+                "dabble_slip",
+                dabble_prices,
+                ticket_date=dabble_day,
+                rho=rho,
+                miss_index=plan["dabble_miss"],
+                stake_dollars=10.0,
+                leg_prefix="D",
+            )
+        )
+    return tickets
+
+
+def _rank_map(rows: list[dict], metric: str) -> dict[str, int]:
+    ordered = sorted(rows, key=lambda row: (-row[metric], row["ticket_id"]))
+    return {row["ticket_id"]: index for index, row in enumerate(ordered, start=1)}
+
+
+def _exposure_scenario(sport_tickets: list[Ticket]) -> dict:
+    kalshi = [ticket for ticket in sport_tickets if ticket.style == "kalshi_combo"]
+    if not kalshi:
+        raise ValueError("Exposure scenario requires at least one Kalshi combo")
+    ceiling_tickets = [
+        ticket
+        for ticket in kalshi
+        if any(leg.ladder_tier == 1 for leg in ticket.legs)
+    ]
+    if not ceiling_tickets:
+        ceiling_tickets = kalshi
+    metrics_by_id = {
+        ticket.ticket_id: compute_ticket_metrics(ticket, ticket.stake_dollars)
+        for ticket in kalshi
+    }
+    ordered = sorted(
+        ceiling_tickets,
+        key=lambda ticket: (
+            -metrics_by_id[ticket.ticket_id]["after_fee_multiplier_ticket"],
+            ticket.ticket_id,
+        ),
+    )
+    selected_before = ordered[0]
+    target_leg = min(
+        selected_before.legs,
+        key=lambda leg: (leg.ladder_tier, leg.ticker),
+    )
+    target_tier = target_leg.ladder_tier
+    capped_player = target_leg.player
+    sport = selected_before.sport
+    replacement_price = max(0.751, round(target_leg.ask - 0.005, 4))
+    replacement_b_price = max(0.751, round(target_leg.ask - 0.010, 4))
+    tighter_price = max(0.74, round(target_leg.ask - 0.030, 4))
+    tighter_tier = min(4, target_tier + 1)
+    bench_same_a = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G1",
+        player=f"{sport} Replacement Player A",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-RA{PROTECTED_SUFFIX}",
+        ask=validate_price(replacement_price),
+        outcome_hit=1,
+        ladder_tier=target_tier,
+    )
+    bench_same_b = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G1",
+        player=f"{sport} Replacement Player B",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-RB{PROTECTED_SUFFIX}",
+        ask=validate_price(replacement_b_price),
+        outcome_hit=1,
+        ladder_tier=target_tier,
+    )
+    bench_tighter = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G2",
+        player=f"{sport} Tighter Rung Player C",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-RC{PROTECTED_SUFFIX}",
+        ask=validate_price(tighter_price),
+        outcome_hit=1,
+        ladder_tier=tighter_tier,
+    )
+    if bench_tighter.ladder_tier <= target_tier:
+        bench_tighter = replace(bench_tighter, ladder_tier=target_tier + 1)
+    all_candidates = [target_leg, bench_same_a, bench_same_b, bench_tighter]
+    replacement = choose_ceiling_replacement(
+        all_candidates,
+        sport=sport,
+        target_tier=target_tier,
+        capped_player=capped_player,
+    )
+    # Make the replacement leg carry the same ticket date so the synthetic
+    # revised ticket stays on the same dated event slot.
+    revised_leg = replace(
+        replacement,
+        date=target_leg.date,
+        game=target_leg.game,
+        stat_family=target_leg.stat_family,
+        side="YES",
+        ticker=(
+            replacement.ticker
+            if replacement.ticker.endswith(PROTECTED_SUFFIX)
+            else replacement.ticker + PROTECTED_SUFFIX
+        ),
+    )
+    revised_ticket = replace(
+        selected_before,
+        ticket_id=f"{selected_before.ticket_id}__CAPR",
+        legs=tuple(
+            revised_leg if leg is target_leg else leg for leg in selected_before.legs
+        ),
+    )
+    revised_metrics = compute_ticket_metrics(revised_ticket, revised_ticket.stake_dollars)
+    pool = [
+        revised_ticket if ticket.ticket_id == selected_before.ticket_id else ticket
+        for ticket in ceiling_tickets
+    ]
+    after_metrics = {
+        ticket.ticket_id: (
+            revised_metrics
+            if ticket.ticket_id == revised_ticket.ticket_id
+            else metrics_by_id[ticket.ticket_id]
+        )
+        for ticket in pool
+    }
+    ordered_after = sorted(
+        pool,
+        key=lambda ticket: (
+            -after_metrics[ticket.ticket_id]["after_fee_multiplier_ticket"],
+            ticket.ticket_id,
+        ),
+    )
+    selected_after = ordered_after[0]
+    tighter_candidates = [
+        leg
+        for leg in all_candidates
+        if leg.sport == sport
+        and leg.ladder_tier > target_tier
+        and leg.player != capped_player
+    ]
+    tighter_available = bool(tighter_candidates)
+    tighter_example_tier = (
+        sorted(tighter_candidates, key=lambda leg: (leg.ask, leg.player))[0].ladder_tier
+        if tighter_available
+        else None
+    )
+    selected_changed = (
+        selected_before.ticket_id != selected_after.ticket_id
+        or tuple(leg.player for leg in selected_before.legs)
+        != tuple(leg.player for leg in selected_after.legs)
+    )
+    return {
+        "sport": sport,
+        "capped_player": capped_player,
+        "target_tier": target_tier,
+        "replacement_player": revised_leg.player,
+        "replacement_tier": revised_leg.ladder_tier,
+        "replacement_ask": revised_leg.ask,
+        "selected_before": selected_before.ticket_id,
+        "selected_after": selected_after.ticket_id,
+        "selected_changed": selected_changed,
+        "tighter_rung_available": tighter_available,
+        "tighter_rung_tier": tighter_example_tier,
+    }
+
+
+def build_case_rows() -> tuple[list[dict], list[dict]]:
+    tickets = generate_tickets()
+    rows: list[dict] = []
+    for ticket in tickets:
+        metrics = compute_ticket_metrics(ticket, ticket.stake_dollars)
+        rows.append(
+            {
+                "sport": ticket.sport,
+                "ticket_id": ticket.ticket_id,
+                "ticket_style": ticket.style,
+                "date": ticket.date,
+                "leg_count": len(ticket.legs),
+                "protected_picks": ticket.protected_picks,
+                "rho": ticket.rho,
+                "raw_product": metrics["raw_product"],
+                "raw_multiplier": metrics["raw_multiplier"],
+                "corr_joint_prob": metrics["corr_joint_prob"],
+                "ticket_ask": metrics["ticket_ask"],
+                "corr_adjusted_multiplier": metrics["corr_adjusted_multiplier"],
+                "ticket_fee": metrics["ticket_fee"],
+                "after_fee_multiplier_ticket": metrics["after_fee_multiplier_ticket"],
+                "leg_fee_sum": metrics["leg_fee_sum"],
+                "after_fee_multiplier_legsum": metrics["after_fee_multiplier_legsum"],
+                "outcome_hit": metrics["outcome_hit"],
+                "profit_per_contract_ticket": metrics["profit_per_contract_ticket"],
+                "profit_per_contract_legsum": metrics["profit_per_contract_legsum"],
+                "stake_dollars": metrics["stake_dollars"],
+                "contracts_from_dollar_stake": metrics["contracts_from_dollar_stake"],
+                "sized_pnl_dollars": metrics["sized_pnl_dollars"],
+                "synthetic_label": SYNTHETIC_LABEL,
+            }
+        )
+    tickets_by_sport = {sport: [t for t in tickets if t.sport == sport] for sport in CORE_SPORTS}
+    exposure_by_sport = {
+        sport: _exposure_scenario(tickets_by_sport[sport]) for sport in CORE_SPORTS
+    }
+    summaries: list[dict] = []
+    for sport in CORE_SPORTS:
+        sport_rows = [row for row in rows if row["sport"] == sport]
+        rank_raw = _rank_map(sport_rows, "raw_multiplier")
+        rank_corr = _rank_map(sport_rows, "corr_adjusted_multiplier")
+        rank_ticket_fee = _rank_map(sport_rows, "after_fee_multiplier_ticket")
+        rank_legsum_fee = _rank_map(sport_rows, "after_fee_multiplier_legsum")
+        for row in sport_rows:
+            ticket_id = row["ticket_id"]
+            row["rank_raw_multiplier"] = rank_raw[ticket_id]
+            row["rank_corr_multiplier"] = rank_corr[ticket_id]
+            row["rank_after_fee_ticket"] = rank_ticket_fee[ticket_id]
+            row["rank_after_fee_legsum"] = rank_legsum_fee[ticket_id]
+            row["rank_changed_after_ticket_fee"] = (
+                rank_corr[ticket_id] != rank_ticket_fee[ticket_id]
+            )
+            row["rank_changed_after_legsum_fee"] = (
+                rank_corr[ticket_id] != rank_legsum_fee[ticket_id]
+            )
+            exposure = exposure_by_sport[sport]
+            row["exposure_capped_player"] = exposure["capped_player"]
+            row["exposure_replacement_player"] = exposure["replacement_player"]
+            row["exposure_replacement_tier"] = exposure["replacement_tier"]
+            row["exposure_selected_before"] = exposure["selected_before"]
+            row["exposure_selected_after"] = exposure["selected_after"]
+            row["exposure_selected_changed"] = exposure["selected_changed"]
+        summaries.append(
+            {
+                "sport": sport,
+                "rho": SPORT_PLANS[sport]["rho"],
+                "tickets": len(sport_rows),
+                "raw_vs_corr_rank_changed": any(
+                    rank_raw[tid] != rank_corr[tid] for tid in rank_raw
+                ),
+                "ticket_fee_rank_changed": any(
+                    rank_corr[tid] != rank_ticket_fee[tid] for tid in rank_corr
+                ),
+                "legsum_fee_rank_changed": any(
+                    rank_corr[tid] != rank_legsum_fee[tid] for tid in rank_corr
+                ),
+                "raw_ranking": [tid for tid, _ in sorted(rank_raw.items(), key=lambda item: item[1])],
+                "corr_ranking": [tid for tid, _ in sorted(rank_corr.items(), key=lambda item: item[1])],
+                "ticket_fee_ranking": [
+                    tid for tid, _ in sorted(rank_ticket_fee.items(), key=lambda item: item[1])
+                ],
+                "legsum_fee_ranking": [
+                    tid for tid, _ in sorted(rank_legsum_fee.items(), key=lambda item: item[1])
+                ],
+                "exposure": exposure_by_sport[sport],
+            }
+        )
+    return rows, summaries
+
+
+def write_cases(path: Path, rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CASES_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    rows, summaries = build_case_rows()
+    write_cases(CASES_PATH, rows)
+    print("SYNTHETIC combo-multiplier audit (research only; no real edge claimed)")
+    print(f"Wrote {len(rows)} synthetic ticket rows to {CASES_PATH.name}")
+    for summary in summaries:
+        exposure = summary["exposure"]
+        print(
+            f"{summary['sport']}: tickets={summary['tickets']}, "
+            f"raw_vs_corr_rank_changed={summary['raw_vs_corr_rank_changed']}, "
+            f"ticket_fee_rank_changed={summary['ticket_fee_rank_changed']}, "
+            f"legsum_fee_rank_changed={summary['legsum_fee_rank_changed']}, "
+            f"exposure_replacement={exposure['replacement_player']} "
+            f"tier={exposure['replacement_tier']}, "
+            f"selected_changed={exposure['selected_changed']}"
+        )
+    print("All metrics are SYNTHETIC. Nothing is approved for live use.")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane48/combo_multiplier_audit.py
+bytes: 29028
+sha256: 985fcfe2bb3894c20852afb072bbd282fa5b295e76bf078d350387b1a8904d14
+
+BEGIN_FILE outputs/lane48/test_combo_multiplier_audit.py
+import importlib.util
+import math
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+sys.dont_write_bytecode = True
+
+SCRIPT = Path(__file__).with_name("combo_multiplier_audit.py")
+SPEC = importlib.util.spec_from_file_location("lane48_combo_audit", SCRIPT)
+audit = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = audit
+SPEC.loader.exec_module(audit)
+
+
+def make_leg(
+    *,
+    sport="NBA",
+    day="2026-12-20",
+    player="Player A",
+    ask=0.90,
+    outcome_hit=1,
+    tier=1,
+    leg_type="player_prop",
+    side="YES",
+    ticker="KXNBA-T-01*PROT",
+):
+    return audit.Leg(
+        sport=sport,
+        date=day,
+        game="G1",
+        player=player,
+        stat_family="STAT1",
+        leg_type=leg_type,
+        side=side,
+        ticker=ticker,
+        ask=ask,
+        outcome_hit=outcome_hit,
+        ladder_tier=tier,
+    )
+
+
+def make_ticket(
+    *,
+    sport="NBA",
+    ticket_id="T1",
+    style="kalshi_combo",
+    legs=None,
+    protected_picks=True,
+    rho=0.20,
+    stake=10.0,
+    day="2026-12-20",
+):
+    if legs is None:
+        legs = (make_leg(sport=sport), make_leg(sport=sport, player="Player B", ask=0.88))
+    return audit.Ticket(
+        ticket_id=ticket_id,
+        sport=sport,
+        date=day,
+        style=style,
+        legs=tuple(legs),
+        protected_picks=protected_picks,
+        rho=rho,
+        stake_dollars=stake,
+    )
+
+
+class ComboMultiplierAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, cls.summaries = audit.build_case_rows()
+        cls.summary_by_sport = {row["sport"]: row for row in cls.summaries}
+
+    def test_fee_exact_dollars_without_100x(self):
+        fee = audit.taker_fee(0.90)
+        self.assertAlmostEqual(fee, 0.0063, places=12)
+        self.assertAlmostEqual(fee, 0.07 * 0.90 * 0.10, places=12)
+        self.assertNotAlmostEqual(fee, 0.63, places=3)
+        self.assertAlmostEqual(audit.contract_profit(1, 0.90), 0.0937, places=12)
+        self.assertAlmostEqual(audit.contract_profit(0, 0.90), -0.9063, places=12)
+
+    def test_fee_rejects_invalid_prices(self):
+        for bad in (0, 1, -0.2, 1.2, float("nan"), float("inf"), True, "0.9"):
+            with self.subTest(price=bad), self.assertRaises(ValueError):
+                audit.taker_fee(bad)
+
+    def test_stake_validation_rejects_invalid_values(self):
+        self.assertEqual(audit.validate_stake(10), 10.0)
+        self.assertEqual(audit.validate_stake(12.5), 12.5)
+        for bad in (
+            0,
+            -1,
+            -0.01,
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+            True,
+            False,
+            "25",
+            None,
+            [10],
+            1 + 2j,
+        ):
+            with self.subTest(stake=bad), self.assertRaises(ValueError):
+                audit.validate_stake(bad)
+
+    def test_stake_rejected_before_any_multiplier(self):
+        ticket = make_ticket()
+        with mock.patch.object(
+            audit, "raw_product", side_effect=AssertionError("multiplier ran")
+        ), mock.patch.object(
+            audit,
+            "correlation_adjusted_joint_probability",
+            side_effect=AssertionError("copula ran"),
+        ):
+            for bad in (float("nan"), float("inf"), 0, -5, True, "10", None):
+                with self.subTest(stake=bad), self.assertRaises(ValueError):
+                    audit.compute_ticket_metrics(ticket, bad)
+
+    def test_raw_product_versus_correlation_adjusted_multiplier(self):
+        prices = [0.90, 0.90, 0.90, 0.90]
+        product = audit.raw_product(prices)
+        self.assertAlmostEqual(product, 0.6561, places=12)
+        self.assertAlmostEqual(1.0 / product, 1.0 / 0.6561, places=12)
+        independent = audit.correlation_adjusted_joint_probability(prices, 0.0)
+        self.assertAlmostEqual(independent, product, places=12)
+        correlated = audit.correlation_adjusted_joint_probability(prices, 0.25)
+        self.assertGreater(correlated, product)
+        self.assertLess(1.0 / correlated, 1.0 / product)
+        self.assertEqual(
+            correlated,
+            audit.correlation_adjusted_joint_probability(prices, 0.25),
+        )
+
+    def test_correlation_probability_monotone_and_rho_validated(self):
+        prices = [0.93, 0.91, 0.90]
+        values = [
+            audit.correlation_adjusted_joint_probability(prices, rho)
+            for rho in (0.0, 0.10, 0.20, 0.30)
+        ]
+        self.assertTrue(all(a <= b for a, b in zip(values, values[1:])))
+        self.assertGreater(values[-1], values[0])
+        for bad in (-0.01, 1.0, 1.5, float("nan"), float("inf"), True, "0.2"):
+            with self.subTest(rho=bad), self.assertRaises(ValueError):
+                audit.validate_rho(bad)
+
+    def test_core_sports_accepted_and_forbidden_sports_rejected(self):
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport), sport)
+            self.assertEqual(audit.validate_sport(f" {sport.lower()} "), sport)
+        for bad in ("SOCCER", "TENNIS", "UFC", "soccer", "Tennis", "ufc"):
+            with self.subTest(sport=bad), self.assertRaises(ValueError):
+                audit.validate_sport(bad)
+        with self.assertRaises(ValueError):
+            audit.validate_sport("BOXING")
+
+    def test_date_gate_rejects_holdout_and_post_cutoff(self):
+        self.assertEqual(audit.validate_date("2026-12-26"), date(2026, 12, 26))
+        self.assertEqual(audit.validate_date("2025-11-03"), date(2025, 11, 3))
+        for bad in (
+            "2026-12-27",
+            "2027-01-15",
+            "2027-02-25",
+            "2027-02-26",
+            "2026-1-02",
+            "not-a-date",
+        ):
+            with self.subTest(day=bad), self.assertRaises(ValueError):
+                audit.validate_date(bad)
+        for bad in (None, 20261226):
+            with self.subTest(day=bad), self.assertRaises(ValueError):
+                audit.validate_date(bad)
+
+    def test_kalshi_combo_requires_protected_picks(self):
+        ticket = make_ticket(protected_picks=False)
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(ticket)
+        valid = make_ticket(protected_picks=True)
+        self.assertTrue(audit.validate_ticket(valid).protected_picks)
+
+    def test_yes_player_prop_requires_prot_suffix(self):
+        missing = make_ticket(
+            legs=(
+                make_leg(player="A", ticker="KXNBA-A-01"),
+                make_leg(player="B", ticker="KXNBA-B-01*PROT", ask=0.88),
+            )
+        )
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(missing)
+        no_leg = make_leg(
+            player="A", side="NO", ticker="KXNBA-A-01", ask=0.88, tier=2
+        )
+        self.assertEqual(audit.validate_leg(no_leg).side, "NO")
+        game_leg = make_leg(
+            player="", leg_type="game_line", side="YES", ticker="KXNBA-GAME-01"
+        )
+        self.assertEqual(audit.validate_leg(game_leg).leg_type, "game_line")
+
+    def test_dabble_slip_requires_exactly_16_legs(self):
+        sixteen = tuple(
+            make_leg(
+                player=f"P{i}",
+                ask=round(0.88 + (i % 5) * 0.01, 4),
+                ticker=f"KXNBA-D-{i:02d}*PROT",
+            )
+            for i in range(16)
+        )
+        ticket_16 = make_ticket(style="dabble_slip", legs=sixteen)
+        self.assertEqual(len(audit.validate_ticket(ticket_16).legs), 16)
+        for count in (15, 17):
+            legs = sixteen[:count] if count <= 16 else sixteen + (sixteen[0],)
+            ticket = make_ticket(style="dabble_slip", legs=legs)
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                audit.validate_ticket(ticket)
+
+    def test_ticket_rejects_cross_sport_legs_and_unknown_style(self):
+        mixed = make_ticket(
+            legs=(
+                make_leg(sport="NBA", player="A"),
+                make_leg(sport="NFL", player="B", ticker="KXNFL-B-01*PROT"),
+            )
+        )
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(mixed)
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(make_ticket(style="mystery"))
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(make_ticket(legs=()))
+
+    def test_exposure_replacement_same_tier_different_player_not_tighter(self):
+        capped = make_leg(player="Capped Star", ask=0.92, tier=1, ticker="KXNBA-C*PROT")
+        same_tier = make_leg(
+            player="Same Tier Alt", ask=0.91, tier=1, ticker="KXNBA-S*PROT"
+        )
+        tighter = make_leg(
+            player="Tighter Rung", ask=0.80, tier=2, ticker="KXNBA-T*PROT"
+        )
+        chosen = audit.choose_ceiling_replacement(
+            [capped, same_tier, tighter],
+            sport="NBA",
+            target_tier=1,
+            capped_player="Capped Star",
+        )
+        self.assertEqual(chosen.ladder_tier, 1)
+        self.assertEqual(chosen.player, "Same Tier Alt")
+        self.assertNotEqual(chosen.player, "Capped Star")
+        self.assertTrue(chosen.ticker.endswith("*PROT"))
+
+    def test_exposure_replacement_refuses_to_drop_when_no_same_tier_alt(self):
+        capped = make_leg(player="Capped Star", ask=0.92, tier=1, ticker="KXNBA-C*PROT")
+        tighter = make_leg(player="Tighter Rung", ask=0.80, tier=2, ticker="KXNBA-T*PROT")
+        with self.assertRaises(ValueError):
+            audit.choose_ceiling_replacement(
+                [capped, tighter],
+                sport="NBA",
+                target_tier=1,
+                capped_player="Capped Star",
+            )
+        with self.assertRaises(ValueError):
+            audit.choose_ceiling_replacement(
+                [capped, tighter],
+                sport="NFL",
+                target_tier=1,
+                capped_player="Capped Star",
+            )
+
+    def test_exposure_rule_changes_selected_ticket_all_sports(self):
+        for sport in audit.CORE_SPORTS:
+            exposure = self.summary_by_sport[sport]["exposure"]
+            with self.subTest(sport=sport):
+                self.assertEqual(exposure["replacement_tier"], exposure["target_tier"])
+                self.assertNotEqual(exposure["replacement_player"], exposure["capped_player"])
+                self.assertTrue(exposure["selected_changed"])
+                self.assertTrue(exposure["selected_after"].endswith("__CAPR"))
+                self.assertTrue(exposure["tighter_rung_available"])
+                self.assertGreater(exposure["tighter_rung_tier"], exposure["target_tier"])
+
+    def test_dollar_stake_sizing_profit_and_loss(self):
+        win_ticket = make_ticket(
+            legs=(
+                make_leg(player="A", ask=0.90, outcome_hit=1),
+                make_leg(
+                    player="B", ask=0.88, outcome_hit=1, ticker="KXNBA-T-02*PROT"
+                ),
+            ),
+            stake=50.0,
+        )
+        win = audit.compute_ticket_metrics(win_ticket, 50.0)
+        total_cost = win["ticket_ask"] + win["ticket_fee"]
+        self.assertAlmostEqual(win["contracts_from_dollar_stake"], 50.0 / total_cost)
+        self.assertAlmostEqual(
+            win["sized_pnl_dollars"],
+            50.0 * (1.0 - win["ticket_ask"] - win["ticket_fee"]) / total_cost,
+        )
+        self.assertAlmostEqual(
+            win["contracts_from_dollar_stake"] * win["profit_per_contract_ticket"],
+            win["sized_pnl_dollars"],
+        )
+        self.assertNotIn("units", win)
+        loss_ticket = make_ticket(
+            legs=(
+                make_leg(player="A", ask=0.90, outcome_hit=0),
+                make_leg(
+                    player="B", ask=0.88, outcome_hit=1, ticker="KXNBA-T-02*PROT"
+                ),
+            ),
+            stake=50.0,
+        )
+        loss = audit.compute_ticket_metrics(loss_ticket, 50.0)
+        self.assertEqual(loss["outcome_hit"], 0)
+        self.assertAlmostEqual(loss["sized_pnl_dollars"], -50.0, places=10)
+
+    def test_generated_cases_cover_core_six_and_constraints(self):
+        self.assertEqual(len(self.rows), 30)
+        for sport in audit.CORE_SPORTS:
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            self.assertEqual(len(sport_rows), 5)
+            self.assertTrue(any(row["ticket_style"] == "dabble_slip" for row in sport_rows))
+            self.assertEqual(
+                sum(1 for row in sport_rows if row["ticket_style"] == "kalshi_combo"),
+                4,
+            )
+        for row in self.rows:
+            self.assertEqual(row["synthetic_label"], "SYNTHETIC")
+            self.assertLessEqual(date.fromisoformat(row["date"]), audit.SYNTHETIC_MAX_DATE)
+            self.assertTrue(row["protected_picks"])
+            if row["ticket_style"] == "dabble_slip":
+                self.assertEqual(row["leg_count"], 16)
+            else:
+                self.assertGreaterEqual(row["leg_count"], 2)
+        tickets = audit.generate_tickets()
+        self.assertEqual(len(tickets), 30)
+        for ticket in tickets:
+            audit.validate_ticket(ticket)
+            self.assertIn(ticket.sport, audit.CORE_SPORTS)
+            self.assertLessEqual(date.fromisoformat(ticket.date), audit.SYNTHETIC_MAX_DATE)
+            for leg in ticket.legs:
+                if leg.leg_type == "player_prop" and leg.side == "YES":
+                    self.assertTrue(leg.ticker.endswith("*PROT"))
+                    self.assertTrue(leg.player.strip())
+
+    def test_sport_parameters_are_not_pooled(self):
+        rhos = [audit.SPORT_PLANS[sport]["rho"] for sport in audit.CORE_SPORTS]
+        self.assertEqual(len(set(rhos)), len(audit.CORE_SPORTS))
+        for sport in audit.CORE_SPORTS:
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            self.assertTrue(all(row["rho"] == audit.SPORT_PLANS[sport]["rho"] for row in sport_rows))
+            self.assertTrue(all(row["sport"] == sport for row in sport_rows))
+
+    def test_row_profit_and_fee_formulas(self):
+        for row in self.rows:
+            fee = 0.07 * row["ticket_ask"] * (1.0 - row["ticket_ask"])
+            self.assertAlmostEqual(row["ticket_fee"], fee, places=12)
+            self.assertAlmostEqual(
+                row["profit_per_contract_ticket"],
+                row["outcome_hit"] - row["ticket_ask"] - row["ticket_fee"],
+                places=12,
+            )
+            self.assertNotAlmostEqual(
+                row["profit_per_contract_ticket"],
+                row["outcome_hit"] - row["ticket_ask"] - 100.0 * row["ticket_fee"],
+                places=3,
+            )
+            self.assertAlmostEqual(
+                row["corr_adjusted_multiplier"],
+                1.0 / row["ticket_ask"],
+                places=12,
+            )
+
+    def test_ranking_after_fees_and_summary_consistency(self):
+        for sport in audit.CORE_SPORTS:
+            summary = self.summary_by_sport[sport]
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            for metric, rank_key in (
+                ("raw_multiplier", "rank_raw_multiplier"),
+                ("corr_adjusted_multiplier", "rank_corr_multiplier"),
+                ("after_fee_multiplier_ticket", "rank_after_fee_ticket"),
+                ("after_fee_multiplier_legsum", "rank_after_fee_legsum"),
+            ):
+                expected = audit._rank_map(sport_rows, metric)
+                for row in sport_rows:
+                    self.assertEqual(row[rank_key], expected[row["ticket_id"]])
+            # A single ticket-contract fee is monotone in quoted price, so it
+            # cannot reorder tickets; the per-leg summed fee diagnostic can.
+            self.assertFalse(summary["ticket_fee_rank_changed"])
+            self.assertIsInstance(summary["raw_vs_corr_rank_changed"], bool)
+        self.assertTrue(any(s["raw_vs_corr_rank_changed"] for s in self.summaries))
+        self.assertTrue(any(s["legsum_fee_rank_changed"] for s in self.summaries))
+        self.assertTrue(self.summary_by_sport["NBA"]["legsum_fee_rank_changed"])
+
+    def test_ticket_outcome_hit_is_all_legs(self):
+        all_hit = make_ticket(
+            legs=(
+                make_leg(player="A", outcome_hit=1),
+                make_leg(player="B", outcome_hit=1, ticker="KXNBA-T-02*PROT"),
+            )
+        )
+        one_miss = make_ticket(
+            legs=(
+                make_leg(player="A", outcome_hit=1),
+                make_leg(player="B", outcome_hit=0, ticker="KXNBA-T-02*PROT"),
+            )
+        )
+        self.assertEqual(audit.compute_ticket_metrics(all_hit, 10.0)["outcome_hit"], 1)
+        self.assertEqual(audit.compute_ticket_metrics(one_miss, 10.0)["outcome_hit"], 0)
+
+    def test_invalid_leg_inputs_rejected(self):
+        for bad in (
+            make_leg(sport="SOCCER", ticker="KXSOC-01*PROT"),
+            make_leg(day="2026-12-27"),
+            make_leg(ask=0.0),
+            make_leg(ask=1.0),
+            make_leg(outcome_hit=2),
+            make_leg(tier=5),
+            make_leg(side="MAYBE"),
+        ):
+            with self.subTest(leg=bad), self.assertRaises(ValueError):
+                audit.validate_leg(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane48/test_combo_multiplier_audit.py
+bytes: 17226
+sha256: 64664ff31b1614ef0ed63fbadce541a7991654135a3516f9a6cc7b2ce32ceae2
+
+BEGIN_FILE outputs/lane48/REPORT.md
+# Lane 48 — Synthetic combo-multiplier and exposure-cap math audit
+
+**Every number, price, outcome, ticket, and ranking in this report is SYNTHETIC research output. This audit does not use real market data, does not establish a real out-of-sample edge, and nothing here is approved for live use without Blaine's approval.** Research only: no bets were placed and no live database, recorder, or port 8787 was accessed.
+
+## Scope and guardrails
+
+- Core 6 sports only, kept separate: **NBA, NFL, NHL, NCAAB, NCAAF, MLB**. Soccer, tennis, and UFC are rejected by validation.
+- Synthetic dates run through **2026-12-26** only. The gate rejects any date on or after **2026-12-27**, including the Dec 28 2026–Feb 25 2027 holdout window.
+- Python standard library only; LF endings; no `__pycache__` left behind.
+- Kalshi combos always carry `protected_picks=True`. Every YES player prop ticker must end in `*PROT`; the validator rejects a missing suffix.
+- Dabble slips must have **exactly 16 legs**; 15 and 17 legs are rejected.
+- Dollar stakes only, never units. NaN, ±inf, zero, negative, bool, and non-numeric stakes are rejected **before** any multiplier or copula computation runs.
+
+## Method and formulas (all synthetic)
+
+For each sport, the script builds four synthetic Kalshi combos (`K1`–`K4`, 3–5 legs) and one synthetic 16-leg Dabble slip (`D16`), with sport-specific correlation `rho` and deterministic leg outcomes. Sports are never pooled.
+
+- Raw product: `raw_product = Π p_i` for synthetic decimal dollar prices `p_i` in `(0, 1)`.
+- Raw multiplier: `raw_multiplier = 1 / raw_product`.
+- Correlation-adjusted joint probability: a deterministic trapezoidal quadrature of a Gaussian equicorrelation copula with sport-specific `rho` (0 means independence). `corr_adjusted_multiplier = 1 / corr_joint_prob`.
+- Synthetic ticket ask: `ticket_ask = corr_joint_prob`.
+- Taker fee per contract: `fee = 0.07 * P * (1 - P)` with `P` in dollars. Fees are never multiplied by 100.
+- Net profit per contract: `profit = outcome_hit - ask - fee`. The ticket outcome is 1 only if every leg hits.
+- Dollar stake sizing: `contracts_from_dollar_stake = stake_dollars / (ask + fee)`, and `sized_pnl_dollars = contracts_from_dollar_stake * profit`.
+- Protected Picks is enforced as a mandatory combo flag. The ticket outcome here uses the plain all-legs-hit definition; no unstated Protected Picks insurance payout was assumed.
+- Fee views reported separately:
+  1. **Single combo-contract fee** on `ticket_ask` (`after_fee_multiplier_ticket`).
+  2. **Conservative per-leg summed taker-fee diagnostic** (`leg_fee_sum = Σ 0.07 * p_i * (1 - p_i)`, `after_fee_multiplier_legsum = 1 / (ticket_ask + leg_fee_sum)`).
+
+## Synthetic multiplier rankings
+
+Ranking is within each sport only (D16, K1–K4; 1 = highest multiplier). Full per-ticket metrics are in `multiplier_cases.csv`.
+
+| Sport | rho | Raw-multiplier ranking | Correlation-adjusted ranking | Ticket-fee rank change | Per-leg-fee rank change |
+|---|---:|---|---|---|---|
+| NBA | 0.24 | D16, K4, K3, K2, K1 | D16, K3, K4, K2, K1 | No | **Yes** |
+| NFL | 0.22 | D16, K4, K3, K2, K1 | D16, K3, K4, K1, K2 | No | No |
+| NHL | 0.20 | D16, K4, K3, K2, K1 | D16, K3, K4, K2, K1 | No | No |
+| NCAAB | 0.28 | D16, K4, K3, K2, K1 | D16, K3, K4, K2, K1 | No | No |
+| NCAAF | 0.26 | D16, K4, K3, K2, K1 | D16, K3, K4, K2, K1 | No | No |
+| MLB | 0.18 | D16, K4, K3, K2, K1 | D16, K3, K4, K2, K1 | No | No |
+
+Findings, synthetic only:
+
+- **Correlation adjustment reorders synthetic tickets in all six sports.** For example, NBA `K4` has a higher raw multiplier than `K3` (`1.8441` vs `1.8324`) but a lower correlation-adjusted multiplier (`1.6532` vs `1.6686`) because its leg profile/prices interact differently with positive correlation. Similar raw-vs-adjusted reversals appear in NFL, NHL, NCAAB, NCAAF, and MLB.
+- **Single combo-contract taker fee never changes the ranking.** The fee `0.07 * P * (1 - P)` makes total contract outlay `P + fee` strictly increasing in `P` on `(0, 1)`, so ranking by after-fee multiplier preserves the prepaid multiplier order. No sport shows a rank change under this convention.
+- **The conservative per-leg summed-fee diagnostic changes the NBA ranking only.** In NBA, `K2` edges `K1` after correlation (`1.3327` vs `1.3307`) but `K1` edges `K2` after summed leg fees (`1.2981` vs `1.2976`) because `K2` has four legs and a larger summed fee (`0.02025` vs `0.01890`). The other five sports do not change rank under either fee view in this synthetic grid.
+
+Example NBA synthetic rows (dollars, fee once per contract, no ×100):
+
+| Ticket | Legs | Raw product | Raw mult. | Corr. mult. | Ticket fee | After-fee (ticket) | Leg-fee sum | After-fee (leg-sum) | Hit | Sized P&L ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| NBA-K1 | 3 | 0.7290 | 1.3718 | 1.3307 | 0.01307 | 1.3080 | 0.01890 | 1.2981 | 1 | +7.6992 |
+| NBA-K2 | 4 | 0.7211 | 1.3868 | 1.3327 | 0.01311 | 1.3098 | 0.02025 | 1.2976 | 0 | −15.0000 |
+| NBA-K3 |...
+
+user 2026-12-29T06:43:26.562Z
+# Lane 52 — Independent synthetic audit of the Lane 48 combo-multiplier findings
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+
+## Shared worktree
+Write only under outputs/lane52/.
+
+## Objective
+Independently reimplement the Lane 48 synthetic combo-multiplier and exposure-cap checks. Do not depend on Lane 48 files being present.
+
+For each core sport separately, using synthetic tickets dated on or before 2026-12-26:
+- compare raw decimal-product multipliers with a correlation-adjusted multiplier;
+- apply taker fee 0.07*P*(1-P), P in dollars, without multiplying fees by 100;
+- check whether fee conventions change within-sport rankings;
+- when a safer ceiling rung is capped, replace it with a different player at the same ladder tier, never a tighter rung;
+- reject NaN, inf, zero, negative, bool, and non-numeric stakes before multiplier math.
+
+Report a verdict of REPRODUCED, PARTIAL, or DISPUTED against these Lane 48 claims:
+- correlation adjustment reorders synthetic rankings in all six sports;
+- the single combo-contract taker fee does not change rankings;
+- the per-leg summed-fee diagnostic changes the NBA ranking only;
+- exposure-cap replacement changes the selected synthetic ticket in all six sports and never drops to a tighter rung.
+
+## Deliverables under outputs/lane52/
+- audit_lane48.py
+- test_audit_lane48.py (at least 14 deterministic tests)
+- REPORT.md
+- audit_cases.csv
+
+Run the tests. Finish with the verdict, any disputed claim, and the test count.
+
+assistant 2026-12-29T06:53:50.131Z
+Completed Lane 52 under `outputs/lane52/`:
+
+- `audit_lane48.py`
+- `test_audit_lane48.py`
+- `REPORT.md`
+- `audit_cases.csv`
+
+**Verdict: REPRODUCED** against all four Lane 48 claims. **No disputed claims.**
+
+- Correlation adjustment reordered synthetic rankings in all 6 sports.
+- Single combo-contract taker fees changed no rankings.
+- Per-leg summed fees changed only the NBA ranking.
+- Exposure-cap replacement changed the selected ticket in all 6 sports and always used a different player at the same ladder tier, never a tighter rung.
+
+**Tests: 22 deterministic tests passed.** All metrics are labeled synthetic; research only.
+
+user 2026-12-29T06:55:02.885Z
+Harvest request, read-only. Do not modify, create, or delete any file. Do not run git. Do not access databases or the network.
+
+Print the full contents of every deliverable in your output folder, each between markers exactly like:
+BEGIN_FILE <relative path>
+<full file contents>
+END_FILE <relative path>
+
+Also print byte size and SHA-256 for each file.
+Use the file read tool, not a network fetch. If a shell command is needed, only use: sha256sum and wc -c on those output files.
+
+assistant 2026-12-29T06:55:46.632Z
+BEGIN_FILE outputs/lane52/audit_lane48.py
+#!/usr/bin/env python3
+"""Lane 52 independent synthetic audit of Lane 48 combo-multiplier claims.
+
+Research only. All prices, outcomes, tickets, and metrics are synthetic.
+Python standard library only. No external data or live systems are used.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
+from pathlib import Path
+from statistics import NormalDist
+
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+REJECTED_SPORTS = ("SOCCER", "TENNIS", "UFC")
+MAX_SYNTHETIC_DATE = date(2026, 12, 26)
+HOLDOUT_FIRST = date(2026, 12, 27)
+HOLDOUT_LAST = date(2027, 2, 25)
+FEE_RATE = 0.07
+DABBLE_LEGS = 16
+PROT_TAG = "*PROT"
+SYNTHETIC = "SYNTHETIC"
+BASE_DIR = Path(__file__).resolve().parent
+CSV_PATH = BASE_DIR / "audit_cases.csv"
+TIERS = (1, 2, 3, 4)
+
+CSV_FIELDS = (
+    "sport",
+    "ticket_id",
+    "ticket_style",
+    "date",
+    "leg_count",
+    "protected_picks",
+    "rho",
+    "raw_product",
+    "raw_multiplier",
+    "corr_joint_prob",
+    "ticket_ask",
+    "corr_adjusted_multiplier",
+    "ticket_fee",
+    "after_fee_multiplier_ticket",
+    "leg_fee_sum",
+    "after_fee_multiplier_legsum",
+    "outcome_hit",
+    "profit_per_contract",
+    "stake_dollars",
+    "sized_pnl_dollars",
+    "rank_raw_multiplier",
+    "rank_corr_multiplier",
+    "rank_after_fee_ticket",
+    "rank_after_fee_legsum",
+    "rank_changed_ticket_fee",
+    "rank_changed_legsum_fee",
+    "exposure_capped_player",
+    "exposure_replacement_player",
+    "exposure_replacement_tier",
+    "exposure_selected_before",
+    "exposure_selected_after",
+    "exposure_selected_changed",
+    "synthetic_label",
+)
+
+
+@dataclass(frozen=True)
+class Leg:
+    sport: str
+    date: str
+    game: str
+    player: str
+    stat_family: str
+    leg_type: str
+    side: str
+    ticker: str
+    ask: float
+    outcome_hit: int
+    ladder_tier: int
+
+
+@dataclass(frozen=True)
+class Ticket:
+    ticket_id: str
+    sport: str
+    date: str
+    style: str
+    legs: tuple[Leg, ...]
+    protected_picks: bool
+    rho: float
+    stake_dollars: float
+
+
+def validate_sport(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"Sport must be text, got {value!r}")
+    sport = value.strip().upper()
+    if sport in CORE_SPORTS:
+        return sport
+    if sport in REJECTED_SPORTS:
+        raise ValueError(f"Non-core sport rejected: {sport}")
+    raise ValueError(f"Unknown sport rejected: {sport!r}")
+
+
+def validate_date(value: object) -> date:
+    if isinstance(value, date):
+        parsed = value
+    elif isinstance(value, str):
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError(f"Invalid ISO date: {value!r}") from exc
+        if parsed.isoformat() != value:
+            raise ValueError(f"Non-canonical ISO date: {value!r}")
+    else:
+        raise ValueError(f"Date must be date or ISO string, got {value!r}")
+    if HOLDOUT_FIRST <= parsed <= HOLDOUT_LAST:
+        raise ValueError(f"Holdout date rejected: {parsed.isoformat()}")
+    if parsed > MAX_SYNTHETIC_DATE:
+        raise ValueError(f"Synthetic cutoff exceeded: {parsed.isoformat()}")
+    return parsed
+
+
+def validate_price(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"Price must be numeric dollars, got {value!r}")
+    price = float(value)
+    if not math.isfinite(price):
+        raise ValueError(f"Price must be finite, got {value!r}")
+    if not 0.0 < price < 1.0:
+        raise ValueError(f"Price must be in (0, 1), got {value!r}")
+    return price
+
+
+def validate_hit(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"outcome_hit must be 0 or 1, got {value!r}")
+    numeric = float(value)
+    if not math.isfinite(numeric) or numeric not in (0.0, 1.0):
+        raise ValueError(f"outcome_hit must be 0 or 1, got {value!r}")
+    return int(numeric)
+
+
+def validate_dollar_stake(value: object) -> float:
+    """Reject invalid dollar stakes before any multiplier math is evaluated."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"Stake must be numeric dollars, got {value!r}")
+    stake = float(value)
+    if not math.isfinite(stake):
+        raise ValueError(f"Stake must be finite, got {value!r}")
+    if stake <= 0.0:
+        raise ValueError(f"Stake must be positive dollars, got {value!r}")
+    return stake
+
+
+def validate_rho(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"rho must be numeric, got {value!r}")
+    rho = float(value)
+    if not math.isfinite(rho) or not 0.0 <= rho < 1.0:
+        raise ValueError(f"rho must be finite in [0, 1), got {value!r}")
+    return rho
+
+
+def fee_per_contract(price: object) -> float:
+    """Taker fee in dollars per contract: 0.07 * P * (1 - P), P in dollars."""
+    p = validate_price(price)
+    return FEE_RATE * p * (1.0 - p)
+
+
+def profit_per_contract(outcome_hit: object, ask: object) -> float:
+    """Net profit per contract in dollars: outcome_hit - ask - fee (no x100)."""
+    hit = validate_hit(outcome_hit)
+    price = validate_price(ask)
+    return hit - price - fee_per_contract(price)
+
+
+def validate_leg(leg: Leg) -> Leg:
+    sport = validate_sport(leg.sport)
+    validate_date(leg.date)
+    validate_price(leg.ask)
+    validate_hit(leg.outcome_hit)
+    if leg.ladder_tier not in TIERS or isinstance(leg.ladder_tier, bool):
+        raise ValueError(f"Invalid ladder tier: {leg.ladder_tier!r}")
+    if leg.side not in ("YES", "NO"):
+        raise ValueError(f"Invalid side: {leg.side!r}")
+    if leg.leg_type not in ("player_prop", "game_line"):
+        raise ValueError(f"Invalid leg type: {leg.leg_type!r}")
+    if not isinstance(leg.ticker, str) or not leg.ticker.strip():
+        raise ValueError("Ticker must be non-empty")
+    if leg.leg_type == "player_prop" and not str(leg.player).strip():
+        raise ValueError("Player prop needs a player")
+    if leg.leg_type == "player_prop" and leg.side == "YES":
+        if not leg.ticker.endswith(PROT_TAG):
+            raise ValueError(f"YES player prop needs {PROT_TAG}: {leg.ticker!r}")
+    return leg
+
+
+def validate_ticket(ticket: Ticket) -> Ticket:
+    sport = validate_sport(ticket.sport)
+    validate_date(ticket.date)
+    validate_rho(ticket.rho)
+    if not isinstance(ticket.ticket_id, str) or not ticket.ticket_id.strip():
+        raise ValueError("ticket_id must be non-empty")
+    if not isinstance(ticket.protected_picks, bool):
+        raise ValueError("protected_picks must be bool")
+    if not ticket.legs:
+        raise ValueError("Ticket requires legs")
+    for leg in ticket.legs:
+        validate_leg(leg)
+        if validate_sport(leg.sport) != sport:
+            raise ValueError("Ticket cannot mix sports")
+    if ticket.style == "kalshi_combo":
+        if not ticket.protected_picks:
+            raise ValueError("Kalshi combos must keep Protected Picks enabled")
+        if len(ticket.legs) < 2:
+            raise ValueError("Kalshi combo requires at least 2 legs")
+    elif ticket.style == "dabble_slip":
+        if len(ticket.legs) != DABBLE_LEGS:
+            raise ValueError(
+                f"Dabble slip requires exactly {DABBLE_LEGS} legs, got {len(ticket.legs)}"
+            )
+    else:
+        raise ValueError(f"Unknown ticket style: {ticket.style!r}")
+    return ticket
+
+
+def _standard_normal_cdf(value: float) -> float:
+    return 0.5 * (1.0 + math.erf(value / math.sqrt(2.0)))
+
+
+def copula_joint_probability(
+    prices: list[float] | tuple[float, ...],
+    rho: float,
+    *,
+    step: float = 0.04,
+    bound: float = 8.0,
+) -> float:
+    """Deterministic Gaussian equicorrelation copula joint probability."""
+    checked = [validate_price(price) for price in prices]
+    if not checked:
+        raise ValueError("At least one price is required")
+    correlation = validate_rho(rho)
+    if correlation == 0.0:
+        return math.prod(checked)
+    inv_cdf = NormalDist().inv_cdf
+    thresholds = [inv_cdf(price) for price in checked]
+    root = math.sqrt(correlation)
+    scale = math.sqrt(1.0 - correlation)
+    norm = math.sqrt(2.0 * math.pi)
+    steps = int(round(2.0 * bound / step))
+    numerator = 0.0
+    denominator = 0.0
+    for index in range(steps + 1):
+        z_value = -bound + index * step
+        weight = 0.5 if index in (0, steps) else 1.0
+        density = math.exp(-0.5 * z_value * z_value) / norm
+        base = weight * density * step
+        if base == 0.0:
+            continue
+        joint = 1.0
+        for threshold in thresholds:
+            joint *= _standard_normal_cdf((threshold - root * z_value) / scale)
+        numerator += base * joint
+        denominator += base
+    probability = numerator / denominator if denominator else 0.0
+    return min(1.0, max(0.0, probability))
+
+
+def decimal_product(prices: list[float] | tuple[float, ...]) -> float:
+    checked = [validate_price(price) for price in prices]
+    if not checked:
+        raise ValueError("At least one price is required")
+    return math.prod(checked)
+
+
+def evaluate_ticket(ticket: Ticket, stake_dollars: object) -> dict:
+    """Validate dollar stake first, then compute synthetic ticket metrics."""
+    stake = validate_dollar_stake(stake_dollars)
+    validate_ticket(ticket)
+    prices = tuple(leg.ask for leg in ticket.legs)
+    raw_prod = decimal_product(prices)
+    raw_mult = 1.0 / raw_prod
+    corr_prob = copula_joint_probability(prices, ticket.rho)
+    ask = corr_prob
+    ticket_fee = fee_per_contract(ask)
+    leg_fee_sum = sum(fee_per_contract(price) for price in prices)
+    corr_mult = 1.0 / ask
+    after_ticket = 1.0 / (ask + ticket_fee)
+    after_legsum = 1.0 / (ask + leg_fee_sum)
+    hit = 1 if all(validate_hit(leg.outcome_hit) == 1 for leg in ticket.legs) else 0
+    profit_contract = hit - ask - ticket_fee
+    contracts_from_stake = stake / (ask + ticket_fee)
+    sized_pnl = contracts_from_stake * profit_contract
+    return {
+        "raw_product": raw_prod,
+        "raw_multiplier": raw_mult,
+        "corr_joint_prob": corr_prob,
+        "ticket_ask": ask,
+        "corr_adjusted_multiplier": corr_mult,
+        "ticket_fee": ticket_fee,
+        "after_fee_multiplier_ticket": after_ticket,
+        "leg_fee_sum": leg_fee_sum,
+        "after_fee_multiplier_legsum": after_legsum,
+        "outcome_hit": hit,
+        "profit_per_contract": profit_contract,
+        "stake_dollars": stake,
+        "contracts_from_ticket_stake": contracts_from_stake,
+        "sized_pnl_dollars": sized_pnl,
+    }
+
+
+def replace_capped_ceiling(
+    candidates: list[Leg] | tuple[Leg, ...],
+    *,
+    sport: str,
+    tier: int,
+    capped_player: str,
+    capped_players: set[str] | None = None,
+) -> Leg:
+    """Replace with a different player at the same ladder tier, never tighter."""
+    wanted_sport = validate_sport(sport)
+    if tier not in TIERS:
+        raise ValueError(f"Invalid ladder tier: {tier!r}")
+    blocked = set(capped_players or ())
+    blocked.add(capped_player)
+    eligible = []
+    for leg in candidates:
+        validate_leg(leg)
+        if validate_sport(leg.sport) != wanted_sport:
+            continue
+        if leg.ladder_tier != tier:
+            continue
+        if leg.player == capped_player or leg.player in blocked:
+            continue
+        eligible.append(leg)
+    if not eligible:
+        raise ValueError(
+            f"No different player at ladder tier {tier} for {wanted_sport}; "
+            "refusing tighter rung"
+        )
+    eligible.sort(key=lambda leg: (-leg.ask, leg.player, leg.ticker))
+    chosen = eligible[0]
+    if chosen.sport != wanted_sport or chosen.ladder_tier != tier:
+        raise AssertionError("Replacement violated sport/tier")
+    if chosen.player == capped_player or chosen.player in blocked:
+        raise AssertionError("Replacement reused capped player")
+    return chosen
+
+
+def tier_from_price(price: float) -> int:
+    p = validate_price(price)
+    if p >= 0.90:
+        return 1
+    if p >= 0.87:
+        return 2
+    if p >= 0.84:
+        return 3
+    return 4
+
+
+KALSHI_SHAPES = (
+    ("C1", [0.905, 0.900, 0.895], None),
+    ("C2", [0.925, 0.922, 0.920, 0.919], 1),
+    ("C3", [0.865, 0.860, 0.858, 0.855], None),
+    ("C4", [0.889, 0.886, 0.884, 0.883, 0.882], 4),
+)
+DABBLE_PRICES = [
+    0.93, 0.92, 0.91, 0.90, 0.94, 0.89, 0.88, 0.93,
+    0.92, 0.90, 0.89, 0.91, 0.94, 0.88, 0.87, 0.90,
+]
+SPORT_CONFIG = {
+    "NBA": {"rho": 0.24, "shift": 0.000, "start": "2026-12-18", "dabble_miss": None},
+    "NFL": {"rho": 0.22, "shift": 0.004, "start": "2026-12-19", "dabble_miss": None},
+    "NHL": {"rho": 0.20, "shift": -0.004, "start": "2026-12-19", "dabble_miss": 7},
+    "NCAAB": {"rho": 0.28, "shift": -0.008, "start": "2026-12-20", "dabble_miss": 3},
+    "NCAAF": {"rho": 0.26, "shift": -0.012, "start": "2026-12-21", "dabble_miss": 11},
+    "MLB": {"rho": 0.18, "shift": 0.008, "start": "2026-12-22", "dabble_miss": None},
+}
+
+
+def _shifted(prices: list[float], shift: float) -> list[float]:
+    return [round(min(0.95, max(0.74, price + shift)), 4) for price in prices]
+
+
+def _build_ticket(
+    sport: str,
+    suffix: str,
+    style: str,
+    prices: list[float],
+    *,
+    ticket_date: date,
+    rho: float,
+    miss_at: int | None,
+    stake: float,
+    prefix: str = "",
+) -> Ticket:
+    legs = []
+    for index, price in enumerate(prices):
+        ask = validate_price(price)
+        leg = Leg(
+            sport=sport,
+            date=ticket_date.isoformat(),
+            game=f"{sport}-{suffix}-G{(index // 2) + 1}",
+            player=f"{sport} {suffix} {prefix}Player {index + 1}",
+            stat_family=f"STAT{(index % 3) + 1}",
+            leg_type="player_prop",
+            side="YES",
+            ticker=f"KX{sport}-{suffix}-{prefix}{index + 1:02d}{PROT_TAG}",
+            ask=ask,
+            outcome_hit=0 if miss_at == index else 1,
+            ladder_tier=tier_from_price(ask),
+        )
+        legs.append(leg)
+    return Ticket(
+        ticket_id=f"{sport}-{suffix}",
+        sport=sport,
+        date=ticket_date.isoformat(),
+        style=style,
+        legs=tuple(legs),
+        protected_picks=True,
+        rho=rho,
+        stake_dollars=float(stake),
+    )
+
+
+def make_tickets() -> list[Ticket]:
+    tickets = []
+    for sport in CORE_SPORTS:
+        config = SPORT_CONFIG[sport]
+        start = validate_date(config["start"])
+        rho = validate_rho(config["rho"])
+        shift = float(config["shift"])
+        for index, (suffix, shape, miss_at) in enumerate(KALSHI_SHAPES):
+            day = start + timedelta(days=index % 2)
+            validate_date(day)
+            stake = (25.0, 15.0, 20.0, 10.0)[index]
+            tickets.append(
+                _build_ticket(
+                    sport,
+                    suffix,
+                    "kalshi_combo",
+                    _shifted(shape, shift),
+                    ticket_date=day,
+                    rho=rho,
+                    miss_at=miss_at,
+                    stake=stake,
+                )
+            )
+        dabble_day = start + timedelta(days=3)
+        validate_date(dabble_day)
+        tickets.append(
+            _build_ticket(
+                sport,
+                "S16",
+                "dabble_slip",
+                _shifted(DABBLE_PRICES, shift),
+                ticket_date=dabble_day,
+                rho=rho,
+                miss_at=config["dabble_miss"],
+                stake=10.0,
+                prefix="S",
+            )
+        )
+    return tickets
+
+
+def rank_by(rows: list[dict], metric: str) -> dict[str, int]:
+    ordered = sorted(rows, key=lambda row: (-row[metric], row["ticket_id"]))
+    return {row["ticket_id"]: index for index, row in enumerate(ordered, start=1)}
+
+
+def simulate_exposure(sport_tickets: list[Ticket]) -> dict:
+    kalshi = [ticket for ticket in sport_tickets if ticket.style == "kalshi_combo"]
+    if not kalshi:
+        raise ValueError("Exposure check needs Kalshi combos")
+    ceiling = [
+        ticket
+        for ticket in kalshi
+        if any(leg.ladder_tier == 1 for leg in ticket.legs)
+    ]
+    if not ceiling:
+        ceiling = kalshi
+    metrics = {
+        ticket.ticket_id: evaluate_ticket(ticket, ticket.stake_dollars)
+        for ticket in kalshi
+    }
+    ordered = sorted(
+        ceiling,
+        key=lambda ticket: (
+            -metrics[ticket.ticket_id]["after_fee_multiplier_ticket"],
+            ticket.ticket_id,
+        ),
+    )
+    before = ordered[0]
+    target_leg = min(before.legs, key=lambda leg: (leg.ladder_tier, leg.ticker))
+    target_tier = target_leg.ladder_tier
+    capped = target_leg.player
+    sport = before.sport
+    same_tier_a = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G1",
+        player=f"{sport} Alternate Player A",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-A{PROT_TAG}",
+        ask=validate_price(max(0.751, round(target_leg.ask - 0.005, 4))),
+        outcome_hit=1,
+        ladder_tier=target_tier,
+    )
+    same_tier_b = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G1",
+        player=f"{sport} Alternate Player B",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-B{PROT_TAG}",
+        ask=validate_price(max(0.751, round(target_leg.ask - 0.010, 4))),
+        outcome_hit=1,
+        ladder_tier=target_tier,
+    )
+    tighter_tier = min(4, target_tier + 1)
+    tighter = Leg(
+        sport=sport,
+        date=target_leg.date,
+        game=f"{sport}-BENCH-G2",
+        player=f"{sport} Tighter Rung Player C",
+        stat_family="STAT1",
+        leg_type="player_prop",
+        side="YES",
+        ticker=f"KX{sport}-BENCH-C{PROT_TAG}",
+        ask=validate_price(max(0.74, round(target_leg.ask - 0.030, 4))),
+        outcome_hit=1,
+        ladder_tier=tighter_tier,
+    )
+    candidates = [target_leg, same_tier_a, same_tier_b, tighter]
+    replacement = replace_capped_ceiling(
+        candidates,
+        sport=sport,
+        tier=target_tier,
+        capped_player=capped,
+    )
+    revised_leg = replace(
+        replacement,
+        date=target_leg.date,
+        game=target_leg.game,
+        stat_family=target_leg.stat_family,
+        side="YES",
+    )
+    revised = replace(
+        before,
+        ticket_id=f"{before.ticket_id}__CEILING_REPLACED",
+        legs=tuple(
+            revised_leg if leg is target_leg else leg for leg in before.legs
+        ),
+    )
+    revised_metrics = evaluate_ticket(revised, revised.stake_dollars)
+    pool = [
+        revised if ticket.ticket_id == before.ticket_id else ticket
+        for ticket in ceiling
+    ]
+    after_metrics = {
+        ticket.ticket_id: (
+            revised_metrics
+            if ticket.ticket_id == revised.ticket_id
+            else metrics[ticket.ticket_id]
+        )
+        for ticket in pool
+    }
+    ordered_after = sorted(
+        pool,
+        key=lambda ticket: (
+            -after_metrics[ticket.ticket_id]["after_fee_multiplier_ticket"],
+            ticket.ticket_id,
+        ),
+    )
+    after = ordered_after[0]
+    changed = (
+        before.ticket_id != after.ticket_id
+        or tuple(leg.player for leg in before.legs)
+        != tuple(leg.player for leg in after.legs)
+    )
+    tighter_available = any(
+        leg.ladder_tier > target_tier and leg.player != capped
+        for leg in candidates
+    )
+    return {
+        "sport": sport,
+        "capped_player": capped,
+        "target_tier": target_tier,
+        "replacement_player": revised_leg.player,
+        "replacement_tier": revised_leg.ladder_tier,
+        "replacement_ask": revised_leg.ask,
+        "selected_before": before.ticket_id,
+        "selected_after": after.ticket_id,
+        "selected_changed": changed,
+        "tighter_rung_available": tighter_available,
+        "tighter_rung_tier": tighter_tier if tighter_available else None,
+    }
+
+
+def build_audit() -> tuple[list[dict], list[dict], dict]:
+    tickets = make_tickets()
+    rows: list[dict] = []
+    for ticket in tickets:
+        metrics = evaluate_ticket(ticket, ticket.stake_dollars)
+        rows.append(
+            {
+                "sport": ticket.sport,
+                "ticket_id": ticket.ticket_id,
+                "ticket_style": ticket.style,
+                "date": ticket.date,
+                "leg_count": len(ticket.legs),
+                "protected_picks": ticket.protected_picks,
+                "rho": ticket.rho,
+                "raw_product": metrics["raw_product"],
+                "raw_multiplier": metrics["raw_multiplier"],
+                "corr_joint_prob": metrics["corr_joint_prob"],
+                "ticket_ask": metrics["ticket_ask"],
+                "corr_adjusted_multiplier": metrics["corr_adjusted_multiplier"],
+                "ticket_fee": metrics["ticket_fee"],
+                "after_fee_multiplier_ticket": metrics["after_fee_multiplier_ticket"],
+                "leg_fee_sum": metrics["leg_fee_sum"],
+                "after_fee_multiplier_legsum": metrics["after_fee_multiplier_legsum"],
+                "outcome_hit": metrics["outcome_hit"],
+                "profit_per_contract": metrics["profit_per_contract"],
+                "stake_dollars": metrics["stake_dollars"],
+                "sized_pnl_dollars": metrics["sized_pnl_dollars"],
+                "synthetic_label": SYNTHETIC,
+            }
+        )
+    by_sport = {sport: [t for t in tickets if t.sport == sport] for sport in CORE_SPORTS}
+    exposure_by_sport = {sport: simulate_exposure(by_sport[sport]) for sport in CORE_SPORTS}
+    summaries: list[dict] = []
+    for sport in CORE_SPORTS:
+        sport_rows = [row for row in rows if row["sport"] == sport]
+        raw_rank = rank_by(sport_rows, "raw_multiplier")
+        corr_rank = rank_by(sport_rows, "corr_adjusted_multiplier")
+        ticket_rank = rank_by(sport_rows, "after_fee_multiplier_ticket")
+        legsum_rank = rank_by(sport_rows, "after_fee_multiplier_legsum")
+        exposure = exposure_by_sport[sport]
+        for row in sport_rows:
+            ticket_id = row["ticket_id"]
+            row["rank_raw_multiplier"] = raw_rank[ticket_id]
+            row["rank_corr_multiplier"] = corr_rank[ticket_id]
+            row["rank_after_fee_ticket"] = ticket_rank[ticket_id]
+            row["rank_after_fee_legsum"] = legsum_rank[ticket_id]
+            row["rank_changed_ticket_fee"] = corr_rank[ticket_id] != ticket_rank[ticket_id]
+            row["rank_changed_legsum_fee"] = corr_rank[ticket_id] != legsum_rank[ticket_id]
+            row["exposure_capped_player"] = exposure["capped_player"]
+            row["exposure_replacement_player"] = exposure["replacement_player"]
+            row["exposure_replacement_tier"] = exposure["replacement_tier"]
+            row["exposure_selected_before"] = exposure["selected_before"]
+            row["exposure_selected_after"] = exposure["selected_after"]
+            row["exposure_selected_changed"] = exposure["selected_changed"]
+        summaries.append(
+            {
+                "sport": sport,
+                "rho": SPORT_CONFIG[sport]["rho"],
+                "tickets": len(sport_rows),
+                "raw_vs_corr_rank_changed": any(
+                    raw_rank[tid] != corr_rank[tid] for tid in raw_rank
+                ),
+                "ticket_fee_rank_changed": any(
+                    corr_rank[tid] != ticket_rank[tid] for tid in corr_rank
+                ),
+                "legsum_fee_rank_changed": any(
+                    corr_rank[tid] != legsum_rank[tid] for tid in corr_rank
+                ),
+                "raw_ranking": sorted(raw_rank, key=lambda tid: raw_rank[tid]),
+                "corr_ranking": sorted(corr_rank, key=lambda tid: corr_rank[tid]),
+                "ticket_fee_ranking": sorted(ticket_rank, key=lambda tid: ticket_rank[tid]),
+                "legsum_fee_ranking": sorted(legsum_rank, key=lambda tid: legsum_rank[tid]),
+                "exposure": exposure,
+            }
+        )
+    claims = assess_claims(summaries)
+    verdict = verdict_from_claims(claims)
+    return rows, summaries, {"claims": claims, "verdict": verdict}
+
+
+def assess_claims(summaries: list[dict]) -> dict:
+    by_sport = {summary["sport"]: summary for summary in summaries}
+    claim_order = all(
+        by_sport[sport]["raw_vs_corr_rank_changed"] for sport in CORE_SPORTS
+    )
+    claim_single_fee = all(
+        not by_sport[sport]["ticket_fee_rank_changed"] for sport in CORE_SPORTS
+    )
+    changed_legsum = sorted(
+        sport for sport in CORE_SPORTS if by_sport[sport]["legsum_fee_rank_changed"]
+    )
+    claim_legsum_nba_only = changed_legsum == ["NBA"]
+    claim_exposure = all(
+        by_sport[sport]["exposure"]["selected_changed"]
+        and by_sport[sport]["exposure"]["replacement_tier"]
+        == by_sport[sport]["exposure"]["target_tier"]
+        and by_sport[sport]["exposure"]["replacement_player"]
+        != by_sport[sport]["exposure"]["capped_player"]
+        for sport in CORE_SPORTS
+    )
+    return {
+        "correlation_reorders_all_six": claim_order,
+        "single_contract_fee_preserves_ranking": claim_single_fee,
+        "per_leg_summed_fee_changes_nba_only": claim_legsum_nba_only,
+        "exposure_replacement_changes_all_six_same_tier": claim_exposure,
+        "legsum_changed_sports": changed_legsum,
+    }
+
+
+def verdict_from_claims(claims: dict) -> str:
+    flags = [
+        claims["correlation_reorders_all_six"],
+        claims["single_contract_fee_preserves_ranking"],
+        claims["per_leg_summed_fee_changes_nba_only"],
+        claims["exposure_replacement_changes_all_six_same_tier"],
+    ]
+    passed = sum(1 for flag in flags if flag)
+    if passed == len(flags):
+        return "REPRODUCED"
+    if passed == 0:
+        return "DISPUTED"
+    return "PARTIAL"
+
+
+def write_cases(path: Path, rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    rows, summaries, verdict = build_audit()
+    write_cases(CSV_PATH, rows)
+    print("SYNTHETIC Lane 52 independent audit (research only; no real edge)")
+    print(f"Wrote {len(rows)} synthetic ticket rows to {CSV_PATH.name}")
+    for summary in summaries:
+        exposure = summary["exposure"]
+        print(
+            f"{summary['sport']}: raw_vs_corr_rank_changed="
+            f"{summary['raw_vs_corr_rank_changed']}, "
+            f"ticket_fee_rank_changed={summary['ticket_fee_rank_changed']}, "
+            f"legsum_fee_rank_changed={summary['legsum_fee_rank_changed']}, "
+            f"exposure_same_tier="
+            f"{exposure['replacement_tier'] == exposure['target_tier']}, "
+            f"selected_changed={exposure['selected_changed']}"
+        )
+    print(f"Claims: {verdict['claims']}")
+    print(f"Verdict: {verdict['verdict']}")
+    print("All metrics are SYNTHETIC. Nothing is approved for live use.")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane52/audit_lane48.py
+bytes: 27200
+sha256: fd60be7df8b9a0accc2cc98e431db421ee33927f9213b7c3f42b2901fd86d833
+
+BEGIN_FILE outputs/lane52/test_audit_lane48.py
+import importlib.util
+import math
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+sys.dont_write_bytecode = True
+
+SCRIPT = Path(__file__).with_name("audit_lane48.py")
+SPEC = importlib.util.spec_from_file_location("lane52_audit", SCRIPT)
+audit = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = audit
+SPEC.loader.exec_module(audit)
+
+
+def make_leg(
+    *,
+    sport="NBA",
+    day="2026-12-18",
+    player="Player A",
+    ask=0.90,
+    outcome_hit=1,
+    tier=1,
+    leg_type="player_prop",
+    side="YES",
+    ticker="KXNBA-T-01*PROT",
+):
+    return audit.Leg(
+        sport=sport,
+        date=day,
+        game="G1",
+        player=player,
+        stat_family="STAT1",
+        leg_type=leg_type,
+        side=side,
+        ticker=ticker,
+        ask=ask,
+        outcome_hit=outcome_hit,
+        ladder_tier=tier,
+    )
+
+
+def make_ticket(
+    *,
+    sport="NBA",
+    ticket_id="T1",
+    style="kalshi_combo",
+    legs=None,
+    protected_picks=True,
+    rho=0.20,
+    stake=10.0,
+    day="2026-12-18",
+):
+    if legs is None:
+        legs = (
+            make_leg(sport=sport, player="Player A"),
+            make_leg(sport=sport, player="Player B", ask=0.88, ticker="KXNBA-T-02*PROT"),
+        )
+    return audit.Ticket(
+        ticket_id=ticket_id,
+        sport=sport,
+        date=day,
+        style=style,
+        legs=tuple(legs),
+        protected_picks=protected_picks,
+        rho=rho,
+        stake_dollars=stake,
+    )
+
+
+class Lane52AuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, cls.summaries, cls.verdict = audit.build_audit()
+        cls.by_sport = {summary["sport"]: summary for summary in cls.summaries}
+
+    def test_fee_exact_dollars_no_100x(self):
+        fee = audit.fee_per_contract(0.90)
+        self.assertAlmostEqual(fee, 0.0063, places=12)
+        self.assertAlmostEqual(fee, 0.07 * 0.90 * 0.10, places=12)
+        self.assertNotAlmostEqual(fee, 0.63, places=3)
+        self.assertAlmostEqual(audit.profit_per_contract(1, 0.90), 0.0937, places=12)
+        self.assertAlmostEqual(audit.profit_per_contract(0, 0.90), -0.9063, places=12)
+
+    def test_invalid_prices_rejected(self):
+        for bad in (0, 1, -0.1, 1.5, float("nan"), float("inf"), True, "0.9"):
+            with self.subTest(price=bad), self.assertRaises(ValueError):
+                audit.fee_per_contract(bad)
+
+    def test_invalid_stakes_rejected(self):
+        self.assertEqual(audit.validate_dollar_stake(5), 5.0)
+        self.assertEqual(audit.validate_dollar_stake(7.5), 7.5)
+        for bad in (
+            0,
+            -1,
+            -0.01,
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+            True,
+            False,
+            "10",
+            None,
+            [10],
+            1 + 2j,
+        ):
+            with self.subTest(stake=bad), self.assertRaises(ValueError):
+                audit.validate_dollar_stake(bad)
+
+    def test_stake_checked_before_multiplier_and_copula(self):
+        ticket = make_ticket()
+        with mock.patch.object(
+            audit, "decimal_product", side_effect=AssertionError("multiplier ran")
+        ), mock.patch.object(
+            audit,
+            "copula_joint_probability",
+            side_effect=AssertionError("copula ran"),
+        ):
+            for bad in (float("nan"), float("inf"), 0, -3, True, "10", None):
+                with self.subTest(stake=bad), self.assertRaises(ValueError):
+                    audit.evaluate_ticket(ticket, bad)
+
+    def test_raw_product_versus_corr_adjusted_multiplier(self):
+        prices = [0.90, 0.90, 0.90, 0.90]
+        product = audit.decimal_product(prices)
+        self.assertAlmostEqual(product, 0.6561, places=12)
+        independent = audit.copula_joint_probability(prices, 0.0)
+        self.assertAlmostEqual(independent, product, places=12)
+        correlated = audit.copula_joint_probability(prices, 0.25)
+        self.assertGreater(correlated, product)
+        self.assertLess(1.0 / correlated, 1.0 / product)
+        self.assertEqual(
+            correlated,
+            audit.copula_joint_probability(prices, 0.25),
+        )
+
+    def test_copula_monotone_and_rho_validation(self):
+        prices = [0.93, 0.91, 0.90]
+        values = [
+            audit.copula_joint_probability(prices, rho)
+            for rho in (0.0, 0.10, 0.20, 0.30)
+        ]
+        self.assertTrue(all(a <= b for a, b in zip(values, values[1:])))
+        self.assertGreater(values[-1], values[0])
+        for bad in (-0.01, 1.0, 1.5, float("nan"), float("inf"), True, "0.2"):
+            with self.subTest(rho=bad), self.assertRaises(ValueError):
+                audit.validate_rho(bad)
+
+    def test_core_sports_and_rejected_sports(self):
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport), sport)
+            self.assertEqual(audit.validate_sport(f" {sport.lower()} "), sport)
+        for bad in ("SOCCER", "TENNIS", "UFC", "soccer", "Tennis", "ufc"):
+            with self.subTest(sport=bad), self.assertRaises(ValueError):
+                audit.validate_sport(bad)
+        with self.assertRaises(ValueError):
+            audit.validate_sport("BOXING")
+
+    def test_date_gate_rejects_holdout_and_post_cutoff(self):
+        self.assertEqual(audit.validate_date("2026-12-26"), date(2026, 12, 26))
+        self.assertEqual(audit.validate_date("2025-11-03"), date(2025, 11, 3))
+        for bad in (
+            "2026-12-27",
+            "2027-01-15",
+            "2027-02-25",
+            "2027-02-26",
+            "2026-1-02",
+            "not-a-date",
+        ):
+            with self.subTest(day=bad), self.assertRaises(ValueError):
+                audit.validate_date(bad)
+        for bad in (None, 20261226):
+            with self.subTest(day=bad), self.assertRaises(ValueError):
+                audit.validate_date(bad)
+
+    def test_kalshi_combo_requires_protected_picks(self):
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(make_ticket(protected_picks=False))
+        self.assertTrue(audit.validate_ticket(make_ticket(protected_picks=True)).protected_picks)
+
+    def test_yes_player_prop_requires_prot_suffix(self):
+        missing = make_ticket(
+            legs=(
+                make_leg(player="A", ticker="KXNBA-A-01"),
+                make_leg(player="B", ticker="KXNBA-B-01*PROT", ask=0.88),
+            )
+        )
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(missing)
+        no_leg = make_leg(player="A", side="NO", ticker="KXNBA-A-01", ask=0.88, tier=2)
+        self.assertEqual(audit.validate_leg(no_leg).side, "NO")
+        game_leg = make_leg(
+            player="", leg_type="game_line", side="YES", ticker="KXNBA-GAME-01"
+        )
+        self.assertEqual(audit.validate_leg(game_leg).leg_type, "game_line")
+
+    def test_dabble_slip_exactly_16_legs(self):
+        sixteen = tuple(
+            make_leg(
+                player=f"P{i}",
+                ask=round(0.88 + (i % 5) * 0.01, 4),
+                ticker=f"KXNBA-D-{i:02d}*PROT",
+            )
+            for i in range(16)
+        )
+        self.assertEqual(
+            len(audit.validate_ticket(make_ticket(style="dabble_slip", legs=sixteen)).legs),
+            16,
+        )
+        for count in (15, 17):
+            legs = sixteen[:count] if count <= 16 else sixteen + (sixteen[0],)
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                audit.validate_ticket(make_ticket(style="dabble_slip", legs=legs))
+
+    def test_cross_sport_and_bad_style_rejected(self):
+        mixed = make_ticket(
+            legs=(
+                make_leg(sport="NBA", player="A"),
+                make_leg(sport="NFL", player="B", ticker="KXNFL-B-01*PROT"),
+            )
+        )
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(mixed)
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(make_ticket(style="mystery"))
+        with self.assertRaises(ValueError):
+            audit.validate_ticket(make_ticket(legs=()))
+
+    def test_exposure_replacement_same_tier_not_tighter(self):
+        capped = make_leg(player="Capped Star", ask=0.92, tier=1, ticker="KXNBA-C*PROT")
+        same_tier = make_leg(
+            player="Same Tier Alt", ask=0.91, tier=1, ticker="KXNBA-S*PROT"
+        )
+        tighter = make_leg(
+            player="Tighter Rung", ask=0.80, tier=2, ticker="KXNBA-T*PROT"
+        )
+        chosen = audit.replace_capped_ceiling(
+            [capped, same_tier, tighter],
+            sport="NBA",
+            tier=1,
+            capped_player="Capped Star",
+        )
+        self.assertEqual(chosen.ladder_tier, 1)
+        self.assertEqual(chosen.player, "Same Tier Alt")
+        self.assertNotEqual(chosen.player, "Capped Star")
+        self.assertTrue(chosen.ticker.endswith("*PROT"))
+
+    def test_exposure_replacement_refuses_tighter_when_no_same_tier(self):
+        capped = make_leg(player="Capped Star", ask=0.92, tier=1, ticker="KXNBA-C*PROT")
+        tighter = make_leg(player="Tighter Rung", ask=0.80, tier=2, ticker="KXNBA-T*PROT")
+        with self.assertRaises(ValueError):
+            audit.replace_capped_ceiling(
+                [capped, tighter],
+                sport="NBA",
+                tier=1,
+                capped_player="Capped Star",
+            )
+        with self.assertRaises(ValueError):
+            audit.replace_capped_ceiling(
+                [capped, tighter],
+                sport="NFL",
+                tier=1,
+                capped_player="Capped Star",
+            )
+
+    def test_exposure_changes_selected_ticket_all_six(self):
+        for sport in audit.CORE_SPORTS:
+            exposure = self.by_sport[sport]["exposure"]
+            with self.subTest(sport=sport):
+                self.assertEqual(exposure["replacement_tier"], exposure["target_tier"])
+                self.assertNotEqual(exposure["replacement_player"], exposure["capped_player"])
+                self.assertTrue(exposure["selected_changed"])
+                self.assertTrue(exposure["selected_after"].endswith("__CEILING_REPLACED"))
+                self.assertTrue(exposure["tighter_rung_available"])
+                self.assertGreater(exposure["tighter_rung_tier"], exposure["target_tier"])
+
+    def test_dollar_stake_sizing_profit_loss(self):
+        win_ticket = make_ticket(
+            legs=(
+                make_leg(player="A", ask=0.90, outcome_hit=1),
+                make_leg(
+                    player="B", ask=0.88, outcome_hit=1, ticker="KXNBA-T-02*PROT"
+                ),
+            ),
+            stake=50.0,
+        )
+        win = audit.evaluate_ticket(win_ticket, 50.0)
+        total_cost = win["ticket_ask"] + win["ticket_fee"]
+        self.assertAlmostEqual(win["contracts_from_ticket_stake"], 50.0 / total_cost)
+        self.assertAlmostEqual(
+            win["sized_pnl_dollars"],
+            50.0 * (1.0 - win["ticket_ask"] - win["ticket_fee"]) / total_cost,
+        )
+        self.assertNotIn("units", win)
+        loss_ticket = make_ticket(
+            legs=(
+                make_leg(player="A", ask=0.90, outcome_hit=0),
+                make_leg(
+                    player="B", ask=0.88, outcome_hit=1, ticker="KXNBA-T-02*PROT"
+                ),
+            ),
+            stake=50.0,
+        )
+        loss = audit.evaluate_ticket(loss_ticket, 50.0)
+        self.assertEqual(loss["outcome_hit"], 0)
+        self.assertAlmostEqual(loss["sized_pnl_dollars"], -50.0, places=10)
+
+    def test_generated_cases_constraints(self):
+        self.assertEqual(len(self.rows), 30)
+        for sport in audit.CORE_SPORTS:
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            self.assertEqual(len(sport_rows), 5)
+            self.assertTrue(any(row["ticket_style"] == "dabble_slip" for row in sport_rows))
+            self.assertEqual(
+                sum(1 for row in sport_rows if row["ticket_style"] == "kalshi_combo"),
+                4,
+            )
+        for row in self.rows:
+            self.assertEqual(row["synthetic_label"], "SYNTHETIC")
+            self.assertLessEqual(date.fromisoformat(row["date"]), audit.MAX_SYNTHETIC_DATE)
+            self.assertTrue(row["protected_picks"])
+            if row["ticket_style"] == "dabble_slip":
+                self.assertEqual(row["leg_count"], 16)
+            else:
+                self.assertGreaterEqual(row["leg_count"], 2)
+        tickets = audit.make_tickets()
+        self.assertEqual(len(tickets), 30)
+        for ticket in tickets:
+            audit.validate_ticket(ticket)
+            self.assertIn(ticket.sport, audit.CORE_SPORTS)
+            for leg in ticket.legs:
+                if leg.leg_type == "player_prop" and leg.side == "YES":
+                    self.assertTrue(leg.ticker.endswith("*PROT"))
+                    self.assertTrue(leg.player.strip())
+
+    def test_sport_parameters_not_pooled(self):
+        rhos = [audit.SPORT_CONFIG[sport]["rho"] for sport in audit.CORE_SPORTS]
+        self.assertEqual(len(set(rhos)), len(audit.CORE_SPORTS))
+        for sport in audit.CORE_SPORTS:
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            self.assertTrue(
+                all(row["rho"] == audit.SPORT_CONFIG[sport]["rho"] for row in sport_rows)
+            )
+
+    def test_row_profit_fee_formulas(self):
+        for row in self.rows:
+            fee = 0.07 * row["ticket_ask"] * (1.0 - row["ticket_ask"])
+            self.assertAlmostEqual(row["ticket_fee"], fee, places=12)
+            self.assertAlmostEqual(
+                row["profit_per_contract"],
+                row["outcome_hit"] - row["ticket_ask"] - row["ticket_fee"],
+                places=12,
+            )
+            self.assertNotAlmostEqual(
+                row["profit_per_contract"],
+                row["outcome_hit"] - row["ticket_ask"] - 100.0 * row["ticket_fee"],
+                places=3,
+            )
+            self.assertAlmostEqual(
+                row["corr_adjusted_multiplier"],
+                1.0 / row["ticket_ask"],
+                places=12,
+            )
+
+    def test_rankings_and_claim_verdict(self):
+        for sport in audit.CORE_SPORTS:
+            summary = self.by_sport[sport]
+            sport_rows = [row for row in self.rows if row["sport"] == sport]
+            for metric, rank_key in (
+                ("raw_multiplier", "rank_raw_multiplier"),
+                ("corr_adjusted_multiplier", "rank_corr_multiplier"),
+                ("after_fee_multiplier_ticket", "rank_after_fee_ticket"),
+                ("after_fee_multiplier_legsum", "rank_after_fee_legsum"),
+            ):
+                expected = audit.rank_by(sport_rows, metric)
+                for row in sport_rows:
+                    self.assertEqual(row[rank_key], expected[row["ticket_id"]])
+            self.assertFalse(summary["ticket_fee_rank_changed"])
+            self.assertTrue(summary["raw_vs_corr_rank_changed"])
+        self.assertTrue(self.by_sport["NBA"]["legsum_fee_rank_changed"])
+        for sport in ("NFL", "NHL", "NCAAB", "NCAAF", "MLB"):
+            self.assertFalse(self.by_sport[sport]["legsum_fee_rank_changed"])
+        self.assertEqual(self.verdict["verdict"], "REPRODUCED")
+        self.assertEqual(self.verdict["claims"]["legsum_changed_sports"], ["NBA"])
+
+    def test_ticket_outcome_requires_all_legs(self):
+        all_hit = make_ticket(
+            legs=(
+                make_leg(player="A", outcome_hit=1),
+                make_leg(player="B", outcome_hit=1, ticker="KXNBA-T-02*PROT"),
+            )
+        )
+        one_miss = make_ticket(
+            legs=(
+                make_leg(player="A", outcome_hit=1),
+                make_leg(player="B", outcome_hit=0, ticker="KXNBA-T-02*PROT"),
+            )
+        )
+        self.assertEqual(audit.evaluate_ticket(all_hit, 10.0)["outcome_hit"], 1)
+        self.assertEqual(audit.evaluate_ticket(one_miss, 10.0)["outcome_hit"], 0)
+
+    def test_invalid_leg_inputs_rejected(self):
+        for bad in (
+            make_leg(sport="SOCCER", ticker="KXSOC-01*PROT"),
+            make_leg(day="2026-12-27"),
+            make_leg(ask=0.0),
+            make_leg(ask=1.0),
+            make_leg(outcome_hit=2),
+            make_leg(tier=5),
+            make_leg(side="MAYBE"),
+        ):
+            with self.subTest(leg=bad), self.assertRaises(ValueError):
+                audit.validate_leg(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane52/test_audit_lane48.py
+bytes: 16502
+sha256: fe5b83548499661c02853806fd99d6533d6bebf87f13143a927940b6e2219f96
+
+BEGIN_FILE outputs/lane52/REPORT.md
+# Lane 52 — Independent synthetic audit of Lane 48 combo-multiplier findings
+
+**Verdict: REPRODUCED. No disputed claim.** All metrics here are **SYNTHETIC** research output. This audit uses no real market data, does not establish a real out-of-sample edge, and nothing is approved for live use without Blaine's approval. Research only: no bets, no databases, no recorder, no port 8787, no network.
+
+## Independence and guardrails
+
+- `audit_lane48.py` is a standalone standard-library reimplementation under `outputs/lane52/`; it does not import or read Lane 48 files.
+- Core 6 sports only and never pooled: **NBA, NFL, NHL, NCAAB, NCAAF, MLB**. Soccer, tennis, and UFC are rejected.
+- Synthetic dates are **2026-12-18 through 2026-12-26** only. Any date on or after **2026-12-27**, including the Dec 28 2026–Feb 25 2027 holdout window, is rejected.
+- Kalshi combos always keep `protected_picks=True`; every YES player prop must end in `*PROT`. Dabble slips must be exactly 16 legs.
+- Dollar stakes only. NaN, ±inf, zero, negative, bool, and non-numeric stakes are rejected **before** multiplier/copula math.
+- Python standard library only, LF endings, no `__pycache__` left behind.
+
+## Method (synthetic)
+
+For each sport separately, the audit builds four synthetic Kalshi combos (`C1`–`C4`, 3–5 legs) and one synthetic 16-leg Dabble slip (`S16`). Each sport has its own correlation `rho`, price shift, dates, and deterministic outcomes.
+
+- Raw product: `raw_product = Π p_i`; raw multiplier `= 1 / raw_product`.
+- Correlation-adjusted joint probability: deterministic trapezoidal quadrature of a Gaussian equicorrelation copula with sport-specific `rho`; `corr_adjusted_multiplier = 1 / corr_joint_prob`.
+- Ticket ask: `ticket_ask = corr_joint_prob`.
+- Taker fee: `fee = 0.07 * P * (1 - P)` with `P` in dollars, never multiplied by 100.
+- Contract profit: `profit = outcome_hit - ask - fee`; ticket outcome is 1 only if all legs hit.
+- Dollar stake sizing: `contracts_from_ticket_stake = stake_dollars / (ask + fee)`, `sized_pnl_dollars = contracts * profit`.
+- Two fee conventions are checked: single combo-contract fee on `ticket_ask`, and conservative per-leg summed fee `Σ 0.07 * p_i * (1 - p_i)`.
+
+## Claim-by-claim verdict
+
+| Lane 48 claim | Independent synthetic result | Verdict |
+|---|---|---|
+| Correlation adjustment reorders synthetic rankings in all six sports | Raw-vs-correlation ranking changes in all 6/6 sports | **REPRODUCED** |
+| Single combo-contract taker fee does not change rankings | No ranking change in any of 6 sports; total outlay `P + 0.07P(1-P)` is monotone in `P` on `(0,1)` | **REPRODUCED** |
+| Per-leg summed-fee diagnostic changes the NBA ranking only | Only NBA ranking changes under summed leg fees (`C1`/`C2` swap); other 5 unchanged | **REPRODUCED** |
+| Exposure-cap replacement changes selected synthetic ticket in all six sports and never drops to a tighter rung | Selected ticket changes in 6/6; every replacement is a different player at the same target tier; a tighter rung is available but never selected | **REPRODUCED** |
+
+### Per-sport synthetic rankings
+
+| Sport | Raw ranking | Correlation ranking | Ticket-fee change | Leg-sum-fee change |
+|---|---|---|---|---|
+| NBA | S16, C4, C3, C2, C1 | S16, C3, C4, C2, C1 | No | **Yes** (`C1`/`C2`) |
+| NFL | S16, C4, C3, C2, C1 | S16, C3, C4, C1, C2 | No | No |
+| NHL | S16, C4, C3, C2, C1 | S16, C3, C4, C2, C1 | No | No |
+| NCAAB | S16, C4, C3, C2, C1 | S16, C3, C4, C2, C1 | No | No |
+| NCAAF | S16, C4, C3, C2, C1 | S16, C3, C4, C2, C1 | No | No |
+| MLB | S16, C3, C4, C2, C1 | S16, C3, C4, C1, C2 | No | No |
+
+### Exposure-cap replacement (synthetic)
+
+| Sport | Selected before cap | Capped player (tier 1) | Replacement (same tier) | Tier | Selected after cap | Changed? |
+|---|---|---|---|---|---|---|
+| NBA | NBA-C2 | NBA C2 Player 1 | NBA Alternate Player A | 1 | NBA-C2__CEILING_REPLACED | Yes |
+| NFL | NFL-C1 | NFL C1 Player 1 | NFL Alternate Player A | 1 | NFL-C1__CEILING_REPLACED | Yes |
+| NHL | NHL-C2 | NHL C2 Player 1 | NHL Alternate Player A | 1 | NHL-C2__CEILING_REPLACED | Yes |
+| NCAAB | NCAAB-C2 | NCAAB C2 Player 1 | NCAAB Alternate Player A | 1 | NCAAB-C2__CEILING_REPLACED | Yes |
+| NCAAF | NCAAF-C2 | NCAAF C2 Player 1 | NCAAF Alternate Player A | 1 | NCAAF-C2__CEILING_REPLACED | Yes |
+| MLB | MLB-C1 | MLB C1 Player 1 | MLB Alternate Player A | 1 | MLB-C1__CEILING_REPLACED | Yes |
+
+The replacement helper raises instead of substituting a tighter rung when no same-tier alternative exists; tests cover both the compliant replacement and refusal cases.
+
+## Tests and caveats
+
+`test_audit_lane48.py` has **22 deterministic tests**, all passing (`python3 -B -m unittest discover -s outputs/lane52 -p 'test_*.py' -v`, 22 tests OK). They cover fee and profit formulas without ×100, rejection of invalid stakes before multiplier math, price/rho/date/sport validation, core-sport and holdout gates, `*PROT` and Protected Picks requirements, exact 16-leg Dabble slips, copula monotonicity, same-tier exposure replacement with refusal to drop rungs, dollar sizing, generated-case constraints, and all four verdict claims.
+
+These results are synthetic arithmetic checks only and do not demonstrate a real edge or real-market profitability. Full per-ticket synthetic metrics are in `audit_cases.csv`.
+END_FILE outputs/lane52/REPORT.md
+bytes: 5323
+sha256: 8e7eb6167c059195d2129e6ded74a7b974e7d671d52d843ab404c0eaa938c888
+
+BEGIN_FILE outputs/lane52/audit_cases.csv
+sport,ticket_id,ticket_style,date,leg_count,protected_picks,rho,raw_product,raw_multiplier,corr_joint_prob,ticket_ask,corr_adjusted_multiplier,ticket_fee,after_fee_multiplier_ticket,leg_fee_sum,after_fee_multiplier_legsum,outcome_hit,profit_per_contract,stake_dollars,sized_pnl_dollars,rank_raw_multiplier,rank_corr_multiplier,rank_after_fee_ticket,rank_after_fee_legsum,rank_changed_ticket_fee,rank_changed_legsum_fee,exposure_capped_player,exposure_replacement_player,exposure_replacement_tier,exposure_selected_before,exposure_selected_after,exposure_selected_changed,synthetic_label
+NBA,NBA-C1,kalshi_combo,2026-12-18,3,True,0.24,0.7289775000000001,1.3717844515091342,0.7514703295469595,0.7514703295469595,1.3307245285424272,0.013073387135028054,1.3079696794054625,0.0188965,1.2980828894048881,1,0.23545628331801247,25.0,7.699241985136564,5,5,5,4,False,True,NBA C2 Player 1,NBA Alternate Player A,1,NBA-C2,NBA-C2__CEILING_REPLACED,True,SYNTHETIC
+NBA,NBA-C2,kalshi_combo,2026-12-19,4,True,0.24,0.7210676180000002,1.3868324898206699,0.7503765007839293,0.7503765007839293,1.3326643344444895,0.013111812549863657,1.3097777432027378,0.020253099999999996,1.2976402658069996,0,-0.763488313333793,15.0,-14.999999999999998,4,4,4,5,False,True,NBA C2 Player 1,NBA Alternate Player A,1,NBA-C2,NBA-C2__CEILING_REPLACED,True,SYNTHETIC
+NBA,NBA-C3,kalshi_combo,2026-12-18,4,True,0.24,0.545717601,1.8324496006131201,0.5993088484038932,0.5993088484038932,1.668588746292076,0.01680964268400848,1.62306441774579,0.03380902000000001,1.579484721416924,1,0.3838815089120983,20.0,12.461288354915803,3,2,2,2,False,False,NBA C2 Player 1,NBA Alternate Player A,1,NBA-C2,NBA-C2__CEILING_REPLACED,True,SYNTHETIC
+NBA,NBA-C4,kalshi_combo,2026-12-19,5,True,0.24,0.542271820433616,1.8440936119460745,0.604903621694117,0.604903621694117,1.6531559146552313,0.016729666110882033,1.6086654618046956,0.03567298,1.5610935481491595,0,-0.621633287804999,10.0,-10.000000000000002,2,3,3,3,False,False,NBA C2 Player 1,NBA Alternate Player A,1,NBA-C2,NBA-C2__CEILING_REPLACED,True,SYNTHETIC
+NBA,NBA-S16,dabble_slip,2026-12-21,16,True,0.24,0.20838774838614868,4.798746604560314,0.3793401975337817,0.3793401975337817,2.6361561640483573,0.016480884844816926,2.52639398081255,0.094087,2.1122571859185264,1,0.6041789176214014,10.0,15.2639398081255,1,1,1,1,False,False,NBA C2 Player 1,NBA Alternate Player A,1,NBA-C2,NBA-C2__CEILING_REPLACED,True,SYNTHETIC
+NFL,NFL-C1,kalshi_combo,2026-12-19,3,True,0.22,0.738740664,1.3536550087623171,0.7581957644656049,0.7581957644656049,1.3189205833994928,0.012833446304841532,1.296967723182311,0.018221139999999997,1.2879678356414506,1,0.22897078922955358,25.0,7.424193079557773,5,4,4,4,False,False,NFL C1 Player 1,NFL Alternate Player A,1,NFL-C1,NFL-C1__CEILING_REPLACED,True,SYNTHETIC
+NFL,NFL-C2,kalshi_combo,2026-12-20,4,True,0.22,0.7336693444080001,1.363011835811271,0.758732299665929,0.758732299665929,1.317987912785974,0.012814031797670595,1.296098444409723,0.019304459999999992,1.2852863153013192,0,-0.7715463314635996,15.0,-15.0,4,5,5,5,False,False,NFL C1 Player 1,NFL Alternate Player A,1,NFL-C1,NFL-C1__CEILING_REPLACED,True,SYNTHETIC
+NFL,NFL-C3,kalshi_combo,2026-12-19,4,True,0.22,0.555947713728,1.7987303037804283,0.6037439575070622,0.6037439575070622,1.6563312768033833,0.016746603389654103,1.611628061762659,0.03299926,1.5704917971723962,1,0.37950943910328366,20.0,12.232561235253177,3,2,2,2,False,False,NFL C1 Player 1,NFL Alternate Player A,1,NFL-C1,NFL-C1__CEILING_REPLACED,True,SYNTHETIC
+NFL,NFL-C4,kalshi_combo,2026-12-20,5,True,0.22,0.55464074818032,1.8029688645863584,0.6102601227134061,0.6102601227134061,1.6386454935867172,0.016648989373745725,1.5951275563226806,0.03458994,1.550748085209437,0,-0.6269091120871518,10.0,-10.0,2,3,3,3,False,False,NFL C1 Player 1,NFL Alternate Player A,1,NFL-C1,NFL-C1__CEILING_REPLACED,True,SYNTHETIC
+NFL,NFL-S16,dabble_slip,2026-12-22,16,True,0.22,0.22359926243017259,4.472286666474529,0.38059730167850425,0.38059730167850425,2.6274490007937934,0.016502009694348212,2.5182617329221704,0.09042348,2.1230485764055973,1,0.6029006886271475,10.0,15.182617329221703,1,1,1,1,False,False,NFL C1 Player 1,NFL Alternate Player A,1,NFL-C1,NFL-C1__CEILING_REPLACED,True,SYNTHETIC
+NHL,NHL-C1,kalshi_combo,2026-12-19,3,True,0.2,0.719300736,1.3902390890922152,0.738589283422632,0.738589283422632,1.353932452642675,0.01351526076851125,1.3296023906828776,0.019565139999999998,1.3189925021944398,1,0.24789545580885677,25.0,8.24005976707194,5,5,5,5,False,False,NHL C2 Player 1,NHL Alternate Player A,1,NHL-C2,NHL-C2__CEILING_REPLACED,True,SYNTHETIC
+NHL,NHL-C2,kalshi_combo,2026-12-20,4,True,0.2,0.7086289309200001,1.4111758021249825,0.7341169938376891,0.7341169938376891,1.3621806992539076,0.01366324632374824,1.337291287322745,0.021192779999999994,1.3239600950998591,0,-0.7477802401614374,15.0,-15.0,4,4,4,4,False,False,NHL C2 Player 1,NHL Alternate Player A,1,NHL-C2,NHL-C2__CEILING_REPLACED,True,SYNTHETIC
+NHL,NHL-C3,kalshi_combo,2026-12-19,4,True,0.2,0.535629326064,1.8669627508044888,0.5813250512246859,0.5813250512246859,1.72020799360579,0.01703703652303116,1.6712288770902588,0.034609820000000006,1.6235482787517181,1,0.4016379122522829,20.0,13.42457754180517,3,2,2,2,False,False,NHL C2 Player 1,NHL Alternate Player A,1,NHL-C2,NHL-C2__CEILING_REPLACED,True,SYNTHETIC
+NHL,NHL-C4,kalshi_combo,2026-12-20,5,True,0.2,0.5301245526192,1.8863491514574722,0.5839330338947453,0.5839330338947453,1.7125251389361393,0.01700686720748565,1.6640599137548058,0.03674482,1.6111417440223028,0,-0.6009399011022309,10.0,-10.0,2,3,3,3,False,False,NHL C2 Player 1,NHL Alternate Player A,1,NHL-C2,NHL-C2__CEILING_REPLACED,True,SYNTHETIC
+NHL,NHL-S16,dabble_slip,2026-12-22,16,True,0.2,0.1941505345621244,5.150642527229404,0.34008085794790344,0.34008085794790344,2.9404771736761166,0.0157098107603725,2.81064144720426,0.09771468,2.284171293036334,0,-0.3557906687082759,10.0,-10.0,1,1,1,1,False,False,NHL C2 Player 1,NHL Alternate Player A,1,NHL-C2,NHL-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAB,NCAAB-C1,kalshi_combo,2026-12-20,3,True,0.28,0.7097099880000001,1.40902624580225,0.7388856547399413,0.7388856547399413,1.3533893824910712,0.013505355077162872,1.3290961573864182,0.020227059999999998,1.3173274279071752,1,0.24760899018289584,25.0,8.227403934660456,5,5,5,5,False,False,NCAAB C2 Player 1,NCAAB Alternate Player A,1,NCAAB-C2,NCAAB-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAB,NCAAB-C2,kalshi_combo,2026-12-21,4,True,0.28,0.6963518708160001,1.4360555947500773,0.735039285210244,0.735039285210244,1.3604715014843989,0.013632957408550032,1.3356979771309299,0.022123499999999994,1.320719955514357,0,-0.7486722426187941,15.0,-14.999999999999998,4,4,4,4,False,False,NCAAB C2 Player 1,NCAAB Alternate Player A,1,NCAAB-C2,NCAAB-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAB,NCAAB-C3,kalshi_combo,2026-12-20,4,True,0.28,0.5256815718,1.9022922880402178,0.5914105830909203,0.5914105830909203,1.6908726840389756,0.016915087370928457,1.643856323276292,0.03540166000000001,1.5953740709798931,1,0.39167432953815123,20.0,12.87712646552584,3,2,2,2,False,False,NCAAB C2 Player 1,NCAAB Alternate Player A,1,NCAAB-C2,NCAAB-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAB,NCAAB-C4,kalshi_combo,2026-12-21,5,True,0.28,0.5181959520780001,1.929771925060267,0.5955220081712437,0.5955220081712437,1.6791990661618803,0.0168612882168453,1.6329642005229754,0.037805460000000006,1.578961990844226,0,-0.612383296388089,10.0,-10.0,2,3,3,3,False,False,NCAAB C2 Player 1,NCAAB Alternate Player A,1,NCAAB-C2,NCAAB-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAB,NCAAB-S16,dabble_slip,2026-12-23,16,True,0.28,0.1808291278345288,5.530082525836597,0.37867816916002545,0.37867816916002545,2.640764853749492,0.016469670935314564,2.530698383062712,0.10130651999999998,2.0833997887516014,0,-0.39514784009534,10.0,-10.0,1,1,1,1,False,False,NCAAB C2 Player 1,NCAAB Alternate Player A,1,NCAAB-C2,NCAAB-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAF,NCAAF-C1,kalshi_combo,2026-12-21,3,True,0.26,0.700204872,1.4281534447820865,0.7282119695706298,0.7282119695706298,1.3732265353858746,0.013854350786128575,1.3475884467027643,0.02088226,1.3349455389253042,1,0.2579336796432416,25.0,8.68971116756911,5,5,5,5,False,False,NCAAF C2 Player 1,NCAAF Alternate Player A,1,NCAAF-C2,NCAAF-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAF,NCAAF-C2,kalshi_combo,2026-12-22,4,True,0.26,0.6842350314800001,1.4614861180623864,0.7217558867112567,0.7217558867112567,1.3855100019434365,0.0140577028696233,1.3590398630305276,0.023045259999999994,1.3426402529260317,0,-0.73581358958088,15.0,-15.000000000000002,4,4,4,4,False,False,NCAAF C2 Player 1,NCAAF Alternate Player A,1,NCAAF-C2,NCAAF-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAF,NCAAF-C3,kalshi_combo,2026-12-21,4,True,0.26,0.5158730272319999,1.9384614957786446,0.578225779966123,0.578225779966123,1.7294282521588502,0.01707165091440842,1.6798325477750755,0.036184540000000015,1.6275768285518664,1,0.40470256911946856,20.0,13.59665095550151,3,2,2,2,False,False,NCAAF C2 Player 1,NCAAF Alternate Player A,1,NCAAF-C2,NCAAF-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAF,NCAAF-C4,kalshi_combo,2026-12-22,5,True,0.26,0.50648305320912,1.9743997230784216,0.5802217307879584,0.5802217307879584,1.7234790545365652,0.017049513173656907,1.67428117477604,0.038854900000000005,1.6153089137401355,0,-0.5972712439616152,10.0,-10.000000000000002,2,3,3,3,False,False,NCAAF C2 Player 1,NCAAF Alternate Player A,1,NCAAF-C2,NCAAF-C2__CEILING_REPLACED,True,SYNTHETIC
+NCAAF,NCAAF-S16,dabble_slip,2026-12-24,16,True,0.26,0.16836830995655716,5.939359967787422,0.3537808321720849,0.3537808321720849,2.826608761872049,0.01600339684717984,2.7042797434930703,0.10486251999999997,2.1803433872182145,0,-0.3697842290192647,10.0,-10.0,1,1,1,1,False,False,NCAAF C2 Player 1,NCAAF Alternate Player A,1,NCAAF-C2,NCAAF-C2__CEILING_REPLACED,True,SYNTHETIC
+MLB,MLB-C1,kalshi_combo,2026-12-22,3,True,0.18,0.7485906120000001,1.3358436293080307,0.7633971868752598,0.7633971868752598,1.3099340909195694,0.012643534536233963,1.288592173592592,0.017539059999999995,1.280514259648306,1,0.22395927858850623,25.0,7.214804339814802,5,4,4,4,False,False,MLB C1 Player 1,MLB Alternate Player A,1,MLB-C1,MLB-C1__CEILING_REPLACED,True,SYNTHETIC
+MLB,MLB-C2,kalshi_combo,2026-12-23,4,True,0.18,0.7464355286400002,1.3397004317599839,0.765266557954884,0.765266557954884,1.3067342216971078,0.012574355726153775,1.2856099266720509,0.018346859999999986,1.276139454847332,0,-0.7778409136810377,15.0,-15.0,4,5,5,5,False,False,MLB C1 Player 1,MLB Alternate Player A,1,MLB-C1,MLB-C1__CEILING_REPLACED,True,SYNTHETIC
+MLB,MLB-C3,kalshi_combo,2026-12-22,4,True,0.18,0.566320987512,1.76578304892649,0.6042364001296607,0.6042364001296607,1.6549813943440248,0.01673943410216065,1.6103686244683753,0.03218054000000001,1.5712969547860627,1,0.3790241657681786,20.0,12.207372489367506,2,2,2,2,False,False,MLB C1 Player 1,MLB Alternate Player A,1,MLB-C1,MLB-C1__CEILING_REPLACED,True,SYNTHETIC
+MLB,MLB-C4,kalshi_combo,2026-12-23,5,True,0.18,0.56723435569944,1.7629397619383074,0.611178221570837,0.611178221570837,1.6361839553605522,0.016634758213384213,1.5928310375865422,0.033495699999999996,1.551171788620458,0,-0.6278129797842212,10.0,-10.0,3,3,3,3,False,False,MLB C1 Player 1,MLB Alternate Player A,1,MLB-C1,MLB-C1__CEILING_REPLACED,True,SYNTHETIC
+MLB,MLB-S16,dabble_slip,2026-12-25,16,True,0.18,0.23984702316420653,4.169324208436683,0.3697092156056413,0.3697092156056413,2.7048284375650313,0.016311701805133194,2.590533193660786,0.08672412,2.1909004491819166,1,0.6139790825892255,10.0,15.905331936607855,1,1,1,1,False,False,MLB C1 Player 1,MLB Alternate Player A,1,MLB-C1,MLB-C1__CEILING_REPLACED,True,SYNTHETIC
+END_FILE outputs/lane52/audit_cases.csv
+bytes: 11609
+sha256: 4a08622123031ed91c6914bb90294d246284b6939aafd4bc79cfd0a8d1ebc558
+
+(Cut to fit: 5 of 9 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

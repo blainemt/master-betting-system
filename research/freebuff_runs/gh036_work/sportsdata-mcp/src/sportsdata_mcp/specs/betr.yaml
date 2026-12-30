@@ -1,0 +1,275 @@
+spec_version: 1
+
+# BetR (Australia) — runs on the BlueBet platform; the data API is
+# web20-api.bluebet.com.au (anonymous, no key). The betr.com.au front-end also
+# exposes Next.js `_next/data/{buildHash}/…json` blobs, but those are keyed by a
+# per-deploy build hash and carry the same data, so only the stable web20-api is
+# modelled here. Racing event ids are integers (e.g. 88521917); sport surfaces are
+# keyed by EventTypeId / CategoryId / MasterEventId.
+
+provider:
+  id: betr
+  display_name: "BetR (Australia)"
+  # Licensed for the Australian market and geo-blocked elsewhere.
+  region: [AU]
+  doc_url: "https://github.com/DanielTomaro13/sportsdata-mcp/blob/main/documentation/BetR.md"
+  base_urls:
+    default: https://web20-api.bluebet.com.au
+  defaults:
+    retry_statuses: [429, 500, 502, 503]
+    max_retries: 2
+    retry_backoff_seconds: 1.0
+  default_headers:
+    User-Agent: "Mozilla/5.0 (compatible; sportsdata-mcp/0.1)"
+    Accept: "application/json, text/plain, */*"
+    Origin: https://www.betr.com.au
+    Referer: https://www.betr.com.au/
+  auth:
+    default:
+      type: none
+  # The SGM pricer refuses in HTTP 200: {"Price":0,"ErrorNo":4527,"Message":"..."}.
+  # `Price: 0` is the reason this is declared — it sits in the field a caller asked for,
+  # so a refusal reads as a quote of zero rather than as a refusal. Presence mode is
+  # exactly right here: ErrorNo is 0 on every success, so the falsy case IS the success
+  # case, and no other BetR endpoint carries a top-level ErrorNo (checked).
+  error_signals:
+    - { field: ErrorNo }
+
+endpoints:
+  # ─── betr.racing — web20-api.bluebet.com.au ────────────────────────────
+  - name: betr_next5_races
+    group: betr.racing
+    capabilities: [racing.next_to_jump]
+    summary: "Next races about to jump, with time-to-jump, for a race-type + country filter."
+    base: default
+    path: /Next5Races
+    auth: default
+    params:
+      - { name: EventTypeFilter, in: query, type: integer, default: 7, description: "Race-type filter (7 = all racing; 1 thoroughbred, etc.)." }
+      - { name: CountryFilter, in: query, type: integer, default: 0, description: "Country filter (0 = all)." }
+    response_hint: "{Items:[{Race:{EventId, Venue, RaceNo, AdvertisedStartTime, StateCode}, TimeToJump, SecondsToJump, EventType}]}"
+
+  - name: betr_todays_races
+    group: betr.racing
+    capabilities: [sport.fixtures_by_date]
+    summary: "Today's races grouped by code (Thoroughbred / Greyhound / Harness), for the homepage."
+    base: default
+    path: /TodaysRacesForHomePageV2
+    auth: default
+    params:
+      - { name: CountryFilter, in: query, type: integer, default: 0, description: "Country filter (0 = all)." }
+    response_hint: "{Throughbred:[{VenueId, Venue, Race1:{EventId, RaceNumber, AdvertisedStartTime, SecondsToJump}}], Greyhound:[...], Harness:[...]}"
+
+  - name: betr_grouped_racecard
+    group: betr.racing
+    capabilities: [racing.meetings_by_date]
+    summary: "All meetings + their races for a day offset, grouped by code."
+    base: default
+    path: /GroupedRaceCard
+    auth: default
+    params:
+      - { name: DaysToRace, in: query, type: integer, default: 0, description: "Day offset: 0 today, 1 tomorrow, -1 yesterday, etc." }
+    response_hint: "{Thoroughbred:[[{EventId, Venue, CountryCode, RaceNumber, AdvertisedStartTime, HasFixedMarkets}]], Greyhounds:[...], Trots:[...]}"
+    examples:
+      - description: "Today's meetings"
+        params: {DaysToRace: 0}
+
+  - name: betr_race
+    group: betr.racing
+    capabilities: [racing.race_card]
+    summary: "Full racecard for one race: runners, prices, allowed bet types, results once run."
+    base: default
+    path: /Race
+    auth: default
+    params:
+      - { name: eventId, in: query, type: integer, required: true, description: "Race event id (from a races feed)." }
+    response_hint: "{EventId, EventName, AllowedWinBetTypes:[{MarketTypeCode, DividendTypeCode}], ...runners + prices}"
+
+  - name: betr_race_form
+    group: betr.racing
+    capabilities: [racing.form_guide]
+    summary: "Detailed form guide for one race (runner history, comments, ratings)."
+    base: default
+    path: /RaceForm
+    auth: default
+    params:
+      - { name: EventId, in: query, type: integer, required: true, description: "Race event id." }
+      - { name: RequestingRace, in: query, type: boolean, default: false, description: "Upstream flag; leave false." }
+    response_hint: "{RaceFormV2:{RaceNo, RaceName, NumberOfRunners, Distance, Course, RaceComment, Runners:[...]}}"
+
+  - name: betr_race_flucs
+    group: betr.racing
+    capabilities: [racing.price_history]
+    summary: "Price fluctuation history per runner for one race (fixed-odds movements)."
+    base: default
+    path: /flucs
+    auth: default
+    params:
+      - { name: EventId, in: query, type: integer, required: true, description: "Race event id." }
+    response_hint: "{Items:[{OutcomeId, Flucs:[{Offset, Price}]}]}"
+
+  - name: betr_market_movers
+    group: betr.racing
+    capabilities: [racing.price_history]
+    summary: "Racing market movers — runners whose fixed prices are shortening/drifting."
+    base: default
+    path: /MarketMovers
+    auth: default
+    response_hint: "{Items:[{EventId, EventName, Venue, RaceNumber, SecondsToJump, AdvertisedStartTime}]}"
+
+  - name: betr_fav4
+    group: betr.racing
+    # Deliberately untagged. Editorial opinion from ONE book (tips, featured picks, best
+    # bets). Not interchangeable with another book's opinion — asking for "tips" should
+    # return a named source, never a blend of them.
+    capabilities: []
+    summary: "Featured 'Fav 4' upcoming races for a race-type filter."
+    base: default
+    path: /Fav4
+    auth: default
+    params:
+      - { name: EventTypeFilter, in: query, type: integer, default: 7, description: "Race-type filter (7 = all racing)." }
+    response_hint: "{Items:[{EventId, MasterEventId, Venue, RaceNumber, BettingCloseTimeUtc, TimeToJump}]}"
+
+  # ─── betr.sport — web20-api.bluebet.com.au ─────────────────────────────
+  - name: betr_event_types
+    group: betr.sport
+    capabilities: [sport.competitions_list]
+    summary: "All event types (sports + racing) with event counts and SGM availability."
+    base: default
+    path: /EventTypes
+    auth: default
+    response_hint: "{Items:[{EventTypeId, EventTypeDesc, EventCount, HasSameGameMulti, MasterEventTypeId}]}"
+
+  - name: betr_master_category
+    group: betr.sport
+    capabilities: [sport.competition_screen]
+    summary: "Master categories (competitions) for one event type, optionally with levelled markets."
+    base: default
+    path: /MasterCategory
+    auth: default
+    params:
+      - { name: EventTypeId, in: query, type: integer, required: true, description: "Event type id (e.g. 107 Basketball, 1 Racing)." }
+      - { name: WithLevelledMarkets, in: query, type: boolean, default: true, description: "Include levelled markets." }
+      - { name: EventClassCode, in: query, type: string, description: 'Optional class filter, e.g. "FEATURERACE" for racing.' }
+    response_hint: "{EventTypeDesc, EventTypeId, MasterCategories:[{MasterCategoryId, MasterCategory, Categories:[{CategoryId, CategoryName}]}]}"
+    examples:
+      - description: "Basketball competitions"
+        params: {EventTypeId: 107}
+
+  - name: betr_sports_category
+    group: betr.sport
+    capabilities: [sport.event_markets, sport.competition_screen]
+    summary: "Events + markets for one sport category (competition)."
+    base: default
+    path: /SportsCategory
+    auth: default
+    params:
+      - { name: CategoryId, in: query, type: integer, required: true, description: "Category (competition) id, e.g. 39251 (NBA)." }
+    response_hint: "{EventTypeDesc, EventTypeId, MasterCategories:[{Categories:[{CategoryId, CategoryName, Events:[...]}]}]}"
+
+  - name: betr_master_event
+    group: betr.sport
+    capabilities: [sport.match_detail, sport.event_markets]
+    summary: "One sport match's markets by master event id — a market GROUP per call (Events[].Outcomes[] with prices; GroupLinks names the other groups: totals, lines, race-to, periods)."
+    base: default
+    path: /MasterEvent
+    auth: default
+    params:
+      - { name: MasterEventId, in: query, type: integer, required: true, description: "Master event (match) id, e.g. 2095084 (from a category / SGM feed)." }
+      - { name: GroupTypeCode, in: query, type: string, description: 'Market group to return, from the default response''s GroupLinks (e.g. "G25" Popular, "G26" Totals, "G175" Race to). Omit for the default (popular) group.' }
+    response_hint: "{MasterEvent:{MasterEventId, MasterEventName, CategoryId, MinAdvertisedStartTime, IsLive, IsOpenForBetting}, Events:[{EventId, EventName, Outcomes:[{OutcomeName, Price, MarketTypeCode, MarketDesc, Points}]}], GroupLinks:[{GroupTypeCode, GroupName}]}"
+
+  - name: betr_pop_sgm_category
+    group: betr.sport
+    capabilities: [sport.same_game_multi]
+    summary: "Categories that currently have Popular Same Game Multis."
+    base: default
+    path: /PopSGMCategory
+    auth: default
+    response_hint: "{PopSGMCategoryItems:[{EventTypeId, MasterCategoryName, CategoryId, CategoryName}]}"
+
+  - name: betr_pop_sgm_bet_data
+    group: betr.sport
+    capabilities: [sport.same_game_multi]
+    summary: "Popular Same Game Multi suggestions for one master event."
+    base: default
+    path: /PopSGMBetData
+    auth: default
+    params:
+      - { name: MasterEventId, in: query, type: integer, required: true, description: "Master event id (a match)." }
+      - { name: CategoryId, in: query, type: integer, description: "Category (competition) id." }
+      - { name: SortOrder, in: query, type: integer, default: 1, description: "Sort order." }
+    response_hint: "{PopSGMBetItems:[{legs:[{selectionName, price}], price}]}"
+
+  - name: betr_sgm_price
+    group: betr.sport
+    capabilities: [sport.same_game_multi, sport.prices]
+    method: POST
+    # A POST that prices and stores nothing — the same case as a GraphQL query.
+    read_only: true
+    summary: "PRICE A SAME GAME MULTI you choose — give it two or more selections from one BetR match, get the correlation-adjusted combined price. Prices combinations BetR has not pre-built (for the ones it has, see betr_pop_sgm_bet_data)."
+    base: default
+    path: /SameGameMultiPrice
+    auth: default
+    params:
+      - { name: Markets, in: body, type: json, required: true, description: 'The legs, AT LEAST TWO, all from the same match: [{"EventId": 91686300, "OutcomeId": 1, "MarketType": "WIN"}, …]. All three come from betr_master_event: EventId is `Events[].EventId` (a MARKET GROUP, not the match), OutcomeId is `Events[].Outcomes[].OutcomeId`, and MarketType is that outcome''s `MarketTypeCode`. MARKETTYPE IS LOAD-BEARING AND FAILS SILENTLY — dropping it from a verified pair turned a correct 2.20 into 21 with ErrorNo 0, so a leg missing it is quoted wrong rather than rejected. Copy the outcome''s own three fields and nothing else; in particular do NOT add `FixedWin`, which the server trusts as a floor on the answer.' }
+      - { name: MasterEventID, in: body, type: integer, description: 'The match id. IGNORED BY THE SERVER — omitting it, sending 0, and misspelling the key all returned the same price — so it neither scopes nor validates the legs; cross-match legs are caught by the leg resolver instead, as a 4527. Send it for symmetry with the site, but never rely on it to constrain anything.' }
+    response_hint: "{Price: 2.2, ErrorNo: 0}  — that is the WHOLE body on success; there is no echo of the legs. VERIFIED live 2026-08-27 against AFL Western Bulldogs v Collingwood (MasterEventId 2255977), unauthenticated.\n\nTHE PRICE IS NOT THE PRODUCT OF THE LEGS. Measured on that fixture, BetR's adjustment ran from -9.7% to +4.9% and went BOTH ways: Bulldogs (1.95) with Under 139.5 (6.25) priced 11.00 against a naive 12.19, while the same 1.95 with Under 201.5 (1.10) priced 2.25 against a naive 2.145. Never multiply the legs.\n\nDO NOT SEND `FixedWin`. The site does, and the server treats the value you send as a FLOOR on the answer: send 99.0 on any leg and the response is {Price: 99.0, ErrorNo: 0} — a fabricated quote reported as a clean success. Omitting it returned the true price in every case tested, so the field is pure downside.\n\nBETR REFUSES A REDUNDANT LEG INSTEAD OF DROPPING IT (ErrorNo 4527), which is the safe behaviour and the opposite of TAB's and PointsBet's — you cannot end up holding a shorter bet than you asked for. But 4527 IS A CATCH-ALL and its wording names only one of its three causes: a leg that another leg implies, the SAME leg twice, and legs from DIFFERENT matches all come back as 'redundant leg in bet'.\n\nOther codes seen live: 4500 = fewer than two legs (unlike Sportsbet and PointsBet, BetR will not price a single one), 4526 = impossible combination (Over 139.5 with Under 139.5), 4503 = a leg could not be resolved, usually a missing EventId or OutcomeId. All arrive as HTTP 200; the engine raises them rather than passing Price: 0 off as a quote."
+    examples:
+      - description: "Price Bulldogs to win with over 139.5 total points"
+        params: {MasterEventID: 2255977, Markets: [{EventId: 91686300, OutcomeId: 1, MarketType: "WIN"}, {EventId: 91712212, OutcomeId: 13910, MarketType: "WIN"}]}
+
+  - name: betr_statwars_events
+    group: betr.sport
+    # Deliberately untagged. Editorial opinion from ONE book (tips, featured picks, best
+    # bets). Not interchangeable with another book's opinion — asking for "tips" should
+    # return a named source, never a blend of them.
+    capabilities: []
+    summary: "Statwars master events (head-to-head stats promo events)."
+    base: default
+    path: /StatwarsMasterEvents
+    auth: default
+    response_hint: "{Items:[{EventTypeId, EventTypeDesc, MasterEventId, MasterEventName, MinAdvertisedStart}]}"
+
+  # ─── betr.content — promotions + featured (web20-api) ──────────────────
+  - name: betr_promotions
+    group: betr.content
+    capabilities: [content.promo]
+    summary: "Active promotions with metadata (title, end date, linked master events)."
+    base: default
+    path: /UserContentfulPromotionsWithMetaData
+    auth: default
+    response_hint: "{MetaData:[{PromotionId, Title, PromotionEndDate, MasterEventId:[...]}]}"
+
+  - name: betr_all_promotions
+    group: betr.content
+    capabilities: [content.promo]
+    summary: "All visible promotions (name, description, dates)."
+    base: default
+    path: /ContentfulVisibleAllPromotions
+    auth: default
+    response_hint: "{Promotions:[{Id, PromotionId, Name, Description, PromotionStartDate}]}"
+
+  - name: betr_featured_racing
+    group: betr.content
+    # Deliberately untagged. Editorial opinion from ONE book (tips, featured picks, best
+    # bets). Not interchangeable with another book's opinion — asking for "tips" should
+    # return a named source, never a blend of them.
+    capabilities: []
+    summary: "Editorially featured racing events (carousel order, promo titles)."
+    base: default
+    path: /ContentfulFeaturedEventRacing
+    auth: default
+    response_hint: "{ContentfulFeaturedEvent:[{EventOrder, EventID, EventName, PromotionTitle}]}"
+
+  - name: betr_popular_market_links
+    group: betr.content
+    # Deliberately untagged. Site chrome — navigation trees, CMS copy and feature flags.
+    # Provider-specific by nature: no other book answers "what is in this one's menu".
+    capabilities: []
+    summary: "Popular market quick-links (specials, featured competitions) for navigation."
+    base: default
+    path: /PopularMarketLinks
+    auth: default
+    response_hint: "{Items:[{PopularMarketName, EventTypeId, EventType, MasterEventId, CategoryId}]}"

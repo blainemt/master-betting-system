@@ -37,7 +37,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 MEDIA_EXT = re.compile(r"\.(mp3|mp4|m4a|m4v|wav|aac|ogg|oga|opus|flac|webm|mov|avi|mkv|m3u8|mpd|ts|aac|jpg|jpeg|png|gif|webp|pdf|zip)$", re.I)
-CREDIT_FLOOR = 15000
+CREDIT_FLOOR = 0  # shared fc_common floor and cycle cap are enforced on every call
 
 
 def now():
@@ -437,8 +437,14 @@ class Firecrawl:
             self.disabled = True
             raise RuntimeError("Firecrawl credit balance unavailable or at reserve floor")
         self.used += 1
-        d = json.loads(fetch("https://api.firecrawl.dev/v2/scrape", data=json.dumps(body).encode(),
-                             headers=headers, timeout=90, limit=5_000_000))
+        import importlib.util as _fcu
+        _fcs = _fcu.spec_from_file_location('_fcl', os.path.abspath(os.path.join(os.path.dirname(__file__), '../../firecrawl_sources/fc_common.py')))
+        _fcm = _fcu.module_from_spec(_fcs)
+        _fcs.loader.exec_module(_fcm)
+        fc = _fcm.direct_guard(__file__)
+        d = fc.guarded_direct("podcast_bulk", 100 if "alexandria" in body else 1,
+                              lambda: json.loads(fetch("https://api.firecrawl.dev/v2/scrape", data=json.dumps(body).encode(),
+                                                       headers=headers, timeout=90, limit=5_000_000)))
         if d.get("success") is False:
             raise RuntimeError("Firecrawl request unsuccessful")
         data = d.get("data") or {}

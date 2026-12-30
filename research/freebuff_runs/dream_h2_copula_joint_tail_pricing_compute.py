@@ -18,7 +18,7 @@ import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.special import ndtr, ndtri
 
-SEED = 20261228
+SEED = 20261229
 COMBOS = [("pts", "reb"), ("pts", "ast"), ("pts", "tpm"),
           ("ast", "reb"), ("ast", "tpm"), ("reb", "tpm")]
 SERIES_MAP = {"KXNBAPTS": "pts", "KXNBAREB": "reb", "KXNBAAST": "ast", "KXNBA3PT": "tpm"}

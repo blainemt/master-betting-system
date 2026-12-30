@@ -226,3 +226,12 @@ Verdict: nothing passed OOS in this refresh. E1, E2, E3 stay Failed; E4 and E14 
 | EDGE-0500 (NBA REB UNDER, Kalshi) | - | - | - | - | - | - | Not graded: no frozen_rule in idea_bank.jsonl (screen_status fail_screen). |
 | E7 Bull/bear (bullbear_grade.py --exclude-late) | 180 used of 217 logged | top-tercile miss 0.224 vs exp 0.182 (n=67); rest 0.168 vs 0.115 (n=113) | blend_p | - | bear_strength coef 0.980, game-clustered [-9.35, 9.87]; LR 0.085; AUC 0.600 | 51 games | verdict at >= 300 legs / >= 5 days |
 | E4 Blend legs (blend_p; 5 files) | 135 (136 logged) | 0.8000 | mean ask 0.8743 (mean blend_p 0.8455) | -9.3% | Wilson [0.7246, 0.8588]; hit-ask game-clustered [-0.1496, -0.0093] | 45 games | 0 pending, 1 void; by sport {"cbb": 93, "nhl": 19, "nba": 23} |
+
+## 2026-12-29 17:27 PST (nightly run, oos_grade.py)
+| Theory | n settled | hit | break-even / mean ask | ROI after fee | 95% CI | games/dates | note |
+|---|---|---|---|---|---|---|---|
+| EDGE-1058 (NBA UNDER, line >= 15% above avg20, Dabble) | 262 | 0.5687 | .5345 | +6.4% (leg-equivalent hit/.5345-1) | Wilson [0.5082, 0.6273]; one-sided p 0.147 | 47 games; 2026-12-08,2026-12-10,2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-16,2026-12-17,2026-12-18 | 0 pending, 11 void; overlap 1058&1052 = 65 picks; target >= 300 picks / 60 games; book no-vig check not possible (no Odds API) |
+| EDGE-1052 (NBA UNDER, line raised >= 15% vs prev, Dabble) | 177 | 0.5311 | .5345 | -0.6% (leg-equivalent hit/.5345-1) | Wilson [0.4577, 0.6032]; one-sided p 0.567 | 37 games; 2026-12-08,2026-12-10,2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-16,2026-12-18 | 0 pending, 4 void; overlap 1058&1052 = 65 picks; target >= 300 picks / 60 games; book no-vig check not possible (no Odds API) |
+| EDGE-0500 (NBA REB UNDER, Kalshi) | - | - | - | - | - | - | Not graded: no frozen_rule in idea_bank.jsonl (screen_status fail_screen). |
+| E7 Bull/bear (bullbear_grade.py --exclude-late) | 180 used of 217 logged | top-tercile miss 0.224 vs exp 0.182 (n=67); rest 0.168 vs 0.115 (n=113) | blend_p | - | bear_strength coef 0.980, game-clustered [-9.35, 9.87]; LR 0.085; AUC 0.600 | 51 games | verdict at >= 300 legs / >= 5 days |
+| E4 Blend legs (blend_p; 5 files) | 135 (136 logged) | 0.8000 | mean ask 0.8743 (mean blend_p 0.8455) | -9.3% | Wilson [0.7246, 0.8588]; hit-ask game-clustered [-0.1496, -0.0093] | 45 games | 0 pending, 1 void; by sport {"cbb": 93, "nhl": 19, "nba": 23} |

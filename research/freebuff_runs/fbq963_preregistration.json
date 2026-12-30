@@ -1,0 +1,34 @@
+{
+ "study": "FBQ963",
+ "title": "NHL physicality micro-context: hits absorbed, blocked shots and overtime shifts before short-rest games",
+ "frozen_at_utc": "2026-12-29T13:00:00Z",
+ "research_only": true,
+ "hypothesis": "Prior-game physical and time burden (hits absorbed/delivered, blocked shots, overtime, shortened recovery) predicts lower subsequent shot involvement after controlling for a B2B flag, and the real-vig market does not fully price it.",
+ "primary_test": {
+  "market": "player_shots_on_goal",
+  "definition": "Multi-season expanding walk-forward (train 2023-24 -> test 2024-25; train <=2024-25 -> test 2025-26; train <=2025-26 -> test 2026-27 through 2026-10-20). Offset logistic model on logit(B1 real-vig consensus close) with physical/low-recovery terms: prior_hits_allowed (opponent hits in team's prior game), prior_team_blocks (team blocked shots in prior game), prior_game_ot (team prior game went to overtime), short_turn_lt72 (elapsed hours since prior game start < 72), controlling for b2b, three_in_four, rest_f, home, pos_D, player_rate, toi_prior, pp_share_prior.",
+  "metric": "Pooled OOS Brier and log-loss improvement vs B1 close; game- and ET-date-clustered 95% bootstrap CIs; BH and Holm across all registered tests."
+ },
+ "secondary_tests": [
+  "Same physical/low-recovery model on player_points historical panel.",
+  "Five-plus invented candidates from play-by-play/box micro-context: prior_game_ot, prior_team_hits, prior_hits_allowed, prior_team_blocks, short_turn_lt72, prior_game_total_goals, opp_prior_hits, added individually to controls and WF-tested on SOG and points.",
+  "Fixed-side under ROI cells for prior OT, top-tertile prior hits allowed, top-tertile prior team hits, short turn <72h, on real-vig consensus main lines with exact ceil taker fee, nbooks>=2, cross-spread<=0.05, DNP excluded, price-matched placebo.",
+  "Dec-2026 KXNHLPTS player-points execution check over canonical FBQ-911 Design B rolling-origin folds with player prior-game hits, blocks, OT and opponent hits; full quote_time_log + results F3 coverage audit; Kalshi SOG series audit."
+ ],
+ "data_limitations_known_before_scoring": [
+  "research/feature_mart/pbp/nhl_plays.parquet with hitting/hittee/blocking player ids covers only 2026-03-28 and 2026-03-29 (21 games); nhl_shifts.parquet also covers only those 2 dates.",
+  "Per-player hits/blocked shots/TOI/shifts from data/raw/nhl_box cover only 2026-10-16..2026-12-28 (2026-27 season, 507 games), which overlaps odds_hist real-vig prices only through 2026-10-21.",
+  "No per-player hits/blocks or shift data exist for 2023-24..2025-26; only team-level PBP hit/blocked-shot counts (stripped play-by-play cache) and game-level overtime flags cover all four seasons.",
+  "No Kalshi NHL SOG/saves series exists; KXNHLPTS is player points only."
+ ],
+ "verdict_rule": "EDGE only if all brief gates pass; DEPLOYABLE FIX only for replicated calibration/process improvement without ROI proof; INCONCLUSIVE if required player-level physicality data or sample size is missing; otherwise NO EDGE. Primary player-level multi-season test is expected INCONCLUSIVE because player-level hits/blocks/OT-shift history is missing before 2026-10-16; team-level multi-season tests are reported as the feasible substitute and are registered here so they are included in BH/Holm.",
+ "guardrails": [
+  "translated_main_fair never used",
+  "odds_hist.db read-only URI mode=ro with PRAGMA query_only=ON",
+  "ET slate dates converted from UTC timestamps",
+  "exact ceil taker fee ceil(0.07*p*(1-p)*100)/100",
+  "no maker-ROI claim",
+  "no Nov 28-29 2026 fitting",
+  "no DB writes, no bets, no APIs"
+ ]
+}

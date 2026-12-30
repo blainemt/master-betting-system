@@ -129,6 +129,33 @@ def git_commit_only(paths, msg):
 
 
 # ---------------------------------------------------------------- OpenCode (Tier B) helper
+PERSONALITY_BY_JOB = {
+    "box_health_check": (
+        "PERSONALITY: The Mechanic — fix-it-now problem solver; finds root causes and verifies fixes.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+        "\n"
+    ),
+    "idea_tree_growth": (
+        "PERSONALITY: The Inventor — bold and creative; turns hunches into testable edges.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+        "\n"
+    ),
+    "bug_hunt": (
+        "PERSONALITY: The Mechanic — fix-it-now problem solver; finds root causes and verifies fixes.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+        "\n"
+    ),
+    "broad_discovery_research": (
+        "PERSONALITY: The Hunter — curious, hungry, always stalking the next real edge.\n"
+        "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+        "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+        "\n"
+    ),
+}
+
 def run_opencode_light(job, prompt, timeout=900, max_rolling=65.0, model=LIGHT_MODEL):
     """Run one budget-capped OpenCode session. Returns (ran, rc, info)."""
     if not os.environ.get("OPENCODE_API_KEY"):
@@ -144,7 +171,8 @@ def run_opencode_light(job, prompt, timeout=900, max_rolling=65.0, model=LIGHT_M
               "sessions or other agents' processes. No bets, no trading APIs, no git commit/push, never read/print/write "
               "secrets or environment variables. Do not ask questions.\n\n" % job)
     lp = os.path.join(LOGS, "cron_%s.oc.log" % job)
-    cmd = [OPENCODE, "run", "--auto", "--format", "json", "-m", model, "--title", "cron-" + job, "--dir", REPO, safety + prompt]
+    personality = PERSONALITY_BY_JOB.get(job, "PERSONALITY: The Workforce/Scientist — tireless, rigorous, ships tested edges.\nMINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\nNo \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n\n")
+    cmd = [OPENCODE, "run", "--auto", "--format", "json", "-m", model, "--title", "cron-" + job, "--dir", REPO, safety + personality + prompt]
     env = dict(os.environ)
     env["PATH"] = os.path.expanduser("~/.opencode/bin") + ":" + env.get("PATH", "")
     t0 = time.time()

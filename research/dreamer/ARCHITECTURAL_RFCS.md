@@ -121,3 +121,64 @@ Fit on 2023-26 outcomes, test on Dec-2026 F3 real asks <= 2026-12-26. PASS if Br
 - ET `slate_date` joins; full multi-date Dec-2026 F3 coverage (15+ dates, 23k+ legs); max slate date 2026-12-26.
 - Any maker claim must use `maker_fill_simulator.py` against `fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection (`E[y | ask_crosses_bid_pretip]`); raw `shadow_quotes.db` is offloaded.
 - Heavy compute offloaded to Agent37 Tier 2; exact Kalshi fee; BH multiplicity control.
+
+---
+
+## RFC-DREAM-20261229-01 — Joint Game-Script Simulation Layer (minutes x pace x blowout hazard x foul trouble)
+
+- **Status:** PROPOSED (isolated prototype only; never edits live production code) | created 2026-12-29T07:44:50-0800 | trigger score 133.0
+- **Owners:** Devon (Builder) + Maya (Red-Team Auditor)
+- **Auto-queued prototype spec:** `research/freebuff_runs/queue/00_FBQ-DREAM-20261229-RFC1-joint-gamescript-sim.md`
+
+### Problem statement
+Repeated threshold tweaks (blowout filters, margin cutoffs, spread gates) each patch one piece of the same game-script process; small marginal gains fail OOS.
+
+### Root cause (evidence from past runs)
+No shared joint simulator: prop models take point estimates of minutes/pace and ignore their dependence. Evidence: recent report failure tags: multiplicity_failure=390, fee_drag=375, maker_adverse_selection=253, rfq_premium_haircut=140; experiment_log last 14d rows=23749 invalid_fee=1798 discard=12152 keep=1119 paper_candidate=7; settled real tickets in window=207 win_rate=0.0435 net_pnl=-5.3032 roi=-0.008 GC-006 E2: blowout raises miss rate (11.22% vs 8.57%) but explains only ~9.2% of misses, while all spread/minute filters lose post-fee (-1.3% to -2.1%).
+
+### Proposed clean architecture
+One isolated simulator under `research/game_sim/` that generates joint distributions of minutes, pace, margin path, foul trouble and player stats from historical box/pbp parquet; the evaluator consumes its outputs. Filters become parameters of one model, not separate ad-hoc rules.
+
+### Expected impact
+One mechanism explains blowout benching, foul trouble, garbage time and pace interactions, reducing dead-end sweeps and improving joint prop calibration.
+
+### Isolated benchmark test
+Prototype on NBA Dec-2026 real-ask F3 panel (`_fbq711_work/f3_panel.parquet`) via Agent37. PASS if OOS Brier improves >= 0.002 with date-cluster CI excluding 0 at the fee-neutral gate on 2026-12-03..2026-12-26.
+
+### Guardrails
+- Research only; prototype lives in `research/freebuff_runs/`; no edits to live models, recorders, or port 8787.
+- Real-vig `consensus_main` or real Kalshi asks only; NEVER `translated_main_fair` (fair == ask) for ROI/EDGE.
+- ET `slate_date` joins; full multi-date Dec-2026 F3 coverage (15+ dates, 23k+ legs); max slate date 2026-12-26.
+- Any maker claim must use `maker_fill_simulator.py` against `fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection (`E[y | ask_crosses_bid_pretip]`); raw `shadow_quotes.db` is offloaded.
+- Heavy compute offloaded to Agent37 Tier 2; exact Kalshi fee; BH multiplicity control.
+
+
+---
+
+## RFC-DREAM-20261229-02 — Closed Loss-Autopsy -> Feature-Queue -> Dreamer Loop
+
+- **Status:** PROPOSED (isolated prototype only; never edits live production code) | created 2026-12-29T07:44:50-0800 | trigger score 69.0
+- **Owners:** Devon (Builder) + Maya (Red-Team Auditor)
+- **Auto-queued prototype spec:** *(not queued this pass)*
+
+### Problem statement
+Real-ticket post-mortems and research hypotheses live in separate files; failing ticket patterns do not reliably become pre-registered tests.
+
+### Root cause (evidence from past runs)
+No mechanical link from `research/loss_autopsy/feature_improvement_queue.jsonl` into the dreamer/ledger loop. Evidence: recent report failure tags: multiplicity_failure=390, fee_drag=375, maker_adverse_selection=253, rfq_premium_haircut=140; experiment_log last 14d rows=23749 invalid_fee=1798 discard=12152 keep=1119 paper_candidate=7; settled real tickets in window=207 win_rate=0.0435 net_pnl=-5.3032 roi=-0.008
+
+### Proposed clean architecture
+A small mapper that turns each missed-leg root-cause slice (e.g., PROT slice overpricing) into one ledger family entry plus one pre-registered queue test spec, with dedupe by slice key.
+
+### Expected impact
+Every real losing pattern becomes a tracked hypothesis family and a testable spec, closing the loop.
+
+### Isolated benchmark test
+Replay the 2026-12-26 postmortem through the loop. PASS if every root-cause slice yields one registry entry and zero manual steps.
+
+### Guardrails
+- Research only; prototype lives in `research/freebuff_runs/`; no edits to live models, recorders, or port 8787.
+- Real-vig `consensus_main` or real Kalshi asks only; NEVER `translated_main_fair` (fair == ask) for ROI/EDGE.
+- ET `slate_date` joins; full multi-date Dec-2026 F3 coverage (15+ dates, 23k+ legs); max slate date 2026-12-26.
+- Any maker claim must use `maker_fill_simulator.py` against `fbq404_work/shadow_sim.parquet` with fill-conditional adverse selection (`E[y | ask_crosses_bid_pretip]`); raw `shadow_quotes.db` is offloaded.
+- Heavy compute offloaded to Agent37 Tier 2; exact Kalshi fee; BH multiplicity control.

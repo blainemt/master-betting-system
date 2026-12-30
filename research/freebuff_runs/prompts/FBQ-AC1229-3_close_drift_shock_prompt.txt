@@ -1,0 +1,10 @@
+FBQ-AC1229-3 — AP-2026-12-29-1615 (Assistant Coach self-prompt, CoS-058 P1): Residual close-DRIFT model on information-shock features
+
+Goal: all tickets should win. FBQ-AC1229-2 showed close-distilled P beats raw model_p (dBrier -0.0113, BH q<0.0005) but only TIES entry mid, so the close LEVEL is already in the price. The money is in the DRIFT: predict logit(close_mid) - logit(entry_mid) at entry time, and enter only when predicted drift toward YES exceeds half-spread + exact ceil taker fee.
+
+Features (entry-time only, no leakage): sharp-book (Pinnacle/consensus) devig move in the last 15/30/60 min vs Kalshi mid move (book-to-Kalshi lag), injury/lineup/goalie confirmation timestamps relative to entry, minutes/usage redistribution flags, alt-ladder monotonicity breaks across the same event, Kalshi quote staleness (seconds since last mid change), and depth imbalance.
+Models: LightGBM/CatBoost on the drift target plus a monotone-constrained GBDT; Bayesian hierarchical shrinkage by sport; shuffled-timestamp placebo.
+Data: multi-season historical book snapshots (odds_api_historical game_snapshots) for the book-lag analog, plus every available real Kalshi quote-log date for the executable test. Chronological walk-forward only, Nov 28-29 excluded, ET joins.
+Evaluation: real Kalshi asks only (no synthetic asks), fee-adjusted ROI, game/date-clustered 95% bootstrap CIs, BH and Holm across all gates, n>=50 legs and >=15 dates for any promotion. Report the 35-70c hidden-lock slice separately (predicted drift >= +10c over ask). Calibrated probabilities only, never raw model_p.
+Deliverables: research/freebuff_runs/fbq_ac1229_3_close_drift_shock.{py,json,md} with EDGE / DEPLOYABLE_FIX verdict and, for any miss, the named failure mechanism and next model fix.
+Read-only: no SQLite writes, no bets, no live APIs, no protected processes.

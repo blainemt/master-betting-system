@@ -1,0 +1,65 @@
+{
+  "study": "FBQ-947",
+  "title": "Staged pregame ticket waves versus tail-preserving late hedges after early legs settle",
+  "registered_before_scoring": true,
+  "registered_utc": "2026-12-29",
+  "parent_reports": [
+    "research/freebuff_runs/fbq710_slq077_c1_k_minus_3_staggered_wave_bellman_dp_partial_hedge_frontier.md",
+    "research/freebuff_runs/fbq926_env_pretip_bid_drop_opposite_side_entry.md"
+  ],
+  "primary_test": {
+    "population": "Dec-2026 F3 K=2 cross-game staggered tickets on canonical FBQ-911 Design B OOS folds (test ET dates 2026-12-07..13, 2026-12-14..19, 2026-12-21..27). Legs are distinct games on one ET slate, leg A starts strictly before leg B, leg A settled (results.jsonl) <= wave-2 decision timestamp.",
+    "contrast": "paired per-ticket E[log wealth] difference: WAVES minus HEDGE_80",
+    "direction": "WAVES > HEDGE_80 (one-sided)",
+    "wealth": "each ticket gets $1 face; initial wealth w0=1.0; W = w0 - total_cost + total_payout; dlog = log(W/w0); primary paired mean difference dlog_WAVES - dlog_HEDGE_80",
+    "secondary_metrics": [
+      "fee-adjusted dollar ROI = sum(payout-cost)/sum(cost)",
+      "equal-weight per-ticket ROI",
+      "upside retained in all-hit state",
+      "log-wealth vs T0_FULL",
+      "K=3 staggered panel (same rules)"
+    ],
+    "folds": "canonical FBQ-911 Design B: fold 1 test 12-07..12-13; fold 2 test 12-14..12-19; fold 3 test 12-21..12-27. Dec 3-6 are train-only. Each OOS date scored once.",
+    "clustering": "ET-date-clustered 95% bootstrap CI primary; game-cluster (game A event) 95% bootstrap CI secondary; B=2000; seed 947947; two-sided 95% CI and one-sided p",
+    "multiplicity": "BH and Holm across all formal policy cells, sensitivities and feature/model cells"
+  },
+  "policies": {
+    "T0_FULL": "buy 1.0 face of the full K-leg ticket before the first tip at t0 (nearest pregame snapshot to start_A - 60 min within [-40,+25] min, snapshot_ts < game_start_utc). Cost = product over legs of (side_ask + ceil(0.07*ask*(1-ask)*100)/100). Payout $1 iff all legs hit.",
+    "WAVES": "precommitted equal tranches of face 1/K. Wave 1 at t0 buys 1/K face of the full K-leg ticket (cost C_all(t0)/K, always paid). Wave j (j=2..K) buys 1/K face of the remaining legs j..K at the decision quote nearest game j start - 30 min (window [-30,+10] min, pregame), only if all earlier legs hit and earlier legs settled before that decision timestamp; if an earlier leg misses, later waves are not bought. No early cash-out. Payout = 1 iff all legs hit.",
+    "HEDGE_80": "buy 1.0 face full ticket at t0 (cost C_all(t0)); never cash out early; only near the final leg, if all earlier legs hit and settled before final decision t_K, buy NO on the final leg at its logged opposite-side ask at t_K with premium equal to 0.20 of face (upside retained 0.80; n_no = 0.20 / (no_ask + fee_no), fee exact ceil). If final leg hits: payout = 0.80; if final leg misses: payout = n_no. If earlier leg misses: no hedge, payout 0.",
+    "HEDGE_90": "sensitivity of HEDGE_80 with hedge premium 0.10 (upside retained 0.90).",
+    "HEDGE_KELLY": "sensitivity: log-wealth-optimal NO hedge on the final leg at t_K with decision-time mid p and exact-fee NO ask (FBQ-710 H_K1_ONLY formula), solved per ticket with w = w0 - C_all(t0)."
+  },
+  "filters": {
+    "quote_window": "nearest pregame snapshot in the stated window; labelled missing if absent",
+    "spread_max": 0.05,
+    "ask_band": [0.05, 0.90],
+    "full_ticket_cost_max": 0.60,
+    "fee": "ceil(0.07*p*(1-p)*100)/100 per contract",
+    "outcomes": "results.jsonl finalized yes/no only; void/scalar/DNP excluded",
+    "same_game": "excluded by construction (distinct games); same-game products of single-leg asks are not used for ROI",
+    "translated_main_fair": 0,
+    "maker_claim": false,
+    "nov_28_29": "excluded"
+  },
+  "data_limits_preregistered": {
+    "historical_ticket_waves": "not estimable: no pre-tip multi-snapshot Kalshi bid/ask path and no pregame combo quote archive exist for 2023-24..2025-26; historical folds are leg-level model/feature walk-forward only (fs_parlay_legs real-vig consensus_main/book_contract/book_game_contract, translated_main_fair excluded)",
+    "real_ticket_cohort": "555 real KXMVECROSSCATEGORY combo tickets in kalshi_combo_legs.parquet; only ~106 have all legs quoted in Dec-2026 snapshots and ~77 are fully settled, all lost; treated as descriptive secondary evidence only, not the primary test",
+    "ticket_price": "no executable combo RFQ ask is archived; cross-game ticket cost is the sequential real single-leg ask + exact taker fee rollover replication; same-game products are diagnostics only"
+  },
+  "feature_discovery": {
+    "F3_candidates": [
+      "F1_spread_width: side spread (ask-bid) at leg decision quote",
+      "F2_price_drift: side mid at leg decision minus side mid at t0",
+      "F3_spread_change: side spread at leg decision minus side spread at t0"
+    ],
+    "historical_candidates": [
+      "H1_book_dispersion: cross-book SD of side no-vig fair at closing snapshot (prop_lines)",
+      "H2_line_move: closing minus opening median side no-vig fair (prop_lines)",
+      "H3_vig_median: median book vig at close (prop_lines)",
+      "H4_book_count: number of books at close (prop_lines)"
+    ],
+    "model": "L2 logistic calibration on logit(market mid/fair) + candidate features, fit only on each fold's earlier dates/seasons, scored OOS on Brier and log-loss vs market mid and closing market (B1); all candidate cells in BH/Holm"
+  },
+  "verdict_rules": "EDGE only if fee-adjusted OOS ROI > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss, with price-matched placebo. DEPLOYABLE FIX for a replicated calibration/process improvement without ROI proof. NO EDGE when adequately evaluated and gate fails. INCONCLUSIVE when required data or sample size is missing."
+}

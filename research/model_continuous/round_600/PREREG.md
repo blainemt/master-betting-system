@@ -1,0 +1,48 @@
+# Round 600 preregistration — fresh NCAAB `game_snapshots` closing-moneyline walk-forward (closing overround, market move, cross-book dispersion)
+
+**Written:** 2026-12-29 ~18:45 PT (after the **outcome-free** metadata preflight `preflight_600.py` / `agent37_preflight_600/000/output/preflight_600.json`, CoS-108 off-box on Agent37, cost $0.00127123) and **before** reading any final score, outcome join or fit for this panel.
+**Sample id:** `oa_hist_ncaab_gamesnap_moneyline_wf_2025_2027` (3 looks, closed)
+**Work item:** Queue order step 5 / HARD RULE 2026-12-26 PT option (1)/(2) — refreshed walk-forward on a fresh never-scored multi-season bookmaker source, following the round-597/598/599 leads ("Still unscored on the fresh `odds_api_historical` source: ... the `game_snapshots` tape's other markets ...").
+
+## Queue assignment check (before scoring)
+
+- **CURRENT 9** stays **OPEN / WAITING** — no unioned historical-tier ledger exists in `data/`, `scripts/` or `research/codex_manager/` (same as rounds 552–599; do not invent one; skip to the next scoreable item per the CURRENT 9 rule).
+- **CURRENT 10** stays **OPEN / WAITING** — no eligible live-clock capture (`research/model_continuous/live_clock_2026-11-29/output.json` stays `blocked_no_eligible_join`, n=0 / n_games=0 / n_ask=0). The December 28, 2026 printed Model % reliability refresh already exists as `research/model_continuous/round_575/2026-12-28_RELIABILITY_REFRESH.md` and is not repeated. November 29 holdout: **0 qualifying held-out OOS**. Round 450 CBB capture stayed sealed (not opened).
+- **P1** is locked **BLOCKED** and **not** picked. **P2–P6** are DONE, BLOCKED or time-gated. No OPEN Scout hypothesis is scoreable on already-settled real-Kalshi per-leg data this round.
+- **No clean fresh scoreable settled real-Kalshi per-leg slice exists on disk this round.** At ~18:30 PT on 2026-12-29: `research/forward_tracker/results.jsonl` (mtime 10:10 PT Dec 29) still ends at `26DEC28` (**0 `26DEC29` rows**); `research/strategy_lab/chalk_capture/data/settled.jsonl` (mtime 07:26 PT Dec 29) has **0 `26DEC29` rows**; the 26DEC28 slices were scored by rounds 589/591/592/593/596. Dec 29 PT games had not settled.
+
+## Fresh data source and prior-exposure disclosure
+
+- **Source:** `data/odds_api_historical/game_snapshots/sport=ncaab/*.parquet` (2,557 files; Odds API historical snapshot tape; **8,780,060 rows total**, **2,588,028 `h2h` rows**, **2,232,730 pregame `h2h` rows** kept in the outcome-free extract, 20,867,875 bytes). Round 597 scored the `spreads` market of this tape only (sample `oa_hist_ncaab_gamesnap_spreads_wf_2025_2027`); rounds 598/599 scored the NHL/NBA `h2h` markets of this tape. The **NCAAB `h2h` (moneyline) market** and the closing-overround factor have **never been scored by any `model_continuous` round**. The same tape is reused here with a different market and different factors; do not rescore this sample after this round.
+- **Actual coverage (outcome-free preflight):** 2,232,730 pregame h2h rows → 1,116,313 book-snapshot rows after per-(event, book, snapshot) two-sided devig → **6,063 events with a ≥3-book close snapshot** (PT dates 2024-11-04..2026-12-23; seasons 2024: 5,681; 2026: 382; **6,040 events with ≥2 qualifying snapshots**; 5,090 with Pinnacle on the close snapshot). 30 bookmakers; `nbooks_close` mean 14.01, median 15 (min 3, max 25); median 17 qualifying snapshots per event; `quote_age_h` median 0.0728 h (~4.4 min), mean 0.224 h, max 50.74 h. `p_close` mean 0.62995, sd 0.2196, min 0.02546, max 0.98037; `p_open` mean 0.62565. `overround_close` mean 0.04406, sd 0.00408, min 0.01580, max 0.07308. `disp_close` mean 0.009467, sd 0.008755. `move_abs` (6,040 non-missing) mean 0.13670, sd 0.14305. `sharp_gap` (5,090 non-missing) mean 0.001155, sd 0.04475. Outcome-free match coverage against `data/cbb/games.parquet` (seasons 2025/2027, `state=post & final=true`): **6,051 matched, 7 unmatched, 5 ambiguous** (all unmatched/ambiguous in season 2024; season 2026 382/382 matched).
+
+## Panel build (fixed before outcomes)
+
+- Each tape row is an American price for one outcome (`home_team` or `away_team`) at `(event_id, bookmaker, snapshot_ts)`. Keep only `snapshot_ts < commence_time` (pregame).
+- Convert price to implied probability (`imp`), require both Home and Away sides for a book at a snapshot; `p_home = imp_Home / (imp_Home + imp_Away)`; `overround = imp_Home + imp_Away − 1`.
+- Per `(event_id, snapshot_ts)` aggregate across books: `nbooks` = number of books, `p_med` = median `p_home`, `overround_med` = median `overround`, `disp` = std(ddof=1) of `p_home`, `p_pin` = Pinnacle `p_home` if Pinnacle present.
+- Keep snapshots with `nbooks >= 3`. The event's **close** is its last qualifying snapshot; **open** is its first qualifying snapshot. `has_two_snapshots = open_snapshot_ts < close_snapshot_ts`.
+- Event fields: `p_close` = `p_med` at close; `p_open` = `p_med` at open; `overround_close` = `overround_med` at close; `disp_close` = `disp` at close; `p_pin_close`; `quote_age_h = (commence_time − close_snapshot_ts) hours`; `move = logit(p_close) − logit(p_open)` (NaN unless `has_two_snapshots`); `move_abs = |move|`; `sharp_gap = logit(p_close) − logit(p_pin_close)` (NaN unless Pinnacle present).
+- **Outcome join:** match each event to one final 2024-25/2026-27 NCAAB game in `data/cbb/games.parquet` by team-name token score (`>= 0.5`, ±1 day window; same matcher validated in round 597). Drop ambiguous events; keep one event per matched `match_gid` (sort `n_snapshots_qual` desc, `n_books_all` desc, `event_id` asc); drop score-conflict gids; drop ties (home_score == away_score; CBB has no ties, expect 0). **`y = 1` if `home_score > away_score` else 0** (home moneyline win). This outcome join is verified against the four prior settled NCAAB leg CSVs (rounds 589, 591, 596, 555) with the same settlement-mapper validation used in round 597; any mismatch aborts the run.
+- **Folds (walk-forward, fixed):**
+  - Fold 1: train `pt_date < 2025-01-01` (Nov–Dec 2024) → test `2025-01-01 <= pt_date < 2025-08-01` (Jan–Apr 2025).
+  - Fold 2: train `pt_date < 2026-08-01` (full 2024-25) → test `pt_date >= 2026-08-01` (Dec 2026 partial).
+  - Pooled test = both test folds stacked; each look is scored on its non-missing factor rows.
+- **Baseline model (per fold, training rows only):** logistic MLE `y ~ 1 + logit(p_close)` with 1e-6 ridge on slopes. **Challenger:** baseline plus the training-standardized factor `z = (factor − mu_train) / sd_train`; same solver. No refit on test rows; no clipping of predictions.
+
+## Registered looks (3, one factor each; Holm across 3)
+
+1. **`look1_close_overround`** — factor `overround_close` (median closing bookmaker margin `imp_Home + imp_Away − 1` across modal-line books at the event's last ≥3-book snapshot). Scored on all matched events with non-missing factor. Hypothesis: in higher-vig closing markets the devigged consensus is less well calibrated (or better calibrated); direction not assumed.
+2. **`look2_market_move_abs`** — factor `move_abs = |logit(p_close) − logit(p_open)|`. Scored on matched events with ≥2 qualifying snapshots (non-missing `move_abs`). Round 597 found this factor significantly **worse** on the NCAAB spreads market of this tape; this tests whether that harm replicates on the moneyline market.
+3. **`look3_cross_book_dispersion`** — factor `disp_close` (cross-book std of devigged home probability at close). Scored on all matched events with non-missing factor.
+
+- **Metric:** paired ΔBrier = mean[(y − p_chal)² − (y − p_base)²] over the pooled test rows (both test folds); positive = challenger worse. Paired ΔLogLoss likewise (descriptive alongside).
+- **Inference:** 2,000-draw **game-cluster** bootstrap (`cluster` = matched `match_gid`), resampling clusters with replacement, fixed seed base **20261311 + look_index** (look 1 → 20261312, look 2 → 20261313, look 3 → 20261314). CI = 2.5th/97.5th percentile; raw two-sided p from the bootstrap sign counts (`min(1, 2·min(p_ge, p_le))`, same arithmetic as rounds 579/588/594–599). Holm step-down across the 3 looks at α = 0.05.
+- **"Meets the pre-registered shape criterion" (paper-only calibration criterion):** ΔBrier < 0, 95% CI upper bound < 0, Holm p < 0.05, and both test folds have the same negative sign (fold 1 < 0 and fold 2 < 0). Anything else is null / not confirmed. **Nothing is promoted** (exposed bookmaker-close proxy, not a Kalshi ask or executable price; production untouched; no bets/orders/RFQs).
+- **Leakage guard (checked on the settled panel before fits):** each look factor's correlation with `y` (pooled, on its non-missing subset) must be **< 0.25** in absolute value; assert, never tune.
+- **Descriptive (not registered looks):** pooled baseline/challenger/naive `p_close` Brier and log-loss, hit vs mean `p_close` vs mean baseline; per-fold and per-season details; factor terciles (low/mid/high; cuts from test factor quantiles) hit vs mean `p_close` vs mean baseline; training slopes per fold; counts matched/unmatched/ambiguous/ties/duplicates/score-conflicts; `quote_age_h`, `nbooks_close`, `n_snapshots_qual` metadata.
+- **Compute (CoS-108):** extraction is a light local read-only filter (`extract_600.py`, 163.2 s); outcome join, panel build, scoring and independent verification run **off-box on Agent37** (upload the extract parquet + `games.parquet` + the four prior-leg CSVs + scripts). Local controller stays tiny. No production change.
+
+## Not allowed
+
+No bets, orders, RFQs, spending, production promotion, live DB writes, recorder/daemon touches, or Firecrawl. No gate loosening. Do not rescore this sample after this round. Do not label exposed numbers as held-out OOS.

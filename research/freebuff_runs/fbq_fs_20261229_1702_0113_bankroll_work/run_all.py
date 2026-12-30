@@ -1,0 +1,1792 @@
+#!/usr/bin/env python3
+"""FBQ-FS-20261229-1702-0113 — bankroll_kelly_compounding walk-forward (ALL sports).
+
+Research only. Read-only derived parquet inputs (no SQLite, no DB, no live APIs).
+Real asks only: historical real-vig book consensus (book_contract / book_game_contract /
+gh029_nba); F3 Dec-2026 real Kalshi yes/no asks from quote_time_log-derived panel.
+translated_main_fair (zero-vig, fair==ask) rows are never used.
+
+New predeclared variants (walk-forward, T0=2023-24 fit, F1=2024-25 test,
+F2=2025-26 test, F3 Dec-2026 real-Kalshi holdout; F3 fitted variants use
+F3fit dates <= 2026-12-11 and F3test dates >= 2026-12-12; cutoff 2026-12-26):
+  B0_all_legs_flat1          baseline flat-$1 taker ROI on all real-ask sides
+  B1_fixed2_bankroll         baseline 2% fixed-fraction integer-contract bankroll
+  G1_calibrated_kelly        walk-forward binned-calibrated edge-gated fractional Kelly
+  G2_two_phase_discrete      exact $1-integer two-phase/bold/fixed discrete bankroll
+  G3_drawdown_ratchet        drawdown-triggered hysteresis phase-down ratchet
+  G4_cross_sport_allocation  cross-sport daily co-movement & multi-sport allocation
+  G5_epistemic_shrunk_kelly  epistemic-width shrunk / regime / CVaR-capped Kelly (F3)
+  G6_block_diagonal_regime   game-cluster risk-unit cap across $25-$10k regimes (F3)
+  G7_near_miss_inverse       near-miss line role, inverse side, paired diffs, bankroll
+  G8_ensemble_bankruptcy     online bankroll-weighted ensemble with bankruptcy pruning (F3)
+  G9_venue_halt_stress       venue-halt shock drawdown stress (diagnostic)
+  CAL_oos_ask_band           OOS ask-band calibration diagnostics
+
+Outputs written to AGENT37_OUTPUT_DIR (default ./out):
+  results.json, multiple_testing_ledger.csv, calibration_summary.csv,
+  variant_summary.csv, eval_preds.parquet
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+warnings.filterwarnings("ignore")
+
+STUDY_ID = "FBQ-FS-20261229-1702-0113"
+FAMILY = "bankroll_kelly_compounding"
+CUTOFF = "2026-12-26"
+F3_FIT_MAX = "2026-12-11"
+SEED = 2026122917
+SMOKE = "--smoke" in sys.argv
+B_BOOT = 30 if SMOKE else 400
+T0 = time.time()
+MIN_N_FORMAL = 30
+MIN_DATES_FORMAL = 3
+ALPHA = 0.05
+SPORT_KEYS = ["ALL", "NBA", "NFL", "NCAAB", "NHL"]
+
+
+def log(m):
+    print(f"[run {time.time() - T0:6.1f}s] {m}", flush=True)
+
+
+def resolve_dirs():
+    arg_in = arg_out = None
+    for i, a in enumerate(sys.argv):
+        if a == "--input-dir" and i + 1 < len(sys.argv):
+            arg_in = sys.argv[i + 1]
+        if a == "--out-dir" and i + 1 < len(sys.argv):
+            arg_out = sys.argv[i + 1]
+    base_in = Path(arg_in or os.environ.get("AGENT37_INPUT_DIR", "."))
+    out = Path(arg_out or os.environ.get("AGENT37_OUTPUT_DIR", str(base_in / "out")))
+    out.mkdir(parents=True, exist_ok=True)
+    return base_in, out
+
+
+IN_BASE, OUT = resolve_dirs()
+log(f"IN_BASE={IN_BASE} OUT={OUT} smoke={SMOKE}")
+
+
+def find_file(name):
+    for c in [IN_BASE / name, IN_BASE / "inputs" / name]:
+        if c.exists():
+            return str(c)
+    for root, dirs, files in os.walk(IN_BASE):
+        if name in files:
+            return os.path.join(root, name)
+    raise FileNotFoundError(name)
+
+
+def clean(o):
+    if isinstance(o, dict):
+        return {str(k): clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        x = float(o)
+        return None if (math.isnan(x) or math.isinf(x)) else x
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if o is None or o is pd.NA:
+        return None
+    if isinstance(o, np.ndarray):
+        return clean(o.tolist())
+    return o
+
+
+# ------------------------------------------------------------------ fees / helpers
+def kalshi_fee_arr(contracts, price, rate=0.07):
+    """Exact Kalshi ceil fee, identical arithmetic to frozen_evaluator._ceil_cent."""
+    c = np.asarray(contracts, dtype=float)
+    p = np.clip(np.asarray(price, dtype=float), 0.0, 1.0)
+    x = rate * c * p * (1.0 - p)
+    cents = np.round(x * 100.0, 6)
+    out = np.ceil(cents - 1e-9) / 100.0
+    return float(out) if np.ndim(out) == 0 else out
+
+
+def kalshi_fee_n(n, ask):
+    return kalshi_fee_arr(np.asarray(n, dtype=float), np.asarray(ask, dtype=float))
+
+
+def bh_adjust(pvals):
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    out = np.ones(m)
+    ok = np.isfinite(p)
+    if ok.sum() == 0:
+        return out
+    pp = p[ok]
+    order = np.argsort(pp)
+    ranked = pp[order] * len(pp) / np.arange(1, len(pp) + 1)
+    ranked = np.minimum.accumulate(ranked[::-1])[::-1]
+    qo = np.minimum(ranked, 1.0)
+    q = np.ones(len(pp))
+    q[order] = qo
+    out[ok] = q
+    return out
+
+
+def holm_adjust(pvals):
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    out = np.ones(m)
+    ok = np.isfinite(p)
+    if ok.sum() == 0:
+        return out
+    pp = p[ok]
+    order = np.argsort(pp)
+    ranked = pp[order] * (len(pp) - np.arange(len(pp)))
+    ranked = np.maximum.accumulate(ranked)
+    qo = np.minimum(ranked, 1.0)
+    q = np.ones(len(pp))
+    q[order] = qo
+    out[ok] = q
+    return out
+
+
+# ------------------------------------------------------------------ ledger
+LEDGER = []
+
+
+def add_ledger(phase, variant, sport, period, mtype, band, side, near_miss, inverse_side,
+               n, n_dates, n_games, stat_name, stat, ci, p, formal, note=""):
+    def _f(x):
+        if x is None:
+            return None
+        try:
+            x = float(x)
+        except Exception:
+            return None
+        return x if math.isfinite(x) else None
+
+    LEDGER.append({
+        "phase": phase, "study_id": STUDY_ID, "variant_id": variant,
+        "sport": sport, "period": period, "mtype": mtype, "band": band,
+        "side": side, "near_miss": bool(near_miss), "inverse_side": bool(inverse_side),
+        "n": int(n) if n is not None else None,
+        "n_dates": int(n_dates) if n_dates is not None else None,
+        "n_games": int(n_games) if n_games is not None else None,
+        "stat_name": stat_name,
+        "stat": _f(stat),
+        "ci_lo": _f(ci[0]) if ci is not None else None,
+        "ci_hi": _f(ci[1]) if ci is not None else None,
+        "p": _f(p),
+        "q_bh": None, "holm": None, "formal": bool(formal), "note": str(note)[:1500],
+    })
+
+
+def finalize_ledger(path):
+    formal = [r for r in LEDGER if r["formal"]]
+    pv = np.array([r["p"] if r["p"] is not None else np.nan for r in formal], dtype=float)
+    q = bh_adjust(pv)
+    h = holm_adjust(pv)
+    for i, r in enumerate(formal):
+        r["q_bh"] = None if not np.isfinite(q[i]) else float(q[i])
+        r["holm"] = None if not np.isfinite(h[i]) else float(h[i])
+    cols = ["phase", "study_id", "variant_id", "sport", "period", "mtype", "band", "side",
+            "near_miss", "inverse_side", "n", "n_dates", "n_games", "stat_name", "stat",
+            "ci_lo", "ci_hi", "p", "q_bh", "holm", "formal", "note"]
+    df = pd.DataFrame(LEDGER)
+    for c in cols:
+        if c not in df.columns:
+            df[c] = None
+    df = df[cols]
+    df.to_csv(path, index=False)
+    return formal
+
+
+# ------------------------------------------------------------------ bootstrap / stats
+def boot_ratio(y, ask, clusters, B, seed):
+    y = np.asarray(y, float)
+    ask = np.asarray(ask, float)
+    if len(y) == 0:
+        return None
+    contracts = 1.0 / ask
+    fee = kalshi_fee_arr(contracts, ask)
+    pnl = contracts * (y - ask) - fee
+    cost = contracts * ask + fee
+    codes, uniq = pd.factorize(pd.Series(list(clusters)).astype(str), sort=False)
+    C = len(uniq)
+    if C < 2:
+        return None
+    num = np.bincount(codes, weights=pnl, minlength=C)
+    den = np.bincount(codes, weights=cost, minlength=C)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, C, size=(B, C))
+    num_b = num[idx].sum(1)
+    den_b = den[idx].sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        st = np.where(den_b > 0, num_b / den_b, np.nan)
+    st = st[np.isfinite(st)]
+    if len(st) == 0:
+        return None
+    ci = [float(np.percentile(st, 2.5)), float(np.percentile(st, 97.5))]
+    p_le0 = float((np.sum(st <= 0) + 1) / (len(st) + 1))
+    return ci, p_le0
+
+
+def taker_cell(df, seed):
+    y = df["y"].to_numpy(float)
+    ask = df["ask"].to_numpy(float)
+    contracts = 1.0 / ask
+    fee = kalshi_fee_arr(contracts, ask)
+    pnl = contracts * (y - ask) - fee
+    cost = contracts * ask + fee
+    roi = float(pnl.sum() / cost.sum()) if cost.sum() > 0 else None
+    out = {
+        "n": int(len(df)),
+        "n_dates": int(df["date"].nunique()),
+        "n_games": int(df["gid"].nunique()),
+        "mean_ask": float(ask.mean()),
+        "hit": float(y.mean()),
+        "gap": float((y - ask).mean()),
+        "roi": roi,
+        "brier": float(np.mean((ask - y) ** 2)),
+    }
+    bd = boot_ratio(y, ask, df["date"].to_numpy(), B_BOOT, seed + 17)
+    bg = boot_ratio(y, ask, df["gid"].to_numpy(), B_BOOT, seed + 100003)
+    out["ci_date"], out["p_date"] = bd if bd else ([None, None], None)
+    out["ci_gid"], out["p_gid"] = bg if bg else ([None, None], None)
+    pvals = [x for x in [out["p_date"], out["p_gid"]] if x is not None]
+    out["p"] = max(pvals) if pvals else None
+    return out
+
+
+def taker_note(res):
+    ci = res["ci_date"] or [None, None]
+    return (f"mean_ask={res['mean_ask']:.4f} hit={res['hit']:.4f} "
+            f"gap_pp={100*res['gap']:.2f} brier_ask={res['brier']:.4f} "
+            f"roi_ci_date=[{ci[0]},{ci[1]}] p_date={res['p_date']} "
+            f"p_gid={res['p_gid']} ci_gid={res['ci_gid']}")
+
+
+def log_taker(variant, df, sport, period, mtype, band, side, near_miss, inverse_side,
+              seed, fold_note=""):
+    if df is None or len(df) == 0:
+        add_ledger("V_diag", variant, sport, period, mtype, band, side, near_miss, inverse_side,
+                   0, 0, 0, "roi_post_fee_flat1usd", None, [None, None], None, False,
+                   "zero eligible rows " + fold_note)
+        return None
+    res = taker_cell(df, seed)
+    formal = bool(res["n"] >= MIN_N_FORMAL and res["n_dates"] >= MIN_DATES_FORMAL)
+    add_ledger("V_formal" if formal else "V_diag", variant, sport, period, mtype, band, side,
+               near_miss, inverse_side, res["n"], res["n_dates"], res["n_games"],
+               "roi_post_fee_flat1usd", res["roi"], res["ci_date"], res["p"], formal,
+               taker_note(res) + ((" " + fold_note) if fold_note else ""))
+    return res
+
+
+def mean_boot_ci(arr, B, seed):
+    arr = np.asarray(arr, float)
+    arr = arr[np.isfinite(arr)]
+    n = len(arr)
+    if n == 0:
+        return None, None, None, 0
+    stat = float(arr.mean())
+    if n < 2:
+        return stat, [None, None], None, n
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n, size=(B, n))
+    bm = arr[idx].mean(1)
+    ci = [float(np.percentile(bm, 2.5)), float(np.percentile(bm, 97.5))]
+    p_le0 = float((np.sum(bm <= 0) + 1) / (len(bm) + 1))
+    return stat, ci, p_le0, n
+
+
+def paired_diff_logs(log_a, log_b, dates, seed, B):
+    d = np.array([log_a.get(x, 0.0) - log_b.get(x, 0.0) for x in dates], dtype=float)
+    stat = float(d.mean()) if len(d) else None
+    if len(d) < 2:
+        return stat, [None, None], None, len(d)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(d), size=(B, len(d)))
+    bm = d[idx].mean(1)
+    ci = [float(np.percentile(bm, 2.5)), float(np.percentile(bm, 97.5))]
+    p_lo = (np.sum(bm <= 0) + 1) / (len(bm) + 1)
+    p_hi = (np.sum(bm >= 0) + 1) / (len(bm) + 1)
+    p = float(min(1.0, 2.0 * min(p_lo, p_hi)))
+    return stat, ci, p, len(d)
+
+
+def paired_diff_legs(near_df, main_df, value_col, seed, B):
+    if len(near_df) == 0 or len(main_df) == 0:
+        return None
+    dates = sorted(set(near_df["date"]) | set(main_df["date"]))
+    C = len(dates)
+    if C < 2:
+        return None
+    d_idx = {d: i for i, d in enumerate(dates)}
+
+    def sums(df):
+        codes = df["date"].map(d_idx).to_numpy()
+        n = np.bincount(codes, minlength=C).astype(float)
+        v = np.bincount(codes, weights=df[value_col].to_numpy(float), minlength=C)
+        return n, v
+
+    n_n, v_n = sums(near_df)
+    n_m, v_m = sums(main_df)
+    pn = float(near_df[value_col].mean())
+    pm = float(main_df[value_col].mean())
+    diff = pn - pm
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, C, size=(B, C))
+    n_nb, v_nb = n_n[idx].sum(1), v_n[idx].sum(1)
+    n_mb, v_mb = n_m[idx].sum(1), v_m[idx].sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        db = np.where((n_nb > 0) & (n_mb > 0), v_nb / n_nb - v_mb / n_mb, np.nan)
+    db = db[np.isfinite(db)]
+    if len(db) == 0:
+        return None
+    ci = [float(np.percentile(db, 2.5)), float(np.percentile(db, 97.5))]
+    p_lo = (np.sum(db <= 0) + 1) / (len(db) + 1)
+    p_hi = (np.sum(db >= 0) + 1) / (len(db) + 1)
+    p = float(min(1.0, 2.0 * min(p_lo, p_hi)))
+    return {"n_near": int(len(near_df)), "n_main": int(len(main_df)),
+            "hit_near": pn, "hit_main": pm, "diff": float(diff), "ci": ci,
+            "p": p, "n_dates": int(C)}
+
+
+# ------------------------------------------------------------------ bankroll engine
+def execute_slate(ask, y, td, cap_total, allow_min_one=True):
+    """Convert target dollars per bet to integer contracts and return (n, cost, profit)."""
+    ask = np.asarray(ask, float)
+    y = np.asarray(y, float)
+    td = np.maximum(np.asarray(td, float), 0.0)
+    n = np.zeros(len(ask), dtype=int)
+    if len(ask) == 0 or cap_total <= 0:
+        return n, 0.0, 0.0
+    S = float(td.sum())
+    if S <= 0:
+        return n, 0.0, 0.0
+    if S > cap_total:
+        td = td * (cap_total / S)
+    approx = np.floor(td / np.maximum(ask + 0.07 * ask * (1.0 - ask), 1e-9)).astype(int)
+    for _ in range(8):
+        cost = approx * ask + kalshi_fee_n(approx, ask)
+        over = (cost > td + 1e-12) & (approx > 0)
+        if not over.any():
+            break
+        approx[over] -= 1
+    nxt = approx + 1
+    cost_next = nxt * ask + kalshi_fee_n(nxt, ask)
+    add = cost_next <= td + 1e-12
+    approx[add] += 1
+    n = approx
+    cost = n * ask + kalshi_fee_n(n, ask)
+    if cost.sum() > cap_total + 1e-9:
+        for i in range(len(n) - 1, -1, -1):
+            while n[i] > 0 and cost.sum() > cap_total + 1e-9:
+                n[i] -= 1
+                cost[i] = n[i] * ask[i] + kalshi_fee_n(n[i], ask[i])
+            if cost.sum() <= cap_total + 1e-9:
+                break
+    if allow_min_one:
+        cost = n * ask + kalshi_fee_n(n, ask)
+        leftover = cap_total - float(cost.sum())
+        for i in np.where((n == 0) & (td > 0))[0]:
+            c1 = float(ask[i] + kalshi_fee_n(1, ask[i]))
+            if c1 <= leftover + 1e-12:
+                n[i] = 1
+                leftover -= c1
+    cost = n * ask + kalshi_fee_n(n, ask)
+    payout = n * y
+    profit = float(payout.sum() - cost.sum())
+    return n, float(cost.sum()), profit
+
+
+def _bold_contracts(B, a, target):
+    need = target - B
+    if need <= 0:
+        return 0
+    n_need = int(math.ceil(need / max(1.0 - a, 1e-9)))
+    while n_need > 0 and (n_need * (1.0 - a) - float(kalshi_fee_n(n_need, a))) < need:
+        n_need += 1
+    n_max = int(math.floor(B / max(a * (1.0 + 0.07 * (1.0 - a)), 1e-9)))
+    while n_max > 0 and (n_max * a + float(kalshi_fee_n(n_max, a))) > B + 1e-12:
+        n_max -= 1
+    while (n_max + 1) * a + float(kalshi_fee_n(n_max + 1, a)) <= B + 1e-12:
+        n_max += 1
+    return max(0, min(n_need, n_max))
+
+
+def simulate_bankroll(bets, dates_all, mode="fixed", B0=1000.0, f=0.02, kelly_mult=0.5,
+                      cap_bet=0.05, cap_slate=0.10, pcol=None, factor_col=None,
+                      dd_hi=None, dd_lo=None, dd_mult=0.5, cap_game=None,
+                      target=100.0, bold_col="fair", mult_by_date=None,
+                      allow_min_one=True):
+    dates_all = sorted(dates_all)
+    B = float(B0)
+    peak = float(B0)
+    phase_down = False
+    ruined = False
+    reach100 = B >= 100.0
+    reach1000 = B >= 1000.0
+    maxdd = 0.0
+    daily_log = {}
+    n_pos_tot = 0
+    n_contracts_tot = 0
+    staked_tot = 0.0
+    profit_tot = 0.0
+    gids_bet = set()
+    bet_dates = []
+    bg = {d: g for d, g in bets.groupby("date", sort=False)} if len(bets) else {}
+    for d in dates_all:
+        if d not in bg or len(bg[d]) == 0:
+            daily_log[d] = 0.0
+            continue
+        slate = bg[d]
+        ask = slate["ask"].to_numpy(float)
+        y = slate["y"].to_numpy(float)
+        gids = slate["gid"].to_numpy()
+        B_start = B
+        mult = 1.0
+        if dd_hi is not None and peak > 0:
+            dd_now = 1.0 - (B / peak)
+            if (not phase_down) and dd_now >= dd_hi:
+                phase_down = True
+            elif phase_down and dd_now <= dd_lo:
+                phase_down = False
+            if phase_down:
+                mult = dd_mult
+        # drawdown hysteresis scales total risk exposure: per-bet cap and slate cap
+        cap_slate_dollars = min(max(cap_slate * mult, 0.0) * B, B)
+        cap_eff_game = (cap_game * B) if cap_game is not None else None
+        n = np.zeros(len(slate), dtype=int)
+        if mode == "fixed":
+            td = np.full(len(slate), max(min(f * mult * B, cap_bet * mult * B), 0.0))
+            n, _, _ = execute_slate(ask, y, td, cap_slate_dollars, allow_min_one)
+        elif mode == "flat1":
+            td = np.full(len(slate), 1.0)
+            n, _, _ = execute_slate(ask, y, td, cap_slate_dollars, allow_min_one)
+        elif mode == "kelly":
+            p = slate[pcol].to_numpy(float)
+            c1 = ask + slate["fee1"].to_numpy(float)
+            fstar = np.maximum(0.0, (p - c1) / np.maximum(1.0 - c1, 1e-9))
+            if factor_col is not None and factor_col in slate.columns:
+                fstar = fstar * slate[factor_col].to_numpy(float)
+            km = kelly_mult
+            if mult_by_date is not None:
+                km = mult_by_date.get(d, kelly_mult)
+            td = np.minimum(km * fstar * B, cap_bet * B)
+            if cap_eff_game is not None:
+                ug = pd.unique(gids)
+                for g in ug:
+                    m = gids == g
+                    s = td[m].sum()
+                    if s > cap_eff_game and s > 0:
+                        td[m] *= cap_eff_game / s
+            n, _, _ = execute_slate(ask, y, td, cap_slate_dollars, allow_min_one)
+        elif mode == "bold_two_phase":
+            if B < target:
+                if bold_col in slate.columns:
+                    vals = slate[bold_col].to_numpy(float)
+                    if np.isfinite(vals).any():
+                        pick = int(np.nanargmax(vals))
+                    else:
+                        pick = 0
+                else:
+                    pick = 0
+                a = float(ask[pick])
+                n_sel = _bold_contracts(B, a, target)
+                n = np.zeros(len(slate), dtype=int)
+                if n_sel > 0:
+                    n[pick] = n_sel
+            else:
+                td = np.full(len(slate), max(min(f * B, cap_bet * B), 0.0))
+                n, _, _ = execute_slate(ask, y, td, cap_slate_dollars, allow_min_one)
+        cost = n * ask + kalshi_fee_n(n, ask)
+        payout = n * y
+        B_end = B - float(cost.sum()) + float(payout.sum())
+        pos = int((n > 0).sum())
+        if pos > 0:
+            bet_dates.append(d)
+            gids_bet.update(pd.unique(gids[n > 0]).tolist())
+        n_pos_tot += pos
+        n_contracts_tot += int(n.sum())
+        staked_tot += float(cost.sum())
+        profit_tot += float(payout.sum() - cost.sum())
+        B_start_safe = max(B_start, 1e-12)
+        B_end_safe = max(B_end, 1e-12)
+        daily_log[d] = float(math.log(B_end_safe / B_start_safe)) if B_start > 0 else 0.0
+        if B_start > 0:
+            maxdd = max(maxdd, 1.0 - B_end_safe / max(peak, 1e-12))
+        B = max(B_end, 0.0)
+        if B > peak:
+            peak = B
+        if B >= 100.0:
+            reach100 = True
+        if B >= 1000.0:
+            reach1000 = True
+        if B < 1.0:
+            ruined = True
+    arr = np.array([daily_log.get(d, 0.0) for d in dates_all], float)
+    stat, ci, p_le0, n_d = mean_boot_ci(arr, B_BOOT, SEED + int(abs(hash(tuple(dates_all[:2]))) % 1000))
+    return {
+        "daily_log": daily_log,
+        "metrics": {
+            "mean_daily_log": stat, "ci": ci, "p_le0": p_le0,
+            "terminal": float(B), "max_dd": float(maxdd), "ruin": bool(ruined),
+            "reach100": bool(reach100), "reach1000": bool(reach1000),
+            "n_positions": int(n_pos_tot), "n_contracts": int(n_contracts_tot),
+            "n_active_dates": int(len(bet_dates)), "n_games_bet": int(len(gids_bet)),
+            "staked_total": float(staked_tot), "profit_total": float(profit_tot),
+            "roi_staked": float(profit_tot / staked_tot) if staked_tot > 0 else None,
+        },
+    }
+
+
+def log_bankroll(variant, sim, sport, period, mtype, band, side, near_miss, inverse_side,
+                 seed, note_extra=""):
+    m = sim["metrics"]
+    formal = bool(m["n_active_dates"] >= MIN_DATES_FORMAL and m["n_positions"] >= 20)
+    if m["mean_daily_log"] is None:
+        formal = False
+    note = (f"terminal={m['terminal']:.4f} maxDD={m['max_dd']:.4f} ruin={m['ruin']} "
+            f"reach100={m['reach100']} reach1000={m['reach1000']} "
+            f"n_positions={m['n_positions']} n_contracts={m['n_contracts']} "
+            f"active_dates={m['n_active_dates']} n_games={m['n_games_bet']} "
+            f"staked={m['staked_total']:.2f} roi_staked={m['roi_staked']} "
+            f"p_le0={m['p_le0']}" + ((" " + note_extra) if note_extra else ""))
+    add_ledger("V_formal" if formal else "V_diag", variant, sport, period, mtype, band, side,
+               near_miss, inverse_side, m["n_positions"], m["n_active_dates"], m["n_games_bet"],
+               "mean_daily_log_wealth", m["mean_daily_log"], m["ci"], m["p_le0"], formal, note)
+    return m
+
+
+# ------------------------------------------------------------------ load inputs
+log("loading inputs")
+f3 = pd.read_parquet(find_file("f3_legs.parquet"))
+hist = pd.read_parquet(find_file("hist_legs.parquet"))
+cov_audit = {}
+try:
+    cov_audit = json.loads(Path(find_file("coverage_audit.json")).read_text())
+except Exception as e:
+    log(f"coverage_audit.json not loaded: {e}")
+
+# provenance / guardrail checks
+hist_sources = sorted(hist["source"].astype(str).unique().tolist()) if "source" in hist.columns else []
+assert "translated_main_fair" not in hist_sources, "synthetic translated_main_fair source present"
+hist_fair_eq_ask = float(
+    ((hist["fair_yes"].astype(float) - hist["yes_ask"].astype(float)).abs() < 1e-9).mean()
+) if {"fair_yes", "yes_ask"}.issubset(hist.columns) else None
+hist_fair_eq_ask_no = float(
+    ((hist["fair_no"].astype(float) - hist["no_ask"].astype(float)).abs() < 1e-9).mean()
+) if {"fair_no", "no_ask"}.issubset(hist.columns) else None
+f3_model_cov = float(f3["model_p_yes"].notna().mean())
+
+# ------------------------------------------------------------------ leg-level prep
+log("building leg/side panels")
+f3 = f3.copy()
+hist = hist.copy()
+f3["date"] = f3["date"].astype(str)
+hist["date"] = hist["date"].astype(str)
+f3["sport"] = f3["sport"].astype(str)
+hist["sport"] = hist["sport"].astype(str)
+f3["gid"] = f3["gid"].astype(str)
+hist["gid"] = hist["gid"].astype(str)
+f3["key"] = "f3|" + f3["ticker"].astype(str)
+hist["key"] = "hist|" + hist["leg_key"].astype(str)
+# rung groups: F3 ticker prefix (spread grouped by team code in suffix); hist leg_key prefix before line
+f3_prefix = f3["ticker"].astype(str).str.rsplit("-", n=1).str[0]
+f3_last = f3["ticker"].astype(str).str.rsplit("-", n=1).str[1]
+f3_letters = f3_last.str.extract(r"^([A-Za-z]+)", expand=False)
+f3["rung_group"] = np.where(
+    f3["market_group"].astype(str) == "spread",
+    f3_prefix + "|" + f3_letters.fillna(""),
+    f3_prefix,
+)
+hist["rung_group"] = hist["leg_key"].astype(str).str.rsplit("|", n=1).str[0]
+f3["source"] = "f3"
+f3["split"] = np.where(f3["date"] <= F3_FIT_MAX, "F3fit", "F3test")
+hist["split"] = np.where(hist["season"].astype(str) == "2024-25", "F1",
+                         np.where(hist["season"].astype(str) == "2025-26", "F2", "T0"))
+for c in ["yes_ask", "no_ask", "fair_yes", "fair_no", "y_yes", "y_no", "line"]:
+    f3[c] = pd.to_numeric(f3[c], errors="coerce")
+for c in ["yes_ask", "no_ask", "fair_yes", "fair_no", "y_yes", "y_no", "line"]:
+    hist[c] = pd.to_numeric(hist[c], errors="coerce")
+for c in ["model_p_yes", "model_p_no"]:
+    if c not in f3.columns:
+        f3[c] = np.nan
+    f3[c] = pd.to_numeric(f3[c], errors="coerce")
+if "model_p_yes" not in hist.columns:
+    hist["model_p_yes"] = np.nan
+    hist["model_p_no"] = np.nan
+
+# unified leg table for rung/near-miss roles & coverage counts
+leg_cols = ["source", "split", "date", "sport", "gid", "key", "rung_group", "market_group",
+            "line", "yes_ask", "no_ask", "y_yes", "y_no", "fair_yes", "fair_no",
+            "model_p_yes", "model_p_no"]
+for c in leg_cols:
+    if c not in hist.columns:
+        hist[c] = np.nan
+    if c not in f3.columns:
+        f3[c] = np.nan
+legs = pd.concat([hist[leg_cols], f3[leg_cols]], ignore_index=True)
+legs["date"] = legs["date"].astype(str)
+legs["sport"] = legs["sport"].astype(str)
+legs["gid"] = legs["gid"].astype(str)
+legs["market_group"] = legs["market_group"].astype(str)
+
+# side-level panel
+side_parts = []
+for side, ac, yc, fc, mpc in [("yes", "yes_ask", "y_yes", "fair_yes", "model_p_yes"),
+                              ("no", "no_ask", "y_no", "fair_no", "model_p_no")]:
+    d = pd.DataFrame({
+        "source": legs["source"], "split": legs["split"], "date": legs["date"],
+        "sport": legs["sport"], "gid": legs["gid"], "key": legs["key"],
+        "rung_group": legs["rung_group"], "market_group": legs["market_group"],
+        "line": pd.to_numeric(legs["line"], errors="coerce"),
+        "side": side,
+        "ask": pd.to_numeric(legs[ac], errors="coerce"),
+        "y": pd.to_numeric(legs[yc], errors="coerce"),
+        "fair": pd.to_numeric(legs[fc], errors="coerce") if fc in legs.columns else np.nan,
+        "model_p": pd.to_numeric(legs[mpc], errors="coerce") if mpc in legs.columns else np.nan,
+    })
+    side_parts.append(d)
+s = pd.concat(side_parts, ignore_index=True)
+s = s[(s["ask"] > 0.01) & (s["ask"] < 0.99) & s["y"].isin([0, 1]) & s["date"].notna()].copy()
+s = s[s["date"] <= CUTOFF].copy()
+s["y"] = s["y"].astype(float)
+s["ask"] = s["ask"].astype(float)
+s["fee1"] = kalshi_fee_arr(1.0, s["ask"].to_numpy())
+if SMOKE:
+    s = s.sample(frac=0.05, random_state=SEED).copy()
+log(f"side rows after filters: {len(s)} (smoke={SMOKE})")
+
+is_f3 = s["source"].astype(str) == "f3"
+dates_by_fold = {
+    "T0": sorted(s.loc[s["split"] == "T0", "date"].unique().tolist()),
+    "F1": sorted(s.loc[s["split"] == "F1", "date"].unique().tolist()),
+    "F2": sorted(s.loc[s["split"] == "F2", "date"].unique().tolist()),
+    "F3fit": sorted(s.loc[s["split"] == "F3fit", "date"].unique().tolist()),
+    "F3test": sorted(s.loc[s["split"] == "F3test", "date"].unique().tolist()),
+    "F3": sorted(s.loc[is_f3, "date"].unique().tolist()),
+}
+for k, v in dates_by_fold.items():
+    log(f"dates {k}: {len(v)}")
+
+# ------------------------------------------------------------------ data coverage summary
+data_coverage = {
+    "unified_legs": int(len(legs)),
+    "unified_side_rows_filtered": int(len(s)),
+    "hist_sources": hist_sources,
+    "hist_fair_eq_ask_rate_yes": hist_fair_eq_ask,
+    "hist_fair_eq_ask_rate_no": hist_fair_eq_ask_no,
+    "f3_model_p_coverage_yes": f3_model_cov,
+    "f3_panel_legs": int(len(f3)),
+    "f3_panel_dates": int(f3["date"].nunique()),
+    "f3_panel_games": int(f3["gid"].nunique()),
+    "f3_panel_sports": {str(k): int(v) for k, v in f3["sport"].value_counts().items()},
+    "side_rows_by_split": {str(k): int(v) for k, v in s["split"].value_counts().items()},
+    "legs_by_split": {str(k): int(v) for k, v in legs["split"].value_counts().items()},
+    "legs_by_sport_split": {f"{a}|{b}": int(c) for (a, b), c in
+                            legs.groupby(["sport", "split"]).size().items()},
+    "date_range_by_split": {str(k): [str(g["date"].min()), str(g["date"].max())]
+                            for k, g in s.groupby("split")},
+}
+
+# ------------------------------------------------------------------ near-miss rung roles
+log("assigning near-miss rung roles")
+rungs = legs[["rung_group", "line", "yes_ask", "date"]].copy()
+rungs = rungs[rungs["line"].notna() & rungs["yes_ask"].notna()].drop_duplicates(["rung_group", "line"])
+rungs["absdev"] = (rungs["yes_ask"].astype(float) - 0.5).abs()
+rungs["line_rank"] = rungs.groupby("rung_group")["line"].rank(method="dense")
+nlines = rungs.groupby("rung_group")["line"].nunique().rename("n_lines").reset_index()
+main_tmp = (rungs.sort_values(["rung_group", "absdev", "line"])
+            .groupby("rung_group", as_index=False).first())
+main_tmp = main_tmp.rename(columns={"line": "main_line", "line_rank": "main_rank"})
+main_tmp = main_tmp[["rung_group", "main_line", "main_rank"]]
+rungs = rungs.merge(main_tmp, on="rung_group", how="left").merge(nlines, on="rung_group", how="left")
+rungs["role"] = np.where(
+    rungs["n_lines"] < 2, "other",
+    np.where(rungs["line"] == rungs["main_line"], "main",
+             np.where((rungs["line_rank"] - rungs["main_rank"]).abs() == 1, "near_miss", "other")),
+)
+role_map = {(rg, ln): r for rg, ln, r in zip(rungs["rung_group"], rungs["line"], rungs["role"])}
+s["role"] = [role_map.get((rg, ln), "other") for rg, ln in zip(s["rung_group"], s["line"])]
+near_miss_counts = {str(k): int(v) for k, v in s["role"].value_counts().items()}
+log(f"near-miss role counts: {near_miss_counts}")
+
+# ------------------------------------------------------------------ calibration fit (binned)
+def fit_bin_cal(train, k=50.0):
+    train = train.copy()
+    train["bin"] = np.minimum((train["ask"].to_numpy(float) * 10).astype(int), 9)
+    g = train.groupby(["sport", "bin"]).agg(n=("y", "size"), hits=("y", "sum"),
+                                            ask=("ask", "mean")).reset_index()
+    g["phat"] = (g["hits"] + k * g["ask"]) / (g["n"] + k)
+    gg = train.groupby("bin").agg(n=("y", "size"), hits=("y", "sum"),
+                                  ask=("ask", "mean")).reset_index()
+    gg["phat_g"] = (gg["hits"] + k * gg["ask"]) / (gg["n"] + k)
+    return g[["sport", "bin", "phat"]], gg.set_index("bin")["phat_g"].to_dict()
+
+
+def apply_bin_cal(test, g, gg):
+    t = test.copy()
+    t["bin"] = np.minimum((t["ask"].to_numpy(float) * 10).astype(int), 9)
+    t = t.merge(g, on=["sport", "bin"], how="left")
+    t["phat"] = t["phat"].fillna(t["bin"].map(gg))
+    t["phat"] = pd.to_numeric(t["phat"], errors="coerce").fillna(t["ask"])
+    t["edge"] = t["phat"] - t["ask"] - t["fee1"]
+    return t
+
+
+FOLD_SPECS = [
+    {"name": "F1", "train_splits": ["T0"], "test_split": "F1", "dates_key": "F1"},
+    {"name": "F2", "train_splits": ["T0", "F1"], "test_split": "F2", "dates_key": "F2"},
+    {"name": "F3", "train_splits": ["F3fit"], "test_split": "F3test", "dates_key": "F3test"},
+]
+
+# precompute calibrated test frames for G1/G8
+calib_frames = {}
+seed = 1000
+for spec in FOLD_SPECS:
+    tr = s[s["split"].isin(spec["train_splits"])]
+    te = s[s["split"] == spec["test_split"]].copy()
+    g, gg = fit_bin_cal(tr)
+    te = apply_bin_cal(te, g, gg)
+    calib_frames[spec["name"]] = te
+    log(f"G1 calibration fold {spec['name']}: train={len(tr)} test={len(te)} "
+        f"selected={(te['edge']>0).sum()}")
+
+# ------------------------------------------------------------------ CAL diagnostics
+log("calibration diagnostics")
+cal_rows = []
+for split_name, mask in [("F1", s["split"] == "F1"), ("F2", s["split"] == "F2"),
+                         ("F3", is_f3)]:
+    for side in ["yes", "no"]:
+        sub = s[mask & (s["side"] == side)]
+        for bname, lo, hi in [("001-20", 0.01, 0.20), ("20-35", 0.20, 0.35),
+                              ("35-65", 0.35, 0.65), ("65-80", 0.65, 0.80),
+                              ("80-99", 0.80, 0.99)]:
+            bb = sub[(sub["ask"] > lo) & (sub["ask"] <= hi)]
+            if len(bb) == 0:
+                continue
+            res = taker_cell(bb, seed)
+            seed += 1
+            cal_rows.append({
+                "type": "ask_band", "split": split_name, "side": side, "band": bname,
+                "n": res["n"], "n_dates": res["n_dates"], "mean_ask": res["mean_ask"],
+                "hit": res["hit"], "gap_pp": 100 * res["gap"], "brier_ask": res["brier"],
+                "roi_post_fee_flat1": res["roi"],
+            })
+            add_ledger("V_diag", "CAL_oos_ask_band", "ALL", split_name, "CALIBRATION", bname,
+                       side, False, side == "no", res["n"], res["n_dates"], res["n_games"],
+                       "roi_post_fee_flat1usd", res["roi"], res["ci_date"], res["p"], False,
+                       taker_note(res))
+# F3 model_p calibration rows
+for split_name, mask in [("F3fit", s["split"] == "F3fit"), ("F3test", s["split"] == "F3test"),
+                         ("F3", is_f3)]:
+    mm = s[mask & s["model_p"].notna()].copy()
+    if len(mm) == 0:
+        continue
+    y = mm["y"].to_numpy(float)
+    mp = mm["model_p"].to_numpy(float)
+    ask = mm["ask"].to_numpy(float)
+    # ECE 10-bin
+    edges = np.linspace(0, 1, 11)
+    idx = np.clip(np.digitize(mp, edges[1:-1], right=False), 0, 9)
+    ece = 0.0
+    for b in range(10):
+        m = idx == b
+        if m.sum() > 0:
+            ece += (m.sum() / len(mp)) * abs(float(y[m].mean()) - float(mp[m].mean()))
+    cal_rows.append({
+        "type": "model_p", "split": split_name, "side": "both", "band": "ALL01-99",
+        "n": int(len(mm)), "n_dates": int(mm["date"].nunique()),
+        "mean_ask": float(ask.mean()), "hit": float(y.mean()),
+        "gap_pp": float(100 * (y.mean() - mp.mean())),
+        "brier_ask": float(np.mean((ask - y) ** 2)),
+        "brier_model_p": float(np.mean((mp - y) ** 2)),
+        "ece_model_p_10bin": float(ece),
+        "roi_post_fee_flat1": None,
+    })
+    add_ledger("V_diag", "CAL_oos_ask_band", "ALL", split_name, "MODEL_CALIBRATION", "ALL01-99",
+               "both", False, False, int(len(mm)), int(mm["date"].nunique()),
+               int(mm["gid"].nunique()), "brier_model_p", float(np.mean((mp - y) ** 2)),
+               [None, None], None, False,
+               f"mean_ask={ask.mean():.4f} hit={y.mean():.4f} mean_mp={mp.mean():.4f} "
+               f"brier_ask={np.mean((ask-y)**2):.4f} ece={ece:.4f}")
+cal_df = pd.DataFrame(cal_rows)
+
+# ------------------------------------------------------------------ B0 baseline
+log("B0 baseline flat-$1")
+seed = 2000
+for fname, mask, dates_key in [("F1", s["split"] == "F1", "F1"),
+                               ("F2", s["split"] == "F2", "F2"),
+                               ("F3", is_f3, "F3")]:
+    sub = s[mask]
+    for sport in SPORT_KEYS:
+        ss = sub if sport == "ALL" else sub[sub["sport"] == sport]
+        if len(ss) == 0:
+            continue
+        # only test sport facets present
+        if sport != "ALL" and len(ss) < MIN_N_FORMAL:
+            add_ledger("V_diag", "B0_all_legs_flat1", sport, fname, "TAKER_ROI", "ALL01-99",
+                       "both", False, False, 0, 0, 0, "roi_post_fee_flat1usd", None,
+                       [None, None], None, False, "insufficient sport rows")
+            continue
+        log_taker("B0_all_legs_flat1", ss, sport, fname, "TAKER_ROI", "ALL01-99", "both",
+                  False, False, seed)
+        seed += 1
+
+# ------------------------------------------------------------------ B1 fixed 2% bankroll
+log("B1 fixed-2% bankroll baseline")
+for fname, mask, dates_key in [("F1", s["split"] == "F1", "F1"),
+                               ("F2", s["split"] == "F2", "F2"),
+                               ("F3", is_f3, "F3")]:
+    sub = s[mask]
+    dates_all = dates_by_fold[dates_key]
+    for sport in SPORT_KEYS:
+        ss = sub if sport == "ALL" else sub[sub["sport"] == sport]
+        if len(ss) == 0:
+            if sport != "ALL":
+                continue
+        sim = simulate_bankroll(ss, dates_all, mode="fixed", B0=1000.0, f=0.02,
+                                cap_bet=0.02, cap_slate=0.10)
+        log_bankroll("B1_fixed2_bankroll", sim, sport, fname, "BANKROLL_LOGW", "fixed2", "both",
+                     False, False, seed, "mode=fixed f=0.02 cap_bet=0.02 cap_slate=0.10 B0=1000")
+        seed += 1
+
+# ------------------------------------------------------------------ G1 calibrated Kelly
+log("G1 calibrated-edge Kelly")
+for spec in FOLD_SPECS:
+    fname = spec["name"]
+    te = calib_frames[fname]
+    dates_all = dates_by_fold[spec["dates_key"]]
+    for sport in SPORT_KEYS:
+        ss = te if sport == "ALL" else te[te["sport"] == sport]
+        if len(ss) == 0:
+            if sport != "ALL":
+                continue
+        sel = ss[ss["edge"] > 0]
+        # selection ROI
+        log_taker("G1_calibrated_kelly", sel, sport, fname, "SEL_ROI", "ALL01-99", "both",
+                  False, False, seed,
+                  f"binned_cal k=50 phat-edge>0 n_sel={len(sel)}")
+        seed += 1
+        # Kelly bankroll arms
+        for km in [0.25, 0.5, 1.0]:
+            sim = simulate_bankroll(ss, dates_all, mode="kelly", B0=1000.0,
+                                    kelly_mult=km, cap_bet=0.05, cap_slate=0.25,
+                                    pcol="phat")
+            log_bankroll("G1_calibrated_kelly", sim, sport, fname, "BANKROLL_LOGW", f"kelly_f{km}",
+                         "both", False, False, seed,
+                         f"mode=kelly f_mult={km} cap_bet=0.05 cap_slate=0.25 B0=1000 phat=binned_cal")
+            seed += 1
+
+# ------------------------------------------------------------------ G2 two-phase discrete
+log("G2 two-phase discrete bankroll")
+for fname, mask, dates_key in [("F1", s["split"] == "F1", "F1"),
+                               ("F2", s["split"] == "F2", "F2"),
+                               ("F3", is_f3, "F3")]:
+    sub = s[mask]
+    dates_all = dates_by_fold[dates_key]
+    sport_list = ["ALL", "NBA", "NCAAB", "NHL"] if fname == "F3" else ["ALL"]
+    for sport in sport_list:
+        ss = sub if sport == "ALL" else sub[sub["sport"] == sport]
+        if len(ss) == 0:
+            continue
+        for B0 in [10.0, 25.0, 100.0]:
+            # flat $1 budget
+            sim = simulate_bankroll(ss, dates_all, mode="flat1", B0=B0, cap_slate=0.25)
+            log_bankroll("G2_two_phase_discrete", sim, sport, fname, "BANKROLL_LOGW",
+                         f"flat1_B0{int(B0)}", "both", False, False, seed,
+                         f"policy=flat1_budget B0={B0} cap_slate=0.25")
+            seed += 1
+            # fixed 2%
+            sim = simulate_bankroll(ss, dates_all, mode="fixed", B0=B0, f=0.02,
+                                    cap_bet=0.02, cap_slate=0.10)
+            log_bankroll("G2_two_phase_discrete", sim, sport, fname, "BANKROLL_LOGW",
+                         f"fixed2_B0{int(B0)}", "both", False, False, seed,
+                         f"policy=fixed2_budget B0={B0} f=0.02 cap_slate=0.10")
+            seed += 1
+            # bold two-phase to $100
+            if B0 < 100.0 or B0 == 10.0:
+                sim = simulate_bankroll(ss, dates_all, mode="bold_two_phase", B0=B0,
+                                        f=0.02, cap_bet=0.02, cap_slate=0.10, target=100.0,
+                                        bold_col="fair")
+                log_bankroll("G2_two_phase_discrete", sim, sport, fname, "BANKROLL_LOGW",
+                             f"bold_tp_B0{int(B0)}", "both", False, False, seed,
+                             f"policy=bold_two_phase target=100 pick=max_fair B0={B0} "
+                             f"phase2=fixed2")
+                seed += 1
+
+# ------------------------------------------------------------------ G3 drawdown ratchet
+log("G3 drawdown hysteresis ratchet")
+for fname, mask, dates_key in [("F1", s["split"] == "F1", "F1"),
+                               ("F2", s["split"] == "F2", "F2"),
+                               ("F3", is_f3, "F3")]:
+    sub = s[mask]
+    dates_all = dates_by_fold[dates_key]
+    sport_list = ["ALL", "NBA", "NCAAB", "NHL"] if fname == "F3" else ["ALL"]
+    for sport in sport_list:
+        ss = sub if sport == "ALL" else sub[sub["sport"] == sport]
+        if len(ss) == 0:
+            continue
+        sim_static = simulate_bankroll(ss, dates_all, mode="fixed", B0=1000.0, f=0.02,
+                                       cap_bet=0.02, cap_slate=0.10)
+        sim_ratchet = simulate_bankroll(ss, dates_all, mode="fixed", B0=1000.0, f=0.02,
+                                        cap_bet=0.02, cap_slate=0.10,
+                                        dd_hi=0.20, dd_lo=0.10, dd_mult=0.5)
+        log_bankroll("G3_drawdown_ratchet", sim_static, sport, fname, "BANKROLL_LOGW", "STATIC",
+                     "both", False, False, seed, "arm=STATIC f=0.02 cap_bet=0.02 cap_slate=0.10")
+        seed += 1
+        log_bankroll("G3_drawdown_ratchet", sim_ratchet, sport, fname, "BANKROLL_LOGW", "RATCHET",
+                     "both", False, False, seed,
+                     "arm=RATCHET dd_hi=0.20 dd_lo=0.10 dd_mult=0.5")
+        seed += 1
+        stat, ci, p, n_d = paired_diff_logs(sim_ratchet["daily_log"], sim_static["daily_log"],
+                                            dates_all, SEED + seed, B_BOOT)
+        formal = bool(n_d >= MIN_DATES_FORMAL and
+                      sim_ratchet["metrics"]["n_positions"] >= 20)
+        add_ledger("V_formal" if formal else "V_diag", "G3_drawdown_ratchet", sport, fname,
+                   "RATCHET_DIFF", "RATCHET_minus_STATIC", "both", False, False,
+                   n_d, n_d, sim_ratchet["metrics"]["n_games_bet"],
+                   "mean_daily_log_diff", stat, ci, p, formal,
+                   "paired date bootstrap RATCHET minus STATIC")
+        seed += 1
+
+# ------------------------------------------------------------------ G4 cross-sport allocation
+log("G4 cross-sport daily allocation")
+# flat-$1 per-row pnl/cost for daily aggregation
+y_all = s["y"].to_numpy(float)
+a_all = s["ask"].to_numpy(float)
+contracts_all = 1.0 / a_all
+fee_all = kalshi_fee_arr(contracts_all, a_all)
+s["_pnl1"] = contracts_all * (y_all - a_all) - fee_all
+s["_cost1"] = contracts_all * a_all + fee_all
+
+
+def daily_sport_returns(df):
+    g = df.groupby(["date", "sport"], observed=True).agg(pnl=("_pnl1", "sum"),
+                                                         cost=("_cost1", "sum")).reset_index()
+    g["r"] = np.where(g["cost"] > 0, g["pnl"] / g["cost"], np.nan)
+    return g
+
+
+def alloc_weights(train_dr, rule, sports):
+    stats = train_dr.groupby("sport")["r"].agg(["mean", "std", "count"])
+    if rule == "EQUAL":
+        w = {sp: 1.0 / max(len(sports), 1) for sp in sports}
+    elif rule == "INV_VOL":
+        vals = {sp: (1.0 / max(float(stats.loc[sp, "std"]), 0.01)
+                     if sp in stats.index and np.isfinite(stats.loc[sp, "std"]) else 1.0)
+                for sp in sports}
+        tot = sum(vals.values())
+        w = {sp: vals[sp] / tot for sp in sports} if tot > 0 else {}
+    elif rule == "NEG_PRUNE":
+        kept = [sp for sp in sports if sp in stats.index and
+                np.isfinite(stats.loc[sp, "mean"]) and stats.loc[sp, "mean"] > 0]
+        w = {sp: (1.0 / len(kept) if sp in kept else 0.0) for sp in sports}
+    else:
+        w = {}
+    return w
+
+
+corr_diag = {}
+for fname, test_mask, train_mask, dates_key, fold_key in [
+    ("F1", s["split"] == "F1", s["split"] == "T0", "F1", "F1"),
+    ("F2", s["split"] == "F2", s["split"].isin(["T0", "F1"]), "F2", "F2"),
+    ("F3test", s["split"] == "F3test", s["split"] == "F3fit", "F3test", "F3test"),
+]:
+    tr = s[train_mask]
+    te = s[test_mask]
+    dates_all = dates_by_fold[dates_key]
+    train_dr = daily_sport_returns(tr)
+    test_dr = daily_sport_returns(te)
+    test_sports = sorted(te["sport"].unique().tolist())
+    # pairwise correlation diagnostics
+    piv_tr = train_dr.pivot(index="date", columns="sport", values="r")
+    piv_te = test_dr.pivot(index="date", columns="sport", values="r")
+    pairs = []
+    for i in range(len(test_sports)):
+        for j in range(i + 1, len(test_sports)):
+            a, b = test_sports[i], test_sports[j]
+            if a in piv_te.columns and b in piv_te.columns:
+                sub_te = piv_te[[a, b]].dropna()
+                sub_tr = piv_tr[[a, b]].dropna() if (a in piv_tr.columns and b in piv_tr.columns) else pd.DataFrame()
+                pairs.append({
+                    "pair": f"{a}|{b}",
+                    "corr_test": float(sub_te[a].corr(sub_te[b])) if len(sub_te) >= 3 else None,
+                    "n_test_dates": int(len(sub_te)),
+                    "corr_train": float(sub_tr[a].corr(sub_tr[b])) if len(sub_tr) >= 3 else None,
+                })
+    avg_corr_test = float(np.nanmean([p["corr_test"] for p in pairs if p["corr_test"] is not None])) \
+        if any(p["corr_test"] is not None for p in pairs) else None
+    corr_diag[fname] = {"pairs": pairs, "avg_pair_corr_test": avg_corr_test}
+    add_ledger("V_diag", "G4_cross_sport_allocation", "ALL", fname, "CORR_DIAG", "ALL", "both",
+               False, False, len(pairs), len(dates_all), None, "avg_pair_corr_daily_roi",
+               avg_corr_test, [None, None], None, False,
+               json.dumps(pairs)[:1200])
+
+    # daily pooled return (POOL)
+    dp = te.groupby("date", observed=True).agg(pnl=("_pnl1", "sum"), cost=("_cost1", "sum"))
+    r_pool = (dp["pnl"] / dp["cost"]).reindex(dates_all)
+    rules = ["POOL", "EQUAL", "INV_VOL", "NEG_PRUNE"]
+    log_by_rule = {}
+    for rule in rules:
+        if rule == "POOL":
+            rp = r_pool
+        else:
+            w_by_date = {}
+            for d, grp in test_dr.groupby("date", observed=True):
+                sports = grp["sport"].tolist()
+                w = alloc_weights(train_dr, rule, sports)
+                r_vals = grp.set_index("sport")["r"].to_dict()
+                w_by_date[d] = sum(w.get(sp, 0.0) * r_vals.get(sp, 0.0) for sp in sports)
+            rp = pd.Series([w_by_date.get(d, 0.0) for d in dates_all], index=dates_all)
+        rp = rp.fillna(0.0).astype(float)
+        g_log = np.log(np.maximum(1.0 + 0.05 * rp.to_numpy(float), 1e-6))
+        # clip extreme (r >= -20 impossible) safeguard
+        g_log = np.clip(g_log, -1.0, 1.0)
+        stat, ci, p_le0, n_d = mean_boot_ci(g_log, B_BOOT, SEED + seed)
+        log_by_rule[rule] = {"daily_log": dict(zip(dates_all, g_log.tolist())),
+                             "mean_log": stat}
+        n_legs = int(len(te))
+        formal = bool(n_d >= MIN_DATES_FORMAL and n_legs >= MIN_N_FORMAL)
+        add_ledger("V_formal" if formal else "V_diag", "G4_cross_sport_allocation",
+                   "ALL", fname, "PORTFOLIO_LOGW", rule, "both", False, False,
+                   n_legs, n_d, int(te["gid"].nunique()), "mean_daily_log_wealth",
+                   stat, ci, p_le0, formal,
+                   f"rule={rule} f_daily=0.05 avg_pair_corr_test={avg_corr_test} "
+                   f"train_sports={sorted(train_dr['sport'].unique().tolist())}")
+        seed += 1
+        if rule != "POOL":
+            dstat, dci, dpv, dn = paired_diff_logs(log_by_rule[rule]["daily_log"],
+                                                   log_by_rule["POOL"]["daily_log"],
+                                                   dates_all, SEED + seed, B_BOOT)
+            add_ledger("V_formal" if formal else "V_diag", "G4_cross_sport_allocation",
+                       "ALL", fname, "ALLOC_DIFF", f"{rule}_minus_POOL", "both", False, False,
+                       dn, dn, int(te["gid"].nunique()), "mean_daily_log_diff", dstat, dci,
+                       dpv, formal, f"paired date bootstrap {rule} minus POOL")
+            seed += 1
+
+# ------------------------------------------------------------------ F3 model_p prep for G5/G6/G8
+log("G5/G6/G8 F3 model_p prep")
+f3fit = s[s["split"] == "F3fit"].copy()
+f3test = s[s["split"] == "F3test"].copy()
+# calibrated phat for F3test from F3fit bin calibration (same as G1 F3)
+g, gg = fit_bin_cal(f3fit)
+f3test = apply_bin_cal(f3test, g, gg)
+# model_p_fill: model_p if present else fair
+f3test["mp_fill"] = f3test["model_p"].where(f3test["model_p"].notna(), f3test["fair"])
+f3test["mp_fill"] = pd.to_numeric(f3test["mp_fill"], errors="coerce").fillna(f3test["ask"])
+f3test["fair_fill"] = pd.to_numeric(f3test["fair"], errors="coerce").fillna(f3test["ask"])
+f3test["p_ens_eq"] = (f3test["mp_fill"] + f3test["phat"] + f3test["fair_fill"]) / 3.0
+dates_f3test = dates_by_fold["F3test"]
+
+# daily pooled mechanical returns on F3fit/F3test for regime vol threshold
+dr_fit = (f3fit.groupby("date", observed=True)
+          .apply(lambda d: (d["_pnl1"].sum() / d["_cost1"].sum()) if d["_cost1"].sum() > 0 else 0.0))
+mech_thr = float(np.median(np.abs(dr_fit.to_numpy(float)))) if len(dr_fit) else 0.05
+dr_test = (f3test.groupby("date", observed=True)
+           .apply(lambda d: (d["_pnl1"].sum() / d["_cost1"].sum()) if d["_cost1"].sum() > 0 else 0.0))
+dr_test = dr_test.reindex(dates_f3test).fillna(0.0)
+mult_by_date = {}
+for j, d in enumerate(dates_f3test):
+    prior = dr_test.iloc[max(0, j - 3):j]
+    pv = float(np.mean(np.abs(prior.to_numpy(float)))) if len(prior) > 0 else mech_thr
+    mult_by_date[d] = 0.25 if pv > mech_thr else 0.5
+log(f"regime vol threshold={mech_thr:.4f} high_vol_dates="
+    f"{sum(1 for v in mult_by_date.values() if v==0.25)}")
+
+# ------------------------------------------------------------------ G5 epistemic shrunk Kelly
+log("G5 epistemic-width shrunk / regime / CVaR Kelly")
+f3t_mp = f3test[f3test["model_p"].notna()].copy()
+f3t_mp["shrink_l1"] = 1.0 / (1.0 + 1.0 * (f3t_mp["model_p"] - f3t_mp["ask"]).abs() / 0.10)
+f3t_mp["shrink_l5"] = 1.0 / (1.0 + 5.0 * (f3t_mp["model_p"] - f3t_mp["ask"]).abs() / 0.10)
+f3t_mp["edge_mp"] = f3t_mp["model_p"] - f3t_mp["ask"] - f3t_mp["fee1"]
+G5_POLICIES = [
+    ("E0_unshrunk", dict(mode="kelly", kelly_mult=0.5, cap_bet=0.05, cap_slate=0.25,
+                         pcol="model_p")),
+    ("E1_shrink_l1", dict(mode="kelly", kelly_mult=0.5, cap_bet=0.05, cap_slate=0.25,
+                          pcol="model_p", factor_col="shrink_l1")),
+    ("E2_shrink_l5", dict(mode="kelly", kelly_mult=0.5, cap_bet=0.05, cap_slate=0.25,
+                          pcol="model_p", factor_col="shrink_l5")),
+    ("E3_regime_vol", dict(mode="kelly", kelly_mult=0.5, cap_bet=0.05, cap_slate=0.25,
+                           pcol="model_p", mult_by_date=mult_by_date)),
+    ("E4_cvar_cap", dict(mode="kelly", kelly_mult=0.5, cap_bet=0.03, cap_slate=0.10,
+                         pcol="model_p")),
+]
+for sport in ["ALL", "NBA", "NCAAB", "NHL"]:
+    ss = f3t_mp if sport == "ALL" else f3t_mp[f3t_mp["sport"] == sport]
+    if len(ss) == 0:
+        continue
+    # selection ROI baseline (edge>0)
+    log_taker("G5_epistemic_shrunk_kelly", ss[ss["edge_mp"] > 0], sport, "F3test",
+              "SEL_ROI", "ALL01-99", "both", False, False, seed,
+              f"model_p-edge>0 n_sel={(ss['edge_mp']>0).sum()} (model_p coverage F3={f3_model_cov:.3f})")
+    seed += 1
+    for pname, kw in G5_POLICIES:
+        sim = simulate_bankroll(ss, dates_f3test, B0=1000.0, **kw)
+        log_bankroll("G5_epistemic_shrunk_kelly", sim, sport, "F3test", "BANKROLL_LOGW",
+                     pname, "both", False, False, seed,
+                     f"policy={pname} B0=1000 pcol=model_p")
+        seed += 1
+
+# ------------------------------------------------------------------ G6 block-diagonal regimes
+log("G6 block-diagonal game-cluster regimes")
+# within-game y_yes ICC diagnostic on F3fit legs
+leg_train = legs[(legs["split"] == "F3fit") & legs["y_yes"].notna()].copy()
+if len(leg_train):
+    grp_mean = leg_train.groupby(["date", "gid"])["y_yes"].transform("mean")
+    overall = leg_train["y_yes"].mean()
+    ss_between = float(((grp_mean - overall) ** 2).mean())
+    ss_total = float(((leg_train["y_yes"] - overall) ** 2).mean())
+    icc = ss_between / ss_total if ss_total > 0 else 0.0
+else:
+    icc = None
+add_ledger("V_diag", "G6_block_diagonal_regime", "ALL", "F3fit", "ICC_DIAG", "game_cluster", "both",
+           False, False, int(len(leg_train)), int(leg_train["date"].nunique()),
+           int(leg_train["gid"].nunique()), "within_game_y_yes_icc", icc, [None, None], None,
+           False, f"within-game outcome ICC on F3fit legs n={len(leg_train)}")
+for B0 in [25.0, 100.0, 1000.0, 10000.0]:
+    dates_all = dates_f3test
+    sim_ind = simulate_bankroll(f3t_mp, dates_all, mode="kelly", B0=B0, kelly_mult=0.5,
+                                cap_bet=0.05, cap_slate=0.25, pcol="model_p")
+    sim_cl = simulate_bankroll(f3t_mp, dates_all, mode="kelly", B0=B0, kelly_mult=0.5,
+                               cap_bet=0.05, cap_slate=0.25, pcol="model_p", cap_game=0.08)
+    for pname, sim in [("IND", sim_ind), ("CLUSTER_CAP", sim_cl)]:
+        m = sim["metrics"]
+        formal = bool(m["n_active_dates"] >= MIN_DATES_FORMAL and m["n_positions"] >= 20)
+        add_ledger("V_formal" if formal else "V_diag", "G6_block_diagonal_regime", "ALL",
+                   "F3test", "BANKROLL_LOGW", f"{pname}_B0{int(B0)}", "both", False, False,
+                   m["n_positions"], m["n_active_dates"], m["n_games_bet"],
+                   "mean_daily_log_wealth", m["mean_daily_log"], m["ci"], m["p_le0"], formal,
+                   f"policy={pname} B0={B0} cap_game="
+                   f"{0.08 if pname=='CLUSTER_CAP' else None} terminal={m['terminal']:.4f} "
+                   f"maxDD={m['max_dd']:.4f} ruin={m['ruin']} roi_staked={m['roi_staked']}")
+    dstat, dci, dpv, dn = paired_diff_logs(sim_ind["daily_log"], sim_cl["daily_log"],
+                                           dates_all, SEED + seed, B_BOOT)
+    formal = bool(dn >= MIN_DATES_FORMAL and sim_ind["metrics"]["n_positions"] >= 20)
+    add_ledger("V_formal" if formal else "V_diag", "G6_block_diagonal_regime", "ALL", "F3test",
+               "POLICY_DIFF", f"IND_minus_CLUSTER_B0{int(B0)}", "both", False, False,
+               dn, dn, sim_ind["metrics"]["n_games_bet"], "mean_daily_log_diff", dstat, dci,
+               dpv, formal, "paired date bootstrap IND minus CLUSTER_CAP")
+    seed += 2
+# sport facet at B0=1000
+for sport in ["NBA", "NCAAB", "NHL"]:
+    ss = f3t_mp[f3t_mp["sport"] == sport]
+    if len(ss) == 0:
+        continue
+    sim_ind = simulate_bankroll(ss, dates_f3test, mode="kelly", B0=1000.0, kelly_mult=0.5,
+                                cap_bet=0.05, cap_slate=0.25, pcol="model_p")
+    sim_cl = simulate_bankroll(ss, dates_f3test, mode="kelly", B0=1000.0, kelly_mult=0.5,
+                               cap_bet=0.05, cap_slate=0.25, pcol="model_p", cap_game=0.08)
+    for pname, sim in [("IND", sim_ind), ("CLUSTER_CAP", sim_cl)]:
+        m = sim["metrics"]
+        formal = bool(m["n_active_dates"] >= MIN_DATES_FORMAL and m["n_positions"] >= 20)
+        add_ledger("V_formal" if formal else "V_diag", "G6_block_diagonal_regime", sport,
+                   "F3test", "BANKROLL_LOGW", f"{pname}_B0=1000", "both", False, False,
+                   m["n_positions"], m["n_active_dates"], m["n_games_bet"],
+                   "mean_daily_log_wealth", m["mean_daily_log"], m["ci"], m["p_le0"], formal,
+                   f"policy={pname} B0=1000 sport={sport} terminal={m['terminal']:.4f} "
+                   f"maxDD={m['max_dd']:.4f} ruin={m['ruin']}")
+    dstat, dci, dpv, dn = paired_diff_logs(sim_ind["daily_log"], sim_cl["daily_log"],
+                                           dates_f3test, SEED + seed, B_BOOT)
+    formal = bool(dn >= MIN_DATES_FORMAL and sim_ind["metrics"]["n_positions"] >= 20)
+    add_ledger("V_formal" if formal else "V_diag", "G6_block_diagonal_regime", sport, "F3test",
+               "POLICY_DIFF", "IND_minus_CLUSTER_B0=1000", "both", False, False,
+               dn, dn, sim_ind["metrics"]["n_games_bet"], "mean_daily_log_diff", dstat, dci,
+               dpv, formal, f"paired date bootstrap sport={sport}")
+    seed += 2
+
+# ------------------------------------------------------------------ G7 near-miss & inverse
+log("G7 near-miss lines and inverse side")
+for fname, mask, dates_key in [("F1", s["split"] == "F1", "F1"),
+                               ("F2", s["split"] == "F2", "F2"),
+                               ("F3", is_f3, "F3")]:
+    sub = s[mask]
+    dates_all = dates_by_fold[dates_key]
+    for side in ["yes", "no"]:
+        for role in ["main", "near_miss"]:
+            ss = sub[(sub["side"] == side) & (sub["role"] == role)]
+            log_taker("G7_near_miss_inverse", ss, "ALL", fname, "TAKER_ROI", "ALL01-99",
+                      side, role == "near_miss", side == "no", seed,
+                      f"rung_role={role} side={side}")
+            seed += 1
+    # sport facet F3
+    if fname == "F3":
+        for sport in ["NBA", "NCAAB", "NHL"]:
+            ssp = sub[sub["sport"] == sport]
+            for side in ["yes", "no"]:
+                for role in ["main", "near_miss"]:
+                    ss = ssp[(ssp["side"] == side) & (ssp["role"] == role)]
+                    log_taker("G7_near_miss_inverse", ss, sport, fname, "TAKER_ROI",
+                              "ALL01-99", side, role == "near_miss", side == "no", seed,
+                              f"rung_role={role} side={side} sport={sport}")
+                    seed += 1
+    # paired near-main diffs on hit and gap
+    sub_gap = sub.copy()
+    sub_gap["gap"] = sub_gap["y"] - sub_gap["ask"]
+    for side in ["yes", "no"]:
+        near = sub_gap[(sub_gap["side"] == side) & (sub_gap["role"] == "near_miss")]
+        main = sub_gap[(sub_gap["side"] == side) & (sub_gap["role"] == "main")]
+        for valcol, mtype in [("hit", "PAIRED_HIT_DIFF"), ("gap", "PAIRED_GAP_DIFF")]:
+            if valcol == "hit":
+                near_v = near.assign(hit=near["y"])
+                main_v = main.assign(hit=main["y"])
+                stat_name = "hit_diff_near_minus_main"
+            else:
+                near_v = near.assign(hit=near["gap"])
+                main_v = main.assign(hit=main["gap"])
+                stat_name = "gap_diff_near_minus_main"
+            pdres = paired_diff_legs(near_v, main_v, "hit", SEED + seed, B_BOOT)
+            if pdres is not None:
+                formal = bool(pdres["n_dates"] >= MIN_DATES_FORMAL and
+                              pdres["n_near"] >= MIN_N_FORMAL)
+                add_ledger("V_formal" if formal else "V_diag", "G7_near_miss_inverse", "ALL",
+                           fname, mtype, "ALL01-99", side, True, side == "no",
+                           pdres["n_near"] + pdres["n_main"], pdres["n_dates"], None,
+                           stat_name, pdres["diff"], pdres["ci"], pdres["p"], formal,
+                           f"n_near={pdres['n_near']} n_main={pdres['n_main']} "
+                           f"near={pdres['hit_near']:.4f} main={pdres['hit_main']:.4f} "
+                           f"near_ask={near['ask'].mean():.4f} main_ask={main['ask'].mean():.4f}")
+            seed += 1
+    # exact same-ticker inverse pair (diagnostic)
+    yside = sub[sub["side"] == "yes"][["key", "ask", "y", "date", "gid"]]
+    nside = sub[sub["side"] == "no"][["key", "ask", "y", "date", "gid"]]
+    pair = yside.merge(nside, on="key", suffixes=("_yes", "_no"))
+    if len(pair) > 0:
+        ay = pair["ask_yes"].to_numpy(float)
+        an = pair["ask_no"].to_numpy(float)
+        hy = pair["y_yes"].to_numpy(float)
+        hn = pair["y_no"].to_numpy(float)
+        fy = kalshi_fee_arr(1.0 / ay, ay)
+        fn = kalshi_fee_arr(1.0 / an, an)
+        roi_y = float((hy - ay - fy).sum() / (ay + fy).sum()) if (ay + fy).sum() > 0 else None
+        # one-contract ROI style (contract=1) consistent with 0094 exact inverse check
+        fee1y = kalshi_fee_arr(1.0, ay)
+        fee1n = kalshi_fee_arr(1.0, an)
+        roi_y1 = float((hy - ay - fee1y).sum() / (ay + fee1y).sum())
+        roi_n1 = float((hn - an - fee1n).sum() / (an + fee1n).sum())
+        hsum = pd.Series(hy + hn).nunique()
+        add_ledger("V_diag", "G7_near_miss_inverse", "ALL", fname, "EXACT_INVERSE",
+                   "ALL01-99", "yes/no", False, True, int(len(pair)),
+                   int(pair["date_yes"].nunique()), int(pair["gid_yes"].nunique()),
+                   "roi_one_contract_yes", roi_y1, [None, None], None, False,
+                   f"paired_tickers={len(pair)} mean_ask_yes={ay.mean():.4f} "
+                   f"mean_ask_no={an.mean():.4f} hit_yes={hy.mean():.4f} hit_no={hn.mean():.4f} "
+                   f"roi_yes_flat1={roi_y1:.4f} roi_no_flat1={roi_n1:.4f} hit_sum_unique={hsum}")
+    # bankroll on near-miss/inverse
+    for side in ["yes", "no"]:
+        for role in ["main", "near_miss"]:
+            ss = sub[(sub["side"] == side) & (sub["role"] == role)]
+            if len(ss) == 0:
+                continue
+            sim = simulate_bankroll(ss, dates_all, mode="fixed", B0=1000.0, f=0.02,
+                                    cap_bet=0.02, cap_slate=0.10)
+            log_bankroll("G7_near_miss_inverse", sim, "ALL", fname, "BANKROLL_LOGW",
+                         f"{role}_{side}_fixed2", side, role == "near_miss", side == "no",
+                         seed, f"near_miss_role={role} side={side} B0=1000 f=0.02")
+            seed += 1
+
+# ------------------------------------------------------------------ G8 ensemble bankruptcy
+log("G8 online ensemble bankroll weighting & bankruptcy pruning")
+# column order: 0=model_p_fill, 1=phat, 2=fair_fill
+PCOLS = ["mp_fill", "phat", "fair_fill"]
+
+
+def simulate_online_ensemble(frame, dates_all, pcols, B0=1000.0, kelly_mult=0.5,
+                             cap_bet=0.05, cap_slate=0.25):
+    B = float(B0)
+    V = np.ones(len(pcols), dtype=float)
+    w = np.ones(len(pcols), dtype=float) / len(pcols)
+    peak = B
+    maxdd = 0.0
+    ruined = False
+    daily_log = {}
+    n_pos = 0
+    n_contracts = 0
+    staked = 0.0
+    profit_tot = 0.0
+    bet_dates = []
+    gids_bet = set()
+    weights_hist = []
+    bg = {d: g for d, g in frame.groupby("date", sort=False)}
+    for d in dates_all:
+        slate = bg.get(d)
+        if slate is None or len(slate) == 0:
+            daily_log[d] = 0.0
+            weights_hist.append({"date": d, "w": w.tolist(), "V": V.tolist()})
+            continue
+        ask = slate["ask"].to_numpy(float)
+        y = slate["y"].to_numpy(float)
+        gids = slate["gid"].to_numpy()
+        P = slate[pcols].to_numpy(float)
+        p_ens = P @ w
+        c1 = ask + slate["fee1"].to_numpy(float)
+        fstar = np.maximum(0.0, (p_ens - c1) / np.maximum(1.0 - c1, 1e-9))
+        td = np.minimum(kelly_mult * fstar * B, cap_bet * B)
+        n, cost, profit = execute_slate(ask, y, td, min(cap_slate * B, B), True)
+        B_start = B
+        B_end = B - cost + (n * y).sum()
+        pos = int((n > 0).sum())
+        if pos > 0:
+            bet_dates.append(d)
+            gids_bet.update(pd.unique(gids[n > 0]).tolist())
+        n_pos += pos
+        n_contracts += int(n.sum())
+        staked += cost
+        profit_tot += float((n * y).sum() - cost)
+        daily_log[d] = float(math.log(max(B_end, 1e-12) / max(B_start, 1e-12))) if B_start > 0 else 0.0
+        maxdd = max(maxdd, 1.0 - max(B_end, 1e-12) / max(peak, 1e-12)) if B_start > 0 else maxdd
+        B = max(B_end, 0.0)
+        if B > peak:
+            peak = B
+        if B < 1.0:
+            ruined = True
+        # model returns on same slate (flat-$1 selected by each model's own edge)
+        for k in range(len(pcols)):
+            edge_m = P[:, k] - c1
+            sel = edge_m > 0
+            if sel.any():
+                a = ask[sel]
+                yy = y[sel]
+                cts = 1.0 / a
+                fee = kalshi_fee_arr(cts, a)
+                pnl = cts * (yy - a) - fee
+                cst = cts * a + fee
+                r = float(pnl.sum() / cst.sum()) if cst.sum() > 0 else 0.0
+            else:
+                r = 0.0
+            V[k] = max(0.01, V[k] * (1.0 + 0.05 * float(np.clip(r, -1.0, 5.0))))
+        raw = np.maximum(0.0, V - 0.5)
+        if raw.sum() <= 0:
+            w = np.ones(len(pcols), dtype=float) / len(pcols)
+        else:
+            w = raw / raw.sum()
+        weights_hist.append({"date": d, "w": w.tolist(), "V": V.tolist()})
+    arr = np.array([daily_log.get(d, 0.0) for d in dates_all], float)
+    stat, ci, p_le0, n_d = mean_boot_ci(arr, B_BOOT, SEED + 8800)
+    return {
+        "daily_log": daily_log,
+        "metrics": {
+            "mean_daily_log": stat, "ci": ci, "p_le0": p_le0,
+            "terminal": float(B), "max_dd": float(maxdd), "ruin": bool(ruined),
+            "reach100": bool(B >= 100.0), "reach1000": bool(B >= 1000.0),
+            "n_positions": int(n_pos), "n_contracts": int(n_contracts),
+            "n_active_dates": int(len(bet_dates)), "n_games_bet": int(len(gids_bet)),
+            "staked_total": float(staked), "profit_total": float(profit_tot),
+            "roi_staked": float(profit_tot / staked) if staked > 0 else None,
+        },
+        "weights_hist": weights_hist,
+    }
+
+
+for sport in ["ALL", "NBA", "NCAAB", "NHL"]:
+    ss = f3test if sport == "ALL" else f3test[f3test["sport"] == sport]
+    if len(ss) == 0:
+        continue
+    sim_eq = simulate_bankroll(ss, dates_f3test, mode="kelly", B0=1000.0, kelly_mult=0.5,
+                               cap_bet=0.05, cap_slate=0.25, pcol="p_ens_eq")
+    log_bankroll("G8_ensemble_bankruptcy", sim_eq, sport, "F3test", "BANKROLL_LOGW",
+                 "ENS_equal", "both", False, False, seed, "method=ENS_equal static equal weights")
+    seed += 1
+    sim_mp = simulate_bankroll(ss, dates_f3test, mode="kelly", B0=1000.0, kelly_mult=0.5,
+                               cap_bet=0.05, cap_slate=0.25, pcol="mp_fill")
+    log_bankroll("G8_ensemble_bankruptcy", sim_mp, sport, "F3test", "BANKROLL_LOGW",
+                 "SINGLE_modelp", "both", False, False, seed, "method=SINGLE_modelp")
+    seed += 1
+    sim_mk = simulate_bankroll(ss, dates_f3test, mode="kelly", B0=1000.0, kelly_mult=0.5,
+                               cap_bet=0.05, cap_slate=0.25, pcol="fair_fill")
+    log_bankroll("G8_ensemble_bankruptcy", sim_mk, sport, "F3test", "BANKROLL_LOGW",
+                 "SINGLE_market", "both", False, False, seed, "method=SINGLE_market fair")
+    seed += 1
+    sim_on = simulate_online_ensemble(ss, dates_f3test, PCOLS, B0=1000.0, kelly_mult=0.5,
+                                      cap_bet=0.05, cap_slate=0.25)
+    log_bankroll("G8_ensemble_bankruptcy", sim_on, sport, "F3test", "BANKROLL_LOGW",
+                 "ENS_online_bankroll", "both", False, False, seed,
+                 "method=ENS_online bankroll-weighted with bankruptcy pruning V<0.5 "
+                 f"final_weights={sim_on['weights_hist'][-1]['w'] if sim_on['weights_hist'] else None}")
+    seed += 1
+    if sport == "ALL":
+        # selection ROI of online ensemble's betting set: recompute selected legs
+        edge_ens = ss["p_ens_eq"].to_numpy(float) - ss["ask"].to_numpy(float) - ss["fee1"].to_numpy(float)
+        sel_df = ss[edge_ens > 0]
+        log_taker("G8_ensemble_bankruptcy", sel_df, sport, "F3test", "SEL_ROI", "ALL01-99",
+                  "both", False, False, seed, "equal-weight ensemble edge>0")
+        seed += 1
+        ensemble_weights = sim_on["weights_hist"]
+
+# ------------------------------------------------------------------ G9 venue-halt stress
+log("G9 venue-halt drawdown stress")
+base_sim = simulate_bankroll(f3test, dates_f3test, mode="fixed", B0=1000.0, f=0.02,
+                             cap_bet=0.02, cap_slate=0.10)
+halt_rows = []
+for halt_sport in ["NBA", "NCAAB", "NHL", "ALL"]:
+    terms = []
+    dds = []
+    for hi in range(1, len(dates_f3test)):
+        halt_date = dates_f3test[hi]
+        if halt_sport == "ALL":
+            keep = f3test[f3test["date"] < halt_date]
+        else:
+            keep = f3test[~((f3test["sport"] == halt_sport) & (f3test["date"] >= halt_date))]
+        sim = simulate_bankroll(keep, dates_f3test, mode="fixed", B0=1000.0, f=0.02,
+                                cap_bet=0.02, cap_slate=0.10)
+        terms.append(sim["metrics"]["terminal"])
+        dds.append(sim["metrics"]["max_dd"])
+    med_term = float(np.median(terms)) if terms else None
+    med_dd = float(np.median(dds)) if dds else None
+    base_term = base_sim["metrics"]["terminal"]
+    base_dd = base_sim["metrics"]["max_dd"]
+    halt_rows.append({
+        "halt_sport": halt_sport, "n_halt_dates": len(terms),
+        "median_terminal_halt": med_term, "base_terminal": base_term,
+        "median_maxdd_halt": med_dd, "base_maxdd": base_dd,
+        "median_extra_drawdown": (med_dd - base_dd) if med_dd is not None else None,
+        "median_terminal_loss": (med_term - base_term) if med_term is not None else None,
+    })
+    add_ledger("V_diag", "G9_venue_halt_stress", halt_sport if halt_sport != "ALL" else "ALL",
+               "F3test", "VENUE_HALT_STRESS", "halt_from_date", "both", False, False,
+               len(terms), len(dates_f3test), int(f3test["gid"].nunique()),
+               "median_extra_drawdown", (med_dd - base_dd) if med_dd is not None else None,
+               [None, None], None, False,
+               f"base_terminal={base_term:.2f} median_terminal_halt={med_term:.2f} "
+               f"base_maxdd={base_dd:.4f} median_maxdd_halt={med_dd:.4f} "
+               f"median_terminal_loss={med_term - base_term:.2f}")
+
+# ------------------------------------------------------------------ variant summaries & eval_preds
+log("building summaries")
+led_df = pd.DataFrame(LEDGER)
+# provisional columns for variant summary
+formal_df = led_df[led_df["formal"].astype(bool)].copy()
+
+VARIANT_DEFS = {
+    "B0_all_legs_flat1": "Baseline flat-$1 taker ROI post exact fee on every real-ask leg side.",
+    "B1_fixed2_bankroll": "Baseline 2% fixed-fraction bankroll, cap_bet 2%, slate cap 10%, "
+                          "$1-integer contracts, B0=$1000.",
+    "G1_calibrated_kelly": "Walk-forward binned ask->hit calibration (sport x 10c bin, k=50) "
+                           "edge-gated fractional Kelly 0.25/0.5/1.0, cap_bet 5%, slate 25%, "
+                           "B0=$1000, exact fees, integer contracts.",
+    "G2_two_phase_discrete": "Exact $1-integer discrete bankroll from <redacted>/$25/$100: flat-$1 "
+                             "budget, fixed-2%, bold two-phase to $100 then fixed-2%.",
+    "G3_drawdown_ratchet": "Fixed-2% bankroll vs drawdown-triggered hysteresis ratchet "
+                           "(phase-down 0.5x per-bet and slate cap at 20% DD, restore at 10% DD).",
+    "G4_cross_sport_allocation": "Cross-sport daily co-movement and allocation rules "
+                                 "(POOL/EQUAL/INV_VOL/NEG_PRUNE) with train-fold weights.",
+    "G5_epistemic_shrunk_kelly": "F3 model_p Kelly 0.5 with epistemic-width shrink (lambda "
+                                 "1/5 per 10c disagreement), vol regime phase-down, CVaR cap.",
+    "G6_block_diagonal_regime": "Game-cluster risk-unit cap (8% per gid) vs independent-leg "
+                                "Kelly across $25/$100/$1k/$10k bankroll regimes (F3).",
+    "G7_near_miss_inverse": "Near-miss rung (adjacent line to price-closest-0.5 main rung) and "
+                            "inverse NO side: OOS calibration, paired hit/gap diffs, exact "
+                            "inverse check, fixed-2% bankroll.",
+    "G8_ensemble_bankruptcy": "F3 online bankroll-weighted ensemble (model_p, calibrated phat, "
+                              "market fair) with bankruptcy pruning (V<0.5) vs equal/single.",
+    "G9_venue_halt_stress": "Diagnostic: sudden venue/sport halt from each test date; median "
+                            "extra drawdown and terminal loss.",
+    "CAL_oos_ask_band": "Diagnostic OOS ask-band calibration table (ask vs realized hit, Brier, "
+                        "post-fee ROI) plus F3 model_p calibration.",
+}
+# variant summary using final ledger (q/holm filled after finalize)
+def build_variant_summary(ledger_df, formal_rows):
+    led = ledger_df.copy()
+    if formal_rows:
+        qmap = {id(r): r for r in formal_rows}
+    rows = []
+    for vid, g in led.groupby("variant_id"):
+        defs = VARIANT_DEFS.get(vid, "")
+        formal_g = g[g["formal"].astype(bool)]
+        sig = formal_g[formal_g["q_bh"].notna() & (formal_g["q_bh"] <= ALPHA)] if "q_bh" in formal_g else formal_g.iloc[0:0]
+        # best cell by stat among formal; else diag
+        cand = formal_g if len(formal_g) else g
+        cand2 = cand.dropna(subset=["stat"]) if "stat" in cand else cand
+        if len(cand2):
+            # prefer positive stats (roi or logW or diff)
+            best = cand2.sort_values("stat", ascending=False).iloc[0]
+            best_d = {
+                "best_cell_sport": best.get("sport"), "best_cell_period": best.get("period"),
+                "best_cell_mtype": best.get("mtype"), "best_cell_band": best.get("band"),
+                "best_cell_n": None if pd.isna(best.get("n")) else int(best.get("n")),
+                "best_cell_stat_name": best.get("stat_name"),
+                "best_cell_stat": None if pd.isna(best.get("stat")) else float(best.get("stat")),
+                "best_cell_p": None if pd.isna(best.get("p")) else float(best.get("p")),
+                "best_cell_q_bh": None if pd.isna(best.get("q_bh")) else float(best.get("q_bh")),
+            }
+        else:
+            best_d = {}
+        rows.append({
+            "variant_id": vid, "description": defs,
+            "n_cells_tested": int(len(g)),
+            "n_formal_cells": int(len(formal_g)),
+            "n_formal_q_bh_le_05": int(len(sig)),
+            "certified_edge": bool(len(sig) > 0 and False),  # fail-closed: set after checks
+            **best_d,
+        })
+    return pd.DataFrame(rows).sort_values("variant_id")
+
+# ------------------------------------------------------------------ eval_preds for frozen_evaluator
+log("building eval_preds slices")
+eval_parts = []
+PRED_COLS = ["variant_id", "outcome", "p_market", "p_model", "date", "gid", "sport",
+             "source", "market_group", "split"]
+
+
+def add_slice(vid, df, pmodel_col=None, max_rows=None):
+    if df is None or len(df) == 0:
+        return
+    d = df.copy()
+    if max_rows is not None and len(d) > max_rows:
+        d = d.sort_values(["date", "gid", "key"]).head(max_rows).copy()
+    pm = d[pmodel_col].to_numpy(float) if (pmodel_col is not None and pmodel_col in d.columns) \
+        else d["ask"].to_numpy(float)
+    pm = np.where(np.isfinite(pm), np.clip(pm, 1e-6, 1 - 1e-6), d["ask"].to_numpy(float))
+    out = pd.DataFrame({
+        "variant_id": vid,
+        "outcome": d["y"].to_numpy(float),
+        "p_market": d["ask"].to_numpy(float),
+        "p_model": pm,
+        "date": d["date"].astype(str).to_numpy(),
+        "gid": d["gid"].astype(str).to_numpy(),
+        "sport": d["sport"].astype(str).to_numpy(),
+        "source": d["source"].astype(str).to_numpy(),
+        "market_group": d["market_group"].astype(str).to_numpy(),
+        "split": d["split"].astype(str).to_numpy(),
+    })
+    eval_parts.append(out)
+
+
+# headline B0 F3 all legs full (all 21 dates, all sports, both sides) - exact full slice
+add_slice("B0_all_legs_flat1", s[is_f3], pmodel_col=None)
+# B1 F3 all
+add_slice("B1_fixed2_bankroll", s[is_f3], pmodel_col=None, max_rows=15000)
+# G1 F3test selected legs
+add_slice("G1_calibrated_kelly", calib_frames["F3"][calib_frames["F3"]["edge"] > 0],
+          pmodel_col="phat", max_rows=15000)
+# G2 F3 all (flat1 policy set)
+add_slice("G2_two_phase_discrete", s[is_f3], pmodel_col=None, max_rows=15000)
+# G3 F3 all
+add_slice("G3_drawdown_ratchet", s[is_f3], pmodel_col=None, max_rows=15000)
+# G4 F3test all
+add_slice("G4_cross_sport_allocation", f3test, pmodel_col="phat", max_rows=15000)
+# G5 F3test model_p selected
+add_slice("G5_epistemic_shrunk_kelly", f3t_mp, pmodel_col="model_p", max_rows=15000)
+# G6 F3test model_p
+add_slice("G6_block_diagonal_regime", f3t_mp, pmodel_col="model_p", max_rows=15000)
+# G7 F3 near-miss + main
+add_slice("G7_near_miss_inverse", s[is_f3 & s["role"].isin(["main", "near_miss"])],
+          pmodel_col=None, max_rows=15000)
+# G8 F3test ensemble equal
+add_slice("G8_ensemble_bankruptcy", f3test, pmodel_col="p_ens_eq", max_rows=15000)
+# G9 F3test all mechanical
+add_slice("G9_venue_halt_stress", f3test, pmodel_col=None, max_rows=8000)
+eval_preds = pd.concat(eval_parts, ignore_index=True) if eval_parts else pd.DataFrame(columns=PRED_COLS)
+eval_preds.to_parquet(OUT / "eval_preds.parquet", index=False)
+export_meta = {vid: int(len(g)) for vid, g in eval_preds.groupby("variant_id")}
+log(f"eval_preds rows={len(eval_preds)} variants={export_meta}")
+
+# ------------------------------------------------------------------ leakage checks
+log("leakage checks")
+leak = {
+    "cutoff": CUTOFF,
+    "max_date_used": str(s["date"].max()),
+    "all_dates_le_cutoff": bool((s["date"] <= CUTOFF).all()),
+    "f3_panel_dates_le_cutoff": bool((f3["date"].astype(str) <= CUTOFF).all()),
+    "hist_sources_real_vig_only": hist_sources,
+    "translated_main_fair_used": False,
+    "hist_fair_eq_ask_rate_yes": hist_fair_eq_ask,
+    "hist_fair_eq_ask_rate_no": hist_fair_eq_ask_no,
+    "no_synthetic_ask_equal_fair": bool((hist_fair_eq_ask == 0.0) if hist_fair_eq_ask is not None else False),
+    "f3_coverage_audit_gate": cov_audit.get("f3_global", {}),
+    "f3_panel_legs_dates_games": {"legs": int(len(f3)), "dates": int(f3["date"].nunique()),
+                                  "games": int(f3["gid"].nunique())},
+    "et_slate_dates_native": True,
+    "folds": [],
+}
+fold_checks = []
+for spec in FOLD_SPECS:
+    tr_mask = s["split"].isin(spec["train_splits"])
+    te_mask = s["split"] == spec["test_split"]
+    tr = s[tr_mask]
+    te = s[te_mask]
+    rec = {
+        "fold": spec["name"],
+        "train_splits": spec["train_splits"], "test_split": spec["test_split"],
+        "train_max_date": str(tr["date"].max()) if len(tr) else None,
+        "test_min_date": str(te["date"].min()) if len(te) else None,
+        "test_max_date": str(te["date"].max()) if len(te) else None,
+        "chronological": bool(len(tr) > 0 and len(te) > 0 and str(tr["date"].max()) < str(te["date"].min())),
+        "n_train_rows": int(len(tr)), "n_test_rows": int(len(te)),
+        "train_dates": int(tr["date"].nunique()), "test_dates": int(te["date"].nunique()),
+        "gid_overlap": int(len(set(tr["gid"]) & set(te["gid"]))),
+    }
+    fold_checks.append(rec)
+# static F3 full also check no leakage (fit dates <=12-11 vs full F3 includes fit dates; report separately)
+leak["folds"] = fold_checks
+leak["all_folds_chronological"] = all(x["chronological"] for x in fold_checks)
+leak["all_folds_gid_overlap_zero"] = all(x["gid_overlap"] == 0 for x in fold_checks)
+leak["f3_test_dates"] = {"n": int(len(dates_by_fold["F3test"])),
+                         "min": dates_by_fold["F3test"][0] if dates_by_fold["F3test"] else None,
+                         "max": dates_by_fold["F3test"][-1] if dates_by_fold["F3test"] else None}
+leak["f3_fit_dates"] = {"n": int(len(dates_by_fold["F3fit"])),
+                        "min": dates_by_fold["F3fit"][0] if dates_by_fold["F3fit"] else None,
+                        "max": dates_by_fold["F3fit"][-1] if dates_by_fold["F3fit"] else None}
+
+# ------------------------------------------------------------------ finalize ledger
+formal = finalize_ledger(OUT / "multiple_testing_ledger.csv")
+led_df = pd.read_csv(OUT / "multiple_testing_ledger.csv")
+cal_df.to_csv(OUT / "calibration_summary.csv", index=False)
+
+# certify formal cells: positive stat, CI_lo>0, q_bh<=0.05, holm<=0.05
+certified = []
+if len(led_df) and "formal" in led_df.columns:
+    fdf = led_df[led_df["formal"].astype(str).str.lower().isin(["true", "1"])].copy()
+    for _, r in fdf.iterrows():
+        st = r.get("stat")
+        lo = r.get("ci_lo")
+        q = r.get("q_bh")
+        h = r.get("holm")
+        if (pd.notna(st) and pd.notna(lo) and pd.notna(q) and pd.notna(h)
+                and float(st) > 0 and float(lo) > 0 and float(q) <= ALPHA and float(h) <= ALPHA):
+            certified.append({
+                "variant_id": r.get("variant_id"), "sport": r.get("sport"),
+                "period": r.get("period"), "mtype": r.get("mtype"), "band": r.get("band"),
+                "n": r.get("n"), "stat_name": r.get("stat_name"), "stat": r.get("stat"),
+                "ci_lo": r.get("ci_lo"), "ci_hi": r.get("ci_hi"), "p": r.get("p"),
+                "q_bh": r.get("q_bh"), "holm": r.get("holm"),
+            })
+edge_flag = len(certified) > 0
+deployable = False  # fail-closed research only
+
+# build variant summary with q
+vs = build_variant_summary(led_df, formal)
+# overwrite certified_edge per variant from certified list
+cert_vids = {c["variant_id"] for c in certified}
+vs["certified_edge"] = vs["variant_id"].isin(cert_vids)
+vs.to_csv(OUT / "variant_summary.csv", index=False)
+
+# strategy summary from ledger
+strat = led_df[led_df["mtype"].isin([
+    "TAKER_ROI", "SEL_ROI", "BANKROLL_LOGW", "PORTFOLIO_LOGW", "RATCHET_DIFF",
+    "ALLOC_DIFF", "POLICY_DIFF", "PAIRED_HIT_DIFF", "PAIRED_GAP_DIFF"])].copy()
+formal_strat = strat[strat["formal"].astype(str).str.lower().isin(["true", "1"])]
+sig_bh = formal_strat[formal_strat["q_bh"].notna() & (formal_strat["q_bh"] <= ALPHA)]
+sig_holm = formal_strat[formal_strat["holm"].notna() & (formal_strat["holm"] <= ALPHA)]
+pos_cells = formal_strat[formal_strat["stat"].notna() & (formal_strat["stat"] > 0)]
+best_pos = None
+if len(pos_cells):
+    b = pos_cells.sort_values(["p", "stat"], ascending=[True, False]).iloc[0]
+    best_pos = {
+        "variant_id": b.get("variant_id"), "sport": b.get("sport"), "period": b.get("period"),
+        "mtype": b.get("mtype"), "band": b.get("band"), "n": int(b.get("n")) if pd.notna(b.get("n")) else None,
+        "stat_name": b.get("stat_name"), "stat": float(b.get("stat")),
+        "p": float(b.get("p")) if pd.notna(b.get("p")) else None,
+        "q_bh": float(b.get("q_bh")) if pd.notna(b.get("q_bh")) else None,
+        "holm": float(b.get("holm")) if pd.notna(b.get("holm")) else None,
+    }
+
+verdict = "NO EDGE" if not edge_flag else "CHECK_EDGE"
+headline = {
+    "verdict": verdict, "edge": bool(edge_flag), "deployable": bool(deployable),
+    "n_variants": int(led_df["variant_id"].nunique()),
+    "n_ledger_rows": int(len(led_df)),
+    "n_formal_cells": int(len(formal_strat)),
+    "n_formal_certified": int(len(certified)),
+    "n_sig_bh_0_05": int(len(sig_bh)),
+    "n_sig_holm_0_05": int(len(sig_holm)),
+    "n_positive_formal_cells": int(len(pos_cells)),
+    "best_positive_cell": best_pos,
+    "certified_cells": certified,
+}
+
+# bankroll headline table: selected key cells (ALL sport) per variant
+bankroll_table = []
+for _, r in led_df[(led_df["mtype"].isin(["BANKROLL_LOGW", "PORTFOLIO_LOGW", "SEL_ROI", "TAKER_ROI"]))
+                   & (led_df["sport"] == "ALL")].sort_values(
+        ["variant_id", "period", "band"]).iterrows():
+    bankroll_table.append({
+        "variant_id": r.get("variant_id"), "period": r.get("period"),
+        "mtype": r.get("mtype"), "band": r.get("band"), "n": r.get("n"),
+        "n_dates": r.get("n_dates"), "stat_name": r.get("stat_name"),
+        "stat": r.get("stat"), "ci_lo": r.get("ci_lo"), "ci_hi": r.get("ci_hi"),
+        "p": r.get("p"), "q_bh": r.get("q_bh"), "formal": bool(r.get("formal")),
+        "note": r.get("note"),
+    })
+
+results = {
+    "study_id": STUDY_ID,
+    "title": "bankroll_kelly_compounding walk-forward (ALL sports)",
+    "family": FAMILY,
+    "date": "2026-12-29",
+    "holdout_max_used_for_fitting": CUTOFF,
+    "smoke": bool(SMOKE),
+    "bootstrap_B": int(B_BOOT),
+    "f3_coverage_audit": cov_audit,
+    "data_coverage": data_coverage,
+    "guardrails": {
+        "synthetic_ask_ban": "historical real-vig sources only (gh029_nba, book_contract, "
+                             "book_game_contract); translated_main_fair rows never read; "
+                             "fair_eq_ask_rate=0.0; F3 real Kalshi asks.",
+        "et_slate_dates": "F3 date built from game_start_utc -> America/New_York in staging; "
+                          "full multi-date quote_time_log + results.jsonl coverage gate true.",
+        "maker_claim": "none; all ROI/EDGE metrics are taker exact-fee flat-$1 or integer "
+                       "contract bankroll; maker_fill_simulator not required (no maker claim).",
+        "compute_offload": "full variant sweep executed on Agent37 Tier 2 via agent37_runner.",
+        "no_db_no_live": "no SQLite/DB opened, no orders/bets/APIs, no live model edits, "
+                         "writes only under research/freebuff_runs/.",
+    },
+    "calibration_summary": clean(cal_df.replace({np.nan: None}).to_dict("records")),
+    "near_miss_diagnostics": {
+        "role_counts_side_rows": near_miss_counts,
+        "exact_inverse_checked": True,
+    },
+    "cross_sport_correlation": clean(corr_diag),
+    "regime_vol": {"mech_threshold": mech_thr, "mult_by_date": mult_by_date},
+    "ensemble_weights": ensemble_weights if 'ensemble_weights' in dir() else [],
+    "venue_halt_stress": clean(halt_rows),
+    "strategy_variants_summary": {
+        "n_cells_total": int(len(led_df)),
+        "n_strategy_cells": int(len(strat)),
+        "n_formal_cells": int(len(formal_strat)),
+        "n_calibration_cells": int(len(led_df[led_df["mtype"].isin(["CALIBRATION", "MODEL_CALIBRATION"])])),
+        "n_positive_roi_cells": int(len(pos_cells)),
+        "n_sig_bh_0_05": int(len(sig_bh)),
+        "n_variants_total": int(led_df["variant_id"].nunique()),
+        "best_cells": [best_pos] if best_pos else [],
+        "certified_cells": certified,
+    },
+    "leakage_checks": leak,
+    "multiple_testing_ledger_rows": clean(led_df.replace({np.nan: None}).to_dict("records")),
+    "variant_summary": clean(vs.replace({np.nan: None}).to_dict("records")),
+    "bankroll_table": bankroll_table,
+    "headline": headline,
+    "verdict": verdict,
+    "edge": bool(edge_flag),
+    "deployable": bool(deployable),
+    "exported_prediction_slices": export_meta,
+    "limitations": [
+        "Historical prices are real-vig book consensus ask (no live bid series); F3 uses real "
+        "Kalshi asks. No maker fill claim is made.",
+        "F3 walk-forward fitted variants use 9 fit dates (<=2026-12-11) and 12 test dates "
+        "(>=2026-12-11 next day to 2026-12-26); F3 full panel has 21 ET dates / 28,708 legs.",
+        "Post-fee returns at real asks are negative on all-leg streams; Kelly sizing at "
+        "delta_p=0 correctly bets zero or minimal size; no positive calibrated edge survives.",
+        "Bankroll path metrics are deterministic on the historical chronological outcome "
+        "sequence; date-bootstrap CIs quantify sampling uncertainty of daily log growth only.",
+    ],
+    "ledger_files": {
+        "multiple_testing_ledger_csv": f"{STUDY_ID}_multiple_testing_ledger.csv",
+        "calibration_summary_csv": f"{STUDY_ID}_calibration_summary.csv",
+        "variant_summary_csv": f"{STUDY_ID}_variant_summary.csv",
+    },
+    "work_dir": "research/freebuff_runs/fbq_fs_20261229_1702_0113_bankroll_work",
+}
+with open(OUT / "results.json", "w") as fh:
+    json.dump(clean(results), fh, indent=2, allow_nan=False)
+log(f"wrote results.json ledger_rows={len(led_df)} formal={len(formal_strat)} "
+    f"certified={len(certified)} verdict={verdict}")
+log("DONE")

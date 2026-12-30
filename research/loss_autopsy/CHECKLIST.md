@@ -10,3 +10,5 @@
 - LESSONS.md gets every same-day loser (leg, miss reason, model fix) in the same grading pass; no date may be left with 0 rows. (CoS-022, Assistant Coach 2026-12-27)
 
 - [2026-12-28 8:40 AM PT Loss Autopsy] COMPLETED: Morning hit-and-miss autopsy for 72 Kalshi tickets closed Dec 26–27 PT (4 cash-outs, 68 losses, net +$230.7316). 412 missed ticket-legs, 114 distinct misses. 0 new Dabble grades. Appended legs_all, leg_misses, legs_causal_tags (including Dec 26 passed winners), 114 LESSONS lines, feature queue rows, autopsy_2026-12-28.md, and MISS_PATTERNS.md. autopsy.py failed on dict-valued mve and was not edited.
+
+- [2026-12-29 morning Loss Autopsy] COMPLETED: Ran Dec 29 morning hit-and-miss autopsy (autopsies/autopsy_2026-12-29.md) covering 31 Kalshi tickets settled Dec 28 PT (1 win, 30 losses; -$148.1290 on $150.0890). 127 missed ticket-legs, 26 distinct misses; 0 new Dabble slips. Appended 1887 legs, 127 misses, 2229 causal rows, 26 LESSONS lines and 6 feature queue rows. autopsy.py still fails on dict-valued mve; source unchanged.

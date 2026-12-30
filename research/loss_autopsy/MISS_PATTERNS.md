@@ -1,5 +1,65 @@
 # Recurring Bust Patterns & Out-of-Sample Leg Filter Rankings
 
+*Last updated: 2026-12-29 morning. Covers 31 Kalshi tickets settled Dec 28 PT (1 win, 30 losses; -$148.1290 on $150.0890). 0 new Dabble slips. Detail: `autopsies/autopsy_2026-12-29.md`.*
+
+## Holdout filter rankings (new distinct legs settled Dec 28, n=239)
+
+Ranked by `S = misses removed − Σ(1 − ask)`. All proposed changes remain paper only.
+
+| Rank | Filter | Misses removed / hits lost | Hit rate vs ask | S | Miss/hit | Dec 8–27 S | Losing tickets where all known misses filtered |
+|---|---|---|---|---|---|---|---|
+| 1 | unmodeled legs | 12 / 88 | 87.9% vs 89.6% | +1.75 | 0.136 | +25.88 | 2 |
+| 2 | NFL YES | 4 / 20 | 83.3% vs 90.3% | +1.68 | 0.200 | +15.65 | 0 |
+| 3 | NFL receiving-yards YES | 2 / 7 | 77.8% vs 88.4% | +0.96 | 0.286 | +7.82 | 0 |
+| 4 | NFL rec / reception / pass-TD YES | 2 / 15 | 88.2% vs 90.4% | +0.37 | 0.133 | +13.66 | 0 |
+| 5 | ask < 0.80 | 8 / 19 | 70.4% vs 71.6% | +0.32 | 0.421 | +11.90 | 1 |
+| 6 | ask 0.85–0.90 | 7 / 47 | 87.0% vs 87.4% | +0.21 | 0.149 | +8.54 | 4 |
+| 7 | NBA rebound NO | 0 / 0 | — vs — | +0.00 | — | -9.94 | 0 |
+| 8 | PROT YES | 15 / 127 | 89.4% vs 89.1% | -0.45 | 0.118 | +41.82 | 8 |
+| 9 | model_p < ask | 10 / 101 | 91.0% vs 90.6% | -0.46 | 0.099 | +13.24 | 1 |
+| 10 | model_p < 0.80 | 5 / 21 | 80.8% vs 78.8% | -0.51 | 0.238 | +3.58 | 0 |
+| 11 | NBA prop YES | 12 / 109 | 90.1% vs 89.0% | -1.32 | 0.110 | +34.62 | 1 |
+
+## Hit rate vs implied price (Dec 28 distinct decided legs)
+
+| Ask band | n | Hits | Misses | Hit rate | Avg ask | Gap |
+|---|---|---|---|---|---|---|
+| 0.60–0.70 | 10 | 4 | 6 | 40.0% | 67.1% | -27.1 pp |
+| 0.70–0.75 | 10 | 9 | 1 | 90.0% | 72.3% | +17.7 pp |
+| 0.75–0.80 | 7 | 6 | 1 | 85.7% | 76.9% | +8.9 pp |
+| 0.80–0.85 | 9 | 8 | 1 | 88.9% | 82.6% | +6.3 pp |
+| 0.85–0.90 | 54 | 47 | 7 | 87.0% | 87.4% | -0.4 pp |
+| 0.90–0.95 | 98 | 91 | 7 | 92.9% | 92.0% | +0.8 pp |
+| 0.95–1.00 | 50 | 47 | 3 | 94.0% | 96.8% | -2.8 pp |
+| missing | 1 | 1 | 0 | 100.0% | — | — |
+
+## Bust types ranked by frequency (new missed ticket-legs, n=127)
+
+1. **blowout_game**: 26 missed ticket-legs.
+2. **protected_yes**: 24 missed ticket-legs.
+3. **nfl_yes_volume**: 17 missed ticket-legs.
+4. **rebound_yes_floor**: 17 missed ticket-legs.
+5. **shooting_variance**: 15 missed ticket-legs.
+6. **high_scoring_environment**: 10 missed ticket-legs.
+7. **game_line**: 7 missed ticket-legs.
+8. **pace_low_scoring**: 6 missed ticket-legs.
+9. **reduced_minutes**: 5 missed ticket-legs.
+
+Repeated misses: Podziemski 2+ assists and 2+ rebounds on 13 tickets each; Cameron Johnson 10+ PRA, Malachi Fields 10+ receiving yards and Detroit NHL over 5.5 goals NO on 10 tickets each.
+
+## What changed vs Dec 28
+
+- **0.85–0.90 recovered:** 47/54 = 87.0% vs 87.4% ask, after 77.7% vs 87.0% in the previous holdout. Do not use this band as a standalone veto.
+- **Low-priced legs were weakest:** 0.60–0.70 hit 4/10 vs 67.1% ask. Below-0.80 ask overall: 19/27 = 70.4% vs 71.6%.
+- **NHL game lines emerged:** 33/39 = 84.6% vs 87.3%; all six NHL misses were team totals or spreads in three games.
+- **NFL receiving yards remained below price:** 7/9 = 77.8% vs 88.4%. NFL receptions YES was 7/7.
+- **Side coverage gap:** every placed decided NBA player prop was YES; NHL player props were absent. Unplaced NHL player-points NO at ask ≥ 0.80 went 124/135 = 91.9% vs 89.8%.
+- **Construction still dominates:** every losing ticket had at least two known misses, and all 30 were placed through Pre-Flight blocks.
+
+---
+
+# Recurring Bust Patterns & Out-of-Sample Leg Filter Rankings
+
 *Last updated: 2026-12-28 morning. Covers 72 Kalshi tickets closed Dec 26–27 PT (4 cash-out wins, 68 losses; net +$230.73 on $311.24). 0 new Dabble grades. Detail: `autopsies/autopsy_2026-12-28.md`.*
 
 ## Holdout filter rankings (new distinct legs settled Dec 26–27, n=941)

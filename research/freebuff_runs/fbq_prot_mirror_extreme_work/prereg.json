@@ -1,0 +1,62 @@
+{
+  "study": "00_FBQ-CLONE-20261229-1944-prot-mirror-extreme-no-ceilings",
+  "title": "Mirror side: extreme NO ceilings as independent tail boosters around *PROT YES floors",
+  "created_utc": "2026-12-29",
+  "research_only": true,
+  "fixed_split": {
+    "train_end": "2026-12-02",
+    "eval_start": "2026-12-03",
+    "eval_end": "2026-12-26",
+    "holdout_sealed_from": "2026-12-27",
+    "slate_date_source": "game_start_utc -> America/New_York (ET), no raw UTC slicing",
+    "note": "quote_time_log begins 2026-12-03T06:10Z; there are zero pre-2026-12-03 quote rows. All formal cells are static no-fit price/line rules; no threshold or parameter is fitted on any F3 outcome."
+  },
+  "universe": {
+    "source": "research/model_continuous/quote_time_log/log/*.parquet (pre-tip pregame rows, market_type=total) + settlements_le_2026_12_26.jsonl (finalized yes/no)",
+    "entry_snapshot": "per game_key, the pregame snapshot with 0 < minutes_to_tip <= 120 whose minutes_to_tip is closest to 30 min (tie-break earlier snapshot); quote_ts < game_start_utc required",
+    "filters": ["ask_valid == True", "0 < ask < 1", "0 < bid <= ask", "spread <= 0.05", "slate_date <= 2026-12-26", "settled finalized yes/no"],
+    "fee": "exact Kalshi taker ceil: flat-$1 stake contracts=1/ask, fee=ceil(0.07*(1-p)*100)/100 dollars; ROI=sum(contracts*(y-p)-fee)/sum(1+fee)",
+    "synthetic_ask_used": false,
+    "real_ask_only": true,
+    "et_slate_date_required": true
+  },
+  "line_gap_definitions": {
+    "high_alt": "line_gap = line - main_line >= +15 for NBA/NCAAB; >= +2 for NHL",
+    "low_alt": "line_gap = line - main_line <= -15 for NBA/NCAAB; <= -2 for NHL",
+    "main_line": "entry-snapshot total line with main_line_rank==1 (tie-break closest yes mid to 0.50)"
+  },
+  "formal_cells": [
+    {"id": "C01_HIGHALT_NO_CEILING_ALL", "family": "extreme_no_ceiling", "rule": "high_alt & side=no & 0.85 <= ask < 0.995", "role": "primary_broad"},
+    {"id": "C02_HIGHALT_NO_CEILING_93_97", "family": "extreme_no_ceiling", "rule": "high_alt & side=no & 0.93 < ask <= 0.97", "role": "primary_core_booster_band"},
+    {"id": "C03_HIGHALT_NO_CEILING_95_995", "family": "extreme_no_ceiling", "rule": "high_alt & side=no & 0.95 < ask < 0.995", "role": "extreme_upper_ceiling"},
+    {"id": "C04_HIGHALT_NO_CEILING_85_93", "family": "extreme_no_ceiling", "rule": "high_alt & side=no & 0.85 <= ask <= 0.93", "role": "ceiling_shoulder"},
+    {"id": "C05_HIGHALT_NO_CEILING_NBA", "family": "extreme_no_ceiling_sport", "rule": "high_alt & side=no & 0.85 <= ask < 0.995 & sport=NBA", "role": "sport_split"},
+    {"id": "C06_HIGHALT_NO_CEILING_NCAAB", "family": "extreme_no_ceiling_sport", "rule": "high_alt & side=no & 0.85 <= ask < 0.995 & sport=NCAAB", "role": "sport_split"},
+    {"id": "C07_HIGHALT_NO_CEILING_NHL", "family": "extreme_no_ceiling_sport", "rule": "high_alt & side=no & 0.85 <= ask < 0.995 & sport=NHL (includes NO Over 9.5 goals)", "role": "sport_split"},
+    {"id": "C08_EXTREME_TAIL_YES_HIGHALT_LE5", "family": "extreme_tail_total", "rule": "high_alt & side=yes & 0 < ask <= 0.05", "role": "cheap_right_tail"},
+    {"id": "C09_EXTREME_TAIL_YES_HIGHALT_5_10", "family": "extreme_tail_total", "rule": "high_alt & side=yes & 0.05 < ask <= 0.10", "role": "tail_shoulder"},
+    {"id": "C10_MIRROR_LOWALT_YES_FLOOR_90PLUS", "family": "mirror_floor_control", "rule": "low_alt & side=yes & 0.90 <= ask < 0.995", "role": "yes_floor_mirror_control"},
+    {"id": "C11_MIRROR_LOWALT_NO_TAIL_LE10", "family": "mirror_tail_control", "rule": "low_alt & side=no & 0 < ask <= 0.10", "role": "left_tail_mirror_control"},
+    {"id": "C12_HIGHALT_NO_CEILING_93_97_TIGHT", "family": "extreme_no_ceiling_tradability", "rule": "high_alt & side=no & 0.93 < ask <= 0.97 & spread <= 0.02", "role": "tight_spread_variant"}
+  ],
+  "primary_cell_for_frozen_evaluator": "C02_HIGHALT_NO_CEILING_93_97",
+  "walk_forward_stability_folds": [
+    {"fold": "WF1", "test_start": "2026-12-03", "test_end": "2026-12-10"},
+    {"fold": "WF2", "test_start": "2026-12-11", "test_end": "2026-12-18"},
+    {"fold": "WF3", "test_start": "2026-12-19", "test_end": "2026-12-26"}
+  ],
+  "diagnostics_predeclared": [
+    "joint correlation of high-alt NO ceilings vs true *PROT YES 85-95 floors on overlapping NBA games (real_kalshi_combos leg_grades outcome context only, never an ROI panel alone)",
+    "proxy joint correlation of high-alt NO ceilings vs low-alt YES floors (STD totals) at game and date level across F3",
+    "game-cluster parlay ladder simulation: PROT-only vs PROT + NO-ceiling boosters at 100x/250x/500x/1000x payout targets",
+    "maker fill-conditional diagnostic via maker_fill_simulator.py on fbq404_work/shadow_sim.parquet (no maker ROI/EDGE claim; shadow cache lacks PROT rows and covers 10 ET dates <15)",
+    "exact-inverse side check per formal cell",
+    "ask-band calibration pooled across sides/sports"
+  ],
+  "pass_gate": {
+    "needs": ["real-fee positive EV", "date-clustered t >= 3.0", "BH q <= 0.05 across 12 formal cells", "n >= 50", "95% bootstrap CI lower > 0", "blind_recompute.py exits PROMOTE_OK"],
+    "multiplicity_primary": "BH across 12 pre-registered formal cells",
+    "multiplicity_conservative": "BH across every ledger row",
+    "human_boundary": "no promotion without Maya 6-gate audit and real Blaine explicit approval"
+  }
+}

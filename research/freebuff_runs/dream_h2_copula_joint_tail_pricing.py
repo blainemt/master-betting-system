@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing.
+"""00_FBQ-DREAM-20261229-T2-copula-joint-tail-pricing.
 
 Local orchestration/evaluation stage (lightweight): reads Agent37 scored pairs,
 builds pre-registered cell prediction tables, runs frozen_evaluator.py and
@@ -27,7 +27,7 @@ FROZEN_EVAL = HERE / "frozen_evaluator.py"
 BLIND_RECOMPUTE = HERE / "blind_recompute.py"
 STUDY_ID = "DREAM-H2-COPULA"
 FAMILY = "dream_h2_copula_joint_tail_pricing"
-LONG_ID = "00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing"
+LONG_ID = "00_FBQ-DREAM-20261229-T2-copula-joint-tail-pricing"
 PRIMARY_CID = "U_ALL_TOPDECILE_H0862"
 ALPHA = 0.05
 REPORT_JSON = HERE / "dream_h2_copula_joint_tail_pricing.json"
@@ -558,7 +558,7 @@ def main():
 
     R = {
         "study_id": LONG_ID, "harness_study_id": STUDY_ID, "family": FAMILY,
-        "title": prereg["title"], "created_pt_date": "2026-12-28",
+        "title": prereg["title"], "created_pt_date": "2026-12-29",
         "verdict": verdict, "EDGE": bool(gate["pass"]),
         "verdict_detail": verdict_detail,
         "split": {

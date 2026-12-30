@@ -266,7 +266,13 @@ def _brief_text(item):
     body = item.get("brief") or ""
     return (f"# [Failover] {title}\n\nOriginal Claude job id: {item.get('id')}\n\n{body}\n\n"
             + ("Reference inputs (read-only):\n" + "\n".join(f"- {p}" for p in inputs) + "\n\n" if inputs else "")
-            + GUARD_NOTE + "\n")
+            + GUARD_NOTE + "\n"
+            + ("" if "PERSONALITY: The " in body and "MINDSET: WE hit the targets" in body else (
+                "\n"
+                "PERSONALITY: The Architect/Professor — methodical, deep, evidence-first; designs and verifies the research that improves the model.\n"
+                "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+                "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+            )))
 
 
 def _safe(s):

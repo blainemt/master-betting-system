@@ -21,3 +21,6 @@ else
   echo "fleet supervisor started (shell pid $(cat $D/shell_supervisor.pid 2>/dev/null))"
 fi
 echo "health: research/ops/FLEET_HEALTH.md"
+
+# Dec 28: pre-ladder forecast refresher (3:45 AM / 2:55 PM PT)
+pgrep -f "ensure_forecasts.py --loop" >/dev/null || (cd /workspace/master-betting && nohup nice -n 10 python3 research/live_snipe/ensure_forecasts.py --loop >> logs/ensure_forecasts.log 2>&1 &)

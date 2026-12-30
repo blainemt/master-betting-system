@@ -851,6 +851,30 @@ def make_backups(legs, pool, n_backups=N_BACKUPS):
     return backups
 
 
+def ensure_pick_buffer(legs, backups, pool, minimum=4):
+    """Aim for 16 slip legs + 4 eligible backup picks = about 20 picks."""
+    out = list(backups)
+    used = {norm(x['player']) for x in list(legs) + out}
+    for b in sorted(pool, key=lambda x: -x['p_est']):
+        if len(out) >= minimum:
+            break
+        if norm(b['player']) in used:
+            continue
+        targets = [i for i in range(len(legs))
+                   if not constraint_violations(legs[:i] + [b] + legs[i + 1:])]
+        if not targets:
+            continue
+        i = max(targets, key=lambda j: (legs[j]['league'] == b['league'], legs[j]['side'] == b['side'],
+                                        -abs(legs[j]['p_est'] - b['p_est'])))
+        chosen = [i] + [j for j in targets if j != i][:2]
+        z = dict(b)
+        z['replaces'] = ' or '.join(desc(legs[j]) for j in chosen)
+        z['replaces_players'] = [legs[j]['player'] for j in chosen]
+        out.append(z)
+        used.add(norm(b['player']))
+    return out
+
+
 def desc(x):
     return f"{x['player']} ({x['team']}) {x.get('stat_label', x['stat'])} {x['side'].capitalize()} {float(x['line']):g}"
 
@@ -1136,7 +1160,19 @@ def diagnostic_report(legs, gstats, info):
     )
 
 
+def validate_slip_output(doc):
+    legs = doc.get('legs') or []
+    if not legs and doc.get('no_slip_reason'):
+        return
+    if len(legs) != 16:
+        raise ValueError('Dabble slips must contain exactly 16 legs; got %d' % len(legs))
+    players = [norm(x['player']) for x in legs + list(doc.get('backups') or [])]
+    if len(players) != len(set(players)):
+        raise ValueError('Dabble picks must use distinct players across the slip and backups')
+
+
 def write_outputs(out_dir, slip_id, doc, md):
+    validate_slip_output(doc)
     os.makedirs(out_dir, exist_ok=True)
     jp = os.path.join(out_dir, slip_id + '.json')
     mp = os.path.join(out_dir, slip_id + '.md')
@@ -1303,10 +1339,13 @@ def main(argv=None):
         return 2
     legs = order_legs(legs)
     backups = make_backups(legs, pool)
+    backups = ensure_pick_buffer(legs, backups, list(pool) + list(cands))
     est = payout_all16(legs)
     joint, p15 = joint_probs(legs)
     an, me = mix_counts(legs)
     flags = []
+    if len(backups) < 4:
+        flags.append(f'PICK_BUFFER_SHORT: {len(legs) + len(backups)} eligible picks available; target is about 20')
     if est['estimate'] < PAYOUT_FLOOR_V21:
         flags.append(f"PAYOUT_BELOW_FLOOR: all-16 est {est['estimate']:.2f}x < {PAYOUT_FLOOR_V21}x; kept higher-probability legs (never swap an 80% shield for a 55% 0.8x leg)")
     elif est['estimate'] < PAYOUT_FLOOR:

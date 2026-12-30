@@ -16,7 +16,7 @@
 # + *.sha256, any sidecar $W/<tag>-data-*.db.zst.part-* + *.sha256, and $W/<tag>.BACKUP_MANIFEST.txt,
 # and refreshes the Drive Google Doc "Master Betting App - Rebuild Guide" from $W/REBUILD.md.
 #
-# Env: APP (source, default /workspace/master-betting)  W (output dir, default /workspace/backups/run)
+# Env: APP (source, default /workspace/master-betting)  W (output dir, default /var/tmp/master-betting-backups, separate from /workspace)
 #      D (date tag, default today PT)  SPLIT_SIZE (95M)  ZLEVEL (19)
 #      ZPY (python with `zstandard`, default /workspace/backups/tools/venv/bin/python; falls back to xz -9)
 #      FLOOR_BYTES (default 12 GiB): abort / skip rather than go under this much free space.
@@ -34,10 +34,11 @@
 #          sha256sum -c S.zst.parts.sha256 && cat S.zst.part-* | python3 scripts/zst.py -d > master-betting/data/<db>
 set -euo pipefail
 export TZ=America/Los_Angeles
-APP=${APP:-/workspace/master-betting}; W=${W:-/workspace/backups/run}; D=${D:-$(date +%F)}
+APP=${APP:-/workspace/master-betting}; W=${W:-/var/tmp/master-betting-backups}; D=${D:-$(date +%F)}
 SPLIT_SIZE=${SPLIT_SIZE:-95M}; ZLEVEL=${ZLEVEL:-19}; ZPY=${ZPY:-/workspace/backups/tools/venv/bin/python}
 PM_DB_EVERY_DAYS=${PM_DB_EVERY_DAYS:-7}; GIT_BUNDLE=${GIT_BUNDLE:-auto}; MODE=${MODE:-auto}; FULL_EVERY_DAYS=${FULL_EVERY_DAYS:-7}
 FLOOR_BYTES=${FLOOR_BYTES:-$((12 * 1024 * 1024 * 1024))}
+STREAM_DB_MIN_BYTES=${STREAM_DB_MIN_BYTES:-$((256 * 1024 * 1024))}
 NAME=$(basename "$APP"); ST=$W/stage; S=$ST/$NAME; STATE=$W/.backup_state; HERE=$APP/scripts
 ZST_PY=${ZST_PY:-$HERE/zst.py}
 SPLIT_PY=${SPLIT_PY:-$HERE/backup_split.py}
@@ -62,7 +63,11 @@ parse_size() {
 }
 SPLIT_BYTES=$(parse_size "$SPLIT_SIZE")
 
-avail_bytes() { df -B1 --output=avail / | tail -n1 | tr -d ' '; }
+avail_bytes() {
+  local p="$W"
+  while [ ! -e "$p" ]; do p=$(dirname "$p"); done
+  df -B1 --output=avail "$p" | tail -n1 | tr -d ' '
+}
 
 # True if we can allocate $1 more bytes and still have FLOOR_BYTES free.
 can_fit() {
@@ -142,7 +147,17 @@ trap cleanup EXIT
 
 tar_ok(){ local rc=0; "$@" || rc=$?; [ "$rc" -eq 1 ] && { echo "warning: tar exit 1 (files changed or ignored unreadable); continuing" >&2; return 0; }; return "$rc"; }
 
-mkdir -p "$W" "$STATE"; rm -rf "$ST"; mkdir -p "$S"
+mkdir -p "$W" "$STATE"
+exec 7>"$W/.backup.lock"
+flock -n 7 || { log "FATAL: another backup is running in $W"; exit 8; }
+if [ "$W" = /var/tmp/master-betting-backups ]; then
+  for oldstate in last_full pm_db; do
+    if [ ! -e "$STATE/$oldstate" ] && [ -e "/workspace/backups/run/.backup_state/$oldstate" ]; then
+      cp "/workspace/backups/run/.backup_state/$oldstate" "$STATE/$oldstate"
+    fi
+  done
+fi
+rm -rf "$ST"; mkdir -p "$S"
 RUN_START=$(date +%s)
 read -r FULL_EPOCH FULL_DATE 2>/dev/null < "$STATE/last_full" || { FULL_EPOCH=0; FULL_DATE=none; }
 if [ "$MODE" = auto ]; then
@@ -257,7 +272,8 @@ for f in "${DBS[@]}"; do
   need=$(src_db_bytes "$f")
   # Keep the metadata stage small: defer anything that would not fit now, or that is >= 2 GiB
   # (master/snapshots/pm) so the uncompressed file tree is never held beside a large DB copy.
-  if [ "$need" -ge $((2 * 1024 * 1024 * 1024)) ] || ! can_fit "$need"; then
+  # Stream larger DBs so uncompressed copies do not accumulate in the stage.
+  if [ "$need" -ge "$STREAM_DB_MIN_BYTES" ] || ! can_fit "$need"; then
     SIDECAR_DBS+=("$f")
     log "defer sidecar $f (src+wal=$need bytes, free=$(avail_bytes))"
     continue
@@ -423,42 +439,23 @@ for f in "${SIDECAR_DBS[@]+"${SIDECAR_DBS[@]}"}"; do
   need=$(src_db_bytes "$f")
   have=$(avail_bytes)
   side_tag=$TAG-$(echo "$f" | sed 's#^\./##;s#/#-#g')
-  if ! can_fit "$need"; then
-    reason="SKIP $f: src+wal=$need bytes + floor=$FLOOR_BYTES requires $((need + FLOOR_BYTES)) free; have $have. Not copied. Live file left untouched."
-    log "$reason"
-    SIDECAR_SKIP+=("$reason")
-    SKIPPED_DBS+=("$f")
-    DB_SKIP_REASON["$f"]="$reason"
-    continue
+  if [ "$have" -lt "$FLOOR_BYTES" ]; then
+    log "FATAL: disk free $have dropped under floor $FLOOR_BYTES before sidecar $f"; exit 2
   fi
-  tmp=$ST/copy.db
-  rm -f "$tmp"
-  mkdir -p "$(dirname "$tmp")"
-  log "sidecar VACUUM INTO $f -> $tmp (src+wal=$need) free=$have"
-  watch_floor "sidecar vacuum $f"
-  python3 "$HERE/backup_sqlite.py" "$f" "$tmp" &
-  WATCH_PID=$!
-  vac_rc=0
-  wait "$WATCH_PID" || vac_rc=$?
-  WATCH_PID=
-  kill_watcher
-  if ! check_floor_abort; then
-    rm -f "$tmp"
-    log "FATAL: floor hit during sidecar vacuum of $f"; exit 2
-  fi
-  if [ "$vac_rc" -ne 0 ]; then
-    rm -f "$tmp"
-    log "FATAL: backup_sqlite.py failed for sidecar $f (rc=$vac_rc)"; exit 7
-  fi
-  copy_bytes=$(stat -c %s "$tmp")
-  log "compressing sidecar $f ($copy_bytes bytes) free=$(avail_bytes)"
-  watch_floor "sidecar zstd $f"
+  log "sidecar streaming read-only snapshot $f (src+wal=$need bytes) free=$have"
+  copy_hash="$ST/sidecar.copy"
+  rm -f "$copy_hash" "$W/${side_tag}".zst* "$W/${side_tag}".xz*
+  watch_floor "sidecar stream $f"
   set +e
   if [ "$USE_ZSTD" = 1 ]; then
-    "$ZPY" "$ZST_PY" -L "$ZLEVEL" < "$tmp" | python3 "$SPLIT_PY" "$W/${side_tag}.zst" "$SPLIT_BYTES"
+    python3 "$HERE/backup_sqlite_hash.py" "$f" "$copy_hash" \
+      | "$ZPY" "$ZST_PY" -L "$ZLEVEL" \
+      | python3 "$SPLIT_PY" "$W/${side_tag}.zst" "$SPLIT_BYTES"
     pipe_rc=${PIPESTATUS[*]}
   else
-    xz -T0 -9 < "$tmp" | python3 "$SPLIT_PY" "$W/${side_tag}.xz" "$SPLIT_BYTES"
+    python3 "$HERE/backup_sqlite_hash.py" "$f" "$copy_hash" \
+      | xz -T2 -3 \
+      | python3 "$SPLIT_PY" "$W/${side_tag}.xz" "$SPLIT_BYTES"
     pipe_rc=${PIPESTATUS[*]}
   fi
   stream_rc=0
@@ -467,19 +464,18 @@ for f in "${SIDECAR_DBS[@]+"${SIDECAR_DBS[@]}"}"; do
   done
   set -e
   kill_watcher
-  # Delete the uncompressed copy before anything else (next DB or a retry).
-  rm -f "$tmp"
-  if ! check_floor_abort; then
-    log "FATAL: floor hit during sidecar compress of $f"; rm -f "$W/${side_tag}".zst* "$W/${side_tag}".xz*; exit 2
+  if ! check_floor_abort || [ "$stream_rc" -ne 0 ]; then
+    log "FATAL: sidecar stream failed for $f (rc=$stream_rc)"
+    rm -f "$W/${side_tag}".zst* "$W/${side_tag}".xz*
+    exit 7
   fi
-  if [ "$stream_rc" -ne 0 ]; then
-    log "FATAL: sidecar compress/split failed for $f (pipe rc: $pipe_rc)"; rm -f "$W/${side_tag}".zst* "$W/${side_tag}".xz*; exit 6
-  fi
+  read -r copy_bytes expected_sha < "$copy_hash"
   if [ "$USE_ZSTD" = 1 ]; then side_ext=zst; else side_ext=xz; fi
   # Verify decompress of the sidecar (no second unsplitted copy): first 8 bytes of zstd are a magic, just decode to /dev/null.
   watch_floor "sidecar verify $f"
   set +e
-  cat "$W/${side_tag}.${side_ext}.part-"* | "${DEC[@]}" > /dev/null
+  cat "$W/${side_tag}.${side_ext}.part-"* | "${DEC[@]}" \
+    | python3 "$HERE/backup_sqlite_hash.py" --verify "$copy_bytes" "$expected_sha"
   ver_rc=$?
   set -e
   kill_watcher

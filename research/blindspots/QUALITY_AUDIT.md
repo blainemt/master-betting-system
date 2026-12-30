@@ -1555,3 +1555,34 @@ Covers Dec 27 1:52 PM → Dec 28 7:44 AM PT. All numbers re-derived from `data/r
   - ensure_running_loop (rc=0 every 5 min) and the zero_idle and agent37 watchdogs
 - **Absent:** stall_watchdog (same as prior passes; ops_watchdog covers it). forever2 is retired (Codex dropped Dec 23).
 - **DB mtimes:** master.db-wal 246 MB (down from 1.38 GB yesterday) and snapshots.db 10.4 GB, both fresh at 08:01.
+
+
+## QA-2026-12-29-0750 — Dec 29 2026, 7:50–8:05 AM PT (commits `4a7d92fcf..937c3e784`, 65 commits)
+
+Covers Dec 28 8:03 AM → Dec 29 7:45 AM PT. Numbers re-derived with `research/blindspots/2026-12-29_qa_prot_fill_rederive.py` from `data/real_kalshi_combos.jsonl` (2,492 lines). Note: the Dec 28 1:58 PM PT routine fire left no QA entry; pass 183 (ed33633bc/e86d1bee0) covered that window.
+
+### Material findings (how we win next time)
+1. **[Bet Placer / Bugs — high confidence, live money] Dec 28: 31 fills, $150.09 staked, 1W/30L, −$148.13 (matches R&G 937c3e784). All 30 D28-tagged tickets lost; the one win is an untracked Dec 27 ticket.** The legs were not the problem on Dec 28: unique graded D28 legs hit at their ask (PROT YES <0.95 +2.3 pp n115, non-PROT ≥0.85 −0.1 pp n84). The money went at the fill: 30 settled tickets carry fill_to_fair, median **0.38**, 19/30 below 0.5. Ask-product fair value of the $149.09 was **$63.54; $85.55 (57%) was given up at the RFQ before a single leg played.** At ~63 legs/ticket (1,885 slots / 30) true joint win prob is ~0.1%, so a ticket bought at 0.38 fill/fair is an expected −62% bet no matter the outcome.
+   - **BP-92 (f997903f1) does not fix this.** `scripts/requote_loop.py` docstring: "There is no quote-rejection floor here: the loop always returns the best quote." Early-accept at 0.85, otherwise take the best of 3 rounds however bad — fail-open. `--leg-policy` defaults to `legacy` (1d66fac45); refusing BLOCK rungs is still opt-in ("live: also refuse rungs whose pre-bet audit verdict is BLOCK").
+   - Pre-bet verdict BLOCK on **30/30** D28 fills (31st: skipped_no_receipt); all placed. Dec 27 28/29, Dec 28 AM 10/10 — three days running.
+   - `builder_model_floor` null on 30/30 D28 tickets; model_p null on 750/1,885 slots; model_p < side_ask on 862. leg_provenance w1/w2: 0/868 allowed (all STALE).
+   - **Win-next-time rule:** fail closed when the best requote is below fill/fair 0.70 (skip the rung, don't take the best of bad), make BLOCK-refusal the default, not a flag.
+   - **Test:** replay Dec 27–28 receipts through requote_loop with a 0.70 reject floor; report rungs placed, $ staked, and stake×fill/fair kept vs given up. Expected on Dec 28: ~11 of 30 rungs survive, ~$85 of give-up avoided.
+2. **[Model Researcher — moderate] PROT YES bias holds but is concentrated below 0.90.** Pooled n=1,200 deduped (77 games): −4.4 pp, z −3.34 (was −5.0 pp n1,058). By bucket: <0.80 −12.2 pp, 0.80 −7.1, **0.85 −6.5 (z −3.0)**, 0.90 −2.7 (z −1.5), **0.95+ +0.1**. Dec 28 alone graded fair (+2.3 pp, 5 games only). `prot_yes_cal` isotonic haircut still not started (0 files). **Test:** fit isotonic PROT YES haircut on slates ≤Dec 26, score Dec 27–29 out-of-sample; report Brier vs raw ask.
+3. **[Results & Grading — moderate, repeat]** `research/calibration/2026-12-29.md` and `_tables.md` still have 0 PROT mentions (QA-0759 finding 2 unaddressed). Loss autopsy for Dec 28 lives only in `slate_plans/2026-12-29_dec28_autopsy.csv`; LESSONS rows still missing per coaching log. **Test:** add per-slate PROT YES hit−ask by bucket plus a fill/fair-given-up row ($ stake×(1−f2f)) to the daily calibration report.
+
+### Per-bot
+- **Model Researcher / model_continuous:** Rounds 579–592, all preregistered walk-forward, all null, 0 promotions; R589/R591 real-ask shadow on fresh NCAAB slices. Real work, scored against asks. Still no prot_yes_cal.
+- **Strategy Lab / Slate Planner:** Dec 29 plan + Dec 28 autopsy + leg policy v2 patch (ce9a1ff77). Policy v2 is analysis-only/opt-in and unvalidated — fine to not deploy, but it doesn't touch the fill problem.
+- **Web Research Scout / Ideas:** GH-031..033, DISC-011/012, ideas run 199, tennis heavyfav (scored 262). No new NCAAB factor scored against Kalshi asks.
+- **Bet Placer:** BP-91 cash-out leg-ask logging (b7b2b1a57) is good and closes the QA-0759 cash-out timing gap. BP-92 see finding 1. Execution audit (9c58ab42a) independently found 20/20 PM+EVE placed despite BLOCK, median fill/fair 0.277 — agrees with my numbers.
+- **Results & Grading:** cash <redacted> reconciles with 937c3e784 ledger; 8 evening checks, prompt. Gap in finding 3.
+- **Dabble Picks:** slip 1521 held (614a3a9bb); dabble_1q_capture running.
+- **NCAAB:** no NCAAB placements Dec 28; R585/R589/R591 college walk-forwards null. Focus-area 90c+ NCAAB items not exercised.
+- **Factor coefficients:** FBQ-916 (NHL SOG suppression), FBQ-918 (NHL B2B unders), FBQ-900 — all NO EDGE vs closing; none scored individually vs Kalshi asks.
+
+### Machinery (7:52–7:56 AM PT, read-only)
+- Running: recorder (1858472, up 2d), ops watchdog (139122), grader_scheduler (1283607), model_continuous supervisor (3168378, r592), edge_watch + ncaab capture/forecast, kalshi_refresh_loop, capture_game_lines ×2, live_game capture, dabble_1q_capture, ncaab pyloop + fleet/lane/daily_grading/llm_routine_dispatcher supervisors (all restarted ~2:15 PM Dec 28), nonstop/opencode daemons, ensure_running_loop, zero_idle + agent37 watchdogs.
+- :8787 app.py restarted at ~7:50 AM PT (pid 3468843); first curl timed out at 20 s during startup, then 200 in 8.8 s / 6.3 s. Watch for restart churn (was pid 1032118 up 3 h yesterday).
+- stall_watchdog absent (covered by ops_watchdog); forever2 retired.
+- Disk: /workspace 85% (19 GB free), down from 95% after Backup Bot offload_20261228T2014 (verified archive). master.db 21.5 GB, WAL 81 MB, snapshots.db 11.6 GB, all fresh 07:45–07:50.

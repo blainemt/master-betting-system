@@ -1,0 +1,122 @@
+{
+  "study": "FBQ-969",
+  "title": "Counterfactual: FBQ-946 reserve-sleeve and profit-only rollover replayed on Blaine's actual settled ticket path",
+  "created_utc": "2026-12-29",
+  "frozen": true,
+  "research_only": true,
+  "hypothesis": "Replaying the same realized tickets with reserve-sleeve profit-only rollover sizing gives lower max drawdown and higher median terminal log-wealth than the realized sizing, with no change in ticket selection. Strongest counterargument: the market already prices the signal, and fees plus spread exceed any remaining advantage, so all sizing rules are negative-EV; a protected reserve can only preserve part of the capital and extend survival, not create edge.",
+  "guardrails": [
+    "Read-only on all databases and shared derived inputs; no SQLite opened (prefer derived parquet/jsonl/csv).",
+    "No translated_main_fair (fair == ask) synthetic rows in any ROI/EDGE claim; real-vig consensus_main/book_contract or real Kalshi asks/actual fill costs only.",
+    "Exact per-contract taker fee ceil(0.07*p*(1-p)*100 - 1e-12)/100 dollars where a price/fee is computed; realized ticket stake is actual all-in cost.",
+    "ET slate dates (America/New_York) from UTC/offset timestamps; never slice UTC date strings.",
+    "Never fit on 2026-11-28 or 2026-11-29; F3 check uses canonical FBQ-911 Design B folds.",
+    "No maker-ROI claim; no maker fill simulation required because no maker-priced claim is made.",
+    "No bets, no API calls, no credential reads, no live/model changes, no git push.",
+    "New files only under research/freebuff_runs/; never overwrite a git-tracked study report."
+  ],
+  "data": {
+    "primary_ticket_source": "data/real_kalshi_combos.jsonl (read-only) + research/runpod_gpu/batch19_build/data/real_ticket_legs_export.csv (read-only)",
+    "path_definition": "One realized outcome per unique traded ticket: final settlement row for 660 unique settlement tickers plus 19 cash-out close rows; close rows supersede a zero-PnL later settlement for 14 overlapping tickers (no double count) and add 5 close-only realized tickets. Primary path = 665 realized tickets over 73 ET dates (2026-09-23..2026-12-29). Cash-out proceeds are treated as realized payout; this is a staking-process path, not a fresh bet selection.",
+    "date_definition": "ET date of placement/fill timestamp converted to America/New_York; fallback to documented note fill time, legs-export placement time, or settlement/close timestamp only when no placement time exists (7 tickets; documented in report).",
+    "stake_definition": "All-in cost in dollars (stake / stake_allin / all_in / cost+fee); cross-checked against settlement stake and balance_before/balance_after pairs where present.",
+    "payout_definition": "Realized gross proceeds in dollars: settlement revenue (or close cash-out proceeds), 0 for losses. Win multiple = payout / stake; 0 for losses.",
+    "selection_bias": "Explicitly acknowledged: all tickets are Blaine-selected real combo tickets, mostly long-shot high-multiple combos; observed win rate is roughly 4%, not a random sample of market opportunities. No claims are made about ticket-selection edge.",
+    "secondary_f3_source": "research/freebuff_runs/fbq880_work/f3_panel.parquet (Dec-2026 real Kalshi asks, ET slate dates) + canonical FBQ-911 Design B split + research/forward_tracker/results.jsonl + research/model_continuous/quote_time_log/log/*.parquet coverage metadata.",
+    "historical_feature_source": "research/runpod_gpu/batch03_build/data/fs_parlay_legs.parquet real-vig rows only (price_source in consensus_main/book_contract/book_game_contract); translated_main_fair rows excluded; plus research/feature_mart/prop_lines, research/feature_mart/pbp, batch19 box/schedule tables."
+  },
+  "primary_test": {
+    "name": "reserve_sleeve_rollover_vs_realized_normalized_on_real_settled_ticket_path",
+    "starting_bankroll_usd": 10.0,
+    "realized_normalized_policy": "Blaine's actual per-ticket dollar stakes scaled by B0 / B_needed, where B_needed = max over ET dates of (date actual stake sum - cumulative prior realized P&L) on the chronological path, preserving the realized relative sizing and drawdown on a common $10 bankroll; date stake capped proportionally at available wealth if needed. No reserve.",
+    "reserve_sleeve_rollover_policy": "FBQ-946 reserve_sleeve_rollover: 50% of starting bankroll ($5) is a never-staked reserve; 50% ($5) is working sleeve; each ET date stake the full working sleeve equally across all tickets placed on that date; after outcomes, sweep 50% of new working-sleeve profit above the working high-water mark into reserve; reserve never funds bets; total wealth = working + reserve.",
+    "paired_contrast": "reserve_sleeve_rollover minus realized_normalized on the same chronological ticket path, with common random numbers from ET-date block bootstrap.",
+    "primary_metrics": [
+      "median terminal log-wealth (log(total wealth, floored at 0.01)) across B=2000 ET-date-block bootstrap samples",
+      "median max drawdown per sample",
+      "median terminal dollars, P(total wealth < 0.01) ruin, P(ruin of working sleeve)"
+    ],
+    "block_bootstrap": "Resample the 73 ET-date ticket blocks with replacement with common random numbers across policies; B=2000, seed=20261229. Paired differences: median of per-bootstrap-sample log-wealth difference and max-drawdown difference, with 95% percentile CIs.",
+    "pass_criteria": [
+      "Paired median terminal log-wealth difference (reserve_sleeve_rollover - realized_normalized) > 0 with 95% ET-date-block bootstrap CI lower bound > 0",
+      "Paired median max drawdown difference (reserve - realized) < 0 with 95% ET-date-block bootstrap CI upper bound < 0",
+      "Direction replicates in at least 2 of 3 chronological blocks of ET dates (first ~24, middle ~24, last ~25 dates) when each block is replayed alone"
+    ],
+    "verdict_rule": "If the primary pass criteria pass, verdict is DEPLOYABLE FIX (staking-process improvement only, not ROI proof). If they fail, NO EDGE/INCONCLUSIVE as data permit. EDGE is evaluated separately by the standard fee-adjusted ROI + clustered CI + BH/Holm + calibration gates; this ticket-path sizing study cannot create an EDGE without that gate."
+  },
+  "secondary_policy_tests": {
+    "policies": [
+      "realized_normalized",
+      "reserve_sleeve_rollover",
+      "daily_rollover",
+      "flat_1",
+      "fixed_1_ladder",
+      "reserve_sleeve_fixed_1_ladder",
+      "kelly_1_4",
+      "reserve_sleeve_1_4"
+    ],
+    "definitions": {
+      "daily_rollover": "All working bankroll staked equally across the ET date's tickets every date; no reserve.",
+      "flat_1": "Target $1 per ticket; if working is between $1 and the date's ticket count, allocate working equally across that date's tickets instead of selecting a subset; no bets when working < $1; no reserve.",
+      "fixed_1_ladder": "Same flat-$1 ladder rule with a $1 rung per ticket; freeze when working < $1; no reserve.",
+      "reserve_sleeve_fixed_1_ladder": "50% reserve + 50% working flat-$1 ladder with the 50% profit-above-high-water sweep to reserve.",
+      "kelly_1_4": "Quarter-Kelly on tickets with a documented pre-bet model probability p_model (priority cal_joint, model_joint, joint_model, model_joint_p, model_p, leg-model product); cost c = stake / contracts (all-in cost per $1 potential payout); f = max(0, (p_model - c)/(1 - c)); stake fraction = 0.25*f, scaled down if date total exceeds 100% of working; tickets without a documented pre-bet p_model get zero stake; no reserve.",
+      "reserve_sleeve_1_4": "Same quarter-Kelly on the working sleeve, with 50% initial reserve and the 50% profit-above-high-water sweep to reserve."
+    },
+    "paired_comparisons": [
+      "reserve_sleeve_rollover vs daily_rollover",
+      "reserve_sleeve_1_4 vs kelly_1_4",
+      "reserve_sleeve_fixed_1_ladder vs fixed_1_ladder",
+      "reserve_sleeve_rollover vs flat_1",
+      "reserve_sleeve_rollover vs realized_normalized"
+    ],
+    "sensitivity_analyses": [
+      "B0 = 1104.06 (actual flat-dollar scale for realized stakes) and B0 = 100",
+      "Settlement-ticker path excluding the 5 close-only cash-out tickets (660 tickets)",
+      "Path excluding ET dates 2026-11-28 and 2026-11-29 (never fit on these dates)",
+      "Chronological blocks (first/middle/last thirds of ET dates)"
+    ]
+  },
+  "secondary_execution_check_f3": {
+    "description": "Canonical FBQ-911 Design B rolling-origin folds on Dec-2026 F3 real Kalshi asks: train 2026-12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27. Fit logistic calibration on logit(Kalshi mid) only on each fold's earlier training dates; evaluate fee-adjusted OOS ROI (capital-weighted and equal-weight), both ET-date- and game-clustered bootstrap 95% CIs, BH/Holm ledger, calibration Brier/log-loss vs Kalshi mid, price-matched placebo, and full F3 coverage gate (15+ ET dates, 23k+ legs from quote_time_log + results.jsonl).",
+    "valid_filter": "spread <= 0.05, ask 0.05..0.99, result in yes/no, hit in 0/1, slate_date <= 2026-12-27, exclude Nov 28-29, exact ceil taker fee.",
+    "hard_gate": "EDGE requires fee-adjusted OOS ROI > 0 for a primary cell with n>=50 over >=15 ET dates, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, global BH q<=0.05 and Holm<=0.05, positive direction across folds, model beats both B1_market_close (real-vig consensus_main where available) and Kalshi mid on Brier and log-loss, and beats its price-matched placebo."
+  },
+  "historical_wf_check": {
+    "description": "Expanding season walk-forward on real-vig consensus_main/book_contract/book_game_contract rows in fs_parlay_legs.parquet: train 2023-24 -> test 2024-25; train through 2024-25 -> test 2025-26. 2026-27 historical season is unavailable for these prop markets; Dec-2026 F3 is the secondary execution check. Translated_main_fair rows are never used."
+  },
+  "feature_discovery": {
+    "minimum_new_candidates": 5,
+    "method": "Strict chronological walk-forward OOS incremental logistic calibration (logit(market price) base vs base + one candidate) scored by Brier and log-loss deltas; every candidate enters the global BH/Holm multiple-testing ledger. No feature is promoted to a betting rule; ticket selection is fixed.",
+    "candidates": {
+      "f3_designB": [
+        "pbox_minutes_volatility_prior5 (nba_box_player_games.parquet: prior-5 game minutes SD)",
+        "pbox_pts_trend_prior5 (nba_box_player_games.parquet: prior-5 points slope/delta)",
+        "pbox_stock_per_min_prior5 (nba_box_player_games.parquet: prior-5 (stl+blk)/minutes)",
+        "team_b2b_flag (nba_games/nhl_games schedule: team played previous ET date)",
+        "team_three_in_four_flag (nba_games/nhl_games schedule: >=3 games in current+prior 3 ET dates)",
+        "mkt_log_volume (F3 real quote panel: log1p(volume))",
+        "mkt_oi_to_volume (F3 real quote panel: open_interest/(volume+1))",
+        "mkt_spread_over_mid (F3 real quote panel: spread/mid)"
+      ],
+      "historical_wf": [
+        "prop_line_range_latest (feature_mart/prop_lines: max-min line across books at latest pregame snapshot)",
+        "prop_best_over_minus_median (prop_lines: best over_price minus median over_price at latest pregame snapshot)",
+        "prop_line_drift (prop_lines: latest line minus earliest line across pregame snapshots)",
+        "prop_last_quote_hours_before (prop_lines: minimum hours_before_commence among pregame snapshots)",
+        "prop_fair_prob_dispersion (prop_lines: SD of over_fair_novig across books at latest pregame snapshot)"
+      ],
+      "local_pbp_nfl_2026": [
+        "pbp_nfl_target_share_ewm3 (feature_mart/pbp/nfl_opportunity.parquet: prior-3 game EWM target_share)",
+        "pbp_nfl_air_yard_share_ewm3 (prior-3 game EWM air_yard_share)",
+        "pbp_nfl_red_zone_share_ewm3 (prior-3 game EWM red_zone_share)",
+        "pbp_nfl_route_proxy_ewm3 (prior-3 game EWM route_participation_proxy)",
+        "pbp_nfl_team_pass_oe_ewm3 (prior-3 game EWM team_pass_oe)",
+        "pbp_nfl_offense_pct_volatility_prior5 (prior-5 game offense_pct SD)"
+      ]
+    },
+    "pbp_coverage_note": "Local NBA PBP covers only 2026-12-20..26 and NHL PBP only 2026-03-28..29, so they cannot be fit on any Design B training fold; documented as a coverage limitation. NFL PBP covers 2026-09-09..12-26 and is tested on matched real NFL ticket legs (legs export + nfl_opportunity) with chronological expanding folds, excluding Nov 28-29, 2026 from all fits and evaluation."
+  },
+  "multiple_testing": "All formal cells (policy paired contrasts, sensitivities, F3 cells, historical folds, every feature candidate) will be collected in one ledger and corrected with Benjamini-Hochberg and Holm; report counts and minimum q/p.",
+  "expected_limits": "Ticket path has 665 realized tickets / 73 ET dates, 28 wins; bootstrap and process conclusions are conditional on Blaine's selection. Historical real-ticket path before 2026-09 does not exist, so the multi-season walk-forward is applied only to the F3/historical leg panels as diagnostics; this limitation is reported rather than substituted."
+}

@@ -1,0 +1,93 @@
+{
+  "study": "FBQ-955",
+  "generated_utc": "2026-12-29T20:04:20.865425+00:00",
+  "data": {
+    "source": "feature_mart prop_lines parquet partitions (read-only); sharp_event_odds.parquet (read-only); quote_time_log snap parquet (read-only); forward_tracker results.jsonl; fbq404_work shadow_sim.parquet"
+  },
+  "n_legs": 22641,
+  "guardrails": {
+    "no_bets": true,
+    "no_trading_api": true,
+    "translated_main_fair_used": 0,
+    "read_only_db_only": true,
+    "et_slate_date_join": true,
+    "synthetic_ask_roi_claim": false,
+    "maker_roi_claim": false
+  },
+  "ev0": {
+    "name": "base",
+    "n": 21936,
+    "mse_model": 35.76456183158287,
+    "mse_zero": 51.36298636327049,
+    "mse_improve_pct": 30.368998448349583,
+    "dir_acc": 0.4799416484318016,
+    "top_decile_n": 2194,
+    "top_decile_mean_pred": 2.88365428110269,
+    "top_decile_mean_y": 1.773677971552609,
+    "bot_decile_mean_y": -2.432042651715376
+  },
+  "bh_holm": {
+    "cand_entry_vig|delta_mse": {
+      "p": 0.052996607640532094,
+      "q_bh": 0.052996607640532094,
+      "holm": 0.10599321528106419
+    },
+    "cand_entry_vig|topdecile_y": {
+      "p": 0.052996607640532094,
+      "q_bh": 0.052996607640532094,
+      "holm": 0.10599321528106419
+    },
+    "cand_hours_before_commence|delta_mse": {
+      "p": 0.0,
+      "q_bh": 0.0,
+      "holm": 0.0
+    },
+    "cand_hours_before_commence|topdecile_y": {
+      "p": 0.0,
+      "q_bh": 0.0,
+      "holm": 0.0
+    }
+  },
+  "execution": {
+    "status": "no_executable_legs"
+  },
+  "f3_audit": {
+    "n_settled_joined": 34844,
+    "et_dates": 23,
+    "gate_15_dates": true,
+    "gate_23k_legs": true
+  },
+  "maker_sim": {
+    "fill_at_L": {
+      "n_fill": 1260,
+      "n_unfilled": 8729,
+      "y_fill": 0.526984126984127,
+      "y_unfilled": 0.5025776148470615,
+      "y_all": 0.5056562218440285,
+      "adverse_pp": -2.1327905140098524
+    },
+    "fill_at_L_plus_1c": {
+      "n_fill": 6686,
+      "n_unfilled": 3303,
+      "y_fill": 0.5023930601256357,
+      "y_unfilled": 0.5122615803814714,
+      "y_all": 0.5056562218440285,
+      "adverse_pp": 0.3263161718392804
+    },
+    "ask_crosses_bid_pretip": {
+      "n_cross": 1260,
+      "n_uncross": 8729,
+      "y_cross": 0.526984126984127,
+      "y_uncross": 0.5025776148470615,
+      "adverse_pp_cross_minus_uncross": -2.440651213706546
+    }
+  },
+  "verdict": "INCONCLUSIVE",
+  "confidence": "moderate",
+  "strongest_counterargument": "Even if de-vigged sharp consensus movement is weakly predictable from pre-move price/line context, Kalshi asks may already incorporate it and taker fees+spread can erase gains; the executable real-ask evaluation is limited to legs where both venues overlap (small n) and no ROI cell clears the gate.",
+  "gate": {},
+  "next_branches": [
+    "Extend the settled Dec-2026 window so the fixed split reaches >=15 ET dates and re-test the Kalshi close-mid drift target with rolling-origin folds.",
+    "Test cross-venue CLV (sharp consensus close minus Kalshi ask) as the target/signal with line-shopping, and test maker limit entry with the empirical maker fill-conditional adverse-selection simulator."
+  ]
+}

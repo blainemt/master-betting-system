@@ -14,7 +14,7 @@ The Dec 3 model-floor test (Blaine Dec 2 10:41 PM PT) is scored by Strategy Lab'
 - The gate itself is fine: scripts/placer_gate.py takes asks from preplacement_check.ASK_FIELDS = (fill_ask, market_ask, ask, ask_now, live_ask, price). ask_at_place is not in that list, and `ask`/`live_ask` are side-correct on 131 of 131 legs. guards.price_ok only checks YES legs. **So placement decisions are not affected. Only the test's grading is.**
 
 ## Money at stake
-Direct cash today is small: <redacted> cash, $1 floor, about $1 tickets. The real cost is that Dec 3 is the only planned day for the floor test. If it runs unscoreable, the 70/75/80/85 choice that will size later, larger tickets is made with no data, or with data where the NO-leg asks are corrupted. Pass 42 and Pass 43 already showed that the floor question carries the most money in the near term (the 80% floor selected legs that hit 73%).
+Direct cash today is small: <redacted> cash, <redacted> floor, about $1 tickets. The real cost is that Dec 3 is the only planned day for the floor test. If it runs unscoreable, the 70/75/80/85 choice that will size later, larger tickets is made with no data, or with data where the NO-leg asks are corrupted. Pass 42 and Pass 43 already showed that the floor question carries the most money in the near term (the 80% floor selected legs that hit 73%).
 
 ## Confidence
 High. Both facts were read directly from code at HEAD.

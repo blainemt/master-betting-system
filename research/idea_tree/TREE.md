@@ -2,7 +2,7 @@
 
 Center: **Hit big parlays for a lot of money**. Source of truth: tree.jsonl. Regenerate with python3 grow.py --render.
 
-Nodes: 121. By depth: d0=1, d1=9, d2=34, d3=50, d4=23, d5=4. Evidence: ● supported 9, ◐ partly 30, ○ hint 82. Status: inconclusive 4, lost 11, testing 12, untested 87, won 7. ★ = feeds a ticket build.
+Nodes: 124. By depth: d0=1, d1=9, d2=34, d3=52, d4=24, d5=4. Evidence: ● supported 9, ◐ partly 32, ○ hint 83. Status: inconclusive 4, lost 11, testing 12, untested 90, won 7. ★ = feeds a ticket build.
 
 - ◐ **GOAL** Hit big parlays for a lot of money [testing]
   - result: Checked tonight: 378 unique settled Kalshi combos, 5 full wins (plus 1 scalar partial settle, which explains the 5-vs-6 win-count gap). All 5 full wins were priced 23%+ implied (1.5x-4.3x). 0 full wins in 342 combos priced under 10% implied (about 4.2 expected at the price).
@@ -67,6 +67,7 @@ Nodes: 121. By depth: d0=1, d1=9, d2=34, d3=50, d4=23, d5=4. Evidence: ● suppo
       - ◐ **T2.3.3** NHL assists NO 2+: model-expected hit rate vs realized, same 37 legs [untested]
     - ○ **T2.4** YES low lines and off games (Dec 14 style) [inconclusive]
       - result: C2: NBA YES legs hit at or above ask (rebounds YES +1.5pp, assists YES +2.6pp, points YES +1.0pp). Dec 14 misses: Podziemski 10+ pts YES (4), Herro 15+ pts YES (8), Strange 10+ rec yds YES (0), none pre-checked.
+      - ◐ **T2.4.1** Red-team: reconcile NBA REB/AST YES above-ask (C2) with below-ask (MU-001) on Dec 1-16 [untested]
     - ◐ **T2.5** Market-fallback legs (no model, p = ask) in combos [lost]
       - result: Dec 11 fallback legs hit 90.2% vs ask 90.0%: priced right, no edge. Proposed fix F1.
       - sibling angle: Sibling: only use fallback legs in leg types with a scored positive hit-minus-ask record (e.g. NHL pts 3+ NO if confirmed).
@@ -96,6 +97,7 @@ Nodes: 121. By depth: d0=1, d1=9, d2=34, d3=50, d4=23, d5=4. Evidence: ● suppo
         - result: OT736F: DeRozan NO ~19.5% ruled out 40-60%.
         - ○ **T4.1.1.1** Weakest-open-leg rule for sell decisions [untested]
       - ○ **T4.1.2** Calibrate Poisson remaining-time pricing on graded NHL NO legs [untested]
+        - ○ **T4.1.2.1** Shrink season-rate Poisson before live pricing of NHL NO legs [untested]
     - ○ **T4.2** Early pace warning: a player far ahead of pace by halftime [untested]
     - ○ **T4.3** Blowout minutes cuts [untested]
   - ○ **T5** Pricing and tracker artifacts [untested]
@@ -133,6 +135,7 @@ Nodes: 121. By depth: d0=1, d1=9, d2=34, d3=50, d4=23, d5=4. Evidence: ● suppo
       - ○ **T6.1.5** Dedupe same-player ladders and duplicate game events before pricing joint chance [untested]
         - ○ **T6.1.5.1** Ladder-deduplicated ticket cap (max 1 leg per game/market/side) on small RFQ tickets [untested]
       - ○ **T6.1.6** Same-game NO dispersion split by number of NO legs per game [untested] ★
+      - ◐ **T6.1.7** NBA same-player points-NO x threes-NO aligned 2-leg core: fill/fair vs breakeven haircut [untested] ★
     - ○ **T6.2** Same-game same-side NO stacks on high lines (IDEA-355) [untested]
       - result: Low confidence. OT736F same-team stacks: DEN 7 legs joint 43.5% vs 42.0% independent; POR 5 legs 64.0% vs 67.7%. No boost.
     - ○ **T6.3** Shared legs across tickets on one night [inconclusive]

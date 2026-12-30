@@ -21,7 +21,7 @@ CODE_EXT = {".py", ".md", ".sh", ".bash", ".yaml", ".yml", ".toml", ".cfg", ".in
             ".html", ".css", ".js", ".ts", ".rst", ".pyx", ".patch", ".service", ".example",
             ".txt", ".svg", ".mmd", ".r", ".ipynb"}
 DATA_EXT = {".json", ".jsonl", ".csv", ".tsv", ".ndjson"}
-LEDGER_PREFIXES = ("data/real_bets/",)
+LEDGER_PREFIXES = ("data/real_bets/", "data_pack_for_review/")
 LEDGER_FILES = {"data/real_kalshi_combos.jsonl"}
 
 SKIP_DIR_NAMES = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv", "venv",

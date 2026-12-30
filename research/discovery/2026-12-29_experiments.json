@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "calibration_first_model_selection_real_asks",
+    "title": "Calibration-first vs accuracy-first model selection, multi-season walk-forward scored on real Kalshi asks",
+    "hypothesis": "Choosing each season's model by trailing-window calibration (ECE or log-loss of p on prior seasons) rather than trailing Brier/accuracy yields higher post-fee ROI on held-out real asks, with a game-clustered 95% CI for the difference excluding zero.",
+    "test_plan": "Use NBA and NCAAB seasons in odds_hist.db and the recorded Kalshi asks, read-only via file:<path>?mode=ro. For each season S in 2024-2026, select the candidate model (existing residual GBDT and market-anchored variants) using only seasons before S, once by trailing Brier and once by trailing calibration. Freeze each selection, score season S legs at ask with frozen_evaluator.py (exact Kalshi fee, flat $1, game-clustered bootstrap, 1,000 draws). Report the paired ROI difference and BH correction across sports. Kill criterion: difference CI includes 0 or calibration-first loses on pooled post-fee ROI. Do not touch live models or place any bet.",
+    "source_urls": [
+      "https://arxiv.org/abs/2303.06021",
+      "https://github.com/georgedouzas/sports-betting"
+    ]
+  },
+  {
+    "slug": "trailing_base_rate_prior_shift_leg_calibration",
+    "title": "Trailing base-rate prior-shift correction for sports leg probabilities across NBA, NHL and NFL seasons",
+    "hypothesis": "Shifting each leg's logit by the log-odds gap between a trailing-window base rate (per sport x stat x side, prior seasons only) and the training base rate reduces ECE and Brier out-of-sample across at least 2 of 3 sports, more than Platt or isotonic fit on the same window.",
+    "test_plan": "Build leg panels for NBA, NHL and NFL main-line and alt-line markets from odds_hist.db (read-only). For each season 2024-2026, compute the trailing base rate from the previous 1-2 seasons and apply the prior-shift correction; compare against raw p, Platt and isotonic fit on the same trailing window. Metrics: ECE, Brier, and log-loss with game-clustered bootstrap CIs and BH correction over sport x stat cells. Finally, score the best variant with frozen_evaluator.py on Dec 2026 real Kalshi asks as a zero-refit check. Kill criterion: no variant with a BH-significant ECE improvement that is also non-negative on real-ask Brier. Note that the sports transfer of the base-rate result (arXiv 2611.26716) is untested.",
+    "source_urls": [
+      "https://arxiv.org/abs/2611.26716",
+      "https://arxiv.org/abs/2602.19520"
+    ]
+  },
+  {
+    "slug": "event_grouping_favorite_longshot_sign_check",
+    "title": "Event-grouped vs contract-level favorite-longshot sign check on Kalshi sports legs",
+    "hypothesis": "The sign of the favorite-longshot miscalibration in Kalshi sports legs depends on whether same-game contracts are grouped by event, so a contract-level FLB estimate overstates the tradeable mispricing in multi-leg same-game tickets.",
+    "test_plan": "Using the recorded Kalshi asks and settled outcomes already in the derived stores (read-only), bucket legs by ask price (5c bands) and compare the realized-minus-ask gap with two groupings: (a) each contract as an independent observation, (b) one observation per event (game x market x side) with the event's leg chosen at random or by rule. Use the date-clustered bootstrap for CIs and BH across price bands. Data caveat: multi-season Kalshi asks are not available, so this is run on the 2025-26 proxy panel first and only scored on real asks for Nov-Dec 2026. Kill criterion: the sign does not flip between groupings in at least one sport across both seasons, or the grouped gap CI includes 0. Do not place any bets.",
+    "source_urls": [
+      "https://arxiv.org/abs/2609.12878",
+      "https://arxiv.org/abs/2612.15568"
+    ]
+  }
+]

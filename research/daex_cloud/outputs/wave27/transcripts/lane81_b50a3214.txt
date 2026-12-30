@@ -1,0 +1,2065 @@
+· on lane1-placement-audit
+DAEX chat transcript
+
+assistant 2026-12-30T06:34:15.582Z
+BEGIN_FILE outputs/lane78/side_first_alt_direction.py
+#!/usr/bin/env python3
+"""Lane 78 synthetic paper-only side-first alt-line direction checker."""
+
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+REJECTED_SPORTS = ("SOCCER", "TENNIS", "UFC")
+MAX_SYNTH_DATE = date(2026, 12, 26)
+CUTOFF_DATE = date(2026, 12, 27)
+HOLDOUT_START = date(2026, 12, 28)
+HOLDOUT_END = date(2027, 2, 25)
+SYNTH_LABEL = "SYNTHETIC"
+PAPER_PASS = "PAPER_PASS"
+PAPER_REJECT = "PAPER_REJECT"
+PLACEMENT_MODE = "PAPER_ONLY"
+LIVE_PLACEMENT_PATH = False
+OUT_DIR = Path(__file__).resolve().parent
+CSV_PATH = OUT_DIR / "side_first_cases.csv"
+REJECTED_INJURY_STATUSES = {"OUT", "DOUBTFUL", "QUESTIONABLE", "GTD", "DTD"}
+
+FIELDS = (
+    "sport",
+    "case_id",
+    "case_name",
+    "synthetic_label",
+    "date",
+    "main_line",
+    "alt_line",
+    "model_lean",
+    "side",
+    "ask",
+    "model_p",
+    "leg_type",
+    "ticker",
+    "projected_minutes",
+    "starter_equivalent",
+    "minutes_restriction",
+    "blowout_bench_risk",
+    "injury_status",
+    "just_traded",
+    "stake_dollars",
+    "outcome",
+    "reason_codes",
+    "placement_mode",
+    "synthetic",
+)
+
+
+@dataclass(frozen=True)
+class SideFirstCase:
+    sport: str
+    case_id: str
+    case_name: str
+    synthetic_label: str
+    date: str
+    main_line: float
+    alt_line: float
+    model_lean: str
+    side: str
+    ask: float
+    model_p: object
+    leg_type: str
+    ticker: str
+    projected_minutes: object
+    starter_equivalent: bool
+    minutes_restriction: bool
+    blowout_bench_risk: str
+    injury_status: str
+    just_traded: bool
+    stake_dollars: object
+
+
+def sport_problem(value: object) -> str | None:
+    if not isinstance(value, str):
+        return "non_core_sport"
+    if value.strip().upper() in CORE_SPORTS:
+        return None
+    return "non_core_sport"
+
+
+def date_problem(value: object) -> str | None:
+    if not isinstance(value, str):
+        return "invalid_date"
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        return "invalid_date"
+    if day.isoformat() != value:
+        return "invalid_date"
+    if HOLDOUT_START <= day <= HOLDOUT_END:
+        return "holdout_date"
+    if day >= CUTOFF_DATE or day > MAX_SYNTH_DATE:
+        return "date_on_or_after_cutoff"
+    return None
+
+
+def stake_problem(value: object) -> str | None:
+    if value is None:
+        return "missing_stake"
+    if isinstance(value, bool):
+        return "bool_stake"
+    if not isinstance(value, (int, float)):
+        return "non_numeric_stake"
+    amount = float(value)
+    if not math.isfinite(amount):
+        return "nonfinite_stake"
+    if amount == 0.0:
+        return "zero_stake"
+    if amount < 0.0:
+        return "negative_stake"
+    return None
+
+
+def price_problem(value: object) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "invalid_ask"
+    number = float(value)
+    if not math.isfinite(number) or not 0.0 < number < 1.0:
+        return "invalid_ask"
+    return None
+
+
+def line_problem(value: object) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "invalid_line"
+    number = float(value)
+    if not math.isfinite(number):
+        return "invalid_line"
+    return None
+
+
+def direction_problem(lean: str, side: str, main_line: float, alt_line: float) -> str | None:
+    if lean not in ("OVER", "UNDER"):
+        return "invalid_model_lean"
+    if side not in ("YES", "NO"):
+        return "invalid_side"
+    if lean == "OVER":
+        valid = side == "YES" and alt_line < main_line
+    else:
+        valid = side == "NO" and alt_line > main_line
+    if not valid:
+        return "against_lean_direction"
+    return None
+
+
+def model_probability_problems(model_p: object, ask: float) -> list[str]:
+    if model_p is None:
+        return ["missing_model_p"]
+    if isinstance(model_p, bool) or not isinstance(model_p, (int, float)):
+        return ["invalid_model_p"]
+    value = float(model_p)
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        return ["invalid_model_p"]
+    reasons = []
+    if value < 0.85:
+        reasons.append("model_p_below_0.85")
+    if value < ask:
+        reasons.append("model_p_below_ask")
+    return reasons
+
+
+def role_problems(case: SideFirstCase) -> list[str]:
+    if case.leg_type != "player_prop":
+        return []
+    reasons = []
+    minutes_bad = (
+        isinstance(case.projected_minutes, bool)
+        or not isinstance(case.projected_minutes, (int, float))
+        or not math.isfinite(float(case.projected_minutes))
+        or float(case.projected_minutes) < 25.0
+    )
+    if minutes_bad and not case.starter_equivalent:
+        reasons.append("insufficient_projected_minutes_or_role")
+    if case.minutes_restriction:
+        reasons.append("minutes_restriction")
+    if str(case.blowout_bench_risk).strip().lower() != "low":
+        reasons.append("blowout_bench_risk")
+    injury = str(case.injury_status).strip().upper() if case.injury_status is not None else ""
+    if injury in REJECTED_INJURY_STATUSES:
+        reasons.append(f"injury_{injury.lower()}")
+    if case.just_traded:
+        reasons.append("just_traded")
+    return reasons
+
+
+def protection_problem(side: str, leg_type: str, ticker: object) -> str | None:
+    if leg_type == "player_prop" and side == "YES":
+        if not isinstance(ticker, str) or not ticker.endswith("*PROT"):
+            return "missing_or_invalid_prot_tag"
+    return None
+
+
+def evaluate_case(case: SideFirstCase) -> dict:
+    reasons: list[str] = []
+    if case.synthetic_label != SYNTH_LABEL:
+        reasons.append("non_synthetic_label")
+    for code in (
+        sport_problem(case.sport),
+        date_problem(case.date),
+        stake_problem(case.stake_dollars),
+        line_problem(case.main_line),
+        line_problem(case.alt_line),
+        price_problem(case.ask),
+    ):
+        if code:
+            reasons.append(code)
+    if line_problem(case.main_line) is None and line_problem(case.alt_line) is None:
+        direction = direction_problem(
+            case.model_lean, case.side, float(case.main_line), float(case.alt_line)
+        )
+        if direction:
+            reasons.append(direction)
+    if price_problem(case.ask) is None:
+        reasons.extend(model_probability_problems(case.model_p, float(case.ask)))
+    else:
+        if case.model_p is None:
+            reasons.append("missing_model_p")
+    reasons.extend(role_problems(case))
+    prot = protection_problem(case.side, case.leg_type, case.ticker)
+    if prot:
+        reasons.append(prot)
+
+    unique = list(dict.fromkeys(reasons))
+    outcome = PAPER_PASS if not unique else PAPER_REJECT
+    sport_text = case.sport.strip().upper() if isinstance(case.sport, str) else ""
+    return {
+        "sport": sport_text,
+        "case_id": case.case_id,
+        "case_name": case.case_name,
+        "synthetic_label": case.synthetic_label,
+        "date": case.date,
+        "main_line": case.main_line,
+        "alt_line": case.alt_line,
+        "model_lean": case.model_lean,
+        "side": case.side,
+        "ask": case.ask,
+        "model_p": "" if case.model_p is None else str(case.model_p),
+        "leg_type": case.leg_type,
+        "ticker": case.ticker,
+        "projected_minutes": "" if case.projected_minutes is None else str(case.projected_minutes),
+        "starter_equivalent": case.starter_equivalent,
+        "minutes_restriction": case.minutes_restriction,
+        "blowout_bench_risk": case.blowout_bench_risk,
+        "injury_status": case.injury_status,
+        "just_traded": case.just_traded,
+        "stake_dollars": "" if case.stake_dollars is None else str(case.stake_dollars),
+        "outcome": outcome,
+        "reason_codes": ";".join(unique),
+        "placement_mode": PLACEMENT_MODE,
+        "synthetic": True,
+    }
+
+
+def make_cases() -> list[SideFirstCase]:
+    cases: list[SideFirstCase] = []
+    for i, sport in enumerate(CORE_SPORTS):
+        day = date(2026, 12, 10 + i).isoformat()
+        base = dict(
+            sport=sport,
+            synthetic_label=SYNTH_LABEL,
+            date=day,
+            main_line=220.5,
+            alt_line=211.5,
+            model_lean="OVER",
+            side="YES",
+            ask=0.85,
+            model_p=0.92,
+            leg_type="player_prop",
+            ticker=f"KX{sport}-P1*PROT",
+            projected_minutes=30.0,
+            starter_equivalent=False,
+            minutes_restriction=False,
+            blowout_bench_risk="low",
+            injury_status="HEALTHY",
+            just_traded=False,
+            stake_dollars=10.0,
+        )
+        # Passing side-first cases: OVER->YES lower, UNDER->NO higher, and boundary values.
+        cases.append(
+            SideFirstCase(
+                case_id=f"{sport}-P1", case_name="pass_over_yes_lower_line_boundary_dec26",
+                date="2026-12-26", ask=0.85, model_p=0.85, projected_minutes=25.0,
+                stake_dollars=1.0,
+                **{k: v for k, v in base.items() if k not in ("date", "ask", "model_p", "projected_minutes", "stake_dollars")},
+            )
+        )
+        cases.append(
+            SideFirstCase(
+                case_id=f"{sport}-P2", case_name="pass_under_no_higher_line_starter_equiv",
+                alt_line=229.5, model_lean="UNDER", side="NO", ticker=f"KX{sport}-P2",
+                ask=0.80, model_p=0.90, projected_minutes=20.0, starter_equivalent=True,
+                stake_dollars=5.0,
+                **{k: v for k, v in base.items() if k not in ("alt_line", "model_lean", "side", "ticker", "ask", "model_p", "projected_minutes", "starter_equivalent", "stake_dollars")},
+            )
+        )
+        cases.append(
+            SideFirstCase(
+                case_id=f"{sport}-P3", case_name="pass_over_yes_lower_line_standard",
+                ask=0.88, model_p=0.94, ticker=f"KX{sport}-P3*PROT",
+                **{k: v for k, v in base.items() if k not in ("ask", "model_p", "ticker")},
+            )
+        )
+
+        def reject(case_id: str, name: str, **overrides: object) -> SideFirstCase:
+            data = dict(base)
+            data.update(overrides)
+            if "ticker" not in overrides:
+                data["ticker"] = f"KX{sport}-{case_id}*PROT"
+            return SideFirstCase(case_id=f"{sport}-{case_id}", case_name=name, **data)
+
+        cases.extend(
+            [
+                reject("R1", "reject_against_lean_over_higher_alt",
+                       alt_line=229.5, model_p=0.97, ask=0.75),
+                reject("R2", "reject_against_lean_under_lower_alt",
+                       main_line=220.5, alt_line=211.5,
+                       model_lean="UNDER", side="NO", ticker=f"KX{sport}-R2",
+                       model_p=0.97, ask=0.75),
+                reject("R3", "reject_missing_model_p", model_p=None),
+                reject("R4", "reject_model_p_below_0.85", model_p=0.84, ask=0.75),
+                reject("R5", "reject_model_p_below_side_ask", model_p=0.88, ask=0.92),
+                reject("R6", "reject_low_projected_minutes", projected_minutes=24.9),
+                reject("R7", "reject_minutes_restriction", minutes_restriction=True),
+                reject("R8", "reject_blowout_bench_risk", blowout_bench_risk="high"),
+                reject("R9", "reject_injury_out", injury_status="OUT"),
+                reject("R10", "reject_injury_doubtful", injury_status="Doubtful"),
+                reject("R11", "reject_injury_questionable", injury_status="Questionable"),
+                reject("R12", "reject_injury_gtd", injury_status="GTD"),
+                reject("R13", "reject_injury_dtd", injury_status="DTD"),
+                reject("R14", "reject_just_traded", just_traded=True),
+                reject("R15", "reject_yes_prop_missing_prot", ticker=f"KX{sport}-R15"),
+                reject("R16", "reject_yes_prop_lowercase_prot", ticker=f"KX{sport}-R16*prot"),
+                reject("R17", "reject_yes_prop_extra_prot_tag", ticker=f"KX{sport}-R17*PROTX"),
+                reject("R18", "reject_stake_nan", stake_dollars=float("nan")),
+                reject("R19", "reject_stake_inf", stake_dollars=float("inf")),
+                reject("R20", "reject_stake_zero", stake_dollars=0.0),
+                reject("R21", "reject_stake_negative", stake_dollars=-5.0),
+                reject("R22", "reject_stake_bool", stake_dollars=True),
+                reject("R23", "reject_stake_missing", stake_dollars=None),
+                reject("R24", "reject_stake_nonnumeric", stake_dollars="10"),
+                reject("R25", "reject_date_dec27", date="2026-12-27"),
+                reject("R26", "reject_holdout_dec28", date="2026-12-28"),
+                reject("R27", "reject_holdout_feb25", date="2027-02-25"),
+            ]
+        )
+
+    for j, sport in enumerate(REJECTED_SPORTS):
+        cases.append(
+            SideFirstCase(
+                sport=sport,
+                case_id=f"{sport}-NC1",
+                case_name="reject_non_core_sport_valid_otherwise",
+                synthetic_label=SYNTH_LABEL,
+                date="2026-12-20",
+                main_line=200.5,
+                alt_line=190.5,
+                model_lean="OVER",
+                side="YES",
+                ask=0.80,
+                model_p=0.92,
+                leg_type="player_prop",
+                ticker=f"KX{sport}-NC1*PROT",
+                projected_minutes=30.0,
+                starter_equivalent=False,
+                minutes_restriction=False,
+                blowout_bench_risk="low",
+                injury_status="HEALTHY",
+                just_traded=False,
+                stake_dollars=10.0,
+            )
+        )
+    return cases
+
+
+def build_rows() -> list[dict]:
+    return [evaluate_case(case) for case in make_cases()]
+
+
+def placement_capability() -> dict:
+    return {
+        "placement_mode": PLACEMENT_MODE,
+        "live_placement_path_exists": LIVE_PLACEMENT_PATH,
+        "paper_only_validation": True,
+        "outcomes": (PAPER_PASS, PAPER_REJECT),
+    }
+
+
+def summarize(rows: list[dict]) -> dict:
+    overall = {
+        "total": len(rows),
+        "pass": sum(r["outcome"] == PAPER_PASS for r in rows),
+        "reject": sum(r["outcome"] == PAPER_REJECT for r in rows),
+    }
+    by_sport = {}
+    for sport in list(CORE_SPORTS) + list(REJECTED_SPORTS):
+        subset = [r for r in rows if r["sport"] == sport]
+        by_sport[sport] = {
+            "total": len(subset),
+            "pass": sum(r["outcome"] == PAPER_PASS for r in subset),
+            "reject": sum(r["outcome"] == PAPER_REJECT for r in subset),
+        }
+    against_lean = [
+        r for r in rows if "against_lean_direction" in r["reason_codes"].split(";")
+    ]
+    against_lean_rejected = all(r["outcome"] == PAPER_REJECT for r in against_lean)
+    return {
+        "overall": overall,
+        "by_sport": by_sport,
+        "against_lean_count": len(against_lean),
+        "against_lean_all_rejected": against_lean_rejected,
+        "live_placement_path_exists": LIVE_PLACEMENT_PATH,
+        "placement_mode": PLACEMENT_MODE,
+    }
+
+
+def write_cases(path: Path, rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    rows = build_rows()
+    summary = summarize(rows)
+    write_cases(CSV_PATH, rows)
+    print("SYNTHETIC Lane 78 side-first alt-line direction check (paper only)")
+    print(f"Wrote {len(rows)} rows to {CSV_PATH.name}")
+    print(
+        f"Overall: total={summary['overall']['total']} "
+        f"pass={summary['overall']['pass']} reject={summary['overall']['reject']}"
+    )
+    for sport, counts in summary["by_sport"].items():
+        print(
+            f"{sport}: total={counts['total']} pass={counts['pass']} "
+            f"reject={counts['reject']}"
+        )
+    print(
+        f"Against-lean alts rejected: {summary['against_lean_all_rejected']} "
+        f"(count={summary['against_lean_count']})"
+    )
+    print(f"Live placement path exists: {summary['live_placement_path_exists']}")
+    print(f"Placement mode: {summary['placement_mode']}")
+    print("All metrics are SYNTHETIC. Paper only; nothing is approved for live use.")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane78/side_first_alt_direction.py
+bytes: 16433
+sha256: 43f4ef0d88e0143a8a8b6f65e92b9ddd6061960e015e42e86dc7166c827c73c5
+
+BEGIN_FILE outputs/lane78/test_side_first_alt_direction.py
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+SCRIPT = Path(__file__).with_name("side_first_alt_direction.py")
+SPEC = importlib.util.spec_from_file_location("lane78_side_first", SCRIPT)
+audit = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = audit
+SPEC.loader.exec_module(audit)
+
+
+def make_case(**overrides):
+    data = dict(
+        sport="NBA",
+        case_id="T1",
+        case_name="test",
+        synthetic_label="SYNTHETIC",
+        date="2026-12-20",
+        main_line=220.5,
+        alt_line=210.5,
+        model_lean="OVER",
+        side="YES",
+        ask=0.85,
+        model_p=0.92,
+        leg_type="player_prop",
+        ticker="KXNBA-T1*PROT",
+        projected_minutes=30.0,
+        starter_equivalent=False,
+        minutes_restriction=False,
+        blowout_bench_risk="low",
+        injury_status="HEALTHY",
+        just_traded=False,
+        stake_dollars=10.0,
+    )
+    data.update(overrides)
+    return audit.SideFirstCase(**data)
+
+
+class Lane78SideFirstTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = audit.build_rows()
+        cls.summary = audit.summarize(cls.rows)
+        cls.by_sport = {
+            sport: [r for r in cls.rows if r["sport"] == sport]
+            for sport in list(audit.CORE_SPORTS) + list(audit.REJECTED_SPORTS)
+        }
+
+    def test_valid_over_yes_lower_line_passes(self):
+        row = audit.evaluate_case(make_case())
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+        self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+
+    def test_valid_under_no_higher_line_passes(self):
+        row = audit.evaluate_case(
+            make_case(
+                model_lean="UNDER",
+                side="NO",
+                alt_line=230.5,
+                ticker="KXNBA-T2",
+                model_p=0.90,
+                ask=0.80,
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+
+    def test_boundary_model_p_and_dec26_pass(self):
+        row = audit.evaluate_case(
+            make_case(
+                date="2026-12-26",
+                ask=0.85,
+                model_p=0.85,
+                projected_minutes=25.0,
+                stake_dollars=1.0,
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+
+    def test_starter_equivalent_allows_low_minutes(self):
+        row = audit.evaluate_case(
+            make_case(projected_minutes=20.0, starter_equivalent=True)
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        low_no_starter = audit.evaluate_case(
+            make_case(projected_minutes=20.0, starter_equivalent=False)
+        )
+        self.assertEqual(low_no_starter["outcome"], "PAPER_REJECT")
+        self.assertIn(
+            "insufficient_projected_minutes_or_role", low_no_starter["reason_codes"]
+        )
+
+    def test_against_lean_direction_rejected(self):
+        over_against = audit.evaluate_case(
+            make_case(model_lean="OVER", side="YES", alt_line=230.5, model_p=0.97, ask=0.75)
+        )
+        self.assertEqual(over_against["outcome"], "PAPER_REJECT")
+        self.assertIn("against_lean_direction", over_against["reason_codes"])
+        under_against = audit.evaluate_case(
+            make_case(
+                model_lean="UNDER",
+                side="NO",
+                alt_line=210.5,
+                ticker="KXNBA-T2",
+                model_p=0.97,
+                ask=0.75,
+            )
+        )
+        self.assertEqual(under_against["outcome"], "PAPER_REJECT")
+        self.assertIn("against_lean_direction", under_against["reason_codes"])
+
+    def test_equal_line_and_wrong_side_against_lean(self):
+        for overrides in (
+            {"model_lean": "OVER", "side": "YES", "alt_line": 220.5},
+            {"model_lean": "OVER", "side": "NO", "alt_line": 230.5},
+            {"model_lean": "UNDER", "side": "NO", "alt_line": 220.5},
+            {"model_lean": "UNDER", "side": "YES", "alt_line": 210.5},
+        ):
+            with self.subTest(overrides=overrides):
+                row = audit.evaluate_case(make_case(**overrides))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("against_lean_direction", row["reason_codes"])
+
+    def test_missing_and_low_model_p_rejected(self):
+        missing = audit.evaluate_case(make_case(model_p=None))
+        self.assertEqual(missing["outcome"], "PAPER_REJECT")
+        self.assertIn("missing_model_p", missing["reason_codes"])
+        low = audit.evaluate_case(make_case(model_p=0.84, ask=0.75))
+        self.assertEqual(low["outcome"], "PAPER_REJECT")
+        self.assertIn("model_p_below_0.85", low["reason_codes"])
+        below_ask = audit.evaluate_case(make_case(model_p=0.88, ask=0.92))
+        self.assertEqual(below_ask["outcome"], "PAPER_REJECT")
+        self.assertIn("model_p_below_ask", below_ask["reason_codes"])
+
+    def test_invalid_model_p_rejected(self):
+        for bad in (float("nan"), float("inf"), True, "0.9", -0.1, 1.1):
+            with self.subTest(model_p=bad):
+                row = audit.evaluate_case(make_case(model_p=bad))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("invalid_model_p", row["reason_codes"])
+
+    def test_role_and_minutes_rejects(self):
+        row_min = audit.evaluate_case(
+            make_case(projected_minutes=20.0, starter_equivalent=False)
+        )
+        self.assertIn("insufficient_projected_minutes_or_role", row_min["reason_codes"])
+        row_restrict = audit.evaluate_case(make_case(minutes_restriction=True))
+        self.assertIn("minutes_restriction", row_restrict["reason_codes"])
+        row_blowout = audit.evaluate_case(make_case(blowout_bench_risk="high"))
+        self.assertIn("blowout_bench_risk", row_blowout["reason_codes"])
+        for row in (row_restrict, row_blowout):
+            self.assertEqual(row["outcome"], "PAPER_REJECT")
+
+    def test_injury_statuses_and_just_traded_rejected(self):
+        for status in ("OUT", "Out", "DOUBTFUL", "Questionable", "GTD", "DTD"):
+            with self.subTest(status=status):
+                row = audit.evaluate_case(make_case(injury_status=status))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn(f"injury_{status.upper().lower()}", row["reason_codes"])
+        traded = audit.evaluate_case(make_case(just_traded=True))
+        self.assertEqual(traded["outcome"], "PAPER_REJECT")
+        self.assertIn("just_traded", traded["reason_codes"])
+
+    def test_yes_player_prop_requires_exact_prot_tag(self):
+        for ticker in ("KXNBA-T1", "KXNBA-T1*prot", "KXNBA-T1*PROTX", "", None):
+            with self.subTest(ticker=ticker):
+                row = audit.evaluate_case(make_case(ticker=ticker))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("missing_or_invalid_prot_tag", row["reason_codes"])
+        no_side = audit.evaluate_case(
+            make_case(
+                model_lean="UNDER",
+                side="NO",
+                alt_line=230.5,
+                ticker="KXNBA-T2",
+            )
+        )
+        self.assertEqual(no_side["outcome"], "PAPER_PASS")
+        self.assertIsNone(
+            audit.protection_problem("YES", "game_line", "KXNBA-GAME")
+        )
+
+    def test_invalid_stakes_rejected(self):
+        bad_stakes = (
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+            0,
+            0.0,
+            -1,
+            -2.5,
+            True,
+            False,
+            None,
+            "10",
+            [10],
+        )
+        for value in bad_stakes:
+            with self.subTest(stake=value):
+                row = audit.evaluate_case(make_case(stake_dollars=value))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertTrue(row["reason_codes"])
+
+    def test_sport_gate(self):
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.evaluate_case(make_case(sport=sport))["outcome"], "PAPER_PASS")
+        for sport in ("SOCCER", "TENNIS", "UFC", "soccer", "Tennis", "ufc"):
+            with self.subTest(sport=sport):
+                row = audit.evaluate_case(make_case(sport=sport, ticker=f"KX{sport}-T1*PROT"))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("non_core_sport", row["reason_codes"])
+
+    def test_date_and_holdout_gate(self):
+        self.assertEqual(audit.evaluate_case(make_case(date="2026-12-26"))["outcome"], "PAPER_PASS")
+        for bad, reason in (
+            ("2026-12-27", "date_on_or_after_cutoff"),
+            ("2026-12-28", "holdout_date"),
+            ("2027-01-15", "holdout_date"),
+            ("2027-02-25", "holdout_date"),
+            ("2027-02-26", "date_on_or_after_cutoff"),
+            ("not-a-date", "invalid_date"),
+        ):
+            with self.subTest(day=bad):
+                row = audit.evaluate_case(make_case(date=bad))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn(reason, row["reason_codes"])
+
+    def test_non_synthetic_label_rejected(self):
+        for label in ("LIVE", "", None, "synthetic"):
+            with self.subTest(label=label):
+                row = audit.evaluate_case(make_case(synthetic_label=label))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("non_synthetic_label", row["reason_codes"])
+
+    def test_generated_counts_overall_and_by_sport(self):
+        self.assertEqual(
+            self.summary["overall"],
+            {"total": 183, "pass": 18, "reject": 165},
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(
+                self.summary["by_sport"][sport],
+                {"total": 30, "pass": 3, "reject": 27},
+            )
+        for sport in audit.REJECTED_SPORTS:
+            self.assertEqual(
+                self.summary["by_sport"][sport],
+                {"total": 1, "pass": 0, "reject": 1},
+            )
+
+    def test_generated_against_lean_all_rejected(self):
+        self.assertTrue(self.summary["against_lean_all_rejected"])
+        self.assertEqual(self.summary["against_lean_count"], 12)
+        against = [
+            r for r in self.rows
+            if "against_lean_direction" in r["reason_codes"].split(";")
+        ]
+        self.assertEqual(len(against), 12)
+        for row in against:
+            self.assertEqual(row["outcome"], "PAPER_REJECT")
+            self.assertEqual(row["reason_codes"], "against_lean_direction")
+
+    def test_generated_core_sport_cases_include_required_categories(self):
+        required_names = {
+            "pass_over_yes_lower_line_boundary_dec26",
+            "pass_under_no_higher_line_starter_equiv",
+            "pass_over_yes_lower_line_standard",
+            "reject_against_lean_over_higher_alt",
+            "reject_against_lean_under_lower_alt",
+            "reject_missing_model_p",
+            "reject_model_p_below_0.85",
+            "reject_model_p_below_side_ask",
+            "reject_low_projected_minutes",
+            "reject_minutes_restriction",
+            "reject_blowout_bench_risk",
+            "reject_injury_out",
+            "reject_injury_doubtful",
+            "reject_injury_questionable",
+            "reject_injury_gtd",
+            "reject_injury_dtd",
+            "reject_just_traded",
+            "reject_yes_prop_missing_prot",
+            "reject_yes_prop_lowercase_prot",
+            "reject_yes_prop_extra_prot_tag",
+            "reject_stake_nan",
+            "reject_stake_inf",
+            "reject_stake_zero",
+            "reject_stake_negative",
+            "reject_stake_bool",
+            "reject_stake_missing",
+            "reject_stake_nonnumeric",
+            "reject_date_dec27",
+            "reject_holdout_dec28",
+            "reject_holdout_feb25",
+        }
+        for sport in audit.CORE_SPORTS:
+            names = {r["case_name"] for r in self.by_sport[sport]}
+            self.assertEqual(names, required_names, msg=sport)
+
+    def test_generated_pass_cases_are_valid_side_first(self):
+        pass_rows = [r for r in self.rows if r["outcome"] == "PAPER_PASS"]
+        self.assertEqual(len(pass_rows), 18)
+        for row in pass_rows:
+            self.assertIn(row["sport"], audit.CORE_SPORTS)
+            self.assertEqual(row["reason_codes"], "")
+            if row["model_lean"] == "OVER":
+                self.assertEqual(row["side"], "YES")
+                self.assertLess(row["alt_line"], row["main_line"])
+            else:
+                self.assertEqual(row["model_lean"], "UNDER")
+                self.assertEqual(row["side"], "NO")
+                self.assertGreater(row["alt_line"], row["main_line"])
+            self.assertGreaterEqual(float(row["model_p"]), 0.85)
+            self.assertGreaterEqual(float(row["model_p"]), float(row["ask"]))
+            self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+
+    def test_no_live_placement_path(self):
+        info = audit.placement_capability()
+        self.assertEqual(info["placement_mode"], "PAPER_ONLY")
+        self.assertFalse(info["live_placement_path_exists"])
+        self.assertTrue(info["paper_only_validation"])
+        self.assertFalse(audit.LIVE_PLACEMENT_PATH)
+        forbidden = {
+            name for name in dir(audit)
+            if any(tok in name.lower() for tok in ("place_order", "submit_order", "execute_trade", "send_order"))
+        }
+        self.assertEqual(forbidden, set())
+        for row in self.rows:
+            self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+
+    def test_summary_consistency(self):
+        total = sum(v["total"] for v in self.summary["by_sport"].values())
+        passed = sum(v["pass"] for v in self.summary["by_sport"].values())
+        rejected = sum(v["reject"] for v in self.summary["by_sport"].values())
+        self.assertEqual(total, self.summary["overall"]["total"])
+        self.assertEqual(passed, self.summary["overall"]["pass"])
+        self.assertEqual(rejected, self.summary["overall"]["reject"])
+        self.assertEqual(passed + rejected, total)
+        self.assertFalse(self.summary["live_placement_path_exists"])
+
+    def test_multiple_reasons_collected(self):
+        row = audit.evaluate_case(
+            make_case(
+                sport="SOCCER",
+                date="2026-12-28",
+                stake_dollars=float("nan"),
+                model_p=None,
+                projected_minutes=10.0,
+                injury_status="OUT",
+                ticker="KXSOCCER-BAD",
+                synthetic_label="LIVE",
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        for code in (
+            "non_core_sport",
+            "non_synthetic_label",
+            "nonfinite_stake",
+            "missing_model_p",
+            "holdout_date",
+            "insufficient_projected_minutes_or_role",
+            "injury_out",
+            "missing_or_invalid_prot_tag",
+        ):
+            self.assertIn(code, row["reason_codes"])
+
+    def test_csv_fields_match_rows(self):
+        for row in self.rows:
+            self.assertEqual(tuple(row.keys()), audit.FIELDS)
+
+    def test_rebuild_deterministic(self):
+        rows2 = audit.build_rows()
+        self.assertEqual(rows2, self.rows)
+        self.assertEqual(audit.summarize(rows2), self.summary)
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane78/test_side_first_alt_direction.py
+bytes: 15611
+sha256: 1a58ab297cd6ced4e63c8804322904cbc3f184e383da766dfdc4e0d63a1b2e39
+
+BEGIN_FILE outputs/lane78/REPORT.md
+# Lane 78 — Synthetic side-first alt-line direction check
+
+**Result: 18 PAPER_PASS / 165 PAPER_REJECT overall (183 synthetic cases). All 12 against-lean high-probability alts were rejected. No live placement path exists. Tests: 24 deterministic tests passed.** All metrics are **SYNTHETIC** research output; this is a paper-only prototype, not real-market evidence. No real data, bets, databases/recorder/port 8787 were used, and no real out-of-sample edge is claimed. Nothing goes live without Blaine's approval.
+
+## Side-first rule encoded
+
+1. Determine the secure side of the synthetic near-50/50 main line from the synthetic `model_lean`: `OVER` or `UNDER`.
+2. Accept an alt only in that lean direction:
+   - `OVER` -> side `YES` and `alt_line < main_line`
+   - `UNDER` -> side `NO` and `alt_line > main_line`
+3. Reject high-probability alts against the model lean (`against_lean_direction`), even when their own hit probability is high.
+4. Usable only if synthetic `model_p` is present, `model_p >= 0.85`, and `model_p >= ask`. Missing/invalid `model_p`, `model_p < 0.85`, and `model_p < ask` reject.
+5. Player props need a secure role: `projected_minutes >= 25` or starter equivalent, no minutes restriction, low blowout-bench risk. Reject `Out`, `Doubtful`, `Questionable`, `GTD`, `DTD`, and just-traded players.
+6. Every valid `YES` player prop ticker must end with the exact tag `*PROT`.
+7. Stakes must be positive finite numeric dollars; reject NaN, ±inf, zero, negative, bool, missing, and non-numeric values.
+8. Reject `SOCCER`, `TENNIS`, `UFC`, dates on or after **2026-12-27** (including **2026-12-28..2027-02-25** holdout), malformed dates, and non-`SYNTHETIC` labels.
+
+## Counts (synthetic)
+
+| Scope / sport | Total | PAPER_PASS | PAPER_REJECT |
+|---|---:|---:|---:|
+| **Overall** | **183** | **18** | **165** |
+| NBA | 30 | 3 | 27 |
+| NFL | 30 | 3 | 27 |
+| NHL | 30 | 3 | 27 |
+| NCAAB | 30 | 3 | 27 |
+| NCAAF | 30 | 3 | 27 |
+| MLB | 30 | 3 | 27 |
+| SOCCER (rejected submission) | 1 | 0 | 1 |
+| TENNIS (rejected submission) | 1 | 0 | 1 |
+| UFC (rejected submission) | 1 | 0 | 1 |
+
+Each core sport includes three passing controls—an OVER/YES lower-line boundary case dated 2026-12-26 at `model_p = ask = 0.85`, an UNDER/NO higher-line starter-equivalent case, and a standard OVER/YES case—plus 27 rejects spanning both against-lean directions, model probability failures, role/minutes/injury statuses, just-traded, invalid `*PROT` tags, invalid stakes, cutoff/holdout dates, and non-synthetic labels.
+
+**Against-lean alts:** 12 synthetic cases across the six sports, all **rejected** with `against_lean_direction` (and no other reason).
+
+## Live placement confirmation
+
+`placement_capability()` returns `placement_mode = PAPER_ONLY`, `live_placement_path_exists = False`, and `paper_only_validation = True`; `LIVE_PLACEMENT_PATH` is `False`. Every row is labeled `PAPER_ONLY`, and the script has no network, brokerage, order-submission, or live execution path.
+
+## What this does not prove
+
+This prototype shows the side-first direction and safety gates work on deterministic synthetic cases. It does not prove real main-line accuracy, real alt-line hit rates, or any real edge; no real data or live path was used.
+
+## Tests
+
+`test_side_first_alt_direction.py` contains **24 deterministic tests**, all passing (`python3 -B -m unittest discover -s outputs/lane78 -p 'test_*.py' -v`, 24 tests OK). Coverage includes direction checks for both leans, boundary `model_p`/ask/Dec26 cases, missing/low/invalid model probability, role and injury statuses, just-traded players, exact `*PROT` tags, all invalid stake classes, sport/date/holdout gates, generated counts, rejection of every against-lean alt, no live placement path, summary consistency, and deterministic rebuild.
+END_FILE outputs/lane78/REPORT.md
+bytes: 3791
+sha256: 7f31e79375ef1df201ff94cdc0bb8737128c8ff4c3e4a17817aef40cdd8b639b
+
+BEGIN_FILE outputs/lane78/side_first_cases.csv
+sport,case_id,case_name,synthetic_label,date,main_line,alt_line,model_lean,side,ask,model_p,leg_type,ticker,projected_minutes,starter_equivalent,minutes_restriction,blowout_bench_risk,injury_status,just_traded,stake_dollars,outcome,reason_codes,placement_mode,synthetic
+NBA,NBA-P1,pass_over_yes_lower_line_boundary_dec26,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,player_prop,KXNBA-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NBA,NBA-P2,pass_under_no_higher_line_starter_equiv,SYNTHETIC,2026-12-10,220.5,229.5,UNDER,NO,0.8,0.9,player_prop,KXNBA-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NBA,NBA-P3,pass_over_yes_lower_line_standard,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.88,0.94,player_prop,KXNBA-P3*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_PASS,,PAPER_ONLY,True
+NBA,NBA-R1,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-10,220.5,229.5,OVER,YES,0.75,0.97,player_prop,KXNBA-R1*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NBA,NBA-R2,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-10,220.5,211.5,UNDER,NO,0.75,0.97,player_prop,KXNBA-R2,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NBA,NBA-R3,reject_missing_model_p,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,,player_prop,KXNBA-R3*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NBA,NBA-R4,reject_model_p_below_0.85,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.75,0.84,player_prop,KXNBA-R4*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NBA,NBA-R5,reject_model_p_below_side_ask,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.92,0.88,player_prop,KXNBA-R5*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NBA,NBA-R6,reject_low_projected_minutes,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R6*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_projected_minutes_or_role,PAPER_ONLY,True
+NBA,NBA-R7,reject_minutes_restriction,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R7*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NBA,NBA-R8,reject_blowout_bench_risk,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R8*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NBA,NBA-R9,reject_injury_out,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R9*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NBA,NBA-R10,reject_injury_doubtful,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R10*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NBA,NBA-R11,reject_injury_questionable,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R11*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NBA,NBA-R12,reject_injury_gtd,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R12*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NBA,NBA-R13,reject_injury_dtd,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R13*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NBA,NBA-R14,reject_just_traded,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R14*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NBA,NBA-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R18,reject_stake_nan,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NBA,NBA-R19,reject_stake_inf,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R19*PROT,30.0,False,False,low,HEALTHY,False,inf,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NBA,NBA-R20,reject_stake_zero,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R20*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NBA,NBA-R21,reject_stake_negative,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R21*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NBA,NBA-R22,reject_stake_bool,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R22*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NBA,NBA-R23,reject_stake_missing,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,player_prop,KXNBA-R23*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NBA,NBA-R24,reject_stake_nonnumeric,SYNTH...
+
+user 2026-12-30T06:41:05.775Z
+# Lane 81 — Synthetic minutes and role gate for side-first props
+
+PERSONALITY: The Scientist — measures the gate carefully and separates verified behavior from hypothesis.
+MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.
+No "nobody can" talk; report measured progress toward the target plainly. All existing hard rules still apply.
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+- Use the file tools for reading and writing. If a shell command needs approval, use only local mkdir, python3, or ls inside this output folder.
+- At the end, print every deliverable in full between BEGIN_FILE <name> and END_FILE <name>, and print each file's byte size and SHA-256, so the files can be harvested from the chat.
+
+## Shared worktree
+Write only under outputs/lane81/.
+
+## Objective
+Build a synthetic paper-only minutes/role gate that side-first prop legs must pass before they can be selected. Do not use real market data. Do not place bets.
+
+Gate:
+- projected minutes >= 25, or starter equivalent with no minutes restriction
+- low blowout-bench risk
+- reject Out, Doubtful, Questionable, GTD, DTD, and just-traded players
+- the side-first direction must still hold: lean OVER -> YES on a lower alt; lean UNDER -> NO on a higher alt
+- model_p must be present, >= 0.85, and >= the side ask
+- YES player props require exact *PROT
+- stakes are positive finite numeric dollars
+- core 6 sports only, kept separate
+- synthetic dates only through 2026-12-26
+
+For each core sport, generate deterministic synthetic prop cases covering secure roles, short minutes, minutes restrictions, blowout-bench risk, each injury status, just-traded, against-lean alts, and missing model_p.
+
+Report PAPER_PASS / PAPER_REJECT counts overall and by sport. State that all metrics are synthetic and no live placement path exists.
+
+## Deliverables under outputs/lane81/
+- side_first_role_gate.py
+- test_side_first_role_gate.py (at least 16 deterministic tests)
+- REPORT.md
+- role_gate_cases.csv
+
+Run the tests. Finish with pass/reject counts, whether insecure-role props were rejected, whether any live placement path exists, and the test count.
+
+assistant 2026-12-30T06:44:00.550Z
+BEGIN_FILE outputs/lane81/side_first_role_gate.py
+#!/usr/bin/env python3
+"""Lane 81 synthetic paper-only minutes/role gate for side-first prop legs."""
+
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+REJECTED_SPORTS = ("SOCCER", "TENNIS", "UFC")
+MAX_DATE = date(2026, 12, 26)
+CUTOFF_DATE = date(2026, 12, 27)
+HOLDOUT_START = date(2026, 12, 28)
+HOLDOUT_END = date(2027, 2, 25)
+SYNTH = "SYNTHETIC"
+PAPER_PASS = "PAPER_PASS"
+PAPER_REJECT = "PAPER_REJECT"
+PLACEMENT_MODE = "PAPER_ONLY"
+LIVE_PATH = False
+OUT_DIR = Path(__file__).resolve().parent
+CSV_PATH = OUT_DIR / "role_gate_cases.csv"
+REJECTED_INJURY = {"OUT", "DOUBTFUL", "QUESTIONABLE", "GTD", "DTD"}
+
+FIELDS = (
+    "sport",
+    "case_id",
+    "case_name",
+    "synthetic_label",
+    "date",
+    "main_line",
+    "alt_line",
+    "model_lean",
+    "side",
+    "ask",
+    "model_p",
+    "ticker",
+    "projected_minutes",
+    "starter_equivalent",
+    "minutes_restriction",
+    "blowout_bench_risk",
+    "injury_status",
+    "just_traded",
+    "stake_dollars",
+    "outcome",
+    "reason_codes",
+    "placement_mode",
+    "synthetic",
+)
+
+
+@dataclass(frozen=True)
+class PropCase:
+    sport: str
+    case_id: str
+    case_name: str
+    synthetic_label: str
+    date: str
+    main_line: float
+    alt_line: float
+    model_lean: str
+    side: str
+    ask: float
+    model_p: object
+    ticker: str
+    projected_minutes: object
+    starter_equivalent: bool
+    minutes_restriction: bool
+    blowout_bench_risk: str
+    injury_status: str
+    just_traded: bool
+    stake_dollars: object
+
+
+def sport_problem(value: object) -> str | None:
+    if not isinstance(value, str):
+        return "non_core_sport"
+    return None if value.strip().upper() in CORE_SPORTS else "non_core_sport"
+
+
+def date_problem(value: object) -> str | None:
+    if not isinstance(value, str):
+        return "invalid_date"
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        return "invalid_date"
+    if day.isoformat() != value:
+        return "invalid_date"
+    if HOLDOUT_START <= day <= HOLDOUT_END:
+        return "holdout_date"
+    if day >= CUTOFF_DATE or day > MAX_DATE:
+        return "date_on_or_after_cutoff"
+    return None
+
+
+def stake_problem(value: object) -> str | None:
+    if value is None:
+        return "missing_stake"
+    if isinstance(value, bool):
+        return "bool_stake"
+    if not isinstance(value, (int, float)):
+        return "non_numeric_stake"
+    amount = float(value)
+    if not math.isfinite(amount):
+        return "nonfinite_stake"
+    if amount == 0.0:
+        return "zero_stake"
+    if amount < 0.0:
+        return "negative_stake"
+    return None
+
+
+def line_problem(value: object) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "invalid_line"
+    return "invalid_line" if not math.isfinite(float(value)) else None
+
+
+def ask_problem(value: object) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "invalid_ask"
+    number = float(value)
+    if not math.isfinite(number) or not 0.0 < number < 1.0:
+        return "invalid_ask"
+    return None
+
+
+def direction_problem(lean: str, side: str, main_line: float, alt_line: float) -> str | None:
+    if lean not in ("OVER", "UNDER"):
+        return "invalid_model_lean"
+    if side not in ("YES", "NO"):
+        return "invalid_side"
+    if lean == "OVER":
+        ok = side == "YES" and alt_line < main_line
+    else:
+        ok = side == "NO" and alt_line > main_line
+    return None if ok else "against_lean_direction"
+
+
+def model_p_problems(model_p: object, ask: float) -> list[str]:
+    if model_p is None:
+        return ["missing_model_p"]
+    if isinstance(model_p, bool) or not isinstance(model_p, (int, float)):
+        return ["invalid_model_p"]
+    value = float(model_p)
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        return ["invalid_model_p"]
+    reasons = []
+    if value < 0.85:
+        reasons.append("model_p_below_0.85")
+    if value < ask:
+        reasons.append("model_p_below_ask")
+    return reasons
+
+
+def role_problems(case: PropCase) -> list[str]:
+    reasons = []
+    minutes_valid = (
+        not isinstance(case.projected_minutes, bool)
+        and isinstance(case.projected_minutes, (int, float))
+        and math.isfinite(float(case.projected_minutes))
+    )
+    minutes = float(case.projected_minutes) if minutes_valid else None
+    secure_minutes = minutes is not None and minutes >= 25.0
+    if case.minutes_restriction:
+        reasons.append("minutes_restriction")
+    if not secure_minutes and not (case.starter_equivalent and not case.minutes_restriction):
+        reasons.append("insufficient_minutes_or_role")
+    if str(case.blowout_bench_risk).strip().lower() != "low":
+        reasons.append("blowout_bench_risk")
+    injury = str(case.injury_status).strip().upper() if case.injury_status is not None else ""
+    if injury in REJECTED_INJURY:
+        reasons.append(f"injury_{injury.lower()}")
+    if case.just_traded:
+        reasons.append("just_traded")
+    return reasons
+
+
+def protection_problem(side: str, ticker: object) -> str | None:
+    if side == "YES":
+        if not isinstance(ticker, str) or not ticker.endswith("*PROT"):
+            return "missing_or_invalid_prot_tag"
+    return None
+
+
+def evaluate_case(case: PropCase) -> dict:
+    reasons: list[str] = []
+    if case.synthetic_label != SYNTH:
+        reasons.append("non_synthetic_label")
+    for code in (
+        sport_problem(case.sport),
+        date_problem(case.date),
+        stake_problem(case.stake_dollars),
+        line_problem(case.main_line),
+        line_problem(case.alt_line),
+    ):
+        if code:
+            reasons.append(code)
+    if line_problem(case.main_line) is None and line_problem(case.alt_line) is None:
+        code = direction_problem(
+            case.model_lean, case.side, float(case.main_line), float(case.alt_line)
+        )
+        if code:
+            reasons.append(code)
+    if ask_problem(case.ask) is None:
+        reasons.extend(model_p_problems(case.model_p, float(case.ask)))
+    else:
+        reasons.append("invalid_ask")
+    reasons.extend(role_problems(case))
+    code = protection_problem(case.side, case.ticker)
+    if code:
+        reasons.append(code)
+
+    unique = list(dict.fromkeys(reasons))
+    outcome = PAPER_PASS if not unique else PAPER_REJECT
+    return {
+        "sport": case.sport.strip().upper() if isinstance(case.sport, str) else "",
+        "case_id": case.case_id,
+        "case_name": case.case_name,
+        "synthetic_label": case.synthetic_label,
+        "date": case.date,
+        "main_line": case.main_line,
+        "alt_line": case.alt_line,
+        "model_lean": case.model_lean,
+        "side": case.side,
+        "ask": case.ask,
+        "model_p": "" if case.model_p is None else str(case.model_p),
+        "ticker": case.ticker,
+        "projected_minutes": "" if case.projected_minutes is None else str(case.projected_minutes),
+        "starter_equivalent": case.starter_equivalent,
+        "minutes_restriction": case.minutes_restriction,
+        "blowout_bench_risk": case.blowout_bench_risk,
+        "injury_status": case.injury_status,
+        "just_traded": case.just_traded,
+        "stake_dollars": "" if case.stake_dollars is None else str(case.stake_dollars),
+        "outcome": outcome,
+        "reason_codes": ";".join(unique),
+        "placement_mode": PLACEMENT_MODE,
+        "synthetic": True,
+    }
+
+
+def make_cases() -> list[PropCase]:
+    cases: list[PropCase] = []
+    for i, sport in enumerate(CORE_SPORTS):
+        day = date(2026, 12, 10 + i).isoformat()
+        base = dict(
+            sport=sport,
+            synthetic_label=SYNTH,
+            date=day,
+            main_line=220.5,
+            alt_line=211.5,
+            model_lean="OVER",
+            side="YES",
+            ask=0.85,
+            model_p=0.92,
+            ticker=f"KX{sport}-P1*PROT",
+            projected_minutes=30.0,
+            starter_equivalent=False,
+            minutes_restriction=False,
+            blowout_bench_risk="low",
+            injury_status="HEALTHY",
+            just_traded=False,
+            stake_dollars=10.0,
+        )
+        cases.append(
+            PropCase(
+                case_id=f"{sport}-P1",
+                case_name="pass_secure_minutes_over_yes_dec26_boundary",
+                date="2026-12-26",
+                ask=0.85,
+                model_p=0.85,
+                projected_minutes=25.0,
+                stake_dollars=1.0,
+                **{k: v for k, v in base.items() if k not in ("date", "ask", "model_p", "projected_minutes", "stake_dollars")},
+            )
+        )
+        cases.append(
+            PropCase(
+                case_id=f"{sport}-P2",
+                case_name="pass_starter_equiv_under_no_higher_line",
+                alt_line=230.5,
+                model_lean="UNDER",
+                side="NO",
+                ticker=f"KX{sport}-P2",
+                ask=0.80,
+                model_p=0.90,
+                projected_minutes=20.0,
+                starter_equivalent=True,
+                stake_dollars=5.0,
+                **{k: v for k, v in base.items() if k not in ("alt_line", "model_lean", "side", "ticker", "ask", "model_p", "projected_minutes", "starter_equivalent", "stake_dollars")},
+            )
+        )
+
+        def reject(case_id: str, name: str, **overrides: object) -> PropCase:
+            data = dict(base)
+            data.update(overrides)
+            if "ticker" not in overrides:
+                data["ticker"] = f"KX{sport}-{case_id}*PROT"
+            return PropCase(case_id=f"{sport}-{case_id}", case_name=name, **data)
+
+        cases.extend(
+            [
+                reject("R1", "reject_short_minutes_no_starter", projected_minutes=24.9, starter_equivalent=False),
+                reject("R2", "reject_minutes_restriction", minutes_restriction=True),
+                reject("R3", "reject_blowout_bench_risk", blowout_bench_risk="high"),
+                reject("R4", "reject_injury_out", injury_status="OUT"),
+                reject("R5", "reject_injury_doubtful", injury_status="Doubtful"),
+                reject("R6", "reject_injury_questionable", injury_status="Questionable"),
+                reject("R7", "reject_injury_gtd", injury_status="GTD"),
+                reject("R8", "reject_injury_dtd", injury_status="DTD"),
+                reject("R9", "reject_just_traded", just_traded=True),
+                reject("R10", "reject_against_lean_over_higher_alt", alt_line=229.5, model_p=0.97, ask=0.75),
+                reject("R11", "reject_against_lean_under_lower_alt",
+                       model_lean="UNDER", side="NO", alt_line=211.5,
+                       ticker=f"KX{sport}-R11", model_p=0.97, ask=0.75),
+                reject("R12", "reject_missing_model_p", model_p=None),
+                reject("R13", "reject_model_p_below_0.85", model_p=0.84, ask=0.75),
+                reject("R14", "reject_model_p_below_ask", model_p=0.88, ask=0.92),
+                reject("R15", "reject_yes_prop_missing_prot", ticker=f"KX{sport}-R15"),
+                reject("R16", "reject_yes_prop_lowercase_prot", ticker=f"KX{sport}-R16*prot"),
+                reject("R17", "reject_yes_prop_extra_prot_tag", ticker=f"KX{sport}-R17*PROTX"),
+                reject("R18", "reject_stake_nan", stake_dollars=float("nan")),
+                reject("R19", "reject_stake_zero", stake_dollars=0.0),
+                reject("R20", "reject_stake_negative", stake_dollars=-5.0),
+                reject("R21", "reject_stake_bool", stake_dollars=True),
+                reject("R22", "reject_stake_missing", stake_dollars=None),
+                reject("R23", "reject_stake_nonnumeric", stake_dollars="10"),
+                reject("R24", "reject_date_dec27", date="2026-12-27"),
+                reject("R25", "reject_holdout_dec28", date="2026-12-28"),
+                reject("R26", "reject_holdout_feb25", date="2027-02-25"),
+                reject("R27", "reject_non_synthetic_label", synthetic_label="LIVE"),
+            ]
+        )
+
+    for sport in REJECTED_SPORTS:
+        cases.append(
+            PropCase(
+                sport=sport,
+                case_id=f"{sport}-NC1",
+                case_name="reject_non_core_sport_valid_otherwise",
+                synthetic_label=SYNTH,
+                date="2026-12-20",
+                main_line=200.5,
+                alt_line=190.5,
+                model_lean="OVER",
+                side="YES",
+                ask=0.80,
+                model_p=0.92,
+                ticker=f"KX{sport}-NC1*PROT",
+                projected_minutes=30.0,
+                starter_equivalent=False,
+                minutes_restriction=False,
+                blowout_bench_risk="low",
+                injury_status="HEALTHY",
+                just_traded=False,
+                stake_dollars=10.0,
+            )
+        )
+    return cases
+
+
+def build_rows() -> list[dict]:
+    return [evaluate_case(case) for case in make_cases()]
+
+
+def placement_capability() -> dict:
+    return {
+        "placement_mode": PLACEMENT_MODE,
+        "live_placement_path_exists": LIVE_PATH,
+        "paper_only_validation": True,
+        "outcomes": (PAPER_PASS, PAPER_REJECT),
+    }
+
+
+def summarize(rows: list[dict]) -> dict:
+    overall = {
+        "total": len(rows),
+        "pass": sum(r["outcome"] == PAPER_PASS for r in rows),
+        "reject": sum(r["outcome"] == PAPER_REJECT for r in rows),
+    }
+    by_sport = {}
+    for sport in list(CORE_SPORTS) + list(REJECTED_SPORTS):
+        subset = [r for r in rows if r["sport"] == sport]
+        by_sport[sport] = {
+            "total": len(subset),
+            "pass": sum(r["outcome"] == PAPER_PASS for r in subset),
+            "reject": sum(r["outcome"] == PAPER_REJECT for r in subset),
+        }
+    insecure_codes = {
+        "insufficient_minutes_or_role", "minutes_restriction", "blowout_bench_risk",
+        "injury_out", "injury_doubtful", "injury_questionable", "injury_gtd",
+        "injury_dtd", "just_traded",
+    }
+    insecure_rows = [
+        r for r in rows if insecure_codes.intersection(r["reason_codes"].split(";"))
+    ]
+    against_rows = [
+        r for r in rows if "against_lean_direction" in r["reason_codes"].split(";")
+    ]
+    return {
+        "overall": overall,
+        "by_sport": by_sport,
+        "insecure_role_cases": len(insecure_rows),
+        "insecure_role_all_rejected": all(r["outcome"] == PAPER_REJECT for r in insecure_rows),
+        "against_lean_cases": len(against_rows),
+        "against_lean_all_rejected": all(r["outcome"] == PAPER_REJECT for r in against_rows),
+        "live_placement_path_exists": LIVE_PATH,
+        "placement_mode": PLACEMENT_MODE,
+    }
+
+
+def write_cases(path: Path, rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    rows = build_rows()
+    summary = summarize(rows)
+    write_cases(CSV_PATH, rows)
+    print("SYNTHETIC Lane 81 side-first minutes/role gate (paper only)")
+    print(f"Wrote {len(rows)} rows to {CSV_PATH.name}")
+    print(
+        f"Overall: total={summary['overall']['total']} "
+        f"pass={summary['overall']['pass']} reject={summary['overall']['reject']}"
+    )
+    for sport, counts in summary["by_sport"].items():
+        print(
+            f"{sport}: total={counts['total']} pass={counts['pass']} "
+            f"reject={counts['reject']}"
+        )
+    print(
+        f"Insecure-role cases: {summary['insecure_role_cases']} "
+        f"all_rejected={summary['insecure_role_all_rejected']}"
+    )
+    print(
+        f"Against-lean cases: {summary['against_lean_cases']} "
+        f"all_rejected={summary['against_lean_all_rejected']}"
+    )
+    print(f"Live placement path exists: {summary['live_placement_path_exists']}")
+    print(f"Placement mode: {summary['placement_mode']}")
+    print("All metrics are SYNTHETIC. Paper only; nothing is approved for live use.")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane81/side_first_role_gate.py
+bytes: 16236
+sha256: 83f7754e4cc6f602da46d4f5849f7e8a88b65e2ff5085f42b881e38ed61159dd
+
+BEGIN_FILE outputs/lane81/test_side_first_role_gate.py
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+SCRIPT = Path(__file__).with_name("side_first_role_gate.py")
+SPEC = importlib.util.spec_from_file_location("lane81_role_gate", SCRIPT)
+audit = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = audit
+SPEC.loader.exec_module(audit)
+
+
+def make_case(**overrides):
+    data = dict(
+        sport="NBA",
+        case_id="T1",
+        case_name="test",
+        synthetic_label="SYNTHETIC",
+        date="2026-12-20",
+        main_line=220.5,
+        alt_line=210.5,
+        model_lean="OVER",
+        side="YES",
+        ask=0.85,
+        model_p=0.92,
+        ticker="KXNBA-T1*PROT",
+        projected_minutes=30.0,
+        starter_equivalent=False,
+        minutes_restriction=False,
+        blowout_bench_risk="low",
+        injury_status="HEALTHY",
+        just_traded=False,
+        stake_dollars=10.0,
+    )
+    data.update(overrides)
+    return audit.PropCase(**data)
+
+
+class Lane81RoleGateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = audit.build_rows()
+        cls.summary = audit.summarize(cls.rows)
+        cls.by_sport = {
+            sport: [r for r in cls.rows if r["sport"] == sport]
+            for sport in list(audit.CORE_SPORTS) + list(audit.REJECTED_SPORTS)
+        }
+
+    def test_secure_minutes_over_yes_passes(self):
+        row = audit.evaluate_case(make_case())
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+        self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+
+    def test_secure_minutes_under_no_higher_line_passes(self):
+        row = audit.evaluate_case(
+            make_case(
+                model_lean="UNDER",
+                side="NO",
+                alt_line=230.5,
+                ticker="KXNBA-T2",
+                model_p=0.90,
+                ask=0.80,
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+
+    def test_boundary_dec26_model_p_ask_and_minutes(self):
+        row = audit.evaluate_case(
+            make_case(
+                date="2026-12-26",
+                ask=0.85,
+                model_p=0.85,
+                projected_minutes=25.0,
+                stake_dollars=1.0,
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+
+    def test_starter_equivalent_without_restriction_passes(self):
+        row = audit.evaluate_case(
+            make_case(projected_minutes=20.0, starter_equivalent=True)
+        )
+        self.assertEqual(row["outcome"], "PAPER_PASS")
+        self.assertEqual(row["reason_codes"], "")
+
+    def test_short_minutes_without_starter_rejected(self):
+        row = audit.evaluate_case(
+            make_case(projected_minutes=24.9, starter_equivalent=False)
+        )
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        self.assertIn("insufficient_minutes_or_role", row["reason_codes"])
+
+    def test_minutes_restriction_rejected_even_with_starter_equiv(self):
+        for overrides in (
+            {"minutes_restriction": True},
+            {"projected_minutes": 20.0, "starter_equivalent": True, "minutes_restriction": True},
+        ):
+            with self.subTest(overrides=overrides):
+                row = audit.evaluate_case(make_case(**overrides))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("minutes_restriction", row["reason_codes"])
+
+    def test_missing_or_invalid_minutes_rejected_without_starter(self):
+        for bad in (None, float("nan"), True, "30"):
+            with self.subTest(minutes=bad):
+                row = audit.evaluate_case(
+                    make_case(projected_minutes=bad, starter_equivalent=False)
+                )
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("insufficient_minutes_or_role", row["reason_codes"])
+
+    def test_blowout_bench_risk_rejected(self):
+        for risk in ("high", "medium", "", None, "HIGH"):
+            with self.subTest(risk=risk):
+                row = audit.evaluate_case(make_case(blowout_bench_risk=risk))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("blowout_bench_risk", row["reason_codes"])
+
+    def test_all_injury_statuses_rejected(self):
+        for status in ("OUT", "Out", "DOUBTFUL", "Doubtful", "QUESTIONABLE", "Questionable", "GTD", "DTD"):
+            with self.subTest(status=status):
+                row = audit.evaluate_case(make_case(injury_status=status))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn(f"injury_{status.upper().lower()}", row["reason_codes"])
+
+    def test_just_traded_rejected(self):
+        row = audit.evaluate_case(make_case(just_traded=True))
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        self.assertIn("just_traded", row["reason_codes"])
+
+    def test_against_lean_alt_rejected(self):
+        for overrides in (
+            {"model_lean": "OVER", "side": "YES", "alt_line": 230.5},
+            {"model_lean": "UNDER", "side": "NO", "alt_line": 210.5, "ticker": "KXNBA-T2"},
+            {"model_lean": "OVER", "side": "NO", "alt_line": 230.5},
+            {"model_lean": "UNDER", "side": "YES", "alt_line": 210.5},
+            {"model_lean": "OVER", "side": "YES", "alt_line": 220.5},
+        ):
+            with self.subTest(overrides=overrides):
+                row = audit.evaluate_case(make_case(model_p=0.97, ask=0.75, **overrides))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("against_lean_direction", row["reason_codes"])
+
+    def test_missing_and_low_model_p_rejected(self):
+        missing = audit.evaluate_case(make_case(model_p=None))
+        self.assertEqual(missing["outcome"], "PAPER_REJECT")
+        self.assertIn("missing_model_p", missing["reason_codes"])
+        low = audit.evaluate_case(make_case(model_p=0.84, ask=0.75))
+        self.assertEqual(low["outcome"], "PAPER_REJECT")
+        self.assertIn("model_p_below_0.85", low["reason_codes"])
+        below_ask = audit.evaluate_case(make_case(model_p=0.88, ask=0.92))
+        self.assertEqual(below_ask["outcome"], "PAPER_REJECT")
+        self.assertIn("model_p_below_ask", below_ask["reason_codes"])
+        for bad in (float("nan"), float("inf"), True, "0.9", -0.1, 1.1):
+            with self.subTest(model_p=bad):
+                row = audit.evaluate_case(make_case(model_p=bad))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("invalid_model_p", row["reason_codes"])
+
+    def test_yes_prop_requires_exact_prot_tag(self):
+        for ticker in ("KXNBA-T1", "KXNBA-T1*prot", "KXNBA-T1*PROTX", "", None):
+            with self.subTest(ticker=ticker):
+                row = audit.evaluate_case(make_case(ticker=ticker))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("missing_or_invalid_prot_tag", row["reason_codes"])
+        no_side = audit.evaluate_case(
+            make_case(
+                model_lean="UNDER",
+                side="NO",
+                alt_line=230.5,
+                ticker="KXNBA-T2",
+            )
+        )
+        self.assertEqual(no_side["outcome"], "PAPER_PASS")
+        self.assertIsNone(audit.protection_problem("NO", "KXNBA-T2"))
+
+    def test_invalid_stakes_rejected(self):
+        for bad in (
+            float("nan"), float("inf"), float("-inf"), 0, 0.0, -1, -2.5,
+            True, False, None, "10", [10], 1 + 2j,
+        ):
+            with self.subTest(stake=bad):
+                row = audit.evaluate_case(make_case(stake_dollars=bad))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertTrue(row["reason_codes"])
+
+    def test_sport_gate(self):
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(
+                audit.evaluate_case(make_case(sport=sport))["outcome"], "PAPER_PASS"
+            )
+        for sport in ("SOCCER", "TENNIS", "UFC", "soccer", "Tennis", "ufc"):
+            with self.subTest(sport=sport):
+                row = audit.evaluate_case(
+                    make_case(sport=sport, ticker=f"KX{sport}-T1*PROT")
+                )
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("non_core_sport", row["reason_codes"])
+
+    def test_date_and_holdout_gate(self):
+        self.assertEqual(
+            audit.evaluate_case(make_case(date="2026-12-26"))["outcome"], "PAPER_PASS"
+        )
+        for bad, reason in (
+            ("2026-12-27", "date_on_or_after_cutoff"),
+            ("2026-12-28", "holdout_date"),
+            ("2027-01-15", "holdout_date"),
+            ("2027-02-25", "holdout_date"),
+            ("2027-02-26", "date_on_or_after_cutoff"),
+            ("not-a-date", "invalid_date"),
+        ):
+            with self.subTest(day=bad):
+                row = audit.evaluate_case(make_case(date=bad))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn(reason, row["reason_codes"])
+
+    def test_non_synthetic_label_rejected(self):
+        for label in ("LIVE", "", None, "synthetic"):
+            with self.subTest(label=label):
+                row = audit.evaluate_case(make_case(synthetic_label=label))
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+                self.assertIn("non_synthetic_label", row["reason_codes"])
+
+    def test_generated_counts_overall_and_by_sport(self):
+        self.assertEqual(
+            self.summary["overall"],
+            {"total": 177, "pass": 12, "reject": 165},
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(
+                self.summary["by_sport"][sport],
+                {"total": 29, "pass": 2, "reject": 27},
+            )
+        for sport in audit.REJECTED_SPORTS:
+            self.assertEqual(
+                self.summary["by_sport"][sport],
+                {"total": 1, "pass": 0, "reject": 1},
+            )
+
+    def test_generated_required_categories_present_each_sport(self):
+        required = {
+            "pass_secure_minutes_over_yes_dec26_boundary",
+            "pass_starter_equiv_under_no_higher_line",
+            "reject_short_minutes_no_starter",
+            "reject_minutes_restriction",
+            "reject_blowout_bench_risk",
+            "reject_injury_out",
+            "reject_injury_doubtful",
+            "reject_injury_questionable",
+            "reject_injury_gtd",
+            "reject_injury_dtd",
+            "reject_just_traded",
+            "reject_against_lean_over_higher_alt",
+            "reject_against_lean_under_lower_alt",
+            "reject_missing_model_p",
+            "reject_yes_prop_missing_prot",
+            "reject_yes_prop_lowercase_prot",
+            "reject_yes_prop_extra_prot_tag",
+            "reject_stake_nan",
+            "reject_stake_zero",
+            "reject_stake_negative",
+            "reject_stake_bool",
+            "reject_stake_missing",
+            "reject_stake_nonnumeric",
+            "reject_date_dec27",
+            "reject_holdout_dec28",
+            "reject_holdout_feb25",
+            "reject_non_synthetic_label",
+        }
+        for sport in audit.CORE_SPORTS:
+            names = {r["case_name"] for r in self.by_sport[sport]}
+            self.assertTrue(required.issubset(names), msg=sport)
+
+    def test_generated_insecure_role_and_against_lean_all_rejected(self):
+        self.assertTrue(self.summary["insecure_role_all_rejected"])
+        self.assertEqual(self.summary["insecure_role_cases"], 54)
+        self.assertTrue(self.summary["against_lean_all_rejected"])
+        self.assertEqual(self.summary["against_lean_cases"], 12)
+        insecure_codes = {
+            "insufficient_minutes_or_role", "minutes_restriction",
+            "blowout_bench_risk", "injury_out", "injury_doubtful",
+            "injury_questionable", "injury_gtd", "injury_dtd", "just_traded",
+        }
+        for row in self.rows:
+            codes = set(row["reason_codes"].split(";"))
+            if codes & insecure_codes:
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+            if "against_lean_direction" in codes:
+                self.assertEqual(row["outcome"], "PAPER_REJECT")
+
+    def test_generated_pass_rows_are_secure_and_side_first(self):
+        pass_rows = [r for r in self.rows if r["outcome"] == "PAPER_PASS"]
+        self.assertEqual(len(pass_rows), 12)
+        for row in pass_rows:
+            self.assertIn(row["sport"], audit.CORE_SPORTS)
+            self.assertEqual(row["reason_codes"], "")
+            self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+            if row["model_lean"] == "OVER":
+                self.assertEqual(row["side"], "YES")
+                self.assertLess(row["alt_line"], row["main_line"])
+                self.assertTrue(row["ticker"].endswith("*PROT"))
+            else:
+                self.assertEqual(row["model_lean"], "UNDER")
+                self.assertEqual(row["side"], "NO")
+                self.assertGreater(row["alt_line"], row["main_line"])
+            self.assertGreaterEqual(float(row["model_p"]), 0.85)
+            self.assertGreaterEqual(float(row["model_p"]), float(row["ask"]))
+            self.assertEqual(row["injury_status"], "HEALTHY")
+            self.assertFalse(row["just_traded"])
+            self.assertEqual(row["blowout_bench_risk"], "low")
+            self.assertFalse(row["minutes_restriction"])
+
+    def test_no_live_placement_path(self):
+        info = audit.placement_capability()
+        self.assertEqual(info["placement_mode"], "PAPER_ONLY")
+        self.assertFalse(info["live_placement_path_exists"])
+        self.assertTrue(info["paper_only_validation"])
+        self.assertFalse(audit.LIVE_PATH)
+        forbidden = {
+            name for name in dir(audit)
+            if any(tok in name.lower() for tok in ("place_order", "submit_order", "execute_trade", "send_order"))
+        }
+        self.assertEqual(forbidden, set())
+        for row in self.rows:
+            self.assertEqual(row["placement_mode"], "PAPER_ONLY")
+
+    def test_summary_consistency(self):
+        total = sum(v["total"] for v in self.summary["by_sport"].values())
+        passed = sum(v["pass"] for v in self.summary["by_sport"].values())
+        rejected = sum(v["reject"] for v in self.summary["by_sport"].values())
+        self.assertEqual(total, self.summary["overall"]["total"])
+        self.assertEqual(passed, self.summary["overall"]["pass"])
+        self.assertEqual(rejected, self.summary["overall"]["reject"])
+        self.assertEqual(passed + rejected, total)
+        self.assertFalse(self.summary["live_placement_path_exists"])
+
+    def test_multiple_reasons_collected(self):
+        row = audit.evaluate_case(
+            make_case(
+                sport="UFC",
+                date="2026-12-28",
+                stake_dollars=float("nan"),
+                model_p=None,
+                projected_minutes=10.0,
+                injury_status="OUT",
+                ticker="KXUFC-BAD",
+                synthetic_label="LIVE",
+            )
+        )
+        self.assertEqual(row["outcome"], "PAPER_REJECT")
+        for code in (
+            "non_core_sport",
+            "non_synthetic_label",
+            "nonfinite_stake",
+            "missing_model_p",
+            "holdout_date",
+            "insufficient_minutes_or_role",
+            "injury_out",
+            "missing_or_invalid_prot_tag",
+        ):
+            self.assertIn(code, row["reason_codes"])
+
+    def test_csv_fields_match_rows(self):
+        for row in self.rows:
+            self.assertEqual(tuple(row.keys()), audit.FIELDS)
+
+    def test_rebuild_deterministic(self):
+        rows2 = audit.build_rows()
+        self.assertEqual(rows2, self.rows)
+        self.assertEqual(audit.summarize(rows2), self.summary)
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane81/test_side_first_role_gate.py
+bytes: 16037
+sha256: fdf0b693407855d04e1fc46d7336b9dc6190f90414f7a67f1d1d0b77203005d7
+
+BEGIN_FILE outputs/lane81/REPORT.md
+# Lane 81 — Synthetic minutes and role gate for side-first props
+
+**Result: 12 PAPER_PASS / 165 PAPER_REJECT overall (177 synthetic cases). All 54 insecure-role cases and all 12 against-lean cases were rejected. No live placement path exists. Tests: 26 deterministic tests passed.** All metrics are **SYNTHETIC** research output. No real market data, no bets, no databases/recorder/port 8787, and no real out-of-sample edge were used or claimed. Nothing goes live without Blaine's approval.
+
+## Gate implemented
+
+A synthetic side-first prop leg passes only when all of the following hold:
+- **Role:** `projected_minutes >= 25`, or starter equivalent with no minutes restriction; `minutes_restriction` false; low blowout-bench risk; injury status not `Out`/`Doubtful`/`Questionable`/`GTD`/`DTD`; not just-traded.
+- **Side-first direction:** `OVER` lean -> `YES` on an alt line lower than the main line; `UNDER` lean -> `NO` on an alt line higher than the main line. Against-lean alts reject even with high probability.
+- **Model probability:** `model_p` present, `>= 0.85`, and `>= ask`.
+- **Protection:** every `YES` player prop ticker ends with the exact tag `*PROT`.
+- **Stakes:** positive finite numeric dollars only.
+- **Scope/date:** core 6 only (**NBA, NFL, NHL, NCAAB, NCAAF, MLB**); `SOCCER`, `TENNIS`, `UFC` rejected; synthetic dates through **2026-12-26** allowed; dates on or after **2026-12-27** (including **2026-12-28..2027-02-25** holdout) rejected.
+
+## Counts (synthetic)
+
+| Scope / sport | Total | PAPER_PASS | PAPER_REJECT |
+|---|---:|---:|---:|
+| **Overall** | **177** | **12** | **165** |
+| NBA | 29 | 2 | 27 |
+| NFL | 29 | 2 | 27 |
+| NHL | 29 | 2 | 27 |
+| NCAAB | 29 | 2 | 27 |
+| NCAAF | 29 | 2 | 27 |
+| MLB | 29 | 2 | 27 |
+| SOCCER (rejected submission) | 1 | 0 | 1 |
+| TENNIS (rejected submission) | 1 | 0 | 1 |
+| UFC (rejected submission) | 1 | 0 | 1 |
+
+Each core sport includes two passing controls: an OVER/YES lower-line secure-minutes case anchored at the 2026-12-26 boundary with `model_p = ask = 0.85`, and an UNDER/NO higher-line starter-equivalent low-minutes case without restriction. Every core sport also includes 27 deterministic rejects covering short minutes, minutes restriction, blowout-bench risk, all five injury statuses, just-traded, both against-lean directions, missing/low model probability, invalid `*PROT` tags, invalid stakes, cutoff/holdout dates, and non-synthetic labels.
+
+**Insecure-role cases:** 54 across the six sports, **all rejected**. **Against-lean cases:** 12 across the six sports, **all rejected**.
+
+## Live placement confirmation
+
+`placement_capability()` returns `placement_mode = PAPER_ONLY`, `live_placement_path_exists = False`, and `paper_only_validation = True`; `LIVE_PATH` is `False`. Every row is labeled `PAPER_ONLY`, and the script contains no network, brokerage, order-submission, or live execution path.
+
+## Verified behavior vs. hypothesis
+
+Verified on the synthetic grid: the minutes/role gate, injury and just-traded exclusions, exact `*PROT` enforcement, side-first direction checks, model-probability floors, stake validation, sport/date guards, and absence of any live placement path. **Hypothesis only, not proven here:** whether these gates would produce near-perfect alt-line accuracy or 75%+ main-line accuracy on real data. That requires a separately authorized, preregistered out-of-sample paper test; no real edge is claimed.
+
+## Tests
+
+`test_side_first_role_gate.py` contains **26 deterministic tests**, all passing (`python3 -B -m unittest discover -s outputs/lane81 -p 'test_*.py' -v`, 26 tests OK). Coverage includes secure minutes, starter equivalence with/without restriction, short/invalid minutes, blowout risk, every injury status, just-traded, both side-first directions and against-lean cases, model probability missing/floor/ask/invalid, exact `*PROT`, all invalid stake classes, sport/date/holdout gates, generated counts, rejection of all insecure-role and against-lean cases, no live placement path, summary consistency, and deterministic rebuild.
+END_FILE outputs/lane81/REPORT.md
+bytes: 4056
+sha256: ad73cbc13dac99560993f85c3b5c1f42cf5b8b32987c8a88315f0b3a76856d58
+
+BEGIN_FILE outputs/lane81/role_gate_cases.csv
+sport,case_id,case_name,synthetic_label,date,main_line,alt_line,model_lean,side,ask,model_p,ticker,projected_minutes,starter_equivalent,minutes_restriction,blowout_bench_risk,injury_status,just_traded,stake_dollars,outcome,reason_codes,placement_mode,synthetic
+NBA,NBA-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXNBA-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NBA,NBA-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-10,220.5,230.5,UNDER,NO,0.8,0.9,KXNBA-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NBA,NBA-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+NBA,NBA-R2,reject_minutes_restriction,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NBA,NBA-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NBA,NBA-R4,reject_injury_out,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NBA,NBA-R5,reject_injury_doubtful,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NBA,NBA-R6,reject_injury_questionable,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NBA,NBA-R7,reject_injury_gtd,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NBA,NBA-R8,reject_injury_dtd,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NBA,NBA-R9,reject_just_traded,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NBA,NBA-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-10,220.5,229.5,OVER,YES,0.75,0.97,KXNBA-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NBA,NBA-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-10,220.5,211.5,UNDER,NO,0.75,0.97,KXNBA-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NBA,NBA-R12,reject_missing_model_p,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,,KXNBA-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NBA,NBA-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.75,0.84,KXNBA-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NBA,NBA-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.92,0.88,KXNBA-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NBA,NBA-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NBA,NBA-R18,reject_stake_nan,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NBA,NBA-R19,reject_stake_zero,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NBA,NBA-R20,reject_stake_negative,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NBA,NBA-R21,reject_stake_bool,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NBA,NBA-R22,reject_stake_missing,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NBA,NBA-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+NBA,NBA-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+NBA,NBA-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NBA,NBA-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NBA,NBA-R27,reject_non_synthetic_label,LIVE,2026-12-10,220.5,211.5,OVER,YES,0.85,0.92,KXNBA-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+NFL,NFL-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXNFL-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NFL,NFL-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-11,220.5,230.5,UNDER,NO,0.8,0.9,KXNFL-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NFL,NFL-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+NFL,NFL-R2,reject_minutes_restriction,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NFL,NFL-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NFL,NFL-R4,reject_injury_out,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NFL,NFL-R5,reject_injury_doubtful,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NFL,NFL-R6,reject_injury_questionable,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NFL,NFL-R7,reject_injury_gtd,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NFL,NFL-R8,reject_injury_dtd,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NFL,NFL-R9,reject_just_traded,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NFL,NFL-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-11,220.5,229.5,OVER,YES,0.75,0.97,KXNFL-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NFL,NFL-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-11,220.5,211.5,UNDER,NO,0.75,0.97,KXNFL-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NFL,NFL-R12,reject_missing_model_p,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,,KXNFL-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NFL,NFL-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.75,0.84,KXNFL-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NFL,NFL-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.92,0.88,KXNFL-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NFL,NFL-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NFL,NFL-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NFL,NFL-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NFL,NFL-R18,reject_stake_nan,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NFL,NFL-R19,reject_stake_zero,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NFL,NFL-R20,reject_stake_negative,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NFL,NFL-R21,reject_stake_bool,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NFL,NFL-R22,reject_stake_missing,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NFL,NFL-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+NFL,NFL-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+NFL,NFL-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NFL,NFL-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NFL,NFL-R27,reject_non_synthetic_label,LIVE,2026-12-11,220.5,211.5,OVER,YES,0.85,0.92,KXNFL-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+NHL,NHL-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXNHL-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NHL,NHL-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-12,220.5,230.5,UNDER,NO,0.8,0.9,KXNHL-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NHL,NHL-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+NHL,NHL-R2,reject_minutes_restriction,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NHL,NHL-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NHL,NHL-R4,reject_injury_out,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NHL,NHL-R5,reject_injury_doubtful,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NHL,NHL-R6,reject_injury_questionable,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NHL,NHL-R7,reject_injury_gtd,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NHL,NHL-R8,reject_injury_dtd,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NHL,NHL-R9,reject_just_traded,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NHL,NHL-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-12,220.5,229.5,OVER,YES,0.75,0.97,KXNHL-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NHL,NHL-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-12,220.5,211.5,UNDER,NO,0.75,0.97,KXNHL-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NHL,NHL-R12,reject_missing_model_p,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,,KXNHL-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NHL,NHL-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.75,0.84,KXNHL-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NHL,NHL-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.92,0.88,KXNHL-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NHL,NHL-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NHL,NHL-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NHL,NHL-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NHL,NHL-R18,reject_stake_nan,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NHL,NHL-R19,reject_stake_zero,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NHL,NHL-R20,reject_stake_negative,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NHL,NHL-R21,reject_stake_bool,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NHL,NHL-R22,reject_stake_missing,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NHL,NHL-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+NHL,NHL-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+NHL,NHL-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NHL,NHL-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NHL,NHL-R27,reject_non_synthetic_label,LIVE,2026-12-12,220.5,211.5,OVER,YES,0.85,0.92,KXNHL-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+NCAAB,NCAAB-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXNCAAB-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NCAAB,NCAAB-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-13,220.5,230.5,UNDER,NO,0.8,0.9,KXNCAAB-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NCAAB,NCAAB-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+NCAAB,NCAAB-R2,reject_minutes_restriction,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NCAAB,NCAAB-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NCAAB,NCAAB-R4,reject_injury_out,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NCAAB,NCAAB-R5,reject_injury_doubtful,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NCAAB,NCAAB-R6,reject_injury_questionable,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NCAAB,NCAAB-R7,reject_injury_gtd,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NCAAB,NCAAB-R8,reject_injury_dtd,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NCAAB,NCAAB-R9,reject_just_traded,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NCAAB,NCAAB-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-13,220.5,229.5,OVER,YES,0.75,0.97,KXNCAAB-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NCAAB,NCAAB-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-13,220.5,211.5,UNDER,NO,0.75,0.97,KXNCAAB-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NCAAB,NCAAB-R12,reject_missing_model_p,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,,KXNCAAB-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NCAAB,NCAAB-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.75,0.84,KXNCAAB-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NCAAB,NCAAB-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.92,0.88,KXNCAAB-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NCAAB,NCAAB-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAB,NCAAB-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAB,NCAAB-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAB,NCAAB-R18,reject_stake_nan,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R19,reject_stake_zero,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R20,reject_stake_negative,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R21,reject_stake_bool,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R22,reject_stake_missing,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+NCAAB,NCAAB-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+NCAAB,NCAAB-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NCAAB,NCAAB-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NCAAB,NCAAB-R27,reject_non_synthetic_label,LIVE,2026-12-13,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAB-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+NCAAF,NCAAF-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXNCAAF-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+NCAAF,NCAAF-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-14,220.5,230.5,UNDER,NO,0.8,0.9,KXNCAAF-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+NCAAF,NCAAF-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+NCAAF,NCAAF-R2,reject_minutes_restriction,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+NCAAF,NCAAF-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+NCAAF,NCAAF-R4,reject_injury_out,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+NCAAF,NCAAF-R5,reject_injury_doubtful,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+NCAAF,NCAAF-R6,reject_injury_questionable,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+NCAAF,NCAAF-R7,reject_injury_gtd,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+NCAAF,NCAAF-R8,reject_injury_dtd,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+NCAAF,NCAAF-R9,reject_just_traded,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+NCAAF,NCAAF-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-14,220.5,229.5,OVER,YES,0.75,0.97,KXNCAAF-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NCAAF,NCAAF-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-14,220.5,211.5,UNDER,NO,0.75,0.97,KXNCAAF-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+NCAAF,NCAAF-R12,reject_missing_model_p,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,,KXNCAAF-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+NCAAF,NCAAF-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.75,0.84,KXNCAAF-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+NCAAF,NCAAF-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.92,0.88,KXNCAAF-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+NCAAF,NCAAF-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAF,NCAAF-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAF,NCAAF-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+NCAAF,NCAAF-R18,reject_stake_nan,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R19,reject_stake_zero,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R20,reject_stake_negative,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R21,reject_stake_bool,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R22,reject_stake_missing,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+NCAAF,NCAAF-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+NCAAF,NCAAF-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NCAAF,NCAAF-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+NCAAF,NCAAF-R27,reject_non_synthetic_label,LIVE,2026-12-14,220.5,211.5,OVER,YES,0.85,0.92,KXNCAAF-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+MLB,MLB-P1,pass_secure_minutes_over_yes_dec26_boundary,SYNTHETIC,2026-12-26,220.5,211.5,OVER,YES,0.85,0.85,KXMLB-P1*PROT,25.0,False,False,low,HEALTHY,False,1.0,PAPER_PASS,,PAPER_ONLY,True
+MLB,MLB-P2,pass_starter_equiv_under_no_higher_line,SYNTHETIC,2026-12-15,220.5,230.5,UNDER,NO,0.8,0.9,KXMLB-P2,20.0,True,False,low,HEALTHY,False,5.0,PAPER_PASS,,PAPER_ONLY,True
+MLB,MLB-R1,reject_short_minutes_no_starter,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R1*PROT,24.9,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,insufficient_minutes_or_role,PAPER_ONLY,True
+MLB,MLB-R2,reject_minutes_restriction,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R2*PROT,30.0,False,True,low,HEALTHY,False,10.0,PAPER_REJECT,minutes_restriction,PAPER_ONLY,True
+MLB,MLB-R3,reject_blowout_bench_risk,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R3*PROT,30.0,False,False,high,HEALTHY,False,10.0,PAPER_REJECT,blowout_bench_risk,PAPER_ONLY,True
+MLB,MLB-R4,reject_injury_out,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R4*PROT,30.0,False,False,low,OUT,False,10.0,PAPER_REJECT,injury_out,PAPER_ONLY,True
+MLB,MLB-R5,reject_injury_doubtful,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R5*PROT,30.0,False,False,low,Doubtful,False,10.0,PAPER_REJECT,injury_doubtful,PAPER_ONLY,True
+MLB,MLB-R6,reject_injury_questionable,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R6*PROT,30.0,False,False,low,Questionable,False,10.0,PAPER_REJECT,injury_questionable,PAPER_ONLY,True
+MLB,MLB-R7,reject_injury_gtd,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R7*PROT,30.0,False,False,low,GTD,False,10.0,PAPER_REJECT,injury_gtd,PAPER_ONLY,True
+MLB,MLB-R8,reject_injury_dtd,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R8*PROT,30.0,False,False,low,DTD,False,10.0,PAPER_REJECT,injury_dtd,PAPER_ONLY,True
+MLB,MLB-R9,reject_just_traded,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R9*PROT,30.0,False,False,low,HEALTHY,True,10.0,PAPER_REJECT,just_traded,PAPER_ONLY,True
+MLB,MLB-R10,reject_against_lean_over_higher_alt,SYNTHETIC,2026-12-15,220.5,229.5,OVER,YES,0.75,0.97,KXMLB-R10*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+MLB,MLB-R11,reject_against_lean_under_lower_alt,SYNTHETIC,2026-12-15,220.5,211.5,UNDER,NO,0.75,0.97,KXMLB-R11,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,against_lean_direction,PAPER_ONLY,True
+MLB,MLB-R12,reject_missing_model_p,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,,KXMLB-R12*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_model_p,PAPER_ONLY,True
+MLB,MLB-R13,reject_model_p_below_0.85,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.75,0.84,KXMLB-R13*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_0.85,PAPER_ONLY,True
+MLB,MLB-R14,reject_model_p_below_ask,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.92,0.88,KXMLB-R14*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,model_p_below_ask,PAPER_ONLY,True
+MLB,MLB-R15,reject_yes_prop_missing_prot,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R15,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+MLB,MLB-R16,reject_yes_prop_lowercase_prot,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R16*prot,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+MLB,MLB-R17,reject_yes_prop_extra_prot_tag,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R17*PROTX,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,missing_or_invalid_prot_tag,PAPER_ONLY,True
+MLB,MLB-R18,reject_stake_nan,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R18*PROT,30.0,False,False,low,HEALTHY,False,nan,PAPER_REJECT,nonfinite_stake,PAPER_ONLY,True
+MLB,MLB-R19,reject_stake_zero,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R19*PROT,30.0,False,False,low,HEALTHY,False,0.0,PAPER_REJECT,zero_stake,PAPER_ONLY,True
+MLB,MLB-R20,reject_stake_negative,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R20*PROT,30.0,False,False,low,HEALTHY,False,-5.0,PAPER_REJECT,negative_stake,PAPER_ONLY,True
+MLB,MLB-R21,reject_stake_bool,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R21*PROT,30.0,False,False,low,HEALTHY,False,True,PAPER_REJECT,bool_stake,PAPER_ONLY,True
+MLB,MLB-R22,reject_stake_missing,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R22*PROT,30.0,False,False,low,HEALTHY,False,,PAPER_REJECT,missing_stake,PAPER_ONLY,True
+MLB,MLB-R23,reject_stake_nonnumeric,SYNTHETIC,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R23*PROT,30.0,False,False,low,HEALTHY,False,10,PAPER_REJECT,non_numeric_stake,PAPER_ONLY,True
+MLB,MLB-R24,reject_date_dec27,SYNTHETIC,2026-12-27,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R24*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,date_on_or_after_cutoff,PAPER_ONLY,True
+MLB,MLB-R25,reject_holdout_dec28,SYNTHETIC,2026-12-28,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R25*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+MLB,MLB-R26,reject_holdout_feb25,SYNTHETIC,2027-02-25,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R26*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,holdout_date,PAPER_ONLY,True
+MLB,MLB-R27,reject_non_synthetic_label,LIVE,2026-12-15,220.5,211.5,OVER,YES,0.85,0.92,KXMLB-R27*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_synthetic_label,PAPER_ONLY,True
+SOCCER,SOCCER-NC1,reject_non_core_sport_valid_otherwise,SYNTHETIC,2026-12-20,200.5,190.5,OVER,YES,0.8,0.92,KXSOCCER-NC1*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_core_sport,PAPER_ONLY,True
+TENNIS,TENNIS-NC1,reject_non_core_sport_valid_otherwise,SYNTHETIC,2026-12-20,200.5,190.5,OVER,YES,0.8,0.92,KXTENNIS-NC1*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_core_sport,PAPER_ONLY,True
+UFC,UFC-NC1,reject_non_core_sport_valid_otherwise,SYNTHETIC,2026-12-20,200.5,190.5,OVER,YES,0.8,0.92,KXUFC-NC1*PROT,30.0,False,False,low,HEALTHY,False,10.0,PAPER_REJECT,non_core_sport,PAPER_ONLY,True
+END_FILE outputs/lane81/role_gate_cases.csv
+bytes: 33915
+sha256: 2ab47712523329f92d7ccf0adbebb85efb779503220897ef3c3e27cd57bc3c81
+
+**Pass/reject counts:** overall **12 PAPER_PASS / 165 PAPER_REJECT** (177 synthetic cases); NBA, NFL, NHL, NCAAB, NCAAF, MLB each **2 PAPER_PASS / 27 PAPER_REJECT**; SOCCER, TENNIS, UFC each **0 PAPER_PASS / 1 PAPER_REJECT**. **Insecure-role props:** all **54** insecure-role cases were rejected. **Live placement path exists: No** (`PAPER_ONLY`, `LIVE_PATH = False`). **Tests: 26 deterministic tests passed.** All metrics are synthetic; paper only.
+
+(Cut to fit: 3 of 9 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

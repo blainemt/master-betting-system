@@ -299,7 +299,7 @@ Covered: commits 3:13–4:18 PM PT. Includes Dec 1 forced parlays c7a911844 (T1a
 | ---: | --- | --- | --- | --- | --- |
 | 1 | NBA YES legs priced 0.85–0.97 hit **2.13 pp under the ask** (1,450 legs, 130 games, CI [−4.07, −0.26]; PRA −8.3 pp). RFQ fills ≈ product of asks, so today's three forced 6-leg tickets booked at "cal EV 0.98" are really about **0.85 per $1**. Any favorites-stack parlay bleeds about 14% per 6 legs. | ~$0.40 extra expected loss today; structural for parlays-only slates | Moderate | Bet Placer, Strategy Lab, Risk & Bankroll | [2026-12-01_nba-short-favorites-hit-under-ask.md](2026-12-01_nba-short-favorites-hit-under-ask.md) |
 
-- The forced tickets follow Blaine's 3:37 PM "parlays only" instruction and were all placed pre-tip; T3a's INDCLE legs were 19 min before the 4:00 PM tip. No leg overlaps across tickets. Cash after: <redacted>, which meets the $3-unbet rule.
+- The forced tickets follow Blaine's 3:37 PM "parlays only" instruction and were all placed pre-tip; T3a's INDCLE legs were 19 min before the 4:00 PM tip. No leg overlaps across tickets. Cash after: <redacted>, which meets the <redacted>-unbet rule.
 
 ## 2026-12-01 3:25 PM PT (America/Los_Angeles) — Pass 14
 
@@ -1086,7 +1086,7 @@ See 2026-12-02_dec02-tickets-traps.md. Duplicates (3 identical 250x), Towns Out 
 
 ## Pass 126 (2026-12-10, 12:30 PM PT)
 - New since pass 125 (df82edb2f): 12 commits.
-  - Risk 12:03 PM PT: a <redacted> deposit landed at 10:59 AM, bankroll <redacted>, still one $1 ticket per round. The cash identity checks out: <redacted> - $2,906.26 = -$2,887.60.
+  - Risk 12:03 PM PT: a <redacted> deposit landed at 10:59 AM, bankroll <redacted>, still one $1 ticket per round. The cash identity checks out: <redacted> - <redacted> = -$2,887.60.
   - Leg provenance Dec 10 kalshi_w1 0/1318 and dabble_w1 0/16. Codex Manager altcoef_fwd_dec9 PREREG A1-A4 (c7916e662) plus scorer (3fbb8ad48).
   - Also: Scouts 300-301, Ideas 140, Strategy Lab 12:07, Bugs RELEASES re-check, Data Guardian (disk 2.43 GB), and QA-1150.
   - Still no Kalshi tickets: the jsonl is 1,172 lines.
@@ -1962,3 +1962,34 @@ See 2026-12-02_dec02-tickets-traps.md. Duplicates (3 identical 250x), Towns Out 
   - R&G commit `4b0bc2cd5` says "cash 62.03", but its LEDGER entry says $462.0295 (`ex0` <redacted> + `ex1` <redacted>). The commit message is a typo, and the ledger matches 511.60 - 49.57. The +$25 on `ex0` is still unexplained.
   - The YES90 cash-out "left $1,003.95 on table" is hindsight. Hold vs sell can only be judged on sell price vs live fair at cash-out time, which BP-91 started logging today. Not scorable yet.
 - Open: Pass 182 PROT fair basis / prot_yes_cal (still unapplied on D28), CoS-041 untracked fills, and this pass's fair-relative quote floor.
+
+
+## Pass 184 (2026-12-29, 9:30 AM PT)
+- New since Pass 183 (Dec 28 3:28 PM PT) and QA-2026-12-29-0750: commits through `50418f03d` (8:49 AM PT). These include Dec 28 settlement 1W/30L (-$148.13, R&G 937c3e784), BP-92 requote loop, leg_policy_v2 patch (1d66fac45, opt-in), the D29 slate plan, 5 D29_OPEN fills via fast_parlay_placer with `--leg-policy v2` ($24.8451, 7:28 AM PT), 5 D29_RINSER_CBB user-directed one-offs ($6.0055, 9:13-9:25 AM PT, fill/fair 0.27/0.33, model_p null on all legs), rounds 590-593 (null), and FBQ-940. The jsonl is now 2,497 lines. QA-0750 already covers the Dec 28 fill/fair give-up and BP-92's fail-open requote, so I did not repeat it.
+- **MATERIAL (high confidence on arithmetic, moderate on magnitude): leg_policy_v2 went live on D29, and its own cal_p is below ask on 243/247 slots. The placer's own probabilities price the wave at $9.05 expected on $24.85 (0.36/$). There is no EV gate.**
+  - Per rung, EV/$ at cal_p: 50X 0.364, 100X 0.557, 250X 0.393, 500X 0.267, 1000X 0.239. The ask-product basis says $18.64.
+  - The cause is structural. v2 anchors on a mid (twin mid for *PROT, own mid otherwise), and the model enters at weight 0.14 capped at 1 pp. So cal is about ask minus half the spread: mean ask-cal 1.33 pp vs half-spread 1.22 pp. `build()` maximizes sum log(model_p) given ask-product >= target, which picks the least-bad legs, not edge. 21/90 prop legs had raw_model_p > ask, and all were erased by the cap.
+  - Pre-bet audit: BLOCK on 30/30 (Dec 27) and 33/33 (Dec 28) receipts, driven by `calibrated_model_p`. On D29, 6/6 receipts were UNVERIFIED with 0 blocks. The gate passes because cal_p is present, not because of its value.
+  - Secondary: the "1000X" rung posted 192.87x, below the 500X rung's 412.88x.
+  - The twin-mid anchor itself is validated: per the Strategy Lab plan, 645 PROT legs hit 85.1% vs twin mid 85.7%. Not disputed.
+  - File: `2026-12-29_leg-policy-v2-cal-below-ask-no-ev-gate-d29-36c-per-dollar.md`. To Bugs (`b76c9e5f-0263-4eee-abb5-fe63d2530c27`) and Bet Placer (fail-closed gate prod(cal_p) x fill >= 1.0 under v2; D29 replay should pass 0/5). To Strategy Lab and Model Researcher (does raw>ask+half-spread beat twin mid OOS after the Dec 26 fit_cutoff?). Risk & Bankroll FYI.
+- Checked, no new finding:
+  - The calibrated PASS flip is not a faked field. cal_p comes from twin quotes fetched live (`v2:twin_mid+model` on all 150 prop slots).
+  - RINSER CBB is user-directed (verdict `skipped_user_directed_oneoff`). It has distinct order ids per top-up, and its balance chain reconciles: 339.6225 to 333.6170.
+- Open: Pass 182/183 items (PROT fair basis, CoS-041 untracked fills, fair-relative quote floor) and QA-0750's 0.70 requote floor and default BLOCK-refusal, plus this pass's v2 EV gate.
+
+
+
+## Pass 185 (2026-12-29, 3:40 PM PT)
+- New since Pass 184 (9:30 AM PT): commits through `52d0ae98e` (3:04 PM PT). These include rounds 594-597 (all null), FBQ-951/956/963 (no edge / inconclusive), GH-034..036, DISC-013..015, forward tracker, slate planner, and the execution audit morning pass (9:57 AM, before the RETRY fills). The jsonl is now 2,510 lines. D29 placements total $68.34 across 23 receipts (balance <redacted> → $276.71 by 10:07 AM PT). Nothing has settled yet.
+- **MATERIAL (high on counts, moderate on magnitude): D29_RETRY_500X/1000X ($10.01, 9:58 AM PT, quote.py one-off) enforced Blaine's "hard 90% leg floor" on ask only and bypassed the placer's standing-rule validator.**
+  - 29/81 and 44/78 legs have mid < 0.90.
+  - 15 legs have spreads of 11-26c (mids 0.79-0.86), over the 0.08 `--max-spread` default.
+  - `build_tickets.py` picks the cheapest leg ≥ 0.90 ask per game, which is spread-blind.
+  - prod(mid/ask) is 0.226 / 0.258, so EV/$ at mid is 0.222 / 0.199. The wide legs alone cost about half the EV for 1.7-1.8x of multiplier.
+  - model_p is null on all 159 legs, and 121 of them are NCAAB. Both tickets span the same 78 games.
+  - The validator's EXCLUDED_SPORT_TOKENS still lists NCAAMB, against the core-6 order. It is stale, and one-offs skip it entirely, against the Dec 17 team lesson.
+  - File: `2026-12-29_d29-retry-90-floor-on-ask-only-spread-cap-bypassed.md`; repro `2026-12-29_p185_retry_leg_audit.py`. To Bugs (`b76c9e5f-0263-4eee-abb5-fe63d2530c27`) and Bet Placer; R&G settlement check on wide vs narrow legs; Risk & Bankroll FYI.
+- Checked, not new: the Rinser ALT90/90FLOOR/LOCKS75 one-offs are user-directed with logged reasons and balance chains that reconcile (323.6454 → 276.7054). They share the same no-spread-cap pattern and are folded into this finding.
+- Open: Pass 182-184 items (PROT fair basis, CoS-041 untracked fills, fair-relative quote floor, v2 EV gate), plus this pass's floor-on-mid / mandatory validator.
+

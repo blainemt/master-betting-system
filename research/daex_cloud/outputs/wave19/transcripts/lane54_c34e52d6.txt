@@ -1,0 +1,2579 @@
+· on lane3-nba-ceiling-risk
+DAEX chat transcript
+
+assistant 2026-12-29T06:39:11.049Z
+File: `outputs/lane51/feature_timing_audit.py`
+Byte size: 19902
+SHA-256: `db0416bb8358e7e89056669c10bac4d547b6fccff1c01e3513f64a097d84b7c6`
+
+BEGIN_FILE outputs/lane51/feature_timing_audit.py
+#!/usr/bin/env python3
+"""Lane 51 synthetic feature-timing audit for the core six sports.
+
+Research only. Every row and every metric is SYNTHETIC. This module checks
+whether synthetic candidate feature timestamps are strictly before their quote
+timestamps. It never touches a live database and never places a bet.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import random
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Iterable, Sequence
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LAST_ALLOWED_DATE = dt.date(2026, 12, 26)
+HOLDOUT_START = dt.date(2026, 12, 28)
+HOLDOUT_END = dt.date(2027, 2, 25)
+SYNTHETIC_LABEL = "SYNTHETIC"
+
+STATUS_USABLE = "USABLE"
+STATUS_LEAKED = "LEAKED"
+STATUS_MISSING = "MISSING_TIMESTAMP"
+ROW_STATUSES = (STATUS_USABLE, STATUS_LEAKED, STATUS_MISSING)
+
+# Synthetic season windows, all ending on or before 2026-12-26.
+SPORT_WINDOWS: dict[str, tuple[str, str]] = {
+    "NBA": ("2026-10-20", "2026-12-26"),
+    "NFL": ("2026-09-10", "2026-12-26"),
+    "NHL": ("2026-10-06", "2026-12-26"),
+    "NCAAB": ("2026-11-02", "2026-12-26"),
+    "NCAAF": ("2026-08-27", "2026-11-28"),
+    "MLB": ("2026-04-01", "2026-10-05"),
+}
+
+SPORT_SEEDS = {
+    "NBA": 5101,
+    "NFL": 5102,
+    "NHL": 5103,
+    "NCAAB": 5104,
+    "NCAAF": 5105,
+    "MLB": 5106,
+}
+
+SPORT_REPEATS = {
+    "NBA": 3,
+    "NFL": 2,
+    "NHL": 2,
+    "NCAAB": 3,
+    "NCAAF": 2,
+    "MLB": 3,
+}
+
+FEATURE_NAMES = (
+    "form_window",
+    "injury_report",
+    "lineup_confirmed",
+    "pace_proxy",
+    "weather_proxy",
+    "rest_days",
+    "travel_spot",
+    "bullpen_usage",
+)
+
+SCENARIOS = (
+    "usable_single",
+    "usable_boundary",
+    "equal_single",
+    "after_single",
+    "missing_single",
+    "multi_all_before",
+    "multi_one_after",
+    "multi_one_missing",
+)
+
+
+@dataclass(frozen=True)
+class FeatureTimestamp:
+    name: str
+    timestamp: dt.datetime | None
+
+
+@dataclass(frozen=True)
+class FeatureCase:
+    case_id: str
+    synthetic: str
+    sport: str
+    date: dt.date
+    quote_timestamp: dt.datetime
+    features: tuple[FeatureTimestamp, ...]
+
+
+def validate_sport(sport: str) -> str:
+    normalized = str(sport).strip().upper()
+    if normalized not in CORE_SPORTS:
+        raise ValueError(f"unsupported sport {sport!r}; core six only")
+    return normalized
+
+
+def validate_date(value: dt.date) -> dt.date:
+    if not isinstance(value, dt.date):
+        raise ValueError("date must be a datetime.date")
+    if HOLDOUT_START <= value <= HOLDOUT_END:
+        raise ValueError(
+            f"date {value.isoformat()} is inside the prohibited holdout window "
+            f"{HOLDOUT_START.isoformat()}..{HOLDOUT_END.isoformat()}"
+        )
+    if value > LAST_ALLOWED_DATE:
+        raise ValueError(
+            f"date {value.isoformat()} is after the synthetic ceiling "
+            f"{LAST_ALLOWED_DATE.isoformat()}"
+        )
+    return value
+
+
+def validate_timestamp(value: dt.datetime, field: str) -> dt.datetime:
+    if not isinstance(value, dt.datetime):
+        raise ValueError(f"{field} must be a datetime.datetime")
+    if value.tzinfo is not None:
+        raise ValueError(f"{field} must be a naive synthetic timestamp")
+    validate_date(value.date())
+    return value
+
+
+def validate_case(case: FeatureCase) -> FeatureCase:
+    canonical = validate_sport(case.sport)
+    if canonical != case.sport:
+        raise ValueError("case sport must be canonical uppercase")
+    if case.synthetic != SYNTHETIC_LABEL:
+        raise ValueError("every case must carry the SYNTHETIC label")
+    validate_date(case.date)
+    validate_timestamp(case.quote_timestamp, "quote_timestamp")
+    if case.quote_timestamp.date() != case.date:
+        raise ValueError("case date must match quote_timestamp date")
+    if not case.features:
+        raise ValueError("each case needs at least one feature timestamp")
+    for feature in case.features:
+        if not feature.name.strip():
+            raise ValueError("feature name must be non-empty")
+        if feature.timestamp is not None:
+            validate_timestamp(feature.timestamp, f"feature {feature.name!r} timestamp")
+    return case
+
+
+def classify_case(case: FeatureCase) -> dict:
+    """Apply the strict as-of rule to one synthetic case.
+
+    Precedence for row status when multiple features exist:
+    1. LEAKED if any present feature timestamp is equal to or after quote;
+    2. MISSING_TIMESTAMP if any feature timestamp is missing;
+    3. USABLE only when every feature timestamp is strictly before quote.
+    All rejection details are retained in rejection_reasons.
+    """
+    validate_case(case)
+    quote = case.quote_timestamp
+    usable_names: list[str] = []
+    equal_names: list[str] = []
+    after_names: list[str] = []
+    missing_names: list[str] = []
+    for feature in case.features:
+        if feature.timestamp is None:
+            missing_names.append(feature.name)
+        elif feature.timestamp < quote:
+            usable_names.append(feature.name)
+        elif feature.timestamp == quote:
+            equal_names.append(feature.name)
+        else:
+            after_names.append(feature.name)
+    reasons: list[str] = []
+    if equal_names:
+        reasons.append("equal_to_quote:" + ",".join(equal_names))
+    if after_names:
+        reasons.append("after_quote:" + ",".join(after_names))
+    if missing_names:
+        reasons.append("missing_timestamp:" + ",".join(missing_names))
+    if equal_names or after_names:
+        status = STATUS_LEAKED
+    elif missing_names:
+        status = STATUS_MISSING
+    else:
+        status = STATUS_USABLE
+    return {
+        "case_id": case.case_id,
+        "sport": case.sport,
+        "synthetic": case.synthetic,
+        "date": case.date.isoformat(),
+        "quote_timestamp": quote.isoformat(),
+        "feature_count": len(case.features),
+        "usable_feature_count": len(usable_names),
+        "usable_feature_names": usable_names,
+        "equal_count": len(equal_names),
+        "after_count": len(after_names),
+        "missing_count": len(missing_names),
+        "row_status": status,
+        "rejection_reasons": "; ".join(reasons),
+    }
+
+
+def _date_pool(start_text: str, end_text: str) -> tuple[dt.date, ...]:
+    start = validate_date(dt.date.fromisoformat(start_text))
+    end = validate_date(dt.date.fromisoformat(end_text))
+    if end < start:
+        raise ValueError("date window end precedes start")
+    dates: list[dt.date] = []
+    cursor = start
+    while cursor <= end:
+        dates.append(cursor)
+        cursor += dt.timedelta(days=1)
+    return tuple(dates)
+
+
+def _build_case(
+    *,
+    case_id: str,
+    sport: str,
+    date: dt.date,
+    quote: dt.datetime,
+    features: Iterable[FeatureTimestamp],
+) -> FeatureCase:
+    return FeatureCase(
+        case_id=case_id,
+        synthetic=SYNTHETIC_LABEL,
+        sport=sport,
+        date=date,
+        quote_timestamp=quote,
+        features=tuple(features),
+    )
+
+
+def _generate_sport_cases_impl(
+    sport: str,
+    *,
+    seed: int,
+    repeats: int,
+    window: tuple[str, str],
+) -> tuple[FeatureCase, ...]:
+    canonical = validate_sport(sport)
+    if repeats <= 0:
+        raise ValueError("repeats must be positive")
+    dates = _date_pool(window[0], window[1])
+    rng = random.Random(seed)
+    cases: list[FeatureCase] = []
+    index = 0
+    for _ in range(repeats):
+        for scenario in SCENARIOS:
+            index += 1
+            date = validate_date(rng.choice(dates))
+            hour = rng.randint(12, 18)
+            minute = rng.choice((0, 15, 30, 45))
+            quote = dt.datetime(date.year, date.month, date.day, hour, minute, 0)
+            first_name = rng.choice(FEATURE_NAMES)
+            second_name = rng.choice([name for name in FEATURE_NAMES if name != first_name])
+            if scenario == "usable_single":
+                features = [
+                    FeatureTimestamp(first_name, quote - dt.timedelta(minutes=30)),
+                ]
+            elif scenario == "usable_boundary":
+                features = [
+                    FeatureTimestamp(first_name, quote - dt.timedelta(seconds=1)),
+                ]
+            elif scenario == "equal_single":
+                features = [FeatureTimestamp(first_name, quote)]
+            elif scenario == "after_single":
+                features = [
+                    FeatureTimestamp(first_name, quote + dt.timedelta(minutes=5)),
+                ]
+            elif scenario == "missing_single":
+                features = [FeatureTimestamp(first_name, None)]
+            elif scenario == "multi_all_before":
+                features = [
+                    FeatureTimestamp(first_name, quote - dt.timedelta(hours=2)),
+                    FeatureTimestamp(second_name, quote - dt.timedelta(minutes=5)),
+                ]
+            elif scenario == "multi_one_after":
+                features = [
+                    FeatureTimestamp(first_name, quote - dt.timedelta(hours=1)),
+                    FeatureTimestamp(second_name, quote + dt.timedelta(seconds=1)),
+                ]
+            elif scenario == "multi_one_missing":
+                features = [
+                    FeatureTimestamp(first_name, quote - dt.timedelta(minutes=30)),
+                    FeatureTimestamp(second_name, None),
+                ]
+            else:
+                raise ValueError(f"unknown scenario {scenario!r}")
+            case = _build_case(
+                case_id=f"SYN-L51-{canonical}-{index:03d}",
+                sport=canonical,
+                date=date,
+                quote=quote,
+                features=features,
+            )
+            cases.append(validate_case(case))
+    return tuple(cases)
+
+
+@lru_cache(maxsize=None)
+def _default_sport_cases(sport: str) -> tuple[FeatureCase, ...]:
+    canonical = validate_sport(sport)
+    return _generate_sport_cases_impl(
+        canonical,
+        seed=SPORT_SEEDS[canonical],
+        repeats=SPORT_REPEATS[canonical],
+        window=SPORT_WINDOWS[canonical],
+    )
+
+
+def generate_sport_cases(
+    sport: str,
+    *,
+    seed: int | None = None,
+    repeats: int | None = None,
+    window: tuple[str, str] | None = None,
+) -> tuple[FeatureCase, ...]:
+    canonical = validate_sport(sport)
+    if seed is None and repeats is None and window is None:
+        return _default_sport_cases(canonical)
+    return _generate_sport_cases_impl(
+        canonical,
+        seed=SPORT_SEEDS[canonical] if seed is None else seed,
+        repeats=SPORT_REPEATS[canonical] if repeats is None else repeats,
+        window=SPORT_WINDOWS[canonical] if window is None else window,
+    )
+
+
+def generate_all_cases() -> dict[str, tuple[FeatureCase, ...]]:
+    return {sport: generate_sport_cases(sport) for sport in CORE_SPORTS}
+
+
+def audit_sport(sport: str, cases: Iterable[FeatureCase]) -> dict:
+    canonical = validate_sport(sport)
+    selected = [case for case in cases if validate_sport(case.sport) == canonical]
+    counts = {
+        "sport": canonical,
+        "synthetic": SYNTHETIC_LABEL,
+        "total": 0,
+        STATUS_USABLE: 0,
+        STATUS_LEAKED: 0,
+        STATUS_MISSING: 0,
+        "leaked_equal": 0,
+        "leaked_after": 0,
+        "usable_feature_count": 0,
+        "total_feature_count": 0,
+    }
+    for case in selected:
+        result = classify_case(case)
+        counts["total"] += 1
+        counts[result["row_status"]] += 1
+        counts["leaked_equal"] += result["equal_count"]
+        counts["leaked_after"] += result["after_count"]
+        counts["usable_feature_count"] += result["usable_feature_count"]
+        counts["total_feature_count"] += result["feature_count"]
+    return counts
+
+
+def audit_cases(cases_by_sport: dict[str, Sequence[FeatureCase]]) -> dict[str, dict]:
+    return {
+        sport: audit_sport(sport, cases_by_sport.get(sport, ()))
+        for sport in CORE_SPORTS
+    }
+
+
+def case_rows(cases: Iterable[FeatureCase]) -> list[dict]:
+    rows: list[dict] = []
+    for case in cases:
+        classified = classify_case(case)
+        features = case.features
+        first = features[0]
+        second = features[1] if len(features) > 1 else None
+        rows.append(
+            {
+                "case_id": classified["case_id"],
+                "sport": classified["sport"],
+                "synthetic": classified["synthetic"],
+                "date": classified["date"],
+                "quote_timestamp": classified["quote_timestamp"],
+                "feature_count": classified["feature_count"],
+                "feature_1_name": first.name,
+                "feature_1_timestamp": "" if first.timestamp is None else first.timestamp.isoformat(),
+                "feature_2_name": "" if second is None else second.name,
+                "feature_2_timestamp": (
+                    "" if second is None or second.timestamp is None else second.timestamp.isoformat()
+                ),
+                "usable_feature_count": classified["usable_feature_count"],
+                "row_status": classified["row_status"],
+                "rejection_reasons": classified["rejection_reasons"],
+            }
+        )
+    return rows
+
+
+def csv_fields() -> list[str]:
+    return [
+        "case_id",
+        "sport",
+        "synthetic",
+        "date",
+        "quote_timestamp",
+        "feature_count",
+        "feature_1_name",
+        "feature_1_timestamp",
+        "feature_2_name",
+        "feature_2_timestamp",
+        "usable_feature_count",
+        "row_status",
+        "rejection_reasons",
+    ]
+
+
+def write_cases_csv(path: Path, cases: Iterable[FeatureCase]) -> None:
+    rows = case_rows(cases)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=csv_fields(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _pct(numerator: int, denominator: int) -> str:
+    if denominator == 0:
+        return "n/a"
+    return f"{100.0 * numerator / denominator:.1f}%"
+
+
+def build_report(audit: dict[str, dict]) -> str:
+    lines: list[str] = []
+    lines.append("# Lane 51 — Synthetic feature-timing audit, core 6 sports")
+    lines.append("")
+    lines.append(
+        "**All cases and every metric in this report are SYNTHETIC.** Research only. "
+        "No bets, no live database access, and no real out-of-sample edge is claimed. "
+        "This synthetic audit cannot establish a real out-of-sample edge. Nothing goes "
+        "live without Blaine's approval."
+    )
+    lines.append("")
+    lines.append("## Rules checked")
+    lines.append("")
+    lines.append(
+        "- Core six sports only, audited separately with no pooling: NBA, NFL, NHL, "
+        "NCAAB, NCAAF, MLB. Soccer, tennis, and UFC are rejected."
+    )
+    lines.append(
+        "- Synthetic dates only on/before 2026-12-26. The holdout window "
+        "2026-12-28 through 2027-02-25 (Dec 28 2026 through Feb 25 2027) is untouched "
+        "and explicitly rejected by the date gate."
+    )
+    lines.append(
+        "- A feature is usable only when its timestamp is strictly before the quote "
+        "timestamp (`feature_ts < quote_ts`)."
+    )
+    lines.append(
+        "- A feature timestamp equal to or after the quote timestamp is leakage and is "
+        "rejected. Missing feature timestamps are rejected."
+    )
+    lines.append(
+        "- A case may have one or more features. It is USABLE only when every feature "
+        "is present and strictly before quote. If any present feature is at/after quote, "
+        "the row is LEAKED; otherwise, if any feature is missing, the row is "
+        "MISSING_TIMESTAMP. All individual rejection reasons are retained in "
+        "`feature_cases.csv`."
+    )
+    lines.append(
+        "- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble "
+        "slips are constructed; no Protected Picks setting, *PROT marking, 16-leg Dabble "
+        "slip, dollar stake, or ceiling-rung exposure logic is exercised by this "
+        "timestamp-only audit."
+    )
+    lines.append("")
+    lines.append("## Per-sport row counts (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Sport | Total rows | Usable | Leaked | Missing timestamp | "
+        "Leaked equal | Leaked after | Usable rate |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    totals = {
+        "total": 0,
+        STATUS_USABLE: 0,
+        STATUS_LEAKED: 0,
+        STATUS_MISSING: 0,
+        "leaked_equal": 0,
+        "leaked_after": 0,
+    }
+    for sport in CORE_SPORTS:
+        row = audit[sport]
+        for key in totals:
+            totals[key] += row[key]
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    sport,
+                    str(row["total"]),
+                    str(row[STATUS_USABLE]),
+                    str(row[STATUS_LEAKED]),
+                    str(row[STATUS_MISSING]),
+                    str(row["leaked_equal"]),
+                    str(row["leaked_after"]),
+                    _pct(row[STATUS_USABLE], row["total"]),
+                ]
+            )
+            + " |"
+        )
+    lines.append(
+        "| **All sports (counts only, not pooled)** | "
+        + " | ".join(
+            [
+                f"**{totals['total']}**",
+                f"**{totals[STATUS_USABLE]}**",
+                f"**{totals[STATUS_LEAKED]}**",
+                f"**{totals[STATUS_MISSING]}**",
+                f"**{totals['leaked_equal']}**",
+                f"**{totals['leaked_after']}**",
+                f"**{_pct(totals[STATUS_USABLE], totals['total'])}**",
+            ]
+        )
+        + " |"
+    )
+    lines.append("")
+    lines.append(
+        "Counts are reported per sport; the final row is a display sum only and is not "
+        "used for any pooled inference."
+    )
+    lines.append("")
+    lines.append("## Method and interpretation")
+    lines.append("")
+    lines.append(
+        "`feature_timing_audit.py` deterministically generates synthetic pregame cases "
+        "per sport, each with a quote timestamp and one or two feature timestamps. "
+        "Statuses are assigned solely by timestamp ordering and missingness, never by "
+        "any label or outcome. `feature_cases.csv` records every case with its "
+        "timestamps, row status, and rejection reasons. This is a leakage and as-of "
+        "logic check only, not a live model change. Historical or synthetic timestamp "
+        "checks cannot establish a real out-of-sample edge; any candidate change still "
+        "requires a separately preregistered forward test."
+    )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_report(path: Path, audit: dict[str, dict]) -> None:
+    path.write_text(build_report(audit), encoding="utf-8", newline="\n")
+
+
+def run(output_dir: Path) -> dict[str, dict]:
+    cases_by_sport = generate_all_cases()
+    audit = audit_cases(cases_by_sport)
+    all_cases = [case for sport in CORE_SPORTS for case in cases_by_sport[sport]]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_cases_csv(output_dir / "feature_cases.csv", all_cases)
+    write_report(output_dir / "REPORT.md", audit)
+    return audit
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Lane 51 synthetic feature-timing audit, core 6 sports"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="directory for REPORT.md and feature_cases.csv",
+    )
+    args = parser.parse_args(argv)
+    audit = run(args.output_dir)
+    for sport in CORE_SPORTS:
+        row = audit[sport]
+        print(
+            f"{sport}: usable={row[STATUS_USABLE]} leaked={row[STATUS_LEAKED]} "
+            f"missing={row[STATUS_MISSING]} total={row['total']} (synthetic)"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+END_FILE outputs/lane51/feature_timing_audit.py
+
+File: `outputs/lane51/test_feature_timing_audit.py`
+Byte size: 15624
+SHA-256: `37be88401a2c4a962aabac0272e61fb9761e503cfacad71280a72e8de817df63`
+
+BEGIN_FILE outputs/lane51/test_feature_timing_audit.py
+#!/usr/bin/env python3
+"""Deterministic tests for Lane 51 synthetic feature-timing audit."""
+
+from __future__ import annotations
+
+import datetime as dt
+import unittest
+
+import feature_timing_audit as audit
+
+
+def make_case(
+    *,
+    date_text: str = "2026-11-15",
+    quote_text: str = "2026-11-15T15:00:00",
+    features: tuple[tuple[str, str | None], ...] = (("form_window", "2026-11-15T14:00:00"),),
+    sport: str = "NBA",
+    index: int = 1,
+) -> audit.FeatureCase:
+    return audit.FeatureCase(
+        case_id=f"SYN-TEST-{sport}-{index:03d}",
+        synthetic=audit.SYNTHETIC_LABEL,
+        sport=sport,
+        date=dt.date.fromisoformat(date_text),
+        quote_timestamp=dt.datetime.fromisoformat(quote_text),
+        features=tuple(
+            audit.FeatureTimestamp(
+                name=name,
+                timestamp=None if ts is None else dt.datetime.fromisoformat(ts),
+            )
+            for name, ts in features
+        ),
+    )
+
+
+def default_audit():
+    cases = audit.generate_all_cases()
+    return cases, audit.audit_cases(cases)
+
+
+class Lane51DeterministicTests(unittest.TestCase):
+    def test_core_sports_exact_and_non_core_rejected(self):
+        self.assertEqual(
+            audit.CORE_SPORTS,
+            ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"),
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport.lower()), sport)
+        for sport in ("SOC", "SOCCER", "TEN", "TENNIS", "UFC", "MMA", ""):
+            with self.assertRaisesRegex(ValueError, "unsupported sport"):
+                audit.validate_sport(sport)
+
+    def test_generated_cases_labeled_synthetic_core_sport_and_date_gated(self):
+        cases_by_sport = audit.generate_all_cases()
+        for sport in audit.CORE_SPORTS:
+            cases = cases_by_sport[sport]
+            self.assertGreater(len(cases), 0)
+            for case in cases:
+                self.assertEqual(case.synthetic, "SYNTHETIC")
+                self.assertEqual(case.sport, sport)
+                self.assertLessEqual(case.date, dt.date(2026, 12, 26))
+                self.assertLess(case.date, dt.date(2026, 12, 28))
+                self.assertGreaterEqual(len(case.features), 1)
+                self.assertLessEqual(len(case.features), 2)
+                self.assertEqual(case.quote_timestamp.date(), case.date)
+                for feature in case.features:
+                    self.assertTrue(feature.name)
+                    if feature.timestamp is not None:
+                        self.assertLessEqual(feature.timestamp.date(), dt.date(2026, 12, 26))
+
+    def test_holdout_and_post_ceiling_dates_rejected(self):
+        for bad in ("2026-12-28", "2027-01-15", "2027-02-25"):
+            with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+                audit.validate_date(dt.date.fromisoformat(bad))
+        for bad in ("2026-12-27", "2027-02-26", "2027-03-01"):
+            with self.assertRaisesRegex(ValueError, "after the synthetic ceiling"):
+                audit.validate_date(dt.date.fromisoformat(bad))
+        holdout_case = make_case(
+            date_text="2026-12-29",
+            quote_text="2026-12-29T15:00:00",
+            features=(("form_window", "2026-12-29T14:00:00"),),
+        )
+        with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+            audit.classify_case(holdout_case)
+
+    def test_strictly_before_quote_is_usable(self):
+        case = make_case(
+            features=(("form_window", "2026-11-15T14:59:59.999999"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_USABLE)
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["rejection_reasons"], "")
+
+    def test_equal_quote_timestamp_is_leaked(self):
+        case = make_case(
+            features=(("lineup_confirmed", "2026-11-15T15:00:00"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["equal_count"], 1)
+        self.assertEqual(result["after_count"], 0)
+        self.assertIn("equal_to_quote:lineup_confirmed", result["rejection_reasons"])
+
+    def test_after_quote_timestamp_is_leaked(self):
+        case = make_case(
+            features=(("injury_report", "2026-11-15T15:00:01"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["equal_count"], 0)
+        self.assertEqual(result["after_count"], 1)
+        self.assertIn("after_quote:injury_report", result["rejection_reasons"])
+
+    def test_missing_feature_timestamp_rejected(self):
+        case = make_case(features=(("weather_proxy", None),))
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(result["missing_count"], 1)
+        self.assertEqual(result["usable_feature_count"], 0)
+        self.assertIn("missing_timestamp:weather_proxy", result["rejection_reasons"])
+
+    def test_multiple_features_all_before_quote_usable(self):
+        case = make_case(
+            features=(
+                ("form_window", "2026-11-15T12:00:00"),
+                ("lineup_confirmed", "2026-11-15T14:58:00"),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_USABLE)
+        self.assertEqual(result["feature_count"], 2)
+        self.assertEqual(result["usable_feature_count"], 2)
+
+    def test_multiple_features_one_leaked_rejects_whole_row(self):
+        case = make_case(
+            features=(
+                ("form_window", "2026-11-15T14:00:00"),
+                ("lineup_confirmed", "2026-11-15T15:00:00"),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["feature_count"], 2)
+        self.assertEqual(result["equal_count"], 1)
+
+    def test_multiple_features_one_missing_rejects_whole_row(self):
+        case = make_case(
+            features=(
+                ("form_window", "2026-11-15T14:00:00"),
+                ("injury_report", None),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["missing_count"], 1)
+
+    def test_leaked_precedence_over_missing_records_both_reasons(self):
+        case = make_case(
+            features=(
+                ("lineup_confirmed", "2026-11-15T15:01:00"),
+                ("injury_report", None),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertIn("after_quote:lineup_confirmed", result["rejection_reasons"])
+        self.assertIn("missing_timestamp:injury_report", result["rejection_reasons"])
+
+    def test_case_requires_at_least_one_feature(self):
+        case = make_case(features=())
+        with self.assertRaisesRegex(ValueError, "at least one feature"):
+            audit.validate_case(case)
+
+    def test_case_requires_synthetic_label_and_matching_date(self):
+        bad_label = audit.FeatureCase(
+            case_id="x",
+            synthetic="REAL",
+            sport="NBA",
+            date=dt.date(2026, 11, 15),
+            quote_timestamp=dt.datetime(2026, 11, 15, 15, 0, 0),
+            features=(audit.FeatureTimestamp("f", dt.datetime(2026, 11, 15, 14, 0, 0)),),
+        )
+        with self.assertRaisesRegex(ValueError, "SYNTHETIC label"):
+            audit.validate_case(bad_label)
+        wrong_date = make_case(
+            date_text="2026-11-15",
+            quote_text="2026-11-16T15:00:00",
+        )
+        with self.assertRaisesRegex(ValueError, "must match quote_timestamp date"):
+            audit.validate_case(wrong_date)
+
+    def test_timezone_aware_timestamp_rejected(self):
+        aware = dt.datetime(2026, 11, 15, 15, 0, 0, tzinfo=dt.timezone.utc)
+        with self.assertRaisesRegex(ValueError, "naive synthetic timestamp"):
+            audit.validate_timestamp(aware, "quote_timestamp")
+
+    def test_deterministic_generation_same_sport_same_seed(self):
+        first = audit.generate_sport_cases("NBA", seed=777, repeats=1)
+        second = audit.generate_sport_cases("NBA", seed=777, repeats=1)
+        third = audit.generate_sport_cases("NBA", seed=778, repeats=1)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, third)
+
+    def test_generator_rejects_window_touching_holdout(self):
+        with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+            audit.generate_sport_cases(
+                "NBA",
+                seed=1,
+                repeats=1,
+                window=("2026-12-20", "2026-12-28"),
+            )
+
+    def test_generated_counts_per_sport_and_sums(self):
+        cases, result = default_audit()
+        expected_totals = {"NBA": 24, "NFL": 16, "NHL": 16, "NCAAB": 24, "NCAAF": 16, "MLB": 24}
+        for sport in audit.CORE_SPORTS:
+            row = result[sport]
+            self.assertEqual(row["total"], expected_totals[sport])
+            self.assertEqual(row["total"], len(cases[sport]))
+            self.assertEqual(
+                row["total"],
+                row[audit.STATUS_USABLE] + row[audit.STATUS_LEAKED] + row[audit.STATUS_MISSING],
+            )
+            self.assertGreater(row[audit.STATUS_USABLE], 0)
+            self.assertGreater(row[audit.STATUS_LEAKED], 0)
+            self.assertGreater(row[audit.STATUS_MISSING], 0)
+            self.assertEqual(row["leaked_equal"], 3 if expected_totals[sport] == 24 else 2)
+            self.assertEqual(row["leaked_after"], 6 if expected_totals[sport] == 24 else 4)
+
+    def test_independent_classification_matches_generated_cases(self):
+        cases, result = default_audit()
+        for sport in audit.CORE_SPORTS:
+            counts = {audit.STATUS_USABLE: 0, audit.STATUS_LEAKED: 0, audit.STATUS_MISSING: 0}
+            for case in cases[sport]:
+                quote = case.quote_timestamp
+                statuses = []
+                for feature in case.features:
+                    if feature.timestamp is None:
+                        statuses.append(audit.STATUS_MISSING)
+                    elif feature.timestamp < quote:
+                        statuses.append(audit.STATUS_USABLE)
+                    else:
+                        statuses.append(audit.STATUS_LEAKED)
+                if audit.STATUS_LEAKED in statuses:
+                    expected = audit.STATUS_LEAKED
+                elif audit.STATUS_MISSING in statuses:
+                    expected = audit.STATUS_MISSING
+                else:
+                    expected = audit.STATUS_USABLE
+                self.assertEqual(audit.classify_case(case)["row_status"], expected)
+                counts[expected] += 1
+            self.assertEqual(counts[audit.STATUS_USABLE], result[sport][audit.STATUS_USABLE])
+            self.assertEqual(counts[audit.STATUS_LEAKED], result[sport][audit.STATUS_LEAKED])
+            self.assertEqual(counts[audit.STATUS_MISSING], result[sport][audit.STATUS_MISSING])
+
+    def test_audit_sport_ignores_other_sports(self):
+        nba = audit.generate_sport_cases("NBA")
+        nfl = audit.generate_sport_cases("NFL")
+        only_nba = audit.audit_sport("NBA", nba)
+        mixed = audit.audit_sport("NBA", list(nba) + list(nfl))
+        self.assertEqual(only_nba, mixed)
+        self.assertEqual(only_nba["sport"], "NBA")
+
+    def test_case_rows_cover_all_cases_with_fields_and_statuses(self):
+        cases, result = default_audit()
+        all_cases = [case for sport in audit.CORE_SPORTS for case in cases[sport]]
+        rows = audit.case_rows(all_cases)
+        self.assertEqual(len(rows), sum(row["total"] for row in result.values()))
+        self.assertEqual(set(rows[0].keys()), set(audit.csv_fields()))
+        for row in rows:
+            self.assertEqual(row["synthetic"], "SYNTHETIC")
+            self.assertIn(row["row_status"], audit.ROW_STATUSES)
+            self.assertIn(row["sport"], audit.CORE_SPORTS)
+            self.assertLessEqual(dt.date.fromisoformat(row["date"]), dt.date(2026, 12, 26))
+        counts = {status: sum(1 for row in rows if row["row_status"] == status) for status in audit.ROW_STATUSES}
+        self.assertEqual(counts[audit.STATUS_USABLE], sum(r[audit.STATUS_USABLE] for r in result.values()))
+        self.assertEqual(counts[audit.STATUS_LEAKED], sum(r[audit.STATUS_LEAKED] for r in result.values()))
+        self.assertEqual(counts[audit.STATUS_MISSING], sum(r[audit.STATUS_MISSING] for r in result.values()))
+
+    def test_missing_rows_serialize_blank_timestamp(self):
+        missing = make_case(
+            date_text="2026-11-15",
+            quote_text="2026-11-15T15:00:00",
+            features=(("form_window", "2026-11-15T14:00:00"), ("injury_report", None)),
+        )
+        row = audit.case_rows([missing])[0]
+        self.assertEqual(row["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(row["feature_1_timestamp"], "2026-11-15T14:00:00")
+        self.assertEqual(row["feature_2_name"], "injury_report")
+        self.assertEqual(row["feature_2_timestamp"], "")
+        self.assertIn("missing_timestamp:injury_report", row["rejection_reasons"])
+
+    def test_report_contains_required_caveats_and_per_sport_counts(self):
+        _, result = default_audit()
+        report = audit.build_report(result)
+        self.assertIn("SYNTHETIC", report)
+        self.assertIn("cannot establish a real out-of-sample edge", report)
+        self.assertIn("strictly before", report)
+        self.assertIn("equal to or after the quote timestamp is leakage", report)
+        self.assertIn("Missing feature timestamps are rejected", report)
+        self.assertIn("no pooling", report.lower())
+        self.assertIn("2026-12-26", report)
+        self.assertIn("2026-12-28", report)
+        self.assertIn("2027-02-25", report)
+        self.assertIn("shelved slow-price idea is skipped", report.lower())
+        for sport in audit.CORE_SPORTS:
+            self.assertIn(f"| {sport} |", report)
+            row = result[sport]
+            self.assertIn(
+                f"| {sport} | {row['total']} | {row[audit.STATUS_USABLE]} | "
+                f"{row[audit.STATUS_LEAKED]} | {row[audit.STATUS_MISSING]} |",
+                report,
+            )
+
+    def test_all_generated_statuses_obey_asof_and_missing_rules(self):
+        cases, _ = default_audit()
+        for sport in audit.CORE_SPORTS:
+            for case in cases[sport]:
+                result = audit.classify_case(case)
+                status = result["row_status"]
+                for feature in case.features:
+                    if feature.timestamp is None:
+                        self.assertNotEqual(status, audit.STATUS_USABLE)
+                    else:
+                        if feature.timestamp >= case.quote_timestamp:
+                            self.assertEqual(status, audit.STATUS_LEAKED)
+                if status == audit.STATUS_USABLE:
+                    self.assertTrue(
+                        all(
+                            feature.timestamp is not None
+                            and feature.timestamp < case.quote_timestamp
+                            for feature in case.features
+                        )
+                    )
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane51/test_feature_timing_audit.py
+
+File: `outputs/lane51/REPORT.md`
+Byte size: 2729
+SHA-256: `1d1fceab1523bdc924ed683d9e90e62605636dbaeb6a6773e74c41d8d6861b45`
+
+BEGIN_FILE outputs/lane51/REPORT.md
+# Lane 51 — Synthetic feature-timing audit, core 6 sports
+
+**All cases and every metric in this report are SYNTHETIC.** Research only. No bets, no live database access, and no real out-of-sample edge is claimed. This synthetic audit cannot establish a real out-of-sample edge. Nothing goes live without Blaine's approval.
+
+## Rules checked
+
+- Core six sports only, audited separately with no pooling: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Soccer, tennis, and UFC are rejected.
+- Synthetic dates only on/before 2026-12-26. The holdout window 2026-12-28 through 2027-02-25 (Dec 28 2026 through Feb 25 2027) is untouched and explicitly rejected by the date gate.
+- A feature is usable only when its timestamp is strictly before the quote timestamp (`feature_ts < quote_ts`).
+- A feature timestamp equal to or after the quote timestamp is leakage and is rejected. Missing feature timestamps are rejected.
+- A case may have one or more features. It is USABLE only when every feature is present and strictly before quote. If any present feature is at/after quote, the row is LEAKED; otherwise, if any feature is missing, the row is MISSING_TIMESTAMP. All individual rejection reasons are retained in `feature_cases.csv`.
+- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble slips are constructed; no Protected Picks setting, *PROT marking, 16-leg Dabble slip, dollar stake, or ceiling-rung exposure logic is exercised by this timestamp-only audit.
+
+## Per-sport row counts (synthetic)
+
+| Sport | Total rows | Usable | Leaked | Missing timestamp | Leaked equal | Leaked after | Usable rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NBA | 24 | 9 | 9 | 6 | 3 | 6 | 37.5% |
+| NFL | 16 | 6 | 6 | 4 | 2 | 4 | 37.5% |
+| NHL | 16 | 6 | 6 | 4 | 2 | 4 | 37.5% |
+| NCAAB | 24 | 9 | 9 | 6 | 3 | 6 | 37.5% |
+| NCAAF | 16 | 6 | 6 | 4 | 2 | 4 | 37.5% |
+| MLB | 24 | 9 | 9 | 6 | 3 | 6 | 37.5% |
+| **All sports (counts only, not pooled)** | **120** | **45** | **45** | **30** | **15** | **30** | **37.5%** |
+
+Counts are reported per sport; the final row is a display sum only and is not used for any pooled inference.
+
+## Method and interpretation
+
+`feature_timing_audit.py` deterministically generates synthetic pregame cases per sport, each with a quote timestamp and one or two feature timestamps. Statuses are assigned solely by timestamp ordering and missingness, never by any label or outcome. `feature_cases.csv` records every case with its timestamps, row status, and rejection reasons. This is a leakage and as-of logic check only, not a live model change. Historical or synthetic timestamp checks cannot establish a real out-of-sample edge; any candidate change still requires a separately preregistered forward test.
+END_FILE outputs/lane51/REPORT.md
+
+File: `outputs/lane51/feature_cases.csv`
+Byte size: 16425
+SHA-256: `a898403e7790c31331aa771ec62f4dda9fb98d18bb63d2bb2cc1feb1246f7f06`
+
+BEGIN_FILE outputs/lane51/feature_cases.csv
+case_id,sport,synthetic,date,quote_timestamp,feature_count,feature_1_name,feature_1_timestamp,feature_2_name,feature_2_timestamp,usable_feature_count,row_status,rejection_reasons
+SYN-L51-NBA-001,NBA,SYNTHETIC,2026-12-01,2026-12-01T14:15:00,1,bullpen_usage,2026-12-01T13:45:00,,,1,USABLE,
+SYN-L51-NBA-002,NBA,SYNTHETIC,2026-12-04,2026-12-04T12:45:00,1,lineup_confirmed,2026-12-04T12:44:59,,,1,USABLE,
+SYN-L51-NBA-003,NBA,SYNTHETIC,2026-12-17,2026-12-17T14:15:00,1,pace_proxy,2026-12-17T14:15:00,,,0,LEAKED,equal_to_quote:pace_proxy
+SYN-L51-NBA-004,NBA,SYNTHETIC,2026-11-29,2026-11-29T17:45:00,1,weather_proxy,2026-11-29T17:50:00,,,0,LEAKED,after_quote:weather_proxy
+SYN-L51-NBA-005,NBA,SYNTHETIC,2026-11-05,2026-11-05T18:00:00,1,pace_proxy,,,,0,MISSING_TIMESTAMP,missing_timestamp:pace_proxy
+SYN-L51-NBA-006,NBA,SYNTHETIC,2026-11-17,2026-11-17T18:45:00,2,form_window,2026-11-17T16:45:00,lineup_confirmed,2026-11-17T18:40:00,2,USABLE,
+SYN-L51-NBA-007,NBA,SYNTHETIC,2026-12-12,2026-12-12T15:30:00,2,weather_proxy,2026-12-12T14:30:00,pace_proxy,2026-12-12T15:30:01,1,LEAKED,after_quote:pace_proxy
+SYN-L51-NBA-008,NBA,SYNTHETIC,2026-12-19,2026-12-19T17:30:00,2,travel_spot,2026-12-19T17:00:00,weather_proxy,,1,MISSING_TIMESTAMP,missing_timestamp:weather_proxy
+SYN-L51-NBA-009,NBA,SYNTHETIC,2026-12-07,2026-12-07T18:00:00,1,bullpen_usage,2026-12-07T17:30:00,,,1,USABLE,
+SYN-L51-NBA-010,NBA,SYNTHETIC,2026-10-30,2026-10-30T12:15:00,1,weather_proxy,2026-10-30T12:14:59,,,1,USABLE,
+SYN-L51-NBA-011,NBA,SYNTHETIC,2026-12-16,2026-12-16T18:00:00,1,weather_proxy,2026-12-16T18:00:00,,,0,LEAKED,equal_to_quote:weather_proxy
+SYN-L51-NBA-012,NBA,SYNTHETIC,2026-12-07,2026-12-07T13:15:00,1,travel_spot,2026-12-07T13:20:00,,,0,LEAKED,after_quote:travel_spot
+SYN-L51-NBA-013,NBA,SYNTHETIC,2026-12-01,2026-12-01T18:45:00,1,rest_days,,,,0,MISSING_TIMESTAMP,missing_timestamp:rest_days
+SYN-L51-NBA-014,NBA,SYNTHETIC,2026-11-11,2026-11-11T14:15:00,2,pace_proxy,2026-11-11T12:15:00,bullpen_usage,2026-11-11T14:10:00,2,USABLE,
+SYN-L51-NBA-015,NBA,SYNTHETIC,2026-12-17,2026-12-17T16:30:00,2,weather_proxy,2026-12-17T15:30:00,travel_spot,2026-12-17T16:30:01,1,LEAKED,after_quote:travel_spot
+SYN-L51-NBA-016,NBA,SYNTHETIC,2026-12-25,2026-12-25T17:30:00,2,travel_spot,2026-12-25T17:00:00,form_window,,1,MISSING_TIMESTAMP,missing_timestamp:form_window
+SYN-L51-NBA-017,NBA,SYNTHETIC,2026-12-01,2026-12-01T12:00:00,1,weather_proxy,2026-12-01T11:30:00,,,1,USABLE,
+SYN-L51-NBA-018,NBA,SYNTHETIC,2026-12-15,2026-12-15T14:45:00,1,bullpen_usage,2026-12-15T14:44:59,,,1,USABLE,
+SYN-L51-NBA-019,NBA,SYNTHETIC,2026-12-03,2026-12-03T13:15:00,1,rest_days,2026-12-03T13:15:00,,,0,LEAKED,equal_to_quote:rest_days
+SYN-L51-NBA-020,NBA,SYNTHETIC,2026-12-17,2026-12-17T18:45:00,1,weather_proxy,2026-12-17T18:50:00,,,0,LEAKED,after_quote:weather_proxy
+SYN-L51-NBA-021,NBA,SYNTHETIC,2026-12-02,2026-12-02T12:15:00,1,weather_proxy,,,,0,MISSING_TIMESTAMP,missing_timestamp:weather_proxy
+SYN-L51-NBA-022,NBA,SYNTHETIC,2026-12-02,2026-12-02T12:30:00,2,rest_days,2026-12-02T10:30:00,travel_spot,2026-12-02T12:25:00,2,USABLE,
+SYN-L51-NBA-023,NBA,SYNTHETIC,2026-11-23,2026-11-23T15:45:00,2,travel_spot,2026-11-23T14:45:00,form_window,2026-11-23T15:45:01,1,LEAKED,after_quote:form_window
+SYN-L51-NBA-024,NBA,SYNTHETIC,2026-12-17,2026-12-17T16:30:00,2,lineup_confirmed,2026-12-17T16:00:00,weather_proxy,,1,MISSING_TIMESTAMP,missing_timestamp:weather_proxy
+SYN-L51-NFL-001,NFL,SYNTHETIC,2026-09-21,2026-09-21T17:00:00,1,weather_proxy,2026-09-21T16:30:00,,,1,USABLE,
+SYN-L51-NFL-002,NFL,SYNTHETIC,2026-10-13,2026-10-13T15:30:00,1,form_window,2026-10-13T1...
+
+user 2026-12-29T06:43:28.511Z
+# Lane 54 — Independent synthetic audit of the Lane 51 feature-timing check
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+
+## Shared worktree
+Write only under outputs/lane54/.
+
+## Objective
+Independently audit synthetic feature timing. A feature is usable only when its timestamp is strictly before the quote timestamp. Equal or later timestamps are leakage. Missing timestamps are rejected.
+
+Do this separately for NBA, NFL, NHL, NCAAB, NCAAF, and MLB, with synthetic dates on or before 2026-12-26. Do not pool sports.
+
+Lane 51 reported usable/leaked/missing counts: NBA 9/9/6, NFL 6/6/4, NHL 6/6/4, NCAAB 9/9/6, NCAAF 6/6/4, MLB 9/9/6, and 23/23 tests. Your generated grid may differ. Check the timing rules themselves and report REPRODUCED, PARTIAL, or DISPUTED for those rules.
+
+## Deliverables under outputs/lane54/
+- audit_lane51.py
+- test_audit_lane51.py (at least 14 deterministic tests)
+- REPORT.md
+- audit_cases.csv
+
+Run the tests. Finish with the verdict, per-sport counts, and the test count.
+
+assistant 2026-12-29T06:47:47.251Z
+Lane 54 complete under `outputs/lane54/`:
+
+- `audit_lane51.py`
+- `test_audit_lane51.py` — **25 deterministic tests, all passing**
+- `REPORT.md`
+- `audit_cases.csv`
+
+**Verdict on the timing rules: REPRODUCED**
+
+All boundary probes passed, and independently recounting Lane 51’s CSV confirmed its reported usable/leaked/missing counts and statuses.
+
+**Independent Lane 54 per-sport counts (usable / leaked / missing):**
+- **NBA:** 6 / 10 / 4 (n=20)
+- **NFL:** 6 / 10 / 4 (n=20)
+- **NHL:** 3 / 5 / 2 (n=10)
+- **NCAAB:** 9 / 15 / 6 (n=30)
+- **NCAAF:** 3 / 5 / 2 (n=10)
+- **MLB:** 6 / 10 / 4 (n=20)
+
+All cases and metrics are synthetic; this audit cannot establish a real out-of-sample edge. Test count: **25**.
+
+user 2026-12-29T06:53:07.791Z
+Harvest request, read-only. Do not modify, create, or delete any file. Do not run git. Do not access databases or the network.
+
+Print the full contents of every deliverable in your output folder, each between markers exactly like:
+BEGIN_FILE <relative path>
+<full file contents>
+END_FILE <relative path>
+
+Also print byte size and SHA-256 for each file.
+Use the file read tool, not a network fetch. If a shell command is needed, only use: sha256sum and wc -c on those output files.
+
+assistant 2026-12-29T06:53:52.175Z
+File: `outputs/lane54/audit_lane51.py`
+Byte size: 32438
+SHA-256: `9ef5046424d98618c12a8c2986506339fa02814c37779c2755bfe8e2b31f7472`
+
+BEGIN_FILE outputs/lane54/audit_lane51.py
+#!/usr/bin/env python3
+"""Lane 54 independent synthetic audit of the Lane 51 feature-timing check.
+
+Research only. Every generated case and every metric is SYNTHETIC. This module
+independently reimplements the strict as-of timing rules, generates its own
+per-sport grid through 2026-12-26, and checks whether the timing rules behave
+as Lane 51 described. It never touches a live database or places a bet.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import random
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Iterable, Mapping, Sequence
+
+CORE_SPORTS = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LAST_ALLOWED_DATE = dt.date(2026, 12, 26)
+HOLDOUT_START = dt.date(2026, 12, 28)
+HOLDOUT_END = dt.date(2027, 2, 25)
+SYNTHETIC_LABEL = "SYNTHETIC"
+
+STATUS_USABLE = "USABLE"
+STATUS_LEAKED = "LEAKED"
+STATUS_MISSING = "MISSING_TIMESTAMP"
+ROW_STATUSES = (STATUS_USABLE, STATUS_LEAKED, STATUS_MISSING)
+
+LANE51_REPORTED_COUNTS: dict[str, dict[str, int]] = {
+    "NBA": {"usable": 9, "leaked": 9, "missing": 6, "total": 24},
+    "NFL": {"usable": 6, "leaked": 6, "missing": 4, "total": 16},
+    "NHL": {"usable": 6, "leaked": 6, "missing": 4, "total": 16},
+    "NCAAB": {"usable": 9, "leaked": 9, "missing": 6, "total": 24},
+    "NCAAF": {"usable": 6, "leaked": 6, "missing": 4, "total": 16},
+    "MLB": {"usable": 9, "leaked": 9, "missing": 6, "total": 24},
+}
+LANE51_REPORTED_TEST_COUNT = 23
+
+# Independent synthetic season windows, all within the allowed date ceiling.
+SPORT_WINDOWS: dict[str, tuple[str, str]] = {
+    "NBA": ("2026-10-20", "2026-12-26"),
+    "NFL": ("2026-09-10", "2026-12-26"),
+    "NHL": ("2026-10-06", "2026-12-26"),
+    "NCAAB": ("2026-11-02", "2026-12-26"),
+    "NCAAF": ("2026-08-27", "2026-11-28"),
+    "MLB": ("2026-04-01", "2026-10-05"),
+}
+
+SPORT_SEEDS = {
+    "NBA": 5401,
+    "NFL": 5402,
+    "NHL": 5403,
+    "NCAAB": 5404,
+    "NCAAF": 5405,
+    "MLB": 5406,
+}
+
+SPORT_REPEATS = {
+    "NBA": 2,
+    "NFL": 2,
+    "NHL": 1,
+    "NCAAB": 3,
+    "NCAAF": 1,
+    "MLB": 2,
+}
+
+FEATURE_NAMES = (
+    "recent_form",
+    "injury_feed",
+    "starting_lineup",
+    "tempo_index",
+    "park_factor",
+    "rest_days",
+    "travel_miles",
+    "bullpen_load",
+)
+
+SCENARIOS = (
+    "usable_1s_before",
+    "usable_2h_before",
+    "equal_quote",
+    "after_1s",
+    "after_30m",
+    "missing_single",
+    "multi_all_before",
+    "multi_one_equal",
+    "multi_one_missing",
+    "multi_leak_and_missing",
+)
+
+
+@dataclass(frozen=True)
+class FeatureTime:
+    name: str
+    timestamp: dt.datetime | None
+
+
+@dataclass(frozen=True)
+class AuditCase:
+    case_id: str
+    synthetic: str
+    sport: str
+    date: dt.date
+    quote_timestamp: dt.datetime
+    features: tuple[FeatureTime, ...]
+
+
+def validate_sport(sport: str) -> str:
+    normalized = str(sport).strip().upper()
+    if normalized not in CORE_SPORTS:
+        raise ValueError(f"unsupported sport {sport!r}; core six only")
+    return normalized
+
+
+def validate_date(value: dt.date) -> dt.date:
+    if not isinstance(value, dt.date):
+        raise ValueError("date must be a datetime.date")
+    if HOLDOUT_START <= value <= HOLDOUT_END:
+        raise ValueError(
+            f"date {value.isoformat()} is inside the prohibited holdout window "
+            f"{HOLDOUT_START.isoformat()}..{HOLDOUT_END.isoformat()}"
+        )
+    if value > LAST_ALLOWED_DATE:
+        raise ValueError(
+            f"date {value.isoformat()} is after the synthetic ceiling "
+            f"{LAST_ALLOWED_DATE.isoformat()}"
+        )
+    return value
+
+
+def validate_timestamp(value: dt.datetime, label: str) -> dt.datetime:
+    if not isinstance(value, dt.datetime):
+        raise ValueError(f"{label} must be a datetime.datetime")
+    if value.tzinfo is not None:
+        raise ValueError(f"{label} must be a naive synthetic timestamp")
+    validate_date(value.date())
+    return value
+
+
+def validate_case(case: AuditCase) -> AuditCase:
+    canonical = validate_sport(case.sport)
+    if canonical != case.sport:
+        raise ValueError("case sport must be canonical uppercase")
+    if case.synthetic != SYNTHETIC_LABEL:
+        raise ValueError("every case must carry the SYNTHETIC label")
+    validate_date(case.date)
+    validate_timestamp(case.quote_timestamp, "quote_timestamp")
+    if case.quote_timestamp.date() != case.date:
+        raise ValueError("case date must match quote_timestamp date")
+    if not case.features:
+        raise ValueError("each case needs at least one feature timestamp")
+    for feature in case.features:
+        if not feature.name.strip():
+            raise ValueError("feature name must be non-empty")
+        if feature.timestamp is not None:
+            validate_timestamp(feature.timestamp, f"feature {feature.name!r} timestamp")
+    return case
+
+
+def classify_case(case: AuditCase) -> dict:
+    """Independently classify a synthetic case using the strict as-of rules.
+
+    A feature is usable only when present and strictly before quote.
+    Any present feature equal to or after quote is leakage.
+    A missing feature timestamp is rejected.
+    Row precedence: LEAKED if any feature is leaked; else MISSING_TIMESTAMP if
+    any feature timestamp is missing; else USABLE.
+    """
+    validate_case(case)
+    quote = case.quote_timestamp
+    strictly_before: list[str] = []
+    equal_names: list[str] = []
+    after_names: list[str] = []
+    missing_names: list[str] = []
+    for feature in case.features:
+        timestamp = feature.timestamp
+        if timestamp is None:
+            missing_names.append(feature.name)
+        elif timestamp < quote:
+            strictly_before.append(feature.name)
+        elif timestamp == quote:
+            equal_names.append(feature.name)
+        else:
+            after_names.append(feature.name)
+    reasons: list[str] = []
+    if equal_names:
+        reasons.append("equal_to_quote:" + ",".join(equal_names))
+    if after_names:
+        reasons.append("after_quote:" + ",".join(after_names))
+    if missing_names:
+        reasons.append("missing_timestamp:" + ",".join(missing_names))
+    if equal_names or after_names:
+        status = STATUS_LEAKED
+    elif missing_names:
+        status = STATUS_MISSING
+    else:
+        status = STATUS_USABLE
+    return {
+        "case_id": case.case_id,
+        "sport": case.sport,
+        "synthetic": case.synthetic,
+        "date": case.date.isoformat(),
+        "quote_timestamp": quote.isoformat(),
+        "feature_count": len(case.features),
+        "usable_feature_count": len(strictly_before),
+        "all_features_strictly_before_quote": (
+            status == STATUS_USABLE and len(strictly_before) == len(case.features)
+        ),
+        "equal_count": len(equal_names),
+        "after_count": len(after_names),
+        "missing_count": len(missing_names),
+        "row_status": status,
+        "rejection_reasons": "; ".join(reasons),
+    }
+
+
+def _dates_between(start_text: str, end_text: str) -> tuple[dt.date, ...]:
+    start = validate_date(dt.date.fromisoformat(start_text))
+    end = validate_date(dt.date.fromisoformat(end_text))
+    if end < start:
+        raise ValueError("date window end precedes start")
+    dates: list[dt.date] = []
+    current = start
+    while current <= end:
+        dates.append(current)
+        current += dt.timedelta(days=1)
+    return tuple(dates)
+
+
+def _make_case(
+    *,
+    case_id: str,
+    sport: str,
+    date: dt.date,
+    quote: dt.datetime,
+    features: Iterable[FeatureTime],
+) -> AuditCase:
+    return AuditCase(
+        case_id=case_id,
+        synthetic=SYNTHETIC_LABEL,
+        sport=sport,
+        date=date,
+        quote_timestamp=quote,
+        features=tuple(features),
+    )
+
+
+def _generate_sport_cases_impl(
+    sport: str,
+    *,
+    seed: int,
+    repeats: int,
+    window: tuple[str, str],
+) -> tuple[AuditCase, ...]:
+    canonical = validate_sport(sport)
+    if repeats <= 0:
+        raise ValueError("repeats must be positive")
+    dates = _dates_between(window[0], window[1])
+    rng = random.Random(seed)
+    cases: list[AuditCase] = []
+    index = 0
+    for _ in range(repeats):
+        for scenario in SCENARIOS:
+            index += 1
+            date = validate_date(rng.choice(dates))
+            hour = rng.randint(10, 18)
+            minute = rng.choice((0, 10, 20, 30, 40, 50))
+            quote = dt.datetime(date.year, date.month, date.day, hour, minute, 0)
+            first_name = rng.choice(FEATURE_NAMES)
+            second_name = rng.choice([name for name in FEATURE_NAMES if name != first_name])
+            if scenario == "usable_1s_before":
+                features = [
+                    FeatureTime(first_name, quote - dt.timedelta(seconds=1)),
+                ]
+            elif scenario == "usable_2h_before":
+                features = [
+                    FeatureTime(first_name, quote - dt.timedelta(hours=2)),
+                ]
+            elif scenario == "equal_quote":
+                features = [FeatureTime(first_name, quote)]
+            elif scenario == "after_1s":
+                features = [
+                    FeatureTime(first_name, quote + dt.timedelta(seconds=1)),
+                ]
+            elif scenario == "after_30m":
+                features = [
+                    FeatureTime(first_name, quote + dt.timedelta(minutes=30)),
+                ]
+            elif scenario == "missing_single":
+                features = [FeatureTime(first_name, None)]
+            elif scenario == "multi_all_before":
+                features = [
+                    FeatureTime(first_name, quote - dt.timedelta(hours=3)),
+                    FeatureTime(second_name, quote - dt.timedelta(minutes=10)),
+                ]
+            elif scenario == "multi_one_equal":
+                features = [
+                    FeatureTime(first_name, quote - dt.timedelta(hours=2)),
+                    FeatureTime(second_name, quote),
+                ]
+            elif scenario == "multi_one_missing":
+                features = [
+                    FeatureTime(first_name, quote - dt.timedelta(minutes=45)),
+                    FeatureTime(second_name, None),
+                ]
+            elif scenario == "multi_leak_and_missing":
+                features = [
+                    FeatureTime(first_name, quote + dt.timedelta(minutes=5)),
+                    FeatureTime(second_name, None),
+                ]
+            else:
+                raise ValueError(f"unknown scenario {scenario!r}")
+            cases.append(
+                validate_case(
+                    _make_case(
+                        case_id=f"L54-{canonical}-{index:03d}",
+                        sport=canonical,
+                        date=date,
+                        quote=quote,
+                        features=features,
+                    )
+                )
+            )
+    return tuple(cases)
+
+
+@lru_cache(maxsize=None)
+def _default_cases(sport: str) -> tuple[AuditCase, ...]:
+    canonical = validate_sport(sport)
+    return _generate_sport_cases_impl(
+        canonical,
+        seed=SPORT_SEEDS[canonical],
+        repeats=SPORT_REPEATS[canonical],
+        window=SPORT_WINDOWS[canonical],
+    )
+
+
+def generate_sport_cases(
+    sport: str,
+    *,
+    seed: int | None = None,
+    repeats: int | None = None,
+    window: tuple[str, str] | None = None,
+) -> tuple[AuditCase, ...]:
+    canonical = validate_sport(sport)
+    if seed is None and repeats is None and window is None:
+        return _default_cases(canonical)
+    return _generate_sport_cases_impl(
+        canonical,
+        seed=SPORT_SEEDS[canonical] if seed is None else seed,
+        repeats=SPORT_REPEATS[canonical] if repeats is None else repeats,
+        window=SPORT_WINDOWS[canonical] if window is None else window,
+    )
+
+
+def generate_all_cases() -> dict[str, tuple[AuditCase, ...]]:
+    return {sport: generate_sport_cases(sport) for sport in CORE_SPORTS}
+
+
+def _empty_counts(sport: str) -> dict:
+    return {
+        "sport": sport,
+        "synthetic": SYNTHETIC_LABEL,
+        "total": 0,
+        "usable": 0,
+        "leaked": 0,
+        "missing": 0,
+        "leaked_equal": 0,
+        "leaked_after": 0,
+        "usable_feature_count": 0,
+        "total_feature_count": 0,
+    }
+
+
+def _status_key(status: str) -> str:
+    if status == STATUS_USABLE:
+        return "usable"
+    if status == STATUS_LEAKED:
+        return "leaked"
+    if status == STATUS_MISSING:
+        return "missing"
+    raise ValueError(f"unknown status {status!r}")
+
+
+def audit_sport(sport: str, cases: Iterable[AuditCase]) -> dict:
+    canonical = validate_sport(sport)
+    selected = [case for case in cases if validate_sport(case.sport) == canonical]
+    counts = _empty_counts(canonical)
+    for case in selected:
+        result = classify_case(case)
+        counts["total"] += 1
+        counts[_status_key(result["row_status"])] += 1
+        counts["leaked_equal"] += result["equal_count"]
+        counts["leaked_after"] += result["after_count"]
+        counts["usable_feature_count"] += result["usable_feature_count"]
+        counts["total_feature_count"] += result["feature_count"]
+    return counts
+
+
+def audit_cases(cases_by_sport: Mapping[str, Sequence[AuditCase]]) -> dict[str, dict]:
+    return {
+        sport: audit_sport(sport, cases_by_sport.get(sport, ()))
+        for sport in CORE_SPORTS
+    }
+
+
+def _probe_case(
+    *,
+    quote_text: str = "2026-11-15T15:00:00",
+    features: tuple[tuple[str, str | None], ...],
+    index: int = 1,
+) -> AuditCase:
+    quote = dt.datetime.fromisoformat(quote_text)
+    return AuditCase(
+        case_id=f"PROBE-{index:02d}",
+        synthetic=SYNTHETIC_LABEL,
+        sport="NBA",
+        date=quote.date(),
+        quote_timestamp=quote,
+        features=tuple(
+            FeatureTime(
+                name=name,
+                timestamp=None if text is None else dt.datetime.fromisoformat(text),
+            )
+            for name, text in features
+        ),
+    )
+
+
+def run_rule_checks(cases_by_sport: Mapping[str, Sequence[AuditCase]]) -> list[dict]:
+    """Run direct boundary probes plus checks over the independent grid."""
+    probes = [
+        ("strictly_before_usable", _probe_case(
+            features=(("f", "2026-11-15T14:59:59.999999"),), index=1
+        ), STATUS_USABLE),
+        ("equal_leaked", _probe_case(
+            features=(("f", "2026-11-15T15:00:00"),), index=2
+        ), STATUS_LEAKED),
+        ("after_leaked", _probe_case(
+            features=(("f", "2026-11-15T15:00:00.000001"),), index=3
+        ), STATUS_LEAKED),
+        ("missing_rejected", _probe_case(
+            features=(("f", None),), index=4
+        ), STATUS_MISSING),
+        ("multi_all_before_usable", _probe_case(
+            features=(("f1", "2026-11-15T12:00:00"), ("f2", "2026-11-15T14:59:59")),
+            index=5,
+        ), STATUS_USABLE),
+        ("multi_one_leak_rejected", _probe_case(
+            features=(("f1", "2026-11-15T14:00:00"), ("f2", "2026-11-15T15:00:00")),
+            index=6,
+        ), STATUS_LEAKED),
+        ("multi_one_missing_rejected", _probe_case(
+            features=(("f1", "2026-11-15T14:00:00"), ("f2", None)),
+            index=7,
+        ), STATUS_MISSING),
+    ]
+    checks: list[dict] = []
+    for name, probe, expected in probes:
+        observed = classify_case(probe)["row_status"]
+        checks.append({
+            "check": name,
+            "passed": observed == expected,
+            "detail": f"expected {expected}, observed {observed}",
+        })
+
+    usable_violations = 0
+    leak_violations = 0
+    missing_violations = 0
+    date_violations = 0
+    for sport in CORE_SPORTS:
+        for case in cases_by_sport.get(sport, ()):
+            result = classify_case(case)
+            status = result["row_status"]
+            if case.date > LAST_ALLOWED_DATE or HOLDOUT_START <= case.date <= HOLDOUT_END:
+                date_violations += 1
+            if status == STATUS_USABLE:
+                if not all(
+                    feature.timestamp is not None
+                    and feature.timestamp < case.quote_timestamp
+                    for feature in case.features
+                ):
+                    usable_violations += 1
+            elif status == STATUS_LEAKED:
+                if not any(
+                    feature.timestamp is not None
+                    and feature.timestamp >= case.quote_timestamp
+                    for feature in case.features
+                ):
+                    leak_violations += 1
+            elif status == STATUS_MISSING:
+                if not any(feature.timestamp is None for feature in case.features):
+                    missing_violations += 1
+    checks.append({
+        "check": "grid_usable_only_if_all_strictly_before",
+        "passed": usable_violations == 0,
+        "detail": f"violations={usable_violations}",
+    })
+    checks.append({
+        "check": "grid_leaked_has_at_or_after_quote_feature",
+        "passed": leak_violations == 0,
+        "detail": f"violations={leak_violations}",
+    })
+    checks.append({
+        "check": "grid_missing_has_missing_feature",
+        "passed": missing_violations == 0,
+        "detail": f"violations={missing_violations}",
+    })
+    checks.append({
+        "check": "grid_dates_within_ceiling_and_outside_holdout",
+        "passed": date_violations == 0,
+        "detail": f"violations={date_violations}",
+    })
+    # Confirm per-sport counts partition each sport's grid without pooling.
+    partition_ok = True
+    for sport in CORE_SPORTS:
+        cases = cases_by_sport.get(sport, ())
+        counts = audit_sport(sport, cases)
+        if counts["total"] != len(cases):
+            partition_ok = False
+        if counts["usable"] + counts["leaked"] + counts["missing"] != counts["total"]:
+            partition_ok = False
+    checks.append({
+        "check": "per_sport_partition_no_pooling",
+        "passed": partition_ok,
+        "detail": f"violations={0 if partition_ok else 1}",
+    })
+    return checks
+
+
+def verdict_from_checks(checks: Iterable[Mapping]) -> str:
+    checks_list = list(checks)
+    if not checks_list:
+        return "DISPUTED"
+    if all(check["passed"] for check in checks_list):
+        return "REPRODUCED"
+    if any(check["passed"] for check in checks_list):
+        return "PARTIAL"
+    return "DISPUTED"
+
+
+def case_rows(cases: Iterable[AuditCase]) -> list[dict]:
+    rows: list[dict] = []
+    for case in cases:
+        result = classify_case(case)
+        first = case.features[0]
+        second = case.features[1] if len(case.features) > 1 else None
+        rows.append({
+            "case_id": result["case_id"],
+            "sport": result["sport"],
+            "synthetic": result["synthetic"],
+            "date": result["date"],
+            "quote_timestamp": result["quote_timestamp"],
+            "feature_count": result["feature_count"],
+            "feature_1_name": first.name,
+            "feature_1_timestamp": "" if first.timestamp is None else first.timestamp.isoformat(),
+            "feature_2_name": "" if second is None else second.name,
+            "feature_2_timestamp": (
+                "" if second is None or second.timestamp is None else second.timestamp.isoformat()
+            ),
+            "all_features_strictly_before_quote": (
+                "yes" if result["all_features_strictly_before_quote"] else "no"
+            ),
+            "usable_feature_count": result["usable_feature_count"],
+            "row_status": result["row_status"],
+            "rejection_reasons": result["rejection_reasons"],
+        })
+    return rows
+
+
+def csv_fields() -> list[str]:
+    return [
+        "case_id",
+        "sport",
+        "synthetic",
+        "date",
+        "quote_timestamp",
+        "feature_count",
+        "feature_1_name",
+        "feature_1_timestamp",
+        "feature_2_name",
+        "feature_2_timestamp",
+        "all_features_strictly_before_quote",
+        "usable_feature_count",
+        "row_status",
+        "rejection_reasons",
+    ]
+
+
+def write_cases_csv(path: Path, cases: Iterable[AuditCase]) -> None:
+    rows = case_rows(cases)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=csv_fields(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _parse_optional_timestamp(text: str | None) -> dt.datetime | None:
+    stripped = (text or "").strip()
+    if not stripped:
+        return None
+    return dt.datetime.fromisoformat(stripped)
+
+
+def recount_row_dicts(rows: Iterable[Mapping[str, str]]) -> dict:
+    """Independently reclassify Lane-51-shaped CSV rows from timestamps only."""
+    counts = {sport: _empty_counts(sport) for sport in CORE_SPORTS}
+    row_count = 0
+    mismatches: list[str] = []
+    for row in rows:
+        row_count += 1
+        sport = validate_sport(row["sport"])
+        date = validate_date(dt.date.fromisoformat(row["date"]))
+        quote = validate_timestamp(
+            dt.datetime.fromisoformat(row["quote_timestamp"]), "quote_timestamp"
+        )
+        feature_count = int(row["feature_count"])
+        features: list[FeatureTime] = []
+        for index in range(1, feature_count + 1):
+            name_key = f"feature_{index}_name"
+            timestamp_key = f"feature_{index}_timestamp"
+            name = row.get(name_key, "").strip() or f"feature_{index}"
+            features.append(FeatureTime(name, _parse_optional_timestamp(row.get(timestamp_key))))
+        case = validate_case(
+            AuditCase(
+                case_id=row.get("case_id", f"row-{row_count}"),
+                synthetic=row.get("synthetic", ""),
+                sport=sport,
+                date=date,
+                quote_timestamp=quote,
+                features=tuple(features),
+            )
+        )
+        result = classify_case(case)
+        bucket = counts[sport]
+        bucket["total"] += 1
+        bucket[_status_key(result["row_status"])] += 1
+        bucket["leaked_equal"] += result["equal_count"]
+        bucket["leaked_after"] += result["after_count"]
+        bucket["usable_feature_count"] += result["usable_feature_count"]
+        bucket["total_feature_count"] += result["feature_count"]
+        reported_status = row.get("row_status", "")
+        if reported_status and reported_status != result["row_status"]:
+            mismatches.append(case.case_id)
+    return {
+        "available": True,
+        "rows": row_count,
+        "counts": counts,
+        "recomputed_status_mismatches": mismatches,
+    }
+
+
+def recount_lane51_csv(path: Path) -> dict:
+    if not path.is_file():
+        return {
+            "available": False,
+            "rows": 0,
+            "counts": {sport: _empty_counts(sport) for sport in CORE_SPORTS},
+            "recomputed_status_mismatches": [],
+            "matches_reported": False,
+            "mismatched_sports": list(CORE_SPORTS),
+        }
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    result = recount_row_dicts(rows)
+    mismatched_sports = []
+    for sport in CORE_SPORTS:
+        got = result["counts"][sport]
+        expected = LANE51_REPORTED_COUNTS[sport]
+        if (
+            got["usable"] != expected["usable"]
+            or got["leaked"] != expected["leaked"]
+            or got["missing"] != expected["missing"]
+            or got["total"] != expected["total"]
+        ):
+            mismatched_sports.append(sport)
+    result["mismatched_sports"] = mismatched_sports
+    result["matches_reported"] = (
+        not mismatched_sports and not result["recomputed_status_mismatches"]
+    )
+    return result
+
+
+def _pct(part: int, total: int) -> str:
+    if total == 0:
+        return "n/a"
+    return f"{100.0 * part / total:.1f}%"
+
+
+def build_report(
+    grid_audit: Mapping[str, Mapping],
+    checks: Sequence[Mapping],
+    verdict: str,
+    lane51_recount: Mapping,
+) -> str:
+    lines: list[str] = []
+    lines.append("# Lane 54 — Independent synthetic audit of Lane 51 feature-timing check")
+    lines.append("")
+    lines.append(
+        "**All cases and every metric in this report are SYNTHETIC.** Research only. "
+        "No bets, no live database access, and no real out-of-sample edge is claimed. "
+        "This synthetic audit cannot establish a real out-of-sample edge. Nothing goes "
+        "live without Blaine's approval."
+    )
+    lines.append("")
+    lines.append(f"## Verdict on the timing rules: **{verdict}**")
+    lines.append("")
+    lines.append(
+        "The timing rules were independently reimplemented and checked with direct "
+        "boundary probes plus an independent per-sport synthetic grid. Lane 51 reported "
+        f"usable/leaked/missing counts and {LANE51_REPORTED_TEST_COUNT}/23 tests; the "
+        "independent grid here is allowed to differ in row counts. The verdict assesses "
+        "the timing rules themselves: a feature is usable only if its timestamp is "
+        "strictly before quote; equality or later is leakage; missing timestamps are "
+        "rejected; sports are not pooled; synthetic dates stay on/before 2026-12-26 and "
+        "outside the 2026-12-28..2027-02-25 holdout window."
+    )
+    lines.append("")
+    lines.append("## Rule-check results (synthetic)")
+    lines.append("")
+    lines.append("| Check | Result | Detail |")
+    lines.append("|---|---|---|")
+    for check in checks:
+        lines.append(
+            f"| {check['check']} | {'PASS' if check['passed'] else 'FAIL'} | "
+            f"{check['detail']} |"
+        )
+    lines.append("")
+    lines.append("## Independent Lane 54 grid counts (synthetic)")
+    lines.append("")
+    lines.append(
+        "| Sport | Total rows | Usable | Leaked | Missing timestamp | "
+        "Leaked equal | Leaked after | Usable rate |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    totals = {"total": 0, "usable": 0, "leaked": 0, "missing": 0, "leaked_equal": 0, "leaked_after": 0}
+    for sport in CORE_SPORTS:
+        row = grid_audit[sport]
+        for key in totals:
+            totals[key] += row[key]
+        lines.append(
+            f"| {sport} | {row['total']} | {row['usable']} | {row['leaked']} | "
+            f"{row['missing']} | {row['leaked_equal']} | {row['leaked_after']} | "
+            f"{_pct(row['usable'], row['total'])} |"
+        )
+    lines.append(
+        f"| **All sports (display sum only, not pooled)** | **{totals['total']}** | "
+        f"**{totals['usable']}** | **{totals['leaked']}** | **{totals['missing']}** | "
+        f"**{totals['leaked_equal']}** | **{totals['leaked_after']}** | "
+        f"**{_pct(totals['usable'], totals['total'])}** |"
+    )
+    lines.append("")
+    lines.append("## Lane 51 reported counts vs primary-source recount vs Lane 54 grid")
+    lines.append("")
+    lines.append(
+        "| Sport | Lane 51 reported (U/L/M) | Lane 51 CSV recount (U/L/M) | "
+        "Lane 54 independent (U/L/M) | Reported rule check |"
+    )
+    lines.append("|---|---|---|---|---|")
+    recount_available = bool(lane51_recount.get("available"))
+    for sport in CORE_SPORTS:
+        reported = LANE51_REPORTED_COUNTS[sport]
+        reported_text = (
+            f"{reported['usable']}/{reported['leaked']}/{reported['missing']} "
+            f"(n={reported['total']})"
+        )
+        if recount_available:
+            got = lane51_recount["counts"][sport]
+            recount_text = (
+                f"{got['usable']}/{got['leaked']}/{got['missing']} (n={got['total']})"
+            )
+            match = sport not in lane51_recount.get("mismatched_sports", ())
+            match_text = "MATCH" if match else "MISMATCH"
+        else:
+            recount_text = "not available"
+            match_text = "not available"
+        grid = grid_audit[sport]
+        grid_text = f"{grid['usable']}/{grid['leaked']}/{grid['missing']} (n={grid['total']})"
+        lines.append(f"| {sport} | {reported_text} | {recount_text} | {grid_text} | {match_text} |")
+    lines.append("")
+    if recount_available:
+        if lane51_recount.get("matches_reported"):
+            lines.append(
+                "The Lane 51 CSV was independently reclassified from its timestamps. "
+                "Its per-sport usable/leaked/missing counts match Lane 51's reported "
+                "counts, and no row_status contradicted the independent reclassification."
+            )
+        else:
+            lines.append(
+                "The Lane 51 CSV recount did not fully match Lane 51's reported counts "
+                f"(mismatched sports: {lane51_recount.get('mismatched_sports')}; "
+                f"status mismatches: {len(lane51_recount.get('recomputed_status_mismatches', []))})."
+            )
+    else:
+        lines.append(
+            "The Lane 51 CSV was not present beside this output folder, so the recount "
+            "was skipped; the verdict relies only on the independent Lane 54 grid and probes."
+        )
+    lines.append("")
+    lines.append("## Method and scope")
+    lines.append("")
+    lines.append(
+        "- Independent deterministic generator and classifier in `audit_lane51.py`; "
+        "`audit_cases.csv` contains every Lane 54 synthetic case with timestamps, "
+        "row status, and rejection reasons."
+    )
+    lines.append(
+        "- Multi-feature rows are usable only when every feature is present and strictly "
+        "before quote. A leaked feature makes the row LEAKED even if another feature is "
+        "missing; all rejection details remain recorded."
+    )
+    lines.append(
+        "- All six core sports are audited separately with no pooling. Soccer, tennis, "
+        "and UFC are rejected by the sport gate."
+    )
+    lines.append(
+        "- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble "
+        "slips are constructed; no Protected Picks setting, *PROT marking, 16-leg Dabble "
+        "slip, dollar stake, or ceiling-rung exposure logic is exercised by this "
+        "timestamp-only audit."
+    )
+    lines.append(
+        "- This is a read-only, synthetic timing-rule audit, not a live model change. "
+        "It cannot establish a real out-of-sample edge; any candidate change requires "
+        "a separately preregistered forward test."
+    )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_report(
+    path: Path,
+    grid_audit: Mapping[str, Mapping],
+    checks: Sequence[Mapping],
+    verdict: str,
+    lane51_recount: Mapping,
+) -> None:
+    path.write_text(
+        build_report(grid_audit, checks, verdict, lane51_recount),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def run(output_dir: Path) -> dict:
+    cases_by_sport = generate_all_cases()
+    grid_audit = audit_cases(cases_by_sport)
+    checks = run_rule_checks(cases_by_sport)
+    verdict = verdict_from_checks(checks)
+    lane51_csv = Path(__file__).resolve().parent.parent / "lane51" / "feature_cases.csv"
+    lane51_recount = recount_lane51_csv(lane51_csv)
+    all_cases = [case for sport in CORE_SPORTS for case in cases_by_sport[sport]]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_cases_csv(output_dir / "audit_cases.csv", all_cases)
+    write_report(output_dir / "REPORT.md", grid_audit, checks, verdict, lane51_recount)
+    return {
+        "verdict": verdict,
+        "grid_audit": grid_audit,
+        "checks": checks,
+        "lane51_recount": lane51_recount,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Lane 54 independent synthetic audit of Lane 51 feature timing"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="directory for REPORT.md and audit_cases.csv",
+    )
+    args = parser.parse_args(argv)
+    result = run(args.output_dir)
+    print(f"Verdict: {result['verdict']} (synthetic timing rules)")
+    for sport in CORE_SPORTS:
+        row = result["grid_audit"][sport]
+        print(
+            f"{sport}: usable={row['usable']} leaked={row['leaked']} "
+            f"missing={row['missing']} total={row['total']} (synthetic)"
+        )
+    recount = result["lane51_recount"]
+    if recount.get("available"):
+        print(
+            "Lane51 CSV recount matches reported counts: "
+            f"{'yes' if recount.get('matches_reported') else 'no'}"
+        )
+    else:
+        print("Lane51 CSV recount not available")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+END_FILE outputs/lane54/audit_lane51.py
+
+File: `outputs/lane54/test_audit_lane51.py`
+Byte size: 18212
+SHA-256: `db12a119d3dd6655a3efb5a63f02f45cd13a16290d6192c59d35abc7f2cd777c`
+
+BEGIN_FILE outputs/lane54/test_audit_lane51.py
+#!/usr/bin/env python3
+"""Deterministic tests for Lane 54 independent Lane 51 timing audit."""
+
+from __future__ import annotations
+
+import datetime as dt
+import unittest
+
+import audit_lane51 as audit
+
+
+def make_case(
+    *,
+    date_text: str = "2026-11-15",
+    quote_text: str = "2026-11-15T15:00:00",
+    features: tuple[tuple[str, str | None], ...] = (("recent_form", "2026-11-15T14:00:00"),),
+    sport: str = "NBA",
+    index: int = 1,
+) -> audit.AuditCase:
+    return audit.AuditCase(
+        case_id=f"TEST-{sport}-{index:03d}",
+        synthetic=audit.SYNTHETIC_LABEL,
+        sport=sport,
+        date=dt.date.fromisoformat(date_text),
+        quote_timestamp=dt.datetime.fromisoformat(quote_text),
+        features=tuple(
+            audit.FeatureTime(
+                name=name,
+                timestamp=None if text is None else dt.datetime.fromisoformat(text),
+            )
+            for name, text in features
+        ),
+    )
+
+
+def default_grid():
+    cases = audit.generate_all_cases()
+    return cases, audit.audit_cases(cases)
+
+
+class Lane54DeterministicTests(unittest.TestCase):
+    def test_core_sports_exact_and_non_core_rejected(self):
+        self.assertEqual(
+            audit.CORE_SPORTS,
+            ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"),
+        )
+        for sport in audit.CORE_SPORTS:
+            self.assertEqual(audit.validate_sport(sport.lower()), sport)
+        for sport in ("SOC", "SOCCER", "TEN", "TENNIS", "UFC", "MMA", ""):
+            with self.assertRaisesRegex(ValueError, "unsupported sport"):
+                audit.validate_sport(sport)
+
+    def test_generated_cases_labeled_synthetic_core_sport_and_date_gated(self):
+        cases_by_sport = audit.generate_all_cases()
+        for sport in audit.CORE_SPORTS:
+            cases = cases_by_sport[sport]
+            self.assertGreater(len(cases), 0)
+            for case in cases:
+                self.assertEqual(case.synthetic, "SYNTHETIC")
+                self.assertEqual(case.sport, sport)
+                self.assertLessEqual(case.date, dt.date(2026, 12, 26))
+                self.assertLess(case.date, audit.HOLDOUT_START)
+                self.assertGreaterEqual(len(case.features), 1)
+                self.assertLessEqual(len(case.features), 2)
+                self.assertEqual(case.quote_timestamp.date(), case.date)
+                for feature in case.features:
+                    self.assertTrue(feature.name)
+                    if feature.timestamp is not None:
+                        self.assertLessEqual(feature.timestamp.date(), dt.date(2026, 12, 26))
+
+    def test_holdout_and_post_ceiling_dates_rejected(self):
+        for bad in ("2026-12-28", "2027-01-15", "2027-02-25"):
+            with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+                audit.validate_date(dt.date.fromisoformat(bad))
+        for bad in ("2026-12-27", "2027-02-26", "2027-03-01"):
+            with self.assertRaisesRegex(ValueError, "after the synthetic ceiling"):
+                audit.validate_date(dt.date.fromisoformat(bad))
+        holdout_case = make_case(
+            date_text="2026-12-29",
+            quote_text="2026-12-29T15:00:00",
+            features=(("recent_form", "2026-12-29T14:00:00"),),
+        )
+        with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+            audit.classify_case(holdout_case)
+
+    def test_strictly_before_quote_is_usable(self):
+        case = make_case(
+            features=(("recent_form", "2026-11-15T14:59:59.999999"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_USABLE)
+        self.assertTrue(result["all_features_strictly_before_quote"])
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["rejection_reasons"], "")
+
+    def test_equal_quote_timestamp_is_leaked(self):
+        case = make_case(
+            features=(("starting_lineup", "2026-11-15T15:00:00"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["equal_count"], 1)
+        self.assertEqual(result["after_count"], 0)
+        self.assertIn("equal_to_quote:starting_lineup", result["rejection_reasons"])
+        self.assertFalse(result["all_features_strictly_before_quote"])
+
+    def test_after_quote_timestamp_is_leaked(self):
+        case = make_case(
+            features=(("injury_feed", "2026-11-15T15:00:00.000001"),),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["equal_count"], 0)
+        self.assertEqual(result["after_count"], 1)
+        self.assertIn("after_quote:injury_feed", result["rejection_reasons"])
+
+    def test_missing_feature_timestamp_rejected(self):
+        case = make_case(features=(("park_factor", None),))
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(result["missing_count"], 1)
+        self.assertEqual(result["usable_feature_count"], 0)
+        self.assertIn("missing_timestamp:park_factor", result["rejection_reasons"])
+
+    def test_multiple_features_all_before_quote_usable(self):
+        case = make_case(
+            features=(
+                ("recent_form", "2026-11-15T10:00:00"),
+                ("starting_lineup", "2026-11-15T14:59:00"),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_USABLE)
+        self.assertEqual(result["feature_count"], 2)
+        self.assertEqual(result["usable_feature_count"], 2)
+
+    def test_multiple_features_one_leaked_rejects_whole_row(self):
+        case = make_case(
+            features=(
+                ("recent_form", "2026-11-15T14:00:00"),
+                ("starting_lineup", "2026-11-15T15:00:00"),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["feature_count"], 2)
+        self.assertEqual(result["equal_count"], 1)
+
+    def test_multiple_features_one_missing_rejects_whole_row(self):
+        case = make_case(
+            features=(
+                ("recent_form", "2026-11-15T14:00:00"),
+                ("injury_feed", None),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(result["usable_feature_count"], 1)
+        self.assertEqual(result["missing_count"], 1)
+
+    def test_leak_precedence_over_missing_records_both_reasons(self):
+        case = make_case(
+            features=(
+                ("starting_lineup", "2026-11-15T15:05:00"),
+                ("injury_feed", None),
+            ),
+        )
+        result = audit.classify_case(case)
+        self.assertEqual(result["row_status"], audit.STATUS_LEAKED)
+        self.assertIn("after_quote:starting_lineup", result["rejection_reasons"])
+        self.assertIn("missing_timestamp:injury_feed", result["rejection_reasons"])
+
+    def test_case_requires_at_least_one_feature(self):
+        case = make_case(features=())
+        with self.assertRaisesRegex(ValueError, "at least one feature"):
+            audit.validate_case(case)
+
+    def test_case_requires_synthetic_label_and_matching_date(self):
+        bad_label = audit.AuditCase(
+            case_id="x",
+            synthetic="REAL",
+            sport="NBA",
+            date=dt.date(2026, 11, 15),
+            quote_timestamp=dt.datetime(2026, 11, 15, 15, 0, 0),
+            features=(audit.FeatureTime("f", dt.datetime(2026, 11, 15, 14, 0, 0)),),
+        )
+        with self.assertRaisesRegex(ValueError, "SYNTHETIC label"):
+            audit.validate_case(bad_label)
+        wrong_date = make_case(
+            date_text="2026-11-15",
+            quote_text="2026-11-16T15:00:00",
+        )
+        with self.assertRaisesRegex(ValueError, "must match quote_timestamp date"):
+            audit.validate_case(wrong_date)
+
+    def test_timezone_aware_timestamp_rejected(self):
+        aware = dt.datetime(2026, 11, 15, 15, 0, 0, tzinfo=dt.timezone.utc)
+        with self.assertRaisesRegex(ValueError, "naive synthetic timestamp"):
+            audit.validate_timestamp(aware, "quote_timestamp")
+
+    def test_deterministic_generation_same_sport_same_seed(self):
+        first = audit.generate_sport_cases("NFL", seed=101, repeats=1)
+        second = audit.generate_sport_cases("NFL", seed=101, repeats=1)
+        third = audit.generate_sport_cases("NFL", seed=102, repeats=1)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, third)
+
+    def test_generator_rejects_window_touching_holdout(self):
+        with self.assertRaisesRegex(ValueError, "prohibited holdout window"):
+            audit.generate_sport_cases(
+                "NBA",
+                seed=1,
+                repeats=1,
+                window=("2026-12-20", "2026-12-28"),
+            )
+
+    def test_generated_counts_per_sport_and_partitions(self):
+        cases, result = default_grid()
+        expected_totals = {"NBA": 20, "NFL": 20, "NHL": 10, "NCAAB": 30, "NCAAF": 10, "MLB": 20}
+        expected_status = {
+            20: (6, 10, 4),
+            10: (3, 5, 2),
+            30: (9, 15, 6),
+        }
+        for sport in audit.CORE_SPORTS:
+            row = result[sport]
+            self.assertEqual(row["total"], expected_totals[sport])
+            self.assertEqual(row["total"], len(cases[sport]))
+            self.assertEqual(
+                row["total"], row["usable"] + row["leaked"] + row["missing"]
+            )
+            self.assertEqual(
+                (row["usable"], row["leaked"], row["missing"]),
+                expected_status[expected_totals[sport]],
+            )
+            self.assertEqual(row["leaked_equal"] + row["leaked_after"], row["leaked"])
+            self.assertGreater(row["leaked_equal"], 0)
+            self.assertGreater(row["leaked_after"], 0)
+
+    def test_independent_classification_matches_generated_cases(self):
+        cases, result = default_grid()
+        for sport in audit.CORE_SPORTS:
+            counts = {"usable": 0, "leaked": 0, "missing": 0}
+            for case in cases[sport]:
+                quote = case.quote_timestamp
+                statuses = []
+                for feature in case.features:
+                    if feature.timestamp is None:
+                        statuses.append(audit.STATUS_MISSING)
+                    elif feature.timestamp < quote:
+                        statuses.append(audit.STATUS_USABLE)
+                    else:
+                        statuses.append(audit.STATUS_LEAKED)
+                if audit.STATUS_LEAKED in statuses:
+                    expected = audit.STATUS_LEAKED
+                elif audit.STATUS_MISSING in statuses:
+                    expected = audit.STATUS_MISSING
+                else:
+                    expected = audit.STATUS_USABLE
+                self.assertEqual(audit.classify_case(case)["row_status"], expected)
+                counts[audit._status_key(expected)] += 1
+            self.assertEqual(counts["usable"], result[sport]["usable"])
+            self.assertEqual(counts["leaked"], result[sport]["leaked"])
+            self.assertEqual(counts["missing"], result[sport]["missing"])
+
+    def test_audit_sport_ignores_other_sports(self):
+        nba = audit.generate_sport_cases("NBA")
+        nfl = audit.generate_sport_cases("NFL")
+        only_nba = audit.audit_sport("NBA", nba)
+        mixed = audit.audit_sport("NBA", list(nba) + list(nfl))
+        self.assertEqual(only_nba, mixed)
+        self.assertEqual(only_nba["sport"], "NBA")
+
+    def test_case_rows_cover_all_cases_with_fields_and_statuses(self):
+        cases, result = default_grid()
+        all_cases = [case for sport in audit.CORE_SPORTS for case in cases[sport]]
+        rows = audit.case_rows(all_cases)
+        self.assertEqual(len(rows), sum(row["total"] for row in result.values()))
+        self.assertEqual(set(rows[0].keys()), set(audit.csv_fields()))
+        for row in rows:
+            self.assertEqual(row["synthetic"], "SYNTHETIC")
+            self.assertIn(row["row_status"], audit.ROW_STATUSES)
+            self.assertIn(row["sport"], audit.CORE_SPORTS)
+            self.assertLessEqual(dt.date.fromisoformat(row["date"]), dt.date(2026, 12, 26))
+            self.assertEqual(
+                row["all_features_strictly_before_quote"],
+                "yes" if row["row_status"] == audit.STATUS_USABLE else "no",
+            )
+        counts = {status: sum(1 for row in rows if row["row_status"] == status) for status in audit.ROW_STATUSES}
+        self.assertEqual(counts[audit.STATUS_USABLE], sum(r["usable"] for r in result.values()))
+        self.assertEqual(counts[audit.STATUS_LEAKED], sum(r["leaked"] for r in result.values()))
+        self.assertEqual(counts[audit.STATUS_MISSING], sum(r["missing"] for r in result.values()))
+
+    def test_missing_rows_serialize_blank_timestamp(self):
+        missing = make_case(
+            features=(("recent_form", "2026-11-15T14:00:00"), ("injury_feed", None)),
+        )
+        row = audit.case_rows([missing])[0]
+        self.assertEqual(row["row_status"], audit.STATUS_MISSING)
+        self.assertEqual(row["feature_1_timestamp"], "2026-11-15T14:00:00")
+        self.assertEqual(row["feature_2_name"], "injury_feed")
+        self.assertEqual(row["feature_2_timestamp"], "")
+        self.assertIn("missing_timestamp:injury_feed", row["rejection_reasons"])
+
+    def test_rule_checks_pass_and_verdict_is_reproduced(self):
+        cases_by_sport = audit.generate_all_cases()
+        checks = audit.run_rule_checks(cases_by_sport)
+        self.assertTrue(all(check["passed"] for check in checks))
+        self.assertEqual(audit.verdict_from_checks(checks), "REPRODUCED")
+        self.assertEqual(
+            audit.verdict_from_checks([{"passed": True}, {"passed": False}]),
+            "PARTIAL",
+        )
+        self.assertEqual(
+            audit.verdict_from_checks([{"passed": False}]),
+            "DISPUTED",
+        )
+
+    def test_recount_row_dicts_independent_from_reported_status(self):
+        rows = [
+            {
+                "case_id": "R1", "sport": "NBA", "synthetic": "SYNTHETIC",
+                "date": "2026-11-15", "quote_timestamp": "2026-11-15T15:00:00",
+                "feature_count": "1", "feature_1_name": "f",
+                "feature_1_timestamp": "2026-11-15T14:59:59",
+                "feature_2_name": "", "feature_2_timestamp": "",
+                "row_status": "LEAKED",
+            },
+            {
+                "case_id": "R2", "sport": "NBA", "synthetic": "SYNTHETIC",
+                "date": "2026-11-16", "quote_timestamp": "2026-11-16T15:00:00",
+                "feature_count": "1", "feature_1_name": "f",
+                "feature_1_timestamp": "2026-11-16T15:00:00",
+                "feature_2_name": "", "feature_2_timestamp": "",
+                "row_status": "LEAKED",
+            },
+            {
+                "case_id": "R3", "sport": "NBA", "synthetic": "SYNTHETIC",
+                "date": "2026-11-17", "quote_timestamp": "2026-11-17T15:00:00",
+                "feature_count": "1", "feature_1_name": "f",
+                "feature_1_timestamp": "",
+                "feature_2_name": "", "feature_2_timestamp": "",
+                "row_status": "MISSING_TIMESTAMP",
+            },
+        ]
+        result = audit.recount_row_dicts(rows)
+        self.assertEqual(result["rows"], 3)
+        self.assertEqual(result["counts"]["NBA"]["usable"], 1)
+        self.assertEqual(result["counts"]["NBA"]["leaked"], 1)
+        self.assertEqual(result["counts"]["NBA"]["missing"], 1)
+        self.assertEqual(result["recomputed_status_mismatches"], ["R1"])
+
+    def test_report_contains_verdict_caveats_and_counts(self):
+        cases = audit.generate_all_cases()
+        grid_audit = audit.audit_cases(cases)
+        checks = audit.run_rule_checks(cases)
+        verdict = audit.verdict_from_checks(checks)
+        recount = {
+            "available": False, "rows": 0,
+            "counts": {}, "recomputed_status_mismatches": [],
+            "matches_reported": False, "mismatched_sports": [],
+        }
+        report = audit.build_report(grid_audit, checks, verdict, recount)
+        self.assertIn("Verdict on the timing rules: **REPRODUCED**", report)
+        self.assertIn("SYNTHETIC", report)
+        self.assertIn("cannot establish a real out-of-sample edge", report)
+        self.assertIn("strictly before quote", report)
+        self.assertIn("2026-12-26", report)
+        self.assertIn("2026-12-28..2027-02-25", report)
+        self.assertIn("shelved slow-price idea is skipped", report.lower())
+        self.assertIn("23/23 tests", report)
+        for sport in audit.CORE_SPORTS:
+            self.assertIn(f"| {sport} |", report)
+            row = grid_audit[sport]
+            self.assertIn(
+                f"| {sport} | {row['total']} | {row['usable']} | {row['leaked']} | "
+                f"{row['missing']} |",
+                report,
+            )
+
+    def test_all_generated_statuses_obey_timing_rules(self):
+        cases, _ = default_grid()
+        for sport in audit.CORE_SPORTS:
+            for case in cases[sport]:
+                result = audit.classify_case(case)
+                status = result["row_status"]
+                for feature in case.features:
+                    if feature.timestamp is None:
+                        self.assertNotEqual(status, audit.STATUS_USABLE)
+                    elif feature.timestamp >= case.quote_timestamp:
+                        self.assertEqual(status, audit.STATUS_LEAKED)
+                if status == audit.STATUS_USABLE:
+                    self.assertTrue(
+                        all(
+                            feature.timestamp is not None
+                            and feature.timestamp < case.quote_timestamp
+                            for feature in case.features
+                        )
+                    )
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane54/test_audit_lane51.py
+
+File: `outputs/lane54/REPORT.md`
+Byte size: 4193
+SHA-256: `14da29cc72e0e3352c493da012173af89c33996c95a437f122cf4d574646c1c7`
+
+BEGIN_FILE outputs/lane54/REPORT.md
+# Lane 54 — Independent synthetic audit of Lane 51 feature-timing check
+
+**All cases and every metric in this report are SYNTHETIC.** Research only. No bets, no live database access, and no real out-of-sample edge is claimed. This synthetic audit cannot establish a real out-of-sample edge. Nothing goes live without Blaine's approval.
+
+## Verdict on the timing rules: **REPRODUCED**
+
+The timing rules were independently reimplemented and checked with direct boundary probes plus an independent per-sport synthetic grid. Lane 51 reported usable/leaked/missing counts and 23/23 tests; the independent grid here is allowed to differ in row counts. The verdict assesses the timing rules themselves: a feature is usable only if its timestamp is strictly before quote; equality or later is leakage; missing timestamps are rejected; sports are not pooled; synthetic dates stay on/before 2026-12-26 and outside the 2026-12-28..2027-02-25 holdout window.
+
+## Rule-check results (synthetic)
+
+| Check | Result | Detail |
+|---|---|---|
+| strictly_before_usable | PASS | expected USABLE, observed USABLE |
+| equal_leaked | PASS | expected LEAKED, observed LEAKED |
+| after_leaked | PASS | expected LEAKED, observed LEAKED |
+| missing_rejected | PASS | expected MISSING_TIMESTAMP, observed MISSING_TIMESTAMP |
+| multi_all_before_usable | PASS | expected USABLE, observed USABLE |
+| multi_one_leak_rejected | PASS | expected LEAKED, observed LEAKED |
+| multi_one_missing_rejected | PASS | expected MISSING_TIMESTAMP, observed MISSING_TIMESTAMP |
+| grid_usable_only_if_all_strictly_before | PASS | violations=0 |
+| grid_leaked_has_at_or_after_quote_feature | PASS | violations=0 |
+| grid_missing_has_missing_feature | PASS | violations=0 |
+| grid_dates_within_ceiling_and_outside_holdout | PASS | violations=0 |
+| per_sport_partition_no_pooling | PASS | violations=0 |
+
+## Independent Lane 54 grid counts (synthetic)
+
+| Sport | Total rows | Usable | Leaked | Missing timestamp | Leaked equal | Leaked after | Usable rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NBA | 20 | 6 | 10 | 4 | 4 | 6 | 30.0% |
+| NFL | 20 | 6 | 10 | 4 | 4 | 6 | 30.0% |
+| NHL | 10 | 3 | 5 | 2 | 2 | 3 | 30.0% |
+| NCAAB | 30 | 9 | 15 | 6 | 6 | 9 | 30.0% |
+| NCAAF | 10 | 3 | 5 | 2 | 2 | 3 | 30.0% |
+| MLB | 20 | 6 | 10 | 4 | 4 | 6 | 30.0% |
+| **All sports (display sum only, not pooled)** | **110** | **33** | **55** | **22** | **22** | **33** | **30.0%** |
+
+## Lane 51 reported counts vs primary-source recount vs Lane 54 grid
+
+| Sport | Lane 51 reported (U/L/M) | Lane 51 CSV recount (U/L/M) | Lane 54 independent (U/L/M) | Reported rule check |
+|---|---|---|---|---|
+| NBA | 9/9/6 (n=24) | 9/9/6 (n=24) | 6/10/4 (n=20) | MATCH |
+| NFL | 6/6/4 (n=16) | 6/6/4 (n=16) | 6/10/4 (n=20) | MATCH |
+| NHL | 6/6/4 (n=16) | 6/6/4 (n=16) | 3/5/2 (n=10) | MATCH |
+| NCAAB | 9/9/6 (n=24) | 9/9/6 (n=24) | 9/15/6 (n=30) | MATCH |
+| NCAAF | 6/6/4 (n=16) | 6/6/4 (n=16) | 3/5/2 (n=10) | MATCH |
+| MLB | 9/9/6 (n=24) | 9/9/6 (n=24) | 6/10/4 (n=20) | MATCH |
+
+The Lane 51 CSV was independently reclassified from its timestamps. Its per-sport usable/leaked/missing counts match Lane 51's reported counts, and no row_status contradicted the independent reclassification.
+
+## Method and scope
+
+- Independent deterministic generator and classifier in `audit_lane51.py`; `audit_cases.csv` contains every Lane 54 synthetic case with timestamps, row status, and rejection reasons.
+- Multi-feature rows are usable only when every feature is present and strictly before quote. A leaked feature makes the row LEAKED even if another feature is missing; all rejection details remain recorded.
+- All six core sports are audited separately with no pooling. Soccer, tennis, and UFC are rejected by the sport gate.
+- The shelved slow-price idea is skipped. No Kalshi combo tickets or Dabble slips are constructed; no Protected Picks setting, *PROT marking, 16-leg Dabble slip, dollar stake, or ceiling-rung exposure logic is exercised by this timestamp-only audit.
+- This is a read-only, synthetic timing-rule audit, not a live model change. It cannot establish a real out-of-sample edge; any candidate change requires a separately preregistered forward test.
+END_FILE outputs/lane54/REPORT.md
+
+File: `outputs/lane54/audit_cases.csv`
+Byte size: 15429
+SHA-256: `df853bf75411cbb3c9aa354b314b57014cc3cc3ddba1b1eef0baf7fd6dad1240`
+
+BEGIN_FILE outputs/lane54/audit_cases.csv
+case_id,sport,synthetic,date,quote_timestamp,feature_count,feature_1_name,feature_1_timestamp,feature_2_name,feature_2_timestamp,all_features_strictly_before_quote,usable_feature_count,row_status,rejection_reasons
+L54-NBA-001,NBA,SYNTHETIC,2026-11-13,2026-11-13T16:50:00,1,park_factor,2026-11-13T16:49:59,,,yes,1,USABLE,
+L54-NBA-002,NBA,SYNTHETIC,2026-11-10,2026-11-10T14:20:00,1,travel_miles,2026-11-10T12:20:00,,,yes,1,USABLE,
+L54-NBA-003,NBA,SYNTHETIC,2026-12-07,2026-12-07T13:30:00,1,recent_form,2026-12-07T13:30:00,,,no,0,LEAKED,equal_to_quote:recent_form
+L54-NBA-004,NBA,SYNTHETIC,2026-11-01,2026-11-01T15:00:00,1,tempo_index,2026-11-01T15:00:01,,,no,0,LEAKED,after_quote:tempo_index
+L54-NBA-005,NBA,SYNTHETIC,2026-11-09,2026-11-09T18:00:00,1,park_factor,2026-11-09T18:30:00,,,no,0,LEAKED,after_quote:park_factor
+L54-NBA-006,NBA,SYNTHETIC,2026-11-06,2026-11-06T11:20:00,1,travel_miles,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:travel_miles
+L54-NBA-007,NBA,SYNTHETIC,2026-11-29,2026-11-29T13:30:00,2,travel_miles,2026-11-29T10:30:00,rest_days,2026-11-29T13:20:00,yes,2,USABLE,
+L54-NBA-008,NBA,SYNTHETIC,2026-12-21,2026-12-21T16:30:00,2,recent_form,2026-12-21T14:30:00,park_factor,2026-12-21T16:30:00,no,1,LEAKED,equal_to_quote:park_factor
+L54-NBA-009,NBA,SYNTHETIC,2026-12-17,2026-12-17T18:50:00,2,park_factor,2026-12-17T18:05:00,travel_miles,,no,1,MISSING_TIMESTAMP,missing_timestamp:travel_miles
+L54-NBA-010,NBA,SYNTHETIC,2026-11-24,2026-11-24T15:30:00,2,rest_days,2026-11-24T15:35:00,park_factor,,no,0,LEAKED,after_quote:rest_days; missing_timestamp:park_factor
+L54-NBA-011,NBA,SYNTHETIC,2026-12-18,2026-12-18T12:20:00,1,tempo_index,2026-12-18T12:19:59,,,yes,1,USABLE,
+L54-NBA-012,NBA,SYNTHETIC,2026-11-03,2026-11-03T17:10:00,1,rest_days,2026-11-03T15:10:00,,,yes,1,USABLE,
+L54-NBA-013,NBA,SYNTHETIC,2026-12-14,2026-12-14T12:20:00,1,recent_form,2026-12-14T12:20:00,,,no,0,LEAKED,equal_to_quote:recent_form
+L54-NBA-014,NBA,SYNTHETIC,2026-11-21,2026-11-21T15:10:00,1,bullpen_load,2026-11-21T15:10:01,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NBA-015,NBA,SYNTHETIC,2026-10-25,2026-10-25T12:10:00,1,travel_miles,2026-10-25T12:40:00,,,no,0,LEAKED,after_quote:travel_miles
+L54-NBA-016,NBA,SYNTHETIC,2026-12-16,2026-12-16T13:40:00,1,travel_miles,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:travel_miles
+L54-NBA-017,NBA,SYNTHETIC,2026-10-29,2026-10-29T18:40:00,2,rest_days,2026-10-29T15:40:00,starting_lineup,2026-10-29T18:30:00,yes,2,USABLE,
+L54-NBA-018,NBA,SYNTHETIC,2026-10-22,2026-10-22T15:30:00,2,starting_lineup,2026-10-22T13:30:00,park_factor,2026-10-22T15:30:00,no,1,LEAKED,equal_to_quote:park_factor
+L54-NBA-019,NBA,SYNTHETIC,2026-12-22,2026-12-22T13:10:00,2,starting_lineup,2026-12-22T12:25:00,rest_days,,no,1,MISSING_TIMESTAMP,missing_timestamp:rest_days
+L54-NBA-020,NBA,SYNTHETIC,2026-11-24,2026-11-24T11:50:00,2,rest_days,2026-11-24T11:55:00,starting_lineup,,no,0,LEAKED,after_quote:rest_days; missing_timestamp:starting_lineup
+L54-NFL-001,NFL,SYNTHETIC,2026-12-20,2026-12-20T15:50:00,1,bullpen_load,2026-12-20T15:49:59,,,yes,1,USABLE,
+L54-NFL-002,NFL,SYNTHETIC,2026-09-30,2026-09-30T11:20:00,1,tempo_index,2026-09-30T09:20:00,,,yes,1,USABLE,
+L54-NFL-003,NFL,SYNTHETIC,2026-12-22,2026-12-22T17:10:00,1,recent_form,2026-12-22T17:10:00,,,no,0,LEAKED,equal_to_quote:recent_form
+L54-NFL-004,NFL,SYNTHETIC,2026-09-26,2026-09-26T12:10:00,1,bullpen_load,2026-09-26T12:10:01,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NFL-005,NFL,SYNTHETIC,2026-10-15,2026-10-15T18:40:00,1,rest_days,2026-10-15T19:10:00,,,no,0,LEAKED,after_quote:rest_days
+L54-NFL-006,NFL,SYNTHETIC,2026-10-09,2026-10-09T17:10:00,1,recent_form,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:recent_form
+L54-NFL-007,NFL,SYNTHETIC,2026-09-10,2026-09-10T12:40:00,2,park_factor,2026-09-10T09:40:00,starting_lineup,2026-09-10T12:30:00,yes,2,USABLE,
+L54-NFL-008,NFL,SYNTHETIC,2026-12-07,2026-12-07T16:40:00,2,park_factor,2026-12-07T14:40:00,rest_days,2026-12-07T16:40:00,no,1,LEAKED,equal_to_quote:rest_days
+L54-NFL-009,NFL,SYNTHETIC,2026-10-01,2026-10-01T11:00:00,2,travel_miles,2026-10-01T10:15:00,starting_lineup,,no,1,MISSING_TIMESTAMP,missing_timestamp:starting_lineup
+L54-NFL-010,NFL,SYNTHETIC,2026-10-30,2026-10-30T16:10:00,2,recent_form,2026-10-30T16:15:00,bullpen_load,,no,0,LEAKED,after_quote:recent_form; missing_timestamp:bullpen_load
+L54-NFL-011,NFL,SYNTHETIC,2026-10-22,2026-10-22T16:40:00,1,injury_feed,2026-10-22T16:39:59,,,yes,1,USABLE,
+L54-NFL-012,NFL,SYNTHETIC,2026-11-29,2026-11-29T10:20:00,1,park_factor,2026-11-29T08:20:00,,,yes,1,USABLE,
+L54-NFL-013,NFL,SYNTHETIC,2026-11-30,2026-11-30T12:00:00,1,park_factor,2026-11-30T12:00:00,,,no,0,LEAKED,equal_to_quote:park_factor
+L54-NFL-014,NFL,SYNTHETIC,2026-10-28,2026-10-28T18:30:00,1,bullpen_load,2026-10-28T18:30:01,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NFL-015,NFL,SYNTHETIC,2026-09-21,2026-09-21T11:50:00,1,tempo_index,2026-09-21T12:20:00,,,no,0,LEAKED,after_quote:tempo_index
+L54-NFL-016,NFL,SYNTHETIC,2026-12-03,2026-12-03T16:40:00,1,injury_feed,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:injury_feed
+L54-NFL-017,NFL,SYNTHETIC,2026-10-15,2026-10-15T10:40:00,2,injury_feed,2026-10-15T07:40:00,tempo_index,2026-10-15T10:30:00,yes,2,USABLE,
+L54-NFL-018,NFL,SYNTHETIC,2026-11-14,2026-11-14T16:00:00,2,starting_lineup,2026-11-14T14:00:00,recent_form,2026-11-14T16:00:00,no,1,LEAKED,equal_to_quote:recent_form
+L54-NFL-019,NFL,SYNTHETIC,2026-12-07,2026-12-07T11:30:00,2,starting_lineup,2026-12-07T10:45:00,rest_days,,no,1,MISSING_TIMESTAMP,missing_timestamp:rest_days
+L54-NFL-020,NFL,SYNTHETIC,2026-10-16,2026-10-16T16:50:00,2,injury_feed,2026-10-16T16:55:00,tempo_index,,no,0,LEAKED,after_quote:injury_feed; missing_timestamp:tempo_index
+L54-NHL-001,NHL,SYNTHETIC,2026-12-08,2026-12-08T18:10:00,1,park_factor,2026-12-08T18:09:59,,,yes,1,USABLE,
+L54-NHL-002,NHL,SYNTHETIC,2026-12-02,2026-12-02T17:20:00,1,tempo_index,2026-12-02T15:20:00,,,yes,1,USABLE,
+L54-NHL-003,NHL,SYNTHETIC,2026-12-18,2026-12-18T16:50:00,1,rest_days,2026-12-18T16:50:00,,,no,0,LEAKED,equal_to_quote:rest_days
+L54-NHL-004,NHL,SYNTHETIC,2026-12-14,2026-12-14T12:10:00,1,tempo_index,2026-12-14T12:10:01,,,no,0,LEAKED,after_quote:tempo_index
+L54-NHL-005,NHL,SYNTHETIC,2026-11-12,2026-11-12T16:50:00,1,bullpen_load,2026-11-12T17:20:00,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NHL-006,NHL,SYNTHETIC,2026-10-19,2026-10-19T11:00:00,1,bullpen_load,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:bullpen_load
+L54-NHL-007,NHL,SYNTHETIC,2026-12-15,2026-12-15T16:40:00,2,travel_miles,2026-12-15T13:40:00,bullpen_load,2026-12-15T16:30:00,yes,2,USABLE,
+L54-NHL-008,NHL,SYNTHETIC,2026-10-13,2026-10-13T16:10:00,2,travel_miles,2026-10-13T14:10:00,starting_lineup,2026-10-13T16:10:00,no,1,LEAKED,equal_to_quote:starting_lineup
+L54-NHL-009,NHL,SYNTHETIC,2026-10-19,2026-10-19T12:00:00,2,starting_lineup,2026-10-19T11:15:00,recent_form,,no,1,MISSING_TIMESTAMP,missing_timestamp:recent_form
+L54-NHL-010,NHL,SYNTHETIC,2026-11-27,2026-11-27T16:10:00,2,rest_days,2026-11-27T16:15:00,travel_miles,,no,0,LEAKED,after_quote:rest_days; missing_timestamp:travel_miles
+L54-NCAAB-001,NCAAB,SYNTHETIC,2026-11-07,2026-11-07T10:20:00,1,rest_days,2026-11-07T10:19:59,,,yes,1,USABLE,
+L54-NCAAB-002,NCAAB,SYNTHETIC,2026-11-18,2026-11-18T17:40:00,1,bullpen_load,2026-11-18T15:40:00,,,yes,1,USABLE,
+L54-NCAAB-003,NCAAB,SYNTHETIC,2026-11-02,2026-11-02T18:20:00,1,travel_miles,2026-11-02T18:20:00,,,no,0,LEAKED,equal_to_quote:travel_miles
+L54-NCAAB-004,NCAAB,SYNTHETIC,2026-12-15,2026-12-15T12:10:00,1,recent_form,2026-12-15T12:10:01,,,no,0,LEAKED,after_quote:recent_form
+L54-NCAAB-005,NCAAB,SYNTHETIC,2026-12-14,2026-12-14T13:40:00,1,injury_feed,2026-12-14T14:10:00,,,no,0,LEAKED,after_quote:injury_feed
+L54-NCAAB-006,NCAAB,SYNTHETIC,2026-12-17,2026-12-17T14:50:00,1,tempo_index,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:tempo_index
+L54-NCAAB-007,NCAAB,SYNTHETIC,2026-11-03,2026-11-03T16:10:00,2,tempo_index,2026-11-03T13:10:00,recent_form,2026-11-03T16:00:00,yes,2,USABLE,
+L54-NCAAB-008,NCAAB,SYNTHETIC,2026-12-10,2026-12-10T13:20:00,2,starting_lineup,2026-12-10T11:20:00,tempo_index,2026-12-10T13:20:00,no,1,LEAKED,equal_to_quote:tempo_index
+L54-NCAAB-009,NCAAB,SYNTHETIC,2026-12-24,2026-12-24T11:40:00,2,travel_miles,2026-12-24T10:55:00,injury_feed,,no,1,MISSING_TIMESTAMP,missing_timestamp:injury_feed
+L54-NCAAB-010,NCAAB,SYNTHETIC,2026-11-21,2026-11-21T12:50:00,2,injury_feed,2026-11-21T12:55:00,tempo_index,,no,0,LEAKED,after_quote:injury_feed; missing_timestamp:tempo_index
+L54-NCAAB-011,NCAAB,SYNTHETIC,2026-11-17,2026-11-17T14:10:00,1,injury_feed,2026-11-17T14:09:59,,,yes,1,USABLE,
+L54-NCAAB-012,NCAAB,SYNTHETIC,2026-11-26,2026-11-26T18:30:00,1,rest_days,2026-11-26T16:30:00,,,yes,1,USABLE,
+L54-NCAAB-013,NCAAB,SYNTHETIC,2026-12-08,2026-12-08T16:30:00,1,park_factor,2026-12-08T16:30:00,,,no,0,LEAKED,equal_to_quote:park_factor
+L54-NCAAB-014,NCAAB,SYNTHETIC,2026-12-23,2026-12-23T10:30:00,1,starting_lineup,2026-12-23T10:30:01,,,no,0,LEAKED,after_quote:starting_lineup
+L54-NCAAB-015,NCAAB,SYNTHETIC,2026-12-19,2026-12-19T16:30:00,1,rest_days,2026-12-19T17:00:00,,,no,0,LEAKED,after_quote:rest_days
+L54-NCAAB-016,NCAAB,SYNTHETIC,2026-12-20,2026-12-20T16:10:00,1,starting_lineup,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:starting_lineup
+L54-NCAAB-017,NCAAB,SYNTHETIC,2026-11-21,2026-11-21T13:20:00,2,tempo_index,2026-11-21T10:20:00,starting_lineup,2026-11-21T13:10:00,yes,2,USABLE,
+L54-NCAAB-018,NCAAB,SYNTHETIC,2026-11-17,2026-11-17T18:10:00,2,recent_form,2026-11-17T16:10:00,bullpen_load,2026-11-17T18:10:00,no,1,LEAKED,equal_to_quote:bullpen_load
+L54-NCAAB-019,NCAAB,SYNTHETIC,2026-12-11,2026-12-11T14:40:00,2,starting_lineup,2026-12-11T13:55:00,rest_days,,no,1,MISSING_TIMESTAMP,missing_timestamp:rest_days
+L54-NCAAB-020,NCAAB,SYNTHETIC,2026-12-11,2026-12-11T14:00:00,2,injury_feed,2026-12-11T14:05:00,tempo_index,,no,0,LEAKED,after_quote:injury_feed; missing_timestamp:tempo_index
+L54-NCAAB-021,NCAAB,SYNTHETIC,2026-11-24,2026-11-24T13:10:00,1,travel_miles,2026-11-24T13:09:59,,,yes,1,USABLE,
+L54-NCAAB-022,NCAAB,SYNTHETIC,2026-11-12,2026-11-12T17:00:00,1,recent_form,2026-11-12T15:00:00,,,yes,1,USABLE,
+L54-NCAAB-023,NCAAB,SYNTHETIC,2026-11-17,2026-11-17T12:20:00,1,tempo_index,2026-11-17T12:20:00,,,no,0,LEAKED,equal_to_quote:tempo_index
+L54-NCAAB-024,NCAAB,SYNTHETIC,2026-12-04,2026-12-04T10:00:00,1,recent_form,2026-12-04T10:00:01,,,no,0,LEAKED,after_quote:recent_form
+L54-NCAAB-025,NCAAB,SYNTHETIC,2026-12-22,2026-12-22T13:40:00,1,starting_lineup,2026-12-22T14:10:00,,,no,0,LEAKED,after_quote:starting_lineup
+L54-NCAAB-026,NCAAB,SYNTHETIC,2026-11-23,2026-11-23T15:40:00,1,starting_lineup,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:starting_lineup
+L54-NCAAB-027,NCAAB,SYNTHETIC,2026-12-21,2026-12-21T14:50:00,2,park_factor,2026-12-21T11:50:00,tempo_index,2026-12-21T14:40:00,yes,2,USABLE,
+L54-NCAAB-028,NCAAB,SYNTHETIC,2026-12-03,2026-12-03T12:00:00,2,tempo_index,2026-12-03T10:00:00,park_factor,2026-12-03T12:00:00,no,1,LEAKED,equal_to_quote:park_factor
+L54-NCAAB-029,NCAAB,SYNTHETIC,2026-11-12,2026-11-12T16:30:00,2,park_factor,2026-11-12T15:45:00,recent_form,,no,1,MISSING_TIMESTAMP,missing_timestamp:recent_form
+L54-NCAAB-030,NCAAB,SYNTHETIC,2026-12-16,2026-12-16T12:30:00,2,park_factor,2026-12-16T12:35:00,travel_miles,,no,0,LEAKED,after_quote:park_factor; missing_timestamp:travel_miles
+L54-NCAAF-001,NCAAF,SYNTHETIC,2026-10-01,2026-10-01T12:30:00,1,park_factor,2026-10-01T12:29:59,,,yes,1,USABLE,
+L54-NCAAF-002,NCAAF,SYNTHETIC,2026-09-19,2026-09-19T15:40:00,1,park_factor,2026-09-19T13:40:00,,,yes,1,USABLE,
+L54-NCAAF-003,NCAAF,SYNTHETIC,2026-09-13,2026-09-13T14:00:00,1,travel_miles,2026-09-13T14:00:00,,,no,0,LEAKED,equal_to_quote:travel_miles
+L54-NCAAF-004,NCAAF,SYNTHETIC,2026-11-07,2026-11-07T14:40:00,1,bullpen_load,2026-11-07T14:40:01,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NCAAF-005,NCAAF,SYNTHETIC,2026-10-04,2026-10-04T11:50:00,1,bullpen_load,2026-10-04T12:20:00,,,no,0,LEAKED,after_quote:bullpen_load
+L54-NCAAF-006,NCAAF,SYNTHETIC,2026-09-14,2026-09-14T16:20:00,1,bullpen_load,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:bullpen_load
+L54-NCAAF-007,NCAAF,SYNTHETIC,2026-11-12,2026-11-12T15:20:00,2,bullpen_load,2026-11-12T12:20:00,travel_miles,2026-11-12T15:10:00,yes,2,USABLE,
+L54-NCAAF-008,NCAAF,SYNTHETIC,2026-11-22,2026-11-22T15:00:00,2,tempo_index,2026-11-22T13:00:00,starting_lineup,2026-11-22T15:00:00,no,1,LEAKED,equal_to_quote:starting_lineup
+L54-NCAAF-009,NCAAF,SYNTHETIC,2026-10-19,2026-10-19T10:50:00,2,rest_days,2026-10-19T10:05:00,recent_form,,no,1,MISSING_TIMESTAMP,missing_timestamp:recent_form
+L54-NCAAF-010,NCAAF,SYNTHETIC,2026-10-12,2026-10-12T10:10:00,2,tempo_index,2026-10-12T10:15:00,injury_feed,,no,0,LEAKED,after_quote:tempo_index; missing_timestamp:injury_feed
+L54-MLB-001,MLB,SYNTHETIC,2026-05-26,2026-05-26T10:40:00,1,recent_form,2026-05-26T10:39:59,,,yes,1,USABLE,
+L54-MLB-002,MLB,SYNTHETIC,2026-04-25,2026-04-25T12:50:00,1,park_factor,2026-04-25T10:50:00,,,yes,1,USABLE,
+L54-MLB-003,MLB,SYNTHETIC,2026-04-13,2026-04-13T15:20:00,1,injury_feed,2026-04-13T15:20:00,,,no,0,LEAKED,equal_to_quote:injury_feed
+L54-MLB-004,MLB,SYNTHETIC,2026-09-15,2026-09-15T11:20:00,1,park_factor,2026-09-15T11:20:01,,,no,0,LEAKED,after_quote:park_factor
+L54-MLB-005,MLB,SYNTHETIC,2026-05-08,2026-05-08T18:50:00,1,travel_miles,2026-05-08T19:20:00,,,no,0,LEAKED,after_quote:travel_miles
+L54-MLB-006,MLB,SYNTHETIC,2026-05-08,2026-05-08T13:40:00,1,injury_feed,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:injury_feed
+L54-MLB-007,MLB,SYNTHETIC,2026-08-14,2026-08-14T10:10:00,2,tempo_index,2026-08-14T07:10:00,travel_miles,2026-08-14T10:00:00,yes,2,USABLE,
+L54-MLB-008,MLB,SYNTHETIC,2026-08-04,2026-08-04T16:50:00,2,injury_feed,2026-08-04T14:50:00,park_factor,2026-08-04T16:50:00,no,1,LEAKED,equal_to_quote:park_factor
+L54-MLB-009,MLB,SYNTHETIC,2026-08-31,2026-08-31T15:20:00,2,rest_days,2026-08-31T14:35:00,recent_form,,no,1,MISSING_TIMESTAMP,missing_timestamp:recent_form
+L54-MLB-010,MLB,SYNTHETIC,2026-06-25,2026-06-25T11:30:00,2,starting_lineup,2026-06-25T11:35:00,tempo_index,,no,0,LEAKED,after_quote:starting_lineup; missing_timestamp:tempo_index
+L54-MLB-011,MLB,SYNTHETIC,2026-06-19,2026-06-19T14:00:00,1,starting_lineup,2026-06-19T13:59:59,,,yes,1,USABLE,
+L54-MLB-012,MLB,SYNTHETIC,2026-05-12,2026-05-12T16:30:00,1,park_factor,2026-05-12T14:30:00,,,yes,1,USABLE,
+L54-MLB-013,MLB,SYNTHETIC,2026-07-16,2026-07-16T14:30:00,1,injury_feed,2026-07-16T14:30:00,,,no,0,LEAKED,equal_to_quote:injury_feed
+L54-MLB-014,MLB,SYNTHETIC,2026-08-11,2026-08-11T16:40:00,1,rest_days,2026-08-11T16:40:01,,,no,0,LEAKED,after_quote:rest_days
+L54-MLB-015,MLB,SYNTHETIC,2026-06-04,2026-06-04T13:50:00,1,travel_miles,2026-06-04T14:20:00,,,no,0,LEAKED,after_quote:travel_miles
+L54-MLB-016,MLB,SYNTHETIC,2026-09-10,2026-09-10T12:00:00,1,travel_miles,,,,no,0,MISSING_TIMESTAMP,missing_timestamp:travel_miles
+L54-MLB-017,MLB,SYNTHETIC,2026-06-08,2026-06-08T14:50:00,2,starting_lineup,2026-06-08T11:50:00,bullpen_load,2026-06-08T14:40:00,yes,2,USABLE,
+L54-MLB-018,MLB,SYNTHETIC,2026-08-11,2026-08-11T14:00:00,2,bullpen_load,2026-08-11T12:00:00,rest_days,2026-08-11T14:00:00,no,1,LEAKED,equal_to_quote:rest_days
+L54-MLB-019,MLB,SYNTHETIC,2026-06-28,2026-06-28T11:00:00,2,starting_lineup,2026-06-28T10:15:00,bullpen_load,,no,1,MISSING_TIMESTAMP,missing_timestamp:bullpen_load
+L54-MLB-020,MLB,SYNTHETIC,2026-09-12,2026-09-12T12:30:00,2,rest_days,2026-09-12T12:35:00,park_factor,,no,0,LEAKED,after_quote:rest_days; missing_timestamp:park_factor
+END_FILE outputs/lane54/audit_cases.csv
+
+(Cut to fit: 5 of 11 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

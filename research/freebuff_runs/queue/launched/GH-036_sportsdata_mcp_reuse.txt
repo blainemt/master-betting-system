@@ -1,0 +1,23 @@
+GH-036: Reuse DanielTomaro13/sportsdata-mcp (Direct sports-betting repos (sports betting / NBA betting / player props)) in master-betting
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-29.md. Source repos: https://github.com/DanielTomaro13/sportsdata-mcp
+
+## Hypothesis
+Adapting the technique/data in DanielTomaro13/sportsdata-mcp (Free, open-source sports-data MCP server — 841 tools across 64 providers: cross-book betting odds, official league stats, racing, fantasy, cricket, F1 and more. 44 providers need no key. Now also plac) improves OOS calibration/EV vs our current baseline for: Track: Direct sports-betting repos (sports betting / NBA betting / player props). Keyword hits: bet, betting, odds, sportsbook, nba, nfl, nhl, prediction
+
+## Test plan
+Port or reimplement the relevant method from https://github.com/DanielTomaro13/sportsdata-mcp; fit on earlier seasons, evaluate walk-forward OOS on 2025-26 and Dec 2026 legs (fs_*_dataset.parquet, corr_legs.parquet, dabble_hedge_legs.csv), compare Brier/log-loss/joint calibration and fee-adjusted ROI to the baseline with clustered CIs and BH correction.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh036_sportsdata_mcp_reuse.md
+- JSON metrics: research/freebuff_runs/gh036_sportsdata_mcp_reuse.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

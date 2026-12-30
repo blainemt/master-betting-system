@@ -1,0 +1,52 @@
+{
+  "study": "FBQ-948",
+  "title": "NHL back-to-back SOG unders: does the residual exist at opening prices or only at closing prices?",
+  "preregistered_utc": "2026-12-29",
+  "research_only": true,
+  "hypothesis": "The B2B SOG under residual (under underpriced vs outcome) is larger at the earliest real-vig opening quote and shrinks toward close.",
+  "frozen_definitions": {
+    "b2b": "Player team plays its second game in two consecutive America/New_York ET calendar dates (date difference = 1 day). Computed from research/runpod_gpu/batch19_build/data/nhl_games.parquet ET slate date; validated against fs_nhl_contracts_features b2b.",
+    "quote_stages": "Historical odds_hist.db prop_lines player_shots_on_goal events with three snapshot clusters: open = earliest snapshot at >=10h before commence (12/18/24h observed), mid = snapshot at 2-10h before commence (~6h), close = latest snapshot at <=0.5h before commence (~10 min). Snapshot hours use UTC commence_time converted to America/New_York ET slate_date.",
+    "consensus": "For each event_id/player/line/stage: latest snapshot per book; main line = line with most books at that stage (tie: lowest line); p_under = median per-book de-vig under probability; ask_under/ask_over = minimum implied across books; nbooks = book count; cross_spread = min ask_over + min ask_under - 1; vig median. Real-vig quotes only; translated_main_fair = 0.",
+    "matched_panel": "Player-games in the 100 events with open, mid, and close snapshot clusters, inner-joined to modal SOG outcome rows in research/freebuff_runs/fs_nhl_contracts_features.parquet (event_id, player) with observed actual SOG and B2B schedule flag. Primary panel requires the same main line at open and close, nbooks >= 2 at open and close, and no integer-line push. Spread <= 0.05 applies to executable ROI cells, not to the primary residual diagnostic.",
+    "under_residual": "under_residual = mean(y_under - p_under_market), where y_under = 1(actual SOG < line) and p_under_market is the de-vig under fair probability. Positive = unders underpriced vs outcome (equivalent to FBQ-918 p_market_over - y_over).",
+    "over_residual": "over_residual = mean(y_over - p_over_market) = -under_residual, y_over = 1(actual SOG > line). Preregistered opposite-side alternative.",
+    "fee_and_roi": "Exact taker fee per $1 contract = ceil(0.07 * p * (1 - p) * 100) / 100 with p = ask probability. Under net = y_under - ask_under - fee; stake = ask_under + fee; ROI = sum(net)/sum(stake). Executable cells require nbooks >= 2 and cross_spread <= 0.05 at the quoted stage; DNP/void excluded."
+  },
+  "primary_test": {
+    "name": "P1_B2B_open_vs_close_under_residual",
+    "universe": "Primary matched panel (same main line open=close, nbooks>=2 at both stages, B2B known, 2024-25..2026-27).",
+    "statistic": "D = mean over B2B (b2b=1) player-games of (under_residual_open - under_residual_close) = mean_B2B(y_under - p_under_open) - mean_B2B(y_under - p_under_close). On same-line pairs the outcome cancels and D = mean_B2B(p_under_close - p_under_open).",
+    "alternative": "one-sided H1: D > 0 (open under residual > close under residual, i.e. closing under probability higher than opening).",
+    "inference": "1000-draw bootstrap clustered by game_id and separately by ET slate_date; 95% percentile CIs; one-sided bootstrap p = P(boot <= 0); plus permutation test using price-matched non-B2B controls.",
+    "decision_role": "Primary evidence on the timing hypothesis. All other residual, ROI, season, over-side, line-change, model, and feature cells are secondary and enter the BH/Holm ledger."
+  },
+  "secondary_tests": [
+    "Open, mid, close B2B under residual vs 0 and vs non-B2B controls (game and ET-date clustered bootstrap).",
+    "Timing contrasts for mid-vs-close and open-vs-mid, B2B and non-B2B.",
+    "Opposite-side alternative: B2B over residual and open-vs-close over timing contrast.",
+    "Executable fee-adjusted under ROI cells at open, mid, close (nbooks>=2, cross_spread<=0.05), per season and pooled OOS 2024-25..2026-27; price-matched placebo 500 permutations.",
+    "Line-change decomposition: same-line subset vs line-change subset; line change frequency and magnitude.",
+    "Feature discovery: 6 new candidate variables from verified local tables (market dispersion/nbooks/vig at close from odds_hist.db; team games in prior 6 days from nhl_games; player SOG volatility prior 10 and SOG rate trend 5v20 from nhl_box_history), strict season walk-forward OOS offset-logit improvements vs close market on Brier and log-loss.",
+    "Dec-2026 F3 execution audit: full quote_time_log + results.jsonl coverage; Kalshi NHL series audit; SOG F3 marked INCONCLUSIVE if no Kalshi SOG series exists."
+  ],
+  "walk_forward": {
+    "season_labels": ["2023-24 (reference only; no open quotes)", "2024-25", "2025-26", "2026-27"],
+    "historical_folds": "train strictly earlier seasons -> test next season; zero game overlap; no fitting on 2026-11-28/29.",
+    "f3_dec2026": "Canonical FBQ-911 Design B rolling-origin folds from research/freebuff_runs/fbq911_canonical_dec2026_split.json if a real Kalshi SOG market exists."
+  },
+  "pass_fail_gate": {
+    "EDGE": "fee-adjusted OOS ROI at real prices > 0; game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q <= 0.05 and Holm <= 0.05; n >= 50 bets over >= 15 ET dates; consistent direction across full-season folds; beats both B1_market_close and Kalshi mid on Brier and log-loss; price-matched placebo.",
+    "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+    "NO_EDGE": "adequately evaluated and gate fails.",
+    "INCONCLUSIVE": "required data or sample size missing."
+  },
+  "guardrails": [
+    "No synthetic-ask / translated_main_fair ROI claims.",
+    "ET slate dates from UTC conversion; no raw UTC slicing on box joins.",
+    "No maker-ROI claim; no shadow_quotes.db dependency (not used).",
+    "Read-only SQLite ?mode=ro with PRAGMA query_only=ON on data/odds_hist.db only.",
+    "No DB writes, no bets/orders/APIs, no secrets, no live edits, no git push.",
+    "No tracked report overwritten; new versioned names only."
+  ]
+}

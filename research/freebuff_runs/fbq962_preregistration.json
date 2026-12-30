@@ -1,0 +1,59 @@
+{
+  "schema": "fbq962_prereg_v1",
+  "study": "FBQ-962",
+  "created_utc": "2026-12-29",
+  "title": "Hidden luck versus opportunity quality: rebound chances, assisted scoring and NHL shot attempts behind recent production",
+  "status": "preregistered_before_scoring",
+  "primary_test": {
+    "name": "hist_nba_wf_luck_conv_brier_vs_nv_over",
+    "sport": "NBA",
+    "domain": "historical_walk_forward",
+    "market": "player_props (pts/reb/ast/tpm)",
+    "hypothesis": "Finishing-luck residual (recent production above own opportunity-quality baseline) is overpriced/underpriced by the real-vig close; primary directional prior is fade (negative coefficient on EB-shrunk conversion excess). Fitted sign is learned in each fold, so continuation is also reported.",
+    "feature": "luck_conv_shrunk: empirical-Bayes shrunk deviation of exposure-weighted last-10-game conversion rate from player's prior expanding baseline, converted to per-opportunity probability scale; opportunities: pts=(fga+0.44*fta), reb=(own+opp team missed shots)*min/48, ast=team_fgm*min/48, tpm=tpa",
+    "model": "logistic offset model logit(p_over)=logit(nv_over)+b0+b*X, L2=5/n, fit on train seasons only",
+    "splits": {
+      "F1": {"train_seasons": ["2023-24"], "test_seasons": ["2024-25"]},
+      "F2": {"train_seasons": ["2023-24", "2024-25"], "test_seasons": ["2025-26"]}
+    },
+    "metric": "OOS pooled Brier(model) - Brier(nv_over) on NBA real-vig consensus main rows (nbooks_all>=2, vig>0, DNP excluded), with game- and ET-date-clustered 95% bootstrap CIs",
+    "direction": "Delta Brier < 0 means model beats market close; two-sided test; primary directional prior fade (b<0)",
+    "gate": "EDGE requires the full FBQ-962 gate; this cell alone is a primary calibration test, not an ROI claim",
+    "expected_mechanism": "Conversion excess in a short window is partly luck; persistent opportunity change (minutes, shot volume, rebound chance channel) should be separated from conversion luck",
+    "strongest_counterargument": "The market already prices recent box-score production and role news, so any luck residual may be fully priced and smaller than fees/spread"
+  },
+  "secondary_execution_check": {
+    "name": "f3_dec2026_real_kalshi_ask_roi",
+    "description": "Dec-2026 F3 panel from full research/model_continuous/quote_time_log (5-240 min to tip, closest to 30, both sides, ask_valid, spread<=0.05, settled tickers) joined to research/forward_tracker/results.jsonl and box scores with America/New_York ET slate dates; DNP excluded.",
+    "splits": "Canonical FBQ-911 Design B rolling-origin folds (train 12-03..06 test 12-07..13; train 12-03..13 test 12-14..19; train 12-03..19 test 12-21..27), model fit only on each fold's earlier training dates",
+    "markets": ["NBA KXNBAPTS/KXNBAREB/KXNBAAST/KXNBA3PT (all settled rungs)", "NHL KXNHLPTS (all settled rungs)"],
+    "roi_rule": "real Kalshi ask only; taker fee=ceil(0.07*p*(1-p)*100)/100 per contract; spread<=0.05; model side bet when p_model_side - ask >= 0.02; ask band 0.20-0.80 primary, 0.35-0.65 sensitivity; price-matched placebo by side x ask bin",
+    "no_synthetic_asks": "translated_main_fair rows banned; no maker-ROI claim without fill simulation"
+  },
+  "mandatory_feature_discovery": {
+    "source": "research/feature_mart/pbp/ and verified local parquet tables (box_et.parquet, player_features.pkl, fs_nhl_work/panel.parquet, nhl_box_player_games.parquet, mlb_batter_game.parquet); no local DuckDB tables were verified, no databases opened for this study",
+    "candidates": [
+      {"id": "C1_luck_conv_shrunk", "source_columns": ["box_et.fga", "box_et.fta", "box_et.fgm", "box_et.tpm", "box_et.tpa", "box_et.reb", "box_et.ast", "box_et.min", "box_et.team_fgm", "box_et.team_fga"], "definition": "EB-shrunk recent-10 conversion excess vs prior expanding baseline (stat-specific)"},
+      {"id": "C2_opp_dev_shrunk", "source_columns": ["box_et.fga", "box_et.fta", "box_et.tpa", "box_et.min", "box_et.team_missed"], "definition": "EB-shrunk recent-10 opportunity rate per minute change vs prior baseline"},
+      {"id": "C3_shot_luck_3p", "source_columns": ["box_et.tpa", "box_et.tpm"], "definition": "Recent-10 3P% minus padded long-run 3P% (prior-only), 3PA-weighted"},
+      {"id": "C4_team_ast_share_dev", "source_columns": ["box_et.ast", "box_et.fgm"], "definition": "Recent-10 team assisted-FG share (team AST / team FGM) minus prior baseline; assisted-scoring scheme proxy"},
+      {"id": "C5_reb_channel_dev", "source_columns": ["box_et.fga", "box_et.fgm"], "definition": "Recent-10 own-team missed shots share of total missed shots (own / (own+opp)) minus prior baseline; rebound channel availability"},
+      {"id": "C6_min_trend", "source_columns": ["box_et.min"], "definition": "Recent-10 minutes minus prior expanding minutes baseline (role/opportunity trend)"},
+      {"id": "C7_fatigue_b2b_travel", "source_columns": ["player_features.rest_days", "player_features.b2b", "player_features.travel_miles"], "definition": "Back-to-back and travel micro-context interaction (b2b * log1p(travel_miles))"},
+      {"id": "C8_line_move_steam", "source_columns": ["fs_nba_base.has_move", "fs_nba_base.move", "fs_nba_base.open_lead"], "definition": "Market line move/open-lead microstructure feature"},
+      {"id": "C9_nhl_shooting_luck", "source_columns": ["fs_nhl_work/panel.parquet y_goals", "y_sog", "cur_toi"], "definition": "NHL recent-10 goals-per-SOG minus padded long-run (finishing luck), TOI-adjusted"},
+      {"id": "C10_nhl_sog_opp_trend", "source_columns": ["panel.parquet y_sog", "cur_toi", "sog_rate60_prior", "sog60_ma10"], "definition": "NHL recent shot-attempt/SOG rate per 60 minus prior long-run (shot volume opportunity change)"},
+      {"id": "C11_nhl_pp_share_trend", "source_columns": ["panel.parquet pp_share_prior3", "pp_share_prior", "cur_pp_toi"], "definition": "NHL power-play share trend (role/scheme micro-context)"},
+      {"id": "C12_mlb_hard_hit_luck", "source_columns": ["mlb_batter_game.hard_hits", "batted_balls", "hits", "home_runs"], "definition": "MLB hard-hit rate minus actual BABIP (descriptive only; no real-vig prop prices available)"}
+    ],
+    "multiplicity": "Every historical descriptive, WF calibration, candidate-feature calibration, F3 calibration and F3 ROI cell is included in BH and Holm correction"
+  },
+  "data_limitations_declared": {
+    "mlb": "data/odds_hist.db has zero MLB prop markets; feature_mart/pbp/mlb_batter_game.parquet covers only 2026-06-01..02 (24 games, 484 batter rows). No real-vig MLB prices and no multi-season PBP; MLB arm is INCONCLUSIVE, descriptive only, no ROI claim.",
+    "nhl_historical_pbp": "feature_mart/pbp/nhl_player_opportunity.parquet covers only 2026-03-28..29; multi-season NHL opportunity features come from fs_nhl_work/panel.parquet and nhl_box_player_games.parquet (TOI/goals/assists/SOG), not PBP shot attempts.",
+    "nba_pbp": "feature_mart/pbp/nba_player_box.parquet covers only Dec-20..26 2026; multi-season NBA opportunity features come from box_et.parquet (fga/tpa/tov/orb/drb across 2023-24..2026-27); PBP on-court missed shots are a Dec-20..26 diagnostic only.",
+    "holdout": "Never fit on 2026-11-28 or 2026-11-29; dates after 2026-12-26 are holdout and not scored.",
+    "maker_roi": "No maker-ROI claim (no fill simulation run; shadow_quotes.db not used)."
+  },
+  "verdict_rule": "EDGE only if fee-adjusted real-ask OOS ROI>0 with both game- and ET-date-clustered 95% bootstrap CI lo>0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss; otherwise DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE per FBQ gate."
+}

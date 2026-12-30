@@ -13,7 +13,7 @@ Used by:
          [--sharp offline|live|none] [--no-write] [--out-dir DIR]
 
 Pillars (each check -> PASS / FLAG / BLOCK / UNVERIFIED; UNVERIFIED never counts as PASS):
-  1 standing rules : *PROT on every Kalshi YES player prop; zero NCAAB on Kalshi;
+  1 standing rules : *PROT on every Kalshi YES player prop; NCAAB allowed on Kalshi;
                      Dabble exactly 16 legs; core-6 sports only.
   2 probability    : calibrated model_p required; sharp-book no-vig consensus
                      (ODDS_API_KEY, never printed/logged); |cal_p - sharp| > 0.07 hard
@@ -1088,11 +1088,10 @@ def audit_ticket(
         else:
             row["checks"]["core_sport"] = PASS
         if ven == "kalshi":
-            ncaab = pg.is_ncaab_leg(leg) or sp == "ncaab"
-            if ncaab:
-                ck.add(P1, "zero_ncaab_on_kalshi", BLOCK, "NCAAB leg on a Kalshi ticket (CoS-037 ban)",
+            if pg.is_ncaawb_leg(leg):
+                ck.add(P1, "zero_ncaawb_on_kalshi", BLOCK, "Women's college basketball leg on a Kalshi ticket",
                        leg_index=i, ticker=tk)
-                row["checks"]["ncaab_kalshi"] = BLOCK
+                row["checks"]["ncaawb_kalshi"] = BLOCK
             if side == "yes" and is_player_prop(leg):
                 if is_prot_leg(leg):
                     row["checks"]["prot_yes_player_prop"] = PASS
@@ -1103,8 +1102,8 @@ def audit_ticket(
                     row["checks"]["prot_yes_player_prop"] = BLOCK
     if legs and all(s in CORE_SPORTS for s in sports_seen):
         ck.add(P1, "core_6_sports_only", PASS, f"sports: {sorted(set(sports_seen))}")
-    if ven == "kalshi" and legs and not any(c["check"] == "zero_ncaab_on_kalshi" for c in ck.items):
-        ck.add(P1, "zero_ncaab_on_kalshi", PASS, "no NCAAB legs")
+    if ven == "kalshi" and legs and not any(c["check"] == "zero_ncaawb_on_kalshi" for c in ck.items):
+        ck.add(P1, "zero_ncaawb_on_kalshi", PASS, "no women's college basketball legs")
     if ven == "kalshi" and legs and not any(c["check"] == "prot_mandatory_yes_player_prop" for c in ck.items):
         ck.add(P1, "prot_mandatory_yes_player_prop", PASS, "every YES player prop is *PROT (or none)")
 

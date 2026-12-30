@@ -1,0 +1,41 @@
+{
+  "study": "FBQ-954",
+  "created_utc": "2026-12-29",
+  "title": "Small tabular neural network over recent player-game sequences versus monotone and quantile GBDT for NBA prop distributions",
+  "design": {
+    "primary_market": "NBA main-line player props from real-vig consensus (books>=2, overround>1.02): player_points, player_rebounds, player_assists, player_threes",
+    "historical_split": "expanding season walk-forward: train seasons < 2024 -> test 2024 (2024-25); train seasons < 2025 -> test 2025 (2025-26); zero game overlap; no fit on Nov 28-29",
+    "f3_split": "canonical FBQ-911 Design B rolling-origin 3 folds (12-03..06 -> 12-07..13; 12-03..13 -> 12-14..19; 12-03..19 -> 12-21..27), real Kalshi NBA prop asks (KXNBAPTS/KXNBA3PT/KXNBAAST/KXNBAREB), spread<=0.05, ask in [0.05,0.97], outcomes from research/forward_tracker/results.jsonl",
+    "primary_model": "mlp_seq_k8_h64_e4: fixed-length K=8 strictly-prior player-game sequence, [stat, activity, starter, mask] per game, context [rest, home, stat_m5, stat_m10, act_m5, team_pace5, missing_seq], player entity embedding dim 4, one hidden tanh layer 64, softmax over count bins 0..Cmax, Adam lr 3e-3, 100 epochs, weight decay 3e-3, batch 128; probabilities anchored to market logit with scalar beta in [0,1] fit on training-fold rows",
+    "comparators": [
+      "quantile_gbdt: LightGBM quantile objective tau=0.05..0.95 (19 quantiles) on 10 preregistered features, crossing enforced by per-row rearrangement of predicted quantiles, binary probability interpolated from sorted quantile CDF then anchored to market logit with scalar beta in [0,1]",
+      "mono_gbdt: LightGBM binary residual on logit(mid) offset with 5 preregistered sparse features and monotone constraints {trend3_10:+1, vol8:0, min_cv5:0, rest:+1, team_totvol5:0}",
+      "B1_market_close (F3, sharp_event_odds exact-line close consensus) and Kalshi mid / real-vig consensus market_p"
+    ],
+    "architecture_grid": [
+      {"name": "mlp_seq_k8_h64_e4", "K": 8, "H": 64, "d_e": 4, "primary": true},
+      {"name": "mlp_seq_k5_h32_e4", "K": 5, "H": 32, "d_e": 4, "primary": false},
+      {"name": "mlp_seq_k8_h32_e4", "K": 8, "H": 32, "d_e": 4, "primary": false},
+      {"name": "mlp_seq_k8_h64_e0", "K": 8, "H": 64, "d_e": 0, "primary": false}
+    ],
+    "pre_registered_features": ["f_stat_trend3_10", "f_stat_vol8", "f_min_cv5", "f_rest", "f_team_totvol5"],
+    "monotone_constraints": {"f_stat_trend3_10": 1, "f_stat_vol8": 0, "f_min_cv5": 0, "f_rest": 1, "f_team_totvol5": 0},
+    "new_candidate_variables": ["cand_stat_trend3_8", "cand_min_trend3_8", "cand_starter_swing", "cand_team_pace_trend3_10"],
+    "quantile_grid": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95],
+    "bootstrap": {"B": 250, "clusters": ["game_id", "et_date"], "seed": 9542026},
+    "fees": "exact taker fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract",
+    "placebo": "price-matched (mid-decile within-fold feature permutation) refit for each model family",
+    "multiplicity": "BH and Holm across every tested brier/logloss/ROI/feature-discovery cell",
+    "gate": "EDGE only if fee-adjusted OOS ROI>0, both game- and ET-date-clustered 95% bootstrap CI lower bounds>0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, direction consistent across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss with price-matched placebo comparison. DEPLOYABLE FIX for replicated calibration/process improvement without ROI proof. NO EDGE otherwise. INCONCLUSIVE if data/sample missing."
+  },
+  "guardrails": {
+    "translated_main_fair_rows_used": 0,
+    "maker_roi_claim": false,
+    "real_vig_only_historical": true,
+    "f3_full_multi_date_quote_time_log_plus_results": true,
+    "et_slate_date_joins": true,
+    "nov28_29_fit_rows": 0,
+    "no_sqlite_written": true,
+    "compute": "heavy model fits offloaded to Agent37 Tier 2 sandboxes; local Python builds compact panels and formats reports"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "study_id": "FBQ-FS-20261229-1455-0084",
+  "family": "in_game_live_markets",
+  "focus_sport": "ALL (live NBA real-ask panel available; other sports capture is state-only and cannot support live-price ROI claims)",
+  "preregistered_at_pt": "2026-12-29T15:30:00-08:00",
+  "research_only": true,
+  "data_cutoff": "2026-12-26",
+  "primary_variant": "V07_nearmiss_adjacent_NO",
+  "universe": "NBA in-game Kalshi SPREAD/TOTAL/ML 5-min candle-grid forward rows from research/live_game/forward/dec* and ladder_2026-12-15 (real Kalshi asks, both YES/NO sides), ET slate dates 2026-12-11..2026-12-26 (15 ET dates, 111 games, 407,542 rows); early v1_forward_rows 2026-12-01..07 (7 ET dates, 33 games) used only for training/calibration.",
+  "base_filters": {
+    "ask_band": [0.05, 0.95],
+    "ticker_spread_max": 0.06,
+    "nonanticipating_state_required": "play_wallclock <= quote timestamp (state_age_quote >= 0)",
+    "exclude_synthetic_ask": "never use translated_main_fair or zero-vig synthetic asks; only real Kalshi yes_ask/no_ask-derived asks",
+    "et_slate_date": "game_start_utc converted to America/New_York date; never raw UTC [:10]"
+  },
+  "walk_forward_folds": {
+    "OOS_A": {"test_et_dates": "2026-12-11..2026-12-15", "train_et_dates": "2026-12-01..2026-12-07"},
+    "OOS_B": {"test_et_dates": "2026-12-16..2026-12-22", "train_et_dates": "2026-12-01..2026-12-15"},
+    "OOS_C": {"test_et_dates": "2026-12-23..2026-12-26", "train_et_dates": "2026-12-01..2026-12-22"}
+  },
+  "variants": [
+    {"id": "V01_model_edge_ge05_side", "formal": true, "rule": "bet row side when model - ask >= 0.05"},
+    {"id": "V02_model_edge_ge10_side", "formal": true, "rule": "bet row side when model - ask >= 0.10"},
+    {"id": "V03_model_fade_ge05_inverse", "formal": true, "rule": "bet inverse side when ask - model >= 0.05"},
+    {"id": "V04_favorite_side_80_95", "formal": true, "rule": "bet row side when 0.80 <= ask <= 0.95"},
+    {"id": "V05_longshot_side_05_20", "formal": true, "rule": "bet row side when 0.05 <= ask <= 0.20"},
+    {"id": "V06_fade_heavy_favorite_no", "formal": true, "rule": "bet NO side when ticker_mid >= 0.85"},
+    {"id": "V07_nearmiss_adjacent_NO", "formal": true, "primary": true, "rule": "near-miss rung (main_line_rank 2-5 by |mid-0.5|); bet NO/inverse side at real ask"},
+    {"id": "V08_nearmiss_adjacent_YES", "formal": true, "rule": "near-miss rung (main_line_rank 2-5); bet YES side at real ask"},
+    {"id": "V09_nearmiss_below50_YES", "formal": true, "rule": "near-miss rung with ticker_mid < 0.5; bet YES side"},
+    {"id": "V10_nearmiss_below50_NO", "formal": true, "rule": "near-miss rung with ticker_mid < 0.5; bet NO side"},
+    {"id": "V11_nearmiss_above50_NO", "formal": true, "rule": "near-miss rung with ticker_mid > 0.5; bet NO side"},
+    {"id": "V12_nearmiss_above50_YES", "formal": true, "rule": "near-miss rung with ticker_mid > 0.5; bet YES side"},
+    {"id": "V13_model_edge_ge05_q3q4", "formal": true, "rule": "V01 restricted to period >= 3"},
+    {"id": "V14_platt_model_cal_edge03", "formal": true, "rule": "Platt y~logit(model) fit on strictly prior ET dates; bet row side when p_cal - ask >= 0.03"},
+    {"id": "V15_platt_ask_cal_edge03", "formal": true, "rule": "Platt y~logit(ask) fit on strictly prior ET dates; bet row side when p_cal - ask >= 0.03"},
+    {"id": "V16_state_nearmiss_no", "formal": false, "rule": "DIAGNOSTIC (capture-state join 13 ET dates): Q4 sec_rem<=360; |state_total-line|<=3 (TOTAL) or |signed_margin-(-line)|<=3 (SPREAD); bet NO side"},
+    {"id": "V17_state_run_fade_under", "formal": false, "rule": "DIAGNOSTIC: capture-state 180s scoring run >=12 in TOTAL; bet under/NO side"},
+    {"id": "V18_state_run_continue_over", "formal": false, "rule": "DIAGNOSTIC: capture-state 180s scoring run >=12 in TOTAL; bet over/YES side"}
+  ],
+  "multiplicity": "BH and Holm across all formal variant x split test cells (15 x 4 = 60); diagnostics marked formal=false and reported separately.",
+  "fees": "Exact Kalshi taker fee per frozen_evaluator: ceil(0.07 * C * p * (1-p) * 100)/100 with flat-$1 stake (C=1/p); maker claims not made (maker_claim_allowed check run).",
+  "promotion_gate": "EDGE requires clustered 95% CI ROI post-fee > 0 in the OOS direction with BH q<=0.05, 15+ ET dates, and positive calibrated Brier skill vs real ask; otherwise NO EDGE / NOT DEPLOYABLE.",
+  "notes": "Near-miss ex-post settlement diagnostic (post-game selected, inverse side wins by construction) is reported separately and excluded from formal tests."
+}

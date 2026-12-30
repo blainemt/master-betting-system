@@ -1,0 +1,44 @@
+{
+  "study_id": "FBQ-FS-20261229-1554-0098",
+  "family": "goalie_fatigue_b2b_unders",
+  "title": "Goalie fatigue and back-to-back unders (NHL team totals + saves props) — interaction variants S1-S12",
+  "generated_pt": "2026-12-29",
+  "focus_sport": "NHL",
+  "data_cutoff": "2026-12-26",
+  "seed": 20261229,
+  "bootstrap_B": 2000,
+  "primary_variant": "S1_b2b_backup_fresh_opp",
+  "folds": {
+    "F1": {"train": ["2023-24"], "test": ["2024-25"], "price": "real sportsbook alt totals"},
+    "F2": {"train": ["2023-24", "2024-25"], "test": ["2025-26"], "price": "real sportsbook alt totals"},
+    "F3": {"train": ["2023-24", "2024-25", "2025-26"], "test": ["2026-27 Dec-2026"], "price": "real Kalshi KXNHLTOTAL asks spread<=0.05, ET slate_date"}
+  },
+  "variants": [
+    {"id": "V0_b2b_goalie", "role": "anchor", "definition": "either starter played on the previous calendar day (g_b2b=1)"},
+    {"id": "V4_team_b2b_backup", "role": "anchor", "definition": "either team on team_b2b and its starter is a backup"},
+    {"id": "S1_b2b_backup_fresh_opp", "role": "primary", "definition": "either side on team_b2b with backup starter AND opposing starter rest>=3"},
+    {"id": "S2_b2b_backup_goalie_b2b", "role": "new", "definition": "either side on team_b2b with backup starter who also played previous calendar day (g_b2b=1)"},
+    {"id": "S3_b2b_backup_low_share", "role": "new", "definition": "team_b2b + backup starter with prior-82-game start share < 0.35"},
+    {"id": "S4_b2b_backup_lowsave_team", "role": "new", "definition": "team_b2b + backup starter whose team season save_pct < 0.90"},
+    {"id": "S5_b2b_backup_both_teams_b2b", "role": "new", "definition": "team_b2b + backup starter AND opponent also on team_b2b"},
+    {"id": "S6_b2b_nonbackup_high_sa", "role": "new", "definition": "team_b2b + non-backup starter with previous-start shotsAgainst >= 32"},
+    {"id": "S7_b2b_nonbackup_low_sa", "role": "new", "definition": "team_b2b + non-backup starter with previous-start shotsAgainst < 32"},
+    {"id": "S8_backup_rest_ge4", "role": "new", "definition": "backup starter with rest >= 4 days (rested backup)"},
+    {"id": "S9_backup_rest_le2", "role": "new", "definition": "backup starter with rest <= 2 days (short-rest backup)"},
+    {"id": "S10_backup_low_share", "role": "new", "definition": "backup starter with prior-82-game start share < 0.35 (deep backup)"},
+    {"id": "S11_backup_opp_goalie_b2b", "role": "new", "definition": "backup starter facing an opposing starter who played previous calendar day"},
+    {"id": "S12_b2b_backup_low_line", "role": "new", "definition": "team_b2b + backup starter AND posted main total line <= 5.5"}
+  ],
+  "saves_variants": {
+    "dabble_real_lines": ["ALL", "BACKUP_ANY", "NON_BACKUP", "TEAM_B2B", "G_B2B", "TEAM_B2B_BACKUP", "ANY_B2B", "OPP_BACKUP", "OPP_TEAM_B2B", "OPP_G_B2B", "S1_SAVES_BACKUP_LOWSHARE", "S2_SAVES_BACKUP_REST_GE4", "S3_SAVES_BACKUP_REST_LE2", "S4_SAVES_TEAM_B2B_NONBACKUP", "S5_SAVES_STARTER_CHANGED", "S8_SAVES_G_B2B_NONBACKUP", "S9_SAVES_BACKUP_STARTER_CHANGED"],
+    "outcome_panel": ["BACKUP_ANY", "TEAM_B2B", "G_B2B", "TEAM_B2B_BACKUP", "BACKUP_ON_G_B2B", "S1_SAVES_BACKUP_LOWSHARE", "S2_SAVES_BACKUP_REST_GE4", "S3_SAVES_BACKUP_REST_LE2", "S4_SAVES_TEAM_B2B_NONBACKUP", "S5_SAVES_STARTER_CHANGED", "S6_SAVES_BACKUP_HOT_PREV5", "S7_SAVES_BACKUP_COLD_PREV5", "S8_SAVES_G_B2B_NONBACKUP", "S9_SAVES_BACKUP_STARTER_CHANGED"],
+    "note": "Dabble board real lines cover only 5 ET dates (Nov 10-14 2026) -> diagnostic only, formal=False. Outcome panel has no market line/price -> outcome-only diagnostic; formal gate requires n1>=50, n0>=50."
+  },
+  "multiple_testing": "All variants and all tested cells counted in ledger; BH q by game and date, Holm, family-wise BH; edge gate requires BH+CI on both clusters AND 15+ ET dates for ROI, plus dual baseline B1_market_close and Kalshi mid.",
+  "guardrails": [
+    "No translated_main_fair rows used; real-vig B1 close anchors and real sportsbook alt prices; F3 real Kalshi asks.",
+    "ET slate_date joins; no raw UTC [:10] slicing; F3 coverage gate 15+ dates and 23k+ legs verified separately.",
+    "Maker adverse-selection simulator run on fbq404_work/shadow_sim.parquet; KXNHLTOTAL expected absent -> maker_claim_allowed=False (no maker ROI/EDGE claim).",
+    "Data cutoff <= 2026-12-26; no SQLite opened; no live model edits; no bets/APIs; no git commit/push."
+  ]
+}

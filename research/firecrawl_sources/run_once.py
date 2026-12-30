@@ -34,13 +34,17 @@ def main():
     rem = f.live_remaining(max_age_s=0)  # fresh live check every pass
     try:  # monitors bill on Firecrawl's own schedule: pause them before the floor, resume after the period resets
         import fc_guard
-        near = rem is None or rem - f.credit_floor() < fc_guard.MON_BUFFER
+        near = rem is None or rem - f.credit_floor() < fc_guard.MON_BUFFER or f.CYCLE_CREDIT_CAP - f.spent_cycle() < fc_guard.MON_BUFFER
         if near and not st.get('monitors_paused'):
             fc_guard.set_monitors('paused'); st['monitors_paused'] = 1; json.dump(st, open(ST, 'w'))
             with open(os.path.join(H, 'logs', 'runner.log'), 'a') as fh: fh.write(f"{pt_now():%Y-%m-%d %H:%M} PT PAUSED monitors: remaining={rem} near floor\n")
-        elif rem is not None and rem - f.credit_floor() > 3 * fc_guard.MON_BUFFER and st.get('monitors_paused'):
+        elif rem is not None and rem - f.credit_floor() > 3 * fc_guard.MON_BUFFER and f.CYCLE_CREDIT_CAP - f.spent_cycle() >= fc_guard.MON_BUFFER and st.get('monitors_paused'):
             fc_guard.set_monitors('active'); st['monitors_paused'] = 0; json.dump(st, open(ST, 'w'))
     except Exception: pass
+    if f.spent_cycle() >= f.CYCLE_CREDIT_CAP:
+        with open(os.path.join(H, 'logs', 'runner.log'), 'a') as fh:
+            print(f'{pt_now():%Y-%m-%d %H:%M} PT SKIP ALL: Firecrawl cycle cap reached', file=fh)
+        return
     if rem is None or rem <= f.credit_floor():
         with open(os.path.join(H, 'logs', 'runner.log'), 'a') as fh:
             fh.write(f"{pt_now():%Y-%m-%d %H:%M} PT SKIP ALL: live remaining={rem} <= CREDIT_FLOOR {f.credit_floor():.0f} (or balance unavailable)\n")

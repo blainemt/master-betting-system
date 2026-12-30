@@ -1,4 +1,9 @@
 # Lane 2 — Kalshi combo-multiplier math: CLA-122 & CLA-123
+
+PERSONALITY: The Strategist — sees how legs and combo payouts move together and builds only on what truly helps.
+MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.
+No "nobody can" talk; report measured progress toward the target plainly. All existing hard rules still apply.
+
 Read COMMON_RULES.md first. Do NOT work on CLA-107 (re-quote timing knee); it is owned elsewhere.
 
 CLA-122 — Protected Picks one-miss insurance value in large combos:

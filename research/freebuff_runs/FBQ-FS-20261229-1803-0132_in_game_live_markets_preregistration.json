@@ -1,0 +1,47 @@
+{
+  "study_id": "FBQ-FS-20261229-1803-0132",
+  "family": "in_game_live_markets",
+  "focus_sport": "ALL (live NBA real-ask panel available; other sports capture is state-only and cannot support live-price ROI claims)",
+  "preregistered_at_pt": "2026-12-29T18:15:00-08:00",
+  "research_only": true,
+  "data_cutoff": "2026-12-26",
+  "primary_variant": "V01_mom_fade_drop08",
+  "universe": "NBA in-game Kalshi SPREAD/TOTAL/ML 5-min candle-grid forward rows from research/live_game/forward/dec* and ladder_2026-12-15 (real Kalshi asks, both YES/NO sides), ET slate dates 2026-12-11..2026-12-26 (15 ET dates, 111 games, 407,542 rows); early v1_forward_rows 2026-12-01..07 (7 ET dates, 33 games) used only for training/calibration. Same panel as FBQ-FS-20261229-1455-0084, plus causal lagged quote features (previous same-ticker quote 300s earlier; no future data).",
+  "base_filters": {
+    "ask_band": [0.05, 0.95],
+    "ticker_spread_max": 0.06,
+    "nonanticipating_state_required": "play_wallclock <= quote timestamp (state_age_quote >= 0)",
+    "exclude_synthetic_ask": "never use translated_main_fair or zero-vig synthetic asks; only real Kalshi yes_ask/no_ask-derived asks",
+    "et_slate_date": "game_start_utc converted to America/New_York date; never raw UTC [:10]",
+    "momentum_lag_rule": "same ticker previous quote strictly earlier; lag_gap_s in [60, 900] seconds; side probability change = side_mid_t - side_mid_prev where side_mid = ticker_mid for YES and 1-ticker_mid for NO"
+  },
+  "walk_forward_folds": {
+    "OOS_A": {"test_et_dates": "2026-12-11..2026-12-15", "train_et_dates": "2026-12-01..2026-12-07"},
+    "OOS_B": {"test_et_dates": "2026-12-16..2026-12-22", "train_et_dates": "2026-12-01..2026-12-15"},
+    "OOS_C": {"test_et_dates": "2026-12-23..2026-12-26", "train_et_dates": "2026-12-01..2026-12-22"}
+  },
+  "variants": [
+    {"id": "V01_mom_fade_drop08", "formal": true, "primary": true, "rule": "live price overreaction: side probability fell >= 0.08 over previous 5-min quote (prev side_mid - side_mid >= 0.08); bet that fallen side at real ask"},
+    {"id": "V02_mom_follow_rise08", "formal": true, "rule": "inverse side of V01: side probability rose >= 0.08 over previous 5-min quote; bet that risen side at real ask (momentum continuation)"},
+    {"id": "V03_mom_fade_drop12", "formal": true, "rule": "live price overreaction threshold 0.12: prev side_mid - side_mid >= 0.12; bet fallen side"},
+    {"id": "V04_mom_follow_rise12", "formal": true, "rule": "inverse side of V03: side_mid - prev side_mid >= 0.12; bet risen side"},
+    {"id": "V05_nm_rank25_late_NO", "formal": true, "rule": "near-miss rung (main_line_rank 2-5 by |mid-0.5|), period >= 3; bet NO/inverse side"},
+    {"id": "V06_nm_rank25_late_YES", "formal": true, "rule": "near-miss rung (main_line_rank 2-5), period >= 3; bet YES side (inverse of V05)"},
+    {"id": "V07_nm_rank25_early_NO", "formal": true, "rule": "near-miss rung (main_line_rank 2-5), period <= 2; bet NO/inverse side"},
+    {"id": "V08_nm_rank25_early_YES", "formal": true, "rule": "near-miss rung (main_line_rank 2-5), period <= 2; bet YES side (inverse of V07)"},
+    {"id": "V09_nm_mainline_below50_NO", "formal": true, "rule": "main line rank 1 (SPREAD/TOTAL), ticker_mid < 0.5; bet NO/inverse side"},
+    {"id": "V10_nm_mainline_above50_YES", "formal": true, "rule": "main line rank 1 (SPREAD/TOTAL), ticker_mid > 0.5; bet YES side"},
+    {"id": "V11_deep_fav_90_95_side", "formal": true, "rule": "deep favorite band 0.90 <= ask <= 0.95; bet row side"},
+    {"id": "V12_deep_fav_90_95_inverse", "formal": true, "rule": "deep favorite band 0.90 <= ask <= 0.95; bet inverse side at real ask_inv"},
+    {"id": "V13_q4_close_total_NO", "formal": true, "rule": "TOTAL market, period >= 4, sec_rem <= 360, ticker_mid in [0.35, 0.65]; bet NO/under side"},
+    {"id": "V14_q4_close_total_YES", "formal": true, "rule": "TOTAL market, period >= 4, sec_rem <= 360, ticker_mid in [0.35, 0.65]; bet YES/over side (inverse of V13)"},
+    {"id": "D01_state_final2m_total_under", "formal": false, "rule": "DIAGNOSTIC (capture-state join 13 ET dates): TOTAL, period >= 4, sec_rem <= 120, state_ok, |state_total - line| <= 3; bet NO/under side"},
+    {"id": "D02_state_final2m_total_over", "formal": false, "rule": "DIAGNOSTIC: same rows; bet YES/over side (inverse of D01)"},
+    {"id": "D03_state_final2m_spread_no", "formal": false, "rule": "DIAGNOSTIC: SPREAD, period >= 4, sec_rem <= 120, state_ok, |signed_margin - (-line)| <= 3; bet NO side"},
+    {"id": "D04_state_final2m_spread_yes", "formal": false, "rule": "DIAGNOSTIC: same rows; bet YES side (inverse of D03)"}
+  ],
+  "multiplicity": "BH and Holm across all formal variant x split test cells (14 x 4 = 56); diagnostics marked formal=false and reported separately (18 x 4 = 72 total ledger cells).",
+  "fees": "Exact Kalshi taker fee per frozen_evaluator: ceil(0.07 * C * p * (1-p) * 100)/100 with flat-$1 stake (C=1/p); maker claims not made (maker_claim_allowed check run).",
+  "promotion_gate": "EDGE requires clustered 95% CI ROI post-fee > 0 in the OOS direction with BH q<=0.05, 15+ ET dates, and positive calibrated Brier skill vs real ask; otherwise NO EDGE / NOT DEPLOYABLE.",
+  "notes": "Near-miss ex-post settlement diagnostic (post-game selected, inverse side wins by construction) is reported separately and excluded from formal tests. Focus sport ALL fails closed outside NBA because only NBA has derived live real-ask rows."
+}

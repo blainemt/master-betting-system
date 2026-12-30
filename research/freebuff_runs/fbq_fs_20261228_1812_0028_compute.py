@@ -1241,6 +1241,90 @@ if len(model_oos):
                  "role", "lockclass", "line", "actual", "y_over", "over_ask", "under_ask",
                  "over_fair", "under_fair", "p_glm", "p_lgbm", "p_nb", "kickoff_utc"]
     mo_w1718[keep_cols].to_parquet(OUT / "oos_w17_18_legs.parquet", index=False)
+
+    # canonical OOS hypothesis-side slice (starter-under / backup-over on non-alive lockclasses, ask 35-70c)
+    canon_rows = []
+    for r in mo_w1718.itertuples(index=False):
+        if r.lockclass not in ("seed_locked", "clinched_not_locked", "eliminated"):
+            continue
+        if r.role == "starter":
+            sd = "under"
+            hit = 1.0 - float(r.y_over)
+            price = float(r.under_ask); fair = float(r.under_fair)
+            pg = 1.0 - float(r.p_glm) if np.isfinite(r.p_glm) else np.nan
+            pl = 1.0 - float(r.p_lgbm) if np.isfinite(r.p_lgbm) else np.nan
+            pn = 1.0 - float(r.p_nb) if np.isfinite(r.p_nb) else np.nan
+        elif r.role == "backup":
+            sd = "over"
+            hit = float(r.y_over)
+            price = float(r.over_ask); fair = float(r.over_fair)
+            pg = float(r.p_glm) if np.isfinite(r.p_glm) else np.nan
+            pl = float(r.p_lgbm) if np.isfinite(r.p_lgbm) else np.nan
+            pn = float(r.p_nb) if np.isfinite(r.p_nb) else np.nan
+        else:
+            continue
+        if not (PRICE_LO <= price <= PRICE_HI):
+            continue
+        canon_rows.append({
+            "outcome": hit, "date": str(r.slate_date_et), "p_market": price, "p_close": fair,
+            "gid": r.game_id, "side": sd, "market": r.market, "player": r.player,
+            "team": r.team, "role": r.role, "lockclass": r.lockclass,
+            "season": int(r.season), "week": int(r.week),
+            "p_glm_side": pg, "p_lgbm_side": pl, "p_nb_side": pn,
+            "fee_type": "taker",
+        })
+    canon = pd.DataFrame(canon_rows)
+    canon.to_parquet(OUT / "canonical_oos_side_rows.parquet", index=False)
+    model_summary["canonical_oos_slice"] = {
+        "definition": "W17-18 OOS (2024, 2025) hypothesis sides: starter-under / backup-over on seed_locked|clinched_not_locked|eliminated, real-vig consensus ask in 35-70c",
+        "n": int(len(canon)), "n_games": int(canon.gid.nunique()) if len(canon) else 0,
+        "n_dates": int(canon.date.nunique()) if len(canon) else 0,
+        "date_min": str(canon.date.min()) if len(canon) else None,
+        "date_max": str(canon.date.max()) if len(canon) else None,
+        "hit_rate": float(canon.outcome.mean()) if len(canon) else None,
+        "mean_price": float(canon.p_market.mean()) if len(canon) else None,
+    }
+
+    # calibration summary + reliability bins on OOS predictions
+    cal_rows = []
+    bins_rows = []
+    for scope, dd in [("all_legs", model_oos), ("w17_18", mo_w1718)]:
+        for mname, pcol in [("glm", "p_glm"), ("lgbm", "p_lgbm"), ("nb", "p_nb"),
+                            ("market_fair", "over_fair"), ("market_ask", "over_ask")]:
+            if pcol not in dd.columns:
+                continue
+            ok = dd[pcol].notna()
+            dsub = dd.loc[ok]
+            if len(dsub) == 0:
+                continue
+            yv = dsub.y_over.values.astype(float)
+            pv = np.clip(dsub[pcol].values.astype(float), 1e-4, 1 - 1e-4)
+            b = brier(pv, yv)
+            ll = logloss(pv, yv)
+            e = ece(pv, yv)
+            z = np.log(pv / (1 - pv))
+            vz = float(np.var(z))
+            slope = float(np.cov(yv, z, bias=True)[0, 1] / vz) if vz > 0 else None
+            intercept = float(float(np.mean(yv)) - slope * float(np.mean(z))) if slope is not None else None
+            cal_rows.append({
+                "scope": scope, "model": mname, "n": int(len(dsub)),
+                "mean_pred": float(np.mean(pv)), "hit_rate": float(np.mean(yv)),
+                "brier": b, "log_loss": ll, "ece_10bin": e,
+                "cal_slope_logit": slope, "cal_intercept_logit": intercept,
+            })
+            edges = np.linspace(0, 1, 11)
+            idx = np.clip(np.digitize(pv, edges[1:-1], right=False), 0, 9)
+            for bi in range(10):
+                m = idx == bi
+                if not m.any():
+                    continue
+                bins_rows.append({
+                    "scope": scope, "model": mname, "bin_lo": float(edges[bi]), "bin_hi": float(edges[bi + 1]),
+                    "n": int(m.sum()), "mean_pred": float(pv[m].mean()), "hit_rate": float(yv[m].mean()),
+                })
+    pd.DataFrame(cal_rows).to_csv(OUT / "calibration_summary.csv", index=False)
+    pd.DataFrame(bins_rows).to_csv(OUT / "calibration_bins.csv", index=False)
+    results["calibration"] = {"summary": cal_rows, "bins_n": len(bins_rows)}
 else:
     results["model_walkforward"] = {"error": "no OOS frames"}
 
@@ -1288,7 +1372,8 @@ if "model_walkforward" in results:
         if (r.get("n", 0) >= 50 and not r.get("insufficient_n", True)
                 and ci[0] is not None and ci[0] > 0 and r.get("bh_significant", False)):
             mod_qual.append(r)
-edge = bool(len(reg_qual) > 0 or len(mod_qual) > 0)
+inv_qual = [r for r in inverse_results if look_qualifies(r)]
+edge = bool(len(reg_qual) > 0 or len(mod_qual) > 0 or len(inv_qual) > 0)
 verdict_text = "EDGE" if edge else "NO EDGE"
 
 # missing-leg-class diagnosis from results
@@ -1298,10 +1383,12 @@ results["verdict"] = {
     "edge": edge,
     "deployable_fix": False,
     "confidence": "high" if not edge else "low",
-    "headline": ("Mechanism is real and large (locked-seed starters lose ~36pp snap share and ~42pp played rate in W17/18) "
+    "headline": ("Mechanism is real and large (locked-seed starters lose snap share / played rate in W17/18) "
                  "but the tradable prop-leg mispricing is NOT certified: the core seed_locked leg class has only "
                  f"{seed_n} side-rows in 2023-2025 real-vig consensus (market withdraws/only lists backups), and the broader "
-                 "clinched_not_locked / eliminated / alive cells fail BH/placebo; older rest flags do not identify the shock."),
+                 "clinched_not_locked / eliminated / alive cells fail BH/placebo; near-miss inverse-conditional ROI is "
+                 "100% by construction (post-game selected, not tradable) and pregame-observable inverse rules fail fees; "
+                 "injury-report rest flags are practice rest, not game-day inactive."),
     "mechanism_finding": {
         "seed_locked_starter_snap_share_mean": float(d_sl.offense_pct_obs.mean()) if len(d_sl) else None,
         "seed_locked_starter_played_rate": float(d_sl.played.mean()) if len(d_sl) else None,
@@ -1315,7 +1402,7 @@ results["verdict"] = {
         "core": "seed_locked starter-under / backup-over in W17-18, especially late rest news",
         "why": ("No historical real-vig consensus prop coverage: only 4 prop legs total on seed_locked teams in 2023-2025 "
                 "(2 starter, 1 backup, 1 other; 4 side-rows in band) because books only list backups/other or pull starter lines; "
-                "Kalshi NFL prop asks are absent (0 rows in quote_time_log; ladder snapshot 2026 W16 only; 0 settled KXNFL outcomes). "
+                "Kalshi NFL prop asks are absent (0 rows in quote_time_log; snapshots.db not opened per no-SQLite rule; 0 settled KXNFL outcomes). "
                 "Testable broader cells: clinched_not_locked starter-under / backup-over are not BH/placebo significant; eliminated backup-over is negative; "
                 "injury-report rest flag is a practice-rest flag, not game-day inactive, so late-rest starter snap share stays ~0.64."),
     },
@@ -1330,12 +1417,126 @@ results["verdict"] = {
     },
 }
 
+# ------------------------------------------------------------------ 8. multiple-testing ledger
+ledger_rows = []
+
+
+def add_ledger(family, variant_id, scope, n, **kw):
+    row = {"family": family, "variant_id": variant_id, "scope": scope, "n": int(n) if n is not None else None}
+    row.update(kw)
+    ledger_rows.append(row)
+
+
+for r in look_results:
+    pl = results.get("price_matched_placebo", {}).get(r["look"], {})
+    add_ledger("registered_prop_look", r["look"], "hist_2023_2025_W17_18", r.get("n", 0),
+               test_type="ROI_post_fee<=0_one_sided_game_cluster_boot",
+               hit_rate=r.get("hit_rate"), mean_price=r.get("mean_price"), mean_fair=r.get("mean_fair_B1"),
+               hit_minus_fair_pp=r.get("hit_minus_fair_pp"),
+               roi_pre_fee=r.get("roi_pre_fee"), roi_post_fee=r.get("roi_post_fee_kalshi_sched"),
+               ci_low=(r.get("roi_post_fee_ci95_game") or [None, None])[0],
+               ci_high=(r.get("roi_post_fee_ci95_game") or [None, None])[1],
+               p_value=r.get("p_for_bh"), bh_q=r.get("bh_q_roi"),
+               placebo_diff_pp=pl.get("obs_hit_minus_fair_diff_pp"), placebo_p=pl.get("perm_p_two_sided"),
+               insufficient_n=r.get("insufficient_n"), note="B1 real-vig consensus fair; ask fee sensitivity only")
+for r in inverse_results:
+    add_ledger("near_miss_inverse_pregame_rule", r["name"], "hist_2023_2025", r.get("n", 0),
+               test_type="ROI_post_fee<=0_one_sided_game_cluster_boot",
+               hit_rate=r.get("hit_rate"), mean_price=r.get("mean_price"), mean_fair=r.get("mean_fair_B1"),
+               hit_minus_fair_pp=r.get("hit_minus_fair_pp"),
+               roi_pre_fee=r.get("roi_pre_fee"), roi_post_fee=r.get("roi_post_fee_kalshi_sched"),
+               ci_low=(r.get("roi_post_fee_ci95_game") or [None, None])[0],
+               ci_high=(r.get("roi_post_fee_ci95_game") or [None, None])[1],
+               p_value=r.get("p_for_bh"), bh_q=r.get("bh_q_roi"),
+               insufficient_n=r.get("insufficient_n"),
+               note="pregame rule: prior played-game stat = line +/-0.5; inverse side; real asks; price band 0.10-0.90")
+for r in results.get("price_matched_placebo", {}).items() if isinstance(results.get("price_matched_placebo"), dict) else []:
+    nm, br = r
+    if br.get("perm_p_two_sided") is None:
+        continue
+    add_ledger("price_matched_placebo", nm, "hist_2023_2025_W17_18", br.get("n_treated", 0),
+               test_type="permutation_two_sided_hit_minus_fair",
+               hit_minus_fair_pp=br.get("obs_hit_minus_fair_diff_pp"),
+               p_value=br.get("perm_p_two_sided"),
+               note="label permuted within market x price_bin strata")
+if "model_walkforward" in results:
+    mw = results["model_walkforward"]
+    for r in mw.get("oos_strategy_looks", []):
+        add_ledger("walk_forward_model_strategy", r.get("look"), "oos_W17_18", r.get("n", 0),
+                   test_type="ROI_post_fee<=0_one_sided_game_cluster_boot",
+                   hit_rate=r.get("hit_rate"), mean_price=r.get("mean_price"), mean_fair=r.get("mean_fair"),
+                   hit_minus_fair_pp=r.get("hit_minus_fair_pp"),
+                   roi_pre_fee=r.get("roi_pre_fee"), roi_post_fee=r.get("roi_post_fee_kalshi_sched"),
+                   ci_low=(r.get("roi_post_fee_ci95_game") or [None, None])[0],
+                   ci_high=(r.get("roi_post_fee_ci95_game") or [None, None])[1],
+                   p_value=r.get("p_for_bh"), bh_q=r.get("bh_q_roi"),
+                   insufficient_n=r.get("insufficient_n"),
+                   note="Platt-calibrated walk-forward model strategy cell")
+    for model_col in ["p_glm", "p_lgbm", "p_nb"]:
+        if model_col not in mw:
+            continue
+        for tag in ["all_legs", "w17_18"]:
+            blk = mw[model_col].get(tag, {})
+            if not blk:
+                continue
+            add_ledger("walk_forward_model_calibration", f"{model_col}|{tag}", tag, blk.get("n", 0),
+                       test_type="brier_calibration_metrics",
+                       brier_model=blk.get("brier_model"), brier_market_fair=blk.get("brier_B1_fair"),
+                       brier_market_ask=blk.get("brier_B1_ask"),
+                       brier_skill_vs_fair=blk.get("brier_skill_vs_B1_fair"),
+                       brier_skill_vs_ask=blk.get("brier_skill_vs_B1_ask"),
+                       ece=blk.get("ece_model"), log_loss=blk.get("logloss_model"),
+                       p_value=None, note="calibration/Brier metrics; no ROI edge test")
+for key, blk in results.get("near_miss", {}).get("diagnostic_blocks", {}).items():
+    if not blk or blk.get("n", 0) == 0:
+        continue
+    add_ledger("near_miss_diagnostic", key, "diagnostic", blk.get("n", 0),
+               test_type="descriptive_post_game_selected",
+               hit_rate=blk.get("near_miss_share"),
+               roi_pre_fee=blk.get("inverse_conditional_roi_pre_fee"),
+               roi_post_fee=blk.get("inverse_conditional_roi_post_fee"),
+               p_value=None,
+               note=f"near_miss_share={blk.get('near_miss_share')} inverse_cond_n={blk.get('inverse_conditional_n')} post-game selected; NOT tradable")
+led = pd.DataFrame(ledger_rows)
+formal_fams = ["registered_prop_look", "near_miss_inverse_pregame_rule",
+               "walk_forward_model_strategy", "price_matched_placebo"]
+formal_mask = led["family"].isin(formal_fams) & led["p_value"].notna()
+led["bh_q_global"] = np.nan
+led["holm_p_global"] = np.nan
+led["significant_global_bh"] = False
+if formal_mask.sum() > 0:
+    pv = pd.to_numeric(led.loc[formal_mask, "p_value"], errors="coerce").values.astype(float)
+    pv_fin = np.where(np.isfinite(pv), pv, 1.0)
+    qg = bh_adjust(pv_fin)
+    hg = holm_adjust(pv_fin)
+    led.loc[formal_mask, "bh_q_global"] = qg
+    led.loc[formal_mask, "holm_p_global"] = hg
+    led.loc[formal_mask, "significant_global_bh"] = (qg <= 0.05)
+led.to_csv(OUT / "multiple_testing_ledger.csv", index=False)
+results["multiple_testing"] = {
+    "ledger_rows_total": int(len(led)),
+    "formal_family_size": int(formal_mask.sum()),
+    "diagnostic_rows": int((led["family"] == "near_miss_diagnostic").sum()),
+    "calibration_rows": int((led["family"] == "walk_forward_model_calibration").sum()),
+    "by_family": {str(k): int(v) for k, v in led["family"].value_counts().items()},
+    "bh_q_le_0_05": int(led.loc[formal_mask, "significant_global_bh"].sum()) if formal_mask.sum() else 0,
+    "min_bh_q": float(np.nanmin(led.loc[formal_mask, "bh_q_global"])) if formal_mask.sum() else None,
+    "min_holm_p": float(np.nanmin(led.loc[formal_mask, "holm_p_global"])) if formal_mask.sum() else None,
+    "note": "every tested variant counted; near-miss diagnostic / calibration rows listed with p_value blank and excluded from formal BH family",
+}
+log(f"ledger written rows={len(led)} formal={int(formal_mask.sum())}")
+
 results["guardrails"] = {
     "synthetic_ask_claims": "none: used real-vig consensus_main book asks; translated_main_fair rows excluded; Kalshi taker fee applied only as a conservative fee sensitivity on consensus asks (not a Kalshi-ask claim)",
     "et_slate_dates": "all joins on ET slate_date_et / game_id; raw UTC not sliced; holdout max 2026-12-26",
     "maker_claims": "none (taker/consensus only; maker_fill_simulator not required)",
     "sqlite": "not opened by this script; derived parquet inputs only",
-    "f3_coverage": "quote_time_log global gate PASS per coverage_audit (18 ET dates, 565k legs); NFL prop rows = 0 (coverage gap reported)",
+    "f3_coverage": (f"quote_time_log global gate={cov['f3_global']['f3_global_gate_15dates_23klegs']} "
+                    f"({cov['f3_global']['n_et_dates']} ET dates, {cov['f3_global']['matched_pregame_legs_rows']} matched pregame legs); "
+                    f"NFL prop rows in quote_time_log={cov['f3_global']['nfl_prop_rows_in_quote_time_log']}; "
+                    f"results.jsonl Dec-2026 finalized={cov.get('results_dec2026_finalized')} over {len(cov.get('results_dec2026_settled_dates') or [])} dates; "
+                    f"settled KXNFL={cov['results_kxnfl_settled']} (NFL prop F3 inconclusive, historical real-vig consensus used)"),
+    "near_miss_inverse": "near-miss inverse-conditional ROI is 100% by construction and post-game selected (diagnostic only); pregame inverse rule tested separately in formal ledger",
 }
 
 # ------------------------------------------------------------------ write
@@ -1351,4 +1552,6 @@ print(json.dumps(clean({
                                      "roi_post_fee_kalshi_sched", "roi_post_fee_ci95_game", "p_for_bh", "bh_q_roi")}
               for r in look_results],
     "model_bh_sig": results.get("model_walkforward", {}).get("bh_any_significant"),
+    "near_miss_inverse_bh_sig": results.get("near_miss_inverse_rules", {}).get("bh_any_significant"),
+    "multiple_testing": results.get("multiple_testing"),
 }), indent=2))

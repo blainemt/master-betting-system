@@ -1,0 +1,465 @@
+spec_version: 1
+
+provider:
+  id: entain
+  display_name: "Entain (Ladbrokes / Neds Australia)"
+  # Licensed for the Australian market and geo-blocked elsewhere.
+  region: [AU]
+  doc_url: "https://github.com/DanielTomaro13/sportsdata-mcp/blob/main/documentation/Entain.md"
+  base_urls:
+    default: https://api.ladbrokes.com.au
+    # The Contentful CMS + form guides are proxied through the www host, NOT the API host.
+    cms: https://www.ladbrokes.com.au
+  # Content-Type: application/json is required on EVERY request — including GET.
+  # Without it the go-micro gateway returns HTTP 500 `unsupported content-type`.
+  default_headers:
+    User-Agent: "Mozilla/5.0 (compatible; sportsdata-mcp/0.1)"
+    Origin: https://www.ladbrokes.com.au
+    Referer: https://www.ladbrokes.com.au/
+    Content-Type: application/json
+  auth:
+    default:
+      type: none
+    # THE ACCOUNT TIER. Entain issues an OIDC token set at login and stores it in PLAIN,
+    # non-HttpOnly cookies named `web-frontend:token:accessToken`, `…:refreshToken`,
+    # `…:expiresAt`, `…:scope`. Verified live 2026-08-27: scope is
+    # ["openid","offline_access"] — offline_access being why a refresh token exists — and
+    # the access token is a JWT with a ONE-HOUR life, its expiry published in the
+    # `expiresAt` cookie as plain milliseconds.
+    #
+    # Because the refresh token sits in an ordinary readable cookie, this is the EASIEST
+    # of the three books to connect: the existing cookie-reading `connect` machinery can
+    # take it as-is, where Sportsbet's location was never established and TAB's lives in
+    # localStorage.
+    #
+    # The token endpoint lives on a SEPARATE auth host, not on the api.ladbrokes.com.au
+    # data host — which is why every guess against the data host returned go-micro's
+    # "none available". Derived 2026-08-27 from the live site's `window.__config`:
+    #   auth.url       = https://authentication.neds.com/auth   (config, authoritative)
+    #   auth.clientId  = web-frontend                           (PUBLIC client, no secret)
+    #   auth.defaultClient = hydra                              (ORY-Hydra-style server)
+    #   activeTokenRefreshThreshold = 0.75                      (refresh-token flow confirmed)
+    # The app bundle joins that base with a "/token" suffix and posts grant_type /
+    # refresh_token / client_id, so the endpoint is authentication.neds.com/auth/token.
+    #
+    # STILL NOT round-tripped: the auth host sits behind Kasada (`auth.kasada: true`),
+    # which drops both server-side curl (empty body) and scripted browser fetch
+    # ("Failed to fetch", no CORS + no x-kpsdk header) — so a bogus-token probe could not
+    # be executed to confirm the exact status/shape. Host + base + suffix + public client
+    # + refresh grant are all config-confirmed; the precise path (/auth/token) and the
+    # Kasada header requirement are the residual unknowns. A real unattended refresh will
+    # likely need a Kasada token attached, exactly as the web client does. Until proven,
+    # put a current access token in ENTAIN_ACCESS_TOKEN and accept it dies within the hour.
+    #
+    # WIRING NOTE for whoever proves the refresh: this is a PUBLIC client, and OAuth2
+    # requires a public client to send `client_id` in the token body. The value is the
+    # fixed public constant `web-frontend` (not a secret) — but the schema only carries
+    # `client_id_env`, so either set ENTAIN_CLIENT_ID=web-frontend and add client_id_env
+    # here, or extend the schema with a literal public client_id. It is deliberately NOT
+    # set yet because the endpoint is unproven and doing so would imply it works.
+    account:
+      type: oauth_refresh
+      token_url: https://authentication.neds.com/auth/token
+      grant: refresh_token
+      refresh_token_env: ENTAIN_REFRESH_TOKEN
+      optional: true
+      required_for_access: true
+  # Used by `sportsdata-mcp refresh-hashes entain`: operation documents are
+  # extracted from the current production JS bundle, printed, hashed, and
+  # registered with the gateway; the printed texts land in
+  # entain.documents.json so the runtime can self-heal APQ cache evictions.
+  hash_refresh:
+    bundle_host: "https://www.ladbrokes.com.au"
+    bundle_url_pattern: "/assets/vendor-graphql-ops-web-*.js"
+
+endpoints:
+  # ─── entain.rest (13) — go-micro JSON gateway on api.ladbrokes.com.au ──
+  - name: entain_quicklinks_list
+    group: entain.rest
+    # Deliberately untagged. Site chrome — navigation trees, CMS copy and feature flags.
+    # Provider-specific by nature: no other book answers "what is in this one's menu".
+    capabilities: []
+    summary: "Navigation quick-links (racing/sports nav tiles)."
+    base: default
+    path: /v2/domain-featured/domain-featured-v2/ListQuickLinks
+    auth: default
+    params:
+      - { name: filter, in: query, type: json, required: true, description: 'QuickLinkFilter, e.g. {"type":"Racing"}. Passing a bare string returns 500.' }
+    response_hint: "{quick_links:[{id, root_category_id, category_id, url, title, icon, priority}]}"
+    examples:
+      - description: "Racing quick-links"
+        params: {filter: {type: "Racing"}}
+
+  - name: entain_featured_slider
+    group: entain.rest
+    # Deliberately untagged. Editorial opinion from ONE book (tips, featured picks, best
+    # bets). Not interchangeable with another book's opinion — asking for "tips" should
+    # return a named source, never a blend of them.
+    capabilities: []
+    summary: "Featured slider events (homepage hero carousel)."
+    base: default
+    path: /v2/domain-featured/DomainFeatured/featured-slider-events
+    auth: default
+    response_hint: "{items:[{id, title, url, event_id, event:{competition_id, event_start}}]}"
+
+  - name: entain_racing_meeting
+    group: entain.rest
+    capabilities: [racing.meetings_by_date]
+    summary: "All race meetings + races for one date (normalised UUID-keyed tables)."
+    base: default
+    path: /v2/racing/meeting
+    auth: default
+    params:
+      - { name: date, in: query, type: string, required: true, description: "Race date, YYYY-MM-DD." }
+      - { name: timezone, in: query, type: string, required: true, description: "IANA timezone, e.g. Australia/Melbourne." }
+    response_hint: "{compounds, domestic_countries, meetings:{}, races:{}, venues:{}}"
+    examples:
+      - description: "Melbourne card for a given day"
+        params: {date: "{{today}}", timezone: "Australia/Melbourne"}
+
+  - name: entain_racing_next_races
+    group: entain.rest
+    capabilities: [racing.next_to_jump]
+    summary: "Next races about to jump, grouped per racing category."
+    base: default
+    path: /v2/racing/next-races-category-group
+    auth: default
+    params:
+      - { name: count, in: query, type: integer, required: true, description: "Races per category." }
+      - { name: categories, in: query, type: json, required: true, description: "JSON array of racing category UUIDs." }
+    response_hint: "{category_race_map:{}, race_summaries:{<race_id>:{race_name, meeting_name, advertised_start, race_form}}}"
+
+  - name: entain_racing_racecard
+    group: entain.rest
+    capabilities: [racing.race_card]
+    summary: "Full priced racecard for one race — entrants, fixed-odds fluctuations, form."
+    base: default
+    path: /rest/v1/racing/
+    auth: default
+    # A GET, so the 60s response cache would serve the same prices to every poll. Live
+    # racing prices move in seconds and the board polls far faster than the cache TTL, so
+    # a cached racecard makes fast polling silently pointless — the numbers simply do not
+    # change. Same reasoning as entain_sgm_price. Prices are never cached.
+    never_cache: true
+    params:
+      - { name: method, in: query, type: string, default: "racecard", description: "Upstream RPC method (racecard)." }
+      - { name: id, in: query, type: string, required: true, description: "Race UUID from the meetings route." }
+    response_hint: "{status, data:{races:{}, markets:{}, prices:{}, entrants:{}, price_fluctuations:{<entrant_id>:[floats — LAST is the live fixed win price]}, meetings:{}}}"
+    examples:
+      - description: "One priced racecard"
+        params: {id: "7f553143-1ed4-4ef8-a622-46c7563e6c83"}
+
+  - name: entain_racing_search
+    group: entain.rest
+    # Deliberately untagged. Free-text search over THIS provider's own catalogue. Scopes
+    # and result shapes are not comparable, so a shared tag would promise substitutability
+    # that does not hold.
+    capabilities: []
+    summary: "Racing search facets (barrier/country/jockey/trainer buckets); optional full-text."
+    base: default
+    path: /v2/racing/search
+    auth: default
+    params:
+      - { name: q, in: query, type: string, description: "Optional full-text query." }
+      - { name: category_ids, in: query, type: json, description: "Optional JSON array of category UUIDs to filter." }
+    response_hint: "{facets:{barrier:{buckets}, country:{buckets}, jockey:{buckets}, trainer:{buckets}}}"
+
+  - name: entain_racing_future_markets
+    group: entain.rest
+    capabilities: [racing.futures]
+    summary: "Legacy v1 racing RPC selector (future-markets races feed)."
+    base: default
+    path: /rest/v1/racing/
+    auth: default
+    params:
+      - { name: method, in: query, type: string, default: "future-markets", description: "Upstream RPC method (observed: future-markets)." }
+      - { name: exclude, in: query, type: json, description: 'Field mask, e.g. {"markets":true,"prices":true,"entrants":true}.' }
+    response_hint: "{status, data:{races:{<race_id>:{name, advertised_start:{seconds}}}}}"
+
+  - name: entain_sport_event_card
+    group: entain.rest
+    capabilities: [sport.event_markets]
+    summary: "Complete event card — every market, selection and price for one sport event."
+    base: default
+    path: /v2/sport/event-card
+    auth: default
+    params:
+      - { name: id, in: query, type: string, required: true, description: "Sport event UUID (bare, no type prefix)." }
+    response_hint: "{entrants:{}, events:{}, markets:{}, prices:{}, regions:{}, market_type_groups:{}}"
+    examples:
+      - description: "One NBA event card"
+        params: {id: "339e26d0-72a8-49bc-a85f-a2d02c0a1a70"}
+
+  - name: entain_sport_event_request
+    group: entain.rest
+    capabilities: [sport.event_markets]
+    summary: "Bulk events + markets + prices for one or more sport categories."
+    base: default
+    path: /v2/sport/event-request
+    auth: default
+    params:
+      - { name: category_ids, in: query, type: json, required: true, description: "JSON array of sport category UUIDs." }
+    response_hint: "{events:{}, markets:{}, prices:{}, entrants:{}, next_events:[], regions:{}}"
+
+  - name: entain_sgm_price
+    group: entain.rest
+    capabilities: [sport.same_game_multi, sport.prices]
+    summary: "PRICE A SAME GAME MULTI you choose — give it selections from one Entain (Ladbrokes/Neds) event, get the correlation-adjusted combined price. Prices combinations the book has not pre-built (for those, see entain_graphql_call SportingEventPopularSameGameMultis). Several events can be priced in one call."
+    base: default
+    path: /v2/same-game-multi/GetOdds
+    auth: default
+    # A GET, so the response cache would happily serve a stale quote. A price re-read from
+    # cache defeats the re-price check automated betting depends on — the comparison comes
+    # out equal because it is the same number. Prices are never cached.
+    never_cache: true
+    params:
+      - { name: same_game_multies, in: query, type: json, required: true, description: 'The whole request envelope: a MAP KEYED BY EVENT ID whose value repeats that id. {"<eventId>": {"event_id": "<eventId>", "selections": [{"market_id": "…", "entrant_id": "…"}, …]}}. THE KEY AND THE INNER `event_id` MUST BE THE SAME STRING — they are not redundant, a mismatch is a 400 saying so. Both ids per selection come from entain_sport_event_card: `market_id` is a key of `markets`, `entrant_id` a key of `entrants` (whose own `market_id` must be that market). More than one event may be priced in a single call — that is what the map is for — and each is answered independently under its own key.' }
+    response_hint: "{prices:{<eventId>:{available: true, odds:{numerator: 27, denominator: 10}}}}  — keyed by event id, one entry per event you asked about. VERIFIED live 2026-08-27 against AFL Melbourne v Carlton (event eccdc4f5-e01e-4aca-afab-570869b53702), unauthenticated.\n\nODDS ARE FRACTIONAL AND DECIMAL = numerator/denominator + 1. `27/10` is 3.70 — not 2.7, and not 27. Confirmed against the site's own displayed prices on the same event: Melbourne showed 2.15 and returns 23/20, Over showed 1.88 and returns 22/25. Every price in entain_sport_event_card is the same shape, so the conversion is the provider's convention rather than this endpoint's quirk. FORGETTING THE +1 UNDERSTATES EVERY PRICE.\n\nTHE PRICE IS NOT THE PRODUCT OF THE LEGS. Melbourne (2.15) with Over 173.5 (1.88) prices 3.70, against a naive 4.042.\n\nIT SILENTLY COLLAPSES A REDUNDANT LEG AND STILL SAYS `available: true`. Melbourne to win plus Melbourne on the line returned 23/20 — 2.15, the SINGLE-LEG price — with no echo of the legs and nothing marking the drop. Repeating one selection twice does the same. There is no leg list in the response, so RESTATE THE SELECTIONS YOU SENT whenever you report a price, and treat a price equal to a shorter combination's as a collapse.\n\nSOME IMPOSSIBLE COMBINATIONS ARE QUOTED RATHER THAN REFUSED, AT BIG PRICES. The conflict detector is good but not complete. Every exactly-two-entrant SGM-available market on the verified event was tested (41 of them): 35 correctly refused their mutually exclusive pair, and FIVE priced it — Match Betting, both teams to win, at 146.51, plus each of the four Quarter Match Betting markets at 70-82. The failing set is the WIN-MARKET FAMILY with two entrants and an implicit draw; the three-entrant version that lists Tie as an entrant (1st Half Betting) is refused correctly.\n\nTWO CLIENT-SIDE DEFENCES, because nothing in the payload marks exclusivity. FIRST, honour `same_game_multi_available` from entain_sport_event_card — THE PRICER IGNORES ITS OWN FLAG (12 of 14 markets marked unavailable were priced anyway, including the two worst impossible quotes, Highest Scoring Half at 143.65 and 1st Half Match Betting at 110.18). SECOND, do not combine two legs from the SAME `market_id` unless you know that market permits it: every hole found is a same-market pair. Legitimate same-market pairs do exist — nested Alternate Handicaps/Totals lines, and multi-winner props like Anytime Goal Kicker — so a blanket rule costs a little coverage and removes the whole class.\n\nDO NOT USE `num_winners` FOR THIS. It was tried and it does not mean exclusivity in either direction: Melbourne Alternate Handicaps is num_winners 1 with 96 nested lines that legitimately combine, while Race To 15 is num_winners 3 with two mutually exclusive entrants.\n\nA bet that cannot win, quoted at 146.51, looks exactly like a longshot with enormous edge, which is what an automated screener selects for. Never trust `available: true` as proof a combination is coherent.\n\nWHEN IT DOES DETECT A CLASH IT IS THE BEST DIAGNOSTIC OF ANY BOOK HERE: `{available: false, conflicting_selections:[{market_id, entrant_id}, …]}` names the exact pair. It correctly refused Over with Under, both line sides, two margin bands, and cross-market impossibilities like `Melbourne to win` with `Carlton by 1-39`.\n\n`available: false` WITH NO `odds` KEY is also what an unknown event returns, quietly and alongside the events that did price. Unlike the other Australian books there is no fake zero to guard against — a refusal simply has no number — but a missing `odds` must never be read as 0.\n\nMalformed requests are real HTTP 400s naming the problem: a selection missing `market_id` or `entrant_id`, and `event id must match key` when the map key and the inner `event_id` disagree."
+    examples:
+      - description: "Price Melbourne to win with over 173.5 points"
+        params:
+          same_game_multies:
+            "eccdc4f5-e01e-4aca-afab-570869b53702":
+              event_id: "eccdc4f5-e01e-4aca-afab-570869b53702"
+              selections:
+                - { market_id: "c73591e5-b00e-4c92-abfb-b3737acbdd30", entrant_id: "49475673-c7b8-4b49-8c87-e14637ebfa5c" }
+                - { market_id: "2bc6b298-4fce-4545-93cd-ed232a9c69a0", entrant_id: "8ada7d51-2a67-4bcb-9593-f9fcbbbd5188" }
+
+  - name: entain_place_bet
+    group: entain.write
+    capabilities: []
+    method: POST
+    summary: "PLACE A REAL BET WITH REAL MONEY on your own Ladbrokes/Neds account. Irreversible. Price with entain_sgm_price first and send those odds — this endpoint takes odds you assert."
+    base: default
+    path: /v2/betting/place-bet
+    auth: account
+    params:
+      - { name: stake, in: body, type: number, required: true, description: "The stake, as a NUMBER (2 and 1 on the verified bets). Compare the response's `accepted_stake` against this — Entain may take less than asked." }
+      - { name: bets, in: body, type: json, required: true, description: 'The bets: [{"legs": [{"bet_id", "entrant_name", "odds": {"numerator", "denominator", "decimal"}, "product_type_id", "root_category_id", "selections": [{"position", "market_id", "event_id", "entrant_id"}]}]}]. `market_id` and `entrant_id` are the SAME identifiers entain_sport_event_card and entain_sgm_price use, so one resolution serves pricing and placing. A SAME GAME MULTI is several `legs` in one bet PLUS a `prices` object on that bet keyed by EVENT ID: {"prices": {"<event_id>": {"valid": true, "odds": {"numerator", "denominator"}}}} carrying the combined price — a single carries no `prices` block at all. That was the shape of the verified three-leg SGM.' }
+    response_hint: "{transaction_id, status: 'accepted', accepted_stake, message, placed_odds:[{product_type_id, odds:{decimal, numerator, denominator}}]}  — VERIFIED live 2026-08-27 on real bets, a single and a three-leg same game multi, both HTTP 200 with status 'accepted'.\n\nHTTP 200 IS NOT THE ANSWER — `status` IS. Entain returns 200 and puts the verdict in the body: 'accepted' on both verified bets, with `message` alongside. Treat anything other than 'accepted' as a bet that did not go on, whatever the status code said.\n\nCHECK `accepted_stake` AGAINST WHAT YOU SENT. Entain states the stake it actually took, and a book is entitled to take less than asked — on a limited account that is normal, not an error. Both verified bets matched, but a plane that assumes they always will is one that reports a $50 bet it never had.\n\nCHECK `placed_odds` AGAINST WHAT YOU PRICED. The odds actually struck come back, so price drift is detectable from the placement response alone — no separate read-back needed to answer 'what did I get'.\n\n`transaction_id` is RETURNED, not sent. It is a receipt, NOT an idempotency key — unlike TAB, where you generate one and can safely resend it. There is no observed way to ask Entain whether a timed-out placement landed, so treat this endpoint like Sportsbet's: never retry, and VERIFY by reading the account instead.\n\nSO: CONFIRM EVERY PLACEMENT from the response before reporting it — `status` must be 'accepted', `accepted_stake` must match what you sent, and `placed_odds` must match what you priced. All three, not one."
+
+  - name: entain_event_market_rules
+    group: entain.rest
+    capabilities: [sport.event_markets]
+    summary: "Settlement rules for every named market, indexed by rule id."
+    base: default
+    path: /v2/event/MarketRules
+    auth: default
+    response_hint: "{market_rules:{<rule_id>:{id, name, description}}}"
+
+  - name: entain_event_market_type_groups
+    group: entain.rest
+    capabilities: [sport.event_markets]
+    summary: "Market-tab group definitions for a sport category (lower priority renders first)."
+    base: default
+    path: /v2/event/MarketTypeGroupsByCategoryID
+    auth: default
+    params:
+      - { name: category_id, in: query, type: string, required: true, description: "Sport category UUID." }
+    response_hint: "{market_type_group:[{id, category_id, name, priority, type}]}"
+
+  - name: entain_event_market_type_group_maps
+    group: entain.rest
+    capabilities: [sport.event_markets]
+    summary: "Join table between market types and market-type groups (dedup by pair)."
+    base: default
+    path: /v2/event/MarketTypeGroupMapsByCategoryID
+    auth: default
+    params:
+      - { name: category_id, in: query, type: string, required: true, description: "Sport category UUID." }
+    response_hint: "{market_type_group_map:[{market_type_id, market_type_group_id, priority}]}"
+
+  - name: entain_metadata_by_url
+    group: entain.rest
+    # Deliberately untagged. Site chrome — navigation trees, CMS copy and feature flags.
+    # Provider-specific by nature: no other book answers "what is in this one's menu".
+    capabilities: []
+    summary: "SEO metadata (page title) for a given URL path."
+    base: default
+    path: /v2/metadata/GetByURL
+    auth: default
+    params:
+      - { name: url, in: query, type: string, required: true, description: "URL path, e.g. /racing." }
+    response_hint: "{metadata:{title, url}} (empty {} when no override)"
+
+  - name: entain_video_channels
+    group: entain.rest
+    capabilities: [sport.live_video]
+    summary: "Racing live-video channels (HLS .m3u8 URLs; verify token expires within minutes)."
+    base: default
+    path: /v2/video/video-v2/ListChannels
+    auth: default
+    response_hint: "{channels:[{id, name, url}]}"
+
+  # ─── entain.cdn (1) — Contentful CMS proxy on the www host ─────────────
+  - name: entain_cms_entries
+    group: entain.cdn
+    capabilities: [content.promo]
+    summary: "Contentful CMS entries (promotions, major-event nav) via the www CDN proxy."
+    base: cms
+    path: /cdn/contentful/api/spaces/5pu2kqpl2a5n/environments/master/entries
+    auth: default
+    params:
+      - { name: content_type, in: query, type: string, description: "Contentful content type, e.g. promotions, majorEventNavigation, nationallyApprovedPromotions." }
+      - { name: include, in: query, type: integer, description: "Linked-entry resolution depth (Contentful CDA)." }
+      - { name: skip, in: query, type: integer, description: "Pagination offset (Contentful CDA)." }
+      - { name: limit, in: query, type: integer, description: "Page size (Contentful CDA)." }
+      - { name: order, in: query, type: string, description: "Sort order field (Contentful CDA)." }
+    response_hint: "{sys, total, skip, limit, items:[{sys, fields}], includes:{}}"
+    examples:
+      - description: "Active promotions"
+        params: {content_type: "promotions", limit: 20}
+
+dispatchers:
+  # ─── entain.graphql — 127 persisted operations on /gql/router ──────────
+  - name: entain_graphql_call
+    group: entain.graphql
+    capabilities:
+      [racing.race_card, racing.next_to_jump, racing.same_race_multi, sport.competition_screen, sport.event_markets, sport.prices, sport.in_play, sport.same_game_multi]
+    kind: graphql_persisted
+    summary: |
+      Call any of Entain's 127 persisted GraphQL operations against
+      api.ladbrokes.com.au/gql/router by name + variables. Hashes are managed
+      server-side; a PERSISTED_QUERY_NOT_FOUND (gateway APQ-cache eviction) is
+      self-healed automatically by re-POSTing the stored query document. If it
+      still surfaces, run `sportsdata-mcp refresh-hashes entain`. GraphQL IDs are
+      type-prefixed (RacingRace:<uuid>, SportingEvent:<uuid>): variable type
+      ID! wants the prefixed form, UUID! wants the bare uuid. Read
+      entain://graphql/operations for the full op list + variable signatures.
+    method: GET
+    endpoint: /gql/router
+    auth: default
+    catalog_resource: "entain://graphql/operations"
+    params:
+      - { name: operation, in: dispatch, type: string, required: true, description: "GraphQL operation name (see entain://graphql/operations)" }
+      - { name: variables, in: dispatch, type: object, required: false, description: "Operation variables, e.g. {id: 'RacingRaceCard:179247bf-...', isLoggedIn: false, includePlaceExtra: false}" }
+
+graphql:
+  operations:
+    - { name: AccountBetTransaction, sha256: "be9a0c8f6718e80f5a940c72c02fca840b4ae35b6573470d7a916e3e4075111f", variables: "transactionId: ID!" }
+    - { name: AccountGetBetCombinations, sha256: "88bc8db19cc5b60eefb6bfe5c7c46d101f6abb4e2548dd7bb6834b2302d45ac2", variables: "id: ID!, groupId: String, first: Int, after: String" }
+    - { name: AccountGetBetTransaction, sha256: "5d1d864fdc1ad3fbf1a19468ed7ca9e904fe05657af7fe0208787082d678c259", variables: "id: ID!, groupId: String, includeCashOutCheck: Boolean, includeEntrantTrackers: Boolean, includeMultisPreview: Boolean, eventId: UUID" }
+    - { name: AccountListPendingBetTransactions, sha256: "6e66f585caa10998eaca19c2fd317a9f929b4420956bb199da3b93105293b042", variables: "groupId: String, first: Int, after: String, orderBy: PendingBetsSortOrder, includeCashOutChecks: Boolean, includeMultisPreview: Boolean, eventId: UUID" }
+    - { name: AccountListResultedBetTransactions, sha256: "f1d11ba9553b313f28a49936d57d1dfdcee1d36e2c8650c6653a8672abc477b8", variables: "first: Int, after: String, betStatuses: [BetStatus!], groupId: String, includeMultisPreview: Boolean" }
+    - { name: BetStakeLimit, sha256: "ae61efdedef97b5ea457a61b92a5faee45c8aefe29909dd3fbce214d00866761", variables: "" }
+    - { name: BlackbookEntries, sha256: "3d511b6c9ab9078934b32338919f9b5bead5e35fd84e943e64daebf469791450", variables: "categories: [RacingCategory!], orderBy: BlackbookListEntriesOrderBy, view: BlackbookListEntriesView, pageSize: Int, after: String" }
+    - { name: BlackbookEntriesWithRaces, sha256: "f98eda0e50cf04f9bf1810b1805e18ae4f6a0ecb4b2c42d7fef10a43e051dfec", variables: "categories: [RacingCategory!], orderBy: BlackbookListEntriesOrderBy, view: BlackbookListEntriesView, pageSize: Int, after: String" }
+    - { name: BlackbookRaceEntrantInfo, sha256: "1537383ef609916c048e8b5f0d8aa69eabdc2b3be3ba98f16ab5d0336a2eb409", variables: "raceId: ID!" }
+    - { name: CheckPinComplexity, sha256: "448ca33cebdb6b2de7257a2ea82b2b56d61a95a6da5aea6324f2ad9b442edff9", variables: "pin: String!, dateOfBirth: String!" }
+    - { name: ClientAccountCasinoTransactions, sha256: "aa9b424842196b20cffff60f27c890f85587d146a5eca1f35223c92717e36c2d", variables: "after: String, first: Int, groupId: String, transactionStartDate: DateTime!, transactionEndDate: DateTime!" }
+    - { name: ClientAccountSportsbookTransactions, sha256: "660cab2c5e17e14edca24bdbf42f8363e517aaeef0911aed7a0b0c0d265e3228", variables: "after: String, first: Int, groupId: String, transactionStartDate: DateTime!, transactionEndDate: DateTime!" }
+    - { name: ClientAddressLookup, sha256: "b5a626d0ac38157fc54fbfecb52340f569b0b6602fd9351c650c5ddb5b12e958", variables: "partialAddress: String!, pageSize: Int" }
+    - { name: ClientContactUs, sha256: "1f03bab4879e4f1144c32a3a21145da08239a2741f6b7e1b5e4223b86a06b8b2", variables: "" }
+    - { name: ClientCouponsOffers, sha256: "85bcce358add529837bdee27497ceda6578d6a82a0a6849b93859fd0a5ad55cd", variables: "" }
+    - { name: ClientDetailsStartUp, sha256: "a3e52fa7c5b82bd493922743c26749ed993773a1ea98e7362bd29b881cfbdeaa", variables: "" }
+    - { name: ClientFindAddress, sha256: "6aaf0635008db4c2b8937f192f2f9cd53dd6c54bc4f276db28760f5892089afd", variables: "placeId: String!" }
+    - { name: ClientGetExternalClientVerification, sha256: "848dbb586932c86ecf58b71c6260a3944e59654a2b3287903e41f7c810d9d3e8", variables: "" }
+    - { name: ClientNatureAndPurposeQuestions, sha256: "591713ade4b6b15d817460c43a6c7c8d82163061dd64ba285633b49f0668c937", variables: "" }
+    - { name: ClientPromotions, sha256: "4623949b7d6cfc3261d82727a470cbb64b854476e30bb6848ce231117b0bdf8e", variables: "exclusiveOddsEntrants: Int, exclusiveOddsExpireDateTime: DateTime, includeExpired: Boolean" }
+    - { name: CreateBetStakeLimit, sha256: "262ade6f0dc4dc8a90329def331b813eabf6c5d418a3644be112275fba74513a", variables: "input: CreateBetStakeLimitInput!" }
+    - { name: CreateBlackbookEntry, sha256: "6743272e6a204e1a99f6aef09c20a4be73b407f9169c1abb5cf688b2d18d5d62", variables: "input: CreateBlackbookEntryInput!" }
+    - { name: CreateExperienceBooking, sha256: "7315857d66ebfe5edc0ebaf387ce479a6900e53da2280ccc617380b87a008a6b", variables: "input: CreateExperienceBookingInput!" }
+    - { name: DeclineExpressionOfInterest, sha256: "6f9d3985297e719e001e6c287a22fc104eb25e21d6ee1b3625203454843cb575", variables: "input: DeclineExpressionOfInterestInput!" }
+    - { name: DeleteBetStakeLimit, sha256: "b2b8702df97350ac288c047687eb42b4f3d3f529532ac2537cb36f9b3a7c222d", variables: "" }
+    - { name: DeleteBlackbookEntry, sha256: "40791da65de51762c89974b003803aa6d6fa8db94c6dc5fb104cb473be56cb4c", variables: "input: DeleteBlackbookEntryInput!" }
+    - { name: Experience, sha256: "faabd8ea76a2d1c7a54fc4e2a5fc040fb97542547fe099500f0aeaf5a4eeb640", variables: "id: ID!" }
+    - { name: ExperienceEventCards, sha256: "0af8adc6b0fcf2beaf13b7dc5a366dcabe6005a1780f8e52b94d0edbbc824472", variables: "firstInviteOnlyEvents: Int, afterInviteOnlyEvents: String, firstLimitedAvailabilityEvents: Int, afterLimitedAvailabilityEvents: String, firstEOIEvents: Int, afterEOIEvents: String, firstUpcomingEvents: Int, afterUpcomingEvents: String, firstExclusivePromotions: Int, subdivision: Subdivision" }
+    - { name: ExternalActivityStatement, sha256: "7b1a9c35bd0adf3f1838e580972a044552c13d084f4f17f4444c819faca06ec2", variables: "id: ID!, createTime: Int!, hash: String!" }
+    - { name: GamingActivities, sha256: "39836ff6068b18cfa3914783ab2c41034a08f6ed8f18eda7b819dfb556349b69", variables: "after: String, createTimeInterval: DateRange, first: Int, gameTypeIds: [String!], result: GamingActivityResultType, supplierIds: [String!]" }
+    - { name: GamingBonuses, sha256: "f00c8d55743d226cdfc076cf26977427c6c7f62e48696b755b4b091117595e74", variables: "after: String, first: Int, gameTileVariant: GamingGameTileVariant, types: [GamingBonusType!]" }
+    - { name: GamingCategories, sha256: "185997d36540c3eec49079cb20e61aff347c73ff826dd72272542f46523812de", variables: "after: String, categoryView: GamingCategoryView!, first: Int" }
+    - { name: GamingChallenge, sha256: "b767c8274f7b44a2bf9bde79d7d6cdf158a575670cd2433b706c9e64e131669d", variables: "id: ID!" }
+    - { name: GamingCollections, sha256: "c0a643d0f43129b3383501a19fcd11f45aa855bd77aa70e4cc1e7050d04bcde4", variables: "lobbyId: ID!" }
+    - { name: GamingFavouriteGames, sha256: "66decc2e969a3ed8aa649553e1d11484363aa4cbb26ecc52301f9503502ebc65", variables: "after: String, first: Int, gameTileVariant: GamingGameTileVariant" }
+    - { name: GamingFeed, sha256: "ff6e8264cd549390471fdda4cc8dc17e445f385defa26efd07acfffe9af704b3", variables: "after: String, first: Int, type: GamingFeedPostType" }
+    - { name: GamingGame, sha256: "55592a232b66265f368e23079da97454720a1e09c1c83ece086fd2169199f666", variables: "id: ID!, gameTileVariant: GamingGameTileVariant" }
+    - { name: GamingGameBySlug, sha256: "f971bf8369378af67ac3bff9db209338d0e843964b5f6ed195b63e64ddccf44a", variables: "slug: String!, gameTileVariant: GamingGameTileVariant" }
+    - { name: GamingGamePromo, sha256: "e4a694c6823fefeafb6dedd042e21d6c2047b7205813d571565b5be853103444", variables: "id: ID!" }
+    - { name: GamingGames, sha256: "b35d0c28c4bcc75b75ed9668f543ab5e7ae4cd567d98aa3eead017566c7149d8", variables: "after: String, badgeIds: [String!], first: Int, collectionId: ID, categoryId: UUID, gameTileVariant: GamingGameTileVariant, orderBy: GamingGameOrder, searchQuery: String, supplierIds: [ID!]" }
+    - { name: GamingLobbies, sha256: "6a265d68372c4c921e1ed780c3d7d59df66858308d6688c6e99426fcfba4cfeb", variables: "" }
+    - { name: GamingNews, sha256: "00eb224cd104611f2bd0ff2249b40e03114c0f6a88ee0ff1b4b3cb7efed4cba6", variables: "id: ID!" }
+    - { name: GamingPageMetadata, sha256: "8fea4316f22cd4825448145b0d6f446a6d42191f37812bedebd14ec66187a95b", variables: "urlSegment: String!" }
+    - { name: GamingPromoBanners, sha256: "2f7764deb5d3748e21204965406488437387362217bc5fab39b7605993455dc7", variables: "after: String, first: Int" }
+    - { name: GamingPromotion, sha256: "5d27249a4eb692cdf9b8b885443cecc80a98b38132fc7dca5ac7e4b139af0a06", variables: "id: ID!" }
+    - { name: GamingQuicklinks, sha256: "752ea333eaa18b96c9158a8d94ce31247c5f9668952e3584198f3c9ee333d113", variables: "lobbyId: ID!" }
+    - { name: GamingQuicklinksPublic, sha256: "2d77246019b3a9254d0d563b3e51217f88f72f64899266b25a8d6dadab333961", variables: "lobbyId: ID!" }
+    - { name: GamingRaffle, sha256: "4aad6823adefe4483a4c9705f5732efc393c831204ff71f3891d05ef579d88b4", variables: "id: ID!" }
+    - { name: GamingRewardsSummary, sha256: "f13d03cea1bb925b5c9a703b97757da97a223632f2c20f9d77f171159684c260", variables: "" }
+    - { name: GamingSuppliers, sha256: "dd0e0beef8130c056443613059dadd63d5aecb07a8221c33c74b0435557ff267", variables: "after: String, first: Int" }
+    - { name: GenerateBetslip, sha256: "54123be08a003605db2d8c10ea11bd9dd92ffb2b719426a861c599e2381f3c51", variables: "input: BetslipInput!" }
+    - { name: GroupBetMembershipHistory, sha256: "c71a9d99c12d65fca8942bd1684915e462442f8edf8e6395f193227e7eff200f", variables: "month: Int!, year: Int!, first: Int, after: String" }
+    - { name: HomeScreen, sha256: "1ea01491d5c4cec6eb6dafc716b834d654db6f623137cae41aff3edf2f411f14", variables: "includeQuickLinks: Boolean, excludeCategoryIds: [UUID!], excludeLoggedInOnly: Boolean, quicklinksShortTitle: Boolean" }
+    - { name: HomeSportsScreen, sha256: "e251b60aa96d10c4ac5c4d701cdccbbd2dc6fdea14fc2f3c874868125d80809f", variables: "includeMajorEvents: Boolean, includeQuicklinks: Boolean, quicklinksShortTitle: Boolean, platform: QuickLinkPlatform, excludeCategoryIds: [UUID!], includeFeaturedEvents: Boolean, featuredEventsEventCount: Int, featuredEventsPlatform: QuickLinkPlatform, includeUpcomingEvents: Boolean, upcomingEventsCount: Int, upcomingEventsGroupBy: SportingEventsGroup, includeFeaturedComps: Boolean, featuredCompCount: Int, featuredCompStatuses: [SportingMarketStatus!], featuredCompEventCount: Int, includeInPlayEvents: Boolean, inPlayEventCount: Int", verified: true }
+    - { name: HomepageNextToJumpRaces, sha256: "a5d85b43c98d2f3c6eea60fe4a5791b0e098c02b73e7a4028eaffb84e763375d", variables: "first: Int, categories: [RacingCategory!]" }
+    - { name: InitiateOtherVerificationProcess, sha256: "ebef9b29ceedf3deac02edb97a80794ea021538dcd38a35c1a6685af4a0074de", variables: "" }
+    - { name: ListEntrantRunners, sha256: "bad12ca4a5bd6063687f3c0733f9239f718c6aafaf9348eb49c5db8f6d169a00", variables: "entrantIds: [ID!]!" }
+    - { name: ListPendingBets, sha256: "e6aace4afe2e53c475f9c12e973c3f462a093474b655f10beb15f9490ca5a7f8", variables: "after: String, first: Int, groupId: String, orderBy: PendingBetsSortOrder!" }
+    - { name: ListResultedBets, sha256: "230028f66d0663c4edaadad46f1a30ea79d1603b1e87363a3be754aa55f20895", variables: "after: String, filterBy: [BetStatus!], first: Int, groupId: String" }
+    - { name: PersonalisedPromotionsList, sha256: "7e7032c7f4bc49807e45216a79e3ac00a49856c69d259ef4bbef1905cfd647df", variables: "promotionType: PromotionsPromotionType" }
+    - { name: PromotionsList, sha256: "f9755c77e60ae8e4f4a094fa650db0b675f2f9988c5dcb6c8ad27cc75ad0792e", variables: "after: String, first: Int, subdivision: Subdivision, eligibility: [PromotionEligibility!], walletType: WalletType" }
+    - { name: RaceEntrantInfo, sha256: "72fce7211c8e848f698e4e6181faaad49fa6fe8965c5a23de9c55a7fbf3b4f31", variables: "raceId: ID!" }
+    - { name: RacingBackupRunners, sha256: "a482eb4cc70fccf387be6090272864be21ab4901d892fb608a1754b1ab75af24", variables: "raceId: ID!" }
+    - { name: RacingBetBuilderMeeting, sha256: "19d4a113dd7fdb6d4424e2c54a57abad31d2d2fef9490eb4d85ed60ca848853b", variables: "meetingId: ID!, shouldFetchProductGroups: Boolean" }
+    - { name: RacingBetBuilderMeetingList, sha256: "1e7b7104aac566724271598042dbd41ec0027da01dba98955c17dcd05e31f78c", variables: "date: Date!, regions: [Region!], categories: [RacingCategory!], includeDayAfter: Boolean" }
+    - { name: RacingClubActivityFeed, sha256: "52a75629ab9208611498a7d1213dc617fa8dab0692fc91a3567f466fb4f856a3", variables: "referenceIds: [ID!], authorTypes: [RacingClubAuthorType!], first: Int, after: String, types: [RacingClubPostType!]" }
+    - { name: RacingClubBallotDetails, sha256: "39810f14cf52ad6930f1807231937141da6f0a1dce989bd410f7bcf1304bf486", variables: "ballotId: ID!, isLoggedIn: Boolean!" }
+    - { name: RacingClubEnterBallot, sha256: "a56414f86a7e47b82d915987ae26e3180570a57c2b6a194b8995fce8e4d209f9", variables: "ballot: EnterRacingClubBallotInput!" }
+    - { name: RacingClubFollow, sha256: "547f865a644bb2ca0433fbc4c6976f0601546ecff5106e893061187feffbe8f9", variables: "follow: RacingClubFollowInput!" }
+    - { name: RacingClubGetBallotEntry, sha256: "2d21f435e43fbe0f3adc3ccf71994f847d9604b2d7dc6f0766f4ecdcc227d21b", variables: "ballotId: ID!" }
+    - { name: RacingClubGetFollow, sha256: "d33f0ffb4a2df255ab4242b304b223c48912c4180ca1faf961760ed466883fbe", variables: "id: ID!" }
+    - { name: RacingClubListActiveBallots, sha256: "171a6198bc4751e7ef3a7fe6f8b655a8164e616fffe2aa00e836fead8e61870c", variables: "runnerIds: [ID!], categories: [RacingCategory!], runnerCategoryIds: [ID!], visible: Boolean, timeInterval: DateRange, first: Int, after: String, isLoggedIn: Boolean!" }
+    - { name: RacingClubListBallots, sha256: "881a3d4b2b9f7c298c25fe6315e78f22c926846c12840d3853dfedb1e8708cac", variables: "runnerIds: [ID!], timeInterval: DateRange, types: [RacingClubBallotType!], first: Int, after: String, orderBy: RacingClubBallotOrder, isLoggedIn: Boolean!, status: RacingClubBallotFilterStatus, enteredOnly: Boolean!" }
+    - { name: RacingClubListFollow, sha256: "65c7b5c6eda2df2720dd185affdf6f3564a3e1888a167bbf3b8462ccf5786649", variables: "first: Int, after: String, isLoggedIn: Boolean!" }
+    - { name: RacingClubListRaces, sha256: "4b0353799b4766fd1dad19a42a24548d5599987ed49276cb2a4bcd47f63a7813", variables: "runnerIds: [ID!], first: Int, after: String" }
+    - { name: RacingClubListRunners, sha256: "fe1afab998c4732b4aa3f2e2b3247b1bc15da7d4af46e3f79ff467fcb92a4b99", variables: "runnerIds: [ID!], categories: [RacingCategory!], statuses: [String!], first: Int, after: String, isLoggedIn: Boolean!, orderBy: RacingClubListRunnerOrder" }
+    - { name: RacingClubListSuggestedFollow, sha256: "a7983ee157a24a9aa826e9bb98deffbf12298765e62063ae91f024b9c77b82ff", variables: "first: Int, after: String, isLoggedIn: Boolean!" }
+    - { name: RacingClubListWinningBallotEntry, sha256: "493ee7df1bfebe6eecc78b7e9e55d83f41489b30963ec8d58c4e8d673e6b8426", variables: "ballotIds: [ID!], runnerIds: [ID!], outcomes: [RacingClubBallotEntryOutcome!], visible: Boolean, endTimeInterval: DateRange, eventTimeInterval: DateRange, orderBy: RacingClubBallotEntryOrder, first: Int, after: String, ballotTypes: [RacingClubBallotType!]" }
+    - { name: RacingClubRunnerDetails, sha256: "ca8ab4556080ceb21b976fc30673755e6f3b365ea069d39754cff2db4c203d4d", variables: "ballotId: ID, runnerId: ID!, includePosts: Boolean, isLoggedIn: Boolean!" }
+    - { name: RacingClubRunnerGallery, sha256: "4a1c14bed3976e9edde4786340688076df441238ab4b22bcf3a936d21bbcd435", variables: "runnerId: ID!, first: Int, after: String" }
+    - { name: RacingClubUnfollow, sha256: "775a1e48fe30f93f0587f4c5020673fffccf897a1139be1287cff287ad61d0c4", variables: "unfollow: RacingClubUnfollowInput!" }
+    - { name: RacingEntrantInfo, sha256: "068e120f5a87dd8bd95bb0042ecd4d512c789de9f64dfa0f344e9364bc3cce6c", variables: "raceIds: [ID!]!" }
+    - { name: RacingExtraMarketsList, sha256: "badba66d5f342e5b1f04b841440b7bf8cd11f4d1d4f0c0dd03d30e0ecec2ee35", variables: "after: String, first: Int" }
+    - { name: RacingExtrasMarket, sha256: "ca7ea0918ed317e8deb9808efdd3db7b5a6af16f3862c9a734d0289eae771cb3", variables: "id: ID!, orderBy: RacingEntrantOrder" }
+    - { name: RacingExtrasScreenWeb, sha256: "fb0be3dc860c18435b38950631bf674a1445a4aafecd1198976aa0ac545d5481", variables: "horse: Boolean!, greyhound: Boolean!, harness: Boolean!, regions: [Region!]" }
+    - { name: RacingFutureRaceScreenWeb, sha256: "ce871d3f18f5c1082b4c77710829984fb0e0d4ac4a5f4e65989cd8e20eddc880", variables: "raceId: ID!" }
+    - { name: RacingFuturesScreen, sha256: "05cbc156bee0e19153193fc5b1fd385cdd2511def6c1051e5d0908df12949c4f", variables: "categories: [RacingCategory!], regions: [Region!], groupBy: RacingFuturesGroup" }
+    - { name: RacingGenerateEasyBet, sha256: "2aa80827756ae90c9c3d859db45e49fd8791c6da545d97197efff29b4e91eb92", variables: "compoundId: ID, productTypeId: ID!, raceId: ID, stake: Float!, isPercentageBetting: Boolean" }
+    - { name: RacingHomeMeetingsDesktopScreen, sha256: "106e5208e0a92822fe6b270da04d721942fbf795b705d3a6f33695b8acd6f759", variables: "date: Date!, categories: [RacingCategory!], regions: [Region!], shouldFetchPools: Boolean" }
+    - { name: RacingHomeScreenWeb, sha256: "46b3d7a0a643f5122a2b5bfd58fd811b59af104b50a67221c04780521f248e8f", variables: "horse: Boolean!, greyhound: Boolean!, harness: Boolean!, date: Date!, regions: [Region!]" }
+    - { name: RacingHomeScreenWebAuthed, sha256: "854772b80bc894f72a981696a9cb8539b6563af52a1762a8450bef8bdce74e2c", variables: "horse: Boolean!, greyhound: Boolean!, harness: Boolean!, date: Date!, regions: [Region!], promotionSubdivision: Subdivision, promotionEligibility: [PromotionEligibility!]" }
+    - { name: RacingListPools, sha256: "1714a00fa4884089982c2b2114be60c92ee993843834500f91062fb8c498b693", variables: "after: String, first: Int, raceIds: [ID!], compoundIds: [ID!]" }
+    - { name: RacingListPopularSameRaceMultis, sha256: "050cc1118ae50bd1f4f3d5297c973db107bfb1353fffcd17c6e838127a54abe7", variables: "eventIds: [ID!], countryCodes: [RacingCountryCode!], after: String, first: Int, excludedCategories: [RacingExcludedCategoriesInput!]", verified: true }
+    - { name: RacingNextToGoFavourites, sha256: "dfe32879c41ab4b48595bf10105873ae691b2fe45a6baee7b2866a248bd3fb42", variables: "first: Int, after: String, categories: [RacingCategory!]" }
+    - { name: RacingProBetEntrants, sha256: "fe07e3ecb8a8503095a8758a227e47d301cbda3890e40d0579b450d30031d4b4", variables: "marketId: ID!" }
+    - { name: RacingQuickBet, sha256: "33920cc3bd0c2f0cdb225e434a01fb05376239241e8f731dfe0e08f206719550", variables: "entrantId: ID!, raceId: ID!, marketId: ID!, meetingId: ID!" }
+    - { name: RacingRace, sha256: "fcb0cedc16f7b72559311f2fc717b9f3f36c5cedc9ad9aaacb6719876a482091", variables: "raceId: ID!, shouldFetchPools: Boolean" }
+    - { name: RacingRaceAskFormAssistant, sha256: "3fe3b946a74a0fe06d041828a05a12215b791ab210eb69c7c84b0d17a756b750", variables: "raceId: UUID!, question: String!, promptId: UUID" }
+    - { name: RacingRaceCardScreenWeb, sha256: "ae7f2ab3cb889681f3a3cb38905d52987e3429d15a2fbfb863a1ab902ab44396", variables: "id: ID!, isLoggedIn: Boolean!, includePlaceExtra: Boolean!", verified: true }
+    - { name: RacingRaceCardScreenWebAuthed, sha256: "7973cd4e99ab9f41841b906f04463feb72dec5910510485b3a971915b9f62664", variables: "id: ID!, promotionSubdivision: Subdivision, promotionEligibility: [PromotionEligibility!], excludeClientPromotions: Boolean!, includePlaceExtra: Boolean!" }
+    - { name: RacingRaceGetFormAssistantMessages, sha256: "b4f25a079ca4ec18a93c40158780c0fed75455085019719de1d35b1d426cfd0b", variables: "raceId: UUID!, isLoggedIn: Boolean!" }
+    - { name: RacingSideMenuNextToJumpRaces, sha256: "0d30cd4a0034f0511e23805e3a571f48fa2c0563fa25020f06b9e8ddd8409eb7", variables: "first: Int, regions: [Region!], categories: [RacingCategory!]" }
+    - { name: RacingVideoChannels, sha256: "ffd1a609498da34e5dec51c4ad5d88319d4dcf5424cfc53e6a4827a7347c1b3d", variables: "", verified: true }
+    - { name: RegisterExpressionOfInterest, sha256: "872abd3e514b7c10cc8ba125cbad7c0f833f30c16cbc5948086d3e11298a5357", variables: "input: RegisterExpressionOfInterestInput!" }
+    - { name: SkipExternalClientVerification, sha256: "2d530d0b4bee041a11a3e37dc5747b00567add81fb259def0320fb338ed39057", variables: "" }
+    - { name: SportingCategories, sha256: "be80e9eca6d4684c7a1228513e43828511621569c533e555f292ed5b844f97c9", variables: "marketControlExclude: Boolean", verified: true }
+    - { name: SportingCategoryScreen, sha256: "65b151319c50a4cbda4064b06094a4034feb583db1e0639a333b4844f7065064", variables: "category: SportingCategory!, statuses: [SportingMarketStatus!], excludeCategoryIds: [UUID!], includeRegions: Boolean, includeLeagues: Boolean, includeUpcomingEvents: Boolean, upcomingEventsCount: Int, upcomingEventsGroupBy: SportingEventsGroup, upcomingEventsStatuses: [SportingMarketStatus!], includeFutures: Boolean, futuresCountOnly: Boolean, futuresGroupBy: SportingEventsGroup", verified: true }
+    - { name: SportingCompetitionPopularSameGameMultis, sha256: "41e6733e8bb2b42a7fc3774522cb31d33cea41b69e2dbfe295fe974f95edd4b6", variables: "competitionIds: [ID!]!, first: Int, countPerEventCount: [Int!], promotions: Boolean!, promotionSubdivision: Subdivision, promotionEligibility: [PromotionEligibility!]" }
+    - { name: SportingCompetitionScreen, sha256: "cf590d65e9153eb316674aa55b7087e43da69f9e6060cf26e24a3bf94ad568e3", variables: "category: SportingCategory!, regionSlug: String, competitionSlug: String!, excludeCategoryIds: [UUID!], statuses: [SportingMarketStatus!], includeLeagues: Boolean, includeUpcomingEvents: Boolean, upcomingEventsCount: Int, upcomingEventsGroupBy: SportingEventsGroup, includeFutures: Boolean, futuresCountOnly: Boolean, futuresGroupBy: SportingEventsGroup", verified: true }
+    - { name: SportingEntrantFormData, sha256: "652b42d4b1b0acd84076d37019199f7c70bd400410015e6ca237e4d9f0843f5e", variables: "eventId: ID!" }
+    - { name: SportingEventEntrantFormData, sha256: "7f0a08d08dc6217007d304e9675bbd539f187c7786b71e7115de56880028affa", variables: "id: ID!" }
+    - { name: SportingEventPopularSameGameMultis, sha256: "fb70f2d423ea3d47ec982d5ab741d5600f8fe0df3302d54d418d842e9fdad4be", variables: "eventId: ID!, first: Int, promotions: Boolean!, promotionSubdivision: Subdivision, promotionEligibility: [PromotionEligibility!]" }
+    - { name: SportingEventScreen, sha256: "1b142aaee3d56a2bcd9edfa54064ae10d6b4c3986b0f6e53bbc03c4ab671c203", variables: "id: ID!, includeInfoHub: Boolean!, includeWidgets: Boolean!", verified: true }
+    - { name: SportingEvents, sha256: "91f20306db981e40beb3103a8944bdd1cdc91588e9b1fe0ae8963d9162431fe9", variables: "first: Int, after: String, category: SportingCategory, regionSlug: String, competitionSlug: String, statuses: [SportingMarketStatus!], eventTypes: [SportingEventType!], groupByLeague: Boolean, detailedView: Boolean" }
+    - { name: SportingIconSets, sha256: "692f29c9a6f90a07dfe6ffeb700c818b66f584d77b962948084d336cc9498fd8", variables: "categoryIds: [UUID!]", verified: true }
+    - { name: SportingInPlayEvents, sha256: "bbbe0d420080d134331331aedd9ab603313b80ae9b306720a75b207e88ece328", variables: "includeInPlayFilters: Boolean, includeGroupedInPlayEvents: Boolean, includeInPlayEvents: Boolean, category: SportingCategory, regionSlug: String, competitionSlug: String, excludeCategoryIds: [UUID!]" }
+    - { name: SportingInPlayScreen, sha256: "0c551bd79af74cdf94a6de06e944edec76ef56b3cda964d6e2cc0007e9ba1a78", variables: "excludeCategoryIds: [UUID!]", verified: true }
+    - { name: SportingInPlaySideMenu, sha256: "ee697c440b81e8947374ecad321fa7487f0b9242aba41b794017dedebc45c2b6", variables: "inPlayEventCount: Int" }
+    - { name: SportingLandingScreen, sha256: "29495598048e8d28ab8e280cc8d61612f643506361b4d94eb099ae955846cbb9", variables: "includeCategories: Boolean, statuses: [SportingMarketStatus!], includeQuicklinks: Boolean, quicklinksShortTitle: Boolean, platform: QuickLinkPlatform, excludeCategoryIds: [UUID!], includeFeaturedEvents: Boolean, featuredEventsEventCount: Int, featuredEventsType: QuickLinkType, includeUpcomingEvents: Boolean, upcomingEventsCount: Int, upcomingEventsGroupBy: SportingEventsGroup, includeFeaturedComps: Boolean, featuredCompCount: Int, featuredCompStatuses: [SportingMarketStatus!], featuredCompEventCount: Int, includeInPlayEvents: Boolean, inPlayEventCount: Int" }
+    - { name: SportingLiveBettingFastCode, sha256: "7b93fbd69dee64bbbe1648013743c243c53797f46465b627ee640b7cec9541a8", variables: "entrantId: UUID!" }
+    - { name: SportingPromotedMarkets, sha256: "e176c9669946ed7dd2657a55b2b51e03a63ee4e73d01e61afbc4b5e643fd3ec5", variables: "excludeCategoryIds: [UUID!]" }
+    - { name: SportingRegionScreen, sha256: "0264667fd00affd776678b9fc001cc410a92d9b3a7c0401698363bf57e5b2dd5", variables: "category: SportingCategory!, regionSlug: String!, statuses: [SportingMarketStatus!], excludeCategoryIds: [UUID!], includeRegions: Boolean, includeLeagues: Boolean, includeUpcomingEvents: Boolean, upcomingEventsCount: Int, upcomingEventsGroupBy: SportingEventsGroup, includeFutures: Boolean, futuresCountOnly: Boolean, futuresGroupBy: SportingEventsGroup" }
+    - { name: SportingVideoStreams, sha256: "788dee337af133bc6c4977a6582428df6dfcfe6c59eb8a57a5d6a72e98192fb9", variables: "eventIds: [String!]!" }
+    - { name: TerminalNextToJumpRaces, sha256: "0ffd4ea1eb38a7e4e13cb7765c8cac9a1b65e170dc2f3d8b0f657e91d459c728", variables: "first: Int, categories: [RacingCategory!], shouldFetchProductGroups: Boolean" }
+    - { name: ToolBoxExclusiveOddsRacingEntrants, sha256: "228d91fb4a565db1452ef16a5c427b7129c13874d227b49843c9996ad2c6ca1c", variables: "first: Int, after: String, expireDateTime: DateTime, filter: ToolboxExclusiveOddsRacingEntrantFilter" }
+    - { name: UpdateBetStakeLimit, sha256: "ad9171ebd6a25981f5d3990ab3a1bde3a0fb6f2492acb077272afaec1a18de9b", variables: "input: UpdateBetStakeLimitInput!" }
+    - { name: UpdateBlackbookEntry, sha256: "8bf00fe5483f867dc3b5d4f4ae010635e0fc40dc9ac8f33b02e567f9bf24510a", variables: "input: UpdateBlackbookEntryInput!" }

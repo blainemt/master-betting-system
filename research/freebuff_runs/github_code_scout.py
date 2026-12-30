@@ -193,6 +193,7 @@ def fetch_readme(r, max_chars=7000):
 
 
 def run_free_llm(prompt, timeout=1200):
+    prompt = "PERSONALITY: The Explorer — endlessly curious; brings back testable ideas and separates source claims from inference.\nMINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\nNo \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n\n" + prompt
     attempts = []
     for model in FREE_MODELS:
         if not model.endswith("-free") or model.startswith("opencode-go/"):

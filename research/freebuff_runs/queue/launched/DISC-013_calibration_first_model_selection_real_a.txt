@@ -1,0 +1,9 @@
+DISC-013: Calibration-first vs accuracy-first model selection, multi-season walk-forward scored on real Kalshi asks
+
+Source: research/discovery/2026-12-29_discovery.md. Source URLs: ['https://arxiv.org/abs/2303.06021', 'https://github.com/georgedouzas/sports-betting']
+
+Hypothesis: Choosing each season's model by trailing-window calibration (ECE or log-loss of p on prior seasons) rather than trailing Brier/accuracy yields higher post-fee ROI on held-out real asks, with a game-clustered 95% CI for the difference excluding zero.
+
+Test plan: Use NBA and NCAAB seasons in odds_hist.db and the recorded Kalshi asks, read-only via file:<path>?mode=ro. For each season S in 2024-2026, select the candidate model (existing residual GBDT and market-anchored variants) using only seasons before S, once by trailing Brier and once by trailing calibration. Freeze each selection, score season S legs at ask with frozen_evaluator.py (exact Kalshi fee, flat $1, game-clustered bootstrap, 1,000 draws). Report the paired ROI difference and BH correction across sports. Kill criterion: difference CI includes 0 or calibration-first loses on pooled post-fee ROI. Do not touch live models or place any bet.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc013_calibration_first_model_selection_real_a.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

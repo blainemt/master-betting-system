@@ -1,0 +1,75 @@
+{
+  "study": "00_FBQ-DREAM-20261229-C1-minutes-vol-of-vol",
+  "title": "Contrarian prototype: Volatility-of-volatility on player minutes",
+  "backlog_id": "FIN-02",
+  "registered_utc": "2026-12-29T00:00:00Z",
+  "hypothesis": "The market prices alt lines off a point minutes projection. When a player's prior minutes dispersion is high, the true prop distribution has wider tails, so deep-alt tail sides are underpriced relative to the real Kalshi ask. Pre-registered test: estimate per-player minutes dispersion from prior box-score games, bucket deep-alt tail prop sides into high/low minutes-dispersion buckets, and compare realized hit rate and post-fee EV against real Kalshi asks.",
+  "fixed_split": {
+    "fit_calibrate": "box-score games with date <= 2026-12-02 (ET)",
+    "walk_forward_test": "2026-12-03..2026-12-26 ET (max_date <= 2026-12-26)",
+    "sealed_holdout": "2026-12-27 and later",
+    "note": "No fitted model parameters. Only the high/low dispersion threshold is calibrated on the fit window (median prior minutes std of players with >=4 games through 2026-12-02). All test-date features use box-score games strictly before the ET slate_date (walk-forward, no same-day or future info)."
+  },
+  "data_inputs": {
+    "box": "research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet",
+    "panel": "research/freebuff_runs/_fbq711_work/f3_panel.parquet",
+    "results": "research/forward_tracker/results.jsonl",
+    "shadow_sim": "research/freebuff_runs/fbq404_work/shadow_sim.parquet",
+    "quote_time_log": "research/model_continuous/quote_time_log/log/manifest.jsonl",
+    "note": "Real Kalshi bid/ask fields only. Never use translated_main_fair. ET slate_date is derived from game_start_utc converted to America/New_York."
+  },
+  "history_features": {
+    "window": "last 20 box-score games strictly before the ET slate_date",
+    "dnp_treatment": "DNP rows have minutes=0 and stat values=0 (availability is part of the minutes distribution)",
+    "min_prior_games": 5,
+    "minutes_dispersion": "sample standard deviation (ddof=1) of minutes over the prior window (DNP=0)",
+    "fit_threshold_rule": "median of per-player minutes std over box-score games <= 2026-12-02 (players with >=4 games); high_vol = test minutes std >= threshold",
+    "injury_tag_note": "Box-score reason tags are sparse and non-informative (94 non-COACH'S DECISION rows, 99% DNP); DNP=0 minutes carries the availability signal instead."
+  },
+  "tail_definition": {
+    "stat_map": {"prop_points": "pts", "prop_rebounds": "reb", "prop_assists": "ast", "prop_threes": "tpm"},
+    "line_z": "z = (line - prior_stat_mean) / max(prior_stat_std, 0.5), prior mean/std over the same prior window, DNP stats=0",
+    "deep_tail": "|z| >= 1.0 (primary) and |z| >= 1.5 (stricter)",
+    "trade_side": "z >= +thr buys YES (over) at real yes ask; z <= -thr buys NO (under) at real no ask",
+    "price": "real Kalshi side ask from f3_panel (0 < ask < 1); no translated_main_fair",
+    "p_model": "Jeffreys-smoothed empirical prior probability that the tail side wins: (wins + 0.5) / (n_prior + 1)",
+    "outcome": "side-specific settled hit from f3_panel / results.jsonl",
+    "fee": "exact Kalshi taker fee ceil(0.07 * p * (1-p) * 100)/100 per contract"
+  },
+  "preregistered_cells": {
+    "taker_tail_buy": [
+      {"id": "T1", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "all NBA props"},
+      {"id": "T2", "bucket": "low_vol", "tail": "|z| >= 1.0", "markets": "all NBA props"},
+      {"id": "T3", "bucket": "high_vol", "tail": "|z| >= 1.5", "markets": "all NBA props"},
+      {"id": "T4", "bucket": "low_vol", "tail": "|z| >= 1.5", "markets": "all NBA props"},
+      {"id": "T5", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "prop_points"},
+      {"id": "T6", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "prop_rebounds"},
+      {"id": "T7", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "prop_assists"},
+      {"id": "T8", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "prop_threes"}
+    ],
+    "maker_tail_buy_shadow_sim": [
+      {"id": "M1", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "all NBA props", "limit": "passive bid (L=bid)"},
+      {"id": "M2", "bucket": "high_vol", "tail": "|z| >= 1.5", "markets": "all NBA props", "limit": "passive bid (L=bid)"},
+      {"id": "M3", "bucket": "low_vol", "tail": "|z| >= 1.0", "markets": "all NBA props", "limit": "passive bid (L=bid)"},
+      {"id": "M4", "bucket": "high_vol", "tail": "|z| >= 1.0", "markets": "all NBA props", "limit": "passive bid+1c (capped at ask-1c)"}
+    ],
+    "maker_simulator": "research/freebuff_runs/fbq667_work/maker_fill_simulator.py against research/freebuff_runs/fbq404_work/shadow_sim.parquet (raw shadow_quotes.db offloaded); strict fill min ask <= L (fill_bid) and bid+1c (fill_1c); maker fee exact ceil(0.0175 * p * (1-p) * 100)/100; fill-conditional E[y | ask_crosses_bid_pretip], adverse selection vs all, date/gid cluster bootstrap CI.",
+    "m0_reference": "Baseline all matched tail-side shadow rows (reported as reference, not counted as a tested cell)."
+  },
+  "gates": {
+    "pass_edge": "A pre-registered cell clears n >= 50, date-cluster t >= 3.0, BH q <= 0.05 (across all 12 pre-registered cells), and real-fee positive EV; maker cells must also clear fill-conditional EV after exact maker fee and adverse-selection simulation (p_roi_fill_le0_date_boot <= 0.05).",
+    "kill": "KILL if the high-vol bucket does not beat price by date-clustered t >= 2.5 after fee (primary high-vol cells T1, T3, T5-T8); also record maker fill-conditional EV <= 0 as a KILL reason when all maker cells with n>=50 are non-positive.",
+    "inconclusive": "High-vol post-fee date-cluster t >= 2.5 but no pre-registered cell clears the full EDGE gate.",
+    "t_stat": "date-clustered t on per-row post-fee PnL (hit - ask - exact taker fee), cluster = ET slate_date; two-sided p from t(G-1)."
+  },
+  "multiplicity": "BH q across all 12 pre-registered cells combined and within each family (taker 8, maker 4).",
+  "guardrails": {
+    "real_vig_quotes_only": "f3_panel real Kalshi asks; never translated_main_fair",
+    "et_slate_date_from_game_start_utc": true,
+    "multi_date_f3_coverage": "17 NBA ET dates, 28,233 NBA side-legs in f3_panel; quote_time_log manifest 600 files / 3.43M rows; 15+ dates and 23k+ legs gates",
+    "maker_adverse_selection_sim": "maker_fill_simulator.py on shadow_sim.parquet",
+    "max_date": "2026-12-26",
+    "no_live_orders_or_api_calls": true,
+    "disk_hygiene": "delete per-cell and combined prediction CSV dumps after frozen_evaluator and blind_recompute"
+  }
+}

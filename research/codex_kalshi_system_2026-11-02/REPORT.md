@@ -129,7 +129,7 @@ Primary simulation resamples **whole historical nights**, including no-quote/no-
 
 | Historical-night scenario | Final bankroll, median [5th,95th] | Median / 95th max drawdown | Interpretation |
 |---|---|---|---|
-| Current validated policy: hold cash | **<redacted> [<redacted>$10]** | **0% / 0%** | The only presently enabled allocation |
+| Current validated policy: hold cash | **<redacted> [<redacted><redacted>]** | **0% / 0%** | The only presently enabled allocation |
 | Fresh all-rung singles | $6.10 [$4.76,$7.81] | 39.0% / 52.4% | Replaying apparent cheap-tail edges loses capital |
 | All-rung singles, 24h availability | $6.32 [$3.12,$13.45] | 50.3% / 72.1% | Wide uncertainty; 84.4% finish below $10 |
 | Fresh normal singles | $11.11 [$10.54,$11.71] | 0% / 0% | **Not a trustworthy forecast:** the only selected observed night won |

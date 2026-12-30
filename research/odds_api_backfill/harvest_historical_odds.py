@@ -528,9 +528,9 @@ def run_phase3(h, sports):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--phases", default="1,2,3")
-    p.add_argument("--sports", default="nba,nfl,nhl,ncaab,ncaaf,mlb")
+    p.add_argument("--sports", default="ncaaf,ncaab,nhl,nba,nfl,mlb")  # GB-199 Dec 29: gap sports first
     p.add_argument("--max-spend", type=int, default=2_400_000, help="ceiling on credits spent by this harvester (all runs)")
-    p.add_argument("--phase-caps", default="phase1=250000,phase2=1000000,phase3=1150000")
+    p.add_argument("--phase-caps", default="phase1=250000,phase2=1900000,phase3=1150000")  # GB-199: phase2 cap raised to finish NCAAF + NCAAB gaps; max-spend 2400000 and floor 1500000 unchanged
     p.add_argument("--floor", type=int, default=1_500_000, help="stop if API remaining would drop below this")
     p.add_argument("--game-regions", default="us,eu")
     p.add_argument("--min-interval", type=float, default=0.25)

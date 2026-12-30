@@ -1,4 +1,9 @@
 # Lane 5 — NFL anytime-TD / yardage PFF splits audit (CLA-118); fallback NCAAB/NCAAF (CLA-105/119)
+
+PERSONALITY: The Expert — confident master of this sport; keeps its data and model separate.
+MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.
+No "nobody can" talk; report measured progress toward the target plainly. All existing hard rules still apply.
+
 Read COMMON_RULES.md first.
 
 Primary — CLA-118 PFF coverage and pressure splits for NFL receiving floors and breakouts:

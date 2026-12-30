@@ -32,7 +32,7 @@ SIDE_ASK_ALIASES = ("side_ask", "ask", "ask_at_place")
 DEFAULT_EXCLUDED_SERIES_PREFIXES = ("KXNCAAMB",)
 DEFAULT_EXCLUDED_SPORTS = ("cbb", "ncaab", "ncaamb", "mens-college-basketball")
 PAPER_MODEL_MAX_LEGS = 2
-MIN_FILL_FAIR = 0.85
+MIN_FILL_FAIR = 0.0  # best available fill; callers may set a minimum
 UPPER_TARGET_MULTIPLE_CAP = None  # Pass 173: no upper cap on quote multiples, ever.
 
 # Pass 172 fix note: model_source / cal_status labels that map to an uncertified model.

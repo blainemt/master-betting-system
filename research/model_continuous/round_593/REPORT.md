@@ -1,0 +1,67 @@
+# Round 593 report — zero-refit real-ask evaluation on the fresh never-scored 2026-12-28 PT NFL quote-time-log residual slice (new `alt_dist-v1` NFL serve; all 3 looks null, 0 promotions)
+
+**Date:** 2026-12-29 PT (outcome-free preflight ~07:58 PT; PREREG 08:05 PT; extraction ~08:10 PT; scoring on Agent37 08:03 PT UTC-8 = 16:03 UTC; verification on Agent37 ~08:12 PT)
+**Sample id:** `shadow_fixes_post_dec28_qtl_nfl_yes_2026` (3 looks, closed)
+**Work item:** Queue order step 5 / HARD RULE 2026-12-26 PT option (3) — fresh never-scored settled **real-Kalshi** slice, continuing the rounds 540/551 "score the new `alt_dist-v1` NFL serve" lead and the round 592 "score only genuinely new tickers" lead. The fresh **2026-12-28 PT NFL NYG@DET residual** quote-time-log slice was the only never-scored settled real-Kalshi per-leg slice on disk at preflight; rounds 589/591 scored the Dec 28 NCAAB slices (523 canonical-YES tickers) and round 592 scored the Dec 28 NBA + NHL slice (1,156 tickers), all now in the scored union. At 07:46 PT Dec 29 the newest snapshots hold only unplayed Dec 29 PT rows (`data/cbb/scoreboard_20261229.json`: 77 events, 0 completed).
+**Status:** PARTIAL — **13 exposed real-Kalshi legs / 13 tickers / 1 game / 1 PT date** scored; **0 held-out OOS, 0 prospective legs, 0 promotions**.
+
+## Strongest counterargument to this result (lead)
+
+Read everything below as a tiny exposed single-game diagnostic, not as an out-of-sample test or an edge.
+
+1. **One game, one cluster, 13 legs.** All 13 legs come from one NFL game (NYG@DET, final DET 17 NYG 10). Under the frozen protocol a game-cluster bootstrap needs at least 5 clusters (k < 5 returns undefined CI/p), so **every registered look has undefined CI and raw p, Holm p = 1.000, and is null by construction**. The FBQ-188 80–99% band has **n = 1**.
+2. **Exposed, and the final score was visible before PREREG.** The game settled on Dec 28 PT. During the metadata-only check of `data/raw/nfl_games.csv` / `espn_nfl_401873155.json` the final score (DET 17, NYG 10, total 27) was printed before PREREG was written (disclosed in [PREREG.md](PREREG.md)). No model-vs-outcome arithmetic ran before registration, but this is an exposed diagnostic, not a prospective score.
+3. **Residual, non-random selection.** On 2026-12-29 07:26 PT `chalk_capture/data/settled.jsonl` gained 37 `26DEC28NYGDET` rows covering **35 of the 48** eligible Dec 28 NFL YES tickers (all 2 moneyline, 16 of 27 spread, 17 of 19 total). This round excludes those 35 and scores only the **13 residual tickers**: 11 DET-only spread ladders (lines 4.5–20.5) and 2 total overs (37.5, 40.5). It is the `chalk_capture` complement, not a random sample.
+4. **The model-vs-ask Brier benefit is carried by 2 total legs, not by the spread ladder.** On the model-vs-ask look the new serve is better than the ask by −0.006298 Brier overall, but by market the 11 spread legs are **worse** than the ask by **+0.004102** Brier while the 2 total legs (both lost on a 27-point game) are better by −0.063504. Actual hit rate was 3/13 = 0.230769 vs mean ask 0.457692, and ROI at the Kalshi ceil fee was **−0.516129** (no CI: 1 cluster). The new serve is close to the ask (mean |model−ask| 0.029836, max 0.072333), so this is calibration toward the market, not an edge.
+
+## Queue assignment check (before scoring)
+
+- **CURRENT 9** stays **OPEN / WAITING** — no unioned historical-tier ledger exists in `data/`, `scripts/` or `research/codex_manager/` (same as rounds 552–592; do not invent one; skip to the next scoreable item per the CURRENT 9 rule).
+- **CURRENT 10** stays **OPEN / WAITING** — no eligible live-clock capture (`research/model_continuous/live_clock_2026-11-29/output.json` stays `blocked_no_eligible_join`, n=0 / n_games=0 / n_ask=0). The December 28, 2026 printed Model % reliability refresh already exists as `research/model_continuous/round_575/2026-12-28_RELIABILITY_REFRESH.md` and was not repeated. November 29 holdout: **0 qualifying held-out OOS**. Round 450 CBB capture stayed sealed (not opened).
+- **P1** is locked **BLOCKED** and **not** picked; **P2–P6** are DONE, BLOCKED or time-gated. No other OPEN Scout hypothesis was scoreable on already-settled real-Kalshi per-leg data this round.
+- **Priority queue (a)/(3):** real-ask validation of frozen `engine/shadow_fixes.py` and of the new `alt_dist-v1` NFL serve on the fresh Dec 28 NFL quote-log residual slice.
+
+## What was tried
+
+Per [PREREG.md](PREREG.md); all counts and arithmetic independently re-checked off-box by `verify_593.py` (**89/89 checks PASS**, `verification.json`).
+
+- **Outcome-free preflight (`preflight_593.py`):** 432 manifest snapshot files with NFL rows scanned → 4,512 Dec-28 NFL rows → 3,162 eligible pregame pre-tip rows both sides → 48 eligible canonical-YES tickers (1 game) → **35 in the prior scored union** (all in `chalk_capture/data/settled.jsonl`; 0 in `forward_tracker/results.jsonl` or prior round leg/event files) → **13 unscored residual YES candidates**: spread 11, total 2; models `game_model:elo-glm-ml+alt_dist-v1 (spread R0 residual-empirical, total Normal)` 11 and `game_model:prior-scoring-total+alt_dist-v1 (spread R0 residual-empirical, total Normal)` 2; `model_p` 0.1568–0.8137; ask 0.18–0.85; bands `p<=0.50` 7, `0.50<p<=0.80` 5, `0.80<p<=0.90` 1, `p>0.90` 0, `0.80<=p<=0.99` 1; 0 in `forward_tracker/log.jsonl` for `26DEC28`. All 13 last pre-tip rows at `2026-12-29T01:10:21Z` (`minutes_to_tip` 4.65; kickoff `2026-12-29T01:15:00Z`).
+- **Cohort rule (frozen in PREREG):** pregame/ask_valid/`minutes_to_tip>0`/`0<ask<1`/`0<model_p<1`/`side in {yes,no}`; last row by `snapshot_ts_utc` per `(ticker, side)`; canonical YES side only; exclude tickers in the prior scored union; settle from `data/raw/nfl_games.csv` season 2026 final row `2026_16_NYG_DET` (NYG 10 at DET 17, total 27). Result: **13 settled binary YES legs / 13 tickers / 1 game / 1 date** (spread 11, total 2); `y` ones 3, mean `y` 0.230769; 0 exclusions (0 pushes). Settlement mapper validated **117/117** against prior ESPN-settled NFL legs (round 551 53, round 553 16, round 544 16, round 540 32; 0 mismatches).
+- **Zero-refit evaluation on Agent37** (1 shard, cost $0.00043106 scoring + verification): frozen `engine/shadow_fixes.py` rules on this slice, 2,000-draw game-cluster bootstrap seed **20261303** (all CIs/p undefined: k=1 < 5), Holm across the 3 looks.
+
+### Registered looks (3; all exposed real-Kalshi)
+
+1. `fbq029_nfl_all_dBrier_vs_model` — n=13, ΔBrier **−0.003747** (CI/raw p undefined: 1 cluster; Holm p 1.000, **null**; shadow Brier 0.204854 vs model 0.208602; mean shadow 0.463047 vs model 0.471704; ΔLL −0.011875).
+2. `fbq188_pooled_p080_099_dBrier_vs_model` — n=1 (the over 37.5 total, `y=0`, model 0.813702, ask 0.85), ΔBrier **−0.040120** (CI/raw p undefined; Holm p 1.000, **null**; shadow Brier 0.621991 vs model 0.662111; mean shadow 0.788664 vs model 0.813702; ΔLL −0.126102).
+3. `nfl_altdist_v1_model_vs_ask_dBrier` — n=13, ΔBrier (model − ask) **−0.006298** (CI/raw p undefined: 1 cluster; Holm p 1.000, **null**; Brier model 0.208602 vs ask 0.214900; ΔLL model − ask −0.025097; LL model 0.614285 vs ask 0.639382; mean model 0.471704 vs mean ask 0.457692; mean |model−ask| 0.029836, max 0.072333).
+
+0 of 3 looks meet the pre-registered shape criterion; **0 promotions**; no production change, no model edit.
+
+### Descriptive (not registered)
+
+- **Overall pooled:** hit 0.230769 vs mean ask 0.457692 (mean model 0.471704; Brier model 0.208602 vs ask 0.214900; ROI at Kalshi ceil fee −0.516129 [CI undefined: 1 cluster]; continuous −0.511300; mean PnL ceil −0.246154).
+- **By market:** spread n=11 hit 0.272727 vs mean ask 0.391818, model Brier 0.135657 vs ask 0.131555 (+0.004102); total n=2 hit 0.0 vs mean ask 0.82, model Brier 0.609796 vs ask 0.673300 (−0.063504).
+- **Bands:** `p<=0.50` n=7 hit 0.0 (model Brier 0.106253 vs ask 0.096829, +0.009424); `0.50<p<=0.80` n=5 hit 0.6 (model Brier 0.261187 vs ask 0.278680, −0.017493); `0.80<p<=0.90` n=1 hit 0.0 (model Brier 0.662111 vs ask 0.722500, −0.060389); `p>0.90` n=0.
+- **FBQ-191 veto descriptive:** kept 12 hit 0.25 (mean ask 0.455833, Brier model 0.200562) vs vetoed 1 (hit 0; model_p 0.552333 vs ask 0.48); veto rate 0.0769.
+- **FBQ-048:** K=5 and K=10 both **0** pseudo-tickets (single date/one game). **FBQ-190 NBA pairs:** 0. **GH-010 NCAAB:** 0 rows. **GH-008 / FBQ-197:** blocked (historical fit input `fs_nba_base.parquet` absent on disk; no refit on this slice). Blocked covariates unchanged (FBQ-092/106/107/112/128/134/159/196).
+- **Stability vs prior real-ask NFL slices:** the old near-line-invariant `v2-games-frozen` serve lost to the ask by +0.174528 Brier on Dec 24 (round 540, 32 legs) and by spread +0.093089 / total +0.058935 (round 551, old serve). The new `alt_dist-v1` serve on this Dec 28 residual slice is near the ask (overall −0.006298 Brier, spread +0.004102) — an improvement over the old serve in calibration, but still no edge.
+
+## Counts vs real Kalshi prices
+
+- **13 exposed real-Kalshi comparisons** (13 unique tickers, 1 game, 1 PT date; ask 0.18–0.85; mean ask 0.457692; realized hit 0.230769).
+- **0 prospective legs**, **0 held-out OOS**, **0 clock snapshots**, **0 promotions**.
+- **89/89 verification checks PASS** (`verify_593.py` / `verification.json`), including independent re-derivation of all 13 settlements from the final score, the FBQ-029/FBQ-188 shadow formulas, the model-vs-ask Brier/LL/ROI arithmetic, band/market counts, Holm p values and ledger consistency.
+- **Union check (`union_check_593.json`):** 48 eligible Dec 28 NFL YES tickers → 35 in `chalk_capture` settled, 13 residual with 0 overlap against every prior scored source.
+- Cost: **$0.00043106** total Agent37 for this round (scoring $0.00021553 + verification $0.00021553).
+
+## What to do next
+
+1. **Do not promote** FBQ-029, FBQ-188/202, FBQ-191, GH-010 or any shadow rule from this slice; keep production and the served models unchanged.
+2. Do not rescore `shadow_fixes_post_dec28_qtl_nfl_yes_2026` (3 of 3 looks used); its 13 tickers are now in the scored union.
+3. Wait for **Dec 29 PT** settled QTL/tracker slices (NBA/NHL/NCAAB; games not started at 07:46 PT Dec 29) and score only genuinely new tickers under a fresh sample id. When `forward_tracker/results.jsonl` updates past `26DEC27`, compare official Dec 28 settlement with the chalk/ESPN-derived `y`.
+4. Pool fresh NFL real-ask dates under one new prereg before any conclusion on the new `alt_dist-v1` NFL serve; one game (1 cluster) cannot test it. Do not re-open the closed samples.
+5. CURRENT 9 / CURRENT 10 remain OPEN / WAITING; P1 stays locked BLOCKED and is never picked.
+
+**Confidence:** high in the counts, exclusion overlap, settlement validation, rule arithmetic and 89/89 verification; moderate in the slice-specific null (exposed single date and single game, 1 cluster so all CIs are undefined, residual non-random selection, 1-leg FBQ-188 band, raw final score visible before PREREG); low in any general claim or tradable-edge claim (0 held-out OOS, not an executable price, ROI −51.6% on 13 residual legs).
+
+VERDICT_SUMMARY: PARTIAL with 3 pre-registered zero-refit exposed real-Kalshi looks on the fresh never-scored 2026-12-28 PT NFL quote-time-log residual slice (432 NFL-bearing snapshots → 4,512 Dec 28 NFL rows → 3,162 eligible pregame pre-tip rows both sides → 48 eligible canonical-YES tickers → 35 already in `chalk_capture` settled excluded → 13 residual YES candidates → 13 settled binary YES legs / 13 tickers / 1 game / 1 date: spread 11 [DET ladder lines 4.5–20.5, model `elo-glm-ml+alt_dist-v1`], total 2 [overs 37.5/40.5, model `prior-scoring-total+alt_dist-v1`]; `y` ones 3, mean 0.230769; ask 0.18–0.85; model_p 0.1568–0.8137; 0 in tracker; settled from `data/raw/nfl_games.csv` 2026 row `2026_16_NYG_DET` NYG 10 at DET 17 total 27, mapper validated 117/117 against rounds 551/553/544/540 with 0 mismatches; union check 0 residual overlap), 0 promotions — all 3 looks null because 1 game cluster leaves every game-cluster CI/raw p undefined and Holm p 1.000: `fbq029_nfl_all_dBrier_vs_model` n=13 ΔBrier −0.003747 (shadow Brier 0.204854 vs model 0.208602; ΔLL −0.011875), `fbq188_pooled_p080_099_dBrier_vs_model` n=1 ΔBrier −0.040120 (shadow 0.621991 vs model 0.662111), `nfl_altdist_v1_model_vs_ask_dBrier` n=13 ΔBrier −0.006298 (Brier model 0.208602 vs ask 0.214900; ΔLL −0.025097; mean model 0.471704 vs mean ask 0.457692; mean |model−ask| 0.029836, max 0.072333); descriptive hit 0.230769 vs mean ask 0.457692 (ROI ceil −0.516129, continuous −0.511300), spread n=11 Brier model 0.135657 vs ask 0.131555 (+0.004102), total n=2 model 0.609796 vs ask 0.673300 (−0.063504), FBQ-191 kept 12 hit 0.25 vs vetoed 1 hit 0, FBQ-048 K=5/K=10 0 pseudo-tickets, FBQ-190 0 pairs, GH-010 0 rows, GH-008/FBQ-197 blocked, 89/89 verification checks PASS, 13 exposed real-Kalshi comparisons, 0 prospective legs, 0 held-out OOS, 0 clock snapshots, 0 promotions (lead counterargument: exposed single game / 1 cluster settled before PREREG with the final score visible during metadata checks, chalk-capture-complement residual selection of 11 DET-only spread ladders + 2 total overs, n=1 FBQ-188 band, all CIs undefined, and the overall Brier gain vs the ask comes entirely from the 2 losing total legs while spread is slightly worse and realized ROI is −51.6% — a narrow calibration fact about the new `alt_dist-v1` serve being near the ask, not proof of an executable edge; confidence: moderate)

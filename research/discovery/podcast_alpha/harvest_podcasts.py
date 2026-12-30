@@ -55,8 +55,15 @@ def firecrawl_scrape(url):
     req = urllib.request.Request("https://api.firecrawl.dev/v2/scrape", data=body, method="POST",
                                  headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            d = json.loads(r.read().decode())
+        import importlib.util as _fcu
+        _fcs = _fcu.spec_from_file_location('_fcl', os.path.abspath(os.path.join(os.path.dirname(__file__), '../../firecrawl_sources/fc_common.py')))
+        _fcm = _fcu.module_from_spec(_fcs)
+        _fcs.loader.exec_module(_fcm)
+        fc = _fcm.direct_guard(__file__)
+        def _fetch_fc():
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.loads(r.read().decode())
+        d = fc.guarded_direct("podcast_harvest", 1, _fetch_fc)
         return (d.get("data") or {}).get("markdown")
     except Exception as e:
         log("  firecrawl scrape failed:", type(e).__name__)

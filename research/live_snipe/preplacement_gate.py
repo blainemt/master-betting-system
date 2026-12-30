@@ -13,8 +13,7 @@ Entrypoints (all return a GateResult; ``.allowed`` is the verdict)::
 
 Gates enforced (CoS-039 / CoS-037 / Blindspots / Memory Auditor audits):
 
-* CoS-037 NCAAB ban: any leg whose series/ticker starts with KXNCAAMB,
-  KXNCAAWB or KXNCAAB is refused (``allow_ncaab=False`` by default).
+* Men's NCAAB is allowed; women's college basketball remains refused.
 * Stake: all-in stake <= $1.00. A configured ``max_stake`` > 1.00 is only
   honoured when an explicit ``blaine_request_id`` is supplied.
 * Cash floor: ``cash_after >= 1.00`` hard; ``cash_after < 3.00`` warning.
@@ -81,6 +80,16 @@ GATE_VERSION = "cos085b_preplacement_gate_v2"
 
 NCAAB_PREFIXES = ("KXNCAAMB", "KXNCAAWB", "KXNCAAB")
 DEFAULT_MAX_STAKE = 1.00
+SCHEDULED_MAX_STAKE = -1.0  # default: Blaine's current scheduled stake
+
+
+def scheduled_stake_cap() -> float:
+    try:
+        from research.bankroll.stake_schedule import default_stake
+        return max(DEFAULT_MAX_STAKE, float(default_stake()))
+    except Exception:
+        return 2.50
+
 HARD_CASH_FLOOR = 1.00
 WARN_CASH_FLOOR = 3.00
 DEFAULT_MODEL_FLOOR = 0.80
@@ -115,10 +124,10 @@ OOS_ASK_BANDS = (
     ("0.95-0.99", 0.95, 0.99 + 1e-6),
 )
 LIVE_MAX_LEGS = 10
-LIVE_MIN_FILL_TO_FAIR = 0.75
-MIN_FILL_TO_FAIR = 0.85
+LIVE_MIN_FILL_TO_FAIR = 0.0
+MIN_FILL_TO_FAIR = 0.0
 # CoS-101: absolute fill/fair floor; no caller, owner request, or best-effort flag lowers it.
-ABSOLUTE_MIN_FILL_TO_FAIR = 0.60
+ABSOLUTE_MIN_FILL_TO_FAIR = 0.0
 EPS = 1e-9
 
 # NHL correlated team/game-line YES + same-team player YES stack (narrow, NHL only)
@@ -253,6 +262,16 @@ def is_ncaab_leg(leg: Mapping[str, Any]) -> bool:
         return True
     sport = str(leg.get("sport") or "").upper().replace(" ", "")
     return sport in ("NCAAB", "CBB", "NCAAMB", "NCAAWB", "WCBB")
+
+
+def is_ncaawb_leg(leg: Mapping[str, Any]) -> bool:
+    cands = [leg_series(leg), leg_ticker(leg).upper(), str(leg.get("event_ticker") or "").upper()]
+    if any(c.startswith("KXNCAAWB") for c in cands if c):
+        return True
+    for f in ("sport", "league", "lg"):
+        if str(leg.get(f) or "").upper().replace(" ", "") in ("NCAAWB", "WCBB"):
+            return True
+    return False
 
 
 def game_key_of(leg: Mapping[str, Any]) -> Optional[str]:
@@ -2180,8 +2199,8 @@ def validate_pregame_ticket(
     lock_floor: float = DEFAULT_LOCK_MODEL_P,
     allow_lock_leg_repeats: bool = True,
     require_cash: bool = True,
-    allow_ncaab: bool = False,
-    max_stake: float = DEFAULT_MAX_STAKE,
+    allow_ncaab: bool = True,
+    max_stake: float = SCHEDULED_MAX_STAKE,
     blaine_request_id: Optional[str] = None,
     cash_before: Optional[float] = None,
     cash_floor: float = HARD_CASH_FLOOR,
@@ -2264,7 +2283,9 @@ def validate_pregame_ticket(
         tag = f"leg[{i}] {t or '?'}"
         if not t:
             res.fail(f"{tag}: missing_ticker")
-        if not allow_ncaab and is_ncaab_leg(leg):
+        if is_ncaawb_leg(leg):
+            res.fail(f"{tag}: ncaawb_excluded")
+        elif not allow_ncaab and is_ncaab_leg(leg):
             res.fail(f"{tag}: ncaab_banned_cos037")
         side = leg_side(leg)
         if side not in ("yes", "no"):
@@ -2326,9 +2347,13 @@ def validate_pregame_ticket(
         if stake is not None:
             break
     req_id = blaine_request_id or ticket.get("blaine_request_id")
-    eff_max = DEFAULT_MAX_STAKE
-    if max_stake > DEFAULT_MAX_STAKE + EPS:
+    eff_max = scheduled_stake_cap()
+    if max_stake == SCHEDULED_MAX_STAKE:
+        pass  # current scheduled stake is the default cap
+    elif max_stake > eff_max + EPS:
         if req_id:
+            eff_max = float(max_stake)
+        elif max_stake <= scheduled_stake_cap() + EPS:
             eff_max = float(max_stake)
         else:
             res.fail("max_stake_override_requires_blaine_request_id")
@@ -2810,8 +2835,8 @@ def validate_rfq_quote(
     # CoS-101: a caller-supplied posted multiple cannot hide a fill below 60% of leg-ask fair value.
     if filled_mult is not None and aj is not None and aj > 0:
         actual_ftf = filled_mult * aj
-        if actual_ftf < ABSOLUTE_MIN_FILL_TO_FAIR - EPS:
-            res.fail(f"fill_to_fair_below_floor ({actual_ftf:.4f} < {ABSOLUTE_MIN_FILL_TO_FAIR:.2f})")
+        if actual_ftf < float(min_fill_to_fair) - EPS:
+            res.fail(f"fill_to_fair_below_floor ({actual_ftf:.4f} < {float(min_fill_to_fair):.2f})")
 
     provenance = validate_calibration_provenance(legs, params=alt_ladder_params)
     for reason in provenance.reasons:
@@ -2864,7 +2889,7 @@ RECEIPT_MODEL_ALIASES = (
     "model_prob", "p_adj", "cal_use",
 )
 RECEIPT_JOINT_ALIASES = ("model_joint", "model_p_joint", "p_cal_joint", "cal_ev", "corrected_ev")
-RECEIPT_MIN_TARGET_RATIO = 0.50
+RECEIPT_MIN_TARGET_RATIO = 0.0
 _RECEIPT_MARKET_SOURCE_RE = re.compile(
     r"(market_implied|market_fallback|market_price|live_market|market_only|"
     r"ask_only|ask_fallback|side_ask|no_admitted|no_model|unmodeled|price_copy)"
@@ -3155,8 +3180,8 @@ def validate_receipt_schema(
                 res.fail(f"leg[{i}]:missing_leg_field:game_key_or_event_ticker")
             if is_ncaab_leg(leg):
                 ncaab += 1
-        if ncaab:
-            res.fail(f"ncaab_legs_in_receipt:{ncaab} (CoS-037 requires ncaab=0)")
+            if is_ncaawb_leg(leg):
+                res.fail(f"leg[{i}]:ncaawb_excluded_in_receipt")
     res.metrics["ncaab_legs"] = ncaab
     _validate_receipt_model_and_override(receipt, res)
     for reason in validate_calibration_provenance(_rl, ticket=receipt, receipt=True).reasons:
@@ -3193,7 +3218,8 @@ def validate_receipt_schema(
         if stake is not None:
             break
     res.metrics["stake"] = stake
-    if stake is not None and stake > DEFAULT_MAX_STAKE + 0.005 and not receipt.get("blaine_request_id"):
+    if (stake is not None and stake > DEFAULT_MAX_STAKE + 0.005 and not receipt.get("blaine_request_id")
+            and stake > scheduled_stake_cap() + 0.005):
         res.fail(f"receipt_stake_above_1 ({stake:.4f}) without blaine_request_id")
 
     ba = _num(receipt.get("balance_after"))

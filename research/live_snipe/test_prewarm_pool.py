@@ -21,7 +21,8 @@ def mk(ticker, ya, yb, na=None, nb=None, title="", fs=None, prot=False, status="
 def test_sport_and_kind_filters():
     assert pw.series_sport("KXNBAPTSPROT") == "nba"
     assert pw.series_sport("KXNCAAFGAME") == "ncaaf"
-    assert pw.series_sport("KXNCAAMBGAME") is None
+    assert pw.series_sport("KXNCAAMBGAME") == "ncaab"
+    assert pw.series_sport("KXNCAAWBGAME") is None
     assert pw.series_sport("KXEPLGAME") is None
     assert pw.series_sport("KXATPMATCH") is None
     assert pw.market_kind("KXNBAPTSPROT") == "prot_prop"
@@ -128,7 +129,9 @@ def test_prewarm_builds_moneyline_yes_team_total_yes_and_extreme_tails_only():
     assert ("KXNBATOTAL-26DEC27UTASAC-262", "no") in keys
     assert ("KXNHLTOTAL-26DEC26VANCGY-9", "no") not in keys  # tighter rung never used
     assert ("KXNBATOTAL-26DEC27MEMLAL-249", "no") not in keys
-    assert not any("NCAAMB" in t for t, s in keys)
+    assert ("KXNCAAMBGAME-26DEC26DUKEUNC-DUKE", "yes") in keys
+    disabled, _ = pw.build_candidates(mbs, NOW, include_ncaab=False)
+    assert not any("NCAAMB" in l["ticker"] for l in disabled)
     tails = [l for l in legs if l["kind"] == "game_total"]
     assert all(l["leg_type"] == "tail_total_no" for l in tails)
     compat = pw.placer_compatible([dict(l, fetch_ok=True) for l in legs])

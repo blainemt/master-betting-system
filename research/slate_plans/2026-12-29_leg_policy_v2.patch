@@ -1,0 +1,937 @@
+diff -ruN a/research/live_snipe/ensure_forecasts.py b/research/live_snipe/ensure_forecasts.py
+--- a/research/live_snipe/ensure_forecasts.py	1969-12-31 16:00:00.000000000 -0800
++++ b/research/live_snipe/ensure_forecasts.py	2026-12-28 22:47:29.798384510 -0800
+@@ -0,0 +1,123 @@
++#!/usr/bin/env python3
++"""Make sure every core-sport prop forecast is fresh before the 4:30 AM and 3:25 PM PT ladders.
++
++Why: nba_injury_scheduler.py only refreshes 75 minutes before a tip cluster, and no process on the
++box was scheduled to build NBA or NHL forecasts before 4:30 AM. This fills that gap.
++
++  python3 research/live_snipe/ensure_forecasts.py            # check only (default)
++  python3 research/live_snipe/ensure_forecasts.py --run      # refresh stale sports, then build the pool
++  python3 research/live_snipe/ensure_forecasts.py --loop     # run at 3:45 AM and 2:55 PM PT daily
++
++Exit code 1 means at least one sport with games today has no fresh forecast. The v2 placer then
++excludes that sport's props instead of pricing them from nothing.
++"""
++import argparse, glob, json, subprocess, sys, time
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++from zoneinfo import ZoneInfo
++
++ROOT = Path(__file__).resolve().parents[2]
++PT = ZoneInfo("America/Los_Angeles")
++SLOTS = ((3, 45), (14, 55))
++MAX_AGE_H = 2.0
++SKIP = ("No regular-season games", "No dated NHL games", "No pre-game events remain")
++
++
++def _ts(s):
++    try:
++        t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
++        return t if t.tzinfo else None
++    except ValueError:
++        return None
++
++
++def status(sport, day, root=ROOT, now=None, max_age_h=MAX_AGE_H):
++    now = now or datetime.now(timezone.utc)
++    files = [f for f in glob.glob(str(Path(root) / "data/predictions" / ("%s_%s*.json" % (sport, day))))
++             if not f.endswith(".provenance.json")]
++    if not files:
++        return {"sport": sport, "fresh": False, "why": "missing"}
++    f = max(files, key=lambda x: Path(x).stat().st_mtime)
++    try:
++        d = json.loads(Path(f).read_text())
++    except (OSError, ValueError):
++        return {"sport": sport, "fresh": False, "why": "unreadable", "file": f}
++    t = _ts(d.get("generated"))
++    inj = _ts(d.get("fetched_at")) if sport == "nba" else t
++    if not d.get("players") or t is None or inj is None:
++        return {"sport": sport, "fresh": False, "why": "empty or undated", "file": f}
++    age = (now - min(t, inj)).total_seconds() / 3600
++    return {"sport": sport, "fresh": age <= max_age_h, "age_h": round(age, 2), "players": len(d["players"]),
++            "file": f, "why": "" if age <= max_age_h else "stale"}
++
++
++def ensure(day, run=False, root=ROOT, sports=("nba", "nhl"), runner=subprocess.run):
++    res = []
++    for s in sports:
++        st = status(s, day, root)
++        if run and not st["fresh"]:
++            cur = Path(root) / "data/predictions" / ("%s_%s.json" % (s, day))
++            if cur.exists():
++                arc = cur.parent / "archive"
++                arc.mkdir(exist_ok=True)
++                (arc / ("%s_%s_pre%d.json" % (s, day, int(cur.stat().st_mtime)))).write_bytes(cur.read_bytes())
++            for _ in range(2):
++                try:
++                    r = runner([sys.executable, "models/v2/%s/predict_daily.py" % s, "--date", day],
++                               cwd=str(root), capture_output=True, text=True, timeout=900)
++                    out, rc = (r.stdout or "") + (r.stderr or ""), r.returncode
++                except (OSError, subprocess.TimeoutExpired) as e:
++                    out, rc = str(e), 1
++                if rc == 0 or any(k in out for k in SKIP):
++                    break
++            if rc and any(k in out for k in SKIP):
++                st = {"sport": s, "fresh": True, "why": "no games"}
++            else:
++                st = status(s, day, root)
++                if rc:
++                    st.update(fresh=False, why="predict_daily failed: " + out[-300:])
++        res.append(st)
++    ok = all(x["fresh"] for x in res)
++    doc = {"slate": day, "checked_pt": datetime.now(PT).isoformat(timespec="seconds"), "ok": ok, "sports": res}
++    if run:
++        cmd = [sys.executable, "research/live_snipe/prewarm_pool.py", "--date", day, "--all-rungs",
++               "--min-price", "0.85", "--max-price", "0.98", "--max-spread", "0.08"]
++        try:
++            r = runner(cmd, cwd=str(root), capture_output=True, text=True, timeout=600)
++            doc["pool_ok"] = r.returncode == 0
++        except (OSError, subprocess.TimeoutExpired):
++            doc["pool_ok"] = False
++        doc["ok"] = ok = ok and doc["pool_ok"]
++        out_p = Path(root) / "data/prewarm_pool/all_rungs/readiness.json"
++        out_p.parent.mkdir(parents=True, exist_ok=True)
++        out_p.write_text(json.dumps(doc, indent=1))
++    return doc
++
++
++def next_slot(now):
++    for add in (0, 1):
++        d = (now + timedelta(days=add)).date()
++        for h, m in SLOTS:
++            t = datetime(d.year, d.month, d.day, h, m, tzinfo=PT)
++            if t > now:
++                return t
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--date")
++    ap.add_argument("--run", action="store_true")
++    ap.add_argument("--loop", action="store_true")
++    a = ap.parse_args(argv)
++    while a.loop:
++        t = next_slot(datetime.now(PT))
++        while (left := (t - datetime.now(PT)).total_seconds()) > 0:
++            time.sleep(min(left, 300))
++        print(json.dumps(ensure(t.date().isoformat(), run=True)), flush=True)
++    doc = ensure(a.date or datetime.now(PT).date().isoformat(), run=a.run)
++    print(json.dumps(doc, indent=1))
++    return 0 if doc["ok"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN a/research/live_snipe/fast_parlay_placer.py b/research/live_snipe/fast_parlay_placer.py
+--- a/research/live_snipe/fast_parlay_placer.py	2026-12-28 22:47:29.790384534 -0800
++++ b/research/live_snipe/fast_parlay_placer.py	2026-12-28 22:47:29.798384510 -0800
+@@ -79,6 +79,7 @@
+ LATE_SLATE_MIN_LEGS = 12
+ LATE_SLATE_MAX_LEGS = 26
+ SHARED_LEG_CAP = 2
++V2_CFG = None  # set by run() when --leg-policy v2 is active
+ SHARED_LEG_EDGE = 0.05
+ CONFLICT_CODES = frozenset({"duplicated_legs", "invalid_market_combination"})
+ UNAVAILABLE_CODES = frozenset({"invalid_parameters"})
+@@ -122,6 +123,11 @@
+     return kq.req
+ 
+ 
++def _v2():
++    from research.live_snipe import leg_policy_v2
++    return leg_policy_v2
++
++
+ def _rq():
+     from scripts import requote_loop
+     return requote_loop
+@@ -450,7 +456,21 @@
+         keep_ids.add(id(group[0]))
+         for l in group[1:]:
+             _drop(dropped, l, "max 1 spread per team (%s %s); kept %s" % (team, g, group[0]["ticker"]))
+-    return [l for l in uniq if id(l) in keep_ids], dropped
++    out = [l for l in uniq if id(l) in keep_ids]
++    if V2_CFG is not None:
++        units, per_game, keep2, chosen = set(), {}, set(), []
++        for l in sorted(out, key=lambda l: (-_f(l.get("model_p")), str(l.get("ticker")))):
++            u, g = _v2().unit(l), _v2().game(l)
++            if (u in units or per_game.get(g, 0) >= V2_CFG["max_legs_per_game"]
++                    or _v2()._conflicts(chosen, l)):
++                _drop(dropped, l, "leg policy v2: one leg per player / game side / game total, cap per game")
++                continue
++            units.add(u)
++            per_game[g] = per_game.get(g, 0) + 1
++            keep2.add(id(l))
++            chosen.append(l)
++        out = [l for l in out if id(l) in keep2]
++    return out, dropped
+ 
+ 
+ def parse_conflict_details(body):
+@@ -924,6 +944,12 @@
+     mt = res.get("market_ticker")
+     best = res["chosen_quote"]
+     mult = float(res["quote_multiple"])
++    floor_ff = (V2_CFG or {}).get("min_fill_fair") or 0
++    fof = (res.get("chosen_quote_summary") or {}).get("fill_over_fair")
++    if floor_ff and (fof is None or fof < floor_ff):
++        rq.delete_rfq(transport, rid)
++        res["decision"] = "quote_below_fill_fair_floor (%s < %.2f)" % (fof, floor_ff)
++        return res
+     if mult < res["target_multiple"] * min_fill_ratio:
+         rq.delete_rfq(transport, rid)
+         res["decision"] = "quote_below_floor (%.1fx < %.1fx)" % (mult, res["target_multiple"] * min_fill_ratio)
+@@ -1067,6 +1093,14 @@
+     transport = Transport(req or default_req(), allow_writes=live, deadline=t0 + budget)
+     timing: dict = {}
+     slate_date = args.slate_date or datetime.now(PT).date().isoformat()
++    global V2_CFG
++    V2_CFG = None
++    if getattr(args, "leg_policy", "legacy") == "v2":
++        import os
++        V2_CFG = _v2().load_cfg(getattr(args, "leg_policy_cfg", None) or os.environ.get("LEG_POLICY_CFG"))
++        if getattr(args, "prob_floor", None) and args.prob_floor > 0:
++            V2_CFG["floor"] = args.prob_floor
++            V2_CFG["fallback_floor"] = min(args.prob_floor, getattr(args, "prob_floor_fallback", V2_CFG["fallback_floor"]))
+ 
+     rung_inputs: dict = {}
+     pool: list = []
+@@ -1082,6 +1116,12 @@
+ 
+     all_tickers = [l["ticker"] for l in pool] + [l["ticker"] for legs in rung_inputs.values() for l in legs]
+     tf = time.monotonic()
++    twins = {}
++    if V2_CFG is not None:
++        tw = [_v2().twin_ticker(t) for t in all_tickers if "PROT" in series_of(t)]
++        twins, _ = fetch_markets(transport, tw, workers=args.workers)
++        prior_use = _v2().prior_usage(args.real_bets_dir or (REPO_ROOT / "data" / "real_bets"), slate_date)
++        args.shared_leg_edge = 1.0  # no exemption: raw-model edge showed no reliable lift
+     markets, fetch_errors = fetch_markets(transport, all_tickers, workers=args.workers)
+     timing["fetch_s"] = round(time.monotonic() - tf, 3)
+ 
+@@ -1090,9 +1130,15 @@
+     tb = time.monotonic()
+     pool_dropped: list = []
+ 
+-    def prep(legs):
++    def prep(legs, keep_alts=False):
+         fresh = [refresh_leg(l, markets.get(l["ticker"])) for l in legs]
+         kept, dropped = apply_standing_rules(fresh, **rule_kw)
++        if V2_CFG is not None:
++            kept = _v2().enrich(kept, slate_date, REPO_ROOT)
++            kept, vd = _v2().screen(kept, V2_CFG, slate_date, twins, prior=prior_use)
++            dropped = dropped + vd
++            if keep_alts:
++                return kept, dropped
+         kept, dd = dedupe_conflicts(kept)
+         return kept, dropped + dd
+ 
+@@ -1130,7 +1176,22 @@
+         ch = rq.choose_prob_floor(legs, tier_buildable(tier), floor=prob_floor, fallback=prob_fallback)
+         return ch["legs"], ch["dropped"], {k: ch[k] for k in ("prob_floor_used", "prob_floor_note")}
+ 
+-    if not rung_inputs:
++    if V2_CFG is not None and not rung_inputs:
++        kept, pool_dropped = prep(pool, keep_alts=True)
++        swap_pool = list(kept)
++        built, floor_info = _v2().build_ladder(kept, ladder, V2_CFG, shared_cap=shared_cap, leg_caps=caps)
++        if shared_cap:  # swaps and rebuilds may not reuse legs already at the shared cap
++            use = {}
++            for ls in built.values():
++                for l in ls:
++                    use[_v2().unit(l)] = use.get(_v2().unit(l), 0) + 1
++            swap_pool = [l for l in kept if use.get(_v2().unit(l), 0) < shared_cap]
++        if V2_CFG.get("no_reuse_once"):
++            taken = {(l["ticker"], l["side"]) for ls in built.values() for l in ls}
++            swap_pool = [l for l in swap_pool if not (l["side"] == "no" and (l["ticker"], "no") in taken)]
++        wave_report.update(leg_policy="v2", per_rung={_rung_label(k): v for k, v in floor_info.items()})
++        prepped = {r: (legs, []) for r, legs in built.items()}
++    elif not rung_inputs:
+         kept, pool_dropped = prep(pool)
+         swap_pool = list(kept)
+         if prob_floor is not None and prob_floor > 0 and rq.pool_has_model_p(kept):
+@@ -1242,8 +1303,14 @@
+                   "legs": [dict(l) for l in legs]}
+         res["prebet_audit"] = {"skipped": True} if args.skip_audit else run_prebet_audit(
+             ticket, live=live, receipt_dir=receipt_dir)
++        if V2_CFG is not None:
++            res["leg_policy"] = {"version": V2_CFG["version"], **{k: fi.get(k) for k in ("est_win_p", "est_fill_mult", "target_met")}}
+         if len(legs) < args.min_legs:
+             res["decision"] = "skip_too_few_legs (%d < %d)" % (len(legs), args.min_legs)
++        elif V2_CFG is not None and not _v2().combo_ok(legs, V2_CFG):
++            res["decision"] = "skip_leg_policy_combo"
++        elif V2_CFG is not None and (pm_now or 0) < rung * (V2_CFG.get("min_build_ratio") or 0):
++            res["decision"] = "skip_tier_not_buildable (%.1fx posted)" % pm_now
+         elif res["prebet_audit"].get("standing_rules") == "BLOCK":
+             res["decision"] = "refuse_standing_rules_audit_block"
+         elif not live:
+@@ -1453,6 +1520,8 @@
+     ap.add_argument("--slate-date", default=None)
+     ap.add_argument("--combos-path", default=None)
+     ap.add_argument("--real-bets-dir", default=None)
++    ap.add_argument("--leg-policy", choices=("legacy", "v2"), default="legacy")
++    ap.add_argument("--leg-policy-cfg", default=None)
+     ap.add_argument("--out", default=None, help="write JSON summary here")
+     return ap
+ 
+diff -ruN a/research/live_snipe/leg_policy_v2.json b/research/live_snipe/leg_policy_v2.json
+--- a/research/live_snipe/leg_policy_v2.json	1969-12-31 16:00:00.000000000 -0800
++++ b/research/live_snipe/leg_policy_v2.json	2026-12-28 22:47:29.798384510 -0800
+@@ -0,0 +1,103 @@
++{
++  "version": "leg_policy_v2",
++  "fit_cutoff": "2026-12-26",
++  "allowed_sports": [
++    "NBA",
++    "NFL",
++    "NHL"
++  ],
++  "same_day_only": true,
++  "pregame_only": true,
++  "require_real_start_time": true,
++  "min_minutes_before_start": 8,
++  "min_ask": 0.86,
++  "max_ask": 0.98,
++  "max_spread": 0.04,
++  "prop_mode": "require_model",
++  "team_mode": "require_sharp",
++  "blocked_prop_sports": [
++    "NFL"
++  ],
++  "max_model_age_h": 12,
++  "max_injury_age_h": 6,
++  "max_sharp_age_min": 60,
++  "veto_injury_status": [
++    "out",
++    "doubtful",
++    "questionable",
++    "day-to-day",
++    "gtd",
++    "injured reserve",
++    "suspended"
++  ],
++  "max_twin_spread": 0.06,
++  "prot_fallback_haircut": 0.015,
++  "max_prot_premium": 0.04,
++  "model_weight": {
++    "NBA": 0.14,
++    "NHL": 0
++  },
++  "max_model_shift": 0.01,
++  "direct_sharp_weight": 0.4,
++  "max_direct_gap": 0.04,
++  "max_derived_gap": 0.08,
++  "recalibration": {
++    "NBA": {
++      "a": 0.2253,
++      "b": 0.8773,
++      "shrink": 0.5
++    }
++  },
++  "p_cap": 0.98,
++  "floor": 0.9,
++  "fallback_floor": 0.85,
++  "max_legs_per_player": 1,
++  "max_side_legs_per_game": 1,
++  "max_total_legs_per_game": 1,
++  "max_legs_per_game": 10,
++  "per_leg_penalty": 0.003,
++  "fill_curve": [
++    [
++      5,
++      0.98
++    ],
++    [
++      20,
++      0.9
++    ],
++    [
++      85,
++      0.75
++    ],
++    [
++      190,
++      0.62
++    ],
++    [
++      550,
++      0.58
++    ],
++    [
++      1600,
++      0.4
++    ],
++    [
++      3500,
++      0.23
++    ],
++    [
++      10000,
++      0.12
++    ]
++  ],
++  "aim_for_fill": false,
++  "max_tickets_per_player_per_day": 4,
++  "min_fill_fair": 0,
++  "note": "Defaults keep Blaine's standing rules (best available fill, BP-92 sizing at the tag). Only with his approval: aim_for_fill=true (P2), min_build_ratio=0.9 (P3), min_fill_fair=0.60 (P4).",
++  "injury_feed_sports": [
++    "NBA"
++  ],
++  "min_build_ratio": 0,
++  "no_reuse_once": true,
++  "max_prot_spread_with_twin": 0.08
++}
+diff -ruN a/research/live_snipe/leg_policy_v2.py b/research/live_snipe/leg_policy_v2.py
+--- a/research/live_snipe/leg_policy_v2.py	1969-12-31 16:00:00.000000000 -0800
++++ b/research/live_snipe/leg_policy_v2.py	2026-12-28 22:47:29.798384510 -0800
+@@ -0,0 +1,389 @@
++"""Leg policy v2 for fast_parlay_placer (PROPOSED; built on BP-92 commit f997903f1).
++
++Every surviving leg gets a calibrated probability. It is written to model_p (original kept in
++raw_model_p, source in cal_source) so BP-92's floor, swaps and inversion rebuild all use it.
++The estimate is anchored on the market midpoint: the unprotected twin contract for *PROT props.
++The in-house model and sportsbook consensus are required inputs and small modifiers.
++
++Coverage by leg type (anything else is excluded):
++  NBA props PTS/REB/AST/3PT/PRA  twin mid + 14% in-house model (capped 1pp), half-shrunk recalibration
++  NBA props STL/BLK/STOCK/2D/3D  excluded (no in-house model)
++  NHL props PTS/SOG              twin mid (fitted model weight 0); in-house model still required
++  NFL props                      excluded (88% hit on 90%+ model legs; forecast gate not passed)
++  Moneyline                      mid blended 60/40 with direct consensus; veto beyond 4pp
++  Spread NO, team/game totals    mid; derived book estimate used only as an 8pp sanity veto
++"""
++import glob, json, math, re
++from datetime import datetime, timezone
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
++DERIVED = ("derived", "margin_model", "normal_shift")
++
++
++def load_cfg(path=None):
++    return json.loads(Path(path or HERE / "leg_policy_v2.json").read_text())
++
++
++def _f(x):
++    try:
++        v = float(x)
++        return v if math.isfinite(v) else None
++    except (TypeError, ValueError):
++        return None
++
++
++def _ts(s):
++    try:
++        t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
++        return t if t.tzinfo else None
++    except ValueError:
++        return None
++
++
++def _lg(p):
++    p = min(max(p, 0.01), 0.99)
++    return math.log(p / (1 - p))
++
++
++def _ex(z):
++    return 1 / (1 + math.exp(-z))
++
++
++def parts(l):
++    p = str(l.get("ticker") or l.get("market_ticker") or "").split("-")
++    return p + [""] * (4 - len(p)) if len(p) < 4 else p
++
++
++def is_prop(l):
++    return "PROT" in parts(l)[0]
++
++
++def game(l):
++    s, g = parts(l)[:2]
++    return s[2:5] + "|" + g
++
++
++def unit(l):
++    s, g, x = parts(l)[:3]
++    if "PROT" in s:
++        return ("player", game(l), x)
++    if s.endswith("TOTAL"):
++        return ("total", game(l))
++    return ("side", game(l))
++
++
++def twin_ticker(t):
++    s, rest = t.split("-", 1)
++    return s.replace("PROT", "", 1) + "-" + rest
++
++
++def day_token(d):
++    y, m, dd = d.split("-")
++    return y[2:] + MON[int(m) - 1] + dd
++
++
++def twin_mid(twin, cfg):
++    tb, ta = (_f((twin or {}).get("yes_bid_dollars")) or 0), (_f((twin or {}).get("yes_ask_dollars")) or 0)
++    return (ta + tb) / 2 if 0 < tb < ta < 1 and ta - tb <= cfg["max_twin_spread"] + 1e-9 else None
++
++
++def calibrated_p(l, twin, cfg):
++    """Returns (p or None, source, vetoes)."""
++    ask, bid = _f(l.get("side_ask")) or 0.0, _f(l.get("side_bid")) or 0.0
++    sport = l.get("sport") or parts(l)[0][2:5]
++    raw = _f(l.get("raw_model_p")) if "raw_model_p" in l else _f(l.get("model_p"))
++    why = []
++    ref, src = (ask + bid) / 2, "mid"
++    if is_prop(l):
++        tm = twin_mid(twin, cfg)
++        if tm:
++            ref, src = tm, "twin_mid"
++            if ask - ref > cfg["max_prot_premium"] + 1e-9:
++                why.append("PROT ask %.1fc over twin mid" % (100 * (ask - ref)))
++        else:
++            ref, src = ref - cfg["prot_fallback_haircut"], "prot_mid_haircut"
++        if raw is None:
++            if cfg["prop_mode"] == "require_model":
++                return None, None, why + ["no in-house model_p"]
++        else:
++            w = cfg["model_weight"].get(sport, 0.0)
++            sh = _ex(_lg(ref) + w * (_lg(raw) - _lg(ref))) - ref
++            ref += max(-cfg["max_model_shift"], min(cfg["max_model_shift"], sh))
++            src += "+model"
++    else:
++        sp = _f(l.get("sharp_p"))
++        if sp is None:
++            if cfg["team_mode"] == "require_sharp":
++                return None, None, why + ["no sportsbook cross-check"]
++        elif any(k in str(l.get("sharp_source") or "") for k in DERIVED):
++            if abs(sp - ref) > cfg["max_derived_gap"]:
++                why.append("derived book estimate disagrees by %.0fpp" % (100 * abs(sp - ref)))
++            src += "+derived_check"
++        else:
++            if abs(sp - ref) > cfg["max_direct_gap"]:
++                why.append("book disagrees by %.0fpp" % (100 * abs(sp - ref)))
++            w = cfg["direct_sharp_weight"]
++            ref = (1 - w) * ref + w * sp
++            src += "+book"
++    rc = cfg["recalibration"].get(sport)
++    if rc and ref >= 0.8:
++        ref = (1 - rc["shrink"]) * ref + rc["shrink"] * _ex(rc["a"] + rc["b"] * _lg(ref))
++    return round(min(ref, cfg["p_cap"]), 4), "v2:" + src, why
++
++
++def prior_usage(bets_dir, slate):
++    """Player exposure and NO contracts already used for this slate, including tickets
++    bought the day before (Dec 28 evening tickets carried Dec 29 legs)."""
++    from datetime import timedelta
++    use, tok = {}, day_token(slate)
++    prev = (datetime.fromisoformat(slate) - timedelta(days=1)).date().isoformat()
++    for f in glob.glob(str(Path(bets_dir) / (slate + "_*.json"))) + glob.glob(str(Path(bets_dir) / (prev + "_*.json"))):
++        try:
++            d = json.loads(Path(f).read_text())
++        except (OSError, ValueError):
++            continue
++        legs = [l for l in (d.get("legs") or []) if isinstance(l, dict) and parts(l)[1].startswith(tok)] if isinstance(d, dict) else []
++        for u in {unit(l) for l in legs if is_prop(l)}:
++            use[u] = use.get(u, 0) + 1
++        for l in legs:
++            if str(l.get("side")).lower() == "no":
++                use[("no", "-".join(parts(l)[:3]))] = 1
++    return use
++
++
++def screen(legs, cfg, slate, twins, now=None, prior=None):
++    now = now or datetime.now(timezone.utc)
++    prior = prior or {}
++    kept, dropped = [], []
++    seen = set()
++    for l in legs:
++        if (l.get("ticker"), l.get("side")) in seen:
++            continue
++        seen.add((l.get("ticker"), l.get("side")))
++        why, s = [], parts(l)
++        sport = l.get("sport") or s[0][2:5]
++        ask, bid = _f(l.get("side_ask")) or 0, _f(l.get("side_bid")) or 0
++        if sport not in cfg["allowed_sports"]:
++            why.append("sport %s not allowed" % sport)
++        if cfg["same_day_only"] and not s[1].startswith(day_token(slate)):
++            why.append("not on slate date")
++        st = _ts(l.get("sharp_commence_utc") or l.get("game_tip_utc"))
++        if l.get("phase") == "live" and cfg["pregame_only"]:
++            why.append("in-game leg")
++        elif st is None:
++            if cfg["require_real_start_time"]:
++                why.append("no verified start time")
++        elif (st - now).total_seconds() < 60 * cfg["min_minutes_before_start"]:
++            why.append("started or imminent")
++        if not cfg["min_ask"] - 1e-9 <= ask <= cfg["max_ask"] + 1e-9:
++            why.append("ask %.2f outside band" % ask)
++        twin = twins.get(twin_ticker(l["ticker"])) if is_prop(l) else None
++        lim = cfg["max_prot_spread_with_twin"] if twin_mid(twin, cfg) else cfg["max_spread"]
++        if bid <= 0 or ask - bid > lim + 1e-9:
++            why.append("spread %.2f too wide" % (ask - bid))
++        if is_prop(l):
++            if sport in cfg["blocked_prop_sports"]:
++                why.append("%s props blocked (uncalibrated)" % sport)
++            if str(l.get("injury_status") or "").strip().lower() in cfg["veto_injury_status"]:
++                why.append("injury status %s" % l.get("injury_status"))
++            for fld, lim in (("model_generated", cfg["max_model_age_h"]), ("injury_fetched_at", cfg["max_injury_age_h"])):
++                if l.get("raw_model_p", l.get("model_p")) is None:
++                    break
++                if fld == "injury_fetched_at" and sport not in cfg["injury_feed_sports"]:
++                    continue  # NHL forecasts have no injury feed
++                t = _ts(l.get(fld))
++                if t is None:
++                    why.append("missing " + fld)
++                elif (now - t).total_seconds() > lim * 3600:
++                    why.append("stale %s (%.0fh)" % (fld, (now - t).total_seconds() / 3600))
++            if prior.get(unit(l), 0) >= cfg["max_tickets_per_player_per_day"]:
++                why.append("player daily exposure cap")
++        elif (_f(l.get("sharp_age_min")) or 0) > cfg["max_sharp_age_min"]:
++            why.append("stale sportsbook line")
++        if l.get("side") == "no" and prior.get(("no", "-".join(s[:3]))):
++            why.append("NO contract already on another ticket")
++        p, src, w2 = calibrated_p(l, twin, cfg)
++        why += w2
++        if why or p is None:
++            dropped.append({"ticker": l.get("ticker"), "side": l.get("side"), "title": l.get("title"),
++                            "reasons": why, "stage": "leg_policy_v2"})
++            continue
++        d = dict(l)
++        d.setdefault("raw_model_p", l.get("model_p"))
++        d.update(model_p=p, cal_p=p, cal_source=src, cal_version=cfg["version"])
++        kept.append(d)
++    return kept, dropped
++
++
++def fill_ratio(posted, cfg):
++    c = cfg["fill_curve"]
++    x = math.log(max(posted, 1.0))
++    if x <= math.log(c[0][0]):
++        return c[0][1]
++    for (a, fa), (b, fb) in zip(c, c[1:]):
++        if x <= math.log(b):
++            return fa + (fb - fa) * (x - math.log(a)) / (math.log(b) - math.log(a))
++    return c[-1][1]
++
++
++def posted_target(tier, cfg):
++    if not cfg["aim_for_fill"]:
++        return tier
++    x = tier
++    for _ in range(40):
++        x = 0.5 * x + 0.5 * tier / fill_ratio(x, cfg)
++    return x
++
++
++def _cost(l, pen):
++    return (pen - math.log(l["model_p"])) / -math.log(l["side_ask"])
++
++
++def _conflicts(sel, l):
++    """Don't pair a team's under with one of its own players' overs (or a game under with any prop)."""
++    def tt_no(z):
++        return parts(z)[0].endswith("TOTAL") and z.get("side") == "no"
++    for o in sel:
++        if game(o) != game(l):
++            continue
++        for a, b in ((o, l), (l, o)):
++            if tt_no(a) and is_prop(b):
++                team = re.match(r"[A-Z]*", parts(a)[2]).group(0)
++                if not team or parts(b)[2].startswith(team):
++                    return True
++    return False
++
++
++def build(cands, target, cfg, used=None, shared_cap=2, leg_cap=None):
++    used = used or {}
++    groups = {}
++    for l in cands:
++        if shared_cap and used.get((l["ticker"], l["side"]), 0) >= shared_cap:
++            continue
++        if cfg.get("no_reuse_once") and l.get("side") == "no" and used.get((l["ticker"], "no")):
++            continue
++        if shared_cap and is_prop(l) and used.get(unit(l), 0) >= shared_cap:
++            continue
++        groups.setdefault(unit(l), []).append(l)
++    pen, best = cfg["per_leg_penalty"], None
++
++    def fill(order):
++        sel, m, g = [], 1.0, {}
++        for l in order:
++            if leg_cap and len(sel) >= leg_cap:
++                break
++            k = game(l)
++            if g.get(k, 0) >= cfg["max_legs_per_game"] or _conflicts(sel, l):
++                continue
++            sel.append(l)
++            g[k] = g.get(k, 0) + 1
++            m /= l["side_ask"]
++            if m >= target and len(sel) >= 2:
++                break
++        return sel, m
++
++    for i in range(26):
++        lvl = 0.85 + 0.005 * i
++        for w in (0.1, 0.3):
++            one = [min(v, key=lambda l: (abs(l["model_p"] - lvl) + w * (l["side_ask"] - l["model_p"]), l["ticker"])) for v in groups.values()]
++            one.sort(key=lambda l: (_cost(l, pen), l["ticker"]))
++            sel, m = fill(one)
++            key = (m >= target, sum(math.log(l["model_p"]) - pen for l in sel) if m >= target else m)
++            if best is None or key > best[0]:
++                best = (key, sel)
++    return [dict(l) for l in best[1]]
++
++
++def enrich(legs, slate, repo):
++    """Attach freshness and probability inputs inside the placer, so hand-built pools that
++    stripped them (Dec 28 CONV and EVE) are still scored and stale forecasts are replaced."""
++    from research.live_snipe import prewarm_pool as pw
++    models = pw.load_models([datetime.fromisoformat(slate).date()])
++    ref, starts = {}, {}
++    for name in ("data/prewarm_pool/latest_pool.json", "data/prewarm_pool/all_rungs/latest_pool.json"):
++        try:
++            doc = json.loads((Path(repo) / name).read_text())
++        except (OSError, ValueError):
++            continue
++        gen = _ts(doc.get("generated_pt"))
++        if gen is None:
++            continue
++        lag = max(0.0, (datetime.now(timezone.utc) - gen).total_seconds() / 60)
++        for r in doc.get("legs") or []:
++            if r.get("sharp_commence_utc"):
++                starts[game(r)] = r["sharp_commence_utc"]
++            if _f(r.get("sharp_p")) is not None:
++                ref[(r.get("ticker"), r.get("side"))] = dict(
++                    sharp_p=r["sharp_p"], sharp_source=r.get("sharp_source"),
++                    sharp_age_min=round((_f(r.get("sharp_age_min")) or 0) + lag, 1))
++    out = []
++    for l in legs:
++        d, p = dict(l), parts(l)
++        if "raw_model_p" in d:
++            d["model_p"] = d.pop("raw_model_p")
++        if not d.get("sharp_commence_utc") and game(d) in starts:
++            d["sharp_commence_utc"] = starts[game(d)]
++        r = ref.get((d.get("ticker"), d.get("side")))
++        if r and (_f(d.get("sharp_p")) is None or not d.get("sharp_source")):
++            d.update(r)
++        if is_prop(d):
++            d["series"] = p[0]
++            d["sport"] = d.get("sport") or p[0][2:5]
++            d["player"] = d.get("player") or str(d.get("title") or "").split(":")[0].strip()
++            if d.get("rung") is None and p[3].isdigit():
++                d["rung"] = float(p[3])
++            mp = pw.model_prob_for_prop(d, models)
++            if mp:
++                d.update(mp)
++        out.append(d)
++    return out
++
++
++def capacity(cands, cfg, floor):
++    """Largest log-multiple one ticket can reach from distinct units at this floor."""
++    lo = {}
++    for l in cands:
++        if l["model_p"] >= floor - 1e-9:
++            lo[unit(l)] = max(lo.get(unit(l), 0.0), -math.log(l["side_ask"]))
++    per = {}
++    for u, x in lo.items():
++        per.setdefault(u[1], []).append(x)
++    return sum(sum(sorted(v, reverse=True)[:cfg["max_legs_per_game"]]) for v in per.values())
++
++
++def build_ladder(cands, ladder, cfg, shared_cap=2, leg_caps=None):
++    # Lowest tier first. BP-92 rejects fills under half the tag, so on a thin slate filling
++    # the lower tiers beats shrinking every tier below that cutoff.
++    used, rungs, info = {}, {}, {}
++    for tier in sorted(ladder):
++        want = posted_target(tier, cfg)
++        cap = (leg_caps or {}).get(tier)
++        for fl in (cfg["floor"], cfg["fallback_floor"]):
++            sel = build([l for l in cands if l["model_p"] >= fl - 1e-9], want, cfg, used, shared_cap, cap)
++            pm = math.prod(1 / l["side_ask"] for l in sel)
++            if pm >= want and len(sel) >= 2:
++                break
++        for l in (sel if pm >= want * cfg.get("min_build_ratio", 0) else []):
++            for k in ((l["ticker"], l["side"]),) + ((unit(l),) if is_prop(l) else ()):
++                used[k] = used.get(k, 0) + 1
++        rungs[tier] = sel
++        info[tier] = {"prob_floor_used": fl, "prob_floor_note": "v2 calibrated floor %.2f" % fl,
++                      "posted_target": round(want, 1), "target_met": pm >= want,
++                      "est_win_p": round(math.prod(l["model_p"] for l in sel), 6) if sel else None,
++                      "est_fill_mult": round(pm * fill_ratio(pm, cfg), 1) if sel else None}
++    return rungs, info
++
++
++def combo_ok(legs, cfg):
++    for i, l in enumerate(legs):
++        if _conflicts(legs[:i], l) or not str(l.get("cal_source") or "").startswith("v2:"):
++            return False
++    u, g = set(), {}
++    for l in legs:
++        if unit(l) in u:
++            return False
++        u.add(unit(l))
++        g[game(l)] = g.get(game(l), 0) + 1
++    return max(g.values(), default=0) <= cfg["max_legs_per_game"]
+diff -ruN a/research/live_snipe/prewarm_pool.py b/research/live_snipe/prewarm_pool.py
+--- a/research/live_snipe/prewarm_pool.py	2026-12-28 22:47:29.794384522 -0800
++++ b/research/live_snipe/prewarm_pool.py	2026-12-28 22:47:29.798384510 -0800
+@@ -442,7 +442,8 @@
+     for sport in ("nba", "nhl", "nfl", "cfb", "mlb", "ncaab"):
+         for d in slate_dates:
+             cands = glob.glob(str(PRED_DIR / ("%s_%s*.json" % (sport, d.isoformat()))))
+-            cands = [c for c in cands if not Path(c).name.startswith(("games", "%s_games_" % sport))]
++            cands = [c for c in cands if not Path(c).name.startswith(("games", "%s_games_" % sport))
++                     and not c.endswith(".provenance.json")]
+             if cands:
+                 files.setdefault(sport, {})[d.isoformat()] = max(cands, key=os.path.getmtime)
+     return files
+@@ -463,7 +464,8 @@
+                 for k, p in players.items():
+                     idx[norm_name(p.get("display") or k)] = p
+             models.setdefault(key, {})[d] = {"path": str(Path(path).relative_to(REPO_ROOT)),
+-                                            "generated": data.get("generated"), "players": idx}
++                                            "generated": data.get("generated"), "players": idx,
++                                            "injuries_asof": data.get("injuries_asof") or data.get("fetched_at")}
+     return models
+ 
+ 
+@@ -553,7 +555,9 @@
+         return None
+     return {"model_p": round(min(max(val, 0.0), 1.0), 4), "model_market": mk, "model_method": method,
+             "model_source": mdl["path"], "model_generated": mdl.get("generated"),
+-            "injury_status": status or None}
++            "injury_status": status or None, "injury_fetched_at": p.get("injury_fetched_at") or mdl.get("injuries_asof"),
++            "projected_minutes": p.get("projected_minutes"), "game_tip_utc": p.get("game_tip_utc"),
++            "model_mean": m.get("mean")}
+ 
+ 
+ # ---------------------------------------------------------------- sharp probabilities
+@@ -1122,6 +1126,8 @@
+     ncaab = [l for l in cands if l["sport"] == "NCAAB"]
+     cands = [l for l in cands if l["sport"] != "NCAAB"]
+     collapsed, drop_collapse = collapse_alternates(cands)
++    if getattr(args, "all_rungs", False):  # leg policy v2 chooses the rung itself
++        collapsed, drop_collapse = [l for l in cands if l["sport"] in ("NBA", "NFL", "NHL")], []
+ 
+     models = load_models(dates)
+     for l in collapsed:
+@@ -1133,7 +1139,8 @@
+         l["occurrence_utc"] = l.get("start_utc")
+     sports = sorted({l["sport"].lower() for l in collapsed})
+     out_dir = Path(args.out_dir)
+-    payloads, sharp_info = load_sharp_payloads(sports, out_dir / "odds_cache", max_age_min=args.odds_max_age_min,
++    cache = (OUT_DIR if out_dir.resolve() == (OUT_DIR / "all_rungs").resolve() else out_dir) / "odds_cache"
++    payloads, sharp_info = load_sharp_payloads(sports, cache, max_age_min=args.odds_max_age_min,
+                                                allow_fetch=not args.no_odds_fetch)
+     game_idx = build_sharp_game_index(payloads)
+     prop_idx = build_sharp_prop_index(payloads)
+@@ -1194,9 +1201,9 @@
+         except Exception as exc:
+             tail_ctx, tail_ctx_source = {}, "error: %s" % exc
+         kept, drop_tail = vet_tail_total_legs(kept, game_idx, tnames, tail_ctx)
+-    pool, drop_dedupe = dedupe_same_game(kept)
++    pool, drop_dedupe = (kept, []) if getattr(args, "all_rungs", False) else dedupe_same_game(kept)
+     pool.sort(key=lambda l: (-leg_rank_p(l), l["ticker"]))
+-    rungs = build_rungs(pool)
++    rungs = {} if getattr(args, "all_rungs", False) else build_rungs(pool)
+     compat = placer_compatible(pool)
+ 
+     stamp = now.strftime("%Y%m%dT%H%M")
+@@ -1235,6 +1242,10 @@
+                   placer_command=("python3 research/live_snipe/fast_parlay_placer.py --rungs "
+                                   + " ".join("%d=data/prewarm_pool/rung_%dX.json" % (r, r) for r in RUNGS)
+                                   + " --dry-run"))
++    if getattr(args, "all_rungs", False):
++        cmd = ("python3 research/live_snipe/fast_parlay_placer.py --leg-policy v2 --ladder 50,100,250,500,1000 "
++               "--pool %s/placer_compat_pool.json --dry-run" % out_dir)
++        latest["placer_command"] = summary["placer_command"] = cmd
+     write_json(out_dir / "latest_pool.json", latest)
+     write_json(out_dir / ("pool_%s.json" % stamp), latest)
+     for r, v in rungs.items():
+@@ -1271,10 +1282,13 @@
+     ap.add_argument("--min-best-p", type=float, default=0.70)
+     ap.add_argument("--odds-max-age-min", type=float, default=20.0)
+     ap.add_argument("--no-odds-fetch", action="store_true", help="use cached Odds API payloads only")
++    ap.add_argument("--all-rungs", action="store_true", help="keep every rung for --leg-policy v2")
+     ap.add_argument("--loop", action="store_true", help="refresh every --interval-min minutes")
+     ap.add_argument("--interval-min", type=float, default=15.0)
+     args = ap.parse_args(argv)
+     args.req = None
++    if args.all_rungs and Path(args.out_dir).resolve() == OUT_DIR.resolve():
++        args.out_dir = str(OUT_DIR / "all_rungs")
+     while True:
+         s = run(args)
+         print(json.dumps({k: s[k] for k in ("generated_pt", "date_tokens", "total_s", "markets_scanned", "pool_legs",
+diff -ruN a/research/live_snipe/test_leg_policy_v2.py b/research/live_snipe/test_leg_policy_v2.py
+--- a/research/live_snipe/test_leg_policy_v2.py	1969-12-31 16:00:00.000000000 -0800
++++ b/research/live_snipe/test_leg_policy_v2.py	2026-12-28 22:47:29.798384510 -0800
+@@ -0,0 +1,64 @@
++import math
++from datetime import datetime, timezone
++from research.live_snipe import leg_policy_v2 as v
++
++NOW = datetime(2026, 12, 29, 14, tzinfo=timezone.utc)
++CFG = v.load_cfg()
++
++
++def prop(pl="CHIA", stat="PTS", g="CHIATL", ask=0.94, bid=0.92, **kw):
++    d = dict(ticker=f"KXNBA{stat}PROT-26DEC29{g}-{pl}1-10", side="yes", sport="NBA", side_ask=ask, side_bid=bid,
++             model_p=0.88, model_generated="2026-12-29T12:00:00Z", injury_fetched_at="2026-12-29T12:00:00Z",
++             injury_status="Not listed", sharp_commence_utc="2026-12-30T00:00:00Z", phase="pregame")
++    d.update(kw)
++    return d
++
++
++def test_screen():
++    l = prop()
++    tw = {v.twin_ticker(l["ticker"]): {"yes_bid_dollars": "0.91", "yes_ask_dollars": "0.93"}}
++    k, d = v.screen([l], CFG, "2026-12-29", tw, NOW)
++    assert k and k[0]["raw_model_p"] == 0.88 and 0.90 < k[0]["model_p"] < 0.93 and k[0]["cal_source"].startswith("v2:twin")
++    bad = [prop(model_p=None), prop(phase="live"), prop(injury_status="Questionable"), prop(bid=0.85),
++           prop(injury_fetched_at="2026-12-27T08:00:00Z"), prop(ask=0.99, bid=0.97),
++           prop(ticker="KXNBAPTSPROT-26DEC30CHIATL-CHIA1-10"), prop(sport="NCAAF")]
++    for b in bad:
++        k, d = v.screen([b], CFG, "2026-12-29", {}, NOW)
++        assert not k and len(d) == 1
++    k, _ = v.screen([prop()], CFG, "2026-12-29", {}, NOW, prior={v.unit(prop()): 4})
++    assert not k
++
++
++def test_ladder():
++    gs = ["CHIATL", "ORLCHA", "LACIND", "MIADAL", "SASMEM", "MILOKC", "BKNPOR", "PHISAC"]
++    c = [prop(pl=g[:3] + chr(65 + i), stat=s, g=g, ask=a, bid=a - 0.02, model_p=a - 0.01)
++         for g in gs for i in range(8) for s, a in (("PTS", 0.95), ("REB", 0.92), ("AST", 0.88))]
++    c, _ = v.screen(c, CFG, "2026-12-29", {}, NOW)
++    r, info = v.build_ladder(c, [3, 5, 10], CFG)
++    seen = {}
++    for t, legs in r.items():
++        assert v.combo_ok(legs, CFG) and info[t]["target_met"]
++        for l in legs:
++            seen[v.unit(l)] = seen.get(v.unit(l), 0) + 1
++    assert max(seen.values()) <= 2
++    assert math.isclose(v.posted_target(50, dict(CFG, aim_for_fill=True)) * v.fill_ratio(v.posted_target(50, dict(CFG, aim_for_fill=True)), CFG), 50, rel_tol=1e-3)
++
++    big, bi = v.build_ladder(c, [50, 100, 250, 500, 1000], CFG)
++    ms = [bi[k]["posted_target"] and math.prod(1 / l["side_ask"] for l in big[k]) for k in sorted(big)]
++    assert all(v.combo_ok(x, CFG) for x in big.values()) and ms[0] >= 50
++
++
++def test_nhl_and_team():
++    n = dict(prop(), ticker="KXNHLSOTPROT-26DEC29CARPIT-PITS40-1", sport="NHL", injury_fetched_at=None)
++    assert v.screen([n], CFG, "2026-12-29", {}, NOW)[0]
++    m = dict(ticker="KXNBAGAME-26DEC29MILOKC-OKC", side="yes", sport="NBA", side_ask=0.9, side_bid=0.89,
++             sharp_commence_utc="2026-12-30T01:00:00Z")
++    assert not v.screen([m], CFG, "2026-12-29", {}, NOW)[0]
++    k, _ = v.screen([dict(m, sharp_p=0.885, sharp_source="odds_api_h2h", sharp_age_min=5)], CFG, "2026-12-29", {}, NOW)
++    assert k[0]["cal_source"] == "v2:mid+book"
++
++def test_ensure(tmp_path):
++    from research.live_snipe import ensure_forecasts as e
++    assert not e.ensure("2026-12-29", root=tmp_path)["ok"]
++    r = type("R", (), dict(returncode=1, stdout="", stderr="No dated NHL games"))
++    assert e.ensure("2026-12-29", run=True, root=tmp_path, sports=("nhl",), runner=lambda *a, **k: r)["sports"][0]["fresh"]

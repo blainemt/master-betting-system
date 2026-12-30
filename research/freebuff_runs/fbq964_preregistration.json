@@ -1,0 +1,36 @@
+{
+  "study": "FBQ-964",
+  "title": "Motivation and market microstructure: milestone-chasing and standings incentives combined with pre-tip order-book imbalance",
+  "frozen_before_scoring": true,
+  "created_utc": "2026-12-29T00:00:00Z",
+  "strongest_counterargument": "The market already prices public standings, milestone, and matchup context, and pre-tip depth imbalance may be noise or already reflected in the Kalshi ask; taker fees and spread can exceed any residual edge.",
+  "primary_test": {
+    "name": "M3_interaction_motivation_x_microstructure",
+    "hypothesis": "Motivation (playoff-race incentive or round-number season milestone proximity) combined with pre-entry market microstructure (pre-tip depth imbalance on Kalshi; book drift/dispersion on historical real-vig consensus) adds residual predictive information beyond the market and yields positive fee-adjusted OOS ROI.",
+    "direction": "two-sided at feature level (coefficient sign learned on train); mechanism direction is uncertain so both directions are allowed",
+    "primary_execution_sample": "Dec-2026 F3 canonical FBQ-911 Design B rolling-origin folds on NBA player props from quote_time_log joined to results.jsonl; real Kalshi asks, spread <= 0.05, DNP/void excluded, exact ceil taker fee",
+    "primary_historical_replication": "NBA real-vig consensus_main fs_nba_base expanding season WF: train 2023-24 -> test 2024-25 (F1); train 2023-24..2024-25 -> test 2025-26 (F2); B1_market_close = nv_over",
+    "model": "offset logistic anchored on market logit (F3: Kalshi yes mid; historical: real-vig nv_over): logit(p) = logit(p0) + b0 + X beta, standardized train features, L2=5. M3 features = motivation block + microstructure block + motivation x microstructure interactions.",
+    "bet_rule": "For each side (yes/over, no/under), bet side if p_model_side - ask_side >= 0.02; ask_side in [0.20, 0.80] primary band; spread <= 0.05; require finite ask; one bet per ticker-side; fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract; historical diagnostic uses real-vig consensus implied ask with same ceil fee and vig half-spread <= 0.05.",
+    "success_gate": "EDGE only if fee-adjusted OOS ROI > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q <= 0.05 and Holm <= 0.05, n >= 50 bets over >= 15 ET dates, consistent direction across folds, model beats both B1_market_close and Kalshi mid on Brier and log-loss, and beats a price-matched placebo."
+  },
+  "secondary_tests": [
+    "M1 motivation alone (standings late-race incentive, tank/eliminated flag, season milestone proximity, rematch context)",
+    "M2 microstructure alone (pre-tip depth imbalance, depth change, quote staleness, volume/OI, spread; historical book drift/dispersion/freshness)",
+    "Price-matched placebo for each ROI cell (matched on side x ask 0.05/0.02 bin)",
+    "Autonomous feature discovery: >=5 additional WF-tested candidates from local PBP (research/feature_mart/pbp NBA plays/stints/player_box) and verified local tables (feature_mart prop_lines; data/nba_factors pbp_team/team_games/player_features; batch19 Dec-2026 box); every candidate included in BH/Holm"
+  ],
+  "fixed_split": {
+    "historical": "expanding season WF 2023-24..2025-26, Nov 28-29 excluded",
+    "f3": "research/freebuff_runs/fbq911_canonical_dec2026_split.json Design B folds: train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27 (settled through 12-26)",
+    "no_fit_dates": ["2026-11-28", "2026-11-29"]
+  },
+  "guardrails": [
+    "translated_main_fair (fair == ask) synthetic rows banned from all ROI/EDGE claims",
+    "ET slate_date derived from UTC game_start_utc converted to America/New_York",
+    "F3 coverage gate: >=15 settled ET dates and >=23000 settled ticker-side legs across all sports",
+    "no maker-ROI claim unless FBQ-400 fill-conditional sim on derived shadow_sim.parquet is run; this study makes no maker claim",
+    "read-only SQLite only if needed; derived parquet/pkl/json used; no writes to data or DBs; no bets/APIs/secrets/live edits"
+  ],
+  "multiplicity": "BH and Holm across all tested cells in ledger, including calibration cells, candidate feature WF tests, ROI cells, and descriptive/placebo cells."
+}

@@ -562,6 +562,10 @@ def main():
     slips = []
     for path in sorted((HERE/'slips').glob('*.json')):
         slip=json.loads(path.read_text())
+        # Capture-blocker notes record days when no slip could be built.
+        if isinstance(slip, dict) and slip.get('exclude_from_grading') is True and 'legs' not in slip:
+            print('Skipping excluded record without legs:', path.name)
+            continue
         # Missing metadata is annotated in memory; immutable deliveries stay intact.
         slip.setdefault('source',str(path.relative_to(ROOT)))
         slip.setdefault('date', slip.get('slate_date') or path.stem[:10])
@@ -574,6 +578,13 @@ def main():
                                  market=l.get('market') or 'PROP:player_' + l['stat'], line=l['line'], side=str(l['side']).lower(),
                                  game=l.get('game', ''), model_p=l.get('model_p', l.get('p')), probability_label='unvalidated_diagnostic')
                             for l in slip['legs']]
+        slip.setdefault('title', str(slip['slip_id']))
+        # Prepared slips are paper evaluations unless a delivery cohort is recorded.
+        if slip.get('status') == 'ready_to_enter' and 'cohort' not in slip:
+            slip['cohort'] = 'ready_to_enter'
+            slip.setdefault('placed_status', 'NOT placed' if slip.get('placed') is False else 'unknown')
+            if 'payout_mode' in slip:
+                slip.setdefault('mode', slip['payout_mode'])
         slip.setdefault('mode','unknown')
         slips.append(slip)
     summaries, ledger, delivered = [], [], []

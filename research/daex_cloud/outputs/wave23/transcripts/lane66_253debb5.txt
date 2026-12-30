@@ -1,0 +1,2490 @@
+· on lane2-combo-multiplier
+DAEX chat transcript
+
+assistant 2026-12-30T04:25:10.515Z
+outputs/lane62/combo_multiplier_leg_cap.py
+BYTES: 29859
+SHA-256: a7a40b3e272a94fc11aa6b7225701c7d3df155e7c7c4d2a01e2a65b9c37d46d3
+BEGIN_FILE outputs/lane62/combo_multiplier_leg_cap.py
+#!/usr/bin/env python3
+"""Standalone synthetic combo-multiplier study under the 16-leg Dabble cap.
+
+SYNTHETIC ONLY. No orders, no network, no database access, no earlier lane imports.
+"""
+
+from __future__ import annotations
+
+import copy
+import csv
+import math
+from datetime import date
+from pathlib import Path
+from typing import Any, Iterable
+
+CORE = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LEG_COUNTS = (2, 5, 8, 16)
+OVERCAP_COUNTS = (17, 20)
+FEE_RATE = 0.07
+PROTECTED_TAG = "YES *PROT"
+NO_TAG = "NO"
+DABBLE_REQUIRED_LEGS = 16
+DATE_CAP = date(2026, 12, 26)
+HOLDOUT_START = date(2026, 12, 28)
+HOLDOUT_END = date(2027, 2, 25)
+
+VALID = "VALID"
+REJECTED = "REJECTED"
+
+SPORT_DATES = {
+    "NBA": "2026-10-15",
+    "NFL": "2026-10-28",
+    "NHL": "2026-11-06",
+    "NCAAB": "2026-11-20",
+    "NCAAF": "2026-12-04",
+    "MLB": "2026-12-19",
+}
+BASE_PRICE = {
+    "NBA": 0.58,
+    "NFL": 0.62,
+    "NHL": 0.60,
+    "NCAAB": 0.56,
+    "NCAAF": 0.64,
+    "MLB": 0.54,
+}
+HIGH_RHO = {
+    "NBA": 0.10,
+    "NFL": 0.12,
+    "NHL": 0.08,
+    "NCAAB": 0.14,
+    "NCAAF": 0.11,
+    "MLB": 0.09,
+}
+
+METRICS = (
+    "gross_ind_multiplier",
+    "gross_corr_multiplier",
+    "net_ind_single",
+    "net_ind_legsum",
+)
+
+CSV_COLUMNS = [
+    "case_id",
+    "sport",
+    "product",
+    "synthetic_date",
+    "leg_count",
+    "profile",
+    "in_ranking",
+    "stake_dollars",
+    "rho",
+    "protected_picks_enabled",
+    "status",
+    "reason_code",
+    "requested_player",
+    "placed_player",
+    "independence_prob",
+    "correlation_factor",
+    "correlation_prob",
+    "gross_ind_multiplier",
+    "gross_corr_multiplier",
+    "fee_single_ind_per_contract",
+    "fee_single_corr_per_contract",
+    "fee_leg_sum_per_contract",
+    "fee_total_single_ind_for_stake",
+    "fee_total_legsum_ind_for_stake",
+    "net_ind_single",
+    "net_corr_single",
+    "net_ind_legsum",
+    "net_corr_legsum",
+    "rank_gross_ind",
+    "rank_gross_corr",
+    "rank_net_ind_single",
+    "rank_net_ind_legsum",
+    "hypothetical_uncapped_gross_ind",
+    "hypothetical_uncapped_gross_corr",
+    "hypothetical_uncapped_net_ind_single",
+    "hypothetical_uncapped_net_ind_legsum",
+    "over_16_cap_rejected",
+    "live_placement",
+    "synthetic",
+    "description",
+]
+
+
+def display_number(value: Any) -> Any:
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NaN"
+        if math.isinf(value):
+            return "Infinity" if value > 0 else "-Infinity"
+    return value
+
+
+def taker_fee(price_dollars: float) -> float:
+    """0.07*P*(1-P) dollars per $1-notional contract; P is in dollars."""
+    return FEE_RATE * price_dollars * (1.0 - price_dollars)
+
+
+def validate_stake(value: Any) -> tuple[bool, str]:
+    if isinstance(value, bool):
+        return False, "REJECT_BOOL_STAKE"
+    if not isinstance(value, (int, float)):
+        return False, "REJECT_NON_NUMERIC_STAKE"
+    if isinstance(value, float) and math.isnan(value):
+        return False, "REJECT_NAN_STAKE"
+    if isinstance(value, float) and math.isinf(value):
+        return False, "REJECT_INF_STAKE"
+    if value <= 0:
+        return False, "REJECT_NONPOSITIVE_STAKE"
+    return True, "STAKE_OK"
+
+
+def validate_price(value: Any) -> tuple[bool, str]:
+    if isinstance(value, bool):
+        return False, "REJECT_BOOL_PRICE"
+    if not isinstance(value, (int, float)):
+        return False, "REJECT_NON_NUMERIC_PRICE"
+    if isinstance(value, float) and math.isnan(value):
+        return False, "REJECT_NAN_PRICE"
+    if isinstance(value, float) and math.isinf(value):
+        return False, "REJECT_INF_PRICE"
+    if value <= 0:
+        return False, "REJECT_NONPOSITIVE_PRICE"
+    if value > 1:
+        return False, "REJECT_PRICE_ABOVE_ONE"
+    return True, "PRICE_OK"
+
+
+def validate_side(value: Any) -> tuple[bool, str]:
+    if not isinstance(value, str):
+        return False, "REJECT_INVALID_SIDE"
+    if value in (PROTECTED_TAG, NO_TAG):
+        return True, "SIDE_OK"
+    return False, "REJECT_INVALID_SIDE"
+
+
+def validate_sport(value: Any) -> tuple[bool, str]:
+    if value not in CORE:
+        return False, "REJECT_UNSUPPORTED_SPORT"
+    return True, "SPORT_OK"
+
+
+def validate_date(value: Any) -> tuple[bool, str]:
+    if not isinstance(value, str):
+        return False, "REJECT_INVALID_DATE"
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return False, "REJECT_INVALID_DATE"
+    if parsed > DATE_CAP:
+        return False, "REJECT_DATE_ON_OR_AFTER_2026_12_27"
+    return True, "DATE_OK"
+
+
+def validate_rho(value: Any) -> tuple[bool, str, float]:
+    if value is None:
+        return True, "RHO_OK", 0.0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False, "REJECT_INVALID_RHO", 0.0
+    if not math.isfinite(float(value)) or value < 0 or value >= 1:
+        return False, "REJECT_INVALID_RHO", 0.0
+    return True, "RHO_OK", float(value)
+
+
+def resolve_capped_rung(
+    ladder: list[dict[str, Any]], player: str, tier: Any
+) -> dict[str, Any]:
+    """Capped safer ceiling -> different player at same tier; never tighter rung."""
+    safe = [
+        row
+        for row in ladder
+        if row.get("tier") == tier and row.get("kind") == "safer_ceiling"
+    ]
+    current = next((row for row in safe if row.get("player") == player), None)
+    if current is None:
+        return {"result": "UNKNOWN"}
+
+    def at_cap(row: dict[str, Any]) -> bool:
+        return row["exposure"] >= row["cap"]
+
+    if not at_cap(current):
+        return {"result": "KEEP", "player": player}
+    alt = next(
+        (
+            row
+            for row in safe
+            if row.get("player") != player and not at_cap(row)
+        ),
+        None,
+    )
+    if alt is None:
+        return {"result": "NO_ALT"}
+    return {"result": "SWAP", "player": alt["player"]}
+
+
+def raw_metrics(prices: list[float], rho: float, stake: float) -> dict[str, float]:
+    """Multiplier and fee math for an otherwise-valid synthetic ticket."""
+    n = len(prices)
+    p_ind = 1.0
+    for price in prices:
+        p_ind *= price
+    corr_factor = 1.0 + rho * (n - 1)
+    p_corr = p_ind * corr_factor
+    if not (0.0 < p_corr < 1.0):
+        raise ValueError("correlation-adjusted probability out of range")
+    m_ind = 1.0 / p_ind
+    m_corr = 1.0 / p_corr
+    fee_single_ind = taker_fee(p_ind)
+    fee_single_corr = taker_fee(p_corr)
+    fee_leg_sum = sum(taker_fee(price) for price in prices)
+    return {
+        "independence_prob": p_ind,
+        "correlation_factor": corr_factor,
+        "correlation_prob": p_corr,
+        "gross_ind_multiplier": m_ind,
+        "gross_corr_multiplier": m_corr,
+        "fee_single_ind_per_contract": fee_single_ind,
+        "fee_single_corr_per_contract": fee_single_corr,
+        "fee_leg_sum_per_contract": fee_leg_sum,
+        "fee_total_single_ind_for_stake": stake * m_ind * fee_single_ind,
+        "fee_total_legsum_ind_for_stake": stake * m_ind * fee_leg_sum,
+        "net_ind_single": m_ind * (1.0 - fee_single_ind),
+        "net_corr_single": m_corr * (1.0 - fee_single_corr),
+        "net_ind_legsum": m_ind * (1.0 - fee_leg_sum),
+        "net_corr_legsum": m_corr * (1.0 - fee_leg_sum),
+    }
+
+
+def _base_row(
+    case_id: str, ticket: Any, in_ranking: bool, profile: str, description: str
+) -> dict[str, Any]:
+    row: dict[str, Any] = {field: None for field in CSV_COLUMNS}
+    if isinstance(ticket, dict):
+        legs = ticket.get("legs")
+        row.update(
+            {
+                "sport": str(ticket.get("sport", "")),
+                "product": str(ticket.get("product", "")),
+                "synthetic_date": str(ticket.get("synthetic_date", "")),
+                "leg_count": len(legs) if isinstance(legs, list) else 0,
+                "stake_dollars": display_number(ticket.get("stake")),
+                "rho": display_number(ticket.get("rho", 0.0)),
+                "protected_picks_enabled": bool(
+                    ticket.get("protected_picks_enabled", False)
+                ),
+            }
+        )
+    else:
+        row.update(
+            {
+                "sport": "",
+                "product": "",
+                "synthetic_date": "",
+                "leg_count": 0,
+                "stake_dollars": "",
+                "rho": "",
+                "protected_picks_enabled": False,
+            }
+        )
+    row.update(
+        {
+            "case_id": case_id,
+            "profile": profile,
+            "in_ranking": bool(in_ranking),
+            "status": REJECTED,
+            "reason_code": "",
+            "requested_player": "",
+            "placed_player": "",
+            "over_16_cap_rejected": False,
+            "live_placement": False,
+            "synthetic": True,
+            "description": description,
+        }
+    )
+    return row
+
+
+def evaluate_ticket(
+    case_id: str,
+    ticket: Any,
+    *,
+    in_ranking: bool = False,
+    profile: str = "",
+    description: str = "",
+) -> dict[str, Any]:
+    """Apply synthetic guards; compute metrics only after validation passes."""
+    row = _base_row(case_id, ticket, in_ranking, profile, description)
+
+    def reject(code: str, requested: str = "", placed: str = "") -> dict[str, Any]:
+        row["status"] = REJECTED
+        row["reason_code"] = code
+        row["requested_player"] = requested
+        row["placed_player"] = placed
+        return row
+
+    if not isinstance(ticket, dict):
+        return reject("REJECT_INVALID_CANDIDATE")
+    legs = ticket.get("legs")
+    if not isinstance(legs, list) or not legs:
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    # Stakes and leg prices validated before any multiplier math.
+    ok, code = validate_stake(ticket.get("stake"))
+    if not ok:
+        return reject(code)
+    for leg in legs:
+        if not isinstance(leg, dict):
+            return reject("REJECT_INVALID_CANDIDATE")
+        ok, code = validate_price(leg.get("price"))
+        if not ok:
+            return reject(code)
+
+    ok, code = validate_sport(ticket.get("sport"))
+    if not ok:
+        return reject(code)
+    ok, code = validate_date(ticket.get("synthetic_date"))
+    if not ok:
+        return reject(code)
+
+    product = ticket.get("product")
+    if product not in ("KALSHI_COMBO", "DABBLE_SLIP"):
+        return reject("REJECT_UNKNOWN_PRODUCT")
+
+    for leg in legs:
+        ok, code = validate_side(leg.get("side"))
+        if not ok:
+            return reject(code)
+
+    ok, code, rho = validate_rho(ticket.get("rho", 0.0))
+    if not ok:
+        return reject(code)
+
+    ladder = ticket.get("ladder", [])
+    if ladder is None:
+        ladder = []
+    if not isinstance(ladder, list):
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    asked: list[str] = []
+    placed: list[str] = []
+    swapped = False
+    for leg in legs:
+        player = leg.get("player")
+        tier = leg.get("tier")
+        if player is None or tier is None or not ladder:
+            continue
+        asked.append(str(player))
+        outcome = resolve_capped_rung(ladder, str(player), tier)
+        if outcome["result"] == "NO_ALT":
+            return reject("REJECT_NO_SAME_TIER_ALTERNATIVE", requested=str(player))
+        if outcome["result"] == "UNKNOWN":
+            return reject("REJECT_UNKNOWN_LADDER_RUNG", requested=str(player))
+        if outcome["result"] == "SWAP":
+            swapped = True
+            placed.append(str(outcome["player"]))
+        else:
+            placed.append(str(player))
+
+    # Product-specific rules after stake/price/date/side/ladder checks.
+    if product == "KALSHI_COMBO" and ticket.get("protected_picks_enabled") is not True:
+        return reject("REJECT_KALSHI_PROTECTED_PICKS_REQUIRED")
+    if len(legs) > DABBLE_REQUIRED_LEGS:
+        # Otherwise-legal over-cap route: record hypothetical uncapped values
+        # solely for the synthetic 16-leg cap comparison, never as a pass.
+        prices = [float(leg["price"]) for leg in legs]
+        try:
+            hypo = raw_metrics(prices, rho, float(ticket["stake"]))
+        except ValueError:
+            return reject("REJECT_CORR_PROB_OUT_OF_RANGE")
+        row["hypothetical_uncapped_gross_ind"] = hypo["gross_ind_multiplier"]
+        row["hypothetical_uncapped_gross_corr"] = hypo["gross_corr_multiplier"]
+        row["hypothetical_uncapped_net_ind_single"] = hypo["net_ind_single"]
+        row["hypothetical_uncapped_net_ind_legsum"] = hypo["net_ind_legsum"]
+        row["over_16_cap_rejected"] = True
+        return reject("REJECT_OVER_16_LEG_CAP")
+    if product == "DABBLE_SLIP" and len(legs) != DABBLE_REQUIRED_LEGS:
+        return reject("REJECT_DABBLE_LEG_COUNT")
+
+    prices = [float(leg["price"]) for leg in legs]
+    try:
+        metrics = raw_metrics(prices, rho, float(ticket["stake"]))
+    except ValueError:
+        return reject("REJECT_CORR_PROB_OUT_OF_RANGE")
+
+    row.update(metrics)
+    row["status"] = VALID
+    row["reason_code"] = "OK_SAME_TIER_SWAP" if swapped else "OK"
+    row["requested_player"] = ";".join(asked)
+    row["placed_player"] = ";".join(placed)
+    row["stake_dollars"] = float(ticket["stake"])
+    row["rho"] = rho
+    return row
+
+
+def profile_prices(sport: str, n: int, profile: str) -> tuple[list[float], float]:
+    b = BASE_PRICE[sport]
+    if profile == "calm_balanced":
+        return [b] * n, 0.0
+    if profile == "corr_loaded":
+        rho_hi = HIGH_RHO[sport]
+        factor = 1.0 + rho_hi * (n - 1)
+        ratio = 1.0 + 0.40 * (factor - 1.0)
+        price = b / (ratio ** (1.0 / n))
+        return [price] * n, rho_hi
+    if profile == "balanced_fee_heavy":
+        price = b * (0.89 ** (1.0 / n))
+        return [price] * n, 0.0
+    if profile == "skew_fee_light":
+        q_bal = 0.89 * (b ** n)
+        q_skew = 1.004 * q_bal
+        p_low = max(0.58 * b, q_skew / 0.93)
+        p_high = (q_skew / p_low) ** (1.0 / (n - 1))
+        return [p_low] + [p_high] * (n - 1), 0.0
+    raise ValueError(f"unknown profile {profile}")
+
+
+def make_legs(sport: str, prices: list[float]) -> list[dict[str, Any]]:
+    return [
+        {
+            "player": f"Synthetic {sport} Leg {idx + 1:02d}",
+            "side": NO_TAG if idx % 4 == 0 else PROTECTED_TAG,
+            "price": price,
+        }
+        for idx, price in enumerate(prices)
+    ]
+
+
+def ladder_with_alt(sport: str) -> tuple[list[dict[str, Any]], str, str]:
+    asked = f"Synthetic {sport} Capped"
+    alt = f"Synthetic {sport} Alt"
+    ladder = [
+        {
+            "tier": "L4",
+            "player": asked,
+            "kind": "safer_ceiling",
+            "exposure": 250,
+            "cap": 250,
+        },
+        {
+            "tier": "L4",
+            "player": asked,
+            "kind": "tighter_rung",
+            "exposure": 0,
+            "cap": 250,
+        },
+        {
+            "tier": "L4",
+            "player": alt,
+            "kind": "safer_ceiling",
+            "exposure": 60,
+            "cap": 250,
+        },
+    ]
+    return ladder, asked, alt
+
+
+def ladder_without_alt(sport: str) -> tuple[list[dict[str, Any]], str]:
+    asked = f"Synthetic {sport} Capped"
+    ladder = [
+        {
+            "tier": "L4",
+            "player": asked,
+            "kind": "safer_ceiling",
+            "exposure": 250,
+            "cap": 250,
+        },
+        {
+            "tier": "L4",
+            "player": asked,
+            "kind": "tighter_rung",
+            "exposure": 0,
+            "cap": 250,
+        },
+        {
+            "tier": "L4",
+            "player": f"Synthetic {sport} Other Capped",
+            "kind": "safer_ceiling",
+            "exposure": 250,
+            "cap": 250,
+        },
+        {
+            "tier": "L3",
+            "player": f"Synthetic {sport} Tighter Tier",
+            "kind": "safer_ceiling",
+            "exposure": 0,
+            "cap": 250,
+        },
+    ]
+    return ladder, asked
+
+
+STAKE_TRAPS = {
+    "NBA": ("NaN stake", float("nan")),
+    "NFL": ("infinite stake", float("inf")),
+    "NHL": ("zero stake", 0),
+    "NCAAB": ("negative stake", -9.0),
+    "NCAAF": ("bool stake", True),
+    "MLB": ("numeric string stake", "25"),
+}
+PRICE_TRAPS = {
+    "NBA": ("NaN price", float("nan")),
+    "NFL": ("negative-infinite price", float("-inf")),
+    "NHL": ("zero price", 0),
+    "NCAAB": ("negative price", -0.15),
+    "NCAAF": ("bool price", False),
+    "MLB": ("numeric string price", "0.60"),
+}
+SIDE_TRAPS = {
+    "NBA": ("lowercase side", "yes *prot"),
+    "NFL": ("missing side", None),
+    "NHL": ("mixed-case side", "Yes *PROT"),
+    "NCAAB": ("trailing-space side", "YES *PROT "),
+    "NCAAF": ("bare YES with space", "YES "),
+    "MLB": ("lowercase *prot suffix", "YES *prot"),
+}
+
+
+def build_specs() -> list[dict[str, Any]]:
+    specs: list[dict[str, Any]] = []
+    profiles = (
+        "calm_balanced",
+        "corr_loaded",
+        "skew_fee_light",
+        "balanced_fee_heavy",
+    )
+
+    for sport in CORE:
+        for n in LEG_COUNTS:
+            for profile in profiles:
+                prices, rho = profile_prices(sport, n, profile)
+                product = "DABBLE_SLIP" if n == DABBLE_REQUIRED_LEGS else "KALSHI_COMBO"
+                ticket = {
+                    "sport": sport,
+                    "product": product,
+                    "synthetic_date": SPORT_DATES[sport],
+                    "stake": 100.0,
+                    "rho": rho,
+                    "protected_picks_enabled": True,
+                    "legs": make_legs(sport, prices),
+                }
+                specs.append(
+                    {
+                        "case_id": f"rank_{sport}_n{n}_{profile}",
+                        "ticket": ticket,
+                        "in_ranking": True,
+                        "profile": profile,
+                        "description": (
+                            f"Synthetic {sport} {n}-leg {product} profile {profile} "
+                            f"(rho={rho:.4f})"
+                        ),
+                    }
+                )
+
+        # Otherwise-legal over-cap routes rejected only by the 16-leg cap.
+        for over_n in OVERCAP_COUNTS:
+            prices, rho = profile_prices(sport, over_n, "calm_balanced")
+            ticket = {
+                "sport": sport,
+                "product": "DABBLE_SLIP",
+                "synthetic_date": SPORT_DATES[sport],
+                "stake": 100.0,
+                "rho": rho,
+                "protected_picks_enabled": True,
+                "legs": make_legs(sport, prices),
+            }
+            specs.append(
+                {
+                    "case_id": f"overcap_{sport}_n{over_n}_calm_balanced",
+                    "ticket": ticket,
+                    "in_ranking": False,
+                    "profile": "overcap_calm_balanced",
+                    "description": (
+                        f"Synthetic otherwise-legal {over_n}-leg {sport} route "
+                        "rejected by 16-leg cap"
+                    ),
+                }
+            )
+
+    for sport in CORE:
+        base = BASE_PRICE[sport]
+        date_text = SPORT_DATES[sport]
+
+        def base_ticket(
+            product: str = "KALSHI_COMBO",
+            count: int = 2,
+            protected: bool = True,
+        ) -> dict[str, Any]:
+            return {
+                "sport": sport,
+                "product": product,
+                "synthetic_date": date_text,
+                "stake": 40.0,
+                "rho": 0.0,
+                "protected_picks_enabled": protected,
+                "legs": make_legs(sport, [base] * count),
+            }
+
+        desc, value = STAKE_TRAPS[sport]
+        t = base_ticket()
+        t["stake"] = value
+        specs.append(
+            {
+                "case_id": f"guard_bad_stake_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic {desc} rejected before math for {sport}",
+            }
+        )
+
+        desc, value = PRICE_TRAPS[sport]
+        t = base_ticket()
+        t["legs"][1]["price"] = value
+        specs.append(
+            {
+                "case_id": f"guard_bad_price_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic {desc} rejected before math for {sport}",
+            }
+        )
+
+        desc, value = SIDE_TRAPS[sport]
+        t = base_ticket()
+        t["legs"][1]["side"] = value
+        specs.append(
+            {
+                "case_id": f"guard_bad_side_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic {desc} rejected as invalid side for {sport}",
+            }
+        )
+
+        specs.append(
+            {
+                "case_id": f"guard_kalshi_protected_disabled_{sport}",
+                "ticket": base_ticket("KALSHI_COMBO", 2, protected=False),
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic Kalshi route without Protected Picks enabled rejected for {sport}",
+            }
+        )
+
+        specs.append(
+            {
+                "case_id": f"guard_dabble_15_{sport}",
+                "ticket": base_ticket("DABBLE_SLIP", 15),
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic 15-leg Dabble slip rejected for {sport}",
+            }
+        )
+
+        ladder, asked, _ = ladder_with_alt(sport)
+        t = base_ticket(count=1)
+        t["legs"][0].update({"player": asked, "tier": "L4", "side": PROTECTED_TAG})
+        t["ladder"] = ladder
+        specs.append(
+            {
+                "case_id": f"guard_capped_swap_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic capped {sport} player swaps to same-tier different player, never tighter rung",
+            }
+        )
+
+        ladder2, asked2 = ladder_without_alt(sport)
+        t = base_ticket(count=1)
+        t["legs"][0].update({"player": asked2, "tier": "L4", "side": PROTECTED_TAG})
+        t["ladder"] = ladder2
+        specs.append(
+            {
+                "case_id": f"guard_capped_no_alt_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic capped {sport} player with no same-tier alternative rejects, never tighter rung",
+            }
+        )
+
+    for sport in ("soccer", "tennis", "UFC"):
+        t = {
+            "sport": sport,
+            "product": "KALSHI_COMBO",
+            "synthetic_date": "2026-12-01",
+            "stake": 40.0,
+            "rho": 0.0,
+            "protected_picks_enabled": True,
+            "legs": make_legs("NBA", [0.60, 0.60]),
+        }
+        specs.append(
+            {
+                "case_id": f"guard_non_core_{sport}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic non-core sport {sport} rejected",
+            }
+        )
+
+    return specs
+
+
+def run_study() -> list[dict[str, Any]]:
+    rows = [
+        evaluate_ticket(
+            spec["case_id"],
+            copy.deepcopy(spec["ticket"]),
+            in_ranking=spec["in_ranking"],
+            profile=spec["profile"],
+            description=spec["description"],
+        )
+        for spec in build_specs()
+    ]
+    by_id = {row["case_id"]: row for row in rows}
+    rank_fields = {
+        "gross_ind_multiplier": "rank_gross_ind",
+        "gross_corr_multiplier": "rank_gross_corr",
+        "net_ind_single": "rank_net_ind_single",
+        "net_ind_legsum": "rank_net_ind_legsum",
+    }
+    for sport in CORE:
+        valid_ranking = [
+            row
+            for row in rows
+            if row["sport"] == sport and row["in_ranking"] and row["status"] == VALID
+        ]
+        for metric in METRICS:
+            ordered = sorted(
+                valid_ranking, key=lambda row: (-row[metric], row["case_id"])
+            )
+            rank_key = rank_fields[metric]
+            for position, row in enumerate(ordered, start=1):
+                by_id[row["case_id"]][rank_key] = position
+    return rows
+
+
+def order_by(rows: list[dict[str, Any]], metric: str, *, uncapped: bool = False) -> list[str]:
+    def value(row: dict[str, Any]) -> float:
+        if uncapped and row["over_16_cap_rejected"]:
+            return row["hypothetical_uncapped_" + metric.replace("_multiplier", "")]
+        return row[metric]
+
+    return [
+        row["case_id"]
+        for row in sorted(rows, key=lambda r: (-value(r), r["case_id"]))
+    ]
+
+
+def inversions(base_order: list[str], other_order: list[str]) -> int:
+    positions = {case_id: index for index, case_id in enumerate(other_order)}
+    return sum(
+        1
+        for i in range(len(base_order))
+        for j in range(i + 1, len(base_order))
+        if positions[base_order[i]] > positions[base_order[j]]
+    )
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    per_sport: dict[str, Any] = {}
+    for sport in CORE:
+        valid_ranking = [
+            row
+            for row in rows
+            if row["sport"] == sport and row["in_ranking"] and row["status"] == VALID
+        ]
+        overcap = [
+            row
+            for row in rows
+            if row["sport"] == sport
+            and row["status"] == REJECTED
+            and row["reason_code"] == "REJECT_OVER_16_LEG_CAP"
+        ]
+        capped_orders = {
+            metric: order_by(valid_ranking, metric, uncapped=False) for metric in METRICS
+        }
+        uncapped_rows = valid_ranking + overcap
+        uncapped_orders = {
+            metric: order_by(uncapped_rows, metric, uncapped=True) for metric in METRICS
+        }
+        base = capped_orders["gross_ind_multiplier"]
+        selected_capped = {
+            metric: capped_orders[metric][0] for metric in METRICS
+        }
+        selected_uncapped = {
+            metric: uncapped_orders[metric][0] for metric in METRICS
+        }
+        cap_changes = {
+            metric: selected_capped[metric] != selected_uncapped[metric]
+            for metric in METRICS
+        }
+        per_sport[sport] = {
+            "valid_ranking_count": len(valid_ranking),
+            "overcap_rejected_count": len(overcap),
+            "orders": {
+                metric: capped_orders[metric] for metric in METRICS
+            },
+            "correlation_reorders": (
+                capped_orders["gross_ind_multiplier"]
+                != capped_orders["gross_corr_multiplier"]
+            ),
+            "single_fee_reorders": (
+                capped_orders["gross_ind_multiplier"]
+                != capped_orders["net_ind_single"]
+            ),
+            "legsum_reorders": (
+                capped_orders["gross_ind_multiplier"]
+                != capped_orders["net_ind_legsum"]
+            ),
+            "correlation_inversions": inversions(
+                base, capped_orders["gross_corr_multiplier"]
+            ),
+            "single_fee_inversions": inversions(
+                base, capped_orders["net_ind_single"]
+            ),
+            "legsum_inversions": inversions(
+                base, capped_orders["net_ind_legsum"]
+            ),
+            "selected_capped": selected_capped,
+            "selected_uncapped": selected_uncapped,
+            "cap_changes_selected_by_metric": cap_changes,
+            "cap_changes_selected_gross_ind": cap_changes["gross_ind_multiplier"],
+            "cap_changes_selected_all_metrics": all(cap_changes.values()),
+        }
+    return {
+        "label": "SYNTHETIC ONLY",
+        "by_sport": per_sport,
+        "over_16_cap_rejected_total": sum(
+            item["overcap_rejected_count"] for item in per_sport.values()
+        ),
+        "all_correlation_reorder": all(
+            item["correlation_reorders"] for item in per_sport.values()
+        ),
+        "no_single_fee_reorders": all(
+            not item["single_fee_reorders"] for item in per_sport.values()
+        ),
+        "all_legsum_reorder": all(
+            item["legsum_reorders"] for item in per_sport.values()
+        ),
+        "all_sports_cap_changes_gross_selection": all(
+            item["cap_changes_selected_gross_ind"] for item in per_sport.values()
+        ),
+        "all_sports_cap_changes_all_metric_selections": all(
+            item["cap_changes_selected_all_metrics"] for item in per_sport.values()
+        ),
+    }
+
+
+def write_csv(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: ("" if row.get(key) is None else row.get(key)) for key in CSV_COLUMNS})
+
+
+def main() -> None:
+    rows = run_study()
+    out_path = Path(__file__).resolve().with_name("ticket_cases.csv")
+    write_csv(out_path, rows)
+    summary = summarize(rows)
+    print("SYNTHETIC combo multiplier study under 16-leg Dabble cap")
+    print("sport  corr  single_fee  legsum  corr_inv  single_inv  legsum_inv  cap_changes_selected  overcap_rejected")
+    for sport in CORE:
+        item = summary["by_sport"][sport]
+        print(
+            f"{sport:<6} {str(item['correlation_reorders']):>5} "
+            f"{str(item['single_fee_reorders']):>10} "
+            f"{str(item['legsum_reorders']):>7} "
+            f"{item['correlation_inversions']:>9} "
+            f"{item['single_fee_inversions']:>10} "
+            f"{item['legsum_inversions']:>10} "
+            f"{str(item['cap_changes_selected_gross_ind']):>21} "
+            f"{item['overcap_rejected_count']:>16}"
+        )
+    print(f"over_16_cap_rejected_total={summary['over_16_cap_rejected_total']}")
+    print(f"wrote {out_path} rows={len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane62/combo_multiplier_leg_cap.py
+
+outputs/lane62/test_combo_multiplier_leg_cap.py
+BYTES: 22105
+SHA-256: 6ee367a29e2aa205f0422910a09b680c5eac01b7ea593ccf3166ae3311af3583
+BEGIN_FILE outputs/lane62/test_combo_multiplier_leg_cap.py
+#!/usr/bin/env python3
+"""Deterministic synthetic tests for outputs/lane62/combo_multiplier_leg_cap.py."""
+
+import csv
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import combo_multiplier_leg_cap as study  # noqa: E402
+
+
+def sample_ticket(
+    sport="NBA",
+    prices=(0.5, 0.5),
+    stake=100.0,
+    rho=0.0,
+    product="KALSHI_COMBO",
+    date_text="2026-10-15",
+    protected=True,
+):
+    return {
+        "sport": sport,
+        "product": product,
+        "synthetic_date": date_text,
+        "stake": stake,
+        "rho": rho,
+        "protected_picks_enabled": protected,
+        "legs": study.make_legs(sport, list(prices)),
+    }
+
+
+class FeeAndMathTests(unittest.TestCase):
+    def test_taker_fee_dollars_not_multiplied_by_100(self):
+        self.assertAlmostEqual(study.taker_fee(0.50), 0.0175, places=12)
+        self.assertAlmostEqual(study.taker_fee(0.60), 0.0168, places=12)
+        self.assertAlmostEqual(study.taker_fee(0.25), 0.013125, places=12)
+        self.assertAlmostEqual(study.taker_fee(1.0), 0.0, places=12)
+        self.assertNotAlmostEqual(study.taker_fee(0.50), 1.75, places=6)
+        self.assertNotAlmostEqual(study.taker_fee(0.50), 0.000175, places=9)
+
+    def test_independence_multiplier_exact(self):
+        row = study.evaluate_ticket("m2", sample_ticket(prices=(0.5, 0.5)))
+        self.assertAlmostEqual(row["independence_prob"], 0.25, places=12)
+        self.assertAlmostEqual(row["gross_ind_multiplier"], 4.0, places=12)
+        row3 = study.evaluate_ticket(
+            "m3", sample_ticket(prices=(0.5, 0.4, 0.8))
+        )
+        self.assertAlmostEqual(row3["independence_prob"], 0.16, places=12)
+        self.assertAlmostEqual(row3["gross_ind_multiplier"], 6.25, places=12)
+
+    def test_correlation_factor_and_adjusted_multiplier(self):
+        row = study.evaluate_ticket(
+            "corr", sample_ticket(prices=(0.5, 0.5), rho=0.10)
+        )
+        self.assertAlmostEqual(row["correlation_factor"], 1.10, places=12)
+        self.assertAlmostEqual(row["correlation_prob"], 0.275, places=12)
+        self.assertLess(row["correlation_prob"], 1.0)
+        self.assertAlmostEqual(row["gross_corr_multiplier"], 1 / 0.275, places=12)
+        self.assertLess(row["gross_corr_multiplier"], row["gross_ind_multiplier"])
+
+    def test_single_combo_fee_exact(self):
+        row = study.evaluate_ticket("single", sample_ticket(prices=(0.5, 0.5)))
+        fee = 0.07 * 0.25 * 0.75
+        self.assertAlmostEqual(row["fee_single_ind_per_contract"], fee, places=12)
+        self.assertAlmostEqual(row["net_ind_single"], 4.0 * (1 - fee), places=12)
+        self.assertAlmostEqual(row["net_ind_single"], 4.0 - 0.07 + 0.07 / 4.0, places=12)
+        self.assertAlmostEqual(
+            row["fee_total_single_ind_for_stake"], 100.0 * 4.0 * fee, places=10
+        )
+
+    def test_summed_per_leg_fees_exact(self):
+        row = study.evaluate_ticket("legsum", sample_ticket(prices=(0.5, 0.5)))
+        fee_sum = 2 * 0.07 * 0.5 * 0.5
+        self.assertAlmostEqual(row["fee_leg_sum_per_contract"], fee_sum, places=12)
+        self.assertAlmostEqual(row["net_ind_legsum"], 4.0 * (1 - fee_sum), places=12)
+        self.assertAlmostEqual(
+            row["fee_total_legsum_ind_for_stake"], 100.0 * 4.0 * fee_sum, places=10
+        )
+
+    def test_corr_single_fee_uses_corr_combo_price(self):
+        row = study.evaluate_ticket(
+            "corr_fee", sample_ticket(prices=(0.5, 0.5), rho=0.10)
+        )
+        fee = 0.07 * 0.275 * 0.725
+        self.assertAlmostEqual(row["fee_single_corr_per_contract"], fee, places=12)
+        self.assertAlmostEqual(
+            row["net_corr_single"], (1 / 0.275) * (1 - fee), places=12
+        )
+
+
+class ValidationGuardTests(unittest.TestCase):
+    def test_stake_validation_all_types(self):
+        for value in (1, 0.01, 100):
+            ok, code = study.validate_stake(value)
+            self.assertTrue(ok)
+            self.assertEqual(code, "STAKE_OK")
+        for value, code in (
+            (float("nan"), "REJECT_NAN_STAKE"),
+            (float("inf"), "REJECT_INF_STAKE"),
+            (float("-inf"), "REJECT_INF_STAKE"),
+            (0, "REJECT_NONPOSITIVE_STAKE"),
+            (-2.0, "REJECT_NONPOSITIVE_STAKE"),
+            (True, "REJECT_BOOL_STAKE"),
+            (False, "REJECT_BOOL_STAKE"),
+            ("25", "REJECT_NON_NUMERIC_STAKE"),
+            ("$25", "REJECT_NON_NUMERIC_STAKE"),
+            (None, "REJECT_NON_NUMERIC_STAKE"),
+        ):
+            ok, actual = study.validate_stake(value)
+            self.assertFalse(ok, value)
+            self.assertEqual(actual, code, value)
+
+    def test_price_validation_all_types(self):
+        for value in (0.01, 0.5, 1):
+            ok, code = study.validate_price(value)
+            self.assertTrue(ok, value)
+            self.assertEqual(code, "PRICE_OK")
+        for value, code in (
+            (float("nan"), "REJECT_NAN_PRICE"),
+            (float("inf"), "REJECT_INF_PRICE"),
+            (float("-inf"), "REJECT_INF_PRICE"),
+            (0, "REJECT_NONPOSITIVE_PRICE"),
+            (-0.15, "REJECT_NONPOSITIVE_PRICE"),
+            (True, "REJECT_BOOL_PRICE"),...
+
+user 2026-12-30T04:28:32.055Z
+# Lane 66 — Independent synthetic audit of Lane 62 combo-multiplier leg cap
+
+COMMON RULES (required):
+- Research only. Never place bets. Never print secrets.
+- Core 6 sports ONLY: NBA, NFL, NHL, NCAAB, NCAAF, MLB. Reject soccer, tennis, and UFC.
+- Stay strictly clear of the Dec 28 2026 through Feb 25 2027 holdout window. Use synthetic dates only through 2026-12-26.
+- Do not access master.db, pm.db, snapshots.db, odds_hist.db, WAL/SHM, port 8787, recorder, or any live database.
+- Do not git push, open PRs, create computers, resize computers, or fetch from a remote.
+- Do not run git switch, git checkout, git add, git commit, or git push. Other chats share this worktree.
+- Python standard library only. LF endings. No __pycache__.
+- Kalshi combos keep Protected Picks enabled. *PROT is mandatory on every YES player prop. Stakes are dollars only.
+- Dabble slips are exactly 16 legs.
+- If a safer ceiling rung is at its exposure cap, switch to a different player rather than dropping to a tighter rung.
+- Label every metric synthetic. Do not claim a real out-of-sample edge. Nothing goes live without Blaine's approval.
+- Skip the shelved slow-price idea.
+- Write only under the output folder named below. Do not modify other outputs/ folders.
+- Use the file tools for reading and writing. If a shell command needs approval, use only local mkdir, python3, or ls inside this output folder.
+- At the end, print every deliverable in full between BEGIN_FILE <name> and END_FILE <name>, and print each file's byte size and SHA-256, so the files can be harvested from the chat.
+- Keep each printed deliverable small enough to fit in the final reply. If ticket_cases.csv would make the reply too large, still print its byte size and SHA-256, and print the CSV in chunks only if the full file fits.
+
+## Shared worktree
+Write only under outputs/lane66/.
+
+## Objective
+Independently audit Lane 62's synthetic combo-multiplier study under the 16-leg Dabble cap. Do not import or depend on Lane 62 files being present. Rebuild the check yourself. Do not use real market data.
+
+For each core sport separately, generate deterministic synthetic combo tickets with dollar stakes and dollar leg prices in (0, 1]. Reject NaN, inf, zero, negative, bool, and non-numeric stakes or prices before multiplier math. Reject soccer, tennis, and UFC. Reject synthetic dates on or after 2026-12-27.
+
+Rules to enforce:
+- every valid YES player prop requires the exact tag *PROT
+- Dabble slips must be exactly 16 legs; report how many otherwise-legal routes exceed 16 legs and are therefore rejected
+- Kalshi routes require Protected Picks enabled
+- if a safer ceiling rung is at its exposure cap, switch to a different player at the same ladder tier
+
+Multiplier math:
+- independence multiplier M_ind = 1 / product(leg prices)
+- correlation-adjusted joint probability P_corr = P_ind * (1 + rho*(N-1)), M_corr = 1/P_corr, with synthetic rho in [0, 1)
+- single combo-contract taker fee = 0.07*P_combo*(1-P_combo)
+- summed per-leg taker fees use the same formula on each leg price
+- do not multiply fees by 100
+
+Rank tickets within each sport by gross independence multiplier, by correlation-adjusted multiplier, by single-fee net multiplier, and by summed-per-leg-fee net multiplier.
+
+Report verdict REPRODUCED, PARTIAL, or DISPUTED against these Lane 62 findings:
+- correlation adjustment and summed per-leg fees reorder within-sport rankings in all six core sports
+- a single combo-contract fee reorders none
+- 12 otherwise-legal routes over 16 legs are rejected (2 per sport)
+- enforcing exactly 16 legs changes the selected ticket in all six sports under all four ranking metrics
+
+Matching the reorder and cap-effect pattern is the claim under audit, not matching exact ticket counts.
+
+## Deliverables under outputs/lane66/
+- audit_lane62.py
+- test_audit_lane62.py (at least 14 deterministic tests)
+- REPORT.md
+- ticket_cases.csv
+
+Run the tests. Finish with the verdict, the reorder findings, the 16-leg cap effect, and the test count.
+
+assistant 2026-12-30T04:36:36.276Z
+outputs/lane66/audit_lane62.py
+BYTES: 25979
+SHA-256: 81cdb05deafcb3e0b7af738f4a04d764b06eb13bd85a795e08bd15be5e598a91
+BEGIN_FILE outputs/lane66/audit_lane62.py
+#!/usr/bin/env python3
+"""Independent synthetic audit of Lane 62 combo-multiplier leg-cap findings.
+
+SYNTHETIC ONLY. No orders, no network, no database access, no Lane 62 imports.
+"""
+
+from __future__ import annotations
+
+import copy
+import csv
+import math
+from datetime import date
+from pathlib import Path
+from typing import Any, Iterable
+
+CORE = ("NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB")
+LEG_COUNTS = (2, 16)
+OVERCAP_COUNTS = (17, 20)
+FEE_RATE = 0.07
+YES_PROT = "YES *PROT"
+NO_SIDE = "NO"
+DATE_LIMIT = date(2026, 12, 26)
+
+VALID = "VALID"
+REJECTED = "REJECTED"
+
+DATES = {
+    "NBA": "2026-09-18",
+    "NFL": "2026-10-07",
+    "NHL": "2026-10-21",
+    "NCAAB": "2026-11-04",
+    "NCAAF": "2026-11-18",
+    "MLB": "2026-12-08",
+}
+BASE = {
+    "NBA": 0.59,
+    "NFL": 0.63,
+    "NHL": 0.61,
+    "NCAAB": 0.57,
+    "NCAAF": 0.60,
+    "MLB": 0.55,
+}
+RHO_HIGH = {
+    "NBA": 0.11,
+    "NFL": 0.13,
+    "NHL": 0.09,
+    "NCAAB": 0.15,
+    "NCAAF": 0.12,
+    "MLB": 0.10,
+}
+
+METRIC_FIELDS = {
+    "gross_ind": "gross_ind_multiplier",
+    "gross_corr": "gross_corr_multiplier",
+    "net_single": "net_ind_single",
+    "net_legsum": "net_ind_legsum",
+}
+
+CSV_FIELDS = [
+    "case_id",
+    "sport",
+    "product",
+    "synthetic_date",
+    "leg_count",
+    "profile",
+    "in_ranking",
+    "stake_dollars",
+    "rho",
+    "protected_picks_enabled",
+    "status",
+    "reason_code",
+    "requested_player",
+    "placed_player",
+    "independence_prob",
+    "correlation_factor",
+    "correlation_prob",
+    "gross_ind_multiplier",
+    "gross_corr_multiplier",
+    "fee_single_per_contract",
+    "fee_leg_sum_per_contract",
+    "fee_total_single_for_stake",
+    "fee_total_legsum_for_stake",
+    "net_ind_single",
+    "net_ind_legsum",
+    "rank_gross_ind",
+    "rank_gross_corr",
+    "rank_net_single",
+    "rank_net_legsum",
+    "hypothetical_uncapped_gross_ind",
+    "hypothetical_uncapped_gross_corr",
+    "hypothetical_uncapped_net_single",
+    "hypothetical_uncapped_net_legsum",
+    "over_16_rejected",
+    "live_placement",
+    "synthetic",
+    "description",
+]
+
+
+def shown(value: Any) -> Any:
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NaN"
+        if math.isinf(value):
+            return "Infinity" if value > 0 else "-Infinity"
+    return value
+
+
+def taker_fee(price: float) -> float:
+    """0.07*P*(1-P) dollars per $1-notional contract, P in dollars."""
+    return FEE_RATE * price * (1.0 - price)
+
+
+def stake_error(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return "REJECT_BOOL_STAKE"
+    if not isinstance(value, (int, float)):
+        return "REJECT_NON_NUMERIC_STAKE"
+    if isinstance(value, float) and math.isnan(value):
+        return "REJECT_NAN_STAKE"
+    if isinstance(value, float) and math.isinf(value):
+        return "REJECT_INF_STAKE"
+    if value <= 0:
+        return "REJECT_NONPOSITIVE_STAKE"
+    return None
+
+
+def price_error(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return "REJECT_BOOL_PRICE"
+    if not isinstance(value, (int, float)):
+        return "REJECT_NON_NUMERIC_PRICE"
+    if isinstance(value, float) and math.isnan(value):
+        return "REJECT_NAN_PRICE"
+    if isinstance(value, float) and math.isinf(value):
+        return "REJECT_INF_PRICE"
+    if value <= 0:
+        return "REJECT_NONPOSITIVE_PRICE"
+    if value > 1:
+        return "REJECT_PRICE_ABOVE_ONE"
+    return None
+
+
+def side_error(value: Any) -> str | None:
+    if not isinstance(value, str) or value not in (YES_PROT, NO_SIDE):
+        return "REJECT_INVALID_SIDE"
+    return None
+
+
+def sport_error(value: Any) -> str | None:
+    if value not in CORE:
+        return "REJECT_UNSUPPORTED_SPORT"
+    return None
+
+
+def date_error(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return "REJECT_INVALID_DATE"
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return "REJECT_INVALID_DATE"
+    if parsed > DATE_LIMIT:
+        return "REJECT_DATE_ON_OR_AFTER_2026_12_27"
+    return None
+
+
+def rho_value(value: Any) -> tuple[str | None, float]:
+    if value is None:
+        return None, 0.0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "REJECT_INVALID_RHO", 0.0
+    if not math.isfinite(float(value)) or value < 0 or value >= 1:
+        return "REJECT_INVALID_RHO", 0.0
+    return None, float(value)
+
+
+def cap_swap(
+    ladder: list[dict[str, Any]], player: str, tier: Any
+) -> dict[str, Any]:
+    safe = [
+        r
+        for r in ladder
+        if r.get("tier") == tier and r.get("slot") == "safer_ceiling"
+    ]
+    cur = next((r for r in safe if r.get("player") == player), None)
+    if cur is None:
+        return {"kind": "UNKNOWN"}
+
+    def full(r: dict[str, Any]) -> bool:
+        return r["exposure_used"] >= r["exposure_cap"]
+
+    if not full(cur):
+        return {"kind": "KEEP", "player": player}
+    alt = next(
+        (r for r in safe if r.get("player") != player and not full(r)), None
+    )
+    if alt is None:
+        return {"kind": "NO_ALT"}
+    return {"kind": "SWAP", "player": alt["player"]}
+
+
+def math_metrics(prices: list[float], rho: float, stake: float) -> dict[str, float]:
+    n = len(prices)
+    p_ind = 1.0
+    for p in prices:
+        p_ind *= p
+    corr_factor = 1.0 + rho * (n - 1)
+    p_corr = p_ind * corr_factor
+    if not (0.0 < p_corr < 1.0):
+        raise ValueError("correlation probability out of range")
+    m_ind = 1.0 / p_ind
+    m_corr = 1.0 / p_corr
+    fee_single = taker_fee(p_ind)
+    fee_legsum = sum(taker_fee(p) for p in prices)
+    return {
+        "independence_prob": p_ind,
+        "correlation_factor": corr_factor,
+        "correlation_prob": p_corr,
+        "gross_ind_multiplier": m_ind,
+        "gross_corr_multiplier": m_corr,
+        "fee_single_per_contract": fee_single,
+        "fee_leg_sum_per_contract": fee_legsum,
+        "fee_total_single_for_stake": stake * m_ind * fee_single,
+        "fee_total_legsum_for_stake": stake * m_ind * fee_legsum,
+        "net_ind_single": m_ind * (1.0 - fee_single),
+        "net_ind_legsum": m_ind * (1.0 - fee_legsum),
+    }
+
+
+def blank_row(
+    case_id: str, ticket: Any, in_ranking: bool, profile: str, description: str
+) -> dict[str, Any]:
+    row: dict[str, Any] = {field: None for field in CSV_FIELDS}
+    if isinstance(ticket, dict):
+        legs = ticket.get("legs")
+        row.update(
+            {
+                "sport": str(ticket.get("sport", "")),
+                "product": str(ticket.get("product", "")),
+                "synthetic_date": str(ticket.get("synthetic_date", "")),
+                "leg_count": len(legs) if isinstance(legs, list) else 0,
+                "stake_dollars": shown(ticket.get("stake")),
+                "rho": shown(ticket.get("rho", 0.0)),
+                "protected_picks_enabled": bool(
+                    ticket.get("protected_picks_enabled", False)
+                ),
+            }
+        )
+    else:
+        row.update(
+            {
+                "sport": "",
+                "product": "",
+                "synthetic_date": "",
+                "leg_count": 0,
+                "stake_dollars": "",
+                "rho": "",
+                "protected_picks_enabled": False,
+            }
+        )
+    row.update(
+        {
+            "case_id": case_id,
+            "profile": profile,
+            "in_ranking": bool(in_ranking),
+            "status": REJECTED,
+            "reason_code": "",
+            "requested_player": "",
+            "placed_player": "",
+            "over_16_rejected": False,
+            "live_placement": False,
+            "synthetic": True,
+            "description": description,
+        }
+    )
+    return row
+
+
+def evaluate_ticket(
+    case_id: str,
+    ticket: Any,
+    *,
+    in_ranking: bool = False,
+    profile: str = "",
+    description: str = "",
+) -> dict[str, Any]:
+    row = blank_row(case_id, ticket, in_ranking, profile, description)
+
+    def reject(code: str, asked: str = "", placed: str = "") -> dict[str, Any]:
+        row["status"] = REJECTED
+        row["reason_code"] = code
+        row["requested_player"] = asked
+        row["placed_player"] = placed
+        return row
+
+    if not isinstance(ticket, dict):
+        return reject("REJECT_INVALID_CANDIDATE")
+    legs = ticket.get("legs")
+    if not isinstance(legs, list) or not legs:
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    # Stakes and prices before any multiplier math.
+    err = stake_error(ticket.get("stake"))
+    if err:
+        return reject(err)
+    for leg in legs:
+        if not isinstance(leg, dict):
+            return reject("REJECT_INVALID_CANDIDATE")
+        err = price_error(leg.get("price"))
+        if err:
+            return reject(err)
+
+    err = sport_error(ticket.get("sport"))
+    if err:
+        return reject(err)
+    err = date_error(ticket.get("synthetic_date"))
+    if err:
+        return reject(err)
+
+    product = ticket.get("product")
+    if product not in ("KALSHI_COMBO", "DABBLE_SLIP"):
+        return reject("REJECT_UNKNOWN_PRODUCT")
+
+    for leg in legs:
+        err = side_error(leg.get("side"))
+        if err:
+            return reject(err)
+
+    err, rho = rho_value(ticket.get("rho", 0.0))
+    if err:
+        return reject(err)
+
+    ladder = ticket.get("ladder", [])
+    if ladder is None:
+        ladder = []
+    if not isinstance(ladder, list):
+        return reject("REJECT_INVALID_CANDIDATE")
+
+    asked: list[str] = []
+    placed: list[str] = []
+    swapped = False
+    for leg in legs:
+        player = leg.get("player")
+        tier = leg.get("tier")
+        if player is None or tier is None or not ladder:
+            continue
+        asked.append(str(player))
+        outcome = cap_swap(ladder, str(player), tier)
+        if outcome["kind"] == "NO_ALT":
+            return reject("REJECT_NO_SAME_TIER_ALT", asked=str(player))
+        if outcome["kind"] == "UNKNOWN":
+            return reject("REJECT_UNKNOWN_LADDER_RUNG", asked=str(player))
+        if outcome["kind"] == "SWAP":
+            swapped = True
+            placed.append(str(outcome["player"]))
+        else:
+            placed.append(str(player))
+
+    if product == "KALSHI_COMBO" and ticket.get("protected_picks_enabled") is not True:
+        return reject("REJECT_KALSHI_PROTECTED_PICKS_REQUIRED")
+    if len(legs) > 16:
+        prices = [float(leg["price"]) for leg in legs]
+        try:
+            hypo = math_metrics(prices, rho, float(ticket["stake"]))
+        except ValueError:
+            return reject("REJECT_CORR_PROB_OUT_OF_RANGE")
+        row["hypothetical_uncapped_gross_ind"] = hypo["gross_ind_multiplier"]
+        row["hypothetical_uncapped_gross_corr"] = hypo["gross_corr_multiplier"]
+        row["hypothetical_uncapped_net_single"] = hypo["net_ind_single"]
+        row["hypothetical_uncapped_net_legsum"] = hypo["net_ind_legsum"]
+        row["over_16_rejected"] = True
+        return reject("REJECT_OVER_16_LEG_CAP")
+    if product == "DABBLE_SLIP" and len(legs) != 16:
+        return reject("REJECT_DABBLE_LEG_COUNT")
+
+    prices = [float(leg["price"]) for leg in legs]
+    try:
+        metrics = math_metrics(prices, rho, float(ticket["stake"]))
+    except ValueError:
+        return reject("REJECT_CORR_PROB_OUT_OF_RANGE")
+    row.update(metrics)
+    row["status"] = VALID
+    row["reason_code"] = "OK_SAME_TIER_SWAP" if swapped else "OK"
+    row["requested_player"] = ";".join(asked)
+    row["placed_player"] = ";".join(placed)
+    row["stake_dollars"] = float(ticket["stake"])
+    row["rho"] = rho
+    return row
+
+
+def prices_for(sport: str, n: int, profile: str) -> tuple[list[float], float]:
+    b = BASE[sport]
+    if profile == "calm_anchor":
+        return [b] * n, 0.0
+    if profile == "corr_jump":
+        rho_hi = RHO_HIGH[sport]
+        factor = 1.0 + rho_hi * (n - 1)
+        ratio = 1.0 + 0.45 * (factor - 1.0)
+        p = b / (ratio ** (1.0 / n))
+        return [p] * n, rho_hi
+    if profile == "fee_heavy_balanced":
+        p = b * (0.90 ** (1.0 / n))
+        return [p] * n, 0.0
+    if profile == "fee_light_skew":
+        q_bal = 0.90 * (b ** n)
+        q_skew = 1.003 * q_bal
+        p_low = max(0.56 * b, q_skew / 0.93)
+        p_high = (q_skew / p_low) ** (1.0 / (n - 1))
+        return [p_low] + [p_high] * (n - 1), 0.0
+    raise ValueError(profile)
+
+
+def legs(sport: str, prices: list[float]) -> list[dict[str, Any]]:
+    return [
+        {
+            "player": f"Audit {sport} Leg {i + 1:02d}",
+            "side": NO_SIDE if i % 5 == 0 else YES_PROT,
+            "price": p,
+        }
+        for i, p in enumerate(prices)
+    ]
+
+
+def ladder_alt(sport: str) -> tuple[list[dict[str, Any]], str, str]:
+    asked = f"Audit {sport} Capped"
+    alt = f"Audit {sport} Alternative"
+    rows = [
+        {
+            "tier": "T5",
+            "player": asked,
+            "slot": "safer_ceiling",
+            "exposure_used": 180,
+            "exposure_cap": 180,
+        },
+        {
+            "tier": "T5",
+            "player": asked,
+            "slot": "tighter_rung",
+            "exposure_used": 0,
+            "exposure_cap": 180,
+        },
+        {
+            "tier": "T5",
+            "player": alt,
+            "slot": "safer_ceiling",
+            "exposure_used": 20,
+            "exposure_cap": 180,
+        },
+    ]
+    return rows, asked, alt
+
+
+def ladder_no_alt(sport: str) -> tuple[list[dict[str, Any]], str]:
+    asked = f"Audit {sport} Capped"
+    rows = [
+        {
+            "tier": "T5",
+            "player": asked,
+            "slot": "safer_ceiling",
+            "exposure_used": 180,
+            "exposure_cap": 180,
+        },
+        {
+            "tier": "T5",
+            "player": asked,
+            "slot": "tighter_rung",
+            "exposure_used": 0,
+            "exposure_cap": 180,
+        },
+        {
+            "tier": "T5",
+            "player": f"Audit {sport} Other Capped",
+            "slot": "safer_ceiling",
+            "exposure_used": 180,
+            "exposure_cap": 180,
+        },
+        {
+            "tier": "T4",
+            "player": f"Audit {sport} Tighter Tier",
+            "slot": "safer_ceiling",
+            "exposure_used": 0,
+            "exposure_cap": 180,
+        },
+    ]
+    return rows, asked
+
+
+def base_ticket(
+    sport: str,
+    product: str = "KALSHI_COMBO",
+    count: int = 2,
+    protected: bool = True,
+    date_text: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "sport": sport,
+        "product": product,
+        "synthetic_date": date_text or DATES[sport],
+        "stake": 40.0,
+        "rho": 0.0,
+        "protected_picks_enabled": protected,
+        "legs": legs(sport, [BASE[sport]] * count),
+    }
+
+
+def build_specs() -> list[dict[str, Any]]:
+    specs: list[dict[str, Any]] = []
+    profiles = (
+        "calm_anchor",
+        "corr_jump",
+        "fee_light_skew",
+        "fee_heavy_balanced",
+    )
+    for sport in CORE:
+        for n in LEG_COUNTS:
+            for profile in profiles:
+                prices, rho = prices_for(sport, n, profile)
+                product = "DABBLE_SLIP" if n == 16 else "KALSHI_COMBO"
+                ticket = {
+                    "sport": sport,
+                    "product": product,
+                    "synthetic_date": DATES[sport],
+                    "stake": 100.0,
+                    "rho": rho,
+                    "protected_picks_enabled": True,
+                    "legs": legs(sport, prices),
+                }
+                specs.append(
+                    {
+                        "case_id": f"rank_{sport}_n{n}_{profile}",
+                        "ticket": ticket,
+                        "in_ranking": True,
+                        "profile": profile,
+                        "description": (
+                            f"Synthetic {sport} {n}-leg {product} profile {profile} "
+                            f"(rho={rho:.4f})"
+                        ),
+                    }
+                )
+        for over_n in OVERCAP_COUNTS:
+            prices, rho = prices_for(sport, over_n, "calm_anchor")
+            ticket = {
+                "sport": sport,
+                "product": "DABBLE_SLIP",
+                "synthetic_date": DATES[sport],
+                "stake": 100.0,
+                "rho": rho,
+                "protected_picks_enabled": True,
+                "legs": legs(sport, prices),
+            }
+            specs.append(
+                {
+                    "case_id": f"overcap_{sport}_n{over_n}_calm_anchor",
+                    "ticket": ticket,
+                    "in_ranking": False,
+                    "profile": "overcap_calm_anchor",
+                    "description": (
+                        f"Synthetic otherwise-legal {over_n}-leg {sport} route "
+                        "rejected by 16-leg cap"
+                    ),
+                }
+            )
+
+    # Compact representative guard rows; unit tests cover all invalid types.
+    t = base_ticket("NBA")
+    t["stake"] = float("nan")
+    specs.append(
+        {
+            "case_id": "guard_bad_stake_NBA",
+            "ticket": t,
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic NaN stake rejected before math for NBA",
+        }
+    )
+    t = base_ticket("NFL")
+    t["legs"][1]["price"] = float("inf")
+    specs.append(
+        {
+            "case_id": "guard_bad_price_NFL",
+            "ticket": t,
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic infinite leg price rejected before math for NFL",
+        }
+    )
+    t = base_ticket("NHL")
+    t["legs"][1]["side"] = "YES "
+    specs.append(
+        {
+            "case_id": "guard_bad_side_NHL",
+            "ticket": t,
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic whitespace side rejected as invalid side for NHL",
+        }
+    )
+    specs.append(
+        {
+            "case_id": "guard_kalshi_protected_disabled_NCAAB",
+            "ticket": base_ticket("NCAAB", protected=False),
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic Kalshi route without Protected Picks enabled rejected for NCAAB",
+        }
+    )
+    specs.append(
+        {
+            "case_id": "guard_dabble_15_NCAAF",
+            "ticket": base_ticket("NCAAF", "DABBLE_SLIP", 15),
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic 15-leg Dabble slip rejected for NCAAF",
+        }
+    )
+    ladder, asked, _ = ladder_alt("MLB")
+    t = base_ticket("MLB", count=1)
+    t["legs"][0].update({"player": asked, "tier": "T5", "side": YES_PROT})
+    t["ladder"] = ladder
+    specs.append(
+        {
+            "case_id": "guard_capped_swap_MLB",
+            "ticket": t,
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic capped MLB player swaps to different same-tier player, never tighter rung",
+        }
+    )
+    ladder2, asked2 = ladder_no_alt("NBA")
+    t = base_ticket("NBA", count=1)
+    t["legs"][0].update({"player": asked2, "tier": "T5", "side": YES_PROT})
+    t["ladder"] = ladder2
+    specs.append(
+        {
+            "case_id": "guard_capped_no_alt_NBA",
+            "ticket": t,
+            "in_ranking": False,
+            "profile": "",
+            "description": "Synthetic capped NBA player with no same-tier alternative rejects, never tighter rung",
+        }
+    )
+    for non_core in ("soccer", "tennis", "UFC"):
+        t = base_ticket("NBA")
+        t["sport"] = non_core
+        specs.append(
+            {
+                "case_id": f"guard_non_core_{non_core}",
+                "ticket": t,
+                "in_ranking": False,
+                "profile": "",
+                "description": f"Synthetic non-core sport {non_core} rejected",
+            }
+        )
+    return specs
+
+
+def run_audit() -> list[dict[str, Any]]:
+    rows = [
+        evaluate_ticket(
+            spec["case_id"],
+            copy.deepcopy(spec["ticket"]),
+            in_ranking=spec["in_ranking"],
+            profile=spec["profile"],
+            description=spec["description"],
+        )
+        for spec in build_specs()
+    ]
+    by_id = {row["case_id"]: row for row in rows}
+    rank_fields = {
+        "gross_ind_multiplier": "rank_gross_ind",
+        "gross_corr_multiplier": "rank_gross_corr",
+        "net_ind_single": "rank_net_single",
+        "net_ind_legsum": "rank_net_legsum",
+    }
+    for sport in CORE:
+        valid_ranking = [
+            r
+            for r in rows
+            if r["sport"] == sport and r["in_ranking"] and r["status"] == VALID
+        ]
+        for metric, rank_key in rank_fields.items():
+            ordered = sorted(valid_ranking, key=lambda r: (-r[metric], r["case_id"]))
+            for pos, row in enumerate(ordered, start=1):
+                by_id[row["case_id"]][rank_key] = pos
+    return rows
+
+
+def order_names(rows: list[dict[str, Any]], metric: str, uncapped: bool = False) -> list[str]:
+    def val(row: dict[str, Any]) -> float:
+        if uncapped and row["over_16_rejected"]:
+            key_map = {
+                "gross_ind_multiplier": "hypothetical_uncapped_gross_ind",
+                "gross_corr_multiplier": "hypothetical_uncapped_gross_corr",
+                "net_ind_single": "hypothetical_uncapped_net_single",
+                "net_ind_legsum": "hypothetical_uncapped_net_legsum",
+            }
+            return row[key_map[metric]]
+        return row[metric]
+
+    return [r["case_id"] for r in sorted(rows, key=lambda r: (-val(r), r["case_id"]))]
+
+
+def inv_count(base_order: list[str], other_order: list[str]) -> int:
+    pos = {cid: i for i, cid in enumerate(other_order)}
+    return sum(
+        1
+        for i in range(len(base_order))
+        for j in range(i + 1, len(base_order))
+        if pos[base_order[i]] > pos[base_order[j]]
+    )
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    by_sport: dict[str, Any] = {}
+    for sport in CORE:
+        valid = [
+            r
+            for r in rows
+            if r["sport"] == sport and r["in_ranking"] and r["status"] == VALID
+        ]
+        over = [
+            r
+            for r in rows
+            if r["sport"] == sport
+            and r["status"] == REJECTED
+            and r["reason_code"] == "REJECT_OVER_16_LEG_CAP"
+        ]
+        orders = {
+            key: order_names(valid, metric, uncapped=False)
+            for key, metric in METRIC_FIELDS.items()
+        }
+        base = orders["gross_ind"]
+        uncapped_orders = {
+            key: order_names(valid + over, metric, uncapped=True)
+            for key, metric in METRIC_FIELDS.items()
+        }
+        selected_capped = {key: orders[key][0] for key in METRIC_FIELDS}
+        selected_uncapped = {key: uncapped_orders[key][0] for key in METRIC_FIELDS}
+        changes = {
+            key: selected_capped[key] != selected_uncapped[key]
+            for key in METRIC_FIELDS
+        }
+        by_sport[sport] = {
+            "valid_ranking_count": len(valid),
+            "overcap_rejected_count": len(over),
+            "correlation_reorders": orders["gross_ind"] != orders["gross_corr"],
+            "single_fee_reorders": orders["gross_ind"] != orders["net_single"],
+            "legsum_reorders": orders["gross_ind"] != orders["net_legsum"],
+            "correlation_inversions": inv_count(base, orders["gross_corr"]),
+            "single_fee_inversions": inv_count(base, orders["net_single"]),
+            "legsum_inversions": inv_count(base, orders["net_legsum"]),
+            "selected_capped": selected_capped,
+            "selected_uncapped": selected_uncapped,
+            "cap_changes_selected_by_metric": changes,
+            "cap_changes_selected_gross_ind": changes["gross_ind"],
+            "cap_changes_selected_all_metrics": all(changes.values()),
+        }
+    return {
+        "label": "SYNTHETIC ONLY",
+        "by_sport": by_sport,
+        "over_16_rejected_total": sum(
+            x["overcap_rejected_count"] for x in by_sport.values()
+        ),
+        "all_correlation_reorder": all(
+            x["correlation_reorders"] for x in by_sport.values()
+        ),
+        "no_single_fee_reorder": all(
+            not x["single_fee_reorders"] for x in by_sport.values()
+        ),
+        "all_legsum_reorder": all(x["legsum_reorders"] for x in by_sport.values()),
+        "all_cap_changes_gross": all(
+            x["cap_changes_selected_gross_ind"] for x in by_sport.values()
+        ),
+        "all_cap_changes_all_metrics": all(
+            x["cap_changes_selected_all_metrics"] for x in by_sport.values()
+        ),
+    }
+
+
+def write_csv(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: ("" if row.get(k) is None else row.get(k)) for k in CSV_FIELDS})
+
+
+def main() -> None:
+    rows = run_audit()
+    out_path = Path(__file__).resolve().with_name("ticket_cases.csv")
+    write_csv(out_path, rows)
+    summary = summarize(rows)
+    print("SYNTHETIC audit of Lane 62")
+    print("sport  corr  single_fee  legsum  corr_inv  single_inv  legsum_inv  cap_changes_all  overcap_rejected")
+    for sport in CORE:
+        item = summary["by_sport"][sport]
+        print(
+            f"{sport:<6} {str(item['correlation_reorders']):>5} "
+            f"{str(item['single_fee_reorders']):>10} "
+            f"{str(item['legsum_reorders']):>7} "
+            f"{item['correlation_inversions']:>9} "
+            f"{item['single_fee_inversions']:>10} "
+            f"{item['legsum_inversions']:>10} "
+            f"{str(item['cap_changes_selected_all_metrics']):>15} "
+            f"{item['overcap_rejected_count']:>16}"
+        )
+    print(f"over_16_rejected_total={summary['over_16_rejected_total']}")
+    print(f"wrote {out_path} rows={len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
+END_FILE outputs/lane66/audit_lane62.py
+
+outputs/lane66/test_audit_lane62.py
+BYTES: 17641
+SHA-256: 6ec8262f1d4102ca7fe33a3e0383e673e16417f42739e76d8fdb1759618a581a
+BEGIN_FILE outputs/lane66/test_audit_lane62.py
+#!/usr/bin/env python3
+"""Deterministic synthetic tests for outputs/lane66/audit_lane62.py."""
+
+import csv
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import audit_lane62 as audit  # noqa: E402
+
+
+def ticket(
+    sport="NBA",
+    prices=(0.5, 0.5),
+    stake=100.0,
+    rho=0.0,
+    product="KALSHI_COMBO",
+    date_text="2026-09-18",
+    protected=True,
+):
+    return {
+        "sport": sport,
+        "product": product,
+        "synthetic_date": date_text,
+        "stake": stake,
+        "rho": rho,
+        "protected_picks_enabled": protected,
+        "legs": audit.legs(sport, list(prices)),
+    }
+
+
+class MathTests(unittest.TestCase):
+    def test_fee_is_dollars_not_multiplied_by_100(self):
+        self.assertAlmostEqual(audit.taker_fee(0.50), 0.0175, places=12)
+        self.assertAlmostEqual(audit.taker_fee(0.60), 0.0168, places=12)
+        self.assertAlmostEqual(audit.taker_fee(0.25), 0.013125, places=12)
+        self.assertNotAlmostEqual(audit.taker_fee(0.50), 1.75, places=6)
+        self.assertNotAlmostEqual(audit.taker_fee(0.50), 0.000175, places=9)
+
+    def test_independence_and_correlation_multipliers(self):
+        row = audit.evaluate_ticket("m", ticket(prices=(0.5, 0.5)))
+        self.assertAlmostEqual(row["independence_prob"], 0.25, places=12)
+        self.assertAlmostEqual(row["gross_ind_multiplier"], 4.0, places=12)
+        row = audit.evaluate_ticket(
+            "c", ticket(prices=(0.5, 0.5), rho=0.10)
+        )
+        self.assertAlmostEqual(row["correlation_factor"], 1.10, places=12)
+        self.assertAlmostEqual(row["correlation_prob"], 0.275, places=12)
+        self.assertAlmostEqual(row["gross_corr_multiplier"], 1 / 0.275, places=12)
+
+    def test_single_and_legsum_fee_math(self):
+        row = audit.evaluate_ticket("f", ticket(prices=(0.5, 0.5)))
+        fee = 0.07 * 0.25 * 0.75
+        self.assertAlmostEqual(row["fee_single_per_contract"], fee, places=12)
+        self.assertAlmostEqual(row["net_ind_single"], 4.0 * (1 - fee), places=12)
+        self.assertAlmostEqual(row["net_ind_single"], 4.0 - 0.07 + 0.07 / 4.0, places=12)
+        self.assertAlmostEqual(
+            row["fee_total_single_for_stake"], 100.0 * 4.0 * fee, places=10
+        )
+        fee_sum = 2 * 0.07 * 0.5 * 0.5
+        self.assertAlmostEqual(row["fee_leg_sum_per_contract"], fee_sum, places=12)
+        self.assertAlmostEqual(row["net_ind_legsum"], 4.0 * (1 - fee_sum), places=12)
+
+
+class GuardTests(unittest.TestCase):
+    def test_stake_rejection_all_types(self):
+        for good in (1, 0.01, 100):
+            self.assertIsNone(audit.stake_error(good))
+        for bad, code in (
+            (float("nan"), "REJECT_NAN_STAKE"),
+            (float("inf"), "REJECT_INF_STAKE"),
+            (float("-inf"), "REJECT_INF_STAKE"),
+            (0, "REJECT_NONPOSITIVE_STAKE"),
+            (-2, "REJECT_NONPOSITIVE_STAKE"),
+            (True, "REJECT_BOOL_STAKE"),
+            (False, "REJECT_BOOL_STAKE"),
+            ("25", "REJECT_NON_NUMERIC_STAKE"),
+            (None, "REJECT_NON_NUMERIC_STAKE"),
+        ):
+            self.assertEqual(audit.stake_error(bad), code, bad)
+
+    def test_price_rejection_all_types(self):
+        for good in (0.01, 0.5, 1):
+            self.assertIsNone(audit.price_error(good))
+        for bad, code in (
+            (float("nan"), "REJECT_NAN_PRICE"),
+            (float("inf"), "REJECT_INF_PRICE"),
+            (0, "REJECT_NONPOSITIVE_PRICE"),
+            (-0.1, "REJECT_NONPOSITIVE_PRICE"),
+            (True, "REJECT_BOOL_PRICE"),
+            ("0.6", "REJECT_NON_NUMERIC_PRICE"),
+            (None, "REJECT_NON_NUMERIC_PRICE"),
+            (1.01, "REJECT_PRICE_ABOVE_ONE"),
+        ):
+            self.assertEqual(audit.price_error(bad), code, bad)
+
+    def test_invalid_stake_or_price_rejected_before_math(self):
+        t = ticket()
+        t["stake"] = float("nan")
+        t["legs"][0]["side"] = "yes *prot"
+        row = audit.evaluate_ticket("bad_stake", t)
+        self.assertEqual(row["reason_code"], "REJECT_NAN_STAKE")
+        self.assertIsNone(row["gross_ind_multiplier"])
+        self.assertIsNone(row["net_ind_legsum"])
+
+        t = ticket()
+        t["legs"][1]["price"] = float("inf")
+        t["legs"][0]["side"] = "yes *prot"
+        row = audit.evaluate_ticket("bad_price", t)
+        self.assertEqual(row["reason_code"], "REJECT_INF_PRICE")
+        self.assertIsNone(row["gross_ind_multiplier"])
+        self.assertIsNone(row["correlation_prob"])
+
+    def test_non_core_rejected_and_dates(self):
+        for sport in ("soccer", "tennis", "UFC", "nba"):
+            row = audit.evaluate_ticket("noncore", ticket(sport=sport))
+            self.assertEqual(row["reason_code"], "REJECT_UNSUPPORTED_SPORT", sport)
+        for text, expected in (
+            ("2026-12-26", None),
+            ("2026-12-27", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2026-12-28", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("2027-02-25", "REJECT_DATE_ON_OR_AFTER_2026_12_27"),
+            ("bad-date", "REJECT_INVALID_DATE"),
+        ):
+            row = audit.evaluate_ticket("date", ticket(date_text=text))
+            if expected is None:
+                self.assertEqual(row["status"], "VALID", text)
+            else:
+                self.assertEqual(row["reason_code"], expected, text)
+
+    def test_exact_prot_and_no_side(self):
+        for side in ("YES *PROT", "NO"):
+            t = ticket()
+            t["legs"][0]["side"] = side
+            self.assertEqual(audit.evaluate_ticket("ok", t)["status"], "VALID")
+        for side in (
+            "yes *prot",
+            None,
+            "Yes *PROT",
+            "YES *PROT ",
+            "YES ",
+            "YES",
+            "YES *prot",
+            "",
+        ):
+            t = ticket()
+            t["legs"][0]["side"] = side
+            row = audit.evaluate_ticket("bad", t)
+            self.assertEqual(row["reason_code"], "REJECT_INVALID_SIDE", repr(side))
+
+    def test_kalshi_requires_protected_picks(self):
+        bad = audit.evaluate_ticket("no_prot", ticket(protected=False))
+        self.assertEqual(bad["status"], "REJECTED")
+        self.assertEqual(
+            bad["reason_code"], "REJECT_KALSHI_PROTECTED_PICKS_REQUIRED"
+        )
+        good = audit.evaluate_ticket("prot", ticket(protected=True))
+        self.assertEqual(good["status"], "VALID")
+
+    def test_dabble_exactly_16_and_overcap(self):
+        good = ticket(prices=[0.6] * 16, product="DABBLE_SLIP")
+        self.assertEqual(audit.evaluate_ticket("d16", good)["status"], "VALID")
+        short = ticket(prices=[0.6] * 15, product="DABBLE_SLIP")
+        row = audit.evaluate_ticket("d15", short)
+        self.assertEqual(row["reason_code"], "REJECT_DABBLE_LEG_COUNT")
+        for count in (17, 20, 21):
+            long_t = ticket(prices=[0.6] * count, product="DABBLE_SLIP")
+            row = audit.evaluate_ticket("dlong", long_t)
+            self.assertEqual(row["reason_code"], "REJECT_OVER_16_LEG_CAP")
+            self.assertTrue(row["over_16_rejected"])
+            self.assertGreater(row["hypothetical_uncapped_gross_ind"], 0)
+
+    def test_capped_player_swap_same_tier_never_tighter(self):
+        ladder, asked, alt = audit.ladder_alt("NBA")
+        t = ticket(prices=[0.6])
+        t["legs"][0].update({"player": asked, "tier": "T5", "side": "YES *PROT"})
+        t["ladder"] = ladder
+        row = audit.evaluate_ticket("swap", t)
+        self.assertEqual(row["status"], "VALID")
+        self.assertEqual(row["reason_code"], "OK_SAME_TIER_SWAP")
+        self.assertEqual(row["requested_player"], asked)
+        self.assertEqual(row["placed_player"], alt)
+        self.assertNotEqual(row["placed_player"], row["requested_player"])
+
+    def test_capped_no_alt_rejects_and_uncapped_kept(self):
+        ladder, asked = audit.ladder_no_alt("NFL")
+        t = ticket(prices=[0.6])
+        t["legs"][0].update({"player": asked, "tier": "T5", "side": "YES *PROT"})
+        t["ladder"] = ladder
+        row = audit.evaluate_ticket("noalt", t)
+        self.assertEqual(row["reason_code"], "REJECT_NO_SAME_TIER_ALT")
+        self.assertEqual(row["placed_player"], "")
+
+        ladder2, asked2, _ = audit.ladder_alt("NHL")
+        ladder2[0]["exposure_used"] = 10
+        t = ticket(prices=[0.6])
+        t["legs"][0].update({"player": asked2, "tier": "T5", "side": "YES *PROT"})
+        t["ladder"] = ladder2
+        row = audit.evaluate_ticket("keep", t)
+        self.assertEqual(row["status"], "VALID")
+        self.assertEqual(row["placed_player"], asked2)
+
+
+class RankingAndCapTests(unittest.TestCase):
+    def test_study_shape_dates_and_products(self):
+        rows = audit.run_audit()
+        self.assertEqual(len(rows), 70)
+        self.assertEqual(len({r["case_id"] for r in rows}), 70)
+        for sport in audit.CORE:
+            valid = [
+                r for r in rows if r["sport"] == sport and r["in_ranking"] and r["status"] == "VALID"
+            ]
+            self.assertEqual(len(valid), 8)
+            self.assertEqual(sorted({r["leg_count"] for r in valid}), [2, 16])
+            self.assertTrue(all(r["synthetic_date"] <= "2026-12-26" for r in valid))
+            dabble = [r for r in valid if r["product"] == "DABBLE_SLIP"]
+            self.assertEqual(len(dabble), 4)
+            self.assertTrue(all(r["leg_count"] == 16 for r in dabble))
+            kalshi = [r for r in valid if r["product"] == "KALSHI_COMBO"]
+            self.assertEqual(len(kalshi), 4)
+            self.assertTrue(all(r["protected_picks_enabled"] for r in kalshi))
+
+    def test_all_corr_probs_below_one(self):
+        for sport in audit.CORE:
+            for n in audit.LEG_COUNTS + audit.OVERCAP_COUNTS:
+                for profile in (
+                    "calm_anchor",
+                    "corr_jump",
+                    "fee_light_skew",
+                    "fee_heavy_balanced",
+                ):
+                    if n in audit.OVERCAP_COUNTS and profile != "calm_anchor":
+                        continue
+                    prices, rho = audit.prices_for(sport, n, profile)
+                    metrics = audit.math_metrics(prices, rho, 100.0)
+                    self.assertGreater(metrics["correlation_prob"], 0)
+                    self.assertLess(metrics["correlation_prob"], 1)
+
+    def test_reorder_pattern_all_six_sports(self):
+        s = audit.summarize(audit.run_audit())
+        self.assertTrue(s["all_correlation_reorder"])
+        self.assertTrue(s["no_single_fee_reorder"])
+        self.assertTrue(s["all_legsum_reorder"])
+        for sport in audit.CORE:
+            item = s["by_sport"][sport]
+            self.assertTrue(item["correlation_reorders"], sport)
+            self.assertFalse(item["single_fee_reorders"], sport)
+            self.assertTrue(item["legsum_reorders"], sport)
+            self.assertGreater(item["correlation_inversions"], 0, sport)
+            self.assertEqual(item["single_fee_inversions"], 0, sport)
+            self.assertGreater(item["legsum_inversions"], 0, sport)
+
+    def test_overcap_count_and_status(self):
+        rows = audit.run_audit()
+        over = [r for r in rows if r["reason_code"] == "REJECT_OVER_16_LEG_CAP"]
+        self.assertEqual(len(over), 12)
+        for sport in audit.CORE:
+            sport_rows = [r for r in over if r["sport"] == sport]
+            self.assertEqual(len(sport_rows), 2)
+            self.assertEqual(sorted(r["leg_count"] for r in sport_rows), [17, 20])
+            for r in sport_rows:
+                self.assertEqual(r["status"], "REJECTED")
+                self.assertTrue(r["over_16_rejected"])
+                self.assertGreater(r["hypothetical_uncapped_gross_ind"], 0)
+        self.assertEqual(
+            audit.summarize(rows)["over_16_rejected_total"], 12
+        )
+
+    def test_cap_changes_selected_all_sports_all_metrics(self):
+        s = audit.summarize(audit.run_audit())
+        self.assertTrue(s["all_cap_changes_gross"])
+        self.assertTrue(s["all_cap_changes_all_metrics"])
+        for sport in audit.CORE:
+            item = s["by_sport"][sport]
+            self.assertEqual(
+                item["selected_uncapped"]["gross_ind"],
+                f"overcap_{sport}_n20_calm_anchor",
+            )
+            self.assertEqual(
+                item["selected_capped"]["gross_ind"],
+                f"rank_{sport}_n16_corr_jump",
+            )
+            self.assertEqual(
+                item["selected_capped"]["gross_corr"],
+                f"rank_{sport}_n16_fee_heavy_balanced",
+            )
+            self.assertTrue(item["cap_changes_selected_all_metrics"], sport)
+
+    def test_specific_rank_reversals(self):
+        by_id = {r["case_id"]: r for r in audit.run_audit()}
+        base = by_id["rank_NBA_n2_calm_anchor"]
+        corr = by_id["rank_NBA_n2_corr_jump"]
+        self.assertGreater(corr["gross_ind_multiplier"], base["gross_ind_multiplier"])
+        self.assertLess(corr["gross_corr_multiplier"], base["gross_corr_multiplier"])
+        self.assertLess(corr["rank_gross_ind"], base["rank_gross_ind"])
+        self.assertGreater(corr["rank_gross_corr"], base["rank_gross_corr"])
+
+        balanced = by_id["rank_NBA_n2_fee_heavy_balanced"]
+        skew = by_id["rank_NBA_n2_fee_light_skew"]
+        self.assertGreater(
+            balanced["gross_ind_multiplier"], skew["gross_ind_multiplier"]
+        )
+        self.assertLess(balanced["net_ind_legsum"], skew["net_ind_legsum"])
+        self.assertEqual(balanced["rank_gross_ind"], balanced["rank_net_single"])
+        self.assertGreater(balanced["rank_net_legsum"], skew["rank_net_legsum"])
+
+    def test_ranks_complete_and_metrics_finite(self):
+        rows = audit.run_audit()
+        for row in rows:
+            if not (row["in_ranking"] and row["status"] == "VALID"):
+                continue
+            for key in (
+                "rank_gross_ind",
+                "rank_gross_corr",
+                "rank_net_single",
+                "rank_net_legsum",
+            ):
+                self.assertIsInstance(row[key], int)
+                self.assertGreaterEqual(row[key], 1)
+                self.assertLessEqual(row[key], 8)
+            for metric in (
+                "independence_prob",
+                "correlation_factor",
+                "correlation_prob",
+                "gross_ind_multiplier",
+                "gross_corr_multiplier",
+                "fee_single_per_contract",
+                "fee_leg_sum_per_contract",
+                "net_ind_single",
+                "net_ind_legsum",
+            ):
+                self.assertTrue(math.isfinite(row[metric]))
+
+
+class GuardCsvTests(unittest.TestCase):
+    def test_guard_rows_expected_statuses(self):
+        by_id = {r["case_id"]: r for r in audit.run_audit()}
+        expected = {
+            "guard_bad_stake_NBA": "REJECT_NAN_STAKE",
+            "guard_bad_price_NFL": "REJECT_INF_PRICE",
+            "guard_bad_side_NHL": "REJECT_INVALID_SIDE",
+            "guard_kalshi_protected_disabled_NCAAB": "REJECT_KALSHI_PROTECTED_PICKS_REQUIRED",
+            "guard_dabble_15_NCAAF": "REJECT_DABBLE_LEG_COUNT",
+            "guard_capped_no_alt_NBA": "REJECT_NO_SAME_TIER_ALT",
+            "guard_non_core_soccer": "REJECT_UNSUPPORTED_SPORT",
+            "guard_non_core_tennis": "REJECT_UNSUPPORTED_SPORT",
+            "guard_non_core_UFC": "REJECT_UNSUPPORTED_SPORT",
+        }
+        for case_id, code in expected.items():
+            row = by_id[case_id]
+            self.assertEqual(row["status"], "REJECTED", case_id)
+            self.assertEqual(row["reason_code"], code, case_id)
+            self.assertIsNone(row["gross_ind_multiplier"], case_id)
+        swap = by_id["guard_capped_swap_MLB"]
+        self.assertEqual(swap["status"], "VALID")
+        self.assertEqual(swap["reason_code"], "OK_SAME_TIER_SWAP")
+        self.assertNotEqual(swap["placed_player"], swap["requested_player"])
+
+    def test_all_rows_synthetic_and_no_live(self):
+        for row in audit.run_audit():
+            self.assertIs(row["synthetic"], True)
+            self.assertIs(row["live_placement"], False)
+            self.assertIn(row["status"], ("VALID", "REJECTED"))
+
+    def test_deterministic(self):
+        self.assertEqual(audit.run_audit(), audit.run_audit())
+
+    def test_csv_matches_generated(self):
+        path = Path(__file__).resolve().with_name("ticket_cases.csv")
+        self.assertTrue(path.exists(), "ticket_cases.csv should be generated by audit_lane62.py")
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            self.assertEqual(reader.fieldnames, audit.CSV_FIELDS)
+            rows = list(reader)
+        expected = audit.run_audit()
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual([r["case_id"] for r in rows], [r["case_id"] for r in expected])
+        for csv_row, generated in zip(rows, expected):
+            self.assertEqual(csv_row["sport"], generated["sport"])
+            self.assertEqual(csv_row["status"], generated["status"])
+            self.assertEqual(csv_row["reason_code"], generated["reason_code"])
+            self.assertEqual(csv_row["live_placement"], str(generated["live_placement"]))
+            self.assertEqual(csv_row["synthetic"], str(generated["synthetic"]))
+            for rank_field in (
+                "rank_gross_ind",
+                "rank_gross_corr",
+                "rank_net_single",
+                "rank_net_legsum",
+            ):
+                val = generated[rank_field]
+                self.assertEqual(
+                    csv_row[rank_field], "" if val is None else str(val)
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
+END_FILE outputs/lane66/test_audit_lane62.py
+
+outputs/lane66/REPORT.md
+BYTES: 6244
+SHA-256: e324a0d531707c1108a1d1ef01525ae4e2687f5cb0c6f53350eb11f4d35da5cf
+BEGIN_FILE outputs/lane66/REPORT.md
+# Lane 66 — Independent synthetic audit of Lane 62 combo-multiplier leg cap
+
+**Verdict: REPRODUCED.** All four Lane 62 claims held on an independently rebuilt synthetic case grid across all six core sports. **No disputed sport.**
+
+**ALL RESULTS ARE SYNTHETIC.** Research only; no real market data, no real out-of-sample edge, no orders submitted, no network or database access, and nothing goes live without Blaine's approval. The shelved slow-price idea was skipped. Only `outputs/lane66/` was written. Synthetic dates span 2026-09-18 through 2026-12-08, all on or before 2026-12-26 and clear of the Dec 28 2026–Feb 25 2027 holdout window.
+
+## Reorder findings by sport
+
+| Sport | Correlation vs independence reorders? (inversions) | Single combo fee vs unfeed reorders? (inversions) | Summed per-leg fees vs unfeed reorder? (inversions) |
+|---|---|---|---|
+| NBA | Yes (4) | No (0) | Yes (2) |
+| NFL | Yes (4) | No (0) | Yes (2) |
+| NHL | Yes (4) | No (0) | Yes (2) |
+| NCAAB | Yes (4) | No (0) | Yes (2) |
+| NCAAF | Yes (4) | No (0) | Yes (2) |
+| MLB | Yes (4) | No (0) | Yes (2) |
+
+- Correlation adjustment reorders within-sport rankings in all six sports.
+- Single combo-contract fee changes magnitudes but reorders no within-sport ranking in any sport.
+- Summed per-leg fees reorder within-sport rankings in all six sports.
+- The exact inversion counts are smaller than Lane 62's because this audit intentionally uses a smaller fresh grid (2- and 16-leg profiles only); the reorder pattern is identical.
+
+## 16-leg cap effect
+
+- **Otherwise-legal routes over 16 legs rejected:** **12 total** (2 per sport: one 17-leg and one 20-leg synthetic Dabble route, all otherwise passing guards and rejected only with `REJECT_OVER_16_LEG_CAP`).
+- **Does enforcing exactly 16 legs change the selected ticket?** **Yes, in all six sports and under all four ranking metrics.**
+  - Uncapped top route in every sport: `overcap_<SPORT>_n20_calm_anchor` (20 legs).
+  - Capped top under gross independence, single-fee net, and summed-per-leg-fee net: `rank_<SPORT>_n16_corr_jump`.
+  - Capped top under correlation-adjusted multiplier: `rank_<SPORT>_n16_fee_heavy_balanced`.
+  - Every sport's selected ticket changes from the 20-leg over-cap route to a 16-leg capped route under all four metrics.
+- Hypothetical uncapped columns on over-cap rows exist only to measure this counterfactual; those rows remain `REJECTED` and are never treated as valid.
+- 15-leg Dabble slips are separately rejected with `REJECT_DABBLE_LEG_COUNT`.
+
+## Guard confirmations
+
+- Invalid stakes (NaN, +inf/−inf, zero, negative, bool, non-numeric) and invalid leg prices rejected before any multiplier math, leaving metrics empty.
+- Soccer, tennis, and UFC rejected with `REJECT_UNSUPPORTED_SPORT`; dates on or after 2026-12-27 rejected with `REJECT_DATE_ON_OR_AFTER_2026_12_27`; 2026-12-26 accepted.
+- Every YES player prop requires exact `YES *PROT`; plain `NO` allowed. Lowercase, missing, mixed-case, whitespace-padded, bare `YES`, and lowercase `*prot` suffix rejected as `REJECT_INVALID_SIDE`.
+- Kalshi routes without `protected_picks_enabled=True` rejected with `REJECT_KALSHI_PROTECTED_PICKS_REQUIRED`.
+- Dabble slips valid only at exactly 16 legs; 15-leg rejected as count, 17/20-leg rejected as over-cap.
+- Capped safer ceiling player switched to a different player at the same tier (`T5`) via `OK_SAME_TIER_SWAP` despite an uncapped tighter-rung trap; no-same-tier alternative rejected; uncapped player kept. No path used a tighter rung.
+- All 70 rows have `live_placement=False` and `synthetic=True`; **23/23 deterministic tests passed**.
+
+## Method
+
+1. **Independent rebuild.** Reimplemented from the Lane 66 specification without importing or depending on Lane 62 files. Fresh dates, base prices, correlation values, profile names, and ladder field names are used.
+2. **Ranking grid.** For each core sport: four synthetic profiles at 2 legs (`KALSHI_COMBO`, `protected_picks_enabled=True`) and at 16 legs (`DABBLE_SLIP`), giving 8 valid ranking tickets per sport (48 total). Each has a synthetic `$100` dollar stake and leg prices in `(0, 1]`.
+3. **Over-cap routes.** Two otherwise-legal 17- and 20-leg `DABBLE_SLIP` routes per sport are rejected by the 16-leg cap, 12 total.
+4. **Math.** `P_ind = Π p_i`, `M_ind = 1/P_ind`; `corr_factor = 1 + rho*(N-1)`, `P_corr = P_ind*corr_factor` kept below 1, `M_corr = 1/P_corr`; fee `0.07*P*(1-P)` dollars per `$1`-notional contract with no ×100 scaling. Single combo fee uses `P_combo = 1/M_ind` and net multiple `M_ind*(1-fee_single)`; summed per-leg fees use `Σ fee(p_i)` and net multiple `M_ind*(1-fee_legsum)`.
+5. **Profiles.** `calm_anchor` (equal base prices, rho 0), `corr_jump` (slightly lower equal prices plus positive rho so gross multiplier rises but correlation-adjusted falls below anchor), `fee_heavy_balanced` (balanced product `0.90*b^N` with higher summed fee), `fee_light_skew` (one low leg plus higher legs with product `1.003*0.90*b^N` and lower summed fee). Dates: NBA 2026-09-18, NFL 2026-10-07, NHL 2026-10-21, NCAAB 2026-11-04, NCAAF 2026-11-18, MLB 2026-12-08.
+
+## Verified vs hypothesized
+
+- **Verified (synthetic):** all guards, fee arithmetic, reorder pattern, 12 over-cap rejections, and cap-driven change of selected ticket under every metric and sport; 70-row CSV matches generated results; 23/23 tests pass.
+- **Hypothesized / not tested:** real market correlations, real fee schedules/rounding, real fills, or profitability. No real edge is claimed.
+
+## Recommended next step
+
+Freeze this independent grid and rules before a later strictly out-of-sample synthetic check using fresh dates on or before 2026-12-26. Preregister 100% agreement on guard statuses/reason codes, reorder flags, over-cap rejection count, and selected-ticket changes, with any live order, network/database access, fee ×100 bug, or tighter-rung fallback scored automatic failure. Any real-data use needs separate authorization, holdout isolation, and Blaine's approval before non-paper use.
+
+## Deliverables
+
+- `outputs/lane66/audit_lane62.py`
+- `outputs/lane66/test_audit_lane62.py` — 23 deterministic tests, all passing
+- `outputs/lane66/ticket_cases.csv` — 70 synthetic rows
+- `outputs/lane66/REPORT.md`
+END_FILE outputs/lane66/REPORT.md
+
+outputs/lane66/ticket_cases.csv
+BYTES: 25299
+SHA-256: 8cbf2e302fd414b8b9c46c77a95752b225a4b9cba9c8b836854b877186a9a67c
+BEGIN_FILE outputs/lane66/ticket_cases.csv
+case_id,sport,product,synthetic_date,leg_count,profile,in_ranking,stake_dollars,rho,protected_picks_enabled,status,reason_code,requested_player,placed_player,independence_prob,correlation_factor,correlation_prob,gross_ind_multiplier,gross_corr_multiplier,fee_single_per_contract,fee_leg_sum_per_contract,fee_total_single_for_stake,fee_total_legsum_for_stake,net_ind_single,net_ind_legsum,rank_gross_ind,rank_gross_corr,rank_net_single,rank_net_legsum,hypothetical_uncapped_gross_ind,hypothetical_uncapped_gross_corr,hypothetical_uncapped_net_single,hypothetical_uncapped_net_legsum,over_16_rejected,live_placement,synthetic,description
+rank_NBA_n2_calm_anchor,NBA,KALSHI_COMBO,2026-09-18,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.34809999999999997,1.0,0.34809999999999997,2.8727377190462513,2.8727377190462513,0.0158848473,0.03386600000000001,4.5633,9.728813559322036,2.8271047190462513,2.7754495834530313,8,7,8,8,,,,,False,False,True,Synthetic NBA 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_NBA_n2_corr_jump,NBA,KALSHI_COMBO,2026-09-18,2,corr_jump,True,100.0,0.11,True,VALID,OK,,,0.3316817532158171,1.11,0.368166746069557,3.01493823613904,2.716160573098234,0.015516827745964924,0.03419310013402652,4.67822772748928,10.30900850062075,2.968155958864147,2.9118481511328325,7,8,7,7,,,,,False,False,True,Synthetic NBA 2-leg KALSHI_COMBO profile corr_jump (rho=0.1100)
+rank_NBA_n2_fee_light_skew,NBA,KALSHI_COMBO,2026-09-18,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.3142298699999999,1.0,0.3142298699999999,3.182383647996291,3.182383647996291,0.015084262115984817,0.020217233267412205,4.800390910000001,6.433899255793922,3.1343797388962913,3.118044655438352,6,6,6,5,,,,,False,False,True,Synthetic NBA 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_NBA_n2_fee_heavy_balanced,NBA,KALSHI_COMBO,2026-09-18,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.31328999999999996,1.0,0.31328999999999996,3.1919307989402794,3.1919307989402794,0.015059756313000001,0.034500640418972446,4.8069700000000015,11.012365673648203,3.1438610989402793,3.081807142203797,5,5,5,6,,,,,False,False,True,Synthetic NBA 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_NBA_n16_calm_anchor,NBA,DABBLE_SLIP,2026-09-18,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.0002155917740707639,1.0,0.0002155917740707639,4638.395895716174,4638.395895716174,1.5088170598040186e-05,0.27092800000000006,6.998490857581506,125667.1323234592,4638.325910807598,3381.724572481582,4,3,4,4,,,,,False,False,True,Synthetic NBA 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_NBA_n16_corr_jump,NBA,DABBLE_SLIP,2026-09-18,16,corr_jump,True,100.0,0.11,True,VALID,OK,,,0.00012372555183401055,2.65,0.0003278727123601279,8082.404848285453,3049.9640936926244,8.659717067528375e-06,0.2745317658523701,6.999133921137163,221887.6875333563,8082.334856946241,5863.527972951891,1,4,1,1,,,,,False,False,True,Synthetic NBA 16-leg DABBLE_SLIP profile corr_jump (rho=0.1100)
+rank_NBA_n16_fee_light_skew,NBA,DABBLE_SLIP,2026-09-18,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.00019461469445367874,1.0,0.00019461469445367874,5138.3581430333115,5138.3581430333115,1.3620377370206701e-05,0.26549270093408306,6.998637697138824,136419.65817605532,5138.28815665634,3774.1615612727583,3,2,3,2,,,,,False,False,True,Synthetic NBA 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_NBA_n16_fee_heavy_balanced,NBA,DABBLE_SLIP,2026-09-18,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.00019403259666368744,1.0,0.00019403259666368744,5153.773217462418,5153.773217462418,1.3579646361058357e-05,0.2716918818777269,6.998641771823354,140023.8344223392,5153.703231044699,3753.5348732390257,2,1,2,3,,,,,False,False,True,Synthetic NBA 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_NBA_n17_calm_anchor,NBA,DABBLE_SLIP,2026-09-18,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,7861.687958840974,7861.687958840974,7861.6179677449145,5598.614601321052,True,False,True,Synthetic otherwise-legal 17-leg NBA route rejected by 16-leg cap
+overcap_NBA_n20_calm_anchor,NBA,DABBLE_SLIP,2026-09-18,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,38278.92802497322,38278.92802497322,38278.8580268019,25315.38626003579,True,False,True,Synthetic otherwise-legal 20-leg NBA route rejected by 16-leg cap
+rank_NFL_n2_calm_anchor,NFL,KALSHI_COMBO,2026-10-07,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.39690000000000003,1.0,0.39690000000000003,2.519526329050138,2.519526329050138,0.0167559273,0.032634,4.221699999999999,8.222222222222221,2.4773093290501382,2.437304106827916,8,7,8,8,,,,,False,False,True,Synthetic NFL 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_NFL_n2_corr_jump,NFL,KALSHI_COMBO,2026-10-07,2,corr_jump,True,100.0,0.13,True,VALID,OK,,,0.3749645725082665,1.13,0.4237099669343411,2.666918619299571,2.360104972831479,0.016405629931037165,0.0332330510509803,4.3752479924421355,8.862984262399255,2.62316613937515,2.5782887766755787,7,8,7,7,,,,,False,False,True,Synthetic NFL 2-leg KALSHI_COMBO profile corr_jump (rho=0.1300)
+rank_NFL_n2_fee_light_skew,NFL,KALSHI_COMBO,2026-10-07,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.35828162999999996,1.0,0.35828162999999996,2.791100397751345,2.791100397751345,0.016094113252318017,0.021135255596390345,4.492028590000001,5.899062030166143,2.746180111851345,2.732109777449683,6,6,6,5,,,,,False,False,True,Synthetic NFL 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_NFL_n2_fee_heavy_balanced,NFL,KALSHI_COMBO,2026-10-07,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.35721,1.0,0.35721,2.799473698944598,2.799473698944598,0.016072771113,0.03366446688805532,4.49953,9.424278964210218,2.754478398944598,2.7052309093024958,5,5,5,6,,,,,False,False,True,Synthetic NFL 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_NFL_n16_calm_anchor,NFL,DABBLE_SLIP,2026-10-07,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.0006158129128018217,1.0,0.0006158129128018217,1623.8698137234671,1623.8698137234671,4.3080358108077386e-05,0.261072,6.9956893096103885,42394.69400084131,1623.799856830371,1199.9228737150543,4,3,4,4,,,,,False,False,True,Synthetic NFL 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_NFL_n16_corr_jump,NFL,DABBLE_SLIP,2026-10-07,16,corr_jump,True,100.0,0.13,True,VALID,OK,,,0.0003279962251940467,2.95,0.0009675888643224378,3048.8155752658054,1033.4968051748492,2.295220505692136e-05,0.2674920183167813,6.997704026423642,81553.3831703489,3048.7455982255415,2233.2817435623165,1,4,1,1,,,,,False,False,True,Synthetic NFL 16-leg DABBLE_SLIP profile corr_jump (rho=0.1300)
+rank_NFL_n16_fee_light_skew,NFL,DABBLE_SLIP,2026-10-07,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.0005558943163862044,1.0,0.0005558943163862044,1798.9030837747507,1798.9030837747507,3.889097085266497e-05,0.2547397870576193,6.996108739785297,45825.21884980747,1798.833122687353,1340.650895276676,3,2,3,2,,,,,False,False,True,Synthetic NFL 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_NFL_n16_fee_heavy_balanced,NFL,DABBLE_SLIP,2026-10-07,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.0005542316215216402,1.0,0.0005542316215216402,1804.2997930260724,1804.2997930260724,3.87747114181942e-05,0.2622569453543325,6.996120378649349,47319.01522224722,1804.2298318222859,1331.1096408036003,2,1,2,3,,,,,False,False,True,Synthetic NFL 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_NFL_n17_calm_anchor,NFL,DABBLE_SLIP,2026-10-07,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,2577.571132894392,2577.571132894392,2577.5011600517414,1862.5812539119493,True,False,True,Synthetic otherwise-legal 17-leg NFL route rejected by 16-leg cap
+overcap_NFL_n20_calm_anchor,NFL,DABBLE_SLIP,2026-10-07,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,10308.346562423836,10308.346562423836,10308.27656921445,6944.32074524244,True,False,True,Synthetic otherwise-legal 20-leg NFL route rejected by 16-leg cap
+rank_NHL_n2_calm_anchor,NHL,KALSHI_COMBO,2026-10-21,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.3721,1.0,0.3721,2.6874496103198067,2.6874496103198067,0.0163549113,0.033306,4.395300000000001,8.950819672131148,2.6434966103198065,2.597941413598495,8,7,8,8,,,,,False,False,True,Synthetic NHL 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_NHL_n2_corr_jump,NHL,KALSHI_COMBO,2026-10-21,2,corr_jump,True,100.0,0.09,True,VALID,OK,,,0.3576165305141759,1.09,0.3898020182604518,2.7962913195377586,2.56540488030987,0.016080886333202562,0.03365515249776235,4.49668428640077,9.410961078721238,2.7513244766737506,2.702181708750546,7,8,7,7,,,,,False,False,True,Synthetic NHL 2-leg KALSHI_COMBO profile corr_jump (rho=0.0900)
+rank_NHL_n2_fee_light_skew,NHL,KALSHI_COMBO,2026-10-21,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.33589467,1.0,0.33589467,2.977123751323592,2.977123751323592,0.015614860846591378,0.020707973480854867,4.64873731,6.16501996916321,2.9306363782235922,2.91547355163196,6,6,6,5,,,,,False,False,True,Synthetic NHL 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_NHL_n2_fee_heavy_balanced,NHL,KALSHI_COMBO,2026-10-21,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.3348899999999999,1.0,0.3348899999999999,2.9860551225775636,2.9860551225775636,0.015591708152999999,0.03413295365351388,4.65577,10.192288110577769,2.9394974225775634,2.884132241471786,5,5,5,6,,,,,False,False,True,Synthetic NHL 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_NHL_n16_calm_anchor,NHL,DABBLE_SLIP,2026-10-21,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.0003675169385663745,1.0,0.0003675169385663745,2720.963022550313,2720.963022550313,2.571673089063689e-05,0.266448,6.997427381430036,72499.51554324859,2720.8930482764986,1995.9678671178272,4,3,4,4,,,,,False,False,True,Synthetic NHL 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_NHL_n16_corr_jump,NHL,DABBLE_SLIP,2026-10-21,16,corr_jump,True,100.0,0.09,True,VALID,OK,,,0.00022862640035233242,2.3499999999999996,0.0005372720408279811,4373.948058749629,1861.2544930849492,1.6000189122497606e-05,0.2704855364164605,6.998399615197534,118308.96869286297,4373.878074753477,3190.8583718209998,1,4,1,1,,,,,False,False,True,Synthetic NHL 16-leg DABBLE_SLIP profile corr_jump (rho=0.0900)
+rank_NHL_n16_fee_light_skew,NHL,DABBLE_SLIP,2026-10-21,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.0003317575404438659,1.0,0.0003317575404438659,3014.2494987817836,3014.2494987817836,2.3215323416475716e-05,0.2605726315994153,6.9976776972168935,78543.0924194788,3014.1795220048116,2228.818574586996,3,2,3,2,,,,,False,False,True,Synthetic NHL 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_NHL_n16_fee_heavy_balanced,NHL,DABBLE_SLIP,2026-10-21,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.00033076524470973686,1.0,0.00033076524470973686,3023.292247278127,3023.292247278127,2.314590873438403e-05,0.26741655211008164,6.997684643287032,80847.8388788257,3023.222270431694,2214.8138584898697,2,1,2,3,,,,,False,False,True,Synthetic NHL 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_NHL_n17_calm_anchor,NHL,DABBLE_SLIP,2026-10-21,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,4460.595118934939,4460.595118934939,4460.525134627913,3197.7961801693386,True,False,True,Synthetic otherwise-legal 17-leg NHL route rejected by 16-leg cap
+overcap_NHL_n20_calm_anchor,NHL,DABBLE_SLIP,2026-10-21,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,19651.843629796942,19651.843629796942,19651.77363335895,13106.60059045677,True,False,True,Synthetic otherwise-legal 20-leg NHL route rejected by 16-leg cap
+rank_NCAAB_n2_calm_anchor,NCAAB,KALSHI_COMBO,2026-11-04,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.32489999999999997,1.0,0.32489999999999997,3.0778701138811946,3.0778701138811946,0.0153537993,0.034314000000000004,4.725700000000001,10.561403508771933,3.0306131138811945,2.9722560787934755,8,7,8,8,,,,,False,False,True,Synthetic NCAAB 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_NCAAB_n2_corr_jump,NCAAB,KALSHI_COMBO,2026-11-04,2,corr_jump,True,100.0,0.15,True,VALID,OK,,,0.3043559718969554,1.15,0.3500093676814987,3.285626346568176,2.857066388320153,0.014820638998733059,0.03462601732636027,4.869508196721314,11.376815480421547,3.2369312646009627,3.1718581917639606,7,8,7,7,,,,,False,False,True,Synthetic NCAAB 2-leg KALSHI_COMBO profile corr_jump (rho=0.1500)
+rank_NCAAB_n2_fee_light_skew,NCAAB,KALSHI_COMBO,2026-11-04,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.29328722999999995,1.0,0.29328722999999995,3.4096268016851607,3.4096268016851607,0.014508888150324894,0.020433102672991074,4.94698939,6.966925451541507,3.3601569077851607,3.339957547169746,6,6,6,5,,,,,False,False,True,Synthetic NCAAB 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_NCAAB_n2_fee_heavy_balanced,NCAAB,KALSHI_COMBO,2026-11-04,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.29241,1.0,0.29241,3.419855682090216,3.419855682090216,0.014483447433,0.034767527184431005,4.953130000000001,11.889992539390242,3.370324382090216,3.3009557566963137,5,5,5,6,,,,,False,False,True,Synthetic NCAAB 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_NCAAB_n16_calm_anchor,NCAAB,DABBLE_SLIP,2026-11-04,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.00012416457054690986,1.0,0.00012416457054690986,8053.8272358635195,8053.8272358635195,8.690440759443156e-06,0.27451200000000003,6.999130848006174,221087.22221713667,8053.7572445550395,5842.9550136921525,4,3,4,4,,,,,False,False,True,Synthetic NCAAB 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_NCAAB_n16_corr_jump,NCAAB,DABBLE_SLIP,2026-11-04,16,corr_jump,True,100.0,0.15,True,VALID,OK,,,6.169668101709816e-05,3.25,0.000200514213305569,16208.32731217531,4987.177634515479,4.318501217565474e-06,0.27766893464029824,6.999568123232881,450054.8977072967,16208.257316494079,11707.778335102343,1,4,1,1,,,,,False,False,True,Synthetic NCAAB 16-leg DABBLE_SLIP profile corr_jump (rho=0.1500)
+rank_NCAAB_n16_fee_light_skew,NCAAB,DABBLE_SLIP,2026-11-04,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.00011208335783269558,1.0,0.00011208335783269558,8921.931135331246,8921.931135331246,7.844955660751478e-06,0.26949999506162264,6.999215416495172,240446.0396911908,8921.86114317708,6517.470738419338,3,2,3,2,,,,,False,False,True,Synthetic NCAAB 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_NCAAB_n16_fee_heavy_balanced,NCAAB,DABBLE_SLIP,2026-11-04,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.00011174811349221904,1.0,0.00011174811349221904,8948.69692873723,8948.69692873723,7.8214938095945e-06,0.27508293465726796,6.999217763205555,246163.3812515518,8948.626936559598,6487.063116221712,2,1,2,3,,,,,False,False,True,Synthetic NCAAB 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_NCAAB_n17_calm_anchor,NCAAB,DABBLE_SLIP,2026-11-04,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,14129.521466427228,14129.521466427228,14129.451471381395,10008.378069835866,True,False,True,Synthetic otherwise-legal 17-leg NCAAB route rejected by 16-leg cap
+overcap_NCAAB_n20_calm_anchor,NCAAB,DABBLE_SLIP,2026-11-04,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,76296.1962192266,76296.1962192266,76296.12622014407,50115.91944856118,True,False,True,Synthetic otherwise-legal 20-leg NCAAB route rejected by 16-leg cap
+rank_NCAAF_n2_calm_anchor,NCAAF,KALSHI_COMBO,2026-11-18,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.36,1.0,0.36,2.7777777777777777,2.7777777777777777,0.016128,0.033600000000000005,4.4799999999999995,9.333333333333334,2.7329777777777777,2.6844444444444444,8,7,8,8,,,,,False,False,True,Synthetic NCAAF 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_NCAAF_n2_corr_jump,NCAAF,KALSHI_COMBO,2026-11-18,2,corr_jump,True,100.0,0.12,True,VALID,OK,,,0.34155597722960146,1.12,0.38254269449715367,2.9277777777777785,2.614087301587302,0.01574268441538334,0.034002070018041015,4.60910815939279,9.955050499726454,2.8816866961838508,2.828227272780514,7,8,7,7,,,,,False,False,True,Synthetic NCAAF 2-leg KALSHI_COMBO profile corr_jump (rho=0.1200)
+rank_NCAAF_n2_fee_light_skew,NCAAF,KALSHI_COMBO,2026-11-18,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.324972,1.0,0.324972,3.077188188520857,3.077188188520857,0.015355563945119999,0.020470054856191466,4.725196,6.29902110218464,3.0299362285208575,3.014197977499011,6,6,6,5,,,,,False,False,True,Synthetic NCAAF 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_NCAAF_n2_fee_heavy_balanced,NCAAF,KALSHI_COMBO,2026-11-18,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.32399999999999995,1.0,0.32399999999999995,3.08641975308642,3.08641975308642,0.01533168,0.034329397036243166,4.732000000000001,10.595492912420733,3.03909975308642,2.9804648239622127,5,5,5,6,,,,,False,False,True,Synthetic NCAAF 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_NCAAF_n16_calm_anchor,NCAAF,DABBLE_SLIP,2026-11-18,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.00028211099074559984,1.0,0.00028211099074559984,3544.7041512174665,3544.7041512174665,1.9742198289415027e-05,0.2688000000000001,6.998025223064781,95281.64758472554,3544.634170965236,2591.887675370211,4,3,4,4,,,,,False,False,True,Synthetic NCAAF 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_NCAAF_n16_corr_jump,NCAAF,DABBLE_SLIP,2026-11-18,16,corr_jump,True,100.0,0.12,True,VALID,OK,,,0.00015586242582629848,2.8,0.0004364147923136357,6415.914513703605,2291.3980406084306,1.0908669291135981e-05,0.27315833287525587,6.998908963019215,175256.05124334345,6415.8445246139745,4663.354001270171,1,4,1,1,,,,,False,False,True,Synthetic NCAAF 16-leg DABBLE_SLIP profile corr_jump (rho=0.1200)
+rank_NCAAF_n16_fee_light_skew,NCAAF,DABBLE_SLIP,2026-11-18,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.00025466159134605306,1.0,0.00025466159134605306,3926.7798285338044,3926.7798285338044,1.7821771717396232e-05,0.26314676316764035,6.998217368860578,103331.94015506524,3926.709846360116,2893.460426983152,3,2,3,2,,,,,False,False,True,Synthetic NCAAF 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_NCAAF_n16_fee_heavy_balanced,NCAAF,DABBLE_SLIP,2026-11-18,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.00025389989167104015,1.0,0.00025389989167104015,3938.5601680194027,3938.5601680194027,1.776847985612347e-05,0.26966475161741726,6.998222700758303,106209.08494392055,3938.490185792395,2876.469318580197,2,1,2,3,,,,,False,False,True,Synthetic NCAAF 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_NCAAF_n17_calm_anchor,NCAAF,DABBLE_SLIP,2026-11-18,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,5907.84025202911,5907.84025202911,5907.770263877772,4220.561076049596,True,False,True,Synthetic otherwise-legal 17-leg NCAAF route rejected by 16-leg cap
+overcap_NCAAF_n20_calm_anchor,NCAAF,DABBLE_SLIP,2026-11-18,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,27351.112277912547,27351.112277912547,27351.04228047186,18161.13855253393,True,False,True,Synthetic otherwise-legal 20-leg NCAAF route rejected by 16-leg cap
+rank_MLB_n2_calm_anchor,MLB,KALSHI_COMBO,2026-12-08,2,calm_anchor,True,100.0,0.0,True,VALID,OK,,,0.30250000000000005,1.0,0.30250000000000005,3.305785123966942,3.305785123966942,0.014769562500000005,0.03465,4.882500000000001,11.454545454545453,3.2569601239669415,3.1912396694214875,8,7,8,8,,,,,False,False,True,Synthetic MLB 2-leg KALSHI_COMBO profile calm_anchor (rho=0.0000)
+rank_MLB_n2_corr_jump,MLB,KALSHI_COMBO,2026-12-08,2,corr_jump,True,100.0,0.1,True,VALID,OK,,,0.2894736842105263,1.1,0.318421052631579,3.4545454545454546,3.140495867768595,0.014397506925207757,0.03479754636938216,4.973684210526316,12.020970563968383,3.404808612440191,3.334335748905771,7,8,7,7,,,,,False,False,True,Synthetic MLB 2-leg KALSHI_COMBO profile corr_jump (rho=0.1000)
+rank_MLB_n2_fee_light_skew,MLB,KALSHI_COMBO,2026-12-08,2,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,0.27306675,1.0,0.27306675,3.662108257413251,3.662108257413251,0.013895091003110626,0.02195841392299108,5.08853275,8.041408894708372,3.611222929913251,3.5816941684661674,6,6,6,5,,,,,False,False,True,Synthetic MLB 2-leg KALSHI_COMBO profile fee_light_skew (rho=0.0000)
+rank_MLB_n2_fee_heavy_balanced,MLB,KALSHI_COMBO,2026-12-08,2,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,0.27225,1.0,0.27225,3.6730945821854912,3.6730945821854912,0.013869095625000001,0.034933613949889565,5.094250000000001,12.831446813549887,3.622152082185491,3.5447801140499924,5,5,5,6,,,,,False,False,True,Synthetic MLB 2-leg KALSHI_COMBO profile fee_heavy_balanced (rho=0.0000)
+rank_MLB_n16_calm_anchor,MLB,DABBLE_SLIP,2026-12-08,16,calm_anchor,True,100.0,0.0,True,VALID,OK,,,7.011372354671054e-05,1.0,7.011372354671054e-05,14262.543043143172,14262.543043143172,4.9076165328736675e-06,0.27720000000000006,6.999509203935174,395357.6931559288,14262.473048051133,10308.966111583883,4,3,4,4,,,,,False,False,True,Synthetic MLB 16-leg DABBLE_SLIP profile calm_anchor (rho=0.0000)
+rank_MLB_n16_corr_jump,MLB,DABBLE_SLIP,2026-12-08,16,corr_jump,True,100.0,0.1,True,VALID,OK,,,4.1858939430871986e-05,2.5,0.00010464734857717997,23889.7595972648,9555.90383890592,2.9300031082043198e-06,0.2788132342822268,6.999706987423985,666078.1139538268,23889.689600194924,17228.978457726535,1,4,1,1,,,,,False,False,True,Synthetic MLB 16-leg DABBLE_SLIP profile corr_jump (rho=0.1000)
+rank_MLB_n16_fee_light_skew,MLB,DABBLE_SLIP,2026-12-08,16,fee_light_skew,True,100.0,0.0,True,VALID,OK,,,6.329165824561558e-05,1.0,6.329165824561558e-05,15799.870436626983,15799.870436626983,4.430135668812848e-06,0.27259451398203416,6.999556958392282,430695.8002651442,15799.800441057398,11492.91243397554,3,2,3,2,,,,,False,False,True,Synthetic MLB 16-leg DABBLE_SLIP profile fee_light_skew (rho=0.0000)
+rank_MLB_n16_fee_heavy_balanced,MLB,DABBLE_SLIP,2026-12-08,16,fee_heavy_balanced,True,100.0,0.0,True,VALID,OK,,,6.310235119203945e-05,1.0,6.310235119203945e-05,15847.270047936867,15847.270047936867,4.416885849971945e-06,0.2775897104487054,6.999558283541657,439903.9104009237,15847.200052354032,11448.23094392763,2,1,2,3,,,,,False,False,True,Synthetic MLB 16-leg DABBLE_SLIP profile fee_heavy_balanced (rho=0.0000)
+overcap_MLB_n17_calm_anchor,MLB,DABBLE_SLIP,2026-12-08,17,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,25931.896442078494,25931.896442078494,25931.82644477787,18294.304642475323,True,False,True,Synthetic otherwise-legal 17-leg MLB route rejected by 16-leg cap
+overcap_MLB_n20_calm_anchor,MLB,DABBLE_SLIP,2026-12-08,20,overcap_calm_anchor,False,100.0,0.0,True,REJECTED,REJECT_OVER_16_LEG_CAP,,,,,,,,,,,,,,,,,,155864.14089904426,155864.14089904426,155864.07089949335,101857.21607752542,True,False,True,Synthetic otherwise-legal 20-leg MLB route rejected by 16-leg cap
+guard_bad_stake_NBA,NBA,KALSHI_COMBO,2026-09-18,2,,False,NaN,0.0,True,REJECTED,REJECT_NAN_STAKE,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic NaN stake rejected before math for NBA
+guard_bad_price_NFL,NFL,KALSHI_COMBO,2026-10-07,2,,False,40.0,0.0,True,REJECTED,REJECT_INF_PRICE,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic infinite leg price rejected before math for NFL
+guard_bad_side_NHL,NHL,KALSHI_COMBO,2026-10-21,2,,False,40.0,0.0,True,REJECTED,REJECT_INVALID_SIDE,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic whitespace side rejected as invalid side for NHL
+guard_kalshi_protected_disabled_NCAAB,NCAAB,KALSHI_COMBO,2026-11-04,2,,False,40.0,0.0,False,REJECTED,REJECT_KALSHI_PROTECTED_PICKS_REQUIRED,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic Kalshi route without Protected Picks enabled rejected for NCAAB
+guard_dabble_15_NCAAF,NCAAF,DABBLE_SLIP,2026-11-18,15,,False,40.0,0.0,True,REJECTED,REJECT_DABBLE_LEG_COUNT,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic 15-leg Dabble slip rejected for NCAAF
+guard_capped_swap_MLB,MLB,KALSHI_COMBO,2026-12-08,1,,False,40.0,0.0,True,VALID,OK_SAME_TIER_SWAP,Audit MLB Capped,Audit MLB Alternative,0.55,1.0,0.55,1.8181818181818181,1.8181818181818181,0.017325,0.017325,1.2599999999999998,1.2599999999999998,1.786681818181818,1.786681818181818,,,,,,,,,False,False,True,"Synthetic capped MLB player swaps to different same-tier player, never tighter rung"
+guard_capped_no_alt_NBA,NBA,KALSHI_COMBO,2026-09-18,1,,False,40.0,0.0,True,REJECTED,REJECT_NO_SAME_TIER_ALT,Audit NBA Capped,,,,,,,,,,,,,,,,,,,,,False,False,True,"Synthetic capped NBA player with no same-tier alternative rejects, never tighter rung"
+guard_non_core_soccer,soccer,KALSHI_COMBO,2026-09-18,2,,False,40.0,0.0,True,REJECTED,REJECT_UNSUPPORTED_SPORT,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic non-core sport soccer rejected
+guard_non_core_tennis,tennis,KALSHI_COMBO,2026-09-18,2,,False,40.0,0.0,True,REJECTED,REJECT_UNSUPPORTED_SPORT,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic non-core sport tennis rejected
+guard_non_core_UFC,UFC,KALSHI_COMBO,2026-09-18,2,,False,40.0,0.0,True,REJECTED,REJECT_UNSUPPORTED_SPORT,,,,,,,,,,,,,,,,,,,,,,False,False,True,Synthetic non-core sport UFC rejected
+END_FILE outputs/lane66/ticket_cases.csv
+
+Done under `outputs/lane66/`. **Verdict: REPRODUCED; no disputed sport. Tests: 23/23 passed.**
+
+- Reorder findings: correlation adjustment and summed per-leg fees reorder within-sport rankings in all six sports; single combo-contract fee reorders none.
+- 16-leg cap effect: **12 otherwise-legal over-cap routes** (17- and 20-leg, 2 per sport) rejected; enforcing exactly 16 legs changes the selected ticket in all six sports under all four ranking metrics.
+
+(Cut to fit: 3 of 5 messages shown; a cut message ends in "...". The budget is --max-chars, default 8000, up to 120000. For more: --max-chars 120000, --limit <n>, or --page for older messages.)

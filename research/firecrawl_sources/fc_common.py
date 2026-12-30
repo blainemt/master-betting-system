@@ -102,12 +102,105 @@ def floor_ok(est=0):
     rem = live_remaining()
     return rem is not None and rem - est > credit_floor()
 
-def _post(path, body, collector, est, timeout=120):
+# Blaine: 45,000 Firecrawl credits per billing cycle; the plan resets on the 9th (PT).
+CYCLE_CREDIT_CAP = 45000.0
+CYCLE_RESET_DAY = 9
+
+def cycle_start(day=None):
+    d = dt.date.fromisoformat(day or day_pt())
+    if d.day >= CYCLE_RESET_DAY:
+        return d.replace(day=CYCLE_RESET_DAY).isoformat()
+    prev = d.replace(day=1) - dt.timedelta(days=1)
+    return prev.replace(day=CYCLE_RESET_DAY).isoformat()
+
+def spent_cycle(c=None):
+    own = c is None
+    c = c or cdb()
+    try:
+        return c.execute("select coalesce(sum(coalesce(actual_credits,est_credits)),0) from credit_log where day_pt>=?",
+                         (cycle_start(),)).fetchone()[0]
+    finally:
+        if own:
+            c.close()
+
+def reserve(path, collector, est, note=""):
+    """Atomically check daily and cycle limits and reserve credits before a billed request."""
     c = cdb()
-    if spent_today(c) + est > budget():
-        raise BudgetExceeded(f'daily budget {budget()} would be exceeded ({spent_today(c)} spent)')
+    try:
+        c.execute("begin immediate")
+        used = c.execute("select coalesce(sum(coalesce(actual_credits,est_credits)),0) from credit_log where day_pt=?",
+                         (day_pt(),)).fetchone()[0]
+        if used + est > budget():
+            raise BudgetExceeded(f'daily budget {budget()} would be exceeded ({used} spent)')
+        cycle = spent_cycle(c)
+        if cycle + est > CYCLE_CREDIT_CAP:
+            raise BudgetExceeded(f'Firecrawl cycle cap {CYCLE_CREDIT_CAP:.0f} would be exceeded ({cycle} spent since {cycle_start()})')
+        cur = c.execute('insert into credit_log values(?,?,?,?,?,?,?,?)',
+                        (now_utc(), day_pt(), collector, path, est, None, 0, note or 'reserved'))
+        c.commit()
+        return cur.lastrowid
+    except Exception:
+        c.rollback()
+        raise
+    finally:
+        c.close()
+
+def finish_reservation(rid, actual, ok, note=""):
+    c = cdb()
+    try:
+        c.execute("update credit_log set actual_credits=?, ok=?, note=? where rowid=?",
+                  (actual, int(bool(ok)), note or "", rid))
+        c.commit()
+    finally:
+        c.close()
+
+def direct_guard(sender_file):
+    """Load the shared accounting module from any direct Firecrawl caller."""
+    import importlib.util, sys
+    name = "_master_betting_fc_common"
+    if name not in sys.modules:
+        d = os.path.dirname(os.path.abspath(sender_file))
+        p = None
+        while p is None:
+            cand = os.path.join(d, "firecrawl_sources", "fc_common.py")
+            if os.path.isfile(cand):
+                p = cand
+                break
+            parent = os.path.dirname(d)
+            if parent == d:
+                raise FileNotFoundError("shared fc_common.py not found")
+            d = parent
+        spec = importlib.util.spec_from_file_location(name, p)
+        m = importlib.util.module_from_spec(spec)
+        sys.modules[name] = m
+        spec.loader.exec_module(m)
+    return sys.modules[name]
+
+def guarded_direct(collector, est, call):
+    """Run a direct JSON Firecrawl call under the shared credit limits."""
+    if not floor_ok(est):
+        raise CreditFloorReached("Firecrawl credit floor reached or live balance unavailable")
+    rid = reserve("/scrape", collector, est)
+    result = {}
+    try:
+        result = call()
+        return result
+    finally:
+        actual = None
+        if isinstance(result, dict):
+            actual = result.get("creditsUsed")
+            data = result.get("data")
+            if actual is None and isinstance(data, dict):
+                actual = (data.get("metadata") or {}).get("creditsUsed")
+        ok = isinstance(result, dict) and bool(result) and result.get("success") is not False
+        finish_reservation(rid, actual, ok, collector)
+        _note_spend(actual if actual is not None else est)
+
+def _post(path, body, collector, est, timeout=120):
     if not floor_ok(est):
         raise CreditFloorReached(f'account credit floor {credit_floor():.0f} reached or live balance unavailable')
+    note0 = (body.get('query') or body.get('url') or '')[:200]
+    rid = reserve(path, collector, est, note0)
     req = urllib.request.Request(API + path, data=json.dumps(body).encode(), method='POST',
         headers={'Authorization': 'Bearer ' + _key(), 'Content-Type': 'application/json'})
     ok, out, note = 0, None, ''
@@ -125,8 +218,7 @@ def _post(path, body, collector, est, timeout=120):
     if out:
         actual = out.get('creditsUsed') or (out.get('data') or {}).get('metadata', {}).get('creditsUsed') if isinstance(out.get('data'), dict) else out.get('creditsUsed')
     _note_spend(actual if actual is not None else est)
-    c.execute('insert into credit_log values(?,?,?,?,?,?,?,?)', (now_utc(), day_pt(), collector, path, est, actual, ok, note or (body.get('query') or body.get('url') or '')[:200]))
-    c.commit()
+    finish_reservation(rid, actual, ok, note or note0)
     return out if ok else None
 
 def search(query, collector, limit=10, sources=('web',), tbs=None, scrape=False, formats=('markdown',)):

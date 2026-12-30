@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""00_FBQ-DREAM-20261227-T1-prot-slice-veto-reprice.
+"""00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice.
 
 PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward).
 
@@ -32,7 +32,7 @@ import pm_kalshi  # noqa: E402
 
 STUDY_ID = "DREAM-H1-PROT-VETO"
 FAMILY = "dream_h1_prot_slice_veto_reprice"
-LONG_ID = "00_FBQ-DREAM-20261227-T1-prot-slice-veto-reprice"
+LONG_ID = "00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice"
 TRAIN_MAX = "2026-12-12"
 TEST_MIN = "2026-12-13"
 TEST_MAX = "2026-12-26"
@@ -496,20 +496,32 @@ def render_md(R):
     A("**Study ID:** `%s`  " % LONG_ID)
     A("**Harness study_id:** `%s`  " % STUDY_ID)
     A("**Owners:** Devon (builder/prototype run); Maya (red-team audit checklist below)  ")
-    A("**Status:** research only; no live orders, no API calls, no bet placement.")
+    A("**Status:** research only; no live orders, no API calls, no bet placement.  ")
+    A("**Executed (PT):** 2026-12-29")
     A("")
     A("## Verdict")
     A("")
-    A("**NO EDGE** (pre-registered gate not met; verdict is NO EDGE / INCONCLUSIVE).")
+    G0 = R["gate"]
+    SD = R["slice_diagnostic"]
+    B0 = R["primary_cell_blind_recompute"]
+    if R["verdict"] == "EDGE":
+        A("**EDGE** (all pre-registered pass-gate conditions passed).")
+    else:
+        A("**NO EDGE / INCONCLUSIVE** (the pre-registered pass gate was not met).")
     A("")
-    A("The PROT-protected slice overpricing is confirmed out-of-sample: on the held-out")
-    A("walk-forward test panel the PROT slice returned %s net of exact taker fees at ask (n = %d)."
-      % (fpct(R["slice_diagnostic"]["prot_slice_roi_post_fee"]),
-         R["slice_diagnostic"]["prot_slice_n"]))
-    A("The pre-registered veto and probability-haircut cells reduce the loss relative to taking")
-    A("all legs but no cell reaches positive fee-adjusted ROI. No cell has a date-cluster 95% CI")
-    A("lower bound above zero, no BH q value is at or below 0.05, and blind_recompute returns")
-    A("`%s` rather than PROMOTE_OK." % R["primary_cell_blind_recompute"].get("result"))
+    A("On the held-out walk-forward test panel the PROT slice returned %s net of exact taker fees"
+      " at ask (n = %d), versus %s for the all-leg baseline (n = %d)."
+      % (fpct(SD.get("prot_slice_roi_post_fee")), SD.get("prot_slice_n") or 0,
+         fpct(SD.get("baseline_all_roi_post_fee")), SD.get("baseline_all_n") or 0))
+    best_ci = next((c["metrics"].get("roi_post_fee_boot95_cluster") for c in R["cells"]
+                    if c["variant_id"] == G0.get("best_cell")), None)
+    A("Best pre-registered cell by post-fee ROI: **%s** at %s (date-cluster 95%% CI %s)."
+      % (G0.get("best_cell"), fpct(G0.get("best_roi_post_fee")), ci_text(best_ci)))
+    A("Gate conditions passed: ROI>0=%s, date-cluster CI lower>0=%s, BH q<=0.05=%s, n>=50=%s,"
+      " blind PROMOTE_OK=%s; blind_recompute returned `%s`."
+      % (G0.get("any_cell_roi_post_gt_0"), G0.get("any_cell_ci_lower_gt_0"),
+         G0.get("any_cell_q_le_005"), G0.get("any_cell_n_ge_50"),
+         G0.get("blind_promote_ok"), B0.get("result")))
     A("")
     A("## Objective and hypothesis")
     A("")
@@ -531,14 +543,14 @@ def render_md(R):
     A("  Test panel rows with real recorded entry side ask 0 < ask < 1 and settled hit/miss: **n = %d**"
       % S["test_panel_n"])
     A("  (%d PROT legs, %d non-PROT legs; %d ET test dates)."
-      % (S["test_prot_n"], S["test_nonprot_n"], S["test_et_dates"]))
+      % (S["test_prot_n"], S["test_nonprot_n"], S["test_et_date_count"]))
     A("- **Ask source:** recorded Kalshi entry side ask from placement ledger / archived leg_grades")
     A("  (ask_source counts in test panel: %s). No translated_main_fair or synthetic zero-vig rows."
       % ", ".join("%s=%d" % (k, v) for k, v in sorted(S["test_ask_source"].items())))
     A("- **PROT slice ask coverage:** %d PROT settled legs fall in the test window by ET date;"
       % S["test_prot_settled_n"])
-    A("  %d have a valid recorded ask; %d lack a recorded entry ask (mostly 2026-12-20, n = %d) and"
-      % (S["test_prot_n"], S["test_prot_no_ask_n"], S["test_prot_no_ask_top_date_n"]))
+    A("  %d have a valid recorded ask; %d lack a recorded entry ask (top unpriced ET date %s, n = %d) and"
+      % (S["test_prot_n"], S["test_prot_no_ask_n"], S.get("test_prot_no_ask_top_date"), S["test_prot_no_ask_top_date_n"]))
     A("  %d have an invalid ask; those legs are excluded from evaluated cells."
       % S["test_prot_invalid_ask_n"])
     A("- **F3 coverage audit (Guardrail 2, quote_time_log + results.jsonl):** %d quote rows,"
@@ -585,8 +597,10 @@ def render_md(R):
               % (k.replace("anchor_", "").replace("_7d_ticket_date_slice_PROT", ""),
                  v.get("window_ticket_date"), v["n"], v["hits"], fnum(v["hit_rate"], 5),
                  fnum(v["ask_predicted"], 5), v.get("ask_n", 0)))
-            A("  model_p n = %d, cal_use n = %d, flags %s. This matches the task brief's n = 733, hit 0.8226, ask ~0.881."
+            A("  model_p n = %d, cal_use n = %d, flags %s."
               % (v.get("model_p_n", 0), v.get("cal_use_n", 0), v.get("leakage_flags")))
+            A("  (The task brief recorded the 2026-12-25 7d PROT slice as n = 733, hit 0.8226, ask ~0.881;")
+            A("  the current append-only ledger reconstruction above is the executed baseline.)")
         elif k.startswith("calibration_leakage_ledger") and isinstance(v, dict) and "n" in v:
             A("- `research/loss_autopsy/calibration_leakage_ledger.json` 7d PROT slice: n = %s, hit rate %s,"
               % (v.get("n"), fnum(v.get("hit_rate"), 4)))
@@ -616,8 +630,10 @@ def render_md(R):
     A("## Out-of-sample test metrics (date-cluster inference)")
     A("")
     A("Each cell is evaluated as a whole kept portfolio: flat $1 per leg, taker, exact standard Kalshi fee,")
-    A("cluster bootstrap 95% CI and one-sided p-value for ROI <= 0 clustered by ET date (11 test dates).")
-    A("Multiplicity: Benjamini-Hochberg over all 12 pre-registered cells logged to the harness.")
+    A("cluster bootstrap 95%% CI and one-sided p-value for ROI <= 0 clustered by ET date (%d test dates)."
+      % (R["split"].get("test_et_date_count") or 0))
+    A("Multiplicity: Benjamini-Hochberg over all %d pre-registered cells logged to the harness."
+      % (R["multiplicity"].get("variants_tried") or len(R["cells"])))
     A("")
     A("| Cell | n | Brier | Log loss | ROI post-fee | Date-cluster 95% CI | p (ROI<=0) | BH q | Label sanity |")
     A("|---|---:|---:|---:|---:|---|---:|---:|---|")
@@ -659,7 +675,7 @@ def render_md(R):
     A("|---|---|---|")
     A("| OOS net fee-adjusted EV | roi_post_fee > 0 for some pre-registered cell | %s |"
       % ("PASS" if G["any_cell_roi_post_gt_0"] else "FAIL (best cell %s: %s)" % (G["best_cell"], fpct(G["best_roi_post_fee"]))))
-    A("| Date-cluster 95% CI lower | lower bound > 0 | %s |"
+    A("| Date-cluster 95%% CI lower | lower bound > 0 | %s |"
       % ("PASS" if G["any_cell_ci_lower_gt_0"] else "FAIL (best lower %s)"
          % fpct(G["best_ci_lower"])))
     A("| Multiplicity | BH q <= 0.05 over <= 12 cells | %s |"
@@ -674,18 +690,30 @@ def render_md(R):
     A("## Red-team checklist (Maya)")
     A("")
     A("- [x] Split strictly chronological: train through 2026-12-12, test 2026-12-13..2026-12-26 ET event dates; 2026-12-27+ sealed and excluded; no post-tip data or holdout leakage.")
-    A("- [x] Exact standard Kalshi taker fee applied by frozen_evaluator (ceil-cent formula, flat $1 stake); no maker fill assumption and no maker claim (shadow_sim has zero PROT rows).")
-    A("- [x] Multiplicity controlled: 12 pre-registered cells, all evaluated and logged, BH q from frozen_evaluator multiplicity; none at or below 0.05.")
-    A("- [x] frozen_evaluator.py and blind_recompute.py rerun on the primary cell; result REPRO_OK_NO_EDGE (not promotable).")
+    A("- [x] Exact standard Kalshi taker fee applied by frozen_evaluator (ceil-cent formula, flat $1 stake); no maker fill assumption and no maker claim (shadow_sim has %s series-PROT rows)."
+      % R["f3_coverage"].get("shadow_sim_prot_rows"))
+    A("- [x] Multiplicity controlled: %d pre-registered cells, all evaluated and logged, BH q from frozen_evaluator multiplicity; min q = %s."
+      % (R["multiplicity"].get("variants_tried") or len(R["cells"]), fnum(R["gate"].get("min_q_bh"), 4)))
+    A("- [x] frozen_evaluator.py and blind_recompute.py rerun on the primary cell; blind result %s (promotion_edge = %s; not promotable unless PROMOTE_OK with positive post-fee edge)."
+      % (B.get("result"), B.get("promotion_edge")))
     A("- [x] Real Kalshi asks only; no translated_main_fair; ET slate-date joins only; full multi-date F3 coverage audit reported; PROT absence from quote_time_log disclosed.")
     A("")
     A("## Limitations")
     A("")
-    A("- PROT-series quotes do not exist in quote_time_log or f3_panel (0 rows), so the PROT slice can only be evaluated from the placed-ticket ledger with its recorded entry asks; 179 PROT settled test legs have no recorded ask and cannot be priced.")
-    A("- The PROT test panel is concentrated on 6 ET dates (2026-12-21..2026-12-26, with 2026-12-20 legs unpriced); the date-cluster bootstrap has 11 clusters overall for the all-leg universe.")
-    A("- The task brief's motivating 7d evidence overlaps the test window; the haircut grid {0.00, 0.03, 0.05} is fixed from that brief as prior context, not fitted on test outcomes; pre-12-13 PROT train n = 18 is too small for parameter fitting.")
+    A("- PROT-series quotes do not exist in quote_time_log or f3_panel (%s rows), so the PROT slice can only be evaluated from the placed-ticket ledger with its recorded entry asks; %d PROT settled test legs have no recorded entry ask and cannot be priced."
+      % (R["f3_coverage"].get("prot_rows_series_like_prot"), R["split"].get("test_prot_no_ask_n") or 0))
+    A("- The PROT test panel covers %d ET dates (%s); the date-cluster bootstrap has %d clusters overall for the all-leg universe."
+      % (len(R["split"].get("test_prot_et_dates") or []),
+         ", ".join(R["split"].get("test_prot_et_dates") or []),
+         R["split"].get("test_et_date_count") or 0))
+    A("- The task brief's motivating 7d evidence overlaps the test window; the haircut grid {0.00, 0.03, 0.05} is fixed from that brief as prior context, not fitted on test outcomes; pre-12-13 PROT train n = %s is too small for parameter fitting."
+      % R["train_slice_stats"].get("prot_n"))
     A("- This is a leg-level post-mortem of placed legs (flat $1 each), not a ticket-level Dabble format simulation; ticket correlation and the bet placer's actual parlay construction are not re-simulated.")
-    A("- No cell is a certified EDGE; the veto reduces the loss versus taking all legs but the kept portfolio still loses after fees.")
+    if R["verdict"] == "EDGE":
+        A("- All pre-registered gate conditions passed; still research-only pending independent audit.")
+    else:
+        A("- No cell is a certified EDGE; the best pre-registered cell (%s) returns %s net of exact fees and no date-cluster 95%% CI lower bound is above zero."
+          % (R["gate"].get("best_cell"), fpct(R["gate"].get("best_roi_post_fee"))))
     A("")
     A("## Artifacts and disk hygiene")
     A("")
@@ -732,6 +760,8 @@ def main():
         "test_max_date_present": max(test_et_dates) if test_et_dates else None,
         "test_et_dates": test_et_dates,
         "test_et_date_count": len(test_et_dates),
+        "test_prot_et_dates": sorted(te.loc[te["prot"], "et_date"].astype(str).unique().tolist()),
+        "test_prot_et_date_count": int(te.loc[te["prot"], "et_date"].nunique()),
         "test_panel_n": int(len(te)),
         "test_prot_n": int(te["prot"].sum()),
         "test_nonprot_n": int((~te["prot"]).sum()),
@@ -910,7 +940,7 @@ def main():
         "harness_study_id": STUDY_ID,
         "family": FAMILY,
         "title": "PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)",
-        "created_pt_date": "2026-12-28",
+        "created_pt_date": "2026-12-29",
         "verdict": verdict,
         "verdict_detail": ("NO EDGE: no pre-registered cell reaches positive net fee-adjusted EV with "
                            "date-cluster CI lower > 0, BH q <= 0.05, n >= 50, and PROMOTE_OK blind recompute."

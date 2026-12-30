@@ -144,8 +144,16 @@ def api_post(path, body, timeout=120):
     req = urllib.request.Request("https://api.firecrawl.dev/v2/" + path, data=json.dumps(body).encode(),
                                  method="POST", headers={"Authorization": "Bearer " + key,
                                                          "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode())
+    def _fetch_fc():
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode())
+    import importlib.util as _fcu
+    _fcs = _fcu.spec_from_file_location("_fcl", os.path.abspath(os.path.join(os.path.dirname(__file__), "../../firecrawl_sources/fc_common.py")))
+    _fcm = _fcu.module_from_spec(_fcs)
+    _fcs.loader.exec_module(_fcm)
+    fc = _fcm.direct_guard(__file__)
+    est = 2 * max(1, (int(body.get("limit", 10)) + 9) // 10) if path == "search" else 1
+    return fc.guarded_direct("scribd", est, _fetch_fc)
 
 # ---------------- discovery ----------------
 def search(query, limit):

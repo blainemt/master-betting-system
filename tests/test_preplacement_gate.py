@@ -52,16 +52,30 @@ def test_good_pregame_ticket_passes():
     "KXNCAAWBGAME-26DEC23UCONNSC-UCONN",
     "KXNCAABSPREAD-26DEC23KUUK-KU3",
 ])
-def test_ncaab_legs_blocked(t):
+def test_ncaab_legs_allowed_but_womens_still_blocked(t):
     legs = good_legs() + [leg(t)]
     r = g.validate_pregame_ticket(good_ticket(legs=legs))
-    assert not r.allowed and has(r, "ncaab_banned_cos037")
+    if "NCAAWB" in t:
+        assert not r.allowed and has(r, "ncaawb_excluded")
+    else:
+        assert not has(r, "ncaab_banned_cos037")
+        # The separate empirical-performance audit still applies to men's NCAAB.
+        assert not r.allowed and has(r, "oos_empirical_wilson_lo_below_tier")
+        qualifying = g.validate_pregame_ticket(good_ticket(legs=good_legs() + [leg(t, ask=0.80, mp=0.84)]))
+        assert qualifying.allowed, qualifying.reasons
+        explicit = g.validate_pregame_ticket(good_ticket(legs=legs), allow_ncaab=False)
+        assert not explicit.allowed and has(explicit, "ncaab_banned_cos037")
+
+    missing = g.validate_pregame_ticket(good_ticket(legs=good_legs() + [leg(t, mp=None)]))
+    assert not missing.allowed
 
 
 def test_ncaab_detected_by_sport_field():
     legs = good_legs() + [leg("KXSOMESERIES-26DEC23AAABBB-X", sport="NCAAB")]
     r = g.validate_pregame_ticket(good_ticket(legs=legs))
-    assert not r.allowed and has(r, "ncaab_banned_cos037")
+    assert not has(r, "ncaab_banned_cos037")
+    explicit = g.validate_pregame_ticket(good_ticket(legs=legs), allow_ncaab=False)
+    assert not explicit.allowed and has(explicit, "ncaab_banned_cos037")
 
 
 def test_ncaab_allowed_only_when_configured():
@@ -498,11 +512,15 @@ def test_receipt_target_consistent_ok():
     assert r.allowed, r.reasons
 
 
-def test_receipt_ncaab_flagged():
+def test_receipt_ncaab_allowed_and_womens_flagged():
     rec = good_receipt()
     rec["legs"].append(leg("KXNCAAMBGAME-26DEC23DUKEUNC-DUKE", event_ticker="KXNCAAMBGAME-26DEC23DUKEUNC"))
     r = g.validate_receipt_schema(rec)
-    assert not r.allowed and has(r, "ncaab_legs_in_receipt")
+    assert not has(r, "ncaab_legs_in_receipt")
+    assert r.metrics["ncaab_legs"] == 1
+    rec["legs"].append(leg("KXNCAAWBGAME-26DEC23UCONNSC-UCONN", event_ticker="KXNCAAWBGAME-26DEC23UCONNSC"))
+    r = g.validate_receipt_schema(rec)
+    assert not r.allowed and has(r, "ncaawb_excluded_in_receipt")
 
 
 def test_receipt_stake_above_one_flagged():
@@ -728,7 +746,7 @@ def test_place_combo_refuses_ncaawb_leg_by_default(tmp_path):
     legs = [_pc_leg(1), _pc_leg(2, ticker="KXNCAAWBGAME-26DEC23UCONNSC-UCONN")]
     r = _pc(legs, tmp_path)
     assert r.allowed is False
-    assert any(x.startswith("preplacement_gate:") and "ncaab_banned" in x for x in r.reasons)
+    assert any(x.startswith("preplacement_gate:") and "ncaawb_excluded" in x for x in r.reasons)
 
 
 def test_place_combo_refuses_stake_above_one_without_request_id(tmp_path):

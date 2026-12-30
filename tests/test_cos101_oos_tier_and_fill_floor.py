@@ -273,7 +273,7 @@ def positive_lower_oos(monkeypatch, tmp_path):
 
 def ladder(model=0.94):
     # BP-87: non-extreme KXNBAREB NO legs are blocked, so this placement ladder uses YES.
-    return [leg(0.70, i=i, side="yes", model_p=model, model_floor=0.70) for i in range(1, 14)]
+    return [leg(0.70, i=i, side="yes", series="KXNBAREBPROT", model_p=model, model_floor=0.70) for i in range(1, 14)]
 
 
 def run_ladder(tmp_path, ratio, *, model=0.94, live=False, **kw):
@@ -283,6 +283,7 @@ def run_ladder(tmp_path, ratio, *, model=0.94, live=False, **kw):
     y = tp._b59_fill_quote(posted, ratio, contracts=contracts)
     row = tp._full_receipt_row(legs, mve="KXMVE-COS101", target_multiple=100, model_floor=0.70)
     args = dict(ticket_id="COS101", placer="test", posted_mult=posted, combo_row=row,
+                target_cost_centi_cents=10000,
                 quote=tp._quote("rfq-101", y, contracts), our_rfq_id="rfq-101", now=tp.FRESH,
                 alt_ladder_params=tp.W1_PARAMS, ledger_path=tmp_path / "ref.jsonl",
                 model_floor=0.70)
@@ -298,7 +299,10 @@ def run_ladder(tmp_path, ratio, *, model=0.94, live=False, **kw):
                                       (0.599, False), (0.60, True), (0.65, True)])
 def test_rfq_absolute_fill_floor(ratio, ok):
     q = {"yes_price": 0.1, "contracts": 10.0 * ratio, "all_in": 1.0}
-    r = g.validate_rfq_quote(q, cal_joint=0.99, posted_mult=10.0, min_fill_to_fair=0.40)
+    default = g.validate_rfq_quote(q, cal_joint=0.99, posted_mult=10.0)
+    assert not has(default, "fill_to_fair_below_floor"), default.reasons
+    assert default.metrics["min_fill_to_fair"] == pytest.approx(0.0)
+    r = g.validate_rfq_quote(q, cal_joint=0.99, posted_mult=10.0, min_fill_to_fair=0.60)
     assert (not has(r, "fill_to_fair_below_floor")) is ok, r.reasons
     assert r.metrics["min_fill_to_fair"] == pytest.approx(0.60)
 
@@ -308,7 +312,7 @@ def test_rfq_caller_posted_multiple_cannot_hide_low_fill():
     fair = 1.0 / 0.64
     q = {"yes_price": 0.5, "contracts": fair * 0.55, "all_in": 1.0}
     r = g.validate_rfq_quote(q, legs=legs, cal_joint=0.99, posted_mult=fair * 0.5,
-                             min_fill_to_fair=0.40)
+                             min_fill_to_fair=0.60)
     assert not r.allowed and has(r, "fill_to_fair_below_floor")
 
 
@@ -322,18 +326,21 @@ def test_rfq_caller_posted_multiple_cannot_hide_low_fill():
     {"min_fill_fair": None, "preplacement_gate": False},
 ])
 def test_place_combo_never_relaxes_fill_floor(tmp_path, positive_lower_oos, kw):
-    bad = run_ladder(tmp_path, 0.55, **kw)
+    default = run_ladder(tmp_path, 0.55, **kw)
+    assert not has(default, "fill_fair_below_min"), (default.reasons, default.notes)
+    assert any(n.startswith("fill ratio ") for n in default.notes), default.notes
+    bad = run_ladder(tmp_path, 0.55, **dict(kw, min_fill_fair=0.60))
     assert not bad.allowed, (bad.reasons, bad.notes)
     assert has(bad, "fill_fair_below_min"), (bad.reasons, bad.notes)
     assert not any("relaxed" in n and ("pct_of_posted" in n or "fill/fair" in n) for n in bad.notes)
 
 
 def test_owner_high_multiple_accepts_above_sixty(tmp_path, positive_lower_oos):
-    assert pc.owner_fill_fair_floor({"target_multiple": 100}, None)[0] == pytest.approx(0.60)
-    assert pc.owner_fill_fair_floor({"target_multiple": 99}, None)[0] == pytest.approx(0.80)
+    assert pc.owner_fill_fair_floor({"target_multiple": 100}, None)[0] == pytest.approx(0.0)
+    assert pc.owner_fill_fair_floor({"target_multiple": 99}, None)[0] == pytest.approx(0.0)
     res = run_ladder(tmp_path, 0.65, owner_requested=True, min_fill_fair=0.40)
     assert res.allowed, (res.reasons, res.notes)
-    assert any("fill/fair floor 0.60" in n for n in res.notes)
+    assert any(n.startswith("fill ratio COS101:") for n in res.notes)
 
 
 def test_evaluate_quote_clamps_posted_percentage(tmp_path):
@@ -341,14 +348,17 @@ def test_evaluate_quote_clamps_posted_percentage(tmp_path):
     ev = pc.evaluate_quote(q, cal_joint=0.99, posted_mult=4.0, our_rfq_id="r",
                            min_pct_of_posted=0.40, now=tp.FRESH)
     assert ev["pct_of_posted"] == pytest.approx(0.5)
-    assert "pct_of_posted_below_60" in ev["reasons"]
+    assert "pct_of_posted_below_60" not in ev["reasons"]
+    strict = pc.evaluate_quote(q, cal_joint=0.99, posted_mult=4.0, our_rfq_id="r",
+                               min_pct_of_posted=0.60, now=tp.FRESH)
+    assert "pct_of_posted_below_60" in strict["reasons"]
 
 
 @pytest.mark.parametrize("owner", [False, True])
 def test_quote_ev_minimum_enforced_for_all_callers(tmp_path, positive_lower_oos, owner):
     assert pc.QUOTE_EV_MIN >= 1.05
     # Two-leg ticket: build quotes directly below.
-    legs2 = [leg(0.91, i=1, side="yes", model_p=0.94), leg(0.91, i=2, side="yes", model_p=0.94)]  # BP-87
+    legs2 = [leg(0.91, i=1, side="yes", series="KXNBAREBPROT", model_p=0.94), leg(0.91, i=2, side="yes", series="KXNBAREBPROT", model_p=0.94)]  # BP-87
     posted = 1.0 / (0.91 ** 2)
     joint2 = 0.94 ** 2
     row2 = tp._full_receipt_row(legs2, mve="KXMVE-COS101", target_multiple=2)
@@ -358,6 +368,7 @@ def test_quote_ev_minimum_enforced_for_all_callers(tmp_path, positive_lower_oos,
         y = tp._b59_fill_quote(posted, ratio, contracts=8.0)
         return pc.place_combo(
             legs2, ticket_id="COS101-EV", placer="test", posted_mult=posted, combo_row=row2,
+            target_cost_centi_cents=10000,
             quote=tp._quote("rfq-101", y, 8.0), our_rfq_id="rfq-101", now=tp.FRESH,
             alt_ladder_params=tp.W1_PARAMS, ledger_path=tmp_path / "ref.jsonl",
             owner_requested=owner, best_effort_fill=owner, min_fill_fair=0.60,

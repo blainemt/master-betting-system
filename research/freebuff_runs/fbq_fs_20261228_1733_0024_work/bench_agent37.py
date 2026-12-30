@@ -525,7 +525,7 @@ def evaluate_protocol(df, protocol, variants, out_cells, out_ledger, out_near):
             dates = dates_all[finite]
             gids = gids_all[finite]
             # level metrics
-            sl, ic = fit_platt(logit(p), y)
+            ic, sl = fit_platt(logit(p), y)
             prof_pre, cap_pre, prof_post, cap_post = flat1_roi_components(y, ask)
             cell = {
                 "protocol": protocol, "variant": v, "subset": sname,
@@ -550,7 +550,7 @@ def evaluate_protocol(df, protocol, variants, out_cells, out_ledger, out_near):
                 yy = y[okb]
                 pp = p[okb]
                 bb = np.clip(base[okb], 0.001, 0.999)
-                dd, ddate, dgid = dates[okb], gids[okb], gids[okb]
+                dd, ddate, dgid = dates[okb], dates[okb], gids[okb]
                 bdelta = (pp - yy) ** 2 - (bb - yy) ** 2
                 ldelta = (-(yy * np.log(pp) + (1 - yy) * np.log(1 - pp))
                           - (-(yy * np.log(bb) + (1 - yy) * np.log(1 - bb))))
@@ -879,7 +879,7 @@ def main():
                 y = dfp["y"].values.astype(float)[m]
                 p = np.clip(dfp[col].values.astype(float)[m], 0.001, 0.999)
                 ask = dfp["ask"].values.astype(float)[m]
-                sl, ic = fit_platt(logit(p), y)
+                ic, sl = fit_platt(logit(p), y)
                 _, _, prof_post, cap_post = flat1_roi_components(y, ask)
                 out_cells.append({
                     "protocol": protocol, "variant": refname, "subset": sname,

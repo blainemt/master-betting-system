@@ -87,8 +87,15 @@ def firecrawl_scrape(url: str, wait_for: int = 5000) -> dict:
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=120) as r:
-        out = json.loads(r.read())
+    def _fetch_fc():
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    import importlib.util as _fcu
+    _fcs = _fcu.spec_from_file_location("_fcl", os.path.abspath(os.path.join(os.path.dirname(__file__), "../firecrawl_sources/fc_common.py")))
+    _fcm = _fcu.module_from_spec(_fcs)
+    _fcs.loader.exec_module(_fcm)
+    fc = _fcm.direct_guard(__file__)
+    out = fc.guarded_direct("ncaab_injury", 1, _fetch_fc)
     if not out.get("success", True):
         raise RuntimeError(f"Firecrawl scrape failed for {url}: {out}")
     return out

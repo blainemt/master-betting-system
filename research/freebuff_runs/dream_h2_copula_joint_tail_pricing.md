@@ -1,6 +1,6 @@
 # DREAM H2: Copula joint-tail pricing for same-game pairs under the real RFQ envelope
 
-**Study ID:** `00_FBQ-DREAM-20261228-T2-copula-joint-tail-pricing`  
+**Study ID:** `00_FBQ-DREAM-20261229-T2-copula-joint-tail-pricing`  
 **Harness study_id:** `DREAM-H2-COPULA`  
 **Owners:** Devon (builder/prototype); Maya (red-team audit checklist below)  
 **Status:** research only; no live orders, no API calls, no bet placement.

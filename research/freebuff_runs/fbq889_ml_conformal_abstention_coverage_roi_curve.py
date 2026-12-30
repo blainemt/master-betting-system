@@ -231,7 +231,7 @@ def read_results():
                         latest_settled = d
                 except Exception:
                     pass
-    return res, (latest_settled or "2026-12-27")
+    return res, (latest_settled or "2026-12-26")  # GB-198: sealed holdout starts Dec 27
 
 
 def schedule_features(games_df, team_col_home, team_col_away, hs, as_):
@@ -459,7 +459,7 @@ def build_nhl():
 def build_f3():
     print("[build] F3 Dec-2026 target legs", flush=True)
     res, latest_settled = read_results()
-    test_end = min(latest_settled, "2026-12-27")
+    test_end = min(latest_settled, "2026-12-26")  # GB-198: Dec 27+ is the sealed holdout
     print("  latest settled ET date", latest_settled, "using test_end", test_end, flush=True)
     files = sorted(glob.glob(str(QT_DIR / "*.parquet")))
     need = ["snapshot_ts_utc", "sport", "series", "market_type", "ticker", "game_id",

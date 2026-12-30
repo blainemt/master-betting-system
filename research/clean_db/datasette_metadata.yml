@@ -1,0 +1,110 @@
+title: Betting clean database
+description: Read-only normalized copy of the betting system. Pass a sport such as nba, nfl, nhl, cbb or cfb to the saved queries. Single-sport views are named like nba_events.
+databases:
+  betting_clean:
+    tables:
+      teams:
+        label_column: name
+        facets:
+        - sport
+        sort: name
+      players:
+        label_column: name
+        facets:
+        - sport
+      events:
+        description: One row per game. event_date is the US Eastern date.
+        sort_desc: event_date
+        facets:
+        - sport
+      event_xref:
+        description: Crosswalk from ESPN, Odds API, game-line, nflverse and Kalshi IDs to event_id.
+        facets:
+        - scheme
+        - sport
+        - match_method
+      markets:
+        facets:
+        - sport
+        - category
+      results:
+        description: Final scores.
+        sort_desc: event_date
+      odds_quotes:
+        description: One row per side of a quote. A spread line is that selection's own handicap.
+      model_predictions:
+        description: Locked forecasts (selection=over) and the latest pre-tip probability per Kalshi contract. Avoid in_holdout=1 rows for research.
+      bets:
+        label_column: tag
+        description: One row per real ticket. Dollars include fees.
+        sort_desc: slate_date
+        facets:
+        - sport
+        - result
+        - venue
+        columns:
+          fill_vs_fair: fill multiple divided by fair multiple
+          count_in_pnl: 1 when included in dollar P&L
+          sport_mix: legs per sport
+      bet_legs:
+        description: One row per leg. For Kalshi, label describes the YES contract.
+        facets:
+        - sport
+        - result
+        - side
+      data_quality:
+        facets:
+        - severity
+      unmapped_ids:
+        facets:
+        - sport
+        - scheme
+    queries:
+      recent_bets:
+        title: Recent bets
+        sql: select slate_date, tag, sport, result, stake_usd, payout_usd, pnl_usd, n_hit, n_miss, n_legs, fill_multiple, fair_multiple, fill_vs_fair, cal_p, bet_id from bets order by slate_date desc, placed_at_pt desc
+      pnl_by_sport:
+        title: All-time P&L by sport
+        sql: select * from v_pnl_by_sport
+      daily_pnl:
+        title: Daily P&L by sport
+        sql: select * from v_daily_pnl
+      daily_pnl_total:
+        title: Daily total P&L with running total
+        sql: select slate_date, count(*) bets, round(sum(stake_usd),2) stake_usd, round(sum(pnl_usd),2) pnl_usd, round(sum(sum(pnl_usd)) over (order by slate_date),2) running_pnl_usd from bets where count_in_pnl=1 group by slate_date order by slate_date desc
+      ticket_legs:
+        title: Legs on one ticket (bet_id)
+        sql: select leg_no, sport, game, label, side, ask, model_p, cal_p, result, actual from bet_legs where bet_id=:bet_id order by leg_no
+      missed_legs:
+        title: Missed legs for a sport (date optional)
+        sql: select b.slate_date, b.tag, l.game, l.label, l.side, l.ask, l.model_p, l.actual from bet_legs l join bets b using(bet_id) where l.sport=:sport and l.result='miss' and (:date='' or b.slate_date=:date) order by b.slate_date desc, l.ask desc
+        params:
+        - sport
+        - date
+      leg_hit_rates:
+        title: Leg hit rate by market and probability band
+        sql: select * from v_leg_hit_rate where sport=:sport order by graded desc
+      fill_quality:
+        title: Fill vs fair by day
+        sql: select slate_date, count(*) tickets, round(avg(fill_vs_fair),3) avg_fill_vs_fair, round(min(fill_vs_fair),3) worst, round(max(fill_vs_fair),3) best from bets where fill_vs_fair is not null and n_legs>1 group by slate_date order by slate_date desc
+      player_history:
+        title: Every leg bet on a player
+        sql: select b.slate_date, b.tag, l.label, l.side, l.ask, l.model_p, l.result, l.actual from bet_legs l join bets b using(bet_id) where l.sport=:sport and l.player_name like '%'||:player||'%' order by b.slate_date desc
+      model_calibration:
+        title: Forecast calibration before the holdout
+        sql: select model, cast(model_p*10 as int)/10.0 bucket, count(*) n, round(avg(model_p),3) predicted, round(avg(outcome),3) actual from model_predictions where sport=:sport and outcome is not null and in_holdout=0 and model_p is not null group by 1,2 order by 1,2
+      latest_predictions:
+        title: Latest predictions
+        sql: select p.event_date, e.matchup, p.player_name, p.market, p.selection, p.line, round(p.model_p,3) model_p, p.model, p.status, p.actual from model_predictions p left join events e using(event_id) where p.sport=:sport and p.event_date=(select max(event_date) from model_predictions where sport=:sport) order by e.matchup, p.player_name
+      lookup_id:
+        title: Look up a game from an ESPN, Odds API, game-line or Kalshi ID
+        sql: select * from v_events where event_id in (select event_id from event_xref where source_id=:id)
+      find_game:
+        title: Find games by team
+        sql: select * from v_events where event_id in (select event_id from events where sport=:sport and matchup like '%'||:team||'%') order by event_date desc limit 200
+      event_odds:
+        title: Odds for one game
+        sql: select m.market, p.name player, o.book, o.selection, o.line, o.price_american, o.phase, o.quoted_at_utc, o.source_store from odds_quotes o join markets m using(market_id) left join players p using(player_id) where o.event_id=:event_id order by m.category, m.market, p.name, o.book
+      quality:
+        title: Data-quality warnings
+        sql: select * from data_quality where severity in ('warn','error') order by severity, check_name

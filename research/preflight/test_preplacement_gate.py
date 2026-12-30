@@ -98,11 +98,17 @@ def test_yes_game_line_does_not_need_prot():
 
 
 
-def test_ncaab_on_kalshi_blocks_but_allowed_on_dabble():
+def test_ncaab_allowed_on_kalshi_and_dabble():
     t = kalshi_ticket()
     t["legs"].append(leg("KXNCAAMBGAME-26DEC26DUKEUNC-DUKE", "yes"))
     rec = audit(t)
-    assert checks(rec, "zero_ncaab_on_kalshi", "BLOCK")
+    assert not checks(rec, "zero_ncaab_on_kalshi", "BLOCK")
+    assert rec["pillars"]["standing_rules"]["status"] == "PASS"
+    t["legs"].append(leg("KXNCAAMBPTS-26DEC26DUKEUNC-DUKEA1-10", "yes", player="A Player"))
+    assert checks(audit(t), "prot_mandatory_yes_player_prop", "BLOCK")
+    w = kalshi_ticket()
+    w["legs"].append(leg("KXNCAAWBGAME-26DEC26UCONNSC-UCONN", "yes"))
+    assert checks(audit(w), "zero_ncaawb_on_kalshi", "BLOCK")
     d = dabble_slip()
     d["legs"][0]["league"] = "ncaab"
     rec = audit(d)
@@ -110,10 +116,17 @@ def test_ncaab_on_kalshi_blocks_but_allowed_on_dabble():
     assert rec["pillars"]["standing_rules"]["status"] == "PASS"
 
 
-def test_ncaab_sport_field_blocks_on_kalshi():
+def test_ncaab_sport_field_allowed_but_other_audit_checks_remain():
     t = kalshi_ticket()
     t["legs"][1]["sport"] = "CBB"
-    assert checks(audit(t), "zero_ncaab_on_kalshi", "BLOCK")
+    rec = audit(t)
+    assert not checks(rec, "zero_ncaab_on_kalshi", "BLOCK")
+    assert rec["pillars"]["standing_rules"]["status"] == "PASS"
+    t["legs"][1]["p_cal"] = None
+    t["legs"][1]["model_p"] = None
+    rec = audit(t)
+    assert checks(rec, "calibrated_model_p", "BLOCK")
+    assert checks(rec, "unscreened_price_proxy", "BLOCK")
 
 
 # ------------------------------------------------------------ Dabble 16

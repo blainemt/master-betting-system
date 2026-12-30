@@ -12,7 +12,7 @@ Unmatched cash-outs $448.0769; unmatched settlement revenue in the current pull 
 
 Deposits <redacted> (fees $59.00). Withdrawals <redacted> applied (15th row failed $1.00 on 2026-09-04, not counted). Latest raw_live snapshot 2026-12-02 06:02:43 AM PT: cash <redacted> + portfolio <redacted> = <redacted>.
 
-**True lifetime P&L (cash+portfolio) = <redacted>**, beside the ledger-slice figure **−$647.7377** (5 wins, stake $841.0392). Cash-only −$2,865.1937. The ledger slice is the jsonl VIEW (mostly Oct–Dec 2026). Most of the lifetime burn is the unmatched 2024–Sep 2026 book.
+**True lifetime P&L (cash+portfolio) = <redacted>**, beside the ledger-slice figure **<redacted>** (5 wins, stake $841.0392). Cash-only −$2,865.1937. The ledger slice is the jsonl VIEW (mostly Oct–Dec 2026). Most of the lifetime burn is the unmatched 2024–Sep 2026 book.
 
 Fill-based identity residual after the correct sell decode: implied ending cash <redacted> vs observed cash+portfolio <redacted>, residual **−$151.879**. Settlement files cover 2026-09-24..2026-12-02 only; there is no hist_settlements pull; every unmatched fill is dated on or before 2026-09-18. Two IDEA-104 historical wins on unmatched tickers would have paid $200 and $10 (the $197 parlay is followed by <redacted> of withdrawals on 2026-03-12). The $151 residual is missing historical settlement revenue, itemized, not forced to zero.
 

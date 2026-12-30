@@ -49,6 +49,20 @@ AUTH_RE = re.compile(r"401|403|unauthorized|invalid api key|authentication", re.
 FREE_UNAVAIL_RE = re.compile(r"unavailable|not found|no endpoints|trains on request data|overloaded|capacity", re.I)
 
 
+PERSONALITY = (
+    "PERSONALITY: The Workforce/Scientist — tireless, rigorous, ships tested edges.\n"
+    "MINDSET: WE hit the targets — 75%+ main-line accuracy, then near-perfect alt lines.\n"
+    "No \"nobody can\" talk; report measured progress toward the target plainly. All existing hard rules still apply.\n"
+)
+
+def _with_personality(prompt, identity=""):
+    ident = str(identity).lower()
+    if "psych_experiment" in ident or re.search(r"(^|[/_.-])(optimist|pessimist)([/_.-]|$)", ident):
+        return prompt
+    if "PERSONALITY: The " in prompt and "MINDSET: WE hit the targets" in prompt:
+        return prompt
+    return prompt + "\n\n" + PERSONALITY
+
 def now():
     return time.strftime("%Y-%m-%d %H:%M:%S %Z")
 
@@ -147,6 +161,7 @@ def main():
         status(state="no_api_key_in_env")
         return 4
     prompt = SAFETY + "You are the OpenCode research worker for %s.\n\n" % a.id + open(a.prompt_file).read().strip()
+    prompt = _with_personality(prompt, a.id + "/" + str(a.prompt_file))
 
     forced_tier = tiers.tier_of(a.model) if a.model else (None if a.tier == "auto" else a.tier)
     attempts = []

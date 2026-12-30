@@ -1,0 +1,50 @@
+[
+ {
+  "parent": "T2.4",
+  "kind": "idea",
+  "title": "Red-team: reconcile NBA REB/AST YES above-ask (C2) with below-ask (MU-001) on Dec 1-16",
+  "idea": "C2 reports NBA rebounds YES +1.5pp and assists YES +2.6pp vs ask. MU-001 reports REB YES -1.57pp and AST YES -2.59pp vs real Dec 1-16 Kalshi asks. Both claim the same window and leg types, with opposite signs.",
+  "why": "Maya (red-team): one of the two joins (hit definition, ask source, or leg filter) is wrong. No REB/AST YES edge can be claimed until the two studies agree.",
+  "test": "Rebuild REB and AST YES legs from Dec 1-16 real-ask rows only, once with C2's join and once with MU-001's join. For each, report n, hit minus ask, and a game-cluster 95% CI. List legs that appear in one join but not the other. Claim an edge only if both joins agree in sign and the CI excludes zero.",
+  "status": "untested",
+  "evidence": "partly",
+  "sources": [
+   "research/freebuff_runs/MASTER_FINDINGS.md (MU-001 section; FBQ-020/C2 notes)",
+   "research/idea_tree/TREE.md (T2.4)"
+  ],
+  "feeds_build": false,
+  "metric": "hit minus ask, game-cluster 95% CI, REB and AST YES, Dec 1-16"
+ },
+ {
+  "parent": "T6.1",
+  "kind": "idea",
+  "title": "NBA same-player points-NO x threes-NO aligned 2-leg core: fill/fair vs breakeven haircut",
+  "idea": "FBQ-013 found NBA points-under x 3PT-under same-player pairs carry a dependence uplift (J 1.465, 2025-26). Breakeven RFQ haircut for 2-leg cores is 0.72-0.83. No real 2-3 leg same-player RFQ fill existed to test it (2-6 leg bin n=5, median fill/fair 0.98).",
+  "why": "The uplift is the only same-player correlation result that survived BH/Holm for NBA, and it is blocked by missing fills. Testing it requires only collecting quotes, not new models.",
+  "test": "Collect Kalshi asks and any RFQ quotes for 2-leg same-player points-NO x threes-NO combos, Dec 1-16 plus forward. Compute realized fill/fair (or ask-based joint over product) and compare to the 0.72-0.83 breakeven. Gate only if fill/fair is at or above 0.77 with n >= 30 same-player pairs and a game-cluster CI that excludes breakeven.",
+  "status": "untested",
+  "evidence": "partly",
+  "sources": [
+   "research/freebuff_runs/MASTER_FINDINGS.md (FBQ-013; FBQ-012 breakeven notes)",
+   "research/idea_tree/TREE.md (T6.1)"
+  ],
+  "feeds_build": true,
+  "metric": "fill/fair for same-player NBA 2-leg NO pairs vs 0.72-0.83 breakeven"
+ },
+ {
+  "parent": "T4.1.2",
+  "kind": "idea",
+  "title": "Shrink season-rate Poisson before live pricing of NHL NO legs",
+  "idea": "Pregame NHL NO legs at 80% season rate hit 67%, and at 90% hit 75% (T3.4). The 9:13 PM OT736F live check used a raw season-rate Poisson and gave 92% for 7 NHL NO legs, all of which won, so that one example cannot separate a calibration error from luck.",
+  "why": "If the raw season rate overstates NHL points-NO survival pregame, the same overstatement would carry into live Poisson pricing. This would inflate every live 'weakest-open-leg' ceiling.",
+  "test": "On graded NHL NO legs, compare Poisson remaining-time predicted probability with realized hit rate, bucketed by season rate (80-85%, 85-90%, 90%+). Measure the gap per bucket with a game-cluster CI. If the gap matches the pregame 13-15pp shortfall, test a shrunk rate (toward league mean) before live pricing. Do not use OT736F alone.",
+  "status": "untested",
+  "evidence": "hint",
+  "sources": [
+   "research/freebuff_runs/MASTER_FINDINGS.md (OT736F live-check notes; T3.4 off_on_game result)",
+   "research/idea_tree/TREE.md (T4.1.2, T3.4)"
+  ],
+  "feeds_build": false,
+  "metric": "predicted minus realized, NHL NO legs by season-rate bucket, game-cluster CI"
+ }
+]

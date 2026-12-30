@@ -1,0 +1,37 @@
+{
+  "study": "FBQ-950",
+  "title": "Thin versus liquid Kalshi markets: quote age and depth vs calibration error, early vs mid/late season",
+  "frozen_utc": "2026-12-29T18:33:16.527100+00:00",
+  "data_scope_note": "Local Kalshi quote depth/age (volume, open_interest, bid/ask sizes, snapshot history) exists only for Dec-2026 quote_time_log (2026-12-03..12-27 ET audit window). Historical season panels (fs_parlay_legs) have real-vig book prices and season-phase flags but no Kalshi quote age/depth; the multi-season quote-depth test is therefore unavailable and reported as a limitation. Dec-2026 canonical FBQ-911 Design B folds are the only real-ask test.",
+  "population": {
+    "entry": "T-60 pregame snapshot per ticker-side: last row with minutes_to_tip >= 60 (closest to 60 from above) in quote_time_log.",
+    "filters": "real Kalshi ask; ask in [0.05, 0.97); ask-bid <= 0.05; ET slate_date = America/New_York date of game_start_utc in 2026-12-03..2026-12-27; settled finalized/determined yes/no outcomes; DNP/void excluded (NBA box dnp, box inconsistency, void/scalar); no translated_main_fair rows used.",
+    "calibration_unit": "yes-side ticker rows (one per ticker) for mid-price calibration and models; both sides for fee-adjusted ROI at real asks.",
+    "folds": "FBQ-911 canonical Design B: fold1 train 12-03..12-06 test 12-07..12-13; fold2 train 12-03..12-13 test 12-14..12-19; fold3 train 12-03..12-19 test 12-21..12-27. Each ET date OOS once. No fitting on Nov 28-29."
+  },
+  "classifications_frozen_per_fold_on_train_only": {
+    "depth_score": "mean of z-scores (fold-train mean/std) of log1p(volume), log1p(open_interest), log1p(yes_bid_size), log1p(yes_ask_size) at entry snapshot.",
+    "thin": "depth_score <= fold-train median of depth_score (liquid = > median).",
+    "quote_age_min": "minutes from entry snapshot back to the last observed change in (bid, ask) for that ticker-side; if no change observed, age from first observed snapshot and left_censored=True.",
+    "stale": "quote_age_min >= fold-train median quote_age_min (fresh = < median).",
+    "buckets": "thin_stale = thin AND stale; liquid_fresh = (NOT thin) AND (NOT stale); middle buckets reported separately."
+  },
+  "season_phase": {
+    "definition": "day-in-season fraction from 2026-27 sport season dates (NCAAB Nov3-Apr5, NBA Oct21-Apr12, NHL Oct7-Apr16, NFL Sep4-Jan4); early < 0.35; mid 0.35..0.70; late >= 0.70. NFL is late and has game outcomes from games tables; primary contrast restricted to sports with both early and mid rows (NBA, NHL).",
+    "primary_sports": [
+      "NBA",
+      "NHL"
+    ]
+  },
+  "primary_test": {
+    "name": "thin_stale_vs_liquid_fresh_mid_brier_DiD_early_minus_mid",
+    "population": "Design B pooled OOS yes-side ticker rows, NBA+NHL, all markets, settled, filters above.",
+    "statistic": "DID = [Brier(mid) on thin_stale - Brier(mid) on liquid_fresh]_early - same_midseason, where Brier(mid)=(y-mid)^2. Positive = thin+stale quotes have relatively larger mid calibration error early vs mid season.",
+    "inference": "ET-date-clustered and game-clustered percentile bootstrap (B=2000) 95% CIs; two-sided p; both directions tested; global BH and Holm over all ledger tests.",
+    "secondary": "signed calibration shift mean(y-mid), log-loss, per-sport and per-market cells; NCAAB early-only and NFL late-only reported separately; hierarchical empirical-Bayes shrinkage across sport x market x bucket cells for sparse-cell calibration shifts."
+  },
+  "roi_rule_registered": "Trade the side (yes or no) when model p_model(side) - real ask_side - exact ceil(0.07*p*(1-p)*100)/100 > 0 at T-60 entry, spread<=0.05, one side per ticker; price-matched placebo; game- and ET-date-clustered bootstrap; BH/Holm across all cells; EDGE gate requires n>=50, >=15 ET dates, ROI>0 with both CI lower bounds >0, BH q<=0.05, Holm<=0.05, consistent fold direction, model beats B1_market_close and Kalshi mid on Brier and log-loss.",
+  "no_maker_claim": "No maker-priced ROI/EDGE claim is made; all ROI uses taker real Kalshi asks. Shadow sim is not used as a claim.",
+  "feature_discovery": "At least 2 causal candidates from local PBP/verified local tables: (C1) player prior-5-game mean minutes (NBA/NHL box); (C2) game-level back-to-back flag (games tables); (C3) NFL prior-game team pass_oe difference (pbp nfl_opportunity); (C4) NBA player prior-proxy fga mean (pbp opportunity_volume). Strict walk-forward OOS incremental Brier/logloss, all in BH/Holm.",
+  "multiplicity": "One global ledger of every calibration, model-vs-baseline, ROI, feature and historical-season test; BH and Holm applied across all finite p-values."
+}

@@ -546,3 +546,18 @@ News notes (verified 2026-12-09): Alamo - Oregon QB Dante Moore OUT for season (
 - 2026-12-28 | JLab Birmingham Bowl (2026-12-29 11:00 PT) | East Carolina Pirates @ South Carolina Gamecocks | Kalshi South Carolina Gamecocks mid 0.825 (0.8200/0.8300) | DraftKings SC -14.5 ML -625/455 no-vig 0.827 | gap -0.2 pts
 - 2026-12-28 | The Onion Holiday Bowl (2026-12-28 14:00 PT) | Duke Blue Devils @ Arizona Wildcats (#16) | Kalshi Arizona Wildcats (#16) mid 0.775 (0.7700/0.7800) | DraftKings ARIZ -10 ML -375/295 no-vig 0.757 | gap 1.8 pts
 - 2026-12-28 | Freedom Mortgage Military Bowl (2026-12-28 11:00 PT) | Army Black Knights @ Virginia Tech Hokies | Kalshi Virginia Tech Hokies mid 0.365 (0.3600/0.3700) | DraftKings ARMY -3.5 ML 154/-185 no-vig 0.378 | gap -1.3 pts
+
+## 2026-12-29 run (13 games)
+- 2026-12-29 | AutoZone Liberty Bowl (2027-01-02 16:30 PT) | Iowa State Cyclones @ LSU Tigers | Kalshi LSU Tigers mid 0.695 (0.6900/0.7000) | DraftKings LSU -7 ML -278/225 no-vig 0.705 | gap -1.0 pts
+- 2026-12-29 | Snoop Dogg Arizona Bowl (2027-01-02 13:30 PT) | Ohio Bobcats @ North Dakota State Bison | Kalshi North Dakota State Bison mid 0.775 (0.7700/0.7800) | DraftKings NDSU -10 ML -395/310 no-vig 0.766 | gap 0.9 pts
+- 2026-12-29 | SERVPRO First Responder Bowl (2027-01-02 12:30 PT) | Memphis Tigers @ Louisiana Tech Bulldogs | Kalshi Louisiana Tech Bulldogs mid 0.215 (0.2100/0.2200) | DraftKings MEM -10.5 ML 295/-375 no-vig 0.243 | gap -2.8 pts
+- 2026-12-29 | Ethos Citrus Bowl (2027-01-02 09:00 PT) | Oklahoma Sooners (#14) @ Wisconsin Badgers (#25) | Kalshi Wisconsin Badgers (#25) mid 0.435 (0.4300/0.4400) | DraftKings OU -2.5 ML 120/-142 no-vig 0.437 | gap -0.2 pts
+- 2026-12-29 | Kinder's Texas Bowl (2026-12-31 16:30 PT) | Baylor Bears @ Missouri Tigers | Kalshi Missouri Tigers mid 0.585 (0.5800/0.5900) | DraftKings MIZ -3 ML -155/130 no-vig 0.583 | gap 0.2 pts
+- 2026-12-29 | Las Vegas Bowl (2026-12-31 12:45 PT) | USC Trojans (#12) @ Ole Miss Rebels (#21) | Kalshi Ole Miss Rebels (#21) mid 0.605 (0.6000/0.6100) | DraftKings MISS -3.5 ML -166/140 no-vig 0.600 | gap 0.5 pts
+- 2026-12-29 | Old El Paso Sun Bowl (2026-12-31 11:00 PT) | SMU Mustangs @ UCLA Bruins (#15) | Kalshi UCLA Bruins (#15) mid 0.735 (0.7300/0.7400) | DraftKings UCLA -8.5 ML -298/240 no-vig 0.718 | gap 1.7 pts
+- 2026-12-29 | ReliaQuest Bowl (2026-12-31 09:00 PT) | Florida Gators (#19) @ Nebraska Cornhuskers | Kalshi Nebraska Cornhuskers mid 0.455 (0.4500/0.4600) | DraftKings FLA -2.5 ML 114/-135 no-vig 0.449 | gap 0.6 pts
+- 2026-12-29 | Liberty Mutual Music City Bowl (2026-12-30 12:00 PT) | Penn State Nittany Lions @ Kentucky Wildcats (#24) | Kalshi Kentucky Wildcats (#24) mid 0.645 (0.6400/0.6500) | DraftKings UK -6 ML -225/185 no-vig 0.664 | gap -1.9 pts
+- 2026-12-29 | TaxSlayer Gator Bowl (2026-12-30 08:30 PT) | Louisville Cardinals @ Auburn Tigers (#23) | Kalshi Auburn Tigers (#23) mid 0.805 (0.8000/0.8100) | DraftKings AUB -14 ML -485/370 no-vig 0.796 | gap 0.9 pts
+- 2026-12-29 | Valero Alamo Bowl (2026-12-29 18:00 PT) | Houston Cougars (#18) @ Oregon Ducks (#17) | Kalshi Oregon Ducks (#17) mid 0.645 (0.6400/0.6500) | DraftKings ORE -4.5 ML -192/160 no-vig 0.631 | gap 1.4 pts
+- 2026-12-29 | Pop-Tarts Bowl (2026-12-29 14:30 PT) | Oklahoma State Cowboys @ Clemson Tigers | Kalshi Clemson Tigers mid 0.595 (0.5900/0.6000) | DraftKings CLEM -3 ML -162/136 no-vig 0.593 | gap 0.2 pts
+- 2026-12-29 | JLab Birmingham Bowl (2026-12-29 11:00 PT) | East Carolina Pirates @ South Carolina Gamecocks | Kalshi South Carolina Gamecocks mid 0.845 (0.8400/0.8500) | DraftKings SC -14 ML -600/440 no-vig 0.822 | gap 2.3 pts

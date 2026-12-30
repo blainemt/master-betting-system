@@ -1,0 +1,81 @@
+{
+ "study": "GB200-008",
+ "theme": "H_calibration",
+ "sport": "NBA",
+ "holdout_start": "2026-12-28",
+ "research_only": true,
+ "primary": {
+  "universe": "real_distinct_legs.parquet NBA, model_p non-null, price non-null, hit in {0,1}",
+  "discovery_rows": 3622,
+  "discovery_dates": 26,
+  "discovery_games": 194,
+  "fold_defs": {
+   "F1": "<=2026-11-15",
+   "F2": "2026-11-16..2026-11-30",
+   "F3": "2026-12-01..2026-12-15",
+   "F4": "2026-12-16..2026-12-27"
+  },
+  "oos_eval_folds": [
+   "F2",
+   "F3",
+   "F4"
+  ],
+  "fold_counts": {
+   "F1": 546,
+   "F2": 574,
+   "F3": 959,
+   "F4": 1543
+  },
+  "min_group_fit_n": 100,
+  "n_variants": 38,
+  "n_variant_slice_tests": 76,
+  "candidates_all": [],
+  "candidates_band80_95": [],
+  "frozen_variant_ids": [
+   "all|isotonic",
+   "all|platt",
+   "all|beta",
+   "all|linear_ols",
+   "all|shrink_base_0.05",
+   "all|shrink_base_0.10",
+   "all|shrink_base_0.20",
+   "all|shrink_base_0.30",
+   "all|shrink_base_0.50",
+   "all|shrink_price_0.05",
+   "all|shrink_price_0.10",
+   "all|shrink_price_0.20",
+   "all|shrink_price_0.30",
+   "all|shrink_price_0.50",
+   "mtype2|isotonic",
+   "mtype2|platt",
+   "mtype2|beta",
+   "mtype2|linear_ols",
+   "mtype2|shrink_base_0.10",
+   "mtype2|shrink_base_0.25",
+   "family|isotonic",
+   "family|platt",
+   "family|beta",
+   "family|linear_ols",
+   "family|shrink_base_0.10",
+   "family|shrink_base_0.25",
+   "side|isotonic",
+   "side|platt",
+   "side|beta",
+   "side|linear_ols",
+   "side|shrink_base_0.10",
+   "side|shrink_base_0.25",
+   "live_seg|isotonic",
+   "live_seg|platt",
+   "live_seg|beta",
+   "live_seg|linear_ols",
+   "live_seg|shrink_base_0.10",
+   "live_seg|shrink_base_0.25"
+  ]
+ },
+ "criteria": {
+  "test": "one-sided game- and date-cluster robust z on paired Brier-score difference; p_cons=max(p_game,p_date)",
+  "mt": "BH q=0.10 and Bonferroni inside each family; primary family = all 76 variant x slice tests",
+  "candidate": "BH q<=0.10 vs raw AND vs price, pooled d_brier>0 vs raw and price, and all valid OOS folds (n>=30) positive",
+  "holdout_verdict": "CONFIRMED if discovery candidate and holdout d_brier vs raw>0 and vs price>0 (holdout n>=20); NOT CONFIRMED if discovery fails or holdout sign flips; INCONCLUSIVE if n<20"
+ }
+}

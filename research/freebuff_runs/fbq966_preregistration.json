@@ -1,0 +1,58 @@
+{
+  "schema": "fbq966_preregistration_v1",
+  "study": "FBQ-966",
+  "created_utc": "2026-12-29",
+  "frozen": true,
+  "seed": 9662026,
+  "data": {
+    "combo_panel": "data/real_kalshi_combos.jsonl (read-only)",
+    "box_nba": "research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet",
+    "box_nhl": "research/runpod_gpu/batch19_build/data/nhl_box_player_games.parquet",
+    "pbp_dir": "research/feature_mart/pbp/",
+    "f3_panel": "research/freebuff_runs/fbq945_work/f3_dec2026_legs.parquet",
+    "holdout_dates_excluded": ["2026-11-28", "2026-11-29", "2026-12-28", "2026-12-29"],
+    "et_timezone": "America/New_York"
+  },
+  "field_verification": {
+    "posted_mult": "discovered mechanically equal to 1/product(leg side_ask); NOT a market quote; not used as executable price",
+    "executable_price": "recorded gross combo fill price from yes_price/fill_yes_price/cost-per-contract/chosen_quote no_bid, all-in adds exact ceil taker fee",
+    "fee_rule": "taker fee per contract = ceil(0.07*p*(1-p)*100 - 1e-12)/100 dollars (CoS-064); recorded actual fees also reported",
+    "synthetic_ask_ban": "no translated_main_fair rows; only real recorded Kalshi asks/fills"
+  },
+  "primary_test": {
+    "name": "H1_structure_composition_tax",
+    "hypothesis": "In settled real Kalshi combo fills with complete leg side_asks and recorded fill price, log(h_real) = log(fill_price / product(side_ask)) is lower for tickets with larger same-game pair share and same-player pair share, controlling for log(n_legs) and protected leg share (two-sided).",
+    "minimum_panel": "ticket_result in {yes,no}, graded_complete=true, no void legs, n_legs>=2, complete leg side_asks, valid gross fill price, valid ET date, holdout dates excluded",
+    "metric": "OLS coefficient on same_game_pair_share and same_player_pair_share with ticket- and ET-date-clustered 95% bootstrap CIs",
+    "class_comparison": "mean/median h_real by ticket structure class (same_player vs same_game vs cross_game); INCONCLUSIVE if any class has n<20"
+  },
+  "secondary_tests": [
+    "h_real vs independence fair h=1 for cross-game fills (bootstrap CI)",
+    "pure-cross vs mixed same-game-block tickets (difference in mean log h_real)",
+    "leg-pair empirical lift (both-hit / product leg asks and calibrated-marginal product) by pair class",
+    "box-score same-player and same-game joint-hit lifts (NBA/NHL, fixed thresholds, diagnostic)",
+    "fee-adjusted OOS ROI of structure-aware model at real fill prices (expanding chronological ET-date folds; canonical FBQ-911 Design B folds for Dec-2026 window)",
+    "model vs real-fill-price and independence-product baselines on Brier/log-loss",
+    "price-matched placebo for ROI",
+    "mandatory feature discovery candidates (PBP, box, microstructure) strict WF OOS, included in global BH/Holm"
+  ],
+  "gate_rule": "EDGE only if fee-adjusted OOS ROI>0, both game- and ET-date-clustered 95% bootstrap CI lower bounds>0, global BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across full-season folds, model beats BOTH B1_market_close and Kalshi mid on Brier and log-loss, and placebo check. B1_market_close/Kalshi combo mid unavailable -> gate cannot pass; missing same-player/same-game fills or multi-season history -> INCONCLUSIVE rather than extrapolate.",
+  "feature_candidates_preregistered": [
+    "pbp_prior_stint_minutes_gap",
+    "pbp_prior_q1_minutes_share",
+    "pbp_prior_q4_minutes_share",
+    "pbp_prior_usage_proxy_per_min",
+    "pbp_prior_rotation_stint_cv",
+    "pbp_prior_game_play_count",
+    "box_prior3_minutes_mean",
+    "box_prior5_starter_share",
+    "box_rest_days",
+    "box_stat_vol5",
+    "box_team_total_vol5",
+    "ms_ask_dispersion",
+    "ms_same_game_pair_share",
+    "ms_protected_leg_share",
+    "ms_log_n_legs"
+  ],
+  "multiplicity": "one global ledger over all tested cells with BH and Holm q-values"
+}

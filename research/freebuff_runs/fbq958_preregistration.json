@@ -1,0 +1,54 @@
+{
+  "schema": "fbq958_preregistration_v1",
+  "study": "FBQ-958",
+  "created_utc": "2026-12-29T22:15:00Z",
+  "title": "Correlated Skellam and bivariate count models for NHL and NFL margins, overtime and alt-spread cushions",
+  "hypothesis": "A bivariate count model with shared pace and sport-specific key-number corrections improves alt-spread probabilities versus an independent Skellam model.",
+  "strongest_counterargument": "The market may already price shared pace and key-number effects, and fees plus spread may exceed any remaining advantage.",
+  "fixed_split": {
+    "historical": "Expanding season walk-forward: train seasons < test season. NFL test seasons 2024, 2025, 2026 (2024-25, 2025-26, 2026-27); NHL test seasons 2024, 2025, 2026. Features use only prior-date information. No game overlap between train and test.",
+    "dec2026_f3": "Canonical FBQ-911 Design B rolling-origin folds from research/freebuff_runs/fbq911_canonical_dec2026_split.json: fold 1 train 12-03..12-06 test 12-07..12-13; fold 2 train 12-03..12-13 test 12-14..12-19; fold 3 train 12-03..12-19 test 12-21..12-27. F3 requires quote_time_log joined to research/forward_tracker/results.jsonl; if NFL/NHL game-market tickers are absent from results.jsonl, mark F3 INCONCLUSIVE.",
+    "holdout": "Never fit on Nov 28-29, 2026; those dates are excluded from all training, feature-state updates, and scoring."
+  },
+  "primary_test": {
+    "model": "biv_cop_key",
+    "model_description": "Gaussian-copula correlated bivariate count model with signed-dispersion marginals (NB2 when dispersion > 0, underdispersed binomial when dispersion < 0) and sport-specific key-number joint weights, anchored to main spread and total real-vig consensus close probabilities; NHL overtime ties broken with training-period home OT win share.",
+    "betting_family": "Favored-team plus-handicap cushions at best real multi-book close prices.",
+    "cushions": {"nfl": [1.5, 2.5, 3.5, 6.5], "nhl": [1.5, 2.5]},
+    "signal": "p_model(biv_cop_key) - de-vig consensus fair >= 0.02",
+    "price": "best real decimal price across books at close (no synthetic asks); exact taker fee ceil(0.07*p*(1-p)*100)/100 with p=1/decimal; exclude missing outcomes and half-point push lines (no pushes).",
+    "minimum_gates_for_edge": [
+      "fee-adjusted OOS ROI > 0",
+      "game-clustered and ET-date-clustered 95% bootstrap CI lower bounds > 0",
+      "BH q <= 0.05 and Holm q <= 0.05 across the full multiplicity family",
+      "n >= 50 bets over >= 15 ET dates",
+      "direction consistent across full-season folds",
+      "model beats B1_market_close on Brier and log-loss with clustered confidence bounds",
+      "model beats Kalshi mid on Brier and log-loss in canonical Dec-2026 F3",
+      "signal ROI exceeds price-matched placebo"
+    ]
+  },
+  "secondary_models": [
+    "indep (independent Skellam/Poisson)",
+    "biv_shared (shared-pace bivariate Poisson, positive shared component only)",
+    "biv_shared_key (shared-pace + key-number weights)",
+    "nb (independent NB2 marginals)",
+    "nb_key (independent NB2 + key weights)",
+    "disp (independent signed-dispersion NB2/binomial marginals)",
+    "disp_key (signed-dispersion + key weights)",
+    "biv_cop (correlated copula count without key weights)",
+    "biv_cop_key_feat_pace / _rest / _rmargin (game-log feature variants)"
+  ],
+  "feature_candidates": {
+    "multi_season_game_log": ["roll_pace_5", "rest_diff", "roll_margin_diff"],
+    "local_pbp_nfl_2026_intra_season_wf": ["pbp_pass_oe_diff", "pbp_pace_total", "pbp_rz_td_diff"],
+    "local_pbp_nhl": "Audit local PBP coverage only; if only 2 dates are available, report as non-WF-testable limitation."
+  },
+  "multiplicity": "BH and Holm across all betting cells and calibration Brier/log-loss tests for all models and feature candidates, including PBP candidates.",
+  "guardrails": [
+    "Read-only parquet/pickle inputs; no SQLite writes; no synthetic translated_main_fair rows; real-vig multi-book consensus fair (books>=2) and best real close price.",
+    "ET slate dates converted from UTC via America/New_York before joins; no raw UTC date slicing.",
+    "No maker-ROI claim; no bets; no trading APIs; no live processes touched.",
+    "Prediction CSV kept only if verdict is EDGE or DEPLOYABLE FIX."
+  ]
+}

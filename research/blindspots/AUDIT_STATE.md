@@ -1,9 +1,10 @@
 # Blindspots audit state (cursor)
 
-- last_quality_pass_id: QA-2026-12-28-0759
-- last_quality_pass_started_pt: 2026-12-28 7:59 AM PT
-- last_commit_covered: e701c3c25 (2026-12-28 7:44 AM PT)
-- open: D28 10 tickets $49.57 empirical E[ret] $4.43 vs $33.35 ask basis; PROT YES -5.0pp n1058 z-3.57, fine only at ask>=0.95 (-> Bet Placer/Grok Bot/Bugs); fast_parlay_placer unchanged since c3203d137: model_floor null 597/597, model_p null 139, cal_joint null, shared-leg cap violated (99/112), BLOCK overridden 10/10 (-> Bugs/Bet Placer); MR prot_yes_cal not started; R&G calibration lacks PROT bucket row; disk 95% (20G box-store-snap transient) (-> Backup Bot/Issues); +$25 ex0 unexplained.
+- last_quality_pass_id: QA-2026-12-29-0750
+- last_quality_pass_started_pt: 2026-12-29 7:50 AM PT
+- last_commit_covered: 937c3e784 (2026-12-29 7:45 AM PT)
+- open: Dec 28 $149.09 staked at median fill/fair 0.38, $85.55 given up at RFQ; BP-92 requote has no reject floor (fail-open), BLOCK refusal opt-in, leg-policy default legacy; BLOCK overridden 30/30 (-> Bet Placer/Bugs); builder_model_floor null 30/30; PROT YES -4.4pp n1200 z-3.34, bias at <0.90 asks, fair at >=0.95; prot_yes_cal not started (-> MR); R&G calibration lacks PROT bucket + fill give-up row, Dec 28 LESSONS rows missing; :8787 restarted 7:50 AM.
+- prev: QA-2026-12-28-0759 (e701c3c25)
 - prev: QA-2026-12-27-1350 (803867e53)
 - pass_94: 2026-12-09 04:25 AM PT; last_commit_covered: f4e67a8ca (04:15 AM PT); finding: IDEA-295 duplicate Strategy Lab arms (Exp 225/226) + exp179 KeyError; open: NMAX 70, pp3/pp4 floor log-only.
 - pass_95: 2026-12-09 05:30 AM PT; last_commit_covered: 4172d4647 (05:20 AM PT); finding: pp3/pp4 desc-ask assembly default (10x 27 vs 13 legs on Dec 8 pool); pass-94 claim lock + Exp 225 log entry still open.

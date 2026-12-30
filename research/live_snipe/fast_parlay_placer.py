@@ -4,7 +4,7 @@
 Places a 100x / 250x / 500x / 1000x ladder from one candidate pool with:
   * concurrent market refresh (ThreadPoolExecutor, 16 workers, retry/backoff),
   * standing-rule enforcement (*PROT on every YES player prop, moneyline YES
-    (*GAME) and team-total YES allowed on core sports, no NCAAB / soccer /
+    (*GAME) and team-total YES allowed on core sports, no women's college / soccer /
     tennis / UFC, vetted extreme tail-total NO boosters (NHL Over 9.5+, NBA
     Over 255.5+, NFL Over 58.5+), no player NO ceilings,
     max 1 total-or-team-total per game, max 1 spread per team),
@@ -54,31 +54,33 @@ TRADE = "/trade-api/v2"
 COLLECTION = "KXMVECROSSCATEGORY-R"
 OUR_USER_ID = "<redacted>"
 PLACER_NAME = "research/live_snipe/fast_parlay_placer.py"
-DEFAULT_LADDER = (100.0, 250.0, 500.0, 1000.0)
+DEFAULT_LADDER = (50.0, 100.0, 250.0, 500.0, 1000.0)
 # Posted (side-ask product) targets used by the gb148 ladder builder: makers quote
 # below the posted product, so each rung aims higher than its fill target.
 DEFAULT_POSTED_TARGETS = {100.0: 220.0, 250.0: 650.0, 500.0: 1600.0}
 
-GAME_TOTAL_SERIES = frozenset({"KXNBATOTAL", "KXNFLTOTAL", "KXNHLTOTAL", "KXNCAAFTOTAL", "KXMLBTOTAL"})
+GAME_TOTAL_SERIES = frozenset({"KXNBATOTAL", "KXNFLTOTAL", "KXNHLTOTAL", "KXNCAAFTOTAL", "KXMLBTOTAL", "KXNCAAMBTOTAL"})
 TEAMTOTAL_SERIES = frozenset({
     "KXNBATEAMTOTAL", "KXNFLTEAMTOTAL", "KXNHLTEAMTOTAL", "KXNCAAFTEAMTOTAL", "KXMLBTEAMTOTAL"})
 TEAM_SPREAD_SERIES = frozenset({
-    "KXNBASPREAD", "KXNFLSPREAD", "KXNHLSPREAD", "KXNCAAFSPREAD", "KXMLBSPREAD"})
+    "KXNBASPREAD", "KXNFLSPREAD", "KXNHLSPREAD", "KXNCAAFSPREAD", "KXMLBSPREAD", "KXNCAAMBSPREAD"})
 TEAM_TOTAL_SERIES = GAME_TOTAL_SERIES | TEAMTOTAL_SERIES
 TEAM_BOOSTER_SERIES = TEAM_TOTAL_SERIES | TEAM_SPREAD_SERIES
 EXCLUDED_SPORT_TOKENS = (
-    "NCAAMB", "NCAAB", "NCAAWB", "CBB", "SOCCER", "MLS", "EPL", "LALIGA", "SERIEA", "BUNDES",
+    # Blaine Dec 29 2026: men's college basketball (NCAAMB) is a core sport; legs still pass the model gate.
+    "NCAAWB", "SOCCER", "MLS", "EPL", "LALIGA", "SERIEA", "BUNDES",
     "LIGUE1", "UCL", "UEL", "FIFA", "TENNIS", "ATP", "WTA", "UFC", "MMA",
 )
-CORE_SPORT_TOKENS = (("NCAAF", "NCAAF"), ("NBA", "NBA"), ("NFL", "NFL"), ("NHL", "NHL"), ("MLB", "MLB"))
+CORE_SPORT_TOKENS = (("NCAAMB", "NCAAB"), ("NCAAB", "NCAAB"), ("CBB", "NCAAB"), ("NCAAF", "NCAAF"), ("NBA", "NBA"), ("NFL", "NFL"), ("NHL", "NHL"), ("MLB", "MLB"))
 PROTECTED_RULE_TEXT = "designated as protected"
-MONEYLINE_SERIES = frozenset({"KXNBAGAME", "KXNFLGAME", "KXNHLGAME", "KXNCAAFGAME", "KXMLBGAME"})
+MONEYLINE_SERIES = frozenset({"KXNBAGAME", "KXNFLGAME", "KXNHLGAME", "KXNCAAFGAME", "KXMLBGAME", "KXNCAAMBGAME"})
 # Extreme tail-total NO floors (research/live_snipe/tail_total_boosters.py, BP-88).
 TAIL_TOTAL_MIN_LINE = {"KXNHLTOTAL": 9.5, "KXNBATOTAL": 255.5, "KXNFLTOTAL": 58.5}
 LATE_SLATE_MAX_LIVE_GAMES = 5
 LATE_SLATE_MIN_LEGS = 12
 LATE_SLATE_MAX_LEGS = 26
 SHARED_LEG_CAP = 2
+V2_CFG = None  # set by run() when --leg-policy v2 is active
 SHARED_LEG_EDGE = 0.05
 CONFLICT_CODES = frozenset({"duplicated_legs", "invalid_market_combination"})
 UNAVAILABLE_CODES = frozenset({"invalid_parameters"})
@@ -120,6 +122,16 @@ class Transport:
 def default_req():
     from research.live_snipe import kq  # loads signing key from env
     return kq.req
+
+
+def _v2():
+    from research.live_snipe import leg_policy_v2
+    return leg_policy_v2
+
+
+def _rq():
+    from scripts import requote_loop
+    return requote_loop
 
 
 def _f(x: Any) -> float:
@@ -225,6 +237,11 @@ def extreme_tail_problem(leg: Mapping[str, Any]) -> Optional[str]:
     """Game-total NO must be a vetted extreme tail (BP-88 floors); never a tighter rung."""
     s = series_of(leg.get("ticker"))
     floor = TAIL_TOTAL_MIN_LINE.get(s)
+    if s == "KXNCAAMBTOTAL":
+        # Blaine declined college limits: the mandatory model gate decides these legs.
+        if total_line_of(leg) is None:
+            return "game-total NO line unknown (extreme-tail check fails closed)"
+        return None
     if floor is None:
         return "game-total NO on %s has no vetted extreme-tail rule" % s
     line = total_line_of(leg)
@@ -339,7 +356,14 @@ def refresh_leg(leg: Mapping[str, Any], m: Optional[Mapping[str, Any]]) -> dict:
     return rec
 
 
-def standing_rule_problems(leg, *, min_price, max_price, max_spread, date_token=None) -> list:
+def _protected_player_no(leg) -> bool:
+    t = str(leg.get("ticker") or "")
+    return (side_of(leg) == "no" and "PROT" in series_of(t) and sport_of(t) in ("NBA", "NHL")
+            and PROTECTED_RULE_TEXT in str(leg.get("rules_secondary") or ""))
+
+
+def standing_rule_problems(leg, *, min_price, max_price, max_spread, date_token=None,
+                           allow_tiebreak_no=False) -> list:
     why: list = []
     t = str(leg.get("ticker") or "")
     side = side_of(leg)
@@ -351,7 +375,7 @@ def standing_rule_problems(leg, *, min_price, max_price, max_spread, date_token=
         why.append("status %s" % leg.get("status"))
     sport = sport_of(t)
     if sport == "EXCLUDED":
-        why.append("excluded sport (NCAAB/soccer/tennis/UFC/non-core)")
+        why.append("excluded sport (women's college/soccer/tennis/UFC/non-core)")
     elif sport == "UNKNOWN":
         why.append("unknown sport series")
     if date_token and date_token not in t:
@@ -366,7 +390,7 @@ def standing_rule_problems(leg, *, min_price, max_price, max_spread, date_token=
         elif PROTECTED_RULE_TEXT not in str(leg.get("rules_secondary") or ""):
             why.append("rules_secondary lacks 'designated as protected'")
     elif side == "no":
-        if series not in TEAM_BOOSTER_SERIES:
+        if series not in TEAM_BOOSTER_SERIES and not (allow_tiebreak_no and _protected_player_no(leg)):
             why.append("player/non-team NO not allowed (fragile NO ceiling)")
         elif series in GAME_TOTAL_SERIES:
             prob = extreme_tail_problem(leg)
@@ -382,15 +406,37 @@ def standing_rule_problems(leg, *, min_price, max_price, max_spread, date_token=
     return why
 
 
+WATCH_LOG_PATH = REPO_ROOT / "research" / "live_snipe" / "gate_logs" / "ncaab_total_watch.jsonl"
+
+
 def apply_standing_rules(legs, **kw):
     kept, dropped = [], []
+    watch = []
     for l in legs:
         probs = standing_rule_problems(l, **kw)
         if probs:
             dropped.append({"ticker": l.get("ticker"), "side": side_of(l), "title": l.get("title"),
                             "reasons": probs, "stage": "standing_rules"})
         else:
-            kept.append(dict(l))
+            d = dict(l)
+            if series_of(l.get("ticker")) == "KXNCAAMBTOTAL" and side_of(l) == "no":
+                from research.live_snipe.college_game_lines import NCAAB_TOTAL_WATCH
+                d.update(watch_item=True, watch_reason=NCAAB_TOTAL_WATCH)
+                watch.append({"ts_utc": datetime.now(PT).astimezone(ZoneInfo("UTC")).isoformat(),
+                              "ticker": d.get("ticker"), "side": "no", "side_ask": d.get("side_ask"),
+                              "line": total_line_of(d), "event": "ncaab_total_watch",
+                              "reason": NCAAB_TOTAL_WATCH})
+            kept.append(d)
+    if watch:
+        try:
+            WATCH_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with open(WATCH_LOG_PATH, "a") as fh:
+                for w in watch:
+                    fh.write(json.dumps(w, default=str) + "\n")
+        except OSError as exc:
+            print("WARNING: could not write NCAAB total watch log: %s" % exc, file=sys.stderr)
+        print("WATCH: %d NCAAB game-total NO leg(s) passed to later checks; Dec 28-29 passing totals "
+              "hit 83.3%%. Mandatory model gate applies." % len(watch), file=sys.stderr)
     return kept, dropped
 
 
@@ -445,7 +491,21 @@ def dedupe_conflicts(legs):
         keep_ids.add(id(group[0]))
         for l in group[1:]:
             _drop(dropped, l, "max 1 spread per team (%s %s); kept %s" % (team, g, group[0]["ticker"]))
-    return [l for l in uniq if id(l) in keep_ids], dropped
+    out = [l for l in uniq if id(l) in keep_ids]
+    if V2_CFG is not None:
+        units, per_game, keep2, chosen = set(), {}, set(), []
+        for l in sorted(out, key=lambda l: (-_f(l.get("model_p")), str(l.get("ticker")))):
+            u, g = _v2().unit(l), _v2().game(l)
+            if (u in units or per_game.get(g, 0) >= V2_CFG["max_legs_per_game"]
+                    or _v2()._conflicts(chosen, l)):
+                _drop(dropped, l, "leg policy v2: one leg per player / game side / game total, cap per game")
+                continue
+            units.add(u)
+            per_game[g] = per_game.get(g, 0) + 1
+            keep2.add(id(l))
+            chosen.append(l)
+        out = [l for l in out if id(l) in keep2]
+    return out, dropped
 
 
 def parse_conflict_details(body):
@@ -471,9 +531,10 @@ def choose_conflict_drop(legs, tickers) -> Optional[str]:
     return pool[0]["ticker"]
 
 
-def build_ladder(pool, ladder=DEFAULT_LADDER, posted_targets=None, min_legs=2) -> dict:
+def build_ladder(pool, ladder=DEFAULT_LADDER, posted_targets=None, min_legs=2, tag_cap_ratio=None) -> dict:
     """Nested rungs: safest (highest side_ask) first; each rung grows to its posted
-    target; the top rung takes every eligible leg."""
+    target; the top rung takes every eligible leg. BP-92: with tag_cap_ratio, a rung
+    also stops once its posted multiple reaches tag_cap_ratio x the rung tag."""
     targets = dict(DEFAULT_POSTED_TARGETS)
     if posted_targets:
         targets.update(posted_targets)
@@ -485,12 +546,17 @@ def build_ladder(pool, ladder=DEFAULT_LADDER, posted_targets=None, min_legs=2) -
             rungs[rung] = [dict(l) for l in ordered]
             continue
         tgt = targets.get(rung, rung * 2.2)
+        if tag_cap_ratio:
+            tgt = min(tgt, rung * tag_cap_ratio) if rung != top else rung * tag_cap_ratio
         chosen: list = []
         for l in ordered:
             chosen.append(dict(l))
             if len(chosen) >= min_legs and posted_multiplier(chosen) >= tgt:
                 break
         rungs[rung] = chosen
+    if tag_cap_ratio:
+        for rung in list(rungs):
+            rungs[rung] = _rq().cap_legs_to_tag(rungs[rung], rung, ratio=tag_cap_ratio, min_legs=min_legs)[0]
     return rungs
 
 
@@ -541,7 +607,8 @@ def _rung_label(r):
 
 
 def build_wave(pool, ladder=DEFAULT_LADDER, posted_targets=None, *, min_legs=2, leg_caps=None,
-               shared_cap: Optional[int] = SHARED_LEG_CAP, shared_edge: float = SHARED_LEG_EDGE):
+               shared_cap: Optional[int] = SHARED_LEG_CAP, shared_edge: float = SHARED_LEG_EDGE,
+               tag_cap_ratio: Optional[float] = None):
     """Build all rungs of one wave.
 
     * safest (highest side_ask) first; a rung grows until its posted target (the top rung
@@ -550,6 +617,8 @@ def build_wave(pool, ladder=DEFAULT_LADDER, posted_targets=None, *, min_legs=2, 
     * shared_cap: a leg may appear in at most `shared_cap` tickets of the wave unless
       model_p - side_ask >= shared_edge. Rungs are built low -> high, so when the pool
       allows, higher rungs diversify into legs the lower rungs did not use.
+    * tag_cap_ratio (BP-92): a rung stops adding legs once its posted multiple reaches
+      tag_cap_ratio x its tag (and is trimmed back to that cap if one leg overshoots).
     Returns (rungs, report)."""
     targets = dict(DEFAULT_POSTED_TARGETS)
     if posted_targets:
@@ -572,6 +641,9 @@ def build_wave(pool, ladder=DEFAULT_LADDER, posted_targets=None, *, min_legs=2, 
     for idx, rung in enumerate(order):
         cap = (leg_caps or {}).get(rung)
         tgt = None if rung == top else targets.get(rung, rung * 2.2)
+        if tag_cap_ratio:
+            cap_t = rung * tag_cap_ratio
+            tgt = cap_t if tgt is None else min(tgt, cap_t)
         chosen: list = []
         skipped_shared = 0
         later = len(order) - idx - 1
@@ -606,6 +678,10 @@ def build_wave(pool, ladder=DEFAULT_LADDER, posted_targets=None, *, min_legs=2, 
             chosen.append(dict(l))
             if tgt is not None and len(chosen) >= min_legs and posted_multiplier(chosen) >= tgt:
                 break
+        if tag_cap_ratio and chosen:
+            kept_c, trimmed_c, _ = _rq().cap_legs_to_tag(chosen, rung, ratio=tag_cap_ratio, min_legs=min_legs)
+            if trimmed_c:
+                chosen = kept_c
         for l in chosen:
             usage[leg_key(l)] = usage.get(leg_key(l), 0) + 1
         rungs[rung] = chosen
@@ -757,61 +833,215 @@ def open_quotes(body) -> list:
     return qs
 
 
-def place_rung_live(transport, res: dict, *, stake: float, quote_wait_s: float, min_fill_ratio: float,
+def _open_rfq_round(transport, legs, *, stake: float, quote_wait_s: float, sleep=time.sleep,
+                    deadline: Optional[float] = None) -> dict:
+    """collection (conflict-resolving) -> RFQ -> poll quotes. Does not accept or delete."""
+    rq = _rq()
+    legs = list(legs)
+    clog: list = []
+    out: dict = {"legs": legs, "rfq_id": None, "quotes": []}
+    s, b, legs, cdropped = create_collection_resolving(transport, legs, log=clog)
+    out.update(collection_status=s, collection_conflict_log=clog, collection_dropped=cdropped, legs=legs)
+    if s != 200 or not isinstance(b, Mapping) or not b.get("market_ticker"):
+        out["collection_error"] = b
+        out["error"] = "collection_failed"
+        return out
+    mt = b["market_ticker"]
+    out["market_ticker"] = mt
+    s, rid, b = rq.create_rfq(transport, mt, stake)
+    out["rfq_status"] = s
+    if s not in (200, 201) or not rid:
+        out["rfq_error"] = b
+        out["error"] = "rfq_failed"
+        return out
+    out["rfq_id"] = rid
+    out["quotes"] = rq.poll_quotes(transport, rid, wait_s=quote_wait_s, user_id=OUR_USER_ID,
+                                  deadline=deadline, sleep=sleep)
+    return out
+
+
+def _swap_factory(candidates, *, prob_floor=None, max_swaps=2, rule_kw=None):
+    """Swap callback for the requote loop: alternate same-quality legs from unused candidates."""
+    rq = _rq()
+    tried: set = set()
+
+    def leg_ok(c):
+        if rule_kw is None or "fetch_ok" not in c:
+            return True
+        return not standing_rule_problems(c, **rule_kw)
+
+    def combo_ok(trial):
+        kept, dropped = dedupe_conflicts(trial)
+        return len(kept) == len(trial)
+
+    def swap(legs, n):
+        return rq.propose_swaps(legs, candidates or [], max_swaps=max_swaps, tried=tried,
+                                leg_ok=leg_ok, combo_ok=combo_ok, prob_floor=prob_floor)
+    return swap
+
+
+def quote_rung_live(transport, res: dict, *, stake: float, quote_wait_s: float,
+                    requote: bool = True, requote_rounds: int = 3, requote_time_cap_s: float = 60.0,
+                    early_accept_fill_fair: float = 0.85, swap_candidates=None, rule_kw=None,
                     sleep=time.sleep) -> dict:
-    """collection (conflict-resolving) -> RFQ -> quotes -> accept best -> fills. LIVE ONLY."""
+    """Open the RFQ(s) for one rung and run the BP-92 requote loop. Does NOT accept.
+    Leaves the RFQ holding the best quote open; deletes superseded RFQs. LIVE ONLY."""
+    rq = _rq()
     legs = list(res["legs"])
     s, b = transport("GET", "%s/portfolio/balance" % TRADE)
     res["balance_before"] = _f((b or {}).get("balance_dollars")) if s == 200 else None
-    clog: list = []
-    s, b, legs, cdropped = create_collection_resolving(transport, legs, log=clog)
-    res.update(collection_status=s, collection_conflict_log=clog, collection_dropped=cdropped, legs=legs)
-    if s != 200:
-        res["collection_error"] = b
+    t_start = time.monotonic()
+    first = _open_rfq_round(transport, legs, stake=stake, quote_wait_s=quote_wait_s, sleep=sleep,
+                            deadline=t_start + requote_time_cap_s if requote else None)
+    res.update(collection_status=first.get("collection_status"),
+               collection_conflict_log=first.get("collection_conflict_log"),
+               collection_dropped=first.get("collection_dropped"), legs=first.get("legs") or legs)
+    if first.get("error") == "collection_failed":
+        res["collection_error"] = first.get("collection_error")
         res["decision"] = "collection_failed"
         return res
-    mt = b["market_ticker"]
-    res["market_ticker"] = mt
-    s, b = transport("POST", "%s/communications/rfqs" % TRADE,
-                     dict(market_ticker=mt, target_cost_centi_cents=int(round(stake * 10000)),
-                          rest_remainder=False))
-    res["rfq_status"] = s
-    if s not in (200, 201):
-        res["rfq_error"] = b
+    res["market_ticker"] = first.get("market_ticker")
+    res["rfq_status"] = first.get("rfq_status")
+    if first.get("error") == "rfq_failed":
+        res["rfq_error"] = first.get("rfq_error")
         res["decision"] = "rfq_failed"
         return res
-    rid = b["id"]
-    res["rfq_id"] = rid
-    start = time.monotonic()
-    qs: list = []
-    while True:
-        sleep(1.5)
-        s, b = transport("GET", "%s/communications/quotes?rfq_creator_user_id=%s&rfq_id=%s&limit=100"
-                         % (TRADE, OUR_USER_ID, rid))
-        qs = open_quotes(b)
-        el = time.monotonic() - start
-        if (qs and el >= min(5.0, quote_wait_s)) or el >= quote_wait_s or transport.remaining() < 8:
-            break
-    res["quotes"] = [{k: v for k, v in q.items() if k != "creator_id"} for q in qs]
-    if not qs:
-        transport("DELETE", "%s/communications/rfqs/%s" % (TRADE, rid))
+    res["rfq_id"] = first.get("rfq_id")
+    verdict = (res.get("prebet_audit") or {}).get("verdict")
+    ctx = {"prebet_audit_verdict": verdict,
+           "runs_on_block_verdict": True,
+           "allow_under_target": bool(res.get("allow_under_target", False))}
+    if requote:
+        def open_round(new_legs):
+            return _open_rfq_round(transport, new_legs, stake=stake, quote_wait_s=quote_wait_s,
+                                   sleep=sleep, deadline=t_start + requote_time_cap_s)
+        swap = _swap_factory(swap_candidates, prob_floor=res.get("prob_floor_used"), rule_kw=rule_kw)
+        loop = rq.requote_loop(legs=res["legs"], first_round=first, request=transport,
+                               open_round=open_round, swap=swap, max_rounds=requote_rounds,
+                               time_cap_s=requote_time_cap_s,
+                               early_accept_fill_fair=early_accept_fill_fair, start=t_start,
+                               context=ctx)
+    else:
+        fair = rq.posted_multiplier(res["legs"])
+        bq = rq.best_quote(first.get("quotes") or [], fair)
+        loop = {"requote_attempts": [{"round": 1, "rfq_id": first.get("rfq_id"),
+                                     "quote_count": len(first.get("quotes") or []),
+                                     "best_fill_mult": round(bq["fill_mult"], 4) if bq else None,
+                                     "fair_mult": round(fair, 4) if fair else None,
+                                     "fill_over_fair": round(bq["fill_over_fair"], 4) if bq and bq["fill_over_fair"] is not None else None,
+                                     "swaps": [], "n_legs": len(res["legs"]),
+                                     "elapsed_s": round(time.monotonic() - t_start, 3)}],
+                "requote_rounds": 1, "requote_improved": False, "requote_stop_reason": "requote_disabled",
+                "requote_deleted_rfqs": [], "best": bq, "best_rfq_id": first.get("rfq_id"),
+                "best_round": 1, "best_legs": res["legs"], "best_round_extra": first,
+                "any_quote": bq is not None}
+    for k in ("requote_attempts", "requote_rounds", "requote_improved", "requote_stop_reason",
+              "requote_deleted_rfqs"):
+        res[k] = loop.get(k)
+    res["requote_context"] = ctx
+    best = loop.get("best")
+    if best is None:
+        # no quote in any round: nothing to accept; make sure no RFQ hangs open
+        for a in loop.get("requote_attempts") or []:
+            if a.get("rfq_id"):
+                rq.delete_rfq(transport, a["rfq_id"])
         res["decision"] = "no_quotes"
+        res["_quoted"] = False
         return res
-    best = qs[0]
-    px = quote_yes_price(best)
-    mult = 1.0 / px if px > 0 else 0.0
-    res["chosen_quote"] = {k: v for k, v in best.items() if k != "creator_id"}
-    res["quote_multiple"] = round(mult, 2)
+    extra = loop.get("best_round_extra") or {}
+    res["legs"] = list(loop.get("best_legs") or res["legs"])
+    res["n_legs"] = len(res["legs"])
+    if extra.get("market_ticker"):
+        res["market_ticker"] = extra["market_ticker"]
+    res["rfq_id"] = loop.get("best_rfq_id")
+    chosen = best["quote"]
+    res["quotes"] = [{k: v for k, v in q.items() if k != "creator_id"} for q in (extra.get("quotes") or [])]
+    res["chosen_quote"] = {k: v for k, v in chosen.items() if k != "creator_id"}
+    res["quote_multiple"] = round(best["fill_mult"], 2)
+    res["chosen_quote_summary"] = {
+        "rfq_id": loop.get("best_rfq_id"), "quote_id": chosen.get("id") or chosen.get("quote_id"),
+        "round": loop.get("best_round"),
+        "fill_mult": round(best["fill_mult"], 4) if best["fill_mult"] is not None else None,
+        "fair_mult": round(best["fair_mult"], 4) if best["fair_mult"] else None,
+        "fill_over_fair": round(best["fill_over_fair"], 4) if best["fill_over_fair"] is not None else None,
+    }
+    res["_quoted"] = True
+    res["decision"] = "quoted"
+    return res
+
+
+def accept_quoted_rung(transport, res: dict, *, min_fill_ratio: float, sleep=time.sleep) -> dict:
+    """Accept the best quote found by quote_rung_live, then verify fills. LIVE ONLY."""
+    rq = _rq()
+    # GB-198: mandatory shared model gate for every caller of this accept helper
+    # (fast placer and manual RFQ scripts that reuse it).
+    from research.live_snipe.mandatory_model_gate import gate_legs
+    _g = gate_legs(res.get("legs") or [], floor=float(res.get("model_gate_floor") or 0.85),
+                   ticket=str(res.get("label") or ""), path="fast_parlay_placer.accept_quoted_rung",
+                   log=True, allow_trade_refresh=False, live_routing=True)
+    res["mandatory_model_gate"] = _g["summary"]
+    if _g["rejected"] or not res.get("legs"):
+        res["decision"] = "refuse_mandatory_model_gate"
+        res["mandatory_model_gate_rejected"] = _g["rejected"]
+        if res.get("rfq_id"):
+            try:
+                rq.delete_rfq(transport, res["rfq_id"])
+            except Exception:
+                pass
+        return res
+    if res.get("side_first_gate"):
+        from research.live_snipe import side_first_gate as _sfg
+        _bad_side = []
+        for _l in res.get("legs") or []:
+            _d = _l.get("side_first") or {}
+            if _d.get("lean"):
+                _why = _sfg.decision(_l.get("side"), _sfg.num(_d.get("line")), _sfg.num(_d.get("main_line")), _d["lean"])
+                if _why:
+                    _bad_side.append({"ticker": _l.get("ticker"), "side": _l.get("side"), "reasons": [_why]})
+        if _bad_side:
+            res["decision"] = "refuse_side_first_gate"
+            res["side_first_rejected"] = _bad_side
+            if res.get("rfq_id"):
+                try:
+                    rq.delete_rfq(transport, res["rfq_id"])
+                except Exception:
+                    pass
+            return res
+    if not res.get("_quoted"):
+        return res
+    rid = res["rfq_id"]
+    mt = res.get("market_ticker")
+    best = res["chosen_quote"]
+    mult = float(res["quote_multiple"])
+    floor_ff = (V2_CFG or {}).get("min_fill_fair") or 0
+    fof = (res.get("chosen_quote_summary") or {}).get("fill_over_fair")
+    if floor_ff and (fof is None or fof < floor_ff):
+        rq.delete_rfq(transport, rid)
+        res["decision"] = "quote_below_fill_fair_floor (%s < %.2f)" % (fof, floor_ff)
+        return res
     if mult < res["target_multiple"] * min_fill_ratio:
-        transport("DELETE", "%s/communications/rfqs/%s" % (TRADE, rid))
+        rq.delete_rfq(transport, rid)
         res["decision"] = "quote_below_floor (%.1fx < %.1fx)" % (mult, res["target_multiple"] * min_fill_ratio)
         return res
-    s, b = transport("PUT", "%s/communications/rfqs/%s/quotes/%s/accept" % (TRADE, rid, best["id"]),
-                     {"accepted_side": "no"})
+    res["fill_ratio"] = round(mult / float(res["target_multiple"]), 4) if res.get("target_multiple") else None
+    res["fill_fair_ratio"] = fof
+    print("fill ratio %s: target=%s fair=%s minimum=%s" % (
+        res.get("label"), res["fill_ratio"], fof, min_fill_ratio), file=sys.stderr)
+    qid = best.get("id") or best.get("quote_id")
+    from research.live_snipe import mandatory_model_gate as _mg
+    _ctx = getattr(_mg, "TICKET_GATE_FLOOR", None)
+    _token = _ctx.set(float(res.get("model_gate_floor") or 0.85)) if _ctx is not None else None
+    try:
+        s, b = transport("PUT", "%s/communications/rfqs/%s/quotes/%s/accept" % (TRADE, rid, qid),
+                         {"accepted_side": "no"})
+    finally:
+        if _ctx is not None:
+            _ctx.reset(_token)
     res["accept_status"] = s
     res["accept_body"] = b
     if s not in (200, 201, 204):
         res["decision"] = "accept_failed"
+        rq.delete_rfq(transport, rid)
         return res
     fills: list = []
     for _ in range(6):
@@ -834,6 +1064,57 @@ def place_rung_live(transport, res: dict, *, stake: float, quote_wait_s: float, 
     res["placed"] = len(fills) > 0
     res["decision"] = "PLACED" if fills else "accepted_not_filled"
     return res
+
+
+def place_rung_live(transport, res: dict, *, stake: float, quote_wait_s: float, min_fill_ratio: float,
+                    sleep=time.sleep, requote: bool = True, requote_rounds: int = 3,
+                    requote_time_cap_s: float = 60.0, early_accept_fill_fair: float = 0.85,
+                    swap_candidates=None, rule_kw=None) -> dict:
+    """collection (conflict-resolving) -> RFQ -> requote loop -> accept best -> fills. LIVE ONLY."""
+    quote_rung_live(transport, res, stake=stake, quote_wait_s=quote_wait_s, requote=requote,
+                    requote_rounds=requote_rounds, requote_time_cap_s=requote_time_cap_s,
+                    early_accept_fill_fair=early_accept_fill_fair, swap_candidates=swap_candidates,
+                    rule_kw=rule_kw, sleep=sleep)
+    return accept_quoted_rung(transport, res, min_fill_ratio=min_fill_ratio, sleep=sleep)
+
+
+def rebuild_inverted_rung(legs, candidates, *, lower_multiple: float, tag: float, prob_floor=None,
+                         leg_cap: Optional[int] = None) -> tuple:
+    """One rebuild for an inverted tier: fresh leg set from unused candidates first; if
+    that cannot beat the tier below on posted multiple, add more unused legs to the
+    current set. Returns (new_legs, info)."""
+    rq = _rq()
+    used = {leg_key(l) for l in legs}
+    unused = [c for c in (candidates or []) if leg_key(c) not in used]
+    if prob_floor is not None:
+        unused = [c for c in unused if (rq.model_p_of(c) is None and not rq.pool_has_model_p(candidates or []))
+                  or (rq.model_p_of(c) is not None and rq.model_p_of(c) >= prob_floor - 1e-12)]
+    unused_kept, _ = dedupe_conflicts([dict(c) for c in unused])
+    target = max(float(lower_multiple), float(tag))
+    fresh = sorted(unused_kept, key=lambda l: (-_f(l.get("side_ask")), str(l.get("ticker"))))
+    if leg_cap is not None:
+        fresh = fresh[:leg_cap]
+    if len(fresh) >= 2 and posted_multiplier(fresh) > target:
+        return fresh, {"rebuild_kind": "fresh_leg_set", "legs": len(fresh)}
+    # add more legs: payout-heavy unused legs first
+    grown = [dict(l) for l in legs]
+    adds = sorted(unused_kept, key=lambda l: (_f(l.get("side_ask")), str(l.get("ticker"))))
+    added = 0
+    for c in adds:
+        if leg_cap is not None and len(grown) >= leg_cap:
+            break
+        trial, dd = dedupe_conflicts(grown + [dict(c)])
+        if dd:
+            continue
+        grown = trial
+        added += 1
+        if posted_multiplier(grown) > target * 1.25:
+            break
+    if added:
+        return grown, {"rebuild_kind": "more_legs", "added": added, "legs": len(grown)}
+    if len(fresh) >= 2:
+        return fresh, {"rebuild_kind": "fresh_leg_set_short", "legs": len(fresh)}
+    return [dict(l) for l in legs], {"rebuild_kind": "no_alternative_legs", "legs": len(legs)}
 
 
 def log_fill(res: dict, *, combos_path, real_bets_dir, slate_date: str) -> dict:
@@ -862,9 +1143,11 @@ def log_fill(res: dict, *, combos_path, real_bets_dir, slate_date: str) -> dict:
         "prebet_receipt_path": pa.get("receipt_path"), "prebet_audit_verdict": pa.get("verdict"),
         "n_legs": len(legs),
     }
+    row.update(_rq().requote_log_fields(res))
     full = build_combo_fill_row(row, legs=legs, ticket_id=res["label"], placer=PLACER_NAME,
                                 chosen_quote=res.get("chosen_quote"), order=order, fills=fills,
                                 protected_picks=True)
+    full.update(_rq().requote_log_fields(res))
     rb = Path(real_bets_dir) if real_bets_dir else (REPO_ROOT / "data" / "real_bets")
     rb.mkdir(parents=True, exist_ok=True)
     p = rb / ("%s_%s.json" % (slate_date, res["label"]))
@@ -881,7 +1164,55 @@ def _count_types(legs) -> dict:
         out[k] = out.get(k, 0) + 1
     return dict(sorted(out.items()))
 
+def v2_min_ask(args, cfg):
+    """Inclusive v2 ask floor from the caller's price and probability floors."""
+    floors = []
+    price = getattr(args, "min_price", None)
+    prob = getattr(args, "prob_floor", None)
+    if price is not None:
+        floors.append(float(price))
+    if prob is not None and float(prob) > 0:
+        floors.append(float(prob))
+    return max(floors) if floors else float(cfg["min_ask"])
+
+
+def _v2_tiebreak_context(legs):
+    """Local role/minutes context for the v2 tie-break only. Never adds or gates out any leg."""
+    ctx = {}
+    from research.live_snipe import mandatory_model_gate as mg
+    for l in legs:
+        if not _v2().is_prop(l):
+            continue
+        c = {}
+        try:
+            lk = mg.prop_model_lookup(l)
+            rec = (lk or {}).get("player_rec") or {}
+            for k in ("projected_minutes", "pregame_starter", "starter", "role", "blowout_high",
+                      "blowout_prob", "blowout_spread", "foul_risk", "foul_trouble", "foul_trouble_risk"):
+                if rec.get(k) is not None:
+                    c[k] = rec[k]
+            if _v2()._sport(l) == "NHL":
+                grp = mg.nhl_role(l.get("player") or str(l.get("title") or "").split(":")[0])
+                if grp and grp not in mg.NHL_SOLID_GROUPS:
+                    c["low_role"] = True
+        except Exception:
+            pass
+        ctx[(l.get("ticker"), l.get("side"))] = c
+    return ctx
+
+
+def default_ticket_stake() -> float:
+    try:
+        from research.bankroll.stake_schedule import default_stake
+        return float(default_stake())
+    except Exception as exc:
+        print("stake schedule unavailable (%s); using $2.50 per ticket" % type(exc).__name__, file=sys.stderr)
+        return 2.50
+
+
 def run(args, req=None) -> dict:
+    if getattr(args, "stake", None) is None:
+        args.stake = default_ticket_stake()
     t0 = time.monotonic()
     live = bool(args.live)
     if live and args.confirm_live != "PLACE":
@@ -890,6 +1221,22 @@ def run(args, req=None) -> dict:
     transport = Transport(req or default_req(), allow_writes=live, deadline=t0 + budget)
     timing: dict = {}
     slate_date = args.slate_date or datetime.now(PT).date().isoformat()
+    global V2_CFG
+    V2_CFG = None
+    if getattr(args, "leg_policy", "legacy") == "v2":
+        import os
+        V2_CFG = _v2().load_cfg(getattr(args, "leg_policy_cfg", None) or os.environ.get("LEG_POLICY_CFG"))
+        if getattr(args, "prob_floor", None) and args.prob_floor > 0:
+            V2_CFG["floor"] = args.prob_floor
+            V2_CFG["fallback_floor"] = min(args.prob_floor, getattr(args, "prob_floor_fallback", V2_CFG["fallback_floor"]))
+        V2_CFG["min_ask"] = v2_min_ask(args, V2_CFG)
+        if getattr(args, "_explicit_floors", None):
+            V2_CFG["_explicit_ticket_floor"] = float(getattr(args, "model_gate_floor", None) or 0.85)
+        _tb = getattr(args, "no_high_tiebreak", None)
+        if _tb is not None:
+            V2_CFG["no_high_tiebreak"] = _tb == "on"
+        V2_CFG["_tiebreak_require_gate"] = True
+        V2_CFG["_tiebreak_gate_floor"] = max(0.85, float(getattr(args, "model_gate_floor", None) or 0.90))
 
     rung_inputs: dict = {}
     pool: list = []
@@ -901,10 +1248,29 @@ def run(args, req=None) -> dict:
         pool = load_legs(args.pool)
     if not rung_inputs and not pool:
         raise SystemExit("need --pool or --rungs")
+    tie_no_pool: list = []
+    tie_no_inline: list = []
+    if args.pool and not rung_inputs and V2_CFG is not None and _v2().no_high_tiebreak_enabled(V2_CFG):
+        def _is_tie_no(l):
+            return side_of(l) == "no" and "PROT" in series_of(l["ticker"]) and sport_of(l["ticker"]) in ("NBA", "NHL")
+        tie_no_pool = [l for l in pool if _is_tie_no(l)]
+        tie_no_inline = list(tie_no_pool)
+        pool = [l for l in pool if not _is_tie_no(l)]
+        doc = json.loads(Path(args.pool).read_text())
+        if isinstance(doc, Mapping):
+            for item in doc.get("no_high_tiebreak_legs") or []:
+                if isinstance(item, Mapping) and item.get("ticker") and _is_tie_no(item):
+                    tie_no_pool.append(dict(item))
     ladder = [float(x.lower().rstrip("x")) for x in str(args.ladder).split(",")]
 
-    all_tickers = [l["ticker"] for l in pool] + [l["ticker"] for legs in rung_inputs.values() for l in legs]
+    all_tickers = [l["ticker"] for l in pool + tie_no_pool] + [l["ticker"] for legs in rung_inputs.values() for l in legs]
     tf = time.monotonic()
+    twins = {}
+    if V2_CFG is not None:
+        tw = [_v2().twin_ticker(t) for t in all_tickers if "PROT" in series_of(t)]
+        twins, _ = fetch_markets(transport, tw, workers=args.workers)
+        prior_use = _v2().prior_usage(args.real_bets_dir or (REPO_ROOT / "data" / "real_bets"), slate_date)
+        args.shared_leg_edge = 1.0  # no exemption: raw-model edge showed no reliable lift
     markets, fetch_errors = fetch_markets(transport, all_tickers, workers=args.workers)
     timing["fetch_s"] = round(time.monotonic() - tf, 3)
 
@@ -913,14 +1279,64 @@ def run(args, req=None) -> dict:
     tb = time.monotonic()
     pool_dropped: list = []
 
-    def prep(legs):
+    from research.live_snipe import side_first_gate as sfg
+    side_first_ctx = None
+    side_first_on = V2_CFG is not None and sfg.enabled(V2_CFG)
+    sf_arg = getattr(args, "side_first_gate", None)
+    if V2_CFG is not None and sf_arg is not None:
+        side_first_on = sf_arg == "on"
+    if side_first_on:
+        side_first_ctx = sfg.Context(REPO_ROOT, slate_date, markets={**twins, **markets}, fetch=transport if req is None else None)
+
+    def prep(legs, keep_alts=False, allow_tiebreak_no=False):
         fresh = [refresh_leg(l, markets.get(l["ticker"])) for l in legs]
-        kept, dropped = apply_standing_rules(fresh, **rule_kw)
+        kept, dropped = apply_standing_rules(
+            fresh, **rule_kw, **({"allow_tiebreak_no": True} if allow_tiebreak_no else {}))
+        if V2_CFG is not None:
+            kept = _v2().enrich(kept, slate_date, REPO_ROOT)
+            screen_twins = twins
+            if allow_tiebreak_no:
+                # These replacement candidates are NO on protected props: use the complementary twin price.
+                screen_twins = {}
+                for t, m in twins.items():
+                    m2 = dict(m)
+                    yb, ya = _v2()._f(m.get("yes_bid_dollars")), _v2()._f(m.get("yes_ask_dollars"))
+                    if yb is not None and ya is not None and 0 < yb < ya < 1:
+                        m2.update(yes_bid_dollars=str(round(1 - ya, 6)), yes_ask_dollars=str(round(1 - yb, 6)))
+                    else:
+                        m2.update(yes_bid_dollars="0", yes_ask_dollars="0")
+                    screen_twins[t] = m2
+            kept, vd = _v2().screen(kept, V2_CFG, slate_date, screen_twins, prior=prior_use)
+            dropped = dropped + vd
+            if side_first_ctx is not None:
+                kept, side_dropped = side_first_ctx.filter(kept)
+                dropped = dropped + side_dropped
+            if keep_alts:
+                # GB-198: v2 keeps alternate lines here, but the mandatory model gate still applies.
+                from research.live_snipe.mandatory_model_gate import gate_legs
+                _floor = getattr(args, "model_gate_floor", None) or 0.85
+                _g = gate_legs(kept, floor=_floor, ticket=str(getattr(args, "label", "") or ""),
+                               path=PLACER_NAME + ":v2", log=True, allow_trade_refresh=True)
+                wave_report.setdefault("mandatory_model_gate", []).append(_g["summary"])
+                gd = [{"ticker": r.get("ticker"), "side": r.get("side"), "reasons": r.get("reasons"),
+                       "stage": "mandatory_model_gate"} for r in _g["rejected"]]
+                return _g["kept"], dropped + gd
         kept, dd = dedupe_conflicts(kept)
-        return kept, dropped + dd
+        # GB-198: mandatory shared model gate. Every leg needs a fresh in-house model_p
+        # >= floor and >= side_ask, plus prop minutes/role, injury and trade checks.
+        from research.live_snipe.mandatory_model_gate import gate_legs
+        _floor = getattr(args, "model_gate_floor", None) or 0.85
+        _g = gate_legs(kept, floor=_floor, ticket=str(getattr(args, "label", "") or ""),
+                       path=PLACER_NAME, log=True, allow_trade_refresh=True)
+        kept = _g["kept"]
+        gd = [{"ticker": r.get("ticker"), "side": r.get("side"), "reasons": r.get("reasons"),
+               "stage": "mandatory_model_gate"} for r in _g["rejected"]]
+        wave_report.setdefault("mandatory_model_gate", []).append(_g["summary"])
+        return kept, dropped + dd + gd
 
     shared_cap = None if args.shared_leg_cap is not None and args.shared_leg_cap <= 0 else args.shared_leg_cap
-    phase_source = pool if pool else [l for legs in rung_inputs.values() for l in legs]
+    phase_source = (pool + tie_no_inline if (pool or tie_no_inline) else
+                    [l for legs in rung_inputs.values() for l in legs])
     live_games = args.live_games if args.live_games is not None else count_live_games(phase_source)
     late_slate = (args.late_slate == "on" or (args.late_slate == "auto" and live_games is not None
                                             and 1 <= live_games <= args.late_slate_max_games))
@@ -929,19 +1345,120 @@ def run(args, req=None) -> dict:
         "--live-games" if args.live_games is not None else ("pool phase" if live_games is not None else "unknown")),
         "late_slate": late_slate, "late_slate_mode": args.late_slate}
 
-    if not rung_inputs:
+    # BP-92: per-leg model probability floor (0.90, fallback 0.85) and tag cap (1.25x tag).
+    rq = _rq()
+    prob_floor = getattr(args, "prob_floor", None)
+    prob_fallback = getattr(args, "prob_floor_fallback", rq.FALLBACK_PROB_FLOOR)
+    tag_cap_ratio = getattr(args, "tag_cap_ratio", rq.DEFAULT_TAG_CAP_RATIO)
+    if tag_cap_ratio is not None and tag_cap_ratio <= 0:
+        tag_cap_ratio = None
+    floor_info: dict = {}
+    swap_pool: list = []
+
+    def tier_buildable(tier):
+        def ok(ls):
+            if len(ls) < args.min_legs:
+                return False
+            pm = posted_multiplier(ls) if ls else 0.0
+            return pm >= tier * rq.DEFAULT_TIER_BUILD_RATIO - 1e-9
+        return ok
+
+    def apply_floor(tier, legs):
+        if prob_floor is None or prob_floor <= 0:
+            return list(legs), [], {"prob_floor_used": None, "prob_floor_note": "prob floor disabled"}
+        ch = rq.choose_prob_floor(legs, tier_buildable(tier), floor=prob_floor, fallback=prob_fallback)
+        return ch["legs"], ch["dropped"], {k: ch[k] for k in ("prob_floor_used", "prob_floor_note")}
+
+    if V2_CFG is not None and not rung_inputs:
+        kept, pool_dropped = prep(pool, keep_alts=True)
+        swap_pool = list(kept)
+        if _v2().no_high_tiebreak_enabled(V2_CFG):
+            tie_no = []
+            if tie_no_pool:
+                tie_no, tie_dropped = prep(tie_no_pool, keep_alts=True, allow_tiebreak_no=True)
+                pool_dropped = pool_dropped + tie_dropped
+                # Require a model reference: only a NO above the projected stat is a high threshold.
+                tie_no = [l for l in tie_no if _v2()._f(l.get("model_mean")) is not None
+                          and _v2()._prop_alt_shape(l, V2_CFG) == "NO_high"]
+            V2_CFG["_tiebreak_extra"] = tie_no
+            V2_CFG["_tiebreak_context"] = _v2_tiebreak_context(kept + tie_no)
+        built, floor_info = _v2().build_ladder(kept, ladder, V2_CFG, shared_cap=shared_cap, leg_caps=caps)
+        if shared_cap:  # swaps and rebuilds may not reuse legs already at the shared cap
+            use = {}
+            for ls in built.values():
+                for l in ls:
+                    use[_v2().unit(l)] = use.get(_v2().unit(l), 0) + 1
+            swap_pool = [l for l in kept if use.get(_v2().unit(l), 0) < shared_cap]
+        wave_no = {(l["ticker"], "no"): 1 for ls in built.values() for l in ls if l.get("side") == "no"}
+        swap_pool = [l for l in swap_pool if not _v2().tighter_no_ceiling(l, wave_no)]
+        if V2_CFG.get("no_reuse_once"):
+            taken = {(l["ticker"], l["side"]) for ls in built.values() for l in ls}
+            swap_pool = [l for l in swap_pool if not (l["side"] == "no" and (l["ticker"], "no") in taken)]
+        wave_report.update(leg_policy="v2", per_rung={_rung_label(k): v for k, v in floor_info.items()})
+        prepped = {r: (legs, []) for r, legs in built.items()}
+    elif not rung_inputs:
         kept, pool_dropped = prep(pool)
-        built, rep = build_wave(kept, ladder, min_legs=args.min_legs, leg_caps=caps,
-                                shared_cap=shared_cap, shared_edge=args.shared_leg_edge)
+        swap_pool = list(kept)
+        if prob_floor is not None and prob_floor > 0 and rq.pool_has_model_p(kept):
+            built = {}
+            per = {}
+            for tier in sorted(ladder):
+                tl, fd, fi = apply_floor(tier, kept)
+                b, rep1 = build_wave(tl, [tier], min_legs=args.min_legs,
+                                     leg_caps=({tier: caps[tier]} if caps and tier in caps else None),
+                                     shared_cap=None, shared_edge=args.shared_leg_edge,
+                                     tag_cap_ratio=tag_cap_ratio)
+                built[tier] = b[tier]
+                floor_info[tier] = dict(fi, prob_floor_dropped=len(fd))
+                per[_rung_label(tier)] = rep1["per_rung"].get(_rung_label(tier))
+            if shared_cap is not None:
+                built, sd = enforce_shared_leg_cap(built, shared_cap=shared_cap,
+                                                   shared_edge=args.shared_leg_edge)
+                for tier in built:
+                    if sd.get(tier):
+                        floor_info[tier]["shared_cap_dropped"] = len(sd[tier])
+            rep = {"shared_leg_cap": shared_cap, "per_rung": per, "per_tier_prob_floor": True}
+        else:
+            built, rep = build_wave(kept, ladder, min_legs=args.min_legs, leg_caps=caps,
+                                    shared_cap=shared_cap, shared_edge=args.shared_leg_edge,
+                                    tag_cap_ratio=tag_cap_ratio)
+            for tier in built:
+                floor_info[tier] = {"prob_floor_used": None,
+                                    "prob_floor_note": ("prob floor disabled" if not prob_floor or prob_floor <= 0
+                                                       else "model_p_unavailable: no leg carries model_p; floor not applied")}
         wave_report.update(rep)
         prepped = {r: (legs, []) for r, legs in built.items()}
     else:
         prepped = {r: prep(legs) for r, legs in rung_inputs.items()}
+        swap_pool = []
+        seen_sw = set()
+        for r_, (legs_, _) in prepped.items():
+            for l in legs_:
+                if leg_key(l) not in seen_sw:
+                    seen_sw.add(leg_key(l))
+                    swap_pool.append(l)
+        any_mp = rq.pool_has_model_p(swap_pool)
+        for tier in list(prepped):
+            legs_, dropped_ = prepped[tier]
+            if prob_floor is not None and prob_floor > 0 and any_mp:
+                legs_, fd, fi = apply_floor(tier, legs_)
+                prepped[tier] = (legs_, dropped_ + fd)
+                floor_info[tier] = dict(fi, prob_floor_dropped=len(fd))
+            else:
+                floor_info[tier] = {"prob_floor_used": None,
+                                    "prob_floor_note": ("prob floor disabled" if not prob_floor or prob_floor <= 0
+                                                       else "model_p_unavailable: no leg carries model_p; floor not applied")}
         if caps:
             for r in list(prepped):
                 legs, dropped = prepped[r]
                 legs, cd = apply_leg_cap(legs, caps.get(r))
                 prepped[r] = (legs, dropped + cd)
+        if tag_cap_ratio:
+            for r in list(prepped):
+                legs, dropped = prepped[r]
+                legs, td, tinfo = rq.cap_legs_to_tag(legs, r, ratio=tag_cap_ratio, min_legs=args.min_legs)
+                prepped[r] = (legs, dropped + td)
+                floor_info.setdefault(r, {})["tag_cap"] = tinfo
         capped, sd = enforce_shared_leg_cap({r: v[0] for r, v in prepped.items()},
                                             shared_cap=shared_cap, shared_edge=args.shared_leg_edge)
         prepped = {r: (capped[r], prepped[r][1] + sd[r]) for r in prepped}
@@ -978,13 +1495,31 @@ def run(args, req=None) -> dict:
                "prot_yes_legs": sum(side_of(l) == "yes" and "PROT" in series_of(l["ticker"]) for l in legs),
                "leg_types": _count_types(legs),
                "placed": False}
+        fi = floor_info.get(rung) or {}
+        res["model_gate_floor"] = float(getattr(args, "model_gate_floor", None) or 0.85)
+        res["side_first_gate"] = bool(side_first_on)
+        res["prob_floor_used"] = fi.get("prob_floor_used")
+        res["prob_floor_note"] = fi.get("prob_floor_note")
+        pm_now = posted_multiplier(legs) if legs else None
+        res["tag_cap"] = fi.get("tag_cap") or {
+            "tag": rung, "tag_cap_ratio": tag_cap_ratio,
+            "cap": round(rung * tag_cap_ratio, 2) if tag_cap_ratio else None,
+            "posted_after": round(pm_now, 2) if pm_now is not None else None}
         ticket = {"ticket_id": label, "venue": "kalshi", "slate_date": slate_date,
                   "protected_picks": True, "stake": args.stake, "target_multiple": rung,
                   "legs": [dict(l) for l in legs]}
         res["prebet_audit"] = {"skipped": True} if args.skip_audit else run_prebet_audit(
             ticket, live=live, receipt_dir=receipt_dir)
+        if V2_CFG is not None:
+            res["leg_policy"] = {"version": V2_CFG["version"], **{k: fi.get(k) for k in ("est_win_p", "est_fill_mult", "target_met")}}
+            if fi.get("no_high_tiebreak_changes"):
+                res["leg_policy"]["no_high_tiebreak_changes"] = fi["no_high_tiebreak_changes"]
         if len(legs) < args.min_legs:
             res["decision"] = "skip_too_few_legs (%d < %d)" % (len(legs), args.min_legs)
+        elif V2_CFG is not None and not _v2().combo_ok(legs, V2_CFG):
+            res["decision"] = "skip_leg_policy_combo"
+        elif V2_CFG is not None and (pm_now or 0) < rung * (V2_CFG.get("min_build_ratio") or 0):
+            res["decision"] = "skip_tier_not_buildable (%.1fx posted)" % pm_now
         elif res["prebet_audit"].get("standing_rules") == "BLOCK":
             res["decision"] = "refuse_standing_rules_audit_block"
         elif not live:
@@ -1003,10 +1538,42 @@ def run(args, req=None) -> dict:
                     r["decision"] = "refuse_audit_block"
             todo = [r for r in todo if r["decision"] == "pending_live"]
 
-        def one(r):
+        requote_on = not getattr(args, "no_requote", False)
+        rq_kw = dict(stake=args.stake, quote_wait_s=args.quote_wait_s, requote=requote_on,
+                     requote_rounds=getattr(args, "requote_rounds", 3),
+                     requote_time_cap_s=getattr(args, "requote_time_cap_s", 60.0),
+                     early_accept_fill_fair=getattr(args, "requote_early_accept", 0.85),
+                     swap_candidates=swap_pool, rule_kw=rule_kw)
+        inversion_on = not getattr(args, "no_inversion_guard", False)
+
+        def quote_one(r):
             try:
-                place_rung_live(transport, r, stake=args.stake, quote_wait_s=args.quote_wait_s,
-                                min_fill_ratio=args.min_fill_ratio)
+                quote_rung_live(transport, r, **rq_kw)
+            except BudgetExceeded as exc:
+                r["decision"] = "budget_exceeded: %s" % exc
+            except Exception as exc:
+                r["decision"] = "error: %s: %s" % (type(exc).__name__, exc)
+            return r
+
+        def accept_one(r):
+            try:
+                # GB-198: re-run the mandatory model gate on the final legs (after swaps /
+                # inversion rebuilds) immediately before accepting the quote.
+                from research.live_snipe.mandatory_model_gate import gate_legs
+                _g = gate_legs(r.get("legs") or [], floor=getattr(args, "model_gate_floor", None) or 0.85,
+                               ticket=str(r.get("label") or ""), path=PLACER_NAME + ":pre_accept",
+                               log=True, allow_trade_refresh=False, live_routing=True)
+                r["mandatory_model_gate"] = _g["summary"]
+                if _g["rejected"] or not r.get("legs"):
+                    r["decision"] = "refuse_mandatory_model_gate"
+                    r["mandatory_model_gate_rejected"] = _g["rejected"]
+                    if r.get("rfq_id"):
+                        try:
+                            _rq().delete_rfq(transport, r["rfq_id"])
+                        except Exception:
+                            pass
+                    return r
+                accept_quoted_rung(transport, r, min_fill_ratio=args.min_fill_ratio)
                 if r.get("placed"):
                     try:
                         r["logging"] = log_fill(r, combos_path=args.combos_path,
@@ -1015,15 +1582,88 @@ def run(args, req=None) -> dict:
                         r["logging_error"] = "%s: %s" % (type(exc).__name__, exc)
             except BudgetExceeded as exc:
                 r["decision"] = "budget_exceeded: %s" % exc
+                if r.get("rfq_id") and r.get("_quoted"):
+                    _rq().delete_rfq(transport, r["rfq_id"])
             except Exception as exc:
                 r["decision"] = "error: %s: %s" % (type(exc).__name__, exc)
             return r
 
-        if todo:
+        if todo and inversion_on and len(todo) > 1:
+            # Ladder in one run: quote tiers low -> high so each tier can be compared with
+            # the tier beneath it before anything is accepted; rebuild an inverted tier once.
+            lower = None
+            # quote every tier concurrently (each tier runs its own requote loop), then
+            # compare tiers low -> high before accepting anything
+            with ThreadPoolExecutor(max_workers=len(todo)) as ex:
+                list(ex.map(quote_one, todo))
+            for r in sorted(todo, key=lambda x: x["target_multiple"]):
+                best_mult = r.get("quote_multiple") if r.get("_quoted") else None
+                inv = _rq().inversion_check(r["target_multiple"], best_mult, lower)
+                if inv:
+                    inv = dict(inv, rebuilt=False)
+                    orig_rfq = r.get("rfq_id")
+                    orig_mult = best_mult
+                    orig_snapshot = {k: r.get(k) for k in (
+                        "legs", "n_legs", "rfq_id", "market_ticker", "quotes", "chosen_quote",
+                        "quote_multiple", "chosen_quote_summary", "requote_attempts", "requote_rounds",
+                        "requote_improved", "requote_stop_reason", "requote_deleted_rfqs", "_quoted")}
+                    try:
+                        new_legs, info = rebuild_inverted_rung(
+                            r["legs"], swap_pool, lower_multiple=lower[1], tag=r["target_multiple"],
+                            prob_floor=r.get("prob_floor_used"),
+                            leg_cap=(caps or {}).get(r["target_multiple"]))
+                        inv.update(info)
+                        if info.get("rebuild_kind") != "no_alternative_legs":
+                            rb = dict(r)
+                            rb["legs"] = new_legs
+                            rb["decision"] = "pending_live"
+                            quote_rung_live(transport, rb, **rq_kw)
+                            rb_mult = rb.get("quote_multiple") if rb.get("_quoted") else None
+                            inv["rebuild_best_mult"] = rb_mult
+                            inv["rebuilt"] = True
+                            inv["rebuild_requote_attempts"] = rb.get("requote_attempts")
+                            if rb_mult is not None and (orig_mult is None or rb_mult > orig_mult):
+                                for k in orig_snapshot:
+                                    if k in rb:
+                                        r[k] = rb[k]
+                                r["posted_mult"] = round(posted_multiplier(r["legs"]), 2)
+                                r["decision"] = "quoted"
+                                if orig_rfq and orig_rfq != r.get("rfq_id"):
+                                    _rq().delete_rfq(transport, orig_rfq)
+                                inv["outcome"] = "rebuild_kept (%.2fx > %.2fx)" % (rb_mult, orig_mult or 0.0)
+                            else:
+                                if rb.get("rfq_id") and rb.get("rfq_id") != orig_rfq:
+                                    _rq().delete_rfq(transport, rb["rfq_id"])
+                                inv["outcome"] = "original_kept (rebuild %s)" % (
+                                    "no quote" if rb_mult is None else "%.2fx" % rb_mult)
+                        else:
+                            inv["outcome"] = "not_rebuilt: no alternative legs"
+                    except BudgetExceeded as exc:
+                        inv["outcome"] = "rebuild_aborted_budget: %s" % exc
+                    except Exception as exc:
+                        inv["outcome"] = "rebuild_error: %s: %s" % (type(exc).__name__, exc)
+                    final_mult = r.get("quote_multiple") if r.get("_quoted") else None
+                    inv["final_mult"] = final_mult
+                    inv["resolved"] = bool(final_mult is not None and final_mult >= lower[1] - 1e-9)
+                    r["ladder_inversion_rebuild"] = inv
+                    best_mult = final_mult
+                if best_mult is not None:
+                    lower = (r["target_multiple"], best_mult)
+            for r in sorted(todo, key=lambda x: x["target_multiple"]):
+                accept_one(r)
+        elif todo:
+            def one(r):
+                quote_one(r)
+                return accept_one(r)
+
             with ThreadPoolExecutor(max_workers=len(todo)) as ex:
                 list(ex.map(one, todo))
         timing["place_s"] = round(time.monotonic() - tp, 3)
 
+    if V2_CFG is not None:
+        wave_report["side_first_gate"] = (
+            dict(enabled=True, **side_first_ctx.stats, errors=side_first_ctx.errors[:20])
+            if side_first_ctx is not None else dict(enabled=False))
     timing["total_s"] = round(time.monotonic() - t0, 3)
     non_get = [c for c in transport.calls if c[0] != "GET"]
     summary = {
@@ -1039,6 +1679,15 @@ def run(args, req=None) -> dict:
         "non_get_calls": len(non_get),
         "pool_dropped": pool_dropped,
         "wave_controls": wave_report,
+        "bp92": {"requote": not getattr(args, "no_requote", False),
+                 "requote_rounds": getattr(args, "requote_rounds", 3),
+                 "requote_time_cap_s": getattr(args, "requote_time_cap_s", 60.0),
+                 "requote_early_accept": getattr(args, "requote_early_accept", 0.85),
+                 "tag_cap_ratio": tag_cap_ratio,
+                 "prob_floor": prob_floor, "prob_floor_fallback": prob_fallback,
+                 "inversion_guard": not getattr(args, "no_inversion_guard", False),
+                 "prob_floor_by_tier": {_rung_label(k): {kk: vv for kk, vv in v.items() if kk != "tag_cap"}
+                                        for k, v in floor_info.items()}},
         "rungs": results,
     }
     if args.out:
@@ -1048,19 +1697,45 @@ def run(args, req=None) -> dict:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    class _PlacerParser(argparse.ArgumentParser):
+        def parse_known_args(self, args=None, namespace=None):
+            ns, extra = super().parse_known_args(args, namespace)
+            if getattr(ns, "stake", None) is None:
+                ns.stake = default_ticket_stake()
+            explicit = getattr(ns, "_explicit_floors", set())
+            # A one-off ticket floor applies to every floor the caller did not set separately.
+            ticket_floor = None
+            if "model_gate_floor" in explicit:
+                ticket_floor = ns.model_gate_floor
+            elif "prob_floor" in explicit and ns.prob_floor > 0:
+                ticket_floor = ns.prob_floor
+            if ticket_floor is not None and ticket_floor > 0:
+                for name in ("min_price", "prob_floor", "prob_floor_fallback", "model_gate_floor"):
+                    if name not in explicit:
+                        setattr(ns, name, float(ticket_floor))
+            return ns, extra
+
+    class _FloorAction(argparse.Action):
+        def __call__(self, parser, namespace, values, option_string=None):
+            setattr(namespace, self.dest, values)
+            explicit = set(getattr(namespace, "_explicit_floors", set()))
+            explicit.add(self.dest)
+            setattr(namespace, "_explicit_floors", explicit)
+
+    ap = _PlacerParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pool", help="candidate pool JSON (list of legs or {legs:[...]}); builds the ladder")
     ap.add_argument("--rungs", nargs="*", help="prebuilt rungs as MULT=path, e.g. 100=r100.json")
-    ap.add_argument("--ladder", default="100,250,500,1000")
+    ap.add_argument("--ladder", default="50,100,250,500,1000")
     ap.add_argument("--label", default="FAST")
-    ap.add_argument("--stake", type=float, default=5.0, help="dollars per ticket")
+    ap.add_argument("--stake", type=float, default=None,
+                    help="dollars per ticket (default: research/bankroll/stake_schedule.py; fallback $2.50)")
     ap.add_argument("--dry-run", action="store_true", default=True, help="default; GET-only")
     ap.add_argument("--live", action="store_true", default=False,
                     help="place real orders (needs --confirm-live PLACE)")
     ap.add_argument("--confirm-live", default="")
     ap.add_argument("--budget-s", type=float, default=90.0)
     ap.add_argument("--workers", type=int, default=32)
-    ap.add_argument("--min-price", type=float, default=0.80)
+    ap.add_argument("--min-price", type=float, action=_FloorAction, default=0.85)
     ap.add_argument("--max-price", type=float, default=0.99)
     ap.add_argument("--max-spread", type=float, default=0.08)
     ap.add_argument("--date-token", default=None, help="e.g. 26DEC26; legs without it are dropped")
@@ -1075,15 +1750,39 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--shared-leg-edge", type=float, default=SHARED_LEG_EDGE,
                     help="model_p - side_ask edge that exempts a leg from the shared-leg cap")
     ap.add_argument("--quote-wait-s", type=float, default=12.0)
-    ap.add_argument("--min-fill-ratio", type=float, default=0.5,
-                    help="refuse to accept a quote below this fraction of the rung target")
+    ap.add_argument("--min-fill-ratio", type=float, default=0.0,
+                    help="optional minimum fraction of the rung target (default 0: fill at best available quote)")
     ap.add_argument("--enforce-audit-pass", action="store_true", default=False,
                     help="live: also refuse rungs whose pre-bet audit verdict is BLOCK")
     ap.add_argument("--skip-audit", action="store_true", default=False)
+    # BP-92 requote loop / tag cap / probability floor / inversion guard (all on by default)
+    ap.add_argument("--no-requote", action="store_true", default=False,
+                    help="disable the requote loop (single RFQ round, old behaviour)")
+    ap.add_argument("--requote-rounds", type=int, default=3, help="max RFQ rounds per ticket (default 3)")
+    ap.add_argument("--requote-time-cap-s", type=float, default=60.0,
+                    help="max seconds spent requoting one ticket (default 60)")
+    ap.add_argument("--requote-early-accept", type=float, default=0.85,
+                    help="round-1 fill/fair at or above this stops requoting (default 0.85)")
+    ap.add_argument("--tag-cap-ratio", type=float, default=1.25,
+                    help="stop adding legs once posted reaches this x the tag (default 1.25; <=0 disables)")
+    ap.add_argument("--prob-floor", type=float, action=_FloorAction, default=0.85,
+                    help="per-leg model_p floor (default 0.85; <=0 disables)")
+    ap.add_argument("--prob-floor-fallback", type=float, action=_FloorAction, default=0.85,
+                    help="floor used when a tier cannot be built at --prob-floor (default 0.85)")
+    ap.add_argument("--no-inversion-guard", action="store_true", default=False,
+                    help="disable the ladder inversion rebuild")
     ap.add_argument("--receipt-dir", default=None)
     ap.add_argument("--slate-date", default=None)
     ap.add_argument("--combos-path", default=None)
     ap.add_argument("--real-bets-dir", default=None)
+    ap.add_argument("--model-gate-floor", type=float, action=_FloorAction, default=0.85,
+                    help="GB-198 mandatory model gate: per-leg model_p floor (default 0.85)")
+    ap.add_argument("--leg-policy", choices=("legacy", "v2"), default="v2")
+    ap.add_argument("--side-first-gate", choices=("on", "off"), default=None,
+                    help="v2 hard filter: reject alts against the model's main-line lean (default on)")
+    ap.add_argument("--leg-policy-cfg", default=None)
+    ap.add_argument("--no-high-tiebreak", choices=("on", "off"), default=None,
+                    help="v2: prefer NO-high over similarly priced YES-low props for minutes-risk players (default on)")
     ap.add_argument("--out", default=None, help="write JSON summary here")
     return ap
 

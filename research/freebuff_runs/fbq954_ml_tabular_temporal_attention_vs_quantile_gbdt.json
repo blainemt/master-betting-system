@@ -1,0 +1,489 @@
+{
+  "study": "FBQ-954",
+  "stem": "fbq954_ml_tabular_temporal_attention_vs_quantile_gbdt",
+  "research_run": "2026-12-29",
+  "verdict": "NO EDGE",
+  "EDGE": 0,
+  "DEPLOYABLE_FIX": 0,
+  "confidence": "high against any fee-adjusted ROI edge in the evaluated historical and Dec-2026 F3 windows; moderate on proper-score comparison because historical consensus has no B1 close and F3 training folds are short (4-13 dates)",
+  "hypothesis": "A small regularized sequence/tabular network over recent player-game sequences improves lower-tail prop forecasts over a monotone quantile GBDT, without necessarily beating the market.",
+  "strongest_counterargument": "The market mid is already at the information frontier for public player-game sequences: on Dec-2026 F3 Design B OOS the primary MLP sequence model dBrier vs mid is 0.04165 and dLogLoss is 0.14570 (quantile GBDT 0.02339/0.09041; monotone GBDT 0.00077/0.00256); no family cell beats mid on both proper scores with game- and ET-date-clustered 95% CIs entirely below 0 and global BH+Holm significance. Sequence models have limited incremental information over the line and price already; fees and spread make any residual edge non-tradable.",
+  "hypothesis_check": "primary sequence MLP beats quantile GBDT on both proper scores in one historical cell (player_points 2024-25: dBrier -0.00574, dLogLoss -0.01205, global BH+Holm significant) but both models still lose to market mid; the direction does not replicate in 2025-26 or Dec-2026 F3",
+  "gate_checks": {
+    "f3_test_dates": 15,
+    "f3_test_dates_required": 15,
+    "f3_status": "OK",
+    "f3_beats_mid_sig_cells": 0,
+    "hist_beats_market_sig_cells": 0,
+    "f3_beats_b1_sig_cells": 2,
+    "roi_cells_tested": 3,
+    "roi_gate_passing_cells": 0,
+    "mlp_beats_mid_brier_and_logloss": 0,
+    "beats_mid_and_b1_brier_logloss": 0,
+    "edge_requires_dates_ge_15": 1,
+    "consistent_direction_full_season_folds": {
+      "player_points": 0,
+      "player_rebounds": 1,
+      "player_assists": 0,
+      "player_threes": 0
+    }
+  },
+  "audit": {
+    "hist_rows": 67526,
+    "hist_by_market": {
+      "player_points": 18466,
+      "player_rebounds": 18150,
+      "player_assists": 14747,
+      "player_threes": 16163
+    },
+    "hist_dates": 463,
+    "hist_games": 1254,
+    "pg_rows": 19593,
+    "f3_rows": 33081,
+    "f3_eligible": 30742,
+    "f3_dates": 19,
+    "f3_test_rows": 29314,
+    "f3_test_dates": 15,
+    "f3_test_et_dates": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "f3_b1_avail_test": 2186,
+    "f3_full_universe_parent_audit": {
+      "rows_all": 1480755,
+      "tickers_all": 34828
+    },
+    "box_et_check": {
+      "box_games": 256,
+      "matched": 256,
+      "date_eq_et_frac": 1.0
+    },
+    "pre_registered_features": [
+      "f_stat_trend3_10",
+      "f_stat_vol8",
+      "f_min_cv5",
+      "f_rest",
+      "f_team_totvol5"
+    ],
+    "monotone_constraints": {
+      "f_stat_trend3_10": 1,
+      "f_stat_vol8": 0,
+      "f_min_cv5": 0,
+      "f_rest": 1,
+      "f_team_totvol5": 0
+    },
+    "new_candidates": [
+      "cand_stat_trend3_8",
+      "cand_min_trend3_8",
+      "cand_starter_swing",
+      "cand_team_pace_trend3_10"
+    ],
+    "mlp_architecture_grid": [
+      {
+        "name": "mlp_seq_k8_h64_e4",
+        "K": 8,
+        "H": 64,
+        "d_e": 4,
+        "primary": 1
+      },
+      {
+        "name": "mlp_seq_k5_h32_e4",
+        "K": 5,
+        "H": 32,
+        "d_e": 4,
+        "primary": 0
+      },
+      {
+        "name": "mlp_seq_k8_h32_e4",
+        "K": 8,
+        "H": 32,
+        "d_e": 4,
+        "primary": 0
+      },
+      {
+        "name": "mlp_seq_k8_h64_e0",
+        "K": 8,
+        "H": 64,
+        "d_e": 0,
+        "primary": 0
+      }
+    ],
+    "translated_main_fair_rows_used": 0,
+    "nov28_29_rows_used": 0,
+    "maker_roi_claim": 0
+  },
+  "ledger_summary": {
+    "tests": 521,
+    "bh_sig": 211,
+    "holm_sig": 124,
+    "beneficial_bh": 14,
+    "beneficial_holm": 4,
+    "family_summary": {
+      "feature_discovery": 88,
+      "hist_band_vs_mid": 84,
+      "hist_model_vs_mid": 48,
+      "hist_model_vs_placebo": 48,
+      "hist_placebo_vs_mid": 48,
+      "hist_pairwise": 48,
+      "hist_variant_vs_mid": 48,
+      "f3_band_vs_mid": 28,
+      "f3_market_vs_mid": 24,
+      "f3_fold_vs_mid": 18,
+      "f3_model_vs_mid": 6,
+      "f3_model_vs_placebo": 6,
+      "f3_placebo_vs_mid": 6,
+      "f3_model_vs_b1": 6,
+      "f3_pairwise": 6,
+      "f3_variant_vs_mid": 6,
+      "roi_cells": 3
+    }
+  },
+  "effects": {
+    "hist_mlp_vs_mid_brier": 0.0003227956296301756,
+    "hist_qgbdt_vs_mid_brier": 0.0060651784581983595,
+    "hist_mono_vs_mid_brier": 0.0013144220660741765,
+    "f3_mlp_vs_mid_brier": 0.04164877840566752,
+    "f3_mlp_vs_mid_logloss": 0.1457044824932637,
+    "f3_qgbdt_vs_mid_brier": 0.023392812878747265,
+    "f3_qgbdt_vs_mid_logloss": 0.09041453136764155,
+    "f3_mono_vs_mid_brier": 0.0007743360941176319,
+    "f3_mono_vs_mid_logloss": 0.002560143116764972
+  },
+  "quantile_crossing": {
+    "hist": [
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_points",
+        "fold": "season_2024",
+        "quantile": {
+          "cross_rate_train_pre": 0.5245180926614812,
+          "cross_rate_test_pre": 0.6349803921568627,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.5781197159283057,
+          "cross_rate_test_pre": 0.6938039215686275,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_points",
+        "fold": "season_2025",
+        "quantile": {
+          "cross_rate_train_pre": 0.293351778012857,
+          "cross_rate_test_pre": 0.3265339161405213,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.3149971519244853,
+          "cross_rate_test_pre": 0.33851384167071397,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_rebounds",
+        "fold": "season_2024",
+        "quantile": {
+          "cross_rate_train_pre": 0.6698301698301699,
+          "cross_rate_test_pre": 0.7496788696210661,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.6804861804861805,
+          "cross_rate_test_pre": 0.7447013487475915,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_rebounds",
+        "fold": "season_2025",
+        "quantile": {
+          "cross_rate_train_pre": 0.5384992643452673,
+          "cross_rate_test_pre": 0.5623732251521298,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.5012260912211869,
+          "cross_rate_test_pre": 0.5016903313049358,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_assists",
+        "fold": "season_2024",
+        "quantile": {
+          "cross_rate_train_pre": 0.7718297498903027,
+          "cross_rate_test_pre": 0.8709617180205416,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.7670030715225976,
+          "cross_rate_test_pre": 0.8496732026143791,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_assists",
+        "fold": "season_2025",
+        "quantile": {
+          "cross_rate_train_pre": 0.677998587713104,
+          "cross_rate_test_pre": 0.6812163839470418,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.6248360738424291,
+          "cross_rate_test_pre": 0.6375672321059164,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_threes",
+        "fold": "season_2024",
+        "quantile": {
+          "cross_rate_train_pre": 0.9266580454461482,
+          "cross_rate_test_pre": 0.945054945054945,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9381119527064474,
+          "cross_rate_test_pre": 0.9485997873094647,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "hist",
+        "sport": "NBA",
+        "market": "player_threes",
+        "fold": "season_2025",
+        "quantile": {
+          "cross_rate_train_pre": 0.9096336499321573,
+          "cross_rate_test_pre": 0.913664839467502,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9035730438715514,
+          "cross_rate_test_pre": 0.90407204385278,
+          "cross_rate_post": 0.0
+        }
+      }
+    ],
+    "f3": [
+      {
+        "panel": "f3",
+        "market": "player_points",
+        "fold": "fold_1",
+        "quantile": {
+          "cross_rate_train_pre": 0.8921568627450981,
+          "cross_rate_test_pre": 0.8984198645598194,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9607843137254902,
+          "cross_rate_test_pre": 0.9616252821670429,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_rebounds",
+        "fold": "fold_1",
+        "quantile": {
+          "cross_rate_train_pre": 0.9379084967320261,
+          "cross_rate_test_pre": 0.9370629370629371,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9869281045751634,
+          "cross_rate_test_pre": 0.9790209790209791,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_assists",
+        "fold": "fold_1",
+        "quantile": {
+          "cross_rate_train_pre": 0.9673202614379085,
+          "cross_rate_test_pre": 0.9654255319148937,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9640522875816994,
+          "cross_rate_test_pre": 0.9574468085106383,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_threes",
+        "fold": "fold_1",
+        "quantile": {
+          "cross_rate_train_pre": 0.9281045751633987,
+          "cross_rate_test_pre": 0.9285714285714286,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9738562091503268,
+          "cross_rate_test_pre": 0.9682539682539683,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_points",
+        "fold": "fold_2",
+        "quantile": {
+          "cross_rate_train_pre": 0.9035339063992359,
+          "cross_rate_test_pre": 0.930635838150289,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9598853868194842,
+          "cross_rate_test_pre": 0.9797687861271677,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_rebounds",
+        "fold": "fold_2",
+        "quantile": {
+          "cross_rate_train_pre": 0.9455587392550143,
+          "cross_rate_test_pre": 0.9552238805970149,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.944603629417383,
+          "cross_rate_test_pre": 0.9492537313432836,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_assists",
+        "fold": "fold_2",
+        "quantile": {
+          "cross_rate_train_pre": 0.9398280802292264,
+          "cross_rate_test_pre": 0.9522184300341296,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9627507163323782,
+          "cross_rate_test_pre": 0.9590443686006825,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_threes",
+        "fold": "fold_2",
+        "quantile": {
+          "cross_rate_train_pre": 0.8767908309455588,
+          "cross_rate_test_pre": 0.9581881533101045,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9637058261700095,
+          "cross_rate_test_pre": 0.9790940766550522,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_points",
+        "fold": "fold_3",
+        "quantile": {
+          "cross_rate_train_pre": 0.8199802176063303,
+          "cross_rate_test_pre": 0.6572769953051644,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.8674579624134521,
+          "cross_rate_test_pre": 0.865414710485133,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_rebounds",
+        "fold": "fold_3",
+        "quantile": {
+          "cross_rate_train_pre": 0.8531157270029673,
+          "cross_rate_test_pre": 0.855973813420622,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.8921859545004945,
+          "cross_rate_test_pre": 0.8952536824877251,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_assists",
+        "fold": "fold_3",
+        "quantile": {
+          "cross_rate_train_pre": 0.9223541048466865,
+          "cross_rate_test_pre": 0.9229323308270677,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9386745796241345,
+          "cross_rate_test_pre": 0.9379699248120301,
+          "cross_rate_post": 0.0
+        }
+      },
+      {
+        "panel": "f3",
+        "market": "player_threes",
+        "fold": "fold_3",
+        "quantile": {
+          "cross_rate_train_pre": 0.9025717111770524,
+          "cross_rate_test_pre": 0.9351145038167938,
+          "cross_rate_post": 0.0
+        },
+        "quantile_placebo": {
+          "cross_rate_train_pre": 0.9480712166172107,
+          "cross_rate_test_pre": 0.9561068702290076,
+          "cross_rate_post": 0.0
+        }
+      }
+    ]
+  },
+  "quantile_crossing_rate_pre": {
+    "hist_mean_pre": 0.7105580361950763,
+    "f3_mean_pre": 0.9080869756308553,
+    "post_constraint": 0.0
+  },
+  "next_branches": [
+    "Obtain longer real-vig multi-season player minutes/role transition panels (full player box history + injury/rotation feeds) to give sequence networks enough signal beyond recent stat means.",
+    "Pair sequence distribution models with executable live Kalshi/other prop quotes over a full season (>=50 bets, >=15 ET dates) and a fill-conditional maker simulation before any ROI claim."
+  ],
+  "preds_csv_kept": 0
+}

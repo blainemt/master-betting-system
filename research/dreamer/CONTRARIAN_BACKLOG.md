@@ -67,3 +67,37 @@ Append-only ranked backlog of non-consensus hypotheses from adjacent fields (fin
 - **Isolated test design:** Pre-register spot classes (road B2B + 2+ TZ, altitude); test team-total under on real asks with exact fee, ET slate_date <= 2026-12-26, date-cluster SE.
 - **Falsification gate:** KILL if no class clears BH q <= 0.05 and net EV > 0.
 - **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+---
+
+## Dream Pass 2026-12-29 (PT) — New inventions (ranked)
+
+| Rank | ID | Field | Title | Score | Evidence fit |
+|---:|---|---|---|---:|---|
+| 1 | FIN-02 | Financial / options math | Volatility-of-volatility on player minutes | 2.873 | low_power_small_n, threshold_symptom_tuning, historical_to_realized_decay |
+| 2 | GT-05 | Game theory & micro-incentives | Lineup-graph synergy when a specific secondary starter is OUT | 2.765 | historical_to_realized_decay, low_power_small_n |
+| 3 | SUR-03 | Survival & stochastic process modeling | Pitcher pitch-count / times-through-order decay curve | 2.685 | coverage_join_gap, low_power_small_n |
+
+### 1. [FIN-02] Volatility-of-volatility on player minutes (Financial / options math)
+- **Non-consensus claim:** The market prices alt lines off a point minutes projection; when minutes variance is high, deep-alt tails are systematically under/over-priced like options on a volatile underlying.
+- **Mechanism:** Price player minutes as a distribution (vol-of-vol) rather than a point estimate; high-dispersion games (doubtful tags, rotation churn, blowout risk) widen prop tails.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; research/model_continuous/quote_time_log/log/*.parquet; research/freebuff_runs/_fbq711_work/f3_panel.parquet
+- **Isolated test design:** Estimate per-player minutes dispersion from prior 20 games + injury tag; bucket alt-line props into high/low vol-of-vol; compare realized hit rate vs real ask on Dec-2026 F3 (ET slate_date, max 2026-12-26); exact fee, BH across <= 12 cells.
+- **Falsification gate:** KILL if high-vol bucket does not beat price by a date-clustered t >= 2.5 after fee.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 2. [GT-05] Lineup-graph synergy when a specific secondary starter is OUT (Game theory & micro-incentives)
+- **Non-consensus claim:** Prior injury studies only looked at stars; the beneficiary map when a secondary starter is OUT is an unexploited graph signal.
+- **Mechanism:** Assist/pass redistributions are predicted by lineup-graph centrality, not star status; when a secondary creator is ruled out, specific teammates absorb usage.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; research/model_continuous/quote_time_log/log/*.parquet; research/freebuff_runs/_fbq711_work/f3_panel.parquet
+- **Isolated test design:** Build 5-man lineup graphs from pbp/box; measure centrality; pre-register beneficiary props when a secondary starter is OUT; test real asks, exact fee, <= 2026-12-26.
+- **Falsification gate:** KILL if no cell clears t >= 3.0 + BH q <= 0.05.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 3. [SUR-03] Pitcher pitch-count / times-through-order decay curve (Survival & stochastic process modeling)
+- **Non-consensus claim:** MLB player prop models we tested use season averages; the market underprices the deterministic 3rd-time-through drop.
+- **Mechanism:** Fit strikeout and contact decay as a function of times through the order and pitch count; price K and under props from the decay curve.
+- **Data:** MLB panels if present under research/ (data-gap gate: state explicitly if no MLB panel; never fabricate synthetic asks)
+- **Isolated test design:** IE first confirm an MLB real-ask panel exists; else record DATA_GAP and stop. Fit on prior seasons, test forward, exact fee, date-cluster SE.
+- **Falsification gate:** KILL / DATA_GAP if no real MLB ask panel with >= 15 dates.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.

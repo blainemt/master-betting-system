@@ -15,7 +15,7 @@ same-game legs on a safe ticket).
 Also required of the winning quote, matching standing placement rules:
 
 - fresh: quote age < 90 seconds
-- at least 60% of the posted multiplier (strict; 59.x is a no)
+- fills at the best available quote; minimum fill ratios apply only when explicitly requested
 - all-in (contracts × price + exact taker fee) stays ≥ $1.00 if the
   yes price improves by 5 ticks
 - the RFQ is one we created in this run (or passed in as our_rfq_id);
@@ -110,7 +110,7 @@ from scripts.placer_gate import (
 
 QUOTE_EV_MIN = 1.05  # 1 + m with m >= 0.05; callers may raise this, not lower it
 MAX_QUOTE_AGE_S = 90.0
-ABSOLUTE_MIN_FILL_FAIR = 0.60  # CoS-101: never relaxed by owner_requested or best_effort_fill
+ABSOLUTE_MIN_FILL_FAIR = 0.0  # Blaine: fill every ticket promptly at the best available quote
 MIN_PCT_OF_POSTED = ABSOLUTE_MIN_FILL_FAIR
 MIN_ALL_IN = 1.00
 # BUG-059: a $1.00 requested stake whose Kalshi all-in lands a hair under $1 (e.g. $0.9998) is accepted
@@ -119,7 +119,7 @@ MIN_ALL_IN = 1.00
 MIN_ALL_IN_ROUNDED = 0.99
 # BUG-059 (owner_requested=True only): same-day forecast fetched at/after 1:00 PM PT (post injury cutoff).
 OWNER_FORECAST_CUTOFF_HOUR_PT = 13
-OWNER_FILL_FAIR_MIN_UNDER_100X = 0.80
+OWNER_FILL_FAIR_MIN_UNDER_100X = 0.0
 OWNER_FILL_FAIR_MIN_100X_PLUS = ABSOLUTE_MIN_FILL_FAIR
 OWNER_HIGH_MULTIPLE = 100.0
 TICK_BUFFER = 5
@@ -923,6 +923,7 @@ class PlaceComboResult:
     owner_requested_relaxed_legs: list[int] = field(default_factory=list)
     prebet_receipt_path: Optional[str] = None  # BP-89
     prebet_audit: Optional[dict] = None  # BP-89
+    requote: Optional[dict] = None  # BP-92 requote loop log
 
     def to_dict(self) -> dict:
         return {
@@ -955,6 +956,7 @@ class PlaceComboResult:
             "owner_requested_relaxed_legs": list(self.owner_requested_relaxed_legs),
             "prebet_receipt_path": self.prebet_receipt_path,
             "prebet_audit": self.prebet_audit,
+            "requote": self.requote,
         }
 
 
@@ -1707,6 +1709,19 @@ def _run_prebet_audit(result: "PlaceComboResult", ticket: dict, *, live: bool,
     return True
 
 
+_DEFAULT_TARGET_COST = None
+_DEFAULT_COMBO_MAX_STAKE = -1.0
+
+
+def default_ticket_stake() -> float:
+    try:
+        from research.bankroll.stake_schedule import default_stake
+        return float(default_stake())
+    except Exception as exc:
+        print("stake schedule unavailable (%s); using $2.50 per ticket" % type(exc).__name__, file=sys.stderr)
+        return 2.50
+
+
 def place_combo(
     legs: Iterable[Mapping[str, Any]],
     *,
@@ -1715,7 +1730,7 @@ def place_combo(
     ticket_name: Optional[str] = None,
     safe: bool = False,
     posted_mult: Optional[float] = None,
-    target_cost_centi_cents: int = 10000,
+    target_cost_centi_cents: Optional[int] = _DEFAULT_TARGET_COST,
     quote: Optional[Mapping[str, Any]] = None,
     quotes: Optional[Sequence[Mapping[str, Any]]] = None,
     our_rfq_id: Optional[str] = None,
@@ -1749,7 +1764,7 @@ def place_combo(
     stake: Optional[float] = None,
     cash_before: Optional[float] = None,
     blaine_request_id: Optional[str] = None,
-    max_stake: float = 1.00,
+    max_stake: float = _DEFAULT_COMBO_MAX_STAKE,
     prior_wave_legs: Optional[Iterable[Any]] = None,
     prior_wave_tickets: Optional[Iterable[Any]] = None,
     wave_history_path: Optional[Union[str, Path]] = None,
@@ -1761,7 +1776,7 @@ def place_combo(
     receipt_schema_gate: bool = True,
     owner_requested: bool = False,
     best_effort_fill: bool = False,
-    min_target_ratio: float = 0.50,
+    min_target_ratio: float = 0.0,
     allow_under_target: bool = False,
     under_target_override_reason: Optional[str] = None,
     oos_calibration_path: Optional[Union[str, Path]] = None,
@@ -1791,6 +1806,15 @@ def place_combo(
     tail_total_context: Optional[Mapping[str, Any]] = None,  # BP-88
     prebet_receipt_dir: Optional[Union[str, Path]] = None,  # BP-89
     prebet_audit_kwargs: Optional[Mapping[str, Any]] = None,  # BP-89
+    requote: bool = True,  # BP-92
+    requote_rounds: int = 3,  # BP-92
+    requote_time_cap_s: float = 60.0,  # BP-92
+    requote_early_accept: float = 0.85,  # BP-92
+    requote_quote_wait_s: float = 8.0,  # BP-92
+    swap_candidates: Optional[Sequence[Mapping[str, Any]]] = None,  # BP-92
+    requote_sleep: Any = None,  # BP-92 (tests inject a fake clock sleep)
+    ladder_lower_tier: Optional[tuple] = None,  # BP-92 (lower_tier, lower_multiple)
+    ladder_rebuild_legs: Optional[Sequence[Mapping[str, Any]]] = None,  # BP-92
 ) -> PlaceComboResult:
     """Create RFQ, fetch quotes, gate, and (only if live=True) accept.
 
@@ -1824,6 +1848,30 @@ def place_combo(
     absent). A row with neither ticker nor mve is refused before any write.
     """
     live, dry_run = _resolve_mode(live, dry_run)
+    if target_cost_centi_cents is None:
+        _requested_stake = stake
+        if _requested_stake is None and isinstance(combo_row, Mapping):
+            _requested_stake = combo_row.get("requested_stake")
+        if _requested_stake is None:
+            _requested_stake = default_ticket_stake()
+        _sv = _num_or_none(_requested_stake)
+        if _sv is None or _sv <= 0:
+            raise PlaceComboError(f"stake must be a positive number of dollars, got {_requested_stake!r}")
+        target_cost_centi_cents = int(round(_sv * 10000))
+        stake = _sv
+    if max_stake == _DEFAULT_COMBO_MAX_STAKE:
+        from research.live_snipe.preplacement_gate import SCHEDULED_MAX_STAKE
+        max_stake = SCHEDULED_MAX_STAKE
+    if min_fill_fair is None:
+        min_fill_fair = 0.0
+    if isinstance(min_fill_fair, (int, float)) and not isinstance(min_fill_fair, bool) and min_fill_fair < 0:
+        raise PlaceComboError("min_fill_fair must be >= 0")
+    if isinstance(min_pct_of_posted, (int, float)) and min_pct_of_posted < 0:
+        raise PlaceComboError("min_pct_of_posted must be >= 0")
+    if max_stake is not None and isinstance(max_stake, float) and math.isnan(max_stake):
+        raise PlaceComboError("max_stake must be finite")
+    if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
+        raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
     if not isinstance(owner_requested, bool):
         raise PlaceComboError(f"owner_requested must be a bool, got {owner_requested!r}")
     if not isinstance(best_effort_fill, bool):
@@ -1832,8 +1880,8 @@ def place_combo(
     if not isinstance(allow_under_target, bool):
         raise PlaceComboError(f"allow_under_target must be a bool, got {allow_under_target!r}")
     _mtr = _num_or_none(min_target_ratio)
-    if _mtr is None or _mtr <= 0:
-        raise PlaceComboError(f"min_target_ratio must be a positive number, got {min_target_ratio!r}")
+    if _mtr is None or _mtr < 0:
+        raise PlaceComboError(f"min_target_ratio must be a non-negative number, got {min_target_ratio!r}")
     min_target_ratio = _mtr
     _under_target_override_ok = bool(allow_under_target) and isinstance(under_target_override_reason, str)         and bool(under_target_override_reason.strip())
     _target_multiple_guard = None
@@ -2413,6 +2461,41 @@ def place_combo(
         return result
     result.rfq_id = our_rfq_id
 
+    # BP-92: requote loop before quote selection/acceptance (live only; dry runs never write).
+    _bp92_log: dict = {}
+    if live and requote and quote is None and our_rfq_id is not None:
+        try:
+            from scripts import bp92_requote as _bp92
+            _tm = None
+            if isinstance(combo_row, Mapping):
+                _tm = _num_or_none(combo_row.get("target_multiple", combo_row.get("target_mult")))
+            _bp92_log = _bp92.requote_before_selection(
+                sys.modules[__name__], client, result, target_multiple=_tm, enriched=enriched, our_rfq_id=our_rfq_id, quotes=quotes,
+                market_ticker=market_ticker, stake=(stake if stake else target_cost_centi_cents / 10000.0),
+                collection_ticker=collection_ticker, our_user_id=our_user_id,
+                max_rounds=requote_rounds, time_cap_s=requote_time_cap_s,
+                early_accept=requote_early_accept, quote_wait_s=requote_quote_wait_s,
+                swap_candidates=swap_candidates, sleep=requote_sleep, writes=writes,
+                allow_under_target=bool(allow_under_target),
+                ladder_lower_tier=ladder_lower_tier, ladder_rebuild_legs=ladder_rebuild_legs)
+            if _bp92_log.get("best_rfq_id"):
+                our_rfq_id = _bp92_log["best_rfq_id"]
+                result.rfq_id = our_rfq_id
+                quotes = _bp92_log.get("best_quotes") or quotes
+                if _bp92_log.get("best_market_ticker"):
+                    market_ticker = _bp92_log["best_market_ticker"]
+                    result.market_ticker = market_ticker
+                if _bp92_log.get("best_legs"):
+                    enriched = list(_bp92_log["best_legs"])
+                    posted = posted_multiplier(enriched, None)
+                    result.posted_mult = posted
+        except Exception as exc:  # never let requoting block a fill
+            result.notes.append(f"bp92 requote loop error (kept original RFQ): {type(exc).__name__}: {exc}")
+            _bp92_log = {"requote_error": f"{type(exc).__name__}: {exc}"}
+    if _bp92_log:
+        result.requote = {k: v for k, v in _bp92_log.items()
+                          if k not in ("best_quotes", "best_legs")}
+
     candidates: list[dict]
     if quote is not None:
         candidates = [dict(quote)]
@@ -2427,21 +2510,10 @@ def place_combo(
     chosen = None
     chosen_eval = None
     last_eval = None
-    # BUG-059 / CoS-101: owner_requested=True uses a tiered fill/fair floor (0.80 < 100x, 0.60 >= 100x).
-    # A caller-raised min_fill_fair above the default is kept. No path goes below 0.60.
-    _ff_floor = min_fill_fair
+    # Default 0 fills at the best available quote; an explicit caller minimum is enforced.
     if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
         raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
-    if owner_requested and min_fill_fair is not None and float(min_fill_fair) <= MIN_FILL_FAIR:
-        _tier, _mult, _msrc = owner_fill_fair_floor(combo_row, posted)
-        _ff_floor = max(ABSOLUTE_MIN_FILL_FAIR, min(float(min_fill_fair), _tier))
-        result.notes.append(
-            "owner_requested: true; fill/fair floor %.2f (multiple=%s from %s)" % (_ff_floor, _mult, _msrc))
-    if _ff_floor is None or float(_ff_floor) < ABSOLUTE_MIN_FILL_FAIR:
-        result.notes.append(
-            "CoS-101: requested min_fill_fair %s raised to absolute fill/fair floor %.2f"
-            % (_ff_floor, ABSOLUTE_MIN_FILL_FAIR))
-        _ff_floor = ABSOLUTE_MIN_FILL_FAIR
+    _ff_floor = 0.0 if min_fill_fair is None else float(min_fill_fair)
     for cand in candidates:
         evl = evaluate_quote(
             cand,
@@ -2532,6 +2604,11 @@ def place_combo(
             chosen, chosen_eval = cand, evl
             break
     evl = chosen_eval or last_eval or {}
+    _fill_note = "fill ratio %s: fill/fair=%s pct_of_posted=%s minimum=%.4f" % (
+        ticket_id, evl.get("fill_fair_ratio"), evl.get("pct_of_posted"), float(_ff_floor))
+    result.notes.append(_fill_note)
+    import logging
+    logging.getLogger(__name__).info(_fill_note)
     result.quote = None if chosen is None else {k: v for k, v in chosen.items() if k != "creator_id"}
     result.quote_age_s = evl.get("quote_age_s")
     result.pct_of_posted = evl.get("pct_of_posted")
@@ -2698,6 +2775,12 @@ def place_combo(
                 _row_to_write["under_target"] = True
             _row_to_write["prebet_receipt_path"] = result.prebet_receipt_path
             _row_to_write["prebet_audit"] = dict(result.prebet_audit or {})
+            if result.requote:
+                for _k in ("requote_attempts", "requote_rounds", "requote_improved",
+                           "requote_stop_reason", "prob_floor_used", "prob_floor_note",
+                           "ladder_inversion_rebuild", "chosen_quote_summary"):
+                    if _k in result.requote:
+                        _row_to_write[_k] = result.requote[_k]
             _problems = _combo_fill_row_problems(_row_to_write)
             if _problems:
                 _append_ledger(
@@ -2739,8 +2822,13 @@ def build_arg_parser():
     ap.add_argument("--prebet-receipt-dir", default=None,
                     help="directory for immutable pre-bet audit receipts")
     ap.add_argument("--best-effort-fill", action="store_true", default=False,
-                    help="retained for compatibility; CoS-101 enforces fill/fair >= 0.60 "
-                         "regardless of this flag (default off)")
+                    help="compatibility flag; default is to fill at the best available quote")
+    ap.add_argument("--min-fill-ratio", "--min-fill-fair", dest="min_fill_fair", type=float, default=0.0,
+                    help="optional minimum fill/fair ratio (default 0)")
+    ap.add_argument("--min-target-ratio", type=float, default=0.0,
+                    help="optional minimum fraction of the target multiple (default 0)")
+    ap.add_argument("--stake", type=float, default=None,
+                    help="dollars per ticket (default: stake schedule; fallback $2.50)")
     return ap
 
 
@@ -2758,7 +2846,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                       early_placement_reason=args.early_placement_reason,
                       protected_picks_default=not bool(args.no_protected_picks_default),
                       enforce_late_news_gate=None,
-                      prebet_receipt_dir=args.prebet_receipt_dir)
+                      prebet_receipt_dir=args.prebet_receipt_dir,
+                      min_fill_fair=args.min_fill_fair,
+                      min_target_ratio=args.min_target_ratio,
+                      stake=args.stake)
     print(json.dumps(res.to_dict(), default=str, indent=2))
     return 0 if res.allowed else 1
 

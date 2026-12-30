@@ -19,6 +19,9 @@ if __name__ == '__main__':
     if a and a[0] == '--resume-monitors': print(set_monitors('active')); sys.exit(0)
     est = float(a[0]) if a else 0
     rem = f.live_remaining(max_age_s=0)
+    cycle = f.spent_cycle()
+    if cycle + est > f.CYCLE_CREDIT_CAP or cycle >= f.CYCLE_CREDIT_CAP:
+        print(f'BLOCKED: Firecrawl cycle used={cycle:.0f} est={est} cap={f.CYCLE_CREDIT_CAP:.0f} since {f.cycle_start()}'); sys.exit(3)
     if rem is None or rem - est <= f.credit_floor():
         print(f'BLOCKED: live remaining={rem} est={est} floor={f.credit_floor():.0f}'); sys.exit(3)
     print(f'OK headroom={rem - f.credit_floor() - est:.0f} (remaining {rem:.0f}, floor {f.credit_floor():.0f})')

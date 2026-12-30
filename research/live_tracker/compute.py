@@ -1198,9 +1198,19 @@ def model_win(r):
     lost = any(l.get('state') == 'lost' for l in legs) or r.get('status') == 'lost'
     modeled = sum(1 for l in rem if l.get('model_p') is not None)
     prod, fallback_unpriced = 1.0, 0
+    live_adjusted = 0
     for l in rem:
         if l.get('model_p') is not None:
-            prod *= l['model_p']
+            mp_leg = l['model_p']
+            # GB-198: a leg whose game is in progress must not keep its placement-time model_p.
+            # If the placer stored a live model probability, use it only when it is current; otherwise,
+            # when the live price disagrees with the stored model by >30pp, the stored placement-time
+            # model is stale for the current game state: use the live price.
+            pn = l.get('p_now')
+            if pn is not None and l.get('state') == 'open' and abs(pn - mp_leg) > 0.30:
+                mp_leg = pn
+                live_adjusted += 1
+            prod *= mp_leg
         elif l.get('p_now') is not None:
             prod *= l['p_now']
         else:
@@ -1220,6 +1230,7 @@ def model_win(r):
     r['model_remaining'] = len(rem)
     r['model_kind'] = kind
     r['model_fallback_unpriced'] = fallback_unpriced
+    r['model_live_adjusted_legs'] = live_adjusted
 
 def open_legs_export(legs):
     """Dec 26 2026 (CoS-093C): open-leg metadata for the CoS-093B cash-out trigger.

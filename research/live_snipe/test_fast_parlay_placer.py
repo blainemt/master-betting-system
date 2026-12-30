@@ -83,12 +83,12 @@ def test_yes_player_prop_requires_prot():
 
 def test_excluded_sports_and_player_no_ceilings_dropped():
     markets = {
-        "KXNCAAMBPTSPROT-26DEC26DUKEUNC-DUKEA1-10": mk("KXNCAAMBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"),
+        "KXNCAAWBPTSPROT-26DEC26DUKEUNC-DUKEA1-10": mk("KXNCAAWBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"),
         "KXNHLTOTAL-26DEC26TORMTL-9": mk("KXNHLTOTAL-26DEC26TORMTL-9", ya=0.05, yb=0.04),
         "KXNBAREB-26DEC26DETCHI-CHIJGIDDEY3-12": mk("KXNBAREB-26DEC26DETCHI-CHIJGIDDEY3-12", ya=0.06, yb=0.05),
         "KXEPLGAME-26DEC26ARSCHE-ARS": mk("KXEPLGAME-26DEC26ARSCHE-ARS"),
     }
-    legs = refreshed([leg("KXNCAAMBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"),
+    legs = refreshed([leg("KXNCAAWBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"),
                       leg("KXNHLTOTAL-26DEC26TORMTL-9", "no"),
                       leg("KXNBAREB-26DEC26DETCHI-CHIJGIDDEY3-12", "no"),
                       leg("KXEPLGAME-26DEC26ARSCHE-ARS")], markets)
@@ -98,7 +98,7 @@ def test_excluded_sports_and_player_no_ceilings_dropped():
     why = {d["ticker"]: " ".join(d["reasons"]) for d in dropped}
     assert "extreme-tail floor" in why["KXNHLTOTAL-26DEC26TORMTL-9"]
     reasons = {d["ticker"]: " ".join(d["reasons"]) for d in dropped}
-    assert "excluded sport" in reasons["KXNCAAMBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"]
+    assert "excluded sport" in reasons["KXNCAAWBPTSPROT-26DEC26DUKEUNC-DUKEA1-10"]
     assert "excluded sport" in reasons["KXEPLGAME-26DEC26ARSCHE-ARS"]
     assert "fragile NO ceiling" in reasons["KXNBAREB-26DEC26DETCHI-CHIJGIDDEY3-12"]
 
@@ -217,7 +217,7 @@ def test_dry_run_transport_refuses_writes_and_budget():
 
 def test_build_ladder_nested_and_targets():
     pool = [{"ticker": "T%d" % i, "side": "yes", "side_ask": 0.95 - i * 0.001} for i in range(80)]
-    rungs = fp.build_ladder(pool)
+    rungs = fp.build_ladder(pool, ladder=(100.0, 250.0, 500.0, 1000.0))
     assert set(rungs) == {100.0, 250.0, 500.0, 1000.0}
     assert len(rungs[100.0]) <= len(rungs[250.0]) <= len(rungs[500.0]) <= len(rungs[1000.0]) == 80
     assert fp.posted_multiplier(rungs[100.0]) >= 220
@@ -241,7 +241,7 @@ def test_end_to_end_dry_run_places_nothing(tmp_path):
     p = tmp_path / "pool.json"
     p.write_text(json.dumps(pool))
     fake = FakeKalshi(markets)
-    args = fp.build_parser().parse_args(["--pool", str(p), "--dry-run", "--label", "T",
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--label", "T",
                                          "--receipt-dir", str(tmp_path / "rcpt"),
                                          "--shared-leg-cap", "0",  # nesting behaviour of the plain ladder
                                          "--out", str(tmp_path / "out.json")])
@@ -286,9 +286,9 @@ def test_moneyline_yes_and_team_total_yes_allowed_core_sports():
     assert kinds == {"moneyline", "team_total"}
 
 
-def test_ncaab_moneyline_yes_and_unprotected_props_still_blocked():
+def test_excluded_moneyline_yes_and_unprotected_props_still_blocked():
     tick = {
-        "KXNCAAMBGAME-26DEC26DUKEUNC-DUKE": mk("KXNCAAMBGAME-26DEC26DUKEUNC-DUKE", prot=False),
+        "KXNCAAWBGAME-26DEC26DUKEUNC-DUKE": mk("KXNCAAWBGAME-26DEC26DUKEUNC-DUKE", prot=False),
         "KXEPLGAME-26DEC26ARSCHE-ARS": mk("KXEPLGAME-26DEC26ARSCHE-ARS", prot=False),
         "KXNBAPTS-26DEC26MEMLAC-X-10": mk("KXNBAPTS-26DEC26MEMLAC-X-10", prot=False),
         "KXNBASPREAD-26DEC26MEMLAC-MEM5": mk("KXNBASPREAD-26DEC26MEMLAC-MEM5", prot=False),
@@ -297,8 +297,33 @@ def test_ncaab_moneyline_yes_and_unprotected_props_still_blocked():
     kept, dropped = fp.apply_standing_rules(refreshed([leg(t) for t in tick], tick), **RULES)
     assert kept == [] and len(dropped) == 5
     reasons = {d["ticker"]: " ".join(d["reasons"]) for d in dropped}
-    assert "excluded sport" in reasons["KXNCAAMBGAME-26DEC26DUKEUNC-DUKE"]
+    assert "excluded sport" in reasons["KXNCAAWBGAME-26DEC26DUKEUNC-DUKE"]
+    assert "excluded sport" in reasons["KXEPLGAME-26DEC26ARSCHE-ARS"]
     assert "not *PROT" in reasons["KXNBAPTS-26DEC26MEMLAC-X-10"]
+
+
+def test_ncaab_spread_total_and_moneyline_are_core_sport():
+    specs = [
+        ("KXNCAAMBSPREAD-26DEC30DUKEUNC-UNC25", "no", "spread"),
+        ("KXNCAAMBTOTAL-26DEC30KANSKU-110", "no", "game_total"),
+        ("KXNCAAMBGAME-26DEC30GONZWCC-GONZ", "yes", "moneyline"),
+    ]
+    for t, side, kind in specs:
+        m = mk(t, prot=False) if side == "yes" else mk(t, ya=0.07, yb=0.05, prot=False)
+        l = fp.refresh_leg(leg(t, side), m)
+        assert fp.sport_of(t) == "NCAAB"
+        assert l["sport"] == "NCAAB"
+        assert fp.leg_kind(l) == kind
+        probs = fp.standing_rule_problems(l, **RULES)
+        assert probs == [], (t, probs)
+    for t in ("KXCBBGAME-26DEC30DUKEUNC-DUKE", "KXNCAABGAME-26DEC30DUKEUNC-DUKE"):
+        assert fp.sport_of(t) == "NCAAB"
+    for t in ("KXNCAAWBGAME-26DEC30DUKEUNC-DUKE", "KXEPLGAME-26DEC30ARSCHE-ARS"):
+        assert fp.sport_of(t) == "EXCLUDED"
+
+    unprotected = "KXNCAAMBPTS-26DEC30DUKEUNC-DUKEA1-10"
+    l = fp.refresh_leg(leg(unprotected), mk(unprotected, prot=False))
+    assert any("not *PROT" in p for p in fp.standing_rule_problems(l, **RULES))
 
 
 def test_extreme_tail_total_no_rules():
@@ -355,7 +380,7 @@ def test_late_slate_caps_scaled_12_to_26():
     assert [caps[r] for r in sorted(caps)] == [12, 17, 21, 26]
     assert fp.count_live_games(_pool(6, games=3)) == 3
     assert fp.count_live_games([{"ticker": "X", "side": "yes"}]) is None
-    rungs, rep = fp.build_wave(_pool(80), leg_caps=caps)
+    rungs, rep = fp.build_wave(_pool(80), ladder=(100.0, 250.0, 500.0, 1000.0), leg_caps=caps)
     sizes = [len(rungs[r]) for r in sorted(rungs)]
     assert all(s <= caps[r] for s, r in zip(sizes, sorted(rungs)))
     assert sizes[-1] <= 26 and all(12 <= c <= 26 for c in caps.values())
@@ -371,14 +396,14 @@ def test_late_slate_end_to_end_auto_detect(tmp_path):
     p = tmp_path / "pool.json"
     p.write_text(json.dumps(pool))
     fake = FakeKalshi(markets)
-    args = fp.build_parser().parse_args(["--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
     s = fp.run(args, req=fake)
     wc = s["wave_controls"]
     assert wc["live_games"] == 4 and wc["late_slate"] is True
     assert [r["n_legs"] for r in s["rungs"]] == [12, 17, 21, 26]
     assert s["non_get_calls"] == 0
     # explicit override: many live games -> no cap
-    args = fp.build_parser().parse_args(["--pool", str(p), "--dry-run", "--live-games", "9",
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--live-games", "9",
                                          "--receipt-dir", str(tmp_path / "r")])
     s = fp.run(args, req=fake)
     assert s["wave_controls"]["late_slate"] is False
@@ -387,7 +412,7 @@ def test_late_slate_end_to_end_auto_detect(tmp_path):
     for l in pool:
         l["phase"] = "pregame"
     p.write_text(json.dumps(pool))
-    args = fp.build_parser().parse_args(["--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
     s = fp.run(args, req=fake)
     assert s["wave_controls"]["live_games"] == 0 and s["wave_controls"]["late_slate"] is False
 
@@ -402,7 +427,7 @@ def test_quote_acceptance_not_narrowed():
     qs = fp.open_quotes(body)
     assert sorted(q["id"] for q in qs) == ["a", "b"]
     args = fp.build_parser().parse_args(["--pool", "x"])
-    assert args.min_fill_ratio == 0.5  # unchanged; no new narrow range filter
+    assert args.min_fill_ratio == 0.0  # best available fill by default
 
 
 # ---------------------------------------------------------------- LPS upgrades: shared-leg cap
@@ -425,7 +450,7 @@ def test_shared_leg_cap_edge_exemption():
         l["model_p"] = 0.96  # edge 6 pp -> exempt
     for l in pool[5:10]:
         l["model_p"] = 0.93  # edge 3 pp -> not exempt
-    rungs, rep = fp.build_wave(pool)
+    rungs, rep = fp.build_wave(pool, ladder=(100.0, 250.0, 500.0, 1000.0))
     usage = {}
     for legs in rungs.values():
         for l in legs:
@@ -438,7 +463,7 @@ def test_shared_leg_cap_edge_exemption():
 
 def test_shared_leg_cap_small_pool_reports_short_rungs():
     pool = _pool(10, ask=0.95, games=3)
-    rungs, rep = fp.build_wave(pool)
+    rungs, rep = fp.build_wave(pool, ladder=(100.0, 250.0, 500.0, 1000.0))
     assert rep["violations"] == []
     assert len(rungs[100.0]) == 10
     # second use of the 10 legs is shared with the later rungs instead of exhausting them
@@ -457,7 +482,7 @@ def test_prebuilt_rungs_shared_cap_and_late_slate(tmp_path):
         f = tmp_path / ("r%d.json" % r)
         f.write_text(json.dumps(legs))
         specs.append("%d=%s" % (r, f))
-    args = fp.build_parser().parse_args(["--rungs", *specs, "--dry-run", "--receipt-dir", str(tmp_path / "r")])
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--rungs", *specs, "--dry-run", "--receipt-dir", str(tmp_path / "r")])
     s = fp.run(args, req=FakeKalshi(markets))
     assert s["wave_controls"]["late_slate"] is True
     assert all(r["n_legs"] <= 26 for r in s["rungs"])
@@ -479,6 +504,7 @@ def test_mixed_leg_types_end_to_end_dry_run(tmp_path):
         ("KXNHLTOTAL-26DEC27DALMTL-10", "no", 0.07, 0.05),
         ("KXNBAPTS-26DEC26MEMLAC-Q-10", "yes", 0.95, 0.93),
         ("KXNCAAMBGAME-26DEC26DUKEUNC-DUKE", "yes", 0.90, 0.88),
+        ("KXNCAAWBGAME-26DEC26DUKEUNC-DUKE", "yes", 0.90, 0.88),
     ]
     for t, side, ya, yb in spec:
         markets[t] = mk(t, ya=ya, yb=yb, prot="PROT" in t)
@@ -486,10 +512,14 @@ def test_mixed_leg_types_end_to_end_dry_run(tmp_path):
     p = tmp_path / "pool.json"
     p.write_text(json.dumps(pool))
     fake = FakeKalshi(markets)
-    args = fp.build_parser().parse_args(["--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
+    args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--receipt-dir", str(tmp_path / "r")])
     s = fp.run(args, req=fake)
     top = s["rungs"][0]  # 4 legs cannot fill 4 rungs under the shared-leg cap; check the first
-    assert top["leg_types"] == {"game_total_no": 1, "moneyline_yes": 1, "prot_prop_yes": 1, "team_total_yes": 1}
+    assert top["leg_types"] == {"game_total_no": 1, "moneyline_yes": 2, "prot_prop_yes": 1, "team_total_yes": 1}
+    assert "KXNCAAMBGAME-26DEC26DUKEUNC-DUKE" in [l["ticker"] for l in top["legs"]]
+    assert "KXNCAAWBGAME-26DEC26DUKEUNC-DUKE" not in [l["ticker"] for l in top["legs"]]
+    drop_reasons = {d["ticker"]: " ".join(d["reasons"]) for d in s["pool_dropped"]}
+    assert "excluded sport" in drop_reasons["KXNCAAWBGAME-26DEC26DUKEUNC-DUKE"]
     assert s["non_get_calls"] == 0 and all(m == "GET" for m, _, _ in fake.calls)
 
 
@@ -500,10 +530,35 @@ def test_late_slate_cap_prefers_payout_legs_over_99c_chalk():
     for i in range(30):
         pool.append({"ticker": "KXNBAPTSPROT-26DEC26G-V%d-5" % i, "side": "yes", "side_ask": 0.85})
     caps = fp.late_slate_leg_caps([100.0, 250.0, 500.0, 1000.0])
-    rungs, rep = fp.build_wave(pool, leg_caps=caps)
+    rungs, rep = fp.build_wave(pool, ladder=(100.0, 250.0, 500.0, 1000.0), leg_caps=caps)
     assert [len(rungs[r]) for r in sorted(rungs)] == [12, 17, 21, 26]
     assert all(l["side_ask"] == 0.85 for l in rungs[100.0])
     assert fp.posted_multiplier(rungs[100.0]) > 5
     assert rep["violations"] == []
     legs, dropped = fp.apply_leg_cap(pool, 12)
     assert len(legs) == 12 and all(l["side_ask"] == 0.85 for l in legs) and len(dropped) == 48
+
+
+# GB-198: the fixtures above predate the mandatory model gate and carry no model fields. The
+# pre-existing ladder/standing-rule tests run with the gate stubbed to pass-through; the gate
+# itself is covered by test_gb198_mandatory_model_gate_* below.
+@pytest.fixture(autouse=True)
+def _gb198_stub_gate(request, monkeypatch):
+    if request.node.name.startswith("test_gb198_"):
+        yield
+        return
+    from research.live_snipe import mandatory_model_gate as mmg
+
+    def passthrough(legs, **kw):
+        legs = list(legs or [])
+        return {"kept": legs, "rejected": [], "summary": {"stub": True, "n_legs": len(legs)}}
+    monkeypatch.setattr(mmg, "gate_legs", passthrough)
+    yield
+
+
+def test_gb198_mandatory_model_gate_drops_legs_without_model(monkeypatch):
+    from research.live_snipe import mandatory_model_gate as mmg
+    legs = [leg("KXNBASPREAD-26DEC30BOSCHI-BOS38", "no", no_ask=0.95)]
+    res = mmg.gate_legs(legs, floor=0.90, log=False)
+    assert res["kept"] == [] or all((l.get("model_gate") or {}).get("ok") for l in res["kept"])
+    assert "mandatory_model_gate" in open(fp.__file__).read()

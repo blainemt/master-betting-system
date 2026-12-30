@@ -1,0 +1,90 @@
+{
+  "schema": "fbq953_preregistration_v1",
+  "study": "FBQ-953",
+  "created_utc": "2026-12-29",
+  "frozen": 1,
+  "seed": 9532026,
+  "primary_test": {
+    "name": "H2_ticket_brier_TICKET_ASYM_vs_LEG_FOCAL",
+    "fold": "H2 (train 2023-24..2024-25 -> test 2025-26, NBA+NHL pooled tickets)",
+    "contrast": "ticket Brier(TICKET_ASYM) - ticket Brier(LEG_FOCAL); negative = ticket asymmetric better",
+    "metric": "ticket Brier",
+    "alternative": "two-sided",
+    "gate_rule": "cluster 95% CI both clusters, global BH/Holm, n>=50 tickets over >=15 dates"
+  },
+  "secondary_contrasts": [
+    "TICKET_FOCAL vs LEG_BCE",
+    "TICKET_ASYM vs LEG_BCE",
+    "TICKET_EV_KELLY vs LEG_FOCAL",
+    "TICKET_EV_KELLY vs LEG_BCE",
+    "all arms vs MKT_IND (unchanged market independent-product baseline)",
+    "all arms vs B1_market_close on leg Brier/log-loss",
+    "F3 Design B ticket proper scores vs mid-product",
+    "F3 Design B leg taker ROI at real Kalshi asks (secondary execution check)",
+    "price-matched placebo for ticket arms on H2 and F3"
+  ],
+  "ticket_builder": {
+    "leg_universe": "modal main line, over/yes side, real-vig consensus books>=2 and overround>1.02, DNP/void excluded (opportunity>0 / actual observed)",
+    "legs_per_ticket": 2,
+    "same_game_only": 1,
+    "strata": [
+      "same_player_diff_market",
+      "same_team_diff_player",
+      "cross_team"
+    ],
+    "per_game_stratum_cap": 8,
+    "selection": "deterministic lexicographic order, evenly spaced capped pairs",
+    "ticket_outcome": "product of the two binary leg outcomes (all legs hit)",
+    "whole_games_one_fold": 1
+  },
+  "features": {
+    "pre_registered": [
+      "f_stat_trend3_10",
+      "f_stat_vol8",
+      "f_team_totvol5",
+      "f_min_cv5",
+      "f_rest"
+    ],
+    "new_candidates": [
+      "cand_stat_cv8",
+      "cand_vig"
+    ],
+    "new_candidate_notes": {
+      "cand_stat_cv8": "player trailing 8-game coefficient of variation of actual stat (strictly prior; PBP-derived player-game actuals)",
+      "cand_vig": "real-vig consensus overround-1 at main contract (strictly prior; verified local odds-derived prop_lines/scored tables)"
+    },
+    "standardisation": "train-fold leg median/mean/std only, clip +-5, no test peeking"
+  },
+  "model": {
+    "form": "p_i=sigmoid(logit(market_p_i)+theta0+sum_j theta_j*x_ij); ticket joint J_t=prod_i p_i (independent product of adjusted leg probabilities); ticket P_t=sigmoid(logit(J_t)+phi.q_t)",
+    "ticket_correlation_basis": [
+      "q_same_player",
+      "q_same_team",
+      "q_same_market"
+    ],
+    "L2": 1.0,
+    "optimizer": "scipy L-BFGS-B analytic gradient",
+    "losses": {
+      "LEG_BCE": "leg binary cross-entropy (phi=0)",
+      "LEG_FOCAL": "leg focal loss gamma=2.0 (phi=0)",
+      "TICKET_FOCAL": "ticket binary focal loss gamma=2.0 over all-hit outcome",
+      "TICKET_ASYM": "ticket BCE + lambda*1[y=0]*max(P-0.5,0)^2, lambda=4.0 (asymmetric missed-tail failure penalty)",
+      "TICKET_EV_KELLY": "ticket log-wealth Kelly loss, cost=prod(leg price+exact ceil fee), fmax=0.25, kappa=25.0"
+    }
+  },
+  "folds": {
+    "H1": "train seasons<=2023 -> test 2024",
+    "H2": "train seasons<=2024 -> test 2025",
+    "H3_NHL": "train seasons<=2025 -> test 2026 (NHL 2026-27 partial)",
+    "F3": "FBQ-911 Design B rolling-origin folds on Dec-2026 ET dates; fit only on each fold's earlier training dates"
+  },
+  "guardrails": [
+    "real-vig consensus main lines (books>=2, overround>1.02) or real Kalshi asks only; translated_main_fair rows used=0",
+    "exact taker fee ceil(0.07*p*(1-p)*100)/100 for F3 and diagnostic ticket prices",
+    "spread<=0.05, ask band [0.05,0.97], DNP/void excluded",
+    "same-game products of single-leg asks are diagnostic only, NOT executable combo ROI",
+    "no maker-ROI claim; no SQLite opened; ET slate dates via America/New_York; no Nov 28-29 fit",
+    "BH and Holm across every tested cell; game- and ET-date-clustered 95% bootstrap CIs",
+    "no independent product used as SGP baseline; no nth-root smear"
+  ]
+}

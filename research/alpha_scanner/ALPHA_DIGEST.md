@@ -537,3 +537,379 @@ Failed jobs: reddit_direct(player props model:403); pullpush(player props model:
 _No item cleared the top-decile relevance/score floor this cycle._
 
 
+## Cycle 25 - 2026-12-28 20:22 PST
+
+Jobs: 15 run (13 ok, 2 failed) - raw 213, new after dedupe 23, hard-rejected 7, top-decile kept 2 - 95.6s
+Sources: arxiv 3/3, github 3/3, gnews 5/5, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(arbitrage:403); pullpush(arbitrage:0)
+
+1. **7.27** [Daily Kalshi Market Microstructure for BTC Hourly](https://www.reddit.com/r/Kalshi/comments/1peklrv/daily_kalshi_market_microstructure_for_btc_hourly/) - `reddit` - nov 0.34 / test 0.79 / rel 1.00
+   - Hello people of Reddit **Some findings from today’s data (Dec 4):** **Total markets scanned:** 35,520 rows **Possible outcomes labeled:** \~90% **Distribution today:** * YES: 45.4% * NO: 44.4% * UNKNOWN (unsettled during collection): \~10% **Calibration (p\_mo
+   - concepts: market microstructure, calibration | candidate: `candidates/CAND-20261228-daily-kalshi-market-microstructure-btc-hourly.md`
+2. **5.07** [Question about passive limit orders on Kalshi / adverse selection](https://www.reddit.com/r/Kalshi/comments/1vlx9l1/question_about_passive_limit_orders_on_kalshi/) - `reddit` - nov 0.29 / test 0.20 / rel 1.00
+   - I'm interested in getting some opinions from people who actually trade prediction markets, sports markets, or other limit-order-based markets. I've been experimenting with Kalshi NBA/WNBA player props (points, rebounds, assists). My general approach is: * Use 
+   - concepts: player props, minutes
+
+## Cycle 26 - 2026-12-28 20:57 PST
+
+Jobs: 16 run (11 ok, 5 failed) - raw 167, new after dedupe 15, hard-rejected 1, top-decile kept 0 - 284.4s
+Sources: arxiv 4/4, github 3/3, gnews 3/3, pullpush 1/3, pullpush_author 0/1, reddit_direct 0/2
+Failed jobs: pullpush_author(BingBongLive:exc); reddit_direct(sports:403); pullpush(sports:0); reddit_direct(arbitrage:403); pullpush(arbitrage:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 27 - 2026-12-28 21:32 PST
+
+Jobs: 15 run (11 ok, 4 failed) - raw 206, new after dedupe 9, hard-rejected 4, top-decile kept 0 - 308.7s
+Sources: arxiv 3/3, github 3/3, gnews 3/4, pullpush 2/3, pullpush_author 0/1, reddit_direct 0/1
+Failed jobs: pullpush_author(AdAccomplished3140:0); reddit_direct(pace:403); pullpush(pace:0); gnews(site:medium.com parlay correlation:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 28 - 2026-12-28 22:04 PST
+
+Jobs: 15 run (11 ok, 4 failed) - raw 231, new after dedupe 34, hard-rejected 4, top-decile kept 4 - 108.7s
+Sources: arxiv 1/3, github 3/3, gnews 5/5, pullpush 2/3, reddit_direct 0/1
+Failed jobs: arxiv(all:Bayesian AND all:sports AND all:prediction:429); reddit_direct(goalie:403); pullpush(goalie:429); arxiv(all:betting AND all:"market efficiency":429)
+
+1. **5.23** [Arbitrage sports betting as code: an arbitrage betting calculator, an odds feed scanner and an operator side arber flagger in Python.](https://news.google.com/rss/articles/CBMiaEFVX3lxTE9fd25QLS1lQksyNU1RVHIwN0VyVzYzZllYVUdEUjE4WUVESndDQ1U3MV9KcVBsV0g0RDJiQWFKSlg1RkNIcXJKNUQtUmNDdXhjQU5OX1NkXzNPTWJwZU1SbGkxeEZBM3Jj?oc=5) - `gnews` - nov 0.34 / test 0.52 / rel 0.68
+   - Arbitrage sports betting as code: an arbitrage betting calculator, an odds feed scanner and an operator side arber flagger in Python. GitHub
+   - concepts: arbitrage | via followup:dataset:DanielTomaro13/sportsdata-agents
+2. **5.01** [mattleonard16/nflalgorithm: NFL Algorithm started end of may](https://news.google.com/rss/articles/CBMiWEFVX3lxTFBBS0p6cHVOWW5MbUxzQlRXNWs1bUVDYlhBSlNsVVd2b21xbURYb1JadTRzX0RNLU9YOW04ZlVPbkppdjVKM0xZZU1WU3UyUlNUOUZDTWx4NVQ?oc=5) - `gnews` - nov 0.77 / test 0.55 / rel 0.22
+   - mattleonard16/nflalgorithm: NFL Algorithm started end of may GitHub
+   - via followup:dataset:DanielTomaro13/sportsdata-agents
+3. **4.73** [mmoore07129/mlb-kalshi-bot: Production MLB moneyline bot for Kalshi. Pinnacle-primary fair-value sourcing, XGBoost veto, live on a DigitalOcean droplet.](https://news.google.com/rss/articles/CBMiWEFVX3lxTE1YXzNPWmRjY3B5bU1BeFhkcWxUTXowRUplaW1xWV84Umhra0RDVFAtem1RanNzRlN2NTRyaVFjMVBWU0hicy02dkNkXzhGWS12UXFDWjkzUFE?oc=5) - `gnews` - nov 0.42 / test 0.32 / rel 0.67
+   - mmoore07129/mlb-kalshi-bot: Production MLB moneyline bot for Kalshi. Pinnacle-primary fair-value sourcing, XGBoost veto, live on a DigitalOcean droplet. GitHub
+   - via followup:dataset:DanielTomaro13/sportsdata-agents
+4. **4.44** [JackBeerman/swarm: Research: what a fast, cheap classification model (TypeSafe's Jev) is good for inside a real decision system, tested on Polymarket prediction markets with Claude for research. Shadow-first; findings in docs/FINDINGS.md. Not advice.](https://news.google.com/rss/articles/CBMiTEFVX3lxTE5ZcWljQXR0LVVEY2w0TlJ5eFE4VllmRmZWeHlkdUlyXzlvREZkREQxRm1hdlBqMzVNamhmRDlzNWtUcENHNURoMG9MX1k?oc=5) - `gnews` - nov 0.15 / test 0.86 / rel 0.28
+   - JackBeerman/swarm: Research: what a fast, cheap classification model (TypeSafe's Jev) is good for inside a real decision system, tested on Polymarket prediction markets with Claude for research. Shadow-first; findings in docs/FINDINGS.md. Not advice. GitHub
+   - via followup:dataset:DanielTomaro13/sportsdata-agents
+
+## Cycle 29 - 2026-12-28 22:36 PST
+
+Jobs: 15 run (13 ok, 2 failed) - raw 253, new after dedupe 27, hard-rejected 2, top-decile kept 3 - 110.3s
+Sources: arxiv 2/2, gnews 10/10, pullpush 1/2, reddit_direct 0/1
+Failed jobs: reddit_direct(player props:403); pullpush(player props:429)
+
+1. **4.70** [Challenge or Pass? A Dynamic Policy for MLB's Automated Ball-Strike System](https://arxiv.org/abs/2610.39452v1) - `arxiv` - nov 0.10 / test 0.81 / rel 0.45
+   - Under Major League Baseball's automated ball-strike (ABS) challenge system, players must weigh the value of overturning a call against the risk of losing a challenge they may need later. We develop a policy that values an overturn through its effect on expecte
+   - concepts: bayesian updating | via followup:dataset:The Reliability Horizon: A Temporal Stress Test for Forecast Re
+2. **4.46** [Support-Constrained Local Randomizers for Robust Private Distribution Learning](https://arxiv.org/abs/2611.30812v1) - `arxiv` - nov 0.43 / test 0.69 / rel 0.22
+   - Local differential privacy protects users before data collection, but full-support randomizers can be wasteful on ordered, metric, or semantic alphabets. We study support-constrained local randomizers for robust private discrete learning. Restricting reports t
+   - via followup:dataset:The Reliability Horizon: A Temporal Stress Test for Forecast Re
+3. **4.33** [TriBet: Relative E-values for Online Machine-generated Text Detection](https://arxiv.org/abs/2612.09335v1) - `arxiv` - nov 0.34 / test 0.56 / rel 0.38
+   - To ensure a formal guarantee that fully human-written text streams are not falsely accused as machine-generated text (MGT), the online betting framework (e-values) has been successfully applied on various existing detectors. However, current two-sample e-value
+   - concepts: calibration | via followup:dataset:The Reliability Horizon: A Temporal Stress Test for Forecast Re
+
+## Cycle 30 - 2026-12-28 23:06 PST
+
+Jobs: 14 run (12 ok, 2 failed) - raw 239, new after dedupe 8, hard-rejected 6, top-decile kept 0 - 19.9s
+Sources: arxiv 0/1, gnews 12/13
+Failed jobs: arxiv(au:"Avi Arora":429); gnews(closing line value betting research:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 31 - 2026-12-28 23:37 PST
+
+Jobs: 14 run (13 ok, 1 failed) - raw 192, new after dedupe 34, hard-rejected 1, top-decile kept 4 - 22.9s
+Sources: gnews 13/13, pullpush_author 0/1
+Failed jobs: pullpush_author(OdinEyeData:exc)
+
+1. **6.21** [C++20 limit order book simulator modeling real-time market microstructure. Features multi-threaded matching engine, microsecond latency, and Python bindings for quantitative finance research and trading strategy analysis.](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9GZWZFWW15QjZYWDduZDRyRGczVF9jU1h0ck5RdzNPbDJoVlRJWHk1eU1WOU1jd2piZnBHUFJkUGtxYUxPT256VkhhSlNQWm12LTRzSXBSVi1MVGVwNzFn?oc=5) - `gnews` - nov 0.00 / test 0.86 / rel 0.92
+   - C++20 limit order book simulator modeling real-time market microstructure. Features multi-threaded matching engine, microsecond latency, and Python bindings for quantitative finance research and trading strategy analysis. GitHub
+   - concepts: market microstructure, order book | via followup:dataset:Daily Kalshi Market Microstructure for BTC Hourly | candidate: `candidates/CAND-20261228-c-20-limit-order-book-simulator.md`
+2. **5.65** [fiquant/marketsimulator: The project simulates a generic agent based market model. The aim is to explore intimately, by simulation, the process of price formation and the market microstructure.](https://news.google.com/rss/articles/CBMiVEFVX3lxTE5TU0RxRnhQemw2dkZYTG1iSHhBLUNvbFU2QXJOWVBSS3NHVDV3OEJ5MGp1WFhuT1UwRy1SS2JXdHVDV2Q5aGNiQUVfd2dJUWVSTDFtaA?oc=5) - `gnews` - nov 0.19 / test 0.82 / rel 0.63
+   - fiquant/marketsimulator: The project simulates a generic agent based market model. The aim is to explore intimately, by simulation, the process of price formation and the market microstructure. GitHub
+   - concepts: market microstructure | via followup:dataset:Daily Kalshi Market Microstructure for BTC Hourly
+3. **5.49** [philippdubach/polymarket-microstructure: Replication package for 'The Anatomy of a Decentralized Prediction Market: Microstructure Evidence from the Polymarket Order Book.' Eight stylized facts on a pre-registered 600-market panel plus a methodological re](https://news.google.com/rss/articles/CBMiakFVX3lxTE5zUUQ2SHJwb3dJQjY2V2V5dWxkWkZaOVk5aVNjbFFuUnZkWjQ2ZWNDZkc2ck11amVUajBZa3pRNXd3NzExRzhYY0FMYVJBSGFBZTBnTVphSTJVR0xKM05wUThvUFhLUEc1cUE?oc=5) - `gnews` - nov 0.06 / test 0.52 / rel 1.00
+   - philippdubach/polymarket-microstructure: Replication package for 'The Anatomy of a Decentralized Prediction Market: Microstructure Evidence from the Polymarket Order Book.' Eight stylized facts on a pre-registered 600-market panel plus a methodological re GitH
+   - concepts: market microstructure, order book | via followup:dataset:Daily Kalshi Market Microstructure for BTC Hourly
+4. **5.04** [Python Implementation of the Jump Detection Algorithm as described in the Paper "Jumps in Equilibrium Prices and Market Microstructure Noise" by Suzanne S. Lee and Per A. Mykland](https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9FSlJ1TGRQcnN5bWhYNTFOWGxNVUd0V18xMU90V2NkM2luZ0FiUzFvWFdZOFNwbUpGQmpHMGFEQUY2TzFwNU92d0pDdE5yejJqcllSSkxZZkhGYmVaM0hJOXdkalFJd1k?oc=5) - `gnews` - nov 0.07 / test 0.75 / rel 0.63
+   - Python Implementation of the Jump Detection Algorithm as described in the Paper "Jumps in Equilibrium Prices and Market Microstructure Noise" by Suzanne S. Lee and Per A. Mykland GitHub
+   - concepts: market microstructure | via followup:dataset:Daily Kalshi Market Microstructure for BTC Hourly
+
+## Cycle 32 - 2026-12-29 00:09 PST
+
+Jobs: 13 run (9 ok, 4 failed) - raw 184, new after dedupe 2, hard-rejected 1, top-decile kept 0 - 155.2s
+Sources: arxiv 0/2, github 2/2, gnews 4/4, hn 2/2, pullpush 1/2, reddit_direct 0/1
+Failed jobs: arxiv(all:"sports betting":429); reddit_direct(model:403); pullpush(model:0); arxiv(all:"prediction markets":0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 33 - 2026-12-29 05:02 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 207, new after dedupe 18, hard-rejected 1, top-decile kept 0 - 65.6s
+Sources: arxiv 3/3, github 2/2, gnews 3/3, hn 2/2, pullpush 1/2, reddit_direct 0/1
+Failed jobs: reddit_direct(closing line:403); pullpush(closing line:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 34 - 2026-12-29 06:14 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 184, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 133.8s
+Sources: arxiv 2/2, github 3/3, gnews 2/2, hn 2/2, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(backtest:403); pullpush(backtest:0); reddit_direct(player props model:403); pullpush(player props model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 35 - 2026-12-29 07:33 PST
+
+Jobs: 14 run (9 ok, 5 failed) - raw 198, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 136.9s
+Sources: arxiv 3/3, github 2/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(sharp:403); pullpush(sharp:0); github(polymarket bot:403); reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 36 - 2026-12-29 08:05 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 190, new after dedupe 24, hard-rejected 3, top-decile kept 3 - 152.4s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(microstructure:403); pullpush(microstructure:0); reddit_direct(sports:403); pullpush(sports:0)
+
+1. **7.41** [Does anyone need historic orderbook depth?](https://www.reddit.com/r/Polymarket/comments/1wniact/does_anyone_need_historic_orderbook_depth/) - `reddit` - nov 0.14 / test 1.00 / rel 1.00
+   - Hey all, We recently got a data distribution license from Polymarket meaning we can distribute and sell data such as processing websocket information, creating our own Data API's and Websockets, and historic orderbook depthI wanted to reach out to see if this 
+   - concepts: order book, arbitrage | candidate: `candidates/CAND-20261229-anyone-need-historic-orderbook-depth.md`
+2. **4.49** [I’m a non-coder who built a live Polymarket bot from scratch — 63.6% win rate after 85+ real trades, live dashboard to watch (honest progress thread)](https://www.reddit.com/r/Polymarket/comments/1tpxkct/im_a_noncoder_who_built_a_live_polymarket_bot/) - `reddit` - nov 0.09 / test 0.38 / rel 0.83
+   - Im an entrepreneur with minimal coding experience. Not a developer, not a quant. I built this anyway. Let me know if you want to watch it run live. It took a few months from idea to launch while wondering what the hell I got myself into. Someone on Reddit help
+   - concepts: arbitrage
+3. **4.41** [Interesting strategy: A trader buys both YES and NO on the same market](https://www.reddit.com/r/Polymarket/comments/1v85bps/interesting_strategy_a_trader_buys_both_yes_and/) - `reddit` - nov 0.18 / test 0.32 / rel 0.78
+   - I came across one of the more unusual Polymarket strategies recently.This trader has a very large winning position in their history, yet their year-to-date profit is surprisingly small. After checking the wallet, the reason became clear: instead of trying to p
+   - concepts: arbitrage
+
+## Cycle 37 - 2026-12-29 08:38 PST
+
+Jobs: 13 run (9 ok, 4 failed) - raw 174, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 157.7s
+Sources: arxiv 0/3, github 3/3, gnews 3/3, pullpush 3/3, pullpush_author 0/1
+Failed jobs: pullpush_author(No-Chemistry327:exc); arxiv(all:"closing line" AND (all:sports OR all:betting OR all:sportsbook OR all:basketball OR a:429); arxiv(all:calibration AND all:sports:429); arxiv(all:kalshi OR all:polymarket:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 38 - 2026-12-29 09:14 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 220, new after dedupe 5, hard-rejected 2, top-decile kept 0 - 196.5s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(player props model:403); pullpush(player props model:0); reddit_direct(injury:403); pullpush(injury:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 39 - 2026-12-29 09:50 PST
+
+Jobs: 15 run (9 ok, 6 failed) - raw 220, new after dedupe 12, hard-rejected 0, top-decile kept 0 - 316.3s
+Sources: arxiv 1/1, github 1/1, gnews 7/7, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(player props:403); pullpush(player props:429); reddit_direct(umpire:403); pullpush(umpire:0); reddit_direct(player props:403); pullpush(player props:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 40 - 2026-12-29 10:20 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 171, new after dedupe 8, hard-rejected 1, top-decile kept 0 - 6.0s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 41 - 2026-12-29 10:50 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 189, new after dedupe 5, hard-rejected 8, top-decile kept 0 - 6.0s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 42 - 2026-12-29 11:32 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 239, new after dedupe 5, hard-rejected 3, top-decile kept 0 - 54.9s
+Sources: arxiv 1/1, github 1/1, gnews 8/8, hn 1/1, pullpush 0/1, reddit_direct 0/1
+Failed jobs: reddit_direct(model:403); pullpush(model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 43 - 2026-12-29 12:10 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 180, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 138.0s
+Sources: arxiv 3/3, github 3/3, gnews 2/2, hn 2/2, pullpush 0/2, reddit_direct 0/2
+Failed jobs: reddit_direct(parlay:403); pullpush(parlay:0); reddit_direct(closing line:403); pullpush(closing line:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 44 - 2026-12-29 12:46 PST
+
+Jobs: 15 run (9 ok, 6 failed) - raw 151, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 159.3s
+Sources: arxiv 2/2, github 2/2, gnews 2/2, hn 3/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(player props:403); pullpush(player props:0); reddit_direct(backtest:403); pullpush(backtest:0); reddit_direct(player props model:403); pullpush(player props model:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 45 - 2026-12-29 13:26 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 208, new after dedupe 1, hard-rejected 1, top-decile kept 0 - 217.1s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(closing line:403); pullpush(closing line:429); reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 46 - 2026-12-29 14:09 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 168, new after dedupe 3, hard-rejected 1, top-decile kept 0 - 211.3s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(arbitrage:403); pullpush(arbitrage:0); reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 47 - 2026-12-29 14:42 PST
+
+Jobs: 15 run (8 ok, 7 failed) - raw 141, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 160.1s
+Sources: arxiv 3/3, github 3/3, gnews 2/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(arbitrage:403); pullpush(arbitrage:0); gnews(site:substack.com sports analytics betting:429); reddit_direct(player props model:403); pullpush(player props model:0); reddit_direct(pace:403)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 48 - 2026-12-29 15:13 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 222, new after dedupe 5, hard-rejected 0, top-decile kept 0 - 84.2s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(injury minutes:403); pullpush(injury minutes:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 49 - 2026-12-29 15:46 PST
+
+Jobs: 16 run (7 ok, 9 failed) - raw 157, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 155.7s
+Sources: arxiv 2/2, github 1/2, gnews 4/4, pullpush 0/4, reddit_direct 0/4
+Failed jobs: reddit_direct(goalie:403); pullpush(goalie:0); github(ncaab model:403); reddit_direct(player props:403); pullpush(player props:429); reddit_direct(umpire:403)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 50 - 2026-12-29 16:16 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 248, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 6.2s
+Sources: gnews 11/12
+Failed jobs: gnews(BetBash sports betting analytics:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 51 - 2026-12-29 16:46 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 203, new after dedupe 13, hard-rejected 4, top-decile kept 0 - 6.3s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 52 - 2026-12-29 17:22 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 214, new after dedupe 2, hard-rejected 2, top-decile kept 0 - 8.5s
+Sources: arxiv 1/1, gnews 11/11
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 53 - 2026-12-29 17:53 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 253, new after dedupe 10, hard-rejected 7, top-decile kept 1 - 32.2s
+Sources: arxiv 2/2, github 3/3, gnews 2/2, hn 2/2, pullpush 3/3
+
+1. **5.16** [KBO win-probability modeling — 2025 OOS results and a separate 2026 historical replay](https://www.reddit.com/r/algobetting/comments/1wzkube/kbo_winprobability_modeling_2025_oos_results_and/) - `reddit` - nov 0.05 / test 1.00 / rel 0.43
+   - I’m the developer behind CIKADA, a KBO baseball analytics and community site. I wanted to share the evaluation results and get feedback from people working on sports probability models. The site brings together game schedules, matchup win probabilities, starti
+
+## Cycle 54 - 2026-12-29 18:25 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 177, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 119.3s
+Sources: arxiv 2/2, github 2/2, gnews 3/3, hn 3/3, pullpush 0/2, reddit_direct 0/2
+Failed jobs: reddit_direct(player props:403); pullpush(player props:0); reddit_direct(backtest:403); pullpush(backtest:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 55 - 2026-12-29 18:57 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 222, new after dedupe 19, hard-rejected 1, top-decile kept 2 - 47.7s
+Sources: arxiv 3/3, github 3/3, gnews 2/2, hn 1/1, pullpush 3/3
+
+1. **5.44** [[Free tool) Built an NFL prediction + player props site — six-factor model, real bookmaker odds, live scores](https://www.reddit.com/r/sportsbook/comments/1wqna2n/free_tool_built_an_nfl_prediction_player_props/) - `reddit` - nov 0.00 / test 0.55 / rel 1.00
+   - [removed]
+   - concepts: player props
+2. **4.95** [MLB Betting Primer (2017) - /u/duncanbishop24](https://www.reddit.com/r/sportsbook/comments/62t2a4/mlb_betting_primer_2017_uduncanbishop24/) - `reddit` - nov 0.20 / test 0.34 / rel 0.90
+   - This is meant to be an introduction to statistics, players, analysis, etc for betting on MLB. [2016 MLB Primer - I basically copy/pasted that one here and updated with more stuff. Mostly just a giant karma grab](https://www.reddit.com/r/sportsbook/comments/4cz
+   - concepts: lineup, weather
+
+## Cycle 56 - 2026-12-29 19:30 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 212, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 115.4s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(sports:403); pullpush(sports:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 57 - 2026-12-29 20:03 PST
+
+Jobs: 14 run (7 ok, 7 failed) - raw 95, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 156.5s
+Sources: arxiv 1/3, github 3/3, gnews 2/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: arxiv(all:copula AND all:sports:0); reddit_direct(sports:403); pullpush(sports:0); arxiv(all:"in-game" AND all:"win probability":429); reddit_direct(arbitrage:403); pullpush(arbitrage:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 58 - 2026-12-29 20:35 PST
+
+Jobs: 13 run (10 ok, 3 failed) - raw 220, new after dedupe 1, hard-rejected 2, top-decile kept 0 - 131.9s
+Sources: arxiv 2/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: arxiv(all:kalshi OR all:polymarket:0); reddit_direct(player props model:403); pullpush(player props model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 59 - 2026-12-29 21:12 PST
+
+Jobs: 15 run (6 ok, 9 failed) - raw 120, new after dedupe 0, hard-rejected 4, top-decile kept 0 - 337.3s
+Sources: arxiv 0/3, github 3/3, gnews 3/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: arxiv(all:Bayesian AND all:sports AND all:prediction:429); reddit_direct(injury:403); pullpush(injury:0); arxiv(all:"Monte Carlo" AND all:sports:0); reddit_direct(goalie:403); pullpush(goalie:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 60 - 2026-12-29 21:43 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 226, new after dedupe 13, hard-rejected 0, top-decile kept 1 - 65.0s
+Sources: gnews 10/10, pullpush 1/2, reddit_direct 0/1
+Failed jobs: reddit_direct(umpire:403); pullpush(umpire:0)
+
+1. **4.71** [komako-workshop/digital-oracle: Don't read news. Read market prices. Open-source macro & real-world price atlas + zero-dep MCP server for AI agents — 34 keyless live feeds (Polymarket, Kalshi, FRED, CFTC, GPU & LLM prices, Shanghai gold premium, sh](https://news.google.com/rss/articles/CBMiXkFVX3lxTE1ucGRBU09GNXVlX3hSSVNObDh2TEQxdmUzQWxBVDVkN1hpVFpZYVdCcmFpbzR1UjZlSHVDQjh2Y19paE5GeU16VTZqaF9FZ1hGSFdHS2xqWnBTWnk5VGc?oc=5) - `gnews` - nov 0.16 / test 0.64 / rel 0.57
+   - komako-workshop/digital-oracle: Don't read news. Read market prices. Open-source macro & real-world price atlas + zero-dep MCP server for AI agents — 34 keyless live feeds (Polymarket, Kalshi, FRED, CFTC, GPU & LLM prices, Shanghai gold premium, sh GitHub
+
+## Cycle 61 - 2026-12-29 22:13 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 267, new after dedupe 5, hard-rejected 0, top-decile kept 0 - 9.2s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 62 - 2026-12-29 22:43 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 166, new after dedupe 2, hard-rejected 1, top-decile kept 0 - 6.5s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+

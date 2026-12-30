@@ -1,0 +1,82 @@
+{
+  "study": "FBQ-946",
+  "title": "Fractional-Kelly bankroll with a protected reserve and profit-only rollovers: $10 to $1M",
+  "created_utc": "2026-12-29",
+  "frozen": true,
+  "hypothesis": "Separating a protected reserve bankroll from a profit-funded rollover sleeve extends survival and improves median terminal dollars from $10, even if it lowers the tiny chance of reaching $1M. Strongest counterargument: the market already prices the signal and fees plus spread exceed any remaining advantage, so all staking architectures are negative-EV and reserve separation only locks money away.",
+  "preregistered_primary_test": {
+    "name": "F3 real-ask WF calibrated-model fee-adjusted ROI and calibration gate",
+    "description": "On Dec-2026 F3 real Kalshi asks (spread<=0.05, ask 0.05..0.99, exact per-contract ceil taker fee, DNP/void excluded), use canonical FBQ-911 Design B rolling-origin folds (train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27) fitting only on each fold's earlier training dates. Primary model: logistic calibration on logit(Kalshi mid) plus candidate features, selected before scoring. Primary cells: (a) all valid legs, (b) model-positive-edge legs (p_model > ask+fee), (c) top-decile model-edge legs.",
+    "pass_criteria": [
+      "fee-adjusted OOS ROI at real asks > 0 for a primary cell with n>=50 bets over >=15 ET dates",
+      "both game-clustered and ET-date-clustered 95% bootstrap CI lower bounds > 0",
+      "BH q<=0.05 and Holm <=0.05 across all formal cells",
+      "positive ROI direction consistent across Design B folds and historical full-season folds 2024-25 and 2025-26",
+      "model beats both B1_market_close (real-vig consensus_main fair where available) and Kalshi mid on Brier and log-loss with clustered p<0.05 on both metrics",
+      "cell beats its price-matched placebo",
+      "full Dec-2026 F3 coverage gate (15+ ET dates, 23k+ legs) passes"
+    ]
+  },
+  "secondary_architecture_tests": {
+    "note": "Diagnostic sensitivity simulations; they cannot create an EDGE without the primary gate. Hypothetical-edge cases are explicitly non-empirical stress cases.",
+    "policies": [
+      "kelly_1_8",
+      "kelly_1_4",
+      "kelly_unc_shrunk_1_4",
+      "fixed_1_ladder",
+      "daily_rollover",
+      "reserve_sleeve_1_4",
+      "reserve_sleeve_rollover",
+      "reserve_sleeve_fixed_1_ladder"
+    ],
+    "start_bankroll_usd": 10.0,
+    "goal_usd": 1000000.0,
+    "horizon_days": 365,
+    "mc_paths": 2000,
+    "regimes": [
+      "f3_measured",
+      "f3_placebo_zero_edge",
+      "f3_hypothetical_edge_+0.02",
+      "f3_hypothetical_edge_+0.05",
+      "f3_hypothetical_edge_+0.10",
+      "historical_measured_expanding"
+    ],
+    "metrics": [
+      "P(reach $1M before ruin)",
+      "P(ruin: total bankroll < $0.01)",
+      "median terminal dollars",
+      "mean terminal dollars",
+      "terminal p05/p25/p75/p95",
+      "max drawdown median/p95",
+      "P(hit $25/$50/$100/$1k/$10k/$100k/$1M milestone)",
+      "median days to $100/$1k/$10k if reached"
+    ],
+    "reserve_definition": "50% of starting $10 is a never-staked reserve; working sleeve starts at $5; 50% of new working-sleeve profit above high-water mark is swept to reserve daily; reserve never funds bets; total wealth = working + reserve.",
+    "joint_daily_losses": "ET-date block bootstrap of actual F3 test-date slates (up to 5 legs/date) preserves same-day joint outcomes; historical measured uses ET-date blocks from OOS test seasons.",
+    "deployable_fix_rule": "Reserve-sleeve process improvement is certified only if paired reserve-vs-all-in comparisons (common random numbers) show strictly higher median terminal dollars and higher survival with paired MC path-bootstrap 95% CI lower bound >0 in BOTH the F3 measured-drag and historical measured-drag regimes; no ROI proof is claimed."
+  },
+  "data_split": {
+    "historical": "expanding season walk-forward: train 2023-24 -> test 2024-25; train 2023-24..2024-25 -> test 2025-26; 2026-27 historical season unavailable in consensus_main, replaced by Dec-2026 F3 secondary execution check",
+    "f3_design_B": "canonical FBQ-911 rolling-origin expanding 3-fold",
+    "nov28_29_2026": "excluded; never used for fitting or scoring",
+    "et_slate_dates": "America/New_York game dates only; no raw UTC date slicing"
+  },
+  "fee_rule": "primary taker fee = ceil(0.07 * ask * (1 - ask) * 100 - 1e-12) / 100 dollars per $1 contract; cost = ask + fee; ROI = (hit - cost) / cost",
+  "guardrails": [
+    "translated_main_fair rows banned from every ROI/EDGE claim",
+    "real-vig consensus_main or real Kalshi asks only",
+    "no maker-ROI claim; no maker_fill_simulator invocation because no maker-priced claim is made",
+    "read-only inputs; no SQLite opened; no bets; no API calls; no secrets; no git commit/push",
+    "new files only inside research/freebuff_runs/"
+  ],
+  "feature_discovery": {
+    "minimum_new_candidates": 2,
+    "candidate_sources": [
+      "research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet (verified local table; prior-date player minutes/production)",
+      "research/runpod_gpu/batch19_build/data/nba_games.parquet and nhl_games.parquet (verified local tables; prior-date rest days)",
+      "research/feature_mart/prop_lines (verified local odds_hist-derived table; book count, vig, cross-book line dispersion)"
+    ],
+    "test_method": "strict chronological WF OOS incremental Brier/log-loss delta vs base market calibration; BH and Holm across all formal tests including every candidate",
+    "pbp_note": "research/feature_mart/pbp NBA covers 2026-12-20..26 and NHL 2026-03-28..29 only, so PBP candidates cannot be fit on any Design B training fold; documented as a coverage limitation."
+  }
+}

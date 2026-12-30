@@ -1,0 +1,76 @@
+{
+  "study_id": "DREAM-RFC-20261229-01",
+  "title": "Joint Game-Script Simulation Layer (minutes x pace x blowout hazard x foul trouble) — isolated prototype benchmark",
+  "rfc": "RFC-DREAM-20261229-01",
+  "owners": {"builder": "Devon", "red_team": "Maya"},
+  "registered_utc": "2026-12-29",
+  "research_only": true,
+  "objective": "Prototype one isolated joint game-script simulator (game margin x pace x player minutes/blowout x foul trouble x per-market NB2 stat counts) and benchmark its fee-neutral OOS Brier on the NBA Dec-2026 real-ask F3 panel.",
+  "fixed_split": {
+    "calibrate_through": "2026-12-02",
+    "calibration_data": "NBA 2023-24..2025-26 historical player-game props (fs_nba_base, dates 2023-10-24..2026-04-12) + historical games (cos095b games cache) + historical box scores (fbq793 box_all); all strictly <= 2026-12-02",
+    "evaluation_window": "ET slate_date 2026-12-03..2026-12-26",
+    "evaluation_panel": "_fbq711_work/f3_panel.parquet NBA player-prop side legs (KXNBAPTS, KXNBAREB, KXNBAAST, KXNBA3PT); panel dates end 2026-12-25",
+    "holdout_sealed": "All ET dates >= 2026-12-27 are sealed and excluded",
+    "pregame_feature_rule": "For every evaluation leg, player/team rolling features use ONLY box-score games with date_et strictly < slate_date (no same-day or post-tip data). Model parameters and calibration maps are fit only on 2023-24..2025-26 data."
+  },
+  "model_spec_frozen_v1": {
+    "seed": 20261229,
+    "n_game_script_draws": 1000,
+    "game_script": {
+      "margin": "Home margin residual = actual_home_margin - (-spread_home) empirically bootstrapped from 2023-26 historical games, stratified by |spread_home| bucket; exp_team_margin = -spread_home if home else spread_home",
+      "pace": "Team possessions = FGA + 0.44*FTA - OREB + TOV from box scores; game pace = mean of home/away possessions; OLS on pregame prior-15-game team pace average + pregame total; empirical residual bootstrap"
+    },
+    "minutes": {
+      "base": "proj_minutes from snapshot-aligned quote_time_log at the F3 panel snapshot (fallback: strict-prior 30-game rolling min_mean, min_periods=5, matching fs_nba_base)",
+      "blowout_and_schedule": "OLS on historical player-games: min_actual - base ~ starter + lead_big + trail_big + pace + base + b2b + rest_adv + starter*lead_big + starter*trail_big (lead_big=max(0,margin-8), trail_big=max(0,-margin-8))",
+      "foul_trouble": "Fouls drawn ~ NegativeBinomial(mean = rolling p_pf36/36 * base_min * pace/100, dispersion fit on 2023-26); empirical minutes shift by foul-count bucket (0-2,3,4,5,6+) estimated after removing blowout/schedule fit",
+      "noise": "Empirical residual bootstrap from 2023-26 player-game minutes residuals; minutes clipped to [0, 48] and <= base+18"
+    },
+    "stats": {
+      "markets": ["player_points", "player_rebounds", "player_assists", "player_threes"],
+      "mean_model": "NB2 mean = scale_m * prior_rate_per_min_m * minutes_sim * (pace_sim/100)^alpha_m * exp(beta_def_m * log(opp_prior_allowed_m / league_prior_m)); prior_rate_per_min from strict-prior last-30-games player totals (shrinkage to league rate with 200 prior minutes); fit by MLE on 2023-26 main-line actual counts",
+      "conditional_tail": "P(stat > line) from NB2 survival function given (minutes_sim, pace_sim) analytic; averaged over game-script draws",
+      "calibration": "Per-market logistic recalibration p_cal = sigmoid(a_m + b_m * logit(p_raw)) fit on 2023-26 main-line + alt-rung YES outcomes (thresholds line, line-1..line-6, line+1..line+6 where present); frozen before F3 scoring"
+    },
+    "point_estimate_baseline": "Same NB2 stat model evaluated at point minutes (base_min) and mean expected pace with no blowout/foul/pace joint variation, no calibration change.",
+    "historical_validation": "Fit on 2023-24 + 2024-25 only (and 2023-25 analog for calibration), validate on 2025-26 main-line + alt-rung outcomes vs real-vig nv_over; reported as diagnostic, not the gate."
+  },
+  "f3_feature_sources": {
+    "prices_and_outcomes": "_fbq711_work/f3_panel.parquet (fair=mid, bid, ask, hit, y_yes, line, side, series, date)",
+    "snapshot_features": "quote_time_log/log/*.parquet matched to the exact f3_panel ticker+side+snapshot_ts_utc (model_p, proj_minutes, injury_status, player, team, game_key, game_id)",
+    "player_identity": "fbq795_work/f3_panel.parquet ticker->pid, fallback normalized name -> pid_names.parquet",
+    "game_context": "matchup_features/cos095b_impact/cache/games.parquet gid -> home, away, spread_home, total",
+    "box_scores": "fbq793_work/inputs/box_all.parquet (2023-10-24..2026-12-23; strict prior ET date only for evaluation features)"
+  },
+  "primary_cell": {
+    "id": "JOINT_SIM_PRIMARY_ALL_NBA_F3",
+    "rule": "All NBA player-prop side rows in _fbq711_work/f3_panel.parquet (KXNBAPTS/KXNBAREB/KXNBAAST/KXNBA3PT), dates 2026-12-03..2026-12-25, both yes/no sides, valid bid/ask/fair/hit, mapped model features.",
+    "metric": "mean((p_model_side - hit)^2) over side legs (fee-neutral Brier)",
+    "baseline": "fair = mid from the same F3 panel (fee-neutral market probability)",
+    "date_cluster_ci": "percentile bootstrap over ET slate dates (resample 17 dates with replacement, B=5000, seed 20261229) of mean Brier difference delta = Brier(fair) - Brier(model); 95% CI excludes 0 iff CI_low > 0",
+    "pass": "delta >= 0.002 AND date-cluster 95% CI lower bound > 0"
+  },
+  "secondary_cells": [
+    {"id": "JOINT_SIM_PROP_POINTS", "rule": "primary cell restricted to series KXNBAPTS"},
+    {"id": "JOINT_SIM_PROP_REBOUNDS", "rule": "primary cell restricted to series KXNBAREB"},
+    {"id": "JOINT_SIM_PROP_ASSISTS", "rule": "primary cell restricted to series KXNBAAST"},
+    {"id": "JOINT_SIM_PROP_THREES", "rule": "primary cell restricted to series KXNBA3PT"}
+  ],
+  "secondary_baselines_diagnostic_only": [
+    "point-estimate NB2 baseline (same stat model, deterministic minutes/pace)",
+    "incumbent live model_p at F3 snapshot (quote_time_log)",
+    "market-anchored logit blend fitted on historical (not a gate)"
+  ],
+  "multiplicity": "5 pre-registered Brier cells (primary ALL + 4 markets); BH q across all 5 for secondary diagnostics; primary gate is a single pre-registered cell. Diagnostic taker ROI cells (if reported) are labeled non-gate and BH-controlled across the same 5 cells.",
+  "guardrails": {
+    "translated_main_fair_used": false,
+    "real_ask_only_for_roi": true,
+    "et_slate_date_joins_only": true,
+    "f3_coverage_requirement": "multi-date quote_time_log + results.jsonl audit (gc006 audit: 24 ET dates, 68,254 tickers <= 2026-12-26, gate 15 dates/23k legs PASS); eval NBA panel 17 ET dates / 14,126 settled legs / 28,233 side legs",
+    "maker_claim": "none; maker adverse-selection simulator not triggered",
+    "exact_kalshi_fee": "ceil(0.07 * C * P * (1-P) * 100)/100 for taker diagnostics; matches frozen_evaluator/1.0.1",
+    "compute": "heavy simulation, joins, bootstrap and model fitting run on Agent37 Tier 2; local Python only stages compact inputs / summarizes",
+    "disk_hygiene": "delete per-row prediction dumps after frozen_evaluator evaluation; keep compact eval JSONs, report, scripts"
+  }
+}

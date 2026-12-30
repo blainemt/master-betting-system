@@ -4,7 +4,9 @@ Spread is the signed home handicap; margin is final home minus away. ESPN closin
 
 | Game | Home spread | Final home margin | Home ATS | Quote basis | Timing |
 |---|---:|---:|---|---|---|
-| NO @ TOR | -4.5 | 13.0 | win | espn_labeled_close | retro/post_start |
-| CLE @ BOS | -10.5 | 14.0 | win | espn_labeled_close | retro/post_start |
-| GS @ PHX | -8.5 | None | None | espn_labeled_close | retro/post_start |
-| MIN @ DEN | -6.5 | None | None | espn_labeled_close | retro/post_start |
+| NO @ DET | -9.5 | None | None | scheduled_quote_not_close | pregame |
+| WSH @ TOR | -8.5 | None | None | scheduled_quote_not_close | pregame |
+| BOS @ CHI | 11.5 | None | None | scheduled_quote_not_close | pregame |
+| NY @ UTAH | 5.5 | None | None | scheduled_quote_not_close | pregame |
+| PHI @ PHX | -4.5 | None | None | scheduled_quote_not_close | pregame |
+| HOU @ GS | 6.5 | None | None | scheduled_quote_not_close | pregame |
