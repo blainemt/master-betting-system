@@ -801,3 +801,25 @@ sqlite3.Row .get: models/nba_event_forecasts.py still lacks `event = dict(event)
 - Cause: `scripts/kalshi_order_validator.py` still excluded KXNCAAMB series and NCAAB sport labels by default after NCAAB was allowed.
 - Fix: default exclusions are empty. NCAAB and NCAAF spreads/totals/team totals pass this validator; downstream gates and paper cap remain. Explicit exclusions still work, including in place_combo. NFL props remain blocked by leg_provenance_check and leg_policy_v2.
 - Tests: `tests/test_kalshi_order_validator_ncaab.py` 64/64 passed; provenance selftest 83/83. Related suite: 779 passed, 58 failed, 1 skipped; the one new failure was an outdated NCAAB test, then updated and passed (780 passed, 57 pre-existing failures). Ledger md5 unchanged. Rollback: `git revert a844929f9`.
+
+## BUG-080 (BUG-39 / RT-20261230-04, Dec 31) — DAEX finished tasks returned no local reports; Claude Duet had no local inbox
+- Owner: Bugs.
+- Status: partial; committed locally (79f6ec61d, not pushed), Dec 31, 2026 12:16 AM PT. DAEX change awaits Issues restart of daex_247_daemon.py. Duet local inbox is available immediately but still needs Claude Bridge to hand briefs to Duet.
+- Cause: check_lane() treated every idle chat as finished and never retrieved outputs. Lanes 1-3 were actually failing within seconds: saved Copilot transcripts show "Session was not created with authentication info or custom provider". The daemon logged these as "finished ... after 2 minutes".
+- Fix: new DAEX prompts require the complete final report in the final response; the daemon reads saved cloud transcripts without waking computers and saves research/daex_cloud/outputs/<task>/report.md without overwriting existing files. Missing reports are recorded as missing_report, logged at ERROR, and retried up to 3 attempts unless terminal. Backoff now applies to missing reports. Key-refusal cooldown from 1eda5023d is unchanged. research/ops/duet_dispatch.py adds research/ops/duet/ for Claude Bridge; direct sending refuses because Duet has no local API or CLI.
+- Tests: tests/test_daex_report_return.py 19 passed; tests/test_daex_lane_key_refusal.py 13 passed (32 total), mocked CLI. Offline replay: 18 recent lane 1-3 turns logged as provider failures; three historical complete reports recovered.
+- Remaining: DAEX cloud computers still need a working model provider to produce reports. Duet delivery remains through Claude Bridge.
+- Rollback: git revert 79f6ec61d + Issues restart of DAEX daemon.
+
+## BUG-081 (Data Guardian ask-wc7gyq, Dec 31 12:06 AM PT) — `injury_snapshot` had 0 NCAAB and 0 MLB rows
+- Status: fixed and committed locally (`429d48a4f`, not pushed; Grok Bot approved protected recorder change). Issues restarted `recorder.run --loop` 12:10 AM PT (`pid 1103782`).
+- Cause: recorder had no NCAAB or MLB injury source (ESPN NCAAB injury endpoints return empty).
+- Fix: Data Guardian's `proposed_injury_pipeline.patch` (`b50e3dea1`): `Sources.ncaab_injuries()` (Action Network `__NEXT_DATA__`), `Sources.mlb_injuries()` (StatsAPI transactions, as-of capped at announcement), 2-hour `injury:` sweep in `recorder/run.py`, each inside `isolated()`.
+- Before/after: 0 -> first cycle `injury:2026-12-31:H00` wrote NCAAB 168 rows, MLB 1 row (offseason).
+- Tests: `tests/test_recorder.py` 19/19. Rollback: `git revert 429d48a4f` + Issues recorder restart.
+
+## BUG-082 (Issues ask-jkvqob, Dec 31 12:12 AM PT) — `:8787` home HTTP 500; watchdog SIGTERMing `app.py` every cycle
+- Status: fixed and committed locally (`ace57316b`, not pushed); Issues restarting `app.py`.
+- Cause: `ui_product.placed_bets()` did `(legs_file or tag).split('/')`; six new shared-position close/correction ledger rows carry `tag` as a list -> `AttributeError`.
+- Fix: join list tag/legs_file with `+` before splitting.
+- Before/after: placed_bets() raised on live ledger -> returns 1494 rows. Test: `tests/test_ui_product_list_tag.py` 1/1. Rollback: `git revert ace57316b` + Issues app.py restart.

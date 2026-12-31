@@ -1198,3 +1198,38 @@ Lane 112 still has no local output folder.
 - Retry the Lane 112 edit approval only if the stale approval can be answered.
 - Do not wake the paid 32 GB computers while their providers cannot run.
 - Do not push either repo.
+
+
+## Update: Dec 31, 2026, ~12:27 AM PT (providers still blocked; no new harvest)
+
+### Account, credits & capacity (live CLI, Dec 31 2026 ~12:21 AM PT)
+- DAEX account is signed in as <redacted-email>. This is not a DAEX account-auth expiry.
+- Pro plan: **3,114 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Down from 3,117 at ~10:26 PM PT.
+- Cloud computers: **5 of 10 in use**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9, both **asleep**. Not woken, so they would not burn credits while providers cannot run.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free). The daemon keeps waking them; they were running during this check.
+- New lane: daex cloud status says a new lane can start now. No new computer was launched. A new Medium/Large launch asks for confirmation, and the existing cloud computers still have no signed-in model provider that can run the work.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+- Usage limits: Claude weekly **48% left** (Fable 0%). Codex monthly **0%**, resets in 9d 17h. Copilot monthly **0%**, resets in 15h 35m.
+
+### Approvals
+- Lane 112 on chat b50a3214-f2b0-4c4a-accf-e7975a420b89 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 15h19m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered. Those chats are about 49 hours old, and the briefs forbid git switch on the shared worktree.
+- No other checked active chat had a pending approval: 1c13c6ca, d9203587, e31e7c74, fc74e8ad, 253debb5, c34e52d6.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Small Copilot daemon chats failed again within seconds: "Session was not created with authentication info or custom provider" (1c13c6ca daex247_01645 auto-001508 at 12:18 AM PT, d9203587 daex247_01646 auto-001509 at 12:18 AM PT, e31e7c74 daex247_01647 auto-001510 at 12:18 AM PT). Those quick finishes are failures, not completed research.
+- Sending LANE113 to idle OpenCode chat 253debb5 failed: "Reconnect this chat with an OpenCode Console key before sending." A new OpenCode chat on lane2 failed: "Choose an OpenCode Console API key for Zen or Go in Settings."
+- A Claude chat create on lane2 failed: "Claude subscriptions on DAEX Cloud can only run in a CLI session." A Claude CLI start on lane2 opened shell session abbffb7d and printed: "DAEX did not start Claude Code: it isn't signed in on this machine."
+- Lane 114 chat fc74e8ad is still the failed free-model turn: "Turn on DAEX Free Models in DAEX first."
+- Queue holds auto-001511 through auto-001516.
+- Prepared briefs LANE113 and LANE114 were not successfully dispatched.
+- Nothing new was harvested. Lane 112 still has no local output folder. The newest harvested folder remains daex247_32gb_transcript_harvest_20261230 from ~4:24 PM PT.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after a model provider is signed in on a cloud computer, an OpenCode Console key is chosen there, or DAEX Free Models is turned on.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not wake the paid 32 GB computers while their providers cannot run.
+- Do not push either repo.
+

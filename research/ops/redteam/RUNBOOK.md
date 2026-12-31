@@ -121,3 +121,12 @@ Code fixes stay as proposed diffs under research/ops/redteam/patches/. Do not ap
 - research/ops/redteam/patches/RT-20261230-01_repro.py
 - research/ops/redteam/patches/RT-20261230-02_repro.py
 - research/ops/redteam/patches/RT-20261230-03_repro.py
+
+## Cycle 2 (Dec 31, 2026, ~12:20 AM PT)
+
+- Collected: FBQ-RT-20261230-C1 still queued, not launched (12th of 24 queued .txt). Leave it.
+- Attacked area 1 (side-first errors): RT-20261231-01. Dispatched FBQ-RT-20261231-C2 to the Freebuff/OpenCode queue (collect: research/freebuff_runs/rt_20261231_c2_side_first_conviction_outcomes.md).
+- Re-checked RT-20261230-04: DAEX lanes failing cloud auth (REPORT MISSING x3 at 00:17 PT). Still do not queue on DAEX.
+- Next cycle: collect C1 and C2; attack area 8 (rule drift) or 3; skip 1, 2, 4, 5, 6, 7, 9 (filed within 24 h).
+- Helper: research/ops/redteam/patches/RT-20261231-01_repro.py [slate_date]
+

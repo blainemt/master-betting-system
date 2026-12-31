@@ -458,6 +458,10 @@ Then verify the SHA-256. If retrieval fails, continue with the fallback data.
   git commit --only -m "Add DAEX research {task}" -- {out}/analyze.py {out}/test_analyze.py {out}/report.md {out}/variant_ledger.csv
   daex chat note "Research analysis running"
 - Do not commit datasets. Finish with a short chat summary containing the verdict, key numbers, and local commit hash.
+- DAEX REPORT RETURN {task}: After finishing all writes and tests, copy the complete final {out}/report.md into your final chat response, on separate lines between the exact markers below. The local daemon saves this copy because it cannot pull files directly from this computer. Keep the report reasonably concise. If the analysis cannot run, still write report.md explaining why.
+BEGIN_DAEX_REPORT {task}
+(complete contents of {out}/report.md)
+END_DAEX_REPORT {task}
 """
     if include_fallback:
         fallback = (BASE / "daex_247_fallback.b64").read_text().strip()
@@ -467,6 +471,34 @@ Then verify the SHA-256. If retrieval fails, continue with the fallback data.
             + fallback + "\n"
         )
     return text
+
+
+def reports():
+    # Load by file path so both script execution and importlib test loading work.
+    global _REPORTS
+    if _REPORTS is None:
+        import importlib.util
+        path = Path(__file__).resolve().with_name("daex_report_return.py")
+        spec = importlib.util.spec_from_file_location("daex_report_return", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _REPORTS = module
+    return _REPORTS
+
+
+_REPORTS = None
+
+
+class _View:
+    # Resolve current globals so the daemon works even when loaded outside sys.modules.
+    def __getattr__(self, key):
+        try:
+            return globals()[key]
+        except KeyError:
+            raise AttributeError(key)
+
+
+_VIEW = _View()
 
 
 def move_dispatched(cur):
@@ -795,7 +827,9 @@ def check_lane(state, spec, machines):
         if elapsed < 60:
             return
         log.info("%s finished %s after %.0f minutes", name, cur["task"], elapsed / 60)
-        if elapsed < 180:
+        cur["chat"] = lane["chat"]
+        returned = reports().record(_VIEW, name, lane, cur, lane["chat"])
+        if not returned:
             lane["quick_finishes"] = lane.get("quick_finishes", 0) + 1
         else:
             lane["quick_finishes"] = 0
@@ -803,7 +837,8 @@ def check_lane(state, spec, machines):
         if q:
             delay = min(1800, 180 * (2 ** (q - 1)))
             lane["cooldown_until"] = now + delay
-            log.warning("%s finished quickly; backing off %ss", name, delay)
+            log.warning("%s finished quickly; backing off %ss" if elapsed < 180 else
+                        "%s finished without a local report; backing off %ss", name, delay)
         lane["last_task"] = cur
         lane["current"] = None
         save(state)
@@ -837,6 +872,10 @@ def check_lane(state, spec, machines):
 def cycle(state):
     if not ensure_brain():
         return
+    try:
+        reports().retry_pending(_VIEW, state)
+    except Exception as e:
+        log.error("DAEX REPORT MISSING: retrying saved reports failed: %s", str(e)[:500])
     replenish(state)
     data = get("cloud", "list")
     machines = {m.get("instanceId"): m for m in data.get("machines", [])}

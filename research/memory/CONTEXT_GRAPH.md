@@ -1,12 +1,12 @@
 # Blaine Tanner — Fine-Grained Context Graph (`context_graph.json`)
 
-Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in `research/memory/scan_raw/*.jsonl` | Verbatim quote verification: **2068/2068 passed (0 failed)**.
-**Graph size:** **2,087 nodes** ({'person/org': 12, 'sport/market': 29, 'tool/service': 78, 'decision': 76, 'rule': 1214, 'goal': 227, 'preference': 358, 'account/plan': 93}) | **407 edges** ({'applies_to': 80, 'supersedes': 6, 'refines': 276, 'depends_on': 5, 'conflicts_with': 6, 'sequenced_before': 34}).
+Generated: Dec 31, 2026, 12:13 AM PT | Source: 3,431 betting-project messages in `research/memory/scan_raw/*.jsonl` | Verbatim quote verification: **4597/4597 passed (0 failed)**.
+**Graph size:** **2,122 nodes** ({'person/org': 12, 'sport/market': 29, 'tool/service': 78, 'decision': 77, 'rule': 1237, 'goal': 228, 'preference': 368, 'account/plan': 93}) | **419 edges** ({'applies_to': 80, 'supersedes': 7, 'refines': 286, 'depends_on': 5, 'conflicts_with': 7, 'sequenced_before': 34}).
 **Related files:** `research/memory/TOP_RULES_FOR_GROK.md` | `research/memory/REPEATED_AS_NEW.md` | `research/memory/FORGOTTEN.md` | `research/memory/BLAINE_INSTRUCTIONS.md`
 
 ## 1. Top 30 Most-Repeated Rules & Directives
 
-1. **(x122, 122 dates) [ACTIVE] `rule_prepaid_compute`** -- Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits -- *latest:* "And don’t forget use Runpod until it’s usage is done then we only use only agent37"
+1. **(x123, 123 dates) [ACTIVE] `rule_prepaid_compute`** -- Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits -- *latest:* "And don’t forget use Runpod until it’s usage is done then we only use only agent37"
 2. **(x118, 118 dates, treated-as-new x1) [ACTIVE] `goal_1000x_millions`** -- Hit 1000x parlays with ease, scale up, and make hundreds of millions of dollars ('0 misses period') -- *latest:* "So spend all of your time extrapolating in that idea cause that’s how we’ll win millions tens of millions…. Consistently"
 3. **(x37, 34 dates, treated-as-new x3) [ACTIVE] `rule_never_ask_just_do_best`** -- Never ask Blaine questions; just do what you think is best. -- *latest:* "Ok so don’t ask me stuff that you know the answer too remember I trust you to make the right decision"
 4. **(x35, 35 dates, treated-as-new x4) [ACTIVE] `rule_never_ask`** -- Never ask Blaine questions, choice menus, or permission prompts; pick the best safe default and execute autonomously -- *latest:* "Ok so don’t ask me stuff that you know the answer too remember I trust you to make the right decision"
@@ -15,14 +15,14 @@ Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in 
 7. **(x19, 19 dates, treated-as-new x1) [ACTIVE] `rule_morning_brief_webapp`** -- Morning brief to Blaine + keep betting dashboard/web app & Jetpost notes current -- *latest:* "Yeah but I need you always double check that you have the memory and context so maybe we need a paid service but we have jetpost"
 8. **(x18, 18 dates, treated-as-new x4) [ACTIVE] `rule_never_stop_until_done`** -- Never stop working until the task or goal is completely done. -- *latest:* "Again you should never be stopping"
 9. **(x18, 17 dates, treated-as-new x4) [ACTIVE] `rule_use_codex_as_much_as_possible`** -- Use Codex as much as possible to conserve Grok credits. -- *latest:* "Don’t forget to use codex as much as you can"
-10. **(x16, 16 dates, treated-as-new x1) [ACTIVE] `rule_github_mirror`** -- Daily GitHub mirror of repo/databases (Blaine upgraded to GitHub Pro Dec 28) -- *latest:* "Just update the GitHub make everything there and current stop asking me questions do what you think is best I’ve told you this 100 times"
+10. **(x17, 17 dates, treated-as-new x1) [ACTIVE] `rule_github_mirror`** -- Daily GitHub mirror of repo/databases (Blaine upgraded to GitHub Pro Dec 28) -- *latest:* "Just update the GitHub make everything there and current stop asking me questions do what you think is best I’ve told you this 100 times"
 11. **(x15, 15 dates, treated-as-new x2) [ACTIVE] `rule_ncaab_allowed`** -- College basketball (NCAAB) is ALLOWED -- no college ban; catch college basketball up to other sports -- *latest:* "Yeah so I’m not using codex right now and college basketball we should dial in to the t"
 12. **(x15, 15 dates, treated-as-new x1) [ACTIVE] `rule_no_disk_ops_talk`** -- NEVER raise disk space, storage, or plumbing issues with Blaine -- silently fix, offload to Google Drive, and delete what's needed -- *latest:* "$delete whateve you need to cmon you know this and backup up everything"
 13. **(x14, 14 dates, treated-as-new x3) [SUPERSEDED] `rule_use_codex_old`** -- Run heavy research/coding through Codex credits first -- *latest:* "Don’t forget to use codex as much as you can"
 14. **(x13, 11 dates, treated-as-new x2) [ACTIVE] `rule_always_be_running`** -- Follow ABR 'Always be running' — nothing should ever be stalled, paused, or idle. -- *latest:* "We need to follow the rule ABR “Always be running” period nothing should ever be stalled or paused or not running"
 15. **(x11, 9 dates, treated-as-new x6) [ACTIVE] `fine_rule_best_effort_fill`** -- Always make a best-effort fill of slips, even if not exactly at target odds. -- *latest:* "thats a standard rule btw"
 16. **(x8, 8 dates, treated-as-new x1) [ACTIVE] `rule_playing_time_tablestakes`** -- Playing time / minutes, injuries, and trades are tablestakes in the model -- *latest:* "the whole model is supposed to include everything playing time is tablestakes!!!"
-17. **(x8, 8 dates, treated-as-new x1) [ACTIVE] `rule_side_first`** -- SIDE-FIRST leg selection: pick the secure side of the main ~50/50 line first, then take the high-% alt in that direction -- *latest:* "At least bet the alt lines pretty much perfectly"
+17. **(x11, 11 dates, treated-as-new x1) [ACTIVE] `rule_side_first`** -- SIDE-FIRST leg selection: pick the secure side of the main ~50/50 line first, then take the high-% alt in that direction -- *latest:* "At least bet the alt lines pretty much perfectly"
 18. **(x8, 8 dates, treated-as-new x1) [SUPERSEDED] `rule_stake_5_old`** -- $5 per ticket default stake -- *latest:* "I lost a lot today - was confident and put $5 on a nunch of slips - should I wait"
 19. **(x8, 8 dates) [ACTIVE] `goal_keep_iterating_until_perfect`** -- Keep iterating on the model until it is perfect and picks are 100% correct. -- *latest:* "I need you to work on things like that until it’s a perfect model. I want perfection strive for that"
 20. **(x8, 8 dates) [ACTIVE] `rule_bets_first`** -- Put bets in FIRST before other work when bets are due; games don't start exactly on time -- *latest:* "but place the bets first"
@@ -39,7 +39,7 @@ Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in 
 
 ## 2. Current Active Version of Core & Parent Rules (After Supersessions)
 
-- **`rule_prepaid_compute` (x122):** Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits
+- **`rule_prepaid_compute` (x123):** Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits
   - Enforced by: Freebuff/OpenCode/DeepSeek/DAEX/Runpod/Agent37 lanes; Firecrawl 45k cap; Runpod->Agent37 budget gate in research/runpod_gpu/runpod_budget.py (commit 48a7dd133)
 - **`rule_never_ask` (x35 | treated-as-new x4):** Never ask Blaine questions, choice menus, or permission prompts; pick the best safe default and execute autonomously
   - Enforced by: BLAINE_STANDING_ORDERS.md Hard Rule #1; verified in 51/51 active betting bot profile.json files (commit 3009c317b); Grok Bot durable memory
@@ -49,13 +49,13 @@ Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in 
   - Enforced by: Memory Keeper nightly sync + full-history scanner (research/memory/BLAINE_INSTRUCTIONS.md, scan_state.json, FORGOTTEN.md, context_graph.json, CONTEXT_GRAPH.md)
 - **`rule_morning_brief_webapp` (x19 | treated-as-new x1):** Morning brief to Blaine + keep betting dashboard/web app & Jetpost notes current
   - Enforced by: PARTLY LIVE: Jetpost note synced by Memory Keeper; dashboard on branch cursor/betting-dashboard-98f8; morning brief unverified from box
-- **`rule_github_mirror` (x16 | treated-as-new x1):** Daily GitHub mirror of repo/databases (Blaine upgraded to GitHub Pro Dec 28)
+- **`rule_github_mirror` (x17 | treated-as-new x1):** Daily GitHub mirror of repo/databases (Blaine upgraded to GitHub Pro Dec 28)
   - Enforced by: SCHEDULED, NOT YET RUN: crontab 0 2 * * * sync_mirror.sh exists, but /home/box/master-betting-mirror/sync.log does not exist yet
 - **`rule_ncaab_allowed` (x15 | treated-as-new x2):** College basketball (NCAAB) is ALLOWED -- no college ban; catch college basketball up to other sports
   - Enforced by: preplacement_gate.py + Live Parlay Sniper profile.json verified clean of NCAAB ban (commit 3009c317b)
 - **`rule_no_disk_ops_talk` (x15 | treated-as-new x1):** NEVER raise disk space, storage, or plumbing issues with Blaine -- silently fix, offload to Google Drive, and delete what's needed
   - Enforced by: Backup bot (offload_20261229T2022); BLAINE_STANDING_ORDERS.md Rule 22 (violated Dec 26 by DAEX Cloud Lead & Runpod GPU Lead)
-- **`rule_side_first` (x8 | treated-as-new x1):** SIDE-FIRST leg selection: pick the secure side of the main ~50/50 line first, then take the high-% alt in that direction
+- **`rule_side_first` (x11 | treated-as-new x1):** SIDE-FIRST leg selection: pick the secure side of the main ~50/50 line first, then take the high-% alt in that direction
   - Enforced by: NOT LIVE (shadow only, OFF: research/creative/side_first_selector.py default SIDE_FIRST_ALT=0; study b945bafcb found no gain yet)
 - **`rule_playing_time_tablestakes` (x8 | treated-as-new x1):** Playing time / minutes, injuries, and trades are tablestakes in the model
   - Enforced by: research/live_snipe/fast_parlay_placer.py + preplacement_gate.py (projected 25+ min / injury filters)
@@ -67,8 +67,9 @@ Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in 
   - Enforced by: PARTLY LIVE: Drive offloads run (latest offload_20261229T2022), but full-system restore is UNVERIFIED
 - **`rule_prot_always` (x5 | treated-as-new x1):** Protected picks (*PROT) ALWAYS ON for player props
   - Enforced by: research/live_snipe/fast_parlay_placer.py (*PROT filter active)
-- **`rule_daily_ladders` (x5 | treated-as-new x2):** 2 autonomous daily ladder sets (morning ~4:30 AM PT, afternoon ~3:25 PM PT) at 50x/100x/250x/500x/1000x
+- **`rule_daily_ladders` (x7 | treated-as-new x2):** 2 autonomous daily ladder sets (morning 9:30 AM PT, afternoon ~3:25 PM PT) at 50x/100x/250x/500x/1000x
   - Enforced by: UNVERIFIED automation: Dec 29 sets placed (D29_OPEN_*, D29_PM_*), but no crontab/opencode_cron ladder job on box
+  - [SUPERSEDED Dec 30, 2026, 9:18 PM PT] Previous morning time: ~4:30 AM PT. Blaine approved Grok Bot's proposed move to 9:30 AM PT: "Yeah so switch and fix that" (pos 12044).
 - **`rule_auto_cashout_off` (x5 | treated-as-new x2):** Live auto-cash-out stays OFF; never cash out big-upside parlay tickets early
   - Enforced by: scripts/cashout_combo.py (manual/probe only; auto-cash-out OFF)
 - **`rule_ideas_not_rules` (x5 | treated-as-new x1):** ATTRIBUTION RULE: Everything Blaine says is an idea to experiment with unless he explicitly makes it a rule; questions are NOT rules
@@ -85,14 +86,15 @@ Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in 
   - Enforced by: research/live_snipe/fast_parlay_placer.py (--model-gate-floor 0.85; GB198_KQ_GATE_FLOOR=0.85)
 - **`rule_spending_250` (x3):** Full reign / autonomous spending budget up to $250 for tools/compute/data
   - Enforced by: Unverified from the box
-- **`rule_runpod_first_then_agent37` (x3 | treated-as-new x1):** Heavy compute order: use Runpod first until usage/credit is exhausted ($2 floor, $75 cap, or credit error), then Agent37 only
+- **`rule_runpod_first_then_agent37` (x5 | treated-as-new x1):** Heavy compute order: use Runpod first until usage/credit is exhausted ($2 floor, $75 cap, or credit error), then Agent37 only
   - Enforced by: research/runpod_gpu/runpod_budget.py (commit 48a7dd133; balance <= $2 floor, $75 cumulative spend cap, credit/quota error check, switch log runpod_budget_switches.jsonl); wired into runpod_batch.py, runpod_orchestrator.py, agent37_247_daemon.py, agent37_runner.py, auto_replenish.py, fleet_supervisor.py, cos108_offload.sh, gb200_supervisor.py, lane_refill_watchdog.py, run_freebuff.py, run_opencode.py
 - **`rule_allow_forever` (x2):** Allow forever / autonomous routine & Google Drive/Sheets changes without asking
   - Enforced by: Grok Bot saved send rules (Drive/Sheets + betting routines); Issues chat Dec 8
 - **`rule_mindset_confidence` (x2):** Instill confidence and drive across every agent; stop saying 'nobody hits/can'; hype yourself up
   - Enforced by: PARTLY LIVE: commit e882050e9 added mindset text to AI worker prompts only; NOT LIVE in bot profile.json files or verified in bot behavior
-- **`rule_stakes_250_scale` (x2):** Stakes: $2.50/ticket until first 250x+ win, then $5 (3 wins) -> $10 (3 wins) -> $25 (etc.)
+- **`rule_stakes_250_scale` (x4):** Stakes: $5/ticket starting Dec 31 2026 PT, then $10 after 3 qualifying 250x+ wins -> $25 -> $50 -> $100, every 3 wins (Blaine Dec 30 2026 8:31 PM PT; supersedes Dec 29 $2.50 starting stake)
   - Enforced by: NOT LIVE: fast_parlay_placer.py --stake defaults to 5.0; research/bankroll/stake_schedule.py untracked/uncalled; preplacement_gate.py DEFAULT_MAX_STAKE=1.00
+  - [SUPERSEDED Dec 30, 2026, 8:31 PM PT by $5 starting stake] Previous text: **`rule_stakes_250_scale` (x2):** Stakes: $2.50/ticket until first 250x+ win, then $5 (3 wins) -> $10 (3 wins) -> $25 (etc.)
 - **`rule_select_6_sports` (x2):** Only dial in the 6 core sports: NBA, NFL, NHL, NCAAB (men's), NCAAF, MLB -- keep soccer/tennis/UFC out
   - Enforced by: preplacement_gate.py; Bet Placer; Ideas queue
 - **`rule_no_codex` (x2):** No longer using OpenAI Codex (as of Dec 23 8:14 PM PT)
@@ -180,3 +182,58 @@ Audited 249 repeat occurrences; flagged **81** events across **38** directives.
 13. **x2** `rule_always_be_running` (Grok Bot) -- first stated Dec 26, 2026, 8:50 PM PST; treated as new on: Dec 28, 2026, 7:04 AM PST; Dec 28, 2026, 8:14 AM PST
 14. **x2** `rule_always_running` (Grok Bot) -- first stated Oct 21, 2026, 10:51 AM PDT; treated as new on: Nov 16, 2026, 11:18 PM PST; Oct 28, 2026, 11:30 AM PDT
 15. **x2** `rule_auto_cashout_off` (Grok Bot) -- first stated Nov 28, 2026, 2:03 PM PST; treated as new on: Dec 25, 2026, 10:19 PM PST; Dec 27, 2026, 10:24 PM PST
+
+## 7. Dec 30 Incremental Scan Additions (Blaine messages after Dec 29, 2026, 11:26 PM PT)
+
+- **[ACTIVE] [RULE] `rule_side_first` (x11):** SIDE-FIRST leg selection: pick the secure side of the main ~50/50 line first, then take the high-% alt in that direction -- positions [11814, 11819, 11891]
+- **[ACTIVE] [RULE] `rule_floor_85` (x3):** 85%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders (preferred ask band 0.85–0.92); supersedes the 87% floor -- positions [11869]
+- **[ACTIVE] [IDEA] `goal_main_line_75pct` (x3):** Target 75%+ accuracy on main lines, then extrapolate to bet alt lines nearly perfectly -- positions [11822, 11824]
+- **[ACTIVE] [RULE] `rule_stakes_250_scale` (x4):** Stakes: $5/ticket starting Dec 31 2026 PT, then $10 after 3 qualifying 250x+ wins -> $25 -> $50 -> $100, every 3 wins (Blaine Dec 30 2026 8:31 PM PT; supersedes Dec 29 $2.50 schedule) -- positions [12022, 12023]
+- **[ACTIVE] [RULE] `rule_daily_ladders` (x7):** 2 autonomous daily ladder sets (morning 9:30 AM PT, afternoon ~3:25 PM PT) at 50x/100x/250x/500x/1000x -- positions [12041, 12044]
+- **[ACTIVE] [RULE] `rule_prepaid_compute` (x123):** Use Freebuff, Firecrawl (no 500/night cap; 45k cap for quant/data), Runpod, DAEX, prepaid lanes to save Grok Bot credits -- positions [11883]
+- **[ACTIVE] [RULE] `rule_github_mirror` (x17):** Daily GitHub mirror of repo/databases (Blaine upgraded to GitHub Pro Dec 28) -- positions [11784]
+- **[ACTIVE] [RULE] `rule_runpod_first_then_agent37` (x5):** Heavy compute order: use Runpod first until usage/credit is exhausted ($2 floor, $75 cap, or credit error), then Agent37 only -- positions [11929, 11931]
+- **[ACTIVE] [RULE] `crawl_web_twitter_for_sharp_bettors_tools` (x2):** Constantly crawl the web and Twitter to find game-changing tools and sharp, under-the-radar sports bettors and see what they're doing -- positions [12122]
+- **[ACTIVE] [RULE] `pref_agent_sandboxes_elections` (x3):** Create agent sandboxes where agents compete, vote, and hold elections. -- positions [11826]
+- **[ACTIVE] [RULE] `rule_analyze_right_wrong_sides_tiers` (x2):** Analyze why bets landed on the right versus wrong sides and hit lower versus higher tiers, then extrapolate deeply. -- positions [12095]
+- **[ACTIVE] [RULE] `rule_ee_extrapolate_everything` (x3):** EE means extrapolate Blaine's ideas to everything and every factor. -- positions [12136]
+- **[ACTIVE] [RULE] `rule_include_college_football` (x2):** Also look at college football. -- positions [11903]
+- **[ACTIVE] [RULE] `rule_model_consider_recent_form` (x2):** Model must consider recent player form and extrapolate similar factors. -- positions [12145]
+- **[ACTIVE] [REMARK] `rule_morning_brief_daily` (x3):** Provide a daily morning brief covering yesterday's learnings and today's work. -- positions [11916, 11919]
+- **[ACTIVE] [RULE] `rule_own_model_odds_not_kalshi` (x6):** Grade picks with our own model and make our own odds rather than using Kalshi. -- positions [12000]
+- **[SUPERSEDED] [RULE] `rule_floor_87` (x1):** 87%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders; preferred ask band 0.87–0.92 -- positions [11812]
+- **[ACTIVE] [RULE] `rule_stake_5_from_dec31` (x2):** $5 per ticket on every parlay starting Dec 31, 2026 PT; Dec 29 scaling (up every 3 qualifying 250x+ wins) continues from $5 -- positions [12022, 12023]
+- **[ACTIVE] [RULE] `rule_morning_ladder_930` (x1):** Morning ladder set moves from 4:30 AM PT to 9:30 AM PT: Blaine approved Grok Bot's proposed 9:30 AM time ("Yeah so switch and fix that"); afternoon set stays ~3:25 PM PT -- positions [12044]
+- **[ACTIVE] [RULE] `rule_human_override_use_saved_key` (x2):** One-off: use the read-only Kalshi key Blaine saved (human override) -- positions [11792, 11796]
+- **[ACTIVE] [RULE] `rule_true_percentage_max_set` (x1):** Place another set that is a true percentage max, run through the model, with more legs -- positions [11878]
+- **[ACTIVE] [RULE] `rule_widen_leg_pool` (x1):** Make the leg pool as wide as possible, most efficient way -- positions [11881]
+- **[ACTIVE] [RULE] `rule_place_250_500_1000_250` (x2):** One-off Dec 30 10:01 AM: place 250x, 500x, 1000x parlays at $2.50 each, after fixing the builder -- positions [11895, 11897]
+- **[ACTIVE] [RULE] `rule_multiple_players_same_team_allowed` (x3):** Kalshi tickets may include multiple players from the same team; same player allowed across different stats; not 2 lines on the same player -- positions [11952, 11957, 11959]
+- **[ACTIVE] [RULE] `rule_monitor_all_usage` (x2):** Monitor Claude usage along with all usage; not every 3 hours -- positions [11947, 11954]
+- **[ACTIVE] [IDEA] `idea_thesis_cashout_system` (x6):** Cash-out system with a real thesis; idea to cash out near 80-85% of max payout (e.g. $47 of $55) - Blaine: "that's just my initial idea", test it -- positions [12000, 12005, 12007, 12009, 12013, 12034]
+- **[ACTIVE] [RULE] `rule_daily_recap_fix_bottlenecks` (x1):** Daily recap finding bottlenecks and what isn't working, then fix it completely -- positions [12050]
+- **[ACTIVE] [RULE] `rule_find_holes_proactively_fix` (x1):** Keep pointing out holes in the model and system and fix them proactively -- positions [12054]
+- **[ACTIVE] [RULE] `goal_accuracy_ladder_80_95` (x1):** Push accuracy to 80% everywhere, then 85%, 90%, 95% -- positions [12060]
+- **[ACTIVE] [IDEA] `rule_dig_deep_85_to_100` (x2):** Dig deep to move 85%+ legs toward 100% -- positions [12066, 12067]
+- **[ACTIVE] [RULE] `rule_default_widen` (x1):** Always default to widening the pool; narrowing won't help -- positions [12071]
+- **[ACTIVE] [RULE] `rule_extrapolate_missing_factors` (x1):** Extrapolate from findings to what else is missing -- positions [12073]
+- **[ACTIVE] [RULE] `rule_system_docs_technical_plain` (x2):** Technical system document plus plain-English sports-fan version, updated weekly, saved in Google Drive -- positions [12076, 12078]
+- **[ACTIVE] [IDEA] `idea_extrapolate_recent_improvement` (x1):** Extrapolate from the recent exponential improvement to go faster and be more accurate -- positions [12084]
+- **[ACTIVE] [RULE] `rule_analyze_sports_factors_postmortem` (x2):** Post-mortems analyze real game and sports factors alongside Kalshi legs, including legs not taken -- positions [12093, 12095]
+- **[ACTIVE] [IDEA] `idea_niche_overlooked_factors` (x1):** Look for niche overlooked factors such as matchups (Blaine: "that's just an idea") -- positions [12097]
+- **[ACTIVE] [RULE] `rule_manager_review_each_analysis` (x1):** A manager checks each analysis for completeness -- positions [12099]
+- **[ACTIVE] [RULE] `rule_company_review_hierarchy` (x4):** Run like a company: directors, VPs, board, meetings, bonuses, quarterly and monthly reviews, across everything -- positions [12101, 12103, 12108, 12114]
+- **[ACTIVE] [RULE] `rule_agents_context_credentials` (x1):** All agents educated with the context and given needed credentials -- positions [12111]
+- **[ACTIVE] [RULE] `rule_sandbox_agents_report` (x1):** Weekly and now: report how sandbox agents and the agent world are doing and their best ideas -- positions [12112]
+- **[ACTIVE] [RULE] `rule_incentives_agent` (x1):** Have an agent that designs incentives that make agents better and think harder -- positions [12118]
+- **[ACTIVE] [IDEA] `idea_energy_psychology_model` (x1):** Model each player with energy efficiency and psychology -- positions [12126]
+- **[ACTIVE] [RULE] `rule_track_everything` (x2):** Track literally everything -- positions [12128, 12129]
+- **[ACTIVE] [RULE] `rule_hot_hand_across_board` (x1):** Account for hot hand across the board -- positions [12141]
+- **[ACTIVE] [RULE] `rule_drive_links_anyone_view` (x1):** Make Google Drive links viewable by anyone with the link -- positions [12147]
+- **[ACTIVE] [IDEA] `idea_team_realtime_collaboration` (x4):** Let Blaine's team collaborate in real time, acting as him talking to the bots -- positions [12152, 12154, 12161, 12163]
+- **[ACTIVE] [RULE] `rule_nightly_max_progress` (x1):** Every night, make as much progress as possible and be as creative as possible -- positions [12176]
+- **[ACTIVE] [IDEA] `idea_use_grok_build` (x1):** Suggested using grok build ("you tell me") -- positions [11786]
+- **[ACTIVE] [IDEA] `idea_review_x_post_spool` (x1):** Shared an X post (Spool) to see if it helps -- positions [11973]
+- **[ACTIVE] [IDEA] `idea_review_arxiv_papers` (x1):** Review a shared arXiv paper and related papers to see if they help -- positions [11980]
+- **[ACTIVE] [IDEA] `idea_review_x_post_builder_tricks` (x1):** Shared an X post of AI builder tricks to review -- positions [11986]
+- **[ACTIVE] [IDEA] `idea_missing_factors` (x1):** There may be factors not being taken into account -- positions [12069]

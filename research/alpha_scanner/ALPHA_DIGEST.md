@@ -1317,3 +1317,12 @@ Failed jobs: reddit_direct(sports:403); pullpush(sports:0)
 _No item cleared the top-decile relevance/score floor this cycle._
 
 
+## Cycle 109 - 2026-12-31 00:23 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 200, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 83.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(pace:403); pullpush(pace:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+

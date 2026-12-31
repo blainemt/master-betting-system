@@ -484,3 +484,30 @@ Sorted by how many times the directive was treated as new:
   - Blaine: "And don’t forget use Runpod until it’s usage is done then we only use only agent37"
   - Bot replied: "New standing rule from Blaine (11:23 PM): heavy compute goes to Runpod first until its usage or credit is used up, then Agent37 only. Please add it to the CURRENT ACTIVE RULES block and the worker routing (the failover order and the ABR refill loops), and tell"
   - Evidence: `New standing rule from Blaine (11:23 PM)` — Bot explicitly frames the directive as a 'New standing rule' and asks to add it to active rules, despite Blaine having stated it earlier.
+
+## Dec 30 incremental scan additions (Dec 31, 2026)
+
+Checked the 121 new Blaine messages (Dec 29 11:26 PM PT to Dec 31 12:00 AM PT) against earlier statements. Three repeats were answered as if new:
+
+### EE means extrapolate Blaine's ideas to everything (`rule_ee_extrapolate_everything`) — treated as new ×1 more
+- **First stated:** Dec 27, 2026, 10:48 PM PST — "when I say EE you need to extrapolate on my ideas to all ideas"
+- **Dec 30, 2026, 10:35 PM PST — Grok Bot (pos 12136 → 12137)**:
+  - Blaine: "Basically as a standing rule extrapolate EE on everything"
+  - Bot replied: "Locked in as a standing rule: every finding, fix and idea gets thought through deeply and carried across all sports, markets, bots and processes by default."
+  - Evidence: "Locked in as a standing rule" — adopted as new without noting the Dec 27 EE rule.
+
+### Morning brief covers yesterday's learnings and today's work (`rule_morning_brief_daily`) — treated as new ×1
+- **First stated:** Dec 27, 2026, 10:11 PM PST — "every morning can you give me a brief of what we learned from the previous day and what we're working on today?"
+- **Dec 30, 2026, 10:47 AM PST — Grok Bot (pos 11916 → 11917)**:
+  - Blaine: "It should also include what we’re working on and the goal for today"
+  - Bot replied: "Done. Starting tomorrow, the brief opens with today's goal, followed by what we're working on, what we learned yesterday, and any problems."
+  - Evidence: "Starting tomorrow" — presented as a new change, though "what we're working on today" was already part of the Dec 27 brief request.
+
+### Manager checks each analysis (`rule_manager_review_each_analysis`) — treated as new ×1
+- **First stated:** Dec 27, 2026, 10:07 PM PST — "the idea with all of this is that almost every agent has a coach or a manager that can always lead them in the right direction"
+- **Dec 30, 2026, 10:20 PM PST — Grok Bot (pos 12099 → 12100)**:
+  - Blaine: "And then on each analysis have a manager that checks it and makes sure you’re doing the analysis properly and taking absolutely everything into account"
+  - Bot replied: "Done, that's a standing rule now."
+  - Evidence: "that's a standing rule now" — no mention of the Dec 27 manager/coach idea.
+
+Acknowledged as already known (not flagged): Dec 30 9:02 AM grok tokens ("that's already a standing rule"), Dec 30 11:24 AM Runpod→Agent37 ("already the rule from last night"), Dec 30 12:28 AM side-first ("already a hard rule"), Dec 30 12:38–12:39 AM 75% main lines ("already the plan you set last night").

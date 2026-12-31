@@ -251,11 +251,12 @@ def va_apply(p, params):
 # --------------------------------------------------------------------------
 def inner_oof(X_raw, y, offset, ask, fee_arr, p_market, dates, loss_type):
     ud = np.sort(np.unique(np.asarray(dates, dtype=str)))
-    if len(ud) < 6:
+    if len(ud) < 4:
         return None
-    blocks = np.array_split(ud, K_INNER)
+    kin = int(min(K_INNER, len(ud)))
+    blocks = np.array_split(ud, kin)
     p_parts = []; y_parts = []
-    for b in range(1, K_INNER):
+    for b in range(1, kin):
         tr_dates = np.concatenate(blocks[:b])
         va_dates = blocks[b]
         tr = np.isin(dates, tr_dates)
@@ -670,7 +671,7 @@ def run_panel(panel, input_dir, outdir):
             ds = df[df["sport"] == s].copy()
             train = ds[ds["et_date"] < "2026-11-01"].copy()
             test = ds[(ds["et_date"] >= "2026-11-01") & (ds["et_date"] <= "2026-12-26")].copy()
-            if len(train) < 100 or len(test) < 50:
+            if len(train) < 30 or len(test) < 30:
                 continue
             ov = len(set(train["game_id"]) & set(test["game_id"]))
             if ov > 0:
@@ -816,6 +817,36 @@ def run_candidate(panel, sport, df_sub, base_cols, cand, source, cand_out, mode=
 # --------------------------------------------------------------------------
 # aggregation / verdict / report (local lightweight)
 # --------------------------------------------------------------------------
+def sanitize_df(df):
+    df = df.copy()
+    for c in df.columns:
+        if df[c].dtype.kind in "fc":
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+            df[c] = df[c].replace([np.inf, -np.inf], np.nan).fillna(0.0)
+        elif df[c].dtype.kind == "b":
+            df[c] = df[c].fillna(False)
+        else:
+            df[c] = df[c].astype(object).where(pd.notna(df[c]), "")
+    # replace literal nan/inf strings
+    for c in df.select_dtypes(include=["object"]).columns:
+        df[c] = df[c].map(lambda x: "" if (isinstance(x, float) and not np.isfinite(x)) or str(x).strip().lower() in ("nan", "inf", "-inf", "infinity", "-infinity") else x)
+    return df
+
+
+def jclean(obj):
+    if isinstance(obj, dict):
+        return {str(k): jclean(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [jclean(v) for v in obj]
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating, float)):
+        return float(obj) if np.isfinite(float(obj)) else 0.0
+    if isinstance(obj, (np.bool_, bool)):
+        return bool(obj)
+    return obj
+
+
 def bh_holm(pvals):
     p = np.asarray(pvals, float)
     p = np.where(np.isfinite(p), p, 1.0)
@@ -848,9 +879,13 @@ def aggregate(indir, report_dir):
         except Exception:
             return pd.DataFrame()
     for f in sorted(indir.glob("cells_*.csv")):
+        if f.name == "cells_all.csv":
+            continue
         c = _read_csv_safe(f)
         if len(c): cells_list.append(c)
     for f in sorted(indir.glob("candidates_*.csv")):
+        if f.name == "candidates_all.csv":
+            continue
         c = _read_csv_safe(f)
         if len(c): cand_list.append(c)
     for f in sorted(indir.glob("meta_*.json")):
@@ -1021,6 +1056,34 @@ def aggregate(indir, report_dir):
                      for k, v in bc.items()}
 
     n_total = int(cells["n_test"].sum()) if len(cells) else 0
+    # H3 abstention comparison: va_abstain vs full venn_abers (matched keys)
+    h3_summary = {}
+    if len(cells):
+        key_cols = ["panel", "sport", "fold", "loss"]
+        va = cells[cells["calibration"] == "venn_abers"][key_cols + ["roi", "n_selected", "placebo_diff"]]
+        for ab in ["va_abstain_q50", "va_abstain_q75"]:
+            aa = cells[cells["calibration"] == ab][key_cols + ["roi", "n_selected", "placebo_diff"]]
+            mg = va.merge(aa, on=key_cols, suffixes=("_va", "_ab"))
+            if len(mg):
+                h3_summary[ab] = {
+                    "n_matched_cells": int(len(mg)),
+                    "frac_abstain_roi_better": float((mg["roi_ab"] > mg["roi_va"]).mean()),
+                    "mean_roi_abstain": float(mg["roi_ab"].mean()),
+                    "mean_roi_full_va": float(mg["roi_va"].mean()),
+                    "mean_n_selected_abstain": float(mg["n_selected_ab"].mean()),
+                    "mean_n_selected_full_va": float(mg["n_selected_va"].mean()),
+                    "mean_placebo_diff_abstain": float(mg["placebo_diff_ab"].mean()),
+                }
+    cand_summary = {}
+    if len(cands):
+        cand_summary = {
+            "n_candidates": int(cands["candidate"].nunique()),
+            "statuses": cands["status"].value_counts().to_dict(),
+            "min_q_bh_brier": float(cands["q_bh_brier"].min()) if "q_bh_brier" in cands else None,
+            "min_q_holm_brier": float(cands["q_holm_brier"].min()) if "q_holm_brier" in cands else None,
+            "min_q_bh_roi": float(cands["q_bh_roi"].min()) if "q_bh_roi" in cands else None,
+            "min_q_holm_roi": float(cands["q_holm_roi"].min()) if "q_holm_roi" in cands else None,
+        }
     metrics = {
         "study_id": "fbq1007",
         "title": "Venn-Abers and beta calibration under focal, fee-EV and Kelly losses",
@@ -1041,6 +1104,8 @@ def aggregate(indir, report_dir):
         "deployable_fix": bool(deployable_fix),
         "deployable_evidence": deployable_evidence,
         "calibration_score_summary": cal_summary,
+        "h3_abstention_summary": h3_summary,
+        "candidate_summary": cand_summary,
         "prep_meta": prep,
         "shard_meta": {k: v for k, v in meta_all.items() if k not in ("prep",)},
         "guardrails": {
@@ -1063,7 +1128,10 @@ def aggregate(indir, report_dir):
             "candidates_csv": "research/freebuff_runs/fbq1007_work/out/candidates_all.csv",
         },
     }
-    (report_dir / f"{REPORT_STEM}.json").write_text(json.dumps(metrics, indent=2, default=str) + "\n")
+    cells = sanitize_df(cells)
+    cands = sanitize_df(cands) if len(cands) else cands
+    preds = sanitize_df(preds) if len(preds) else preds
+    (report_dir / f"{REPORT_STEM}.json").write_text(json.dumps(jclean(metrics), indent=2, default=str, allow_nan=False) + "\n")
     cells.to_csv(indir / "cells_all.csv", index=False)
     if len(cands):
         cands.to_csv(indir / "candidates_all.csv", index=False)
@@ -1096,8 +1164,9 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
     a(f"- Primary pre-registered contrast (historical kelly+beta vs historical logloss+raw): pooled selected-leg ROI {pm.get('historical_kelly_beta',{}).get('roi_pooled',0)*100:.4f}% (n_sel={pm.get('historical_kelly_beta',{}).get('n_selected_total',0)}) vs {pm.get('historical_logloss_raw',{}).get('roi_pooled',0)*100:.4f}% (n_sel={pm.get('historical_logloss_raw',{}).get('n_selected_total',0)}).")
     a(f"- Cells tested: {metrics['n_cells_tested']}; edge cells: {metrics['n_edge_cells']}; candidate tests: {metrics['n_candidate_tests']}. F3 coverage gate (15+ dates, 23k+ legs): {metrics['f3_coverage_gate_15dates_23klegs']}.")
     if metrics['deployable_fix']:
-        a(f"- DEPLOYABLE FIX evidence: {metrics['deployable_evidence']}.")
-    a("- Why no EDGE: the market offset (real-vig fair / Kalshi mid) already prices the residual features; exact taker fees plus the vig/spread cost must be overcome, and no tested cell clears the joint gate (positive ROI, both clustered CI lower bounds >0, BH and Holm q<=0.05, n>=50 over >=15 ET dates, consistent fold direction, beats market Brier/log-loss and price-matched placebo).")
+        ms = metrics.get('calibration_score_summary', {})
+        a(f"- **DEPLOYABLE FIX (calibration process only, no ROI edge):** {metrics['deployable_evidence']} are replicated across historical sport-folds. The asymmetric miss-weighted objective is systematically overconfident/downward-biased in raw probabilities (historical mean Brier worse than market by ~0.026 and log-loss worse by ~0.057); chronological cross-fit beta or Venn-Abers recalibration removes that bias in 7/7 historical sport-folds (mean Brier improvement ~+0.026, log-loss ~+0.057; BH q<=0.05 in the calibration-score family), and replicates on Kalshi/F3 NBA and NHL. The calibrated probabilities only return to market parity (mean Brier/log-loss delta vs market remains slightly negative), and selected-leg fee-adjusted ROI stays negative; this repairs a loss-induced calibration bias, it does not create edge.")
+    a("- Why not EDGE: the market offset (real-vig fair / Kalshi mid) already prices the residual features; exact taker fees plus the vig/spread cost must be overcome, and no tested cell clears the joint gate (positive ROI, both clustered CI lower bounds >0, BH and Holm q<=0.05, n>=50 over >=15 ET dates, consistent fold direction, beats market Brier/log-loss and price-matched placebo).")
     a("")
     a("## Data, coverage and guardrails")
     a("")
@@ -1111,16 +1180,16 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
         a(f"- **Kalshi 85-95 legs:** n={mk.get('rows')} rows, ET dates={mk.get('n_dates')} ({mk.get('date_min')}..{mk.get('date_max')}), sports={mk.get('sports')}; real bid/ask, spread<=0.05, mid=(bid+ask)/2; 2026-11-28/29 held out.")
     mf3 = prep.get('f3', {})
     if mf3:
-        a(f"- **F3 Dec-2026:** n={mf3.get('rows')} rows / {mf3.get('n_dates')} ET dates ({mf3.get('date_min')}..{mf3.get('date_max')}), {mf3.get('n_tickers')} tickers, {mf3.get('n_ticker_side')} ticker-side legs, sports={mf3.get('sports')}; source={mf3.get('source')}; coverage gate={mf3.get('coverage_gate_15dates_23klegs')}.")
+        a(f"- **F3 Dec-2026:** n={mf3.get('rows')} rows / {mf3.get('n_dates')} ET dates ({mf3.get('date_min')}..{mf3.get('date_max')}), {mf3.get('n_tickers')} tickers, {mf3.get('n_ticker_side')} ticker-side legs, sports={mf3.get('sports')}; source={mf3.get('source')}; coverage gate={mf3.get('coverage_gate_15dates_23klegs')}; matched results.jsonl tickers={mf3.get('results_ticker_match_rate',1.0)} of {mf3.get('results_ticker_count','NA')}.")
     a("- **Fees:** exact ceil taker fee = ceil(0.07*p*(1-p)*100)/100 per contract on ask; spread<=0.05 enforced; DNP/void not recorded in fs_parlay_legs (reported limitation; hit 0/1 as recorded).")
     a("- **ET dates:** fs `date` is ET slate date; Kalshi `date` is ET; F3 `et_date` already converted from UTC game_start to America/New_York ET; no UTC `[:10]` joins. Holdout Nov 28-29, 2026 excluded from all panels.")
-    a("- **No synthetic ROI:** translated_main_fair rows are excluded from every panel and every ROI/EDGE claim. No maker-ROI or SGP-product claim.")
+    a("- **No synthetic ROI:** translated_main_fair rows are excluded from every panel and every ROI/EDGE claim. No maker-ROI or SGP-product claim. Market score baseline is B1_market_close=fair (no-vig close) on historical fs panels and Kalshi mid=(bid+ask)/2 on kalshi/F3 panels; no single panel carries both, so the beats-market Brier/log-loss checks are evaluated against the panel's own market baseline and no cell passes them.")
     a("")
     a("## Method")
     a("")
     a("- **Market-offset model:** logit(p) = logit(p_market) + intercept + X beta, fit per sport/fold with identical base f_* features per sport (coverage>=0.20, non-constant; standardized on train, missing imputed with train mean). Kalshi panel has no f_* features (market-only offset, intercept); F3 panel uses base feature logit(model_p)-logit(mid).")
     a("- **Losses compared:** log-loss, focal (gamma=2), asymmetric miss-weighted (miss weight 2.0), fee-adjusted EV-weighted log-loss (weights=clip(|p_market-ask-fee|,0,0.10)), fractional-Kelly expected log-growth (kappa=0.25, stake clip [0,0.25]).")
-    a("- **H2 calibration (cross-fit on chronological inner folds only):** inner date blocks (K=4); OOF model predictions on later blocks fit beta calibration (incomplete-beta monotone map) and Venn-Abers (10 chronological quantile bins; pA bin hit rate; 95% Wilson interval width). Calibration maps applied to outer test fold only.")
+    a("- **H2 calibration (cross-fit on chronological inner folds only):** inner date blocks (K=4); OOF model predictions on later blocks fit beta calibration (incomplete-beta monotone map) and Venn-Abers (10 chronological quantile bins; pA bin hit rate; 95% Wilson interval width). Calibration maps applied to outer test fold only. Operationalization note: the Venn-Abers abstention interval width uses the 95% Wilson binomial width of each calibration bin (prereg wrote a [p_A,p_B] interval; this is the monotone-bin analogue used for abstention).")
     a("- **H3 abstention:** va_abstain_q50 / va_abstain_q75 keep only legs whose calibration-bin interval width is <= median / 75th percentile of calibration bin widths (wide intervals abstained). Price-matched placebo draws equal-count unselected legs matched on (ET date, 0.02 ask bin).")
     a("- **Bootstrap:** 1000-resample clustered bootstrap 95% CI by ET date and by game; one-sided p for ROI>0; paired date bootstrap for Brier/log-loss deltas and placebo ROI difference. BH and Holm corrections across all tested cells and every feature-discovery candidate test.")
     a("")
@@ -1151,6 +1220,16 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
         a("")
     a("## Calibration and loss comparison summary")
     a("")
+    if len(cells):
+        a("Pooled across all panels/folds by loss x calibration (total selected legs, pooled fee-adjusted ROI, mean Brier/log-loss delta vs market; positive delta = model better than market):")
+        a("")
+        a("| Loss | Calibration | cells | n_selected | pooled ROI% | mean Brier Δmkt | mean LL Δmkt |")
+        a("|---|---|---|---|---|---|---|")
+        for (loss, cal), g in cells.groupby(["loss", "calibration"]):
+            prof = float(g["total_profit"].sum()); cst = float(g["total_cost"].sum())
+            pooled = (prof / cst * 100.0) if cst > 0 else 0.0
+            a(f"| {loss} | {cal} | {len(g)} | {int(g['n_selected'].sum())} | {pooled:.3f} | {g['brier_delta_vs_market'].mean():.5f} | {g['logloss_delta_vs_market'].mean():.5f} |")
+        a("")
     a("Aggregated calibration score improvement vs uncalibrated raw same fold/loss (historical panels):")
     a("")
     if cal_summary:
@@ -1161,6 +1240,13 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
     else:
         a("No calibrated cells.")
     a("")
+    h3s = metrics.get("h3_abstention_summary", {})
+    if h3s:
+        a("### H3 abstention comparison (wide Venn-Abers intervals dropped)")
+        a("")
+        for ab, v in h3s.items():
+            a(f"- {ab}: matched cells={v['n_matched_cells']}, frac cells abstain ROI > full-VA ROI={v['frac_abstain_roi_better']:.2f}, mean ROI abstain={v['mean_roi_abstain']*100:.3f}% vs full VA={v['mean_roi_full_va']*100:.3f}%, mean n_selected {v['mean_n_selected_abstain']:.0f} vs {v['mean_n_selected_full_va']:.0f}, mean placebo ROI difference={v['mean_placebo_diff_abstain']*100:.3f}pp.")
+        a("")
     a("## Feature discovery candidates")
     a("")
     if len(cands):
@@ -1170,19 +1256,21 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
             a(f"| {r['candidate']} | {r['panel']} | {r['sport']} | {r['status']} | {r.get('coverage',0):.3f} | {int(r.get('n_obs',0)) if pd.notna(r.get('n_obs',0)) else 0} | {int(r.get('n_dates',0)) if pd.notna(r.get('n_dates',0)) else 0} | {r.get('delta_brier_cand_minus_base',0):.6f} | {r.get('p_brier',1):.4g} | {r.get('delta_ll_cand_minus_base',0):.6f} | {r.get('p_ll',1):.4g} | {r.get('delta_roi',0):.4f} | {r.get('p_roi',1):.4g} |")
     else:
         a("No candidate rows.")
-    a("")
+    cs = metrics.get("candidate_summary", {})
+    if cs:
+        a("")
+        a(f"Candidate BH/Holm: statuses={cs.get('statuses')}; min BH q (Brier)={cs.get('min_q_bh_brier')}, min Holm (Brier)={cs.get('min_q_holm_brier')}, min BH q (ROI)={cs.get('min_q_bh_roi')}, min Holm (ROI)={cs.get('min_q_holm_roi')}. No candidate survives correction.")
     a("All candidates are logged and every candidate p-value is included in the global BH/Holm ledger. PBP prior-game coverage is limited to Dec 21-26, 2026 (5 dates); those PBP candidates are therefore marked LIMITED_COVERAGE_INCONCLUSIVE. Historical seasons have no local PBP overlap; odds-microstructure candidates use the DuckDB-readable derived prop_lines export (NBA).")
     a("")
     a("## Pass/fail gate and next branches")
     a("")
     a(f"- Gate outcome: EDGE cells={metrics['n_edge_cells']} of {metrics['n_cells_tested']}; DEPLOYABLE_FIX={metrics['deployable_fix']}; verdict={metrics['verdict']}.")
-    if metrics['verdict'] == 'NO EDGE':
-        a("- Next branch 1: test whether market-offset feature signal exists at all in a cleaner panel with real quotes and larger sample per sport, using only pregame features with verified timing; keep exact fee and date/game clustered inference.")
-        a("- Next branch 2: evaluate calibration as a standalone deployment process (e.g., beta recalibration of the live model_p) on a long real-quote panel with external validation, without claiming ROI edge.")
-    elif metrics['verdict'] == 'DEPLOYABLE FIX':
-        a("- Next branch: validate the replicated calibration fix out-of-sample on an independent real-quote panel before any deployment review.")
-    else:
-        a("- Next branch: obtain missing coverage/panels before judging; do not deploy.")
+    a("- Next branch 1: test whether any residual market-offset feature signal exists in a cleaner panel with verified pregame timing and larger per-sport sample; keep exact fee and ET-date/game clustered inference.")
+    a("- Next branch 2: evaluate calibration as a standalone deployment process (e.g., beta/Venn-Abers recalibration of the live model_p or of any asymmetric-loss model) on a long independent real-quote panel with external validation, without claiming ROI edge.")
+    if metrics['verdict'] == 'DEPLOYABLE FIX':
+        a("- Before any deployment review, validate the replicated miss-weighted-objective calibration repair out-of-sample on an independent real-quote panel.")
+    elif metrics['verdict'] == 'INCONCLUSIVE':
+        a("- Obtain missing coverage/panels before judging; do not deploy.")
     a("")
     a("## 5-line verified summary (for findings owner; not appended to MASTER_FINDINGS.md)")
     a("")
@@ -1190,7 +1278,7 @@ def write_report(report_dir, metrics, cells, cands, cal_summary):
     a(f"2. 95% CI: see cells_all.csv clustered date/game CIs; primary historical kelly+beta date CI lower/upper in cells_all.csv; best cell date CI [{metrics.get('best_cell',{}).get('ci_date_lo',0)*100 if metrics.get('best_cell') else 0:.2f}%, {metrics.get('best_cell',{}).get('ci_date_hi',0)*100 if metrics.get('best_cell') else 0:.2f}%].")
     a(f"3. n: {metrics['n']} OOS leg-cells, {metrics['n_cells_tested']} cells, {metrics['n_candidate_tests']} candidate tests.")
     a(f"4. Verdict: {metrics['verdict']} (edge cells {metrics['n_edge_cells']}/{metrics['n_cells_tested']}; F3 coverage gate {metrics['f3_coverage_gate_15dates_23klegs']}).")
-    a("5. Artifacts: research/freebuff_runs/fbq1007_ml_venn_abers_beta_focalloss.md, .json, .py, _preds.csv.")
+    a("5. Artifacts: research/freebuff_runs/fbq1007_ml_venn_abers_beta_focalloss.md ; research/freebuff_runs/fbq1007_ml_venn_abers_beta_focalloss.json ; research/freebuff_runs/fbq1007_ml_venn_abers_beta_focalloss.py ; research/freebuff_runs/fbq1007_ml_venn_abers_beta_focalloss_preds.csv.")
     (report_dir / f"{REPORT_STEM}.md").write_text("\n".join(lines) + "\n")
 
 

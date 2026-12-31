@@ -143,7 +143,9 @@ def placed_bets():
             payout = g.get('payout', r.get('payout'))
             stake = flt(r.get('stake')) or flt(r.get('cost'))
             potential = flt(r.get('potential')) or flt(r.get('max_payout'))
-            name = (r.get('legs_file') or r.get('tag') or '').split('/')[-1].replace('_legs.json', '').replace('kalshi_', '')
+            _nm = r.get('legs_file') or r.get('tag') or ''
+            if isinstance(_nm, (list, tuple)): _nm = '+'.join(str(x) for x in _nm if x)  # shared-position close/correction rows carry a list tag
+            name = str(_nm).split('/')[-1].replace('_legs.json', '').replace('kalshi_', '')
             placed = r.get('placed_at') or r.get('placed_pt') or r.get('fill_pt') or r.get('fill_ts_utc') or r.get('date')
             if not status:
                 short = name.rsplit('_20', 1)[0]

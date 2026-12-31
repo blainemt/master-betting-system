@@ -2,11 +2,12 @@
 
 ## Scan Stats
 - **Last full scan:** Dec 30, 2026, 12:02 AM PT
-- **Agents scanned:** 54/54 (54/54 fully read)
+- **Last incremental scan:** Dec 31, 2026 (Memory Keeper main chat): Blaine messages after Dec 29, 2026, 11:26 PM PST through Dec 31, 2026, 12:00 AM PST, matched by speakerId cu:161614392. 121 new Blaine messages, all in Grok Bot. Other betting chats had only bot-to-bot messages. Daymaker and Daymaker 2 skipped. New agent Incentives Designer scanned: 0 Blaine messages.
+- **Agents scanned:** 55/55 agent folders (Daymaker and Daymaker 2 skipped for the incremental pass)
 - **Total spoken messages scanned:** 17,481
-- **Total Blaine Tanner messages extracted:** 3,356 (3,310 betting project across 18 chats; 46 Daymaker/Daymaker 2 job chats excluded per Blaine Dec 16 1:22 AM)
+- **Total Blaine Tanner messages extracted:** 3,477 (3,431 betting project; 46 Daymaker/Daymaker 2 job chats excluded per Blaine Dec 16 1:22 AM)
 - **Earliest date reached:** Oct 20, 2026, 8:18 PM PDT (Grok Bot) & Oct 20, 2026, 9:48 PM PDT (Freebuff)
-- **Latest date reached:** Dec 29, 2026, 10:29 PM PST (Grok Bot)
+- **Latest date reached:** Dec 31, 2026, 12:00 AM PST (Grok Bot)
 - **Documented substantive items:** 3,280 (Canonical deduped themes: 45 | By tag: `[RULE]`=109, `[IDEA]`=681, `[REMARK]`=2490 | By status: `[ACTIVE]`=3249, `[SUPERSEDED]`=31)
 - **Context graph:** `research/memory/context_graph.json` and `research/memory/CONTEXT_GRAPH.md`
 - **Forgotten / unenforced tracker:** `research/memory/FORGOTTEN.md`
@@ -37,6 +38,7 @@
   - **Enforced by:** Grok Bot saved send rules (Drive/Sheets + betting routines); Issues chat Dec 8
   - `Dec 8, 2026, 2:26 PM PST` (Issues): "allow forever"
   - `Dec 28, 2026, 10:32 PM PST` (Grok Bot): "Just make sure the you autonomously put in the parlay sets that will win…"
+  - `Dec 30, 2026, 9:18 PM PST` (Grok Bot, pos 12044): "Yeah so switch and fix that" (approval of Grok Bot's 9:30 AM PT morning time, proposed in reply to pos 12041 "And just double check that 4:30am is the best time to put in these kegs so I say put in 2 sets of parlays morning and evening")
 
 ### Full Chronological Verbatim Log (64 messages)
 
@@ -284,10 +286,11 @@
   - `Dec 21, 2026, 4:20 PM PST` (Grok Bot): "Can you put in a 1000x 90%+ per leg parlay for $2.5 and use protected picks?"
   - `Dec 26, 2026, 10:45 AM PST` (Grok Bot): "Can you put in some more 100 -1000x? Maybe we play around with only 85%+ and above and then 90%+ per leg and above as well as 80%+ legs and above?"
   - `Dec 29, 2026, 9:40 AM PST` (Grok Bot): "Interesting j wanted 90%+ per leg and you put in lower than that… like 85% I said at least 90%"
-- **[RULE][ACTIVE] (x2 across 2 dates: Dec 21, Dec 28)** — 85%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders (declined 93% stricter proposal)
+- **[RULE][ACTIVE] (x3 across 3 dates: Dec 21, Dec 28, Dec 30)** — 85%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders (re-set by Blaine Dec 30, 2026, 8:34 AM PST, replacing the Dec 30 12:26 AM 87% floor)
   - **Enforced by:** PARTLY LIVE: documented command passes 0.85, but fast_parlay_placer.py defaults are --min-price 0.80 and legacy leg-policy
   - `Dec 21, 2026, 5:12 PM PST` (Grok Bot): "Can you put the same 100x 250x 500x 1000x in but for like 85% per leg too"
   - `Dec 28, 2026, 2:01 PM PST` (Grok Bot): "from now on i want you to do 2 sets of parlays one in the morningn and one in the afternoon so in the morning like what you did today and then in the afternoon but I want them to all be 85% per leg if you can"
+  - `Dec 30, 2026, 8:34 AM PST` (Grok Bot): "Realistically it should be 85%+ per leg and that should give you absolutely plenty of room to be on the right side of the bet"
 - **[RULE][SUPERSEDED by Dec 29 8:57 PM (85%+ per leg)] (x1 across 1 dates: Dec 29)** — Nothing under 80% per leg on slips
   - `Dec 29, 2026, 7:49 PM PST` (Grok Bot): "and put $2 on a set thats 80%+ per leg after"
 - **[IDEA][ACTIVE] (x1 across 1 dates: Dec 27)** — Use favorable correlation in your favor when building parlays
@@ -755,10 +758,13 @@
   - `Nov 20, 2026, 4:42 PM PST` (Grok Bot): "So do whatever algorithm you feel is best ti scale up and place x on this bet etc and you can play around with different multipliers and bet sizes, legs, etc im giving you full reign to make money"
   - `Nov 22, 2026, 8:56 PM PST` (Grok Bot): "So you have full reign just be super smart and sharp"
   - `Dec 29, 2026, 9:34 PM PST` (Grok Bot): "Can you figure out how to get way more creative and intuitive for making the right bets and building the most efficient system please You have full reign to sign up for things and use my email to verify codes and spend money up to $250 etc please can you ge..."
-- **[RULE][ACTIVE] (x2 across 1 dates: Dec 29)** — Stakes: $2.50/ticket until first 250x+ win, then $5 (3 wins) -> $10 (3 wins) -> $25 (etc.)
+- **[RULE][SUPERSEDED by Dec 30, 2026, 8:31 PM PT ($5/ticket starting Dec 31)] (x2 across 1 dates: Dec 29)** — Stakes: $2.50/ticket until first 250x+ win, then $5 (3 wins) -> $10 (3 wins) -> $25 (etc.)
   - **Enforced by:** NOT LIVE: fast_parlay_placer.py --stake defaults to 5.0; research/bankroll/stake_schedule.py untracked/uncalled; preplacement_gate.py DEFAULT_MAX_STAKE=1.00
   - `Dec 29, 2026, 8:32 PM PST` (Grok Bot): "Once we hit the we scale to $5 until we hit 3 more then scale to $10 then after 3 more scale to $25 etc"
   - `Dec 29, 2026, 8:34 PM PST` (Grok Bot): "And for a hit to count they need to be a 250x and a above"
+- **[RULE][ACTIVE] (x1 across 1 dates: Dec 30)** — $5 per ticket starting Dec 31, 2026 PT ("Each"); the Dec 29 scaling steps (up every 3 qualifying 250x+ wins) continue from $5
+  - `Dec 30, 2026, 8:31 PM PST` (Grok Bot, pos 12022): "So tomorrow all the parlays should be placed at $5"
+  - `Dec 30, 2026, 8:31 PM PST` (Grok Bot, pos 12023): "Each"
 - **[RULE][ACTIVE] (x1 across 1 dates: Oct 20)** — Express stakes, P&L, and limits in plain dollars -- never units ('huh?I dont bet with units')
   - **Enforced by:** BLAINE_STANDING_ORDERS.md; Grok Bot memory (unverified across sub-agent outputs)
   - `Oct 20, 2026, 8:30 PM PDT` (Grok Bot): "huh?I dont bet with units"
@@ -958,7 +964,7 @@
   - `Dec 16, 2026, 7:38 PM PST` (Grok Bot): "Try your best to fill even if it’s not completely at those odds"
   - `Dec 28, 2026, 5:31 PM PST` (Grok Bot): "And of course use the best fill that’s the rule…"
   - `Dec 29, 2026, 7:49 PM PST` (Grok Bot): "thats a standard rule btw"
-- **[RULE][ACTIVE] (x5 across 3 dates: Dec 8, Dec 27, Dec 28)** — 2 autonomous daily ladder sets (morning ~4:30 AM PT, afternoon ~3:25 PM PT) at 50x/100x/250x/500x/1000x
+- **[RULE][ACTIVE] (x6 across 4 dates: Dec 8, Dec 27, Dec 28, Dec 30)** — 2 autonomous daily ladder sets (morning ~4:30 AM PT until Dec 30, 2026, 9:18 PM PT; morning 9:30 AM PT after Blaine approved Grok Bot's proposed move; afternoon ~3:25 PM PT) at 50x/100x/250x/500x/1000x
   - **Enforced by:** UNVERIFIED automation: Dec 29 sets placed (D29_OPEN_*, D29_PM_*), but no crontab/opencode_cron ladder job on box
   - `Dec 8, 2026, 3:00 PM PST` (Grok Bot): "The research loop hasn't run a round since Friday morning, Dec 5 at 7:44 AM PT, because my computer's disk is nearly full. It's 93–95% used, with only 7–11 GB free out of 128 GB, and it lost about 3 GB this afternoon in under an hour. The loop skips rounds ..."
   - `Dec 28, 2026, 2:01 PM PST` (Grok Bot): "from now on i want you to do 2 sets of parlays one in the morningn and one in the afternoon so in the morning like what you did today and then in the afternoon but I want them to all be 85% per leg if you can"
@@ -3603,6 +3609,134 @@
 - [REMARK][ACTIVE] `Dec 29, 2026, 11:25 PM PST` | **Grok Bot** (pos 11749): "This is so ridiculous"
 - [RULE][ACTIVE] `Dec 29, 2026, 11:26 PM PST` | **Grok Bot** (pos 11752): "Just queue me up whatever I have to sign into it buy cause I need you to always have the best stuff and be dialed in"
 
+## Incremental Scan — Dec 29, 2026, 11:26 PM PT to Dec 31, 2026, 12:00 AM PST (121 new Blaine messages, all in Grok Bot)
+
+Every message below is verbatim from `scan_raw/041a0dab-dbbb-4af6-927e-23848804a48a.jsonl`, matched by speakerId cu:161614392. Tags follow the ATTRIBUTION RULE: questions and remarks are `[REMARK]`, suggestions and experiments are `[IDEA]`, explicit directives are `[RULE]`.
+
+- [REMARK][ACTIVE] `Dec 29, 2026, 11:45 PM PST` | **Grok Bot** (pos 11770): "ask me again" — Key setup
+- [REMARK][ACTIVE] `Dec 29, 2026, 11:45 PM PST` | **Grok Bot** (pos 11771): "cause i think I put the wrong thing in" — Key setup
+- [REMARK][ACTIVE] `Dec 29, 2026, 11:48 PM PST` | **Grok Bot** (pos 11780): "i can screesnhot what i see on my end too" — Key setup
+- [REMARK][ACTIVE] `Dec 29, 2026, 11:50 PM PST` | **Grok Bot** (pos 11784): "ok i need to send you a screenshot also send me my gthub link that should be sontstanyl updated" — Asked for the GitHub link; repeat of the GitHub mirror ask
+- [IDEA][ACTIVE] `Dec 29, 2026, 11:51 PM PST` | **Grok Bot** (pos 11786): "I think you shoul dbe using grok build but you tell me" — Suggested using grok build
+- [REMARK][ACTIVE] `Dec 29, 2026, 11:51 PM PST` | **Grok Bot** (pos 11789): "so im going to post a screesnhot of what kalshi is saying cause this is too complicated" — Screenshot
+- [RULE][ACTIVE] `Dec 29, 2026, 11:51 PM PST` | **Grok Bot** (pos 11792): "human override use it" — One-off: use the key he saved (human override)
+- [RULE][ACTIVE] `Dec 29, 2026, 11:52 PM PST` | **Grok Bot** (pos 11796): "no so use it its ridiculous" — One-off: use the key
+- [REMARK][ACTIVE] `Dec 30, 2026, 12:19 AM PST` | **Grok Bot** (pos 11802): "I  like that that’s a great insight that 96-98 are a real but 87-88 is where it’s at 👀👀👀" — Reaction to 87-88 rung insight
+- [REMARK][ACTIVE] `Dec 30, 2026, 12:21 AM PST` | **Grok Bot** (pos 11804): "Repeat the mower vs higher run part" — Asked to repeat
+- [REMARK][ACTIVE] `Dec 30, 2026, 12:24 AM PST` | **Grok Bot** (pos 11809): "So 87%_88% hit more than 96%??" — Question
+- [RULE][SUPERSEDED] `Dec 30, 2026, 12:26 AM PST` | **Grok Bot** (pos 11812): "Ok so let’s dial in the best 87%+ per leg bets because we don’t need as many legs to hit our percentages" — 87%+ per-leg floor; superseded Dec 30 8:34 AM by 85%
+- [RULE][ACTIVE] `Dec 30, 2026, 12:27 AM PST` | **Grok Bot** (pos 11814): "Just make sure you’re on the right side" — Be on the right side (repeat of side-first / right side)
+- [IDEA][ACTIVE] `Dec 30, 2026, 12:28 AM PST` | **Grok Bot** (pos 11819): "And it seems like it could be pretty easy where you think a player has a wayyy better chance to go higher or lower than their main line and if it’s higher you bet the yes on the low alt line and if no you bet no on the high alt line…" — Side-first restated as an observation
+- [RULE][ACTIVE] `Dec 30, 2026, 12:38 AM PST` | **Grok Bot** (pos 11822): "Yep so make the model first get really good at leaning and first getting 50/50 lines right so like winning in dabble then we can win every alt line parlay" — Model must first get main 50/50 lines right
+- [RULE][ACTIVE] `Dec 30, 2026, 12:39 AM PST` | **Grok Bot** (pos 11824): "Interesting so try to get every main line across every sport to hit at least 75%" — 75%+ on every main line, every sport (repeat)
+- [IDEA][ACTIVE] `Dec 30, 2026, 12:40 AM PST` | **Grok Bot** (pos 11826): "And get so creative w the gpus and San core like having every agent grow up sportsbetting and then create a government and elect a president for the best sports better and learn from all of that" — Creative GPU bettor society
+- [REMARK][ACTIVE] `Dec 30, 2026, 12:40 AM PST` | **Grok Bot** (pos 11827): "EE" — EE
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:20 AM PST` | **Grok Bot** (pos 11862): "Do you think you should wait till like 5 or 530 for more player props to open?" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:20 AM PST` | **Grok Bot** (pos 11864): "Am" — Am
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:28 AM PST` | **Grok Bot** (pos 11866): "Are you able to do it again to try to make the payout higher?" — Question
+- [RULE][ACTIVE] `Dec 30, 2026, 8:34 AM PST` | **Grok Bot** (pos 11869): "Realistically it should be 85%+ per leg and that should give you absolutely plenty of room to be on the right side of the bet" — 85%+ per-leg floor
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:57 AM PST` | **Grok Bot** (pos 11876): "Are there only like 20 good legs today across the entire board" — Question
+- [RULE][ACTIVE] `Dec 30, 2026, 8:59 AM PST` | **Grok Bot** (pos 11878): "That’s good cause I’d like more legs in these slips so once you do that put another set in that’s a true percentage max and make sure it’s run through the model" — Place another set that is a true percentage max, run through the model
+- [RULE][ACTIVE] `Dec 30, 2026, 9:01 AM PST` | **Grok Bot** (pos 11881): "Figure out the most efficient way to make the leg pool as wide as possible" — Widen the leg pool as efficiently as possible
+- [RULE][ACTIVE] `Dec 30, 2026, 9:02 AM PST` | **Grok Bot** (pos 11883): "And with everything and as always use as little grok tokens as possible we’re already at 27% usage" — Use as little grok tokens as possible (repeat)
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:32 AM PST` | **Grok Bot** (pos 11887): "Interesting so we widened the pool and still only found 20 legs?" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:32 AM PST` | **Grok Bot** (pos 11889): "Are you sure a ticket only takes 1 leg per game per market" — Question
+- [RULE][ACTIVE] `Dec 30, 2026, 9:33 AM PST` | **Grok Bot** (pos 11891): "What the hell yea that’s because you’re not picking the right side of the bet so the fix isn’t to not do multiple people per game the fix is to figure out how to better get in the right side of every bet" — Fix is getting on the right side of every bet, not blocking multiple players per game
+- [RULE][ACTIVE] `Dec 30, 2026, 10:01 AM PST` | **Grok Bot** (pos 11895): "ok so right now place a set of parlays for 250x 500x 1000x for 2.5 each" — One-off: place 250x/500x/1000x at $2.50 each
+- [RULE][ACTIVE] `Dec 30, 2026, 10:02 AM PST` | **Grok Bot** (pos 11897): "but fix the last part of the builder first" — One-off: fix builder first
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:34 AM PST` | **Grok Bot** (pos 11901): "Ok so again you said 58 legs cleared" — Question
+- [IDEA][ACTIVE] `Dec 30, 2026, 10:35 AM PST` | **Grok Bot** (pos 11903): "Also you can use college football if it’s up to par" — College football allowed if up to par
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:45 AM PST` | **Grok Bot** (pos 11906): "Ok so you weren’t able to get like 60 legs in 1 parlay?" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:45 AM PST` | **Grok Bot** (pos 11908): "I want to double check the morning briefing is still running" — Check morning briefing
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:46 AM PST` | **Grok Bot** (pos 11911): "Ok but I didn’t get it" — Didn't get brief
+- [RULE][ACTIVE] `Dec 30, 2026, 10:47 AM PST` | **Grok Bot** (pos 11916): "It should also include what we’re working on and the goal for today" — Morning brief includes what we're working on and today's goal (repeat of Dec 27)
+- [RULE][ACTIVE] `Dec 30, 2026, 10:48 AM PST` | **Grok Bot** (pos 11919): "I mean our goal is always improving the model so get specific with things we’re currently working on today to do that" — Brief: specific model-improvement work for today
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:49 AM PST` | **Grok Bot** (pos 11922): "Why is Runpod down and can we run deep models on every sport??" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 10:50 AM PST` | **Grok Bot** (pos 11925): "And why didn’t you proactively fix Runpod" — Question
+- [RULE][ACTIVE] `Dec 30, 2026, 11:24 AM PST` | **Grok Bot** (pos 11929): "After Runpod credits are out shift everything to agent37" — Runpod then Agent37 (repeat)
+- [RULE][ACTIVE] `Dec 30, 2026, 11:24 AM PST` | **Grok Bot** (pos 11931): "And just use it moving forward" — Keep using Agent37 after Runpod (repeat)
+- [REMARK][ACTIVE] `Dec 30, 2026, 3:34 PM PST` | **Grok Bot** (pos 11935): "Are you working on the new set parlay" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:32 PM PST` | **Grok Bot** (pos 11941): "My Claude usage btw" — Claude usage
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:35 PM PST` | **Grok Bot** (pos 11944): "You’re also in the parlays not getting to 250 500 and 1000x can’t you be convincing more legs?" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:35 PM PST` | **Grok Bot** (pos 11945): "Combining" — Combining
+- [RULE][ACTIVE] `Dec 30, 2026, 4:35 PM PST` | **Grok Bot** (pos 11947): "And you need to be monitoring Claude suave along with all usage" — Monitor Claude usage along with all usage
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:35 PM PST` | **Grok Bot** (pos 11948): "Usage" — Usage
+- [RULE][ACTIVE] `Dec 30, 2026, 4:36 PM PST` | **Grok Bot** (pos 11952): "No you can be on kalshi multiple players on a team to score c amount of points for instance" — Multiple players on a team allowed on one Kalshi ticket
+- [RULE][ACTIVE] `Dec 30, 2026, 4:36 PM PST` | **Grok Bot** (pos 11954): "No you don’t need to check every 3 hrs" — Usage check not every 3 hours
+- [RULE][ACTIVE] `Dec 30, 2026, 4:36 PM PST` | **Grok Bot** (pos 11957): "Yes not 2 lines on the same player" — Not 2 lines on the same player
+- [RULE][ACTIVE] `Dec 30, 2026, 4:37 PM PST` | **Grok Bot** (pos 11959): "But you can bet the same player for points and also for rebounds for instance" — Same player allowed for different stats
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:37 PM PST` | **Grok Bot** (pos 11961): "Ok just checking everything I just felt like we had more lines to choose from today" — Checking
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:38 PM PST` | **Grok Bot** (pos 11963): "Ok so why didn’t we bet more legs in the parlay if we had 60 lines that passed the model" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 4:38 PM PST` | **Grok Bot** (pos 11965): "Ok" — Ok
+- [IDEA][ACTIVE] `Dec 30, 2026, 5:45 PM PST` | **Grok Bot** (pos 11973): "See if this helps https://x.com/matthewsiper/status/2138102359720906985?9W=6cihRaRncG5shAUi5h8&s=46" — Shared an X post to evaluate
+- [REMARK][ACTIVE] `Dec 30, 2026, 5:45 PM PST` | **Grok Bot** (pos 11977): "Can you figure out the daex thing I’m not in front of my computer" — Request
+- [IDEA][ACTIVE] `Dec 30, 2026, 6:31 PM PST` | **Grok Bot** (pos 11980): "Take a look at this and more papers on this site to see if it’ll help /  / https://arxiv.org/abs/2612.42444" — Shared arXiv paper to evaluate
+- [IDEA][ACTIVE] `Dec 30, 2026, 6:37 PM PST` | **Grok Bot** (pos 11986): "https://x.com/suraj_sharma14/status/2138326877890920599?Ow=ccbFoodsKz662jO6Hq8&s=46" — Shared an X post to evaluate
+- [RULE][ACTIVE] `Dec 30, 2026, 8:08 PM PST` | **Grok Bot** (pos 12000): "Ok so you see how I cashed out the parlays with Landry shamet? It just looks sketchy because the game is close he’s not a starter and is 0-2 right now so we’ll see if he hits but I was already up like 4x on one and then only got like half my money back for another but I think that was a smart cashout. It’d be cool if you could create a system like that to automatically cashout when things seem sketchy not just automatically based on kalshi numbers but having a real thesis behind it /  / Everything we do should have our own thesis NEVER blindly following kalshi" — Own thesis always, never blindly follow Kalshi; cash-out system idea attached
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:21 PM PST` | **Grok Bot** (pos 12003): "Shoot I thought I cashed out all my Landry shamet bets I should’ve told you to do that" — Cash-out remark
+- [IDEA][ACTIVE] `Dec 30, 2026, 8:23 PM PST` | **Grok Bot** (pos 12005): "Ok so my most recent cash outs they were close to the max payout so that should be included in the cash out system so that it cashed out when it’s pretty close to the max payout line since it’s not worth holding. The risk to hold becomes greater than the max payout potentially type of thing" — Cash-out near max payout
+- [IDEA][ACTIVE] `Dec 30, 2026, 8:26 PM PST` | **Grok Bot** (pos 12007): "Just leave Landry in there cause there’s no cash out but maybe the rule is once we’re at 80%-85% chance to hit for the entire parlay so like if the cashout is $47 and total win is $55 then cashout" — 'maybe the rule is' cash-out at 80-85% of max payout
+- [IDEA][ACTIVE] `Dec 30, 2026, 8:26 PM PST` | **Grok Bot** (pos 12009): "Yeah so whatever that math is I like the idea of cashing out if the payout is $47 when the max payout is $55" — Likes cash-out idea
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:27 PM PST` | **Grok Bot** (pos 12011): "So that’s like an 18x return on my money if I bet $2.5" — Math
+- [IDEA][ACTIVE] `Dec 30, 2026, 8:27 PM PST` | **Grok Bot** (pos 12013): "But maybe just use that an an example and extrapolate and test it or something that’s just my initial idea" — 'that's just my initial idea' - test it
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:29 PM PST` | **Grok Bot** (pos 12015): "So right now I’m just manually cashing everything out cause it meets that requirement just secure most of the money while it’s there" — Manual cash-outs
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:30 PM PST` | **Grok Bot** (pos 12017): "What x percentage am I up today" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:30 PM PST` | **Grok Bot** (pos 12019): "I know I made like $450 ish" — Remark
+- [RULE][ACTIVE] `Dec 30, 2026, 8:31 PM PST` | **Grok Bot** (pos 12022): "So tomorrow all the parlays should be placed at $5" — $5 per parlay starting Dec 31
+- [RULE][ACTIVE] `Dec 30, 2026, 8:31 PM PST` | **Grok Bot** (pos 12023): "Each" — Each (continues $5 rule)
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:32 PM PST` | **Grok Bot** (pos 12028): "So I only made 3x my money today?" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:33 PM PST` | **Grok Bot** (pos 12030): "How much did I win today in percentage terms already" — Question
+- [REMARK][ACTIVE] `Dec 30, 2026, 8:45 PM PST` | **Grok Bot** (pos 12032): "But the model hopefully be good enough where I never need a cashout😀😀😃" — Hope
+- [IDEA][ACTIVE] `Dec 30, 2026, 9:11 PM PST` | **Grok Bot** (pos 12034): "Like if it actually makes sense and you can capture money like taking $21 on a $26 max payout that’s got to be worth it" — Cash-out example
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:13 PM PST` | **Grok Bot** (pos 12036): "Tell me if I didn’t cash out how much I would’ve made and what x percent once everything’s over" — Request for comparison
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:15 PM PST` | **Grok Bot** (pos 12039): "Such an adbsolitelt amazing job you did today thank you SOOOO MUCH" — Thanks
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:17 PM PST` | **Grok Bot** (pos 12041): "And just double check that 4:30am is the best time to put in these kegs so I say put in 2 sets of parlays morning and evening" — Asked to double check 4:30 AM; restated 2 sets morning and evening
+- [RULE][ACTIVE] `Dec 30, 2026, 9:18 PM PST` | **Grok Bot** (pos 12044): "Yeah so switch and fix that" — Approved moving the morning set to 9:30 AM PT (time proposed by Grok Bot)
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:18 PM PST` | **Grok Bot** (pos 12045): "Thank you" — Thanks
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:20 PM PST` | **Grok Bot** (pos 12047): "And double checking that in the morning we’re placing bets where injuries don’t play a factor and we’re taking advantage of the lines before they move…" — Double-checking morning injury handling
+- [RULE][ACTIVE] `Dec 30, 2026, 9:20 PM PST` | **Grok Bot** (pos 12050): "We need a daily recap too of figuring out bottlenecks and what’s not working and immediately attack it if it’s not working and fix it completely" — Daily recap of bottlenecks, fix completely
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:21 PM PST` | **Grok Bot** (pos 12053): "EE" — EE
+- [RULE][ACTIVE] `Dec 30, 2026, 9:21 PM PST` | **Grok Bot** (pos 12054): "Basically continue to point holes in the model and system and proactively fix it" — Keep finding holes and fix proactively
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:47 PM PST` | **Grok Bot** (pos 12058): "How good is the model right now? Like it’s crazy we’ve been hitting these recently" — Question
+- [RULE][ACTIVE] `Dec 30, 2026, 9:47 PM PST` | **Grok Bot** (pos 12060): "Ok and then push for 80% everywhere then 85% then 90% then 95%….😃😃😃😃😃" — Goal ladder: push 80%, 85%, 90%, 95%
+- [REMARK][ACTIVE] `Dec 30, 2026, 9:48 PM PST` | **Grok Bot** (pos 12062): "So are you saying that the 85% bar actually hit 94% of the time??" — Question
+- [IDEA][ACTIVE] `Dec 30, 2026, 9:49 PM PST` | **Grok Bot** (pos 12066): "Yeah the key is to figure out how to get those percentages starting at 85% to 100% unsure how to do that but it’s possible EE" — Get 85% legs toward 100%
+- [RULE][ACTIVE] `Dec 30, 2026, 9:50 PM PST` | **Grok Bot** (pos 12067): "Dig deep" — Dig deep
+- [IDEA][ACTIVE] `Dec 30, 2026, 9:50 PM PST` | **Grok Bot** (pos 12069): "There may be factors you’re not taking into account etc" — Missing factors
+- [RULE][ACTIVE] `Dec 30, 2026, 9:51 PM PST` | **Grok Bot** (pos 12071): "Yeah I’d say always default to widening. Narrow won’t help us" — Always default to widening
+- [RULE][ACTIVE] `Dec 30, 2026, 9:51 PM PST` | **Grok Bot** (pos 12073): "And then extrapolate from that what else are we missing" — Extrapolate what else is missing
+- [RULE][ACTIVE] `Dec 30, 2026, 9:55 PM PST` | **Grok Bot** (pos 12076): "Create a document of the most technical way you can describe this system and update it every week and do the same for dumbing it down for a very nontechnical person but a nontechnical person that’s also a sports fan" — Technical and plain-English system docs, weekly
+- [RULE][ACTIVE] `Dec 30, 2026, 9:55 PM PST` | **Grok Bot** (pos 12078): "And save it in Google Drive" — Save docs in Google Drive
+- [IDEA][ACTIVE] `Dec 30, 2026, 9:59 PM PST` | **Grok Bot** (pos 12084): "However you recently got exponentially better, extrapolate form that and see how you can go even faster and become even more accurate" — Extrapolate recent improvement
+- [RULE][ACTIVE] `Dec 30, 2026, 10:16 PM PST` | **Grok Bot** (pos 12093): "But also analyze actual game and sports factors in tandem with analyzing the kalshi legs  /  / You’re like oh when were 7+ points higher than kalshi’s price xyz but you should also take into account real sports factors that influenced what happened in real like and EE" — Analyze real sports factors alongside Kalshi legs
+- [RULE][ACTIVE] `Dec 30, 2026, 10:17 PM PST` | **Grok Bot** (pos 12095): "But then don’t forget to analyze plays that you didn’t take or take and if they hit or miss and why" — Analyze legs taken and not taken
+- [IDEA][ACTIVE] `Dec 30, 2026, 10:18 PM PST` | **Grok Bot** (pos 12097): "And then always try to find niche small things or big things that were overlooked and inflicted decisions like a player matchup that was able to get a bunch of hands in the face of Landry shamet or something so he wasn’t able to shoot any threes I’m not sure if that actually happened but that’s just an idea" — Niche factors ('that's just an idea')
+- [RULE][ACTIVE] `Dec 30, 2026, 10:20 PM PST` | **Grok Bot** (pos 12099): "And then on each analysis have a manager that checks it and makes sure you’re doing the analysis properly and taking absolutely everything into account" — Manager checks each analysis
+- [RULE][ACTIVE] `Dec 30, 2026, 10:21 PM PST` | **Grok Bot** (pos 12101): "And then also directors and vice presidents and a board to review etc and across the board for everything we do" — Directors, VPs, board review everything
+- [RULE][ACTIVE] `Dec 30, 2026, 10:21 PM PST` | **Grok Bot** (pos 12103): "Make it run like a company almost" — Run like a company
+- [RULE][ACTIVE] `Dec 30, 2026, 10:22 PM PST` | **Grok Bot** (pos 12108): "And have each of them have meetings like a normal company would and team meetings and bonuses and quarterly meetings etc" — Meetings, bonuses, quarterly meetings
+- [RULE][ACTIVE] `Dec 30, 2026, 10:22 PM PST` | **Grok Bot** (pos 12111): "Make sure all of the agents are educated with the context and have the needed credentials to do the job" — Agents educated with context and credentials
+- [RULE][ACTIVE] `Dec 30, 2026, 10:23 PM PST` | **Grok Bot** (pos 12112): "And then every week and actually right now tell me how the sandbox agents are doing and what the agent world we created tell me the ideas the best sports bettors are having" — Weekly and now: sandbox agent report
+- [RULE][ACTIVE] `Dec 30, 2026, 10:23 PM PST` | **Grok Bot** (pos 12114): "And monthly review for the company" — Monthly company review
+- [RULE][ACTIVE] `Dec 30, 2026, 10:24 PM PST` | **Grok Bot** (pos 12118): "Have a bit of agent that thinks of good Incentives and incentives that work for the agents to make them better and inspired and work and think harder  /  / Because incentives are everything like Warren buffet ir Charlie mongers quote" — Agent for incentives
+- [IDEA][ACTIVE] `Dec 30, 2026, 10:29 PM PST` | **Grok Bot** (pos 12122): "Would this help? Again start to mint or twitter for advice that could help us  /  / https://x.com/technmak/status/2134636638584406192?Ki=-oQQ8h8PnI0_ntqKlE4&s=46" — Shared X post; mine X/Twitter for advice
+- [IDEA][ACTIVE] `Dec 30, 2026, 10:30 PM PST` | **Grok Bot** (pos 12126): "Also start modeling each player with like an energy efficiency or something where at the end of the day sports is enegery expenditure so that could help us get an edge - energy and psychology etc EE" — Energy/psychology player model
+- [RULE][ACTIVE] `Dec 30, 2026, 10:30 PM PST` | **Grok Bot** (pos 12128): "And track it" — Track it
+- [RULE][ACTIVE] `Dec 30, 2026, 10:30 PM PST` | **Grok Bot** (pos 12129): "Track literally EVERHTHING EE" — Track literally everything
+- [RULE][ACTIVE] `Dec 30, 2026, 10:35 PM PST` | **Grok Bot** (pos 12136): "Basically as a standing rule extrapolate EE on everything" — Standing rule: extrapolate EE on everything (repeat of Dec 27 EE rule)
+- [RULE][ACTIVE] `Dec 30, 2026, 10:57 PM PST` | **Grok Bot** (pos 12141): "I gotta make sure you’re accounting for a hit hand across the board" — Account for hot hand across the board
+- [IDEA][ACTIVE] `Dec 30, 2026, 10:58 PM PST` | **Grok Bot** (pos 12145): "Players who are doing well recent form etc EE" — Recent form
+- [RULE][ACTIVE] `Dec 30, 2026, 11:08 PM PST` | **Grok Bot** (pos 12147): "Make all of my Google Drive links wgeee anyone with the link can view" — Google Drive links viewable by anyone with link
+- [IDEA][ACTIVE] `Dec 30, 2026, 11:29 PM PST` | **Grok Bot** (pos 12152): "Can you figure out a way where my team can collaborate on this in real time" — Team collaboration question
+- [IDEA][ACTIVE] `Dec 30, 2026, 11:29 PM PST` | **Grok Bot** (pos 12154): "The absolute best way possible they can do this" — Best way
+- [REMARK][ACTIVE] `Dec 30, 2026, 11:30 PM PST` | **Grok Bot** (pos 12159): "And then how do I invite them how do they access it and how do they collaborate" — Question
+- [IDEA][ACTIVE] `Dec 30, 2026, 11:30 PM PST` | **Grok Bot** (pos 12161): "Well the idea is they work in this model in real time so they act as me talking to you" — Team acts as Blaine
+- [IDEA][ACTIVE] `Dec 30, 2026, 11:30 PM PST` | **Grok Bot** (pos 12163): "Yes I want them changing and influencing things in the absolutely entire system" — Team influences system
+- [REMARK][ACTIVE] `Dec 30, 2026, 11:31 PM PST` | **Grok Bot** (pos 12164): "So is there a link or something how do I get that to be possible" — Question
+- [RULE][ACTIVE] `Dec 31, 2026, 12:00 AM PST` | **Grok Bot** (pos 12176): "Try every night to make so much progress your head will spin like so much progress you can bekeuvebut and be as creative as possible. It’s fun or at least a fun thing to try" — Every night, maximum creative progress
+
+Counts: [IDEA][ACTIVE]=23, [REMARK][ACTIVE]=48, [RULE][ACTIVE]=49, [RULE][SUPERSEDED]=1
+
 ## Preserved Legacy Repo Records
 
 - `research/USER_DIRECTIONS.md` (250 lines): older Codex, ChatGPT, and Google Drive betting directions, modeling features, papers, and Dabble/Kalshi strategies.
@@ -3632,3 +3766,10 @@
   - [Grok Bot | Nov 23, 2026, 12:03 AM PST | pos=3963] "no i thought it updates like every night"
   - [Grok Bot | Oct 20, 2026, 9:03 PM PDT | pos=84] "dont see where to input it"
   - [Grok Bot | Oct 20, 2026, 10:11 PM PDT | pos=212] "remember that codex has been giving a lot of usage resets"
+
+### Dec 30 incremental scan recall (Dec 31, 2026, 12:20 AM PT)
+- **Scope:** 121 new Blaine messages (speakerId cu:161614392), Dec 29, 2026, 11:45 PM PST to Dec 31, 2026, 12:00 AM PST, all in Grok Bot. 73 are directive-bearing (`[RULE]` or `[IDEA]`).
+- **New directive-bearing messages:** 73/73 found (100%). All 73 are verbatim in this file; 73/73 are source refs of a `context_graph.json` node after 5 idea nodes were added for messages that were only in this file (pos 11786, 11973, 11980, 11986, 12069).
+- **30 random older betting-project messages (seed 20261231):** 30/30 found (100%) in this file or the graph; 25/30 are graph source refs.
+- **Graph quotes:** 4597/4597 verbatim checks passed.
+- **Memory service:** ingest with `/var/tmp/memory_bench/venv_base/bin/python research/memory/memory_ingest.py`; /health ok, 3,431 messages, 109 tier-1 rules. Probes at #1: stake ($5 from Dec 31), floor (85%), morning ladder (9:30 AM PT), Runpod then Agent37.

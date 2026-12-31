@@ -68,7 +68,7 @@ Entry format (one block per hole):
 - impact: A 4-hour dispatch/collect cycle cannot rely on DAEX 1-3 or Duet for a result it can collect next cycle.
 - owner: Issues
 - proposed fix: Have the DAEX daemon copy each finished task's outputs/daex247_* report back under research/daex_cloud/outputs/, and stop treating a 2-3 minute finish as done if no report was written. Give Duet a local inbox under research/ that Claude Bridge pulls, so this bot does not send to Drive or Jetpost.
-- fix status: open
+- fix status: partial (79f6ec61d): DAEX daemon never collected cloud outputs and treated failed Copilot turns as finished; it now saves reports and logs missing ones after an Issues restart. Duet has a local inbox for Claude Bridge, but no direct Duet API/CLI. | RE-CHECK Dec 31 00:20 PT (Pessimist cycle 2): still partial. The new collector (commit at 00:16:19 PT) immediately logged REPORT MISSING for all 3 collected lane tasks (daex247_01638, 01643, 01644) at 00:17:53-00:17:55 with "cloud turn failed: Execution failed: model resolution leaf failed: GenericFailure, Session was not created with authentication info". research/daex_cloud/daex_247_daemon.log since Dec 30 20:00: 45 dispatches, 0 saved reports; newest research/daex_cloud/outputs dir still wave9 (Dec 30 20:58). DAEX lanes 1-3 are burning dispatches on an unauthenticated cloud session; Issues must restore the DAEX cloud session auth.
 - verification: ls -lt research/daex_cloud/outputs and grep "finished quickly" research/daex_cloud/daex_247_daemon.log. Pass if a task dispatched after this entry has a local report file, and quick-finish backoffs are no longer the normal completion.
 
 ## Notes not filed as holes
@@ -88,7 +88,7 @@ Entry format (one block per hole):
 - evidence: research/main_line_75/FINDINGS.md reaches 75% mainly on selected moneylines; true near-50/50 spreads, totals and NBA props remain lower (NBA props roughly 61-66%). Auburn was projected at 22.0 points against a 34.5 main line; Auburn scored 61. Oakland was projected to lose by 4.6 and won by 15.
 - owner: Model Researcher
 - proposed fix: Trace the Auburn projection through gameline_sim and models/sport_priors/team_scores.py, checking team orientation, units and fallback values. Add pregame tests for implausible team projections across NBA, NFL, NHL, NCAAB, NCAAF and MLB. Build shadow features for bowl opt-outs, recent 3/5/10 form, minutes, foul trouble and overtime. Fit only before Dec 28; keep holdout descriptive.
-- fix status: open
+- fix status: partial (GB-228, Dec 31 2026 ~1 AM PT): cause traced (research/ops/gb228/AUBURN_TRACE.md). Home/away orientation and units are correct. The stale 2023-trained CFB ridge (joint-team-scores-recovery-v1, cutoff 2024-01-08) was fed bowl-season games-played/rest features 1.7-2.5 SD out of range (about -4.4 pts) and had no LOU opt-out data. New pregame sanity check research/live_snipe/projection_sanity.py (flag MB_PROJECTION_SANITY, default ON) runs in mandatory_model_gate for all sports with per-sport limits set a priori (holdout not used for tuning). Dec 31 dry run flagged 1 leg (NCAAB UCSD spread -14.7 vs 1.5; it also failed recal, so the pool is unchanged). STILL OPEN: CFB model refresh/clipping, opt-out and form shadow features, main-line accuracy-by-sport report.
 - verification: Before the Dec 31 9:30 AM PT ladder, report the cause of the 22-point projection and run a dry-run sanity check on Dec 31 forecasts. Report main-line accuracy by sport and market with coverage and game-clustered intervals.
 
 ## N-20261230-02
@@ -99,7 +99,7 @@ Entry format (one block per hole):
 - evidence: Of 97 distinct Dec 30 placed legs, all recorded gates passed the 85% floor and fee test, but 62 recorded leg-level model_p below the ask: 40 prob_source=sharp (NBA/NHL) and 22 prob_source=model. NCAAB calibrated probabilities were above sharp on 18 of 19 legs in Blindspots pass 187.
 - owner: Model Researcher; Bet Placer
 - proposed fix: Choose one canonical in-house forward-recalibrated probability, save its source at build and acceptance, and use it consistently for grading. Compare disagreements on pre-holdout walk-forward data, then forward shadow. Prefer re-pricing over narrowing; do not lower the 85% floor.
-- fix status: open
+- fix status: fixed (GB-228): mandatory_model_gate stamps the canonical in-house forward-recalibrated probability (canonical_inhouse_recal_v1) into leg model_p/canonical_p on pass, with source fields, the originals kept in pre_canonical, and the v2 market-anchored cal_p kept as a cross-check only. The same number feeds build ranking (ordered_ladder.probability), the kq acceptance gate and the logged grading fields. Flag MB_CANONICAL_P (default ON). Verification: paired Dec 31 dry runs had 0 legs with saved model_p != gate prob (vs 15 with flags off), and identical ladders on all 5 rungs.
 - verification: Dry-run the next ladder and show zero unexplained differences between saved leg probability and acceptance-gate probability.
 
 ## N-20261230-03
@@ -121,7 +121,7 @@ Entry format (one block per hole):
 - evidence: /workspace/d30_pm_ladder/summary.json: 50x ticket (29 legs, posted 50.29x) failed because recal_p 0.9001 < 0.9000 + 0.0063; 1000x ticket failed on one similar leg. 500x was refused for an unverified audit.
 - owner: Bet Placer; Slate Planner
 - proposed fix: When the final acceptance check rejects individual legs, replace only those legs with another qualifying leg and request a fresh audit and quote. Never relax the fee rule. Investigate why the audit was unverified while keeping real audit refusals.
-- fix status: open
+- fix status: fixed (GB-228): fast_parlay_placer re-reads live asks before the final gate; when the pre-accept gate or the kq accept gate (ModelGateRejected, raised before any order is sent) rejects legs, only those legs are replaced via _ordered_repair_model, followed by a fresh audit, fresh quote and re-gate (max 2 rounds). If no replacement qualifies, it records refuse_final_check_no_replacement with a reason. The fee rule is unchanged. Tests: tests/test_gb228_nightly_fixes.py harness cases (one-leg kq failure -> all 5 rungs placed with fresh PASS audit; no-replacement -> recorded refusal). The 500x UNVERIFIED-audit root cause was not investigated.
 - verification: Unit-test a final-check failure of one leg: repaired ticket passes every current gate and reaches a fresh audit; if no replacement exists, record the refusal.
 
 ## N-20261230-05
@@ -132,7 +132,7 @@ Entry format (one block per hole):
 - evidence: All 9 BLOCK receipts cited no_duplicate_no_legs_across_tickets. Two Auburn team-total lines lost together and killed the first three morning tickets (-$7.49). Shamet appeared on all four afternoon tickets. Starting Dec 31, $5 x 10 scheduled tickets = $50 per day before reruns.
 - owner: Risk & Bankroll; Bet Placer
 - proposed fix: Verify BP-95 duplicate protection applies to every placement route. Record an explicit reason whenever a BLOCK audit is overridden, and show dollars exposed to each shared game and player before accepting. Prefer swapping in other modeled legs to spread exposure while preserving a wide pool.
-- fix status: open
+- fix status: partial (GB-228): the 9 BLOCK placements (08:47-09:24 PT Dec 30) predate commit 744d89174 (09:48), which refuses BLOCK/UNVERIFIED by default; no override was recorded. Added: a defense-in-depth final audit check after repairs (an override needs a non-empty reason, and the final verdict is recorded), plus a shared_exposure record (research/live_snipe/exposure_report.py: dollars on each shared game/player, including prior same-day fills and this wave) logged on every accepted ticket. Multiple legs per game remain allowed; nothing is refused for exposure. place_combo already refuses BLOCK without override; requote_loop never accepts. STILL OPEN: shared-exposure logging in place_combo, and swap-to-diversify preference.
 - verification: Dry-run duplicate and near-duplicate tickets through fast_parlay_placer, place_combo and requote_loop; each uses $5 on Dec 31 and logs shared-game exposure.
 
 ## N-20261230-06
@@ -165,7 +165,7 @@ Entry format (one block per hole):
 - evidence: Broader run: 150 passed, 12 failed, all in tests/test_preplacement_gate.py. Failures include old $1 stake limits and expected fill_to_fair_below_floor rejection reasons.
 - owner: Bet Placer; Risk & Bankroll
 - proposed fix: Update fixtures to the current date-dependent stake ($5 from Dec 31 PT), and test both rejection above the current cap and acceptance within it. Preserve the current rule that tickets must have calibrated joint probability above price paid; retain best-available RFQ fill behavior.
-- fix status: open
+- fix status: fixed (GB-228): tests/test_preplacement_gate.py pins the date-dependent stake ($5); covers rejection above cap, acceptance at/below cap and the 2.5/5/10 schedule; replaces fill_to_fair_below_floor expectations with cal_joint_not_above_price_paid (GB-214 best-available fill kept); place_combo cases use *PROT legs so the mandatory *PROT audit still applies. 129 pass in that file; 247 pass across placer/gate/ladder/side-first/prewarm/stake suites.
 - verification: Run tests/test_preplacement_gate.py, tests/test_nightly_dec31_stake.py and related placement tests; all pass.
 
 ## N-20261230-09
@@ -211,3 +211,28 @@ Entry format (one block per hole):
 - proposed fix: Extend the loader to all settled tickets, including wins and cash-outs, without duplicating money or losing partial corrections. Compare resulting ticket and leg counts with the nightly post-mortem.
 - fix status: open
 - verification: Load all 23 Dec 30 tickets or every eligible unique combo market, distinguish cash-outs from final sports results, and include all 97 distinct legs.
+
+## From energy/psych review FAIL (21bbcda92, 2026-12-31 00:13 PT)
+- N-20261231-EP1: Shadow scorer gives no features to 853/869 legs and falls back to market price. Fix feature coverage.
+- N-20261231-EP2: Shadow scorer writes telemetry by hand. Route it through research.telemetry.emit.
+- N-20261231-EP3: Source pregame prop market lines for MLB and NCAAB so player form can be tested against the market.
+- N-20261231-EP4: Forward shadow-log the NFL receiving-yards hot-form fade (-7.45pp vs market). Shadow only.
+- N-20261231-EP5: MLB data ends 2025-09-28. Load the 2026 season before spring.
+
+## RT-20261231-01
+
+- ID: RT-20261231-01
+- found_at: 2026-12-31T00:20:00-08:00
+- area: side-first errors
+- hole: The live side-first gate only checks lean direction. It passes a leg with no side_first block at all, and it passes legs whose "secure side" of the main line is a coin flip or is below the market.
+- evidence: python3 research/ops/redteam/patches/RT-20261231-01_repro.py 2026-12-30 (output in research/ops/redteam/patches/RT-20261231-01_repro_output.txt), plain read of data/real_kalshi_combos.jsonl combo_fill rows. Dec 30 slate: 97 distinct placed leg-sides; 96 side_first status aligned; 1 with no side_first block (KXNCAAMBSPREAD-26DEC30MOREUTM-MORE2 NO on D30_MAX_250X). 12 aligned legs had main_conviction < 0.05 (main-side model p < 0.55), minimum 0.0031 on KXNBA1HSPREAD-26DEC30HOUGSW-HOU18 NO (D30_GB214_LIVE_500X); 9 of the 12 are NBA spread/team-total legs from gameline_sim. 2 legs had negative main_line_edge: KXNBAREBPROT-26DEC30HOUGSW-HOUKDURANT7-2 YES (-0.0029) and KXNBAREBPROT-26DEC30NOPDET-DETATHOMPSON9-4 YES (-0.0333), both on D30_RERUN_500X. Code: research/live_snipe/leg_policy_v2.py sweet_spot_eligible (~L667-679) runs the side-first check only "if isinstance(sf, dict)" and tests lean/side/line, never main_conviction or main_line_edge (main_conviction is only a 0.2-weight ranking term, ~L610-616). Outcomes for the 13 NBA/NCAAB legs were not yet in leg_grades_latest.jsonl (built Dec 30 21:28 PT) except ARMY24 NO = no.
+- impact: CURRENT_RULES_SHORT.md says side-first decides the secure side of the main line first. A missing block silently skips the rule, and a 50.3% main side is not a secure side. Same weak lean (NYK 1H spread, conviction 0.022) was reused on 3 tickets (D30_PM_LADDER_100X, _250X, _R2_50X), so one wrong lean busts several tickets together. Loss impact is unproven until C2 scores outcomes.
+- owner: Slate Planner; Bet Placer
+- proposed fix: research/ops/redteam/patches/RT-20261231-01_side_first_fail_closed.diff (not applied). Fail closed when side_first is missing on a directional leg (config flag side_first_fail_closed). Add optional side_first_min_conviction and side_first_min_main_edge floors, unset until FBQ-RT-20261231-C2 shows weak-conviction legs miss more.
+- fix status: open (lane analysis queued: research/freebuff_runs/queue/FBQ-RT-20261231-C2_side_first_conviction_outcomes.txt)
+- verification: Re-run the repro on the newest placed slate: pass if "no side_first block 0". Then read research/ops/redteam/lane_results/RT-20261231-C2_side_first_conviction_outcomes.md and set floors only if its verdict is DEPLOYABLE FIX.
+
+## From shadow models v2 review CONDITIONAL (1f94ac604, 2026-12-31 00:21 PT)
+- N-20261231-SM1: Start forward shadow logging of the residual-vs-market model on every slate from Dec 31, using the promotion gate in REVIEW_2026-12-30_shadow_models_v2.md. Log a verified pre-tip ask timestamp on each leg and exclude asks recorded after tip (336 of 1,260 were post-tip and 191 had no timestamp).
+- N-20261231-SM2: H2a expected-blowout is downgraded (q=0.060 across 26 pregame tests; absent on taken legs and props). Do not add it as a prop feature. Mark it in research/crack/HYPOTHESES.md.
+- N-20261231-SM3: Backfill the KenPom archive through the signed-in box browser; only Dec 26 snapshots exist today.

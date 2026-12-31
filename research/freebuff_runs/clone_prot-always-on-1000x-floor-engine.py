@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""00_FBQ-CLONE-20261228-0026-prot-always-on-1000x-floor-engine
+"""00_FBQ-CLONE-20261230-2349-prot-always-on-1000x-floor-engine
 
 Research only. Read-only derived inputs. No bets/RFQs/APIs/live wiring/SQLite.
 Tests Kalshi *PROT YES 85-95c floors vs unprotected STD controls on the fixed
@@ -38,10 +38,28 @@ JSON_OUT = HERE / f"{STEM}.json"
 PREDS_OUT = HERE / f"{STEM}_preds.csv"
 WORK = HERE / "_clone_prot_work"
 COMBOS = ROOT / "data" / "real_kalshi_combos.jsonl"
-F3_PANEL = HERE / "fbq795_work" / "f3_panel.parquet"
+def _first_existing(paths):
+    for pth in paths:
+        if pth.exists():
+            return pth
+    return paths[0]
+
+
+F3_PANEL = _first_existing([
+    HERE / "fbq795_work" / "f3_panel.parquet",
+    HERE / "fbq880_work" / "f3_panel.parquet",
+    HERE / "fbq917_work" / "f3_panel.parquet",
+])
 HIST_PANEL = HERE / "fbq795_work" / "hist_panel.parquet"
-SHADOW_SIM = HERE / "fbq404_work" / "shadow_sim.parquet"
-MAKER_SIM = HERE / "fbq667_work" / "maker_fill_simulator.py"
+SHADOW_SIM = _first_existing([
+    HERE / "fbq404_work" / "shadow_sim.parquet",
+    HERE / "gh031_work" / "input_clean" / "shadow_sim.parquet",
+    HERE / "fbq_fs_20261228_0809_0007_v4_work" / "bundle" / "shadow_sim.parquet",
+])
+MAKER_SIM = _first_existing([
+    HERE / "fbq667_work" / "maker_fill_simulator.py",
+    HERE / "fbq_fs_20261228_0809_0007_v4_work" / "bundle" / "maker_fill_simulator.py",
+])
 FROZEN_EVAL = HERE / "frozen_evaluator.py"
 BLIND = HERE / "blind_recompute.py"
 VERIFY = HERE / "verify_study_evidence.py"
@@ -302,12 +320,28 @@ def load_controls():
     df = pd.read_parquet(F3_PANEL)
     df["date"] = df["slate_date"].astype(str).str[:10]
     df["ticker"] = df["ticker"].astype(str)
-    df["gid"] = df["gid"].astype(str)
     df["series"] = df["series"].astype(str)
-    df["ask"] = pd.to_numeric(df["yes_ask"], errors="coerce")
-    df["y"] = pd.to_numeric(df["y"], errors="coerce")
+    if "yes_ask" in df.columns and "y" in df.columns and "gid" in df.columns:
+        df["gid"] = df["gid"].astype(str)
+        df["ask"] = pd.to_numeric(df["yes_ask"], errors="coerce")
+        df["y"] = pd.to_numeric(df["y"], errors="coerce")
+    else:
+        # FBQ-880/FBQ-917 F3 panel schema: side-level rows with ask/hit/game_key
+        df = df[df["sport"].astype(str).str.upper() == "NBA"].copy()
+        df = df[df["side"].astype(str).str.lower() == "yes"].copy()
+        df = df[df["series"].isin(["KXNBA3PT", "KXNBAREB", "KXNBAPTS", "KXNBAAST"])].copy()
+        if "game_key" in df.columns:
+            df["gid"] = df["game_key"].fillna(df.get("game_id")).astype(str)
+        else:
+            df["gid"] = df["game_id"].astype(str)
+        df["ask"] = pd.to_numeric(df["ask"], errors="coerce")
+        df["y"] = pd.to_numeric(df["hit"], errors="coerce")
     df["outcome"] = np.where(df["y"] >= 0.5, "hit", "miss")
     df = df[df["ask"].notna() & df["y"].notna()].copy()
+    # fixed evaluation window: ET slate_date 2026-12-03..2026-12-26; Nov 28-29 excluded
+    df = df[(df["date"] >= TEST_MIN) & (df["date"] <= TEST_MAX)].copy()
+    df = df[~df["date"].str[5:].isin(["11-28", "11-29"])].copy()
+    df = df[(df["ask"] > 0.0) & (df["ask"] < 1.0)].copy()
     df["sport"] = "nba"
     df["price_source"] = "kalshi_f3_real_ask"
     return df
@@ -320,21 +354,26 @@ def quote_coverage_audit():
             SELECT count(distinct ticker) AS tickers,
                    count(distinct ticker || '|' || side) AS legs,
                    count(distinct CAST(timezone('America/New_York',
-                        CAST(game_start_utc AS TIMESTAMP)) AS DATE)) AS et_dates,
+                        CAST(game_start_utc AS TIMESTAMPTZ)) AS DATE)) AS et_dates,
                    min(CAST(timezone('America/New_York',
-                        CAST(game_start_utc AS TIMESTAMP)) AS DATE)) AS d0,
+                        CAST(game_start_utc AS TIMESTAMPTZ)) AS DATE)) AS d0,
                    max(CAST(timezone('America/New_York',
-                        CAST(game_start_utc AS TIMESTAMP)) AS DATE)) AS d1
-            FROM read_parquet('{QUOTE_GLOB}')
+                        CAST(game_start_utc AS TIMESTAMPTZ)) AS DATE)) AS d1
+            FROM read_parquet('{QUOTE_GLOB}', union_by_name=true)
             WHERE series IN ('KXNBA3PT','KXNBAREB','KXNBAPTS','KXNBAAST')
               AND game_start_utc IS NOT NULL
               AND CAST(timezone('America/New_York',
-                    CAST(game_start_utc AS TIMESTAMP)) AS DATE) <= DATE '2026-12-26'
+                    CAST(game_start_utc AS TIMESTAMPTZ)) AS DATE) <= DATE '2026-12-26'
         """).df().iloc[0].to_dict()
         prot = con.execute(f"""
             SELECT count(*) AS rows, count(distinct ticker) AS tickers
-            FROM read_parquet('{QUOTE_GLOB}')
+            FROM read_parquet('{QUOTE_GLOB}', union_by_name=true)
             WHERE series ILIKE '%PROT%'
+        """).df().iloc[0].to_dict()
+        apparent = con.execute(f"""
+            SELECT count(*) AS rows
+            FROM read_parquet('{QUOTE_GLOB}', union_by_name=true)
+            WHERE upper(ticker) LIKE '%PROT%' AND upper(series) NOT LIKE '%PROT%'
         """).df().iloc[0].to_dict()
     finally:
         con.close()
@@ -346,6 +385,7 @@ def quote_coverage_audit():
         f3_coverage_gate=bool(int(all_nba["legs"]) >= 23000 and int(all_nba["et_dates"]) >= 15),
         prot_quote_rows=int(prot["rows"]),
         prot_quote_tickers=int(prot["tickers"]),
+        prot_quote_apparent_matches=int(apparent["rows"]),
         prot_quote_note="quote_time_log contains zero true *PROT series rows (series ending PROT); PROT legs are only in real_kalshi_combos leg_grades/placed rows.",
     )
 
@@ -502,7 +542,7 @@ def run_maker_diagnostic():
         shadow_dates=dates,
         arms=arms,
         maker_claim_allowed=False,
-        note=("CoS-064 Guardrail 3 diagnostic run on fbq404_work/shadow_sim.parquet: "
+        note=(f"CoS-064 Guardrail 3 diagnostic run on {SHADOW_SIM.relative_to(HERE)}: "
               "PROT rows=0 (STD series only), so fill-conditional PROT maker ROI/EDGE "
               "is NOT_ESTIMABLE; no maker ROI/EDGE claim is made. STD arms are "
               "diagnostic context only, not a claim for this study."),
@@ -511,7 +551,7 @@ def run_maker_diagnostic():
 
 def write_markdown(res):
     L = []
-    L.append("# 00_FBQ-CLONE-20261228-0026-prot-always-on-1000x-floor-engine")
+    L.append("# 00_FBQ-CLONE-20261230-2349-prot-always-on-1000x-floor-engine")
     L.append("")
     L.append("**Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False)")
     L.append("")
@@ -521,14 +561,14 @@ def write_markdown(res):
     L.append("## 1. Strongest Counterargument First")
     L.append("")
     c = res["counterargument"]
-    L.append(f"- **No local *PROT quote panel exists before the fixed split.** `quote_time_log` has **{c['prot_quote_rows']} true *PROT series rows**; the 29 apparent PROT matches are player surname Protas in `KXNHLPTS`. PROT rows exist only in `real_kalshi_combos.jsonl` placed legs/leg_grades ({c['prot_placed_unique']} unique placed tickers, {c['prot_grades_unique']} graded tickers).")
+    L.append(f"- **No local *PROT quote panel exists before the fixed split.** `quote_time_log` has **{c['prot_quote_rows']} true *PROT series rows**; the {c.get('prot_quote_apparent_matches', 0)} apparent ticker matches are non-PROT series (e.g. player surname Protas in `KXNHLPTS`). PROT rows exist only in `data/real_kalshi_combos.jsonl` placed legs/leg_grades ({c['prot_placed_unique']} unique placed tickers, {c['prot_grades_unique']} graded tickers).")
     L.append(f"- **Chronological calibration cannot be fit.** Pre-cutoff (<= {TRAIN_MAX}) settled PROT YES 85-95 rows n={c['prot_train_band_n']} (dates={c['prot_train_dates']}) and placed ask rows=0; there are zero pre-cutoff high-floor rows in the control F3 panel (starts {c['f3_quote_date_range'][0]}). The test therefore uses a frozen `p_model = p_market` no-fit baseline, and the PROT test panel covers only {c['prot_test_band_n']} legs over {c['prot_test_dates_n']} ET dates (coverage gate 15+ dates / 23k+ legs FAIL for PROT).")
     L.append(f"- **PROT YES 85-95 taker ROI is negative and unprotected controls beat it.** Primary PROT test cell n={c['c01']['n']} ROI={c['c01']['roi']:.4f} (95% date CI {c['c01']['ci']}, p={c['c01']['p_value']:.4f}) vs same-band STD controls on overlapping dates n={c['c05']['n']} ROI={c['c05']['roi']:.4f}; PROT hit rate {c['c01']['hit_rate']:.4f} vs mean ask {c['c01']['mean_ask']:.4f}. Ladder survival at 50x-1000x is far below breakeven with and without RFQ haircut.")
     L.append("- **Maker claims are not allowed:** `shadow_sim.parquet` has 0 PROT rows; the fill-conditional simulator is diagnostic only. No promotion without Maya's 6-gate audit and real Blaine's explicit approval.")
     L.append("")
     L.append("## 2. Data, Split and Guardrail Audit")
     L.append("")
-    L.append(f"- **PROT panel (real Kalshi asks):** unique placed tickers={c['prot_placed_unique']}, leg_grades tickers={c['prot_grades_unique']}; settled hit/miss/void rows in band={c['prot_band_all_n']}; test window 2026-12-03..2026-12-26 hit/miss rows={c['prot_test_hm_n']} over {c['prot_test_dates_n']} ET dates ({c['prot_test_dates']}); Dec 27+ excluded (sealed holdout) and Dec 27 band rows excluded={c['dec27_excluded_band_n']}.")
+    L.append(f"- **PROT panel (real Kalshi asks):** unique placed tickers={c['prot_placed_unique']}, leg_grades tickers={c['prot_grades_unique']}; settled hit/miss/void rows in band={c['prot_band_all_n']}; test window 2026-12-03..2026-12-26 hit/miss rows={c['prot_test_hm_n']} over {c['prot_test_dates_n']} ET dates ({c['prot_test_dates']}); Dec 27+ excluded (sealed holdout), holdout band rows excluded={c['dec27_excluded_band_n']}.")
     L.append(f"- **Pre-cutoff train slice (<= {TRAIN_MAX}):** settled PROT rows={c['prot_train_all_n']}, YES 85-95 rows={c['prot_train_band_n']} over dates={c['prot_train_dates']}; placed ask available=0. No model can be fit; frozen baseline uses real ask = p_market.")
     L.append(f"- **Unprotected STD control panel (F3 real Kalshi):** rows={c['ctrl_rows']}, ET dates={c['ctrl_dates']} ({c['ctrl_date_range'][0]}..{c['ctrl_date_range'][1]}), 85-95 YES band rows={c['ctrl_band_n']} ({c['ctrl_band_dates']} dates), hit rate={c['ctrl_band_hit']:.4f}.")
     L.append(f"- **Full Dec-2026 F3 coverage audit (quote_time_log + results):** NBA prop ticker-sides={c['f3_quote_legs']:,}, tickers={c['f3_quote_tickers']:,}, ET dates={c['f3_quote_et_dates']} ({c['f3_quote_date_range'][0]}..{c['f3_quote_date_range'][1]}), gate(15+ dates/23k+ legs)={c['f3_coverage_gate']}; PROT series rows={c['prot_quote_rows']}.")
@@ -569,7 +609,7 @@ def write_markdown(res):
     L.append("## 5. Maker Fill-Conditional Simulation & Multiplicity")
     L.append("")
     mk = res["maker"]
-    L.append(f"- `maker_fill_simulator.py` on `fbq404_work/shadow_sim.parquet`: rows={mk.get('shadow_cache_rows')}, NBA rows={mk.get('nba_shadow_rows')}, PROT rows={mk.get('prot_rows')}, ET dates={mk.get('n_shadow_dates')} (<15). maker_claim_allowed={mk.get('maker_claim_allowed')}. {mk.get('note')}")
+    L.append(f"- `maker_fill_simulator.py` on `{SHADOW_SIM.relative_to(HERE)}`: rows={mk.get('shadow_cache_rows')}, NBA rows={mk.get('nba_shadow_rows')}, PROT rows={mk.get('prot_rows')}, ET dates={mk.get('n_shadow_dates')} (<15). maker_claim_allowed={mk.get('maker_claim_allowed')}. {mk.get('note')}")
     if mk.get("arms"):
         L.append("")
         L.append("| diagnostic arm | n | n_fill | fill rate | y_fill | adverse vs all | fill ROI ceil |")
@@ -594,7 +634,7 @@ def write_markdown(res):
     L.append("- `clone_prot-always-on-1000x-floor-engine.py`")
     L.append("- `clone_prot-always-on-1000x-floor-engine.json`")
     L.append("- `clone_prot-always-on-1000x-floor-engine.md`")
-    L.append("- Shared inputs read-only: `fbq795_work/f3_panel.parquet`, `fbq404_work/shadow_sim.parquet`, `fbq667_work/maker_fill_simulator.py`, `data/real_kalshi_combos.jsonl`.")
+    L.append(f"- Shared inputs read-only: `{F3_PANEL.relative_to(HERE)}`, `{SHADOW_SIM.relative_to(HERE)}`, `{MAKER_SIM.relative_to(HERE)}`, `data/real_kalshi_combos.jsonl`.")
     return "\n".join(L) + "\n"
 
 
@@ -806,7 +846,7 @@ def main():
     evalj = WORK / "eval_primary.json"
     variant = "CLONE_PROT_FLOORS_85_95_TEST_DEC2026_KALSHI_REAL_ASK"
     cmd = [sys.executable, str(FROZEN_EVAL), "eval", "--preds", str(tmp_csv),
-           "--study-id", "00_FBQ-CLONE-20261228-0026-PROT", "--variant-id", variant,
+           "--study-id", "00_FBQ-CLONE-20261230-2349-PROT", "--variant-id", variant,
            "--family", "clone_prot_floor_engine", "--status", "discard",
            "--liquidity", "taker", "--fee-series", "standard", "--no-log",
            "--bootstrap", str(B_BOOT), "--out", str(evalj)]
@@ -876,6 +916,7 @@ def main():
     c07 = next(c for c in cells if c and c["id"] == "C07_PROT_MINUS_STD_ROI_GAP_OVERLAP")
     counter = dict(
         prot_quote_rows=coverage["prot_quote_rows"],
+        prot_quote_apparent_matches=coverage["prot_quote_apparent_matches"],
         prot_placed_unique=prot_meta["placed_unique"],
         prot_grades_unique=prot_meta["grades_unique"],
         prot_train_band_n=int(len(prot_train)),
@@ -904,7 +945,7 @@ def main():
     )
 
     res = dict(
-        study="00_FBQ-CLONE-20261228-0026-prot-always-on-1000x-floor-engine",
+        study="00_FBQ-CLONE-20261230-2349-prot-always-on-1000x-floor-engine",
         generated_at_utc=datetime.utcnow().isoformat(timespec="seconds") + "Z",
         runtime_s=round(time.time() - T0, 2),
         verdict="NO EDGE", EDGE=False, DEPLOYABLE_FIX=False,

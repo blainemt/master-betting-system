@@ -18,9 +18,11 @@ SYNC_LOG=$BASE/sync.log
 LOCK=$BASE/sync.lock
 GITLEAKS=$BASE/bin/gitleaks
 CFG=$OPS/gitleaks.toml
+GATE=$OPS/hard_gate.py
 CLEAN_SRC=/var/tmp/clean_db/betting_clean.db
 export TZ=America/Los_Angeles
 export GIT_TERMINAL_PROMPT=0
+export SYNC_LOG
 # cron uses a minimal PATH; gh and git-lfs may live in /usr/local/bin.
 case ":$PATH:" in
   *:/usr/local/bin:*) ;;
@@ -31,6 +33,7 @@ export PATH
 mkdir -p "$BASE" || exit 1
 exec >>"$LOG" 2>&1
 RUN_ID="$(date '+%Y%m%dT%H%M%S')-$$"
+export RUN_ID
 STEP=startup
 PUSH_RC=not-attempted
 log() {
@@ -109,11 +112,19 @@ verify_remote() {
 }
 
 push_and_verify() {
-  local local_sha
-  STEP=push
+  local local_sha current_sha
+  STEP=pre-push-gate
   local_sha=$(git rev-parse HEAD) || exit 1
+  log "step pre-push-gate: scanning exact mirror content and outgoing commits local_sha=$local_sha"
+  python3 "$GATE" gate --repo "$REPO" --gitleaks "$GITLEAKS" --config "$CFG" || {
+    log "pre-push sanitization gate: result=abort; aborting push"
+    exit 1
+  }
+  current_sha=$(git rev-parse HEAD) || exit 1
+  [ "$current_sha" = "$local_sha" ] || { log "HEAD changed after sanitization gate; aborting push"; exit 1; }
+  STEP=push
   log "step push: pushing local_sha=$local_sha to origin main (normal push)"
-  if git push -q origin main; then
+  if git push -q origin "$local_sha:refs/heads/main"; then
     PUSH_RC=0
   else
     PUSH_RC=$?
@@ -145,6 +156,10 @@ case "${1:-}" in
   *) echo "usage: sync_mirror.sh [--resume]" >&2; exit 2 ;;
 esac
 log "sync start ${1:-}"
+STEP=scanner-setup
+GITLEAKS=$(python3 "$GATE" ensure --repo "$REPO" --gitleaks "$GITLEAKS") || { log "gitleaks unavailable; aborting push"; exit 1; }
+GL_VERSION=$("$GITLEAKS" version) || { log "cannot determine gitleaks version; aborting push"; exit 1; }
+log "gitleaks version=$GL_VERSION"
 if [ "$RESUME" = "0" ]; then
 STEP=fetch
 log "step fetch: fast-forwarding mirror checkout to origin/main"
@@ -199,6 +214,10 @@ fi
 
 fi
 
+STEP=hard-exclude
+log "step hard-exclude: removing credentials and offload artifacts from mirror"
+python3 "$GATE" clean --repo "$REPO" || { log "hard exclusion failed; aborting push"; exit 1; }
+
 STEP=scrub
 log "step scrub: scrubbing and checking personal data"
 # Personal-data scrub, then verify.
@@ -218,9 +237,25 @@ log "step secret-scan: running gitleaks"
 # Secret scan. Withhold flagged files from the mirror; scanner errors abort the push.
 REPORT=$BASE/gitleaks_sync.json
 rm -f "$REPORT"
-GOMEMLIMIT=512MiB GOMAXPROCS=2 nice -n 10 ionice -c2 -n7 "$GITLEAKS" dir "$REPO" --no-banner --redact -c "$CFG" --exit-code 10 --report-format json --report-path "$REPORT"
+GOMEMLIMIT=512MiB GOMAXPROCS=2 nice -n 10 ionice -c2 -n7 "$GITLEAKS" dir "$REPO" --no-banner --redact=100 -c "$CFG" --exit-code 10 --report-format json --report-path "$REPORT" >/dev/null 2>&1
 SCAN_RC=$?
 N=$(python3 -c "import json,sys; x=json.load(open(sys.argv[1])); assert isinstance(x,list); print(len(x))" "$REPORT" 2>/dev/null || echo error)
+python3 - "$REPORT" "$REPO" <<'PY' || { log "could not read gitleaks report; aborting push"; exit 1; }
+import json, os, sys
+report, root = sys.argv[1:]
+data=json.load(open(report))
+if not isinstance(data,list):
+ sys.exit(1)
+pairs=set()
+for x in data:
+ p=str(x.get("File","unknown"))
+ if os.path.isabs(p):
+  p=os.path.relpath(p,root)
+ pairs.add((str(x.get("RuleID","unknown")),p))
+for rule,p in sorted(pairs):
+ print("preliminary gitleaks finding: rule="+json.dumps(rule)[1:-1]+" path="+json.dumps(p)[1:-1])
+PY
+log "preliminary gitleaks version=$GL_VERSION exit_code=$SCAN_RC findings=$N result=$([ "$SCAN_RC" = 0 ] && [ "$N" = 0 ] && echo pass || echo findings-or-error)"
 if [ "$SCAN_RC" = "10" ] && [ "$N" != "error" ] && [ "$N" != "0" ]; then
   log "gitleaks findings: $N; withholding affected files"
   python3 "$OPS/quarantine_leaks.py" "$REPO" "$REPORT" || { log "quarantine failed; aborting push"; exit 1; }
@@ -247,6 +282,7 @@ if bad:
  print("forbidden files:",len(bad),*bad[:20],sep="\n")
  sys.exit(1)
 PY
+python3 "$GATE" index --repo "$REPO" || { log "hard-excluded file is staged; aborting push"; exit 1; }
 
 if git diff --cached --quiet; then
   if git rev-parse --verify -q origin/main >/dev/null && [ "$(git rev-list --count origin/main..HEAD)" != "0" ]; then

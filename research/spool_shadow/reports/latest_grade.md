@@ -1,4 +1,4 @@
-# Spool Shadow Grade Report (2026-12-31T06:31:22.269406+00:00)
+# Spool Shadow Grade Report (2026-12-31T08:15:47.095465+00:00)
 - Forecasts: **110** (pre-tip violations: 0)
 - Settled: **50** across slates ['2026-12-30'] | Pending: **60** (['2026-12-31'])
 - Cost so far: **USD 0.1610** (457,245 tokens across 1100 calls)

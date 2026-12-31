@@ -110,6 +110,37 @@ def cluster_bootstrap_stat(values, clusters, B=B, seed=SEED, one_sided=True):
     return float(means.mean()), float(lo), float(hi), p
 
 
+def cluster_bootstrap_diff(hi_vals, hi_clusters, lo_vals, lo_clusters, B=1000, seed=SEED):
+    """Cluster bootstrap CI/p for mean(hi)-mean(lo), resampling clusters within each group."""
+    yh = np.asarray(hi_vals, dtype=float)
+    yl = np.asarray(lo_vals, dtype=float)
+    if len(yh) == 0 or len(yl) == 0:
+        return float("nan"), float("nan"), float("nan"), 1.0
+    point = float(np.mean(yh) - np.mean(yl))
+
+    def prep(y, cl):
+        codes, uniq = pd.factorize(pd.Series(list(cl)).astype(str))
+        C = len(uniq)
+        return np.bincount(codes, weights=y, minlength=C), np.bincount(codes, minlength=C), C
+
+    sh, nh, Ch = prep(yh, hi_clusters)
+    sl, nl, Cl = prep(yl, lo_clusters)
+    rng = np.random.default_rng(seed)
+    stats_d = np.empty(B)
+    for b in range(B):
+        ih = rng.integers(0, Ch, Ch)
+        il = rng.integers(0, Cl, Cl)
+        dh = nh[ih].sum(); dl = nl[il].sum()
+        stats_d[b] = sh[ih].sum() / dh - sl[il].sum() / dl if (dh > 0 and dl > 0) else np.nan
+    stats_d = stats_d[np.isfinite(stats_d)]
+    if len(stats_d) == 0:
+        return point, float("nan"), float("nan"), 1.0
+    lo, hi = np.percentile(stats_d, [2.5, 97.5])
+    p = float(2 * min((np.sum(stats_d <= 0) + 0.5) / (len(stats_d) + 1),
+                      (np.sum(stats_d >= 0) + 0.5) / (len(stats_d) + 1)))
+    return point, float(lo), float(hi), p
+
+
 def dependence_delta(outcome1, outcome2):
     y1 = np.asarray(outcome1, dtype=float)
     y2 = np.asarray(outcome2, dtype=float)
@@ -800,12 +831,13 @@ def load_ncaaf_panel():
     con_lake = duckdb.connect(str(ROOT / "data/lake/lake.duckdb"), read_only=True)
     cl = con_lake.execute("""
       SELECT game_id, season, game_date,
-        avg(home_spread) home_spread, avg(total) total,
-        avg(home_spread_odds) home_spread_odds, avg(away_spread_odds) away_spread_odds,
-        avg(over_odds) over_odds, avg(under_odds) under_odds,
-        count(*) n_books
-      FROM ncaaf_closing_lines_espn WHERE season IN (2023,2024)
-      GROUP BY 1,2,3
+        home_spread, total,
+        home_spread_odds, away_spread_odds,
+        over_odds, under_odds,
+        1 AS n_books
+      FROM ncaaf_closing_lines_espn
+      WHERE season IN (2023,2024) AND provider_id=58
+        AND home_spread IS NOT NULL AND total IS NOT NULL
     """).fetchdf()
     con_lake.close()
     cl["game_date"] = cl["game_date"].astype(str)
@@ -820,7 +852,8 @@ def load_ncaaf_panel():
 
     gcl = game[game["home_spread"].notna() & game["total"].notna() & game["completed"]].copy()
     for oc in ["home_spread_odds", "away_spread_odds", "over_odds", "under_odds"]:
-        gcl = gcl[pd.to_numeric(gcl[oc], errors="coerce").notna()].copy()
+        ov = pd.to_numeric(gcl[oc], errors="coerce")
+        gcl = gcl[ov.notna() & (ov.abs() >= 100) & (ov.abs() <= 500)].copy()
     hs_o = amer_to_imp(gcl["home_spread_odds"].values)
     as_o = amer_to_imp(gcl["away_spread_odds"].values)
     ns = np.where(np.isfinite(hs_o) & np.isfinite(as_o) & ((hs_o + as_o) > 0), hs_o + as_o, np.nan)
@@ -838,17 +871,11 @@ def load_ncaaf_panel():
     gcl["under_hit"] = (gcl["total_pts"] < gcl["total"]).astype(float)
     gcl["over_hit"] = (gcl["total_pts"] > gcl["total"]).astype(float)
     # implied price (with vig) for favorite spread / under / over
-    gcl["under_ask"] = un_o / np.where(un_o + ov_o > 0, (un_o + ov_o) / 2.0, np.nan) * 0.5  # implied prob with vig normalized avg
-    # simpler: raw implied probability including vig = un_o (sums >1); use normalized? real-vig consensus price: use implied raw bounded; scale to sum1 by half? use un_o/(un_o+ov_o) as fair; ask approx fair * (sum/2)
-    gcl["ask_under"] = np.where((un_o + ov_o) > 0, un_o / (un_o + ov_o) * ((un_o + ov_o) / 2.0), np.nan)
-    gcl["ask_over"] = np.where((un_o + ov_o) > 0, ov_o / (un_o + ov_o) * ((un_o + ov_o) / 2.0), np.nan)
+    # Real-vig consensus price in probability dollars = raw implied probability (includes vig/overround)
+    gcl["ask_under"] = np.clip(un_o, 0.01, 0.99)
+    gcl["ask_over"] = np.clip(ov_o, 0.01, 0.99)
     hs, as2 = hs_o, as_o
-    gcl["ask_fav_cover"] = np.where(gcl["fav_is_home"] == 1,
-                                    np.where((hs + as2) > 0, hs / (hs + as2) * ((hs + as2) / 2.0), np.nan),
-                                    np.where((hs + as2) > 0, as2 / (hs + as2) * ((hs + as2) / 2.0), np.nan))
-    gcl["ask_under"] = np.clip(gcl["ask_under"], 0.05, 0.95)
-    gcl["ask_over"] = np.clip(gcl["ask_over"], 0.05, 0.95)
-    gcl["ask_fav_cover"] = np.clip(gcl["ask_fav_cover"], 0.05, 0.95)
+    gcl["ask_fav_cover"] = np.clip(np.where(gcl["fav_is_home"] == 1, hs, as2), 0.01, 0.99)
     gcl["close_home_spread"] = gcl["home_spread"]
     gcl["close_total"] = gcl["total"]
     close_cols = ["game_id", "home_spread", "total", "p_close_fav", "p_close_under", "p_close_over",
@@ -1649,6 +1676,12 @@ def run():
         ledger.append({"id": "H2_both_team_overs_ot_prone_vs_not", "hypothesis": "H2", "sport": "NCAAB",
                        "n": int(len(h2_ot) + len(h2_non)), "metric": diff, "p_value": p, "ci95_game": [lo, hi]})
     h2_over_legs = pd.concat(h2_over_legs, ignore_index=True) if h2_over_legs else pd.DataFrame()
+    if len(h2_over_legs):
+        om = legs[legs["leg_type"] == "over_book"][["game_id", "fold", "p_model"]].drop_duplicates(["game_id", "fold"])
+        h2_over_legs = h2_over_legs.drop(columns=[c for c in ["p_model", "p_market"] if c in h2_over_legs.columns])
+        h2_over_legs = h2_over_legs.merge(om, on=["game_id", "fold"], how="left")
+        h2_over_legs["p_market"] = h2_over_legs["ask"]
+        h2_over_legs["p_model"] = pd.to_numeric(h2_over_legs["p_model"], errors="coerce").fillna(h2_over_legs["p_market"])
     rec, _ = evaluate_leg_cell(h2_over_legs, "H2_NCAAB_high_tempo_close_otprone_over", "H2", "NCAAB")
     results["H2_NCAAB_high_tempo_close_otprone_over"] = rec
     ledger.append({"id": "H2_NCAAB_high_tempo_close_otprone_over", "hypothesis": "H2", "sport": "NCAAB",
@@ -1779,10 +1812,16 @@ def run():
         for fname, tr_max, tst in [("F1_2024-25", 2024, 2025), ("F2_2025-26", 2025, 2026)]:
             tr_g = game[(game["season"] <= tr_max) & game["completed"] & (game["is_holdout"] != 1)]
             med = float(pd.to_numeric(tr_g[col], errors="coerce").median()) if col in tr_g.columns else np.nan
-            sub = base_legs[base_legs["fold"] == fname]
-            if np.isfinite(med):
-                high_rows.append(sub[pd.to_numeric(sub[col], errors="coerce") >= med])
-                low_rows.append(sub[pd.to_numeric(sub[col], errors="coerce") < med])
+            sub = base_legs[base_legs["fold"] == fname].copy()
+            vv = pd.to_numeric(sub[col], errors="coerce")
+            if vv.nunique() <= 2:
+                lv = sorted(vv.dropna().unique().tolist())
+                if len(lv) == 2:
+                    high_rows.append(sub[vv == lv[-1]])
+                    low_rows.append(sub[vv == lv[0]])
+            elif np.isfinite(med):
+                high_rows.append(sub[vv >= med])
+                low_rows.append(sub[vv < med])
         if not high_rows:
             ledger.append({"id": cid, "hypothesis": "feature_discovery", "sport": "NCAAB", "n": 0,
                            "metric": None, "p_value": 1.0, "note": "no split"})
@@ -1795,9 +1834,9 @@ def run():
                            "metric": None, "p_value": 1.0, "note": f"small groups {n_hi}/{n_lo}; source {src}"})
             continue
         diff = float(hi["cand_edge"].mean() - lo["cand_edge"].mean())
-        val = np.concatenate([hi["cand_edge"].values, -lo["cand_edge"].values])
-        cl = np.concatenate([hi["game_id"].astype(str).values, lo["game_id"].astype(str).values])
-        mean_v, lci, hci, pval = cluster_bootstrap_stat(val, cl, B=1000, seed=SEED + 7, one_sided=False)
+        _, lci, hci, pval = cluster_bootstrap_diff(hi["cand_edge"].values, hi["game_id"].astype(str).values,
+                                                    lo["cand_edge"].values, lo["game_id"].astype(str).values,
+                                                    B=1000, seed=SEED + 7)
         rec = {"id": cid, "hypothesis": "feature_discovery", "sport": "NCAAB", "n": n_hi + n_lo,
                "n_high": n_hi, "n_low": n_lo, "metric_diff_edge_high_minus_low": diff,
                "ci95": [lci, hci], "p_value": pval, "source": src}
@@ -1827,16 +1866,23 @@ def run():
                                "metric": None, "p_value": 1.0, "note": f"unavailable {col}"})
                 continue
             vv = pd.to_numeric(uf[col], errors="coerce")
-            med = float(vv.median())
-            hi = uf[vv >= med]; lo = uf[vv < med]
+            if vv.nunique() <= 2:
+                lv = sorted(vv.dropna().unique().tolist())
+                if len(lv) == 2:
+                    hi = uf[vv == lv[-1]]; lo = uf[vv == lv[0]]
+                else:
+                    hi = uf.iloc[0:0]; lo = uf.iloc[0:0]
+            else:
+                med = float(vv.median())
+                hi = uf[vv >= med]; lo = uf[vv < med]
             if len(hi) < 10 or len(lo) < 10:
                 ledger.append({"id": cid, "hypothesis": "feature_discovery", "sport": "NCAAF", "n": len(uf),
                                "metric": None, "p_value": 1.0, "note": "small groups"})
                 continue
             diff = float(hi["cand_edge"].mean() - lo["cand_edge"].mean())
-            val = np.concatenate([hi["cand_edge"].values, -lo["cand_edge"].values])
-            cl = np.concatenate([hi["game_id"].astype(str).values, lo["game_id"].astype(str).values])
-            _, lci, hci, pval = cluster_bootstrap_stat(val, cl, B=1000, seed=SEED + 8, one_sided=False)
+            _, lci, hci, pval = cluster_bootstrap_diff(hi["cand_edge"].values, hi["game_id"].astype(str).values,
+                                                        lo["cand_edge"].values, lo["game_id"].astype(str).values,
+                                                        B=1000, seed=SEED + 8)
             results[cid] = {"id": cid, "sport": "NCAAF", "n": int(len(uf)), "metric_diff_edge": diff,
                             "ci95": [lci, hci], "p_value": pval, "source": src}
             ledger.append({"id": cid, "hypothesis": "feature_discovery", "sport": "NCAAF",
@@ -1859,12 +1905,16 @@ def run():
     all_legs = legs.copy()
     if legs_f_list:
         lf = pd.concat(legs_f_list, ignore_index=True)
+        if lf.columns.duplicated().any():
+            lf = lf.loc[:, ~lf.columns.duplicated()]
         all_cols = list(all_legs.columns)
+        extra_cols = [c for c in lf.columns if c not in all_cols]
+        for c in extra_cols:
+            all_legs[c] = np.nan
         for c in all_cols:
             if c not in lf.columns:
                 lf[c] = np.nan
-        if lf.columns.duplicated().any():
-            lf = lf.loc[:, ~lf.columns.duplicated()]
+        all_cols = list(all_legs.columns)
         all_legs = pd.concat([all_legs[all_cols], lf[all_cols]], ignore_index=True)
     preds_path = OUT / "fbq994_corr_ncaab_ncaaf_nonnested_game_pace_preds.csv"
     # required columns: p_model, p_market, ask, outcome, et_date, game_id, fold

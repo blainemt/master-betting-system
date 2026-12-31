@@ -75,6 +75,8 @@ def build_tier1(cg, raw_by_ref):
             extra_kw = " alternate lines player props totals spreads main line 50/50 secure side"
         elif nid == "rule_stakes_250_scale":
             extra_kw = " current stake size per parlay per ticket how much to bet on each ladder ticket in dollars $5 from Dec 31 then $10 $25 $50 $100"
+        elif nid == "rule_daily_ladders":
+            extra_kw = " morning ladder time morning set time daily ladder sets what time is the morning ladder 9:30 AM PT morning ladder afternoon 3:25 PM PT"
         elif nid == "rule_best_effort_fill":
             extra_kw = " kalshi quote odds moves slightly off target best-effort fill standard rule"
         tier1.append({
