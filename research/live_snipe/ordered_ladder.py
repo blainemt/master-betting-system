@@ -167,9 +167,21 @@ def combo_ok(legs, cfg):
     return all(v._true_max_compatible(legs[:i], l, cfg) for i, l in enumerate(legs))
 
 
+def hit_first(cfg):
+    """cfg hit_rate_ranking: rank by likelihood to hit instead of by model-minus-price edge."""
+    return bool(cfg.get("hit_rate_ranking", False))
+
+
+def hit_score(l):
+    """Average of our probability and Kalshi's price. High only when both like the leg."""
+    return ((probability(l) or 0.0) + float(l["side_ask"])) / 2.0
+
+
 def rank(l, cfg):
     p = probability(l) or 0.0
     ask = float(l["side_ask"])
+    if hit_first(cfg):
+        return (0, -round(hit_score(l), 8), str(l["ticker"]))
     preferred = .85 - 1e-9 <= ask <= .92 + 1e-9
     # Prefer the 0.85-0.92 band and legs with the largest model edge.
     score = (p - ask) + .35 * (-math.log(ask))
@@ -184,7 +196,15 @@ def maximum(cands, cfg, floor=None):
         return []
 
     def low(l):
+        if hit_first(cfg):
+            return (-hit_score(l), str(l["ticker"]))
         return (float(l["side_ask"]), str(l["ticker"]))
+
+    def quality(x):
+        # Leg count always comes first; this only breaks ties between equally long tickets.
+        if hit_first(cfg):
+            return math.prod(hit_score(l) for l in x)
+        return posted(x)
 
     by_game = {}
     for i, l in enumerate(pool):
@@ -215,7 +235,7 @@ def maximum(cands, cfg, floor=None):
         return sel
 
     trials = [fill(o) for o in orders]
-    best = max(trials, key=lambda x: (len(x), posted(x)))
+    best = max(trials, key=lambda x: (len(x), quality(x)))
     # Replace one selected leg with two others when doing so increases the count.
     chosen = {key([l]) for l in best}
     remaining = [l for l in pool if key([l]) not in chosen]
