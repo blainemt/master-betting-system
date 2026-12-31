@@ -1,6 +1,6 @@
 # Reddit Sports Analytics Alpha Catalog
 
-Generated 2026-12-29T18:42:22-08:00 by harvest_reddit_alpha.py. Threads scored: 7979. Subreddits: 589.
+Generated 2026-12-30T07:34:40-08:00 by harvest_reddit_alpha.py. Threads scored: 8162. Subreddits: 589.
 
 ## 1. BUM (Baseball Umpire Metric) — r/Sabermetrics thread 1yja7zz (posted Dec 12 2026, u/Medium-Green-7282)
 
@@ -99,7 +99,7 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 
 | subreddit | threads | high-signal (>=12) | with comments |
 |---|---|---|---|
-| r/Sabermetrics | 1586 | 174 | 23 |
+| r/Sabermetrics | 1769 | 184 | 23 |
 | r/NBAanalytics | 965 | 96 | 12 |
 | r/fantasybaseball | 462 | 6 | 0 |
 | r/algobetting | 330 | 93 | 18 |
@@ -136,14 +136,14 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/PredictionsMarkets | 25 | 5 | 0 |
 | r/HockeyAnalytics | 25 | 0 | 0 |
 | r/SportsMedicine | 25 | 0 | 0 |
-| r/BaseballAnalytics | 21 | 0 | 0 |
 | r/Metric | 21 | 2 | 0 |
+| r/BaseballAnalytics | 21 | 0 | 0 |
 | r/NFLv2 | 20 | 1 | 0 |
 | r/NBATalk | 20 | 1 | 0 |
 | r/analytics | 19 | 3 | 0 |
 | r/10s | 18 | 0 | 0 |
-| r/NFLNoobs | 16 | 0 | 0 |
 | r/SideProject | 16 | 4 | 0 |
+| r/NFLNoobs | 16 | 0 | 0 |
 | r/sports_jobs | 15 | 1 | 0 |
 | r/meteorology | 14 | 1 | 0 |
 | r/github | 14 | 7 | 0 |
@@ -154,80 +154,100 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/dataisbeautiful | 10 | 4 | 1 |
 | r/FantasyPL | 10 | 3 | 0 |
 | r/travel | 10 | 0 | 0 |
-| r/weather | 9 | 1 | 0 |
 | r/learnmachinelearning | 9 | 1 | 0 |
+| r/weather | 9 | 1 | 0 |
 | r/EVbetting | 8 | 2 | 0 |
 | r/rstats | 8 | 0 | 0 |
 | r/webdev | 7 | 1 | 0 |
+| r/fplAnalytics | 7 | 2 | 0 |
 | r/ParlayAPI | 7 | 1 | 0 |
 | r/explainlikeimfive | 7 | 0 | 0 |
-| r/fplAnalytics | 7 | 2 | 0 |
 | r/Footballanalytics | 6 | 4 | 0 |
-| r/dataanalysis | 6 | 1 | 0 |
-| r/coolgithubprojects | 6 | 2 | 0 |
-| r/computervision | 6 | 0 | 0 |
-| r/datasets | 6 | 2 | 0 |
 | r/opensource | 6 | 3 | 0 |
 | r/ClaudeAI | 6 | 1 | 0 |
+| r/datasets | 6 | 2 | 0 |
+| r/coolgithubprojects | 6 | 2 | 0 |
+| r/dataanalysis | 6 | 1 | 0 |
+| r/warriors | 6 | 0 | 0 |
+| r/computervision | 6 | 0 | 0 |
 | r/wnba | 6 | 0 | 0 |
 | r/mlb | 6 | 0 | 0 |
-| r/warriors | 6 | 0 | 0 |
 | r/hockeygoalies | 5 | 1 | 0 |
-| r/excel | 5 | 0 | 0 |
-| r/slatestarcodex | 5 | 0 | 0 |
+| r/AnalyticsAutomation | 5 | 3 | 0 |
+| r/singularity | 5 | 1 | 0 |
 | r/LiverpoolFC | 5 | 1 | 0 |
 | r/LocalLLM | 5 | 0 | 0 |
-| r/singularity | 5 | 1 | 0 |
 | r/quantfinance | 5 | 0 | 0 |
-| r/AnalyticsAutomation | 5 | 3 | 0 |
+| r/excel | 5 | 0 | 0 |
+| r/slatestarcodex | 5 | 0 | 0 |
 | r/mltraders | 4 | 2 | 0 |
+| r/SoccerBetting | 4 | 2 | 0 |
+| r/options | 4 | 1 | 0 |
+| r/Economics | 4 | 0 | 0 |
+| r/CFBAnalysis | 4 | 0 | 0 |
+| r/Mavericks | 4 | 0 | 0 |
 | r/billsimmons | 4 | 0 | 0 |
 | r/hockeyrefs | 4 | 0 | 0 |
-| r/CFBAnalysis | 4 | 0 | 0 |
-| r/options | 4 | 1 | 0 |
-| r/Mavericks | 4 | 0 | 0 |
 | r/evcharging | 4 | 0 | 0 |
-| r/SoccerBetting | 4 | 2 | 0 |
-| r/Economics | 4 | 0 | 0 |
-| r/ContractTax | 3 | 2 | 0 |
-| r/BetWatch | 3 | 2 | 0 |
-| r/AI_Agents | 3 | 0 | 0 |
+| r/polymarket_bets | 3 | 1 | 0 |
 | r/algorithmictrading | 3 | 2 | 0 |
+| r/BetWatch | 3 | 2 | 0 |
+| r/Gunners | 3 | 1 | 0 |
+| r/sabres | 3 | 1 | 0 |
+| r/ContractTax | 3 | 2 | 0 |
+| r/ChatGPT | 3 | 1 | 0 |
+| r/AI_Agents | 3 | 0 | 0 |
+| r/CFA | 3 | 0 | 0 |
+| r/lakers | 3 | 0 | 0 |
 | r/MLQuestions | 3 | 0 | 0 |
 | r/DetroitRedWings | 3 | 0 | 0 |
 | r/iosapps | 3 | 0 | 0 |
 | r/Patriots | 3 | 0 | 0 |
+| r/solotravel | 3 | 0 | 0 |
 | r/GreenBayPackers | 3 | 0 | 0 |
+| r/cars | 3 | 0 | 0 |
+| r/workremotely | 3 | 0 | 0 |
+| r/MLS | 3 | 0 | 0 |
 | r/NBAstatsmuse | 3 | 0 | 0 |
 | r/NoStupidQuestions | 3 | 0 | 0 |
-| r/Gunners | 3 | 1 | 0 |
 | r/Referees | 3 | 0 | 0 |
 | r/KansasCityChiefs | 3 | 0 | 0 |
-| r/bostonceltics | 3 | 0 | 0 |
 | r/GoogleAnalytics | 3 | 0 | 0 |
+| r/bostonceltics | 3 | 0 | 0 |
 | r/sixers | 3 | 0 | 0 |
 | r/xxfitness | 3 | 0 | 0 |
-| r/MLS | 3 | 0 | 0 |
 | r/AskEconomics | 3 | 0 | 0 |
-| r/lakers | 3 | 0 | 0 |
 | r/steelers | 3 | 0 | 0 |
 | r/Bogleheads | 3 | 0 | 0 |
-| r/ChatGPT | 3 | 1 | 0 |
-| r/cars | 3 | 0 | 0 |
 | r/Basketball | 3 | 0 | 0 |
-| r/CFA | 3 | 0 | 0 |
-| r/solotravel | 3 | 0 | 0 |
-| r/polymarket_bets | 3 | 1 | 0 |
-| r/workremotely | 3 | 0 | 0 |
-| r/sabres | 3 | 1 | 0 |
-| r/technology | 2 | 1 | 0 |
-| r/DynastyFF | 2 | 1 | 0 |
-| r/sportsbettingzone | 2 | 0 | 0 |
-| r/fivethirtyeight | 2 | 0 | 0 |
-| r/passive_income | 2 | 1 | 0 |
-| r/Torontobluejays | 2 | 0 | 0 |
+| r/StableDiffusion | 2 | 1 | 0 |
 | r/IMadeThis | 2 | 1 | 0 |
 | r/leagueoflegends | 2 | 1 | 0 |
+| r/rivomarkets | 2 | 2 | 0 |
+| r/golf | 2 | 2 | 0 |
+| r/FootballDataAnalysis | 2 | 1 | 0 |
+| r/foss | 2 | 2 | 0 |
+| r/laravel | 2 | 1 | 0 |
+| r/technology | 2 | 1 | 0 |
+| r/DynastyFF | 2 | 1 | 0 |
+| r/SportsBetUSA | 2 | 2 | 0 |
+| r/passive_income | 2 | 1 | 0 |
+| r/BasketballGM | 2 | 0 | 0 |
+| r/SoccerAnalytics | 2 | 0 | 0 |
+| r/HMSCore | 2 | 0 | 0 |
+| r/snowflake | 2 | 0 | 0 |
+| r/googlesheets | 2 | 0 | 0 |
+| r/sportsbettingzone | 2 | 0 | 0 |
+| r/NHLAnalytics | 2 | 0 | 0 |
+| r/PrizePicks | 2 | 0 | 0 |
+| r/fivethirtyeight | 2 | 0 | 0 |
+| r/nrl | 2 | 0 | 0 |
+| r/leafs | 2 | 0 | 0 |
+| r/Torontobluejays | 2 | 0 | 0 |
+| r/chelseafc | 2 | 0 | 0 |
+| r/chess | 2 | 0 | 0 |
+| r/OpeningLineMLB | 2 | 0 | 0 |
+| r/ProductManagement | 2 | 0 | 0 |
 | r/NewYorkMets | 2 | 0 | 0 |
 | r/athletictraining | 2 | 0 | 0 |
 | r/Bayes | 2 | 0 | 0 |
@@ -243,21 +263,18 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/ElegooSaturn | 2 | 0 | 0 |
 | r/RocketLeagueEsports | 2 | 0 | 0 |
 | r/bet365 | 2 | 0 | 0 |
-| r/FootballDataAnalysis | 2 | 1 | 0 |
 | r/PremierLeague | 2 | 0 | 0 |
 | r/3d6 | 2 | 0 | 0 |
 | r/OpenAI | 2 | 0 | 0 |
-| r/nrl | 2 | 0 | 0 |
 | r/TeslaModelY | 2 | 0 | 0 |
 | r/penguins | 2 | 0 | 0 |
 | r/redsox | 2 | 0 | 0 |
-| r/ProductManagement | 2 | 0 | 0 |
 | r/SanJoseSharks | 2 | 0 | 0 |
-| r/googlesheets | 2 | 0 | 0 |
 | r/ManchesterUnited | 2 | 0 | 0 |
 | r/EdmontonOilers | 2 | 0 | 0 |
 | r/OOTP | 2 | 0 | 0 |
 | r/cognitiveTesting | 2 | 0 | 0 |
+| r/ClevelandGuardians | 2 | 0 | 0 |
 | r/wow | 2 | 0 | 0 |
 | r/buildapc | 2 | 0 | 0 |
 | r/OttawaSenators | 2 | 0 | 0 |
@@ -265,47 +282,93 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/SafetyProfessionals | 2 | 0 | 0 |
 | r/AppleWatch | 2 | 0 | 0 |
 | r/NintendoSwitch | 2 | 0 | 0 |
+| r/football | 2 | 0 | 0 |
 | r/QuantifiedSelf | 2 | 0 | 0 |
 | r/dataanalyst | 2 | 0 | 0 |
 | r/DMAcademy | 2 | 0 | 0 |
-| r/football | 2 | 0 | 0 |
-| r/BasketballGM | 2 | 0 | 0 |
-| r/ClevelandGuardians | 2 | 0 | 0 |
-| r/foss | 2 | 2 | 0 |
-| r/rivomarkets | 2 | 2 | 0 |
-| r/SportsBetUSA | 2 | 2 | 0 |
-| r/laravel | 2 | 1 | 0 |
-| r/SoccerAnalytics | 2 | 0 | 0 |
-| r/HMSCore | 2 | 0 | 0 |
-| r/OpeningLineMLB | 2 | 0 | 0 |
-| r/leafs | 2 | 0 | 0 |
-| r/golf | 2 | 2 | 0 |
 | r/suns | 2 | 0 | 0 |
-| r/PrizePicks | 2 | 0 | 0 |
-| r/snowflake | 2 | 0 | 0 |
-| r/chelseafc | 2 | 0 | 0 |
-| r/chess | 2 | 0 | 0 |
-| r/StableDiffusion | 2 | 1 | 0 |
-| r/NHLAnalytics | 2 | 0 | 0 |
+| r/Trading | 1 | 1 | 0 |
+| r/algotradingcrypto | 1 | 1 | 0 |
+| r/FintechStartups | 1 | 1 | 0 |
+| r/underdogfantasy | 1 | 1 | 0 |
+| r/NSEAlgoTrading | 1 | 1 | 0 |
+| r/sportsgambling | 1 | 1 | 0 |
+| r/emdash_cms | 1 | 1 | 0 |
+| r/ChainVector | 1 | 1 | 0 |
+| r/dfsports | 1 | 1 | 0 |
+| r/AItradingOpportunity | 1 | 1 | 0 |
+| r/PredictionSignal | 1 | 1 | 0 |
+| r/PromptEngineering | 1 | 1 | 0 |
+| r/BuildWithAIFR | 1 | 1 | 0 |
+| r/n8n | 1 | 1 | 0 |
+| r/SoccerPicksAI | 1 | 1 | 0 |
+| r/MervinPraison | 1 | 1 | 0 |
+| r/Polymarket_Traders | 1 | 1 | 0 |
+| r/modelcontextprotocol | 1 | 1 | 0 |
+| r/GamblingMath | 1 | 1 | 0 |
+| r/rome | 1 | 1 | 0 |
+| r/micro_saas | 1 | 1 | 0 |
+| r/SPACs | 1 | 1 | 0 |
+| r/Habs | 1 | 1 | 0 |
+| r/SchizoidMath | 1 | 1 | 0 |
+| r/classicwow | 1 | 1 | 0 |
+| r/eagles | 1 | 1 | 0 |
+| r/ForexCliobra | 1 | 1 | 0 |
+| r/IndianFootball | 1 | 1 | 0 |
+| r/FranchiseHockey | 1 | 1 | 0 |
+| r/dingerderby | 1 | 1 | 0 |
+| r/FirstThingsFirstFS1 | 1 | 1 | 0 |
+| r/Twitch | 1 | 1 | 0 |
+| r/datascienceproject | 1 | 1 | 0 |
+| r/GithubStats | 1 | 1 | 0 |
 | r/LimitlessMarkets | 1 | 0 | 0 |
+| r/CryptoStrats | 1 | 0 | 0 |
+| r/worldTechnology | 1 | 0 | 0 |
 | r/worldinsights | 1 | 0 | 0 |
 | r/NBAGossips | 1 | 0 | 0 |
 | r/PlayerPropsTonight | 1 | 0 | 0 |
 | r/sideprojects | 1 | 0 | 0 |
+| r/AIAppsHub | 1 | 0 | 0 |
+| r/NBA2k | 1 | 0 | 0 |
+| r/QuantSignals | 1 | 0 | 0 |
+| r/Polymarket_news | 1 | 0 | 0 |
+| r/mcp | 1 | 0 | 0 |
 | r/reactjs | 1 | 0 | 0 |
 | r/Forex | 1 | 0 | 0 |
+| r/MMAbetting | 1 | 0 | 0 |
+| r/SFGiants | 1 | 0 | 0 |
+| r/SportsBettingPicks1 | 1 | 0 | 0 |
+| r/DigitalIncomePath | 1 | 0 | 0 |
+| r/Euroleague | 1 | 0 | 0 |
 | r/BillBurr | 1 | 0 | 0 |
 | r/buffalobills | 1 | 0 | 0 |
 | r/aiwars | 1 | 0 | 0 |
+| r/Science_Analysis | 1 | 0 | 0 |
+| r/Chargers | 1 | 0 | 0 |
 | r/HockeyStats | 1 | 0 | 0 |
+| r/parlaywizard | 1 | 0 | 0 |
+| r/rangers | 1 | 0 | 0 |
+| r/NFL_Draft | 1 | 0 | 0 |
 | r/hockeycoaches | 1 | 0 | 0 |
+| r/ipl | 1 | 0 | 0 |
+| r/SkySports_Football | 1 | 0 | 0 |
+| r/linuxquestions | 1 | 0 | 0 |
+| r/NHLstatheads | 1 | 0 | 0 |
+| r/science | 1 | 0 | 0 |
+| r/compsci | 1 | 0 | 0 |
 | r/sportsgossips | 1 | 0 | 0 |
 | r/Tombofannihilation | 1 | 0 | 0 |
 | r/fantasypremierleague | 1 | 0 | 0 |
 | r/ViralApps | 1 | 0 | 0 |
+| r/claudeskills | 1 | 0 | 0 |
+| r/NFLAnalytics | 1 | 0 | 0 |
+| r/sportsschedules | 1 | 0 | 0 |
+| r/PolymarketHQ | 1 | 0 | 0 |
 | r/nbastats | 1 | 0 | 0 |
 | r/BettorEdgeInsights | 1 | 0 | 0 |
 | r/NFLForum | 1 | 0 | 0 |
+| r/purestorage | 1 | 0 | 0 |
+| r/AIGuild | 1 | 0 | 0 |
 | r/hawks | 1 | 0 | 0 |
 | r/Longreads | 1 | 0 | 0 |
 | r/NFLBETS | 1 | 0 | 0 |
@@ -316,7 +379,20 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/defi | 1 | 0 | 0 |
 | r/TeslaModel3 | 1 | 0 | 0 |
 | r/complexsystems | 1 | 0 | 0 |
+| r/hyrox | 1 | 0 | 0 |
+| r/FitbitAir | 1 | 0 | 0 |
+| r/sportsdataapi | 1 | 0 | 0 |
+| r/defiblockchain | 1 | 0 | 0 |
+| r/Runalyze | 1 | 0 | 0 |
+| r/BostonBruins | 1 | 0 | 0 |
+| r/planhub | 1 | 0 | 0 |
+| r/IndyEleven | 1 | 0 | 0 |
+| r/sysadmin | 1 | 0 | 0 |
 | r/askanything | 1 | 0 | 0 |
+| r/instacart | 1 | 0 | 0 |
+| r/Astros | 1 | 0 | 0 |
+| r/Burryology | 1 | 0 | 0 |
+| r/FinEcon | 1 | 0 | 0 |
 | r/MLBTheShow | 1 | 0 | 0 |
 | r/CurseofStrahd | 1 | 0 | 0 |
 | r/Pathfinder2e | 1 | 0 | 0 |
@@ -332,8 +408,22 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/LETFs | 1 | 0 | 0 |
 | r/scifiwriting | 1 | 0 | 0 |
 | r/teslainvestorsclub | 1 | 0 | 0 |
+| r/AskVibecoders | 1 | 0 | 0 |
+| r/datavisualization | 1 | 0 | 0 |
+| r/CHICubs | 1 | 0 | 0 |
+| r/Brewers | 1 | 0 | 0 |
+| r/justbasketball | 1 | 0 | 0 |
+| r/mathematics | 1 | 0 | 0 |
+| r/Superstonk | 1 | 0 | 0 |
+| r/OpeningLineAnalytics | 1 | 0 | 0 |
+| r/buccaneers | 1 | 0 | 0 |
 | r/sports | 1 | 0 | 0 |
 | r/longform | 1 | 0 | 0 |
+| r/300BLK | 1 | 0 | 0 |
+| r/Protein | 1 | 0 | 0 |
+| r/worldcup | 1 | 0 | 0 |
+| r/Fencing | 1 | 0 | 0 |
+| r/DalalStreetTalks | 1 | 0 | 0 |
 | r/RagnarokOnline | 1 | 0 | 0 |
 | r/sailing | 1 | 0 | 0 |
 | r/OpenSourceAI | 1 | 0 | 0 |
@@ -350,7 +440,27 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/CryptoCurrency | 1 | 0 | 0 |
 | r/ClaudeCode | 1 | 0 | 0 |
 | r/teslamotors | 1 | 0 | 0 |
+| r/SEO | 1 | 0 | 0 |
+| r/whitesox | 1 | 0 | 0 |
+| r/chemistry | 1 | 0 | 0 |
+| r/Statcast | 1 | 0 | 0 |
+| r/BlueJackets | 1 | 0 | 0 |
+| r/RStudio | 1 | 0 | 0 |
+| r/WNBAgossips | 1 | 0 | 0 |
+| r/DetroitPistons | 1 | 0 | 0 |
+| r/SportsBettingPicks | 1 | 0 | 0 |
+| r/ElectricalEngineering | 1 | 0 | 0 |
+| r/PowerSystemsEE | 1 | 0 | 0 |
+| r/devils | 1 | 0 | 0 |
+| r/TripPlanningAdvice | 1 | 0 | 0 |
+| r/NYKnicks | 1 | 0 | 0 |
 | r/SameGameParlays | 1 | 0 | 0 |
+| r/RudderStack | 1 | 0 | 0 |
+| r/UtahJazz | 1 | 0 | 0 |
+| r/datascience67 | 1 | 0 | 0 |
+| r/comfyui | 1 | 0 | 0 |
+| r/NFLRoundTable | 1 | 0 | 0 |
+| r/probabilitytheory | 1 | 0 | 0 |
 | r/torontoraptors | 1 | 0 | 0 |
 | r/Bruins | 1 | 0 | 0 |
 | r/AdvancedRunning | 1 | 0 | 0 |
@@ -378,7 +488,21 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/matlab | 1 | 0 | 0 |
 | r/academiceconomics | 1 | 0 | 0 |
 | r/engineering | 1 | 0 | 0 |
+| r/BestGitHubRepos | 1 | 0 | 0 |
+| r/canes | 1 | 0 | 0 |
+| r/informaq | 1 | 0 | 0 |
+| r/mineralmining | 1 | 0 | 0 |
+| r/energy | 1 | 0 | 0 |
+| r/WeatherData | 1 | 0 | 0 |
+| r/visualization | 1 | 0 | 0 |
+| r/TravelHacks | 1 | 0 | 0 |
+| r/PMTraders | 1 | 0 | 0 |
+| r/Seahawks | 1 | 0 | 0 |
+| r/HomeworkHelp | 1 | 0 | 0 |
 | r/hockeyplayers | 1 | 0 | 0 |
+| r/askcarguys | 1 | 0 | 0 |
+| r/questions | 1 | 0 | 0 |
+| r/TampaBayLightning | 1 | 0 | 0 |
 | r/androidapps | 1 | 0 | 0 |
 | r/Utah_Hockey | 1 | 0 | 0 |
 | r/Nationals | 1 | 0 | 0 |
@@ -408,7 +532,19 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/AITAH | 1 | 0 | 0 |
 | r/CFD | 1 | 0 | 0 |
 | r/PhilosophyofScience | 1 | 0 | 0 |
+| r/GymOwnerNetwork | 1 | 0 | 0 |
+| r/Apple_Employees | 1 | 0 | 0 |
+| r/Funnymemes | 1 | 0 | 0 |
+| r/GA4Guide | 1 | 0 | 0 |
+| r/mlops | 1 | 0 | 0 |
+| r/productivity | 1 | 0 | 0 |
+| r/traveladvice | 1 | 0 | 0 |
+| r/randomquestions | 1 | 0 | 0 |
+| r/AdvancedFitness | 1 | 0 | 0 |
+| r/GraphicsProgramming | 1 | 0 | 0 |
+| r/Python | 1 | 0 | 0 |
 | r/fantasyfootball_DE | 1 | 0 | 0 |
+| r/osinttools | 1 | 0 | 0 |
 | r/TrueUnpopularOpinion | 1 | 0 | 0 |
 | r/vibecoding | 1 | 0 | 0 |
 | r/projecteternity | 1 | 0 | 0 |
@@ -444,6 +580,22 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/TeslaModelX | 1 | 0 | 0 |
 | r/RealTesla | 1 | 0 | 0 |
 | r/LonghornNation | 1 | 0 | 0 |
+| r/Austin | 1 | 0 | 0 |
+| r/candy | 1 | 0 | 0 |
+| r/BuildTheEarth | 1 | 0 | 0 |
+| r/linguistics | 1 | 0 | 0 |
+| r/grammar | 1 | 0 | 0 |
+| r/RandomThoughts | 1 | 0 | 0 |
+| r/mclaren | 1 | 0 | 0 |
+| r/watercooling | 1 | 0 | 0 |
+| r/Edmonton | 1 | 0 | 0 |
+| r/ar15 | 1 | 0 | 0 |
+| r/SaaS | 1 | 0 | 0 |
+| r/homeassistant | 1 | 0 | 0 |
+| r/homeautomation | 1 | 0 | 0 |
+| r/GetNewsme | 1 | 0 | 0 |
+| r/ECE | 1 | 0 | 0 |
+| r/Strayos | 1 | 0 | 0 |
 | r/unpopularopinion | 1 | 0 | 0 |
 | r/discordapp | 1 | 0 | 0 |
 | r/Hyundai | 1 | 0 | 0 |
@@ -468,6 +620,10 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/GEO_optimization | 1 | 0 | 0 |
 | r/ValueInvesting | 1 | 0 | 0 |
 | r/SoundersFC | 1 | 0 | 0 |
+| r/Citrix | 1 | 0 | 0 |
+| r/reddevils | 1 | 0 | 0 |
+| r/WearOS | 1 | 0 | 0 |
+| r/ask | 1 | 0 | 0 |
 | r/homebrewery | 1 | 0 | 0 |
 | r/pokemon | 1 | 0 | 0 |
 | r/answers | 1 | 0 | 0 |
@@ -521,173 +677,17 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | r/NBASpurs | 1 | 0 | 0 |
 | r/urbanexploration | 1 | 0 | 0 |
 | r/ChemicalEngineering | 1 | 0 | 0 |
+| r/SatisfactoryGame | 1 | 0 | 0 |
+| r/Homebuilding | 1 | 0 | 0 |
+| r/whereisthis | 1 | 0 | 0 |
+| r/kings | 1 | 0 | 0 |
+| r/rockets | 1 | 0 | 0 |
+| r/aws | 1 | 0 | 0 |
+| r/SQLServer | 1 | 0 | 0 |
+| r/askscience | 1 | 0 | 0 |
 | r/AppleWatchFitness | 1 | 0 | 0 |
 | r/verizon | 1 | 0 | 0 |
 | r/ColoradoRockies | 1 | 0 | 0 |
-| r/hyrox | 1 | 0 | 0 |
-| r/300BLK | 1 | 0 | 0 |
-| r/GymOwnerNetwork | 1 | 0 | 0 |
-| r/askcarguys | 1 | 0 | 0 |
-| r/SatisfactoryGame | 1 | 0 | 0 |
-| r/Austin | 1 | 0 | 0 |
-| r/Homebuilding | 1 | 0 | 0 |
-| r/candy | 1 | 0 | 0 |
-| r/BuildTheEarth | 1 | 0 | 0 |
-| r/AskVibecoders | 1 | 0 | 0 |
-| r/BestGitHubRepos | 1 | 0 | 0 |
-| r/linguistics | 1 | 0 | 0 |
-| r/grammar | 1 | 0 | 0 |
-| r/questions | 1 | 0 | 0 |
-| r/AIAppsHub | 1 | 0 | 0 |
-| r/SEO | 1 | 0 | 0 |
-| r/Apple_Employees | 1 | 0 | 0 |
-| r/Funnymemes | 1 | 0 | 0 |
-| r/Science_Analysis | 1 | 0 | 0 |
-| r/whereisthis | 1 | 0 | 0 |
-| r/RandomThoughts | 1 | 0 | 0 |
-| r/mclaren | 1 | 0 | 0 |
-| r/watercooling | 1 | 0 | 0 |
-| r/rome | 1 | 1 | 0 |
-| r/Protein | 1 | 0 | 0 |
-| r/classicwow | 1 | 1 | 0 |
-| r/Edmonton | 1 | 0 | 0 |
-| r/BuildWithAIFR | 1 | 1 | 0 |
-| r/ar15 | 1 | 0 | 0 |
-| r/SoccerPicksAI | 1 | 1 | 0 |
-| r/SaaS | 1 | 0 | 0 |
-| r/ipl | 1 | 0 | 0 |
-| r/FitbitAir | 1 | 0 | 0 |
-| r/datascienceproject | 1 | 1 | 0 |
-| r/datavisualization | 1 | 0 | 0 |
-| r/NSEAlgoTrading | 1 | 1 | 0 |
-| r/micro_saas | 1 | 1 | 0 |
-| r/claudeskills | 1 | 0 | 0 |
-| r/GithubStats | 1 | 1 | 0 |
-| r/modelcontextprotocol | 1 | 1 | 0 |
-| r/emdash_cms | 1 | 1 | 0 |
-| r/NBA2k | 1 | 0 | 0 |
-| r/CHICubs | 1 | 0 | 0 |
-| r/whitesox | 1 | 0 | 0 |
-| r/sportsdataapi | 1 | 0 | 0 |
-| r/SkySports_Football | 1 | 0 | 0 |
-| r/QuantSignals | 1 | 0 | 0 |
-| r/chemistry | 1 | 0 | 0 |
-| r/underdogfantasy | 1 | 1 | 0 |
-| r/parlaywizard | 1 | 0 | 0 |
-| r/MMAbetting | 1 | 0 | 0 |
-| r/sportsgambling | 1 | 1 | 0 |
-| r/GA4Guide | 1 | 0 | 0 |
-| r/n8n | 1 | 1 | 0 |
-| r/worldcup | 1 | 0 | 0 |
-| r/defiblockchain | 1 | 0 | 0 |
-| r/RudderStack | 1 | 0 | 0 |
-| r/instacart | 1 | 0 | 0 |
-| r/Astros | 1 | 0 | 0 |
-| r/SFGiants | 1 | 0 | 0 |
-| r/Brewers | 1 | 0 | 0 |
-| r/dingerderby | 1 | 1 | 0 |
-| r/Statcast | 1 | 0 | 0 |
-| r/SPACs | 1 | 1 | 0 |
-| r/Habs | 1 | 1 | 0 |
-| r/BlueJackets | 1 | 0 | 0 |
-| r/canes | 1 | 0 | 0 |
-| r/Chargers | 1 | 0 | 0 |
-| r/RStudio | 1 | 0 | 0 |
-| r/kings | 1 | 0 | 0 |
-| r/rockets | 1 | 0 | 0 |
-| r/WNBAgossips | 1 | 0 | 0 |
-| r/UtahJazz | 1 | 0 | 0 |
-| r/DetroitPistons | 1 | 0 | 0 |
-| r/SportsBettingPicks | 1 | 0 | 0 |
-| r/justbasketball | 1 | 0 | 0 |
-| r/SportsBettingPicks1 | 1 | 0 | 0 |
-| r/informaq | 1 | 0 | 0 |
-| r/dfsports | 1 | 1 | 0 |
-| r/datascience67 | 1 | 0 | 0 |
-| r/purestorage | 1 | 0 | 0 |
-| r/aws | 1 | 0 | 0 |
-| r/mlops | 1 | 0 | 0 |
-| r/linuxquestions | 1 | 0 | 0 |
-| r/mineralmining | 1 | 0 | 0 |
-| r/Citrix | 1 | 0 | 0 |
-| r/homeassistant | 1 | 0 | 0 |
-| r/homeautomation | 1 | 0 | 0 |
-| r/GetNewsme | 1 | 0 | 0 |
-| r/ElectricalEngineering | 1 | 0 | 0 |
-| r/PowerSystemsEE | 1 | 0 | 0 |
-| r/energy | 1 | 0 | 0 |
-| r/ECE | 1 | 0 | 0 |
-| r/productivity | 1 | 0 | 0 |
-| r/TampaBayLightning | 1 | 0 | 0 |
-| r/Runalyze | 1 | 0 | 0 |
-| r/reddevils | 1 | 0 | 0 |
-| r/Fencing | 1 | 0 | 0 |
-| r/eagles | 1 | 1 | 0 |
-| r/FirstThingsFirstFS1 | 1 | 1 | 0 |
-| r/NFLAnalytics | 1 | 0 | 0 |
-| r/PromptEngineering | 1 | 1 | 0 |
-| r/BostonBruins | 1 | 0 | 0 |
-| r/rangers | 1 | 0 | 0 |
-| r/NHLstatheads | 1 | 0 | 0 |
-| r/devils | 1 | 0 | 0 |
-| r/WeatherData | 1 | 0 | 0 |
-| r/MervinPraison | 1 | 1 | 0 |
-| r/planhub | 1 | 0 | 0 |
-| r/mathematics | 1 | 0 | 0 |
-| r/science | 1 | 0 | 0 |
-| r/AIGuild | 1 | 0 | 0 |
-| r/visualization | 1 | 0 | 0 |
-| r/TripPlanningAdvice | 1 | 0 | 0 |
-| r/WearOS | 1 | 0 | 0 |
-| r/traveladvice | 1 | 0 | 0 |
-| r/randomquestions | 1 | 0 | 0 |
-| r/ask | 1 | 0 | 0 |
-| r/TravelHacks | 1 | 0 | 0 |
-| r/AdvancedFitness | 1 | 0 | 0 |
-| r/AItradingOpportunity | 1 | 1 | 0 |
-| r/GamblingMath | 1 | 1 | 0 |
-| r/sportsschedules | 1 | 0 | 0 |
-| r/ForexCliobra | 1 | 1 | 0 |
-| r/CryptoStrats | 1 | 0 | 0 |
-| r/PMTraders | 1 | 0 | 0 |
-| r/SchizoidMath | 1 | 1 | 0 |
-| r/Burryology | 1 | 0 | 0 |
-| r/DalalStreetTalks | 1 | 0 | 0 |
-| r/Superstonk | 1 | 0 | 0 |
-| r/compsci | 1 | 0 | 0 |
-| r/askscience | 1 | 0 | 0 |
-| r/FinEcon | 1 | 0 | 0 |
-| r/ChainVector | 1 | 1 | 0 |
-| r/Trading | 1 | 1 | 0 |
-| r/FintechStartups | 1 | 1 | 0 |
-| r/PredictionSignal | 1 | 1 | 0 |
-| r/DigitalIncomePath | 1 | 0 | 0 |
-| r/Polymarket_news | 1 | 0 | 0 |
-| r/Polymarket_Traders | 1 | 1 | 0 |
-| r/algotradingcrypto | 1 | 1 | 0 |
-| r/PolymarketHQ | 1 | 0 | 0 |
-| r/comfyui | 1 | 0 | 0 |
-| r/Twitch | 1 | 1 | 0 |
-| r/worldTechnology | 1 | 0 | 0 |
-| r/Strayos | 1 | 0 | 0 |
-| r/osinttools | 1 | 0 | 0 |
-| r/GraphicsProgramming | 1 | 0 | 0 |
-| r/Python | 1 | 0 | 0 |
-| r/IndyEleven | 1 | 0 | 0 |
-| r/IndianFootball | 1 | 1 | 0 |
-| r/mcp | 1 | 0 | 0 |
-| r/OpeningLineAnalytics | 1 | 0 | 0 |
-| r/sysadmin | 1 | 0 | 0 |
-| r/SQLServer | 1 | 0 | 0 |
-| r/Euroleague | 1 | 0 | 0 |
-| r/NYKnicks | 1 | 0 | 0 |
-| r/FranchiseHockey | 1 | 1 | 0 |
-| r/Seahawks | 1 | 0 | 0 |
-| r/NFL_Draft | 1 | 0 | 0 |
-| r/buccaneers | 1 | 0 | 0 |
-| r/NFLRoundTable | 1 | 0 | 0 |
-| r/probabilitytheory | 1 | 0 | 0 |
-| r/HomeworkHelp | 1 | 0 | 0 |
 
 ## Top 120 scored threads
 
@@ -782,37 +782,37 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 | 87 | 24.5 | SportsAnalytics |  | [Built a free Monte Carlo NFL season simulator. Pick outcomes for any remaining game and watch playoff and Super Bowl probabilities update](https://www.reddit.com/r/SportsAnalytics/comments/1veqfu1/) | blog |
 | 88 | 24.33 | NBAanalytics | 2023-03-24 | [ChatGPT misinterpreting RAPTOR WAR data in a strange way...](https://www.reddit.com/r/NBAanalytics/comments/120jon6/chatgpt_misinterpreting_raptor_war_data_in_a/) | blog |
 | 89 | 24.01 | NFLstatheads | 2013-09-12 | [[original research] How much does one NFL game really tell us?](https://www.reddit.com/r/NFLstatheads/comments/1m8z91/) |  |
-| 90 | 23.68 | Sabermetrics | 2026-02-11 | [Open-source Python package for NCAA Baseball & MLB Draft stats](https://www.reddit.com/r/Sabermetrics/comments/1r1r24t/) | blog, github |
-| 91 | 23.63 | NBAanalytics | 2025-08-18 | [Very excited to release JJ's NBAdbToolbox, a program that can create, build and populate a SQL Server database with all NBA data since the 1](https://www.reddit.com/r/NBAanalytics/comments/1mt8xxs/) | github, video |
-| 92 | 23.55 | NBAanalytics | 2023-12-12 | [LOWEST AVG. COST PER WIN SINCE 1990](https://www.reddit.com/r/NBAanalytics/comments/18gs34n/lowest_avg_cost_per_win_since_1990/) | blog, github |
-| 93 | 23.5 | sportsbetting |  | [Quantitative Approach to Prediction Markets & Books: Actuary sharing data-driven picks (+$80k FY, +$15k this month)](https://www.reddit.com/r/sportsbetting/comments/1wpq5db/) |  |
-| 94 | 23.5 | fplAnalytics |  | [Why VAPM fails in Regression Models: My journey building an FPL Algo using XGBoost & Linear Solvers. (Stack: DuckDB, XGBoost, PuLP).](https://www.reddit.com/r/fplAnalytics/comments/1qqdqyt/) | github |
-| 95 | 23.5 | hockey |  | [When to Pull the Goalie: Running the Numbers on NHL Goalie Pulls](https://www.reddit.com/r/hockey/comments/kzbz6o/) | blog |
-| 96 | 23.43 | NBAanalytics | 2025-05-10 | [HotStreak – NBA Heat‑Check Side Project](https://www.reddit.com/r/NBAanalytics/comments/1kj678m/) | blog, github |
-| 97 | 23.38 | NBAanalytics | 2025-12-27 | [NBA.com identifies Points created from assists/passes. This can not be replicated precisely in nba_api I believe, because it does not say ho](https://www.reddit.com/r/NBAanalytics/comments/1px1qnv/) | blog, github |
-| 98 | 23.16 | algobetting | 2026-12-10 | [Built a calibrated football pricing engine (1X2, Goals, Corners & Cards) with a public graded ledger — opening 50 free Alpha Pro founder spo](https://www.reddit.com/r/algobetting/comments/1yhsym1/) | blog |
-| 99 | 23.05 | fantasybaseball | 2026-08-29 | [668-422-31 record, 61.3% win rate, 11.3% ROI and +126.33 units on live totals during bullpen innings](https://www.reddit.com/r/fantasybaseball/comments/1w1u641/66842231_record_613_win_rate_113_roi_and_12633/) | blog |
-| 100 | 23.0 | algorithmictrading |  | [I open-sourced my Rust bot/dataset for Polymarket 15-min BTC markets. It did not print money, which is exactly why I published it.](https://www.reddit.com/r/algorithmictrading/comments/1urfjxi/) | github |
-| 101 | 23.0 | sportsbetting |  | [Built a +EV layer on top of my NBA player prop projection model — here's how they work together](https://www.reddit.com/r/sportsbetting/comments/1rz71j1/) |  |
-| 102 | 22.5 | Sabermetrics | 2025-12-13 | [Juan Soto dressed as a hero in ALCS](https://www.reddit.com/r/Sabermetrics/comments/1pl903e/juan_soto_dressed_as_a_hero_in_alcs/) | blog, video |
-| 103 | 22.5 | NSEAlgoTrading |  | [AION-Sentiment-IN-v3 - Key points- India's first News sentiment Scoring and Sector mapping OSS model!](https://www.reddit.com/r/NSEAlgoTrading/comments/1s6ve6c/) | github |
-| 104 | 22.5 | SportsAnalytics |  | [Calibration findings from a 6-month sports prediction model: bigger claimed edges underperform smaller ones](https://www.reddit.com/r/SportsAnalytics/comments/1tn8ydm/) |  |
-| 105 | 22.5 | SportsAnalytics |  | [Looking for advanced data sources (non-baseball) to expand my sports models](https://www.reddit.com/r/SportsAnalytics/comments/1swwk69/) |  |
-| 106 | 22.38 | Sabermetrics | 2026-08-17 | [Built a Fantasy Baseball Sabermetrics-based site](https://www.reddit.com/r/Sabermetrics/comments/1vqf5we/built_a_fantasy_baseball_sabermetricsbased_site/) | blog, image |
-| 107 | 22.16 | algobetting | 2026-12-11 | [How do you handle missing Pinnacle closing lines when calculating CLV?](https://www.reddit.com/r/algobetting/comments/1yio09t/) | image |
-| 108 | 22.05 | Sabermetrics | 2026-03-24 | [Catcher framing impact on PA-level K probability: quantifying an underexplored feature for projection models](https://www.reddit.com/r/Sabermetrics/comments/1s26jte/catcher_framing_impact_on_palevel_k_probability/) |  |
-| 109 | 22.05 | NFLstatheads | 2025-04-29 | [[Very Long] Modeling Draft Performance and Positional Value Curves. Would Love to Partner with Folks.](https://www.reddit.com/r/NFLstatheads/comments/1kaaihw/very_long_modeling_draft_performance_and/) |  |
-| 110 | 22.0 | Sabermetrics | 2026-06-28 | [NBA Web App - Data eng/analysis/sci project](https://www.reddit.com/r/Sabermetrics/comments/1uhydm3/nba_web_app_data_enganalysissci_project/) | blog, github |
-| 111 | 22.0 | sportsgambling |  | [What 1,247 tracked bets taught me about why most sports bettors lose long-term](https://www.reddit.com/r/sportsgambling/comments/1t1naau/) | github |
-| 112 | 21.9 | Sabermetrics | 2026-11-20 | [WAR for TV](https://www.reddit.com/r/Sabermetrics/comments/1y0toll/) | blog |
-| 113 | 21.89 | algobetting | 2026-12-16 | [Seeking early collaborators to stress-test TrueLine Engine — devigged sharp consensus, CLV grading & shadow calibration (free beta)](https://www.reddit.com/r/algobetting/comments/1ymd1sm/) |  |
-| 114 | 21.86 | NBAanalytics | 2026-01-18 | [Built an NBA analytics tool focused on game environments, prop context, and variance — looking for feedback](https://www.reddit.com/r/NBAanalytics/comments/1qft4sg/built_an_nba_analytics_tool_focused_on_game/) | blog |
-| 115 | 21.8 | NBAanalytics | 2020-07-16 | [Introducing NBAScrapR: How to scrape every play of the NBA since the 1996/97 season using R](https://www.reddit.com/r/NBAanalytics/comments/hrzdy6/) | github, video |
-| 116 | 21.71 | NBAanalytics | 2025-11-19 | [[OC] Introducing TRV+: A Per Touch Offensive Engine Metric](https://www.reddit.com/r/NBAanalytics/comments/1p1igj2/oc_introducing_trv_a_per_touch_offensive_engine/) | github |
-| 117 | 21.61 | Metaculus | 2025-09-16 | [Prediction Markets Engineer](https://www.reddit.com/r/Metaculus/comments/1niibe1/) |  |
-| 118 | 21.6 | algobetting | 2026-05-13 | [Built a profitable live in-game probability engine for football across 25 european leagues](https://www.reddit.com/r/algobetting/comments/1tceiq3/) |  |
-| 119 | 21.55 | Sabermetrics | 2025-02-03 | [Full Season Statcast Data](https://www.reddit.com/r/Sabermetrics/comments/1ih2r3o/full_season_statcast_data/) | github |
-| 120 | 21.5 | SportsAnalytics |  | [Follow-up: I rebuilt the transparency side of my football prediction model](https://www.reddit.com/r/SportsAnalytics/comments/1woa1q9/) | blog |
+| 90 | 23.86 | Sabermetrics | 2023-12-11 | [Introducing baseball.computer - an open, comprehensive play-by-play database you can query from anywhere](https://www.reddit.com/r/Sabermetrics/comments/18fz7pm/) | blog |
+| 91 | 23.68 | Sabermetrics | 2026-02-11 | [Open-source Python package for NCAA Baseball & MLB Draft stats](https://www.reddit.com/r/Sabermetrics/comments/1r1r24t/) | blog, github |
+| 92 | 23.63 | NBAanalytics | 2025-08-18 | [Very excited to release JJ's NBAdbToolbox, a program that can create, build and populate a SQL Server database with all NBA data since the 1](https://www.reddit.com/r/NBAanalytics/comments/1mt8xxs/) | github, video |
+| 93 | 23.55 | NBAanalytics | 2023-12-12 | [LOWEST AVG. COST PER WIN SINCE 1990](https://www.reddit.com/r/NBAanalytics/comments/18gs34n/lowest_avg_cost_per_win_since_1990/) | blog, github |
+| 94 | 23.5 | sportsbetting |  | [Quantitative Approach to Prediction Markets & Books: Actuary sharing data-driven picks (+$80k FY, +$15k this month)](https://www.reddit.com/r/sportsbetting/comments/1wpq5db/) |  |
+| 95 | 23.5 | fplAnalytics |  | [Why VAPM fails in Regression Models: My journey building an FPL Algo using XGBoost & Linear Solvers. (Stack: DuckDB, XGBoost, PuLP).](https://www.reddit.com/r/fplAnalytics/comments/1qqdqyt/) | github |
+| 96 | 23.5 | hockey |  | [When to Pull the Goalie: Running the Numbers on NHL Goalie Pulls](https://www.reddit.com/r/hockey/comments/kzbz6o/) | blog |
+| 97 | 23.43 | NBAanalytics | 2025-05-10 | [HotStreak – NBA Heat‑Check Side Project](https://www.reddit.com/r/NBAanalytics/comments/1kj678m/) | blog, github |
+| 98 | 23.38 | NBAanalytics | 2025-12-27 | [NBA.com identifies Points created from assists/passes. This can not be replicated precisely in nba_api I believe, because it does not say ho](https://www.reddit.com/r/NBAanalytics/comments/1px1qnv/) | blog, github |
+| 99 | 23.16 | algobetting | 2026-12-10 | [Built a calibrated football pricing engine (1X2, Goals, Corners & Cards) with a public graded ledger — opening 50 free Alpha Pro founder spo](https://www.reddit.com/r/algobetting/comments/1yhsym1/) | blog |
+| 100 | 23.05 | fantasybaseball | 2026-08-29 | [668-422-31 record, 61.3% win rate, 11.3% ROI and +126.33 units on live totals during bullpen innings](https://www.reddit.com/r/fantasybaseball/comments/1w1u641/66842231_record_613_win_rate_113_roi_and_12633/) | blog |
+| 101 | 23.0 | algorithmictrading |  | [I open-sourced my Rust bot/dataset for Polymarket 15-min BTC markets. It did not print money, which is exactly why I published it.](https://www.reddit.com/r/algorithmictrading/comments/1urfjxi/) | github |
+| 102 | 23.0 | sportsbetting |  | [Built a +EV layer on top of my NBA player prop projection model — here's how they work together](https://www.reddit.com/r/sportsbetting/comments/1rz71j1/) |  |
+| 103 | 22.5 | Sabermetrics | 2025-12-13 | [Juan Soto dressed as a hero in ALCS](https://www.reddit.com/r/Sabermetrics/comments/1pl903e/juan_soto_dressed_as_a_hero_in_alcs/) | blog, video |
+| 104 | 22.5 | NSEAlgoTrading |  | [AION-Sentiment-IN-v3 - Key points- India's first News sentiment Scoring and Sector mapping OSS model!](https://www.reddit.com/r/NSEAlgoTrading/comments/1s6ve6c/) | github |
+| 105 | 22.5 | SportsAnalytics |  | [Calibration findings from a 6-month sports prediction model: bigger claimed edges underperform smaller ones](https://www.reddit.com/r/SportsAnalytics/comments/1tn8ydm/) |  |
+| 106 | 22.5 | SportsAnalytics |  | [Looking for advanced data sources (non-baseball) to expand my sports models](https://www.reddit.com/r/SportsAnalytics/comments/1swwk69/) |  |
+| 107 | 22.38 | Sabermetrics | 2026-08-17 | [Built a Fantasy Baseball Sabermetrics-based site](https://www.reddit.com/r/Sabermetrics/comments/1vqf5we/built_a_fantasy_baseball_sabermetricsbased_site/) | blog, image |
+| 108 | 22.16 | algobetting | 2026-12-11 | [How do you handle missing Pinnacle closing lines when calculating CLV?](https://www.reddit.com/r/algobetting/comments/1yio09t/) | image |
+| 109 | 22.05 | Sabermetrics | 2026-03-24 | [Catcher framing impact on PA-level K probability: quantifying an underexplored feature for projection models](https://www.reddit.com/r/Sabermetrics/comments/1s26jte/catcher_framing_impact_on_palevel_k_probability/) |  |
+| 110 | 22.05 | NFLstatheads | 2025-04-29 | [[Very Long] Modeling Draft Performance and Positional Value Curves. Would Love to Partner with Folks.](https://www.reddit.com/r/NFLstatheads/comments/1kaaihw/very_long_modeling_draft_performance_and/) |  |
+| 111 | 22.0 | Sabermetrics | 2026-06-28 | [NBA Web App - Data eng/analysis/sci project](https://www.reddit.com/r/Sabermetrics/comments/1uhydm3/nba_web_app_data_enganalysissci_project/) | blog, github |
+| 112 | 22.0 | sportsgambling |  | [What 1,247 tracked bets taught me about why most sports bettors lose long-term](https://www.reddit.com/r/sportsgambling/comments/1t1naau/) | github |
+| 113 | 21.9 | Sabermetrics | 2026-11-20 | [WAR for TV](https://www.reddit.com/r/Sabermetrics/comments/1y0toll/) | blog |
+| 114 | 21.89 | algobetting | 2026-12-16 | [Seeking early collaborators to stress-test TrueLine Engine — devigged sharp consensus, CLV grading & shadow calibration (free beta)](https://www.reddit.com/r/algobetting/comments/1ymd1sm/) |  |
+| 115 | 21.86 | NBAanalytics | 2026-01-18 | [Built an NBA analytics tool focused on game environments, prop context, and variance — looking for feedback](https://www.reddit.com/r/NBAanalytics/comments/1qft4sg/built_an_nba_analytics_tool_focused_on_game/) | blog |
+| 116 | 21.8 | NBAanalytics | 2020-07-16 | [Introducing NBAScrapR: How to scrape every play of the NBA since the 1996/97 season using R](https://www.reddit.com/r/NBAanalytics/comments/hrzdy6/) | github, video |
+| 117 | 21.71 | NBAanalytics | 2025-11-19 | [[OC] Introducing TRV+: A Per Touch Offensive Engine Metric](https://www.reddit.com/r/NBAanalytics/comments/1p1igj2/oc_introducing_trv_a_per_touch_offensive_engine/) | github |
+| 118 | 21.61 | Metaculus | 2025-09-16 | [Prediction Markets Engineer](https://www.reddit.com/r/Metaculus/comments/1niibe1/) |  |
+| 119 | 21.6 | algobetting | 2026-05-13 | [Built a profitable live in-game probability engine for football across 25 european leagues](https://www.reddit.com/r/algobetting/comments/1tceiq3/) |  |
+| 120 | 21.55 | Sabermetrics | 2025-02-03 | [Full Season Statcast Data](https://www.reddit.com/r/Sabermetrics/comments/1ih2r3o/full_season_statcast_data/) | github |
 
 ## Linked GitHub repositories (ranked by best thread score)
 
@@ -828,10 +828,10 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - https://github.com/pancaketoes/Pitcher-Deception-Score (best thread score 32.02; r/Sabermetrics; threads 1jkdlwp)
 - https://github.com/swar/nba_api (best thread score 31.38; r/NBAanalytics, r/SportsAnalytics, r/sportsbook; threads qpktqj, 1px1qnv, 1gto6rj, zzemzz)
 - https://github.com/bradjasper/ImportJSON (best thread score 31.38; r/NBAanalytics; threads qpktqj)
-- https://github.com/objectiv/objectiv-analytics (best thread score 30.5; r/opensource, r/dataengineering, r/webdev; threads w9bfas, v355iy, vpqzwk)
+- https://github.com/objectiv/objectiv-analytics (best thread score 30.5; r/webdev, r/opensource, r/dataengineering; threads vpqzwk, w9bfas, v355iy)
 - https://gist.github.com/frankbruni/a10fc5c77146b32223b01e48b52804d4#file-pitch-classifying-ipynb (best thread score 30.07; r/Sabermetrics; threads j7fx23)
 - https://github.com/vishaalagartha/basketball_reference_scraper (best thread score 28.93; r/NBAanalytics; threads 1bfw1ep)
-- https://github.com/gregyoung14/openmarket (best thread score 28.5; r/algorithmictrading, r/algotradingcrypto; threads 1urfjxi, 1urfev0)
+- https://github.com/gregyoung14/openmarket (best thread score 28.5; r/algotradingcrypto, r/algorithmictrading; threads 1urfev0, 1urfjxi)
 - https://github.com/realfishsam/Risk-Free-Prediction-Market-Trading-Bot (best thread score 27.5; r/algotrading; threads 1qned8e)
 - https://github.com/jmaslek/statcast-lab (best thread score 26.96; r/Sabermetrics; threads 1srxmc2)
 - https://github.com/WalrusQuant/prediction-terminal (best thread score 26.22; r/algobetting; threads 1q3z4am)
@@ -854,7 +854,7 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - https://github.com/Akash-kalaranjan/NBA-Analytics-App (best thread score 22.0; r/Sabermetrics; threads 1uhydm3)
 - https://github.com/Jeffery-777/NBA-PBP-Scrape (best thread score 21.8; r/NBAanalytics, r/SportsAnalytics; threads hrzdy6, hrzuve)
 - https://github.com/idontcare189/TVRPlus (best thread score 21.71; r/NBAanalytics; threads 1p1igj2)
-- https://github.com/jack-kelly-12/Stuff-Model (best thread score 21.55; r/Sabermetrics; threads 1ih2r3o)
+- https://github.com/jack-kelly-12/Stuff-Model (best thread score 21.55; r/Sabermetrics; threads 1ih2r3o, 18a27n3, 15t21sy)
 - https://github.com/chasecoppersmith/Public-Pitch-Models (best thread score 21.55; r/Sabermetrics; threads 1ih2r3o)
 - https://github.com/zyromay/WinkyUpscaler-2 (best thread score 21.5; r/StableDiffusion; threads 1yv2kjb)
 - https://github.com/zyromay/Winky (best thread score 21.5; r/StableDiffusion; threads 1yv2kjb)
@@ -863,6 +863,7 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - https://github.com/jack-kelly-12/Pitch-Type-Classifier (best thread score 21.0; r/SportsAnalytics; threads ytq25k)
 - https://github.com/Mustafak50/atp-tennis-model-validation (best thread score 21.0; r/SportsAnalytics; threads 1uzv2y3)
 - https://github.com/isaac-ciravolo/fatigueDetector (best thread score 20.97; r/Sabermetrics; threads 1vmszp5)
+- https://github.com/jack-kelly-12/SeamShiftedWake (best thread score 20.55; r/Sabermetrics; threads 18035la)
 - https://github.com/ninjahawk/livenerf (best thread score 20.5; r/ClaudeAI; threads 1yvx9b5)
 - https://github.com/chalmersx40983-crypto/nba-data-explorer (best thread score 20.42; r/NBAanalytics; threads 1vped59)
 - https://github.com/qoery-com/pmxt (best thread score 20.25; r/PredictionMarkets; threads 1qap6hw)
@@ -895,7 +896,6 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - https://github.com/autonomi-ai/vlm-cookbook (best thread score 16.55; r/NBAanalytics; threads 1bz8kor)
 - https://github.com/microsoft/aurora (best thread score 16.5; r/MervinPraison; threads 1urwktg)
 - https://github.com/juanitobanca/beisbol-analitica (best thread score 16.43; r/Sabermetrics; threads 1svvupa)
-- https://github.com/WalrusQuant/oddscli (best thread score 16.13; r/algobetting; threads 1r9icox)
 
 ## Linked blogs / Substack / papers / datasets
 
@@ -986,6 +986,8 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - [blog] https://projects.fivethirtyeight.com/nba-player-ratings/ (best thread score 24.33; threads 120jon6)
 - [blog] https://projects.fivethirtyeight.com/nba-player-ratings (best thread score 24.33; threads 120jon6)
 - [blog] https://projects.fivethirtyeight.com/nba-model/2023/latest\_RAPTOR\_by\_team.csv (best thread score 24.33; threads 120jon6)
+- [blog] https://docs.baseball.computer/#!/model/model.baseball_computer.metrics_player_career_offense (best thread score 23.86; threads 18fz7pm)
+- [blog] https://baseball.computer/ (best thread score 23.86; threads 18fz7pm)
 - [blog] https://pypi.org/project/ncaa-bbStats/ (best thread score 23.68; threads 1r1r24t)
 - [blog] https://collegebaseballstatspackage.readthedocs.io/ (best thread score 23.68; threads 1r1r24t)
 - [blog] https://www.linkedin.com/company/paradimelabs/ (best thread score 23.55; threads 18gs34n)
@@ -997,6 +999,4 @@ Caveat: most "profitable model" posts are self-reported; several were challenged
 - [blog] https://valueshark.app (best thread score 23.16; threads 1yhsym1)
 - [blog] https://baseballsavant.mlb.com/sporty-videos?playId=e4cc9bd3-a50f-4b9d-be6c-b45ed1a8d6c6 (best thread score 22.5; threads 1pl903e)
 - [blog] https://baseballsavant.mlb.com/sporty-videos?playId=ab3d3d08-9733-439c-b9b1-53ed7a54e4f7 (best thread score 22.5; threads 1pl903e)
-- [blog] https://baseballsavant.mlb.com/sporty-videos?playId=8c12aa15-c705-48b1-8e80-b328d370e0b4 (best thread score 22.5; threads 1pl903e)
-- [blog] https://baseballsavant.mlb.com/sporty-videos?playId=58d7801b-e6d0-42a0-9eb4-76ed553fcfb4 (best thread score 22.5; threads 1pl903e)
 

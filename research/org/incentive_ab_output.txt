@@ -1,0 +1,82 @@
+Incentive A/B backtest (incentives v1)
+
+PART 1: BOT RANKINGS, old scorecard vs incentive v1 (window 2026-12-24..2026-12-30)
+old score = commits + 3*fixes_shipped - fixes_open (compute_scorecard.py); ties share average rank
+
+bot                              old rank_old     new rank_new   move share_old share_new
+Pessimist                          1     21.0   16.67      1.0  +20.0     0.010     0.150
+Freebuff                          70      1.0    5.75      2.0   -1.0     0.108     0.150
+Correlation Analyst                3     17.5    2.55      3.5  +14.0     0.012     0.083
+Kalshi Market Scout                3     17.5    2.55      3.5  +14.0     0.012     0.083
+Bet Placer                        34      5.0    1.00      5.0   +0.0     0.057     0.039
+Claude Bridge                      0     36.0    0.35      6.0  +30.0     0.008     0.021
+Bugs                              52      2.0    0.00     26.0  -24.0     0.082     0.011
+Ideas                             51      3.0    0.00     26.0  -23.0     0.081     0.011
+Backup                            49      4.0    0.00     26.0  -22.0     0.078     0.011
+Blindspots                        33      6.0    0.00     26.0  -20.0     0.055     0.011
+Results & Grading                 28      7.0    0.00     26.0  -19.0     0.048     0.011
+Forward Tracker                   19      8.0    0.00     26.0  -18.0     0.035     0.011
+Slate Planner                     14      9.5    0.00     26.0  -16.5     0.028     0.011
+Data Guardian                     14      9.5    0.00     26.0  -16.5     0.028     0.011
+Edge Scout                        11     11.0    0.00     26.0  -15.0     0.024     0.011
+Strategy Lab                       9     12.0    0.00     26.0  -14.0     0.021     0.011
+NBA Specialist                     8     13.0    0.00     26.0  -13.0     0.020     0.011
+Dabble Picks                       7     14.0    0.00     26.0  -12.0     0.018     0.011
+Loss Autopsy                       6     15.0    0.00     26.0  -11.0     0.017     0.011
+Matchup Engineer                   2     19.0    0.00     26.0   -7.0     0.011     0.011
+Live Parlay Sniper                 1     21.0    0.00     26.0   -5.0     0.010     0.011
+Agent37 Fleet Lead                 0     36.0   -2.48     46.0  -10.0     0.008     0.011
+DAEX Cloud Lead                    0     36.0  -10.84     47.0  -11.0     0.008     0.011
+Issues                             5     16.0  -15.55     48.0  -32.0     0.015     0.011
+Model Researcher                   1     21.0  -19.17     49.0  -28.0     0.010     0.011
+(24 bots score 0 under both and are omitted)
+
+top 5 old: Freebuff, Bugs, Ideas, Backup, Bet Placer
+top 5 new: Pessimist, Freebuff, Correlation Analyst, Kalshi Market Scout, Bet Placer
+Spearman(old rank, new rank) over all bots: +0.218
+Spearman(old score, commits): +0.959   Spearman(new score, commits): +0.084
+
+bot-level outcome signals on record:
+  research/review/REVIEW_2026-12-30_accel.md -> Freebuff PASS WITH FIXES
+  research/review/REVIEW_2026-12-30_leg_veto.md -> Model Researcher FAIL
+  RT-20261230-01 confirmed, owner Bet Placer
+  RT-20261230-02 confirmed, owner Correlation Analyst
+  RT-20261230-02 confirmed, owner Bet Placer
+  RT-20261230-03 confirmed, owner Bet Placer
+  RT-20261230-03 confirmed, owner Kalshi Market Scout
+Spearman(old score, outcome signal): -0.089
+Spearman(new score, outcome signal): -0.121
+CAVEAT: the new score includes review and red-team penalties, so its correlation with these signals is partly mechanical.
+Per-bot OOS accuracy lift and P&L are not attributed anywhere in the repo, so correlation with those real outcomes is TODO.
+Old Employee of the Week: Freebuff | new: none: no bot yet has attributed outcome evidence (OOS lift, calibration, pool legs, skipped-winner recovery or P&L)
+Old compute priority: Freebuff, Bugs, Ideas | new: Pessimist, Freebuff, Correlation Analyst
+
+PART 2: RESEARCH STUDIES (research/freebuff_runs/experiment_log.jsonl, deduplicated)
+studies: 285 | with >= 1 validated survivor: 14 | logged on >= 2 days: 2 | with a forward replication: 0
+
+Spearman with outcome A (has validated survivor):
+  old: variants logged                            +0.194
+  old: raw keep count                             +0.422
+  new: shrunk, multiplicity-penalized validated   +1.000
+Spearman with outcome B (forward replication, studies on >= 2 days):
+  old: variants logged                            n/a
+  old: raw keep count                             n/a
+  new: shrunk, multiplicity-penalized validated   n/a
+
+top-28 studies by each score: share with outcome A / with forward replication
+  old: variants logged                            0.25 / 0.00
+  old: raw keep count                             0.36 / 0.00
+  new: shrunk, multiplicity-penalized validated   0.50 / 0.00
+
+largest study rank moves, raw-keep rank -> new rank:
+  up:   FBQ-062 57->12; FBQ-082 57->12; FBQ-002 182->150; FBQ-004 182->150; FBQ-014 182->150
+  down: FBQ-116 keep=18 validated=0 8->150; XRES-018 keep=21 validated=0 7->150; FBQ-148 keep=24 validated=0 6->150; FBQ-057 keep=51 validated=0 3->150; FBQ-034 keep=101 validated=0 2->150
+  studies with forward replication: none
+
+PART 3: CLAIM HONESTY (report verdict vs logged validated survivors)
+studies linked to a report by filename: 143 of 285
+linked studies whose report claims a positive verdict: 11 {'EDGE': 5, 'DEPLOYABLE_FIX': 4, 'CANDIDATE': 2}
+of those, studies with zero validated survivors (unvalidated positive claims): 10
+  examples: FBQ-009 (EDGE, keep=0); FBQ-038 (DEPLOYABLE_FIX, keep=0); FBQ-147 (DEPLOYABLE_FIX, keep=0); FBQ-159 (DEPLOYABLE_FIX, keep=0); FBQ-196 (DEPLOYABLE_FIX, keep=1); FBQ-296 (EDGE, keep=0); FBQ-311 (EDGE, keep=0); FBQ-382 (EDGE, keep=0); FBQ-FS-20261229-1856-0147 (EDGE, keep=0); FBQ-FS-20261229-1856-0150 (CANDIDATE, keep=1)
+note: filename linkage is partial, and a report can be positive for a non-ROI reason (e.g. a deployable bug fix); treat as a screening list for manager review, not a verdict.
+

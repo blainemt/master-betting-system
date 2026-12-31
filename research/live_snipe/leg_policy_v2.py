@@ -65,13 +65,43 @@ def game(l):
     return s[2:5] + "|" + g
 
 
-def unit(l):
+def _period_of(l):
+    from research.live_snipe.period_model import parse_period
+    return parse_period(parts(l)[0]) or "FG"
+
+
+def _leg_team_code(l):
+    x = parts(l)[2]
+    m = re.match(r"^([A-Z]+)", x)
+    return m.group(1) if m else ""
+
+
+def multi_leg_per_game_enabled(cfg=None):
+    if cfg is None:
+        return True
+    return bool(cfg.get("multi_leg_per_game", True))
+
+
+def unit(l, cfg=None):
+    """Distinct market unit for a leg (GB-214 multi-leg-per-game)."""
     s, g, x = parts(l)[:3]
-    if "PROT" in s:
-        return ("player", game(l), x)
-    if s.endswith("TOTAL"):
-        return ("total", game(l))
-    return ("side", game(l))
+    su = s.upper()
+    if not multi_leg_per_game_enabled(cfg):
+        if "PROT" in su:
+            return ("player", game(l), x)
+        if su.endswith("TOTAL"):
+            return ("total", game(l))
+        return ("side", game(l))
+    per = _period_of(l)
+    if "PROT" in su:
+        return ("prop", game(l), x, su)
+    if su.endswith("TEAMTOTAL"):
+        return ("team_total", game(l), _leg_team_code(l), per)
+    if su.endswith("TOTAL"):
+        return ("game_total", game(l), per)
+    if su.endswith("SPREAD"):
+        return ("spread", game(l), _leg_team_code(l), per)
+    return ("moneyline", game(l), per)
 
 
 def _sport(l):
@@ -129,7 +159,12 @@ def calibrated_p(l, twin, cfg):
     else:
         sp = _f(l.get("sharp_p"))
         if sp is None:
-            if cfg["team_mode"] == "require_sharp":
+            from research.live_snipe.period_model import is_live_period_series
+            if is_live_period_series(parts(l)[0]) and raw is not None:
+                if abs(raw - ref) > cfg["max_derived_gap"]:
+                    why.append("period model disagrees by %.0fpp" % (100 * abs(raw - ref)))
+                src += "+period_model"
+            elif cfg["team_mode"] == "require_sharp":
                 return None, None, why + ["no sportsbook cross-check"]
         elif any(k in str(l.get("sharp_source") or "") for k in DERIVED):
             if abs(sp - ref) > cfg["max_derived_gap"]:
@@ -178,9 +213,26 @@ def tighter_no_ceiling(l, usage):
     return False
 
 
-def prior_usage(bets_dir, slate):
+def ladder_family(label):
+    """Ladder a ticket belongs to: its label without the tier suffix and any retry/top-up
+    suffix, e.g. D30_AM_500X, D30_AM_500X_RETRY1 and D30_AM_500X_TOPUP1 -> D30_AM."""
+    import re
+    s = str(label or "").strip().upper()
+    s = re.sub(r"(_(RETRY|TOPUP|R)\d*)+$", "", s)
+    s = re.sub(r"_\d+(\.\d+)?X$", "", s)
+    return s
+
+
+def prior_usage(bets_dir, slate, ladder_label=None):
     """Player exposure and NO contracts already used for this slate, including tickets
-    bought the day before (Dec 28 evening tickets carried Dec 29 legs)."""
+    bought the day before (Dec 28 evening tickets carried Dec 29 legs).
+
+    ladder_label: the --label of the ladder being placed. NO contracts held only by other
+    tiers of that same ladder are not counted as "already on another ticket": legs may be
+    reused across tiers of one ladder (standing rule), and a retry of an unfilled tier must
+    rebuild with the full eligible leg set (Dec 30 AM retry dropped 12-13 NO spread/total
+    legs because sibling tiers of the same ladder had filled). NO contracts held by any
+    other ladder still count. Player exposure caps are unchanged."""
     from datetime import timedelta
     use, tok = {}, day_token(slate)
     prev = (datetime.fromisoformat(slate) - timedelta(days=1)).date().isoformat()
@@ -190,15 +242,25 @@ def prior_usage(bets_dir, slate):
         except (OSError, ValueError):
             continue
         legs = [l for l in (d.get("legs") or []) if isinstance(l, dict) and parts(l)[1].startswith(tok)] if isinstance(d, dict) else []
+        ticket = str((d.get("ticket") or d.get("ticket_id") or Path(f).stem.split("_", 1)[-1])) if isinstance(d, dict) else Path(f).stem
+        same_ladder = bool(ladder_label) and ladder_family(ticket) == ladder_family(ladder_label) and ladder_family(ladder_label) != ""
         for u in {unit(l) for l in legs if is_prop(l)}:
             use[u] = use.get(u, 0) + 1
         for l in legs:
             if str(l.get("side")).lower() == "no":
-                use[("no", "-".join(parts(l)[:3]))] = 1
+                k_no = ("no", "-".join(parts(l)[:3]))
+                if same_ladder:
+                    use.setdefault(("same_ladder_no",) + k_no[1:], 1)
+                    if k_no not in use:
+                        use.setdefault("_same_ladder_only", set()).add(k_no)
+                else:
+                    use[k_no] = 1
+                    use.get("_same_ladder_only", set()).discard(k_no)
                 ceiling = _player_no(l)
                 if ceiling:
                     ck, line = ceiling
                     use[ck] = max(line, use.get(ck, line))
+    use.pop("_same_ladder_only", None)
     return use
 
 
@@ -225,8 +287,8 @@ def _college_model_screen(l, cfg, now):
     if rec is not None and rec < mp:
         mp, gen, src = rec, rec_gen, rec_src or src
     why = []
-    floor = max(0.87, float(cfg.get("fallback_floor") or 0.87))
-    ask_floor = 0.87
+    floor = max(0.85, float(cfg.get("fallback_floor") or 0.85))
+    ask_floor = 0.85
     if cfg.get("_explicit_ticket_floor"):
         floor = float(cfg["_explicit_ticket_floor"])
         ask_floor = float(cfg.get("min_ask") or floor)
@@ -333,13 +395,18 @@ def screen(legs, cfg, slate, twins, now=None, prior=None):
                     why.append("missing " + fld)
                 elif (now - t).total_seconds() > lim * 3600:
                     why.append("stale %s (%.0fh)" % (fld, (now - t).total_seconds() / 3600))
+            exposure_only = False
             if prior.get(unit(l), 0) >= cfg["max_tickets_per_player_per_day"]:
                 why.append("player daily exposure cap")
+                exposure_only = True
         elif (_f(l.get("sharp_age_min")) or 0) > cfg["max_sharp_age_min"] and not _is_college_line(l):
             why.append("stale sportsbook line")
         if tighter_no_ceiling(l, prior):
             why.append("tighter NO ceiling on a previously used player; switch players")
-        if str(l.get("side") or "").lower() == "no" and prior.get(("no", "-".join(s[:3]))):
+        # GB-213 policy (Grok Bot, Dec 30 9:13 AM PT): model-qualified NO legs may be reused
+        # across ladders (standing ladder rule 10); every gate still applies.
+        if (not cfg.get("allow_no_reuse_across_ladders", True)
+                and str(l.get("side") or "").lower() == "no" and prior.get(("no", "-".join(s[:3])))):
             why.append("NO contract already on another ticket")
         college = None
         if _is_college_line(l):
@@ -349,6 +416,12 @@ def screen(legs, cfg, slate, twins, now=None, prior=None):
             p, src, w2 = calibrated_p(l, twin, cfg)
         why += w2
         if why or p is None:
+            if (p is not None and why == ["player daily exposure cap"]
+                    and "_exposure_sink" in cfg):
+                extra = dict(college[0]) if college else dict(l)
+                extra.setdefault("raw_model_p", l.get("model_p"))
+                extra.update(model_p=p, cal_p=p, cal_source=src, cal_version=cfg["version"])
+                cfg["_exposure_sink"].append(extra)
             dropped.append({"ticker": l.get("ticker"), "side": l.get("side"), "title": l.get("title"),
                             "reasons": why, "stage": "leg_policy_v2"})
             continue
@@ -440,6 +513,90 @@ def main_conviction(l, cfg=None):
     return 0.0
 
 
+
+# GB-210 Round 3 decision (a): real-alt leg-type ranking adjustments, confirmed intervals only.
+# Ranking only. Eligibility (87% floor, 0.95 max ask, side-first, model gate, vetoes) is untouched.
+ALT_LEGTYPE_EDGE_PATH = HERE / "alt_legtype_edge.json"
+_ALT_LEGTYPE_CACHE: dict = {}
+
+
+def alt_legtype_ranking_enabled(cfg):
+    return bool((cfg or {}).get("alt_legtype_ranking", True))
+
+
+def _alt_legtype_adjustments():
+    """Confirmed adjustments from alt_legtype_edge.json: NCAAB total penalty (every tier) and
+    NBA spread boost (top-10% confidence tier). Falls back to the recorded values if unreadable."""
+    if "adj" in _ALT_LEGTYPE_CACHE:
+        return _ALT_LEGTYPE_CACHE["adj"]
+    ncaab_pen, nba_boost = -0.03, 0.0297
+    try:
+        doc = json.loads(ALT_LEGTYPE_EDGE_PATH.read_text())
+        pens = []
+        for t in doc.get("leg_types") or []:
+            adj = _f(t.get("ranking_adjustment"))
+            if adj is None:
+                continue
+            if t.get("sport") == "NCAAB" and t.get("market") == "TOTAL" and t.get("label") == "PENALTY" and adj < 0:
+                pens.append(adj)
+            if (t.get("sport") == "NBA" and t.get("market") == "SPREAD" and str(t.get("coverage")) == "10%"
+                    and t.get("label") == "BOOST" and adj > 0):
+                nba_boost = min(0.03, adj)
+        if pens:
+            # Every tier carried a confirmed penalty; apply the full capped proposal penalty (-0.03).
+            ncaab_pen = max(-0.03, min(pens))
+    except Exception:
+        pass
+    _ALT_LEGTYPE_CACHE["adj"] = {"ncaab_total_penalty": ncaab_pen, "nba_spread_top10_boost": nba_boost}
+    return _ALT_LEGTYPE_CACHE["adj"]
+
+
+def _is_ncaab_game_total(l):
+    return parts(l)[0].upper() == "KXNCAAMBTOTAL"
+
+
+def _is_nba_spread(l):
+    return parts(l)[0].upper() == "KXNBASPREAD"
+
+
+def _alt_confidence(l):
+    mg = l.get("model_gate")
+    if isinstance(mg, dict) and mg.get("ok") is True and _f(mg.get("model_p")) is not None:
+        return _f(mg.get("model_p"))
+    return _f(l.get("model_p"))
+
+
+def alt_legtype_prepare(cands, cfg):
+    """Mark NBA spread legs in the top-10% confidence tier of this board's NBA spread candidates.
+    Confidence = in-house gate model_p (fallback leg model_p). Needs at least 3 NBA spread legs."""
+    legs = list(cands or [])
+    for l in legs:
+        if isinstance(l, dict):
+            l.pop("_alt_legtype_top10", None)
+    if not alt_legtype_ranking_enabled(cfg):
+        return
+    nba = [l for l in legs if isinstance(l, dict) and _is_nba_spread(l) and _alt_confidence(l) is not None]
+    if len(nba) < 3:
+        return
+    k = max(1, int(math.ceil(0.10 * len(nba) - 1e-9)))
+    order = sorted(nba, key=lambda l: (-_alt_confidence(l), str(l.get("ticker")), str(l.get("side"))))
+    cut = _alt_confidence(order[k - 1])
+    for l in nba:
+        if _alt_confidence(l) >= cut - 1e-12:
+            l["_alt_legtype_top10"] = True
+
+
+def alt_legtype_adjustment(l, cfg):
+    if not alt_legtype_ranking_enabled(cfg):
+        return 0.0
+    adj = _alt_legtype_adjustments()
+    if _is_ncaab_game_total(l):
+        return float(adj["ncaab_total_penalty"])
+    if _is_nba_spread(l) and l.get("_alt_legtype_top10") is True:
+        return float(adj["nba_spread_top10_boost"])
+    return 0.0
+
+
 def sweet_spot_score(l, cfg):
     p, ask = float(l["model_p"]), float(l["side_ask"])
     mg = l.get("model_gate")
@@ -471,7 +628,9 @@ def sweet_spot_score(l, cfg):
     sharp_disagreement = sharp is not None and abs(cal - sharp) > 0.07 + 1e-12
     if sharp_disagreement:
         score -= 5.0
-    lo = float(cfg.get("sweet_spot_min", 0.87))
+    legtype_adj = alt_legtype_adjustment(l, cfg)
+    score += legtype_adj
+    lo = float(cfg.get("sweet_spot_min", 0.85))
     hi = float(cfg.get("sweet_spot_max", 0.92))
     return {
         "sharp_disagreement": sharp_disagreement,
@@ -480,6 +639,7 @@ def sweet_spot_score(l, cfg):
         "inhouse_edge": round(inhouse - ask, 4) if inhouse is not None else None,
         "value_per_risk": round(epr, 4),
         "main_conviction": round(conviction, 4),
+        "alt_legtype_adjustment": round(legtype_adj, 4),
         "score": round(score, 6),
     }
 
@@ -489,8 +649,8 @@ def sweet_spot_eligible(l, cfg, floor=None):
     if p is None or ask is None or not (0.0 < p <= 1.0 and 0.0 < ask < 1.0):
         return False
     if floor is None:
-        floor = float(cfg.get("floor", 0.87))
-    ask_floor = float(cfg.get("min_ask", 0.87))
+        floor = float(cfg.get("floor", 0.85))
+    ask_floor = float(cfg.get("min_ask", 0.85))
     max_ask = min(0.95, float(cfg.get("max_ask", 0.95)))
     if p < floor - 1e-9 or ask < ask_floor - 1e-9 or ask > max_ask + 1e-9:
         return False
@@ -581,23 +741,108 @@ def _build_sweet(groups, target, cfg, fill, floor=None):
     return out
 
 
+def _leg_strike(z):
+    v = _f(z.get("floor_strike"))
+    if v is not None:
+        return v
+    v = _f(z.get("line"))
+    if v is not None:
+        return v
+    m = re.search(r"(\d+(?:\.\d+)?)$", parts(z)[2])
+    return float(m.group(1)) - 0.5 if m else None
+
+
+def _kind_norm(z):
+    s = parts(z)[0].upper()
+    if "PROT" in s:
+        return "prop"
+    if s.endswith("TEAMTOTAL"):
+        return "team_total"
+    if s.endswith("TOTAL"):
+        return "game_total"
+    if s.endswith("SPREAD"):
+        return "spread"
+    return "moneyline"
+
+
+def _prop_stat(z):
+    s = parts(z)[0].upper().replace("PROT", "")
+    for pref in ("KXNCAAF", "KXNCAAMB", "KXNCAAB", "KXNBA", "KXNHL", "KXNFL", "KXMLB"):
+        if s.startswith(pref):
+            return s[len(pref):]
+    return s
+
+
 def _conflicts(sel, l):
-    """Don't pair a team's under with one of its own players' overs (or a game under with any prop)."""
-    def tt_no(z):
-        return parts(z)[0].endswith("TOTAL") and z.get("side") == "no"
-    for o in sel:
-        if game(o) != game(l):
-            continue
-        for a, b in ((o, l), (l, o)):
-            if tt_no(a) and is_prop(b):
-                team = re.match(r"[A-Z]*", parts(a)[2]).group(0)
-                if not team or parts(b)[2].startswith(team):
+    """GB-214: Block ONLY logical conflicts and opposite-lean same-game pairs."""
+    g_l = game(l)
+    tk_l = l.get("ticker") or l.get("market_ticker")
+    sd_l = str(l.get("side") or "").lower()
+    kd_l = _kind_norm(l)
+    tm_l = _leg_team_code(l)
+    per_l = _period_of(l)
+    st_l = _leg_strike(l)
+
+    same_game = [o for o in sel if game(o) == g_l]
+    for o in same_game:
+        tk_o = o.get("ticker") or o.get("market_ticker")
+        sd_o = str(o.get("side") or "").lower()
+        if tk_l and tk_o and tk_l == tk_o:
+            return True
+
+        kd_o = _kind_norm(o)
+        tm_o = _leg_team_code(o)
+        per_o = _period_of(o)
+        st_o = _leg_strike(o)
+
+        if kd_l == "prop" and kd_o == "prop" and parts(l)[2] == parts(o)[2]:
+            ps_l, ps_o = _prop_stat(l), _prop_stat(o)
+            if ps_l == ps_o:
+                return True
+            if (ps_l == "PRA" and ps_o in ("PTS", "REB", "AST")) or (ps_o == "PRA" and ps_l in ("PTS", "REB", "AST")):
+                return True
+
+        if per_l == per_o:
+            if kd_l == "moneyline" and kd_o == "moneyline" and sd_l == "yes" and sd_o == "yes" and tm_l != tm_o:
+                return True
+            if kd_l == "spread" and kd_o == "spread" and sd_l == "yes" and sd_o == "yes" and tm_l != tm_o:
+                return True
+            if ((kd_l == "spread" and sd_l == "yes" and kd_o == "moneyline" and sd_o == "yes" and tm_l != tm_o)
+                    or (kd_o == "spread" and sd_o == "yes" and kd_l == "moneyline" and sd_l == "yes" and tm_l != tm_o)):
+                return True
+            if kd_l == kd_o and tm_l == tm_o and sd_l != sd_o and st_l is not None and st_o is not None:
+                y_line = st_l if sd_l == "yes" else st_o
+                n_line = st_l if sd_l == "no" else st_o
+                if y_line >= n_line:
                     return True
+
+        # GB-216 (Blaine, Dec 30 2026 4:36 PM PT): teammates' props are distinct markets and may
+        # share a ticket with each other and with game/team totals. A total and a player prop
+        # are correlated but never logically contradictory, so those correlation blocks are gone.
+        for a, b, ka, kb, sa, sb, ta, tb, pa, pb in (
+            (o, l, kd_o, kd_l, sd_o, sd_l, tm_o, tm_l, per_o, per_l),
+            (l, o, kd_l, kd_o, sd_l, sd_o, tm_l, tm_o, per_l, per_o),
+        ):
+            if pa == pb and ka == "game_total" and kb == "team_total" and sa != sb:
+                return True
+            if pa == pb and ka in ("moneyline", "spread") and sa == "yes" and kb == "team_total" and sb == "no" and ta and ta == tb:
+                return True
+
+    if kd_l in ("game_total", "team_total") and sd_l == "no":
+        grp = [o for o in same_game if _period_of(o) == per_l and str(o.get("side") or "").lower() == "no"
+               and _kind_norm(o) in ("game_total", "team_total")] + [l]
+        has_gt = any(_kind_norm(x) == "game_total" for x in grp)
+        tt_teams = {_leg_team_code(x) for x in grp if _kind_norm(x) == "team_total" and _leg_team_code(x)}
+        if has_gt and len(tt_teams) >= 2:
+            return True
+
     return False
 
 
 def build(cands, target, cfg, used=None, shared_cap=2, leg_cap=None, floor=None):
     used = used or {}
+    if not (cfg or {}).get("_alt_legtype_prepared"):
+        alt_legtype_prepare(cands, cfg)
     groups = {}
     for l in cands:
         if tighter_no_ceiling(l, used):
@@ -759,7 +1004,7 @@ def _prop_alt_shape(l, cfg=None):
         return None
     d = _tie_ctx(l, cfg or {})
     ask = _f(l.get("side_ask"))
-    if ask is None or ask < 0.87 - 1e-9:
+    if ask is None or ask < 0.85 - 1e-9:
         return None
     p = parts(l)
     k = _f(p[3]) if p[3] else None
@@ -777,14 +1022,14 @@ def _prop_alt_shape(l, cfg=None):
     return None
 
 
-def _tie_gate_ok(l, cfg, fl=0.87):
+def _tie_gate_ok(l, cfg, fl=0.85):
     """A tie-break participant must already have passed the mandatory model gate."""
-    floor = max(0.87, _f(cfg.get("min_ask")) or 0.0)
+    floor = max(0.85, _f(cfg.get("min_ask")) or 0.0)
     ask = _f(l.get("side_ask"))
     if ask is None or ask < floor - 1e-9:
         return False
     cal = _f(l.get("model_p"))
-    if cal is None or cal < max(0.87, fl) - 1e-9:
+    if cal is None or cal < max(0.85, fl) - 1e-9:
         return False
     mg = l.get("model_gate")
     if mg is not None:
@@ -795,7 +1040,7 @@ def _tie_gate_ok(l, cfg, fl=0.87):
         return False
     else:
         mp = _f(l.get("raw_model_p")) if l.get("raw_model_p") is not None else cal
-    if mp is None or mp < max(0.87, _f(cfg.get("_tiebreak_gate_floor")) or 0.87) - 1e-9 or mp < ask - 1e-9:
+    if mp is None or mp < max(0.85, _f(cfg.get("_tiebreak_gate_floor")) or 0.85) - 1e-9 or mp < ask - 1e-9:
         return False
     d = _tie_ctx(l, cfg)
     if str(d.get("injury_status") or "").strip().lower() in (cfg.get("veto_injury_status") or []):
@@ -807,7 +1052,7 @@ def _tie_gate_ok(l, cfg, fl=0.87):
     return True
 
 
-def apply_no_high_tiebreak(sel, cands, cfg, used=None, shared_cap=2, fl=0.87, want=None):
+def apply_no_high_tiebreak(sel, cands, cfg, used=None, shared_cap=2, fl=0.85, want=None):
     """Replace a selected YES-low prop on a minutes-risk player with an eligible, similarly priced NO-high prop.
     Only candidates already admitted by the normal pipeline are considered."""
     if not no_high_tiebreak_enabled(cfg):
@@ -859,10 +1104,279 @@ def apply_no_high_tiebreak(sel, cands, cfg, used=None, shared_cap=2, fl=0.87, wa
     return out, changes
 
 
+def _max_top_tier(cands, tier, want, cfg, used, cap, fl, current, previous):
+    """GB-214: build the top tier from every qualifying leg; standing ladders allow leg reuse
+    across tiers. Only individual-leg gates, per-game limits and pairwise conflicts restrict it."""
+    def key(ls):
+        return tuple(sorted((str(l.get("ticker")), str(l.get("side"))) for l in ls))
+
+    def mult(ls):
+        return math.prod(1.0 / float(l["side_ask"]) for l in ls)
+
+    def eligible(l):
+        p, ask = _f(l.get("model_p")), _f(l.get("side_ask"))
+        floor = max(0.85, float(fl or cfg.get("floor", 0.85)))
+        if p is None or ask is None or p < floor - 1e-9:
+            return False
+        if not (max(0.85, float(cfg.get("min_ask", 0.85))) - 1e-9 <= ask <= min(0.95, float(cfg.get("max_ask", 0.95))) + 1e-9):
+            return False
+        if tighter_no_ceiling(l, used):
+            return False
+        if sweet_spot_enabled(cfg) and not sweet_spot_eligible(l, cfg, fl):
+            return False
+        mg = l.get("model_gate")
+        if mg is not None and (not isinstance(mg, dict) or mg.get("ok") is not True):
+            return False
+        sf = l.get("side_first")
+        if isinstance(sf, dict) and sf.get("status") == "rejected":
+            return False
+        return True
+
+    pool = [l for l in cands if eligible(l)]
+
+    def add(sel, l):
+        if cap and len(sel) >= cap:
+            return False
+        if any(unit(o) == unit(l) or o.get("ticker") == l.get("ticker") for o in sel):
+            return False
+        if sum(1 for o in sel if game(o) == game(l)) >= cfg["max_legs_per_game"]:
+            return False
+        if _conflicts(sel, l):
+            return False
+        sel.append(l)
+        return True
+
+    def score(l):
+        try:
+            sc = sweet_spot_score(l, cfg)
+            return (1 if sc.get("sharp_disagreement") else 0, -sc["score"], str(l["ticker"]))
+        except (KeyError, TypeError, ValueError):
+            return (1, 0.0, str(l["ticker"]))
+
+    ranked = sorted(pool, key=score)
+    lowest = sorted(pool, key=lambda l: (float(l["side_ask"]), str(l["ticker"])))
+    degrees = {id(l): sum(1 for o in pool if o is not l and game(o) == game(l)
+                          and (unit(o) == unit(l) or _conflicts([o], l))) for l in pool}
+    flexible = sorted(ranked, key=lambda l: degrees[id(l)])
+    orders = [ranked, lowest, flexible,
+              sorted(ranked, key=lambda l: 0 if is_prop(l) else 1),
+              sorted(ranked, key=lambda l: 0 if _kind_norm(l) == "game_total" else 1)]
+
+    # Prefer staying within the tier's target: a stop applies only when the current ticket
+    # already has at least as many legs as every lower tier.
+    lower_max = max((len(x) for x in previous.values()), default=0)
+    trials = []
+
+    def valid(ls):
+        sel = []
+        for l in ls:
+            add(sel, l)
+        return len(sel) == len(ls)
+
+    if valid(current):
+        trials.append(list(current))
+    seeds = [[]] + [list(x) for x in [current] + list(previous.values()) if x and valid(x)
+                    and all(eligible(l) for l in x)]
+    for seed in seeds:
+        for order in orders:
+            sel = list(seed)
+            for l in order:
+                if cap and len(sel) >= cap:
+                    break
+                if len(sel) >= max(2, lower_max) and mult(sel) >= want:
+                    break
+                add(sel, l)
+            trials.append(sel)
+
+    # Use the lowest-priced qualifying rung of each selected market to raise the multiple.
+    by_unit = {}
+    for l in lowest:
+        by_unit.setdefault(unit(l), []).append(l)
+    for base in list(trials):
+        if mult(base) >= want:
+            continue
+        improved = list(base)
+        for i, cur in enumerate(improved):
+            for alt in by_unit.get(unit(cur), []):
+                if float(alt["side_ask"]) >= float(cur["side_ask"]) - 1e-9:
+                    break
+                trial = improved[:i] + [alt] + improved[i + 1:]
+                if valid(trial):
+                    improved = trial
+                    break
+            if mult(improved) >= want:
+                break
+        trials.append(improved)
+
+    seen = {key(x) for x in previous.values()}
+    # If the fullest set duplicates a lower tier, try an alternate qualifying rung first.
+    for base in list(trials):
+        if key(base) not in seen:
+            continue
+        found = False
+        for i, cur in enumerate(base):
+            for alt in by_unit.get(unit(cur), []):
+                if alt.get("ticker") == cur.get("ticker") and alt.get("side") == cur.get("side"):
+                    continue
+                trial = base[:i] + [alt] + base[i + 1:]
+                if key(trial) not in seen and valid(trial):
+                    trials.append(trial)
+                    found = True
+                    break
+            if found:
+                break
+        if not found and len(base) > max(2, lower_max):
+            worst = max(range(len(base)), key=lambda i: float(base[i]["side_ask"]))
+            trials.append(base[:worst] + base[worst + 1:])
+
+    if not trials:
+        return []
+
+    def preference(x):
+        m = mult(x)
+        reached = m >= want and len(x) >= 2
+        return (
+            key(x) not in seen,
+            len(x) >= lower_max,
+            len(x) if not reached else lower_max,
+            reached,
+            -abs(math.log(max(m, 1e-9) / want)) if reached else m,
+            len(x),
+        )
+    return [dict(l) for l in max(trials, key=preference)]
+
+
+def _event_of_leg(l):
+    return str(l.get("event_ticker") or "-".join(str(l.get("ticker") or l.get("market_ticker") or "").split("-")[:2]))
+
+
+def _true_max_compatible(sel, l, cfg):
+    """Add any nonconflicting leg, limited only by Kalshi's per-event collection rules."""
+    tk = l.get("ticker") or l.get("market_ticker")
+    limits = cfg.get("_kalshi_event_limits")
+    ev = _event_of_leg(l)
+    if any((o.get("ticker") or o.get("market_ticker")) == tk for o in sel):
+        return False
+    # Kalshi rejects alternate rungs of the same market as duplicated_legs.
+    if any(unit(o) == unit(l) for o in sel):
+        return False
+    if limits is not None and ev in limits:
+        e = limits[ev]
+        mx = e.get("size_max")
+        if mx is not None and int(mx) > 0 and sum(1 for o in sel if _event_of_leg(o) == ev) >= int(mx):
+            return False
+        if e.get("is_yes_only") and str(l.get("side")).lower() != "yes":
+            return False
+    elif any(unit(o) == unit(l) for o in sel):
+        # No collection metadata: retain one rung per market unit.
+        return False
+    return not _conflicts(sel, l)
+
+
+def true_max_combo_ok(legs, cfg):
+    for i, l in enumerate(legs):
+        if not str(l.get("cal_source") or "").startswith("v2:"):
+            return False
+        if not _true_max_compatible(legs[:i], l, cfg):
+            return False
+    mx = cfg.get("_kalshi_size_max")
+    return not mx or len(legs) <= int(mx)
+
+
+def _true_max_tier(cands, cfg, used, cap, fl, previous):
+    from research.live_snipe import forward_recal, side_first_gate as sfg
+    from research.live_snipe.ncaaf_admission import ncaaf_problem
+
+    floor = max(0.85, float(fl or 0.85))
+    pool = []
+    for l in cands:
+        p, ask = _f(l.get("model_p")), _f(l.get("side_ask"))
+        if p is None or ask is None or p < floor - 1e-9:
+            continue
+        if not (.85 - 1e-9 <= ask <= min(.95, float(cfg.get("max_ask", .95))) + 1e-9):
+            continue
+        if ask < float(cfg.get("min_ask", .85)) - 1e-9:
+            continue
+        mg = l.get("model_gate")
+        if mg is not None:
+            if not isinstance(mg, dict) or mg.get("ok") is not True:
+                continue
+            rp = _f(mg.get("recal_p"))
+            if rp is not None and (rp < floor - 1e-9 or rp + 1e-9 < ask + forward_recal.fee_per_contract(ask)):
+                continue
+        if sweet_spot_enabled(cfg) and not sweet_spot_eligible(l, cfg, floor):
+            continue
+        sf = l.get("side_first")
+        if isinstance(sf, dict) and sf.get("status") == "rejected":
+            continue
+        if cfg.get("_true_max_strict"):
+            if sfg.parse(l) and (not isinstance(sf, dict) or sf.get("status") != "aligned"):
+                continue
+            if is_prop(l) and "PROT" not in str(l.get("ticker") or "").split("-")[0].upper():
+                continue
+        sh = _f(l.get("sharp_p"))
+        if cfg.get("_true_max_strict") and sh is not None:
+            cp = _f(l.get("cal_p"))
+            if abs((cp if cp is not None else p) - sh) > .07 + 1e-12:
+                continue
+        if tighter_no_ceiling(l, used) or ncaaf_problem(l):
+            continue
+        pool.append(l)
+
+    def low(l):
+        return (float(l["side_ask"]), str(l.get("ticker")))
+
+    lowest = sorted(pool, key=low)
+    degrees = {}
+    for i, l in enumerate(pool):
+        degrees[i] = sum(1 for j, o in enumerate(pool) if i != j and game(o) == game(l)
+                         and not _true_max_compatible([o], l, cfg))
+    idx = {id(l): i for i, l in enumerate(pool)}
+    flexible = sorted(pool, key=lambda l: (degrees[idx[id(l)]], low(l)))
+
+    # First select one rung for every compatible market unit, then add any further
+    # alternate rungs that Kalshi permits within the same event.
+    def fill(order):
+        sel = []
+        units = set()
+        for l in order:
+            if cap and len(sel) >= cap:
+                return sel
+            if unit(l) not in units and _true_max_compatible(sel, l, cfg):
+                sel.append(l)
+                units.add(unit(l))
+        return sel
+
+    orders = [
+        lowest, flexible,
+        sorted(lowest, key=lambda l: 0 if _kind_norm(l) == "game_total" else 1),
+        sorted(lowest, key=lambda l: 0 if is_prop(l) else 1),
+        sorted(lowest, key=lambda l: 0 if _kind_norm(l) in ("moneyline", "spread") else 1),
+    ]
+    trials = [fill(o) for o in orders]
+    prev = {tuple(sorted((str(l.get("ticker")), str(l.get("side"))) for l in x)) for x in previous.values()}
+
+    def pref(x):
+        k = tuple(sorted((str(l.get("ticker")), str(l.get("side"))) for l in x))
+        return (len(x), k not in prev, math.prod(1.0 / float(l["side_ask"]) for l in x))
+
+    return [dict(l) for l in max(trials, key=pref)]
+
+
 def build_ladder(cands, ladder, cfg, shared_cap=2, leg_caps=None):
+    if cfg.get("ordered_ladder", False) and cfg.get("true_max_1000", False):
+        from research.live_snipe import ordered_ladder
+        cfg["_ordered_lower_caps"] = {float(k): c for k, c in (leg_caps or {}).items() if float(k) != 1000.0}
+        try:
+            alt_legtype_prepare(list(cands) + list(cfg.get("_tiebreak_extra") or []), cfg)
+            return ordered_ladder.build(cands, ladder, cfg, floor=cfg["floor"])
+        finally:
+            cfg.pop("_ordered_lower_caps", None)
     # Lowest tier first. BP-92 rejects fills under half the tag, so on a thin slate filling
     # the lower tiers beats shrinking every tier below that cutoff.
     used, rungs, info = {}, {}, {}
+    alt_legtype_prepare(list(cands) + list(cfg.get("_tiebreak_extra") or []), cfg)
+    cfg["_alt_legtype_prepared"] = True
     for tier in sorted(ladder):
         want = posted_target(tier, cfg)
         cap = (leg_caps or {}).get(tier)
@@ -896,6 +1410,23 @@ def build_ladder(cands, ladder, cfg, shared_cap=2, leg_caps=None):
             sel, tie_changes = apply_no_high_tiebreak(sel, tie_cands, cfg, used, shared_cap, fl, want)
             if tie_changes:
                 pm = math.prod(1 / l["side_ask"] for l in sel)
+        maximized = False
+        if float(tier) == 1000.0 and cfg.get("true_max_1000", False):
+            before_n = len(sel)
+            sel = _true_max_tier(list(cands), cfg, used, cap, cfg["floor"], rungs)
+            pm = math.prod(1 / l["side_ask"] for l in sel)
+            maximized = True
+        elif float(tier) == 1000.0 and (pm < want or len(sel) < max((len(x) for x in rungs.values()), default=0)):
+            before_n = len(sel)
+            best = _max_top_tier(list(cands), tier, want, cfg, used, cap, fl, sel, rungs)
+            if best and len(best) >= max((len(x) for x in rungs.values()), default=0):
+                sel = best
+                pm = math.prod(1 / l["side_ask"] for l in sel)
+                maximized = True
+            elif best and len(best) > len(sel):
+                sel = best
+                pm = math.prod(1 / l["side_ask"] for l in sel)
+                maximized = True
         for l in (sel if pm >= want * cfg.get("min_build_ratio", 0) else []):
             for k in ((l["ticker"], l["side"]),) + ((unit(l),) if is_prop(l) else ()):
                 used[k] = used.get(k, 0) + 1
@@ -906,6 +1437,10 @@ def build_ladder(cands, ladder, cfg, shared_cap=2, leg_caps=None):
                       "est_fill_mult": round(pm * fill_ratio(pm, cfg), 1) if sel else None}
         if tie_changes:
             info[tier]["no_high_tiebreak_changes"] = tie_changes
+        if maximized:
+            info[tier]["max_qualifying_legs"] = {"before": before_n, "after": len(sel),
+                                                  "note": "top tier reuses qualifying legs across tiers"}
+    cfg.pop("_alt_legtype_prepared", None)
     return rungs, info
 
 

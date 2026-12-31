@@ -1,0 +1,10 @@
+FBQ-AC1230-5 — AP-2026-12-30-2011 (Assistant Coach self-prompt, CoS-058 x CoS-052): mechanism-aware top-band shrink
+
+Why: GH-037 found raw 90%+ NBA/NCAAB legs hit 2.5-3pp UNDER the ask. A single global shrink throws away information. Hypothesis: top-band misses are concentrated in a few identifiable mechanisms, and a mechanism-aware shrink beats a global shrink on out-of-sample log-loss and fee-adjusted ROI.
+
+Task:
+1. Take every settled real-Kalshi leg with ask >= 0.85 (all sports and seasons available on disk). Label each miss by mechanism using only box data: (a) minutes truncation (blowout bench, foul trouble, early injury exit; compare minutes vs pregame projection), (b) OT or extra-period effect, (c) a close miss on the line (within 1 unit), (d) a price-only miss (the ask was already near the true rate), (e) unknown. Report the share of misses for each mechanism, with game- and date-clustered 95% CIs.
+2. Build PRE-TIP-only risk features for each mechanism: spread-implied blowout probability x pace, player pf36/foul rate, minutes-restriction/Q/GTD flags, injury-exit base rate, OT probability from the Skellam margin. No leakage.
+3. Walk-forward (multi-season, ET-date folds) and compare: raw model p, global top-band shrink, mechanism-aware shrink (hierarchical/EB logistic or monotone GBDT on the risk features). Metrics: dLL and dBrier vs the ask, calibration at 0.85-0.90, 0.90-0.95 and >=0.95, fee-adjusted ROI (exact ceil taker fee + 1c haircut), BH/Holm across tests, and a placebo-shuffled mechanism label.
+4. $1 rollover tie-in (CoS-052): re-rank K=2..4 ticket construction using mechanism-aware p and report the empirical ticket hit rate with clustered CIs, compared with today's selection.
+Output: research/freebuff_runs/fbq_ac1230_5_mechanism_aware_topband_shrink.md/.json/.py. Verdict EDGE / NO EDGE / DEPLOYABLE_FIX. If it is a DEPLOYABLE_FIX, give the exact shrink spec for Model Researcher and Bet Placer. No bets, no SQLite writes, no protected processes.

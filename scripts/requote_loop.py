@@ -9,8 +9,7 @@ Defaults (all configurable by the callers):
   * requote: up to 3 RFQ rounds or 60 s total, whichever comes first;
     a round-1 best quote with fill_over_fair >= 0.85 is accepted immediately.
   * tag cap: stop adding legs once the posted multiple reaches 1.25 x the tag.
-  * per-leg probability floor: model_p >= 0.90, falling back to 0.87 only when a
-    tier cannot be built at 0.90.
+  * per-leg probability floor: model_p >= 0.85; fallback is also 0.85.
 There is no quote-rejection floor here: the loop always returns the best quote it
 saw, so a ticket is never left unfilled because of requoting.
 """
@@ -25,9 +24,10 @@ TRADE = "/trade-api/v2"
 DEFAULT_REQUOTE_ROUNDS = 3
 DEFAULT_REQUOTE_TIME_CAP_S = 60.0
 DEFAULT_EARLY_ACCEPT_FILL_FAIR = 0.85
+EARLY_ACCEPT_FEE_GAP = 0.05  # RT-20261230-03: fallback haircut when no all-in multiple is computable
 DEFAULT_TAG_CAP_RATIO = 1.25
-DEFAULT_PROB_FLOOR = 0.90
-FALLBACK_PROB_FLOOR = 0.87
+DEFAULT_PROB_FLOOR = 0.85
+FALLBACK_PROB_FLOOR = 0.85
 DEFAULT_TIER_BUILD_RATIO = 1.0
 
 
@@ -134,20 +134,49 @@ def quote_metrics(q: Mapping[str, Any], fair_mult: Optional[float]) -> dict:
     return {"fill_mult": fm, "fair_mult": fair_mult, "fill_over_fair": fof}
 
 
+def allin_fill_over_fair(entry: Optional[Mapping[str, Any]], stake: Optional[float] = None) -> Optional[float]:
+    """RT-20261230-03: all-in (after taker fee) fill / fair for a quote entry.
+
+    Uses quote_allin_mult (fee = ceil_to_centicent taker fee via kalshi_taker_fee).
+    When no all-in multiple can be computed, falls back to the pre-fee fill_over_fair
+    minus EARLY_ACCEPT_FEE_GAP (Dec 30 median pre-fee minus all-in gap was 0.048).
+    """
+    if not entry:
+        return None
+    fair = _f(entry.get("fair_mult"))
+    am = None
+    try:
+        am = quote_allin_mult(entry.get("quote") or {}, stake)
+    except Exception:
+        am = None
+    if am is not None and am > 0 and fair:
+        return am / fair
+    fof = _f(entry.get("fill_over_fair"))
+    if fof is None:
+        return None
+    return fof - EARLY_ACCEPT_FEE_GAP
+
+
 def _rank_key(entry: Mapping[str, Any]) -> tuple:
+    # BP-95 / RT-20261230-03: rank on the all-in (after-fee) fill/fair when known.
+    aof = entry.get("allin_fill_over_fair")
+    if aof is None:
+        aof = allin_fill_over_fair(entry)
     fof = entry.get("fill_over_fair")
     fm = entry.get("fill_mult")
-    return (fof if fof is not None else -1.0, fm if fm is not None else -1.0)
+    return (aof if aof is not None else -1.0, fof if fof is not None else -1.0,
+            fm if fm is not None else -1.0)
 
 
 def best_quote(quotes: Iterable[Mapping[str, Any]], fair_mult: Optional[float]) -> Optional[dict]:
-    """Best open quote: highest fill_over_fair, then highest fill_mult."""
+    """Best open quote: highest all-in (after-fee) fill/fair, then fill_over_fair, then fill_mult."""
     best = None
     for q in quotes:
         m = quote_metrics(q, fair_mult)
         if m["fill_mult"] is None:
             continue
         e = dict(m, quote=dict(q))
+        e["allin_fill_over_fair"] = allin_fill_over_fair(e)
         if best is None or _rank_key(e) > _rank_key(best):
             best = e
     return best
@@ -199,8 +228,8 @@ def filter_prob_floor(legs: Iterable[Mapping[str, Any]], floor: float) -> tuple:
 
 def choose_prob_floor(legs: Sequence[Mapping[str, Any]], buildable: Callable[[list], bool], *,
                       floor: float = DEFAULT_PROB_FLOOR, fallback: float = FALLBACK_PROB_FLOOR) -> dict:
-    """Pick the per-leg floor for one tier: floor (0.90) unless the tier cannot be
-    built at that floor, then fallback (0.87).
+    """Pick the per-leg floor for one tier: floor (0.85) unless the tier cannot be
+    built at that floor, then fallback (0.85).
 
     When no leg carries model_p the floor cannot be evaluated; the legs are kept
     unchanged and prob_floor_used is None (logged as model_p_unavailable)."""
@@ -376,7 +405,7 @@ def create_rfq(request, market_ticker: str, stake: Optional[float] = None) -> tu
             from research.bankroll.stake_schedule import default_stake
             stake = default_stake()
         except Exception:
-            stake = 2.50
+            stake = 5.0 if __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/Los_Angeles")).date().isoformat() >= "2026-12-31" else 2.50
     s, b = request("POST", "%s/communications/rfqs" % TRADE,
                    dict(market_ticker=market_ticker, target_cost_centi_cents=int(round(stake * 10000)),
                         rest_remainder=False))
@@ -411,9 +440,144 @@ def poll_quotes(request, rfq_id: str, *, wait_s: float, user_id: Optional[str] =
     return qs
 
 
+# ------------------------------------------------------------------ BP-94 shorter-ticket check
+
+DEFAULT_SHORTEN_DROP_LEGS = 5
+SHORTEN_FALLBACK_DROP_LEGS = 3
+DEFAULT_SHORTEN_PAYOUT_TOLERANCE = 0.10
+DEFAULT_SHORTEN_FILL_FAIR = 0.85
+
+
+def _round(v: Optional[float], digits: int = 4) -> Optional[float]:
+    return round(v, digits) if v is not None and math.isfinite(v) else None
+
+
+def calibrated_p_of(leg: Mapping[str, Any]) -> Optional[float]:
+    for k in ("p_cal", "cal_p", "model_p_cal", "alt_ladder_cal_p", "calibrated_p", "model_p"):
+        v = _f(leg.get(k))
+        if v is not None:
+            return v
+    return None
+
+
+def quote_allin_mult(q: Mapping[str, Any], stake: Optional[float] = None) -> Optional[float]:
+    """Payout per $1 all-in, including fees."""
+    for k in ("allin_mult", "all_in_mult", "allin_multiple"):
+        v = _f(q.get(k))
+        if v is not None and v > 0:
+            return v
+    c = None
+    for k in ("no_contracts_fp", "contracts", "count_fp", "yes_contracts_fp"):
+        v = _f(q.get(k))
+        if v is not None and v > 0:
+            c = v
+            break
+    a = _f(q.get("all_in"))
+    if c and a is not None and a > 0:
+        return c / a
+    y = quote_yes_price(q)
+    cost = None
+    for k in ("cost", "taker_cost_dollars"):
+        v = _f(q.get(k))
+        if v is not None and v > 0:
+            cost = v
+            break
+    fee = None
+    for k in ("fee", "fee_cost", "fee_dollars", "fees"):
+        v = _f(q.get(k))
+        if v is not None and v >= 0:
+            fee = v
+            break
+    if y is None:
+        if c and cost is not None and fee is not None:
+            return c / (cost + fee)
+        return None
+    if not c:
+        st = _f(stake)
+        if st is not None and st > 0:
+            # Estimate contracts bought by a target-cost RFQ including the taker fee.
+            c = st / (y + 0.07 * y * (1.0 - y))
+        else:
+            c = 1.0
+    if cost is None:
+        cost = c * y
+    if fee is None:
+        try:
+            from research.live_snipe.preplacement_check import kalshi_taker_fee
+            fee = kalshi_taker_fee(y, c)
+        except Exception:
+            fee = 0.07 * c * y * (1.0 - y)
+    total = cost + fee
+    return c / total if total > 0 else None
+
+
+def attempt_log_fields(legs: Sequence[Mapping[str, Any]], entry: Optional[Mapping[str, Any]],
+                       stake: Optional[float] = None) -> dict:
+    return {
+        "leg_count": len(legs),
+        "allin_mult": _round(quote_allin_mult(entry.get("quote") or {}, stake)) if entry else None,
+        "posted_mult": _round(posted_multiplier(legs)),
+        "fill_mult": _round(entry.get("fill_mult")) if entry else None,
+        "fill_over_fair": _round(entry.get("fill_over_fair")) if entry else None,
+    }
+
+
+def shorten_legs(legs: Sequence[Mapping[str, Any]], drop: int = DEFAULT_SHORTEN_DROP_LEGS,
+                 min_legs: int = 2) -> tuple:
+    """Drop lowest calibrated-probability legs, highest leg payout first on ties.
+    Preserve the order of retained legs and never go below min_legs (at least 2)."""
+    legs = list(legs)
+    floor = max(2, int(min_legs))
+    n = min(max(0, int(drop)), max(0, len(legs) - floor))
+    if n <= 0:
+        return legs, []
+
+    def key(i):
+        l = legs[i]
+        p = calibrated_p_of(l)
+        a = side_ask_of(l)
+        payout = 1.0 / a if a else 0.0
+        return (p if p is not None else -1.0, -payout, -i)
+
+    idx = sorted(range(len(legs)), key=key)[:n]
+    removed = set(idx)
+    kept = [l for i, l in enumerate(legs) if i not in removed]
+    dropped = []
+    for i in idx:
+        l = legs[i]
+        a = side_ask_of(l)
+        dropped.append({"ticker": leg_key(l)[0], "side": side_of(l), "title": l.get("title"),
+                        "calibrated_p": calibrated_p_of(l), "leg_payout": _round(1.0 / a) if a else None})
+    return kept, dropped
+
+
+def shortened_target_problem(legs: Sequence[Mapping[str, Any]], target: Any) -> Optional[str]:
+    t = _f(target)
+    if t is None or t < 25.0:
+        return None
+    p = posted_multiplier(legs)
+    if p is None or p < round(0.5 * t, 4) - 1e-9:
+        return "under_target: posted %s < 0.5 x target %g" % (
+            "unknown" if p is None else "%.4f" % p, t)
+    return None
+
+
+def skipped_shorten_check(reason: str, chosen: Optional[str] = "full") -> dict:
+    return {"ran": False, "reason": reason, "dropped_legs": [], "full_allin_mult": None,
+            "short_allin_mult": None, "chosen": chosen}
+
+
+def validate_shorten_config(drop: Optional[int], tolerance: float) -> None:
+    if drop is not None:
+        if isinstance(drop, bool) or int(drop) != drop or int(drop) < 1:
+            raise ValueError("shorten_drop_legs must be a positive integer")
+    t = _f(tolerance)
+    if t is None or t < 0 or t > 1:
+        raise ValueError("shorten_payout_tolerance must be between 0 and 1")
+
 # ------------------------------------------------------------------ the requote loop
 
-def requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str, Any],
+def _base_requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str, Any],
                  request, open_round: Callable[[list], Mapping[str, Any]],
                  swap: Optional[Callable[[list, int], tuple]] = None,
                  fair_mult_of: Optional[Callable[[list], Optional[float]]] = None,
@@ -421,7 +585,8 @@ def requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str,
                  time_cap_s: float = DEFAULT_REQUOTE_TIME_CAP_S,
                  early_accept_fill_fair: float = DEFAULT_EARLY_ACCEPT_FILL_FAIR,
                  clock=None, start: Optional[float] = None,
-                 context: Optional[Mapping[str, Any]] = None) -> dict:
+                 context: Optional[Mapping[str, Any]] = None,
+                 stake: Optional[float] = None) -> dict:
     """Run the requote loop and return the best quote seen. Never accepts or rejects.
 
     first_round: {"rfq_id", "quotes", "legs", ...} for the RFQ already opened (round 1).
@@ -465,10 +630,16 @@ def requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str,
             "n_legs": len(r_legs),
             "elapsed_s": round(clock() - t0, 3),
         })
+        attempts[-1].update(attempt_log_fields(r_legs, b, stake))
         if rnd.get("error"):
             attempts[-1]["error"] = rnd.get("error")
-        if (n == 1 and b is not None and b.get("fill_over_fair") is not None
-                and b["fill_over_fair"] >= early_accept_fill_fair - 1e-12):
+        # RT-20261230-03: judge the round-1 early accept on the all-in (fee-inclusive)
+        # ratio. Dec 30: 9 of 15 early accepts had pre-fee fill_over_fair >= 0.85 but
+        # all-in fill_to_fair < 0.85. Still best-effort: if later rounds do not improve,
+        # the best quote seen is returned at the end of the loop.
+        _ea_ratio = allin_fill_over_fair(b, stake) if b is not None else None
+        attempts[-1]["allin_fill_over_fair"] = _round(_ea_ratio)
+        if n == 1 and _ea_ratio is not None and _ea_ratio >= early_accept_fill_fair - 1e-12:
             stop_reason = "early_accept_fill_fair"
             break
         if n >= max_rounds:
@@ -526,9 +697,239 @@ def requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str,
     return out
 
 
+def requote_loop(*, legs: Sequence[Mapping[str, Any]], first_round: Mapping[str, Any],
+                 request, open_round: Callable[[list], Mapping[str, Any]],
+                 swap: Optional[Callable[[list, int], tuple]] = None,
+                 fair_mult_of: Optional[Callable[[list], Optional[float]]] = None,
+                 max_rounds: int = DEFAULT_REQUOTE_ROUNDS,
+                 time_cap_s: float = DEFAULT_REQUOTE_TIME_CAP_S,
+                 early_accept_fill_fair: float = DEFAULT_EARLY_ACCEPT_FILL_FAIR,
+                 clock=None, start: Optional[float] = None,
+                 context: Optional[Mapping[str, Any]] = None,
+                 shorten_check: bool = True,
+                 shorten_drop_legs: Optional[int] = None,
+                 shorten_payout_tolerance: float = DEFAULT_SHORTEN_PAYOUT_TOLERANCE,
+                 min_legs: int = 2, target_multiple: Optional[float] = None,
+                 shorten_validate: Optional[Callable[[list, Optional[dict]], Optional[str]]] = None,
+                 shorten_open_round: Optional[Callable[[list], Mapping[str, Any]]] = None,
+                 stake: Optional[float] = None,
+                 shorten_defer_cleanup: bool = False) -> dict:
+    """Run the normal requote loop, then optionally compare a validated shorter ticket."""
+    clock = clock or time.monotonic
+    t0 = clock() if start is None else start
+    out = _base_requote_loop(
+        legs=legs, first_round=first_round, request=request, open_round=open_round,
+        swap=swap, fair_mult_of=fair_mult_of, max_rounds=max_rounds, time_cap_s=time_cap_s,
+        early_accept_fill_fair=early_accept_fill_fair, clock=clock, start=t0, context=context,
+        stake=stake)
+    full = out.get("best")
+    info = skipped_shorten_check("disabled", "full" if full is not None else None)
+    out["shorten_check"] = info
+    if full is not None:
+        info["full_allin_mult"] = _round(quote_allin_mult(full["quote"], stake))
+        info["full_leg_count"] = len(out["best_legs"])
+    if not shorten_check:
+        return out
+    if full is None:
+        info["reason"] = "no_full_quote"
+        return out
+    fof = full.get("fill_over_fair")
+    if fof is None:
+        info["reason"] = "fill_over_fair_unavailable"
+        return out
+    if fof >= DEFAULT_SHORTEN_FILL_FAIR - 1e-12:
+        info["reason"] = "fill_over_fair_at_or_above_0.85"
+        return out
+
+    fair_mult_of = fair_mult_of or posted_multiplier
+    full_legs = list(out["best_legs"])
+    full_rfq = out.get("best_rfq_id")
+    full_allin = quote_allin_mult(full["quote"], stake)
+    deleted = out["requote_deleted_rfqs"]
+    short_rounds: list = []
+    selected: Optional[dict] = None
+    failures: list = []
+    opened_short_ids: list = []
+
+    def cleanup(rid):
+        if not rid or rid == full_rfq:
+            return
+        if selected is not None and rid == selected["round"].get("rfq_id"):
+            return
+        if any(d.get("rfq_id") == rid for d in deleted):
+            return
+        delete_rfq(request, rid, deleted)
+
+    def check(candidate, rnd=None):
+        try:
+            if len(candidate) < max(2, int(min_legs)):
+                return "min_legs"
+            base_keys = [leg_key(l) for l in full_legs]
+            keys = [leg_key(l) for l in candidate]
+            if len(set(keys)) != len(keys):
+                return "duplicate_legs"
+            if not set(keys) <= set(base_keys):
+                return "not_subset_of_vetted_legs"
+            problem = shortened_target_problem(candidate, target_multiple)
+            if problem:
+                return problem
+            if shorten_validate is not None:
+                problem = shorten_validate(candidate, rnd)
+                if problem:
+                    return str(problem)
+            return None
+        except Exception as exc:
+            return "validation_error: %s: %s" % (type(exc).__name__, exc)
+
+    try:
+        validate_shorten_config(shorten_drop_legs, shorten_payout_tolerance)
+        tolerance = float(shorten_payout_tolerance)
+        info.update(payout_tolerance=tolerance, min_legs=max(2, int(min_legs)))
+        drops = ([int(shorten_drop_legs), int(shorten_drop_legs)] if shorten_drop_legs is not None
+                 else [DEFAULT_SHORTEN_DROP_LEGS, SHORTEN_FALLBACK_DROP_LEGS])
+        opener = shorten_open_round or open_round
+        best_short = None
+
+        for attempt_no, drop in enumerate(drops):
+            if len(short_rounds) >= 2:
+                break
+            if clock() - t0 >= time_cap_s:
+                if not info["ran"]:
+                    info["reason"] = "time_cap"
+                break
+            candidate, dropped = shorten_legs(full_legs, drop, min_legs)
+            if not dropped:
+                info["reason"] = "min_legs"
+                break
+            if attempt_no == 0:
+                info["dropped_legs"] = dropped
+            pre = check(candidate)
+            if pre:
+                failures.append({"drop_count": len(dropped), "reason": pre, "stage": "pre_rfq"})
+                info["reason"] = pre
+                continue
+            if clock() - t0 >= time_cap_s:
+                info["reason"] = "time_cap"
+                break
+            info["ran"] = True
+            info["dropped_legs"] = dropped
+            try:
+                rnd = dict(opener(list(candidate)))
+            except Exception as exc:
+                rnd = {"rfq_id": None, "quotes": [], "legs": list(candidate),
+                       "error": "%s: %s" % (type(exc).__name__, exc)}
+            opened_short_ids.append(rnd.get("rfq_id"))
+            rnd["legs"] = list(rnd.get("legs") or candidate)
+            sleges = rnd["legs"]
+            fair = fair_mult_of(sleges)
+            qs = list(rnd.get("quotes") or [])
+            entry = None
+            for q in qs:
+                m = quote_metrics(q, fair)
+                if m["fill_mult"] is None:
+                    continue
+                am = quote_allin_mult(q, stake)
+                if am is None:
+                    continue
+                if entry is None or (am, _rank_key(m)) > (
+                        quote_allin_mult(entry["quote"], stake), _rank_key(entry)):
+                    entry = dict(m, quote=dict(q))
+            post = None
+            if rnd.get("rfq_id") and rnd.get("rfq_id") == full_rfq:
+                post = "short_rfq_matches_full_rfq"
+            elif [leg_key(l) for l in sleges] != [leg_key(l) for l in candidate]:
+                post = "collection_changed_short_legs"
+            elif entry is not None:
+                post = check(sleges, dict(rnd, chosen=entry))
+            attempt = {
+                "round": len(out["requote_attempts"]) + 1,
+                "rfq_id": rnd.get("rfq_id"),
+                "quote_count": len(qs),
+                "best_fill_mult": _round(entry["fill_mult"]) if entry else None,
+                "fair_mult": _round(fair) if fair else None,
+                "swaps": [],
+                "n_legs": len(sleges),
+                "elapsed_s": round(clock() - t0, 3),
+                "shorten": True,
+            }
+            attempt.update(attempt_log_fields(sleges, entry, stake))
+            if rnd.get("error"):
+                attempt["error"] = rnd["error"]
+            if post:
+                attempt["shorten_rejected"] = post
+                failures.append({"drop_count": len(dropped), "reason": post, "stage": "post_rfq"})
+            out["requote_attempts"].append(attempt)
+            rec = {"round": rnd, "entry": entry, "attempt": attempt, "dropped": dropped,
+                   "problem": post}
+            short_rounds.append(rec)
+            if entry is not None and rnd.get("rfq_id"):
+                am = quote_allin_mult(entry["quote"], stake)
+                valid = post is None
+                # Keep the best valid candidate; otherwise retain a rejected one for logging.
+                rank = (valid, am if am is not None else -1)
+                if best_short is None or rank > best_short["_rank"]:
+                    rec["_rank"] = rank
+                    best_short = rec
+                if valid and full_allin is not None and am is not None and (
+                        am >= (1.0 - tolerance) * full_allin - 1e-9):
+                    # With the default adaptive range, the larger reduction is tried first.
+                    break
+            # A retry of an explicit fixed drop is useful only when the previous RFQ
+            # produced no quote; still allow the default adaptive second (smaller) drop.
+
+        if best_short is not None:
+            entry = best_short["entry"]
+            short_allin = quote_allin_mult(entry["quote"], stake)
+            info["short_allin_mult"] = _round(short_allin)
+            info["short_leg_count"] = len(best_short["round"]["legs"])
+            info["dropped_legs"] = best_short["dropped"]
+            if best_short["problem"]:
+                info["reason"] = best_short["problem"]
+            elif full_allin is not None and short_allin is not None and (
+                    short_allin >= (1.0 - tolerance) * full_allin - 1e-9):
+                selected = best_short
+                info["chosen"] = "short"
+                info["reason"] = "short_payout_within_tolerance"
+            else:
+                info["reason"] = "short_payout_below_tolerance"
+        elif info["ran"] and not info.get("reason") == "time_cap":
+            info["reason"] = "no_short_quote"
+        if info["ran"] and not short_rounds:
+            info["ran"] = False
+    except Exception as exc:
+        selected = None
+        info["chosen"] = "full"
+        info["reason"] = "shorten_error: %s: %s" % (type(exc).__name__, exc)
+
+    if failures:
+        info["validation_failures"] = failures
+    info["rfq_attempts"] = len(short_rounds)
+    if selected is not None:
+        rnd = selected["round"]
+        fallback = {k: out.get(k) for k in (
+            "best", "best_rfq_id", "best_round", "best_legs", "best_round_extra")}
+        out.update({
+            "best": selected["entry"],
+            "best_rfq_id": rnd.get("rfq_id"),
+            "best_round": selected["attempt"]["round"],
+            "best_legs": list(rnd["legs"]),
+            "best_round_extra": dict(rnd),
+            "any_quote": True,
+        })
+        if shorten_defer_cleanup and full_rfq:
+            out["_shorten_fallback"] = fallback
+        elif full_rfq and full_rfq != rnd.get("rfq_id"):
+            delete_rfq(request, full_rfq, deleted)
+    for rid in opened_short_ids:
+        cleanup(rid)
+    out["requote_rounds"] = len(out["requote_attempts"])
+    out["requote_elapsed_s"] = round(clock() - t0, 3)
+    return out
+
+
 REQUOTE_LOG_KEYS = ("requote_attempts", "requote_rounds", "requote_improved", "requote_stop_reason",
                     "prob_floor_used", "prob_floor_note", "ladder_inversion_rebuild", "tag_cap",
-                    "chosen_quote_summary")
+                    "chosen_quote_summary", "shorten_check")
 
 
 def requote_log_fields(res: Mapping[str, Any]) -> dict:

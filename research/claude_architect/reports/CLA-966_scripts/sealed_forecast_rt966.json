@@ -1,0 +1,56 @@
+{
+  "brief": "CLA-966",
+  "written": "2026-12-30",
+  "status": "registered, sealed; no result dated 2026-12-27 or later was read",
+  "live_effect": "none",
+  "lead": {
+    "id": "S966-1",
+    "scope": "NBA Kalshi period SPREAD and WIN markets (1Q, 2Q, 3Q, 4Q, 1H, 2H), tight two-sided quotes",
+    "feature": "x = L(team, period type) - L(opponent, period type); L = sum of game residuals mean(y - mid) over strictly earlier dates / (games + 5)",
+    "min_prior_game_dates": 3,
+    "cut_hi": 0.05,
+    "cut_lo": -0.045,
+    "frozen_offset_model": {"a": -0.0335, "b": 0.1608, "mu": 0.0023, "sd": 0.10965, "form": "p = sigmoid(logit(mid) + a + b * (x - mu) / sd)"},
+    "frozen_table": "frozen_team_lean_dec26.jsonl",
+    "forward_flags_prices_only": "sealed_fwd_flags_dec27_29.jsonl",
+    "forward_counts_dec27_29": {"all": {"HI": 337, "MD": 430, "LO": 336}, "yes_mid_le_15c": {"HI": 256, "MD": 336, "LO": 256}, "yes_mid_le_15c_late": {"HI": 95, "MD": 123, "LO": 94}}
+  },
+  "tests": [
+    {
+      "id": "RT-966-1",
+      "primary": true,
+      "population": "NBA period SPREAD and WIN legs, tight, YES mid <= 0.15, game date 2026-12-27 onward; lean table refreshed daily from strictly earlier dates (Dec 27-29 may use the frozen Dec 26 table)",
+      "statistic": "HI minus LO difference of (y - mid), computed per date, date-clustered SE",
+      "in_sample": {"diff_pp": 4.58, "se_pp": 1.85, "z": 2.47, "dates": 43},
+      "prediction": "difference > 0",
+      "pass": "z >= 3.0 at one look after 65 new game dates, difference >= 2.0 pp, positive in at least 60 percent of weekly blocks",
+      "kill": "difference <= 0 at the single futility look after 30 new game dates"
+    },
+    {
+      "id": "RT-966-2",
+      "population": "all tight NBA period SPREAD and WIN rungs, same dates",
+      "statistic": "paired Brier of the frozen offset model minus Brier of the mid, date-clustered",
+      "in_sample": {"diff_e5": -70.3, "z": -1.71, "test_legs": 17717},
+      "pass": "z <= -3.0 at the 65-date look",
+      "kill": "difference >= 0 at 30 dates"
+    },
+    {
+      "id": "RT-966-3",
+      "population": "pre-game favourites (mean period WIN mid > 0.55), 4Q and 2H SPREAD and WIN rungs, tight",
+      "statistic": "mean (y - mid), date-clustered",
+      "in_sample": {"gap_pp": -7.78, "se_pp": 3.13, "legs": 1956},
+      "pass": "z <= -3.0 at the 65-date look",
+      "kill": "gap >= 0 at 30 dates",
+      "note": "refines S939-1 (NBA fourth-quarter spread NO)"
+    },
+    {
+      "id": "RT-966-4",
+      "population": "MLB strikeout rungs, 2027 season, pitcher rating R5 (sum of earlier start residuals / (starts + 5))",
+      "statistic": "walk-forward paired Brier against the recalibrated mid, monthly folds",
+      "in_sample": {"diff_e5": 1.4, "z": 0.43, "test_legs": 20622},
+      "prediction": "no gain",
+      "reopen_only_if": "z <= -3.0 on the 2027 season"
+    }
+  ],
+  "power_note": "per-date SD of the RT-966-1 difference is about 12 pp (1.85 * sqrt(43)); a true 4.5 pp difference reaches z 3.0 at about 65 dates"
+}

@@ -52,6 +52,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from research.live_snipe import fast_parlay_placer as fp  # noqa: E402
+from research.live_snipe.mandatory_model_gate import DEFAULT_FLOOR as LEG_FLOOR  # noqa: E402
 
 PT = ZoneInfo("America/Los_Angeles")
 TRADE = "/trade-api/v2"
@@ -128,8 +129,14 @@ def is_ncaab_series(series: str) -> bool:
 def market_kind(series: str) -> Optional[str]:
     """prot_prop | moneyline | spread | game_total | team_total | None (ignored)."""
     s = series.upper()
+    if "PRECISE" in s:
+        return None
+    from research.live_snipe.period_model import is_live_period_series, parse_period, period_kind
+    if is_live_period_series(s):
+        pk = period_kind(s)
+        return {"GAME": "moneyline", "SPREAD": "spread", "TOTAL": "game_total", "TEAMTOTAL": "team_total"}.get(pk)
     body = s[2:]
-    if any(tok in body[3:] for tok in PERIOD_TOKENS if tok != "3P") or "PRECISE" in s:
+    if parse_period(s) is not None or any(tok in body[3:] for tok in PERIOD_TOKENS if tok != "3P"):
         return None
     if "PROT" in s:
         return "prot_prop"
@@ -366,24 +373,35 @@ def _player_key(l):
     return (l["series"], parts[2] if len(parts) > 2 else l["ticker"], norm_name(l.get("player")))
 
 
+def alternate_conflicts_retained(alt, pool) -> bool:
+    """GB-213: an alternate rung contradicts the retained pool only when the SAME market
+    ticker is already retained on the opposite side. A different contract side on another
+    market in the same v2 unit (e.g. a moneyline YES next to spread NO rungs) is not a
+    contradiction, and the ladder builder still takes one leg per unit."""
+    side = alt.get("side")
+    return any(o.get("ticker") == alt.get("ticker") and o.get("side") != side for o in pool)
+
+
 def collapse_alternates(legs: list) -> tuple:
     """Keep one leg per player+stat (safest = highest side_ask, tie -> lower rung),
     one moneyline per game, one team-total per team+side, one spread NO per team,
     one game-total NO per game (prefer the extreme tail: highest line within 0.90-0.98)."""
     dropped = []
     groups: dict = {}
+    from research.live_snipe.period_model import parse_period
     for l in legs:
         k = l["kind"]
+        per = parse_period(l.get("series") or str(l.get("ticker") or "").split("-")[0]) or "FG"
         if k == "prot_prop":
             key = ("prop",) + _player_key(l)
         elif k == "moneyline":
-            key = ("ml", l["game_key"])
+            key = ("ml", l["game_key"], per)
         elif k == "team_total":
-            key = ("tt", l["game_key"], l.get("team"), l["side"])
+            key = ("tt", l["game_key"], l.get("team"), l["side"], per)
         elif k == "spread":
-            key = ("sp", l["game_key"], l.get("team"))
+            key = ("sp", l["game_key"], l.get("team"), per)
         elif k == "game_total":
-            key = ("gt", l["game_key"])
+            key = ("gt", l["game_key"], per)
         else:
             key = ("x", l["ticker"], l["side"])
         groups.setdefault(key, []).append(l)
@@ -416,7 +434,17 @@ def dedupe_same_game(legs: list) -> tuple:
     same team has both sides. Also at most one moneyline-equivalent per game: if a moneyline
     YES and a spread NO on the OTHER team both exist, keep both (they are positively related)
     but drop a spread NO on the same team as the moneyline favourite when it is weaker."""
-    kept, dropped = fp.dedupe_conflicts(legs)
+    # Pool stage: dedupe exact (ticker, side) duplicates only; ticket-level logical & opposite-lean
+    # conflicts are enforced by leg_policy_v2._conflicts() / fast_parlay_placer.dedupe_conflicts()
+    # AFTER mandatory_model_gate so a rejected prop never pre-emptively drops a valid total/spread.
+    seen_ts, kept, dropped = set(), [], []
+    for l in legs:
+        k = (l.get("ticker"), l.get("side"))
+        if k in seen_ts:
+            dropped.append({"ticker": l.get("ticker"), "side": l.get("side"), "reason": "duplicate ticker+side", "stage": "dedupe"})
+            continue
+        seen_ts.add(k)
+        kept.append(l)
     by_team: dict = {}
     for l in kept:
         if l["kind"] == "team_total":
@@ -427,23 +455,11 @@ def dedupe_same_game(legs: list) -> tuple:
         if len(sides) > 1:
             yes = [l for l in g if l["side"] == "yes"][0]
             no = [l for l in g if l["side"] == "no"][0]
-            # YES over a and NO over b conflict when a <= b (cannot both win if a<=score... )
-            if (yes.get("line") or 0) <= (no.get("line") or 0):
+            if (yes.get("line") or 0) >= (no.get("line") or 0):
                 loser = min(g, key=lambda l: l["side_ask"])
                 drop_ids.add(id(loser))
                 dropped.append({"ticker": loser["ticker"], "side": loser["side"],
-                                "reason": "same team team-total YES/NO conflict", "stage": "dedupe"})
-    # one team-total YES per game (correlated)
-    tt_yes: dict = {}
-    for l in kept:
-        if l["kind"] == "team_total" and l["side"] == "yes" and id(l) not in drop_ids:
-            tt_yes.setdefault(l["game_key"], []).append(l)
-    for g, group in tt_yes.items():
-        group.sort(key=lambda l: -l["side_ask"])
-        for l in group[1:]:
-            drop_ids.add(id(l))
-            dropped.append({"ticker": l["ticker"], "side": l["side"],
-                            "reason": "max 1 team-total YES per game (%s)" % g, "stage": "dedupe"})
+                                "reason": "same team team-total YES/NO crossing conflict", "stage": "dedupe"})
     # game-total NO plus team-total YES in same game: correlated but not contradictory; keep both.
     return [l for l in kept if id(l) not in drop_ids], dropped
 
@@ -531,11 +547,50 @@ def _quantile_gt(q, x: float) -> Optional[float]:
     return None
 
 
+def _rare_prop(leg: Mapping[str, Any], mdl: Mapping[str, Any], stat_code: str) -> Optional[dict]:
+    """GB-216: NBA steals/blocks/stocks/double-double from the rare-stat sidecar."""
+    try:
+        from research.live_snipe import rare_prop_model as rpm
+    except Exception:  # noqa: BLE001
+        return None
+    day = leg_date(leg)
+    if not day:
+        return None
+    rp = rpm.lookup(day).get(norm_name(leg.get("player")))
+    if not rp:
+        return None
+    base = mdl["players"].get(norm_name(leg.get("player"))) or {}
+    status = str(base.get("injury_status") or base.get("injury_effective_status") or "")
+    common = {"model_source": "data/predictions/rare/nba_rare_%s.json" % day,
+              "model_generated": mdl.get("generated") or rp.get("_generated"),
+              "injury_status": status or None,
+              "injury_fetched_at": base.get("injury_fetched_at") or mdl.get("injuries_asof"),
+              "projected_minutes": base.get("projected_minutes"), "game_tip_utc": base.get("game_tip_utc")}
+    side = str(leg.get("side") or "yes").lower()
+    if stat_code == "2D":
+        py = ((rp.get("markets") or {}).get("player_double_double") or {}).get("p_yes")
+        if py is None:
+            return None
+        val = float(py) if side == "yes" else 1.0 - float(py)
+        return dict(common, model_p=round(min(max(val, 0.0), 1.0), 4), model_market="player_double_double",
+                    model_method="rolling_rate", model_mean=None)
+    mk = {"STL": "player_steals", "BLK": "player_blocks", "STOCK": "player_stocks"}[stat_code]
+    m = (rp.get("markets") or {}).get(mk) or {}
+    rung = leg.get("rung")
+    if rung is None or not m.get("pmf"):
+        return None
+    val = _pmf_ge(m["pmf"], rung)
+    if val is None:
+        return None
+    if side != "yes":
+        val = 1.0 - val
+    return dict(common, model_p=round(min(max(val, 0.0), 1.0), 4), model_market=mk,
+                model_method="nb_rolling", model_mean=m.get("mean"))
+
+
 def model_prob_for_prop(leg: Mapping[str, Any], models: Mapping[str, Any]) -> Optional[dict]:
     sport = leg["sport"].lower()
     mdl = _model_for_leg(leg, models)
-    if not mdl:
-        return None
     se = leg["series"]
     body = se[2:]
     for p in ("NCAAF", "NBA", "NHL", "NFL", "MLB"):
@@ -543,7 +598,15 @@ def model_prob_for_prop(leg: Mapping[str, Any], models: Mapping[str, Any]) -> Op
             body = body[len(p):]
             break
     stat_code = body.replace("PROT", "")
-    mk = PROP_STAT.get(stat_code)
+    if not mdl:
+        if sport == "nba" and stat_code in ("STL", "BLK", "STOCK", "2D"):
+            return _rare_prop(leg, {"players": {}}, stat_code)
+        return None
+    mk = PROP_STAT.get(stat_code) or {"STOCK": "player_stocks"}.get(stat_code)
+    if sport == "nba" and stat_code in ("STL", "BLK", "STOCK", "2D"):
+        rare = _rare_prop(leg, mdl, stat_code)
+        if rare:
+            return rare
     if not mk:
         return None
     p = mdl["players"].get(norm_name(leg.get("player")))
@@ -567,7 +630,7 @@ def model_prob_for_prop(leg: Mapping[str, Any], models: Mapping[str, Any]) -> Op
     if val is None:
         return None
     return {"model_p": round(min(max(val, 0.0), 1.0), 4), "model_market": mk, "model_method": method,
-            "model_source": mdl["path"], "model_generated": mdl.get("generated"),
+            "model_source": mdl["path"], "model_generated": mdl.get("generated") or rp.get("_generated"),
             "injury_status": status or None, "injury_fetched_at": p.get("injury_fetched_at") or mdl.get("injuries_asof"),
             "projected_minutes": p.get("projected_minutes"), "game_tip_utc": p.get("game_tip_utc"),
             "model_mean": m.get("mean")}
@@ -799,6 +862,19 @@ def attach_sharp(leg: dict, game_idx: Mapping[str, list], prop_idx: Mapping, tea
     if not match:
         return
     leg["sharp_commence_utc"] = match.get("commence")
+    from research.live_snipe.period_model import is_live_period_series, parse_period
+    if parse_period(leg.get("series") or str(leg.get("ticker") or "").split("-")[0]) is not None:
+        if is_live_period_series(leg.get("series") or str(leg.get("ticker") or "").split("-")[0]) and leg.get("model_p") is None:
+            try:
+                from research.live_snipe.game_line_model import game_model_lookup
+                gl = game_model_lookup(leg)
+                if gl and gl.get("model_p") is not None:
+                    leg["model_p"] = gl["model_p"]
+                    leg["model_generated"] = gl.get("generated")
+                    leg["model_source"] = gl.get("source")
+            except Exception:
+                pass
+        return
 
     def odds_team(code_):
         nm = names.get(code_)
@@ -1132,7 +1208,7 @@ def placer_compatible(legs: list) -> list:
 def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: list, models: Mapping, now: datetime) -> list:
     """Separate protected NO-high alternatives; only the v2 tie-break may use them."""
     yes = [l for l in pool if l.get("kind") == "prot_prop" and l.get("side") == "yes"
-           and l.get("sport") in ("NBA", "NHL") and (fnum(l.get("side_ask")) or 0) >= 0.87]
+           and l.get("sport") in ("NBA", "NHL") and (fnum(l.get("side_ask")) or 0) >= LEG_FLOOR]
     prices = {sp: [float(l["side_ask"]) for l in yes if l.get("sport") == sp] for sp in ("NBA", "NHL")}
     if not yes:
         return []
@@ -1146,7 +1222,7 @@ def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: lis
                 if m.get("status") not in ("active", "open"):
                     continue
                 ask, bid = side_prices(m, "no")
-                if not 0.87 <= ask <= 0.95 or bid <= 0 or ask - bid > 0.08 + 1e-9:
+                if not LEG_FLOOR <= ask <= 0.95 or bid <= 0 or ask - bid > 0.08 + 1e-9:
                     continue
                 if not any(abs(ask - x) <= 0.02 + 1e-9 for x in prices[sp]):
                     continue
@@ -1163,7 +1239,7 @@ def no_high_tiebreak_candidates(markets_by_series: Mapping[str, list], pool: lis
                     continue
                 leg.update(mp)
                 mean, prob = fnum(leg.get("model_mean")), fnum(leg.get("model_p"))
-                if mean is None or prob is None or rung - 0.5 <= mean or prob < 0.87 or prob < ask - 1e-9:
+                if mean is None or prob is None or rung - 0.5 <= mean or prob < LEG_FLOOR or prob < ask - 1e-9:
                     continue
                 if sp == "NBA" and (fnum(leg.get("projected_minutes")) or 0) < 25:
                     continue
@@ -1237,6 +1313,16 @@ def run(args) -> dict:
                     l["phase"] = "live"
 
 
+    # GB-216: refresh NBA rare-stat forecasts (steals/blocks/stocks/double-double) with every
+    # pool rebuild, so they are fresh before the 4:30 AM and 3:25 PM ladders.
+    try:
+        from research.live_snipe import rare_prop_model as _rpm
+        for _d in dates:
+            _p = _rpm.OUT_DIR / ("nba_rare_%s.json" % _d.isoformat())
+            if not _p.exists() or time.time() - _p.stat().st_mtime > 3 * 3600:
+                _rpm.write(_d.isoformat())
+    except Exception:  # noqa: BLE001
+        pass
     models = load_models(dates)
     for l in collapsed:
         if l["kind"] == "prot_prop":
@@ -1329,12 +1415,12 @@ def run(args) -> dict:
                 continue
             if opposite.get(l.get("ticker"), set()) - {l.get("side")}:
                 continue
-            from research.live_snipe import leg_policy_v2 as _v2
-            same_unit = [o for o in pool if _v2.unit(o) == _v2.unit(l)]
-            if any(o.get("side") != l.get("side") for o in same_unit):
-                drop_dedupe.append({"ticker":l.get("ticker"),"side":l.get("side"),
-                                    "reason":"alternate rung conflicts with retained side","stage":"dedupe"})
-                continue
+            # GB-213: an alternate rung is only a contradiction when the SAME market is
+            # retained on the opposite side (checked above). Comparing contract sides across
+            # a whole v2 unit dropped in-band spread NO rungs whenever the game's moneyline
+            # YES was retained, and in-band team-total rungs whenever the other side of a
+            # team total was retained, even though the ladder builder takes one leg per unit.
+            # Every gate (85% floor, recal ask+fee, side-first, max ask, vetoes) still applies.
             pool.append(l)
             seen_pool.add(k)
     else:
@@ -1392,15 +1478,21 @@ def run(args) -> dict:
                   no_high_tiebreak_legs=no_high_alts,
                   dropped_detail={"dedupe": drop_dedupe, "prob_gate": prob_drop, "tail_vet": drop_tail,
                                   "injury_out": [{"ticker": l["ticker"]} for l in inj_drop]},
-                  placer_command=("python3 research/live_snipe/fast_parlay_placer.py --rungs "
-                                  + " ".join("%d=data/prewarm_pool/rung_%dX.json" % (r, r) for r in RUNGS)
-                                  + " --dry-run"))
+                  placer_command=("python3 research/live_snipe/fast_parlay_placer.py --leg-policy v2 "
+                                  "--ladder 50,100,250,500,1000 --pool "
+                                  "data/prewarm_pool/placer_compat_pool.json --dry-run"))
     if getattr(args, "all_rungs", False):
         cmd = ("python3 research/live_snipe/fast_parlay_placer.py --leg-policy v2 --ladder 50,100,250,500,1000 "
                "--pool %s/placer_compat_pool.json --dry-run" % out_dir)
         latest["placer_command"] = summary["placer_command"] = cmd
     write_json(out_dir / "latest_pool.json", latest)
     write_json(out_dir / ("pool_%s.json" % stamp), latest)
+    try:
+        from research.telemetry.background import queue_prewarm_pool
+        queue_prewarm_pool(latest, mbs, cands, rejected, drop_collapse, inj_drop,
+                           include_ncaab=args.include_ncaab)
+    except Exception:
+        pass
     for r, v in rungs.items():
         doc = {"rung": "%dX" % r, "generated_pt": generated, "n_legs": len(v), "posted_mult": posted(v),
                "joint_best_p": joint_p(v), "protected_picks": True, "paper_only": True,

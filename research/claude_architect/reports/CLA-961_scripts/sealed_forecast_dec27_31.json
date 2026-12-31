@@ -1,0 +1,43 @@
+{
+  "brief": "CLA-961",
+  "frozen_at_pt": "2026-12-30 07:30",
+  "status": "SEALED: built from ticker, side, ask and stake only. No result for a game dated 2026-12-27 or later was read. Score once, after Blaine unseals Dec 27+ results.",
+  "source": "research/claude_architect/reports/CLA-937_scripts/placed_fwd.jsonl (114 placement rows; legs with ticker date token 26DEC27 to 26DEC31; unique by ticker|side, first ask)",
+  "scoring": "Unique legs, hit rate against the forecast, SE clustered by game. Legs voided or ungraded are dropped and reported.",
+  "universe": {"ticket_slots": 6416, "unique_legs": 1583, "by_sport": {"NBA": 942, "NCAAB": 377, "NHL": 127, "NFL": 99, "NCAAF": 38}},
+  "cells": [
+    {"tag": "A_LT30", "rule": "ask < 0.30", "n": 0},
+    {"tag": "B_30_50", "rule": "0.30 <= ask < 0.50", "n": 1, "slots": 5, "sum_ask": 0.45},
+    {"tag": "C_BAND_50_70", "rule": "0.50 <= ask < 0.70", "n": 33, "slots": 78, "sum_ask": 20.16},
+    {"tag": "D_70_85", "rule": "0.70 <= ask < 0.85", "n": 109, "slots": 312, "sum_ask": 85.87},
+    {"tag": "E_PROT_YES_85_96", "rule": "series ends PROT, side yes, 0.85 <= ask < 0.96", "n": 424, "slots": 2306, "sum_ask": 384.16},
+    {"tag": "F_PROT_YES_96P", "rule": "series ends PROT, side yes, ask >= 0.96", "n": 66, "slots": 421, "sum_ask": 64.22},
+    {"tag": "G_STD_YES_85_96", "rule": "other series, side yes, 0.85 <= ask < 0.96 (lines, winners, any unprotected prop; not split)", "n": 258, "slots": 934, "sum_ask": 234.07},
+    {"tag": "H_STD_YES_96P", "rule": "other series, side yes, ask >= 0.96", "n": 37, "slots": 148, "sum_ask": 36.21},
+    {"tag": "I_NO_85_96", "rule": "side no, 0.85 <= ask < 0.96", "n": 598, "slots": 2011, "sum_ask": 543.52},
+    {"tag": "J_NO_96P", "rule": "side no, ask >= 0.96", "n": 55, "slots": 197, "sum_ask": 53.39},
+    {"tag": "U_UNPRICED_YES", "rule": "side yes, ask missing", "n": 2, "slots": 4}
+  ],
+  "tests": [
+    {"id": "RT-961-1", "cell": "E_PROT_YES_85_96", "n": 424,
+     "forecast_A": {"name": "universe-calibrated", "rule": "ask - 1.0 pp", "hits": 379.9, "rate": 0.896},
+     "forecast_B": {"name": "selection failure persists (CLA-474, CLA-684)", "rule": "ask - 7.4 pp", "hits": 352.8, "rate": 0.832},
+     "decision": "B supported if rate <= 0.864 and game-clustered t against A <= -3.0; A supported if rate >= 0.864. B is forward evidence for the 96c ask floor on YES legs; the decision stays with Blaine."},
+    {"id": "RT-961-2", "cell": "C_BAND_50_70", "n": 33,
+     "forecast_A": {"name": "mid-calibrated taker", "rule": "ask - 1.5 pp", "hits": 19.7, "rate": 0.596},
+     "forecast_B": {"name": "88M band return of +15 pct after fee", "rule": "(ask + fee) * 1.15", "hits": 23.8, "rate": 0.722},
+     "decision": "Descriptive only; 33 legs cannot reach t 3."},
+    {"id": "RT-961-3", "cell": "I_NO_85_96", "n": 598,
+     "forecast_A": {"name": "taker gap from the two new panels", "rule": "ask - 1.4 pp", "hits": 535.1, "rate": 0.895},
+     "decision": "R4 (prefer NO) needs NO minus YES of +3 pp or more against the pooled YES 85-96c cells with game-clustered t >= 3.0."},
+    {"id": "RT-961-4", "cell": "F_PROT_YES_96P", "n": 66,
+     "forecast_A": {"name": "at or above ask", "rule": "ask", "hits": 64.2, "rate": 0.973},
+     "decision": "Fewer than 62 hits would reopen the 96c floor (about 3.5 pct chance under A)."}
+  ],
+  "shadow_leads": [
+    {"id": "S961-1", "cell": "MLB strikeout NO ceilings, own mid >= 0.90, width <= 5c, last pre-game quote",
+     "frozen_haircut_pp": -0.89, "evidence": "4,502 legs, 184 dates of 2026: hit 92.63 vs mid 93.52 (SE 0.44, z -2.0); 7 of 7 months negative; first-half haircut on second half Brier -10.5e-5 (z -1.34)",
+     "direction": "veto only; never a boost",
+     "forward_test": "first 60 game dates of the 2027 MLB season; >= 1,500 legs; date-clustered t <= -3.0 against the mid"}
+  ]
+}

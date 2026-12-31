@@ -1,6 +1,6 @@
 # Hidden Sharps Playbook - Zero-Grok Continuous Discovery
 
-- **Generated:** 2026-12-30 01:30 PST | **Crawl cycles:** 73
+- **Generated:** 2026-12-31 00:03 PST | **Crawl cycles:** 114
 - **Crawler:** `research/alpha_scanner/hidden_sharp_crawler.py` (stdlib only, zero Grok/LLM, read-only)
 - **Status:** READ-ONLY RESEARCH - every candidate and method here is **PENDING AUDIT / UNVERIFIED**. Nothing here is EDGE.
 - **Scope:** core 6 sports only (NBA, NFL, NHL, NCAAB, NCAAF, MLB). Zero non-sports. Anti-tout filter rejects promos, paid-pick sellers, VIP/Discord/Telegram, DFS pick'em promos, mainstream clout and generic picks.
@@ -27,8 +27,9 @@
 | 7 | 5.32 | github | [MirageGiri](https://github.com/MirageGiri/SportsProps) | NFL | alt_lines_periods, verification_quant | low | 1 |
 | 8 | 5.28 | reddit | [u/Antique_Skirt6824](https://www.reddit.com/r/algobetting/comments/1we9mcf/built_a_walkforward_nfl_elo_model_and_backtested/) | NFL | verification_quant | low | 1 |
 | 9 | 5.21 | reddit | [u/Obvious_Reflection99](https://www.reddit.com/r/algobetting/comments/1u8opiu/been_grinding_on_this_mlb_ensemble_model_hgb_rf/) | MLB | mechanics_injury_goalie, verification_quant | low | 1 |
-| 10 | 4.77 | github | [lucasolsen23](https://github.com/lucasolsen23/nfl-edge) | NFL | clv_timing, market_microstructure, verification_quant | low | 1 |
-| 11 | 4.70 | reddit | [u/mangoman40114](https://www.reddit.com/r/algobetting/comments/1tc9mhs/bootstrap_on_my_first_421_picks_88_confidence_of/) | NBA, MLB | mechanics_injury_goalie, verification_quant | low | 1 |
+| 10 | 4.92 | github | [arobinson2047](https://github.com/arobinson2047/sports-betting-pipeline) | NBA | clv_timing, mechanics_injury_goalie | low | 1 |
+| 11 | 4.77 | github | [lucasolsen23](https://github.com/lucasolsen23/nfl-edge) | NFL | clv_timing, market_microstructure, verification_quant | low | 1 |
+| 12 | 4.70 | reddit | [u/mangoman40114](https://www.reddit.com/r/algobetting/comments/1tc9mhs/bootstrap_on_my_first_421_picks_88_confidence_of/) | NBA, MLB | mechanics_injury_goalie, verification_quant | low | 1 |
 
 ## Candidate cards (reverse-engineered methods - all UNVERIFIED)
 
@@ -149,7 +150,20 @@
   - [Been grinding on this MLB ensemble model (HGB, RF, XGBoost) with ~85 features across 4 time windows, Statcast ](https://www.reddit.com/r/algobetting/comments/1u8opiu/been_grinding_on_this_mlb_ensemble_model_hgb_rf/) - reddit.com/r/algobetting 2026-06-17 15:27 PDT
     > Problem is it's barely above 50% in backtest and live has been inconsistent. The codebase is a mess of late-night experiments and I know there's data leakage in the backtest (ELO/H2H computed on full dataset before train/test split) so the numbers are probably
 
-### 10. lucasolsen23 (github) - hidden_sharp 4.77
+### 10. arobinson2047 (github) - hidden_sharp 4.92
+- **Sport niche:** NBA
+- **Timing window:** early/pre-lock or closing-line timing (line movement / CLV focus)
+- **Market / alt-line vs 1Q-1H:** unknown
+- **Positive-correlation use:** no correlation angle in snippet
+- **Cash-out habit:** no cash-out habit stated in snippet
+- **Clout proxy:** low - GitHub stars 0 (quiet builder)
+- **Inferred method (UNVERIFIED):** tracks CLV / closing-line timing; attacks injury/lineup/goalie/umpire mechanics early
+- **Backtest hypothesis:** `CAND-HS-20261230-arobinson2047-clv-timing` (hidden_sharp_candidates/CAND-HS-20261230-arobinson2047-clv-timing.md)
+- **Evidence (public posts):**
+  - [arobinson2047/sports-betting-pipeline](https://github.com/arobinson2047/sports-betting-pipeline) - github.com 2026-12-30 19:43 PST
+    > End-to-end automated sports betting data warehouse (Python, dbt, DuckDB, Streamlit, Docker, GitHub Actions) featuring multi-book +EV scanning, de-vigged Closing Line Value (CLV), injury-adjusted NBA Elo modeling, and Discord webhook alerts. | README: # Multi-S
+
+### 11. lucasolsen23 (github) - hidden_sharp 4.77
 - **Sport niche:** NFL
 - **Timing window:** early/pre-lock or closing-line timing (line movement / CLV focus)
 - **Market / alt-line vs 1Q-1H:** sportsbook/Kalshi/Polymarket microstructure (no-vig, order book, limits)
@@ -162,7 +176,7 @@
   - [lucasolsen23/nfl-edge](https://github.com/lucasolsen23/nfl-edge) - github.com 2026-09-07 17:36 PDT
     > NFL betting model and market-edge toolkit — Polars-native pipeline, walk-forward backtesting vs closing line, live Kalshi edge scanner | topics: backtesting, nfl, polars, python, sports-analytics
 
-### 11. u/mangoman40114 (reddit) - hidden_sharp 4.70
+### 12. u/mangoman40114 (reddit) - hidden_sharp 4.70
 - **Sport niche:** NBA, MLB
 - **Timing window:** early news window (injury/lineup/goalie before line adjusts)
 - **Market / alt-line vs 1Q-1H:** unknown
@@ -179,16 +193,16 @@
 
 Counts below use only discovered candidates that cleared the report floor. They describe public claims, not audited P&L.
 
-- **CLV / timing window** - enter early or near close, measure beat-the-close; edge depends on timing information before lines move. Test: pre-lock snapshot CLV + real-vig net ROI. - **6 candidate(s)**; avg score 5.61; top: JonJonz7 (6.00); hrishikeshkochale (6.00); JacobiusMakes (5.77)
-- **Early mechanics** - injury/lineup/goalie/bullpen/umpire/foul-trouble news before the line adjusts. Test: timestamp first public notice vs stale executable quote. - **2 candidate(s)**; avg score 4.96; top: u/Obvious_Reflection99 (5.21); u/mangoman40114 (4.70)
+- **CLV / timing window** - enter early or near close, measure beat-the-close; edge depends on timing information before lines move. Test: pre-lock snapshot CLV + real-vig net ROI. - **7 candidate(s)**; avg score 5.51; top: JonJonz7 (6.00); hrishikeshkochale (6.00); JacobiusMakes (5.77)
+- **Early mechanics** - injury/lineup/goalie/bullpen/umpire/foul-trouble news before the line adjusts. Test: timestamp first public notice vs stale executable quote. - **3 candidate(s)**; avg score 4.94; top: u/Obvious_Reflection99 (5.21); arobinson2047 (4.92); u/mangoman40114 (4.70)
 - **Alt-line ladders and 1Q/1H/periods** - trade alternate lines or period/prop markets where calibration error is larger than main lines. Test: period-aware model vs real asks. - **1 candidate(s)**; avg score 5.32; top: MirageGiri (5.32)
 - **Positive-correlation stacks** - price same-game/parlay legs jointly (copula/joint distribution) instead of independent legs. Test: joint model vs quoted SGP price after fees. - **2 candidate(s)**; avg score 5.56; top: JacobiusMakes (5.77); u/Aggressive-Builder21 (5.35)
 - **Microstructure** - no-vig consensus, order book, limits, maker/taker on sportsbook or Kalshi/Polymarket. Test: executable bid/ask + maker_fill_simulator adverse selection. - **3 candidate(s)**; avg score 5.30; top: JacobiusMakes (5.77); u/Aggressive-Builder21 (5.35); lucasolsen23 (4.77)
 - **Verifiable quant** - open code, calibration, walk-forward backtests and timestamped ledgers. Test: reproduce out-of-sample before believing any result. - **9 candidate(s)**; avg score 5.44; top: Nishant-Iyer (6.32); JonJonz7 (6.00); hrishikeshkochale (6.00)
 
-**Sport niche distribution:** NFL=5, MLB=5, NBA=2
+**Sport niche distribution:** NFL=5, MLB=5, NBA=3
 
-**Clout-proxy distribution:** low=11
+**Clout-proxy distribution:** low=12
 
 ## Backtestable hypotheses for Devon + Marcus
 
@@ -207,6 +221,7 @@ Auto-generated from discovered structural methods. Status: **PENDING AUDIT**; no
 | CAND-HS-20261227-u-obvious-reflection99-mechanics-injury-goalie | mechanics_injury_goalie | u/Obvious_Reflection99 | MLB | 5.21 | Devon + Marcus | `hidden_sharp_candidates/CAND-HS-20261227-u-obvious-reflection99-mechanics-injury-goalie.md` |
 | CAND-HS-20261227-lucasolsen23-clv-timing | clv_timing | lucasolsen23 | NFL | 4.77 | Devon + Marcus | `hidden_sharp_candidates/CAND-HS-20261227-lucasolsen23-clv-timing.md` |
 | CAND-HS-20261227-u-mangoman40114-mechanics-injury-goalie | mechanics_injury_goalie | u/mangoman40114 | NBA, MLB | 4.70 | Devon + Marcus | `hidden_sharp_candidates/CAND-HS-20261227-u-mangoman40114-mechanics-injury-goalie.md` |
+| CAND-HS-20261230-arobinson2047-clv-timing | clv_timing | arobinson2047 | NBA | 4.92 | Devon + Marcus | `hidden_sharp_candidates/CAND-HS-20261230-arobinson2047-clv-timing.md` |
 
 ## Rabbit-hole follow-up queue
 
@@ -217,20 +232,20 @@ Pending: **0** | Done: **2** (author archive, public code/dataset, critique expa
 
 | Engine | OK | Fail | Last status | Last error |
 |---|---:|---:|---:|---|
-| arxiv | 76 | 4 | 200 |  |
-| baseline_probe | 83 | 13 | 200 |  |
-| github | 220 | 12 | 200 |  |
-| gnews | 281 | 6 | 200 |  |
-| hf | 120 | 0 | 200 |  |
-| hn | 59 | 1 | 200 |  |
-| kalshi_leaderboard | 0 | 10 | 404 | leaderboard endpoint unavailable |
-| kalshi_series | 11 | 1 | 200 |  |
-| pm_leaderboard | 0 | 10 | 410 | leaderboard endpoint unavailable |
-| polymarket_gamma | 7 | 5 | 200 | bad json |
-| pullpush | 99 | 103 | 429 | {"error":"Rate limit exceeded. This website does not provide free scraping resources for a |
-| pypi | 131 | 22 | 200 |  |
-| reddit_direct | 0 | 10 | 403 | .theme-light,:root{--rem360:22.5rem;--rem320:20rem;--rem192:12rem;--rem144:9rem;--rem128:8 |
-| x_mirror | 0 | 10 | 0 | https://nitter.poast.org HTTP 0 |
+| arxiv | 114 | 7 | 200 |  |
+| baseline_probe | 118 | 18 | 200 |  |
+| github | 332 | 17 | 200 |  |
+| gnews | 442 | 6 | 200 |  |
+| hf | 171 | 0 | 200 |  |
+| hn | 89 | 1 | 200 |  |
+| kalshi_leaderboard | 0 | 15 | 404 | leaderboard endpoint unavailable |
+| kalshi_series | 16 | 1 | 200 |  |
+| pm_leaderboard | 0 | 15 | 410 | leaderboard endpoint unavailable |
+| polymarket_gamma | 9 | 8 | 200 | bad json |
+| pullpush | 159 | 157 | 0 | The read operation timed out |
+| pypi | 193 | 32 | 200 |  |
+| reddit_direct | 0 | 15 | 403 | .theme-light,:root{--rem360:22.5rem;--rem320:20rem;--rem192:12rem;--rem144:9rem;--rem128:8 |
+| x_mirror | 0 | 15 | 0 | https://nitter.poast.org HTTP 0 |
 
 - Zero Grok / zero LLM tokens. No API keys. Read-only HTTP only.
 - Never opens `master.db`, `odds_hist.db`, `pm.db`, `snapshots.db`, WAL/SHM, protected services (:8787), recorders, live models or Dec 27+ holdout data.

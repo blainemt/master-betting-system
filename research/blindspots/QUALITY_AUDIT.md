@@ -1586,3 +1586,92 @@ Covers Dec 28 8:03 AM → Dec 29 7:45 AM PT. Numbers re-derived with `research/b
 - :8787 app.py restarted at ~7:50 AM PT (pid 3468843); first curl timed out at 20 s during startup, then 200 in 8.8 s / 6.3 s. Watch for restart churn (was pid 1032118 up 3 h yesterday).
 - stall_watchdog absent (covered by ops_watchdog); forever2 retired.
 - Disk: /workspace 85% (19 GB free), down from 95% after Backup Bot offload_20261228T2014 (verified archive). master.db 21.5 GB, WAL 81 MB, snapshots.db 11.6 GB, all fresh 07:45–07:50.
+
+## QA-2026-12-30-0757 — Dec 30 2026, 7:57–8:15 AM PT (commits `937c3e784..737d25605`, 136 commits)
+
+Covers Dec 29 7:45 AM → Dec 30 7:55 AM PT. The Dec 29 1:59 PM PT fire left no QA entry; Pass 185 (`112b2d8a7`) covered that window. Re-derived with `research/blindspots/2026-12-30_qa_d29_rederive.py` and `2026-12-30_qa_d30_overlap.py` from `data/real_kalshi_combos.jsonl` (2,809 lines).
+
+### Material findings (how we win next time)
+1. **[Bugs / Bet Placer — high confidence on facts, live money today] The mandatory model gate passes legs whose own recorded model_p is below the ask, because it swaps in a different, higher probability and the GB-211 recalibration does nothing on those legs.**
+   - D30_AM_50X/100X/250X (17 legs each): **8/17 legs have leg model_p < side_ask**. D30_AM_500X: 3/4. D30_AM_1000X: 4/5.
+   - Example, D30_AM_1000X Golden State over 94.5 YES: ask 0.90, leg model_p 0.879, best_p 0.834, but gate model_p **0.9308**. Same pattern for Phoenix over 97.5 (0.893 / 0.850 → gate 0.926) and Chicago over 93.5 (0.884 / 0.862 → gate 0.913).
+   - 7 of the 8 sub-ask legs on the 17-leg tickets have raw_model_p null, and on all 7 **recal_p == gate model_p**. The forward curve never tightened them. "Can only tighten" in practice means "inactive where we have no curve."
+   - Cause, from reading `research/live_snipe/mandatory_model_gate.py` L454–486: live_override, then game_line_model, then lookup replace the leg's model_p. The ≥ask and ≥ask+fee checks run on the replacement, not on the builder's value.
+   - $12.49 is open on these 5 tickets, and the 3:25 PM PT ladder uses the same path.
+   - **Win-next-time rule:** require min(builder cal_p, gate model_p) ≥ side_ask + fee. When the market has no forward curve, fail closed or apply the pooled curve. Don't pass through untightened.
+   - **Test:** replay the five D30 AM receipts through gate_legs with that rule and report legs kept per ticket. Expect about 8/17 cut on the long tickets and 3–4 cut on the short ones. Then grade the cut legs against tonight's finals.
+2. **[Model Researcher / Bugs — moderate, leak suspect] GB-209 promoted `ncaab_ml_ens_v1` live (MB_PROMOTED_MAINLINE_GATE default ON) on "beats market LL by −0.01414" (0.511 vs ~0.525, n=13,738). Its accuracy is identical to the market's (73.4% vs 73.4%).**
+   - An LL gain that size against a full-season NCAAB moneyline market, with zero accuracy gain, is a look-ahead or non-de-vigged-comparator signature. It is not an edge.
+   - The +3,705 "pregame steam/sharp" features are the prime suspect.
+   - The promotion was never scored against Kalshi asks. Tonight's dry run passes the same 118/530 legs flag ON or OFF, so the risk today is low. It becomes live risk as soon as it decides a leg.
+   - **Test:** (a) assert every steam/sharp feature timestamp is before tip − 5 min. (b) Recompute the market LL from de-vigged closing probabilities. (c) Score on Dec 2026 prospective NCAAB ML legs against the Kalshi side ask. Keep it promoted only if it beats the ask after fees.
+3. **[Strategy Lab / Bet Placer — moderate] Rung collapse and shared-game concentration.**
+   - D30 AM: the 87% floor plus the 0.95 cap plus the gate leave about 17 legs. The 50x/100x/250x rungs filled at **4.76x / 4.22x / 4.25x** and share 11–14 of 17 legs. The 500x/1000x retries filled at 1.46x / 1.63x. Twelve legs sit on ≥3 tickets.
+   - Dec 29: a single game, Princeton–Saint Mary's total NO (strikes 168.5–178.5), killed **all 10 LIVE/LIVE80 tickets ($22.48)**.
+   - Reuse across tiers is Blaine's rule, but same-game strike ladders aren't diversification.
+   - **Win-next-time rule:** when a rung's target is unreachable, merge near-duplicate rungs (Jaccard > 0.6) into one ticket instead of three. Allow at most 1 strike per game total across the LIVE ladder.
+   - **Test:** re-build the D29 LIVE and D30 AM ladders with the one-strike-per-game cap plus the merge. Report distinct-game exposure and the Dec 29 counterfactual P&L.
+4. **[Bugs — moderate, repeat of Pass 185] Dec 29 used 9 one-off placer scripts** (dec29_pm, dec29_nbanhl, dec29_live, dec29_live80/runlive, place_alt90, place_90floor, place_locks75, dec29_retry/quote, fast_parlay_placer).
+   - model_p coverage: RINSER/RETRY 0/~1,000 slots, PM 4–7/42–81, NBANHL 12–17/54–95.
+   - **fill_to_fair is missing on 27/51 D29 fills** (every PM/NBANHL/LIVE/LIVE80 fill), so execution loss can't be audited for half the day.
+   - model_floor is still 0 on the fast_parlay_placer path (D29_OPEN, D30_AM).
+   - **Test:** any combo_fill without fill_to_fair, or without model_p on every leg, fails a nightly check that reports to Bugs.
+
+### Per-bot
+- **Results & Grading:** Strong. Dec 29 is 1W/35L, −$148.9960, and cash of <redacted> reconciles (339.6225 − 142.5793 + 5.9378).
+  - Legs: 668/757 hit, 89.9% priced → 88.3% actual (−1.6 pp, n752, z ≈ −1.45 unclustered). Over about 50 legs, −1.6 pp per leg is about a 60% haircut on ticket win probability. Long tickets at ~0.90 asks have no edge to compound.
+  - The PROT bucket table is still absent (third pass), but PROT is now about 1 leg per ticket, so I'm dropping it. An execution f2f line was added.
+- **Model Researcher / model_continuous:** Rounds 593–607 are real preregistered walk-forwards and real-ask shadows, all null, 0 promotions. This is real work, not an idle loop.
+- **Strategy Lab / GB-206:** Wired max_ask 0.95 LIVE on holdout lifts of +1.40/+0.67/+3.93 pp, but the p column reads 0.076/0.186/0.203 and q 0.18–0.24. That's a non-significant promotion. It's low risk because it only tightens, but call it what it is. GB-208 raised the ladder floor to 87%.
+- **Web Research Scout / Ideas:** GH-034..036 (NO EDGE), DISC-013..015, ideas run 200, and the strategy idea graph. No NCAAB factor scored against Kalshi asks.
+- **Bet Placer:** The OPEN_RETRY_FOLLOWUP (737d25605) correctly diagnosed the retry dropping reused NO legs (leg_policy_v2 screen L342). Its fix must not reopen finding 1.
+- **Dabble Picks:** 16-leg slip enforcement (9f3754a5f). Capture loop is running.
+- **NCAAB:** The Dec 29 RINSER CBB one-offs filled at f2f 0.0335 / 0.27 / 0.33 ($11.0 staked). That's the best-effort rule working as written. NCAAB legs in D30 AM are 6/17, mostly spread NO at 0.88–0.92. CBB positional-matchup nightly_deep produced no promotion. The 90c+ NCAAB overs item wasn't exercised (no YES totals).
+- **Factor coefficients:** FBQ-963 (NHL physicality) is INCONCLUSIVE and FBQ-951/956 are NO EDGE. None was scored alone against Kalshi asks.
+
+### Machinery (7:58 AM PT, read-only)
+- **Running:**
+  - recorder (1736775, restarted ~3:09 AM PT) and app.py :8787 (2311754, restarted ~7:27 AM PT; second morning restart in a row; 200 in 5.7 s / 5.3 s)
+  - grader_scheduler (1283607, up 4d14h), model_continuous supervisor (3168378, log 07:45), edge_watch, ncaab capture/forecast/pyloop, kalshi_refresh_loop, capture_game_lines ×2, live_game capture, dabble_1q_capture
+  - ops watchdog, fleet_supervisor, fleet_uptime_watchdog, lane_refill_watchdog, gb200_supervisor, daily_grading supervisor, llm_routine_dispatcher, ensure_running_loop, zero_idle, agent37 watchdogs
+  - new: kalshi_readonly_listener (KMS-15), injury_snapshot_loop, news_latency_shadow, memory_service
+- **Load:** 16.5, driven by 5 freebuff workers at ~20% CPU each.
+- **Absent:** stall_watchdog (unchanged; ops_watchdog covers it). forever2 is retired.
+- **Disk:** /workspace 83% (21 GB free). master.db 22.0 GB, WAL 170 MB (07:58), snapshots.db 13.6 GB (07:55, up from 11.6 GB yesterday). Routine; Backup Bot is offloading (0414 run).
+
+
+## QA-2026-12-30-1354 — Dec 30 2026, 1:54–2:05 PM PT (commits `737d25605..629565fdf`, 48 commits)
+
+Covers Dec 30 7:55 AM → 1:48 PM PT. Re-derived from the last 40 rows of `data/real_kalshi_combos.jsonl` (2,823 lines, mtime 10:42 AM PT) and `git diff 737d25605 HEAD -- research/live_snipe/mandatory_model_gate.py`.
+
+### Material findings (how we win next time)
+1. **[Bugs / Bet Placer — high confidence, repeat of QA-0757 #1, worse] The gate still passes legs whose builder model_p is below side_ask, and GB-214 multiplied them.**
+   - The gate diff since 737d25605 only lowers DEFAULT_FLOOR 0.87→0.85 (GB-212) and rejects non-model sources (GB-214). The replacement-model_p path (L454–486) is unchanged. The min(builder, gate) ≥ ask + fee rule was not built.
+   - All 19 D30 tickets ($49.97 staked) carry model_p on every leg, but **186 leg slots have model_p < side_ask** (median shortfall 0.007, so every one is below ask + fee). model_floor is null on all 19.
+   - Sub-ask counts per ticket: AM 8/17 (×3), 3/4, 4/5; RERUN 10/21–22 (×5); MAX 9–10/20–21 (×5); **GB214_LIVE_500X 16/22, GB214_LIVE_1000X 15/26, TRUEMAX_1000X 19/31**.
+   - "1000X takes every qualifying leg" (2f41eb0f12/9adc870ee) turned a long ticket into a pile of sub-ask legs. Each one is negative EV at the price paid.
+   - **Test:** add the min(builder cal_p, gate model_p) ≥ side_ask + fee check in gate_legs, then replay all 19 D30 receipts. Expect ≥186 slots cut and the GB214/TRUEMAX tickets unbuildable at 22–31 legs. Grade the cut legs against tonight's finals. The 3:25 PM PT ladder must not run on the old path.
+2. **[Bet Placer / Bugs — high] Fill quality collapsed after the BUG-075 fix: there's still no fill/fair reject floor (BP-92 fail-open).**
+   - fill_to_fair by wave: AM 0.85–1.02; RERUN 0.83–0.86; MAX 0.77–0.80; **GB214_LIVE 0.71 / 0.70; TRUEMAX_1000X 0.48**.
+   - BUG-075 added a "posted ≥ 0.5× target" refusal, but nothing checks fill vs fair. TRUEMAX gave up 52% of fair value before any leg played.
+   - Combined with #1, TRUEMAX's EV per $ is below 0.48 even if every model_p were exact.
+   - **Test:** refuse accept when fill/fair(a) < 0.80 (or the 0.85 requote target after one requote). Replay the D30 MAX/GB214/TRUEMAX quotes: expect 8 of 19 refused, $20 not staked.
+3. **[Strategy Lab / Bet Placer — moderate] GB-214 "side-first multi-leg-per-game" (901584553) reverses QA-0757 #3 (one strike per game) with no test against the Dec 29 single-game wipeout** (Princeton–Saint Mary's killed 10/10 LIVE tickets, $22.48). 6b4c96890 keeps one rung per market, not per game.
+   - **Test:** for the D30 GB214/TRUEMAX tickets, count legs per game and the largest single-game share. Re-run the Dec 29 LIVE counterfactual with multi-leg-per-game ON vs one-per-game.
+
+### Per-bot
+- **Bet Placer:** BUG-075 (744d89174) dedupe, BLOCK-by-default and stake_guard are real fixes with tests (19/19, 27/27). But the GB-214 waves placed after it still had 15–19 sub-ask legs and fills at 0.48–0.71. The fix addressed bookkeeping, not selection or price.
+- **Results & Grading / execution audit (a80b99af6):** real work. 13 fills at median f2f 0.845 and $4.53 given up, through the RERUN wave only. It needs a refresh for the MAX/GB214/TRUEMAX fills (combos file updated at 10:42 AM PT).
+- **Slate Planner (629565fdf):** honest. Grid 0/20 real fills, NBA forecast stale (4:33 AM PT run, before the 8:00 and 9:30 AM PT injury filings), calibrated pool is 81 NHL points NO only, and NCAAB is uncalibrated. That conflicts with the 19 placed tickets, 6/17+ of them NCAAB legs. The placer is not using the planner's calibrated pool.
+- **Model Researcher / model_continuous:** Rounds 608–612 are real preregistered walk-forwards and real-ask shadows, all null, 0 promotions. Not idle. The GB-209 ncaab_ml_ens_v1 leak test (QA-0757 #2) has no commit yet.
+- **leg_provenance (b48740bf7):** kalshi_w2 allowed 0/1433 (754 UNMODELED, 270 UNCALIBRATED, 409 STALE). The provenance gate says no leg qualified, yet 19 tickets were placed. That's the same disconnect as #1.
+- **Web Research Scout / Ideas:** GH-037..039, DISC-016/017, ideas run 201 (IDEA-420..423). No NCAAB factor coefficient scored alone against Kalshi asks.
+- **Dabble Picks (b7584f879):** Dec 30 16-leg slip held, plus paper grades for Dec 17–28 with miss breakdowns. Real work. leg_provenance marks all 16 legs STALE/UNCALIBRATED.
+- **NCAAB:** Matchup forward score (203a15167) flipped 4 frozen terms from PENDING to FAIL on 9–10 evaluable nights. Altitude watch is still PENDING. The 90c+ overs item wasn't exercised.
+- **Factor coefficients:** Round 609 (NHL rest), 612 (NFL rest/division) and 608 (NBA scoring form) were each tested alone and came back null. None was scored against Kalshi asks, only closing totals.
+
+### Machinery (1:55 PM PT, read-only)
+- **Running:** recorder (1736775, up 10h37m), app.py :8787 (3344093, **restarted ~1:20 PM PT**, the third restart today; 200 in 4.3 s), grader_scheduler (up 4d20h), model_continuous supervisor, edge_watch, ncaab capture/forecast/pyloop, capture_game_lines ×2, live_game capture, dabble_1q_capture, ops watchdog, fleet_supervisor, fleet_uptime_watchdog, lane_refill_watchdog, gb200_supervisor, daily_grading, llm_routine_dispatcher, zero_idle, news_latency_shadow, freebuff mc_r613.
+- **kalshi_readonly_listener** is at 44.9% CPU (up 3h38m) after 01a1e4d78 (memory limit / RFQ race fix). Watch it.
+- **Absent:** stall_watchdog (unchanged; covered by ops watchdog). forever2 is retired.
+- **Disk:** /workspace 96% (5.8 GB free, from 21 GB at 7:58 AM PT). master.db WAL 1.2 GB (from 170 MB). A transient box-store snap of snapshots.db (13 GB) was present and then gone. Backup Bot has an urgent run logged in BACKUP_LOG.md, so no routing needed.

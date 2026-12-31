@@ -1,0 +1,53 @@
+{
+  "study_id": "FBQ-996",
+  "title": "When is the NBA *PROT surcharge worth its protection value?",
+  "preregistered_utc": "2026-12-30T00:00:00Z",
+  "research_only": true,
+  "hypotheses": {
+    "H1": "Compare observed *PROT ask surcharge with estimated pregame 1H-exit protection value by pregame exit-hazard tercile. Primary H1 cell: net protection margin = p0 * h_scaled(1.173% scalar anchor) - observed paired surcharge, in the top pregame-risk tercile of NBA *PROT legs; secondary by bottom/mid tercile and exact-pair subset.",
+    "H2": "At matched price (ET date x stat mtype x 5c price band), replacing a high-exit-hazard protected leg with a lower-exit-hazard protected leg (preserving *PROT) is better: test low-tercile minus high-tercile fee-adjusted ROI and hit-minus-ask on PROT legs.",
+    "H3": "Adding protected legs changes actual combo fill multiple nonlinearly: regress log(fill_multiple/posted_mult) on log(posted_mult), log(n_legs), protected share and protected share squared; test quadratic and joint nonlinear terms. Secondary diagnostic: recorded-fill combo ROI for protected vs non-protected settled tickets."
+  },
+  "split": {
+    "holdout_dates_excluded": ["2026-11-28", "2026-11-29", "2026-12-28", "2026-12-29"],
+    "holdout_rule": "is_holdout=1 rows and Nov 28-29 excluded from all fits, calibration and evaluation; never touched.",
+    "hazard_walk_forward": [
+      {"fold": "F1", "train": ["2023-24"], "test": ["2024-25"]},
+      {"fold": "F2", "train": ["2023-24", "2024-25"], "test": ["2025-26"]},
+      {"fold": "F3", "train": ["2023-24", "2024-25", "2025-26"], "test": ["2026-27"]}
+    ],
+    "prot_price_panel": "2026-27 real ticket legs only (no historical *PROT prices exist locally and quote_time_log has 0 *PROT rows); strict ET slate dates; 8 held-in ET dates, 999 NBA *PROT legs, 56 games, 94 tickets."
+  },
+  "features_hazard": [
+    "prior10_mean_minutes_played", "prior5_mean_minutes_played", "prior10_start_rate",
+    "prior10_dnp_rate", "prior10_injury_dnp_rate_from_reason", "prior10_minutes_cv",
+    "prior10_fouls_per36", "prior10_box_early_exit_rate", "rest_days", "b2b"
+  ],
+  "hazard_target": "Box early-exit proxy (FBQ-742): played, prior mean minutes >= 15, game minutes <= min(12, 0.65*prior_mean), fouls < 6, not ejected, |final margin| < 15. Calibrated scalar risk anchor = documented Kalshi *PROT 1H-only exit scalar rate 0.01173 (FBQ-742 / Exp332), applied by scaling predicted hazard to mean 0.01173 on the held-in NBA *PROT panel.",
+  "protection_value_definition": "value_i = p0_i * h_scaled_i, where p0_i = *PROT ask_i - observed exact-pair surcharge estimate (p0 proxy from paired standard ask in paired subset).",
+  "surcharge_definition": "Exact paired same base-series+rest (identical contract) *PROT ask minus standard ask, held-in NBA dates only (Nov 28-29 and Dec 28-29 excluded).",
+  "guardrails": {
+    "fee": "exact ceil taker fee ceil(0.07*p*(1-p)*100)/100 per contract",
+    "no_translated_main_fair": true, "no_synthetic_ask_roi": true, "no_maker_roi_claim": true,
+    "et_slate_dates": "UTC timestamps converted to America/New_York before joins; no raw UTC [:10] slicing",
+    "f3_requirement": "full quote_time_log + results.jsonl Dec-2026 coverage required; *PROT rows in F3 = 0 -> F3 *PROT INCONCLUSIVE",
+    "multiplicity": "every tested cell plus all invented feature candidates included in global BH and Holm correction"
+  },
+  "feature_discovery_candidates": [
+    "box_nba_prior_pts_per_min_l10", "box_nba_prior_fga_l10", "box_nba_prior_reb_l10",
+    "box_nba_prior_foul_rate_l10", "box_nba_prior_min_cv_l10", "box_nba_prior_3in4_flag",
+    "pbp_nba_prior_q1_min_share", "pbp_nba_prior_stint_minutes", "snap_nba_listed_out_or_dtd"
+  ],
+  "verdict_gate": {
+    "EDGE_requires_all": [
+      "fee-adjusted OOS ROI at real prices > 0",
+      "date-clustered and game-clustered 95% bootstrap CI lower bounds > 0",
+      "BH q <= 0.05 and Holm <= 0.05", "n >= 50 bets over >= 15 ET dates",
+      "consistent direction across full-season folds",
+      "model beats both B1_market_close and Kalshi mid on Brier and log-loss",
+      "beats price-matched placebo"
+    ],
+    "no_edge_rule": "gate fails after adequate evaluation",
+    "inconclusive_rule": "required data or sample size missing"
+  }
+}

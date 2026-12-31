@@ -1,0 +1,82 @@
+{
+  "study_id": "FBQ-998",
+  "title": "Overlap-aware fractional Kelly from $10 to $1M",
+  "preregistered_utc": "2026-12-30T23:30:00+00:00",
+  "research_only": true,
+  "extensions": [
+    "SLQ-002 edge-uncertainty-aware fractional Kelly",
+    "FBQ-982 same-night ticket overlap effective-bets cap (psi=N_eff/N)",
+    "FBQ-946 protected reserve / profit-only rollover",
+    "FBQ-984 fee-adjusted EV selection on real legs"
+  ],
+  "hypotheses": {
+    "H1_primary": "Lower-confidence-bound fractional Kelly (1/16, 1/8, 1/4), scaled by effective independent bets psi=N_eff/N, lowers ruin probability and p95 max drawdown while preserving more 250x+ upside than flat $1 equal staking over correlated nightly blocks, after recorded combo fill-multiple haircuts and liquidity/concentration caps.",
+    "H2_reserve": "Reserving a fixed $5 core of the initial $10 bankroll and staking only winnings above the core on 100x-1000x attempts lowers ruin probability relative to staking the whole bankroll, at some cost in reach probability.",
+    "H3_sensitivity": "Compare zero (price-matched placebo), small positive (+2pp and +5pp per leg, explicitly hypothetical), and negative (-2pp, measured) true-edge scenarios; report P($100), P($1,000), P($1M), ruin, drawdown, and 250x+ reach. No hypothetical scenario is an ROI claim.",
+    "H3_secondary_mechanics": "In the explicitly hypothetical +2pp/+5pp regimes, also evaluate a hypothetical oracle-LCB sizing signal p_lcb_signal=clip(ask+0.5*edge_true) to test staking mechanics conditional on a real positive edge; this is a mechanics-only stress test and never an empirical ROI/EDGE claim."
+  },
+  "primary_test": {
+    "panel": "Complete settled Kalshi combo tickets rebuilt from research/claude_handoff/real_ticket_legs_export.csv and data/real_kalshi_combos.jsonl (read-only), ET slate_date <= 2026-12-27, excluding 2026-11-28/29 and the documented GB200 holdout dates 2026-12-28/29; all legs hit/miss; zero void/unfinalized/DNP.",
+    "price_and_haircut": "Recorded real ticket fill_multiple where available; otherwise posted_mult times the median empirical fill_multiple/posted_mult haircut. Exact ceil taker fee already embedded in all-in fill multiple; diagnostic fee_contract=ceil(0.07*p*(1-p)*100)/100. No translated_main_fair rows.",
+    "overlap_adjustment": "Per ET night, S_ij = cosine similarity of ticket i and ticket j unique-leg incidence; N_eff = N^2 / sum_ij S_ij^2; psi_night = clip(N_eff/N, 0.05, 1.0); nightly stakes scale by psi_night, with single-game exposure <= nightly stake / N_eff.",
+    "lcb_probability": "Walk-forward calibrated leg hit-probability logistic model (strictly earlier ET dates, historical pretrain; zero game overlap) giving p_hat and conservative lower confidence bound p_lcb = p_hat - 1.2816*se_pred (90% one-sided). Ticket p_lcb = product of leg p_lcb. Edge vs all-in multiple tested as p_lcb*fill_mult - 1.",
+    "kelly": "f* = max(0, (p_lcb*b - (1-p_lcb))/b) with b = fill_mult - 1; fractional policies stake alpha*f* * bankroll * psi_night for alpha in {1/16, 1/8, 1/4}; no bet if f*<=0 or bankroll<$1.",
+    "policies_primary": {
+      "flat_1": "$1 per ticket (or remaining bankroll if <$1), no overlap scaling",
+      "tiered_dollar": "Tercile-LCB tiered dollars $0.50/$1.00/$2.00 per ticket capped by bankroll, overlap-scaled by psi_night",
+      "kelly_1_16_lcb_overlap": "1/16 LCB Kelly scaled by psi_night",
+      "kelly_1_8_lcb_overlap": "1/8 LCB Kelly scaled by psi_night (primary Kelly policy)",
+      "kelly_1_4_lcb_overlap": "1/4 LCB Kelly scaled by psi_night",
+      "kelly_1_8_lcb_no_overlap": "1/8 LCB Kelly without psi scaling (ablation)"
+    },
+    "policies_reserve_H2": {
+      "reserve_core_5_kelly_1_8": "Reserve $5 of initial $10; stake only working bankroll (bankroll<redacted>) with 1/8 LCB Kelly overlap-scaled on 100x-1000x tickets",
+      "reserve_core_5_rollover": "Reserve $5 core; roll all working winnings into 250x+ tickets each night; core never staked"
+    },
+    "liquidity_caps": "Per-ticket stake cap $10,000 and max payout cap $100,000; single-game exposure <= nightly stake/N_eff; $1 minimum ticket respected; recorded max_tickets_per_game median 5 used as diagnostic sensitivity.",
+    "simulation": "B=2000 ET-date block-bootstrap paths over 365 nights, preserving within-night ticket correlation; measured regime uses actual settled ticket outcomes per night block; placebo uses shared-leg Bernoulli(ask) outcomes; hypothetical stress uses shared-leg Bernoulli(clip(ask+edge)). Starting bankroll <redacted>; goal $1,000,000; ruin bankroll < $1; metrics P($100), P($1000), P($1M), P(>=250x=$2500), max drawdown, attempts.",
+    "primary_success_criterion": "In both measured and price-matched zero-edge regimes, kelly_1_8_lcb_overlap has lower ruin and p95 max drawdown than flat_1; in the +2pp and +5pp hypothetical stress regimes, kelly_1_8_lcb_overlap preserves P($1M) at least as high as flat_1 while keeping ruin no higher; result replicated across chronological halves of the ticket panel."
+  },
+  "fixed_split": {
+    "historical": [
+      "H1: train seasons before 2024-25 -> test 2024-25",
+      "H2: train through 2024-25 -> test 2025-26",
+      "H3_2026_27: frozen/expanding historical training -> test 2026-27 real selected legs / Dec-2026 F3"
+    ],
+    "sport_separate": ["NBA", "NCAAB", "NFL", "NHL"],
+    "exclusions": ["2026-11-28", "2026-11-29", "2026-12-28", "2026-12-29 holdout", "2026-12-30+"],
+    "zero_game_overlap": true,
+    "f3_coverage_gate": "Full Dec-2026 quote_time_log+results joined panel must have >=15 ET dates and >=23,000 valid legs; separate NBA/NCAAB/NHL."
+  },
+  "edge_gate": {
+    "requirements": [
+      "fee-adjusted OOS ROI at real prices > 0",
+      "ET-date-clustered 95% bootstrap CI lower bound > 0",
+      "game-clustered 95% bootstrap CI lower bound > 0",
+      "BH q <= 0.05 and Holm <= 0.05 across all tested cells",
+      "n >= 50 bets over >= 15 ET dates",
+      "consistent direction across full-season folds",
+      "model beats B1_market_close and Kalshi mid on Brier and log-loss",
+      "price-matched placebo comparison"
+    ],
+    "note": "F3 has Kalshi mid; B1_market_close unavailable in local Dec-2026 Kalshi quote logs; historical real-vig consensus fair is reported only as diagnostic close proxy, so missing B1 makes EDGE INCONCLUSIVE at best for that requirement."
+  },
+  "feature_discovery_candidates": [
+    "pbp_nba_minutes_cv_prior5 (research/feature_mart/pbp/nba_player_box.parquet: CV of minutes over prior games before ET slate_date)",
+    "pbp_nba_q4_share_prior5 (nba_player_box q4_minutes/minutes_box prior mean)",
+    "pbp_nba_starter_rate_prior5 (nba_player_box starter prior mean)",
+    "pbp_nba_team_minute_share_prior5 (nba_player_box minutes_box/team total minutes prior mean)",
+    "odds_vig_x_dispersion (prop_lines-derived hist_nba odds_vig_late_minus_mean * odds_fair_dispersion)",
+    "odds_books_x_move (hist_nba odds_books_all * odds_fair_move)",
+    "odds_move_vig_sign_agree (hist_nba sign agreement of odds_fair_move and odds_vig_late_minus_mean)"
+  ],
+  "multiplicity": "All primary, secondary, H1/H2/H3, calibration, and feature-discovery tests are recorded in one ledger with raw cluster/date bootstrap p-values; global Benjamini-Hochberg and Holm corrections applied.",
+  "guardrails": [
+    "No synthetic-ask ROI claims; exclude translated_main_fair and synthetic price_source rows",
+    "ET America/New_York slate dates only; no UTC date slicing",
+    "Exact ceil taker fee ceil(0.07*p*(1-p)*100)/100; spread<=0.05 on F3; no DNP/void",
+    "No maker-ROI claim; if any maker claim is made, run maker_fill_simulator.py on shadow_sim.parquet",
+    "Read-only SQLite only if needed; prefer derived files",
+    "No bets, no trading APIs, no live/recorder/port 8787/forever2.sh/fb_* changes; no secrets; no git push"
+  ]
+}

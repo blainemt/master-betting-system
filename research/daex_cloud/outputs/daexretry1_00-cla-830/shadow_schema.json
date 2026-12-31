@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CLA-830 cla830.postmortem.v1 pre-bet / post-mortem shadow log",
+  "type": "object",
+  "required": [
+    "schema", "logged_at_utc", "ticket_id", "product", "sport", "date", "game",
+    "legs", "protected_picks_enabled", "auto_cashout_enabled", "stake_dollars",
+    "prebet_status", "exclusion_reasons"
+  ],
+  "properties": {
+    "schema": {"const": "cla830.postmortem.v1"},
+    "logged_at_utc": {"type": "string"},
+    "ticket_id": {"type": "string"},
+    "product": {"enum": ["KALSHI_PROTECTED_COMBO", "DABBLE_SLIP", "SHADOW_LEG_RULE"]},
+    "ladder_tier": {"enum": ["100x", "250x", "500x", "1000x", null]},
+    "sport": {"enum": ["NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"]},
+    "date": {"type": "string", "format": "date"},
+    "game": {"type": "string"},
+    "protected_picks_enabled": {"const": true},
+    "auto_cashout_enabled": {"const": false},
+    "stake_dollars": {"type": "number", "exclusiveMinimum": 0},
+    "prebet_status": {"enum": ["PASS", "REJECT", "SHORT", "SHADOW_ONLY"]},
+    "exclusion_reasons": {"type": "array", "items": {"type": "string"}},
+    "legs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "leg_id", "sport", "date", "game", "player", "team", "stat_family",
+          "leg_type", "leg_class", "kalshi_ticker", "side", "bid", "ask",
+          "fee", "spread", "quote_minutes_before_start", "stake_dollars",
+          "b0_included", "exclusion_reason", "prebet_status"
+        ],
+        "properties": {
+          "leg_id": {"type": "string"},
+          "sport": {"enum": ["NBA", "NFL", "NHL", "NCAAB", "NCAAF", "MLB"]},
+          "date": {"type": "string", "format": "date"},
+          "game": {"type": "string"},
+          "player": {"type": "string"},
+          "team": {"type": "string"},
+          "stat_family": {"type": "string"},
+          "leg_type": {"enum": ["game_total", "game_team", "player_no", "player_yes"]},
+          "leg_class": {"type": "string"},
+          "kalshi_ticker": {"type": "string"},
+          "side": {"enum": ["YES *PROT", "NO", "yes", "no"]},
+          "bid": {"type": "number"},
+          "ask": {"type": "number", "minimum": 0.85, "maximum": 0.95},
+          "fee": {"type": "number"},
+          "spread": {"type": "number"},
+          "quote_minutes_before_start": {"type": "number"},
+          "stake_dollars": {"type": "number", "exclusiveMinimum": 0},
+          "b0_included": {"type": "boolean"},
+          "exclusion_reason": {"type": "string"},
+          "prebet_status": {"enum": ["PASS", "REJECT", "SHADOW_ONLY"]},
+          "p_hat": {"type": ["number", "null"]},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "postmortem": {
+      "type": "object",
+      "description": "Written only after settlement; never read by pre-bet selection.",
+      "properties": {
+        "outcome_hit": {"enum": [0, 1]},
+        "ticket_hit": {"enum": [0, 1]},
+        "settled_at_utc": {"type": "string"},
+        "failure_mode": {"type": ["string", "null"]},
+        "counterfactual_fix_eligible": {"type": "boolean"}
+      }
+    }
+  }
+}

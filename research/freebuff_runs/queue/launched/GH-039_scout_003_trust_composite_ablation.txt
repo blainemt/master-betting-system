@@ -1,0 +1,23 @@
+GH-039: Audit StatScout-style trust-score composites and cross-book same-line consensus vs raw Kalshi ask
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-30.md. Source repos: https://github.com/SamAduG1/statscout, https://github.com/wpimedia1/The-Matchup, https://github.com/swar/nba_api, https://github.com/jaebradley/basketball_reference_web_scraper
+
+## Hypothesis
+The published hand-weighted composite (0.30 hit rate, 0.20 sample size, 0.25 line deviation from expected, 0.15 recent trend, 0.10 bookmaker consensus) and a coverage-gated cross-book consensus feature carry no incremental OOS edge over the Kalshi ask once calibrated per sport/stat/band; any apparent edge is explained by sample-size weighting or selection in thin-book legs.
+
+## Test plan
+Rebuild multi-season prop datasets with leakage controls (exclude future records and DNPs, dedupe games, resolve ambiguous player names as in The-Matchup and basketball_reference_web_scraper) from nba_api game logs/box scores, research/freebuff_runs/fs_nba_dataset.parquet, fs_nfl_dataset.parquet, and nba/nfl splits in data/odds_hist.db (read-only). Reconstruct each trust-score component and the same player/market/side/line cross-book coverage count from odds_hist.db. Run season-by-season walk-forward logistic/GBDT with components added one at a time and in the exact StatScout weighting, evaluating Brier/log-loss, calibration slope, date-clustered bootstrap CI, and BH q-values vs ask baseline on 80-95% real-ticket Kalshi legs. Specifically test whether 'bookmaker consensus' coverage > k legs identify true mispricing or only low-haircut/wide-book artifacts, and whether the composite beats the ask after fees in any sport/band after multiplicity correction.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh039_scout_003_trust_composite_ablation.md
+- JSON metrics: research/freebuff_runs/gh039_scout_003_trust_composite_ablation.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

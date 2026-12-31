@@ -1010,12 +1010,14 @@ def test_bug058_owner_requested_live_still_requires_slate_date(tmp_path):
     assert not any(m == "PUT" for m, _, _ in client.calls)
 
 
-def test_bug058_owner_requested_still_refuses_ncaab(tmp_path):
+def test_bug058_owner_requested_still_refuses_explicitly_excluded_ncaab(tmp_path):
     legs = _owner_legs()
     legs[1].update(ticker="KXNCAAMBGAME-26DEC01DUKEUNC-DUKE", event="KXNCAAMBGAME-26DEC01DUKEUNC")
-    res = _dry(legs, tmp_path, owner_requested=True)
+    default = _dry(legs, tmp_path, owner_requested=True)
+    assert not any("ncaab_banned" in r.lower() or "EXCLUDED_SERIES" in r for r in default.reasons), default.reasons
+    res = _dry(legs, tmp_path, owner_requested=True, excluded_series_prefixes=("KXNCAAMB",))
     assert res.allowed is False
-    assert any("ncaab" in r.lower() or "EXCLUDED" in r for r in res.reasons), res.reasons
+    assert any("EXCLUDED_SERIES" in r for r in res.reasons), res.reasons
 
 
 def test_bug058_owner_requested_still_refuses_model_p_below_floor(tmp_path):

@@ -28,7 +28,10 @@ def test_sport_and_kind_filters():
     assert pw.market_kind("KXNBAPTSPROT") == "prot_prop"
     assert pw.market_kind("KXNHLTOTAL") == "game_total"
     assert pw.market_kind("KXNHLTEAMTOTAL") == "team_total"
-    assert pw.market_kind("KXNBA1HTOTAL") is None
+    assert pw.market_kind("KXNBA1HTOTAL") == "game_total"  # GB-214: calibrated NBA 1H live
+    assert pw.market_kind("KXNHL1PTOTAL") is None  # GB-214: NHL 1P shadow-only
+    assert pw.market_kind("KXNBA2HTOTAL") == "game_total"  # GB-216: calibrated NBA 2H live
+    assert pw.market_kind("KXNHL2PTOTAL") is None  # NHL periods shadow-only
     assert pw.event_date_token("KXNBAGAME-26DEC26DETCHI") == "26DEC26"
 
 
@@ -65,7 +68,7 @@ def test_collapse_and_dedupe():
     assert len(col) == 3 and len(dropped) == 1
     kept, dd = pw.dedupe_same_game(col)
     totals = [l for l in kept if l["side"] == "no" and l["kind"] in ("game_total", "team_total")]
-    assert len(totals) == 1  # max 1 total/team-total NO per game
+    assert len(totals) == 2  # GB-214: pool keeps distinct game_total + team_total markets; ticket builder checks conflicts
 
 
 def test_model_pmf_and_quantiles():

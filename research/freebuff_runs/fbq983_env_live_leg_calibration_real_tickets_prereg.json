@@ -1,0 +1,119 @@
+{
+ "study": "FBQ-983",
+ "title": "Live versus pregame leg calibration on real tickets at their actual asks",
+ "registered_local": "2026-12-30T20:05:00-08:00",
+ "registered_before_scoring": true,
+ "hypothesis": "Live (in-game) legs at side_ask >= 0.80 hit above ask more often than pregame legs at the same asks, after exact ceil taker fees.",
+ "seed": 9832026,
+ "B_boot": 2000,
+ "B_placebo": 1000,
+ "fee_rule": "taker fee = ceil(0.07 * p * (1 - p) * 100) / 100 dollars per contract; stake = ask + fee",
+ "spread_max": 0.05,
+ "synthetic_ask_ban": "translated_main_fair (fair == ask) rows are never used in any ROI/EDGE claim; all prices are recorded real Kalshi side_ask on graded legs",
+ "data": {
+  "combos": "data/real_kalshi_combos.jsonl (read-only, never edited)",
+  "leg_export_close": "research/claude_handoff/real_ticket_legs_export.csv (read-only; brief path research/runpod_gpu/batch19_build/data/real_ticket_legs_export.csv does not exist)",
+  "hist_base": "research/runpod_gpu/batch16_build/data/fs_nba_base.parquet",
+  "pbp_landmarks": "research/freebuff_runs/fbq959_work/landmarks.parquet",
+  "pbp_transitions": "research/freebuff_runs/fbq959_work/transitions.parquet",
+  "f3_fresh": "research/freebuff_runs/fbq970_work/f3_fresh.parquet",
+  "f3_945": "research/freebuff_runs/fbq945_work/f3_dec2026_legs.parquet",
+  "f3_quote_time_log_glob": "research/model_continuous/quote_time_log/log/*.parquet",
+  "f3_results": "research/forward_tracker/results.jsonl",
+  "split": "research/freebuff_runs/fbq911_canonical_dec2026_split.json",
+  "et_join": "all slate dates are America/New_York; UTC placement/game-start timestamps converted before joining; ticker-encoded ET event date cross-audited against converted game start"
+ },
+ "live_definitions": {
+  "strict_explicit": "per-leg explicit flag present and True (live / is_live / in_game / phase=='live' / live_note); legs with an explicit False and no True are pregame; legs with no per-leg information are excluded",
+  "ticket_level": "ticket-level live flag (majority of live votes on fill/settlement rows); unknown tickets excluded",
+  "union_primary": "explicit OR ticket-level OR placement-inferred (placement_utc >= game_start_utc); pregame = at least one explicit False and no True; no information = excluded"
+ },
+ "primary": {
+  "id": "primary_excess_union_primary",
+  "ask_min": 0.80,
+  "population": "graded legs with real side_ask >= 0.80, primary_ok ticket, excluding holdout ET dates",
+  "endpoint": "mean(hit - ask) live minus mean(hit - ask) pregame",
+  "matching": "strata = ask_band x n_legs_bin, live-count weighted (matched_diff_rows)",
+  "clusters": ["et_date", "game_key"],
+  "required": "both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0",
+  "placebo": "price-matched permutation: shuffle class labels within ask_band x n_legs_bin strata preserving live counts, B=1000, two-sided p",
+  "sensitivities": ["strict_explicit", "ticket_level"],
+  "direction": "two-sided; positive = live excess above pregame excess"
+ },
+ "sample_gate": {
+  "min_live_legs": 50,
+  "min_live_et_dates": 15,
+  "applies_to": "union_primary (preregistered) with strict_explicit reported as mandatory sensitivity",
+  "on_failure": "INCONCLUSIVE"
+ },
+ "holdouts": {
+  "never_fit_or_eval": ["2026-11-28", "2026-11-29"],
+  "reserve_excluded_from_primary_and_leg_model": ["2026-12-28", "2026-12-29", "2026-12-30"]
+ },
+ "leg_model": {
+  "model": "logit recalibration: logit(p) = a + b*logit(ask) [ask-only] plus a live indicator [live model]; L2=1e-4 IRLS",
+  "baselines": ["real Kalshi ask", "Kalshi mid = (bid+ask)/2 where bid present", "recorded closing price from real_ticket_legs_export.csv"],
+  "metrics": ["Brier", "log-loss"],
+  "folds": [
+   {"fold": "WF1", "train_start": "2026-09-26", "train_end": "2026-11-30", "test_start": "2026-12-01", "test_end": "2026-12-10"},
+   {"fold": "WF2", "train_start": "2026-09-26", "train_end": "2026-12-10", "test_start": "2026-12-11", "test_end": "2026-12-20"},
+   {"fold": "WF3", "train_start": "2026-09-26", "train_end": "2026-12-20", "test_start": "2026-12-21", "test_end": "2026-12-27"}
+  ],
+  "min_train_rows": 300,
+  "min_test_rows": 100,
+  "rule_roi": "select OOS leg if p_model > ask + fee; fee-adjusted ROI with game- and date-clustered CIs"
+ },
+ "edge_gate": {
+  "requires": [
+   "fee-adjusted OOS ROI at real asks > 0",
+   "game- and ET-date-clustered 95% CI lower bounds > 0",
+   "BH q <= 0.05 and Holm <= 0.05 in the global ledger",
+   "n >= 50 bets over >= 15 ET dates",
+   "consistent direction across folds",
+   "beats B1_market_close analog and Kalshi mid on Brier and log-loss",
+   "price-matched placebo not significant against the observed contrast"
+  ]
+ },
+ "deployable_fix_gate": {
+  "meaning": "operational avoidance rule that needs no ROI proof",
+  "criteria": [
+   "under BOTH union_primary and strict_explicit, every live ROI cell in bands a0.80-0.90 / a0.90-0.95 / a>=0.95 with n >= 50 has roi_agg < 0 with BOTH game- and ET-date-clustered 95% CI upper bounds < 0",
+   "the preregistered primary live-minus-pregame excess contrast date CI upper bound <= 0 (no positive live residual)",
+   "verdict is not EDGE"
+  ],
+  "action_if_true": "do not buy live (in-game) legs at recorded asks >= 0.80"
+ },
+ "feature_discovery": {
+  "min_new_candidates": 5,
+  "candidates": [
+   "pbp_q1_stint_sec_prior20",
+   "pbp_foul_exit_rate_prior20",
+   "pbp_reentry_rate_prior20",
+   "pbp_close_min_share_prior20",
+   "pbp_scoring_rate_prior20",
+   "mkt_move_vol",
+   "mkt_move_dir",
+   "sched_rest_adv",
+   "sched_fatigue_stack",
+   "mkt_vig_total"
+  ],
+  "folds": "F1 train 2023-24 -> test 2024-25; F2 train 2023-24..2024-25 -> test 2025-26 (strict season-by-season WF, zero game overlap)",
+  "stats": ["pts", "reb", "ast", "tpm", "pooled"],
+  "multiplicity": "every candidate cell enters the single global BH/Holm ledger together with primary, ROI, leg-model and F3 cells; no candidate may be dropped",
+  "leakage": "PBP features are shift(1) prior-20 rolling means (no same-game information)"
+ },
+ "f3": {
+  "role": "secondary Dec-2026 execution check",
+  "split": "canonical FBQ-911 Design B rolling-origin folds from research/freebuff_runs/fbq911_canonical_dec2026_split.json",
+  "coverage_gate": "f3_fresh >= 15 ET dates AND >= 23000 legs AND full quote_time_log+results pregame join >= 23000 rows; otherwise F3 = INCONCLUSIVE",
+  "known_limitation": "quote_time_log is pregame-only, so F3 cannot test a live-vs-pregame contrast; it only checks the calibration model against mid/B1"
+ },
+ "guardrails": [
+  "no SQLite opened unless read-only with mode=ro (odds_hist.db / shadow_quotes.db only); this script opens neither",
+  "no bets, no Kalshi order/quote/RFQ endpoints, no trading APIs, no live processes, no secrets",
+  "no git push; writes only inside research/freebuff_runs/",
+  "no maker-ROI claim (shadow_quotes.db empty -> maker_fill_simulator not run)",
+  "DNP/void outcomes excluded; outcome must be hit or miss",
+  "local compute bounded: DuckDB memory_limit 1GB, threads <= 2"
+ ]
+}

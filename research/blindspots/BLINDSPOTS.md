@@ -1993,3 +1993,27 @@ See 2026-12-02_dec02-tickets-traps.md. Duplicates (3 identical 250x), Towns Out 
 - Checked, not new: the Rinser ALT90/90FLOOR/LOCKS75 one-offs are user-directed with logged reasons and balance chains that reconcile (323.6454 → 276.7054). They share the same no-spread-cap pattern and are folded into this finding.
 - Open: Pass 182-184 items (PROT fair basis, CoS-041 untracked fills, fair-relative quote floor, v2 EV gate), plus this pass's floor-on-mid / mandatory validator.
 
+
+## Pass 186 (2026-12-30, 9:26 AM PT)
+- New since Pass 185 (Dec 29, 3:40 PM PT): commits through `960249913` (9:24 AM PT). These include R&G Dec 29 1W/35L (−$148.996), QA-2026-12-30-0757, GB-209/210/211/212/213, rounds 606–608 (null), the leg_provenance w1 check (0/870 allowed), and D30 placements (AM 4:41, RERUN 8:45, MAX 9:17–9:24, 15 fills, $39.98). QA-0757 already covers GB-211's gate-swap passthrough, the ncaab_ml_ens_v1 leak suspect, rung collapse, and the one-off placers, so I did not repeat them.
+- **MATERIAL (high confidence; live API verified): `fast_parlay_placer` attributes fills by market ticker, and the D30_MAX ladder logged 5 rungs that are really 2 parlays, with wrong order_ids.**
+  - 50X = 250X (same 21-leg market). 100X = 500X = 1000X (same 20-leg market). All filled at 13.04–14.90x. The ladder ran after GB-213 (`78d70ce40`, 9:12 AM).
+  - Live GET `/portfolio/fills`: the GJNC market has 2 orders (`0b98`, `24d8`), but the jsonl gives both rows `0b98`. The K3Z4 market has 3 orders (`b300`, `62c8`, `e798`), but the jsonl rows show `b300`, `b300`, `62c8`, and the 1000X row records stake 4.998 / 65.18 contracts (fills:2) against requested 2.50. Cash <redacted> matches. The per-ticket ledger does not.
+  - Cause: `place_rung_live` (L1046–1066) polls fills by ticker, breaks on the first non-empty list, and sets `placed = len(fills) > 0`. An accept that never filled would still log as PLACED if the market already holds a fill.
+  - Also: 9/15 D30 fills were placed with `prebet_audit_verdict = BLOCK` and 0 PASS. Three games (HOU-GSW, PHI-PHX, PSU-UK team totals) are on all 15 tickets.
+  - File: `2026-12-30_placer-fill-attribution-by-ticker-dup-rungs-d30.md`; repro `2026-12-30_p186_d30_dup_rungs.py`. To Bugs (`b76c9e5f-0263-4eee-abb5-fe63d2530c27`): match fills to the accepted order, plus a backfill audit of duplicate order_id/fill_id rows since Dec 1. To Bet Placer and Strategy Lab: Jaccard ≥ 0.9 same-ladder refusal, and BLOCK placements need a named override. R&G: re-key D30_MAX settlements. Risk & Bankroll FYI.
+- Checked, no new finding: the D30 balance chain reconciles to live cash ($177.99, open value $35.43). Ticket record since Dec 15: 289 settled, 8 won, −$467.13 on $1,012.18. Dec 27's two NBA YES90 wins (+$516) are the only positive day. That is context, not a new claim.
+- Open: Pass 182–185 items, the QA-0757 items, and this pass's fill attribution.
+
+
+## Pass 187 (2026-12-30, 3:45 PM PT)
+- New since Pass 186 (9:26 AM PT): commits through `fefbfcc66` (3:25 PM PT). These include GB-214 (multi-leg-per-game, 1000X takes every qualifying leg, one rung per market), BUG-075 (`744d89174`), QA-2026-12-30-1354, rounds 609-614 (all null), leg_provenance w2/w3 (0/1433, 0/1341 allowed), the execution audit PM pass, R&G evening (3 settled LOST, −$7.49, cash <redacted>, 13 open), `c9122b8ac` (prewarm full pool + sharp-trim) and BP-94 (shorter-ticket check). No new placements after the 10:42 AM PT wave; the jsonl grew only by the R&G `fill_reconciliation` rows.
+- Re-check of the Pass 186 fill-attribution finding: fixed in code. `_accept_quoted_rung` now snapshots `/portfolio/fills?ticker=` before the accept, excludes registry-known fill ids, and blocks a second accept per rung. R&G's reconciliation rows confirm the old D30_MAX errors from the live API (row 2819 overstated stake by $2.499; logged $9.996 vs API $7.497; 2 fills missing from the jsonl). Existing rows are left unchanged, so any P&L that sums jsonl stake on D30_MAX is $2.50 high until it is re-keyed.
+- **MATERIAL (high on the bias, moderate on the consequence): the NCAAB cal_gb200 model sits +3.8pp above the 35-book no-vig on 18/19 D30 legs (geo 1.039/leg, sign-test p≈4e-5), while NBA/NHL show no upward bias. The two-sided 7pp sharp cap and the new `c9122b8ac` sharp-trim catch none of it.** All 210 Dec 30 blocks are `no_duplicate_no_legs_across_tickets` and 0 are sharp, so the trim is a no-op today. This is a direct candidate for target #2 (0 wins vs 2.72 expected).
+  - File: `2026-12-30_ncaab-cal-above-sharp-one-sided-bias-gate-blind.md`; repro `2026-12-30_p187_ncaab_cal_vs_sharp.py`.
+  - To Model Researcher and Codex Manager: grade tonight's 19 legs on cal vs sharp, and run a forecast-age vs cal−sharp study over all cal_gb200 files.
+  - To Bet Placer and Strategy Lab: per-ticket mean(cal−sharp) > +1.5pp block, or min(cal, sharp) for EV, replayed on D29/D30.
+  - Risk & Bankroll FYI.
+- Checked, no new finding: the fill/fair floor is still `min_fill_fair: 0` in `leg_policy_v2.json` (QA-1354 #2, already routed). The sub-ask gate (QA-1354 #1) is unchanged in `mandatory_model_gate.py` since 629565fdf. Both remain open.
+- Open: Pass 182-186 items, QA-0757/QA-1354 items, and this pass's NCAAB bias gate.
+

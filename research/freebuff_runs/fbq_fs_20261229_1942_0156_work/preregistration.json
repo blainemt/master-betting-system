@@ -1,0 +1,58 @@
+{
+  "study_id": "FBQ-FS-20261229-1942-0156",
+  "family": "in_game_live_markets",
+  "focus_sport": "ALL",
+  "data_cutoff_et": "2026-12-26",
+  "research_only": true,
+  "prior_studies": [
+    "FBQ-FS-20261229-1455-0084 (primary V07_nearmiss_adjacent_NO: NO EDGE, -3.71% post-fee)",
+    "FBQ-FS-20261229-1803-0132 (primary V01_mom_fade_drop08: NO EDGE, -12.58% post-fee)"
+  ],
+  "data_sources": [
+    "research/live_game/forward/*/rows_*_{spread_total,ml}.jsonl.gz plus ladder_2026-12-15/candle_grid_rows.jsonl.gz (real Kalshi asks)",
+    "research/live_game/forward/*/manifest.json and *_metrics.json (ET slate dates, finals)",
+    "research/live_game/forward/2026-12-08/v1_forward_rows.jsonl.gz (train-only early window)",
+    "research/live_game/forward/*/espn_summary/*.json.gz (wallclock-stamped ESPN PBP, causal <= quote ts)",
+    "research/model_continuous/quote_time_log/log/snap_*.parquet and research/forward_tracker/log.jsonl (F3 coverage audit only)"
+  ],
+  "base_filters": {
+    "ask_min": 0.05,
+    "ask_max": 0.95,
+    "ticker_spread_max": 0.06,
+    "paired_yes_no_required": true,
+    "nonanticipating": "play_wallclock_epoch <= ts_epoch",
+    "et_slate_date": "America/New_York date of start_utc (never UTC[:10])",
+    "date_max": "2026-12-26"
+  },
+  "folds": {
+    "OOS_A": {"test_et_dates": ["2026-12-11", "2026-12-15"], "train": "v1 Dec 01-07"},
+    "OOS_B": {"test_et_dates": ["2026-12-16", "2026-12-22"], "train": "ET dates <= 2026-12-15"},
+    "OOS_C": {"test_et_dates": ["2026-12-23", "2026-12-26"], "train": "ET dates <= 2026-12-22"}
+  },
+  "fee": "exact Kalshi taker fee ceil(0.07 * contracts * ask * (1 - ask) * 100 - 1e-12)/100 dollars per contract; flat $1 stake",
+  "primary_variant": {
+    "id": "P1_accel_fade_nearmiss_inverse",
+    "hypothesis": "Short-horizon accelerating price moves on near-miss rungs (main_line_rank 2-5) are live overreactions; buying the inverse side at real ask beats the fee hurdle.",
+    "new_variable": "side_mid acceleration = (side_mid_t - side_mid_prev) - (side_mid_prev - side_mid_prev2) from strictly earlier same-ticker quotes",
+    "fit": "grid theta in {0.06,0.08,0.10,0.12} on strictly earlier ET dates; maximize train post-fee ROI with n_train>=200; default theta=0.10 if none positive",
+    "direction": "accel >= +theta -> buy inverse side (ask_inv); accel <= -theta -> buy current side (ask)"
+  },
+  "new_candidate_variables": [
+    {"id": "C1", "name": "xmarket_spread_ml_divergence_15m", "definition": "15-min change in home SPREAD main-line mid minus 15-min change in home ML mid at same (event_id, ts)", "variant": "C1_xmarket_spread_follow"},
+    {"id": "C2", "name": "clock_decay_sec_rem", "definition": "causal sec_rem remaining from live row, interacted with side_mid", "variants": ["C2a_late_favorite", "C2b_late_heavy_fav_inverse"]},
+    {"id": "C3", "name": "acceleration_follow_all", "definition": "same causal side_mid acceleration as primary, follow direction on all rungs", "variant": "C3_accel_follow_all"},
+    {"id": "C4", "name": "quoted_spread_width", "definition": "ticker_spread = yes_ask + no_ask - 1 at same (ticker, ts)", "variants": ["C4a_wide_spread_nearmiss_NO", "C4b_tight_spread_nearmiss_NO"]},
+    {"id": "C5", "name": "pbp_causal_recent_total_pace", "definition": "points scored in ESPN PBP plays with wallclock in (ts-240s, ts], causal only", "variant": "C5a_hot_pace_total_NO"},
+    {"id": "C6", "name": "main_line_rank_transition", "definition": "main_line_rank_t - main_line_rank_prev from strictly earlier same-ticker quote", "variant": "C6_rank_drift_away_NO"}
+  ],
+  "baselines_and_nearmiss_inverse": [
+    "B1_all_yes_baseline",
+    "B2_model_edge_ge05_baseline",
+    "B3_nearmiss_adjacent_NO_baseline",
+    "B4_nearmiss_adjacent_YES_baseline"
+  ],
+  "formal_variants_count": 13,
+  "multiplicity": "BH and Holm across all formal variant x split cells (13 x 4 = 52)",
+  "confidence_gate": "post-fee ROI > 0 AND game-cluster and ET-date-cluster 95% CI lower > 0 AND cluster p <= 0.05 AND BH q <= 0.05 AND Holm <= 0.05 AND >=15 ET dates AND Brier skill vs market > 0",
+  "maker_claim": "none; CoS-064 G3 fill-conditional sim run on fbq404_work/shadow_sim.parquet and overlap with target panel checked; no maker ROI or EDGE claim without target-panel overlap"
+}

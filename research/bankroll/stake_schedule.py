@@ -1,4 +1,6 @@
-"""Blaine's stake-scaling rule (Dec 29 2026 8:32 PM PT).
+"""Blaine's stake-scaling rule (Dec 30 2026 8:31 PM PT).
+From 2026-12-31 PT: $5 per ticket, then $10, $25, $50, $100 after every 3 qualifying 250x+ wins.
+Previous rule (Dec 29 2026 8:32 PM PT), still used before 2026-12-31:
 $2.50 until the first win, then $5 for the next 3 wins, $10 for 3 more, $25 for 3 more,
 then $50, $100 ... (every 3 wins). Only winning tickets paying 250x+ count. Wins counted from real Kalshi tickets placed on/after 2026-12-29.
 Prints the current per-ticket stake in dollars."""
@@ -8,6 +10,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 STEPS = [2.50, 5.0, 10.0, 25.0, 50.0, 100.0]
+NEW_STEPS = [5.0, 10.0, 25.0, 50.0, 100.0]
+NEW_STAKE_START = '2026-12-31'
 FALLBACK_STAKE = 2.50
 START = '2026-12-29'
 PT = ZoneInfo('America/Los_Angeles')
@@ -151,18 +155,29 @@ def wins(path=None):
         outcomes[key] = (i, qualifies)
     return sum(1 for _, q in outcomes.values() if q)
 
-def stake(w):
+def _today(now=None):
+    now = now or datetime.now(PT)
+    if now.tzinfo is not None:
+        now = now.astimezone(PT)
+    return now.date().isoformat()
+
+def stake(w, now=None):
+    if _today(now) >= NEW_STAKE_START:
+        return NEW_STEPS[min(max(int(w), 0) // 3, len(NEW_STEPS) - 1)]
     if w < 1: return STEPS[0]
     i = 1 + (w - 1) // 3
     return STEPS[min(i, len(STEPS) - 1)]
 
+def fallback_stake(now=None):
+    return stake(0, now)
+
 _cache = {}
 
 def default_stake():
-    """Current scheduled dollars per ticket; $2.50 if the schedule cannot be read."""
+    """Current scheduled dollars per ticket; the date's base stake if the schedule cannot be read."""
     try:
         st = DEFAULT_PATH.stat()
-        key = (str(DEFAULT_PATH), st.st_ino, st.st_size, st.st_mtime_ns)
+        key = (str(DEFAULT_PATH), st.st_ino, st.st_size, st.st_mtime_ns, _today())
         if _cache.get('key') == key:
             return _cache['value']
         p = subprocess.run([sys.executable, str(Path(__file__).resolve())],
@@ -173,8 +188,9 @@ def default_stake():
         _cache.update(key=key, value=v)
         return v
     except Exception as exc:
-        print('stake schedule unavailable (%s); using $2.50 per ticket' % type(exc).__name__, file=sys.stderr)
-        return FALLBACK_STAKE
+        fb = fallback_stake()
+        print('stake schedule unavailable (%s); using $%.2f per ticket' % (type(exc).__name__, fb), file=sys.stderr)
+        return fb
 
 if __name__ == '__main__':
     w = wins(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_PATH)

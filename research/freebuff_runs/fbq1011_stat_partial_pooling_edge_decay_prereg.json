@@ -1,0 +1,61 @@
+{
+  "study": "FBQ-1011",
+  "timestamp_utc": "2026-12-31T05:29:10.847807+00:00",
+  "hypothesis": "Hierarchical empirical-Bayes shrinkage of pre-defined market-family residuals, using game-level likelihoods, identifies more stable predictions than selecting individual BH survivors.",
+  "primary_test": "H1: normal-normal EB shrinkage of game-clustered residual delta_c = mean(hit-fair) per cell (sport,market,side,price_band), sport-specific; OOS expanding walk-forward. Predict p = clip(fair + shrunk_delta,0.01,0.99). Evaluate logloss/Brier vs raw market fair and ROI at real-vig ask with exact taker fee.",
+  "hierarchy": "sport -> market -> side -> price_band (fixed before scoring)",
+  "price_bands": [
+    [
+      0.05,
+      0.35
+    ],
+    [
+      0.35,
+      0.45
+    ],
+    [
+      0.45,
+      0.55
+    ],
+    [
+      0.55,
+      0.65
+    ],
+    [
+      0.65,
+      0.75
+    ],
+    [
+      0.75,
+      0.85
+    ],
+    [
+      0.85,
+      0.95
+    ],
+    [
+      0.95,
+      0.991
+    ]
+  ],
+  "price_band_labels": [
+    "0.05-0.35",
+    "0.35-0.45",
+    "0.45-0.55",
+    "0.55-0.65",
+    "0.65-0.75",
+    "0.75-0.85",
+    "0.85-0.95",
+    "0.95-0.99"
+  ],
+  "h2": "AR(1) decay of cell residuals across seasons per sport; predict next-season delta as rho*delta_last (shrunk).",
+  "h3": "Compare EB-shrunk vs unshrunk cell selection (top positive residual cells by train z>1.0) vs raw market.",
+  "split": "Expanding walk-forward by season: train seasons before 2024-25 -> test 2024-25; train through 2024-25 -> test 2025-26. NCAAB has only 2024-25/2025-26 so 1 fold. No 2026-27 in fs_parlay_legs; F3 Dec 2026 used as secondary 2026-27-style real-Kalshi check where mappable.",
+  "sports_separately": true,
+  "game_clustered": true,
+  "no_nov28_29_fit": true,
+  "synthetic_ask_banned": true,
+  "edge_gate": "fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss. Compare with price-matched placebo.",
+  "maker_roi": "No maker-ROI claim; shadow_sim.parquet unavailable (offloaded).",
+  "candidate_features_min": 5
+}

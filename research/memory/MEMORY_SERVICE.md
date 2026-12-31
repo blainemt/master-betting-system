@@ -70,3 +70,19 @@ Run it with:
     ```
   - Embeds **only** newly arrived non-Daymaker messages from `research/memory/scan_raw/*.jsonl`, refreshes Tier-1 active rules from `context_graph.json` and `BLAINE_STANDING_ORDERS.md`, saves atomically to `/var/tmp/memory_bench/hybrid_v2_data`, and calls `POST /reload` on the running service.
 - **Storage layout:** Venvs, FastEmbed model cache (`BAAI/bge-base-en-v1.5`), and vector indices live under `/var/tmp/memory_bench` (symlinked at `/workspace/memory_bench`, on `/dev/vdc` with >40 GB free) and are excluded from git.
+
+---
+
+## Hybrid v6 (deployed Dec 30, 2026, 3:16 AM PT)
+
+- Raw 100-message recall@5: **90% strict / 91% semantic** (v5: 74% / 76%). Fresh held-out 100: **91% / 92%** (v5: 69% / 71%).
+- Supersession: **25/25**. Live p50 **194 ms**, p95 299 ms.
+- Adds doc2query expansion (`hybrid_v2_data/d2q.json`, `hybrid_v2_data/v2_d2q.npy`): a DeepSeek-written question per message, indexed by bge-base and BM25. Superseded messages can appear in ranks 2–5; rank #1 stays Hybrid v5's rank #1.
+- `memory_ingest.py` maintains the doc2query files for new messages.
+
+## Health check
+
+- `research/memory/memory_healthcheck.py`, run every 5 minutes by cron (`*/5 * * * *`). Calls `GET /health` (5 s timeout).
+- On failure it makes sure `run_memory_service.sh` is alive (starts it if not), or kills only a hung `memory_service.py` so the loop restarts it, then waits up to 300 s for recovery (cold start measured ~166 s on Dec 30 under heavy load).
+- Every failure and restart is appended to `research/memory/memory_service_incidents.jsonl`.
+- If the restart fails, or there are more than 3 restarts in an hour, it appends to `research/memory/ISSUES_ALERT.flag`. **This is a flag file only:** the repo has no Issues-bot intake queue, and nothing forwards the flag to the Issues bot automatically. Whoever reviews `research/memory/` (or a routine that reads this file) has to pass it on.

@@ -4,9 +4,12 @@ Spread is the signed home handicap; margin is final home minus away. ESPN closin
 
 | Game | Home spread | Final home margin | Home ATS | Quote basis | Timing |
 |---|---:|---:|---|---|---|
-| NO @ DET | -8.5 | None | None | scheduled_quote_not_close | pregame |
-| WSH @ TOR | -8.5 | None | None | scheduled_quote_not_close | pregame |
-| BOS @ CHI | 11.5 | None | None | scheduled_quote_not_close | pregame |
-| NY @ UTAH | 5.5 | None | None | scheduled_quote_not_close | pregame |
-| PHI @ PHX | -3.5 | None | None | scheduled_quote_not_close | pregame |
-| HOU @ GS | 6.5 | None | None | scheduled_quote_not_close | pregame |
+| SA @ CHA | 8.5 | None | None | scheduled_quote_not_close | pregame |
+| MIL @ ATL | -10.5 | None | None | scheduled_quote_not_close | pregame |
+| LAC @ CLE | -11.5 | None | None | scheduled_quote_not_close | pregame |
+| ORL @ IND | -2.5 | None | None | scheduled_quote_not_close | pregame |
+| DEN @ MIN | 2.5 | None | None | scheduled_quote_not_close | pregame |
+| MIA @ OKC | -2.5 | None | None | scheduled_quote_not_close | pregame |
+| LAL @ NO | 12.5 | None | None | scheduled_quote_not_close | pregame |
+| BKN @ SAC | 4.5 | None | None | scheduled_quote_not_close | pregame |
+| NY @ PHX | 2.5 | None | None | scheduled_quote_not_close | pregame |

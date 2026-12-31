@@ -1,0 +1,76 @@
+{
+  "id": "00_FBQ-GB200-029-R2",
+  "study": "GB200-029 E_live_state NFL refill pass 2",
+  "registered_pt": "2026-12-30 11:05",
+  "research_only": true,
+  "sport": "NFL (never pooled with other sports)",
+  "hypothesis": "From live game state (score margin, time remaining, period, plus play-by-play history: possession of the leader, wire-to-wire lead, opponent possessions remaining, time since opponent scored) there exist NFL states where the leading side wins 97%+, and states in the 80-95% band that are usable as the right side of 80%+ ladder legs.",
+  "primary_data": {
+    "panel": "research/feature_mart/pbp/nfl_plays.parquet",
+    "desc": "2026 NFL play-by-play (40,025 rows, 230 games, weeks 1-16, ET slate dates 2026-09-09..2026-12-26; feature_mart cutoff_slate_date_et=2026-12-26, so no game on/after 2026-12-28 is present)",
+    "state": "pre-play state at each play boundary: qtr, game_seconds_remaining (=sec_remaining), score_differential (posteam-relative), posteam/defteam",
+    "et_date": "pbp game_date verified equal to lake sport=nfl gameday (ET slate date) for 230/230 games; no raw UTC [:10] slicing anywhere",
+    "finals": "data/lake/sport=nfl/table=games/season=2026/part.parquet (read-only) restricted to the 230 pbp game_ids"
+  },
+  "splits": {
+    "discovery_tuning": "pbp weeks 1-12 (ET 2026-09-09..2026-11-30), 179 games - ALL selection/tuning/BH happens here only",
+    "confirmation_frozen": "pbp weeks 13-16 (ET 2026-12-03..2026-12-26), 51 games - scored ONCE after rules are frozen; never used to choose or tune",
+    "official_holdout": "rows dated on/after 2026-12-28: research/live_game/capture/2026-12-28.jsonl (1 NFL game, DET 17-10 NYG) - scored ONCE at the end, reported separately",
+    "cross_source": "prior ESPN-snapshot panel inputs/live_states_preholdout.jsonl (Dec 10-27, 32 games) used only for descriptive cross-source comparison, never for selection"
+  },
+  "outcome": "leader at the state (larger score; tied states excluded) wins the final including OT. Game-level hit = first qualifying state per game (entry).",
+  "time_axis": {
+    "period_clock": "seconds left in current quarter: sec_remaining - 900*(4-qtr) for qtr 1-4; OT clock in qtr 5",
+    "reg_clock": "sec_remaining for qtr<=4, 0 in OT",
+    "rem_half": "sec_remaining - 1800 for qtr<=2"
+  },
+  "new_families_not_in_prior_1084_or_1516_grid": [
+    "poss_rem: opponent possessions remaining = ceil(reg_clock/T), T in {120,150,180}; rules on margin vs 7*poss_rem (opponent cannot tie with TDs alone)",
+    "leader_ball: leader currently has possession (posteam == leader), with/without margin/clock",
+    "wire_to_wire: leader has never trailed at any earlier play of the game (never_trailed), lead_changes<=1, never_tied_since",
+    "time_since_opp_score: seconds since the trailing team last scored, with margin/clock",
+    "margin_bands: [7,9] one score, [10,13], [14,16] two scores, [17,20], [21,99] three+ scores x clock windows (band 80-95% priority)",
+    "scoring_run: leader outscored opponent by >=14 in the last 600s",
+    "turnover_momentum: opponent committed a turnover within the last 180/300s while trailing",
+    "model_wp: nflfastR wp column thresholds (different source from prior espn_wp_home family), with possession combos",
+    "half_end: qtr 2 last 120/180s with lead bands",
+    "bulletproof_intersections: lead>=8 & clock<=600 & leader_ball & never_trained style multi-condition gates"
+  ],
+  "negative_controls": [
+    "Q1/Q2 large early leads with clock>=600 (expected well below 0.97)",
+    "trailing-side rules (margin<=-8 late) which must NOT show leader-win >=0.97",
+    "lead>=1 in Q1 (near coin-flip on who leads, must not clear the bar)"
+  ],
+  "multiple_testing": {
+    "family": "all non-empty R2 variants tested on discovery (name-collision duplicates of the prior 1,084 + 1,516 masks are skipped and counted separately, not re-tested)",
+    "bh": "BH q=0.10 and Bonferroni alpha=0.10/m, applied to H0 hit<=0.97 and to H0 hit<=0.80",
+    "primary_p": "p_primary = max(exact binomial on states, exact binomial on game-entry first states) - clustered by game",
+    "conservative_p": "p_cons = max(p_primary, one-sided date-cluster z with null variance p0(1-p0)/G over ET slate dates) - clustered by game and date (identical construction to refill pass 1)",
+    "both_reported": true,
+    "ledger": "every variant written to results/r2_variant_ledger.jsonl; one summary record appended to research/gb200_zero_miss/multiple_testing_ledger_gb200.jsonl"
+  },
+  "freeze_gates": {
+    "near97": "discovery hit>=0.97 AND game-entry hit>=0.97 AND n_states>=50 AND games>=10 AND dates>=5 AND BH q097_primary<=0.10 AND fold gates (discovery sub-folds weeks1-6 / 7-12: each with n>=10 hit>=0.95 and games>=5 game_hit>=0.90)",
+    "band80": "0.80<=discovery hit<0.95 AND n_states>=50 AND games>=10 AND dates>=5 AND BH q080_primary<=0.10 AND fold gates (each sub-fold n>=10 hit>=0.80, games>=5 game_hit>=0.70)",
+    "cap": "at most 25 near97 and 25 band80 representatives frozen, plus all negative controls",
+    "frozen_before_confirmation": true
+  },
+  "confirmation_test": "frozen rules scored once on pbp weeks 13-16 (51 games)",
+  "verdict_rule": {
+    "CONFIRMED": "primary BH q<=0.10 pass in discovery AND confirmation-fold games>=15 AND confirmation hit>=0.97 (near97) / >=0.80 (band80) AND confirmation game-entry hit>=0.95 (near97) / >=0.75 (band80) AND official holdout does not contradict (holdout hit>=0.90 near97 / >=0.70 band80 when matching states exist)",
+    "NOT CONFIRMED": "confirmation-fold hit below the bar, or official holdout clear failure (holdout hit<0.90 near97 / <0.70 band80), or BH fail while point-estimate gates hold and confirmation contradicts",
+    "INCONCLUSIVE": "discovery gates hold but confirmation games<15, or official holdout has <5 games and no contradiction (single-game holdout alone can never confirm)",
+    "note": "the official holdout contains 1 NFL game, so it is reported separately and can only contradict, never confirm, on its own; confirmation rests on the pre-registered temporal fold as allowed by the lane rule 'replicates across time folds'"
+  },
+  "red_team_planned": [
+    "verify prior GB200-029 ledger p_game97==0 bug claim on all-win variants and recompute BH under corrected p",
+    "analytic null check: expected number of all-win variants under H0 leader-win=0.97 given each variant's game count, vs observed (prior grid + R2 grid)",
+    "leave-one-game-out and leave-one-date-out min hit for every frozen rule",
+    "nflfastR wp calibration (Brier, deciles) on confirmation fold and incremental value over a margin x clock empirical table (out-of-fold log loss)",
+    "power math: games with zero losses needed for a one-sided 95% Clopper-Pearson lower bound of 0.97",
+    "cross-source replication: prior ESPN-panel frozen rules re-scored on pbp states (discovery weeks 1-12 = out-of-time and out-of-source)",
+    "live price coverage re-scan: KXNFL series in snapshots.db and post-start NFL ML rows in line_snapshot (read-only)"
+  ],
+  "price_claims": "no ROI/EDGE claim unless a real vig price is matched; fs_parlay translated_main_fair synthetic-ask rows are banned; no maker-fill claims; ESPN book odds if matched are reported as vigorished book implied probability only",
+  "guardrails": "all databases opened read-only (file:...?mode=ro); no writes/INSERT/UPDATE/VACUUM/checkpoint; no recursive grep over data/; no recorder, kalshi_refresh_loop.sh, stall_watchdog, port 8787, forever2.sh, live model, other agent process or fb_* tmux touched; no bets/orders; no git commit/push; no secrets read or printed; all new files inside research/freebuff_runs/00_FBQ-GB200-029-R2_work/ plus this lane report; disk kept small"
+}

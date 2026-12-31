@@ -374,6 +374,24 @@ def show_status():
     return 0
 
 
+
+# CB-6 (Dec 30 2026): reversible pause gate for plan-billed Claude CLI work.
+# While research/claude_architect/CLAUDE_CLI_PAUSE.json exists with "paused": true and now < until_epoch,
+# this process does not claim or start any brief. Delete the file (or set paused=false) to resume.
+def cb6_cli_paused() -> bool:
+    import json as _j, time as _t
+    try:
+        p = "/workspace/master-betting/research/claude_architect/CLAUDE_CLI_PAUSE.json"
+        if not os.path.exists(p):
+            return False
+        d = _j.loads(open(p).read())
+        if not d.get("paused", False):
+            return False
+        until = d.get("until_epoch")
+        return until is None or _t.time() < float(until)
+    except Exception:
+        return False
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group()
@@ -433,6 +451,9 @@ def main():
         print("another claude_architect run holds", LOCK)
         return 3
 
+    if cb6_cli_paused():
+        print("pacing hold: CB-6 pause active (CLAUDE_CLI_PAUSE.json); plan-billed Claude CLI paused")
+        return 0
     hold = pacing_hold(state, runs, a.cooldown_min, a.max_runs_5h, a.ignore_pacing)
     if hold:
         print("pacing hold:", hold)

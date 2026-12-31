@@ -229,11 +229,14 @@ def _rows_to_arrays(rows, is_holdout):
         fold_code = np.array([fold_of(d) for d in dates], dtype=np.int32)
     def arr(key, dtype=float):
         return np.array([r[key] for r in rows], dtype=dtype)
+    per_arr = arr("period", np.int32)
+    sec_arr = arr("sec")
+    psec_v1 = np.where(per_arr <= 4, sec_arr - 720.0 * (4 - per_arr), sec_arr)
     out = dict(
         n=len(rows), event_ids=uniq_events, dates=uniq_dates,
         event_code=event_code, date_code=date_code, fold_code=fold_code,
-        ts=arr("ts"), period=arr("period", np.int32), sec=arr("sec"),
-        reg_rem=arr("reg_rem"), psec=arr("psec"), margin=arr("margin"),
+        ts=arr("ts"), period=per_arr, sec=sec_arr,
+        reg_rem=arr("reg_rem"), psec=arr("psec"), psec_v1=psec_v1, margin=arr("margin"),
         margin_home=arr("margin_home"), leader_home=arr("leader_home", np.int32),
         leader_won=arr("leader_won"), final_margin=arr("final_margin"),
         total_points=arr("total_points"), max_lead=arr("max_lead"),
@@ -396,9 +399,9 @@ def rule_mask(states, rule):
         scope = rule["scope"]; T = rule["T"]; M = rule["M"]
         if scope in ("P1", "P2", "P3", "P4", "P5"):
             p = int(scope[1]) if scope != "P5" else 5
-            return (per == p) & (states["psec"] <= T) & (margin >= M)
+            return (per == p) & (states["psec_v1"] <= T) & (margin >= M)
         if scope == "Q4_OT":
-            return (per >= 4) & (states["psec"] <= T) & (margin >= M)
+            return (per >= 4) & (states["psec_v1"] <= T) & (margin >= M)
         if scope == "REG_LAST":
             return (per <= 4) & (sec <= T) & (margin >= M)
         if scope == "LATE_Q3Q4":

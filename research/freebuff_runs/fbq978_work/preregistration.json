@@ -1,0 +1,70 @@
+{
+  "study": "FBQ-978",
+  "title": "Empirical-Bayes shrinkage of same-player stat-pair lifts by player archetype",
+  "registered_before_scoring": true,
+  "note": "Preregistration plan restored verbatim from the pre-scoring design into the correct work path after a write_file path-root mismatch was discovered before any model scoring was run.",
+  "hypothesis": "EB-shrunk player-pair lifts predict next-period joint hit rates (log-loss) better than raw player lifts or a single pooled lift.",
+  "strongest_counterargument": "The market may already price same-player dependence, and single-leg fees and spread may exceed any remaining advantage; same-game products of single-leg asks are diagnostics, not executable combo ROI.",
+  "primary_test": {
+    "name": "EB vs raw player-pair lift OOS joint log-loss",
+    "panel": "NBA historical multi-season walk-forward, real-vig consensus_main only, over and under directions, six stat pairs among pts/reb/ast/tpm",
+    "folds": ["train 2023-24 -> test 2024-25", "train 2023-24..2024-25 -> test 2025-26"],
+    "metric": "mean(logloss_raw - logloss_EB), positive means EB better",
+    "pass": "delta > 0, game-clustered and ET-date-clustered 95% bootstrap CI lower > 0, global BH q <= 0.05 and Holm <= 0.05"
+  },
+  "secondary_tests": ["EB vs pooled lift log-loss/Brier", "per-fold and per-direction contrasts", "NHL replication walk-forward 2024-25, 2025-26, 2026-27 partial", "Dec-2026 F3 canonical Design B diagnostic", "Brier", "calibration", "B1 close comparison on coverage-limited subset", "fee-adjusted product-of-asks ROI diagnostic and price-matched placebo"],
+  "fixed_split": {
+    "historical": "expanding prior seasons strictly before test season; no test-season fitting; zero train/test game overlap",
+    "nba_test_seasons": ["2024-25", "2025-26"],
+    "nhl_test_seasons": ["2024-25", "2025-26", "2026-27"],
+    "f3": "research/freebuff_runs/fbq911_canonical_dec2026_split.json Design B folds: train 12-03..06 test 12-07..13; train 12-03..13 test 12-14..19; train 12-03..19 test 12-21..27; test_end 12-27",
+    "no_fit_dates": ["2026-11-28", "2026-11-29"]
+  },
+  "eb_design": {
+    "independence_baseline": "b_i = q1 * q2 from consensus fair prices",
+    "raw_lift": "L_raw = (k + 0.5)/(B + 0.5); fallback pooled (sum k + 0.5)/(sum B + 0.5) per pair x direction",
+    "archetype_mean": "mu = (sum k + lambda * L_pool)/(sum B + lambda), lambda = 10 expected-hit pseudo-count",
+    "beta_binomial": "k_g ~ BetaBinom(n_g, p_g), p_g = L_g * b_bar_g, prior Beta(kappa*p0_g, kappa*(1-p0_g)), p0_g = clip(mu_arch * b_bar_g, 1e-4, 1-1e-4), kappa by marginal-likelihood grid on training groups",
+    "posterior_lift": "((k + kappa*p0)/(n + kappa)) / b_bar",
+    "unseen_fallback": "archetype mean mu_arch; else pooled lift",
+    "p_model": "clip(b * L, 1e-6, 1-1e-6)"
+  },
+  "archetypes": {
+    "nba": "prior mean minutes terciles x prior usage (pts+ast+reb)/max(min,1) median split; 6 archetypes plus Unknown if <3 prior played games; cutoffs/maps fitted only on seasons strictly before test",
+    "nhl": "prior mean TOI terciles x prior points per 60 median split; 6 archetypes plus Unknown if <3 prior games"
+  },
+  "feature_discovery_candidates_preregistered": [
+    {"candidate": "pbp_q1_share_prior", "theme": "coach/rotation microstructure", "source": "research/feature_mart/pbp/nba_player_box.parquet q1_minutes/minutes_box"},
+    {"candidate": "pbp_q4_share_prior", "theme": "coach/rotation microstructure", "source": "research/feature_mart/pbp/nba_player_box.parquet q4_minutes/minutes_box"},
+    {"candidate": "pbp_stint_rate_prior", "theme": "coach/rotation microstructure", "source": "nba_stints.parquet; nba_player_box.parquet minutes_box"},
+    {"candidate": "pbp_usage_rate_prior", "theme": "opportunity volume", "source": "research/feature_mart/pbp/nba_player_box.parquet usage_proxy_per_min"},
+    {"candidate": "pbp_3pa_share_prior", "theme": "scheme/shot-diet geometry", "source": "research/feature_mart/pbp/nba_player_box.parquet tpa/fga"},
+    {"candidate": "box_minutes_cv_prior", "theme": "role stability", "source": "fbq_ac1229_1_work/inputs/nba_box.parquet min/dnp"},
+    {"candidate": "box_starter_rate_prior", "theme": "coach/rotation role", "source": "nba_box.parquet starter/dnp"},
+    {"candidate": "box_minutes_trend5_prior", "theme": "rotation trend/fatigue", "source": "nba_box.parquet min/date_et"},
+    {"candidate": "box_usage_cv_prior", "theme": "opportunity volatility", "source": "nba_box.parquet pts/reb/ast/min"},
+    {"candidate": "box_rest_days_prior", "theme": "schedule/fatigue micro-context", "source": "nba_box.parquet date_et/dnp"},
+    {"candidate": "prop_n_books_avg", "theme": "market microstructure/liquidity", "source": "research/feature_mart/prop_lines/sport=basketball_nba/part-0.parquet book/snapshot_ts"},
+    {"candidate": "prop_vig_avg", "theme": "market microstructure/price efficiency", "source": "prop_lines vig/book"},
+    {"candidate": "prop_hours_avg", "theme": "market timing/freshness", "source": "prop_lines hours_before_commence/is_pregame"},
+    {"candidate": "ks_spread_avg", "theme": "market microstructure/spread", "source": "quote_time_log/log/*.parquet yes_ask/yes_bid/no_ask/no_bid"},
+    {"candidate": "ks_log_volume_avg", "theme": "market attention/liquidity", "source": "quote_time_log volume"},
+    {"candidate": "ks_minutes_to_tip", "theme": "market timing/freshness", "source": "quote_time_log minutes_to_tip"}
+  ],
+  "verdict_rule": {
+    "EDGE": "impossible without real same-player 2-stat combo quote panel; single-leg product asks are diagnostics only; otherwise all EDGE gates including fee-adjusted ROI, both cluster CIs >0, BH/Holm <=0.05, n>=50 over >=15 ET dates, full-season fold direction consistency, beats B1 close and Kalshi mid on Brier and log-loss, and price-matched placebo",
+    "DEPLOYABLE_FIX": "primary significant + EB not worse than pooled + fold consistency + NHL direction replication, without ROI proof",
+    "NO_EDGE": "adequately evaluated and gate fails",
+    "INCONCLUSIVE": "required data/sample missing"
+  },
+  "guardrails": {
+    "translated_main_fair_banned": true,
+    "fee": "ceil(0.07*p*(1-p)*100)/100",
+    "spread_max": 0.05,
+    "et_date_conversion": "UTC game_start_utc -> America/New_York ET slate_date",
+    "dnp_void_excluded": true,
+    "no_maker_claim_without_sim": true,
+    "sqlite_read_only_not_opened": true,
+    "no_bets_or_trading_apis": true
+  }
+}

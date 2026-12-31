@@ -757,3 +757,47 @@ sqlite3.Row .get: models/nba_event_forecasts.py still lacks `event = dict(event)
 - Cause: Fresh Kalshi ladders and frozen pregame picks ARE present, but the shared calibration registry expired on Nov 6, 2026 at 4:00 PM PT and has 0 operational certificates.
 - Fix: `41ebfd89a` makes daily lists report the real empty reason (instead of stale "No fresh Kalshi ladders") and stops the final rebuild step from restoring stale Alt 50 explanations. Restoring certified rows requires a separately audited calibration registry release.
 - Tests: 7/7 regression tests passed. Rollback: `git revert 41ebfd89a`.
+
+## BUG-073 (Dec 26) — Recorder missed NBA `*PROT` (protected) player-prop series
+- Status: fixed and committed locally (`2126e61b4`, not pushed); Issues restarted `recorder.run --loop` cleanly (`pid 1858472`).
+- Cause: `SERIES['nba']` in `recorder/kalshi_alt.py` lacked `KXNBAPTSPROT`, `KXNBAREBPROT`, `KXNBAASTPROT`, `KXNBA3PTPROT`, `KXNBAPRAPROT`, so protected ladders were never captured.
+- Fix: added the 5 series mapped to `player_*_protected` (Grok Bot-approved protected diff).
+- Tests: 95 passed, 1 skipped. Rollback: `git revert 2126e61b4` + recorder restart by Issues.
+
+## BUG-074 (Issues ask-lprgf4, Dec 30 9:38 AM PT) — `:8787` watchdog logged `rc=0` while a foreign listener (`ade serve`, HTTP 426) held the port
+- Status: fixed and committed locally (`38aa37427`, not pushed).
+- Cause: `scripts/app_watchdog.py` treated any response on `:8787` as healthy.
+- Fix: flags HTTP 426 or a non-`app.py` listener on `:8787` and exits nonzero (detection only; no restarts).
+- Tests: 21/21 passed. Rollback: `git revert 38aa37427`.
+
+## BUG-075 (Issues ask-wwj7gw, Dec 30 9:48 AM PT) — `fast_parlay_placer.py`: audit BLOCK not enforced, cross-rung duplicate combos, mis-attributed fills, rung label vs posted multiple
+- Status: fixed and committed locally (`744d89174`, not pushed), ahead of the Dec 30 3:25 PM PT ladder.
+- Cause: (1) `prebet_audit.verdict == BLOCK` refused only behind opt-in `--enforce-audit-pass`; UNVERIFIED never refused (9 BLOCK + 6 UNVERIFIED rungs placed Dec 30). (2) No cross-rung/cross-run dedupe (`D30_MAX_100X/500X/1000X` bought the same combo). (3) Fills poll summed earlier tickets' fills on the same combo market, so `D30_MAX_1000X` logged `stake=4.998` vs `2.5` (balance fell only $2.499). (4) Nothing compared posted multiple to rung target (`D30_AM_500X` posted 1.44x).
+- Fix: live refuses BLOCK/UNVERIFIED by default (skipped/missing audit = UNVERIFIED; override `--allow-audit-block "REASON"`, loudly logged, stamped on receipt); `ComboRegistry` refuses duplicate leg sets / market_tickers in-run and vs open same-day ledger rows (read-only); fill ids snapshotted pre-accept, one accept per rung, no requote after accept, `stake_guard`; refuse posted < 0.5x target for targets >= 25x; receipts carry `target_mult`/`posted_mult`.
+- Tests: `tests/test_fast_parlay_placer_dec30.py` 19/19, `research/live_snipe/test_fast_parlay_placer.py` 27/27, selftest 58/58; 29 pre-existing failures identical on pre-fix HEAD; ledger md5 unchanged. Rollback: `git revert 744d89174`.
+
+## BUG-076 (BUG-36, Dec 30 7:04 PM PT) — DAEX daemon repeatedly woke lanes refusing for a missing OpenCode key
+- Owner: Bugs.
+- Status: fixed and committed locally (`1eda5023d`, not pushed); pending Issues restart of the DAEX daemon.
+- Cause: explicit OpenCode Console key refusals on `lane4-32gb-claude` and `lane5-32gb-opencode` were treated as uncertain deliveries; the daemon repeatedly woke both paid lanes and retried.
+- Fix: persist a 4-hour lane cooldown in `research/daex_cloud/daex_247_key_cooldowns.json` (`DAEX_KEY_REFUSAL_COOLDOWN_SECONDS` overrides), skip those lanes, and immediately return refused specs to the shared queue. First start recovers recent refusals from existing daemon logs.
+- Tests: `tests/test_daex_lane_key_refusal.py` 13/13 passed; 12 failed and 1 passed on the previous daemon. Rollback: `git revert 1eda5023d` + Issues restart of the DAEX daemon.
+
+## BUG-077 (BUG-35 / Grok Bot ask-pvdzym, Dec 30 2026) — Auto injury pass missed Kevin Durant OUT on D30_RERUN tickets
+- Status: Dec 30 2026, 7:05 PM PT, fixed and live locally on the next auto-pass invocation (not pushed). Owner: Bugs.
+- Cause: the 2:01 PM PT pass read the correct official 05_00PM ET report and recorded Durant as Out, but `research/availability/auto_pass.py` read only ledger rows with event `accept_fill`. Current placed tickets are `combo_fill`. Planned legs came only from the slate-planner CSV, excluding the prewarm pool and rungs.
+- Fix: reads all placed-ticket event formats and the current prewarm pool and rungs; falls back to market titles and NBA player tickers; skips past-dated legs; logs coverage and warns about placed tickets without legs.
+- Tests: `tests/test_injury_auto_pass_dec30.py` 16/16 passed (14 failed on the previous script); 66/66 including existing injury tests. Dec 30 replay: 0 -> 5 D30_RERUN Durant hits. Ledger md5 unchanged.
+- Rollback: `git apply -R research/bugs/injury_auto_pass_durant_dec30.patch` (the script was previously untracked; reverting its initial commit would delete it).
+
+## BUG-078 (BUG-34, Dec 30) — Prewarm, requote and news-latency scripts retained stale leg floors
+- Status: fixed and committed locally (`17d6d3306`, not pushed); owner: Bugs.
+- Cause: GB-212 moved the placer and gates to Blaine's 85% floor, but `prewarm_pool.py`, `scripts/requote_loop.py`, `news_latency_shadow.py` and `news_latency_trigger.py` retained older floors.
+- Fix: aligned those floors to 0.85; live_snipe modules now read `mandatory_model_gate.DEFAULT_FLOOR`. Running news-latency shadow loop needs an Issues restart to pick this up.
+- Tests: `tests/test_floor_085_alignment.py` 26/26 passed (14 failed before fix); overall 129 passed, 5 pre-existing failures; ledger md5 unchanged. Rollback: `git revert 17d6d3306`.
+
+## BUG-079 (BUG-37, Dec 30) — Kalshi order validator retained the old NCAAB exclusion
+- Status: fixed and committed locally (`a844929f9`, not pushed), Dec 30, 2026 7:09 PM PT; owner: Bugs. Live and dry-run `scripts/place_combo.py` pick it up on next invocation.
+- Cause: `scripts/kalshi_order_validator.py` still excluded KXNCAAMB series and NCAAB sport labels by default after NCAAB was allowed.
+- Fix: default exclusions are empty. NCAAB and NCAAF spreads/totals/team totals pass this validator; downstream gates and paper cap remain. Explicit exclusions still work, including in place_combo. NFL props remain blocked by leg_provenance_check and leg_policy_v2.
+- Tests: `tests/test_kalshi_order_validator_ncaab.py` 64/64 passed; provenance selftest 83/83. Related suite: 779 passed, 58 failed, 1 skipped; the one new failure was an outdated NCAAB test, then updated and passed (780 passed, 57 pre-existing failures). Ledger md5 unchanged. Rollback: `git revert a844929f9`.

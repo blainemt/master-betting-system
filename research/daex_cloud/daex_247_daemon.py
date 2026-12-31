@@ -5,6 +5,7 @@ import fcntl
 import json
 import logging
 from logging.handlers import RotatingFileHandler
+import math
 import os
 from pathlib import Path
 import re
@@ -308,6 +309,10 @@ def pump(name, lane):
     cur = lane.get("current")
     if not cur:
         return
+    for _, instance, _ in LANES:
+        entry = load_key_cooldowns().get(instance)
+        if entry and entry.get("name") == name and time.time() < float(entry["until"]):
+            return
     chat = lane["chat"]
     data = get("chat", "pending", chat)
     for req in data.get("requests", []):
@@ -473,7 +478,148 @@ def move_dispatched(cur):
         os.replace(src, dst)
 
 
+KEY_REFUSAL_COOLDOWN_SECONDS = 4 * 60 * 60
+_KEY_COOLDOWNS = {}
+
+
+def key_cooldown_path():
+    return STATE.with_name("daex_247_key_cooldowns.json")
+
+
+def key_cooldown_seconds():
+    raw = os.environ.get("DAEX_KEY_REFUSAL_COOLDOWN_SECONDS")
+    if raw is None:
+        return KEY_REFUSAL_COOLDOWN_SECONDS
+    try:
+        value = float(raw)
+        if math.isfinite(value) and value > 0:
+            return value
+    except ValueError:
+        pass
+    return KEY_REFUSAL_COOLDOWN_SECONDS
+
+
+def is_key_refusal(*parts):
+    text = "\n".join(str(p or "") for p in parts).casefold()
+    return "opencode console key" in text and "reconnect this chat" in text
+
+
+def load_key_cooldowns():
+    path = key_cooldown_path()
+    key = str(path)
+    if key not in _KEY_COOLDOWNS:
+        data = {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("expected a JSON object")
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as e:
+            raise RuntimeError(f"Cannot read lane cooldown file {path}: {e}") from e
+        _KEY_COOLDOWNS[key] = data
+    return _KEY_COOLDOWNS[key]
+
+
+def save_key_cooldowns(data):
+    atomic(key_cooldown_path(), json.dumps(data, indent=2) + "\n")
+
+
+def lane_instance(state, lane):
+    for instance, candidate in state.get("lanes", {}).items():
+        if candidate is lane:
+            return instance
+    return None
+
+
+def release_refused_spec(state, lane, task):
+    cur = lane.get("current")
+    if cur and cur.get("task") == task and cur.get("status") in ("sending", "uncertain"):
+        # The refused send never delivered the spec; its file is still in QUEUE.
+        lane["current"] = None
+        save(state)
+
+
+def start_key_cooldown(state, name, lane, task, since=None):
+    from datetime import datetime
+    instance = lane_instance(state, lane)
+    if instance is None:
+        raise RuntimeError(f"Unknown lane {name}")
+    data = load_key_cooldowns()
+    now = time.time()
+    until = (now if since is None else since) + key_cooldown_seconds()
+    if until > now:
+        already = instance in data and now < float(data[instance]["until"])
+        data[instance] = {"name": name, "since": now if since is None else since,
+                          "until": until, "task": task}
+        # Persist first so a restart between writes still releases the refused spec.
+        save_key_cooldowns(data)
+        if not already:
+            log.warning("%s entering cooldown until %s: Reconnect this chat with an OpenCode Console key before sending; "
+                        "spec returned to queue for other lanes", name,
+                        datetime.fromtimestamp(until).astimezone().strftime("%Y-%m-%d %H:%M:%S %Z"))
+    release_refused_spec(state, lane, task)
+
+
+def key_lane_unavailable(state, name, instance, lane):
+    data = load_key_cooldowns()
+    entry = data.get(instance)
+    if not entry:
+        return False
+    release_refused_spec(state, lane, entry.get("task"))
+    if time.time() < float(entry["until"]):
+        return True
+    del data[instance]
+    save_key_cooldowns(data)
+    log.info("%s leaving cooldown: cooldown expired; lane is eligible again", name)
+    return False
+
+
+def recover_key_refusals(state):
+    """One-time upgrade: recover refusals logged by the previous daemon version."""
+    if key_cooldown_path().exists():
+        return
+    from datetime import datetime
+    names = {name: instance for name, instance, _ in LANES}
+    latest = {}
+    record = None
+    for path in (LOG.with_name(LOG.name + ".2"), LOG.with_name(LOG.name + ".1"), LOG):
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            m = re.match(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}),\d+ (?:INFO|ERROR|WARNING|DEBUG|CRITICAL) (.*)", line)
+            if not m:
+                if record is not None:
+                    record["text"] += "\n" + line
+                continue
+            record = None
+            event = re.match(r"(\S+) (dispatch uncertain for|dispatched|confirmed delivery of) (\S+)", m.group(2))
+            if event and event.group(1) in names:
+                try:
+                    stamp = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").timestamp()
+                except ValueError:
+                    continue
+                record = {"time": stamp, "task": event.group(3), "text": m.group(2),
+                          "uncertain": event.group(2) == "dispatch uncertain for"}
+                latest[names[event.group(1)]] = record
+    for name, instance, _ in LANES:
+        rec = latest.get(instance)
+        lane = state.get("lanes", {}).get(instance)
+        if not rec or not lane or not rec["uncertain"] or not is_key_refusal(rec["text"]):
+            continue
+        cur = lane.get("current")
+        matches = cur and cur.get("task") == rec["task"] and cur.get("status") in ("sending", "uncertain")
+        if not cur or matches:
+            start_key_cooldown(state, name, lane, rec["task"], since=rec["time"])
+    save_key_cooldowns(load_key_cooldowns())
+
+
 def dispatch(state, name, lane):
+    instance = lane_instance(state, lane)
+    if instance is not None and key_lane_unavailable(state, name, instance, lane):
+        return
     replenish(state)
     files = queued()
     if not files:
@@ -500,6 +646,9 @@ def dispatch(state, name, lane):
         move_dispatched(cur)
         save(state)
         log.info("%s dispatched %s (%s)", name, task, src.name)
+    elif is_key_refusal(err, out):
+        cur["status"] = "uncertain"
+        start_key_cooldown(state, name, lane, task)
     else:
         cur["status"] = "uncertain"
         save(state)
@@ -568,6 +717,8 @@ def switch_to_fallback(state, name, lane, fallback_chat, status):
 def check_lane(state, spec, machines):
     name, instance, chat = spec
     lane = state["lanes"].setdefault(instance, {"chat": chat, "current": None})
+    if key_lane_unavailable(state, name, instance, lane):
+        return
     machine = machines.get(instance)
     if not machine:
         log.error("%s (%s) is missing; not creating a new computer", name, instance)
@@ -656,6 +807,16 @@ def check_lane(state, spec, machines):
         lane["last_task"] = cur
         lane["current"] = None
         save(state)
+        try:
+            import sys as _tsys
+            from pathlib import Path as _TPath
+            _troot = str(_TPath(__file__).resolve().parents[2])
+            if _troot not in _tsys.path:
+                _tsys.path.append(_troot)
+            from research.telemetry.lane_hooks import emit_daex
+            emit_daex(name, cur, elapsed, now)
+        except Exception:
+            pass
 
     if now < lane.get("cooldown_until", 0):
         return
@@ -711,6 +872,10 @@ def main():
     signal.signal(signal.SIGINT, stop)
     state = json.loads(STATE.read_text()) if STATE.exists() else {"lanes": {}, "sequence": 0, "generated": 0}
     log.info("Daemon started pid=%s", os.getpid())
+    try:
+        recover_key_refusals(state)
+    except Exception as e:
+        log.error("Could not recover previous lane refusals: %s", str(e)[:300])
     first = True
     while running:
         try:

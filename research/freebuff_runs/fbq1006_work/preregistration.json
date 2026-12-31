@@ -1,0 +1,45 @@
+{
+  "study": "FBQ-1006",
+  "title": "Monotonic quantile GBDT lower bounds for 85-95% legs",
+  "registered_utc": "2026-12-30T21:30:00Z",
+  "registered_before_scoring": true,
+  "primary_test": {
+    "name": "P1_NBA_F3_8595_QUANTILE_VS_MARKET",
+    "sport": "NBA",
+    "markets": ["pts", "reb", "ast", "tpm"],
+    "panel": "Dec-2026 F3 Kalshi real asks (f3_full_panel derived from quote_time_log + results.jsonl), ET slate dates 2026-12-03..2026-12-26, ask in [0.85,0.95], spread <= 0.05, DNP excluded",
+    "model": "monotone quantile LightGBM at alpha=[0.05,0.10,0.15,0.50,0.85,0.90,0.95] of underlying stat, noncrossing by rearrangement, monotone in prior-usage/mean features, converted to P(stat >= line) by monotone CDF interpolation",
+    "baselines": ["B1_market_close = Kalshi mid", "direct binary GBDT on the same features with logit/line features"],
+    "metrics": ["Brier", "log-loss", "fee-adjusted ROI at real asks"],
+    "roi_rule": "buy side at real Kalshi ask if p_quantile >= 0.85 and p_quantile > ask + ceil(0.07*ask*(1-ask)*100)/100, spread <= 0.05, DNP/void excluded",
+    "gate": "EDGE only if fee-adjusted OOS ROI > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q <= 0.05 and Holm <= 0.05, n >= 50 over >= 15 ET dates, consistent direction across folds, model beats both B1_market_close and Kalshi mid on Brier and log-loss, and beats price-matched placebo"
+  },
+  "fixed_split": {
+    "F1": {"train": ["2023-24"], "test": "2024-25"},
+    "F2": {"train": ["2023-24", "2024-25"], "test": "2025-26"},
+    "F3": {"train": ["2023-24", "2024-25", "2025-26"], "test": "2026-27 Dec-2026 real Kalshi legs"},
+    "no_fit_or_touch_nov28_29_2026": true,
+    "et_slate_dates": "UTC timestamps converted to America/New_York ET before joining box scores"
+  },
+  "hypotheses": {
+    "H1": "Quantile threshold probabilities vs direct binary GBDT and market on Brier/log-loss (85-95% legs and all legs).",
+    "H2": "Conformal widening fitted on a later slice (last 20% ET dates) of each training season: compare interval coverage and threshold-probability Brier/log-loss widened vs unwidened.",
+    "H3": "Narrow predicted interval (q95-q05 relative to prior mean) identifies safer legs at the same ask, separately for YES and NO, within ask bins."
+  },
+  "sports": {
+    "NBA": "powered historical 2023-24..2025-26 real-vig consensus_main plus F3 Dec-2026 props",
+    "NFL": "historical 2023-24..2025-26 real-vig book_contract; F3 INCONCLUSIVE (no local 2026-27 feature inputs)",
+    "NHL": "historical 2023-24..2025-26 real-vig book_contract; F3 INCONCLUSIVE (no local 2026-27 feature inputs)",
+    "NCAAB": "INCONCLUSIVE for quantile distributional model (no underlying stat actuals in fs_parlay_legs)"
+  },
+  "guards": {
+    "ban_translated_main_fair": true,
+    "real_vig_only": "consensus_main (NBA) and book_contract (NFL/NHL), ask_yes+ask_no ~1.067; Kalshi real asks F3",
+    "fee": "ceil(0.07*p*(1-p)*100)/100 taker",
+    "spread_max": 0.05,
+    "no_maker_roi_claim": true,
+    "no_sgp_product_of_asks_roi": true,
+    "multiplicity": "BH and Holm across all score, ROI, candidate, H2 and H3 tests"
+  },
+  "candidate_feature_discovery": "At least 5 invented candidates per sport sweep from verified local box/PBP/DuckDB-readable tables, all logged and included in BH/Holm."
+}

@@ -1,0 +1,15 @@
+FBQ-AC1230-3 — Assistant Coach self-prompt AP-2026-12-30-1213 (CoS-052 x CoS-058): ticket-level miss-hazard diversification
+
+North star: every ticket should win. Tickets die on their single weakest or most correlated leg, so we are selecting legs one at a time when the object that has to win is the whole ticket.
+
+Hypothesis: miss events across legs are clustered by shared game-state drivers: blowout vs close game, pace/total regime, goalie pulled, starters resting. Diversifying a ticket across legs whose miss drivers are negatively correlated (for example, one blowout-sensitive cushion plus one close-game-sensitive under, in different games or sports) raises the realized ticket hit rate compared with the current per-leg threshold picker at the same price.
+
+Steps:
+1. From every settled real Kalshi ticket and leg (all dates available, plus prior-season book-implied legs for the same market types), label each leg miss with its game-state driver (final margin bucket, total vs closing total, OT, starter minutes shortfall, goalie pull).
+2. Fit a miss-event dependence model across legs: a Gaussian/t-copula on latent miss propensities plus a GBDT (LightGBM/CatBoost) predicting the miss driver from pregame features. Compare against an independence baseline.
+3. Build a ticket optimizer that minimizes P(any leg misses) under the fitted dependence, at a fixed target payout (for example a $1 stake at 3x, 10x and 100x). Compare it with the current Bet Placer selection on identical candidate pools.
+4. Score with a multi-season or multi-date rolling walk-forward (never a 2-date holdout) on real Kalshi asks, all-in with fees and the FBQ-966 correlation tax. Report the empirical ticket hit rate, fee-adjusted ROI, game/date-clustered 95% CIs, and one BH/Holm ledger with placebos (shuffled driver labels).
+5. If it clears, specify the exact Bet Placer construction rule and a forward shadow for the Jan 1 slate.
+
+Never trust raw uncalibrated model probabilities. Use calibrated or mid-anchored P only. Paper only: no bets, no orders, no production or live-DB writes.
+Output: research/freebuff_runs/fbq_ac1230_3_miss_hazard_diversification.md

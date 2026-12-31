@@ -24,8 +24,9 @@ def subset_eval(states, mask, exclude_event=None):
     """Return snapshot + game-entry stats, optionally dropping one event (12-game red-team)."""
     idxs = np.flatnonzero(mask)
     y = states["leader_won"]
-    if exclude_event is not None:
-        keep = np.array([e != exclude_event for e in states["event_ids"][states["event_code"][idxs]]])
+    if exclude_event is not None and exclude_event in states["event_ids"]:
+        ex_code = states["event_ids"].index(exclude_event)
+        keep = states["event_code"][idxs] != ex_code
         idxs = idxs[keep]
     n = len(idxs)
     if n == 0:
@@ -286,7 +287,12 @@ def main():
     def quote_summary(states, q, mask=None, label=""):
         if q["n"] == 0:
             return dict(label=label, n=0)
-        sel = np.ones(q["n"], dtype=bool) if mask is None else mask[q["state_idx"]]
+        if mask is None:
+            sel = np.ones(q["n"], dtype=bool)
+        elif len(mask) == q["n"]:
+            sel = mask
+        else:
+            sel = mask[q["state_idx"]]
         n = int(sel.sum())
         if n == 0:
             return dict(label=label, n=0)

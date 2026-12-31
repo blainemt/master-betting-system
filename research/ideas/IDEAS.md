@@ -4443,3 +4443,21 @@ p>=0.80 note: Dec 28 CONV tickets used legs at ask 0.66-0.69 (Carolina over 4.5 
 
 
 Correction for run 200 (final grades checked at delivery): 15 tickets included a missed Detroit-Buffalo NHL leg. Detroit wins by over 1.5 NO was ask 0.93; Detroit over 5.5 goals NO was ask 0.93 on 5 tickets and 0.99 on 5. 16 tickets included a missed Podziemski leg; the count of 4 was the afternoon tickets first recorded as lost on him. All 30 tickets missed between 2 and 8 legs, and none depended only on either of these. Mixed OPEN_100X, OPEN_50X and EVE_85_250X filled at 0.97, 1.03 and 0.64 of fair.
+
+
+## Run 201 (2026-12-30 ~9:50 AM PST)
+Trigger: 322 new combo rows since run 200 (Dec 29 settlements: 36 rows, all NO; one cash-out, D29_RINSER_NBA, sold at YES 0.026 for +$0.96 and later settled NO; 154 leg_grades rows; 15 Dec 30 fills), MR rounds 592-606 (all null; IDEA-413/415/419 queued low-priority), standing orders: 0.85 floor (Dec 30 8:34 AM PT). EXPERIMENT_LOG unchanged (6645). No status changes.
+
+Dec 29 unique graded legs (757; latest leg_grades version, deduped by ticker+side). By ask band, hit vs mean ask: 0.85-0.90 0.823 vs 0.874 (n=113); 0.90-0.95 0.912 vs 0.916 (n=422); >=0.95 0.975 vs 0.966 (n=122). Roughly priced right at the top, short in 0.85-0.90.
+
+### IDEA-420 — Leg-supply clock for 100X+ rungs (SL, high)
+At ask ~0.87, 100x needs ~33 legs and 1000x ~50. Dec 30's 100X/500X/1000X all filled one 20-leg combo at 13.04x. Replay place-now vs first-buildable-hour vs skip. Counterargument: a 13x at fair isn't -EV; the label is the problem. Confidence ~45%.
+
+### IDEA-421 — One combo, one ticket (SL, high)
+Three Dec 30 rungs bought the identical market ticker; the 1000X filled $4.998 vs $2.50 requested. Measure duplicate stake share Dec 15-30 and replay merged. V-421a: score fills placed with audit BLOCK (9) or UNVERIFIED (6). Counterargument: EV-neutral per dollar. Confidence ~70% unintended.
+
+### IDEA-422 — NCAAB total side split (MR+SL, medium)
+Dec 29 total NO hit 0.805 vs ask 0.903 vs model 0.938 (n=77); YES 0.954 vs 0.916 (n=65). Test the side split vs the flat -0.03 penalty, clustered by night. Counterargument: same night shock as IDEA-342. Confidence ~25%.
+
+### IDEA-423 — No model_p, no leg (SL, medium)
+Untagged NCAAB spread NO 0.66 vs ask 0.857 (n=47) vs modeled 0.929 vs 0.912 (n=56). Split all graded legs since Dec 1 by model_p present/null within band. Counterargument: untagged YES spreads did fine (0.934 vs 0.868, n=61). Confidence ~35%.

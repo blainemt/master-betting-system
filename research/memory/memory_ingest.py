@@ -73,6 +73,8 @@ def build_tier1(cg, raw_by_ref):
         extra_kw = ""
         if nid == "rule_side_first":
             extra_kw = " alternate lines player props totals spreads main line 50/50 secure side"
+        elif nid == "rule_stakes_250_scale":
+            extra_kw = " current stake size per parlay per ticket how much to bet on each ladder ticket in dollars $5 from Dec 31 then $10 $25 $50 $100"
         elif nid == "rule_best_effort_fill":
             extra_kw = " kalshi quote odds moves slightly off target best-effort fill standard rule"
         tier1.append({
@@ -259,6 +261,67 @@ def main():
             json.dump(tier2, f)
     else:
         tier2 = existing_t2
+
+    # Hybrid v6 doc2query expansion: keep d2q.json + v2_d2q.npy aligned with tier2.
+    # New messages get a DeepSeek-written question (same prompt as the benchmark); if DeepSeek is
+    # unavailable the message text itself is embedded, so the service stays on v6 either way.
+    try:
+        d2q_path = os.path.join(DATA_DIR, "d2q.json")
+        d2q_vec_path = os.path.join(DATA_DIR, "v2_d2q.npy")
+        d2q_map = {}
+        if os.path.exists(d2q_path):
+            with open(d2q_path) as f:
+                d2q_map = json.load(f)
+        old_vec = np.load(d2q_vec_path) if os.path.exists(d2q_vec_path) else None
+        prev_ids = [d["msg_id"] for d in existing_t2]
+        missing = [d for d in tier2 if d["msg_id"] not in d2q_map]
+        if missing:
+            try:
+                from concurrent.futures import ThreadPoolExecutor
+                from openai import OpenAI
+                client = OpenAI(api_key=os.environ["DEEPSEEK_API_KEY"], base_url="https://api.deepseek.com")
+
+                def _gen(d):
+                    prompt = (
+                        "You are indexing a memory archive of messages that Blaine (a sports bettor) sent to his AI betting bots.\n"
+                        f"Blaine's verbatim message ({d['date_pt']}):\n\"{d['quote'][:1500]}\"\n\n"
+                        "Write ONE concise natural question (8-20 words) that an autonomous betting bot would ask a memory service "
+                        "BEFORE acting, where this message contains the answer. Do NOT quote Blaine's exact slang/typos; ask naturally "
+                        "about the rule, preference, instruction, or topic. Return ONLY the question text."
+                    )
+                    for a in range(3):
+                        try:
+                            rr = client.chat.completions.create(model="deepseek-chat", messages=[{"role": "user", "content": prompt}], temperature=0.2, max_tokens=60)
+                            return d["msg_id"], rr.choices[0].message.content.strip().strip('"')
+                        except Exception:
+                            time.sleep(2 * (a + 1))
+                    return d["msg_id"], None
+
+                with ThreadPoolExecutor(max_workers=8) as ex:
+                    for mid, qq in ex.map(_gen, missing):
+                        if qq:
+                            d2q_map[mid] = qq
+            except Exception as e:
+                print(f"[ingest] doc2query generation unavailable ({e}); embedding raw text for new messages")
+        aligned = old_vec is not None and len(old_vec) == len(prev_ids) and [d["msg_id"] for d in tier2[:len(prev_ids)]] == prev_ids
+        if aligned and not new_docs and not missing:
+            pass
+        elif aligned:
+            todo = tier2[len(prev_ids):]
+            if todo:
+                nv = np.array(list(embedder.embed([(d2q_map.get(d["msg_id"]) or d["quote"][:300]) for d in todo], batch_size=64)), dtype=np.float32)
+                nv = nv / (np.linalg.norm(nv, axis=1, keepdims=True) + 1e-12)
+                old_vec = np.vstack([old_vec, nv])
+            np.save(d2q_vec_path, old_vec)
+        else:
+            full = np.array(list(embedder.embed([(d2q_map.get(d["msg_id"]) or d["quote"][:300]) for d in tier2], batch_size=64)), dtype=np.float32)
+            full = full / (np.linalg.norm(full, axis=1, keepdims=True) + 1e-12)
+            np.save(d2q_vec_path, full)
+        with open(d2q_path, "w") as f:
+            json.dump(d2q_map, f, ensure_ascii=False)
+        print(f"[ingest] doc2query entries={len(d2q_map)} new_questions={len(missing)}")
+    except Exception as e:
+        print(f"[ingest] doc2query update failed ({e}); service falls back to Hybrid v5 ranking")
 
     # Save Tier-1 atomically
     np.save(os.path.join(DATA_DIR, "service_v1.npy"), v1)

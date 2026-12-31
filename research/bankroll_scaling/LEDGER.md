@@ -3637,3 +3637,338 @@ Still incomplete: D29_RETRY_1000X (Akron/UMass total 166 NO still open); D29_NBA
 **Per-leg grading:** `append_leg_grades.py` appended 17 versioned leg_grades rows. Summary: 671 tickets with leg grades, 663 complete.
 
 **Pre-Flight:** `research/results_grading/preflight_audit_2026-12-29.md` counts unchanged. No new settled tickets, and the newly finalized legs were hits or voids.
+
+
+### 2026-12-30 7:47 AM PT — Morning settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **No newly settled tickets** since the Dec 29 11:13 PM PT evening check. Newest settlement remains D29_NIGHT_2 at Dec 29 10:06 PM PT.
+
+**Since the Dec 29 morning pass:** 1 WON (cash-out), 35 LOST. Staked $154.9338. Payout $5.9378. Net P&L **-$148.9960**. Per-ticket details: research/calibration/2026-12-30.md.
+
+**New fills since Dec 29 morning pass:** 52, all previously logged. The five Dec 30 morning fills cost $12.4906 in total and were already logged by the placer.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>). $339.6225 − $142.5793 buys + $5.9378 cash-out = $202.9810. $215.4716 at the Dec 29 11:13 PM PT check − $12.4906 = $202.9810. The +$25.0000 on ex0 flagged Dec 27 10:13 PM PT is still unexplained by the read-only API.
+
+**Open book: 5 positions.** All-in open cost **$12.4906**. API portfolio value (marks): **<redacted>**. Combo YES bids are all $0.0000. 0 resting orders.
+
+| Ticket | Suffix | Contracts | All-in cost | Value at last price |
+|---|---|---:|---:|---:|
+| D30_AM_50X | FEUHZUDJV | 11.89 | $2.4988 | $2.3661 |
+| D30_AM_100X | XQPQNO6P2 | 10.53 | $2.4978 | $2.3693 |
+| D30_AM_250X | SOCNJBXOS | 10.62 | $2.4971 | $2.3683 |
+| D30_AM_500X | BXO3BFINJ | 3.65 | $2.4985 | $2.4419 |
+| D30_AM_1000X | 2KVL2K7PQ | 4.07 | $2.4984 | $2.4298 |
+
+**Per-leg grading:** scripts/results_grading/append_leg_grades.py --summary research/results_grading/leg_grades_summary.json appended 0 rows because all 671 settled tickets were unchanged. An independent API check of 1,599 ticket-legs across the Dec 29 tickets and all incomplete tickets found no differences. 663 tickets are complete; every completed ticket from Dec 28 and Dec 29 already has its ticket-level completion or final regrade recorded by earlier checks. 8 tickets remain incomplete: D29_RETRY_500X and D29_RETRY_1000X each have one Akron–UMass Dec 29 total still active on Kalshi; four D29_NBANHL tickets have Dec 30 NHL legs; BOWL20_ML and BOWL20_SPREAD80 each have 10 later bowl legs. The 15 Dec 28 evening tickets that were incomplete at yesterday's morning pass have since been fully regraded.
+
+**Pre-Flight:** all 5 new Dec 30 fills carry prebet_audit_verdict: UNVERIFIED.
+
+### 2026-12-30 3:07 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **Three newly settled tickets**, all LOST, settled 11:28 AM PT. No wins.
+
+| Ticket | Suffix | Result | Stake | Payout | P&L | Missed leg |
+|---|---|---|---:|---:|---:|---|
+| D30_AM_50X | FEUHZUDJV | LOST | $2.4988 | $0.00 | -$2.4988 | Auburn over 45.5 NO, side_ask 0.89 |
+| D30_AM_100X | XQPQNO6P2 | LOST | $2.4978 | $0.00 | -$2.4978 | Auburn over 48.5 NO, side_ask 0.92 |
+| D30_AM_250X | SOCNJBXOS | LOST | $2.4971 | $0.00 | -$2.4971 | Auburn over 48.5 NO, side_ask 0.92 |
+
+Staked **$7.4937**. Payout **$0.00**. Net P&L **-$7.4937**. Settlement rows appended as jsonl lines 2824-2826. Each ticket is 5 hit / 1 missed / 0 void / 11 unfinalized, so `graded_complete` is false.
+
+ESPN final: Louisville 17, Auburn 61. Auburn scored 61, over both 45.5 and 48.5. Kalshi result yes on both Auburn team totals; expiration_value "Home: at least 51, Away: at least 17".
+
+Logged model on the miss: D30_AM_50X model_p 0.9545, sharp_p 0.887, side_first projection 22.0. D30_AM_100X and D30_AM_250X model_p 0.9708, sharp_p 0.93, same projection 22.0. Proposed out-of-sample test: for NCAAF team-total unders, flag legs whose logged team-score projection is far below the sharp main team total (here projection 22.0 vs sharp source main 50.5). Not a wider-tail change and not a p_cal > ask gate.
+
+Build process: all three fills used `prob_floor_used` 0.87 ("fallback to model_p >= 0.87: tier not buildable at 0.87"). Pre-Flight verdict on each placed receipt is UNVERIFIED. The Auburn legs themselves had leg checks calibrated/core_sport/dup_no/open_market/sharp = PASS.
+
+**Later leg finalizations on already-lost tickets:** BOWL20_ML Auburn wins YES hit; BOWL20_SPREAD80 Louisville wins by over 3.5 NO hit. Both now 8 hit / 3 miss / 0 void / 9 unfinalized. Leg-grades v8 rows and regrade rows appended. Still incomplete. D29_RETRY_500X, D29_RETRY_1000X, and the four D29_NBANHL tickets still have their earlier unfinalized legs active.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>). Morning cash <redacted> minus $34.9796 of later API buys = $168.0014. Losing settlements paid $0, so they did not change cash.
+
+**Fill-log discrepancy:** two API fills are missing their fill ids on the jsonl, and some MAX rows repeat another row's fill id. `3JGUDC4TQ` has 2 API fills (74.40 contracts, $4.9948); rows 2815 and 2816 both cite fill 0729d821, and fill 0729d82e is not cited. `NSPZGIE4J` has 3 API fills (97.77 contracts, $7.4970); row 2819 logs stake $4.9980 / 65.18 contracts and repeats fill 0729d81f, and fill 0729d811 is not cited. Reconciliation rows appended. Cash and positions match the API fills, not the summed logged MAX stakes.
+
+**Open book: 13 positions** (16 logged ticket labels, with the MAX labels sharing two markets). API all-in open cost **$39.9765**. API portfolio value at last price **$37.7145**. YES bids are about $0.05 combined. 0 resting orders. No open ticket has a finalized missed leg.
+
+| Position | Tickets | Contracts | All-in cost | Value at last price |
+|---|---|---:|---:|---:|
+| JXXSN6EFR | D30_TRUEMAX_1000X | 58.54 | $2.4990 | $2.3416 |
+| FS2O5OP7K | D30_GB214_LIVE_RETRY_250X | 26.99 | $2.4982 | $2.3481 |
+| 4MVS54KAP | D30_GB214_LIVE_1000X | 54.46 | $2.4987 | $2.3418 |
+| VC7L4R4TP | D30_GB214_LIVE_500X | 23.27 | $2.4982 | $2.3503 |
+| NSPZGIE4J | D30_MAX_100X, D30_MAX_500X, D30_MAX_1000X | 97.77 | $7.4970 | $7.0394 |
+| 3JGUDC4TQ | D30_MAX_50X, D30_MAX_250X | 74.40 | $4.9948 | $4.6872 |
+| NNXAL3TPK | D30_RERUN_250X | 29.34 | $2.4984 | $2.3472 |
+| 7PFJ34AJR | D30_RERUN_50X | 30.48 | $2.4986 | $2.3470 |
+| P4HLBSMAE | D30_RERUN_1000X | 29.72 | $2.4993 | $2.3479 |
+| TKWPD6Z7G | D30_RERUN_100X | 29.72 | $2.4993 | $2.3479 |
+| 3ZRXYDRTP | D30_RERUN_500X | 36.07 | $2.4981 | $2.3445 |
+| 2KVL2K7PQ | D30_AM_1000X | 4.07 | $2.4984 | $2.4298 |
+| BXO3BFINJ | D30_AM_500X | 3.65 | $2.4985 | $2.4419 |
+
+**Per-leg grading:** append_leg_grades.py appended 5 rows (3 new Dec 30 tickets, plus v8 for the two bowl tickets).
+
+**Pre-Flight:** see research/results_grading/preflight_audit_2026-12-30.md. False rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped.
+
+### 2026-12-30 4:07 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via `/tmp/kq.py`. **0 newly settled tickets** since the Dec 30 3:07 PM PT evening check. The newest settlements are still D30_AM_50X, D30_AM_100X, and D30_AM_250X, settled 11:28 AM PT and already graded. No wins and no new ticket losses.
+
+**New fills since 3:07 PM PT:** 4, all already logged by the placer as jsonl lines 2836-2839. No untracked fills.
+
+| Ticket | Suffix | Filled (PT) | Contracts | All-in | Pre-Flight |
+|---|---|---|---:|---:|---|
+| D30_PM_LADDER_100X | O6OO5WMW3 | 3:37 PM | 13.06 | $2.4994 | FLAG |
+| D30_PM_LADDER_250X | 235EGMUX3 | 3:38 PM | 9.46 | $2.4990 | FLAG |
+| D30_PM_LADDER_R2_50X | 5XIGCOCB6 | 3:40 PM | 54.46 | $2.4987 | FLAG |
+| D30_PM_LADDER_R2_1000X | X3DJOJIVO | 3:40 PM | 54.46 | $2.4987 | FLAG |
+
+Those four buys cost **$9.9958** all-in. Cash <redacted> at 3:07 PM PT minus <redacted> = **$158.0056**.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>).
+
+**Open book: 17 positions** (20 logged ticket labels, with the MAX labels sharing two markets). API all-in open cost **$49.9723**. API portfolio value at last price **$47.1364**. YES bids are about $0.05 combined. 0 resting orders. No open ticket has a finalized missed leg.
+
+| Position | Tickets | Contracts | All-in cost | Value at last price |
+|---|---|---:|---:|---:|
+| X3DJOJIVO | D30_PM_LADDER_R2_1000X | 54.46 | $2.4987 | $2.3418 |
+| 5XIGCOCB6 | D30_PM_LADDER_R2_50X | 54.46 | $2.4987 | $2.3418 |
+| 235EGMUX3 | D30_PM_LADDER_250X | 9.46 | $2.4990 | $2.3745 |
+| O6OO5WMW3 | D30_PM_LADDER_100X | 13.06 | $2.4994 | $2.3639 |
+| JXXSN6EFR | D30_TRUEMAX_1000X | 58.54 | $2.4990 | $2.3416 |
+| FS2O5OP7K | D30_GB214_LIVE_RETRY_250X | 26.99 | $2.4982 | $2.3481 |
+| 4MVS54KAP | D30_GB214_LIVE_1000X | 54.46 | $2.4987 | $2.3418 |
+| VC7L4R4TP | D30_GB214_LIVE_500X | 23.27 | $2.4982 | $2.3503 |
+| NSPZGIE4J | D30_MAX_100X, D30_MAX_500X, D30_MAX_1000X | 97.77 | $7.4970 | $7.0394 |
+| 3JGUDC4TQ | D30_MAX_50X, D30_MAX_250X | 74.40 | $4.9948 | $4.6872 |
+| NNXAL3TPK | D30_RERUN_250X | 29.34 | $2.4984 | $2.3472 |
+| 7PFJ34AJR | D30_RERUN_50X | 30.48 | $2.4986 | $2.3470 |
+| P4HLBSMAE | D30_RERUN_1000X | 29.72 | $2.4993 | $2.3479 |
+| TKWPD6Z7G | D30_RERUN_100X | 29.72 | $2.4993 | $2.3479 |
+| 3ZRXYDRTP | D30_RERUN_500X | 36.07 | $2.4981 | $2.3445 |
+| 2KVL2K7PQ | D30_AM_1000X | 4.07 | $2.4984 | $2.4298 |
+| BXO3BFINJ | D30_AM_500X | 3.65 | $2.4985 | $2.4419 |
+
+**Later leg finalizations on already-lost tickets.** ESPN final: Penn State 27, Kentucky 20. ESPN final: Washington 4, New York Islanders 2.
+
+- BOWL20_ML: Kentucky wins YES missed (side_ask 0.62, logged model_p 0.615, which was the Kalshi mid). Now 8 hit / 4 miss / 0 void / 8 unfinalized.
+- BOWL20_SPREAD80: Penn St. wins by over 7.5 NO hit (margin 7). Now 9 hit / 3 miss / 0 void / 8 unfinalized.
+- D29_NBANHL_100X/250X/500X/1000X: Washington over 5.5 goals NO hit (Washington scored 4) and full-game over 9.5 NO hit (combined 6). Still incomplete.
+- D30_AM_50X and D30_AM_250X: Kentucky wins by over 17.5 NO hit. D30_AM_100X: Kentucky wins by over 16.5 NO hit. Each now 6 hit / 1 miss / 0 void / 10 unfinalized.
+
+Leg-grades rows appended as jsonl lines 2840-2848. Regrade rows appended as lines 2849-2857. None of these tickets is graded_complete. D29_RETRY_500X and D29_RETRY_1000X are unchanged.
+
+**Pre-Flight:** no new settled tickets. Dec 30 settled-ticket counts unchanged: false rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped. The newly missed Kentucky leg is on BOWL20_ML, an owner-specified card whose Dec 25 Pre-Flight log is a price table with no pass/reject verdict.
+
+### 2026-12-30 5:08 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via `/tmp/kq.py`. **0 newly settled tickets** since the Dec 30 4:07 PM PT evening check. The newest settlements are still D30_AM_50X, D30_AM_100X, and D30_AM_250X, settled 11:28 AM PT and already graded. No wins and no new ticket losses. No new fills since 3:40 PM PT. No untracked fills.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>), unchanged from 4:07 PM PT.
+
+**Open book: 17 positions** (20 logged ticket labels, with the MAX labels sharing two markets). API all-in open cost **$49.9723**. API portfolio value at last price **$47.1364**. YES bids are about $0.05 combined. 0 resting orders. No open ticket has a finalized missed leg.
+
+| Position | Tickets | Contracts | All-in cost | Value at last price |
+|---|---|---:|---:|---:|
+| X3DJOJIVO | D30_PM_LADDER_R2_1000X | 54.46 | $2.4987 | $2.3418 |
+| 5XIGCOCB6 | D30_PM_LADDER_R2_50X | 54.46 | $2.4987 | $2.3418 |
+| 235EGMUX3 | D30_PM_LADDER_250X | 9.46 | $2.4990 | $2.3745 |
+| O6OO5WMW3 | D30_PM_LADDER_100X | 13.06 | $2.4994 | $2.3639 |
+| JXXSN6EFR | D30_TRUEMAX_1000X | 58.54 | $2.4990 | $2.3416 |
+| FS2O5OP7K | D30_GB214_LIVE_RETRY_250X | 26.99 | $2.4982 | $2.3481 |
+| 4MVS54KAP | D30_GB214_LIVE_1000X | 54.46 | $2.4987 | $2.3418 |
+| VC7L4R4TP | D30_GB214_LIVE_500X | 23.27 | $2.4982 | $2.3503 |
+| NSPZGIE4J | D30_MAX_100X, D30_MAX_500X, D30_MAX_1000X | 97.77 | $7.4970 | $7.0394 |
+| 3JGUDC4TQ | D30_MAX_50X, D30_MAX_250X | 74.40 | $4.9948 | $4.6872 |
+| NNXAL3TPK | D30_RERUN_250X | 29.34 | $2.4984 | $2.3472 |
+| 7PFJ34AJR | D30_RERUN_50X | 30.48 | $2.4986 | $2.3470 |
+| P4HLBSMAE | D30_RERUN_1000X | 29.72 | $2.4993 | $2.3479 |
+| TKWPD6Z7G | D30_RERUN_100X | 29.72 | $2.4993 | $2.3479 |
+| 3ZRXYDRTP | D30_RERUN_500X | 36.07 | $2.4981 | $2.3445 |
+| 2KVL2K7PQ | D30_AM_1000X | 4.07 | $2.4984 | $2.4298 |
+| BXO3BFINJ | D30_AM_500X | 3.65 | $2.4985 | $2.4419 |
+
+**Later leg finalizations on already-lost tickets.** ESPN final: Akron 81, Massachusetts 70 (total 151). Kalshi expiration_value 151.
+
+- D29_RETRY_500X: Akron/Massachusetts full-game over 128.5 YES hit (side_ask 0.99). Now graded_complete: 71 hit / 9 miss / 1 void / 0 unfinalized.
+- D29_RETRY_1000X: Akron/Massachusetts full-game over 165.5 NO hit (side_ask 0.94). Now graded_complete: 75 hit / 3 miss / 0 void / 0 unfinalized.
+
+Leg-grades rows appended as jsonl lines 2858-2859. Regrade rows appended as lines 2860-2861. Missed-leg sets unchanged. Money stays on the original settlement rows (D29_RETRY_500X -$5.0385, D29_RETRY_1000X -$4.9755).
+
+**Pre-Flight:** no new settled tickets. Dec 30 settled-ticket counts unchanged: false rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped. The two newly complete Dec 29 retry tickets skipped Pre-Flight; their last legs hit, so Dec 29 false-reject and false-pass counts are unchanged.
+
+
+### 2026-12-30 6:08 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **0 newly settled tickets** since the Dec 30 5:08 PM PT evening check. The newest settlements are still D30_AM_50X, D30_AM_100X, and D30_AM_250X, settled 11:28 AM PT and already graded. No wins and no new ticket settlements. No new fills since 3:40 PM PT. No untracked fills. 0 resting orders.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>), unchanged from 5:08 PM PT.
+
+**Open book: 17 positions** (20 logged ticket labels, with the MAX labels sharing two markets). API portfolio value at last price **$47.1364**, unchanged from 5:08 PM PT. No open ticket has a finalized missed leg. Finalized legs on the open tickets are hits so far.
+
+**Later leg finalizations on already-lost tickets.** ESPN final: Colgate 68, Bucknell 45. ESPN final: Oakland 72, Green Bay 57 (Oakland won by 15).
+
+- D30_AM_50X, D30_AM_100X, D30_AM_250X: Bucknell wins by over 17.5 points NO hit (side_ask 0.90; Kalshi result no, expiration_value 23). Oakland wins by over 14.5 points NO missed (side_ask 0.88, model_p 0.9344; Kalshi result yes, expiration_value 15). Each now 7 hit / 2 miss / 0 void / 8 unfinalized. Still not graded_complete.
+
+Leg-grades rows appended as jsonl lines 2862-2864. Regrade rows appended as lines 2865-2867. Money stays on the original settlement rows (D30_AM_50X -$2.4988, D30_AM_100X -$2.4978, D30_AM_250X -$2.4971).
+
+**Pre-Flight:** no new settled tickets. Dec 30 settled-ticket counts unchanged: false rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped. The newly missed Oakland leg had PASS on its own receipt checks, but each of these three tickets has verdict UNVERIFIED, so it is not counted as a false pass.
+
+### 2026-12-30 7:06 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **0 newly settled tickets** since the Dec 30 6:08 PM PT evening check. The newest settlements are still D30_AM_50X, D30_AM_100X, and D30_AM_250X, settled 11:28 AM PT and already graded. No wins and no new ticket settlements. No new fills since 3:40 PM PT. No untracked fills. 0 resting orders.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>), unchanged from 6:08 PM PT.
+
+**Open book: 17 positions** (20 logged ticket labels, with the MAX labels sharing two markets). API portfolio value at last price **$47.1364**, unchanged from 6:08 PM PT. No open ticket has a finalized missed leg. Finalized legs on the open tickets are hits so far.
+
+**Later leg finalizations on already-lost tickets.** ESPN final/SO: Florida 4, Buffalo 3 (Buffalo scored 3; combined 7). ESPN final: Detroit 115, New Orleans 97; Jeremiah Fears 3 assists.
+
+- D29_NBANHL_100X: Buffalo/Florida full-game over 3.5 goals YES hit (side_ask 0.91) and Buffalo over 5.5 goals NO hit (side_ask 0.95). Now 62 hit / 3 miss / 0 void / 6 unfinalized. Still not graded_complete.
+- D29_NBANHL_250X: same two Buffalo legs hit. Now 68 hit / 5 miss / 1 void / 7 unfinalized. Still not graded_complete.
+- D29_NBANHL_500X: same two Buffalo legs hit. Now 82 hit / 5 miss / 1 void / 7 unfinalized. Still not graded_complete.
+- D29_NBANHL_1000X: same two Buffalo legs hit. Now 76 hit / 4 miss / 1 void / 7 unfinalized. Still not graded_complete.
+- D30_AM_50X, D30_AM_100X, D30_AM_250X: Jeremiah Fears 2+ assists YES hit (side_ask 0.93, model_p 0.9136; Kalshi result yes; 3 assists). Each now 8 hit / 2 miss / 0 void / 7 unfinalized. Still not graded_complete.
+
+Leg-grades rows appended as jsonl lines 2868-2874. Regrade rows appended as lines 2875-2881. Missed-leg sets unchanged. Money stays on the original settlement rows.
+
+**Pre-Flight:** no new settled tickets. Dec 30 settled-ticket counts unchanged: false rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped. The newly finalized Fears leg hit, so it is not a false pass. Dec 29 counts unchanged: false rejects 0, false passes 0, 5 settled tickets UNVERIFIED, 31 skipped. The newly finalized Buffalo legs hit on tickets that skipped Pre-Flight.
+
+### 2026-12-30 8:10 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **0 newly settled tickets** since the Dec 30 7:06 PM PT evening check. The newest settlements are still D30_AM_50X, D30_AM_100X, and D30_AM_250X, settled 11:28 AM PT and already graded.
+
+**15 positions were cashed out** (sell-no fills that closed the YES position) between 7:34 PM PT and 8:36 PM PT. None of these sell fills had been logged. All 15 closed at a profit versus all-in stake. None of the cashed-out markets has a finalized missed leg, and none is formally settled yet. 18 ticket labels sit on these 15 markets, because the MAX labels share two markets.
+
+| Ticket | Market | Sold (PT) | Contracts | YES price | Net proceeds | Stake | P&L |
+|---|---|---|---:|---:|---:|---:|---:|
+| D30_PM_LADDER_R2_50X | 5XIGCOCB6 | 7:34:02 PM | 54.46 | $0.1230 | $6.2873 | $2.4987 | +$3.7886 |
+| D30_PM_LADDER_R2_1000X | X3DJOJIVO | 8:03:37 PM | 54.46 | $0.2720 | $14.0582 | $2.4987 | +$11.5595 |
+| D30_TRUEMAX_1000X | JXXSN6EFR | 8:22:23 PM | 58.54 | $0.8960 | $52.0699 | $2.4990 | +$49.5709 |
+| D30_GB214_LIVE_1000X | 4MVS54KAP | 8:22:37 PM | 54.46 | $0.9550 | $51.8454 | $2.4987 | +$49.3467 |
+| D30_GB214_LIVE_RETRY_250X | FS2O5OP7K | 8:27:49 PM | 26.99 | $0.9770 | $26.3267 | $2.4982 | +$23.8285 |
+| D30_GB214_LIVE_500X | VC7L4R4TP | 8:28:00 PM | 23.27 | $0.9730 | $22.5989 | $2.4982 | +$20.1007 |
+| D30_MAX_100X, D30_MAX_500X, D30_MAX_1000X | NSPZGIE4J | 8:28:11 PM | 97.77 | $0.9480 | $92.3485 | $7.4970 | +$84.8515 (corrected 2026-12-30; previously $9.9960 stake and +$82.3525, which double-counted a $2.4990 fill) |
+| D30_MAX_50X, D30_MAX_250X | 3JGUDC4TQ | 8:28:22 PM | 74.40 | $0.9380 | $69.4843 | $4.9948 | +$64.4895 |
+| D30_RERUN_250X | NNXAL3TPK | 8:28:32 PM | 29.34 | $0.8650 | $25.1392 | $2.4984 | +$22.6408 |
+| D30_RERUN_100X | TKWPD6Z7G | 8:28:42 PM | 29.72 | $0.8650 | $25.4648 | $2.4993 | +$22.9655 |
+| D30_RERUN_1000X | P4HLBSMAE | 8:28:53 PM | 29.72 | $0.8650 | $25.4648 | $2.4993 | +$22.9655 |
+| D30_RERUN_500X | 3ZRXYDRTP | 8:29:25 PM | 36.07 | $0.8650 | $30.9057 | $2.4981 | +$28.4076 |
+| D30_RERUN_50X | 7PFJ34AJR | 8:29:37 PM | 30.48 | $0.8650 | $26.1160 | $2.4986 | +$23.6174 |
+| D30_AM_1000X | 2KVL2K7PQ | 8:36:06 PM | 4.07 | $0.9914 | $4.0325 | $2.4984 | +$1.5341 |
+| D30_AM_500X | BXO3BFINJ | 8:36:13 PM | 3.65 | $0.9914 | $3.6164 | $2.4985 | +$1.1179 |
+
+Cash-out total: stake **$44.9739**, net proceeds **$475.7586**, realized P&L **+$430.7847** (corrected 2026-12-30; previously $47.4729 stake and +$428.2857, due to one double-counted $2.4990 fill on D30_MAX_1000X; matches the correction below). Close rows appended as jsonl lines 2882-2894 and 2913-2914.
+
+**Withdrawal:** <redacted> applied at 8:37:34 PM PT (id 01a2ca63-994e-710a-9996-b7a35b603e22, fee $0). Exchange index 0 went from $25.0000 to $0.0000.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>). $158.0056 + $475.7586 - $250.0000 = $383.7642. Difference $0.0000. 0 resting orders.
+
+**Open book: 2 positions.** API portfolio value at last price **$4.7383**. No open ticket has a finalized missed leg.
+
+| Position | Tickets | Contracts | Value at last price |
+|---|---|---:|---:|
+| 235EGMUX3 | D30_PM_LADDER_250X | 9.46 | $2.3745 |
+| O6OO5WMW3 | D30_PM_LADDER_100X | 13.06 | $2.3639 |
+
+**Later leg finalizations on already-lost tickets.** ESPN final: Utah 35, Miami 18 (Utah won by 17). ESPN final: Boston 1, Edmonton 4 (total 5). ESPN final: Boston 115, Chicago 100 (Boston won by 15).
+
+- BOWL20_ML: Miami (FL) wins YES missed (side_ask 0.52, model_p 0.515; Kalshi result no). Now 8 hit / 5 miss / 0 void / 7 unfinalized. Still not graded_complete.
+- BOWL20_SPREAD80: Utah wins by over 10.5 points NO missed (Miami +10.5; side_ask 0.85, model_p 0.85; Kalshi result yes, expiration_value 17). Now 9 hit / 4 miss / 0 void / 7 unfinalized. Still not graded_complete.
+- D29_NBANHL_100X: Edmonton over 5.5 NO hit and Edmonton/Boston over 3.5 YES hit. Now 64 hit / 3 miss / 0 void / 4 unfinalized.
+- D29_NBANHL_250X, D29_NBANHL_500X, D29_NBANHL_1000X: Boston over 5.5 NO, Edmonton over 5.5 NO, and Edmonton/Boston over 3.5 YES hit. Now 71/5/1/4, 85/5/1/4, and 79/4/1/4.
+- D30_AM_50X: Boston wins by over 29.5 NO hit and Boston over 132.5 NO hit. Now 10 hit / 2 miss / 0 void / 5 unfinalized.
+- D30_AM_100X: Boston wins by over 31.5 NO hit and Chicago over 93.5 YES hit. Now 10 hit / 2 miss / 0 void / 5 unfinalized.
+- D30_AM_250X: Boston wins by over 29.5 NO hit and Boston over 134.5 NO hit. Now 10 hit / 2 miss / 0 void / 5 unfinalized.
+
+Leg-grades rows appended as jsonl lines 2895-2903. Regrade rows appended as lines 2904-2912. Money on the already-lost tickets stays on the original settlement rows.
+
+**Pre-Flight:** no new settled tickets. Dec 30 settled-ticket counts unchanged: false rejects 0, false passes 0, 3 settled tickets UNVERIFIED, 0 skipped. The cash-outs are not formal settlements, so they are not added to the settled-ticket counts. The two newly missed bowl legs are on the Dec 25 owner-specified cards; those preflight logs list the legs and record no pass, reject, or swap verdict.
+
+
+#### 2026-12-30 — Correction to 8:10 PM PT cash-outs (Results & Grading)
+
+Row 2888 used an incorrect logged stake of $9.9960 for NSPZGIE4J (D30_MAX_100X, D30_MAX_500X, D30_MAX_1000X). Kalshi API fills show three buys totaling **$7.4970**, as already recorded in row 2835. Net proceeds remain $92.3485, so that position's realized P&L is **+$84.8515**, not +$82.3525. A `close_correction` row was appended.
+
+Corrected totals for all 15 cash-outs: stake **$44.9739**, net proceeds **$475.7586**, realized P&L **+$430.7847** (previously recorded as +$428.2857). All 15 were checked against Kalshi fills. Cash remains **$383.7642**; the cash calculation uses sale proceeds and is unaffected.
+
+
+### 2026-12-30 9:10 PM PT — Evening settlement check (Results & Grading)
+
+Read-only Kalshi API snapshot via /tmp/kq.py. **5 markets formally settled** at 9:16 PM PT, after the Dec 30 8:10 PM PT check and its 8:39 PM PT correction. No new fills after 8:36 PM PT. No untracked fills. 0 resting orders.
+
+**Won on formal settlement:** D30_GB214_LIVE_RETRY_250X (FS2O5OP7K) settled **YES** at 9:16:21 PM PT. All 18 legs hit. It was already cashed out at 8:27:49 PM PT for realized P&L **+$23.8285**. No additional P&L. Holding would have paid $26.99.
+
+**Held to settlement and lost**, both on the same leg:
+
+| Ticket | Market | Stake | Payout | P&L | Legs |
+|---|---|---:|---:|---:|---|
+| D30_PM_LADDER_100X | O6OO5WMW3 | $2.4994 | $0.00 | -$2.4994 | 14 hit / 1 miss / 0 void / 2 unfinalized |
+| D30_PM_LADDER_250X | 235EGMUX3 | $2.4990 | $0.00 | -$2.4990 | 11 hit / 1 miss / 0 void / 2 unfinalized |
+
+Held-loss total: **-$4.9984**.
+
+**Already cashed out, now formally settled NO**, no additional P&L:
+
+| Ticket | Market | Cash-out P&L | Formal result | Legs |
+|---|---|---:|---|---|
+| D30_PM_LADDER_R2_50X | 5XIGCOCB6 | +$3.7886 | NO | 23 hit / 1 miss / 0 void / 3 unfinalized |
+| D30_PM_LADDER_R2_1000X | X3DJOJIVO | +$11.5595 | NO | 22 hit / 1 miss / 0 void / 3 unfinalized |
+
+Missed leg on all four losing markets: **Landry Shamet 1+ threes YES** (protected), side_ask 0.87, model_p 0.861, raw_model_p 0.893, projected minutes 29.3, model mean 2.64 threes. ESPN final New York 115, Utah 111. Shamet played 24 minutes off the bench, 5 points, 0-for-2 from three. Kalshi result no, expiration_value 0. Proposed out-of-sample test: for protected 1+ three YES legs, check whether a bench-role / three-point-attempt adjustment would have lowered this probability. Do not use a p_cal > ask gate (MR-40 rejected that).
+
+Settlement rows appended as jsonl lines 2916-2920. Cash-out P&L stays on the close rows.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>), unchanged from 8:39 PM PT. The two held losses were already paid when the tickets were placed. The three cash-outs were already credited.
+
+**Open book: 0 positions.** API portfolio value **<redacted>**.
+
+**Later leg finalizations on already-lost tickets, all hits.**
+
+- D29_NBANHL_100X: Seattle/Vancouver over 9.5 goals NO hit (side_ask 0.91, Kalshi result no). Now 65 hit / 3 miss / 0 void / 3 unfinalized.
+- D29_NBANHL_250X: same leg hit. Now 72 hit / 5 miss / 1 void / 3 unfinalized.
+- D29_NBANHL_500X: same leg hit. Now 86 hit / 5 miss / 1 void / 3 unfinalized.
+- D29_NBANHL_1000X: same leg hit. Now 80 hit / 4 miss / 1 void / 3 unfinalized.
+- D30_AM_50X: New York wins by over 20.5 NO, Philadelphia wins by over 15.5 NO, New York over 132.5 NO, and Phoenix over 97.5 YES hit. Now 14 hit / 2 miss / 0 void / 1 unfinalized.
+- D30_AM_100X and D30_AM_250X: New York wins by over 22.5 NO, Philadelphia wins by over 15.5 NO, New York over 132.5 NO, and Phoenix over 97.5 YES hit. Each now 14 hit / 2 miss / 0 void / 1 unfinalized.
+
+Regrade rows appended as jsonl lines 2921-2927. Money stays on the original settlement rows.
+
+**Pre-Flight:** five newly settled Dec 30 tickets, all FLAG. False rejects 0, false passes 0. Settled tickets with UNVERIFIED verdict remain 3. Settled tickets with FLAG verdict: 5. Skipped: 0. See research/results_grading/preflight_audit_2026-12-30.md.
+
+After those settlement rows, Houston/Golden State legs finalized as hits. D30_PM_LADDER_100X is now 16 hit / 1 miss / 0 void / 0 unfinalized, D30_PM_LADDER_250X is 13/1/0/0, D30_PM_LADDER_R2_50X is 26/1/0/0, and D30_PM_LADDER_R2_1000X is 25/1/0/0. All four are graded_complete. The three morning tickets also finished: D30_AM_50X, D30_AM_100X, and D30_AM_250X are each 15 hit / 2 miss / 0 void / 0 unfinalized and graded_complete, after Golden State team-total YES legs hit (expiration_value 106). Missed-leg sets unchanged. Final regrade rows appended as jsonl lines 2940-2946.
+
+
+**Later formal settlements at 9:34 PM PT.** Twelve more markets that had already been cashed out formally settled. No additional P&L. Cash remains **$383.7642**. Open book remains **0**.
+
+Won, formally settled YES, all legs hit:
+- D30_AM_500X: 4/4 hit. Cash-out P&L +$1.1179.
+- D30_AM_1000X: 5/5 hit. Cash-out P&L +$1.5341.
+- D30_MAX_50X and D30_MAX_250X (3JGUDC4TQ): 21/21 hit. Cash-out P&L +$64.4895.
+- D30_MAX_100X, D30_MAX_500X, and D30_MAX_1000X (NSPZGIE4J): 20/20 hit. Cash-out P&L +$84.8515 after the stake correction.
+- D30_GB214_LIVE_500X: 22/22 hit. Cash-out P&L +$20.1007.
+- D30_GB214_LIVE_1000X: 26/26 hit. Cash-out P&L +$49.3467.
+- D30_TRUEMAX_1000X: 31/31 hit. Cash-out P&L +$49.5709.
+
+Formally settled scalar at $0.92, already cashed out:
+- D30_RERUN_50X +$23.6174, D30_RERUN_100X +$22.9655, D30_RERUN_250X +$22.6408, D30_RERUN_500X +$28.4076, D30_RERUN_1000X +$22.9655. Each has Kevin Durant 2+ rebounds YES void (Kalshi result scalar, expiration_value Cancelled) and no missed leg.
+
+Settlement rows appended as jsonl lines 2947-2958. Leg-grades rows appended through line 2974.
+
+Later hits on already-lost Dec 29 tickets: D29_NBANHL_100X now 67/3/0/1; D29_NBANHL_250X now 74/5/1/1; D29_NBANHL_500X now 88/5/1/1; D29_NBANHL_1000X now 82/4/1/1. Regrade rows appended as lines 2975-2978.
+
+### 2026-12-30 10:10 PM PT — Evening settlement check (Results & Grading)
+
+No newly settled Kalshi tickets since the 9:10 PM PT check. The latest formal settlements remain the 9:34 PM PT batch already recorded above. No new fills. No resting orders.
+
+**Cash:** live Kalshi cash **<redacted>** (ex0 <redacted> + ex1 <redacted>), unchanged. **Open book: 0 positions.** API portfolio value **<redacted>**.
+
+**Last unfinalized leg finalized as a hit** on four already-lost Dec 29 tickets. Toronto over 5.5 goals NO, side_ask 0.97, Kalshi result no, expiration_value 2 (Toronto scored 2). Missed-leg sets unchanged. All four are now graded_complete.
+
+- D29_NBANHL_100X: 68 hit / 3 miss / 0 void / 0 unfinalized.
+- D29_NBANHL_250X: 75 hit / 5 miss / 1 void / 0 unfinalized.
+- D29_NBANHL_500X: 89 hit / 5 miss / 1 void / 0 unfinalized.
+- D29_NBANHL_1000X: 83 hit / 4 miss / 1 void / 0 unfinalized.
+
+Leg-grades rows appended as jsonl lines 2979-2982. Final regrade rows appended as jsonl lines 2983-2986. Money stays on the original settlement rows.
+
+**Pre-Flight:** no newly settled slate. The four tickets skipped Pre-Flight. False rejects 0, false passes 0. Counts unchanged. See research/results_grading/preflight_audit_2026-12-29.md.

@@ -1,0 +1,81 @@
+{
+  "schema": "fbq1013_preregistration_v1",
+  "study": "FBQ-1013",
+  "title": "NBA shot-diet geometry against opponent defensive concessions",
+  "created_utc": "2026-12-30",
+  "frozen_before_scoring": true,
+  "parent_diagnosis": "FBQ-981 teammate shooting-luck effect reversed across seasons; raw shooting luck ignores where shots come from. Match a player's lagged shot-zone diet to the opponent's lagged zone concessions.",
+  "prior_work_extension": "Extends FBQ-596 (box-score rim proxy, in-season opponent paint FG%): uses prior-season player shot-zone distributions and prior-season opponent zone concessions only, so no future games leak into season-agg tables.",
+  "hypothesis": "A lagged matchup between a player's prior-season shot-zone distribution and the opponent's prior-season zone concessions improves scoring (points) and three-point (threes) predictions versus the market close / Kalshi mid.",
+  "strongest_counterargument": "The season-level shot-location tables are aggregates with no game timestamps, so using current-season totals would leak future games; we therefore lag both player diet and opponent concessions by one completed season. A prior-season opponent defense is stale after roster/coach turnover, team zone concession rates are compressed near league average (low dispersion), and closing NBA prop markets already price player role, opponent defensive rating and recent shot profile. Any residual must survive fees, spread<=0.05, clustered bootstrap CIs, and BH/Holm across all tested cells.",
+  "data_sources": {
+    "historical_props": "research/freebuff_runs/fs_nba_base.parquet (real-vig consensus_main nv_over; po/pu with vig=po+pu-1>0; nbooks_all>=2; min>=1; stats pts,tpm; seasons 2023-24..2025-26; exclude 2026-11-28/29; no synthetic translated_main_fair rows)",
+    "shot_locations": "data/lake/sport=nba/table=player_shot_locations/season=*/part.parquet (player prior-season regular-season totals by zone); data/lake/sport=nba/table/team_opp_shot_locations/season=*/part.parquet (opponent prior-season zone concessions regular totals); data/lake/sport=nba/table=team_shot_locations/season=*/part.parquet (league zone baseline regular totals)",
+    "team_prior_stats": "data/lake/sport=nba/table=player_box/season=*/part.parquet season_type=2 regular-season (prior-season team fouls/game, FTA allowed/FGA, pace proxy); used for H2/H3 proxies",
+    "box_reference": "research/freebuff_runs/fbq_ac1228_2_work/inputs/box_et.parquet (ET-converted box); research/runpod_gpu/batch10_build/nba_box_player_games.parquet (F3 Dec-2026 box up to 2026-12-26, game_id/team/player/dnp/minutes/points/tpm)",
+    "f3_pricing": "research/model_continuous/quote_time_log/log/snap_*.parquet + research/forward_tracker/results.jsonl (full 15+ settled ET-date Dec-2026 coverage gate; real Kalshi asks; NBA prop_points and prop_threes; ET dates from game_start_utc converted to America/New_York)",
+    "player_features": "data/nba_factors/player_features.pkl (pregame team context: t_opp3pa_rate, ot_fta_allowed, ot_pace; candidates only)",
+    "pbp": "research/feature_mart/pbp/nba_stints.parquet + nba_plays.parquet (Dec-2026 window 2026-12-20..26 only; PBP candidates are untestable in historical multi-season WF and are tested only in strict prior-date rolling F3 folds)"
+  },
+  "temporal_granularity_check": "All three shot-location tables are season-level aggregates (season_type regular-season, per_mode totals/pergame; no game or timestamp column). Features therefore use ONLY the prior completed season: target 2023-24 uses shot season 2023 (2022-23); target 2024-25 uses 2024 (2023-24); target 2025-26 uses 2025 (2024-25); target 2026-27 (F3 Dec-2026) uses 2026 (2025-26).",
+  "split": {
+    "F1": {"train_seasons": ["2023-24"], "test_seasons": ["2024-25"]},
+    "F2": {"train_seasons": ["2023-24", "2024-25"], "test_seasons": ["2025-26"]},
+    "F3": {"design": "FBQ-911 canonical Design B rolling-origin expanding 3-fold", "window": "2026-12-03..2026-12-26", "folds_file": "research/freebuff_runs/fbq911_canonical_dec2026_split.json", "note": "each ET date OOS exactly once; test_end clipped to 2026-12-26 by box coverage; no fitting on 2026-11-28/29 or holdout dates"},
+    "zero_game_overlap": true,
+    "holdout_untouched": true
+  },
+  "features": {
+    "zones": ["ra (restricted_area)", "paint (in_the_paint_non_ra)", "mid (mid_range)", "c3 (corner_3)", "atb (above_the_break_3)", "bc (backcourt)"],
+    "player_profile_prior_season": "smoothed zone shares p_z=(fga_z + alpha*league_share_z)/(tot_fga + alpha), alpha=100; smoothed zone FG% m_z=(fgm_z + kappa*league_fg_z)/(fga_z + kappa), kappa=120; require prior-season tot_fga >= 50 for profile eligibility (rows below threshold keep NaN and are excluded from model rows)",
+    "opponent_concession_prior_season": "opponent allowed zone share a_z/A_tot and allowed zone FG% g_z=(opp_fgm_z+kappa*league_fg_z)/(opp_fga_z+kappa); deviations dshare_z=opp_share_z-league_share_z, dfg_z=g_z-league_fg_z; league baseline from team_shot_locations prior season regular totals",
+    "H1_primary": "geom_opp_eff = sum_z p_z * dfg_z * val_z (val=2 for 2PT zones, 3 for 3PT zones): diet-weighted opponent FG% concession in expected points per shot. Directional prior: positive relation with over probability.",
+    "H1_secondary": "geom_opp_vol = sum_z p_z * dshare_z: diet-weighted opponent shot-volume concession share.",
+    "H2_corner3_vs_atb": "c3_dep=q_c3 (corner-3 share of 3PA), atb_dep=q_atb; geom_3p_eff=p3_share*(q_c3*dfg_c3+q_atb*dfg_atb+q_bc*dfg_bc); geom_3p_exposure=p3_share*(opp_3p_share-league_3p_share); geom_c3_x_opp_c3=c3_dep*(opp_share_c3-league_share_c3); geom_c3_minus_atb_x_opp_pace=(c3_dep-atb_dep)*(prior_team_pace-league_pace). Transition-defense data are not in the season tables; prior-season opponent pace is the declared proxy.",
+    "H3_rim_pressure_fouls": "rim_share=p_ra+p_paint; geom_rim_x_opp_foul=rim_share*(prior_opp_fouls_pg-league_fouls_pg); geom_rim_x_opp_fta_allowed=rim_share*(prior_opp_fta_allowed_rate-league_fta_allowed_rate). Opponent prior-season fouls/game, FTA allowed/FGA and pace from regular-season player_box.",
+    "model": "L2 logistic offset model fitted on real-vig nv_over (historical) or Kalshi yes_mid (F3) with one feature per candidate (and a pooled primary specification), fitted separately by stat (pts, tpm) inside each training fold; no feature is fit using target or future information."
+  },
+  "primary_test_cells_preregistered": [
+    "Hist WF F1+F2 pooled pts+tpm: geom_opp_eff model vs nv_over (Brier and log-loss, game- and ET-date-clustered bootstrap CIs)",
+    "Hist WF F1+F2 per-stat pts and tpm: geom_opp_eff model vs nv_over (Brier and log-loss)",
+    "Hist WF F1 and F2 separately (direction consistency): geom_opp_eff model vs nv_over",
+    "F3 Dec-2026 Design B OOS vs Kalshi mid (prop_points, prop_threes, pooled): geom_opp_eff model (Brier and log-loss)",
+    "F3 real-ask ROI: model rule (p_model_side - ask >= 0.02, ask 0.20-0.80, spread<=0.05, exact taker fee, dedupe ticker by max edge), median-split high geom_opp_eff YES and low geom_opp_eff NO; price-matched placebo"
+  ],
+  "candidate_variables_all_in_BH_Holm": [
+    "C1_geom_opp_eff (H1 primary)",
+    "C2_geom_opp_vol (H1 secondary)",
+    "C3_geom_3p_eff (H1/H2)",
+    "C4_geom_3p_exposure (H1/H2)",
+    "C5_c3_dep (H2)",
+    "C6_geom_c3_x_opp_c3 (H2)",
+    "C7_geom_c3_minus_atb_x_opp_pace (H2)",
+    "C8_rim_share (H3)",
+    "C9_geom_rim_x_opp_foul (H3)",
+    "C10_geom_rim_x_opp_fta_allowed (H3)",
+    "C11_opp_pace_dev (table main effect)",
+    "C12_opp_foul_dev (table main effect)",
+    "C13_opp_3p_share_dev (table main effect)",
+    "C14_pf_c3_x_opp_pace (player_features table)",
+    "C15_pf_rim_x_opp_fta (player_features table)",
+    "C16_pf_p3_x_opp3pa (player_features table)",
+    "C17_pbp_stint_share (PBP nba_stints; F3 prior-date WF only; historical n=0 p=1)",
+    "C18_pbp_transition_rate (PBP nba_plays; F3 prior-date WF only; historical n=0 p=1)"
+  ],
+  "gate": {
+    "EDGE": "fee-adjusted OOS ROI at real prices > 0; both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q<=0.05 and Holm<=0.05; n>=50 bets over >=15 ET dates; consistent positive direction across full-season folds; and model beats both B1_market_close (real-vig nv_over) and Kalshi mid on Brier and log-loss.",
+    "DEPLOYABLE FIX": "replicated calibration or process improvement without ROI proof (pooled/primary cell delta<0 with both clustered CI upper bounds<0, BH<=0.05, Holm<=0.05, replicated across folds).",
+    "NO EDGE": "adequately evaluated and EDGE gate fails.",
+    "INCONCLUSIVE": "required data or sample size missing (including F3 15+ ET dates & 23k+ settled legs gate fail)."
+  },
+  "guardrails": {
+    "no_synthetic_ask_roi": true,
+    "real_prices_only": "historical real-vig consensus_main po/pu (vig>0, nbooks_all>=2) and F3 real Kalshi asks (ask_valid, spread<=0.05); translated_main_fair rows excluded; same-game products are diagnostics only",
+    "fees": "exact ceil taker fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract",
+    "et_slate_dates": "all UTC timestamps converted to America/New_York; no UTC[:10] slicing on box/quote timestamps",
+    "f3_coverage_gate": "full quote_time_log + results.jsonl Dec-2026 scan; require >=15 ET dates and >=23k settled ticker-side legs",
+    "no_maker_claim": true,
+    "no_sqlite_writes": true,
+    "no_live_actions": true
+  }
+}

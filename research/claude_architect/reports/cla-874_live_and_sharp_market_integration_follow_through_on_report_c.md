@@ -6,9 +6,9 @@
 2. **New: the tail error CLA-812 found in NFL totals is a side effect, not an NFL effect.** Splitting its 68,810 legs by side: NFL **NO Over** tails hit 0.939 against a Normal 0.965 (−2.5 pp, SE 0.65, both date halves negative), while NFL **NO Under** tails hit 0.976 (+1.2 pp). NHL shows the same pattern (−1.8 / +1.2 pp). NBA is symmetric. CLA-812 pooled the two sides, so they partly cancelled. [M]
 3. **Replicated on 27 NFL seasons (7,146 scored games, 1999–2026), walk-forward.** NO Over: −0.94 pp, calibration z −4.7, negative in all three eras. NO Under: +1.50 pp, z +10.9. Team totals: −0.74 / +1.02 pp. Margins: symmetric. The Normal's miss rate on the Over side is understated 1.35x at 2σ, 2.0x at 2.5σ and 3.5x at 3σ. [M]
 4. **A walk-forward side offset fixes calibration but only the Under side clears t ≥ 3 on Brier.** NO Under: Brier 0.02004 → 0.01982, date-clustered z **6.17** (era z 5.0 / 2.8 / 2.9). Team-total floors: z **4.01**. NO Over: z 2.03 (1.2 / 1.0 / 1.6 by era). So the Over-side correction is a **shadow gate** (minimum distance 2.0σ, negative offset on the model term only); the Under-side result is a **ranking boost in shadow**, never a raise of p_use. [M]
-5. **Protected anchors (ask ≥ 96c, width < 5c) are lost to book width, never to news.** Over 215 pool builds (Dec 26–29, prices only), an NBA anchor survives to the next build 88% of the time at 2–6 h, 82% at 30–120 min and 67% inside 30 min. Of 259 losses, **0** coincided with an injury-label, projected-minutes or model change; 40% were back one build later. Rule: a width-only loss is a re-quote, an ask loss is a switch of player. [M]
+5. **Protected anchors (ask ≥ 96c, width < 5c) are lost to book width, not to anything the pool's news fields saw.** Over 215 pool builds (Dec 26–29, prices only), an NBA anchor survives to the next build 88% of the time at 2–6 h, 82% at 30–120 min and 67% inside 30 min. Of 259 losses, **0** coincided with an injury-label, projected-minutes or model change in the pool (those fields rarely change, so this test has low power); 40% were back one build later. Rule: a width-only loss is a re-quote, an ask loss is a switch of player. [M]
 6. **The pool's staleness fields cannot support an injury gate today.** `injury_fetched_at` was absent on every *PROT row on Dec 26–28 (22,307 rows) and, where present on Dec 29, was a median 39 min and p90 115 min old inside two hours of the start. 4,752 pool rows were already in play; 43 of them were labelled pregame. Label changes (49 seen) moved neither the Kalshi mid (≤ 0.3c) nor the model (0.000). [M]
-7. **Rung infeasibility is permanent, not a one-build accident.** Applying CLA-812's rules to all 215 builds: a median of 12 legs pass (max 53); the safest 26 post a median 1.49x (max 2.42x; best case 3.54x); **no build reaches 10x**. Compliant supply peaks 06:00–15:00 PT (18–51 legs) and is 0–3 legs after 18:00 PT. [M]
+7. **Rung infeasibility is permanent, not a one-build accident.** Applying CLA-812's rules to all 215 builds: a median of 12 legs pass (max 48); the safest 26 post a median 1.40x (max 2.42x; best case 2.84x); **no build reaches 10x**. Compliant supply peaks 06:00–15:00 PT (18–46 legs) and is 0–3 legs after 18:00 PT. [M]
 8. **Verdict: REJECT as alpha; ADD a live/sharp layer `lsr874_v1` in shadow.** It adds a trusted-clock and staleness stage, the anchor re-quote rule, the side-aware booster gate and a build window. Nothing changes live code or live tickets before Blaine's yes.
 
 - **Worker:** Claude Architect (Worker 3), 2026-12-30, 1:18–2:10 AM PT. Research, specification and prototype only.
@@ -204,7 +204,8 @@ Next-build outcome for a row that is an anchor now (NBA, 1,906 transitions):
 | ≤ 30 min | 49 | 67.3% | 24.5% | 8.2% | 0% |
 
 - **Of 259 lost anchors (all sports), 0 had an injury-label change, 0 a projected-minutes change ≥ 2 and 0 a model change ≥ 1 pp in the same step.** 39.9% of 238 were anchors again one build later.
-- Anchor loss is book microstructure. Only 4 of 1,940 transitions were a real down-move (mid −2c or more).
+- Anchor loss is book microstructure. At most 4 of 1,940 transitions were a real down-move (mid −2c or more; this pass rounds a 1.5c fall up, so 4 is an upper bound).
+- **Power caveat:** the pool's injury, minutes and model fields changed on only 0.1% of kept transitions, and a leg that drops out of the next build is not seen. The zero shows the pool registered no news at those steps, not that none existed. That is why S3b still orders an injury re-fetch after a real down-move.
 - Width is worst far out (> 12 h) and again in the last 30 minutes. **The clean window for anchors is T−12 h to T−30 min.** CLA-812's L5 (HOLD beyond 12 h) is confirmed on four days; the last-30-minutes widening is new.
 
 ### 3.5 T6 — what the pool's staleness fields can and cannot do [M]
@@ -237,23 +238,23 @@ Rules applied per build: core sport, lead 10 min–12 h, width < 5c, p_use ≥ 0
 
 | Day, block (PT) | Builds | Pool legs | *PROT in window (ask ≥ 96c) | **Passing legs** | Anchors / boosters | Posted, safest 26 | Best case, 26 | In-play rows |
 |---|---:|---:|---|---:|---|---:|---:|---:|
-| Dec 27, 06–09 | 4 | 590 | 452 (37) | **51** | 18 / 28 | 1.58x | 3.29x | 0 |
-| Dec 27, 09–12 | 12 | 567 | 391 (41) | 44 | 19 / 22 | 1.69x | 2.81x | 46 |
+| Dec 27, 06–09 | 4 | 590 | 452 (37) | **46** | 18 / 28 | 1.58x | 2.64x | 0 |
+| Dec 27, 09–12 | 12 | 567 | 391 (41) | 43 | 19 / 22 | 1.69x | 2.59x | 46 |
 | Dec 27, 12–15 | 12 | 483 | 327 (40) | 35 | 17 / 18 | 1.91x | 2.38x | 36 |
 | Dec 27, 15–18 | 13 | 263 | 123 (18) | 11 | 5 / 6 | 1.36x | 1.36x | 71 |
 | Dec 27, 18–24 | 24 | 68–78 | 0 | 0 | 0 / 0 | — | — | 30 |
-| Dec 28, 06–09 | 4 | 240 | 148 (16) | 21 | 6 / 14 | 2.27x | 2.27x | 0 |
+| Dec 28, 06–09 | 4 | 240 | 148 (16) | 20 | 6 / 14 | 2.11x | 2.11x | 0 |
 | Dec 28, 09–12 | 12 | 239 | 148 (9) | 19 | 6 / 14 | 2.03x | 2.03x | 0 |
 | Dec 28, 12–15 | 12 | 242 | 154 (11) | 18 | 6 / 12 | 1.87x | 1.87x | 6 |
-| Dec 28, 15–18 | 12 | 252 | 157 (9) | 14 | 5 / 6 | 1.49x | 1.49x | 45 |
-| Dec 28, 18–24 | 24 | 144–248 | 36 → 0 | 3 → 0 | 1 / 1 | 1.05x | 1.05x | 35 |
+| Dec 28, 15–18 | 12 | 252 | 157 (9) | 13 | 5 / 6 | 1.38x | 1.38x | 45 |
+| Dec 28, 18–24 | 24 | 144–248 | 36 → 0 | 2 → 0 | 1 / 1 | 1.03x | 1.03x | 35 |
 | Dec 29, 06–09 | 3 | 371 | 263 (25) | 36 | 14 / 22 | 1.88x | 2.73x | 0 |
 | Dec 29, 09–12 | 13 | 375 | 270 (24) | 34 | 12 / 22 | 2.00x | 2.73x | 0 |
 | Dec 29, 12–15 | 12 | 388 | 281 (24) | 33 | 12 / 21 | 2.02x | 2.67x | 4 |
 | Dec 29, 15–18 | 12 | 353 | 195 (18) | 24 | 11 / 13 | 1.92x | 2.03x | 66 |
 | Dec 29, 18–24 | 23 | 148–218 | 25 → 0 | 1 | 0 / 1 | 1.02x | 1.02x | 52 |
 
-Cells are block medians. Across all 215 builds: passing legs median 12, max 53; 45 builds had none and 77 had fewer than 6; posted multiple of the safest 26 median 1.49x, max 2.42x; best case (lowest ask first) max **3.54x**; **0 builds reach 10x**. Joint p_use of the safest 26 was 0.34–0.46 in the morning blocks.
+Cells are block medians. Boosters are spread, team-total and game-total legs. Across all 215 builds: passing legs median 12, max 48; 53 builds had none and 78 had fewer than 6; posted multiple of the safest 26 median 1.40x, max 2.42x; best case (lowest ask first) max **2.84x**; **0 builds reach 10x**. Joint p_use of the safest 26 was 0.34–0.46 in the morning blocks. This lint has no start-source, injury or quote-age stage: 86 passing leg-rows in 45 builds carried an untrusted start and would be blocked by S0a, so the counts are an upper bound.
 
 - **CLA-812's L0 result holds on every build of four days.** A 100x ticket of compliant legs does not exist at any time of day.
 - **Timing:** compliant supply is largest 06:00–15:00 PT and is cut by half or more in the 15:00–18:00 block, as early games start and in-play rows appear (45–71 per build).
@@ -299,7 +300,7 @@ Cells are block medians. Across all 215 builds: passing legs median 12, max 53; 
 | Window | Action | Evidence |
 |---|---|---|
 | Lead > 12 h | Screen only. HOLD every leg | §3.4: width < 5c on 42% of NBA and 4% of NFL *PROT rows |
-| Game day 06:00–15:00 PT | Build and rank the pool | §3.7: 18–51 passing legs vs 0–3 after 18:00 |
+| Game day 06:00–15:00 PT | Build and rank the pool | §3.7: 18–46 passing legs vs 0–3 after 18:00 |
 | T−12 h to T−30 min | Placement window. Re-read every leg ≤ 15 s before submit | §3.4 keep rate 82–92% per build; CLA-812 §3.3 no lead effect [V] |
 | NHL legs | Not before the goalie reports, about 2:30 PM PT | Standing order |
 | T−30 to T−10 min | Allowed, but expect re-quotes; do not start a new ticket here | §3.4: width < 5c falls to 69%, anchor keep to 67% |
@@ -463,7 +464,7 @@ Cumulative: 5 briefs (CLA-725, 754, 788, 812, 874).
 | H4 side halves and ECDF, 5 sports | 18 | NFL total up −2.54 (0.65) | descriptive |
 | H5 walk-forward side offset, 5 sports | 24 | NFL total up z 1.51 | below 3; shadow |
 | H6 team-total side × sport × k | 34 | NFL dn +1.16 (0.31) | shadow |
-| H7 pool build feasibility | 215 builds | best case 3.54x | descriptive |
+| H7 pool build feasibility | 215 builds | best case 2.84x | descriptive |
 | H8 anchor persistence by lead | 9 | keep 67–92% | descriptive |
 | H9 anchor-loss attribution | 3 | 0 of 259 | descriptive |
 | H10 sharp–Kalshi lead-lag | 4 | 69 events | descriptive |
@@ -482,7 +483,9 @@ Cumulative: 5 briefs (CLA-725, 754, 788, 812, 874).
 - The Odds API book-level update time. Only the cache age is in the pool, so S1b needs the fetch stamp to be logged.
 - Pool cadence is 15–20 minutes; anything faster is invisible here. Injury labels were on disk for three days only.
 - Halftime and in-game re-pricing of boosters was not re-tested; CLA-617, 655 and 687 cover it [V]. NFL has only 80 games with half scores on disk.
-- MLB everything. The Python port and its tests are unexecuted.
+- MLB everything. The Python port (379 lines) and its 15 tests are unexecuted.
+- Under S1c every *PROT leg would HOLD on a pool like Dec 26–28, where the injury stamp is not written. That is the intended fail-closed behaviour, and it is why promotion step 2 requires the stamp first.
+- The first run of the per-build lint missed game-total legs in the booster cap and one probability-source value (`model+sharp`); §3.7 reports the corrected run.
 
 ## 11. Files
 

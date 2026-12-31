@@ -1,7 +1,7 @@
 # Blaine Tanner — Fine-Grained Context Graph (`context_graph.json`)
 
-Generated: Dec 30, 2026, 12:02 AM PT | Source: 3,310 betting-project messages in `research/memory/scan_raw/*.jsonl` | Verbatim quote verification: **2067/2067 passed (0 failed)**.
-**Graph size:** **2,086 nodes** ({'person/org': 12, 'sport/market': 29, 'tool/service': 78, 'decision': 76, 'rule': 1213, 'goal': 227, 'preference': 358, 'account/plan': 93}) | **406 edges** ({'applies_to': 80, 'supersedes': 5, 'refines': 276, 'depends_on': 5, 'conflicts_with': 6, 'sequenced_before': 34}).
+Generated: Dec 30, 2026, 6:58 PM PT | Source: 3,310 betting-project messages in `research/memory/scan_raw/*.jsonl` | Verbatim quote verification: **2068/2068 passed (0 failed)**.
+**Graph size:** **2,087 nodes** ({'person/org': 12, 'sport/market': 29, 'tool/service': 78, 'decision': 76, 'rule': 1214, 'goal': 227, 'preference': 358, 'account/plan': 93}) | **407 edges** ({'applies_to': 80, 'supersedes': 6, 'refines': 276, 'depends_on': 5, 'conflicts_with': 6, 'sequenced_before': 34}).
 **Related files:** `research/memory/TOP_RULES_FOR_GROK.md` | `research/memory/REPEATED_AS_NEW.md` | `research/memory/FORGOTTEN.md` | `research/memory/BLAINE_INSTRUCTIONS.md`
 
 ## 1. Top 30 Most-Repeated Rules & Directives
@@ -77,6 +77,10 @@ Generated: Dec 30, 2026, 12:02 AM PT | Source: 3,310 betting-project messages in
   - Enforced by: Dabble Picks / Dabble Board Checker (16-leg rule; 20-pick buffer from Oct 30 unverified)
 - **`rule_be_smart` (x3):** Be really really smart about EVERYTHING; think critically and solve problems end-to-end
   - Enforced by: BLAINE_STANDING_ORDERS.md Core Rules; verified in 51/51 active betting bot profile.json files (commit 3009c317b)
+- **`rule_floor_85` (x3 | treated-as-new x1):** 85%+ per-leg hard floor on both model_p and ask for daily 50x-1000x ladders (preferred ask band 0.85–0.92); supersedes the 87% floor
+  - Enforced by: GB-212 commit 6807efb01: fast_parlay_placer.py, kq.py, mandatory_model_gate.py, preplacement_gate.py and leg_policy_v2.json default to 0.85
+  - [SUPERSEDED Dec 30 8:34 AM PT by 85% floor] Previous text: **`rule_floor_85` (x2 | treated-as-new x1):** SUPERSEDED Dec 30, 2026, 12:26 AM PT by 87%+ per-leg hard floor on both model_p and ask for both daily 50x-1000x ladders; max ask 0.95; prefer 0.87–0.92 by model edge, value per risk and main-line conviction, always on the model's right side. Historical: 85%+ floor (declined 93% stricter proposal).
+  - `rule_floor_85` --supersedes--> `rule_floor_87`: "Ok so let’s dial in the best 87%+ per leg bets because we don’t need as many legs to hit our percentages" (Dec 30, 2026, 12:26 AM PT; status: superseded).
 - **`rule_model_gate` (x3):** ALL bets and EVERY leg in EVERY parlay set MUST run through the model (no skipping)
   - Enforced by: research/live_snipe/fast_parlay_placer.py (--model-gate-floor 0.85; GB198_KQ_GATE_FLOOR=0.85)
 - **`rule_spending_250` (x3):** Full reign / autonomous spending budget up to $250 for tools/compute/data
@@ -87,8 +91,6 @@ Generated: Dec 30, 2026, 12:02 AM PT | Source: 3,310 betting-project messages in
   - Enforced by: Grok Bot saved send rules (Drive/Sheets + betting routines); Issues chat Dec 8
 - **`rule_mindset_confidence` (x2):** Instill confidence and drive across every agent; stop saying 'nobody hits/can'; hype yourself up
   - Enforced by: PARTLY LIVE: commit e882050e9 added mindset text to AI worker prompts only; NOT LIVE in bot profile.json files or verified in bot behavior
-- **`rule_floor_85` (x2 | treated-as-new x1):** SUPERSEDED Dec 30, 2026, 12:26 AM PT by 87%+ per-leg hard floor on both model_p and ask for both daily 50x-1000x ladders; max ask 0.95; prefer 0.87–0.92 by model edge, value per risk and main-line conviction, always on the model's right side. Historical: 85%+ floor (declined 93% stricter proposal).
-  - Enforced by: GB-208: documented command and defaults in fast_parlay_placer.py, kq.py, mandatory_model_gate.py, preplacement_gate.py and leg_policy_v2.json use 0.87; v2 is the default leg policy.
 - **`rule_stakes_250_scale` (x2):** Stakes: $2.50/ticket until first 250x+ win, then $5 (3 wins) -> $10 (3 wins) -> $25 (etc.)
   - Enforced by: NOT LIVE: fast_parlay_placer.py --stake defaults to 5.0; research/bankroll/stake_schedule.py untracked/uncalled; preplacement_gate.py DEFAULT_MAX_STAKE=1.00
 - **`rule_select_6_sports` (x2):** Only dial in the 6 core sports: NBA, NFL, NHL, NCAAB (men's), NCAAF, MLB -- keep soccer/tennis/UFC out

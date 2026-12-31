@@ -1,0 +1,344 @@
+--- a/research/availability/auto_pass.py
++++ b/research/availability/auto_pass.py
+@@ -434,6 +434,182 @@
+     return r
+ 
+ 
++input_warnings = []
++today_token = now.strftime('%y%b%d').upper()
++
++NBA_TEAM_CODES = {
++    'Atlanta Hawks': 'ATL', 'Boston Celtics': 'BOS', 'Brooklyn Nets': 'BKN',
++    'Charlotte Hornets': 'CHA', 'Chicago Bulls': 'CHI', 'Cleveland Cavaliers': 'CLE',
++    'Dallas Mavericks': 'DAL', 'Denver Nuggets': 'DEN', 'Detroit Pistons': 'DET',
++    'Golden State Warriors': 'GSW', 'Houston Rockets': 'HOU', 'Indiana Pacers': 'IND',
++    'LA Clippers': 'LAC', 'Los Angeles Lakers': 'LAL', 'Memphis Grizzlies': 'MEM',
++    'Miami Heat': 'MIA', 'Milwaukee Bucks': 'MIL', 'Minnesota Timberwolves': 'MIN',
++    'New Orleans Pelicans': 'NOP', 'New York Knicks': 'NYK', 'Oklahoma City Thunder': 'OKC',
++    'Orlando Magic': 'ORL', 'Philadelphia 76ers': 'PHI', 'Phoenix Suns': 'PHX',
++    'Portland Trail Blazers': 'POR', 'Sacramento Kings': 'SAC', 'San Antonio Spurs': 'SAS',
++    'Toronto Raptors': 'TOR', 'Utah Jazz': 'UTA', 'Washington Wizards': 'WAS',
++}
++
++
++def leg_ticker(L):
++    return str(L.get('ticker') or L.get('market_ticker') or '')
++
++
++def ticker_day(tick):
++    parts = str(tick or '').upper().split('-')
++    if len(parts) < 2:
++        return None
++    try:
++        return datetime.datetime.strptime(parts[1][:7], '%y%b%d').strftime('%Y-%m-%d')
++    except ValueError:
++        return None
++
++
++def match_name(value):
++    if not isinstance(value, str):
++        return ''
++    value = re.sub(r'^(?:YES|NO):\s*', '', value.strip(), flags=re.I)
++    value = value.split(':', 1)[0].strip() if re.search(r':\s*\d', value) else value
++    if ',' in value:
++        value = flip_name(value)
++    return norm_name(value)
++
++
++# players of interest: official bad + espn bad
++interest = {}
++for r in (latest_official['rows'] if latest_official else []):
++    if r['status'] in OFFICIAL_BAD:
++        interest[norm_name(r['player'])] = {
++            'player': r['player'],
++            'status': r['status'],
++            'source': 'official NBA injury report ' + latest_official['stamp'] + ' ET (' + et_stamp_to_pt_label(latest_official['stamp'], d) + ')',
++            'game': r.get('game'),
++            'team': r.get('team'),
++            'reason': r.get('reason'),
++        }
++for name, val in allinj.items():
++    if val[0] in BAD:
++        k = norm_name(name)
++        if k not in interest:
++            interest[k] = {
++                'player': name,
++                'status': val[0],
++                'source': 'ESPN injuries (UNCONFIRMED vs official)',
++                'source_time': val[2],
++                'game': None,
++                'team': val[1],
++                'reason': val[3],
++            }
++
++injury_index = {}
++for iv in interest.values():
++    injury_index[match_name(iv['player'])] = iv
++
++ticker_index = {}
++for iv in interest.values():
++    team = NBA_TEAM_CODES.get(iv.get('team'))
++    words = re.sub(r"\b(?:Jr|Sr|III|II|IV)\.?$", '', iv['player'].strip(), flags=re.I).split()
++    if team and len(words) >= 2:
++        initials = re.sub(r'[^A-Z0-9]', '', words[0][0].upper())
++        last = re.sub(r'[^A-Z0-9]', '', words[1].upper())
++        full_last = re.sub(r'[^A-Z0-9]', '', ''.join(words[1:]).upper())
++        for suffix in {last, full_last}:
++            key = team + initials + suffix
++            if key in ticker_index and ticker_index[key] is not iv:
++                ticker_index[key] = None  # ambiguous player code
++            else:
++                ticker_index[key] = iv
++
++
++def injury_for_leg(L):
++    direct = [L.get(f) for f in ('leg', 'player', 'player_name')]
++    direct = [v for v in direct if isinstance(v, str) and v.strip()]
++    for v in direct:
++        hit = injury_index.get(match_name(v))
++        if hit:
++            return hit
++    for v in direct:
++        k = match_name(v)
++        for ik, iv in injury_index.items():
++            if ik and len(ik) >= 8 and ik in k:
++                return iv
++    # Use market text or the Kalshi player code only when no player is recorded.
++    if not any(isinstance(L.get(f), str) and L.get(f).strip() for f in ('player', 'player_name')):
++        for f in ('yes_sub_title', 'title', 'market_title'):
++            v = L.get(f)
++            if isinstance(v, str) and v.strip():
++                hit = injury_index.get(match_name(v))
++                if hit:
++                    return hit
++        parts = leg_ticker(L).upper().split('-')
++        if len(parts) >= 3 and parts[0].startswith('KXNBA'):
++            series = parts[0][5:]
++            if series.endswith('PROT') or series in ('PTS', 'REB', 'AST', '3PT', 'STL', 'BLK', 'PRA', 'STOCK', '2D', '3D'):
++                m = re.fullmatch(r'([A-Z]+?)(\d*)', parts[2])
++                if m:
++                    hit = ticker_index.get(m.group(1))
++                    if hit:
++                        return hit
++    return None
++
++
++def load_prewarm_planned(existing):
++    base = '../../data/prewarm_pool/'
++    paths = [base + 'latest_pool.json', base + 'placer_compat_pool.json']
++    paths += sorted(glob.glob(base + 'rung_*.json'))
++
++    def identity(L):
++        lid = str(L.get('leg_id') or '')
++        tick = leg_ticker(L)
++        if not tick and '|' in lid:
++            tick = lid.rsplit('|', 1)[0]
++        return (tick, str(L.get('side') or '').lower())
++
++    seen = {identity(L) for L in existing if identity(L)[0] and injury_for_leg(L)}
++    out = []
++    for path in paths:
++        if not os.path.exists(path):
++            continue
++        try:
++            with open(path) as fh:
++                payload = json.load(fh)
++            legs = payload.get('legs') if isinstance(payload, dict) else payload
++            if not isinstance(legs, list):
++                raise ValueError('missing legs list')
++        except (OSError, ValueError) as e:
++            input_warnings.append(f'Could not read planned legs from {path}: {e}')
++            continue
++        for L in legs:
++            if not isinstance(L, dict):
++                continue
++            tick = leg_ticker(L)
++            day = ticker_day(tick)
++            if day and day < d:
++                continue
++            key = identity(L)
++            if key[0] and key in seen:
++                continue
++            if key[0]:
++                seen.add(key)
++            info = injury_for_leg(L)
++            if not info:
++                continue
++            parts = tick.split('-')
++            out.append({
++                'player': info['player'],
++                'game': L.get('game') or L.get('game_key') or (parts[1] if len(parts) > 1 else ''),
++                'sport': L.get('sport'),
++                'market': L.get('market') or L.get('model_market') or (parts[0] if tick else L.get('kind')),
++                'side': str(L.get('side') or '').upper(),
++                'line': L.get('line') if L.get('line') is not None else L.get('floor_strike'),
++                'tip_pt': L.get('tip_pt'),
++                '_injury': info,
++            })
++    return out
++
++
++pool.extend(load_prewarm_planned(pool))
++
+ hits = []  # planned
+ for r in pool:
+     player = r.get('player') or ''
+@@ -452,6 +628,13 @@
+         source = 'ESPN injuries (UNCONFIRMED vs official)'
+         source_time = esp.get('date')
+     if not status:
++        fallback = r.get('_injury') or injury_for_leg(r)
++        if fallback:
++            player = fallback['player']
++            status = fallback['status']
++            source = fallback['source']
++            source_time = fallback.get('source_time')
++    if not status:
+         continue
+     g = lookup_game(r.get('game'), r.get('sport'))
+     post = bool(g and g['started'])
+@@ -477,26 +660,34 @@
+     path = '../../data/real_kalshi_combos.jsonl'
+     out = []
+     if not os.path.exists(path):
++        input_warnings.append(f'Placed-ticket ledger missing: {path}')
+         return out
+     with open(path, errors='replace') as fh:
+         for line in fh:
+             if not line.strip():
+                 continue
+-            if d not in line and ('26' + now.strftime('%b%d').upper()) not in line:
++            if d not in line and today_token not in line:
+                 # still might be slate; cheap skip
+-                if '26DEC' + now.strftime('%d') not in line:
++                if now.strftime('%y') + 'DEC' + now.strftime('%d') not in line:
+                     continue
+             try:
+                 r = json.loads(line)
+             except Exception:
+                 continue
+-            if r.get('event') != 'accept_fill':
++            if not isinstance(r, dict):
++                continue
++            event = r.get('event')
++            if event not in ('accept_fill', 'combo_fill', 'accept_fill_reconstructed', 'combo_placed') and not (
++                event is None and r.get('placed') is True
++            ):
++                continue
++            if r.get('placed') is False or r.get('paper') is True or r.get('dry_run') is True:
+                 continue
+             slate = str(r.get('slate_date') or '')
+             ts = str(r.get('ts_pt') or '')
+             legs = r.get('legs') or []
+             leg_today = any(
+-                isinstance(L, dict) and ('26' + now.strftime('%b%d').upper()) in str(L.get('ticker') or '')
++                isinstance(L, dict) and today_token in leg_ticker(L)
+                 for L in legs
+             )
+             if slate == d or ts.startswith(d) or leg_today:
+@@ -505,56 +696,32 @@
+ 
+ 
+ placed = load_placed()
++for t in placed:
++    if not t.get('legs'):
++        input_warnings.append(
++            f"Placed ticket {t.get('tag') or t.get('ticket_id') or t.get('ticket')} has no recorded legs; injury check could not inspect it."
++        )
+ 
+-# players of interest: official bad + espn bad
+-interest = {}
+-for r in (latest_official['rows'] if latest_official else []):
+-    if r['status'] in OFFICIAL_BAD:
+-        interest[norm_name(r['player'])] = {
+-            'player': r['player'],
+-            'status': r['status'],
+-            'source': 'official NBA injury report ' + latest_official['stamp'] + ' ET (' + et_stamp_to_pt_label(latest_official['stamp'], d) + ')',
+-            'game': r.get('game'),
+-            'team': r.get('team'),
+-            'reason': r.get('reason'),
+-        }
+-for name, val in allinj.items():
+-    if val[0] in BAD:
+-        k = norm_name(name)
+-        if k not in interest:
+-            interest[k] = {
+-                'player': name,
+-                'status': val[0],
+-                'source': 'ESPN injuries (UNCONFIRMED vs official)',
+-                'source_time': val[2],
+-                'game': None,
+-                'team': val[1],
+-                'reason': val[3],
+-            }
+ 
+ placed_hits = []
+ for t in placed:
+     for L in t.get('legs') or []:
+         if not isinstance(L, dict):
+             continue
+-        leg_name = L.get('leg') or L.get('player') or ''
+-        k = norm_name(leg_name)
+-        info = interest.get(k)
+-        if not info:
+-            # containment for descriptive legs
+-            for ik, iv in interest.items():
+-                if ik and len(ik) >= 8 and ik in k:
+-                    info = iv
+-                    break
++        day = ticker_day(leg_ticker(L))
++        if day and day < d:
++            continue  # multi-day ticket: this leg's game is already past
++        info = injury_for_leg(L)
+         if not info:
+             continue
+-        gcode = L.get('game') or ''
++        tick_parts = leg_ticker(L).split('-')
++        gcode = L.get('game') or L.get('game_key') or (tick_parts[1] if len(tick_parts) > 1 else '')
+         sport = L.get('sport')
+         g = lookup_game(gcode, sport)
+         # if leg ticker has game code
+         if not g:
+-            tick = L.get('ticker') or ''
+-            m = re.search(r'26[A-Z]{3}\d{2}([A-Z]+)', tick)
++            tick = leg_ticker(L)
++            m = re.search(r'\d{2}[A-Z]{3}\d{2}([A-Z]+)', tick)
+             if m:
+                 g = lookup_game(m.group(1), sport)
+         post = bool(g and g['started'])
+@@ -566,9 +733,9 @@
+             'source_time': info.get('source_time'),
+             'game': gcode,
+             'sport': sport,
+-            'tag': t.get('tag'),
++            'tag': t.get('tag') or t.get('ticket_id') or t.get('ticket'),
+             'order_id': t.get('order_id'),
+-            'leg_ticker': L.get('ticker'),
++            'leg_ticker': leg_ticker(L) or None,
+             'side': L.get('side'),
+             'line': L.get('line'),
+             'market': L.get('market'),
+@@ -721,6 +888,14 @@
+ else:
+     lines.append('- New placed-ticket hits: none')
+ 
++coverage = (
++    f"Injury check: {sum(1 for t in placed for L in (t.get('legs') or []) if isinstance(L, dict))} placed legs "
++    f"on {len(placed)} tickets; {len(hits)} planned-leg hits; {len(placed_hits)} placed-leg hits on this pass."
++)
++lines.append('- ' + coverage)
++for warning in input_warnings:
++    lines.append('- WARNING: ' + warning)
++
+ if skipped_reported:
+     lines.append(f'- Already reported earlier today (not reprinted): {skipped_reported}')
+ 
+@@ -766,5 +941,8 @@
+ else:
+     print('NEW PLACED-TICKET HITS: none')
+ 
++for warning in input_warnings:
++    print('WARNING: ' + warning)
++
+ if skipped_reported:
+     print(f'ALREADY REPORTED TODAY (not reprinted): {skipped_reported}')

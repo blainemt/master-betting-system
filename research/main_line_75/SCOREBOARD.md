@@ -102,3 +102,77 @@ Each sport × market shows **Baseline** (`market_fav` when closing odds exist, e
 | NHL | Kalshi main props (all) | `market_fav` | Pre-holdout Dec 2026 | **77.9%** | **89.1%** | — | 94.5% (@25%) | **96.3%** | — | NHL goals: 86.5% pre-holdout / 83.7% holdout |
 | NFL | Kalshi main props (all) | `market_fav` | Pre-holdout Dec 2026 | 59.5% | 61.6% | — | 67.6% (@25%) | 73.7% | — | Close to 75% @10%; expanding historical prop archive |
 | NCAAB / NCAAF / MLB | Player props | Pending multi-season odds | Dec 15–27 only (92/25/0 games) | — | — | — | — | — | — | Multi-season PIT prop odds not yet in lake |
+
+---
+
+## Round 2 Update — Live Promotions & Gap-Attack Results (Dec 30, 2026 PT)
+
+### A. Promoted Live into `research/live_snipe` Model Gate (`MB_PROMOTED_MAINLINE_GATE=1`, default ON)
+- **NCAAB ML (`ncaab_ml_ens_v1.pkl`)**: XGBoost + LightGBM residual ensemble anchored on `logit(base_p)` with SOS-adjusted PIT efficiency ratings (1,311 teams / 383 abbrs; strictly `< 2026-12-28`; val LL `0.50170 -> 0.50069`). Hooked into `research/live_snipe/game_line_model.py` (`ncaab_game_model_lookup`) and `research/live_snipe/mandatory_model_gate.py` (`check_leg` refresh for `KXNCAAMBGAME`).
+- **NBA Player Props Batch 22 (`nba_props_b22_cal_v1.pkl`)**: Per-market Batch 22 `ens_res` calibrator (n=47,869 across pts/reb/ast/3pm) + GB-210 `bettor_society` distilled traits (`vacated_adj`, `blowout_starter_penalty`, `p_sharp_minus_soft`). Hooked into `research/live_snipe/mandatory_model_gate.py` (`prop_model_lookup`).
+- **Safety & Verification**: Never substitutes raw market prices; bounded logit shift + full fallback when flag is OFF or features missing. `game_model.py`, `picks.py`, and DBs untouched.
+  - **Tests**: `52 passed` (`test_gb209_promoted_gate.py`, `test_gb208_sweet_spot.py`, `test_side_first_gate.py`, `test_college_core_sports.py`).
+  - **Tonight's Board Dry-Run** (530 unique legs @ 87% floor + side-first gate): Flag OFF `118/530` pass (`min_p=0.8709`, `avg_p=0.9331`, `promoted_scored=0`); Flag ON `118/530` pass (`min_p=0.8709`, `avg_p=0.9332`, `promoted_scored=64`: 10 NCAAB ML + 54 NBA props).
+
+### B. Round 2 Gap-Attack GPU Results (Runpod `NVIDIA L4`, $0.69/hr, ~3.3 min, ~$0.04; pod `0inehn1tcf43o9` terminated `HTTP 204`)
+- **Multiple-Testing Ledger**: `multiple_testing_ledger_gb209.jsonl` now contains **1,494 rows** (864 Round 1 + 630 Round 2, BH-FDR corrected; 34 R2 rows clear BH-FDR `q < 0.05` with positive lift).
+
+| Sport / Dataset | Market | N | Ens LL (Δ vs Market) | All Acc (Base) | Top 50% | Top 20% | Top 10% | Top 5% | Unanimous Agree (n) | Verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `mlb_sp24_25` (Retrosheet SP 98.3% + Ump + Park) | ML | 4,441 | `0.68085 (-0.01230)` | 56.2% (53.4%) | **60.1%** | **62.9%** | **66.7%** | **71.6%** | 57.4% (3,416) | **Real gain** (BH `q<0.0001`, 2/2s); only 3.4pp shy of 75% *without* closing h2h odds |
+| `mlb_sp24_25` (SP + Ump + Park) | Total | 4,264 | `0.69198 (-0.00047)` | 52.9% (51.3%) | 54.2% | 54.5% | 52.3% | 52.6% | 53.2% (2,348) | **Beats market LL** (+1.6pp all-game lift) |
+| `mlb_24_26` (3-yr) | ML | 6,695 | `0.68177 (-0.01138)` | 56.3% (53.2%) | **59.7%** | **63.2%** | **65.2%** | **69.5%** | 57.8% (4,397) | **BH `q<0.0001`, 3/3 seasons** (`ens_agree @50% = 62.2%`, +6.23pp) |
+| `nfl_8yr` (2019–2026 + steam) | ML | 2,191 | `0.60747 (-0.00079)` | 66.5% (66.4%) | **75.6%** | **83.6%** | **89.0%** | **92.7%** | 67.1% (2,092) | **75%+ at Top 50%** across 8 full seasons; beats market LL |
+| `nfl_8yr` (2019–2026 + steam) | Spread | 2,148 | `0.69229 (+0.00017)` | 51.9% (51.4%) | 52.9% | 54.4% | 52.6% | 54.2% | 52.3% (1,179) | **Regressed from R1 4-yr spike** (63.3% → 52.3%): do NOT promote |
+| `nfl_8yr` / `nfl_4yr` | Total | 2,180 / 1,087 | `0.69261 (-0.00034)` | 51.6% / 50.3% | 51.4% | 53.4% | 51.4% / 60.6% | 53.2% / **68.5%** | 50.6% (1,226) | Beats market LL; 4-yr steam top-5% hit 68.5% (small n=54, monitor) |
+| `ncaab_r2` (+3,705 pregame steam/sharp) | ML | 13,738 | `0.51113 (-0.01414)` | 73.4% (73.4%) | **86.8%** | **95.8%** | **98.3%** | **99.6%** | 74.1% (13,372) | **PROMOTED LIVE** (beats market LL by -0.01414) |
+| `ncaab_r2` (+pregame steam/sharp) | Spread | 13,703 | `0.69265 (-0.00032)` | 51.4% (50.7%) | 51.6% | 53.0% | 52.3% | 54.2% | 51.8% (8,175) | **Beats market LL** across 13,703 games |
+| `nba_r2` (strictly pregame, leak-audited) | ML | 4,233 | `0.58405 (-0.00033)` | 68.5% (68.7%) | **79.3%** | **86.9%** | **90.8%** | **95.3%** | 69.1% (4,102) | **75%+ at Top 50%**; beats market LL |
+| `nba_r2` (strictly pregame, leak-audited) | Spread / Total | 4,184 / 4,201 | `0.69411 / 0.69463` | 50.5% / 50.3% | 50.2% / 50.8% | 48.8% / 52.4% | 51.7% / 53.8% | 53.6% / 54.3% | 50.7% / 50.0% | Honest pregame floor; requires true pregame injury/lineup/referee feeds |
+
+### C. Integrity Audit Catch (Round 2)
+- During NBA Round 2 feature building, `vacated_min_est` derived from `nba_player_box WHERE minutes > 0` produced a suspicious `-0.0216` log-loss jump on NBA spreads (`58.4%` all-game). Root cause: post-game box-score participation leaks garbage-time bench clearing in blowouts and OT games. The leaked columns were immediately stripped, `nba_r2_pit.parquet` was cleaned, and NBA R2 was re-run strictly pregame.
+
+---
+
+## Round 3 Update — In-Season Lineup, Goalie & Officials Push (Dec 30, 2026 PT)
+
+- **GPU Compute:** Runpod `NVIDIA RTX A5000` (24 GB, SECURE, $0.27/hr, 167.5s, ~$0.013; pod `obe8pjft6xau7d` terminated `HTTP 204` & verified absent).
+- **Multiple-Testing Ledger:** `multiple_testing_ledger_gb209.jsonl` now contains **1,818 total rows** (864 R1 + 630 R2 + 324 R3, BH-FDR corrected).
+- **Leak Audits Passed (Zero Leakage):**
+  - **NBA 5-Starter Lineup Shock** (`nba_r3_pit.parquet`, 100.0% match, exact `AVG(starters)=5.000`): `corr(h_st_min_sum, |actual_margin|) = -0.0105` (proves zero blowout/OT leakage). Joined `research/context/` Officials & Context bot (89 pre-holdout NBA games, Dec 8–27, 2026).
+  - **NCAAB 5-Starter Lineup Shock** (`ncaab_r3_pit.parquet`, 99.9% match, `AVG(starters)=4.999`): strictly prior-game rolling L10 starter stats (`ROWS BETWEEN 10 PRECEDING AND 1 PRECEDING`).
+  - **NHL Starting Goalie Confirmation + MoneyPuck xG** (`nhl_r3_pit.parquet`, **99.7% starting goalie match**, **100.0% MoneyPuck xG match**): strictly prior-game goalie L10/L25 save%, GAA, backup-goalie flag, B2B goalie fatigue; cross-audited against `data/lineups.db::dfo_lines` (45 pre-holdout days / 2,723 pregame goalie rows).
+
+| Sport / R3 Dataset | Market | N | Best LL Model (Δ vs Market) | All Acc | Top 50% | Top 20% | Top 10% | Top 5% | Top XGB Feature | Verdict |
+|---|---|---:|---|---:|---:|---:|---:|---:|---|---|
+| `nhl_r3` (99.7% Goalie + 100% MP xG) | ML | 1,886 | `ens_res` (+0.00096) | 57.3% | 62.6% | 70.6% | **76.2%** (`mlp_res`) | **77.7%** (`ens_res`) | `a_mp_xgf_l10` | **75%+ @10% & @5%**; MoneyPuck xG is #1 feature |
+| `nhl_r3` (99.7% Goalie + 100% MP xG) | Puck Line | 1,886 | `xgb_res` (+0.00103) | 65.8% | 70.6% | 69.8% | **74.6%** (`xgb_res`) | 73.4% (`lgb_res`) | `open_home_ml` | **0.4pp shy of 75% @10%** (n=189) |
+| `nhl_r3` (99.7% Goalie + 100% MP xG) | Total | 1,813 | `ens_agree` (**-0.03804**) | 54.9% | **57.4%** | **61.2%** (`xgb_res`) | **62.4%** (`xgb_res`) | 59.3% (`xgb_res`) | `h_g_sv_l25` (#3) | **Strong shadow candidate** (-0.0153 to -0.0380 LL; goalie L25 sv% top-3) |
+| `ncaab_r3` (99.9% 5-Starter + Steam) | ML | 13,738 | `cb_res` (**-0.01531**) | 74.0% | **87.3%** | **96.2%** | **98.8%** | **99.7%** | `home_spread` | **LIVE** (improved LL from -0.01414 to -0.01531) |
+| `ncaab_r3` (99.9% 5-Starter + Steam) | Spread | 13,703 | `ens_agree` (**-0.00067**) | 51.9% | 52.4% | 53.2% | 54.0% | **55.6%** | `a_efg` | Beats closing market LL across 13,703 games (shadow) |
+| `ncaab_r3` (99.9% 5-Starter + Steam) | Total | 13,724 | `cb_res` (**-0.00011**) | 51.4% | 51.4% | 52.5% | 53.4% | 54.5% | `adj_exp_total` | Beats closing market LL marginally (shadow) |
+| `nba_r3` (100% 5-Starter + Context) | ML | 4,233 | `xgb_res` (**-0.00029**) | 68.6% | **79.6%** | **87.4%** | **92.4%** | **95.8%** | `home_spread` | **75%+ @50%–@5%**; beats closing market LL |
+| `nba_r3` (100% 5-Starter + Context) | Spread / Total | 4,184 / 4,201 | `cb_res` (+0.00027 / +0.00015) | 51.5% / 51.1% | 51.0% / 51.0% | 52.0% / 52.2% | 51.9% / 54.6% | 52.0% / 54.3% | `h_st_exp_starts` / `a_st_min_sum` | Closing NBA lines already price 5-man lineups at tip; attack opening/midday latency + multi-season ref archive |
+
+- **Promotions Decision (Round 3):** **No new live promotions** (0 new R3 rows cleared BH-FDR `q < 0.05` vs closing market accuracy). NCAAB ML and NBA Batch 22 Props remain LIVE behind `MB_PROMOTED_MAINLINE_GATE=1`. `nhl_r3 total` and `ncaab_r3 spread` advance to shadow tracking on the Dec 28–Feb 25 holdout.
+- **MLB Closing H2H Odds (Lower-Priority Offseason):** Public SBRO `.xlsx` endpoints returned HTML redirects and unauthenticated GitHub API was rate-limited (403); needs an authenticated/OddsAPI historical h2h backfill before retesting MLB ML against real closing h2h market odds.
+
+---
+
+## Round 4 Update — News-Latency Edge, NHL Puck-Line Push & Live Shadow Tracking (Dec 30, 2026 PT)
+
+### A. News-Latency Repricing Measurement (`analyze_news_latency.py`, strictly pre-holdout Nov 14 – Dec 27, 2026)
+- Matched **502 pre-tip NBA OUT/Doubtful/Scratch injury shocks** (`data/edge_watch/news_watch.db`) against **316,440 Kalshi `KXNBASPREAD` ticks** and **OddsAPI NBA spread snapshots**:
+  - **Kalshi (`KXNBASPREAD`, n=233):** median time to 50% repricing = **43.7 min** (90% = **61.4 min** on n=46 moves ≥1.5¢). Mean CLV = +0.02¢; blind fade hit rate = **35.2%** vs 41.6% implied (19.6% on big moves).
+  - **Sportsbooks (OddsAPI, n=114):** median time to 50% repricing = **33.7 min** (n=33 moves ≥0.5 pts; **Kalshi lags sportsbooks by ~10 min**). Blind fade ATS hit rate = **42.1%** (37.5% on rotation ≥20m).
+- **Trigger Proposal & Dry-Run (`research/live_snipe/news_latency_trigger.py`, `NEWS_LATENCY_TRIGGER_PROPOSAL.md`):** Hard-blocks blind spread fades; coordinates `news_watch.db` + all 7 `kalshi_listener` bronze streams (`lifecycle`, `market_poll`, `market_snapshot`, `orderbook_top`, `rfq`, `ticker`, `trade`) → `mandatory_model_gate.py` + `promoted_mainline_models.py` (87%+ floor, 0.95 ask cap, side-first gate). Dry-run verified: 46 recent shocks across 19 teams → 24 impacted board legs rescored → 0 false fires on stale quotes.
+
+### B. NHL Puck-Line Push (`run_r4_nhl_gpu.py` on Runpod `NVIDIA RTX A4000`, ~$0.003; pod `whequ7f2wqkbnq` terminated `HTTP 204`)
+- Engineered PIT multi-goal win/loss rates (`w2p_l15`, `l2p_l15`, `one_g_l15`), puck-line vs ML gap, and goalie/xG favorite interactions (`nhl_r4_puckline_pit.parquet`, 132 cols, n=1,886 across 2026 & 2027).
+- **Result:** `xgb_d3_reg` hit **78.7% @5%** (n=94) and **75.0% @10% in 2026** (n=124), **67.7% in 2027** (n=65; combined 72.5%, `p=0.537` vs closing market, `ll_delta=+0.00038`). **Decision: Do NOT promote** (fails cross-season and BH-FDR vs closing puck-line market).
+
+### C. Live Board Shadow Tracking (`research/live_snipe/shadow_mainline_tracker.py`)
+- Trained strictly pre-holdout (`< 2026-12-28`) shadow artifacts `nhl_total_r3_v1.pkl` and `ncaab_spread_r3_v1.pkl` and scored tonight's live board.
+- Logged **339 live shadow predictions** (`60` `KXNHLTOTAL` + `279` `KXNCAAMBSPREAD`) to `research/main_line_75/shadow_log_r4.jsonl` (zero bets placed, zero DB writes).
+- **Multiple-Testing Ledger:** **1,848 total rows** (+30 R4 NHL puck-line rows, BH-FDR corrected).

@@ -1,0 +1,45 @@
+{
+  "study": "FBQ-997",
+  "title": "Staged rollovers and round-robins versus 50x-1000x mega-combos",
+  "written_utc": "2026-12-31T07:28:29.539481+00:00",
+  "hypothesis": "For equal nightly dollar budgets, staged 2-3 step rollovers lose less to RFQ haircuts than a single 250x-1000x combo.",
+  "primary_design": {
+    "panel": "F3 Dec-2026 quote_time_log snapshot legs (pregame ask side, minutes_to_tip in (10,180], closest to T-60 per ticker-side) joined to forward_tracker results.jsonl; ET slate_date via game_start_utc->America/New_York; ask in [0.80,0.95], spread=ask-bid<=0.05, outcome graded finalized yes/no; ET dates 2026-12-03..2026-12-27 (Nov 28-29 holdout and Dec 28-30 reserve excluded).",
+    "haircut_model": "Fit on real recorded combo fills (real_tickets_export + real_ticket_legs_export) with ET date < 2026-12-03, excluding Nov 28-29 holdout: h=fill_mult/prod(1/leg_fill_price), clipped [0.02,1.5], OLS log(h) ~ log(n_legs)+log(posted_mult)+sport dummies; residual bootstrap for Monte Carlo draws. Recorded fills used only to estimate haircut, never synthetic rows.",
+    "architectures": [
+      "mega: single combo of k_T legs",
+      "2-stage: split same k_T legs into 2 balanced sequential combos, roll proceeds",
+      "3-stage: split same k_T legs into 3 balanced sequential combos, roll proceeds"
+    ],
+    "targets": [
+      50,
+      100,
+      250,
+      500,
+      1000
+    ],
+    "baskets_per_date": 4,
+    "cost": "flat $1 nightly budget per ticket (linear in $2.50); exact ceil Kalshi taker fee per contract applied at every stage: fee=ceil(0.07*p*(1-p)*100)/100.",
+    "primary_metric": "OOS fee-adjusted ROI (profit per $1 staked) using actual leg outcomes and empirical haircut draws; clusters by ET date and game; B=2000 bootstrap CIs.",
+    "primary_endpoint": "difference in OOS ROI (2-stage minus mega, 3-stage minus mega) within target tiers and pooled; plus haircut loss share."
+  },
+  "secondary_design": {
+    "H2_round_robin": "Same F3 high-prob leg pool; N in {8,15,25,31} legs; full N-leg parlay vs N round-robin (N-1)-leg tickets at matched total cost $1 (stake 1/N each), empirical haircuts and exact fees.",
+    "H3_cbb_ladders": "CBB entry_panel.parquet T60 real-ask spread rows (2026-12-03..2026-12-26), favorite alt-spread cushion tiers (exact cushion values + main_line thresholds), each ladder as distinct tier; hit-ask edge, fee-adjusted ROI, and use as first rollover stage vs generic high-prob stage-1.",
+    "feature_discovery": "At least 6 candidate variables from verified local PBP and DuckDB-readable derived tables (CBB games/team-box tempo/form/rest, CBB player-box bench depth, F3 same-slate game spread context, NFL opportunity pace), walk-forward threshold selection on early dates and OOS test on later dates; all logged and included in BH/Holm."
+  },
+  "multiplicity": "BH q<=0.05 and Holm<=0.05 across every scored cell in the combined ledger (primary, H2, H3, feature discovery, model baselines).",
+  "gate": "EDGE only if fee-adjusted OOS ROI>0 at real prices, both game- and ET-date clustered 95% CI lower bounds>0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across folds, model beats B1_market_close and Kalshi mid on Brier and log-loss, and a price-matched placebo passes; else NO EDGE/INCONCLUSIVE per data adequacy.",
+  "data_guardrails": [
+    "No synthetic translated_main_fair rows",
+    "No maker ROI claims; shadow_sim.parquet absent at mandated path",
+    "No DB writes; no bets/APIs; no secrets",
+    "Holdout Nov 28-29, 2026 excluded from all fitting/evaluation; Dec 28-30 reserve excluded from primary"
+  ],
+  "artifacts": [
+    "fbq997_strat_staged_rollover_vs_ladder_roundrobin.md",
+    ".json",
+    ".py",
+    "_preds.csv"
+  ]
+}

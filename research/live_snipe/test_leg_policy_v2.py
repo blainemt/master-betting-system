@@ -30,6 +30,7 @@ def test_screen():
 
 
 def test_ladder():
+    CFG = dict(globals()["CFG"], ordered_ladder=False)  # legacy shared-cap builder
     gs = ["CHIATL", "ORLCHA", "LACIND", "MIADAL", "SASMEM", "MILOKC", "BKNPOR", "PHISAC"]
     c = [prop(pl=g[:3] + chr(65 + i), stat=s, g=g, ask=a, bid=a - 0.02, model_p=a - 0.01)
          for g in gs for i in range(8) for s, a in (("PTS", 0.95), ("REB", 0.92), ("AST", 0.88))]

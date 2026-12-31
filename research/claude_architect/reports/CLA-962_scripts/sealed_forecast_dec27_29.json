@@ -1,0 +1,50 @@
+{
+  "brief": "CLA-962",
+  "registered_at": "2026-12-30 07:35 AM PT",
+  "frozen_version": "cla962.v1",
+  "frozen_inputs": ["frozen_maps_v1.jsonl", "shadow_cla962_dec27_29.jsonl", "res_w1c_slates16.jsonl"],
+  "rule": "Score only after Blaine opens the Dec 27+ results. Join outcomes to shadow rows on field l. No research job adds outcomes before then.",
+  "unseen_dates": ["2026-12-27", "2026-12-28", "2026-12-29"],
+  "filters": "two-sided 6h quote, width <= 5c, 6h ask 0.80-0.99; closing quote width <= 5c for T962-1 and T962-2",
+  "tests": [
+    {
+      "id": "T962-1",
+      "cell": "legs with 6h mid >= 0.90",
+      "n_unseen": 1259,
+      "metric": "Brier(arm) minus Brier(closing mid), same legs",
+      "forecast_if_close_efficient": {"isotonic_frozen": 0.0012, "cal_p": 0.0024, "mid_6h": 0.0001},
+      "distance_to_close_x1e4": {"mid_6h": 1.38, "ask_6h": 2.64, "cal_p": 27.21, "isotonic_frozen": 12.96, "gap_map_frozen": 2.49},
+      "graded_reference_x1e4": {"cal_p": {"distance": 27.79, "realized": 24.36}, "isotonic": {"distance": 15.70, "realized": 14.86}},
+      "recipe_needs": "difference below zero; information share beta above 0.50"
+    },
+    {
+      "id": "T962-2",
+      "cell": "ev_iso legs (frozen isotonic minus 6h ask >= 0.02)",
+      "n_unseen": 350,
+      "n_unseen_ask_90_plus": 80,
+      "metric": "hit rate minus mean 6h ask",
+      "mean_ask_6h": 0.854,
+      "forecast_hit_if_close_efficient": 0.844,
+      "graded_reference_pp": -2.9,
+      "recipe_needs": "hit rate above 0.854"
+    },
+    {
+      "id": "T962-3",
+      "cell": "S962-1: sport nba and cal_p minus 6h mid below -0.005",
+      "n_unseen": 140,
+      "metric": "hit rate minus mean 6h mid",
+      "mean_mid_6h": 0.855,
+      "forecast_if_null": 0.0,
+      "lead_says_pp": -3.7,
+      "promotion_needs": "cumulative date-clustered t <= -3.0 over graded plus forward dates, at least 20 forward dates, forward dates alone negative"
+    },
+    {
+      "id": "T962-4",
+      "cell": "three 16-leg NBA+NHL slates picked at 6h, at most 2 legs per game, one per player",
+      "n_unseen": 48,
+      "metric": "hits of 48 by ranking arm",
+      "expected_hits_at_closing_mid": {"mid": 46.27, "min_calp_mid": 46.26, "cal_p": 46.19, "ask": 46.05, "model_ev": 39.83},
+      "recipe_needs": "cal_p or model EV ranking above mid ranking"
+    }
+  ]
+}

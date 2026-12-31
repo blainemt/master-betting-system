@@ -7,7 +7,7 @@ so nothing under data/cbb is written. Keeps season-2027 games from today (PT) th
 Output: research/ncaab/capture/forecasts/forecast_<UTC>.parquet + one manifest line
 (created_at, input sha256s, output sha256, n games). Kalshi quotes are never read.
 """
-import argparse, hashlib, json, shutil, sys
+import argparse, hashlib, json, os, shutil, sys, tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,12 +17,27 @@ CAP = ROOT / 'research/ncaab/capture'; SCR = CAP / 'forecast_scratch'; OUT = CAP
 INPUTS = ['games.parquet', 'participation.parquet', 'roster_continuity_snapshots.json', 'roster_continuity_2027.csv']
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
+def copy_input(src, dst):
+    """Make an independent scratch copy, even if dst was hard-linked or symlinked to src."""
+    src, dst = Path(src), Path(dst)
+    fd, tmp = tempfile.mkstemp(prefix='.' + dst.name + '.', suffix='.tmp', dir=str(dst.parent))
+    os.close(fd)
+    try:
+        if src.resolve() == dst.resolve() and dst.is_symlink():
+            shutil.copy2(src.resolve(), tmp)
+        else:
+            shutil.copy2(src.resolve() if src.is_symlink() else src, tmp)
+        os.replace(tmp, dst)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--days', type=int, default=2); a = ap.parse_args()
     SCR.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
     hashes = {}
     for f in INPUTS:
-        shutil.copy2(DATA / f, SCR / f); hashes[f] = sha(SCR / f)
+        copy_input(DATA / f, SCR / f); hashes[f] = sha(SCR / f)
     (SCR / 'raw').mkdir(exist_ok=True)
     link = SCR / 'raw/rosters_2027'
     if not link.exists(): link.symlink_to(DATA / 'raw/rosters_2027')  # read-only glob of receipts

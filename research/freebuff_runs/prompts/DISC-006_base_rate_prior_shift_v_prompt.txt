@@ -1,9 +1,0 @@
-DISC-006: Frozen base-rate prior shift vs isotonic and Platt for real-ask 90%+ leg calibration (NCAAB and NBA)
-
-Source: research/discovery/2026-12-26_discovery.md. Source URLs: ['https://arxiv.org/abs/2611.26716', 'https://arxiv.org/abs/2602.19520']
-
-Hypothesis: Following Zajac and Dyrek (arXiv 2611.26716), shifting market-anchored probabilities toward the stat/league base rate with a frozen, outcome-free rule reduces calibration error on real Kalshi asks for 90%+ legs more than isotonic or Platt recalibration, which previously degraded 2027 NCAAB calibration (FBQ-004).
-
-Test plan: 1) Using read-only sqlite via file:<path>?mode=ro, build a leg panel with ask, outcome, sport, stat and date. 2) Fit the base-rate shift weight and the isotonic and Platt maps on 2024-25 and 2025-26 only; freeze all parameters. 3) Score Dec 1-16 2026 real-ask legs with 90%+ asks: Brier, ECE, and joint-probability error for 10-40 leg products. 4) Report date-clustered bootstrap CIs and BH across the three calibrators and the two sports. Pass only if the prior shift has lower Brier and ECE than both the raw ask and the isotonic/Platt maps with a CI excluding zero against the raw ask. No bets and no changes to live models.
-
-Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc006_base_rate_prior_shift_vs_isotonic_90pct_.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

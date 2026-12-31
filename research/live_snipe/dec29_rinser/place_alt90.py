@@ -56,4 +56,24 @@ for q in qs:
     nb = float(q.get('no_bid_dollars') or 0); n = float(q.get('no_contracts_fp') or 0)
     print('Q', q.get('id'), round(1-nb, 4), n, round((1-nb)*n, 4))
 print('legs', len(legs_used), 'dropped', dropped, 'avg', round(sum(l['side_ask'] for l in legs_used)/len(legs_used), 4))
-(D / ('result_%s.json' % LABEL)).write_text(json.dumps(res, indent=1, default=str))
+
+def build_log_receipt(result, chosen):
+    from scripts.leg_tags import tag_logged_row, build_rinser_receipt
+    return tag_logged_row(build_rinser_receipt(result, chosen))
+
+
+def build_combo_row(receipt):
+    from scripts.leg_tags import build_rinser_combo_row, tag_logged_row
+    return tag_logged_row(build_rinser_combo_row(
+        receipt, placer='research/live_snipe/dec29_rinser/place_alt90.py'))
+
+
+from scripts.leg_tags import write_rinser_logs as _write_rinser_logs
+try:
+    _log_receipt = build_log_receipt(res, best)
+    res = _log_receipt
+    _log_row = build_combo_row(_log_receipt) if res.get('placed') else None
+    _write_rinser_logs(res, _log_row, directory=D)
+except Exception as _log_exc:
+    print('logging failed: %s: %s' % (type(_log_exc).__name__, _log_exc))
+    (D / ('result_%s.json' % LABEL)).write_text(json.dumps(res, indent=1, default=str))

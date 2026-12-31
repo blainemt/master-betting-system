@@ -169,3 +169,196 @@ def test_retention_removes_old(tmp_path):
     w = krl.BronzeWriter(base=str(tmp_path), retention_days=7)
     assert w.retention() == 1
     assert not old.exists()
+
+
+def make_listener(tmp_path, monkeypatch, orderbook_max=2):
+    from types import SimpleNamespace
+    _, env = dummy_env()
+    k, _ = krl.load_readonly_credentials(env), None
+    monkeypatch.setattr(krl, "load_readonly_credentials", lambda: k)
+    args = SimpleNamespace(lake_dir=str(tmp_path / "lake"), max_gb=1, retention_days=7, min_free_gb=0,
+                           rest_interval=0, rfq_index_ttl_min=10, orderbook_max=orderbook_max,
+                           max_rss_mb=250, horizon_hours=72, snapshot_sec=300)
+    monkeypatch.setattr(krl, "RUN_DIR", str(tmp_path))
+    l = krl.Listener(args)
+    l.sports_series = set(SPORTS)
+    return l
+
+
+def rfq_event(i, typ="rfq_created"):
+    return {"type": typ, "msg": {"id": "r%d" % i, "market_ticker": "KXNBAGAME-26DEC30LALBOS-LAL"}}
+
+
+def test_rfq_index_cap_and_expiry(tmp_path, monkeypatch):
+    l = make_listener(tmp_path, monkeypatch)
+    monkeypatch.setattr(krl, "RFQ_INDEX_MAX", 3)
+    for i in range(5):
+        l.handle_ws(rfq_event(i))
+    assert list(l.rfq_index) == ["r2", "r3", "r4"]
+    l.rfq_index["r2"] -= 11 * 60 * 1000
+    l.prune_rfq_index()
+    assert list(l.rfq_index) == ["r3", "r4"]
+    l.handle_ws(rfq_event(3, "rfq_deleted"))
+    assert list(l.rfq_index) == ["r4"]
+
+
+def test_concurrent_rfq_pruning_does_not_raise(tmp_path, monkeypatch):
+    import threading
+    l = make_listener(tmp_path, monkeypatch)
+    l.writer.paused = True
+    monkeypatch.setattr(krl, "RFQ_INDEX_MAX", 100)
+    stop = threading.Event()
+
+    def producer():
+        i = 0
+        while not stop.is_set():
+            l.handle_ws(rfq_event(i))
+            if i >= 2:
+                l.handle_ws(rfq_event(i - 2, "rfq_deleted"))
+            i += 1
+
+    th = threading.Thread(target=producer)
+    th.start()
+    try:
+        end = time.time() + 0.5
+        while time.time() < end:
+            l.prune_rfq_index()
+    finally:
+        stop.set()
+        th.join()
+    assert len(l.rfq_index) <= 100
+
+
+def book_event(t):
+    return {"type": "orderbook_snapshot", "msg": {"market_ticker": t,
+            "yes_dollars_fp": [["0.20", "10"]], "no_dollars_fp": [["0.70", "10"]]}}
+
+
+def test_settled_markets_dropped_and_unsubscribed(tmp_path, monkeypatch):
+    import asyncio
+    l = make_listener(tmp_path, monkeypatch)
+    a = "KXNBAGAME-26DEC30LALBOS-LAL"
+    b = "KXNBAGAME-26DEC30LALBOS-BOS"
+    c = "KXNBAGAME-26DEC31NYKMIA-NYK"
+    l.universe = {a: (1, .2, .3), b: (1, .2, .3)}
+    l.ob_markets = [a, b]
+    l.ob_subscribed = {a, b}
+    l.ob_sid = 5
+    l.cmd_id = 10
+    l.handle_ws(book_event(a))
+    l.handle_ws(book_event(b))
+    l.handle_ws({"type": "market_lifecycle_v2", "msg": {"market_ticker": a, "event_type": "settled"}})
+    assert a not in l.books and a not in l.ob_last_top and a not in l.universe and a not in l.ob_markets
+    l.handle_ws(book_event(a))  # late message must not recreate the book
+    assert a not in l.books
+    l.ob_markets.append(c)
+
+    sent = []
+    class WS:
+        async def send(self, raw):
+            sent.append(json.loads(raw))
+    asyncio.run(l.sync_orderbook_subscription(WS()))
+    assert sent[0]["params"]["action"] == "delete_markets"
+    assert sent[0]["params"]["market_tickers"] == [a]
+    assert sent[1]["params"]["action"] == "add_markets"
+    assert l.ob_subscribed == {b, c}
+    l.handle_ws(book_event(c))
+    assert set(l.books) == {b, c}
+
+
+def test_universe_refresh_drops_markets_no_longer_open(tmp_path, monkeypatch):
+    l = make_listener(tmp_path, monkeypatch)
+    a = "KXNBAGAME-26DEC30LALBOS-LAL"
+    b = "KXNBAGAME-26DEC30LALBOS-BOS"
+    l.ob_markets = [a, b]
+    l.ob_subscribed = {a, b}
+    l.handle_ws(book_event(a))
+    l.handle_ws(book_event(b))
+    monkeypatch.setattr(l, "prewarm_tickers", lambda: set())
+
+    class Rest:
+        def get(self, path, params=None):
+            return 200, {"markets": [{"ticker": b, "event_ticker": b.rsplit("-", 1)[0],
+                                      "status": "active"}], "cursor": ""}
+    l.rest = Rest()
+    assert l.refresh_universe()
+    assert set(l.universe) == {b}
+    assert a not in l.books and a not in l.ob_last_top
+    assert a in l.ob_pending_delete
+
+
+def test_reconnect_clears_connection_state(tmp_path, monkeypatch):
+    import asyncio
+    l = make_listener(tmp_path, monkeypatch)
+    a = "KXNBAGAME-26DEC30LALBOS-LAL"
+    l.ob_subscribed = {a}
+    l.ob_sid = 1
+    l.ob_pending_initial = [a]
+    l.ob_pending_delete.add(a)
+    l.last_seq[1] = 10
+    l.handle_ws(book_event(a))
+    l.handle_ws(rfq_event(1))
+    l.cleanup_ws_state()
+    assert not l.books and not l.ob_last_top and not l.ob_subscribed
+    assert not l.ob_pending_initial and not l.ob_pending_delete and not l.last_seq
+    assert l.ob_sid is None and not l.ws_connected
+    assert "r1" in l.rfq_index  # recent RFQs can still be matched to deletions after reconnect
+
+    calls = []
+    async def fail_session(ws):
+        l.books[a] = krl.Book()
+        l.ob_last_top[a] = ()
+        calls.append(1)
+        if len(calls) >= 2:
+            l.stop = True
+        raise ConnectionError("dropped")
+
+    class Conn:
+        def __init__(self, *args, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): return False
+
+    import websockets
+    monkeypatch.setattr(websockets, "connect", Conn)
+    monkeypatch.setattr(l, "ws_session", fail_session)
+    async def no_sleep(_): return None
+    monkeypatch.setattr(krl.asyncio, "sleep", no_sleep)
+    asyncio.run(l.ws_loop())
+    assert len(calls) == 2 and not l.books and not l.ob_last_top
+
+
+def test_writer_buffer_bounded_and_chunked(tmp_path, monkeypatch):
+    import subprocess
+    monkeypatch.setattr(krl, "WRITER_CHUNK_BYTES", 100)
+    monkeypatch.setattr(krl, "WRITER_HARD_LIMIT_BYTES", 300)
+    w = krl.BronzeWriter(base=str(tmp_path), min_free_bytes=0)
+    for i in range(100):
+        w.write("ticker", {"i": i, "pad": "x" * 20})
+    assert 0 < w.buffered_bytes <= 300
+    assert w.rows_dropped["ticker"] > 0
+    expected = 100 - w.rows_dropped["ticker"]
+    w.flush(force=True)
+    w.close()
+    assert w.buffered_bytes == 0
+    path = next(tmp_path.rglob("part-*"))
+    if path.suffix == ".zst":
+        out = subprocess.run(["zstd", "-dc", str(path)], stdout=subprocess.PIPE, check=True).stdout.decode()
+    else:
+        out = gzip.open(path, "rt").read()
+    assert [json.loads(x)["i"] for x in out.splitlines()] == list(range(expected))
+
+
+def test_rss_limit_requests_clean_stop(tmp_path, monkeypatch):
+    l = make_listener(tmp_path, monkeypatch)
+    timers = []
+    class Timer:
+        daemon = False
+        def __init__(self, delay, fn): timers.append(self)
+        def start(self): pass
+    monkeypatch.setattr(krl.threading, "Timer", Timer)
+    monkeypatch.setattr(krl, "rss_mb", lambda: 249.0)
+    assert not l.check_rss() and not l.stop
+    monkeypatch.setattr(krl, "rss_mb", lambda: 250.0)
+    assert l.check_rss() and l.stop and l.rss_restart
+    assert len(timers) == 1
+    assert krl.RSS_RESTART_EXIT == 75

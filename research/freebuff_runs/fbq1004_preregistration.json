@@ -1,0 +1,148 @@
+{
+ "schema": "fbq1004_preregistration_v1",
+ "study": "FBQ-1004",
+ "written_before_scoring": true,
+ "objective": "Test whether a small residual network initialized at zero over the market logit, with an asymmetric penalty for positive residuals and an exact-market fallback, improves calibration and selection without selecting extreme errors.",
+ "strongest_counterargument_first": "Zero residual may remain optimal: the available pregame features and market microstructure may add nothing to the price, and exact taker fees plus spread exceed any remaining calibration gain.",
+ "primary_panel": "2026-27 F3 Dec-2026 full quote_time_log + results.jsonl Kalshi panel (20 ET dates, 36k+ side rows, spread<=0.05, real Kalshi asks/mids, ET dates via America/New_York; excludes 2026-11-28/29); per-sport frozen historical training (NBA/NFL/NHL 2023-24..2025-26; NCAAB 2024-25..2025-26) with common market residual features.",
+ "primary_model": "asymPos residual MLP: logit(p)=logit(mid)+bounded residual; hidden=8 tanh, rmax=1.5, output layer initialized at zero (exact market fallback), loss = BCE + 0.10*mean(relu(r)^2) + 0.01*mean(relu(-r)^2) + 1e-4*weight_decay; L-BFGS-B maxiter=160.",
+ "primary_contrast": "asymPos minus exact-market fallback (mid) on Brier and log-loss (date/game clustered 95% bootstrap CIs, B=1000), and fee-adjusted OOS ROI for legs with p_model - (ask + exact ceil fee) > 0 versus price-matched placebo.",
+ "variants": {
+  "symL2": "BCE + 0.05*mean(r^2), no gate",
+  "asymPos": "BCE + 0.10*mean(relu(r)^2) + 0.01*mean(relu(-r)^2), no gate",
+  "sparseGate": "learned soft gate with L1 gate penalty 0.05; at inference gate<0.5 gives exact r=0 market fallback",
+  "H2_gbdtDistill": "asymPos residual network plus logit-gap feature from an earlier HistGradientBoostingClassifier trained only on chronological out-of-fold earlier dates (first block gap=0)",
+  "H3_ensemble_abstain": "5-seed asymPos ensemble; report rank stability and abstain when selection agreement < 0.8"
+ },
+ "fixed_split": {
+  "historical_rich_and_common": [
+   {
+    "fold": "F1",
+    "train_seasons": [
+     "2023-24"
+    ],
+    "test_season": "2024-25",
+    "sports": [
+     "NBA",
+     "NFL",
+     "NHL"
+    ]
+   },
+   {
+    "fold": "F2",
+    "train_seasons": [
+     "2023-24",
+     "2024-25"
+    ],
+    "test_season": "2025-26",
+    "sports": [
+     "NBA",
+     "NCAAB",
+     "NFL",
+     "NHL"
+    ]
+   }
+  ],
+  "note_ncaab_f1": "NCAAB 2023-24 is not in the historical panel; NCAAB F1 is marked unavailable/INCONCLUSIVE and only F2 (train 2024-25 -> test 2025-26) is evaluated.",
+  "frozen_2026_27_transfer": "Per-sport model trained on all available prior historical seasons tests F3 Dec-2026 (NBA/NCAAB/NHL) and 2026-27 kalshi_legs_85_95 rows (NBA/NCAAB/NFL/NHL; date >= 2026-07-01; excludes 2026-11-28/29). NCAAF has no historical training panel and is INCONCLUSIVE.",
+  "f3_designB_secondary": "Expanding within Dec-2026: train 12-03..12-06 -> test 12-07..12-13; train <=12-13 -> test 12-14..12-19; train <=12-19 -> test 12-21..12-27.",
+  "real_selected_diagnostic": "real_distinct_legs non-holdout rows only (is_holdout=0; holdout never touched); strict expanding ET-date folds inside 2026-27; spread not recorded so not EDGE-eligible.",
+  "no_fit_dates": [
+   "2026-11-28",
+   "2026-11-29"
+  ],
+  "holdout_never_touched": true
+ },
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "real_vig_sources": "NBA consensus_main; NCAAB book_game_contract; NFL/NHL book_contract; ask>fair and abs(ask-fair)<=0.05 verified",
+  "fee_rule": "ceil(0.07*p*(1-p)*100)/100 per contract at ask",
+  "spread_filter": "<=0.05 where spread exists; historical |ask-fair|<=0.05; real selected legs report missing spread as limitation",
+  "et_dates": "America/New_York ET slate dates; no raw UTC [:10] boxing",
+  "dnp_void_excluded": true,
+  "b1_market_close": "unavailable in the local panels (parent FBQ-977/984 audit); gate cannot certify B1 close",
+  "kalshi_mid": "F3 mid column; kalshi_legs_85_95 bid/ask mid=(bid+ask)/2",
+  "maker_roi_claim": false,
+  "sgp_product_claim": false,
+  "sqlite_writes": 0
+ },
+ "feature_discovery": {
+  "candidates": [
+   "pbp_nba_prior_q4_starter_share",
+   "pbp_nba_prior_three_rate",
+   "pbp_nba_prior_ast_per_fgm",
+   "pbp_nba_prior_fg_pct",
+   "pbp_nba_prior_turnover_rate",
+   "pbp_nba_prior_games_last7",
+   "odds_vig_mean",
+   "odds_n_books",
+   "odds_line_sd",
+   "odds_snapshot_hrs"
+  ],
+  "pbp_candidates": [
+   "pbp_nba_prior_q4_starter_share",
+   "pbp_nba_prior_three_rate",
+   "pbp_nba_prior_ast_per_fgm",
+   "pbp_nba_prior_fg_pct",
+   "pbp_nba_prior_turnover_rate",
+   "pbp_nba_prior_games_last7"
+  ],
+  "odds_candidates": [
+   "odds_vig_mean",
+   "odds_n_books",
+   "odds_line_sd",
+   "odds_snapshot_hrs"
+  ],
+  "rule": "Walk-forward OOS add-one candidate test on top of base asymPos residual network (odds candidates: historical NBA F1/F2; PBP NBA candidates: F3 NBA date-expanding Dec-2026). Every candidate cell is included in global BH/Holm.",
+  "sources": {
+   "pbp": "research/feature_mart/pbp/nba_player_box.parquet, nba_games.parquet (prior-only by slate_date_et)",
+   "odds": "research/feature_mart/prop_lines/sport=basketball_nba/part-0.parquet (verified copy of read-only data/odds_hist.db prop_lines)"
+  }
+ },
+ "multiple_testing": "Global BH and Holm correction across all reported inferential cells (historical folds, F3/kalshi transfers, Design B, real diagnostic, H1/H2/H3 and feature discovery).",
+ "pass_fail_gate": {
+  "EDGE": "fee-adjusted OOS ROI at real prices > 0; both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q<=0.05 and Holm<=0.05; n>=50 bets over >=15 ET dates; consistent direction across full-season folds; beats both B1_market_close and Kalshi mid on Brier and log-loss; price-matched placebo.",
+  "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+  "NO_EDGE": "adequately evaluated and gate fails.",
+  "INCONCLUSIVE": "required data or sample size missing (including B1 close unavailable when all other EDGE checks pass)."
+ },
+ "hyperparameters": {
+  "hidden": 8,
+  "rmax": 1.5,
+  "weight_decay": 0.0001,
+  "maxiter": 160,
+  "seed": 1004,
+  "symL2": {
+   "lam_sym": 0.05,
+   "lam_pos": 0.0,
+   "lam_neg": 0.0
+  },
+  "asymPos": {
+   "lam_sym": 0.0,
+   "lam_pos": 0.1,
+   "lam_neg": 0.01
+  },
+  "sparseGate": {
+   "lam_sym": 0.05,
+   "lam_pos": 0.0,
+   "lam_neg": 0.0,
+   "lam_gate": 0.05
+  },
+  "gbdt": {
+   "max_iter": 80,
+   "learning_rate": 0.05,
+   "max_depth": 3,
+   "min_samples_leaf": 50,
+   "l2_regularization": 1.0
+  },
+  "selection": "p_model - (ask + fee_exact(ask)) > 0",
+  "ensemble_seeds": [
+   1004,
+   1005,
+   1006,
+   1007,
+   1008
+  ],
+  "abstain_min_agreement": 0.8
+ }
+}

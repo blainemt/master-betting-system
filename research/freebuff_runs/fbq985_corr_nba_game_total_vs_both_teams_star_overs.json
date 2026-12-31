@@ -1,0 +1,232 @@
+{
+ "schema": "fbq985_metrics_v1",
+ "study": "FBQ-985",
+ "generated_utc": "2026-12-31T02:31:06Z",
+ "title": "Game total over with both teams' top scorers over: three-leg pace stack priced against real tax",
+ "verdict": "INCONCLUSIVE",
+ "edge": false,
+ "deployable_fix": false,
+ "confidence": "high: required real-vig leg pricing is unavailable (verified zero overlap); primary combo panel is empty",
+ "strongest_counterargument": "The required three-leg panel cannot be built: the box player-game window (2026-11-18..2026-12-26) has zero event overlap with prop_lines/event ids, prop_lines has no total market, so L_total and both top-scorer legs have no real-vig implied prices; no synthetic prices are invented.",
+ "preregistered_primary": {
+  "legs": [
+   "L_total_over",
+   "L_home_top_scorer_over",
+   "L_away_top_scorer_over"
+  ],
+  "joint_test": "joint hit rate vs product of real-vig implieds, by total band",
+  "status": "NOT_COMPUTABLE (no real-vig leg prices)"
+ },
+ "data_audit": {
+  "nba_box_player_games": {
+   "rows": 6579,
+   "unique_games": 256,
+   "date_min": "2026-11-18",
+   "date_max": "2026-12-26",
+   "dnp_rows": 1034
+  },
+  "nba_games": {
+   "rows": 3904,
+   "unique_gids": 3904,
+   "date_min": "2023-10-24",
+   "date_max": "2026-12-26"
+  },
+  "nba_prop_lines": {
+   "rows": 480392,
+   "unique_event_ids": 1298,
+   "markets": [
+    "player_assists",
+    "player_points",
+    "player_rebounds",
+    "player_threes"
+   ],
+   "slate_date_min": "2023-10-24",
+   "slate_date_max": "2026-04-12"
+  },
+  "nba_events_rows": 7275,
+  "nba_events": 3632,
+  "join_overlap_box_gameid_vs_prop_eventid": 0,
+  "n_total_market_rows": 0,
+  "nhl_box_player_games": {
+   "rows": 17712,
+   "unique_games": 492,
+   "date_min": "2026-10-16",
+   "date_max": "2026-12-26"
+  },
+  "nhl_prop_lines": {
+   "rows": 64828,
+   "unique_event_ids": 389,
+   "markets": [
+    "player_points",
+    "player_shots_on_goal"
+   ]
+  },
+  "nhl_join_overlap_box_gameid_vs_prop_eventid": 0,
+  "nhl_n_total_market_rows": 0,
+  "top_scorer_resolution": {
+   "box_window_games": 256,
+   "games_with_both_teams_strict_top_scorer": 228,
+   "team_game_ties": 28,
+   "tie_examples": [
+    [
+     "401909307",
+     "IND"
+    ],
+    [
+     "401909310",
+     "NO"
+    ],
+    [
+     "401909329",
+     "BKN"
+    ],
+    [
+     "401909335",
+     "NO"
+    ],
+    [
+     "401910018",
+     "PHX"
+    ]
+   ]
+  }
+ },
+ "leg_pricing": {
+  "L_total_over": {
+   "source": null,
+   "line": null,
+   "p_over": null,
+   "reason": "no total market rows in data/odds_hist.db prop_lines or feature_mart prop_lines (verified)"
+  },
+  "L_home_top_scorer_over": {
+   "source": null,
+   "line": null,
+   "p_over": null,
+   "reason": "zero box-game/event overlap with prop_lines event_ids (verified); top-scorer line unavailable"
+  },
+  "L_away_top_scorer_over": {
+   "source": null,
+   "line": null,
+   "p_over": null,
+   "reason": "zero box-game/event overlap with prop_lines event_ids (verified); top-scorer line unavailable"
+  },
+  "panel_rows_three_leg_combo": 0
+ },
+ "realized_tax_reference": {
+  "cross_game": {
+   "n": 336,
+   "median_h_gross": 1.4293168193978856,
+   "mean_log_h": 0.6142740359282965
+  },
+  "same_player": {
+   "n": 0
+  },
+  "overall": {
+   "median_h_allin_rule_fee": 3.7119097756226123
+  },
+  "realized_recorded_pnl_roi": -0.31899922366067807,
+  "realized_recorded_pnl_n": 665,
+  "realized_recorded_pnl_wins": 26
+ },
+ "feature_candidates": [
+  {
+   "id": "cand_top_scorer_pts_home",
+   "source_columns": [
+    "research/runpod_gpu/batch10_build/nba_box_player_games.parquet:pts (max pts among home team, non-dnp)"
+   ],
+   "coverage": "untestable: no leg pricing / no event overlap",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_top_scorer_pts_away",
+   "source_columns": [
+    "research/runpod_gpu/batch10_build/nba_box_player_games.parquet:pts (max pts among away team, non-dnp)"
+   ],
+   "coverage": "untestable: no leg pricing / no event overlap",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_top_scorer_minutes",
+   "source_columns": [
+    "research/runpod_gpu/batch10_build/nba_box_player_games.parquet:minutes (top scorer's minutes)"
+   ],
+   "coverage": "untestable: no leg pricing / no event overlap",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_team_total_vol",
+   "source_columns": [
+    "research/runpod_gpu/batch10_build/nba_box_player_games.parquet:team_pts, opp_pts (team total std over window)"
+   ],
+   "coverage": "untestable: no leg pricing / no event overlap",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_prior5_top_scorer_pts_mean",
+   "source_columns": [
+    "research/runpod_gpu/batch10_build/nba_box_player_games.parquet:pts, game_id (prior-5 window within box coverage)"
+   ],
+   "coverage": "untestable: no leg pricing / no event overlap",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_pbp_prior_q1_minutes_share",
+   "source_columns": [
+    "research/feature_mart/pbp/nba_player_box.parquet:q1_minutes, minutes_box"
+   ],
+   "coverage": "untestable: pbp covers only 6 ET dates; no join to prop_lines leg pricing",
+   "n_test": 0,
+   "p": 1.0
+  },
+  {
+   "id": "cand_prop_line_fair_gap",
+   "source_columns": [
+    "research/feature_mart/prop_lines/sport=basketball_nba/part-0.parquet:over_fair_novig (no total/leg join possible)"
+   ],
+   "coverage": "untestable: no total market; box/prop event overlap zero",
+   "n_test": 0,
+   "p": 1.0
+  }
+ ],
+ "multiplicity": {
+  "n_tests": 7,
+  "bh_le_0_05": 0,
+  "holm_le_0_05": 0,
+  "ledger_rows": 7,
+  "note": "all candidate tests untestable (n_test=0); p=1 for untestable cells"
+ },
+ "f3_audit": {
+  "rows": 37485,
+  "unique_tickers": 19101,
+  "et_dates": 20,
+  "coverage_gate_15dates_23klegs": true,
+  "results_jsonl_game_market_tickers": 0,
+  "f3_status": "INCONCLUSIVE (no settled game-market results in results.jsonl)"
+ },
+ "verdict_logic": {
+  "edge_requires": [
+   "fee-adjusted OOS ROI>0 at real prices",
+   "game- and ET-date-clustered 95% CI lower bounds>0",
+   "BH q<=0.05 and Holm<=0.05",
+   "n>=50 bets over >=15 ET dates",
+   "model beats B1_market_close and Kalshi mid on Brier/log-loss",
+   "price-matched placebo comparison"
+  ],
+  "observed": "panel_rows_three_leg_combo=0; no real prices; F3 INCONCLUSIVE; no preds CSV (not EDGE/DEPLOYABLE FIX)"
+ },
+ "next_branches": [
+  "Obtain multi-season box player-game coverage overlapping prop_lines/event ids (or total market lines) so the three-leg combo panel can be built from real-vig prices.",
+  "Collect settled Dec-2026 Kalshi NFL/NHL game-market results (KXNFLGAME/KXNHLGAME) to enable the canonical FBQ-911 Design B F3 execution check."
+ ],
+ "artifacts": {
+  "report": "fbq985_corr_nba_game_total_vs_both_teams_star_overs.md",
+  "metrics": "fbq985_corr_nba_game_total_vs_both_teams_star_overs.json",
+  "script": "fbq985_corr_nba_game_total_vs_both_teams_star_overs.py",
+  "preds_csv": null
+ }
+}

@@ -1,0 +1,60 @@
+{
+  "version": "v1_2026-12-30",
+  "trained_on": "pre_holdout_only (< 2026-12-28)",
+  "train_n": 3311,
+  "train_dates": [
+    "2026-11-04",
+    "2026-12-27"
+  ],
+  "holdout_sealed": "2026-12-28 to 2027-02-25 (untouched)",
+  "feature_names": [
+    "logit_mp",
+    "logit_ask",
+    "pos_edge",
+    "is_ncaab_tot_yes",
+    "is_nfl_rush",
+    "is_unprot_yes_prop",
+    "inj_yes"
+  ],
+  "intercept": 0.1456983619386826,
+  "coefficients": {
+    "logit_mp": 0.096607,
+    "logit_ask": 0.902103,
+    "pos_edge": -0.029955,
+    "is_ncaab_tot_yes": -1.006774,
+    "is_nfl_rush": -0.728346,
+    "is_unprot_yes_prop": -0.22042,
+    "inj_yes": -0.530784
+  },
+  "blend_weights": {
+    "model_p": 0.3,
+    "side_ask": 0.7
+  },
+  "recommended_live_rules": [
+    {
+      "id": "R1_ncaab_total_yes",
+      "action": "reprice_or_veto",
+      "penalty_logit": -0.9,
+      "oos_drop_miss_rate": 0.2344,
+      "bh_fdr_pass": true
+    },
+    {
+      "id": "R2_ask_floor_85",
+      "action": "enforce_ask_ge_0.85",
+      "oos_drop_miss_rate": 0.1818,
+      "bh_fdr_pass": true
+    },
+    {
+      "id": "R4_edge_cap_reprice",
+      "action": "shrink_model_p_toward_ask_when_edge_gt_5pp",
+      "oos_drop_miss_rate": 0.1773,
+      "bh_fdr_pass": true
+    },
+    {
+      "id": "R7_route_yes_props_to_prot",
+      "action": "prefer_PROT_ticker_for_yes_props",
+      "oos_drop_miss_rate": 0.1302,
+      "bh_fdr_pass": true
+    }
+  ]
+}

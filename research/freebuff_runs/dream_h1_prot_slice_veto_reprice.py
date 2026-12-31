@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice.
+"""00_FBQ-DREAM-20261230-T1-prot-slice-veto-reprice.
 
+Re-execution (2026-12-30 queue) of the 2026-12-28 pre-registered study
+00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice (first executed 2026-12-29).
 PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward).
 
 Research only. Reads placed-ticket ledger / loss_autopsy reconstruction, results and
@@ -32,7 +34,11 @@ import pm_kalshi  # noqa: E402
 
 STUDY_ID = "DREAM-H1-PROT-VETO"
 FAMILY = "dream_h1_prot_slice_veto_reprice"
-LONG_ID = "00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice"
+LONG_ID = "00_FBQ-DREAM-20261230-T1-prot-slice-veto-reprice"
+EXECUTED_PT_DATE = "2026-12-30"
+PREREG_LINEAGE = ("Pre-registration written 2026-12-28 (cell grid unchanged); first executed 2026-12-29 "
+                  "under 00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice; re-executed 2026-12-30 "
+                  "under the 2026-12-30 dream-pass queue with identical cells and split.")
 TRAIN_MAX = "2026-12-12"
 TEST_MIN = "2026-12-13"
 TEST_MAX = "2026-12-26"
@@ -49,7 +55,15 @@ SCRIPT_PY = HERE / "dream_h1_prot_slice_veto_reprice.py"
 FROZEN_EVAL = HERE / "frozen_evaluator.py"
 BLIND_RECOMPUTE = HERE / "blind_recompute.py"
 F3_PANEL = HERE / "_fbq711_work" / "f3_panel.parquet"
+F3_PANEL_FALLBACKS = [
+    HERE / "fbq917_work" / "f3_panel.parquet",
+    HERE / "fbq880_work" / "f3_panel.parquet",
+]
 SHADOW_SIM = HERE / "fbq404_work" / "shadow_sim.parquet"
+SHADOW_SIM_FALLBACKS = [
+    HERE / "fbq_fs_20261228_0809_0007_v4_work" / "bundle" / "shadow_sim.parquet",
+    HERE / "gh031_work" / "input_clean" / "shadow_sim.parquet",
+]
 QUOTE_LOG_GLOB = "research/model_continuous/quote_time_log/log/*.parquet"
 RESULTS_JSONL = "research/forward_tracker/results.jsonl"
 COUNTERFACTUALS = ROOT / "research" / "loss_autopsy" / "counterfactuals_all.jsonl"
@@ -298,7 +312,64 @@ def f3_coverage_audit():
     res["et_conversion"] = "UTC game_start_utc -> America/New_York date"
 
     # f3_panel (already derived from quote_time_log + results; ET slate dates)
-    f3 = pd.read_parquet(F3_PANEL)
+    f3_path = None
+    for cand in [F3_PANEL] + F3_PANEL_FALLBACKS:
+        if cand.exists():
+            f3_path = cand
+            break
+    if f3_path is not None:
+        f3 = pd.read_parquet(f3_path)
+        res["f3_panel_source"] = str(f3_path.relative_to(ROOT))
+    else:
+        # The shared _fbq711_work/f3_panel.parquet was cleaned after the 2026-12-29 run.
+        # Rebuild it inline with the same recipe (probe.py): pregame 5-240 min to tip,
+        # valid quotes, spread <= 0.05, NBA/NCAAB/NHL, joined to settled yes/no results.
+        import json as _json
+        res_map = {}
+        for line in open(ROOT / RESULTS_JSONL):
+            try:
+                rr = _json.loads(line)
+            except Exception:
+                continue
+            tk = rr.get("ticker")
+            vv = str(rr.get("result", "")).lower()
+            if tk and vv in {"yes", "no"}:
+                res_map[str(tk)] = vv
+        rd = pd.DataFrame({"ticker": list(res_map.keys()),
+                           "y_yes": [1 if res_map[k] == "yes" else 0 for k in res_map]})
+        con.register("res", rd)
+        g = "read_parquet('%s', union_by_name=true)" % QUOTE_LOG_GLOB
+        qf = ("WITH q AS (SELECT q.ticker, q.side, q.sport, q.series, q.market_type, q.game_key, "
+              "q.player, q.line, CAST(q.bid AS DOUBLE) bid, CAST(q.ask AS DOUBLE) ask, "
+              "CAST(q.mid AS DOUBLE) mid, CAST(q.minutes_to_tip AS DOUBLE) mt, "
+              "CAST(q.game_start_utc AS VARCHAR) gsu, CAST(q.game_start_utc AS TIMESTAMPTZ) gst, "
+              "q.snapshot_ts_utc, CAST(timezone('America/New_York', "
+              "CAST(q.game_start_utc AS TIMESTAMPTZ)) AS DATE) sd, "
+              "row_number() OVER (PARTITION BY q.ticker, q.side ORDER BY "
+              "abs(CAST(q.minutes_to_tip AS DOUBLE)-60), q.snapshot_ts_utc DESC) rn "
+              "FROM " + g + " q WHERE q.pregame=true AND q.ask_valid=true "
+              "AND q.minutes_to_tip BETWEEN 5 AND 240 AND q.side IN ('yes','no') "
+              "AND q.bid>0 AND q.bid<1 AND q.ask>0 AND q.ask<1 AND q.ask>=q.bid "
+              "AND (CAST(q.ask AS DOUBLE)-CAST(q.bid AS DOUBLE)) <= 0.05 "
+              "AND q.game_start_utc IS NOT NULL AND q.game_key IS NOT NULL "
+              "AND q.sport IN ('NBA','NCAAB','NHL') "
+              "AND CAST(timezone('America/New_York', CAST(q.game_start_utc AS TIMESTAMPTZ)) AS DATE) "
+              "NOT IN (DATE '2026-11-28', DATE '2026-11-29')) "
+              "SELECT q.*, r.y_yes FROM q JOIN res r USING(ticker) WHERE q.rn=1")
+        f3b = con.execute(qf).fetchdf()
+        f3b["date"] = f3b["sd"].astype(str).str[:10]
+        f3b["hit"] = (((f3b.side == "yes") & (f3b.y_yes == 1)) |
+                      ((f3b.side == "no") & (f3b.y_yes == 0))).astype(int)
+        f3b = f3b[f3b["date"] <= TEST_MAX].reset_index(drop=True)
+        f3 = f3b
+        res["f3_panel_source"] = "rebuilt_inline_from_quote_time_log_results (shared _fbq711_work/f3_panel.parquet absent on 2026-12-30)"
+    if "date" not in f3.columns and "slate_date" in f3.columns:
+        f3 = f3.copy()
+        f3["date"] = f3["slate_date"].astype(str).str[:10]
+    f3 = f3[f3["date"].astype(str) <= TEST_MAX].reset_index(drop=True)
+    if "hit" not in f3.columns and "result" in f3.columns:
+        f3 = f3.copy()
+        f3["hit"] = f3["result"].astype(str).str.lower().eq("yes").astype(int)
     res["f3_panel_rows"] = int(len(f3))
     res["f3_panel_unique_tickers"] = int(f3["ticker"].nunique())
     res["f3_panel_et_dates"] = int(f3["date"].nunique())
@@ -307,7 +378,10 @@ def f3_coverage_audit():
     res["f3_panel_prot_rows"] = int(f3["series"].astype(str).str.upper().str.contains("PROT").sum())
     # context-only high-price standard-series legs in test window (not a pre-registered cell)
     f3t = f3[(f3["date"].astype(str) >= TEST_MIN) & (f3["date"].astype(str) <= "2026-12-25")]
-    hp = f3t[f3t["ask"].astype(float) >= 0.80]
+    if len(f3t) and "ask" in f3t.columns:
+        hp = f3t[f3t["ask"].astype(float) >= 0.80]
+    else:
+        hp = f3t.iloc[0:0]
     if len(hp):
         res["f3_standard_highprice_test_context"] = {
             "dates": "2026-12-13..2026-12-25",
@@ -318,7 +392,15 @@ def f3_coverage_audit():
         }
     # shadow_sim PROT rows (Guardrail 3 check)
     try:
-        sh = pd.read_parquet(SHADOW_SIM)
+        sh_path = None
+        for cand in [SHADOW_SIM] + SHADOW_SIM_FALLBACKS:
+            if cand.exists():
+                sh_path = cand
+                break
+        if sh_path is None:
+            raise FileNotFoundError("shadow_sim.parquet not found")
+        sh = pd.read_parquet(sh_path)
+        res["shadow_sim_source"] = str(sh_path.relative_to(ROOT))
         tcol = "ticker" if "ticker" in sh.columns else None
         if tcol:
             res["shadow_sim_rows"] = int(len(sh))
@@ -497,7 +579,9 @@ def render_md(R):
     A("**Harness study_id:** `%s`  " % STUDY_ID)
     A("**Owners:** Devon (builder/prototype run); Maya (red-team audit checklist below)  ")
     A("**Status:** research only; no live orders, no API calls, no bet placement.  ")
-    A("**Executed (PT):** 2026-12-29")
+    A("**Executed (PT):** %s" % EXECUTED_PT_DATE)
+    A("")
+    A("**Pre-registration lineage:** %s" % PREREG_LINEAGE)
     A("")
     A("## Verdict")
     A("")
@@ -565,8 +649,8 @@ def render_md(R):
       % (R["f3_coverage"]["settled_legs_le_dec26"], R["f3_coverage"]["settled_et_dates_le_dec26"],
          R["f3_coverage"]["settled_min_et_date"], R["f3_coverage"]["settled_max_et_date"],
          "PASS" if R["f3_coverage"]["gate_15_dates_23k_legs_pass"] else "FAIL"))
-    A("- **F3 panel cross-check:** `research/freebuff_runs/_fbq711_work/f3_panel.parquet` has %d rows,"
-      % R["f3_coverage"]["f3_panel_rows"])
+    A("- **F3 panel cross-check:** `%s` has %d rows (ET <= 2026-12-26),"
+      % (R["f3_coverage"].get("f3_panel_source"), R["f3_coverage"]["f3_panel_rows"]))
     A("  %d tickers, %d ET dates (%s..%s), and **%d PROT rows**."
       % (R["f3_coverage"]["f3_panel_unique_tickers"], R["f3_coverage"]["f3_panel_et_dates"],
          R["f3_coverage"]["f3_panel_min_date"], R["f3_coverage"]["f3_panel_max_date"],
@@ -940,7 +1024,9 @@ def main():
         "harness_study_id": STUDY_ID,
         "family": FAMILY,
         "title": "PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)",
-        "created_pt_date": "2026-12-29",
+        "created_pt_date": EXECUTED_PT_DATE,
+        "executed_pt_date": EXECUTED_PT_DATE,
+        "prereg_lineage": PREREG_LINEAGE,
         "verdict": verdict,
         "verdict_detail": ("NO EDGE: no pre-registered cell reaches positive net fee-adjusted EV with "
                            "date-cluster CI lower > 0, BH q <= 0.05, n >= 50, and PROMOTE_OK blind recompute."

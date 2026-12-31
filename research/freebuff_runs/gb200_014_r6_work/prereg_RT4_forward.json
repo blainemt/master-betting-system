@@ -1,0 +1,60 @@
+{
+  "prereg_id": "GB200-014-R1_refill6_RT_forward",
+  "created": "2026-12-30T07:20:00-08:00",
+  "created_by": "interactive Claude (r6 lane)",
+  "status": "FROZEN — score only on data not yet seen at freeze time",
+  "research_only": true,
+  "sport": "NHL",
+  "source": "research/gb200_zero_miss/inputs/real_distinct_legs.parquet (real Kalshi ticket legs, 0.80 <= price <= 0.95)",
+  "holdout_cut": "is_holdout == 1 iff placed_date >= 2026-12-28",
+  "primary": {
+    "id": "RT4",
+    "rule": "rest_days >= 3 & price > 0.90 & price <= 0.95",
+    "mask": "(disc.rest_days >= 3) & (disc.price > 0.90) & (disc.price <= 0.95)",
+    "why": "r6 red-team: most robust positive among frozen prior candidates",
+    "discovery_reference": {
+      "n": 78,
+      "edge_pp": 4.74,
+      "p_game_cluster": 0.1307,
+      "p_date_cluster": 0.0789,
+      "dates_pos": 11,
+      "dates_neg": 1,
+      "loo_edge_min_pp": 5.1,
+      "loo_edge_max_pp": 8.1,
+      "loo_sign_flip": false,
+      "max_date_share": 0.40,
+      "source_pass": "r1 published n=78/+4.74pp; r6 reproduced exactly"
+    }
+  },
+  "secondaries": [
+    {
+      "id": "RT2",
+      "rule": "n_tickets == 1",
+      "discovery_reference": {"n": 549, "edge_pp": 2.18, "p_game_cluster": 0.1226, "p_date_cluster": 0.1751}
+    },
+    {
+      "id": "RT5",
+      "rule": "quote >= 360m (kalshi_universe source, separate — never pooled with real)",
+      "discovery_reference": {"n": 43, "edge_pp": 5.47, "p_game_cluster": 0.1185, "p_date_cluster": 0.1803, "max_date_share": 0.694}
+    }
+  ],
+  "forward_evaluation": {
+    "data": "next real_distinct_legs extract containing placed_date >= 2026-12-30 rows (RT4/RT2); next kalshi_legs_85_95 extract for RT5",
+    "score_once": true,
+    "estimator": "two-sided cluster-robust score test of mean(hit - price) = 0, clustered by game_key (real) / game (kalshi) — same as r1-r6",
+    "reporting": "n, games, dates, hit, price, edge, p_game_cluster, p_date_cluster, per-date signs, leave-one-date-out range",
+    "promotion_bar": "walk-forward out-of-sample t >= 3.0 (cluster-robust) + BH q <= 0.05 in the then-current cumulative family + same edge sign as discovery + n >= 10 and >= 5 games in the forward window; log every score in multiple_testing_ledger_r6.jsonl successor",
+    "kill_criteria": [
+      "forward edge sign flips negative",
+      "forward p_game_cluster > 0.10 with n >= 30",
+      "forward edge < +1.0pp with n >= 30",
+      "concentration: one date > 60% of forward signal and date-cluster p > 0.20"
+    ],
+    "no_tuning": "mask, band bounds (exclusive lower bound 0.90), estimator and cuts are frozen; no re-binning, no threshold search on forward rows"
+  },
+  "notes": [
+    "r6 verdicts for all 26 new variants were INCONCLUSIVE (holdout n < 10 everywhere); this prereg is the only forward commitment arising from r6",
+    "do not deploy any r6 cell as a proven edge before this prereg scores and clears the promotion bar",
+    "research only — no bets, no live model edits"
+  ]
+}

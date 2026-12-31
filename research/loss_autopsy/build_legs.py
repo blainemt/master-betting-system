@@ -71,9 +71,34 @@ def load_tickets():
         s0 = st.get(t) or {}
         for k in ('won', 'pnl', 'stake', 'settled_time'):
             if k not in g: g[k] = s0.get(k)
+        # Partial corrections omit the full leg-grade lists. Recover all misses and
+        # voids from complete per-leg grades; the correction itself lists only new misses.
+        if 'n_missed_final' not in g:
+            full = lg.get(t) or {}
+            if not full.get('graded_complete') or full.get('n_unfinalized') or not full.get('legs'):
+                raise ValueError(f'Incomplete final grading for autopsy ticket {t}')
+            g = dict(g)
+            g['missed_legs_final'] = [
+                dict(ticker=x.get('market_ticker') or x['ticker'], side=x['side'])
+                for x in full['legs'] if x.get('outcome') == 'miss'
+            ]
+            g['voided_legs'] = [
+                dict(ticker=x.get('market_ticker') or x['ticker'], side=x['side'])
+                for x in full['legs'] if x.get('outcome') == 'void'
+            ]
+            g['n_missed_final'] = len(g['missed_legs_final'])
+            for k in ('pnl', 'stake', 'won', 'settled_time'):
+                if g.get(k) is None:
+                    g[k] = s0.get(k)
+            fr[t] = g
     src = {}
     for r in rows:
-        key = r.get('mve') if r.get('mve') in fr else (r.get('ticker') if r.get('ticker') in fr else None)
+        # Newer fills store mve as an object; older fills store the market ticker.
+        mve = r.get('mve')
+        if isinstance(mve, dict):
+            mve = mve.get('market_ticker')
+        candidates = (mve, r.get('ticker'))
+        key = next((c for c in candidates if isinstance(c, str) and c in fr), None)
         if key and isinstance(r.get('legs'), list) and r['legs'] and isinstance(r['legs'][0], dict) and 'ticker' in r['legs'][0]:
             src.setdefault(key, r)
     tickets = []
@@ -96,8 +121,8 @@ def load_tickets():
                     dict(ticker='KXNBAGAME-26DEC07MIAIND-IND', side='yes', leg='Indiana wins', market='KXNBAGAME', reconstructed=True),
                     dict(ticker='KXNFLGAME-26DEC07DALSEA-SEA', side='yes', leg='Seattle wins', market='KXNFLGAME', reconstructed=True)]
             placed = '2026-12-07T15:28:00-08:00'
-        missed = {(m['ticker'], m['side']) for m in g.get('missed_legs_final') or []}
-        voided = {(m['ticker'], m['side']) for m in g.get('voided_legs') or []}
+        missed = {(m.get('ticker') or m['market_ticker'], m['side']) for m in g.get('missed_legs_final') or []}
+        voided = {(m.get('ticker') or m['market_ticker'], m['side']) for m in g.get('voided_legs') or []}
         reuse = set(s.get('reused_legs') or []) if s else set()
         tickets.append(dict(from_leg_grades=bool(g.get('from_leg_grades')), tag=g['tag'], ticker=t, n_legs=g['n_legs'], n_missed=g['n_missed_final'], won=g['won'],
                             pnl=g['pnl'], stake=g['stake'], settled=g['settled_time'], placed=placed,

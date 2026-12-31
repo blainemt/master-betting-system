@@ -294,9 +294,15 @@ def test_context_fields_present_and_unverified_when_missing():
 
 # ------------------------------------------------------------ pillar 4
 
-def test_duplicate_no_leg_across_tickets_blocks():
+def test_duplicate_no_leg_across_tickets_blocks(monkeypatch):
+    from research.preflight import prebet_audit
     prior = [{"ticket_id": "EARLIER", "legs": [
         {"ticker": "KXNBAPTSPROT-26DEC26DETORL-DETCADE1-30", "side": "no"}]}]
+    monkeypatch.setattr(prebet_audit, "_no_reuse_across_ladders_allowed", lambda: True)
+    rec = audit(kalshi_ticket(), prior_tickets=prior)
+    assert checks(rec, "no_duplicate_no_legs_across_tickets", "FLAG")
+    assert not checks(rec, "no_duplicate_no_legs_across_tickets", "BLOCK")
+    monkeypatch.setattr(prebet_audit, "_no_reuse_across_ladders_allowed", lambda: False)
     rec = audit(kalshi_ticket(), prior_tickets=prior)
     assert checks(rec, "no_duplicate_no_legs_across_tickets", "BLOCK")
 

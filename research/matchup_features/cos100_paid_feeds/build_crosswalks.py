@@ -614,6 +614,10 @@ def build(day,root=ROOT,output=None,dry_run=False):
         references=dict(NBA=nba_used,NHL=nhl_used,NFL=nfl_used,NCAAB=cbb_used),
         stats=stats,outputs={})
 
+    overrides={s:dict(path=r["path"],original_path=r["overrides_path"])
+               for s,r in reports.items() if "overrides_path" in r}
+    if overrides: summary["validation"]["directory_overrides"]=overrides
+
     outputs=dict(frames)
     outputs[f"crosswalk_teams_{day}.parquet"]=(tc,{})
     outputs[f"crosswalk_players_{day}.parquet"]=(pc,{})

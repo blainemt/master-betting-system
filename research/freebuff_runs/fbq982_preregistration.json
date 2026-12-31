@@ -1,0 +1,113 @@
+{
+  "schema": "fbq982_preregistration_v1",
+  "study": "FBQ-982",
+  "title": "Same-night ticket overlap: effective number of independent bets in Blaine's real portfolio",
+  "written_before_scoring": true,
+  "written_utc": "2026-12-30",
+  "parent_reports": [
+    "research/freebuff_runs/fbq946_strat_fractional_kelly_reserve_rollover_10_to_1m.md",
+    "research/freebuff_runs/fbq947_strat_staged_pregame_waves_tail_preserving_hedge.md"
+  ],
+  "related_prior_work": [
+    "research/freebuff_runs/xres019_fractional_kelly_correlated_risk_units.md",
+    "research/freebuff_runs/fbq289_cross_sport_same_date_portfolio_tail_correlation_audit.md",
+    "research/freebuff_runs/fbq180_same_game_leg_correlation_ticket_survival.md"
+  ],
+  "objective": "Quantify same-night shared legs and shared games across Blaine's real Kalshi combo tickets, estimate the effective number of independent bets, measure the effect on simulated drawdown, and output a deployable sizing cap rule; separately run the mandatory F3 Dec-2026 execution check and autonomous feature discovery.",
+  "hypothesis": "Shared legs make the effective number of independent tickets per night far below the ticket count, and sizing should use the effective count instead of the raw ticket count.",
+  "primary_test": {
+    "id": "P1_effective_bets_overlap",
+    "population": "Settled complete real Kalshi combo tickets (all legs hit or miss; platform=kalshi; ET slate date <= 2026-12-27; Nov 28-29 excluded) from research/claude_handoff/real_ticket_legs_export.csv joined to data/real_kalshi_combos.jsonl. Night = ET game-date mode parsed from leg ticker date token (-YYMMMDD-) with ET placement-date fallback; ET placement date also reported as sensitivity.",
+    "per_night_statistic": "Given N tickets and their unique leg sets L_i, build ticket-leg incidence matrix A. Cosine similarity S_ij = |L_i intersect L_j| / sqrt(|L_i|*|L_j|). Effective number of independent tickets N_eff = N^2 / sum_ij S_ij^2 (eigenvalue participation ratio of S). Per-night ratio R = N_eff / N (equals 1 when no two tickets share a leg).",
+    "minimum_night_size": 2,
+    "primary_contrast": "equal-weight mean across multi-ticket nights of R < 1 (one-sided), tested with ET-night clustered bootstrap 95% CI (B=2000, seed=9822026) and one-sample t-test across nights",
+    "replication_criteria_for_deployable_fix": [
+      "primary 95% bootstrap CI upper bound < 1.0",
+      "mean R < 1.0 with 95% CI upper bound < 1.0 in both chronological halves of nights",
+      "fraction of multi-ticket nights with at least one shared leg > 0.50",
+      "simulated overlap-aware drawdown tail exceeds independent-ticket drawdown and the N_eff/N stake cap brings it back toward the independent level"
+    ],
+    "secondary_structure_metrics": [
+      "shared-leg fraction per night and pooled",
+      "effective number of independent games (same participation-ratio formula on ticket x game incidence)",
+      "stake-weighted effective number of independent legs: 1 / sum_l e_l^2 where e_l = sum_i stake_i*1[l in L_i] / sum_i stake_i",
+      "nightly exposure HHI by game and max single-game stake share"
+    ]
+  },
+  "secondary_tests": {
+    "P2_outcome_correlation": {
+      "ticket_level": "Within-night unordered ticket pairs of settled complete tickets: Pearson correlation of ticket leg-hit fraction q_i = n_hit/(n_hit+n_miss) for pairs sharing >=1 leg versus pairs sharing 0 legs; ET-night cluster bootstrap 95% CI on the difference. Binary won indicator phi correlation reported descriptively because wins are rare.",
+      "leg_level": "Residual correlation of leg hit indicators (y - p_market) for same-game leg pairs vs different-game pairs on the same ET date, using the Dec-2026 real Kalshi F3 panel and historical fs_parlay_legs consensus_main NBA panel; ET-date cluster bootstrap 95% CI. Used to size the same-game stress variant."
+    },
+    "P3_drawdown_simulation": {
+      "ticket_panel": "settled complete real Kalshi tickets <= 2026-12-27 with stake from real fills; payout = max_payout (=contracts) when present, otherwise stake x median observed contract/stake multiple in the same n_legs bucket",
+      "leg_probabilities": "strict chronological expanding estimate by sport from earlier ET-night legs with Laplace smoothing (prior count 20, prior 0.5); Nov 28-29 excluded",
+      "models": {
+        "INDEP": "ticket win = independent Bernoulli(product of its leg probabilities); no shared-leg linkage",
+        "OVERLAP": "each unique leg drawn once as Bernoulli(p_l); ticket wins iff all its legs hit (shared legs induce dependence)",
+        "OVERLAP_GAME": "OVERLAP plus a latent same-game equicorrelation factor calibrated to the measured leg-level same-game residual correlation (stress variant)"
+      },
+      "paths": "real chronological sequence of settled ticket nights, B=2000 Monte Carlo draws per model, starting bankroll W0=100 units",
+      "metrics": "terminal P&L, max drawdown distribution (mean, 95th percentile), ruin probability (bankroll <= 50% of W0 at any point), and same metrics after applying the N_eff/N stake cap",
+      "claim_rule": "DEPLOYABLE FIX drawdown claim only if overlap 95th-percentile max drawdown exceeds independent by a positive amount in >=90% of bootstrap night resamples and the cap reduces overlap drawdown in >=90%"
+    },
+    "P4_F3_execution_check": {
+      "panel": "Dec-2026 F3 real Kalshi pregame leg panel derived from research/model_continuous/quote_time_log + research/forward_tracker/results.jsonl (verified local panel research/freebuff_runs/fbq880_work/f3_panel.parquet; key columns checked equal to fbq917_work/f3_panel.parquet), cutoff slate_date <= 2026-12-27, spread <= 0.05, ask in (0.05, 0.99], settled yes/no, Nov 28-29 excluded",
+      "coverage_gate": ">=15 ET dates and >=23000 settled side-legs; quote_time_log files/rows and results.jsonl matched tickers reported",
+      "folds": "canonical FBQ-911 Design B: train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27; fit only on each fold's earlier training dates",
+      "model": "L2 logistic calibration on logit(Kalshi mid) plus preregistered overlap/concentration features and invented candidates; comparator = Kalshi mid; B1_market_close unavailable on F3 (reported INCONCLUSIVE comparator)",
+      "metrics": "Brier and log-loss paired deltas vs Kalshi mid with ET-date and game clustered 95% bootstrap CIs and t p-values; fee-adjusted ROI selection cells where p_model > ask + ceil(0.07*p*(1-p)*100)/100, capital-weighted and equal-weight, with game/date cluster bootstrap CIs and price-matched placebo; EDGE gate requires all criteria",
+      "guardrail": "translated_main_fair rows used = 0; exact ceil taker fee; no same-game product ROI; no maker-ROI claim"
+    },
+    "P5_feature_discovery": {
+      "requirement": "at least 5 invented candidate variables from local play-by-play and locally verified tables, strict WF OOS, every invented candidate included in the global BH/Holm ledger with source columns recorded",
+      "candidates": [
+        "same_night_game_leg_share (f3 panel slate_date, game_key, ticker: share of same-night quoted legs in the same game)",
+        "same_night_player_leg_count (f3 panel slate_date, player_n, ticker: distinct same-night legs on the same player)",
+        "same_night_team_leg_count (f3 panel slate_date, team: same-night legs on the same team)",
+        "mkt_spread_over_mid (f3 panel bid, ask, mid)",
+        "mkt_mid_model_gap (f3 panel fbq880 model_p, mid)",
+        "mkt_log_volume (f3 panel volume)",
+        "sched_team_rest_days (batch19 nba_games/nhl_games date,home,away: days since prior game, strict prior ET dates)",
+        "sched_team_b2b (same schedule tables: played previous ET date)",
+        "sched_opp_rest_diff (same schedule tables: team rest minus opponent rest)",
+        "hist_form_gap (fs_parlay_legs consensus_main f_mean, f_sd, line: (f_mean-line)/max(f_sd,eps))",
+        "hist_minutes_tail_ratio (fs_parlay_legs f_pct_min20, f_pct_min24)",
+        "hist_rest_adv (fs_parlay_legs f_rest_days, f_opp_rest_days)",
+        "pbp_nba_q4_minute_share (research/feature_mart/pbp/nba_player_box.parquet q4_minutes, minutes_box, player_name, slate_date_et)",
+        "pbp_nba_minutes_gap (same PBP table: minutes_gap_vs_box)",
+        "pbp_nba_usage_proxy_prior (same PBP table: usage_proxy_per_min prior-date mean)",
+        "odds_book_dispersion (feature_mart prop_lines sport=basketball_nba over_fair_novig, player, market, line, slate_date_et)",
+        "odds_vig_median (prop_lines vig)",
+        "odds_book_count (prop_lines book)",
+        "odds_fair_move (prop_lines snapshot_ts, over_fair_novig)"
+      ],
+      "wf_protocol": "F3 candidates: strict Design B expanding folds fit on fold training dates only. Historical candidates: F1 train 2023-24 -> test 2024-25; F2 train 2023-24+2024-25 -> test 2025-26, zero game overlap. PBP candidates: strict date-expanding WF on matched F3 NBA rows only where prior feature dates exist; otherwise recorded untestable with matched n. Every tested p-value enters the global BH/Holm ledger."
+    }
+  },
+  "guardrails": {
+    "translated_main_fair_used": 0,
+    "dbs_opened": 0,
+    "sqlite_read_only": true,
+    "fee_rule": "ceil(0.07*p*(1-p)*100)/100 per contract",
+    "spread_filter": "<=0.05 where spread exists",
+    "et_slate_dates": "America/New_York ET dates; never slice raw UTC timestamps for date joins",
+    "nov_28_29": "never fit or scored",
+    "dnp_void_excluded": true,
+    "maker_roi_claim": false,
+    "synthetic_ask_roi_claim": false,
+    "real_kalshi_combos_written": false,
+    "secrets_or_api_calls": false
+  },
+  "pass_fail_gate": {
+    "EDGE": "fee-adjusted OOS ROI at real prices > 0; game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q <= 0.05 and Holm <= 0.05; n >= 50 bets over >= 15 ET dates; consistent direction across full-season folds; model beats both B1_market_close and Kalshi mid on Brier and log-loss; beats price-matched placebo.",
+    "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof (preregistered P1 replication criteria and P3 drawdown criteria).",
+    "NO_EDGE": "adequately evaluated and gate fails.",
+    "INCONCLUSIVE": "required data or sample size missing."
+  },
+  "expected_counterarguments": [
+    "Shared games do not mean shared outcomes; ticket wins are rare (13-23 observed wins), so binary ticket outcome correlation is weakly identified.",
+    "Capping same-night exposure cuts lottery reach (the FBQ-946 $1M target) as well as drawdown.",
+    "The market already prices the portfolio correlation premium via combo price; no positive fee-adjusted ROI is implied by a risk-process improvement."
+  ]
+}

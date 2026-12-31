@@ -1,9 +1,0 @@
-DISC-004: Horizon-dependent calibration slope for 90%+ NCAAB and NBA legs, anchored to asks
-
-Source: research/discovery/2026-12-24_discovery.md. Source URLs: ['https://arxiv.org/abs/2602.19520', 'https://arxiv.org/abs/2607.14430']
-
-Hypothesis: Following Le (2602.19520), the calibration slope of real-ask implied probability for 90%+ legs differs between legs whose game starts within 24h and those further out. The raw-p overstatement documented for NCAAB (about 3.5x joint) is concentrated in one horizon bucket, so a horizon-specific shrink toward the ask should beat a single pooled shrink.
-
-Test plan: 1) Using historical odds_hist.db proxies and real Dec 2026 asks (read-only), bucket legs by hours-to-start (0-24h, 24-72h, >72h). 2) Estimate a Platt-style slope on the ask-implied logit per bucket using 2024-25 and 2025-26 data only. 3) Freeze slopes and apply to Dec 1-16 2026 real-ask legs. 4) Compare Brier and joint-probability error vs a single pooled slope and vs raw ask. 5) Use game-clustered bootstrap CIs and BH across buckets and sports. Pass only if the horizon-specific slope beats the pooled slope with a lower CI above zero on Brier. No bets; no changes to live models.
-
-Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc004_ask_anchored_horizon_slope_90pct_legs.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

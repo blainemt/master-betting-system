@@ -1,0 +1,85 @@
+{
+ "schema": "fbq984_preregistration_v1",
+ "study": "FBQ-984",
+ "written_before_scoring": true,
+ "objective": "Train leg take/skip classifier on fee-adjusted EV at the real ask; test whether it beats the current floor rule and market-only rule on realized EV per leg.",
+ "strongest_counterargument_first": "The market may already price the model signal; fees (exact ceil taker fee) and spread can exceed any remaining advantage, and Blaine's recorded ticket legs are heavily selection-biased toward high-ask favorites.",
+ "primary_panel": "data/real_kalshi_combos.jsonl leg_grades deduped unique ticker-side legs with real side_ask and hit/miss outcome, 2026-27 (Oct-Dec 2026), excluding 2026-11-28/29; primary pool requires a recorded model probability (p_cal else model_p).",
+ "primary_model": "EV_FT: L2 logistic hit-probability model pretrained on multi-season real-vig consensus props (NBA consensus_main 2023-24..2025-26, NCAAB book_game_contract 2024-25..2025-26) with common features (logit ask, logit recorded model prob, gap, fee, side, market-type/sport dummies), then fine-tuned expanding on all strictly earlier real-leg ET dates; take if p_hat - (ask + exact ceil fee) > 0.",
+ "primary_contrast": "EV_FT selected legs minus FLOOR_80 selected legs (take if recorded model prob >= 0.80) on realized fee-adjusted net profit per leg (y - ask - exact ceil fee) over OOS 2026-27 real legs. Both directions reported (EV_INV fade, negative-EV selection).",
+ "fixed_split": {
+  "historical_season_folds": [
+   {
+    "fold": "H1_2024-25",
+    "train_seasons": [
+     "2023-24"
+    ],
+    "test_season": "2024-25"
+   },
+   {
+    "fold": "H2_2025-26",
+    "train_seasons": [
+     "2023-24",
+     "2024-25"
+    ],
+    "test_season": "2025-26"
+   }
+  ],
+  "transfer_fold": {
+   "fold": "T_2026-27",
+   "train": "frozen all historical seasons 2023-24..2025-26 + expanding strictly earlier real-leg ET dates",
+   "test": "2026-27 real selected Kalshi legs"
+  },
+  "f3_secondary_execution_check": "Canonical FBQ-911 Design B rolling-origin folds on full Dec-2026 quote_time_log+results derived panel: train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27; fit only on fold train dates.",
+  "holdout_never_fit": [
+   "2026-11-28",
+   "2026-11-29"
+  ]
+ },
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "dbs_opened": 0,
+  "fee_rule": "ceil(0.07*p*(1-p)*100)/100 per contract",
+  "spread_filter": "<=0.05 where spread present (F3 / historical ask-fair filter); spread not recorded on selected real legs (reported limitation)",
+  "et_dates": "America/New_York ET slate dates via ticker date / existing derived ET slate_date; raw UTC timestamps not sliced for box joins",
+  "dnp_void_excluded": true,
+  "maker_roi_claim": false,
+  "sgp_product_claim": false
+ },
+ "pass_fail_gate": {
+  "EDGE": "fee-adjusted OOS ROI at real prices > 0; game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q <= 0.05 and Holm <= 0.05; n >= 50 bets over >= 15 ET dates; consistent direction across full-season folds; model beats both B1_market_close and Kalshi mid on Brier and log-loss; beats price-matched placebo.",
+  "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+  "NO_EDGE": "adequately evaluated and gate fails.",
+  "INCONCLUSIVE": "required data or sample size missing."
+ },
+ "feature_discovery": {
+  "candidates": [
+   "pbp_q4_starter_share_prior",
+   "pbp_three_rate_prior",
+   "pbp_ast_per_fgm_prior",
+   "pbp_fg_pct_prior",
+   "pbp_turnover_rate_prior",
+   "pbp_games_last7",
+   "odds_fair_dispersion",
+   "odds_fair_move",
+   "odds_vig_late_minus_mean",
+   "odds_books_all"
+  ],
+  "pbp_sources": {
+   "pbp_q4_starter_share_prior": "nba_player_box.parquet (game_id,slate_date_et,team_abbrev,starter,q4_minutes): team starter q4_minutes/sum(q4_minutes), mean over team games strictly before slate_date_et",
+   "pbp_three_rate_prior": "nba_player_box.parquet (tpa,fga): sum(tpa)/sum(fga) per team-game, mean over strictly prior games",
+   "pbp_ast_per_fgm_prior": "nba_player_box.parquet (assists,fgm): sum(assists)/sum(fgm) per team-game, mean over strictly prior games",
+   "pbp_fg_pct_prior": "nba_player_box.parquet (fgm,fga): sum(fgm)/sum(fga) per team-game, mean over strictly prior games",
+   "pbp_turnover_rate_prior": "nba_player_box.parquet (turnovers,fga,fta): sum(turnovers)/(sum(fga)+0.44*sum(fta)), mean over strictly prior games",
+   "pbp_games_last7": "nba_games.parquet (slate_date_et,home_abbrev,away_abbrev): team games in [date-6,date-1] ET slate dates"
+  },
+  "odds_sources": {
+   "odds_fair_dispersion": "prop_lines/sport=basketball_nba/part-0.parquet (slate_date_et,player,market,line,over_fair_novig): stddev_pop over all snapshot/book rows",
+   "odds_fair_move": "prop_lines (snapshot_ts,over_fair_novig): mean fair at latest snapshot minus earliest snapshot per date/player/market/line",
+   "odds_vig_late_minus_mean": "prop_lines (snapshot_ts,vig): mean vig at latest snapshot minus mean snapshot vig",
+   "odds_books_all": "prop_lines (book): count distinct books per date/player/market/line"
+  },
+  "rule": "strict walk-forward OOS incremental test of each invented candidate on top of the base EV model; every tested cell included in global BH/Holm ledger."
+ },
+ "multiple_testing": "Global BH and Holm corrections across all reported inferential cells (models x folds x metrics + all feature discovery candidates)."
+}

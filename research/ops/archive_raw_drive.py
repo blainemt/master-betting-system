@@ -7,6 +7,12 @@ Restore: download archive, then from repo root: tar -xf <archive>  (paths are da
 """
 import hashlib, json, os, sys, tarfile, time
 from pathlib import Path
+import importlib.util as _keep_importlib
+_keep_spec = _keep_importlib.spec_from_file_location('backup_keep_local', '/workspace/master-betting/research/ops/keep_local.py')
+_keep_module = _keep_importlib.module_from_spec(_keep_spec)
+_keep_spec.loader.exec_module(_keep_module)
+keep_local_reason = _keep_module.keep_local_reason
+
 ROOT = Path('/workspace/master-betting'); RAW = ROOT/'data/raw'; OUT = Path('/workspace/tmp/rawarch')
 CUT = time.time() - 3*86400; CHUNK = 1_800_000_000; MIN_FREE = 8_000_000_000
 BATCHES = {
@@ -59,6 +65,7 @@ def write_chunk(batch, i, chunk, comp):
     arc = OUT/name; members = []
     with tarfile.open(arc, 'w:gz' if comp else 'w', compresslevel=6) if comp else tarfile.open(arc, 'w') as t:
         for p, s in chunk:
+            if keep_local_reason(p): continue
             rel = str(p.relative_to(ROOT)); members.append({'path': rel, 'size': s, 'sha256': sha(p, 'sha256')})
             t.add(p, arcname=rel, recursive=False)
     meta = {'archive': name, 'batch': batch, 'bytes': arc.stat().st_size, 'orig_bytes': need, 'n_files': len(members),
@@ -74,6 +81,8 @@ def delete(name):
     for m in meta['members']:
         p = ROOT/m['path']
         if not p.exists(): continue
+        if keep_local_reason(p):
+            kept.append(m['path']); continue
         st = p.stat()
         if str(p) in opened or st.st_mtime > CUT or st.st_size != m['size'] or sha(p, 'sha256') != m['sha256']:
             kept.append(m['path']); continue

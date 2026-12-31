@@ -1,4 +1,4 @@
-# NBA Shot Science, Prop Trends & NCAAB Seasonality Report (2026-12-29 23:02:42 PT)
+# NBA Shot Science, Prop Trends & NCAAB Seasonality Report (2026-12-30 23:52:29 PT)
 
 ## 1. NBA Shot Science — Defenses Getting Torched (Season 2027, ParlayScience-style)
 ### Rim / Restricted Area (Top 5 Most Vulnerable)
@@ -24,8 +24,8 @@
 | Player | Team | L10 Min | L5 Min Floor | L10 PPG | 15+ Hits (L10) |
 |---|---|---:|---:|---:|---:|
 | Luka Doncic | Lakers | 35.2 | 24.0 | 34.2 | 10.0/10 |
-| Victor Wembanyama | Spurs | 34.5 | 27.0 | 33.7 | 10.0/10 |
 | Cooper Flagg | Mavericks | 38.4 | 33.0 | 33.7 | 10.0/10 |
+| Victor Wembanyama | Spurs | 34.5 | 27.0 | 33.7 | 10.0/10 |
 | Scottie Barnes | Raptors | 36.2 | 27.0 | 32.3 | 10.0/10 |
 | Devin Booker | Suns | 35.7 | 28.0 | 31.1 | 10.0/10 |
 | Austin Reaves | Lakers | 35.7 | 27.0 | 28.7 | 10.0/10 |

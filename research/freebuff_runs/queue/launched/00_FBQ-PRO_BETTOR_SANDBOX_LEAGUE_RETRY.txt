@@ -1,0 +1,54 @@
+# 00_FBQ-PRO_BETTOR_SANDBOX_LEAGUE_RETRY: Build and run the Pro Bettor Paper-Trading Sandbox League
+
+done_file: /workspace/master-betting/research/sandbox_league/LEADERBOARD.md
+
+## Objective / Hypothesis
+The original build (research/freebuff_runs/queue/launched/00_FBQ-PRO_BETTOR_SANDBOX_LEAGUE.md) was closed on Dec 28, 2026 00:09 PT because its Freebuff session ended before starting. It produced no code. Build a working, bounded first version now and save incremental progress. Test whether six specialized paper-betting captains and their evolved strategy agents produce positive after-fee returns out of sample.
+
+Captains, each starting with $1,000 paper:
+1. Marcus: correlated same-game combinations. Use only genuinely observed joint outcomes; do not invent parlay quotes.
+2. Elena: first-quarter and first-half scoring and scripted early play, only if verified period data exist.
+3. Victor: stable minutes and starter roles, blowout and benching risk.
+4. Kai: sharp versus soft book disagreement and line movement.
+5. Nadia: totals driven by pace, expected goals, defense and travel.
+6. Theo: contrarian, rest, travel and referee effects.
+If real data for a captain's specialty are absent, document the limitation and use the closest honest proxy, labeled as a proxy. Do not fabricate results.
+
+## Data & Fixed Split
+- Use existing exported files: research/bettor_society/data/*.parquet, research/bettor_society/data/manifest.json, research/bettor_society/data_r2/*.parquet and research/bettor_society/data_r2/manifest_r2.json.
+- Filter every input to game dates on or before 2026-12-26 and assert this. Never open the Dec 27, 2026 data or the Dec 28, 2026 through Feb 25, 2027 final holdout.
+- Fixed chronological split separately within each sport: earliest 60% of distinct dates for training, next 20% for validation and selection, latest 20% for one final test. Keep sports in separate models and report per sport and market.
+- ROI requires actual pregame prices with vig: sportsbook odds columns or real_oddsapi_alts.parquet implied_ask. Do not use translated_main_fair or synthetic zero-vig rows. Label sportsbook-based results as such; they are not Kalshi fills.
+
+- Use the exported game_date as the game's ET slate_date. If joining any supplemental boxes or quotes, convert UTC timestamps to the ET slate_date; do not join on UTC calendar dates. No December 2026 quote_time_log or results.jsonl forward sample is required for this historical build, and none from the sealed holdout may be read.
+- This job makes no market-maker ROI claims. Any future maker-ROI claim requires a separate fill-conditional simulation using shadow_quotes.db pre-tip quotes.
+
+## Concrete Research Plan
+1. Write research/sandbox_league/league_runner.py and six configs under research/sandbox_league/pods/<pod_name>/. Make it rerunnable from the command line with a fixed seed.
+2. Evolve 6,000 vectorized numpy strategy agents (1,000 per captain) over at least 5 generations. Select on training data, choose finalists on validation data, and evaluate only frozen finalists on test data.
+3. Implement the five arena modules under research/sandbox_league/arenas/:
+   - arena_book_vs_sharp.py -> BOOK_VS_SHARP_FINDINGS.md: simulated bookmaker pricing versus sharp bettors; clearly label synthetic pricing.
+   - arena_genetic_lab.py -> GENETIC_LINEAGE.md: crossover, mutation and culling.
+   - arena_courtroom.py: prosecutor/defense/judge checks for leakage, fees and multiple testing.
+   - arena_replay_dojo.py: blind chronological replay of difficult slates.
+   - arena_bug_bounty.py -> BUG_BOUNTY_LOG.md: automated leakage and fee checks.
+4. Heavy compute: use Agent37 through research/agent37_fleet/agent37_runner.py (see its README), capped at $1.00 total for this job. Do not use Runpod; its credits are exhausted. Small verification runs on the local box are fine with low CPU priority.
+5. Log the number of strategy variants tested in research/sandbox_league/multiple_testing_ledger.jsonl.
+
+## Pass/Fail Gate
+- Verdict: EDGE, NO EDGE, or INCONCLUSIVE for each finalist.
+- EDGE only if final-test fee-adjusted ROI > 0, game-clustered 95% CI lower bound > 0, BH q <= 0.05, and n >= 100 test bets. Otherwise report NO EDGE or INCONCLUSIVE honestly.
+- The build itself is complete when league_runner.py runs end to end and writes the leaderboard, including negative results. Report wide candidate coverage; do not merely narrow the pool.
+
+## Output Artifacts
+- research/sandbox_league/LEADERBOARD.md and research/sandbox_league/leaderboard.jsonl: write the Markdown leaderboard last, as the completion marker. Include agent/pod, sport, market, paper bankroll, paper P&L, hit rate, n, paper ROI after fees, train/validation/test label, and verdict. Use exactly these JSONL keys when available: agent, sport, market, paper_pnl_usd, roi, hit_rate, n, validation, description. Store roi and hit_rate as fractions.
+- The five arena outputs in research/sandbox_league/arenas/ listed above.
+- research/sandbox_league/README.md with the rerun command. Leave scheduling as a documented command; do not install cron jobs.
+- Do not overwrite research/sandbox_league/TOOL_SCOUT.md or tool_scout_wiring_queue.json.
+
+## Hard Limits
+- Paper and historical research only. Never place bets or call order/RFQ endpoints. Never send external messages.
+- Never open or edit master.db, pm.db, snapshots.db, any -wal/-shm files, or :8787. No database access is needed for this job.
+- Never edit live production code, game_model.py, picks.py, or research/sandbox/. Never promote anything live.
+- Never print or write secrets.
+- Local commits only with git commit --only on your own files; never push. Write substantive outputs early so a session failure does not lose all work.

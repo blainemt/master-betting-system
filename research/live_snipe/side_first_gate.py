@@ -58,7 +58,8 @@ def parse(l):
         subj = p[2] if len(p) > 2 else ""
     elif kind in ("spread", "teamtotal"):
         subj = re.sub(r"[-+]?\d+(\.\d+)?$", "", p[2]) if len(p) > 2 else ""
-    return {"kind": kind, "series": s, "game": p[1], "subject": subj, "group": (s, p[1], subj), "parts": p}
+    from research.live_snipe.period_model import parse_period
+    return {"kind": kind, "series": s, "game": p[1], "subject": subj, "group": (s, p[1], subj), "parts": p, "period": parse_period(s)}
 
 
 def strike(m):
@@ -310,6 +311,17 @@ class Context:
             if not row:
                 return None, None
             total, margin = num(row[0]), num(row[1])
+            period = info.get("period")
+            if period:
+                from research.live_snipe.period_model import period_scale
+                sc = period_scale("NCAAB", period)
+                if not sc:
+                    return None, None
+                eh = (total + margin) / 2.0 if (total is not None and margin is not None) else None
+                ea = (total - margin) / 2.0 if (total is not None and margin is not None) else None
+                if eh is not None and ea is not None:
+                    total = eh * sc[0] + ea * sc[1]
+                    margin = eh * sc[0] - ea * sc[1]
             code = info["game"][7:]
             home = code.endswith(t) and not code.startswith(t)
             if info["kind"] == "total":
@@ -318,7 +330,7 @@ class Context:
                 value = margin if home else -margin
             elif info["kind"] == "teamtotal" and margin is not None and total is not None:
                 value = (total + margin) / 2 if home else (total - margin) / 2
-            return value, "ncaab_forecast"
+            return value, ("ncaab_forecast_" + period if period else "ncaab_forecast")
 
         lg = "cfb" if sport == "ncaaf" else sport
         d = self.json(self.repo / "data/model_gate_cache" / ("gamelines_%s_%s.json" % (lg, date)))
@@ -326,10 +338,20 @@ class Context:
         if not g:
             return None, None
 
+        period = info.get("period")
+        sc = None
+        if period:
+            from research.live_snipe.period_model import period_scale
+            sc = period_scale(sport, period)
+            if not sc:
+                return None, None
+
         def make():
             out = []
             for row in g.get("samples") or []:
                 h, a = float(row[0]), float(row[1])
+                if sc:
+                    h, a = h * sc[0], a * sc[1]
                 if info["kind"] == "total":
                     out.append(h + a)
                 elif t == (g.get("home") or {}).get("kalshi"):
@@ -340,16 +362,18 @@ class Context:
 
         samples = self.read(("samples", sport, date, info["group"]), make, [])
         if samples:
-            return sorted(samples), "gameline_sim"
+            return sorted(samples), ("gameline_sim_" + period if period else "gameline_sim")
         h, a = num(g.get("home_mean")), num(g.get("away_mean"))
         if h is not None and a is not None:
+            if sc:
+                h, a = h * sc[0], a * sc[1]
             if info["kind"] == "total":
                 value = h + a
             elif t == (g.get("home") or {}).get("kalshi"):
                 value = h - a if info["kind"] == "spread" else h
             elif t == (g.get("away") or {}).get("kalshi"):
                 value = a - h if info["kind"] == "spread" else a
-        return value, "gameline_mean"
+        return value, ("gameline_mean_" + period if period else "gameline_mean")
 
     def evaluate(self, l):
         info = parse(l)
@@ -357,9 +381,52 @@ class Context:
             return None, None
         main, main_source = self.main_line(l, info)
         line = strike(l)
+        date, sport = date_of(info, self.slate), sport_of(info)
+        if main is None and line is not None:
+            # Lopsided games can list the near-even spread on the opposing team.
+            if info["kind"] == "spread":
+                choices = []
+                for group, g in self.groups.items():
+                    if (group[0] == info["group"][0] and group[1] == info["group"][1]
+                            and group[2] != info["group"][2]):
+                        for k, (_, mid) in g.items():
+                            if abs(mid - .5) <= .25:
+                                choices.append((abs(mid - .5), -float(k)))
+                if choices:
+                    main = min(choices)[1]
+                    main_source = "kalshi_opposite_spread"
+            # If neither side lists a near-even line, use the in-house model's
+            # projected center. The selected alt must still be on that model's side.
+            if main is None:
+                if info["kind"] == "prop":
+                    _, projection, _ = self.prop(l, info, line, date, sport)
+                else:
+                    projection, _ = self.team_projection(info, date, sport)
+                if isinstance(projection, list):
+                    projection = statistics.median(projection) if projection else None
+                main = num(projection)
+                if main is not None:
+                    main_source = "model_center_no_even_market_line"
+                # The center itself cannot express a direction; handle this case directly.
+                if main is not None:
+                    explicit = str(l.get("model_main_lean") or "").lower()
+                    if explicit in ("over", "under"):
+                        lean = explicit
+                    else:
+                        side = str(l.get("side") or "").lower()
+                        if main < line:
+                            lean = "under"
+                        elif main > line:
+                            lean = "over"
+                        else:
+                            lean = "neutral"
+                        # Only the direction relative to the model center is needed below.
+                    why = decision(l.get("side"), line, main, lean)
+                    return why, {"status": "rejected" if why else "aligned", "lean": lean,
+                                 "main_line": main, "line": line, "projection": num(projection),
+                                 "source": "inhouse_model_center", "main_source": main_source}
         if main is None or line is None:
             return None, {"status": "missing", "missing": "main_line" if main is None else "line"}
-        date, sport = date_of(info, self.slate), sport_of(info)
         lean = str(l.get("model_main_lean") or "").lower()
         if lean in ("over", "under"):
             projection, source = None, "leg.model_main_lean"

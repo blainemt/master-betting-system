@@ -1,0 +1,123 @@
+{
+  "study": "FBQ-977",
+  "title": "One preregistered composite score from FBQ-921/965 BH survivors, forward-tested as a single hypothesis",
+  "preregistered_utc": "2026-12-30T00:00:00Z",
+  "written_before_scoring_post_cutoff_outcomes": true,
+  "parent": {
+    "reports": [
+      "research/freebuff_runs/fbq965_ml_design_b_bh_survivors_independent_refit.md",
+      "research/freebuff_runs/fbq921_infra_rescore_date_gated_cells_on_design_b.md"
+    ],
+    "combined_tests": 562,
+    "cumulative_bh_survivors": 44,
+    "cumulative_holm_survivors": 0,
+    "parent_last_scored_et_date": "2026-12-28",
+    "parent_primary_test_window_end": "2026-12-27",
+    "no_fit_dates": ["2026-11-28", "2026-11-29"]
+  },
+  "survivor_families": {
+    "HB_high_band": {
+      "n_survivors": 34,
+      "ids": [
+        "FBQ-904|M10_mix0.00_C1|minus_placebo", "FBQ-904|M10_mix0.00_C5|minus_placebo",
+        "FBQ-904|M10_mix0.00_C10|minus_placebo", "FBQ-904|M10_mix0.00_C25|minus_placebo",
+        "FBQ-904|M10_mix0.00_C100|minus_placebo", "FBQ-904|M10_mix0.00_C500|minus_placebo",
+        "FBQ-904|M100_mix0.00_C1|minus_placebo", "FBQ-904|M100_mix0.00_C5|minus_placebo",
+        "FBQ-904|M100_mix0.00_C10|minus_placebo", "FBQ-904|M100_mix0.00_C25|minus_placebo",
+        "FBQ-904|M100_mix0.00_C100|minus_placebo", "FBQ-904|M100_mix0.00_C500|minus_placebo",
+        "FBQ-904|M1000_mix0.00_C5|minus_placebo", "FBQ-904|M1000_mix0.00_C10|minus_placebo",
+        "FBQ-904|M1000_mix0.00_C25|minus_placebo", "FBQ-904|M1000_mix0.00_C100|minus_placebo",
+        "FBQ-904|M1000_mix0.00_C500|minus_placebo",
+        "FBQ-965|P2|M10_mix0.00_C1|minus_placebo", "FBQ-965|P2|M10_mix0.00_C5|minus_placebo",
+        "FBQ-965|P2|M10_mix0.00_C10|minus_placebo", "FBQ-965|P2|M10_mix0.00_C25|minus_placebo",
+        "FBQ-965|P2|M10_mix0.00_C100|minus_placebo", "FBQ-965|P2|M10_mix0.00_C500|minus_placebo",
+        "FBQ-965|P2|M100_mix0.00_C1|minus_placebo", "FBQ-965|P2|M100_mix0.00_C5|minus_placebo",
+        "FBQ-965|P2|M100_mix0.00_C10|minus_placebo", "FBQ-965|P2|M100_mix0.00_C25|minus_placebo",
+        "FBQ-965|P2|M100_mix0.00_C100|minus_placebo", "FBQ-965|P2|M100_mix0.00_C500|minus_placebo",
+        "FBQ-965|P2|M1000_mix0.00_C5|minus_placebo", "FBQ-965|P2|M1000_mix0.00_C10|minus_placebo",
+        "FBQ-965|P2|M1000_mix0.00_C25|minus_placebo", "FBQ-965|P2|M1000_mix0.00_C100|minus_placebo",
+        "FBQ-965|P2|M1000_mix0.00_C500|minus_placebo"
+      ],
+      "row_signal": "1 if ask in [0.85, 0.95], else 0 (34 identical row-selection signals; weight 34/44 in S44)"
+    },
+    "CAL_model_edge": {
+      "n_survivors": 8,
+      "ids": [
+        "FBQ-910|model_edge|mid|p_bucket|roi", "FBQ-910|model_edge|mid|p_global|roi",
+        "FBQ-910|model_edge_raw|mid|p_bucket|roi", "FBQ-910|model_edge|late|p_global|roi",
+        "FBQ-910|model_edge|late|p_global|minus_placebo", "FBQ-910|model_edge|final30|p_bucket|roi",
+        "FBQ-910|model_edge|final30|p_global|roi", "FBQ-910|model_edge_raw|final30|p_bucket|roi"
+      ],
+      "row_signal": "On game-moneyline rows in the cell window, 1 if selected by the frozen FBQ-910 rule (calibrated probability minus ask minus fee > 0; raw cells: calibrated probability > ask), else 0. Calibration fitted only on fold-train/seasons-prior moneyline rows: p = sigmoid(a + b*logit(ask)); p_global uses all train moneyline rows; p_bucket_w uses train moneyline rows in window w if >=30 rows else p_global; final30 uses late bucket model. Windows on latest pregame quote by minutes_to_tip: mid [60,180), late (0,60), final30 (0,30). Historical panels without minutes_to_tip treat every game-moneyline row as late; raw/p_bucket/global rules are unchanged."
+    },
+    "TAIL_tail_fade": {
+      "n_survivors": 2,
+      "ids": [
+        "FBQ-910|tail_fade|late|T=0.20|favorite_yes|minus_placebo",
+        "FBQ-965|P1|tail_fade|late|T=0.20|favorite_yes|minus_placebo"
+      ],
+      "row_signal": "1 for the favorite-side game-moneyline row in the late window (0 < minutes_to_tip < 60; historical no-mtt rows treated as late) of a game where the longshot side has ask <= 0.20, else 0. On F3 single-ticker/multi-side rows, the opposite side of the same ticker is the favorite; on two-ticker/multi-row historical games, the highest-ask side row is the favorite."
+    }
+  },
+  "composite_score": {
+    "name": "S44",
+    "definition": "Equal-weight mean of the 44 frozen BH-survivor row-selection signals: S44(row) = (1/44) * sum_{k=1..44} s_k(row). Weight is exactly 1/44 per cumulative BH survivor, including both FBQ-904 and FBQ-965 P2 versions of the 17 high-band cells and both tail-fade versions.",
+    "range": [0.0, 1.0]
+  },
+  "composite_probability_model": {
+    "definition": "Market-anchored 2-parameter logistic recalibration: logit(p_comp) = logit(p_market) + b0 + b1 * (S44 - mean_train_S44), fitted by Newton-Raphson on training rows only (outcomes in train only). If variance of S44 in training is zero, b1 = 0 is fixed and only b0 is fitted.",
+    "p_market_f3": "Kalshi mid = (bid+ask)/2 of the row's latest pregame snapshot",
+    "p_market_historical": "real-vig consensus_main fair / book_contract fair / book_game_contract fair (never translated_main_fair; ask always the real executable price for ROI)",
+    "baseline_b1_market_close": "B1_market_close from book_game_snapshots_dec (0-30 min pre-commence, >=2 books, de-vigged) where available; unavailable after 2026-12-26 and for non-moneyline rows"
+  },
+  "eligible_rows": {
+    "f3": "Settled real Kalshi side rows from quote_time_log latest pregame snapshot joined to results.jsonl (result yes/no), spread=ask-bid <= 0.05, 0.05 <= ask <= 0.99, ask_valid=true, minutes_to_tip > 0, game_start_utc converted to America/New_York ET slate_date; DNP/void excluded.",
+    "historical": "Real-vig rows from fs_parlay_legs.parquet price_source in {consensus_main (NBA), book_contract (NFL/NHL), book_game_contract (NCAAB)}; translated_main_fair is never read; |ask-fair| <= 0.05, 0.05 <= ask <= 0.99, hit in {0,1}, actual/min non-null; ET date fields used as stored date_et (no UTC slicing).",
+    "taker_fee": "ceil(0.07 * p * (1 - p) * 100) / 100 dollars per contract (exact, applied to real ask)"
+  },
+  "primary_test": {
+    "hypothesis": "On ET slate dates strictly after the parent's last scored ET date (>= 2026-12-29), the frozen composite probability p_comp beats Kalshi mid on paired log-loss (delta = logloss(p_comp) - logloss(mid) < 0).",
+    "et_dates": "All settled ET slate dates >= 2026-12-29 (post parent cutoff 2026-12-27 and strictly after parent reserve date 2026-12-28).",
+    "training_for_primary": "Freeze calibrations and b0/b1 on all F3 ET dates <= 2026-12-27 (parent window) plus no post-cutoff outcome information; historical priors are reported separately.",
+    "single_test": true,
+    "metric": "mean paired log-loss delta (p_comp minus Kalshi mid), paired date-clustered and game-clustered 95% bootstrap CIs (B=800)",
+    "minimum_dates": 15,
+    "if_fewer_than_15_dates": "INCONCLUSIVE for the primary test"
+  },
+  "secondary_tests": [
+    "F3 canonical FBQ-911 Design B rolling-origin folds (train 12-03..06/13/19 -> test 12-07..13/14..19/21..27), fitting calibrations and b0/b1 only on each fold's earlier training dates; evaluate log-loss/Brier vs Kalshi mid and B1 close subset; fee-adjusted ROI and price-matched placebo for rows with p_comp - ask - fee > 0 (dedupe one bet per ticker, max edge).",
+    "Historical multi-season expanding walk-forward on real-vig rows: F1 train 2023-24 -> test 2024-25; F2 train 2023-24+2024-25 -> test 2025-26; frozen/expanding train on all prior seasons -> 2026-27 F3 Design B transfer. Report per-sport support; S44 has no support on NBA/NFL/NHL props when no high-band/moneyline rows exist (composite signal zero; only intercept recalibration is tested and flagged as no-composite-support).",
+    "Feature discovery: >=5 newly invented candidates from research/feature_mart/pbp/ and verified data/lake/lake.duckdb tables, strict walk-forward OOS incremental log-loss/Brier tests vs market baseline, all included in global BH/Holm."
+  ],
+  "feature_discovery_candidates_frozen": {
+    "F_LAKE_MIN_CV10": "player prior-10 played-game minutes coefficient of variation (std/mean, min_periods=3), lake.nba_player_box columns athlete_id, game_date, game_id, minutes, did_not_play",
+    "F_LAKE_3PA_SHARE10": "player prior-10 3PA share = sum(3PA)/sum(FGA) (min_periods=3), lake.nba_player_box columns three_point_field_goals_attempted, field_goals_attempted",
+    "F_LAKE_USAGE_SHARE10": "player prior-10 mean usage share = (FGA + 0.44*FTA + TOV) / team (FGA + 0.44*FTA + TOV) per played game (min_periods=3), lake.nba_player_box + lake.nba_team_box",
+    "F_LAKE_FT_RATE10": "player prior-10 free-throw rate = sum(FTA)/sum(FGA) (min_periods=3), lake.nba_player_box columns free_throws_attempted, field_goals_attempted",
+    "F_LAKE_STARTER_RATE10": "player prior-10 starter rate (min_periods=3), lake.nba_player_box column starter",
+    "F_LAKE_OPP_PACE10": "opponent team prior-10 possessions per game = FGA + 0.44*FTA - OREB + TOV (min_periods=3), lake.nba_team_box columns field_goals_attempted, free_throws_attempted, offensive_rebounds, turnovers, opponent_team_id",
+    "F_PBP_Q4_SHARE": "player prior-game average Q4 minutes share q4_minutes/minutes_box (strictly prior PBP dates), research/feature_mart/pbp/nba_player_box.parquet columns slate_date_et, player_name, q4_minutes, minutes_box",
+    "F_PBP_STINT_AVG": "player prior-game average stint duration (seconds) from research/feature_mart/pbp/nba_stints.parquet columns slate_date_et, player_name, game_id, duration_sec"
+  },
+  "multiplicity": {
+    "global_correction": "Every finite p-value test in this study (primary + secondary score deltas, ROI cells, placebo diffs, historical folds, F3 folds, feature discovery folds incl. Brier and log-loss) enters one global BH and Holm correction table.",
+    "beneficial_direction": "score_delta: estimate < 0; ROI and roi_diff: estimate > 0; feature increment: estimate < 0."
+  },
+  "gate": {
+    "EDGE": "fee-adjusted OOS ROI at real prices > 0; both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q <= 0.05 and Holm <= 0.05; n >= 50 bets over >= 15 ET dates; direction consistent across full-season folds; p_comp beats both B1_market_close and Kalshi mid on Brier and log-loss; price-matched placebo comparison.",
+    "DEPLOYABLE_FIX": "replicated calibration/process win after BH/Holm without ROI proof",
+    "NO_EDGE": "adequately evaluated and gate fails",
+    "INCONCLUSIVE": "required data or sample size missing (including primary forward test with n_dates < 15)"
+  },
+  "guardrails": {
+    "research_only": true,
+    "no_sqlite_write": true,
+    "no_bets_or_trading_apis": true,
+    "no_git_commit_or_push": true,
+    "no_maker_roi_claim": true,
+    "translated_main_fair_used": 0,
+    "et_slate_date_joins": true,
+    "no_fit_nov28_29": true,
+    "preds_csv_kept_only_if_edge_or_deployable": true
+  }
+}

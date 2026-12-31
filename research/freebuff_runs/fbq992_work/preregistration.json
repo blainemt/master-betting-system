@@ -1,0 +1,88 @@
+{
+  "study": "FBQ-992",
+  "title": "NBA same-player t, Clayton and Gumbel copulas for shared-failure tails",
+  "registered_before_scoring": true,
+  "registered_utc": "2026-12-31T06:45:00Z",
+  "hypothesis": "A state-dependent asymmetric copula of the two binary leg outcomes, with marginals fixed to real-vig consensus fair prices, improves out-of-sample joint log-loss over the FBQ-978 pooled pair-direction lift by capturing correlated misses after short-minutes shocks.",
+  "strongest_counterargument": "A single pooled pair-direction lift already captures nearly all same-player dependence, real combo quotes may already charge for it, and no synchronized executable same-player 2-stat combo quote panel exists, so products of single-leg asks are diagnostics only.",
+  "primary_test": {
+    "name": "state-dependent asymmetric copula vs FBQ-978 pooled pair-direction lift OOS joint log-loss",
+    "panel": "NBA historical multi-season walk-forward; real-vig consensus_main only (translated_main_fair rows excluded); both over and under directions; pairs pts+reb, pts+ast, pts+tpm; DNP/zero-minute excluded; marginals u1,u2 = consensus fair prices clipped to [1e-4,1-1e-4] with rows outside [0.02,0.98] excluded",
+    "folds": ["train 2023-24 -> test 2024-25", "train 2023-24..2024-25 -> test 2025-26"],
+    "zero_train_test_game_overlap": true,
+    "no_fit_dates": ["2026-11-28", "2026-11-29"],
+    "holdout_dates_never_touched": ["2026-12-28", "2026-12-29"],
+    "independence_baseline": "b = u1 * u2",
+    "pooled_baseline": "p_pooled = clip(b * L_pool, 1e-5, 1-1e-5), L_pool = (k+0.5)/(B+0.5) per pair x direction fitted on training seasons only (FBQ-978 definition)",
+    "copula_cdf_for_binary_marginals": "p11 = C(u1,u2), p10 = u1-C, p01 = u2-C, p00 = 1-u1-u2+C; C clipped to Frechet bounds; likelihood = product of four cell probabilities",
+    "copula_families": {
+      "Gaussian": "C(u,v)=Phi_2(Phi^-1(u),Phi^-1(v); rho); static rho by MLE",
+      "t": "C(u,v)=t_{2,nu,rho}(t_nu^-1(u),t_nu^-1(v)); static rho by MLE on grid nu in {3,4,6,8,12,20,50}, best train NLL",
+      "Clayton": "C(u,v)=(u^-theta + v^-theta - 1)^(-1/theta), theta>0; static theta by MLE",
+      "Gumbel": "C(u,v)=exp(-((-ln u)^theta + (-ln v)^theta)^(1/theta)), theta>=1; static theta by MLE"
+    },
+    "state_dependent_copulas": {
+      "families": ["Clayton", "Gumbel"],
+      "state_variables": ["z_vol: standardized pregame prior minutes std from nba_box expanding prior player games strictly before ET slate date (missing -> train mean, z clipped to [-3,3])", "z_spread: standardized pregame abs(home_spread) game point-spread magnitude"],
+      "parameterization": "Clayton theta=exp(a0+a1*z_vol+a2*z_spread); Gumbel theta=1+exp(a0+a1*z_vol+a2*z_spread); L2 penalty lambda=1.0 on a1,a2; train-only MLE with L-BFGS-B bounds",
+      "primary_model_selection": "per pair x direction and fold, select state-dependent Clayton or state-dependent Gumbel with lower training negative log-likelihood (tie -> Clayton); no test data used",
+      "metric": "delta_logloss = mean(loss_pooled - loss_primary), positive means primary copula better; Brier secondary",
+      "pass": "delta > 0, game-clustered and ET-date-clustered 95% bootstrap CIs lower bounds > 0 (B=2000), global BH q <= 0.05 and Holm <= 0.05 across full ledger, consistent positive direction across both folds and both directions"
+    },
+    "secondary_models": ["static Gaussian, t, Clayton, Gumbel vs pooled", "state-dependent Clayton and Gumbel individually vs pooled", "state-dependent vs static copula", "primary vs independence b", "per-pair, per-direction, per-fold contrasts", "Brier and ECE calibration"]
+  },
+  "h2_tail_conditioning": {
+    "flagged_definition": "top tercile (>= 67th percentile) of 2023-24 training prior_min_std (flagged_vol) or abs(home_spread) (flagged_spread); flagged_any=OR; thresholds fixed from 2023-24 only",
+    "metric": "under-direction OOS joint failure (y1=0 and y2=0) residual = both_fail - (1-u1)*(1-u2); contrast flagged minus unflagged; observed failure lift; state-dependent Clayton/Gumbel coefficient signs; OOS log-loss state vs static",
+    "pass": "positive residual contrast with both cluster CIs lower > 0 and BH/Holm <= 0.05"
+  },
+  "h3_switch_yesyes_to_nono": {
+    "panel": "F3 real Kalshi synchronized same-snapshot same-player non-nested pairs (pts+reb, pts+ast, pts+tpm); historical real-vig consensus_main as replication",
+    "fragile_yesyes": "flagged_any (H2 thresholds) AND both chosen-side asks in [0.20,0.80]",
+    "matched_real_payout_primary": "within-pair |ask_prod_no - ask_prod_yes| <= 0.05",
+    "matched_real_payout_secondary": "ask-product decile bins matched survival",
+    "metric": "mean(y_nn - y_yy) joint survival delta; fee-adjusted single-leg-ask-product profit delta diagnostic only",
+    "note": "product of single-leg asks is diagnostic only, never executable combo ROI"
+  },
+  "f3_dec2026": {
+    "source": "full research/model_continuous/quote_time_log joined to research/forward_tracker/results.jsonl and nba_box.parquet, ET slate_date from game_start_utc",
+    "canonical_split": "fbq911_canonical_dec2026_split.json Design B folds: train 12-03..06 test 12-07..13; train 12-03..13 test 12-14..19; train 12-03..19 test 12-21..27; test_end 2026-12-27",
+    "coverage_gate": ">=15 ET dates and >=23000 pregame ask-valid finalized legs globally; NBA prop subset reported",
+    "primary_band": "chosen-side ask in [0.20,0.80] both legs; spread<=0.05; DNP/void excluded; exact box settlement consistency",
+    "models": "refit pooled + state-dependent copula on historical all seasons + F3 fold train dates (no test dates), plus frozen historical model diagnostic",
+    "comparisons": "Kalshi mid product b, B1 market close proxy if coverage >=50%, price-matched placebo permuting lift within fold x ask_prod decile bins",
+    "roi_diagnostic": "fee-adjusted product-of-single-leg-asks ROI with fee=ceil(0.07*p*(1-p)*100)/100, labelled diagnostic not executable combo ROI"
+  },
+  "feature_discovery_candidates": [
+    {"candidate": "min_vol_x_spread", "theme": "state dependence / shared-failure tail", "source": "nba_box prior min std + nba_hist_legs/nba_f3_legs home_spread"},
+    {"candidate": "box_fouls_pm_prior", "theme": "foul trouble / minutes risk", "source": "data/lake/sport=nba/table=player_box fouls/minutes, prior strictly earlier dates"},
+    {"candidate": "box_fga_pm_prior", "theme": "opportunity volume", "source": "data/lake player_box field_goals_attempted/minutes"},
+    {"candidate": "box_3pa_share_prior", "theme": "shot-diet geometry", "source": "data/lake player_box three_point_field_goals_attempted/field_goals_attempted"},
+    {"candidate": "box_3pm_rate_prior", "theme": "shot-diet efficiency", "source": "data/lake player_box three_point_field_goals_made/field_goals_attempted"},
+    {"candidate": "prop_n_books_avg", "theme": "market liquidity", "source": "research/feature_mart/prop_lines/sport=basketball_nba/part-0.parquet book/snapshot_ts"},
+    {"candidate": "prop_vig_avg", "theme": "price efficiency / vig", "source": "prop_lines vig"},
+    {"candidate": "prop_line_move", "theme": "market timing / line move", "source": "prop_lines line first vs latest pregame snapshot"},
+    {"candidate": "pbp_q1_min_share_prior", "theme": "rotation microstructure", "source": "research/feature_mart/pbp/nba_player_box.parquet q1_minutes/minutes_box"},
+    {"candidate": "pbp_q4_min_share_prior", "theme": "rotation microstructure", "source": "pbp nba_player_box q4_minutes/minutes_box"},
+    {"candidate": "pbp_stint_rate_prior", "theme": "rotation microstructure", "source": "pbp nba_stints game_id/player_id/duration_sec"},
+    {"candidate": "pbp_usage_proxy_prior", "theme": "opportunity volume", "source": "pbp nba_player_box usage_proxy_per_min"}
+  ],
+  "verdict_rule": {
+    "EDGE": "fee-adjusted OOS ROI at real prices > 0, game and ET-date clustered 95% CI lower > 0, BH q<=0.05 and Holm<=0.05, n>=50 over >=15 ET dates, consistent fold direction, model beats both B1_market_close and Kalshi mid on Brier and log-loss, price-matched placebo; impossible without real same-player 2-stat combo quote panel; single-leg ask products are diagnostic only",
+    "DEPLOYABLE_FIX": "primary calibration improvement significant with both cluster CIs >0, BH/Holm<=0.05, consistent across folds and directions, without ROI proof; no maker-ROI claim without fill sim",
+    "NO_EDGE": "adequately evaluated and gate fails",
+    "INCONCLUSIVE": "required data or sample size missing"
+  },
+  "guardrails": {
+    "translated_main_fair_banned": true,
+    "fee": "ceil(0.07*p*(1-p)*100)/100",
+    "spread_max": 0.05,
+    "et_date_conversion": "UTC game_start_utc -> America/New_York ET slate_date",
+    "dnp_void_excluded": true,
+    "sqlite_read_only_not_opened": true,
+    "no_maker_roi_claim_without_sim": true,
+    "no_bets_or_trading_apis": true,
+    "no_fit_nov28_29": true,
+    "holdout_untouched": true
+  }
+}

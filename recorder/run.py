@@ -93,6 +93,12 @@ def capture(c,now=None,force=False,client=None,background_async=True):
             name,fn=('NBA official injury PDF',src.nba_pdf) if lg=='nba' else ('NFL official injuries',src.nfl_official) if lg=='nfl' else ('',None)
             if fn and not c.execute("SELECT 1 FROM snapshot_run WHERE source=? AND league=? AND slot=?",(name,lg,morning)).fetchone():
                 isolated(c,name,lg,'',morning,fn,now)
+    local_now=now.astimezone(LOCAL)
+    extra_inj_slot=f'force:{now.isoformat()}' if force else f'injury:{local_now.date().isoformat()}:H{(local_now.hour//2)*2:02d}'
+    for lg,name,fn_name in (('ncaab','Action Network injuries','ncaab_injuries'),('mlb','MLB StatsAPI transactions','mlb_injuries')):
+        if force or not c.execute("SELECT 1 FROM snapshot_run WHERE source=? AND league=? AND slot=? AND status='ok'",(name,lg,extra_inj_slot)).fetchone():
+            src=Sources(c,client,now,extra_inj_slot)
+            isolated(c,name,lg,'',extra_inj_slot,getattr(src,fn_name),now)
     for (lg,slot),games in jobs.items():
         src=Sources(c,client,now,slot)
         def call(name,fn,event=''):return isolated(c,name,lg,event,slot,fn,now)

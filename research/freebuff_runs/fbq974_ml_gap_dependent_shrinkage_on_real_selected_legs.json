@@ -1,0 +1,2868 @@
+{
+ "study": "FBQ-974",
+ "generated_utc": "2026-12-31T02:02:23.552748+00:00",
+ "prep_meta": {
+  "real_panel": {
+   "source": "/workspace/master-betting/data/real_kalshi_combos.jsonl",
+   "leg_grades_rows": 1083,
+   "unique_tickets": 173,
+   "panel_rows": 4478,
+   "et_dates": 15,
+   "date_min": "2026-12-01",
+   "date_max": "2026-12-30",
+   "unique_tickers": 2459,
+   "placed_at_linked_rows": 4478,
+   "excluded_dates": [
+    "2026-11-28",
+    "2026-11-29"
+   ]
+  },
+  "pbp_features": {
+   "pbp_source": "/workspace/master-betting/research/feature_mart/pbp",
+   "pbp_game_dates": [
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-25",
+    "2026-12-26"
+   ],
+   "pbp_box_rows_played": 1111,
+   "pbp_team_game_rows": 102,
+   "prior_team_date_rows": 72,
+   "matched_real_nba_rows": 1645,
+   "matched_dates": {
+    "2026-12-23": 616,
+    "2026-12-25": 508,
+    "2026-12-26": 521
+   },
+   "feature_defs": {
+    "pbp_starter_min_share_prior": "nba_player_box: team starter minutes_box / team minutes_box, mean over prior PBP games strictly before ET slate date",
+    "pbp_q1_share_prior": "nba_player_box: team q1_minutes / minutes_box, mean over prior games",
+    "pbp_bench_pts_share_prior": "nba_player_box: non-starter pts / team pts, mean over prior games",
+    "pbp_usage_disp_prior": "nba_player_box: population std of usage_proxy_per_min among players with minutes_box>0, mean over prior team games",
+    "pbp_pace_plays_prior": "nba_plays: play count per team-game, mean over prior games",
+    "pbp_stint_med_prior": "nba_stints: median duration_sec per team-game, mean over prior games",
+    "join": "Kalshi event token team codes mapped to PBP team_abbrev; leg feature = mean of the two teams' prior values"
+   }
+  },
+  "hist_nba": {
+   "source": "/workspace/master-betting/research/freebuff_runs/fs_parlay_legs.parquet",
+   "rows": 71891,
+   "seasons": [
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "season_rows": {
+    "2024-25": 25166,
+    "2025-26": 23874,
+    "2023-24": 22851
+   },
+   "et_dates": 467,
+   "games": 1272,
+   "model_p_rule": "norm.cdf(f_z) for side YES, 1-norm.cdf(f_z) for NO (FBQ-952 rule)",
+   "spread_filter": "abs(ask-fair)<=0.05",
+   "translated_main_fair_used": 0,
+   "odds_feature_match_rows": 71891,
+   "odds_feature_defs": {
+    "odds_vig_mean": "prop_lines: mean overround vig by ET date/player/market/line (verified read-only copy of data/odds_hist.db)",
+    "odds_n_books": "prop_lines: distinct book count",
+    "odds_line_sd": "prop_lines: population std of quoted line across rows",
+    "odds_snapshot_hrs": "prop_lines: mean hours_before_commence of snapshot"
+   }
+  },
+  "hist_ncaab": {
+   "source": "/workspace/master-betting/research/freebuff_runs/fs_parlay_legs.parquet",
+   "rows": 34130,
+   "seasons": [
+    "2024-25",
+    "2025-26"
+   ],
+   "season_rows": {
+    "2024-25": 17158,
+    "2025-26": 16972
+   },
+   "et_dates": 298,
+   "note": "NCAAB book_game_contract real-vig proxy; all candidate legs (not selected tickets)"
+  }
+ },
+ "declared_primary": "canonical FBQ-911 Design B folds, real selected-leg panel, walk-forward lambda(gap, sport) shrinkage vs p_cal (log-loss primary, Brier co-primary)",
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "kalshi_asks_only_for_real_panel": true,
+  "exact_ceil_fee": "ceil(0.07*p*(1-p)*100)/100 per contract",
+  "spread_verifiable_on_selected_panel": false,
+  "spread_note": "real_kalshi_combos leg_grades carries recorded side_ask but no bid/spread; spread<=0.05 cannot be verified on this panel",
+  "b1_market_close_available": false,
+  "kalshi_mid_available": false,
+  "maker_roi_claim": false,
+  "no_nov28_29_fit": true
+ },
+ "f3_canonical_folds": [
+  {
+   "fold": 1,
+   "name": "f3_B_fold1",
+   "train_start": "2026-12-03",
+   "train_end": "2026-12-06",
+   "test_start": "2026-12-07",
+   "test_end": "2026-12-13",
+   "train_n": 1039,
+   "test_n": 468,
+   "train_dates": 2,
+   "test_dates": 5,
+   "params": {
+    "a_pool": 2.0,
+    "b": 16.49324913927605,
+    "sport_intercepts": {
+     "cbb": -0.9296689330760097,
+     "nba": -5.8038254012412365,
+     "nhl": -6.0
+    },
+    "gap_mean": 0.044999944605130425,
+    "n_train": 1039,
+    "optimizer_ok": true
+   },
+   "test_mean_w_model": 0.18302298465425235,
+   "test_mean_gap": 0.03722404428308844,
+   "brier": {
+    "p_shrink": 0.15955657100054554,
+    "p_cal": 0.16483822730008943,
+    "model_p": 0.16255848549412433,
+    "side_ask": 0.15700833333333333
+   },
+   "logloss": {
+    "p_shrink": 0.5129895229713851,
+    "p_cal": 0.5491153894830683,
+    "model_p": 0.5222991680261326,
+    "side_ask": 0.49984199661686196
+   }
+  },
+  {
+   "fold": 2,
+   "name": "f3_B_fold2",
+   "train_start": "2026-12-03",
+   "train_end": "2026-12-13",
+   "test_start": "2026-12-14",
+   "test_end": "2026-12-19",
+   "train_n": 1507,
+   "test_n": 521,
+   "train_dates": 7,
+   "test_dates": 1,
+   "params": {
+    "a_pool": 2.0,
+    "b": -0.4358923699727884,
+    "sport_intercepts": {
+     "cbb": -6.0,
+     "nba": -5.115580823531153,
+     "nhl": -5.671726070145286
+    },
+    "gap_mean": 0.042585132826287925,
+    "n_train": 1507,
+    "optimizer_ok": true
+   },
+   "test_mean_w_model": 0.00568009545419022,
+   "test_mean_gap": 0.026510364683301348,
+   "brier": {
+    "p_shrink": 0.09303015100480924,
+    "p_cal": 0.09374735727447217,
+    "model_p": 0.09327918827255277,
+    "side_ask": 0.09303800383877157
+   },
+   "logloss": {
+    "p_shrink": 0.33533282575737033,
+    "p_cal": 0.33545570220972004,
+    "model_p": 0.3341375615736804,
+    "side_ask": 0.33540377321774684
+   }
+  },
+  {
+   "fold": 3,
+   "name": "f3_B_fold3",
+   "train_start": "2026-12-03",
+   "train_end": "2026-12-19",
+   "test_start": "2026-12-21",
+   "test_end": "2026-12-27",
+   "train_n": 2028,
+   "test_n": 1731,
+   "train_dates": 8,
+   "test_dates": 3,
+   "params": {
+    "a_pool": 2.0,
+    "b": -0.6870246829969636,
+    "sport_intercepts": {
+     "cbb": -5.7341933574175705,
+     "nba": -1.5612239418244696,
+     "nhl": -5.414749401854021
+    },
+    "gap_mean": 0.03845547099073762,
+    "n_train": 2028,
+    "optimizer_ok": true
+   },
+   "test_mean_w_model": 0.1987210052331579,
+   "test_mean_gap": 0.030811203604940485,
+   "brier": {
+    "p_shrink": 0.1111027644489538,
+    "p_cal": 0.11194011657331121,
+    "model_p": 0.11232135136578462,
+    "side_ask": 0.11125644136337376
+   },
+   "logloss": {
+    "p_shrink": 0.3753918678810223,
+    "p_cal": 0.3780564831573753,
+    "model_p": 0.38051418360042505,
+    "side_ask": 0.37606732105122603
+   }
+  }
+ ],
+ "f3_canonical_summary": {
+  "label": "f3_canonical_oos",
+  "n": 2720,
+  "dates": 9,
+  "games": 405,
+  "hit": 0.8625,
+  "models": {
+   "p_shrink": {
+    "mean_p": 0.8809335057349821,
+    "brier": 0.11597796660400732,
+    "logloss": 0.3913936846589146,
+    "ece": 0.01844092342721287
+   },
+   "p_cal": {
+    "mean_p": 0.876687438980009,
+    "brier": 0.11755698724442779,
+    "logloss": 0.3993287483363076,
+    "ece": 0.014313643821120964
+   },
+   "model_p": {
+    "mean_p": 0.8891846242345511,
+    "brier": 0.11731767923361154,
+    "logloss": 0.3960263720692843,
+    "ece": 0.02668462423455127
+   },
+   "side_ask": {
+    "mean_p": 0.8787647058823529,
+    "brier": 0.11563882352941177,
+    "logloss": 0.3895749827216212,
+    "ece": 0.019088235294117586
+   }
+  }
+ },
+ "f3_canonical_diffs": [
+  {
+   "name": "f3canonical_shrink_minus_p_cal_logloss",
+   "metric": "logloss",
+   "baseline": "p_cal",
+   "p": 0.07796101949025487,
+   "delta": -0.007935063677392943,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.02282983432887594,
+    -7.297110310987042e-05
+   ],
+   "p_date": 0.03798100949525238,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.017055194308365808,
+    0.0006251976154612644
+   ],
+   "p_game": 0.07796101949025487,
+   "n_game_clusters": 405,
+   "p_cons": 0.07796101949025487,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.14174730816409975,
+   "holm": 1.0
+  },
+  {
+   "name": "f3canonical_shrink_minus_side_ask_logloss",
+   "metric": "logloss",
+   "baseline": "side_ask",
+   "p": 0.5557221389305347,
+   "delta": 0.0018187019372934508,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.0011445799885557964,
+    0.007732968861286706
+   ],
+   "p_date": 0.5557221389305347,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.0013991009042490818,
+    0.005839883956782416
+   ],
+   "p_game": 0.3428285857071464,
+   "n_game_clusters": 405,
+   "p_cons": 0.5557221389305347,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.6174690432561497,
+   "holm": 1.0
+  },
+  {
+   "name": "f3canonical_shrink_minus_model_p_logloss",
+   "metric": "logloss",
+   "baseline": "model_p",
+   "p": 0.23388305847076463,
+   "delta": -0.00463268741036964,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.010568946920044977,
+    0.0013684900764271313
+   ],
+   "p_date": 0.13093453273363317,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.011949907799815978,
+    0.003164405269693156
+   ],
+   "p_game": 0.23388305847076463,
+   "n_game_clusters": 405,
+   "p_cons": 0.23388305847076463,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.3225973220286409,
+   "holm": 1.0
+  },
+  {
+   "name": "f3canonical_shrink_minus_p_cal_brier",
+   "metric": "brier",
+   "baseline": "p_cal",
+   "p": 0.03398300849575212,
+   "delta": -0.0015790206404204398,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.003580153535196165,
+    -0.0003038439512656516
+   ],
+   "p_date": 0.0069965017491254375,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.0030685108007445223,
+    -0.0001389140922214276
+   ],
+   "p_game": 0.03398300849575212,
+   "n_game_clusters": 405,
+   "p_cons": 0.03398300849575212,
+   "sig_better": true,
+   "sig_worse": false,
+   "bh_q": 0.07154317578053078,
+   "holm": 0.7476261869065467
+  },
+  {
+   "name": "f3canonical_shrink_minus_side_ask_brier",
+   "metric": "brier",
+   "baseline": "side_ask",
+   "p": 0.5227386306846576,
+   "delta": 0.00033914307459557,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.00030771889857148877,
+    0.0015032683457399591
+   ],
+   "p_date": 0.5227386306846576,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.0003951591700660262,
+    0.0011089211926661635
+   ],
+   "p_game": 0.36281859070464767,
+   "n_game_clusters": 405,
+   "p_cons": 0.5227386306846576,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.6122652959234669,
+   "holm": 1.0
+  },
+  {
+   "name": "f3canonical_shrink_minus_model_p_brier",
+   "metric": "brier",
+   "baseline": "model_p",
+   "p": 0.10694652673663169,
+   "delta": -0.0013397126296041957,
+   "n": 2720,
+   "dates": 9,
+   "games": 405,
+   "ci_date": [
+    -0.0028675485004820344,
+    -7.560147631284725e-05
+   ],
+   "p_date": 0.031984007996002,
+   "n_date_clusters": 9,
+   "ci_game": [
+    -0.002916908585037483,
+    0.00023655073310011528
+   ],
+   "p_game": 0.10694652673663169,
+   "n_game_clusters": 405,
+   "p_cons": 0.10694652673663169,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.17824421122771947,
+   "holm": 1.0
+  }
+ ],
+ "f3_canonical_flips": {
+  "n_oos_legs": 2720,
+  "p_cal_positive_edge": 1565,
+  "p_shrink_positive_edge": 1585,
+  "flipped_positive_to_nonpositive": 0,
+  "flipped_nonpositive_to_positive": 20,
+  "mean_abs_shift": 0.022208437570813987,
+  "mean_w_model": 0.15904417154721306,
+  "corr_gap_w": 0.16976858461410207
+ },
+ "f3_canonical_roi": {
+  "shrink_edge_gt0": {
+   "n_selected": 1585,
+   "n_pool": 2720,
+   "dates_selected": 8,
+   "games_selected": 281,
+   "roi": -0.024894465968889157,
+   "mean_p": 0.8664666123973431,
+   "hit": 0.8511041009463722,
+   "mean_ask": 0.860776025236593,
+   "ci_date": [
+    -0.0699260647288877,
+    0.011657026831472142
+   ],
+   "p_date": 0.18490754622688654,
+   "ci_game": [
+    -0.05966308061139276,
+    0.010220552991531332
+   ],
+   "p_game": 0.1629185407296352,
+   "placebo_roi": -0.05946842655703416,
+   "diff_roi": 0.034573960588145006,
+   "diff_ci_date": [
+    -0.020183879436431733,
+    0.1304797308761887
+   ]
+  },
+  "p_cal_edge_gt0": {
+   "n_selected": 1565,
+   "n_pool": 2720,
+   "dates_selected": 7,
+   "games_selected": 275,
+   "roi": -0.02431163427801259,
+   "mean_p": 0.8660061218209513,
+   "hit": 0.8511182108626199,
+   "mean_ask": 0.8602428115015975,
+   "ci_date": [
+    -0.0680998712781532,
+    0.012271787133833405
+   ],
+   "p_date": 0.18990504747626186,
+   "ci_game": [
+    -0.060118590602069005,
+    0.010618935695731998
+   ],
+   "p_game": 0.1889055472263868,
+   "placebo_roi": -0.056424499342201444,
+   "diff_roi": 0.03211286506418885,
+   "diff_ci_date": [
+    -0.021821392265482496,
+    0.11711615082799841
+   ]
+  },
+  "all_selected_legs_fee_adjusted": {
+   "n_selected": 2720,
+   "n_pool": 2720,
+   "dates_selected": 9,
+   "games_selected": 405,
+   "roi": -0.031050975144351112,
+   "mean_p": 0.8809335057349821,
+   "hit": 0.8625,
+   "mean_ask": 0.8787647058823529,
+   "ci_date": [
+    -0.06358799732936844,
+    -0.0034991529625540453
+   ],
+   "p_date": 0.028985507246376812,
+   "ci_game": [
+    -0.05576615573058579,
+    -0.0072183018843246525
+   ],
+   "p_game": 0.01899050474762619
+  },
+  "note": "diagnostic only: spread<=0.05 unverifiable on leg_grades panel; no EDGE claim"
+ },
+ "extended_wf_summary": {
+  "label": "extended_expanding_oos",
+  "n": 4020,
+  "dates": 13,
+  "games": 582,
+  "hit": 0.8509950248756218,
+  "models": {
+   "p_shrink": {
+    "mean_p": 0.8703387184926368,
+    "brier": 0.12181412932115644,
+    "logloss": 0.4033582000802678,
+    "ece": 0.019343693617014813
+   },
+   "p_cal": {
+    "mean_p": 0.8649193123997919,
+    "brier": 0.12377471265231112,
+    "logloss": 0.4119555387178054,
+    "ece": 0.014009679854474662
+   },
+   "model_p": {
+    "mean_p": 0.8831352041082482,
+    "brier": 0.1237700712448476,
+    "logloss": 0.40934790101346025,
+    "ece": 0.0321401792326262
+   },
+   "side_ask": {
+    "mean_p": 0.8678507462686567,
+    "brier": 0.12122253731343283,
+    "logloss": 0.40095057350565094,
+    "ece": 0.019711442786069587
+   }
+  }
+ },
+ "extended_wf_dates": [
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12",
+  "2026-12-16",
+  "2026-12-23",
+  "2026-12-25",
+  "2026-12-26",
+  "2026-12-29",
+  "2026-12-30"
+ ],
+ "extended_wf_diffs": [
+  {
+   "name": "extended_shrink_minus_p_cal_logloss",
+   "metric": "logloss",
+   "baseline": "p_cal",
+   "p": 0.01699150424787606,
+   "delta": -0.00859733863753755,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    -0.020711833926698068,
+    -0.001990926237182847
+   ],
+   "p_date": 0.001999000499750125,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.01657145214644179,
+    -0.0014403461794918854
+   ],
+   "p_game": 0.01699150424787606,
+   "n_game_clusters": 582,
+   "p_cons": 0.01699150424787606,
+   "sig_better": true,
+   "sig_worse": false,
+   "bh_q": 0.03775889832861347,
+   "holm": 0.3908045977011494
+  },
+  {
+   "name": "extended_shrink_minus_side_ask_logloss",
+   "metric": "logloss",
+   "baseline": "side_ask",
+   "p": 0.08395802098950525,
+   "delta": 0.0024076265746168146,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    0.00016470366602183362,
+    0.006116229980729103
+   ],
+   "p_date": 0.03398300849575212,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.00026882761175598134,
+    0.005275471981450701
+   ],
+   "p_game": 0.08395802098950525,
+   "n_game_clusters": 582,
+   "p_cons": 0.08395802098950525,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.14601394954696564,
+   "holm": 1.0
+  },
+  {
+   "name": "extended_shrink_minus_model_p_logloss",
+   "metric": "logloss",
+   "baseline": "model_p",
+   "p": 0.14492753623188406,
+   "delta": -0.005989700933192429,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    -0.011056302322399323,
+    -0.001182474913474054
+   ],
+   "p_date": 0.012993503248375811,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.014045459577132333,
+    0.0016165376724048839
+   ],
+   "p_game": 0.14492753623188406,
+   "n_game_clusters": 582,
+   "p_cons": 0.14492753623188406,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.2229654403567447,
+   "holm": 1.0
+  },
+  {
+   "name": "extended_shrink_minus_p_cal_brier",
+   "metric": "brier",
+   "baseline": "p_cal",
+   "p": 0.005997001499250375,
+   "delta": -0.0019605833311546915,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    -0.003964558107145261,
+    -0.0007364558336213634
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.0033712604003455974,
+    -0.0006060522597139304
+   ],
+   "p_game": 0.005997001499250375,
+   "n_game_clusters": 582,
+   "p_cons": 0.005997001499250375,
+   "sig_better": true,
+   "sig_worse": false,
+   "bh_q": 0.014110591762942059,
+   "holm": 0.14392803598200898
+  },
+  {
+   "name": "extended_shrink_minus_side_ask_brier",
+   "metric": "brier",
+   "baseline": "side_ask",
+   "p": 0.111944027986007,
+   "delta": 0.0005915920077235892,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    3.87186637912598e-05,
+    0.001379057402646141
+   ],
+   "p_date": 0.031984007996002,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.00012884704942574488,
+    0.001349549794022707
+   ],
+   "p_game": 0.111944027986007,
+   "n_game_clusters": 582,
+   "p_cons": 0.111944027986007,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.1791104447776112,
+   "holm": 1.0
+  },
+  {
+   "name": "extended_shrink_minus_model_p_brier",
+   "metric": "brier",
+   "baseline": "model_p",
+   "p": 0.06296851574212893,
+   "delta": -0.0019559419236911684,
+   "n": 4020,
+   "dates": 13,
+   "games": 582,
+   "ci_date": [
+    -0.003237034363513581,
+    -0.0006271071848780222
+   ],
+   "p_date": 0.001999000499750125,
+   "n_date_clusters": 13,
+   "ci_game": [
+    -0.0040391840570316185,
+    5.299256815742173e-05
+   ],
+   "p_game": 0.06296851574212893,
+   "n_game_clusters": 582,
+   "p_cons": 0.06296851574212893,
+   "sig_better": false,
+   "sig_worse": false,
+   "bh_q": 0.11994002998500748,
+   "holm": 1.0
+  }
+ ],
+ "extended_wf_flips": {
+  "n_legs": 4020,
+  "p_cal_positive_edge": 2082,
+  "p_shrink_positive_edge": 2102,
+  "flipped_positive_to_nonpositive": 0,
+  "flipped_nonpositive_to_positive": 20,
+  "mean_abs_shift": 0.02354449491289855
+ },
+ "extended_wf_roi": {
+  "shrink_edge_gt0": {
+   "n_selected": 2102,
+   "n_pool": 4020,
+   "dates_selected": 12,
+   "games_selected": 369,
+   "roi": -0.03862156194871911,
+   "mean_p": 0.8520665640522818,
+   "hit": 0.8244529019980971,
+   "mean_ask": 0.8441960038058991,
+   "ci_date": [
+    -0.07643480100416974,
+    -0.006110695729278744
+   ],
+   "p_date": 0.015992003998001,
+   "ci_game": [
+    -0.08315432650299033,
+    0.003033047709374423
+   ],
+   "p_game": 0.06796601699150424,
+   "placebo_roi": -0.046069740933789294,
+   "diff_roi": 0.007448178985070185,
+   "diff_ci_date": [
+    -0.03843658641921251,
+    0.07517258129958196
+   ]
+  },
+  "p_cal_edge_gt0": {
+   "n_selected": 2082,
+   "n_pool": 4020,
+   "dates_selected": 11,
+   "games_selected": 363,
+   "roi": -0.03831604431816273,
+   "mean_p": 0.8515820930057139,
+   "hit": 0.8242074927953891,
+   "mean_ask": 0.8436359269932756,
+   "ci_date": [
+    -0.08137252916039596,
+    -0.005144175105926668
+   ],
+   "p_date": 0.025987006496751622,
+   "ci_game": [
+    -0.08039650809625377,
+    0.002258123625766076
+   ],
+   "p_game": 0.07296351824087956,
+   "placebo_roi": -0.05254861627380509,
+   "diff_roi": 0.014232571955642356,
+   "diff_ci_date": [
+    -0.030981327952955377,
+    0.0874690149926838
+   ]
+  },
+  "all_selected_legs_fee_adjusted": {
+   "n_selected": 4020,
+   "n_pool": 4020,
+   "dates_selected": 13,
+   "games_selected": 582,
+   "roi": -0.03295199812300535,
+   "mean_p": 0.8703387184926368,
+   "hit": 0.8509950248756218,
+   "mean_ask": 0.8678507462686567,
+   "ci_date": [
+    -0.05389214686533999,
+    -0.013730701606271442
+   ],
+   "p_date": 0.0029985007496251873,
+   "ci_game": [
+    -0.05906852720057872,
+    -0.0070144729126496285
+   ],
+   "p_game": 0.012993503248375811
+  }
+ },
+ "hist_nba_folds": [
+  {
+   "name": "hist_F1_train_2023-24_test_2024-25",
+   "train_n": 22851,
+   "test_n": 25166,
+   "train_dates": 144,
+   "test_dates": 162,
+   "train_games": 398,
+   "test_games": 439,
+   "params": {
+    "a_pool": 2.0,
+    "b": -0.22677847069504764,
+    "sport_intercepts": {
+     "ALL": -5.373768970582659
+    },
+    "gap_mean": 0.07572610505272752,
+    "n_train": 22851,
+    "optimizer_ok": true
+   },
+   "test_mean_w_model": 0.8808080528954138,
+   "brier": {
+    "p_shrink": 0.2583869093861978,
+    "model_p": 0.2609055289770955,
+    "ask": 0.24587153805739076,
+    "fair": 0.24484430451416503
+   },
+   "logloss": {
+    "p_shrink": 0.715942847075361,
+    "model_p": 0.7235054594385699,
+    "ask": 0.6847353241021096,
+    "fair": 0.6826500865058999
+   }
+  },
+  {
+   "name": "hist_F2_train_2023-24_2024-25_test_2025-26",
+   "train_n": 48017,
+   "test_n": 23874,
+   "train_dates": 306,
+   "test_dates": 161,
+   "train_games": 837,
+   "test_games": 435,
+   "params": {
+    "a_pool": 2.0,
+    "b": -0.48264938518058054,
+    "sport_intercepts": {
+     "ALL": -5.671575357600778
+    },
+    "gap_mean": 0.07521757683379593,
+    "n_train": 48017,
+    "optimizer_ok": true
+   },
+   "test_mean_w_model": 0.8808990783974352,
+   "brier": {
+    "p_shrink": 0.257969454063927,
+    "model_p": 0.26044379882305996,
+    "ask": 0.2463370351143051,
+    "fair": 0.24541302307906762
+   },
+   "logloss": {
+    "p_shrink": 0.7140038441595227,
+    "model_p": 0.7210137431078761,
+    "ask": 0.6857715062418047,
+    "fair": 0.6838726984628146
+   }
+  }
+ ],
+ "hist_nba_summary": {
+  "label": "hist_nba_oos",
+  "n": 49040,
+  "dates": 323,
+  "games": 874,
+  "hit": 0.501305057096248,
+  "models": {
+   "p_shrink": {
+    "mean_p": 0.5908224054867885,
+    "brier": 0.2581836808306535,
+    "logloss": 0.7149988879478585,
+    "ece": 0.08993776073649534
+   },
+   "model_p": {
+    "mean_p": 0.5977986789382788,
+    "brier": 0.2606807462344885,
+    "logloss": 0.7222924244532724,
+    "ece": 0.0972739771146125
+   },
+   "ask": {
+    "mean_p": 0.5333635182938802,
+    "brier": 0.2460981546303266,
+    "logloss": 0.6852397656274578,
+    "ece": 0.03212464395637032
+   },
+   "fair": {
+    "mean_p": 0.4992686609690477,
+    "brier": 0.24512117211242127,
+    "logloss": 0.6832452871147779,
+    "ece": 0.004983082332239683
+   }
+  }
+ },
+ "hist_nba_diffs": [
+  {
+   "name": "hist_nba_shrink_minus_model_p_logloss",
+   "metric": "logloss",
+   "baseline": "model_p",
+   "p": 0.0009995002498750624,
+   "delta": -0.007293536505414057,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    -0.00799939487737877,
+    -0.00667776945356775
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    -0.00788149267642538,
+    -0.0067524296654136885
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": true,
+   "sig_worse": false,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  },
+  {
+   "name": "hist_nba_shrink_minus_ask_logloss",
+   "metric": "logloss",
+   "baseline": "ask",
+   "p": 0.0009995002498750624,
+   "delta": 0.029759122320400587,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    0.026551200954505822,
+    0.033430523183577
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    0.026790377268272225,
+    0.033062423696820276
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": false,
+   "sig_worse": true,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  },
+  {
+   "name": "hist_nba_shrink_minus_fair_logloss",
+   "metric": "logloss",
+   "baseline": "fair",
+   "p": 0.0009995002498750624,
+   "delta": 0.031753600833080445,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    0.02815354875950303,
+    0.035748347143140576
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    0.02844869035235119,
+    0.035477512403840915
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": false,
+   "sig_worse": true,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  },
+  {
+   "name": "hist_nba_shrink_minus_model_p_brier",
+   "metric": "brier",
+   "baseline": "model_p",
+   "p": 0.0009995002498750624,
+   "delta": -0.002497065403835062,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    -0.002653588285212952,
+    -0.0023557481101574482
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    -0.0026325061574138044,
+    -0.002362114289586078
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": true,
+   "sig_worse": false,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  },
+  {
+   "name": "hist_nba_shrink_minus_ask_brier",
+   "metric": "brier",
+   "baseline": "ask",
+   "p": 0.0009995002498750624,
+   "delta": 0.012085526200326902,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    0.010963369352095065,
+    0.013333239076759285
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    0.01103348850916048,
+    0.01323180491155595
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": false,
+   "sig_worse": true,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  },
+  {
+   "name": "hist_nba_shrink_minus_fair_brier",
+   "metric": "brier",
+   "baseline": "fair",
+   "p": 0.0009995002498750624,
+   "delta": 0.01306250871823224,
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "ci_date": [
+    0.011733071837055123,
+    0.014505364043754559
+   ],
+   "p_date": 0.0009995002498750624,
+   "n_date_clusters": 323,
+   "ci_game": [
+    0.01179592057171452,
+    0.014398867687094858
+   ],
+   "p_game": 0.0009995002498750624,
+   "n_game_clusters": 874,
+   "p_cons": 0.0009995002498750624,
+   "sig_better": false,
+   "sig_worse": true,
+   "bh_q": 0.002665333999666833,
+   "holm": 0.039980009995002494
+  }
+ ],
+ "hist_nba_roi": {
+  "shrink_edge_gt0": {
+   "n_selected": 37839,
+   "n_pool": 49040,
+   "dates_selected": 323,
+   "games_selected": 874,
+   "roi": -0.09376815966978165,
+   "mean_p": 0.6117552276276393,
+   "hit": 0.5003039192367663,
+   "mean_ask": 0.5320710881754153,
+   "ci_date": [
+    -0.10245914635070655,
+    -0.08435310166447822
+   ],
+   "p_date": 0.0009995002498750624,
+   "ci_game": [
+    -0.10367138733319274,
+    -0.0833420605469994
+   ],
+   "p_game": 0.0009995002498750624,
+   "placebo_roi": -0.08996644725117321,
+   "diff_roi": -0.0038017124186084383,
+   "diff_ci_date": [
+    -0.016176819615662943,
+    0.008732966074788325
+   ]
+  },
+  "model_p_edge_gt0": {
+   "n_selected": 37839,
+   "n_pool": 49040,
+   "dates_selected": 323,
+   "games_selected": 874,
+   "roi": -0.09376815966978165,
+   "mean_p": 0.6117552276276393,
+   "hit": 0.5003039192367663,
+   "mean_ask": 0.5320710881754153,
+   "ci_date": [
+    -0.10269853601345352,
+    -0.08434980488474159
+   ],
+   "p_date": 0.0009995002498750624,
+   "ci_game": [
+    -0.10388223073950244,
+    -0.08397167432575695
+   ],
+   "p_game": 0.0009995002498750624,
+   "placebo_roi": -0.09832034827347108,
+   "diff_roi": 0.0045521886036894305,
+   "diff_ci_date": [
+    -0.007295129882056488,
+    0.016737671718553653
+   ]
+  }
+ },
+ "transfer_hist_to_2026_27": {
+  "params_frozen_from_hist": {
+   "a_pool": 2.0,
+   "b": -0.5461198928008223,
+   "sport_intercepts": {
+    "ALL": -5.792412296346026
+   },
+   "gap_mean": 0.07422690801685797,
+   "n_train": 71891,
+   "optimizer_ok": true
+  },
+  "n_train": 71891,
+  "n_test": 3009,
+  "test_dates": 11,
+  "summary": {
+   "label": "transfer_2026_27_nba",
+   "n": 3009,
+   "dates": 11,
+   "games": 361,
+   "hit": 0.848786972416085,
+   "models": {
+    "p_shrink": {
+     "mean_p": 0.8773898394757241,
+     "brier": 0.12308930516257895,
+     "logloss": 0.40480870470158337,
+     "ece": 0.030751820645665846
+    },
+    "p_cal": {
+     "mean_p": 0.8656380847234445,
+     "brier": 0.12248861489954223,
+     "logloss": 0.4038203349149157,
+     "ece": 0.02756834797003198
+    },
+    "model_p": {
+     "mean_p": 0.8777515935279893,
+     "brier": 0.1234903109932411,
+     "logloss": 0.4063166873970617,
+     "ece": 0.03039561340531054
+    },
+    "side_ask": {
+     "mean_p": 0.8699235626453972,
+     "brier": 0.1212839481555334,
+     "logloss": 0.3999597793706222,
+     "ece": 0.025895646394150762
+    }
+   }
+  },
+  "diffs": [
+   {
+    "name": "transfer2026_shrink_minus_p_cal_logloss",
+    "metric": "logloss",
+    "baseline": "p_cal",
+    "p": 0.6786606696651675,
+    "delta": 0.000988369786667682,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0020770699375514665,
+     0.003933246937465004
+    ],
+    "p_date": 0.4987506246876562,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.003498515446911005,
+     0.0057934368581262895
+    ],
+    "p_game": 0.6786606696651675,
+    "n_game_clusters": 361,
+    "p_cons": 0.6786606696651675,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.7143796522791237,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_side_ask_logloss",
+    "metric": "logloss",
+    "baseline": "side_ask",
+    "p": 0.18190904547726136,
+    "delta": 0.004848925330961182,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0007162049619360804,
+     0.012252765360788028
+    ],
+    "p_date": 0.09995002498750624,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.002058806900326514,
+     0.012084285940373028
+    ],
+    "p_game": 0.18190904547726136,
+    "n_game_clusters": 361,
+    "p_cons": 0.18190904547726136,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.25987006496751625,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.001999000499750125,
+    "delta": -0.0015079826954783528,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0024085780229837835,
+     -0.0008002966598942878
+    ],
+    "p_date": 0.001999000499750125,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.0024699028470061726,
+     -0.0005974580189406521
+    ],
+    "p_game": 0.001999000499750125,
+    "n_game_clusters": 361,
+    "p_cons": 0.001999000499750125,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.004997501249375312,
+    "holm": 0.04997501249375312
+   },
+   {
+    "name": "transfer2026_shrink_minus_p_cal_brier",
+    "metric": "brier",
+    "baseline": "p_cal",
+    "p": 0.26486756621689156,
+    "delta": 0.0006006902630367169,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0002833912047384671,
+     0.0018549862744113397
+    ],
+    "p_date": 0.20689655172413793,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.00048598343129539095,
+     0.0017430024898488312
+    ],
+    "p_game": 0.26486756621689156,
+    "n_game_clusters": 361,
+    "p_cons": 0.26486756621689156,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.3531567549558554,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_side_ask_brier",
+    "metric": "brier",
+    "baseline": "side_ask",
+    "p": 0.053973013493253376,
+    "delta": 0.0018053570070455484,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     0.0001966031806374977,
+     0.004364467717455966
+    ],
+    "p_date": 0.012993503248375811,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -5.565142354113248e-06,
+     0.0038012972245936526
+    ],
+    "p_game": 0.053973013493253376,
+    "n_game_clusters": 361,
+    "p_cons": 0.053973013493253376,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.10794602698650675,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.00040100583066215116,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0007336129272079696,
+     -0.00019174312819510286
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.0006505270233012295,
+     -0.0001826721810899853
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 361,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   }
+  ],
+  "flips": {
+   "n_legs": 3009,
+   "p_cal_positive_edge": 1574,
+   "p_shrink_positive_edge": 1787,
+   "flipped_positive_to_nonpositive": 26,
+   "flipped_nonpositive_to_positive": 239,
+   "mean_abs_shift": 0.01780030278217107
+  },
+  "roi": {
+   "shrink_edge_gt0": {
+    "n_selected": 1787,
+    "n_pool": 3009,
+    "dates_selected": 11,
+    "games_selected": 250,
+    "roi": -0.045392557958309,
+    "mean_p": 0.8773956434357386,
+    "hit": 0.8226077224398433,
+    "mean_ask": 0.8492221600447677,
+    "ci_date": [
+     -0.11495128052926437,
+     -0.009932114127205684
+    ],
+    "p_date": 0.0009995002498750624,
+    "ci_game": [
+     -0.08801139183917946,
+     -0.007260990049677152
+    ],
+    "p_game": 0.014992503748125937,
+    "placebo_roi": 0.04432703617777603,
+    "diff_roi": -0.08971959413608503,
+    "diff_ci_date": [
+     -0.1830858291078438,
+     -0.043566438656716375
+    ]
+   },
+   "all_selected_legs_fee_adjusted": {
+    "n_selected": 3009,
+    "n_pool": 3009,
+    "dates_selected": 11,
+    "games_selected": 361,
+    "roi": -0.03721463252812209,
+    "mean_p": 0.8773898394757241,
+    "hit": 0.848786972416085,
+    "mean_ask": 0.8699235626453972,
+    "ci_date": [
+     -0.07398998214193729,
+     -0.013896540879373007
+    ],
+    "p_date": 0.00399800099950025,
+    "ci_game": [
+     -0.06330509976306156,
+     -0.012367563191695968
+    ],
+    "p_game": 0.00399800099950025
+   }
+  }
+ },
+ "hist_ncaab_sensitivity": {
+  "train_season": "2024-25",
+  "test_season": "2025-26",
+  "train_n": 17158,
+  "test_n": 16972,
+  "params": {
+   "a_pool": 2.0,
+   "b": -0.49414636729519756,
+   "sport_intercepts": {
+    "ALL": -5.886570449623905
+   },
+   "gap_mean": 0.06419060635768543,
+   "n_train": 17158,
+   "optimizer_ok": true
+  },
+  "test_mean_w_model": 0.8804648835737021,
+  "summary": {
+   "label": "hist_ncaab_oos",
+   "n": 16972,
+   "dates": 147,
+   "games": 5748,
+   "hit": 0.5173226490690549,
+   "models": {
+    "p_shrink": {
+     "mean_p": 0.6067426102627382,
+     "brier": 0.23888212735643427,
+     "logloss": 0.6680492464059743,
+     "ece": 0.08941996119368326
+    },
+    "model_p": {
+     "mean_p": 0.6141855775506172,
+     "brier": 0.24133694103010367,
+     "logloss": 0.6744301109859343,
+     "ece": 0.0968629261119805
+    },
+    "ask": {
+     "mean_p": 0.5490034006306853,
+     "brier": 0.227699460172361,
+     "logloss": 0.6416007378384587,
+     "ece": 0.032080940293350506
+    },
+    "fair": {
+     "mean_p": 0.5235718802718835,
+     "brier": 0.22674183114131816,
+     "logloss": 0.6395522306182183,
+     "ece": 0.009288774249382006
+    }
+   }
+  },
+  "diffs": [
+   {
+    "name": "hist_ncaab_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.006380864579960007,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     -0.007205560316065445,
+     -0.005644423843824322
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     -0.006898294786328073,
+     -0.005884284223761361
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_ask_logloss",
+    "metric": "logloss",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.026448508567515565,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.022310700342781858,
+     0.030982464768223892
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.0231417530390153,
+     0.02987294171305791
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_fair_logloss",
+    "metric": "logloss",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.02849701578775601,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.023620850153681115,
+     0.03382468597126152
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.024457094800600536,
+     0.03256479244268666
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.002454813673669405,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     -0.0027511243426978902,
+     -0.002189278319952282
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     -0.0026495178052089617,
+     -0.00226838333689849
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_ask_brier",
+    "metric": "brier",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.011182667184073281,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.009425309301054573,
+     0.013064716578319736
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.009782848158217016,
+     0.01269721424077258
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_fair_brier",
+    "metric": "brier",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.012140296215116107,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.010079137403439842,
+     0.014335099414808941
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.010416765081116924,
+     0.01391163766679812
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   }
+  ],
+  "note": "NCAAB book_game_contract real-vig proxy; all candidate game lines (not selected tickets)"
+ },
+ "feature_discovery": [
+  {
+   "cell": "pbp_starter_min_share_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": 0.0041021932869018335,
+   "brier_ci_date": [
+    0.0011695073961738342,
+    0.007109928226014605
+   ],
+   "brier_ci_game": [
+    0.0018653498656632207,
+    0.007218949431165402
+   ],
+   "brier_p_cons": 0.0009995002498750624,
+   "brier_sig_better": false,
+   "logloss_delta": 0.01811672576325189,
+   "logloss_ci_date": [
+    0.0065711119859930755,
+    0.02995779816079489
+   ],
+   "logloss_ci_game": [
+    0.008185496313706105,
+    0.03234758538259154
+   ],
+   "logloss_p_cons": 0.0009995002498750624,
+   "logloss_sig_better": false,
+   "p_cons": 0.0009995002498750624,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_player_box: team starter minutes_box / team minutes_box, mean over prior PBP games strictly before ET slate date"
+  },
+  {
+   "cell": "pbp_q1_share_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": 0.003131904880701422,
+   "brier_ci_date": [
+    -0.0003159780709357291,
+    0.006668021057478895
+   ],
+   "brier_ci_game": [
+    0.00011205503852620376,
+    0.0070734256722422345
+   ],
+   "brier_p_cons": 0.463768115942029,
+   "brier_sig_better": false,
+   "logloss_delta": 0.06327272075828977,
+   "logloss_ci_date": [
+    -5.5939363802138474e-05,
+    0.1282219961984667
+   ],
+   "logloss_ci_game": [
+    0.008377578220268819,
+    0.14637451286241498
+   ],
+   "logloss_p_cons": 0.463768115942029,
+   "logloss_sig_better": false,
+   "p_cons": 0.463768115942029,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_player_box: team q1_minutes / minutes_box, mean over prior games"
+  },
+  {
+   "cell": "pbp_bench_pts_share_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": 0.005853703275092557,
+   "brier_ci_date": [
+    0.004861725962178086,
+    0.0068710658342036575
+   ],
+   "brier_ci_game": [
+    0.003371933636651828,
+    0.00875230626825933
+   ],
+   "brier_p_cons": 0.0009995002498750624,
+   "brier_sig_better": false,
+   "logloss_delta": 0.03121199308005053,
+   "logloss_ci_date": [
+    0.028750428860628854,
+    0.03373655008461488
+   ],
+   "logloss_ci_game": [
+    0.017921082319495185,
+    0.04580167072130036
+   ],
+   "logloss_p_cons": 0.0009995002498750624,
+   "logloss_sig_better": false,
+   "p_cons": 0.0009995002498750624,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_player_box: non-starter pts / team pts, mean over prior games"
+  },
+  {
+   "cell": "pbp_usage_disp_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": -0.00038677772198414373,
+   "brier_ci_date": [
+    -0.0008496319155607108,
+    8.792116552253241e-05
+   ],
+   "brier_ci_game": [
+    -0.0010088497642068259,
+    0.0002362120401647127
+   ],
+   "brier_p_cons": 0.5357321339330335,
+   "brier_sig_better": false,
+   "logloss_delta": -0.001761205786259291,
+   "logloss_ci_date": [
+    -0.003571145656002437,
+    9.505144235523334e-05
+   ],
+   "logloss_ci_game": [
+    -0.0044873085226926025,
+    0.0011061779585627679
+   ],
+   "logloss_p_cons": 0.5357321339330335,
+   "logloss_sig_better": false,
+   "p_cons": 0.5357321339330335,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_player_box: population std of usage_proxy_per_min among players with minutes_box>0, mean over prior team games"
+  },
+  {
+   "cell": "pbp_pace_plays_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": -0.0008362120868703508,
+   "brier_ci_date": [
+    -0.0009582360924284246,
+    -0.0007172328261726512
+   ],
+   "brier_ci_game": [
+    -0.002663853381785891,
+    0.000810300216506497
+   ],
+   "brier_p_cons": 0.3058470764617691,
+   "brier_sig_better": false,
+   "logloss_delta": -0.004629720477510475,
+   "logloss_ci_date": [
+    -0.006178263729128518,
+    -0.003119816500884822
+   ],
+   "logloss_ci_game": [
+    -0.012489990866584897,
+    0.002556855183230415
+   ],
+   "logloss_p_cons": 0.1969015492253873,
+   "logloss_sig_better": false,
+   "p_cons": 0.3058470764617691,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_plays: play count per team-game, mean over prior games"
+  },
+  {
+   "cell": "pbp_stint_med_prior",
+   "status": "tested",
+   "n": 1029,
+   "dates": 2,
+   "games": 69,
+   "date_min": "2026-12-25",
+   "date_max": "2026-12-26",
+   "brier_delta": -0.0003502714280674261,
+   "brier_ci_date": [
+    -0.0021199096178986716,
+    0.0013752107224782033
+   ],
+   "brier_ci_game": [
+    -0.002241522491552912,
+    0.0014906630309349945
+   ],
+   "brier_p_cons": 0.7136431784107946,
+   "brier_sig_better": false,
+   "logloss_delta": -0.0016290158212967402,
+   "logloss_ci_date": [
+    -0.009068455175625595,
+    0.005624794528029668
+   ],
+   "logloss_ci_game": [
+    -0.009977225506920845,
+    0.006876469704037236
+   ],
+   "logloss_p_cons": 0.6946526736631684,
+   "logloss_sig_better": false,
+   "p_cons": 0.7136431784107946,
+   "family": "pbp_nba_real_panel",
+   "source_columns": "nba_stints: median duration_sec per team-game, mean over prior games"
+  },
+  {
+   "cell": "odds_vig_mean",
+   "status": "tested",
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "seasons": [
+    "2024-25",
+    "2025-26"
+   ],
+   "brier_delta": 7.751130893493399e-06,
+   "brier_ci_date": [
+    -1.8276259660996564e-05,
+    3.1436653698477336e-05
+   ],
+   "brier_ci_game": [
+    -1.8852297549849507e-05,
+    3.353050541619229e-05
+   ],
+   "brier_p_cons": 0.55872063968016,
+   "brier_sig_better": false,
+   "logloss_delta": 1.536533531206223e-05,
+   "logloss_ci_date": [
+    -3.7036447497217744e-05,
+    6.384539769786005e-05
+   ],
+   "logloss_ci_game": [
+    -3.894543508585307e-05,
+    6.789921706725174e-05
+   ],
+   "logloss_p_cons": 0.5797101449275363,
+   "logloss_sig_better": false,
+   "p_cons": 0.5797101449275363,
+   "family": "odds_hist_prop_lines_hist_nba",
+   "source_columns": "prop_lines: mean overround vig by ET date/player/market/line (verified read-only copy of data/odds_hist.db)"
+  },
+  {
+   "cell": "odds_n_books",
+   "status": "tested",
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "seasons": [
+    "2024-25",
+    "2025-26"
+   ],
+   "brier_delta": -2.0906766222553077e-05,
+   "brier_ci_date": [
+    -5.818270598578883e-05,
+    1.6880037024280635e-05
+   ],
+   "brier_ci_game": [
+    -5.921901557730788e-05,
+    1.72035693933051e-05
+   ],
+   "brier_p_cons": 0.2908545727136432,
+   "brier_sig_better": false,
+   "logloss_delta": -4.504847984441631e-05,
+   "logloss_ci_date": [
+    -0.00012055794664560155,
+    3.132359622475452e-05
+   ],
+   "logloss_ci_game": [
+    -0.00012250129720027701,
+    3.242794521930053e-05
+   ],
+   "logloss_p_cons": 0.2538730634682659,
+   "logloss_sig_better": false,
+   "p_cons": 0.2908545727136432,
+   "family": "odds_hist_prop_lines_hist_nba",
+   "source_columns": "prop_lines: distinct book count"
+  },
+  {
+   "cell": "odds_line_sd",
+   "status": "tested",
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "seasons": [
+    "2024-25",
+    "2025-26"
+   ],
+   "brier_delta": -9.915179370911866e-07,
+   "brier_ci_date": [
+    -2.7767488552382117e-05,
+    2.545957510747313e-05
+   ],
+   "brier_ci_game": [
+    -2.7502484627906753e-05,
+    2.514109162537684e-05
+   ],
+   "brier_p_cons": 0.95952023988006,
+   "brier_sig_better": false,
+   "logloss_delta": -8.890718757628209e-07,
+   "logloss_ci_date": [
+    -5.466766614367804e-05,
+    5.2573312649018396e-05
+   ],
+   "logloss_ci_game": [
+    -5.446278689393109e-05,
+    5.165673165870705e-05
+   ],
+   "logloss_p_cons": 0.9945027486256871,
+   "logloss_sig_better": false,
+   "p_cons": 0.9945027486256871,
+   "family": "odds_hist_prop_lines_hist_nba",
+   "source_columns": "prop_lines: population std of quoted line across rows"
+  },
+  {
+   "cell": "odds_snapshot_hrs",
+   "status": "tested",
+   "n": 49040,
+   "dates": 323,
+   "games": 874,
+   "seasons": [
+    "2024-25",
+    "2025-26"
+   ],
+   "brier_delta": 3.700333725479689e-05,
+   "brier_ci_date": [
+    -1.2663195623893958e-05,
+    9.13736411597554e-05
+   ],
+   "brier_ci_game": [
+    -1.5631511427911183e-05,
+    9.752843824859543e-05
+   ],
+   "brier_p_cons": 0.16091954022988506,
+   "brier_sig_better": false,
+   "logloss_delta": 7.576124840303136e-05,
+   "logloss_ci_date": [
+    -2.5423921466132114e-05,
+    0.00018611570146364156
+   ],
+   "logloss_ci_game": [
+    -3.0329249767017765e-05,
+    0.00019846814659876789
+   ],
+   "logloss_p_cons": 0.15792103948025987,
+   "logloss_sig_better": false,
+   "p_cons": 0.16091954022988506,
+   "family": "odds_hist_prop_lines_hist_nba",
+   "source_columns": "prop_lines: mean hours_before_commence of snapshot"
+  }
+ ],
+ "multiple_testing": {
+  "n_cells": 40,
+  "cells": [
+   {
+    "name": "f3canonical_shrink_minus_p_cal_logloss",
+    "metric": "logloss",
+    "baseline": "p_cal",
+    "p": 0.07796101949025487,
+    "delta": -0.007935063677392943,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.02282983432887594,
+     -7.297110310987042e-05
+    ],
+    "p_date": 0.03798100949525238,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.017055194308365808,
+     0.0006251976154612644
+    ],
+    "p_game": 0.07796101949025487,
+    "n_game_clusters": 405,
+    "p_cons": 0.07796101949025487,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.14174730816409975,
+    "holm": 1.0
+   },
+   {
+    "name": "f3canonical_shrink_minus_side_ask_logloss",
+    "metric": "logloss",
+    "baseline": "side_ask",
+    "p": 0.5557221389305347,
+    "delta": 0.0018187019372934508,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.0011445799885557964,
+     0.007732968861286706
+    ],
+    "p_date": 0.5557221389305347,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.0013991009042490818,
+     0.005839883956782416
+    ],
+    "p_game": 0.3428285857071464,
+    "n_game_clusters": 405,
+    "p_cons": 0.5557221389305347,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.6174690432561497,
+    "holm": 1.0
+   },
+   {
+    "name": "f3canonical_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.23388305847076463,
+    "delta": -0.00463268741036964,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.010568946920044977,
+     0.0013684900764271313
+    ],
+    "p_date": 0.13093453273363317,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.011949907799815978,
+     0.003164405269693156
+    ],
+    "p_game": 0.23388305847076463,
+    "n_game_clusters": 405,
+    "p_cons": 0.23388305847076463,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.3225973220286409,
+    "holm": 1.0
+   },
+   {
+    "name": "f3canonical_shrink_minus_p_cal_brier",
+    "metric": "brier",
+    "baseline": "p_cal",
+    "p": 0.03398300849575212,
+    "delta": -0.0015790206404204398,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.003580153535196165,
+     -0.0003038439512656516
+    ],
+    "p_date": 0.0069965017491254375,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.0030685108007445223,
+     -0.0001389140922214276
+    ],
+    "p_game": 0.03398300849575212,
+    "n_game_clusters": 405,
+    "p_cons": 0.03398300849575212,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.07154317578053078,
+    "holm": 0.7476261869065467
+   },
+   {
+    "name": "f3canonical_shrink_minus_side_ask_brier",
+    "metric": "brier",
+    "baseline": "side_ask",
+    "p": 0.5227386306846576,
+    "delta": 0.00033914307459557,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.00030771889857148877,
+     0.0015032683457399591
+    ],
+    "p_date": 0.5227386306846576,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.0003951591700660262,
+     0.0011089211926661635
+    ],
+    "p_game": 0.36281859070464767,
+    "n_game_clusters": 405,
+    "p_cons": 0.5227386306846576,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.6122652959234669,
+    "holm": 1.0
+   },
+   {
+    "name": "f3canonical_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.10694652673663169,
+    "delta": -0.0013397126296041957,
+    "n": 2720,
+    "dates": 9,
+    "games": 405,
+    "ci_date": [
+     -0.0028675485004820344,
+     -7.560147631284725e-05
+    ],
+    "p_date": 0.031984007996002,
+    "n_date_clusters": 9,
+    "ci_game": [
+     -0.002916908585037483,
+     0.00023655073310011528
+    ],
+    "p_game": 0.10694652673663169,
+    "n_game_clusters": 405,
+    "p_cons": 0.10694652673663169,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.17824421122771947,
+    "holm": 1.0
+   },
+   {
+    "name": "extended_shrink_minus_p_cal_logloss",
+    "metric": "logloss",
+    "baseline": "p_cal",
+    "p": 0.01699150424787606,
+    "delta": -0.00859733863753755,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     -0.020711833926698068,
+     -0.001990926237182847
+    ],
+    "p_date": 0.001999000499750125,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.01657145214644179,
+     -0.0014403461794918854
+    ],
+    "p_game": 0.01699150424787606,
+    "n_game_clusters": 582,
+    "p_cons": 0.01699150424787606,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.03775889832861347,
+    "holm": 0.3908045977011494
+   },
+   {
+    "name": "extended_shrink_minus_side_ask_logloss",
+    "metric": "logloss",
+    "baseline": "side_ask",
+    "p": 0.08395802098950525,
+    "delta": 0.0024076265746168146,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     0.00016470366602183362,
+     0.006116229980729103
+    ],
+    "p_date": 0.03398300849575212,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.00026882761175598134,
+     0.005275471981450701
+    ],
+    "p_game": 0.08395802098950525,
+    "n_game_clusters": 582,
+    "p_cons": 0.08395802098950525,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.14601394954696564,
+    "holm": 1.0
+   },
+   {
+    "name": "extended_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.14492753623188406,
+    "delta": -0.005989700933192429,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     -0.011056302322399323,
+     -0.001182474913474054
+    ],
+    "p_date": 0.012993503248375811,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.014045459577132333,
+     0.0016165376724048839
+    ],
+    "p_game": 0.14492753623188406,
+    "n_game_clusters": 582,
+    "p_cons": 0.14492753623188406,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.2229654403567447,
+    "holm": 1.0
+   },
+   {
+    "name": "extended_shrink_minus_p_cal_brier",
+    "metric": "brier",
+    "baseline": "p_cal",
+    "p": 0.005997001499250375,
+    "delta": -0.0019605833311546915,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     -0.003964558107145261,
+     -0.0007364558336213634
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.0033712604003455974,
+     -0.0006060522597139304
+    ],
+    "p_game": 0.005997001499250375,
+    "n_game_clusters": 582,
+    "p_cons": 0.005997001499250375,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.014110591762942059,
+    "holm": 0.14392803598200898
+   },
+   {
+    "name": "extended_shrink_minus_side_ask_brier",
+    "metric": "brier",
+    "baseline": "side_ask",
+    "p": 0.111944027986007,
+    "delta": 0.0005915920077235892,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     3.87186637912598e-05,
+     0.001379057402646141
+    ],
+    "p_date": 0.031984007996002,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.00012884704942574488,
+     0.001349549794022707
+    ],
+    "p_game": 0.111944027986007,
+    "n_game_clusters": 582,
+    "p_cons": 0.111944027986007,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.1791104447776112,
+    "holm": 1.0
+   },
+   {
+    "name": "extended_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.06296851574212893,
+    "delta": -0.0019559419236911684,
+    "n": 4020,
+    "dates": 13,
+    "games": 582,
+    "ci_date": [
+     -0.003237034363513581,
+     -0.0006271071848780222
+    ],
+    "p_date": 0.001999000499750125,
+    "n_date_clusters": 13,
+    "ci_game": [
+     -0.0040391840570316185,
+     5.299256815742173e-05
+    ],
+    "p_game": 0.06296851574212893,
+    "n_game_clusters": 582,
+    "p_cons": 0.06296851574212893,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.11994002998500748,
+    "holm": 1.0
+   },
+   {
+    "name": "hist_nba_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.007293536505414057,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     -0.00799939487737877,
+     -0.00667776945356775
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     -0.00788149267642538,
+     -0.0067524296654136885
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_nba_shrink_minus_ask_logloss",
+    "metric": "logloss",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.029759122320400587,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     0.026551200954505822,
+     0.033430523183577
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     0.026790377268272225,
+     0.033062423696820276
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_nba_shrink_minus_fair_logloss",
+    "metric": "logloss",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.031753600833080445,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     0.02815354875950303,
+     0.035748347143140576
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     0.02844869035235119,
+     0.035477512403840915
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_nba_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.002497065403835062,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     -0.002653588285212952,
+     -0.0023557481101574482
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     -0.0026325061574138044,
+     -0.002362114289586078
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_nba_shrink_minus_ask_brier",
+    "metric": "brier",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.012085526200326902,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     0.010963369352095065,
+     0.013333239076759285
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     0.01103348850916048,
+     0.01323180491155595
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_nba_shrink_minus_fair_brier",
+    "metric": "brier",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.01306250871823224,
+    "n": 49040,
+    "dates": 323,
+    "games": 874,
+    "ci_date": [
+     0.011733071837055123,
+     0.014505364043754559
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 323,
+    "ci_game": [
+     0.01179592057171452,
+     0.014398867687094858
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 874,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "transfer2026_shrink_minus_p_cal_logloss",
+    "metric": "logloss",
+    "baseline": "p_cal",
+    "p": 0.6786606696651675,
+    "delta": 0.000988369786667682,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0020770699375514665,
+     0.003933246937465004
+    ],
+    "p_date": 0.4987506246876562,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.003498515446911005,
+     0.0057934368581262895
+    ],
+    "p_game": 0.6786606696651675,
+    "n_game_clusters": 361,
+    "p_cons": 0.6786606696651675,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.7143796522791237,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_side_ask_logloss",
+    "metric": "logloss",
+    "baseline": "side_ask",
+    "p": 0.18190904547726136,
+    "delta": 0.004848925330961182,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0007162049619360804,
+     0.012252765360788028
+    ],
+    "p_date": 0.09995002498750624,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.002058806900326514,
+     0.012084285940373028
+    ],
+    "p_game": 0.18190904547726136,
+    "n_game_clusters": 361,
+    "p_cons": 0.18190904547726136,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.25987006496751625,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.001999000499750125,
+    "delta": -0.0015079826954783528,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0024085780229837835,
+     -0.0008002966598942878
+    ],
+    "p_date": 0.001999000499750125,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.0024699028470061726,
+     -0.0005974580189406521
+    ],
+    "p_game": 0.001999000499750125,
+    "n_game_clusters": 361,
+    "p_cons": 0.001999000499750125,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.004997501249375312,
+    "holm": 0.04997501249375312
+   },
+   {
+    "name": "transfer2026_shrink_minus_p_cal_brier",
+    "metric": "brier",
+    "baseline": "p_cal",
+    "p": 0.26486756621689156,
+    "delta": 0.0006006902630367169,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0002833912047384671,
+     0.0018549862744113397
+    ],
+    "p_date": 0.20689655172413793,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.00048598343129539095,
+     0.0017430024898488312
+    ],
+    "p_game": 0.26486756621689156,
+    "n_game_clusters": 361,
+    "p_cons": 0.26486756621689156,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.3531567549558554,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_side_ask_brier",
+    "metric": "brier",
+    "baseline": "side_ask",
+    "p": 0.053973013493253376,
+    "delta": 0.0018053570070455484,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     0.0001966031806374977,
+     0.004364467717455966
+    ],
+    "p_date": 0.012993503248375811,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -5.565142354113248e-06,
+     0.0038012972245936526
+    ],
+    "p_game": 0.053973013493253376,
+    "n_game_clusters": 361,
+    "p_cons": 0.053973013493253376,
+    "sig_better": false,
+    "sig_worse": false,
+    "bh_q": 0.10794602698650675,
+    "holm": 1.0
+   },
+   {
+    "name": "transfer2026_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.00040100583066215116,
+    "n": 3009,
+    "dates": 11,
+    "games": 361,
+    "ci_date": [
+     -0.0007336129272079696,
+     -0.00019174312819510286
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 11,
+    "ci_game": [
+     -0.0006505270233012295,
+     -0.0001826721810899853
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 361,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_model_p_logloss",
+    "metric": "logloss",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.006380864579960007,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     -0.007205560316065445,
+     -0.005644423843824322
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     -0.006898294786328073,
+     -0.005884284223761361
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_ask_logloss",
+    "metric": "logloss",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.026448508567515565,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.022310700342781858,
+     0.030982464768223892
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.0231417530390153,
+     0.02987294171305791
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_fair_logloss",
+    "metric": "logloss",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.02849701578775601,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.023620850153681115,
+     0.03382468597126152
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.024457094800600536,
+     0.03256479244268666
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_model_p_brier",
+    "metric": "brier",
+    "baseline": "model_p",
+    "p": 0.0009995002498750624,
+    "delta": -0.002454813673669405,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     -0.0027511243426978902,
+     -0.002189278319952282
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     -0.0026495178052089617,
+     -0.00226838333689849
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": true,
+    "sig_worse": false,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_ask_brier",
+    "metric": "brier",
+    "baseline": "ask",
+    "p": 0.0009995002498750624,
+    "delta": 0.011182667184073281,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.009425309301054573,
+     0.013064716578319736
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.009782848158217016,
+     0.01269721424077258
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "hist_ncaab_shrink_minus_fair_brier",
+    "metric": "brier",
+    "baseline": "fair",
+    "p": 0.0009995002498750624,
+    "delta": 0.012140296215116107,
+    "n": 16972,
+    "dates": 147,
+    "games": 5748,
+    "ci_date": [
+     0.010079137403439842,
+     0.014335099414808941
+    ],
+    "p_date": 0.0009995002498750624,
+    "n_date_clusters": 147,
+    "ci_game": [
+     0.010416765081116924,
+     0.01391163766679812
+    ],
+    "p_game": 0.0009995002498750624,
+    "n_game_clusters": 5748,
+    "p_cons": 0.0009995002498750624,
+    "sig_better": false,
+    "sig_worse": true,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "feature_pbp_starter_min_share_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.0009995002498750624,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "feature_pbp_q1_share_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.463768115942029,
+    "bh_q": 0.562143170838823,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_pbp_bench_pts_share_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.0009995002498750624,
+    "bh_q": 0.002665333999666833,
+    "holm": 0.039980009995002494
+   },
+   {
+    "name": "feature_pbp_usage_disp_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.5357321339330335,
+    "bh_q": 0.6122652959234669,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_pbp_pace_plays_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.3058470764617691,
+    "bh_q": 0.3823088455772114,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_pbp_stint_med_prior",
+    "metric": "brier+logloss_feature",
+    "family": "pbp_nba_real_panel",
+    "p": 0.7136431784107946,
+    "bh_q": 0.7319417214469689,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_odds_vig_mean",
+    "metric": "brier+logloss_feature",
+    "family": "odds_hist_prop_lines_hist_nba",
+    "p": 0.5797101449275363,
+    "bh_q": 0.626713670191931,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_odds_n_books",
+    "metric": "brier+logloss_feature",
+    "family": "odds_hist_prop_lines_hist_nba",
+    "p": 0.2908545727136432,
+    "bh_q": 0.37529622285631375,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_odds_line_sd",
+    "metric": "brier+logloss_feature",
+    "family": "odds_hist_prop_lines_hist_nba",
+    "p": 0.9945027486256871,
+    "bh_q": 0.9945027486256871,
+    "holm": 1.0
+   },
+   {
+    "name": "feature_odds_snapshot_hrs",
+    "metric": "brier+logloss_feature",
+    "family": "odds_hist_prop_lines_hist_nba",
+    "p": 0.16091954022988506,
+    "bh_q": 0.23839931885908897,
+    "holm": 1.0
+   }
+  ]
+ },
+ "gate": {
+  "cal_improved_f3_primary": false,
+  "cal_improved_hist_nba": true,
+  "beats_ask_f3_both_metrics": false,
+  "fold_direction_consistent": true,
+  "fold_direction_list": [
+   true,
+   true,
+   true
+  ],
+  "roi_edge_possible": false,
+  "edge": false,
+  "deployable_fix": false,
+  "verdict": "NO EDGE",
+  "reasons": {
+   "b1_market_close_unavailable": true,
+   "kalshi_mid_unavailable": true,
+   "spread_le_005_unverifiable": true,
+   "maker_fill_simulator_run": false,
+   "maker_note": "no maker-priced claim made; raw shadow_quotes.db not used"
+  }
+ },
+ "verdict": "NO EDGE",
+ "artifacts": {
+  "report": "research/freebuff_runs/fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.md",
+  "metrics": "research/freebuff_runs/fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.json",
+  "script": "research/freebuff_runs/fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.py",
+  "preregistration": "research/freebuff_runs/fbq974_preregistration.json"
+ }
+}

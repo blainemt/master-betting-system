@@ -1,0 +1,23 @@
+{
+ "brief": "CLA-968",
+ "registered": "2026-12-30 PT, before any result for a game dated 2026-12-27 or later was read by this brief",
+ "frozen_inputs": ["CLA-968_scripts/frozen_cell_flags_dec26.json", "CLA-968_scripts/cla968_record_gate_shadow.py (constants MIN_N 60, MIN_D 5, B 300, THR 0.88, seed 968)"],
+ "scoring": "unique legs, tight mid (quote width 5c or less) taken before the game, gap = hit - mid, standard error clustered by game date; where fewer than 30 dates, also report the leg-level error and use the larger",
+ "window": "game dates 2026-12-27 to 2027-01-09, to be scored only after Blaine releases those results",
+ "tests": [
+  {"id": "RT-968-1", "claim": "Cells frozen GOOD on Dec 26 (tracker, period and placed panels), legs at mid 90c+",
+   "forecast_gap_pp": 0.0, "forecast_interval_pp": [-1.0, 1.0],
+   "thread_practice_predicts_pp": "+1.0 to +3.4 (the cells' prior gaps)",
+   "record_practice_passes_if": "gap >= +1.0 pp with z >= 3.0 on 1,500 or more legs", "expected": "fails"},
+  {"id": "RT-968-2", "claim": "Cells frozen BAD on Dec 26, legs at mid 90c+, excluding YES player floors under 96c (already covered by the rule in force)",
+   "forecast_gap_pp": "0.15 x prior gap, about -0.2 to -0.6", "forecast_interval_pp": [-1.7, 0.1],
+   "veto_lead_passes_if": "gap <= -1.5 pp with z <= -3.0 on 2,000 or more legs over 10 or more dates, and the same sign in both halves of the window", "expected": "fails"},
+  {"id": "RT-968-3", "claim": "Tracker ladder legs with own mid 0.90+ whose two-nearest-rung ladder value is under 0.90 (disagree legs)",
+   "forecast_gap_pp": 0.0, "forecast_interval_pp": [-3.5, 3.5],
+   "agreement_gate_reopens_if": "disagree legs hit 3 pp or more under their own mid with z <= -3.0 on 500 or more legs", "expected": "stays rejected"},
+  {"id": "RT-968-4", "claim": "Slope of (hit - mid) on (production calibrated p - mid), tracker legs with mid 0.50+",
+   "forecast_slope": 0.0, "forecast_interval": [-0.2, 0.2],
+   "model_edge_reopens_if": "slope >= 0.5 with z >= 3.0", "expected": "stays at zero"}
+ ],
+ "no_live_effect": "Nothing in this file changes a probability, stake, ticket, veto or production file."
+}

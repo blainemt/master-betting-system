@@ -160,9 +160,13 @@ def check_csv_schema(source,filename,path):
                 errors.append(f"blank identity in {identity}")
     return ds,errors
 
+# Explicit append-only corrections. Never auto-select or fall back to the original capture.
+DIRECTORY_OVERRIDES={("bball_index","2026-12-30"):"2026-12-30_recapture"}
+
 def validate_partition(root,source,day):
     root=Path(root)
-    d=root/source/day
+    override=DIRECTORY_OVERRIDES.get((source,day))
+    d=root/source/(override if override is not None else day)
     res=dict(source=source,date=day,path=str(d),status="missing",errors=[],warnings=[],files=[])
     try:
         date.fromisoformat(day)
@@ -171,6 +175,8 @@ def validate_partition(root,source,day):
         res["status"]="invalid"; res["errors"].append("invalid date partition"); return res
     if not d.is_dir():
         res["errors"].append("date partition does not exist"); return res
+    if override is not None and (d.is_symlink() or d.parent.is_symlink()):
+        res["status"]="invalid"; res["errors"].append("recapture directory must not be a symlink"); return res
     mp=d/"manifest.json"
     if not mp.exists():
         res["errors"].append("manifest.json missing")
@@ -189,6 +195,32 @@ def validate_partition(root,source,day):
         if md is not None and md!=day: res["errors"].append(f"manifest date {md!r} != {day!r}")
     if not entries: res["errors"].append("manifest contains no files")
 
+    aggregate_expected=m
+    if override is not None:
+        res["overrides_path"]=str(root/source/day)
+        if not isinstance(m,dict) or m.get("recapture_of")!=f"{source}/{day}":
+            res["errors"].append(f"recapture manifest must identify recapture_of as {source}/{day}")
+        if not isinstance(m,dict) or m.get("snapshot_date")!=day or m.get("source")!=source:
+            res["errors"].append("recapture manifest source or snapshot_date mismatch")
+        if isinstance(m,dict):
+            try:
+                et=parse_ts(m.get("captured_at_et"))
+                utc=parse_ts(m.get("captured_at_utc"))
+                if et!=utc: res["errors"].append("captured_at_et and captured_at_utc differ")
+                if et.utcoffset()!=utc.astimezone(ET).utcoffset(): res["errors"].append("captured_at_et has wrong Eastern offset")
+                if utc.astimezone(ET).date().isoformat()!=day:
+                    res["errors"].append("capture time does not fall on the ET date partition")
+            except Exception as ex:
+                res["errors"].append(f"invalid recapture timestamps: {ex}")
+        # The original aggregate remains append-only and still describes the original capture.
+        try:
+            with open(root/source/day/"manifest.json",encoding="utf-8") as f:
+                aggregate_expected=json.load(f)
+        except Exception as ex:
+            aggregate_expected=None
+            res["errors"].append(f"cannot read original manifest for recapture: {ex}")
+        res["warnings"].append(f"using corrected recapture {source}/{override}; aggregate manifest refers to the original capture")
+
     guardian=isinstance(m,dict) and "snapshot_date" in m and "total_data_rows" in m
     aggregate=root/f"manifest_{day}.json"
     if aggregate.exists():
@@ -199,7 +231,7 @@ def validate_partition(root,source,day):
             if a.get("snapshot_date")!=day: res["errors"].append("aggregate manifest date mismatch")
             other=a["sources"].get(source)
             if other is None: res["errors"].append(f"aggregate manifest missing source {source}")
-            elif other!=m: res["errors"].append("aggregate and per-source manifests differ")
+            elif other!=aggregate_expected: res["errors"].append("aggregate and per-source manifests differ")
         except Exception as ex:
             res["errors"].append(f"cannot validate aggregate manifest: {ex}")
     elif guardian and day=="2026-12-26":

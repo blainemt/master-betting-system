@@ -732,13 +732,16 @@ def test_place_combo_refuses_market_fallback_leg(tmp_path):
 MULTI_GAME_FOUR = None
 
 
-def test_place_combo_refuses_ncaab_leg_by_default(tmp_path):
+def test_place_combo_does_not_exclude_ncaab_leg_by_default(tmp_path):
     legs = [_pc_leg(1), _pc_leg(2, ticker="KXNCAAMBGAME-26DEC23DUKEUNC-DUKE", sport="ncaab")]
+    r = _pc(legs, tmp_path, client=_Mock())
+    assert not any("ncaab_banned" in x.lower() or "EXCLUDED_SERIES" in x for x in r.reasons), r.reasons
+
+    # An explicit exclusion still refuses the ticket before any API call.
     client = _Mock()
-    r = _pc(legs, tmp_path, client=client)
+    r = _pc(legs, tmp_path, client=client, excluded_series_prefixes=("KXNCAAMB",))
     assert r.allowed is False
-    # Refused either by the earlier CoS-039 validator (EXCLUDED_SERIES) or by preplacement_gate.
-    assert any("ncaab" in x.lower() or "EXCLUDED_SERIES" in x for x in r.reasons), r.reasons
+    assert "validator:EXCLUDED_SERIES[1]" in r.reasons, r.reasons
     assert client.calls == []
 
 

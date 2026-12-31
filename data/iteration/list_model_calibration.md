@@ -1,6 +1,6 @@
 # Our model calibration (top lists, model-source rows only)
 
-Generated 2026-12-30T03:31:07.372369+00:00 · 1936 graded legs · Brier 0.1852
+Generated 2026-12-30T16:29:13.496412+00:00 · 1936 graded legs · Brier 0.1852
 
 | Model prob bucket | N | Hit rate | 95% CI | Mean model prob | Mean break-even |
 |---|---|---|---|---|---|

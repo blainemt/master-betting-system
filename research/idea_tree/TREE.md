@@ -2,7 +2,7 @@
 
 Center: **Hit big parlays for a lot of money**. Source of truth: tree.jsonl. Regenerate with python3 grow.py --render.
 
-Nodes: 124. By depth: d0=1, d1=9, d2=34, d3=52, d4=24, d5=4. Evidence: ● supported 9, ◐ partly 32, ○ hint 83. Status: inconclusive 4, lost 11, testing 12, untested 90, won 7. ★ = feeds a ticket build.
+Nodes: 127. By depth: d0=1, d1=9, d2=34, d3=52, d4=26, d5=5. Evidence: ● supported 9, ◐ partly 34, ○ hint 84. Status: inconclusive 4, lost 11, testing 12, untested 93, won 7. ★ = feeds a ticket build.
 
 - ◐ **GOAL** Hit big parlays for a lot of money [testing]
   - result: Checked tonight: 378 unique settled Kalshi combos, 5 full wins (plus 1 scalar partial settle, which explains the 5-vs-6 win-count gap). All 5 full wins were priced 23%+ implied (1.5x-4.3x). 0 full wins in 342 combos priced under 10% implied (about 4.2 expected at the price).
@@ -128,6 +128,7 @@ Nodes: 124. By depth: d0=1, d1=9, d2=34, d3=52, d4=24, d5=4. Evidence: ● suppo
       - ○ **T6.1.1** Cap same-game NO legs per ticket (F2: 3 per game) [untested]
         - ◐ **T6.1.1.1** Same-game NO leg cap at 3: RFQ fill/fair give-up avoided [untested] ★
           - ◐ **T6.1.1.1.1** Break-even RFQ markup ceiling for a 3-legs-per-game cap, by sport [untested]
+          - ◐ **T6.1.1.1.2** Same-game NO legs per ticket: fill/fair by max legs per game (2 vs 3 vs 4+) against the cap-at-3 rule [untested] ★
         - ○ **T6.1.1.2** Dec 1-16 real tickets that a 3-NO-legs-per-game cap would have blocked [untested]
       - ○ **T6.1.2** Game-script driver: high-scoring games break many NO scoring legs together [untested]
       - ○ **T6.1.3** Correlation plus safer rung: do on-the-line misses cluster by game? [untested]
@@ -136,6 +137,8 @@ Nodes: 124. By depth: d0=1, d1=9, d2=34, d3=52, d4=24, d5=4. Evidence: ● suppo
         - ○ **T6.1.5.1** Ladder-deduplicated ticket cap (max 1 leg per game/market/side) on small RFQ tickets [untested]
       - ○ **T6.1.6** Same-game NO dispersion split by number of NO legs per game [untested] ★
       - ◐ **T6.1.7** NBA same-player points-NO x threes-NO aligned 2-leg core: fill/fair vs breakeven haircut [untested] ★
+        - ○ **T6.1.7.1** NBA same-player pts-NO x 3PT-NO aligned 2-leg core: count real RFQ fills before any gate [untested] ★
+        - ◐ **T6.1.7.2** NFL rec-yds-under x receptions-under aligned 2-leg core: forward test on Dec 2026 asks [untested] ★
     - ○ **T6.2** Same-game same-side NO stacks on high lines (IDEA-355) [untested]
       - result: Low confidence. OT736F same-team stacks: DEN 7 legs joint 43.5% vs 42.0% independent; POR 5 legs 64.0% vs 67.7%. No boost.
     - ○ **T6.3** Shared legs across tickets on one night [inconclusive]

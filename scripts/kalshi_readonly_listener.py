@@ -32,8 +32,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import ctypes
 import datetime as dt
 import fcntl
+import gc
 import gzip
 import json
 import os
@@ -73,6 +75,61 @@ SPORT_TAGS_EXCLUDE = set()
 
 DATE_TOKEN = re.compile(r"-\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d{2}")
 WS_ALLOWED_CMDS = {"subscribe", "unsubscribe", "update_subscription", "list_subscriptions"}
+
+
+RFQ_INDEX_MAX = 60000
+CLOSED_MARKETS_MAX = 10000
+WRITER_EARLY_FLUSH_BYTES = 4 * 1024**2
+WRITER_HARD_LIMIT_BYTES = 32 * 1024**2
+WRITER_CHUNK_BYTES = 2 * 1024**2
+RSS_RESTART_EXIT = 75
+CLOSED_EVENTS = {"determined", "settled"}
+
+try:
+    _LIBC = ctypes.CDLL("libc.so.6")
+except OSError:
+    _LIBC = None
+
+
+def configure_allocator():
+    """Limit glibc per-thread arenas and return large temporary buffers to the OS."""
+    if _LIBC is None:
+        return
+    try:
+        _LIBC.mallopt(-8, 2)            # M_ARENA_MAX
+        _LIBC.mallopt(-3, 512 * 1024)   # M_MMAP_THRESHOLD; fixed value disables upward adaptation
+        _LIBC.mallopt(-1, 2 * 1024**2)  # M_TRIM_THRESHOLD
+    except Exception:
+        pass
+
+
+def release_memory(collect=True):
+    if collect:
+        gc.collect()
+    if _LIBC is not None:
+        try:
+            _LIBC.malloc_trim(0)
+        except Exception:
+            pass
+
+
+class _MallInfo2(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_size_t) for n in (
+        "arena", "ordblks", "smblks", "hblks", "hblks2", "usmblks",
+        "fsmblks", "uordblks", "fordblks", "keepcost")]
+
+
+def allocator_stats():
+    """glibc allocator usage, to distinguish live allocations from retained memory."""
+    if _LIBC is None or not hasattr(_LIBC, "mallinfo2"):
+        return {}
+    try:
+        _LIBC.mallinfo2.restype = _MallInfo2
+        mi = _LIBC.mallinfo2()
+        return {"used_mb": round((mi.uordblks + mi.hblks2) / 1024**2, 1),
+                "free_retained_mb": round(mi.fordblks / 1024**2, 1)}
+    except Exception:
+        return {}
 
 
 class GuardError(RuntimeError):
@@ -247,7 +304,7 @@ class BronzeWriter:
     """Hourly-partitioned gzip JSONL writer with rotation, retention and disk-free guard."""
 
     def __init__(self, base=LAKE_DIR, max_total_bytes=3 * 1024**3, retention_days=7,
-                 min_free_bytes=6 * 1024**3, rotate_bytes=256 * 1024**2, flush_sec=30.0):
+                 min_free_bytes=6 * 1024**3, rotate_bytes=256 * 1024**2, flush_sec=10.0):
         self.base = base
         self.max_total_bytes = max_total_bytes
         self.retention_days = retention_days
@@ -265,14 +322,20 @@ class BronzeWriter:
         self.errors = 0
         os.makedirs(base, exist_ok=True)
         self.lock = threading.Lock()
+        self.flush_lock = threading.Lock()
+        self.buffered_bytes = 0
 
     def write(self, stream, rec):
         if self.paused:
             self.rows_dropped[stream] += 1
             return
-        line = json.dumps(rec, separators=(",", ":"))
+        line = json.dumps(rec, separators=(",", ":")).encode() + b"\n"
         with self.lock:
+            if self.buffered_bytes + len(line) > WRITER_HARD_LIMIT_BYTES:
+                self.rows_dropped[stream] += 1
+                return
             self.buffers[stream].append(line)
+            self.buffered_bytes += len(line)
 
     def _hour_key(self, t=None):
         d = dt.datetime.fromtimestamp(t or time.time(), dt.timezone.utc)
@@ -314,19 +377,26 @@ class BronzeWriter:
             self.paused_since = None
 
     def flush(self, force=False):
-        if not force and time.time() - self.last_flush < self.flush_sec:
+        with self.flush_lock:
+            self._flush_locked(force)
+
+    def _flush_locked(self, force=False):
+        now = time.time()
+        if not force and now - self.last_flush < self.flush_sec and self.buffered_bytes < WRITER_EARLY_FLUSH_BYTES:
             return
-        self.last_flush = time.time()
+        self.last_flush = now
         hk = self._hour_key()
         with self.lock:
             pending = {k: v for k, v in self.buffers.items() if v}
             for k in pending:
                 self.buffers[k] = []
-        for stream, lines in pending.items():
-            if self.paused:
-                self.rows_dropped[stream] += len(lines)
-                continue
+        for stream in list(pending):
+            lines = pending.pop(stream)
+            size = sum(len(x) for x in lines)
             try:
+                if self.paused:
+                    self.rows_dropped[stream] += len(lines)
+                    continue
                 f = self.files.get(stream)
                 if f and (f[0] != hk or f[3] >= self.rotate_bytes):
                     self._close(stream)
@@ -334,23 +404,46 @@ class BronzeWriter:
                 if not f:
                     self._open(stream, hk)
                     f = self.files[stream]
-                data = ("\n".join(lines) + "\n").encode()
-                if HAS_ZSTD:
-                    data = zstd_compress(data)
-                before = os.path.getsize(f[1]) if os.path.exists(f[1]) else 0
-                f[2].write(data)
+                chunks = []
+                chunk_size = 0
+
+                def emit():
+                    nonlocal chunks, chunk_size
+                    if not chunks:
+                        return
+                    data = b"".join(chunks)
+                    chunks = []
+                    chunk_size = 0
+                    if HAS_ZSTD:
+                        data = zstd_compress(data)
+                    before = os.path.getsize(f[1]) if os.path.exists(f[1]) else 0
+                    f[2].write(data)
+                    after = os.path.getsize(f[1])
+                    self.bytes_written += max(0, after - before)
+
+                for i in range(len(lines)):
+                    line = lines[i]
+                    lines[i] = b""
+                    chunks.append(line)
+                    chunk_size += len(line)
+                    if chunk_size >= WRITER_CHUNK_BYTES:
+                        emit()
+                emit()
                 f[2].flush()
-                f[3] += len(data)
-                after = os.path.getsize(f[1])
-                self.bytes_written += max(0, after - before)
+                f[3] += size
                 self.rows_written[stream] += len(lines)
             except Exception:
                 self.errors += 1
+            finally:
+                with self.lock:
+                    self.buffered_bytes -= size
+                lines.clear()
 
     def close(self):
-        self.flush(force=True)
-        for s in list(self.files):
-            self._close(s)
+        with self.flush_lock:
+            self._flush_locked(force=True)
+            for s in list(self.files):
+                self._close(s)
 
     def total_bytes(self):
         tot = 0
@@ -385,7 +478,7 @@ class BronzeWriter:
                                if os.path.isfile(os.path.join(hp, f)))
                     hours.append((key, hp, size))
         hours.sort()
-        open_paths = {os.path.dirname(f[1]) for f in self.files.values()}
+        open_paths = {os.path.dirname(f[1]) for f in list(self.files.values())}
         removed = 0
         total = sum(h[2] for h in hours)
         for key, hp, size in hours:
@@ -602,6 +695,15 @@ class Listener:
         self.ob_last_top = {}
         self.ob_sid = None
         self.rfq_index = OrderedDict()
+        self.rfq_lock = threading.Lock()
+        self.market_lock = threading.RLock()
+        self.closed_markets = OrderedDict()   # bounded tombstones for determined/settled markets
+        self.ob_pending_delete = set()
+        self.ob_pending_initial = []
+        self.poll_seen_rfq = OrderedDict()
+        self.rss_restart = False
+        self.last_maintenance_error = None
+        self.last_trim = time.time()
         self.counts = Counter()
         self.msg_counts = Counter()
         self.errors = Counter()
@@ -667,7 +769,7 @@ class Listener:
                 return False
             pages += 1
             for m in b.get("markets") or []:
-                if self.is_game_market(m, now):
+                if self.is_game_market(m, now) and m.get("ticker") not in self.closed_markets:
                     row = snapshot_row(m, snap_ms)
                     self.writer.write("market_snapshot", row)
                     new[m["ticker"]] = (row["volume"], row["yes_bid"], row["yes_ask"])
@@ -676,17 +778,23 @@ class Listener:
                 break
             if pages > 400:
                 break
-        if not new:
+        if not new or self.stop:
             return False
-        self.universe = new
-        self.universe_series = {series_of(t) for t in new}
-        import gc
-        gc.collect()
-        try:
-            import ctypes
-            ctypes.CDLL("libc.so.6").malloc_trim(0)
-        except Exception:
-            pass
+        with self.market_lock:
+            for t in self.closed_markets:
+                new.pop(t, None)
+            self.universe = new
+            self.universe_series = {series_of(t) for t in new}
+            for t in (set(self.books) | set(self.ob_last_top) | self.ob_subscribed) - set(new):
+                self._drop_book(t, unsubscribe=True)
+            expire = time.time() - 6 * 3600
+            while self.closed_markets:
+                k = next(iter(self.closed_markets))
+                if self.closed_markets[k] < expire:
+                    self.closed_markets.popitem(last=False)
+                else:
+                    break
+        release_memory()
         self.counts["universe_refreshes"] += 1
         self.counts["universe_pages_last"] = pages
         self.pick_orderbook_markets()
@@ -717,8 +825,53 @@ class Listener:
             v = self.universe[t]
             return (0 if t in pre else 1, band(v), -(v[0] or 0), t)
 
-        tick = sorted(self.universe, key=key)
-        self.ob_markets = tick[: self.args.orderbook_max]
+        with self.market_lock:
+            universe = dict(self.universe)
+
+            def safe_key(t):
+                v = universe[t]
+                return (0 if t in pre else 1, band(v), -(v[0] or 0), t)
+
+            tick = sorted((t for t in universe if t not in self.closed_markets), key=safe_key)
+            self.ob_markets = tick[: max(0, self.args.orderbook_max)]
+
+    def _drop_book(self, t, unsubscribe=False):
+        self.books.pop(t, None)
+        self.ob_last_top.pop(t, None)
+        if unsubscribe and t in self.ob_subscribed:
+            self.ob_pending_delete.add(t)
+
+    def close_market(self, t):
+        """Drop all local state for a determined or settled market."""
+        with self.market_lock:
+            if t not in self.universe and t not in self.books and t not in self.ob_subscribed \
+                    and not t.startswith(CORE_PREFIXES):
+                return
+            self.closed_markets[t] = time.time()
+            self.closed_markets.move_to_end(t)
+            while len(self.closed_markets) > CLOSED_MARKETS_MAX:
+                self.closed_markets.popitem(last=False)
+            self.universe.pop(t, None)
+            had_book = t in self.books or t in self.ob_subscribed or t in self.ob_last_top
+            self._drop_book(t, unsubscribe=True)
+            if t in self.ob_markets:
+                self.ob_markets = [x for x in self.ob_markets if x != t]
+            if had_book:
+                self.counts["closed_orderbooks_dropped"] += 1
+
+    def cleanup_ws_state(self):
+        """Release connection-specific state before and after every websocket session."""
+        with self.market_lock:
+            self.ws_connected = False
+            self.ob_sid = None
+            self.ob_subscribed = set()
+            self.ob_pending_initial = []
+            self.ob_pending_delete.clear()
+            self.books.clear()
+            self.ob_last_top.clear()
+            self.last_seq.clear()
+        self.prune_rfq_index()
+        release_memory()
 
     # ---- websocket
     async def ws_send(self, ws, obj):
@@ -733,10 +886,11 @@ class Listener:
         while not self.stop:
             url = WS_URLS[i % len(WS_URLS)]
             try:
+                self.cleanup_ws_state()
                 headers = auth_headers(self.kid, self.key, "GET", WS_SIGN_PATH)
                 async with websockets.connect(url, additional_headers=headers, max_size=2**23,
                                               ping_interval=20, ping_timeout=60, close_timeout=5,
-                                              max_queue=32) as ws:
+                                              max_queue=16) as ws:
                     self.ws_connected = True
                     self.ws_url = url
                     self.ws_connects += 1
@@ -750,11 +904,8 @@ class Listener:
                 self.log("ws error %s: %s" % (type(e).__name__, str(e)[:200]))
                 if type(e).__name__ == "InvalidStatus" or "403" in str(e) or "404" in str(e):
                     i += 1  # endpoint rejected us: try the alternate host next time
-            self.ws_connected = False
-            self.ob_sid = None
-            self.ob_subscribed = set()
-            self.books.clear()
-            self.last_seq.clear()
+            finally:
+                self.cleanup_ws_state()
             if self.stop:
                 break
             await asyncio.sleep(backoff)
@@ -807,25 +958,56 @@ class Listener:
                     "update_interval_ms": 1000}})
                 self.ob_pending_initial = self.ob_markets[500:]
             # sync orderbook subscriptions with target set
-            if self.ob_sid is not None and time.time() - last_ob_sync > 30:
+            if self.ob_sid is not None and (time.time() - last_ob_sync > 30 or
+                                            (self.ob_pending_delete and time.time() - last_ob_sync > 5)):
                 last_ob_sync = time.time()
-                target = set(self.ob_markets)
-                add = sorted(target - self.ob_subscribed)
-                rem = sorted(self.ob_subscribed - target)
-                for j in range(0, len(add), 500):
-                    self.cmd_id += 1
-                    await self.ws_send(ws, {"id": self.cmd_id, "cmd": "update_subscription", "params": {
-                        "sid": self.ob_sid, "market_tickers": add[j:j + 500], "action": "add_markets"}})
-                self.ob_subscribed |= set(add)
-                if rem and len(self.ob_subscribed) > len(rem):
-                    for j in range(0, len(rem), 500):
-                        self.cmd_id += 1
-                        await self.ws_send(ws, {"id": self.cmd_id, "cmd": "update_subscription", "params": {
-                            "sid": self.ob_sid, "market_tickers": rem[j:j + 500], "action": "delete_markets"}})
-                    self.ob_subscribed -= set(rem)
-                    for t in rem:
-                        self.books.pop(t, None)
-                        self.ob_last_top.pop(t, None)
+                await self.sync_orderbook_subscription(ws)
+            d = None
+            raw = None
+
+    async def sync_orderbook_subscription(self, ws):
+        with self.market_lock:
+            target = set(self.ob_markets) - set(self.closed_markets)
+            add = sorted(target - self.ob_subscribed)
+            rem = sorted((self.ob_subscribed - target) | (self.ob_pending_delete & self.ob_subscribed))
+            for t in (set(self.books) | set(self.ob_last_top)) - target:
+                self._drop_book(t)
+        async def send_add():
+            for j in range(0, len(add), 500):
+                self.cmd_id += 1
+                batch = add[j:j + 500]
+                with self.market_lock:
+                    self.ob_subscribed.update(batch)
+                await self.ws_send(ws, {"id": self.cmd_id, "cmd": "update_subscription", "params": {
+                    "sid": self.ob_sid, "market_tickers": batch, "action": "add_markets"}})
+
+        # Free local books first so replacement snapshots fit within the book limit.
+        with self.market_lock:
+            for t in rem:
+                self._drop_book(t)
+
+        async def send_remove():
+            for j in range(0, len(rem), 500):
+                self.cmd_id += 1
+                batch = rem[j:j + 500]
+                await self.ws_send(ws, {"id": self.cmd_id, "cmd": "update_subscription", "params": {
+                    "sid": self.ob_sid, "market_tickers": batch, "action": "delete_markets"}})
+                with self.market_lock:
+                    self.ob_subscribed.difference_update(batch)
+                    self.ob_pending_delete.difference_update(batch)
+                    for t in batch:
+                        self._drop_book(t)
+
+        if rem and not (self.ob_subscribed - set(rem)):
+            if not add:
+                raise ConnectionError("orderbook subscription fully retired; reconnecting")
+            await send_add()
+            await send_remove()
+        else:
+            await send_remove()
+            await send_add()
+        with self.market_lock:
+            self.ob_pending_delete.intersection_update(self.ob_subscribed)
 
     def handle_ws(self, d):
         typ = d.get("type")
@@ -851,7 +1033,21 @@ class Listener:
                 self.counts["trade_sports"] += 1
         elif typ in ("rfq_created", "rfq_deleted", "quote_created", "quote_accepted", "quote_executed",
                      "rfq_batch_created", "rfq_batch_deleted"):
-            r = parse_rfq_msg(d, self.sports_series, self.rfq_index)
+            with self.rfq_lock:
+                r = parse_rfq_msg(d, self.sports_series, self.rfq_index)
+                if typ == "rfq_created":
+                    rid = (d.get("msg") or {}).get("id")
+                    if r is not None and rid in self.rfq_index:
+                        self.rfq_index.move_to_end(rid)
+                while len(self.rfq_index) > RFQ_INDEX_MAX:
+                    self.rfq_index.popitem(last=False)
+                # The front is the oldest entry; expire without scanning the whole index.
+                cutoff = now_ms - int(getattr(self.args, "rfq_index_ttl_min", 10) * 60000)
+                while self.rfq_index:
+                    k = next(iter(self.rfq_index))
+                    if self.rfq_index[k] >= cutoff:
+                        break
+                    self.rfq_index.popitem(last=False)
             if r:
                 self.writer.write("rfq", r)
                 self.counts["rfq_sports_" + typ] += 1
@@ -860,19 +1056,29 @@ class Listener:
             t = m.get("market_ticker")
             if not t:
                 return
-            bk = self.books.get(t)
-            if typ == "orderbook_snapshot":
-                bk = self.books[t] = Book()
-                bk.apply_snapshot(m)
-            elif bk is None:
-                return
-            else:
-                bk.apply_delta(m)
-            top = bk.top(3)
-            sig = (top["yes_bid"], top["yes_ask"], top["yes_bid_size"], top["yes_ask_size"],
-                   top["yes_depth3"], top["no_depth3"])
-            if self.ob_last_top.get(t) != sig or typ == "orderbook_snapshot":
-                self.ob_last_top[t] = sig
+            with self.market_lock:
+                if t in self.closed_markets:
+                    return
+                if self.ob_subscribed and t not in self.ob_subscribed:
+                    return
+                bk = self.books.get(t)
+                if typ == "orderbook_snapshot":
+                    if bk is None and len(self.books) >= max(1, getattr(self.args, "orderbook_max", 1000)):
+                        self.counts["orderbook_limit_skipped"] += 1
+                        return
+                    bk = self.books[t] = Book()
+                    bk.apply_snapshot(m)
+                elif bk is None:
+                    return
+                else:
+                    bk.apply_delta(m)
+                top = bk.top(3)
+                sig = (top["yes_bid"], top["yes_ask"], top["yes_bid_size"], top["yes_ask_size"],
+                       top["yes_depth3"], top["no_depth3"])
+                changed = self.ob_last_top.get(t) != sig or typ == "orderbook_snapshot"
+                if changed:
+                    self.ob_last_top[t] = sig
+            if changed:
                 se = series_of(t)
                 rec = {"recv_ms": now_ms, "kind": typ, "ticker": t, "series": se, "sport": sport_of_series(se),
                        "ts_ms": m.get("ts_ms")}
@@ -883,6 +1089,14 @@ class Listener:
             m = d.get("msg") or {}
             t = m.get("market_ticker") or m.get("event_ticker") or ""
             se = m.get("series_ticker") or series_of(t)
+            if typ == "market_lifecycle_v2" and m.get("market_ticker"):
+                ev = m.get("event_type")
+                mt = m["market_ticker"]
+                if ev in CLOSED_EVENTS:
+                    self.close_market(mt)
+                elif ev == "activated":
+                    with self.market_lock:
+                        self.closed_markets.pop(mt, None)
             if se in self.sports_series:
                 rec = {"recv_ms": now_ms, "type": typ}
                 rec.update({k: v for k, v in m.items() if not isinstance(v, (dict, list))})
@@ -893,6 +1107,8 @@ class Listener:
 
     # ---- periodic tasks
     async def universe_loop(self):
+        if self.universe:
+            await asyncio.sleep(self.args.snapshot_sec)
         while not self.stop:
             try:
                 if not self.sports_series or self.counts["universe_refreshes"] % 4 == 0:
@@ -905,10 +1121,12 @@ class Listener:
 
     async def poll_fallback_loop(self):
         """When the websocket is down, poll REST for universe markets and recent RFQs."""
-        seen_rfq = OrderedDict()
+        seen_rfq = self.poll_seen_rfq
         while not self.stop:
             await asyncio.sleep(self.args.poll_sec)
             if self.ws_connected or not self.universe_series:
+                if seen_rfq:
+                    seen_rfq.clear()
                 continue
             try:
                 snap_ms = int(time.time() * 1000)
@@ -947,7 +1165,7 @@ class Listener:
                                                       "target_cost": fnum(q.get("target_cost_dollars")),
                                                       "n_legs": n, "core_legs": core, "leg_sports": sports,
                                                       "legs": [[t, sd] for t, sd in rfq_legs(q)]})
-                    while len(seen_rfq) > 50000:
+                    while len(seen_rfq) > 10000:
                         seen_rfq.popitem(last=False)
                     cur = b.get("cursor")
                     if not cur or new == 0:
@@ -967,23 +1185,53 @@ class Listener:
             except Exception as e:
                 self.errors["retention_" + type(e).__name__] += 1
         self.prune_rfq_index()
+        if time.time() - self.last_trim >= 60:
+            self.last_trim = time.time()
+            release_memory()
 
     def prune_rfq_index(self):
         cutoff = int(time.time() * 1000) - self.args.rfq_index_ttl_min * 60000
         idx = self.rfq_index
-        while idx:
-            k = next(iter(idx))
-            if idx[k] < cutoff or len(idx) > 60000:
-                idx.popitem(last=False)
-            else:
-                break
+        with self.rfq_lock:
+            while idx:
+                k = next(iter(idx))
+                if idx[k] < cutoff or len(idx) > RFQ_INDEX_MAX:
+                    idx.popitem(last=False)
+                else:
+                    break
+
+    def check_rss(self):
+        rss = rss_mb()
+        limit = getattr(self.args, "max_rss_mb", 250)
+        if rss is not None and limit and rss >= limit and not self.rss_restart:
+            release_memory()
+            rss = rss_mb()
+            if rss is not None and rss >= limit:
+                self.rss_restart = True
+                self.log("RSS %.1f MB reached limit %.1f MB; exiting for supervisor restart" % (rss, limit))
+                self.stop = True
+                timer = threading.Timer(20.0, self._force_rss_exit)
+                timer.daemon = True
+                timer.start()
+        return self.rss_restart
+
+    def _force_rss_exit(self):
+        self.log("RSS restart shutdown timed out; forcing exit")
+        os._exit(RSS_RESTART_EXIT)
+
+    def _memory_watchdog(self, done):
+        while not done.wait(5.0):
+            try:
+                self.check_rss()
+            except Exception as e:
+                self.errors["watchdog_" + type(e).__name__] += 1
 
     async def maintenance_loop(self):
         last_ret = 0
         prev = Counter()
         prev_t = time.time()
         while not self.stop:
-            await asyncio.sleep(5)
+            await asyncio.sleep(2)
             do_ret = time.time() - last_ret > 900
             if do_ret:
                 last_ret = time.time()
@@ -991,6 +1239,8 @@ class Listener:
                 await asyncio.to_thread(self._maintain, do_ret)
             except Exception as e:
                 self.errors["maintain_" + type(e).__name__] += 1
+                self.last_maintenance_error = "%s: %s" % (type(e).__name__, str(e)[:200])
+                self.log("maintenance error " + self.last_maintenance_error)
             self.write_status(prev, prev_t)
             prev = Counter(self.msg_counts)
             prev_t = time.time()
@@ -1013,6 +1263,13 @@ class Listener:
             "orderbook_target": len(self.ob_markets), "orderbook_subscribed": len(self.ob_subscribed),
             "orderbook_books": len(self.books),
             "rfq_index_size": len(self.rfq_index),
+            "orderbook_last_top": len(self.ob_last_top),
+            "closed_markets": len(self.closed_markets),
+            "writer_buffered_bytes": self.writer.buffered_bytes,
+            "malloc": allocator_stats(),
+            "rss_limit_mb": getattr(self.args, "max_rss_mb", 250),
+            "rss_restart": self.rss_restart,
+            "last_maintenance_error": self.last_maintenance_error,
             "msg_counts": dict(self.msg_counts), "msg_rate_per_s": rates,
             "counts": dict(self.counts),
             "rows_written": dict(self.writer.rows_written), "rows_dropped": dict(self.writer.rows_dropped),
@@ -1036,6 +1293,9 @@ class Listener:
         for sg in (signal.SIGTERM, signal.SIGINT):
             loop.add_signal_handler(sg, self._sig)
         self.log("listener start pid %d" % os.getpid())
+        done = threading.Event()
+        watchdog = threading.Thread(target=self._memory_watchdog, args=(done,), name="memory-watchdog", daemon=True)
+        watchdog.start()
         await asyncio.to_thread(self.load_sports_series)
         await asyncio.to_thread(self.refresh_universe)
         tasks = [asyncio.create_task(self.ws_loop()), asyncio.create_task(self.universe_loop()),
@@ -1045,6 +1305,8 @@ class Listener:
         for t in tasks:
             t.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        done.set()
+        self.cleanup_ws_state()
         self.writer.close()
         self.write_status(Counter(), time.time())
         self.log("listener stop pid %d" % os.getpid())
@@ -1054,6 +1316,7 @@ class Listener:
 
 
 def main():
+    configure_allocator()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--lake-dir", default=LAKE_DIR)
     ap.add_argument("--snapshot-sec", type=int, default=300)
@@ -1064,7 +1327,8 @@ def main():
     ap.add_argument("--retention-days", type=float, default=7)
     ap.add_argument("--min-free-gb", type=float, default=6.0)
     ap.add_argument("--rest-interval", type=float, default=0.15)
-    ap.add_argument("--rfq-index-ttl-min", type=float, default=30)
+    ap.add_argument("--rfq-index-ttl-min", type=float, default=10)
+    ap.add_argument("--max-rss-mb", type=float, default=250, help="clean restart when RSS reaches this value")
     ap.add_argument("--run-seconds", type=int, default=0, help="stop after N seconds (testing)")
     args = ap.parse_args()
     os.makedirs(RUN_DIR, exist_ok=True)
@@ -1082,7 +1346,7 @@ def main():
     with open(os.path.join(RUN_DIR, "listener.pid"), "w") as f:
         f.write(str(os.getpid()))
     asyncio.run(lst.run())
-    return 0
+    return RSS_RESTART_EXIT if lst.rss_restart else 0
 
 
 if __name__ == "__main__":

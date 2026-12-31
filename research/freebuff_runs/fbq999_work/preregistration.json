@@ -1,0 +1,55 @@
+{
+  "study": "FBQ-999",
+  "title": "Dabble 16-leg Hedge payouts with Kalshi hedges versus holding and cash-outs",
+  "registered_before_scoring": true,
+  "registered_at_utc": "2026-12-31T07:07:34Z",
+  "parent_reports": [
+    "research/freebuff_runs/fbq971_strat_live_vs_pregame_leg_rfq_discount.md",
+    "research/freebuff_runs/fbq_ac1230_4_settlement_rule_asymmetry.md",
+    "research/freebuff_runs/fbq982_corr_same_night_ticket_overlap_effective_bets.md",
+    "research/freebuff_runs/fbq945_strat_dabble16_vs_kalshi_correlated_blocks.md"
+  ],
+  "primary_hypothesis": "Hedging only the highest-risk (lowest pregame market hit probability) remaining Dabble 16-leg Hedge leg with a real Kalshi opposite-side quote reduces severe losses less expensively than exiting a Kalshi ticket.",
+  "primary_test": {
+    "panel": "Full Dec-2026 F3 real Kalshi ask panel built from research/model_continuous/quote_time_log (full 15+ date coverage) joined to research/forward_tracker/results.jsonl: 37,485 ticker-side rows, 19,101 tickers, 20 ET dates 2026-12-03..2026-12-27.",
+    "slip_construction": "Dabble US 16-leg Hedge standard table (data/dabble_payouts.json: 0 misses 10000x, 1:250x, 2:20x, 3:8x, 4:3x, 5:1x, 6:0.5x, 7+:0x). Per ET date and sport, draw a pool of ~20 eligible picks (paired yes/no Kalshi quotes, spread <=0.05, pick and hedge asks in executable range, market mid 0.20-0.80), deterministic pseudo-random side per contract, 16 legs per slip, unique contract, one stat per player for props, at least two teams/games, no void/scalar outcomes. 20 slips per eligible date-sport. Run NBA, NCAAB, NHL separately, then pool.",
+    "hedge_rule_primary": "Weakest leg = lowest pregame market mid p_market. Buy N=1 opposing Kalshi side contract per $1 Dabble stake at that leg's real ask plus exact ceil taker fee ceil(0.07*p*(1-p)*100)/100 dollars per contract. Compare against unhedged Dabble and against the same slip with hedge.",
+    "primary_metric": "Fee-adjusted realized OOS ROI in dollars (sum P&L / sum outlay) and paired change in net P&L per $1 original Dabble stake, with game-anchor- and ET-date-clustered 95% bootstrap CIs (600 resamples). Secondary: severe total-loss rate (Dabble payout 0), mean loss severity in total-loss states, and severe-loss reduction per dollar hedge cost.",
+    "secondary_cells": [
+      "Hedge weakest 2 legs (N=1 each).",
+      "Hedge notional sensitivities N in {0.5, 1, 2} on weakest 1 leg.",
+      "Weakest leg ranked by F3 frozen model_p instead of market mid.",
+      "Per-sport cells for NBA, NCAAB, NHL.",
+      "Historical transfer folds F1 (train 2023-24 -> test 2024-25) and F2 (train through 2024-25 -> test 2025-26) using real-vig consensus_main/book_game_contract/book_contract paired sides as price proxy (not real Kalshi asks), 10 slips per date-sport, same construction and hedge rule."
+    ],
+    "pass_gate": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% CI lowers > 0, BH q <= 0.05 and Holm <= 0.05 across all tested cells, n >= 50 bets over >= 15 ET dates, consistent direction across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss. DEPLOYABLE FIX only for a replicated calibration/process improvement without ROI proof. NO EDGE if adequately evaluated and gate fails. H2 or missing required data -> INCONCLUSIVE for that part."
+  },
+  "h2_sequential": "Sequential hedges after early legs settle using only quotes available at that time. Required live timestamped Kalshi quotes are unavailable locally (quote_time_log is pregame-only; live_states has scores/period/clock but no prices). If no real live quote panel is found, mark H2 INCONCLUSIVE rather than using stale pregame quotes.",
+  "h3_cashouts": {
+    "panel": "data/real_kalshi_combos.jsonl read-only close rows with closed_pt, converted from source offset to America/New_York; join settlement by ticker.",
+    "primary_metric": "Cash-out proceeds minus hypothetical hold-to-settlement proceeds (contracts if settlement result yes for side yes, 0 if no), fee-adjusted dollars. Scalar/unmatched outcomes reported separately. Bootstrap CI by ticket (and note clumped ET dates); n<15 dates -> descriptive/INCONCLUSIVE for generalization."
+  },
+  "feature_discovery": {
+    "requirement": "Invent and walk-forward test at least 5 additional candidate variables from verified local PBP and DuckDB-readable tables on every sweep; log all in BH/Holm.",
+    "candidates": [
+      "pbp_stint_vol_prior20 (landmarks.parquet: prior-20 game mean of within-game stint_sec range)",
+      "pbp_early_foul_rate_prior20 (landmarks.parquet: prior-20 game mean of >=2 fouls at landmark 1)",
+      "pbp_close_game_share_prior20 (landmarks.parquet: prior-20 game mean share of landmarks with elapsed>=24 and |margin|<=5)",
+      "pbp_blowout_share_prior20 (landmarks.parquet: prior-20 game mean share of landmarks with |margin|>=15)",
+      "pbp_box_min_prior20 (landmarks.parquet: prior-20 game mean of final box_min)",
+      "pbp_q4_min_prior20 (landmarks.parquet: prior-20 game mean of max(box_min - min_so_far))",
+      "pbp_pts_vol_prior20 (priors.parquet: prior_sd_pts/(prior_pts_per_game+0.5))"
+    ],
+    "folds": ["train 2023-24 -> test 2024-25", "train 2023-24..2024-25 -> test 2025-26"],
+    "metric": "Delta Brier and delta log-loss of logistic model with market logit + candidate vs market-logit-only base, on fs_nba_base NBA propositions (real-vig consensus nv_over), date-cluster bootstrap p-values; all cells in BH/Holm."
+  },
+  "guardrails": [
+    "translated_main_fair rows excluded from every ROI/EDGE claim.",
+    "UTC timestamps converted to America/New_York ET dates; no raw UTC date slicing.",
+    "Full multi-date Dec-2026 quote_time_log + results.jsonl F3 coverage required.",
+    "No maker-ROI claim; taker asks/fees only.",
+    "No SQLite opened; read-only derived files only.",
+    "Never fit on Nov 28-29, 2026; never touch holdout.",
+    "All invented feature candidates included in global BH/Holm ledger."
+  ]
+}

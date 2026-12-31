@@ -101,3 +101,37 @@ Append-only ranked backlog of non-consensus hypotheses from adjacent fields (fin
 - **Isolated test design:** IE first confirm an MLB real-ask panel exists; else record DATA_GAP and stop. Fit on prior seasons, test forward, exact fee, date-cluster SE.
 - **Falsification gate:** KILL / DATA_GAP if no real MLB ask panel with >= 15 dates.
 - **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+---
+
+## Dream Pass 2026-12-30 (PT) — New inventions (ranked)
+
+| Rank | ID | Field | Title | Score | Evidence fit |
+|---:|---|---|---|---:|---|
+| 1 | FIN-04 | Financial / options math | Second-scale stale-quote latency on alt thresholds | 2.745 | coverage_join_gap, maker_adverse_selection |
+| 2 | SUR-05 | Survival & stochastic process modeling | Return-from-injury minutes ramp curve | 2.737 | low_power_small_n, historical_to_realized_decay |
+| 3 | GT-03 | Game theory & micro-incentives | Referee/umpire crew bias interacting with pace and fouls | 1.907 | multiplicity_failure, threshold_symptom_tuning |
+
+### 1. [FIN-04] Second-scale stale-quote latency on alt thresholds (Financial / options math)
+- **Non-consensus claim:** Prior velocity studies binned by 30 minutes and found ~0%. The residual may be a seconds-scale stale quote on the alt threshold, not the slow main-line drift.
+- **Mechanism:** Latency arbitrage: sharp-book main-line moves propagate to Kalshi alt thresholds with a measurable lag; trade the stale opposite side only when the move is large relative to spread and fee.
+- **Data:** research/runpod_gpu/batch19_build/data/book_game_snapshots_dec.parquet; research/model_continuous/quote_time_log/log/*.parquet
+- **Isolated test design:** Measure quote-to-move lag in seconds between sharp snapshots and quote_time_log alt thresholds; test taker at real ask with exact fee on Dec-2026 ET dates <= 2026-12-26; date-cluster SE.
+- **Falsification gate:** KILL if net EV <= 0 or events < 30 (low power).
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 2. [SUR-05] Return-from-injury minutes ramp curve (Survival & stochastic process modeling)
+- **Non-consensus claim:** Markets and our models treat a returning starter as binary active/inactive rather than a ramp distribution.
+- **Mechanism:** After a missed stretch, player minutes ramp monotonically over the first 1-3 games back; teammate usage shifts during the ramp.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; research/model_continuous/quote_time_log/log/*.parquet; research/freebuff_runs/_fbq711_work/f3_panel.parquet
+- **Isolated test design:** Identify first-game-back players from box-score gaps; test under alt-lines on their first game back and over alt-lines on highest-usage teammate; real asks, exact fee, <= 2026-12-26.
+- **Falsification gate:** KILL if no cell clears t >= 3.0 + BH q <= 0.05.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.
+
+### 3. [GT-03] Referee/umpire crew bias interacting with pace and fouls (Game theory & micro-incentives)
+- **Non-consensus claim:** Referee effects are usually tested as main effects; the interaction with pace/foul-prone stars is the actual signal and is unpriced.
+- **Mechanism:** Crew-level foul rates interact with team pace and player archetype; free-throw props and totals misprice on extreme crews.
+- **Data:** research/runpod_gpu/batch19_build/data/nba_box_player_games.parquet; research/model_continuous/quote_time_log/log/*.parquet; research/strategy_lab/leg_selection_grid_data/periods/snapshots.json
+- **Isolated test design:** Join crew assignments (if available; else record DATA_GAP); estimate crew x pace interaction on historical foul totals; freeze; test on Dec-2026 ET dates <= 2026-12-26 with real asks + exact fee.
+- **Falsification gate:** KILL if crew data missing or no cell clears BH q <= 0.05.
+- **Owner tags:** Devon (Builder) prototypes; Maya (Red-Team Auditor) checks leakage, exact fee, multiplicity, and maker adverse selection.

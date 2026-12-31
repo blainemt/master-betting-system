@@ -8,7 +8,7 @@ Every placement path must call this before an RFQ is accepted. A leg passes only
    the original in-house value (raw_model_p) is used. For props the probability is
    recomputed from the newest forecast file when possible;
 2. that model probability is fresh (forecast generated within max_model_age_h);
-3. model_p >= floor (default 0.87; caller may pass the ticket floor, e.g. 0.80);
+3. model_p >= floor (default 0.85; caller may pass the ticket floor, e.g. 0.80);
 4. model_p >= side_ask (model at least as confident as the price paid);
 5. player props: starter or solid rotation role (NBA projected_minutes >= 25; NHL
    even-strength line f1-f3 or pair d1-d2), and no NBA blowout flag on YES props;
@@ -41,7 +41,54 @@ LOG_PATH = ROOT / "research" / "live_snipe" / "gate_logs" / "model_gate_rejectio
 TRADE_DIR = ROOT / "data" / "trade_feed"
 GATE_VERSION = "mandatory_model_gate_v1"
 
-DEFAULT_FLOOR = 0.87
+DEFAULT_FLOOR = 0.85
+# GB-228 (N-20261230-02): one canonical in-house probability per leg. After a leg passes, the gate
+# stamps model_p = forward-recalibrated in-house probability (recal_p; the in-house model_p when
+# recalibration is inactive), so build, acceptance and grading all read the same number.
+CANONICAL_VERSION = "canonical_inhouse_recal_v1"
+CANONICAL_FLAG_ENV = "MB_CANONICAL_P"
+
+
+class ModelGateRejected(RuntimeError):
+    """require_all_legs refusal. .rejected lists the failing legs; raised before any order is sent."""
+
+    def __init__(self, msg: str, rejected=None):
+        super().__init__(msg)
+        self.rejected = list(rejected or [])
+
+
+def canonical_enabled() -> bool:
+    return str(os.environ.get(CANONICAL_FLAG_ENV, "1")).strip().lower() not in ("0", "off", "false", "no")
+
+
+def stamp_canonical(leg: dict, v: Mapping[str, Any]) -> dict:
+    """Write the canonical probability onto a leg that passed the gate. Originals are preserved."""
+    mp = _f(v.get("model_p"))
+    if mp is None:
+        return leg
+    rp = _f(v.get("recal_p"))
+    cp = rp if rp is not None else mp
+    if leg.get("canonical_version") != CANONICAL_VERSION:
+        leg["pre_canonical"] = {k: leg.get(k) for k in ("model_p", "prob_source", "model_source",
+                                                         "model_generated", "cal_p", "p_cal", "cal_source")
+                                if k in leg}
+    leg.update(
+        canonical_version=CANONICAL_VERSION,
+        canonical_p=round(cp, 6),
+        canonical_model_p=round(mp, 6),
+        canonical_model_source=v.get("model_source"),
+        canonical_model_generated=v.get("model_generated"),
+        canonical_recal_curve=v.get("recal_curve"),
+        canonical_p_source="%s|%s" % (v.get("model_source"),
+                                      ("forward_recal:%s" % v.get("recal_curve")) if rp is not None
+                                      else "forward_recal:%s" % (v.get("forward_recal") or "inactive")),
+        model_p=round(cp, 6),
+        prob_source="model",
+    )
+    if "cal_p" in leg or "p_cal" in leg:
+        # v2 market-anchored value: ranking cross-check and prebet sharp audit input only.
+        leg["cal_p_role"] = "v2_market_anchored_cross_check_not_canonical"
+    return leg
 import contextvars as _contextvars
 TICKET_GATE_FLOOR = _contextvars.ContextVar("ticket_gate_floor", default=None)
 MAX_MODEL_AGE_H = 24.0
@@ -180,16 +227,43 @@ def prop_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
         return None
     mdl = _latest_prediction(sport, day)
     if not mdl:
-        return None
+        if sport != "nba":
+            return None
+        mdl = {"generated": None, "players": {}, "path": ""}
     body = series_of(leg)[2:]
     for p in ("NCAAF", "NCAAMB", "NBA", "NHL", "NFL", "MLB"):
         if body.startswith(p):
             body = body[len(p):]
             break
-    mk = PROP_STAT.get(body.replace("PROT", ""))
+    stat = body.replace("PROT", "")
+    mk = PROP_STAT.get(stat) or {"STOCK": "player_stocks"}.get(stat)
+    player = leg.get("player") or str(leg.get("title") or "").replace("NO:", "").split(":")[0]
+    if sport == "nba" and (stat in ("STL", "BLK", "STOCK") or stat in ("2D", "3D")):
+        # GB-216 rare-stat sidecar (steals, blocks, stocks, double-double).
+        try:
+            from research.live_snipe import rare_prop_model as rpm
+            rp = rpm.lookup(day).get(norm(player))
+        except Exception:  # noqa: BLE001
+            rp = None
+        if rp and stat == "2D":
+            py = (rp.get("markets") or {}).get("player_double_double", {}).get("p_yes")
+            if py is None:
+                return None
+            val = float(py) if side_of(leg) == "yes" else 1.0 - float(py)
+            return {"model_p": round(min(max(val, 0.0), 1.0), 4), "generated": mdl["generated"] or rp.get("_generated"),
+                    "source": "data/predictions/rare/nba_rare_%s.json" % day, "player_rec": rp}
+        if rp and mk:
+            m = (rp.get("markets") or {}).get(mk)
+            rung = _f(leg.get("rung"))
+            if rung is None:
+                rung = _f(str(leg.get("ticker") or "").split("-")[-1])
+            if m and rung is not None and m.get("pmf"):
+                yes = _pmf_ge(m["pmf"], rung)
+                val = yes if side_of(leg) == "yes" else 1.0 - yes
+                return {"model_p": round(min(max(val, 0.0), 1.0), 4), "generated": mdl["generated"] or rp.get("_generated"),
+                        "source": "data/predictions/rare/nba_rare_%s.json" % day, "player_rec": rp}
     if not mk:
         return None
-    player = leg.get("player") or str(leg.get("title") or "").replace("NO:", "").split(":")[0]
     p = mdl["players"].get(norm(player))
     if not p:
         return None
@@ -215,11 +289,20 @@ def prop_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
 
 
 def recorded_model(leg: Mapping[str, Any]) -> tuple:
+    # GB-228: a leg already stamped by this gate carries its in-house pre-recalibration value.
+    # Re-gating uses that value (never the recalibrated model_p again: no double recalibration).
+    if leg.get("canonical_version") == CANONICAL_VERSION and _f(leg.get("canonical_model_p")) is not None:
+        return (_f(leg.get("canonical_model_p")), leg.get("canonical_model_generated"),
+                leg.get("canonical_model_source"), "canonical_inhouse_model")
     cal = str(leg.get("cal_source") or "")
     if cal.startswith("v2"):
         raw = _f(leg.get("raw_model_p"))
         return raw, leg.get("model_generated"), leg.get("model_source"), "v2_market_anchored_used_raw_model"
     src = str(leg.get("prob_source") or "")
+    msrc = str(leg.get("model_source") or "").strip().lower()
+    _non_model = ("live_market_price", "market_price", "market", "kalshi_mid", "mid", "sharp", "market_fallback", "no_model_p")
+    if msrc in _non_model:
+        return None, None, None, "non_model_source_rejected:" + msrc
     if src in ("sharp", "market", "market_fallback", "NO_MODEL_P") and not leg.get("model_source"):
         return None, None, None, "market_or_sharp_price_not_model"
     mp = _f(leg.get("model_p"))
@@ -501,6 +584,25 @@ def check_leg(leg: Mapping[str, Any], *, floor: float, now: datetime, injuries: 
             reasons.append("no_side_ask")
         elif mp < ask - 1e-9:
             reasons.append("model_p %.4f < side_ask %.4f" % (mp, ask))
+        # GB-211: forward-results recalibration (MB_FORWARD_RECAL, default ON). Adds reasons only:
+        # recal_p = min(model_p, forward curve) must be >= floor and >= side_ask + Kalshi fee.
+        # Missing/unreadable artifact or flag off -> current behavior unchanged.
+        try:
+            from research.live_snipe import forward_recal as _fr
+            _rr, _ri = _fr.gate_reasons(mp, ask, floor, leg)
+            info.update(_ri)
+            reasons.extend(_rr)
+        except Exception as exc:  # noqa: BLE001
+            info["forward_recal"] = "error: %s: %s" % (type(exc).__name__, exc)
+        # GB-228 (N-20261230-01): pregame projection sanity vs the market main line, all sports.
+        if live_override is None:
+            try:
+                from research.live_snipe import projection_sanity as _ps
+                _pr, _pi = _ps.check(leg)
+                info.update(_pi)
+                reasons.extend(_pr)
+            except Exception as exc:  # noqa: BLE001
+                info["projection_sanity"] = "error: %s: %s" % (type(exc).__name__, exc)
 
     if prop:
         sport = sport_of(leg).lower()
@@ -639,8 +741,13 @@ def gate_legs(legs: Iterable[Mapping[str, Any]], *, floor: float = DEFAULT_FLOOR
                  "ticker": l.get("ticker"), "side": side_of(l)}
         if v["ok"]:
             l["model_gate"] = {"version": GATE_VERSION, "ok": True, "model_p": v.get("model_p")}
+            if v.get("recal_p") is not None:
+                l["model_gate"]["recal_p"] = v.get("recal_p")
             if v.get("model_note") == "live_state_model":
                 l["model_gate"].update(source=v.get("model_source"), game_state="in")
+            if canonical_enabled():
+                l["model_gate"]["canonical_version"] = CANONICAL_VERSION
+                stamp_canonical(l, v)
             kept.append(l)
         else:
             rejected.append(v)
@@ -668,9 +775,10 @@ def require_all_legs(legs, **kw) -> dict:
     if not res["kept"] and not res["rejected"]:
         raise RuntimeError("mandatory model gate: no legs supplied; refusing")
     if res["rejected"]:
-        raise RuntimeError("mandatory model gate rejected %d/%d legs: %s" % (
+        raise ModelGateRejected("mandatory model gate rejected %d/%d legs: %s" % (
             len(res["rejected"]), len(res["kept"]) + len(res["rejected"]),
-            json.dumps([{k: r.get(k) for k in ("ticker", "side", "reasons")} for r in res["rejected"]])[:1500]))
+            json.dumps([{k: r.get(k) for k in ("ticker", "side", "reasons")} for r in res["rejected"]])[:1500]),
+            rejected=[{k: r.get(k) for k in ("ticker", "side", "reasons")} for r in res["rejected"]])
     return res
 
 

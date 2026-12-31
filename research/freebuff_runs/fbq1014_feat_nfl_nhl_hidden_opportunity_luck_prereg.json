@@ -1,0 +1,58 @@
+{
+  "study": "FBQ-1014",
+  "title": "NFL and NHL hidden opportunity quality versus realized production",
+  "timestamp_utc": "2026-12-31T06:57:21.474407+00:00",
+  "primary_hypothesis": "Divergences between lagged opportunity quality and realized production predict regression in the next game's player props. Expected sign on production-minus-opportunity gap is negative (fade over-production relative to opportunity) for over props; fitted sign learned inside each training fold is also reported.",
+  "nhl_primary": "NHL points props: prior-5 player production gap = lag5 points minus opportunity-implied points (fit only on training seasons from prior-5 SOG, TOI, shifts, PP goals, team prior-5 high-danger shots, rebounds, xG, goals-xG). Logistic model on YES over outcome with offset logit(real-vig consensus fair) and standardized gap. Walk-forward: F1 train 2023-24 -> test 2024-25; F2 train 2023-24+2024-25 -> test 2025-26; F3 frozen model -> Dec-2026 KXNHLPTS Kalshi real asks (nearest snapshot to 30 min pregame, 5-240 min, ET date from game_start_utc).",
+  "nhl_secondary": "NHL shots-on-goal props: same structure with gap = lag5 SOG minus opportunity-implied SOG (TOI, shifts, team xG/high-danger shots/rebounds/goals-xG).",
+  "nfl_primary": "NFL Priip PBP primary (nfl_opportunity + nfl_plays): lagged air yards, red-zone opportunities, route participation proxy, neutral-script pass tendency; separate targets from conversion. Coverage check is mandatory; if historical PBP or 2026-27 NFL player-prop prices are missing mark arm INCONCLUSIVE.",
+  "nfl_proxy_historical": "NFL historical proxy using real-vig fs_parlay_legs book_contract rows 2023-24..2025-26: production gap = f_ewm5_stat minus opportunity-implied production (target share, route, snap, WOPR, usage; residual fit only on training seasons). Logistic offset logit(fair) with standardized gap; same F1/F2 season walk-forward. Explicitly secondary/proxy, not the PBP primary.",
+  "h3": "Role change after a teammate injury known pregame amplifies the opportunity signal. NHL: high-TOI teammate absent from the team's most recent prior game (known before target game) and/or TOI role jump (lag3-lag8 > 0); test gap x role interaction in NHL points and SOG. NFL: teammate-level pregame injury absence not available in verified inputs -> INCONCLUSIVE.",
+  "additional_candidates": {
+    "nhl": [
+      "team_goals_minus_xg_prior5",
+      "team_high_danger_shots_prior5",
+      "team_rebounds_prior5",
+      "player_toi_trend_3v8",
+      "player_sog_rate_per20_prior5",
+      "player_shooting_luck_prior5",
+      "team_xga_prior5"
+    ],
+    "nfl_fs_proxy": [
+      "f_target_share",
+      "f_route",
+      "f_snap",
+      "f_wopr",
+      "f_ewm5_usage"
+    ],
+    "nfl_pbp_2026": [
+      "team_neutral_script_pass_rate_prior5",
+      "team_pass_oe_prior5",
+      "air_yards_per_target_prior5",
+      "red_zone_share_prior5",
+      "route_participation_prior5",
+      "air_yards_share_prior5"
+    ]
+  },
+  "data_sources": [
+    "data/lake/sport=nhl/table=player_box/season=*/part.parquet",
+    "data/lake/sport=nhl/table=moneypuck_games/season=*/part.parquet",
+    "research/feature_mart/pbp/nfl_opportunity.parquet",
+    "research/feature_mart/pbp/nfl_plays.parquet",
+    "research/gb200_zero_miss/inputs/fs_parlay_legs.parquet",
+    "research/feature_mart/prop_lines (schema/census only)",
+    "research/model_continuous/quote_time_log + research/forward_tracker/results.jsonl (F3)",
+    "data/lake/layer=gold/paid_feeds (schema/coverage check only)"
+  ],
+  "split": "Expanding walk-forward by season: F1 train seasons before 2024-25 -> test 2024-25; F2 train through 2024-25 -> test 2025-26; F3 frozen/expanding train on prior historical seasons -> test Dec-2026 (2026-27). Zero game overlap; strictly chronological; never fit on Nov 28-29, 2026.",
+  "pricing": "Real-vig only: fs_parlay_legs book_contract (verified ask-fair > 0, spread proxy <=0.05), F3 Kalshi real asks with spread ask-bid <=0.05, exact ceil taker fee ceil(0.07*p*(1-p)*100)/100 per contract. translated_main_fair banned. No maker-ROI claim.",
+  "selection": "For each leg choose side with larger positive pre-fee expected value (p_model_side - ask_side > 0); post-fee ROI applies exact taker fee; DNP/missing outcomes excluded.",
+  "gates": "EDGE only if fee-adjusted OOS ROI at real prices >0, both game- and ET-date-clustered 95% bootstrap CI lower bounds >0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across folds, model beats B1_market_close and Kalshi mid on Brier and log-loss, and beats a price-matched placebo. DEPLOYABLE FIX for replicated calibration improvement without ROI proof. NO EDGE when adequately evaluated and gate fails. INCONCLUSIVE when required data/sample missing.",
+  "multiplicity": "BH and Holm across all tested cells (primary, H3, candidate, diagnostic) using conservative p_used = max(game-cluster, ET-date-cluster bootstrap two-sided p).",
+  "bootstrap": {
+    "B": 1500,
+    "seed": 1014
+  },
+  "holdout": "Never touch documented holdouts; never fit on Nov 28-29, 2026.",
+  "maker_roi": "No maker claim; documented shadow_sim.parquet path missing (raw offloaded); taker-only."
+}

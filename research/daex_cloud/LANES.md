@@ -807,3 +807,394 @@ Safe local read, edit, and Python approvals were granted one at a time on those 
 - Pump safe local approvals on the CLA-815/816/817 OpenCode chats and harvest them when idle.
 - Launch LANE82–LANE84 only after those retries finish and the chats are idle.
 - Do not push either repo.
+
+## Update: Dec 30, 2026, ~3:09 AM PT (CLA retries harvested; Lanes 82–84 launched)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~3:09 AM PT)
+- Pro plan: **3,851 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**, all running.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7 (lane4), tilsgsykn9 (lane5)
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free)
+- No new computer was launched. Earlier headless Medium/Large launches required Blaine's confirmation, so existing computers were reused.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles is ahead of origin by 14 and was **not pushed**.
+
+### Harvested this run
+| Output | Chat | Local tests | Result |
+|---|---|---|---|
+| daexretry1_00-cla-830 | 253debb5 | **13/13** | KILL the CLA-802-compliant game-line baseline as a positive after-fee edge. Nominate only zero-stake forward shadow tests. Rebuilt from saved cloud transcript writes; generated CSVs reproduced locally. No commit. |
+| daexretry1_00-cla-818 | c34e52d6 | **20/20** | No live promotion; nominate forward paper shadow only. Every test/holdout cell with n>0 has negative mean profit after the taker fee. analyze.py SHA-256 5ce2ada076efe9e73d05522f1c8f331984136b260e22cae50d81d9fda60aa538 matches the cloud listing. |
+| daexretry1_00-cla-820 | 253debb5 | **13/13** | KILL broad high-ask leg selection; nominate only zero-stake forward shadow tests. No rule reaches t >= 3. |
+| lane82 audit of Lane 80 | c34e52d6 | **23/23** | REPRODUCED. Synthetic PAPER_PASS=14 / PAPER_REJECT=38 of 52. No live placement path. |
+
+Already on disk before this log and recorded here: outputs/daexretry1_00-cla-815, 816, 817, 823, 824, 825, 831, and outputs/daex247_01236_00-llmr-cla-836. CLA-831 verdict is NO LIVE PROMOTION. CLA-836 verdict is NO NOMINATION; none of 42 new sport-specific variants is promotable.
+
+### Active work
+| Chat | Computer | Task | Status ~3:09 AM PT |
+|---|---|---|---|
+| b50a3214 | tisa1c3qka | daexretry1 CLA-819 | running after safe local approvals |
+| 253debb5 | 00rgvozd9z | Lane 83 audit of Lane 81 | running after safe local approvals |
+| c34e52d6 | 6z9sbpegsu | Lane 84 audit of Lane 79 | running after safe local edit approval |
+| dc89a570 | owdxcbmeb7 | daemon daex247_01253 | running |
+| 1268827b | tilsgsykn9 | daemon daex247_01254 | running |
+
+Safe local read, edit, Python, unittest, ls, and sha256sum approvals were granted one at a time. No git push, PR, or database access was approved. Stale Copilot git switch -c requests on e772ea64 and 5a27a00f were left unanswered.
+
+The three Small Copilot daemon chats still fail immediately with HTTP 402 quota_exceeded. Daemon dispatches to those Copilot chats, including CLA-833, CLA-834, and CLA-835, do not produce work. The productive Small work is on the OpenCode chats above. daex_247_daemon.py was left running.
+
+The 32 GB computers and the Small computers slept several times while chats were blocked or idle; they were woken so the OpenCode work could continue. Sleeping Small computers use no credits.
+
+### Next run
+- Pump safe local approvals on CLA-819, Lane 83, and Lane 84.
+- Harvest those chats when idle.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~4:50 AM PT (Lanes 83–84 and CLA-819/829/833/834/835 harvested; Lanes 85–87 launched)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~4:50 AM PT)
+- Pro plan: **3,769 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Ads on.
+- Cloud computers: **5 of 10 in use, 5 awake**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7 (lane4), tilsgsykn9 (lane5), both running.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free), all running.
+- No new computer was launched. Existing computers were reused.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+- Local bundles .git/HEAD was missing around 4:36 AM PT, which made the directory stop looking like a git repo and briefly broke daemon chat-list calls. HEAD was restored to ref: refs/heads/main. The daemon resumed dispatching by 4:43 AM PT. README.md is still missing locally because its git object could not be read (db5cddd). No remote push was attempted.
+
+### Harvested this run
+| Output | Chat | Local tests | Result |
+|---|---|---|---|
+| lane83 audit of Lane 81 | 253debb5 | **21/21** | REPRODUCED. 12 PAPER_PASS / 165 PAPER_REJECT of 177 synthetic cases. 54/54 insecure-role and 12/12 against-lean rejected. No live placement path. File hashes match the printed cloud hashes. No commit. |
+| lane84 audit of Lane 79 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT of 183 synthetic cases. Against-lean high-prob alts 12/12 rejected. audit_lane79.py SHA-256 3fd7476dc051c2f264a0a082fcd2bff3cb27df377b07998e68344d2c73cdc0ca matches the cloud listing. REPORT.md and side_first_cases.csv were regenerated locally by that script. No commit. |
+| daexretry1_00-cla-819 | b50a3214 | **14/14** | NO LIVE PROMOTION. Already on disk at 4:02 AM PT; tests pass after regenerating artifacts from the verified public dataset. |
+| daexretry1_00-cla-829 | b50a3214 | **10/10** | NO LIVE PROMOTION. NHL is the only sport where the cross-sport factor transfer is confirmed. |
+| daexretry1_00-cla-833 | 253debb5 | **16/16** | KILL the broad G0 live-gate baseline; nominate only zero-stake forward shadow tests. Source files rebuilt from cloud tool writes; generated CSVs reproduced locally. |
+| daexretry1_00-cla-834 | c34e52d6 | **21/21** | No live promotion. Selected fixes raise hit rate by dropping more winners than misses. analyze.py and test_analyze.py rebuilt from cloud writes; report.md and variant_ledger.csv regenerated locally. The cloud chat later edited report.md, so the local report is the script output, not that later edit. |
+| daexretry1_00-cla-835 | b50a3214 | **12/12** | NO LIVE PROMOTION. No rule reaches forward t >= 3. |
+
+### Approvals
+Safe local read, edit, mkdir, Python, unittest, ls, and hash approvals were granted one at a time on b50a3214, 253debb5, and c34e52d6. No git push, PR, or database access was approved. Stale Copilot requests were left unanswered.
+
+### Active work
+| Chat | Computer | Task | Status ~4:50 AM PT |
+|---|---|---|---|
+| 253debb5 | 00rgvozd9z | Lane 85 audit of Lane 83 | running |
+| c34e52d6 | 6z9sbpegsu | Lane 86 audit of Lane 84 | running |
+| b50a3214 | tisa1c3qka | Lane 87 synthetic placement-path guard recheck | running |
+| dc89a570 | owdxcbmeb7 | daemon follow-up | running |
+| 1268827b | tilsgsykn9 | daemon follow-up | running |
+
+Local untracked briefs: bundles/LANE85_audit_lane83_side_first_role.md, bundles/LANE86_audit_lane84_side_first.md, bundles/LANE87_placement_path_guard_recheck.md. Not pushed.
+
+The three Small Copilot daemon chats still finish quickly and back off. Productive Small work is on the OpenCode chats above. daex_247_daemon.py was left running.
+
+### Next run
+- Pump safe local approvals on Lanes 85, 86, and 87.
+- Harvest those chats when idle.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~4:55 AM PT (Lanes 85 and 86 harvested; Lanes 88 and 89 launched)
+
+- Lane 85 audit of Lane 83 finished on chat 253debb5. Harvested to research/daex_cloud/outputs/lane85/. Local tests **20/20**. Verdict REPRODUCED. 12 PAPER_PASS / 165 PAPER_REJECT across 177 synthetic cases. No live placement path.
+- Lane 86 audit of Lane 84 finished on chat c34e52d6. Harvested to research/daex_cloud/outputs/lane86/. Local tests **22/22**. Verdict REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. Against-lean high-prob rejected 12/12. No live placement path.
+- Lane 88, an audit of Lane 85, was sent to idle chat 253debb5. Lane 89, an audit of Lane 86, was sent to idle chat c34e52d6. Lane 87 placement-path guard recheck is still running on chat b50a3214.
+- Safe local mkdir, edit, and Python approvals were granted. No git push, PR, or database access was approved.
+- Credits: **3,765 of 6,000** left. The two 32 GB computers were running daemon follow-ups again after a short idle gap. Neither repo was pushed.
+- Next run: pump safe local approvals on Lanes 87, 88, and 89 and harvest them when idle.
+
+## Update: Dec 30, 2026, ~8:48 AM PT (Lanes 98–108 harvested; Lanes 109–111 running)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~8:47 AM PT)
+- Pro plan: **3,574 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**, all running.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free).
+- No new computer was launched. Existing computers were reused. New Medium/Large launches ask for confirmation, so they were not started.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Harvested this run
+LANES.md had not been updated since ~4:55 AM PT. Lane 98 had finished earlier and was still unharvested.
+
+| Output | Chat | Local tests | Result |
+|---|---|---|---|
+| lane98 audit of Lane 95 | b50a3214 | **20/20** | REPRODUCED. 12 PAPER_PASS / 32 PAPER_REJECT across 44 synthetic cases. No live placement path. Printed hashes match. No commit. |
+| lane100 audit of Lane 96 | 253debb5 | **21/21** | REPRODUCED. 12 PAPER_PASS / 165 PAPER_REJECT across 177 synthetic cases. 54/54 insecure-role and 12/12 against-lean rejected. Transcript redacted one ticker-token assignment; restored as TOKEN.get(sport), after which the printed SHA-256 matched. |
+| lane101 audit of Lane 99 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. 12/12 against-lean high-probability alts rejected. Hashes match. |
+| lane102 audit of Lane 98 | b50a3214 | **22/22** | REPRODUCED. 12 PAPER_PASS / 32 PAPER_REJECT across 44 synthetic cases. No live placement path. Hashes match. |
+| lane103 audit of Lane 100 | 253debb5 | **21/21** | REPRODUCED. Same 12/165 of 177 counts. Redacted assignment restored as TOK.get(sport); printed hash matched. |
+| lane104 audit of Lane 101 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. Hashes match. |
+| lane105 audit of Lane 102 | b50a3214 | **23/23** | REPRODUCED. 12 PAPER_PASS / 32 PAPER_REJECT across 44 synthetic cases. No live placement path. Hashes match. |
+| lane106 audit of Lane 104 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. Hashes match. |
+| lane107 audit of Lane 103 | 253debb5 | **21/21** | REPRODUCED. Same 12/165 of 177 counts. Redacted assignment restored as SPORT_TOKEN.get(sport); printed hash matched. |
+| lane108 audit of Lane 106 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. Hashes match. |
+
+Harvested under research/daex_cloud/outputs/lane98, lane100, lane101, lane102, lane103, lane104, lane105, lane106, lane107, and lane108.
+
+### Active work
+| Chat | Computer | Task | Status ~8:48 AM PT |
+|---|---|---|---|
+| b50a3214 | tisa1c3qka | Lane 109 audit of Lane 105 placement guard | running after safe local approvals |
+| 253debb5 | 00rgvozd9z | Lane 110 audit of Lane 107 side-first role | running after safe local report edit approval |
+| c34e52d6 | 6z9sbpegsu | Lane 111 audit of Lane 108 side-first | running after safe local edit approval |
+| dc89a570 | owdxcbmeb7 | daemon research | daemon-managed |
+| 1268827b | tilsgsykn9 | daemon research | running |
+
+Safe local read, edit, mkdir, Python, unittest, ls, and hash approvals were granted one at a time. No git push, PR, or database access was approved.
+
+### Next run
+- Pump safe local approvals on Lanes 109, 110, and 111.
+- Harvest those chats when idle.
+- Do not push either repo.
+
+## Update: Dec 30, 2026, ~8:50 AM PT (Lane 109 harvested; Lane 112 launched)
+
+- Lane 109 audit of Lane 105 finished on chat b50a3214. Harvested to research/daex_cloud/outputs/lane109/. Local tests **24/24**. Verdict REPRODUCED. 12 PAPER_PASS / 32 PAPER_REJECT across 44 synthetic cases. No live placement path. Printed hashes match.
+- Lane 112, an audit of Lane 109, was sent to idle chat b50a3214.
+- Safe local Python and hash approvals were granted on Lane 111. Lane 110 is still running on chat 253debb5.
+- Neither repo was pushed.
+
+
+## Update: Dec 30, 2026, ~10:28 AM PT (Lanes 110 and 111 harvested; small OpenCode chats cannot take new work)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~10:28 AM PT)
+- Pro plan: **3,477 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**, all running.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9, both running daemon research.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free).
+- No new computer was launched. New Medium/Large launches ask for confirmation, so they were not started.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Harvested this run
+| Output | Chat | Local tests | Result |
+|---|---|---|---|
+| lane110 audit of Lane 107 | 253debb5 | **21/21** | REPRODUCED. 12 PAPER_PASS / 165 PAPER_REJECT across 177 synthetic cases. 54/54 insecure-role and 12/12 against-lean rejected. No live placement path. Printed SHA-256 values match. No commit. |
+| lane111 audit of Lane 108 | c34e52d6 | **22/22** | REPRODUCED. 18 PAPER_PASS / 165 PAPER_REJECT across 183 synthetic cases. 12/12 against-lean high-probability alts rejected. No live placement path. Printed SHA-256 values match. No commit. |
+
+Harvested under research/daex_cloud/outputs/lane110 and research/daex_cloud/outputs/lane111. Files were rebuilt from the saved chat transcripts.
+
+### Blocked
+- Lane 112 audit of Lane 109 is still blocked on chat b50a3214, waiting about 1h20m on a safe local edit of outputs/lane112/audit_lane109.py. Approving and denying that item both fail with: "DAEX restarted while this waited, and the chat could not go on." Interrupt did not clear it.
+- Sending new briefs to idle OpenCode chats 253debb5 and c34e52d6 failed: "Reconnect this chat with an OpenCode Console key before sending."
+- Provider status on the three Small computers: OpenCode needs sign-in (only free models run) and GitHub Copilot needs sign-in. The two 32 GB computers still show OpenCode signed in through OpenCode Zen and are running daemon tasks.
+- Creating a replacement OpenCode chat on lane1 failed: "Choose an OpenCode Console API key for Zen or Go in Settings."
+- Prepared but not dispatched: bundles/LANE113_nfl_qb_offtarget_cla986.md and bundles/LANE114_nba_rebound_chance_cla997.md. Not pushed.
+
+### Active work
+| Chat | Computer | Task | Status ~10:28 AM PT |
+|---|---|---|---|
+| b50a3214 | tisa1c3qka | Lane 112 audit of Lane 109 | blocked on stale edit approval |
+| 253debb5 | 00rgvozd9z | Lane 110 finished and harvested | idle; new send refused, OpenCode key missing |
+| c34e52d6 | 6z9sbpegsu | Lane 111 finished and harvested | idle; new send refused, OpenCode key missing |
+| dc89a570 | owdxcbmeb7 | daemon research | running |
+| 1268827b | tilsgsykn9 | daemon research | running |
+
+Stale Copilot git switch -c requests on e772ea64 and 5a27a00f were left unanswered. No git push, PR, or database access was approved.
+
+### Next run
+- If the Small computers have OpenCode signed in again, dispatch LANE113 and LANE114 and retry the Lane 112 approval.
+- Leave the 32 GB daemon chats running.
+- Do not push either repo.
+
+## Update: Dec 30, 2026, ~12:25 PM PT (approvals checked; cloud providers blocked; 32 GB transcript harvest)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~12:22 PM PT)
+- Pro plan: **3,393 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**.
+- Cloud computers: **5 of 10 in use**. Both Standard 4 CPU / 32 GB computers (owdxcbmeb7, tilsgsykn9) were awake, and the three Small computers were cycling awake/asleep under the daemon.
+- No new computer was launched. A new Medium/Large launch asks for confirmation, and the existing computers cannot take new model work until provider sign-in is restored.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Approvals
+- Lane 112 on chat b50a3214 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 3h12m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- No other active lane chat had a pending approval. No git push, PR, or database access was approved.
+
+### Blocked providers
+- Small Copilot daemon chats 1c13c6ca, d9203587, and e31e7c74 accept dispatches and then fail in about 2 minutes: "Session was not created with authentication info or custom provider." Those quick finishes are failures, not completed research.
+- OpenCode chats 253debb5 and c34e52d6 remain idle. Earlier sends failed because the OpenCode Console key is missing.
+- The two 32 GB OpenCode chats dc89a570 and 1268827b are idle. New sends fail: "Reconnect this chat with an OpenCode Console key before sending." The daemon keeps waking those paid computers and returning the specs to the queue.
+- Claude chat d99e40b1 refused Lane 113: the Claude pass was removed, and Claude subscriptions on DAEX Cloud can only run in a CLI session. A Claude CLI start on lane4 returned a session id, but no saved session or lane113 output appeared afterward.
+- Prepared briefs LANE113 and LANE114 were not dispatched.
+
+### Harvested from transcripts
+Finished 32 GB daemon waves were not copied as files. Transcript summaries are in research/daex_cloud/outputs/daex247_32gb_transcript_harvest_20261230/SUMMARY.md.
+
+| Task | Chat | Commit | Result |
+|---|---|---|---|
+| daex247_01455 NCAAF maker-fills | dc89a570 | 56d8e71 | NO NOMINATION |
+| daex247_01456 NBA rfq-sizing | dc89a570 | 1a34c5f | NO NOMINATION |
+| daex247_01458 NCAAB winning-side-alts | dc89a570 | 9cd6d8e | NO NOMINATION |
+| daex247_01460 NBA maker-fills | dc89a570 | 9c6df30 | NO NOMINATION |
+| daex247_01464 NBA sharp-discounts | 1268827b | 1438509 | NO NOMINATION, 5/5 tests |
+| daex247_01467 NCAAF profitable-pregame | 1268827b | ee5f010 | NO NOMINATION, 5/5 tests |
+| daex247_01469 NFL sharp-discounts | 1268827b | f39e514 | NO NOMINATION, 5/5 tests |
+| daex247_01470 NHL rfq-sizing | 1268827b | 387ea4b | NO NOMINATION, 5/5 tests |
+
+### Next run
+- Dispatch LANE113 and LANE114 only after OpenCode or Copilot can actually run on a cloud computer.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~2:20 PM PT (providers still blocked; no new harvest)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~2:20 PM PT)
+- DAEX account is signed in as <redacted-email>. This is not a DAEX account-auth expiry.
+- Pro plan: **3,319 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Down from 3,393 at ~12:22 PM PT while the two Standard 4 CPU / 32 GB computers kept being woken by the daemon and could not take new OpenCode work.
+- Cloud computers: **5 of 10 in use**. Both 32 GB computers (owdxcbmeb7, tilsgsykn9) and the three Small computers (tisa1c3qka, 00rgvozd9z, 6z9sbpegsu) were awake at this check; the daemon keeps cycling the Small computers and rewaking the 32 GB computers.
+- No new computer was launched. A new cloud launch asks for confirmation, and existing chats still cannot run model work until provider sign-in is restored.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Approvals
+- Lane 112 on chat b50a3214 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 5h08m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered, same as earlier runs.
+- No other checked active chat had a pending approval: 253debb5, c34e52d6, d9203587, 1c13c6ca, e31e7c74, dc89a570, 1268827b, d99e40b1, 2c4f44c0.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Small Copilot daemon chats 1c13c6ca, d9203587, and e31e7c74 still accept dispatches and then fail within seconds: "Session was not created with authentication info or custom provider." Daemon finished lines after 12:20 PM PT are those failures, not completed research.
+- OpenCode chats 253debb5, c34e52d6, dc89a570, and 1268827b are idle. New sends to the 32 GB OpenCode chats still fail: "Reconnect this chat with an OpenCode Console key before sending." The daemon returns those specs to the queue.
+- Queue still holds auto-001432, auto-001435, auto-001437, auto-001438, auto-001439, and auto-001440.
+- Prepared briefs LANE113 and LANE114 were not dispatched.
+- Nothing new was harvested. Lane 112 has no local output folder.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after OpenCode or Copilot can actually run on a cloud computer.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~4:24 PM PT (providers still blocked; two earlier 32 GB results harvested)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~4:24 PM PT)
+- DAEX account is signed in as <redacted-email>. This is not a DAEX account-auth expiry.
+- Pro plan: **3,231 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Down from 3,319 at ~2:20 PM PT while the daemon kept waking the two Standard 4 CPU / 32 GB computers.
+- Cloud computers: **5 of 10 in use**, all running at this check.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7 (lane4-32gb-claude), tilsgsykn9 (lane5-32gb-opencode).
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free).
+- No new computer was launched. A new Medium/Large launch asks for confirmation, so it was not started.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Approvals
+- Lane 112 on chat b50a3214 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 7h15m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered. Those chats are about 41 hours old, and Copilot on the Small computers needs sign-in.
+- No other checked active chat had a pending approval.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Small Copilot daemon chats 1c13c6ca, d9203587, and e31e7c74 are idle after failed turns. Latest failures: "Session was not created with authentication info or custom provider" (d9203587 at 4:20 PM PT, 1c13c6ca at 4:10 PM PT, e31e7c74 at 4:08 PM PT).
+- OpenCode chats 253debb5, c34e52d6, dc89a570, and 1268827b are idle. Existing OpenCode sessions still report recovery state reconnect.
+- Lane4 provider status says OpenCode is signed in through OpenCode Zen, but creating a new OpenCode chat there for Lane 113 failed: "Choose an OpenCode Console API key for Zen or Go in Settings."
+- A new free-model OpenCode chat fc74e8ad was created on lane2 and sent LANE114. The turn failed immediately: "Turn on DAEX Free Models in DAEX first."
+- Prepared briefs LANE113 and LANE114 were not successfully dispatched.
+
+### Harvested from transcripts
+Two completed 32 GB results that were missing from the ~12:25 PM PT summary were copied into research/daex_cloud/outputs/daex247_32gb_transcript_harvest_20261230/.
+
+| Task | Chat | Commit | Result |
+|---|---|---|---|
+| daex247_01463 auto-001392 NCAAF winning-side-alts | dc89a570 | f49cc74 | NO NOMINATION. 6 unit tests passed. All 9 midpoint-bracket variants UNTESTABLE. |
+| daex247_01471 00-llmr-bet-check-10am-20261230-1000 | 1268827b | 1e1c04e | 2/2 tests. Referenced derived inputs were absent locally, so ticket status and exposure checks were unavailable. |
+
+Lane 112 still has no local output folder.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after OpenCode, Copilot, or DAEX Free Models can actually run on a cloud computer.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~6:16 PM PT (providers still blocked; no new harvest)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~6:15 PM PT)
+- DAEX account is signed in as <redacted-email>. This is not a DAEX account-auth expiry.
+- Pro plan: **3,155 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Down from 3,231 at ~4:24 PM PT while the two Standard 4 CPU / 32 GB computers stayed running.
+- Cloud computers: **5 of 10 in use**, all 5 awake.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free).
+- No new computer was launched. A new Medium/Large launch asks for confirmation, so it was not started.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+- Usage limits: Claude weekly **48% left** (Fable 0%), resets in 6d 6h. Codex monthly **0%**, resets in 9d 23h. Copilot monthly **0%**, resets in 21h 44m.
+
+### Approvals
+- Lane 112 on chat b50a3214 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 9h08m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered. Those chats are about 43 hours old, and Copilot monthly quota is used up.
+- No other checked active chat had a pending approval.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Small Copilot daemon chats are idle after failed turns. Latest failures: "Session was not created with authentication info or custom provider" (e31e7c74 at 6:07 PM PT, d9203587 at 6:02 PM PT, 1c13c6ca at 5:52 PM PT). Those quick finishes are failures, not completed research.
+- OpenCode chats 253debb5, c34e52d6, dc89a570, and 1268827b are idle. Lane 114 chat fc74e8ad is still the failed free-model turn: "Turn on DAEX Free Models in DAEX first."
+- Grok chat 2c4f44c0 remains idle on a usage limit with no reset time.
+- Claude CLI sessions 795c9742 and b5588258 on owdxcbmeb7 still say Claude Code isn't signed in on that machine. Lane 113 did not run there.
+- Prepared briefs LANE113 and LANE114 were not successfully dispatched.
+- Nothing new was harvested. Lane 112 still has no local output folder. The 32 GB transcript harvest from ~4:24 PM PT is unchanged.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after OpenCode, Copilot, Claude on the cloud computers, or DAEX Free Models can actually run.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not push either repo.
+
+## Update: Dec 30, 2026, ~8:20 PM PT (providers still blocked; no new harvest)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~8:20 PM PT)
+- DAEX account CLI still works for cloud status and chat reads. This is not a DAEX account-auth expiry.
+- Pro plan: **3,117 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Down from 3,155 at ~6:15 PM PT. Unchanged during this check.
+- Cloud computers: **5 of 10 in use**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9, both **asleep**. Not woken, so they would not burn credits while providers cannot run.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free). lane1 was asleep and was woken for this check; all three Small computers were running afterward.
+- No new computer was launched. A new Medium/Large launch asks for confirmation, and the cloud computers still have no signed-in model provider.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+
+### Approvals
+- Lane 112 on chat b50a3214 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 11h10m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered. Those chats are about 45 hours old, and Copilot on the Small computers needs sign-in.
+- No other checked active chat had a pending approval: 1c13c6ca, d9203587, e31e7c74, fc74e8ad, 253debb5, c34e52d6.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Provider status on lane1, lane2, and lane3: Claude, Codex, OpenCode, and GitHub Copilot all need sign-in on the cloud computers. OpenCode says only its free models run, and those still fail with "Turn on DAEX Free Models in DAEX first."
+- Small Copilot daemon chats failed again within about 2 minutes: "Session was not created with authentication info or custom provider" (1c13c6ca at 8:07 PM PT, e31e7c74 at 8:00 PM PT, d9203587 at 8:15 PM PT on daex247_01603 auto-001474). Those quick finishes are failures, not completed research.
+- Lane 114 chat fc74e8ad is still the failed free-model turn from ~4:23 PM PT.
+- The two 32 GB computers stayed asleep. Earlier daemon logs still show OpenCode sends refused: "Reconnect this chat with an OpenCode Console key before sending."
+- Queue holds auto-001475 through auto-001480.
+- Prepared briefs LANE113 and LANE114 were not successfully dispatched.
+- Nothing new was harvested. Lane 112 still has no local output folder. The newest harvested folder remains daex247_32gb_transcript_harvest_20261230 from ~4:24 PM PT.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after a model provider is signed in on a cloud computer, or DAEX Free Models is turned on.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not wake the paid 32 GB computers while their providers cannot run.
+- Do not push either repo.
+
+
+## Update: Dec 30, 2026, ~10:26 PM PT (providers still blocked; no new harvest)
+
+### Account, credits & capacity (live CLI, Dec 30 2026 ~10:26 PM PT)
+- DAEX account CLI still works for cloud status, saved-chat reads, and live chat status. This is not a DAEX account-auth expiry.
+- Pro plan: **3,117 of 6,000 credits left** (resets 2027-01-27); plus **100 earned credits**. Unchanged from ~8:20 PM PT.
+- Cloud computers: **5 of 10 in use**.
+  - 2x Standard 4 CPU / 32 GB: owdxcbmeb7, tilsgsykn9, both **asleep**. Not woken, so they would not burn credits while providers cannot run.
+  - 3x Small 2 CPU / 4 GB: tisa1c3qka, 00rgvozd9z, 6z9sbpegsu (free). The daemon keeps waking them; all three were running at this check.
+- New lane: daex cloud status says a new lane can start now. No new computer was launched. A new Medium/Large launch asks for confirmation, and the existing cloud computers still have no signed-in model provider that can run the work.
+- /workspace/master-betting still has no git remote. daex-cloud-bundles was **not pushed**.
+- Usage limits: Claude weekly **48% left**. Codex monthly **0%**, resets in 9 days. Copilot monthly **0%**, resets in 17 hours.
+
+### Approvals
+- Lane 112 on chat b50a3214-f2b0-4c4a-accf-e7975a420b89 is still blocked on the safe local edit outputs/lane112/audit_lane109.py (about 13h18m). Approving it again failed: "DAEX restarted while this waited, and the chat could not go on."
+- Stale Copilot requests to run git switch -c on e772ea64 (lane 29) and 5a27a00f (lane 30) were left unanswered. Those chats are about 47 hours old, and the briefs forbid git switch on the shared worktree.
+- No other checked active chat had a pending approval: 1c13c6ca, d9203587, e31e7c74, fc74e8ad, 253debb5, c34e52d6.
+- No git push, PR, or database access was approved.
+
+### Blocked providers
+- Provider status on lane1, lane2, and lane3: Claude, Codex, OpenCode, and GitHub Copilot all need sign-in on the cloud computers. OpenCode says only its free models run, and those previously failed with "Turn on DAEX Free Models in DAEX first."
+- Small Copilot daemon chats are idle after quick finishes, which are failures, not completed research. Latest saved prompts: 1c13c6ca daex247_01615 auto-001486, d9203587 daex247_01613 auto-001484, e31e7c74 daex247_01616 auto-001487. The saved transcripts contain the prompts and no assistant result.
+- Lane 114 chat fc74e8ad is still the failed free-model turn. OpenCode chats 253debb5 and c34e52d6 remain idle on already harvested Lane 110 and Lane 111.
+- The two 32 GB computers stayed asleep. Their latest saved results are still daex247_01463 commit f49cc74 and daex247_01471 commit 1e1c04e, both already harvested.
+- Queue holds auto-001488 through auto-001492.
+- Prepared briefs LANE113 and LANE114 were not successfully dispatched.
+- Nothing new was harvested. Lane 112 still has no local output folder. The newest harvested folder remains daex247_32gb_transcript_harvest_20261230 from ~4:24 PM PT.
+
+### Next run
+- Dispatch LANE113 and LANE114 only after a model provider is signed in on a cloud computer, or DAEX Free Models is turned on.
+- Retry the Lane 112 edit approval only if the stale approval can be answered.
+- Do not wake the paid 32 GB computers while their providers cannot run.
+- Do not push either repo.

@@ -1,0 +1,32 @@
+[
+ {
+  "parent": "T6.1.7",
+  "title": "NBA same-player pts-NO x 3PT-NO aligned 2-leg core: count real RFQ fills before any gate",
+  "idea": "The parlay correlation study found NBA same-player points+threes aligned pairs carry about +11% joint probability, but no observed 2-3 leg same-player RFQ fill exists (the 2-6 leg bin has n=5, median fill/fair 0.98). The core cannot be priced until real fills exist.",
+  "why": "FBQ-013 (NBA pts-under x 3PT-under ROI +32.7%, J 1.465) gives dependence evidence, but its own next hook says to collect Kalshi asks and RFQ fills for 2-leg same-player combos. FBQ-012 gives the break-even haircut band of 0.72-0.83 for 2-leg cores.",
+  "test": "Count Dec 1-16 2026 plus forward NBA same-player pts-NO x 3PT-NO 2-leg asks and RFQ fills. Compute fill/fair (or ask-based joint over the product). Compare to the 0.72-0.83 breakeven. Gate only if fill/fair is at or above 0.77 with n >= 30 same-player pairs and a game-cluster bootstrap CI that excludes breakeven. Report n even if the gate is not reached.",
+  "evidence": "hint",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md (FBQ-013, FBQ-012, parlay_correlation_study)", "research/idea_tree/TREE.md (T6.1.7)"]
+ },
+ {
+  "parent": "T6.1.7",
+  "title": "NFL rec-yds-under x receptions-under aligned 2-leg core: forward test on Dec 2026 asks",
+  "idea": "FBQ-013 found an aligned NFL receiving-yards x receptions dependence that survives BH/Holm in 2025 (under-under J 1.572, net ROI +42.4%), but it is 2025-only and has no forward Kalshi test.",
+  "why": "The FBQ-013 verdict is conditional, not deployable, and its next hook is a forward test of NFL rec x recyd aligned pairs before sizing. The 3-leg core stayed positive at h=0.89 for 7 of 13 NBA/NFL cores, so the NFL pair is the strongest candidate to test.",
+  "test": "Freeze the 2025 pair definition (both legs under, same player, same game). Collect Dec 2026 and later Kalshi asks and RFQ fills for matching pairs. Compute fill/fair against the 0.72 NFL breakeven. Report game-cluster CI on fill/fair and the forward fee-adjusted ROI. Do not size until n >= 30 pairs.",
+  "evidence": "partly",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md (FBQ-013 next hook, FBQ-012 breakeven band)"]
+ },
+ {
+  "parent": "T6.1.1.1",
+  "title": "Same-game NO legs per ticket: fill/fair by max legs per game (2 vs 3 vs 4+) against the cap-at-3 rule",
+  "idea": "RFQ fill/fair drops with same-game concentration: coefficient -0.124 per max legs/game (p<0.001), with median 0.545 for tickets at 3+ legs per game vs 0.715 under 3. A cap of 3 may be too loose if the drop starts at 2.",
+  "why": "parlay_correlation_study and FBQ-003 show concentration hurts RFQ fills. T6.1.6 already asks for the split by NO legs per game (2, 3, 4+), but no node tests whether the cap should be 2 rather than 3.",
+  "test": "On Dec 1-16 RFQ fills (n=123), group by max NO legs per game (2, 3, 4+). Report median fill/fair per group, the game-cluster bootstrap CI per group, and the change in fill/fair per added leg. Test whether a cap of 2 blocks tickets whose fills are below 0.72, and whether a cap of 3 blocks any group that clears 0.77. A cap of 3 is supported only if the 3+ groups carry the excess give-up.",
+  "evidence": "partly",
+  "feeds_build": true,
+  "sources": ["research/freebuff_runs/MASTER_FINDINGS.md (parlay correlation study, FBQ-003, FBQ-016)", "research/idea_tree/TREE.md (T6.1.1.1, T6.1.6)"]
+ }
+]

@@ -1,0 +1,70 @@
+{
+  "study": "FBQ-972",
+  "title": "Which model residuals decay from open to close? A decay classifier to choose entry timing per signal",
+  "created_utc": "2026-12-30T18:00:00Z",
+  "research_only": true,
+  "hypothesis": "Signals tied to scheduled info (rest, travel, role) are priced at opening quotes and their residual does not decay toward close. Signals tied to late info (lineups, injuries, form) have larger opening residuals that decay toward close and favor early entry. Test both directions where the mechanism is uncertain.",
+  "strongest_counterargument": "The market may already price each signal at open, and the exact taker fee plus spread may exceed any remaining timing advantage.",
+  "primary_test_P1": {
+    "name": "P1_nhl_b2b_sog_under_residual_decay",
+    "description": "Matched same-line, nbooks>=2 open+close real-vig consensus panel. Signal side = under. Residual_open = mean(y_under - p_under_open), residual_close = mean(y_under - p_under_close). Decay statistic D = mean(residual_open - residual_close) = mean(p_under_close - p_under_open).",
+    "alternative": "D > 0 (residual decays toward zero from open to close)",
+    "family": "F1_nhl_b2b_sog_under",
+    "seasons": ["2024-25", "2025-26", "2026-27"]
+  },
+  "primary_test_P2": {
+    "name": "P2_walk_forward_decay_timing_classifier_ROI",
+    "description": "Walk-forward season classifier predicts early_better = 1 if p_side_close > p_side_open using open-time features only. Choose open entry if predicted probability >= 0.5 else close entry. Side is the preregistered family signal side. Evaluate fee-adjusted OOS ROI at real-vig best consensus ask with exact ceil fee, nbooks>=2 and cross_spread<=0.05 at both stages.",
+    "folds": [
+      {"test_season": "2024-25", "train_seasons": []},
+      {"test_season": "2025-26", "train_seasons": ["2024-25"]},
+      {"test_season": "2026-27", "train_seasons": ["2024-25", "2025-26"]}
+    ],
+    "note": "No fitting on 2026-11-28 or 2026-11-29. 2023-24 has zero opening snapshots in odds_hist prop_lines; fold 2024-25 is reported as INCONCLUSIVE_NO_PRIOR_TRAIN."
+  },
+  "families": {
+    "F1_nhl_b2b_sog_under": "NHL player_shots_on_goal, signal side UNDER, team B2B flag b2b==1 (fs_nhl_contracts_features verified). Scheduled rest signal (FBQ-948).",
+    "F2_nhl_role_D_sog_under": "NHL player_shots_on_goal, signal side UNDER, defenseman pos_D==1. Role/dispersion signal (FBQ-987).",
+    "F3_nhl_pp_low_sog_under": "NHL player_shots_on_goal, signal side UNDER, pp_share_prior < 0.45. PP-role signal (FBQ-987).",
+    "F4_nhl_b2b_points_under": "NHL player_points, signal side UNDER, team B2B flag b2b==1. Scheduled rest signal.",
+    "F5_nba_b2b_under": "NBA player_points/rebounds/assists/threes, signal side UNDER, team B2B flag b2b==1. Scheduled rest signal.",
+    "F6_nba_form_over": "NBA player_points, signal side OVER, z_mean >= 0.5 (recent form vs own season mean). Form/late-info signal.",
+    "F7_nba_foul_env_over": "NBA player_points, signal side OVER, opponent prior-5 Q1 starter foul rate >= 2.0 (pbp_q1_foul_team, as-of strictly earlier date, opp team from fs_nba_base). Matchup/foul-environment signal (FBQ-894/912/915 family).",
+    "F8_nfl_late_season_under": "NFL player_receptions/player_reception_yds/player_rush_yds, signal side UNDER, slate ET month in {12,1}. Late-season rest/motivation signal."
+  },
+  "panel_filters": {
+    "opens_mid_close": ">=3 distinct pregame (is_pregame=True, hours_before_commence>=0) snapshots per event; open=earliest, close=latest, mid=closest to temporal midpoint. Consensus per event/player/market/line uses nbooks>=2, median real-vig fair probability, best ask = min implied probability across books, cross_spread = min_over_ask + min_under_ask - 1.",
+    "primary_same_line": "open main line == close main line; actual non-null; pushes (actual==line) excluded.",
+    "excluded_synthetic": "translated_main_fair rows are never used. Only real-vig consensus_main/book quotes from feature_mart prop_lines (source odds_hist.db prop_lines).",
+    "excluded_fit_dates": ["2026-11-28", "2026-11-29"]
+  },
+  "outcome_sources": {
+    "NBA": "research/freebuff_runs/fs_nba_base.parquet (actual)",
+    "NHL": "research/freebuff_runs/fs_nhl_contracts_features.parquet modal==True (actual)",
+    "NFL": "research/freebuff_runs/fs_parlay_legs.parquet sport=NFL (actual/hit); price_source not used for prices"
+  },
+  "feature_discovery_candidates": [
+    "D1_mkt_line_change_open_close",
+    "D2_mkt_open_nbooks",
+    "D3_mkt_open_vig",
+    "D4_mkt_open_dispersion",
+    "D5_mkt_snapshot_gap_hours",
+    "D6_nhl_pbp_pp_share_prior5",
+    "D7_nhl_pbp_top1_share_prior5",
+    "D8_nhl_pbp_iff_rate_prior5",
+    "D9_nba_pbp_opp_q1_bench2_rate_prior5",
+    "D10_nba_pbp_opp_q1_foul_rate_prior5",
+    "D11_nfl_route_share_prior",
+    "D12_nfl_target_share_prior",
+    "D13_nfl_snap_share_prior"
+  ],
+  "multiplicity": "All residual decay cells, timing contrasts, ROI cells, classifier cells, feature discovery tests and F3 cells enter one global ledger. Conservative p = max(game-cluster p, ET-date-cluster p). BH and Holm corrections across the full ledger.",
+  "gate": {
+    "EDGE": "fee-adjusted OOS ROI at real-vig/Kalshi prices > 0; both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q<=0.05 and Holm<=0.05; n>=50 bets over >=15 ET dates; consistent direction across full-season folds; beats B1_market_close and Kalshi mid on Brier and log-loss; price-matched placebo comparison.",
+    "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+    "NO_EDGE": "adequately evaluated and gate fails.",
+    "INCONCLUSIVE": "required data or sample size missing."
+  },
+  "fee": "exact ceil taker fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract",
+  "maker_claims": "No maker-ROI claim in this study; taker asks only."
+}

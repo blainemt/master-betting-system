@@ -1,0 +1,240 @@
+{
+ "schema": "fbq1005_preregistration_v1",
+ "study": "FBQ-1005",
+ "written_before_scoring": true,
+ "written_utc": "2026-12-31T05:57:22Z",
+ "objective": "Test whether CatBoost with ordered categorical target encoding of market family, side and coarse price band, anchored on the market logit baseline, learns repeatable submarket/side biases that beat the raw market and plain LightGBM out of sample.",
+ "hypothesis": "Ordered-target CatBoost over market, side and coarse price-band categories has lower Brier/log-loss and better fee-adjusted real-ask ROI than the raw market baseline and plain LightGBM across sports and seasons.",
+ "strongest_counterargument_first": "Kalshi and de-vigged book midpoints are already well calibrated across submarkets; adding only market/side/price-band categories with market logit as baseline should add no reliable out-of-sample signal after exact taker fees, spread and multiple-testing correction. B1_market_close is unavailable in local panels, so EDGE cannot be fully certified even if every other check passes.",
+ "panels": {
+  "hist": "fs_parlay_legs.parquet real-vig rows only (consensus_main, book_contract, book_game_contract; translated_main_fair excluded); ask>fair; ask-fair<=0.05; seasons 2023-24..2025-26 (NCAAB 2024-25..2025-26); sports NBA/NCAAB/NFL/NHL; excludes 2026-11-28/29.",
+  "f3": "Full Dec-2026 research/model_continuous/quote_time_log/log/*.parquet joined to research/forward_tracker/results.jsonl; snapshot nearest 60 minutes to tip in [50,70], pregame, ask_valid, 0<ask-bid<=0.05, ask in [0.05,0.97]; ET slate date via America/New_York from game_start_utc; ET dates 2026-12-03..2026-12-27; requires 15+ dates and 23k+ legs (observed 20 dates, 37k+ legs; NBA/NCAAB/NHL; NFL results absent from results.jsonl and marked unavailable).",
+  "kalshi_2026_27": "kalshi_legs_85_95.csv.gz real Kalshi asks, date>=2026-07-01, 0<ask-bid<=0.05, bid/ask in (0,1), outcome in {0,1}, excludes 2026-11-28/29; sports NBA/NCAAB/NFL/NHL; NCAAF has no historical training panel and is excluded/marked INCONCLUSIVE.",
+  "kalshi_pre_2025_26_NCAAB": "kalshi_legs_85_95.csv.gz pre-2026-27 rows (NCAAB only, 2025-11-03..2026-03-24) used as an additional real-Kalshi OOS check for NCAAB 2025-26.",
+  "real_selected_diagnostic": "real_distinct_legs.parquet non-holdout rows only (is_holdout=0; holdout never touched); ET date via America/New_York; no bid/ask spread recorded and selected tickets -> diagnostic only, never EDGE-eligible."
+ },
+ "fixed_split": {
+  "F1": {
+   "train_seasons": [
+    "2023-24"
+   ],
+   "test_season": "2024-25",
+   "sports": [
+    "NBA",
+    "NFL",
+    "NHL"
+   ],
+   "note": "NCAAB has no 2023-24 row -> F1 unavailable."
+  },
+  "F2": {
+   "train_seasons": {
+    "NBA": [
+     "2023-24",
+     "2024-25"
+    ],
+    "NCAAB": [
+     "2024-25"
+    ],
+    "NFL": [
+     "2023-24",
+     "2024-25"
+    ],
+    "NHL": [
+     "2023-24",
+     "2024-25"
+    ]
+   },
+   "test_season": "2025-26",
+   "sports": [
+    "NBA",
+    "NCAAB",
+    "NFL",
+    "NHL"
+   ]
+  },
+  "F2k_NCAAB": {
+   "train_seasons": [
+    "2024-25"
+   ],
+   "test_panel": "kalshi_pre_2025_26_NCAAB",
+   "sports": [
+    "NCAAB"
+   ]
+  },
+  "F3a": {
+   "train": "all prior historical seasons per sport",
+   "test_panel": "f3",
+   "sports": [
+    "NBA",
+    "NCAAB",
+    "NHL"
+   ]
+  },
+  "F3b": {
+   "train": "all prior historical seasons per sport",
+   "test_panel": "kalshi_2026_27",
+   "sports": [
+    "NBA",
+    "NCAAB",
+    "NFL",
+    "NHL"
+   ]
+  },
+  "no_fit_dates": [
+   "2026-11-28",
+   "2026-11-29"
+  ],
+  "holdout_never_touched": true,
+  "strict_chronological": true,
+  "zero_game_overlap": true
+ },
+ "primary_model": {
+  "type": "CatBoostClassifier ordered-target / ordered-boosting",
+  "features": [
+   "mkt_logit",
+   "market_cat",
+   "side_cat",
+   "price_band"
+  ],
+  "cat_features": [
+   "market_cat",
+   "side_cat",
+   "price_band"
+  ],
+  "baseline": "mkt_logit passed as CatBoost Pool baseline (and as a numeric feature)",
+  "mkt_logit_definition": "logit(fair) on historical real-vig panel; logit(mid) on Kalshi/F3 panels",
+  "price_band": {
+   "definition": "coarse fixed entry-ask bands",
+   "labels": [
+    "0-10c",
+    "10-25c",
+    "25-40c",
+    "40-55c",
+    "55-70c",
+    "70-80c",
+    "80-90c",
+    "90-100c"
+   ]
+  },
+  "hyperparameters": {
+   "iterations": 200,
+   "learning_rate": 0.06,
+   "depth": 5,
+   "l2_leaf_reg": 4.0,
+   "loss_function": "Logloss",
+   "eval_metric": "Logloss",
+   "random_seed": 1005,
+   "boosting_type": "Ordered",
+   "thread_count": 2,
+   "verbose": false,
+   "allow_writing_files": false
+  },
+  "selection_rule": "bet if p_model - (ask + fee_exact(ask)) > 0; fee_exact = ceil(0.07*ask*(1-ask)*100 - 1e-12)/100 dollars per contract",
+  "roi_definition": "mean net dollars per $1-payout contract = mean(y - ask - fee_exact(ask)) over selected bets"
+ },
+ "comparators": {
+  "B_market_raw": "p_market = fair (historical real-vig) or mid (Kalshi/F3)",
+  "M_lgbm_primary": {
+   "type": "LGBMClassifier plain",
+   "features": [
+    "mkt_logit",
+    "market_cat",
+    "side_cat",
+    "price_band"
+   ],
+   "categorical": [
+    "market_cat",
+    "side_cat",
+    "price_band"
+   ],
+   "hyperparameters": {
+    "n_estimators": 200,
+    "learning_rate": 0.06,
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "reg_lambda": 4.0,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "random_state": 1005,
+    "n_jobs": 2,
+    "verbose": -1
+   }
+  },
+  "B1_market_close": "unavailable in local panels (parent FBQ-977/984 audit); gate cannot certify EDGE without it"
+ },
+ "H2_recency": {
+  "variants": {
+   "H2_recency_half": "sample_weight = 0.5^(latest_season_rank - season_rank)",
+   "H2_recency_linear": "sample_weight = season_rank + 1 (oldest=1)"
+  },
+  "purpose": "detect categories whose bias changes across seasons"
+ },
+ "H3_ablations": {
+  "H3_abl_no_side": "drop side_cat",
+  "H3_abl_no_market": "drop market_cat",
+  "H3_abl_no_band": "drop price_band",
+  "H3_abl_market_only": "mkt_logit numeric only, no categories"
+ },
+ "feature_discovery": {
+  "policy": "Walk-forward test every listed candidate; log all candidates; include every tested candidate cell in global BH/Holm correction.",
+  "candidates": {
+   "cand_odds_vig_mean": "prop_lines: mean vig by ET date/player/market/line (NBA/NFL/NHL historical folds F1/F2)",
+   "cand_odds_n_books": "prop_lines: distinct book count (NBA/NFL/NHL historical folds F1/F2)",
+   "cand_odds_line_sd": "prop_lines: population std of quoted line by date/player/market (NBA/NFL/NHL historical folds F1/F2)",
+   "cand_odds_snapshot_hrs": "prop_lines: mean hours_before_commence (NBA/NFL/NHL historical folds F1/F2)",
+   "cand_log_volume": "quote_time_log snapshot: log1p(volume) (within-F3 expanding date folds, NBA/NCAAB/NHL)",
+   "cand_log_oi": "quote_time_log snapshot: log1p(open_interest) (within-F3 expanding date folds, NBA/NCAAB/NHL)",
+   "cand_model_logit_gap": "quote_time_log snapshot model_p: logit(model_p)-logit(mid), NaN if model missing (within-F3 expanding date folds, NBA/NCAAB/NHL)",
+   "cand_pbp_q4_starter_share": "PBP nba_player_box/nba_games prior team games: starter q4 minutes / total q4 minutes (NBA F3 dates 2026-12-21..23 -> 12-25..26)",
+   "cand_pbp_three_rate": "PBP: prior 3PA/FGA",
+   "cand_pbp_ast_per_fgm": "PBP: prior AST/FGM",
+   "cand_pbp_fg_pct": "PBP: prior FGM/FGA",
+   "cand_pbp_turnover_rate": "PBP: prior TO/(FGA+0.44*FTA)",
+   "cand_pbp_games_last7": "PBP: prior team games in last 7 days",
+   "cand_price_variance": "ask*(1-ask) (all folds)",
+   "cand_side_x_logit": "side_no * mkt_logit (all folds)"
+  },
+  "within_f3_expanding_folds": "sort ET dates into 3 blocks; F3in_1 train block1 test block2; F3in_2 train blocks1+2 test block3; primary baseline cell also recorded per fold",
+  "pbp_window": "local PBP tables cover NBA Dec 20-26 only; test train Dec 21-23 -> test Dec 25-26; reported as insufficient-dates diagnostic and included in BH/Holm with conservative p"
+ },
+ "primary_cells": [
+  "per sport primary CatBoost on F3a (NBA/NCAAB/NHL)",
+  "per sport primary CatBoost on F3b (NBA/NCAAB/NFL/NHL)",
+  "per sport primary CatBoost on F1/F2 historical folds (NBA/NFL/NHL F1; all F2)",
+  "NCAAB F2k real-Kalshi 2025-26"
+ ],
+ "multiple_testing": "Global ledger includes every tested cell (base primary, LightGBM, H2 recency, H3 ablations, all candidate cells, within-F3 baseline cells, real diagnostic). Primary ROI p = max(date-cluster one-sided bootstrap p, game-cluster one-sided bootstrap p); cells failing n/dates or with no bets get p=1. Apply BH and Holm across all cells for ROI, d-Brier and d-log-loss separately. B=1000 variant cells, B=2000 primary if recomputed; price-matched placebo B=500.",
+ "gate": {
+  "EDGE": [
+   "fee-adjusted OOS ROI at real prices > 0",
+   "both game- and ET-date-clustered 95% bootstrap ROI CI lower bounds > 0",
+   "BH q <= 0.05 and Holm <= 0.05 across global ledger",
+   "n >= 50 bets over >= 15 ET dates",
+   "consistent positive direction across full-season historical folds (F1 and F2)",
+   "beats B1_market_close and Kalshi mid on Brier and log-loss",
+   "price-matched placebo p <= 0.05"
+  ],
+  "DEPLOYABLE_FIX": "replicated calibration improvement (model beats market on Brier and log-loss with both clustered 95% CI upper bounds < 0 in >= 2 primary cells/sports) without ROI proof",
+  "NO_EDGE": "adequately evaluated and gate fails",
+  "INCONCLUSIVE": "required data (e.g., B1_market_close) or sample size missing; used if every available EDGE check passes but B1 close is unavailable",
+  "strongest_counterargument": "Submarket midpoints are already well calibrated; exact taker fees and spread likely erase any small categorical recalibration."
+ },
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "real_vig_sources": "NBA consensus_main; NCAAB book_game_contract; NFL/NHL book_contract; ask>fair and abs(ask-fair)<=0.05 verified",
+  "fee_rule": "ceil(0.07*p*(1-p)*100 - 1e-12)/100 per contract at ask",
+  "spread_filter": "historical ask>fair and ask-fair<=0.05; Kalshi/F3 ask-bid<=0.05",
+  "et_dates": "America/New_York ET slate dates for F3 and real_distinct_legs; historical fs date is source slate date",
+  "dnp_void_excluded": true,
+  "b1_market_close": "unavailable in local panels",
+  "kalshi_mid": "F3 mid column; kalshi_legs_85_95 mid=(bid+ask)/2",
+  "maker_roi_claim": false,
+  "sgp_product_claim": false,
+  "sqlite_writes": 0,
+  "holdout_never_touched": true,
+  "no_fit_dates": [
+   "2026-11-28",
+   "2026-11-29"
+  ]
+ }
+}

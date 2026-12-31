@@ -1,5 +1,105 @@
 # Recurring Bust Patterns & Out-of-Sample Leg Filter Rankings
 
+*Last updated: 2026-12-30 morning. Covers 36 Kalshi tickets settled Dec 29 PT (1 early cash-out, 35 losses; -$148.9960 on $154.9338). 0 new Dabble slips. Detail: autopsies/autopsy_2026-12-30.md.*
+
+## Holdout filter rankings (new distinct legs settled Dec 29, n=757)
+
+Ranked by S = misses removed − Σ(1 − ask). All proposed changes remain paper only.
+
+| Rank | Filter | Misses removed / hits lost | Hit rate vs ask | S | Miss/hit | Dec 8–28 S | BH q | Losing tickets where all known misses filtered |
+|---|---|---|---|---|---|---|---|---|
+| 1 | ask 0.85–0.90 | 21 / 99 | 82.5% vs 87.3% | +5.81 | 0.212 | +8.75 | 0.803 | 2 |
+| 2 | model_p < ask | 22 / 148 | 87.1% vs 90.4% | +5.73 | 0.149 | +12.91 | 0.803 | 5 |
+| 3 | ask < 0.80 | 16 / 30 | 65.2% vs 69.5% | +1.97 | 0.533 | +12.22 | 1.000 | 2 |
+| 4 | unmodeled legs | 52 / 422 | 89.1% vs 89.5% | +1.61 | 0.123 | +27.80 | 1.000 | 13 |
+| 5 | NFL YES | 0 / 0 | — vs — | +0.00 | — | +17.27 | 1.000 | 0 |
+| 6 | NFL rec / reception / pass-TD YES | 0 / 0 | — vs — | +0.00 | — | +13.97 | 1.000 | 0 |
+| 7 | NFL receiving-yards YES | 0 / 0 | — vs — | +0.00 | — | +8.73 | 1.000 | 0 |
+| 8 | model_p < 0.80 | 0 / 0 | — vs — | +0.00 | — | +3.08 | 1.000 | 0 |
+| 9 | NBA rebound NO | 0 / 1 | 100.0% vs 92.0% | -0.08 | 0.000 | -9.94 | 1.000 | 0 |
+| 10 | PROT YES | 7 / 89 | 92.7% vs 91.8% | -0.90 | 0.079 | +40.62 | 1.000 | 0 |
+| 11 | NBA prop YES | 7 / 89 | 92.7% vs 91.8% | -0.90 | 0.079 | +32.61 | 1.000 | 0 |
+
+### Previously exploratory filters
+
+| Rank | Filter | Misses removed / hits lost | Hit rate vs ask | S | Miss/hit | Dec 8–28 S | BH q | Losing tickets where all known misses filtered |
+|---|---|---|---|---|---|---|---|---|
+| 1 | live legs | 12 / 75 | 86.2% vs 90.0% | +3.26 | 0.160 | +0.50 | 0.935 | 11 |
+| 2 | forecast at least 6 hours old | 0 / 0 | — vs — | +0.00 | — | -4.32 | 1.000 | 0 |
+| 3 | model at least 5 pp below ask | 0 / 0 | — vs — | +0.00 | — | +8.79 | 1.000 | 0 |
+| 4 | pregame back-to-back team | 0 / 7 | 100.0% vs 90.2% | -0.59 | 0.000 | +2.23 | 1.000 | 0 |
+| 5 | NHL game-line NO | 2 / 35 | 97.2% vs 91.7% | -1.99 | 0.057 | +1.33 | 1.000 | 0 |
+| 6 | NHL game lines | 3 / 57 | 96.4% vs 91.6% | -2.62 | 0.053 | +2.70 | 1.000 | 0 |
+| 7 | recent form against (2+ prior games) | 18 / 146 | 88.8% vs 86.5% | -3.79 | 0.123 | +2.02 | 1.000 | 2 |
+
+### New exploratory filters (selected on this same day)
+
+| Rank | Filter | Misses removed / hits lost | Hit rate vs ask | S | Miss/hit | Dec 8–28 S | BH q | Losing tickets where all known misses filtered |
+|---|---|---|---|---|---|---|---|---|
+| 1 | NCAAB all legs | 51 / 318 | 86.2% vs 89.0% | +10.24 | 0.160 | — | 0.152 | 14 |
+| 2 | NCAAB spread NO | 20 / 83 | 80.6% vs 88.5% | +8.17 | 0.241 | +2.44 | 0.043 | 2 |
+| 3 | live NCAAB game-total under | 10 / 8 | 44.4% vs 88.5% | +7.93 | 1.250 | — | 0.000 | 7 |
+| 4 | NCAAB game-total under | 15 / 62 | 80.5% vs 90.8% | +7.90 | 0.242 | +3.79 | 0.022 | 7 |
+| 5 | unmodeled NCAAB legs | 41 / 294 | 87.8% vs 89.0% | +4.15 | 0.139 | — | 0.302 | 7 |
+| 6 | ask < 0.87 (current floor) | 30 / 88 | 74.6% vs 78.1% | +4.15 | 0.341 | +35.11 | 0.292 | 5 |
+| 7 | NBA player-prop NO | 8 / 66 | 89.2% vs 93.0% | +2.80 | 0.121 | -10.75 | 0.250 | 0 |
+| 8 | NCAAB moneyline YES | 9 / 28 | 75.7% vs 83.2% | +2.77 | 0.321 | -0.42 | 0.250 | 0 |
+| 9 | sharp probability below ask | 7 / 33 | 82.5% vs 89.1% | +2.64 | 0.212 | -0.46 | 0.250 | 0 |
+| 10 | NBA partial-game lines | 3 / 18 | 85.7% vs 92.2% | +1.37 | 0.167 | +1.84 | 0.292 | 0 |
+| 11 | NBA spread NO | 7 / 45 | 86.5% vs 88.9% | +1.23 | 0.156 | -3.62 | 0.373 | 0 |
+| 12 | NCAAB spread NO, winning margin >=30 | 4 / 27 | 87.1% vs 90.0% | +0.91 | 0.148 | -1.98 | 0.373 | 0 |
+
+## Hit rate vs implied price (Dec 29 distinct decided legs)
+
+| Ask band | n | Hits | Misses | Hit rate | Avg ask | Gap |
+|---|---|---|---|---|---|---|
+| 0.00–0.60 | 10 | 5 | 5 | 50.0% | 54.5% | -4.5 pp |
+| 0.60–0.70 | 5 | 3 | 2 | 60.0% | 62.0% | -2.0 pp |
+| 0.70–0.75 | 8 | 4 | 4 | 50.0% | 72.0% | -22.0 pp |
+| 0.75–0.80 | 23 | 18 | 5 | 78.3% | 76.8% | +1.5 pp |
+| 0.80–0.85 | 40 | 31 | 9 | 77.5% | 81.9% | -4.4 pp |
+| 0.85–0.90 | 120 | 99 | 21 | 82.5% | 87.3% | -4.8 pp |
+| 0.90–0.95 | 432 | 394 | 38 | 91.2% | 91.7% | -0.4 pp |
+| 0.95–1.00 | 114 | 110 | 4 | 96.5% | 96.7% | -0.2 pp |
+| missing | 5 | 4 | 1 | 80.0% | — | — |
+
+## Bust types ranked by frequency (new missed ticket-legs, n=159)
+
+1. **high_scoring_environment**: 42 missed ticket-legs.
+2. **game_line**: 31 missed ticket-legs.
+3. **moneyline_loss**: 26 missed ticket-legs.
+4. **blowout_game**: 17 missed ticket-legs.
+5. **pace_low_scoring**: 15 missed ticket-legs.
+6. **shooting_variance**: 11 missed ticket-legs.
+7. **increased_minutes**: 6 missed ticket-legs.
+8. **player_lower_tail**: 5 missed ticket-legs.
+9. **player_upper_tail**: 4 missed ticket-legs.
+10. **reduced_minutes**: 1 missed ticket-legs.
+11. **foul_trouble**: 1 missed ticket-legs.
+
+Repeated misses: Cooper Flagg: 4+ threes NO (6); Miami over 101.5 points scored YES (5); AF–UTAH Full Game: Over 184.5 points scored NO (5); Santi Aldama: 20+ points NO (4); Baylor wins by over 54.5 points NO (4); Iowa St. wins by over 53.5 points NO (4).
+
+## What changed vs Dec 29
+
+- **NCAAB became the main source of misses:** 318/369 = 86.2%; priced 86.2% vs 89.0% (n=369), S +10.24, on its first day of real-money betting.
+- **0.85–0.90 weakened again:** 99/120 = 82.5%; priced 82.5% vs 87.3% (n=120), S +5.81, after 87.0% vs 87.4% on Dec 28.
+- **NHL recovered:** 57/60 = 95.0%; priced 96.4% vs 91.6% (n=55), S -2.62, after 84.6% vs 87.3% on Dec 28.
+- **NBA player-prop sides:** NBA prop YES went 89/96 = 92.7%; priced 92.7% vs 91.8% (n=96), S -0.90; NO went 66/74 = 89.2%; priced 89.2% vs 93.0% (n=74), S +2.80. Yesterday NBA prop YES was worse than its price.
+- **Live unders:** live college unders had 10 distinct misses in three games.
+- **Construction:** tickets still stacked many legs from the same game. Two losing tickets had only one known miss; on Dec 28 every losing ticket had at least two.
+
+### Proposed changes (Dec 30, paper only)
+
+1. **Bet Placer:** run a preregistered paper arm excluding live NCAAB game-total unders until their probabilities are recalibrated.
+2. **Bet Placer:** run separate paper arms excluding NCAAB spread NO and NCAAB game-total under; retain NCAAB spread YES and total YES as comparison arms.
+3. **Bet Placer:** enforce the existing 0.87 floor and model-at-or-above-ask requirement, and require a recorded probability for each selected leg.
+4. **Bet Placer:** paper-test one leg per game per ticket, grouping alternate lines, and a daily limit of two tickets per game.
+5. **Model Researcher:** recalibrate live NCAAB totals for second-half scoring and overtime, and add timestamped KenPom features for college matchups.
+6. **Model Researcher:** reconcile NBA projected and recent minutes and model wider upper tails for player-prop NO legs.
+7. **Model Researcher:** keep NBA rebounds YES and the below-0.87 passed group under forward paper observation; do not automatically flip missed legs.
+
+---
+
 *Last updated: 2026-12-29 morning. Covers 31 Kalshi tickets settled Dec 28 PT (1 win, 30 losses; -$148.1290 on $150.0890). 0 new Dabble slips. Detail: `autopsies/autopsy_2026-12-29.md`.*
 
 ## Holdout filter rankings (new distinct legs settled Dec 28, n=239)

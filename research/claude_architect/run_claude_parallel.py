@@ -139,11 +139,34 @@ def run_brief(item: dict, worker_id: int) -> int:
     print(f"[{now_pt()}] w{worker_id} FAIL {cid} rc={proc.returncode} ({dur}s)", flush=True)
     return 1
 
+
+
+# CB-6 (Dec 30 2026): reversible pause gate for plan-billed Claude CLI work.
+# While research/claude_architect/CLAUDE_CLI_PAUSE.json exists with "paused": true and now < until_epoch,
+# this process does not claim or start any brief. Delete the file (or set paused=false) to resume.
+def cb6_cli_paused() -> bool:
+    import json as _j, time as _t
+    try:
+        p = Path("/workspace/master-betting/research/claude_architect/CLAUDE_CLI_PAUSE.json")
+        if not p.exists():
+            return False
+        d = _j.loads(p.read_text())
+        if not d.get("paused", False):
+            return False
+        until = d.get("until_epoch")
+        return until is None or _t.time() < float(until)
+    except Exception:
+        return False
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--worker-id", type=int, required=True)
     args = ap.parse_args()
     while True:
+        if cb6_cli_paused():
+            print(f"[{now_pt()}] w{args.worker_id} CB-6 pause active (CLAUDE_CLI_PAUSE.json); not claiming briefs, sleeping 60s", flush=True)
+            time.sleep(60)
+            continue
         rem = cooldown_remaining()
         if rem > 0:
             time.sleep(min(60, rem + 1))

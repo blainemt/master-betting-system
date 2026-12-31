@@ -1,0 +1,96 @@
+{
+ "schema": "fbq986_preregistration_v1",
+ "study": "FBQ-986",
+ "written_before_scoring": true,
+ "title": "Protected-leg share in real tickets: does adding safe legs improve the posted multiple per unit risk?",
+ "strongest_counterargument_first": "Kalshi combo posted_mult is mechanically 1/product(leg side_ask) (verified 127/127 on per-leg protected tickets here and 245/245 in FBQ-821), so a protected-leg quote quirk can only come from (a) protected (*PROT) legs being underpriced relative to realized hit probability after exact ceil taker fees, or (b) the actual RFQ fill multiple giving protected-heavy tickets a different haircut than posted. The market already prices protection (FBQ-742: 1H-exit protection worth ~1.06c at p0=0.90 vs 1.7-1.9c observed *PROT ask surcharge), and the 1-cent exact-fee floor plus spread can exceed any residual advantage.",
+ "hypothesis_positive": "Adding high-probability protected legs raises posted_mult more than their true hit probability justifies (a quote quirk in the buyer's favor), net of miss risk and fees.",
+ "hypothesis_negative": "The market already prices protected legs at or above their true hit probability; protected legs realize hit rates at or below their ask after fees, and tickets adding protected legs do not improve expected log-wealth per unit risk.",
+ "data_sources": {
+  "real_combo_receipts": "data/real_kalshi_combos.jsonl (read-only; 2,881 rows, 697 unique ticket tickers; events include combo_fill, accept_fill, leg_grades, settlement, missed_legs_final_regrade, etc.)",
+  "real_ticket_leg_export": "research/claude_handoff/real_ticket_legs_export.csv (24,798 legs over 715 tickets, 71 UTC dates; columns platform,ticket_id,leg_index,time_placed_utc,sport,game_or_event,market_or_ticker,side,selection_desc,is_protected,model_prob,fill_price,closing_market_price,leg_result,notes). The brief path research/runpod_gpu/batch19_build/data/real_ticket_legs_export.csv does not exist on disk; this exported file is verified field-by-field against the JSONL (per-leg protected == series *PROT 0 mismatches; JSON leg.protected set == export is_protected set 112/112 matched tickets).",
+  "f3_dec2026_leg_panel": "research/freebuff_runs/fbq945_work/f3_dec2026_legs.parquet (37,485 rows, 20 ET dates, 8 standard series; no *PROT series) built from research/model_continuous/quote_time_log/log/*.parquet (653 files) joined to research/forward_tracker/results.jsonl (38,257 rows).",
+  "historical_real_vig": "research/freebuff_runs/fs_parlay_legs.parquet price_source=='consensus_main' only (147,886 NBA rows, seasons 2023-24..2025-26; no *PROT series); translated_main_fair (fair==ask synthetic) is banned and never used for ROI/EDGE.",
+  "pbp_feature_mart": "research/feature_mart/pbp/ parquet files (verified columns recorded in metrics JSON): nba_player_box.parquet, nfl_opportunity.parquet, nfl_snaps.parquet, nfl_team_opportunity.parquet; historical odds features from research/freebuff_runs/fbq984_work/inputs/hist_nba.parquet (odds_* columns derived from research/feature_mart/prop_lines/sport=basketball_nba/part-0.parquet)."
+ },
+ "primary_test": {
+  "id": "P1_PROT_MATCHED_LEG_FEE_ADJ_ROI",
+  "reasoning": "Because posted_mult == 1/product(side_ask) exactly, adding a protected leg with ask a multiplies posted_mult by 1/a; net of miss risk the expected multiple per unit risk changes by E[y]/a - 1, which is positive only if realized protected hit rate exceeds a + exact ceil fee. The primary test therefore evaluates the fee-adjusted realized edge of protected legs at their real ask against matched non-protected legs.",
+  "unit": "real Kalshi combo ticket leg with settled hit/miss outcome and real side ask at fill (fill_price)",
+  "panel": "research/claude_handoff/real_ticket_legs_export.csv, UTC time_placed_utc converted to America/New_York ET slate_date; restricted to the ET dates where protected legs occur and to sports NBA/NFL (the only sports with protected legs); exclude 2026-11-28 and 2026-11-29; exclude void/unfinalized/DNP (leg_result not in {hit,miss}); exclude fill_price non-finite or outside (0,1).",
+  "matching": "Strata = (ET slate_date, base series family = series with 'PROT' removed, 5-cent ask band: <=0.80, (0.80,0.85], (0.85,0.90], (0.90,0.95], (0.95,1.00]). Estimator = weighted average over common-support strata (containing >=1 protected and >=1 non-protected leg) of (mean_protected - mean_nonprotected), weights = protected-leg count in the stratum.",
+  "primary_endpoint": "Fee-adjusted realized ROI per $1 at the real ask: roi = (y - cost)/cost with cost = ask + ceil(0.07*ask*(1-ask)*100)/100, y in {0,1}.",
+  "secondary_endpoints_same_estimator": ["hit - ask", "fee-adjusted profit per leg y - cost", "realized log-wealth per unit at bankroll fraction b=0.01: log(1 - b + b*y/cost)"],
+  "direction": "Two-sided. Claim of a positive quote quirk requires protected-minus-control ROI > 0 with both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0 and BH q <= 0.05 and Holm <= 0.05.",
+  "inference": "B=1000 cluster bootstrap resamples, clustered separately by ET slate_date and by game (game_date_et + game_or_event); percentile 95% CIs; two-sided bootstrap p for the global BH/Holm ledger and one-sided p for the positive-direction gate; n and date counts reported."
+ },
+ "secondary_tests": {
+  "S1_exact_leg_prot_vs_std": "Paired same-leg comparison: keys = base_series + rest-of-ticker (game/date/player/line) present in both *PROT and standard series among settled legs with ask. Outcome: paired ask surcharge (PROT - STD), paired fee-adjusted ROI difference on identical y, realized log-wealth difference at b=0.01; compare surcharge with 1H-exit protection value estimate P(1H-exit and miss)*p0 (using FBQ-742/Exp332 1.173% hazard; documented as external estimate, not re-estimated here).",
+  "S2_ticket_exact_nonprot_match": "Tickets sharing an identical non-protected leg set (from export or JSON legs): compare posted_mult ratio with product(1/ask) of added protected legs, actual fill_mult ratio vs posted, and realized outcomes; descriptive given small n.",
+  "S3_ticket_matched_structure": "Among real tickets with posted_mult and fill_mult and complete settled outcomes (no void/unfinalized/nan): (a) regression of log(fill_mult/posted_mult) and log((1/p_pre)/posted_mult) on protected_share controlling for log(n_legs), same_game_pair_share, log(target_multiple), with ET-date clustered bootstrap; (b) nearest-neighbor matching (same ET date, standardized distance on non-protected structure: log n_nonprot, log product non-protected ask, n_games_nonprot, same_game_pair_share) comparing protected tickets vs non-protected tickets on fill/posted ratio, ticket win rate, fee-adjusted ticket ROI, expected log-wealth per unit at b=0.01; (c) lookup of fill price: recorded all-in fill_mult vs mandated exact ceil fee multiple.",
+  "S4_posted_multiple_per_unit_model_risk": "Ticket-level log(posted_mult) + sum_i log(p_model_i) with p_model_i from the walk-forward leg calibration model (section S5); test protected-vs-matched-control difference and protected_share coefficient. Since posted_mult = 1/product(ask), this equals the sum of per-leg model-vs-ask log edges.",
+  "S5_wf_leg_calibration_model": "Expanding ET-date chronological walk-forward logistic hit-probability model on the real leg panel (train strictly earlier ET dates, min 2 prior dates and 300 prior rows): features logit(ask), is_protected, ask band, sport, top base-series dummies, model_prob with missing flag. Compare with base model without is_protected (does protected add calibration value?), compare Brier/log-loss vs ask (p_market) and closing_market_price where available (non-protected only; B1_market_close not archived on real legs), fee-adjusted ROI of rules (ALL, PROT, NONPROT, ask>=0.85, model-EV>0), fold labels: expanding pre-Dec + Design B Dec folds (F1 test 12-07..13, F2 12-14..19, F3 12-21..27, F4 12-28..30). Price+date-matched placebo for the PROT rule.",
+  "S6_f3_dec2026_execution_check": "Canonical FBQ-911 Design B rolling-origin folds on fbq945_work/f3_dec2026_legs.parquet (coverage gate: 15+ ET dates and 23k+ legs from quote_time_log+results.jsonl; verify). Train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27. Fit logistic model on fold train dates only (logit ask, sport, series, model_p); compare Brier/log-loss vs Kalshi mid and ask; fee-adjusted ROI cells for ask>=0.85 and ask bands; note no *PROT series exist in quote_time_log/F3 (documented limitation).",
+  "S7_historical_full_season_wf": "fs_parlay_legs.parquet consensus_main (real-vig, NBA 2023-24..2025-26): F1 train 2023-24 -> test 2024-25; F2 train 2023-24+2024-25 -> test 2025-26. Fit logistic model (logit ask, market, side, line) on train seasons, test calibration Brier/log-loss vs consensus fair and ask; report high-ask subset (ask>=0.80) hit-vs-ask and fee-adjusted ROI; no *PROT series exist historically (documented limitation)."
+ },
+ "fixed_split": {
+  "real_panel_rule": "Strict chronological ET-date walk-forward; never train on a date at or after the test date; Dec-2026 Design B folds defined by FBQ-911 canonical split; never fit on 2026-11-28 or 2026-11-29.",
+  "historical_season_folds": [
+   {"fold": "H1_2024-25", "train_seasons": ["2023-24"], "test_season": "2024-25"},
+   {"fold": "H2_2025-26", "train_seasons": ["2023-24", "2024-25"], "test_season": "2025-26"}
+  ],
+  "f3_design_b_folds": [
+   {"fold": 1, "train": "2026-12-03..2026-12-06", "test": "2026-12-07..2026-12-13"},
+   {"fold": 2, "train": "2026-12-03..2026-12-13", "test": "2026-12-14..2026-12-19"},
+   {"fold": 3, "train": "2026-12-03..2026-12-19", "test": "2026-12-21..2026-12-27"}
+  ],
+  "holdout_never_fit": ["2026-11-28", "2026-11-29"],
+  "reserve_dates_note": "2026-12-28..2026-12-30 real tickets are post-F3-fold out-of-sample only (expanding WF predictions, no fitting on those dates); F3 test window is not extended past 2026-12-27."
+ },
+ "feature_discovery": {
+  "requirement": "At least 5 autonomous candidate variables from local PBP and verified derived tables, strict WF OOS, every tested cell included in global BH/Holm.",
+  "real_panel_pbp_candidates": [
+   "pbp_nba_prior_minutes_3 (nba_player_box.parquet: game_id, slate_date_et, player_name, minutes_box; strictly earlier-date mean per player joined by game_date_et + player name)",
+   "pbp_nba_prior_usage_proxy_3 (nba_player_box.parquet: usage_proxy_per_min prior mean)",
+   "pbp_nba_prior_q4_share_3 (nba_player_box.parquet: q4_minutes / minutes_box prior ratio)",
+   "pbp_nba_team_prior_tpa_rate_3 (nba_player_box.parquet: sum(tpa)/sum(fga) per team prior)",
+   "pbp_nfl_prior_targets_5 (nfl_opportunity.parquet: player, game_date, targets prior 5-game mean)",
+   "pbp_nfl_prior_target_share_5 (nfl_opportunity.parquet: sum(targets)/sum(team_pass_attempts) prior)",
+   "pbp_nfl_prior_redzone_targets_5 (nfl_opportunity.parquet: red_zone_targets prior mean)",
+   "pbp_nfl_prior_snap_pct_5 (nfl_snaps.parquet: offense_pct prior mean)",
+   "pbp_nfl_prior_team_pass_oe_3 (nfl_team_opportunity.parquet: team_pass_oe prior mean)"
+  ],
+  "historical_odds_candidates": [
+   "odds_fair_dispersion (hist_nba.parquet; from prop_lines/sport=basketball_nba part-0 over_fair_novig dispersion)",
+   "odds_fair_move (hist_nba.parquet; fair move between snapshots)",
+   "odds_vig_late_minus_mean (hist_nba.parquet; late minus mean vig)",
+   "odds_books_all (hist_nba.parquet; distinct book count)"
+  ],
+  "also_tested": [
+   "is_protected (study variable) as a calibration feature on the real leg panel",
+   "prot_ask_surcharge (PROT minus standard twin ask on exact paired keys) as a feature on paired protected legs"
+  ],
+  "test_rule": "For each candidate: base logistic model vs base+candidate, strict expanding chronological WF OOS on matched subset (real panel: ET/game-date expanding with >=2 prior dates and >=200 prior rows; historical: H1/H2 fixed season folds); paired cluster bootstrap on per-row Brier and log-loss differences; include all finite p-values in global BH/Holm ledger. Join dates use ticker-derived ET game dates (never raw UTC date slicing of box-score files); PBP aggregates use strictly earlier game dates only."
+ },
+ "guardrails": {
+  "translated_main_fair_used": 0,
+  "synthetic_ask_roi_claim": false,
+  "maker_roi_claim": false,
+  "sqlite_opened": 0,
+  "dbs_touched": "none (no SQLite opened; all inputs are derived parquet/csv/jsonl/md)",
+  "fee_rule": "exact ceil taker fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract; recorded actual combo fees (0.07*p*(1-p) per contract at order level) also reported separately as real-world diagnostic",
+  "spread_filter": "<=0.05 where spread recorded (F3 panel spread<=0.05 in source build); spread not recorded on real selected ticket legs (documented limitation)",
+  "et_dates": "America/New_York ET slate dates; UTC timestamps converted to ET; ticker game dates parsed as ET game dates; no UTC[:10] box joins",
+  "dnp_void_excluded": true,
+  "nov_28_29_excluded": true,
+  "sgp_product_claim": false,
+  "protected_rule_note": "Per cached Kalshi rules (FBQ-742/FBQ-AC1230-4): *PROT contracts add only 1H early-exit protection (enters 1H, never enters 2H/OT, misses line -> settles scalar p0); the recorded hit/miss outcome does not credit scalar p0. Protection-value breakeven is compared with the observed ask surcharge using the documented 1.173% 1H-exit rate; binary ROI is a lower-bound diagnostic for misses where no scalar was recorded."
+ },
+ "pass_fail_gate": {
+  "EDGE": "fee-adjusted OOS ROI at real prices > 0; game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q <= 0.05 and Holm <= 0.05; n >= 50 bets over >= 15 ET dates; consistent direction across full-season folds; model beats both B1_market_close and Kalshi mid on Brier and log-loss; beats price-matched placebo.",
+  "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+  "NO_EDGE": "adequately evaluated and gate fails.",
+  "INCONCLUSIVE": "required data or sample size missing.",
+  "expected_blocks": "Protected (*PROT) legs exist on only 10 ET dates in the real export (and in zero F3/historical series), so the >=15 ET-date EDGE gate cannot be met for a protected-leg strategy; B1_market_close is not archived for real combo legs or F3 combos. These are reported as explicit gate blockers, not hidden."
+ }
+}

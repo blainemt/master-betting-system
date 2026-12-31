@@ -76,13 +76,14 @@ class LoopMock:
         return [p.rsplit("/", 1)[1] for m, p in self.calls if m == "DELETE"]
 
 
-def run_loop(first_mults, later, *, swap=None, max_rounds=3, cap=60.0, clock=None):
+def run_loop(first_mults, later, *, swap=None, max_rounds=3, cap=60.0, clock=None, shorten_check=True):
     clock = clock or Clock()
     mock = LoopMock(later, clock)
     first = {"rfq_id": "rfq1", "quotes": [quote("q1_%d" % i, m) for i, m in enumerate(first_mults)],
              "legs": LEGS}
     out = rq.requote_loop(legs=LEGS, first_round=first, request=mock.request, open_round=mock.open_round,
-                          swap=swap, max_rounds=max_rounds, time_cap_s=cap, clock=clock, start=clock.t)
+                          swap=swap, max_rounds=max_rounds, time_cap_s=cap, clock=clock, start=clock.t,
+                          shorten_check=shorten_check)
     return out, mock
 
 
@@ -91,15 +92,15 @@ def test_defaults():
     assert rq.DEFAULT_REQUOTE_TIME_CAP_S == 60.0
     assert rq.DEFAULT_EARLY_ACCEPT_FILL_FAIR == 0.85
     assert rq.DEFAULT_TAG_CAP_RATIO == 1.25
-    assert rq.DEFAULT_PROB_FLOOR == 0.90 and rq.FALLBACK_PROB_FLOOR == 0.85
+    assert rq.DEFAULT_PROB_FLOOR == 0.85 and rq.FALLBACK_PROB_FLOOR == 0.85
     a = fp.build_parser().parse_args(["--pool", "x"])
     assert a.requote_rounds == 3 and a.requote_time_cap_s == 60.0 and a.tag_cap_ratio == 1.25
-    assert a.prob_floor == 0.90 and a.prob_floor_fallback == 0.85 and not a.no_requote
+    assert a.prob_floor == 0.85 and a.prob_floor_fallback == 0.85 and not a.no_requote
 
 
 def test_accepts_best_of_3_rounds_and_records_attempts():
     # fair ~1.166; fill 0.3x fair etc, all below 0.85
-    out, mock = run_loop([3.0], [[4.5], [3.8]])
+    out, mock = run_loop([3.0], [[4.5], [3.8]], shorten_check=False)
     assert out["requote_rounds"] == 3
     assert out["requote_stop_reason"] == "max_rounds"
     assert out["best_round"] == 2
@@ -121,7 +122,9 @@ def test_stops_at_time_cap():
 
 
 def test_early_accept_at_085():
-    good = 0.86 * FAIR
+    # BP-95 / RT-20261230-03: early accept is judged on the all-in (after-fee) ratio,
+    # so the round-1 quote must clear 0.85 after fees (0.86x fair pre-fee is ~0.81 all-in).
+    good = 0.97 * FAIR
     out, mock = run_loop([good], [[0.99 * FAIR], [0.99 * FAIR]])
     assert out["requote_rounds"] == 1
     assert out["requote_stop_reason"] == "early_accept_fill_fair"
@@ -129,7 +132,7 @@ def test_early_accept_at_085():
 
 
 def test_superseded_rfqs_deleted():
-    out, mock = run_loop([3.0], [[4.5], [3.8]])
+    out, mock = run_loop([3.0], [[4.5], [3.8]], shorten_check=False)
     assert sorted(mock.deleted()) == ["rfq1", "rfq3"]
     assert out["best_rfq_id"] == "rfq2"
 
@@ -185,9 +188,9 @@ def test_tag_cap_125():
 def test_prob_floor_090_falls_back_to_085():
     strong = [leg("S%d" % i, model_p=0.91) for i in range(5)]
     mid = [leg("M%d" % i, model_p=0.87) for i in range(5)]
-    ch = rq.choose_prob_floor(strong + mid, lambda ls: len(ls) >= 4)
+    ch = rq.choose_prob_floor(strong + mid, lambda ls: len(ls) >= 4, floor=0.90)
     assert ch["prob_floor_used"] == 0.90 and len(ch["legs"]) == 5
-    ch = rq.choose_prob_floor(strong[:2] + mid, lambda ls: len(ls) >= 4)
+    ch = rq.choose_prob_floor(strong[:2] + mid, lambda ls: len(ls) >= 4, floor=0.90)
     assert ch["prob_floor_used"] == 0.85 and len(ch["legs"]) == 7 and ch["fallback_used"]
     nomodel = [{"ticker": "X", "side": "yes", "side_ask": 0.9}]
     ch = rq.choose_prob_floor(nomodel, lambda ls: True)

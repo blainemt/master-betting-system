@@ -1,0 +1,59 @@
+{
+  "study_id": "FBQ-1003",
+  "date": "2026-12-30",
+  "title": "Live lead survival for pregame favorites versus underdogs",
+  "hypothesis": "Combining pregame spread with live margin and time predicts lead survival better than margin and time alone.",
+  "data_audit_before_scoring": {
+    "live_states": "research/gb200_zero_miss/inputs/live_states_preholdout.jsonl",
+    "leagues_with_rows": {"ncaab": 70802, "nfl": 6606, "nba": 17110, "nhl": 15823, "ncaaf": 0},
+    "ncaaf_note": "0 NCAAF live states -> NCAAF part INCONCLUSIVE",
+    "ncaab_event_join": "598/598 to schedule season=2027",
+    "nfl_event_join": "32/32 to games season=2026 via espn",
+    "ncaab_spread_join": "492/598 explicit close in data/cbb/closing_lines.parquet",
+    "nfl_spread_join": "32/32 spread_line",
+    "historical_live_states": "unavailable locally (no PBP live-state tables for 2023-24..2025-26); fixed multi-season live walk-forward INCONCLUSIVE",
+    "live_kalshi_asks": "unavailable; quote_time_log pregame=True only, live_states has no prices, real_distinct_legs live False/NaN; H3 execution INCONCLUSIVE",
+    "maker_sim": "shadow_quotes.db 0 bytes and fbq404_work/shadow_sim.parquet absent; no maker-ROI claim"
+  },
+  "split": {
+    "mode": "chronological expanding-window over ET slate dates within Dec 2026; pregame anchor fit only on prior seasons",
+    "et_date_rule": "America/New_York date from start_utc, never raw UTC date slice",
+    "folds_ncaab": [
+      {"train_max": "2026-12-13", "test_min": "2026-12-14", "test_max": "2026-12-18"},
+      {"train_max": "2026-12-18", "test_min": "2026-12-19", "test_max": "2026-12-21"},
+      {"train_max": "2026-12-21", "test_min": "2026-12-22", "test_max": "2026-12-27"}
+    ],
+    "folds_nfl": [
+      {"train_max": "2026-12-15", "test_min": "2026-12-16", "test_max": "2026-12-21"},
+      {"train_max": "2026-12-21", "test_min": "2026-12-22", "test_max": "2026-12-26"},
+      {"train_max": "2026-12-26", "test_min": "2026-12-27", "test_max": "2026-12-27"}
+    ],
+    "zero_game_overlap": "each game_id appears in one ET date and one test fold; no game in train and test",
+    "holdout": "never fit on Nov 28-29, 2026; Dec 2026 live states used as preholdout diagnostic only"
+  },
+  "primary_H1": {
+    "unit": "non-tied, non-final, regulation live snapshot; each game weighted equally (state weight=1/n_states_in_game)",
+    "target": "leader wins (leader oriented: home leads if margin_home>0)",
+    "M0_margin_time": ["lead_margin_scaled", "t_remaining_frac", "lead_margin_scaled*t_remaining_frac"],
+    "M1_pregame_anchored": "M0 + leader_spread_scaled + leader_spread*lead_margin + leader_spread*t + pregame_anchor_logit",
+    "pregame_anchor": "logistic home win ~ home_fav_points fit on prior seasons only (NCAAB 2024-2026; NFL 2023-2025 REG)",
+    "primary_metric": "game-equal OOS delta Brier (M1 - M0; negative is better) and delta log-loss; paired game- and ET-date-clustered 95% bootstrap CIs (2000 draws)"
+  },
+  "H2_proxy": {
+    "ncaab": "prior rolling team style differentials from gold team_features (l10_tov_pct, l10_ft_rate, l10_efg_pct, l10_orb_pct): leader minus opponent; test whether turnover/free-throw styles lower lead survival vs field-goal/possession control after margin/time",
+    "nfl": "INCONCLUSIVE for turnover/free-throw composition (no live composition/PBP join); pass/rush EPA style pilots logged only as feature-discovery candidates"
+  },
+  "candidate_feature_discovery": {
+    "rule": "all candidates logged and included in BH/Holm family with H1 and H2 cells",
+    "common": ["pregame_total", "live_pace_pts_per_min", "recent_margin_velocity_180s", "lead_age_sec", "rest_days_diff", "prior_margin_form_diff"],
+    "ncaab_extra": ["style_tempo_diff", "neutral_site", "h2_tov_diff", "h2_ft_diff", "h2_efg_diff", "h2_orb_diff"],
+    "nfl_extra": ["pass_epa_diff", "rush_epa_diff", "lead_changes_count", "abs_spread_scaled"],
+    "model": "M0 + standardized candidate + (candidate * lead_margin_scaled); same folds and game weights",
+    "multiplicity": "BH q and Holm across all tested cells in one family; alpha 0.05"
+  },
+  "execution_H3": {
+    "status": "INCONCLUSIVE",
+    "reason": "no timestamped live Kalshi asks; quote_time_log is pregame-only; no real-price ROI or EDGE claim"
+  },
+  "verdict_rule": "EDGE only if all stated gates pass (impossible without live prices); DEPLOYABLE FIX only for replicated calibration/process improvement; NO EDGE only when adequately evaluated; INCONCLUSIVE when required data/sample missing"
+}

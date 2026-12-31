@@ -226,7 +226,7 @@ def main():
     w("|---|---|---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---|")
     cand = hold["candidates"]
     # sort: A then B, then |discovery edge| desc
-    cand_s = sorted(cand, key=lambda r: (0 if r["family"].startswith("A") else 1, -abs(r["discovery_edge"])))
+    cand_s = sorted(cand, key=lambda r: (0 if r["family"].startswith("A") else 1, -abs(r["discovery_edge_c"])))
     for r in cand_s:
         uni = "A real 80–95" if r["family"].startswith("A") else "B Kalshi 85–95"
         rule = f"{r['variant']} ({RULE_LABEL.get(r['variant'], r['variant'])})"

@@ -1,0 +1,69 @@
+{
+  "study": "FBQ-994",
+  "title": "College pace and margin correlation beyond nested spread lines",
+  "created_local": "2026-12-30",
+  "research_only": true,
+  "parent": "FBQ-985 (INCONCLUSIVE); FBQ-140 extension; GB200-020-R3 NCAAB; GB200-036-R3 NCAAF; GB200-028-R3 NFL",
+  "data_audit_findings_used_for_prereg": {
+    "kenpom_pit": "Only 4 snapshots (as_of 2026-12-26, 2026-12-27, 2026-12-28, 2026-12-30; 365 teams each). Only target date 2026-12-27 qualifies for non-holdout games; no overlap with NCAAB priced leg panels (Kalshi 85-95 ends 2026-12-23; quote_time_log pre-holdout ends 2026-12-23). KenPom-tempo-priced branch is preregistered as INCONCLUSIVE; lagged possessions pace (NCAAB team_box) and lagged scoring pace (NCAAF schedule) are point-in-time tempo proxies.",
+    "fs_parlay_legs_ncaab": "68,286 rows, 2 seasons (2024-25, 2025-26), price_source=book_game_contract, fair<ask on 100% rows (real vig), main lines only (alt_dist=0, one line per game/market). WARNING observed during schema audit: hit is exactly 0.500 in every market and agrees with schedule scores only ~61-69%; labels will be recomputed from schedule box/score data by game_id join (verified 11,511/11,511 unique games match date and game_id).",
+    "kalshi_legs_85_95": "NCAAB 17,478 rows / 3,012 games; tight-spread valid asks in 2026-27 season mostly (spread/total) plus 2025-26 ML; NCAAF 10,816 rows / 1,306 games, single season 2026-27 (through 2026-11-28). Join to schedule by ET date + away||home abbreviation concat: NCAAB 2,136/3,012 games (71%), NCAAF 438/1,306 (33.5%).",
+    "quote_time_log_f3": "NCAAB pregame valid asks Dec-2026: 30,275 unique tickers across 24 game dates, all matched in results.jsonl; pre-holdout (<=2026-12-27) 24,655 unique tickers across 20 dates (>=15 dates, >=23k legs -> PASS). NCAAF has 0 rows -> NCAAF F3 INCONCLUSIVE.",
+    "real_kalshi_combos": "NCAAB/NCAAF inline-leg rows mainly leg_grades with stake/pnl null (0 non-null pnl among 164 ticker-matched rows) -> no executable recorded combo ROI claim for NCAAB/NCAAF.",
+    "closing_lines": "ncaab_closing_lines explicit_close 1 row/game for seasons 2024-2027 (2027: 2,233 non-holdout through 2026-12-23; 66 holdout rows excluded). ncaaf_closing_lines_espn available seasons 2023-24 and 2024-25 only (2025-26 and 2026-27 missing).",
+    "maker_sim": "fbq404_work/shadow_sim.parquet absent (directory empty); no maker-ROI claim will be made."
+  },
+  "fixed_split": {
+    "NCAAB_folds": {
+      "F1": "train season 2024 (2023-24) -> test season 2025 (2024-25)",
+      "F2": "train seasons 2024-2025 -> test season 2026 (2025-26)",
+      "F3": "train seasons 2024-2026 -> test season 2027 (2026-27 non-holdout, <=2026-12-27)"
+    },
+    "NCAAF_folds": {
+      "F1": "train season 2023 (2023-24) -> test season 2024 (2024-25) using closing_lines_espn consensus; available",
+      "F2": "train through 2024-25 -> test 2025-26: real pricing missing -> INCONCLUSIVE",
+      "F3": "train through 2025-26 -> test 2026-27 non-holdout using Kalshi 85-95 / quote_time_log where available; Kalshi NCAAF is single-season (train Aug-Oct 2026 -> test Nov 1-27 2026) -> partial/INCONCLUSIVE for full multi-season walk-forward"
+    },
+    "guards": ["never fit on 2026-11-28 or 2026-11-29", "exclude all is_holdout=1 games (2026-12-28+) from fitting and scoring", "no shared game_id between train and test", "features strictly pregame, point-in-time"]
+  },
+  "primary_test": {
+    "id": "H1_NCAAB_extreme_tempo_mismatch_spread_under_dependence",
+    "hypothesis": "Extreme tempo mismatch (|lagged possessions pace home - away| in top quartile of training-fold distribution) increases positive dependence between favorite spread and game under legs compared with non-extreme games.",
+    "tempo_proxy": "point-in-time team possessions per game = FGA + 0.44*FTA - ORB + TOV, shrinking to prior-season team mean (or 69) with 5 pseudo-games; mismatch = |pace_home - pace_away|.",
+    "panel": "NCAAB fs_parlay_legs book_game_contract real-vig asks (favorite spread leg + under leg per game) for F1/F2 OOS; outcomes recomputed from schedule scores; Kalshi 85-95 tight-ask alt spread/total legs and quote_time_log pre-holdout panel for F3.",
+    "primary_dependence_metric": "delta = P(fav cover AND under) - P(fav cover)*P(under); test diff delta_extreme - delta_non_extreme with game-cluster and ET-date-cluster 95% bootstrap CI and one-sided p.",
+    "model": "bivariate skewed-t copula: skew-t marginals for margin and total (linear mean with pregame closing lines + lagged tempo/pace features), tempo-mismatch-conditioned Gaussian copula correlation rho=tanh(c0+c1*mismatch_z); strict walk-forward fits per fold.",
+    "primary_ROI_cells": ["extreme mismatch under legs at ask (flat $1, exact ceil taker fee)", "non-extreme under legs placebo (same price band)", "extreme favorite spread legs", "model-filtered legs p_model >= ask + fee"],
+    "primary_calibration": "Brier/log-loss of p_model vs B1_market_close (devigged explicit close) and vs Kalshi mid; joint pair Brier vs independence baseline.",
+    "placebo": "price-matched non-extreme (lower 3 quartiles) legs same side/leg type/price band",
+    "extreme_threshold": "training-fold 75th percentile of tempo mismatch (fixed before scoring; no post-hoc tuning)"
+  },
+  "branches": {
+    "H2": "NCAAB high-tempo (pace_sum >= training median), close spread (|home_spread|<=3), overtime-prone state = prior close-game rate (|margin|<=5) avg >= training 75th pct; both-team overs (both teams above implied team total from close total/spread) dependence vs non-OT-prone high-tempo close games; OOS total-over leg ROI at fs ask.",
+    "H3": "NCAAB tight valid Kalshi 85-95 spread legs: isolated (game has no valid same-game Total or ML partner quote in panel) vs partnered (has same-game non-nested partner); hit-minus-ask and fee-adjusted ROI difference with game/ET-date cluster bootstrap; chronological date folds; GB200-020-R3 isolated deficit explanation.",
+    "NCAAF_H1": "same tempo-mismatch dependence/ROI test using lagged scoring pace (prior team points per game) and closing consensus F1; Kalshi 2026-27 single-season chronological split diagnostic; missing 2025-26 pricing -> INCONCLUSIVE for multi-season NCAAF."
+  },
+  "mandatory_feature_discovery": {
+    "minimum_candidates": 5,
+    "candidates": [
+      "cand_rest_diff_abs (schedule prior game dates)",
+      "cand_neutral_site (schedule neutral_site)",
+      "cand_conf_game (schedule conference_competition)",
+      "cand_prior_efg_diff (team_box field_goals_made/attempted, three_point_field_goals_made)",
+      "cand_prior_tov_rate_diff (team_box turnovers, FGA, FTA, ORB)",
+      "cand_prior_orb_rate_diff (team_box offensive_rebounds, FGA, FTA)",
+      "cand_prior_ftr_diff (team_box free_throws_attempted, field_goals_attempted)",
+      "cand_prior_close_rate_avg (schedule home_score/away_score)",
+      "cand_prior_strength_diff (schedule prior season win pct/margin)",
+      "cand_kenpom_tempo_mismatch (kenpom_team_ratings_pit adj_tempo, as_of_date, qualifies_for_target_date_ge) -> untestable n_test=0",
+      "cand_ncaaf_prior_ppg_mismatch (ncaaf schedule home_points/away_points/start_date)",
+      "cand_ncaaf_rest_diff_abs (ncaaf schedule start_date)",
+      "cand_ncaaf_neutral_site (ncaaf schedule neutral_site)",
+      "cand_ncaaf_conf_game (ncaaf schedule conference_game)"
+    ],
+    "method": "each candidate split high/low at training-fold median (or top quartile for close rate); OOS difference in under-leg edge (hit-ask) and dependence delta tested with game-cluster bootstrap; all p-values included in BH and Holm correction."
+  },
+  "multiplicity": "BH and Holm over all tested cells and candidates (finite p; untestable n=0 cells included at p=1).",
+  "gate": "EDGE only if fee-adjusted OOS ROI >0, both game- and ET-date-cluster bootstrap 95% CI lower >0, BH q<=0.05 and Holm<=0.05, n>=50 over >=15 ET dates, consistent direction across folds, model beats B1_market_close and Kalshi mid on Brier and log-loss. DEPLOYABLE FIX for replicated calibration/process improvement without ROI proof. NO EDGE when adequately evaluated and gate fails. INCONCLUSIVE when required data/sample missing. Same-game products of asks are diagnostics only.",
+  "verdict_rule_order": "Evaluate NCAAB primary; if adequately evaluated and gate fails -> NO EDGE (report NCAAF subpart INCONCLUSIVE). If primary data missing/sample insufficient -> INCONCLUSIVE."
+}

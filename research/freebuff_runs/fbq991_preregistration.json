@@ -1,0 +1,83 @@
+{
+  "study": "FBQ-991",
+  "created_utc": "2026-12-31T03:56:40Z",
+  "research_only": true,
+  "parent": {
+    "study": "GB200-033-R1 / GB200-035-R1 (NCAAF C_frontier)",
+    "rule": "game_spread_bin=8-14 | side=no (within U1_kalshi85_95_NCAAF pregame universe)",
+    "parent_result": "n=230, hits=222, hit=96.52%, ask=90.57%, edge=+5.96pp, 17 dates, 3/3 folds positive, NOT CONFIRMED (0 holdout rows dated >= 2026-12-28)"
+  },
+  "frozen_rule": {
+    "population": "NCAAF real Kalshi pregame leg quotes with ET slate_date (ticker datecode verified against kickoff UTC -> America/New_York) >= 2026-12-28.",
+    "side": "no",
+    "game_spread_definition": "For each (ET date, game), game_spread = max leg_line over all observed KXNCAAFSPREAD legs in verified real Kalshi data (data/real_kalshi_combos.jsonl and research/claude_handoff/real_ticket_legs_export.csv); bin edges [0,3,7,14,21,1000] right=True -> <=3, 4-7, 8-14, 15-21, >21.",
+    "primary_pocket": "game_spread_bin == '8-14' AND side == 'no' AND ask in [0.85, 0.95] (exact parent U1 price universe) AND ask-bid <= 0.05 (CoS-064 G1) AND pregame AND outcome in {hit, miss}.",
+    "no_retuning": "No threshold, bin edge, or price band will be changed after reading post-2026-12-28 rows.",
+    "primary_sensitivities_predeclared": [
+      "drop ask 0.85-0.95 band (all asks, same pocket, exact same game_spread rule)",
+      "book closing spread sensitivity: replace Kalshi max-leg-line game_spread with abs(DraftKings closing spread) from data/raw/cfb/games.jsonl, same bins",
+      "all leg families (GAME/SPREAD/TOTAL/TEAMTOTAL/1H) in the same side=no & bin 8-14 game pocket",
+      "live-leg rows reported only as a separate diagnostic and excluded from primary"
+    ]
+  },
+  "primary_test": {
+    "hypothesis": "The frozen 8-14 side=no pocket keeps a positive hit-minus-ask gap on bowl/CFP games dated >= 2026-12-28 and the gap does not shrink in games with reported opt-outs.",
+    "primary_metric": "hit rate minus mean ask (probability points), fee-adjusted taker ROI at real ask (per-contract fee = ceil(0.07*p*(1-p)*100)/100, p=ask; cost=ask+fee; ROI=sum(hit-cost)/sum(cost)), game-clustered and ET-date-clustered 95% bootstrap CIs (B=2000), and ET-date cluster-robust p-value.",
+    "placebo": "Price-matched placebo on the same dates/sports: same side=no legs with game_spread_bin != 8-14 (all other bins pooled), and within-pocket yes-side rows where available.",
+    "inconclusive_rule": "INCONCLUSIVE if fewer than 50 eligible legs or fewer than 8 ET dates (brief) or fewer than 15 ET dates (EDGE gate).",
+    "edge_gate": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q <= 0.05 and Holm <= 0.05, n >= 50 bets over >= 15 ET dates, consistent direction across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss vs price-matched placebo."
+  },
+  "secondary_checks": [
+    "Parent U1 pocket replication on pre-holdout research/gb200_zero_miss/inputs/kalshi_legs_85_95.csv.gz (verification only).",
+    "Official Dec-2026 F3 canonical FBQ-911 Design B check: research/model_continuous/quote_time_log + research/forward_tracker/results.jsonl has 0 NCAAF rows -> NCAAF F3 INCONCLUSIVE; documented.",
+    "Bowl-season descriptive diagnostics (pre- and post-12-28 real selected-ticket legs): bowl vs regular season, layoff length, neutral site, reported opt-outs from research/ncaaf_specialist/bowl_tracker.md. Descriptive only unless gates pass.",
+    "Canonical FBQ-911 Design B rolling-origin folds on the available Dec-2026 real NCAAF bowl legs (descriptive; selected-ticket panel, not official F3)."
+  ],
+  "multi_season_walk_forward": {
+    "required": "train seasons before 2024-25 -> test 2024-25; train through 2024-25 -> test 2025-26; train through 2025-26 -> test 2026-27.",
+    "available_data": "Kalshi NCAAF 85-95 leg extract covers 2026-27 only (58 dates, 2026-08-27..2026-11-28); multi-season Kalshi leg quotes are not available locally. Multi-season (2023-2026) game-level walk-forward is run for candidate team/context features using data/lake/lake.duckdb ncaaf_schedule/ncaaf_closing_lines_espn/team_games/oddsapi_ncaaf_game_snapshots. No fitting on 2026-11-28 or 2026-11-29."
+  },
+  "mandatory_feature_discovery": {
+    "minimum_candidates": 5,
+    "planned_candidates": [
+      "F_REST_MIN: min(home, away) days since prior game, log1p (lake ncaaf_schedule)",
+      "F_REST_DIFF_ABS: |home_rest - away_rest| days (lake ncaaf_schedule)",
+      "F_NEUTRAL: neutral_site flag (lake ncaaf_schedule)",
+      "F_PBP_PACE_5: prior-5 team scrimmage plays per game (data/raw/cfb/summary PBP drives/plays)",
+      "F_PBP_PASS_RATE_5: prior-5 pass play share (data/raw/cfb/summary PBP)",
+      "F_PBP_EXPLOSIVE_5: prior-5 share of scrimmage plays with |statYardage| >= 15 (data/raw/cfb/summary PBP)",
+      "F_PBP_GT_SHARE_5: prior-5 share of scrimmage plays in garbage time Q4+ |margin|>=21 (data/raw/cfb/summary PBP)",
+      "F_TURNOVER_ABS_DIFF: prior-6 |net turnovers| differential (data/raw/cfb/games.jsonl team stats turnovers)",
+      "F_THIRD_DOWN_DIFF: prior-6 (team 3rd-down conversion rate - opp 3rd-down rate) differential (data/raw/cfb/games.jsonl thirdDownEff)",
+      "F_PTS_VS_YARDS_LUCK: prior-6 points-minus-expected-from-yards residual sum (data/raw/cfb/games.jsonl totalYards/scores)",
+      "F_LINE_DISPERSION: cross-book spread std at last pregame snapshot (lake oddsapi_ncaaf_game_snapshots)",
+      "F_BOOK_SPREAD_MAG: abs closing book spread median (lake oddsapi_ncaaf_game_snapshots / ncaaf_closing_lines_espn)"
+    ],
+    "method": "Strict chronological walk-forward OOS on 2026 U1 leg panel and 2023-2026 lake game panel; logistic recalibration anchored at market logit fitted on train dates strictly earlier than test dates; OOF log-loss/Brier delta vs market, game/date cluster bootstrap p; all tests in global BH/Holm ledger.",
+    "leakage_guards": [
+      "Never fit on 2026-11-28 or 2026-11-29.",
+      "Never fit on holdout dates >= 2026-12-28.",
+      "PBP/box/team features use only completed games strictly earlier ET date than the prediction.",
+      "ET slate dates via America/New_York conversion; no UTC date-string slicing.",
+      "No translated_main_fair synthetic prices; real Kalshi asks/bids only for ROI."
+    ]
+  },
+  "multiplicity": {
+    "correction": "Benjamini-Hochberg q-values and Holm adjusted p-values computed globally over every formal test cell: primary forward, sensitivities, placebo, parent replication, bowl diagnostics (only formal cells), all invented candidate features (leg-level folds and multi-season game-level folds), and model/log-loss comparisons. Cells with n<5 are recorded and marked not evaluable (p=1) but included in the ledger.",
+    "sources_verified": [
+      "research/gb200_zero_miss/inputs/kalshi_legs_85_95.csv.gz (10,816 NCAAF rows, 58 dates, 2026-08-27..2026-11-28)",
+      "data/real_kalshi_combos.jsonl (read-only; 2,881 rows; NCAAF leg quotes/outcomes)",
+      "research/claude_handoff/real_ticket_legs_export.csv (24,798 rows; 598 NCAAF rows)",
+      "data/raw/cfb/games.jsonl (333 games 2026, 321 with PBP summaries in data/raw/cfb/summary/)",
+      "data/lake/lake.duckdb read-only: ncaaf_schedule, ncaaf_closing_lines_espn, silver_ncaaf_team_games, gold_ncaaf_team_features, oddsapi_ncaaf_game_snapshots (16.8M rows)",
+      "research/ncaaf_specialist/bowl_tracker.md (opt-out text table)"
+    ],
+    "unavailable_or_limited": [
+      "research/model_continuous/quote_time_log/log/*.parquet: 0 NCAAF rows (only NBA/NCAAB/NHL/NFL).",
+      "research/forward_tracker/results.jsonl: 0 NCAAF rows.",
+      "research/runpod_gpu/batch19_build/data/kalshi_pregame_snapshots.parquet and book_game_snapshots_dec.parquet do not exist at that path; local equivalents (gh031_work/input_clean, fbq950_work/bundle) have 0 NCAAF rows in kalshi_pregame_snapshots and book_game_snapshots_dec ncaaf ends 2026-12-26. research/ncaaf_specialist/ladder_log contains no ladders_*.csv.gz files at audit time.",
+      "research/feature_mart/pbp/ has no NCAAF files; local CFB PBP is data/raw/cfb/summary/*.json (321 games, 2026-10-27..2026-12-26).",
+      "Kalshi NCAAF leg quotes exist only for 2026-27 season locally, so multi-season Kalshi legs cannot be tested."
+    ]
+  }
+}

@@ -1013,6 +1013,16 @@ def run_batch(client, args):
     if interrupted is not None:
         summary["error"] = client.redact(f"{type(interrupted).__name__}: {interrupted}")
     atomic_json(output / "summary.json", summary)
+    try:
+        import sys as _tsys
+        from pathlib import Path as _TPath
+        _troot = str(_TPath(__file__).resolve().parents[2])
+        if _troot not in _tsys.path:
+            _tsys.path.append(_troot)
+        from research.telemetry.lane_hooks import emit_batch_compute
+        emit_batch_compute("agent37", summary)
+    except Exception:
+        pass
     return summary
 
 

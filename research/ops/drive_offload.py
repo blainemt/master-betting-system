@@ -26,6 +26,12 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import importlib.util as _keep_importlib
+_keep_spec = _keep_importlib.spec_from_file_location('backup_keep_local', '/workspace/master-betting/research/ops/keep_local.py')
+_keep_module = _keep_importlib.module_from_spec(_keep_spec)
+_keep_spec.loader.exec_module(_keep_module)
+keep_local_reason = _keep_module.keep_local_reason
+
 ROOT = Path("/workspace/master-betting")
 QUEUE_ROOT = ROOT / "data" / "ops" / "drive_offload_queue"
 DRIVE_PARENT_FOLDER_ID = "1yH0v8_P1ng_gxw5zZOXsK0sRe8_4cve7"
@@ -140,6 +146,9 @@ def git_tracked() -> set[str]:
 
 
 def is_protected(path: Path, tracked: set[str], opened: set[str]) -> str | None:
+    keep_reason = keep_local_reason(path)
+    if keep_reason:
+        return keep_reason
     try:
         resolved = path.resolve()
     except OSError:
@@ -348,6 +357,7 @@ def write_list(path: Path, rows: list[dict]) -> None:
 
 def pack_group(name: str, rows: list[dict], outdir: Path) -> dict:
     """Stream tar | zstd into 95 MB parts. Hash members and parts. Keep temp under budget."""
+    rows = [r for r in rows if not keep_local_reason(ROOT / r["path"])]
     orig_bytes = sum(r["size"] for r in rows)
     if free_bytes(outdir) - min(orig_bytes, TEMP_BUDGET) < MIN_FREE_RESERVE:
         raise SystemExit(

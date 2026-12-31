@@ -127,8 +127,11 @@ def test_complete_nba_ticket_passes():
 
 @pytest.mark.parametrize("series", ["KXNCAAMBGAME", "KXNCAAMBSPREAD", "KXNCAAMBTOTAL"])
 def test_excluded_ncaab_series_raises(series):
+    legs = [leg(1), ncaab_leg(2, series=series)]
+    assert V.validate_order(legs)["ok"]
     with pytest.raises(KalshiOrderValidationError) as ei:
-        V.validate_order([leg(1), ncaab_leg(2, series=series)])
+        V.validate_order(legs, excluded_series_prefixes=("KXNCAAMB",),
+                         excluded_sports=V.NCAAB_EXCLUDED_SPORTS)
     assert "EXCLUDED_SERIES" in ei.value.codes
 
 
@@ -226,7 +229,8 @@ def test_place_combo_refuses_missing_field_before_any_api_call(field, tmp_path):
 
 @pytest.mark.parametrize("series", ["KXNCAAMBGAME", "KXNCAAMBSPREAD"])
 def test_place_combo_refuses_ncaab_before_any_api_call(series, tmp_path):
-    res, client = live_place([leg(1), ncaab_leg(2, series=series)], tmp_path, quote=quote("rfq-live", 0.64, 8.0))
+    res, client = live_place([leg(1), ncaab_leg(2, series=series)], tmp_path, quote=quote("rfq-live", 0.64, 8.0),
+                             excluded_series_prefixes=("KXNCAAMB",))
     assert res.placed is False
     assert "validator:EXCLUDED_SERIES[1]" in res.reasons
     assert client.calls == []
@@ -276,7 +280,7 @@ def test_place_combo_has_no_upper_multiple_bound():
 
 # ---------------- leg_provenance_check wiring ----------------
 
-def test_provenance_excludes_ncaab_legs_and_reports_ticket_cap(tmp_path):
+def test_provenance_does_not_exclude_ncaab_series_and_reports_ticket_cap(tmp_path):
     ticket = {"tag": "T_NCAAB", "model_floor": 0.8,
               "legs": [leg(1), ncaab_leg(2), ncaab_leg(3, series="KXNCAAMBGAME"), ncaab_leg(4)]}
     p = tmp_path / "ticket.json"
@@ -288,8 +292,7 @@ def test_provenance_excludes_ncaab_legs_and_reports_ticket_cap(tmp_path):
                    cwd=ROOT, check=True, capture_output=True)
     d = json.loads(out.read_text())
     ncaab_excl = [e for e in d["exclude"] if any(r["rule"] == "EXCLUDED_SERIES_COS037" for r in e["reasons"])]
-    assert len(ncaab_excl) == 3
-    assert not any(str(e["ticker"]).startswith("KXNCAAMB") for e in d["allowlist"])
+    assert ncaab_excl == []
     checks = d["cos039_ticket_paper_cap"]
     assert len(checks) == 1 and checks[0]["ticket"] == "T_NCAAB"
     assert checks[0]["n_uncertified"] == 3 and checks[0]["paper_cap_ok"] is False

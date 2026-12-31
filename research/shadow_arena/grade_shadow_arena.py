@@ -124,11 +124,15 @@ def grade_slate(path: Path, *, req=None, fetch_missing_boxes=False, kalshi_resul
                     if box_dir.exists() and str(box_dir) not in gl.SRC:
                         gl.SRC.insert(0, str(box_dir))
                 r, val = grade_dabble_leg(l, gl, fetch_missing_boxes, box_dir)
+                if r == "pending" and l.get("grade") in ("win", "loss", "push", "void"):
+                    r = l["grade"]
                 l["grade"] = r
                 if val is not None:
                     l["actual"] = val
             else:
-                l["grade"] = grade_kalshi_leg(l, results.get(l["ticker"]))
+                k = grade_kalshi_leg(l, results.get(l["ticker"]))
+                if k != "pending" or l.get("grade") not in ("win", "loss", "push", "void"):
+                    l["grade"] = k
             leg_results.append(l["grade"])
         t["legs_won"] = sum(1 for r in leg_results if r == "win")
         t["legs_lost"] = sum(1 for r in leg_results if r == "loss")

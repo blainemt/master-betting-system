@@ -958,3 +958,362 @@ Failed jobs: reddit_direct(sports:403); pullpush(sports:0)
 _No item cleared the top-decile relevance/score floor this cycle._
 
 
+## Cycle 68 - 2026-12-30 02:06 PST
+
+Jobs: 15 run (9 ok, 6 failed) - raw 171, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 315.6s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(player props model:403); pullpush(player props model:429); reddit_direct(pace:403); pullpush(pace:429); reddit_direct(injury minutes:403); pullpush(injury minutes:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 69 - 2026-12-30 02:37 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 222, new after dedupe 3, hard-rejected 1, top-decile kept 0 - 91.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(goalie:403); pullpush(goalie:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 70 - 2026-12-30 03:10 PST
+
+Jobs: 13 run (9 ok, 4 failed) - raw 212, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 124.7s
+Sources: arxiv 1/1, github 1/1, gnews 5/7, pullpush 2/3, reddit_direct 0/1
+Failed jobs: gnews(site:youtube.com sports analytics sharp betting:503); reddit_direct(player props:403); pullpush(player props:0); gnews(site:github.com player props prediction:503)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 71 - 2026-12-30 03:40 PST
+
+Jobs: 12 run (9 ok, 3 failed) - raw 107, new after dedupe 4, hard-rejected 0, top-decile kept 0 - 19.1s
+Sources: gnews 9/12
+Failed jobs: gnews(BetBash sports betting analytics:503); gnews(hockey goalie fatigue model:503); gnews(Polymarket sports market efficiency:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 72 - 2026-12-30 04:26 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 188, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 14.1s
+Sources: gnews 11/12
+Failed jobs: gnews(sports betting exchange microstructure writeup:503)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 73 - 2026-12-30 04:57 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 264, new after dedupe 4, hard-rejected 1, top-decile kept 0 - 25.7s
+Sources: arxiv 1/1, github 1/1, gnews 8/8, hn 1/1, pullpush 1/1
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 74 - 2026-12-30 05:47 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 230, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 101.1s
+Sources: arxiv 3/3, github 3/3, gnews 2/2, hn 2/2, pullpush 2/2
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 75 - 2026-12-30 06:19 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 171, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 128.9s
+Sources: arxiv 2/2, github 2/2, gnews 2/2, hn 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(player props:403); pullpush(player props:0); reddit_direct(backtest:403); pullpush(backtest:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 76 - 2026-12-30 06:51 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 258, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 71.7s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 3/3
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 77 - 2026-12-30 07:25 PST
+
+Jobs: 14 run (9 ok, 5 failed) - raw 158, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 254.4s
+Sources: arxiv 3/3, github 2/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: github(prediction market arbitrage:403); reddit_direct(arbitrage:403); pullpush(arbitrage:429); reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 78 - 2026-12-30 07:57 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 200, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 68.1s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(arbitrage:403); pullpush(arbitrage:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 79 - 2026-12-30 08:28 PST
+
+Jobs: 13 run (9 ok, 4 failed) - raw 162, new after dedupe 1, hard-rejected 0, top-decile kept 1 - 80.4s
+Sources: arxiv 3/3, github 3/3, gnews 1/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: gnews(site:medium.com parlay correlation:429); reddit_direct(injury minutes:403); pullpush(injury minutes:429); gnews(site:youtube.com NBA player prop model:429)
+
+1. **4.25** [NBA Player Props Today (Monday 1/23/23) | Expert Sports Betting Model NBA Bets & Predictions](https://news.google.com/rss/articles/CBMiVkFVX3lxTE9UOGxIYnlEYlppb3RfU0ZqZmJBcktGNXh3Q0ZCSU9SNGlNcXJ1eU1jZEsyZGg2SnM2YU16ZWw5NkxSTnNPRFNJakV4Vkc4OXI4N19seF9R?oc=5) - `gnews` - nov 0.00 / test 0.21 / rel 1.00
+   - NBA Player Props Today (Monday 1/23/23) | Expert Sports Betting Model NBA Bets & Predictions YouTube
+   - concepts: player props
+
+## Cycle 80 - 2026-12-30 09:01 PST
+
+Jobs: 15 run (8 ok, 7 failed) - raw 182, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 194.7s
+Sources: arxiv 2/2, github 1/2, gnews 4/4, pullpush 1/4, reddit_direct 0/3
+Failed jobs: github(player props prediction:403); reddit_direct(goalie:403); pullpush(goalie:0); reddit_direct(player props:403); pullpush(player props:0); reddit_direct(player props:403)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 81 - 2026-12-30 09:31 PST
+
+Jobs: 12 run (9 ok, 3 failed) - raw 219, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 6.3s
+Sources: gnews 9/12
+Failed jobs: gnews(site:github.com player props prediction:429); gnews(Unabated sports betting research:429); gnews(NBA prop model backtest:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 82 - 2026-12-30 10:01 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 188, new after dedupe 4, hard-rejected 3, top-decile kept 0 - 5.9s
+Sources: gnews 11/12
+Failed jobs: gnews(first quarter pace mismatch NBA:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 83 - 2026-12-30 10:32 PST
+
+Jobs: 12 run (10 ok, 2 failed) - raw 173, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 6.6s
+Sources: arxiv 1/1, gnews 9/11
+Failed jobs: gnews(backup goalie fatigue NHL:429); gnews(beat writer injury report projection model:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 84 - 2026-12-30 11:03 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 230, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 91.2s
+Sources: arxiv 2/2, github 3/3, gnews 2/2, hn 2/2, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(model:403); pullpush(model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 85 - 2026-12-30 11:34 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 227, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 26.1s
+Sources: arxiv 2/2, github 2/2, gnews 3/3, hn 3/3, pullpush 2/2
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 86 - 2026-12-30 12:08 PST
+
+Jobs: 14 run (9 ok, 5 failed) - raw 147, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 164.3s
+Sources: arxiv 3/3, github 3/3, gnews 1/2, hn 1/1, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(player props model:403); pullpush(player props model:0); gnews(site:papers.ssrn.com sports betting:429); reddit_direct(closing line:403); pullpush(closing line:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 87 - 2026-12-30 12:40 PST
+
+Jobs: 15 run (9 ok, 6 failed) - raw 184, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 124.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(sports:403); pullpush(sports:0); reddit_direct(arbitrage:403); pullpush(arbitrage:429); reddit_direct(microstructure:403); pullpush(microstructure:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 88 - 2026-12-30 13:23 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 177, new after dedupe 22, hard-rejected 4, top-decile kept 0 - 361.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(arbitrage:403); pullpush(arbitrage:0); reddit_direct(player props model:403); pullpush(player props model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 89 - 2026-12-30 13:54 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 245, new after dedupe 3, hard-rejected 1, top-decile kept 0 - 71.4s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(player props model:403); pullpush(player props model:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 90 - 2026-12-30 14:27 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 197, new after dedupe 4, hard-rejected 3, top-decile kept 0 - 168.5s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 1/3, reddit_direct 0/2
+Failed jobs: reddit_direct(injury:403); pullpush(injury:0); reddit_direct(player props:403); pullpush(player props:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 91 - 2026-12-30 14:58 PST
+
+Jobs: 14 run (10 ok, 4 failed) - raw 197, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 87.5s
+Sources: gnews 10/10, pullpush 0/2, reddit_direct 0/2
+Failed jobs: reddit_direct(umpire:403); pullpush(umpire:429); reddit_direct(player props:403); pullpush(player props:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 92 - 2026-12-30 15:28 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 266, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 6.5s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 93 - 2026-12-30 15:58 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 168, new after dedupe 3, hard-rejected 0, top-decile kept 0 - 6.0s
+Sources: gnews 12/12
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 94 - 2026-12-30 16:28 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 257, new after dedupe 4, hard-rejected 0, top-decile kept 0 - 12.7s
+Sources: arxiv 2/2, github 2/2, gnews 4/4, hn 2/2, pullpush 2/2
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 95 - 2026-12-30 17:02 PST
+
+Jobs: 14 run (9 ok, 5 failed) - raw 182, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 193.5s
+Sources: arxiv 2/3, github 2/2, gnews 3/3, hn 2/2, pullpush 0/2, reddit_direct 0/2
+Failed jobs: reddit_direct(closing line:403); pullpush(closing line:0); arxiv(all:"player prop" OR all:"player props":0); reddit_direct(player props:403); pullpush(player props:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 96 - 2026-12-30 17:33 PST
+
+Jobs: 13 run (10 ok, 3 failed) - raw 179, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 91.9s
+Sources: arxiv 1/2, github 3/3, gnews 2/2, hn 2/2, pullpush 2/3, reddit_direct 0/1
+Failed jobs: arxiv(all:basketball AND all:prediction:429); reddit_direct(closing line:403); pullpush(closing line:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 97 - 2026-12-30 18:04 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 258, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 71.3s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 3/3
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 98 - 2026-12-30 18:35 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 218, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 51.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 3/3
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 99 - 2026-12-30 19:06 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 225, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 43.7s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 3/3
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 100 - 2026-12-30 19:38 PST
+
+Jobs: 13 run (10 ok, 3 failed) - raw 235, new after dedupe 4, hard-rejected 1, top-decile kept 0 - 93.7s
+Sources: arxiv 3/3, github 2/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(player props model:403); pullpush(player props model:0); github(player props prediction:403)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 101 - 2026-12-30 20:09 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 272, new after dedupe 4, hard-rejected 0, top-decile kept 0 - 88.2s
+Sources: arxiv 1/1, github 1/1, gnews 7/7, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(player props:403); pullpush(player props:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 102 - 2026-12-30 20:40 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 169, new after dedupe 18, hard-rejected 0, top-decile kept 0 - 6.0s
+Sources: gnews 11/12
+Failed jobs: gnews(NBA prop model backtest:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 103 - 2026-12-30 21:10 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 175, new after dedupe 0, hard-rejected 1, top-decile kept 0 - 5.9s
+Sources: gnews 11/12
+Failed jobs: gnews(weather travel rest NFL betting:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 104 - 2026-12-30 21:40 PST
+
+Jobs: 12 run (11 ok, 1 failed) - raw 246, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 25.0s
+Sources: arxiv 1/1, github 1/1, gnews 7/8, hn 1/1, pullpush 1/1
+Failed jobs: gnews(umpire tendency baseball betting:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 105 - 2026-12-30 22:11 PST
+
+Jobs: 12 run (12 ok, 0 failed) - raw 230, new after dedupe 0, hard-rejected 0, top-decile kept 0 - 56.9s
+Sources: arxiv 3/3, github 3/3, gnews 2/2, hn 2/2, pullpush 2/2
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 106 - 2026-12-30 22:45 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 196, new after dedupe 2, hard-rejected 0, top-decile kept 1 - 218.0s
+Sources: arxiv 2/2, github 2/2, gnews 2/2, hn 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(backtest:403); pullpush(backtest:0)
+
+1. **4.41** [brgilly16/NHL-Prediction-Model](https://github.com/brgilly16/NHL-Prediction-Model) - `github` - nov 0.05 / test 1.00 / rel 0.22
+   - An NHL prediction model built using Claude Code that uses the power scores from the NHL_Analytics project repo and many other features to predict game outcomes.
+
+## Cycle 107 - 2026-12-30 23:18 PST
+
+Jobs: 15 run (7 ok, 8 failed) - raw 143, new after dedupe 1, hard-rejected 0, top-decile kept 0 - 219.2s
+Sources: arxiv 3/3, github 2/3, gnews 2/3, pullpush 0/3, reddit_direct 0/3
+Failed jobs: reddit_direct(closing line:403); pullpush(closing line:429); gnews(site:papers.ssrn.com prediction market:429); github(kalshi api:403); reddit_direct(sharp:403); pullpush(sharp:429)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+
+## Cycle 108 - 2026-12-30 23:51 PST
+
+Jobs: 13 run (11 ok, 2 failed) - raw 193, new after dedupe 2, hard-rejected 0, top-decile kept 0 - 166.9s
+Sources: arxiv 3/3, github 3/3, gnews 3/3, pullpush 2/3, reddit_direct 0/1
+Failed jobs: reddit_direct(sports:403); pullpush(sports:0)
+
+_No item cleared the top-decile relevance/score floor this cycle._
+
+

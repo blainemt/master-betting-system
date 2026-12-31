@@ -20,6 +20,17 @@ overhaul directives relayed by Grok Bot:
    (market_fair_p >= 0.80 or 0.5x-0.6x) + 6-10 medium legs (0.7x-0.85x), all-16
    estimated payout >= 25x (ideal 30x-80x), exactly 16 legs.
 
+v2.2 (DP-22, Dec 30 2026, manager decision: THE PAYOUT FLOOR WINS):
+only complete 16-leg slips whose CONSERVATIVE estimated all-hit payout
+(slip_estimator 'estimate' = 7000 x product of leg multipliers, not the shield 'high'
+bracket) is >= the payout floor (default 25x, --payout-floor) qualify; among them the
+selector maximizes joint p_est. Solved as a constrained knapsack by Lagrangian
+relaxation (score = log p_est + lambda*log mult, binary search on lambda), greedy
+1-/2-leg repair, and 1-/2-leg swap local search holding the floor. NBA double-double
+Less + triple-double Less combined are capped (default 3, --shield-cap). Every leg
+must be on the model's side (model_p > 0.5). If no qualifying slip exists the output
+is a held record with status NO_QUALIFYING_SLIP (exit 0), not a slip.
+
 Standing hygiene kept: NBA + NHL only (no NFL props, CoS-028), unstarted games
 only, 1 leg/player, max 1 leg per team per stat, <= 2 NBA Less per game,
 <= 2 NBA threes More 0.5, side cap <= 10, app_not_offered.json respected,
@@ -33,7 +44,7 @@ false, placed false, exclude_from_grading true. Raw feeds stay in the work dir
 Example:
   python3 research/dabble_tracking/build_dabble16_v2.py --dry-run --output-dir /tmp/dab_v2_test
 """
-import argparse, glob, hashlib, json, math, os, re, subprocess, sys, time, unicodedata
+import argparse, functools, glob, hashlib, json, math, os, re, subprocess, sys, time, unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -47,7 +58,7 @@ from research.dabble_tracking.mainline_markets import RAW as MK  # noqa: E402
 
 PT = ZoneInfo('America/Los_Angeles')
 UTC = timezone.utc
-VERSION = 'dabble16_v2.1'
+VERSION = 'dabble16_v2.2'
 
 # ---- v2 rule constants -------------------------------------------------------
 DISAGREE_CAP = 0.07          # drop when model_p - market_fair_p > 7 pp
@@ -78,6 +89,10 @@ NBA_THREES_MORE_HALF_CAP = 2
 MULT_LO, MULT_HI = 0.5, 1.0
 N_LEGS = 16
 N_BACKUPS = 6
+# ---- v2.2 (DP-22, Dec 30 2026): the payout floor wins -------------------------------
+SHIELD_CLUSTER_CAP = 3        # max NBA double-double Less + triple-double Less legs combined per slip
+_ACTIVE_SHIELD_CAP = SHIELD_CLUSTER_CAP
+TEAMMATE_POINTS_OPPOSITE_BAN = True  # no teammate points Less + points More pair (Dec 8 standing rule)
 
 SPORT_KEY = {'nba': 'basketball_nba', 'nhl': 'icehockey_nhl'}
 ODDS_MARKETS = {
@@ -123,6 +138,7 @@ def team(t):
     return TEAM_FIX.get(t, t)
 
 
+@functools.lru_cache(maxsize=50000)
 def norm(s):
     s = ''.join(c for c in unicodedata.normalize('NFKD', s or '') if not unicodedata.combining(c))
     s = re.sub(r"[.'’]", '', s.lower()).replace('-', ' ')
@@ -551,6 +567,8 @@ def apply_probability_gates(x):
         return 'multiplier_outside_0.5_1.0'
     if x.get('model_p') is None:
         return 'no_model_p'
+    if x['model_p'] <= 0.5 + 1e-12:
+        return 'model_side_not_above_50'   # v2.2: every leg must be on the model's side
     if x.get('league') not in CORE_SPORTS:
         return 'non_core_sport'
     gap = x['model_p'] - x['market_fair_p']
@@ -627,6 +645,16 @@ def constraint_violations(legs, require_n=N_LEGS):
         v.append('legs_per_game_gt_4')
     if sum(1 for x in legs if x['league'] == 'nba' and x['stat'] == 'threes' and x['side'] == 'more' and abs(float(x['line']) - 0.5) < 1e-9) > NBA_THREES_MORE_HALF_CAP:
         v.append('nba_threes_more_half_gt_2')
+    # v2.2: correlated shield cluster cap (NBA DD Less + TD Less combined)
+    if shield_count(legs) > _ACTIVE_SHIELD_CAP:
+        v.append(f'shield_cluster_dd_td_less_gt_{_ACTIVE_SHIELD_CAP}')
+    if TEAMMATE_POINTS_OPPOSITE_BAN:
+        tp = defaultdict(set)
+        for x in legs:
+            if x['stat'] == 'points':
+                tp[(x['league'], team(x['team']))].add(x['side'])
+        if any(len(s) > 1 for s in tp.values()):
+            v.append('teammate_points_less_more_pair')
     sc = Counter(x['side'] for x in legs)
     for side, c in sc.items():
         if c > SIDE_CAP:
@@ -755,55 +783,753 @@ def _climb_payout(cur, pool, max_steps=60):
     return cur
 
 
-def optimize(pool, beam_width=None, log=print):
-    """Probability-first selection (autopsy rule 1/3): build the highest-p_est valid 16,
-    then, only if the all-16 payout is under 25x, swap out the lowest-value deep shields
-    for higher-multiplier legs at the smallest probability cost, and finally re-optimize
-    probability with 1-leg swaps while holding payout >= 25x."""
-    players = {norm(x['player']) for x in pool}
-    if len(players) < N_LEGS:
-        return None, dict(reason=f'only {len(players)} distinct eligible players after gates')
-    starts = [
-        _greedy(pool, lambda x: (-x['p_est'], -x['market_fair_p'])),
-        _greedy(pool, lambda x: (-(math.log(max(x['p_est'], 1e-6)) + 0.25 * math.log(x['est_multiplier'])), -x['market_fair_p'])),
-        _greedy(pool, lambda x: (-x['est_multiplier'], -x['p_est'])),
-    ]
-    best = None
-    tried = []
-    for s in starts:
-        if len(s) < N_LEGS:
-            continue
-        cur = _refine(s, pool, lambda t: True)
-        prob_first = cur
-        if _pay(cur) < PAYOUT_FLOOR_V21 - 1e-9:
-            cur = _climb_payout_v21(cur, pool)
-        if _pay(cur) >= PAYOUT_FLOOR_V21 - 1e-9:
-            # refine probability while holding payout; never accept a leg below the floor
-            # in place of one at/above it
-            cur = _refine(cur, pool, lambda t: _pay(t) >= PAYOUT_FLOOR_V21 - 1e-9 and
-                          sum(1 for x in t if x['market_fair_p'] >= PROB_FLOOR - 1e-12) >=
-                          sum(1 for x in prob_first if x['market_fair_p'] >= PROB_FLOOR - 1e-12))
-        tried.append(dict(payout=round(_pay(cur), 3), joint=math.exp(_lp(cur))))
-        feasible = _pay(cur) >= PAYOUT_FLOOR_V21 - 1e-9
-        nfloor = sum(1 for x in cur if x['market_fair_p'] >= PROB_FLOOR - 1e-12)
-        key = (nfloor, feasible, _lp(cur))
-        if best is None or key > best[0]:
-            best = (key, cur, prob_first)
-    if best is None:
-        # constraints (e.g. side cap, 1 per team/stat) make 16 impossible on this board
-        longest = max(len(s) for s in starts)
-        return None, dict(reason=f'no valid 16-leg combination on this board under the slip constraints (best valid partial = {longest} legs)')
-    legs = best[1]
-    pf = best[2]
-    a, m = mix_counts(legs)
-    info = dict(method='probability-first greedy + payout-floor swap + 1-leg swap refinement',
-                probability_first_payout=round(_pay(pf), 3), probability_first_joint=math.exp(_lp(pf)),
-                probability_first_avg_market=sum(x['market_fair_p'] for x in pf) / len(pf),
-                probability_first_legs=[desc(x) for x in pf],
-                sum_log_p=_lp(legs), payout=_pay(legs), anchors=a, medium=m,
-                payout_floor_met=_pay(legs) >= PAYOUT_FLOOR_V21 - 1e-9, payout_floor_used=PAYOUT_FLOOR_V21, starts=tried)
-    return legs, info
+# ---- v2.2 payout-floor selector (DP-22, Dec 30 2026 manager decision: THE PAYOUT FLOOR WINS) ----
+# Constrained multiple-choice knapsack: choose exactly 16 legs maximizing sum(log p_est)
+# subject to sum(log est_multiplier) >= log(floor / base_16) and the slip caps.
+# Method: Lagrangian relaxation score = log p + lambda * log mult, lambda found by binary
+# search; each relaxed problem is solved by multi-start greedy + 1-swap local search on the
+# Lagrangian score; infeasible results are repaired with greedy 1- and 2-leg swaps; every
+# feasible slip is improved with 1- and 2-leg swap local search that keeps payout >= floor.
+EPS = 1e-9
 
+
+def is_shield_cluster(x):
+    """NBA double-double / triple-double Less: correlated rare-event 'shield' legs."""
+    return x.get('league') == 'nba' and x.get('side') == 'less' and x.get('stat') in RARE_STATS
+
+
+def shield_count(legs):
+    return sum(1 for x in legs if is_shield_cluster(x))
+
+
+def floor_payout(legs):
+    """Conservative estimated all-hit payout: slip_estimator 'estimate' = 7000 x product of the
+    per-leg Dabble multipliers. NOT the optimistic 'high' bracket (shields floored at 0.7x)."""
+    return float(payout_all16(legs)['estimate'])
+
+
+def _lm(legs):
+    return sum(math.log(max(float(x['est_multiplier']), 1e-9)) for x in legs)
+
+
+def _need_lm(floor):
+    return math.log(floor / se.base_payout(N_LEGS))
+
+
+def _meets_floor(legs, floor):
+    return floor_payout(legs) >= floor - 1e-6
+
+
+def model_side_pool(pool):
+    """Every leg on the model's side: model_p for the chosen side must be > 0.5."""
+    keep, dropped = [], 0
+    for x in pool:
+        mp = x.get('model_p')
+        if mp is None or mp <= 0.5 + 1e-12:
+            dropped += 1
+            continue
+        keep.append(x)
+    return keep, dropped
+
+
+def _key(legs):
+    return tuple(sorted(id(x) for x in legs))
+
+
+OPTIMIZE_TIME_BUDGET = 45.0   # wall-clock seconds for the whole selector (hard target: < 60s)
+TWO_SWAP_TOP_K = 10           # per removed slot: top candidates by Lagrangian score
+TWO_SWAP_EXTRA_K = 3          # plus a few top-probability and top-multiplier candidates for diversity
+_SEARCH = dict(deadline=None, timed_out=False, lam=0.5, incumbent=None)
+
+def _time_up():
+    d = _SEARCH['deadline']
+    if d is not None and time.monotonic() >= d:
+        _SEARCH['timed_out'] = True
+        return True
+    return False
+
+def _remember(legs, floor):
+    """Keep the best feasible slip seen, so a time-budget stop never loses a qualifying slip."""
+    if legs is None or floor is None or len(legs) != N_LEGS:
+        return
+    inc = _SEARCH['incumbent']
+    if inc is not None and _lp(legs) <= _lp(inc) + 1e-12:
+        return
+    if _meets_floor(legs, floor) and fast_valid(legs):
+        _SEARCH['incumbent'] = list(legs)
+
+def _greedy_fill(pool, key, seed=None):
+    sel = list(seed or [])
+    ids = {id(x) for x in sel}
+    for x in sorted(pool, key=key):
+        if len(sel) >= N_LEGS:
+            break
+        if id(x) in ids:
+            continue
+        if fast_valid(sel + [x], require_n=None):
+            sel.append(x)
+            ids.add(id(x))
+    return sel
+
+
+def _lagrangian_starts(pool, lam):
+    _prep(pool)
+    lp = lambda x: x['_lp']
+    lm = lambda x: x['_lmv']
+    keys = [
+        lambda x: (-(lp(x) + lam * lm(x)), -x['p_est']),
+        lambda x: (-(lp(x) + lam * lm(x)), -lm(x)),
+        lambda x: (-x['p_est'], -lm(x)),
+        lambda x: (-lm(x), -x['p_est']),
+        lambda x: (-(lp(x) / max(-lm(x), 0.02) if lm(x) < 0 else lp(x) + 10), -x['p_est']),
+    ]
+    starts = []
+    for k in keys:
+        st = _greedy_fill(pool, k)
+        if len(st) == N_LEGS:
+            starts.append(st)
+    # seeded starts: force in the best few payout legs, then fill by Lagrangian score
+    by_mult = sorted(pool, key=lambda x: (-lm(x), -x['p_est']))
+    for nseed in (4, 8, 12):
+        seed = _greedy_fill(by_mult[:max(nseed * 3, nseed)], lambda x: (-lm(x), -x['p_est']))[:nseed]
+        st = _greedy_fill(pool, keys[0], seed=seed)
+        if len(st) == N_LEGS:
+            starts.append(st)
+    unique, seen = [], set()
+    for st in starts:
+        k = _key(st)
+        if k not in seen:
+            seen.add(k)
+            unique.append(st)
+    return unique
+
+
+def _one_swaps(cur, pool, prune=None):
+    _prep(cur)
+    _prep(pool)
+    cur_ids = {id(x) for x in cur}
+    players = [x['_pk'] for x in cur]
+    outside = [y for y in pool if id(y) not in cur_ids]
+    for i in range(len(cur)):
+        if _time_up():
+            return
+        others = set(players[:i] + players[i + 1:])
+        xi = cur[i]
+        for y in outside:
+            if y['_pk'] in others:
+                continue
+            if prune is not None and not prune(xi, y):
+                continue
+            t = cur[:i] + [y] + cur[i + 1:]
+            if not fast_valid(t):
+                continue
+            yield t
+
+
+def _best_two_swap(cur, pool, mode, floor=None, base=None):
+    """Best bounded 2-leg swap (replace two slip legs with two pool legs).
+    For each removed slot, consider only the top-K candidates by Lagrangian score,
+    plus a few top-probability and top-multiplier candidates.
+    mode 'lp': maximize sum log p_est, requiring conservative payout >= floor.
+    mode 'lm': maximize sum log multiplier (best achievable payout).
+    mode 'repair': prefer swaps that reach the floor directly; otherwise take the smallest
+                   probability loss per unit of log-payout gain.
+    Returns (score, slip) or None."""
+    if _time_up():
+        return None
+    _prep(cur)
+    _prep(pool)
+    cur_ids = {id(x) for x in cur}
+    outside = [y for y in pool if id(y) not in cur_ids]
+    n = len(cur)
+    tot_lp = sum(x['_lp'] for x in cur)
+    tot_lm = sum(x['_lmv'] for x in cur)
+    need = _need_lm(floor) if floor is not None else None
+    lam = _SEARCH['lam']
+    if mode == 'lm':
+        lam = 100.0
+    by_lag = sorted(outside, key=lambda y: (-(y['_lp'] + lam * y['_lmv']), -y['_lp']))
+    by_prob = sorted(outside, key=lambda y: (-y['_lp'], -y['_lmv']))
+    by_mult = sorted(outside, key=lambda y: (-y['_lmv'], -y['_lp']))
+    best = None
+    direct = None   # repair: swap that reaches the floor immediately
+    max_mult = [y['_lmv'] for y in by_mult[:2]]
+
+    def slot_candidates(rest, removed):
+        rest_players = {x['_pk'] for x in rest}
+        chosen, seen = [], set()
+
+        def take(order, k):
+            got = 0
+            for y in order:
+                if got >= k:
+                    break
+                if y['_pk'] in rest_players:
+                    continue
+                single = rest + [y]
+                if not fast_valid(single, require_n=None):
+                    continue
+                if id(y) not in seen:
+                    seen.add(id(y))
+                    chosen.append(y)
+                got += 1
+        take(by_lag, TWO_SWAP_TOP_K)
+        take(by_prob, TWO_SWAP_EXTRA_K)
+        take(by_mult, TWO_SWAP_EXTRA_K)
+        return chosen
+
+    for i in range(n):
+        xi = cur[i]
+        for j in range(i + 1, n):
+            if _time_up():
+                return direct if mode == 'repair' and direct is not None else best
+            xj = cur[j]
+            out_lp = xi['_lp'] + xj['_lp']
+            out_lm = xi['_lmv'] + xj['_lmv']
+            rest_lm = tot_lm - out_lm
+            if len(max_mult) < 2:
+                continue
+            if mode == 'lp':
+                if floor is not None and rest_lm + sum(max_mult) < need - 1e-9:
+                    continue   # cannot lift this pair's payout to the floor
+                if len(by_prob) >= 2 and tot_lp - out_lp + by_prob[0]['_lp'] + by_prob[1]['_lp'] <= base + 1e-12:
+                    continue
+            rest = cur[:i] + cur[i + 1:j] + cur[j + 1:]
+            # The other removed slot is empty, so both incoming legs must fit the same 14-leg rest.
+            avail = slot_candidates(rest, (xi, xj))
+            m = len(avail)
+            for a in range(m):
+                ya = avail[a]
+                for b_ in range(a + 1, m):
+                    yb = avail[b_]
+                    if yb['_pk'] == ya['_pk']:
+                        continue
+                    in_lp = ya['_lp'] + yb['_lp']
+                    in_lm = ya['_lmv'] + yb['_lmv']
+                    is_direct = False
+                    if mode == 'lp':
+                        if floor is not None and rest_lm + in_lm < need - 1e-9:
+                            continue
+                        sc = tot_lp - out_lp + in_lp
+                        if sc <= base + 1e-12 or (best is not None and sc <= best[0] + 1e-12):
+                            continue
+                    elif mode == 'lm':
+                        sc = rest_lm + in_lm
+                        if sc <= base + 1e-12 or (best is not None and sc <= best[0] + 1e-12):
+                            continue
+                    else:  # repair
+                        tlm = rest_lm + in_lm
+                        if tlm <= tot_lm + 1e-12:
+                            continue
+                        loss = max(out_lp - in_lp, 0.0)
+                        gain = min(tlm, need) - tot_lm
+                        if tlm >= need - 1e-9:
+                            is_direct = True
+                            sc = (loss, -tlm)
+                            if direct is not None and sc >= direct[0]:
+                                continue
+                        else:
+                            if direct is not None:
+                                continue
+                            sc = (loss / max(gain, 1e-9), loss, -tlm)
+                            if best is not None and sc >= best[0]:
+                                continue
+                    t = rest + [ya, yb]
+                    if not fast_valid(t):
+                        continue
+                    if mode == 'lp' and floor is not None and not _meets_floor(t, floor):
+                        continue
+                    if is_direct:
+                        direct = (sc, t)
+                    else:
+                        best = (sc, t)
+    if mode == 'repair' and direct is not None:
+        return direct
+    return best
+
+
+def _ls_score(cur, pool, lam, max_rounds=60):
+    """1-swap local search maximizing the Lagrangian score (caps only)."""
+    _prep(cur)
+    _prep(pool)
+    for _ in range(max_rounds):
+        if _time_up():
+            break
+        best = None
+        best_delta = 1e-12
+        def prune(x, y):
+            return (y['_lp'] - x['_lp']) + lam * (y['_lmv'] - x['_lmv']) > best_delta
+        for t in _one_swaps(cur, pool, prune=prune):
+            # compute delta against the current slip; only one position differs
+            for a, c in zip(cur, t):
+                if a is not c:
+                    delta = (c['_lp'] - a['_lp']) + lam * (c['_lmv'] - a['_lmv'])
+                    break
+            else:
+                continue
+            if delta > best_delta:
+                best_delta = delta
+                best = t
+        if best is None:
+            return cur
+        cur = best
+    return cur
+
+
+def _delta(cur, t, mode):
+    d = 0.0
+    k = '_lmv' if mode == 'lm' else '_lp'
+    for a, c in zip(cur, t):
+        if a is not c:
+            d += c[k] - a[k]
+    return d
+
+
+def _ls_objective(cur, pool, objective, feasible, use_two=True, max_rounds=20, two_cand_limit=None, floor=None):
+    """Best-improvement 1-leg (then bounded 2-leg) swap local search maximizing objective."""
+    _prep(cur)
+    _prep(pool)
+    mode = 'lm' if objective is _lm else 'lp'
+    if floor is not None:
+        _remember(cur, floor)
+    for _ in range(max_rounds):
+        if _time_up():
+            break
+        base = objective(cur)
+        best = None
+        best_delta = 1e-12
+        tot_lm = sum(x['_lmv'] for x in cur)
+        need = _need_lm(floor) if floor is not None else None
+
+        def prune(x, y):
+            if mode == 'lm':
+                return y['_lmv'] - x['_lmv'] > best_delta
+            if y['_lp'] - x['_lp'] <= best_delta:
+                return False
+            if need is not None and tot_lm - x['_lmv'] + y['_lmv'] < need - 0.001:
+                return False
+            return True
+
+        for t in _one_swaps(cur, pool, prune=prune):
+            d = _delta(cur, t, mode)
+            if d > best_delta and feasible(t):
+                best_delta = d
+                best = (base + d, t)
+        if best is None and use_two and not _time_up():
+            best = _best_two_swap(cur, pool, mode, floor=floor if mode == 'lp' else None, base=base)
+            if best is not None and not feasible(best[1]):
+                best = None
+        if best is None:
+            return cur
+        cur = best[1]
+        if floor is not None:
+            _remember(cur, floor)
+    return cur
+
+
+def _repair_to_floor(cur, pool, floor, max_steps=20):
+    """Greedy repair of a sub-floor slip: prefer a direct jump to the floor; otherwise take the
+    valid 1- or 2-leg swap with the smallest probability loss per unit of log-payout gain."""
+    _prep(cur)
+    _prep(pool)
+    need = _need_lm(floor)
+    for _ in range(max_steps):
+        if _meets_floor(cur, floor):
+            _remember(cur, floor)
+            return cur
+        if _time_up():
+            return None
+        base_lm = sum(x['_lmv'] for x in cur)
+        best = None
+        direct = None
+        for i, x in enumerate(cur):
+            if _time_up():
+                break
+            ids = {id(z) for z in cur}
+            for y in pool:
+                if id(y) in ids or y['_lmv'] <= x['_lmv'] + 1e-12:
+                    continue
+                tlm = base_lm - x['_lmv'] + y['_lmv']
+                loss = max(x['_lp'] - y['_lp'], 0.0)
+                gain = min(tlm, need) - base_lm
+                is_direct = tlm >= need - 1e-9
+                score = (loss, -tlm) if is_direct else (loss / max(gain, 1e-9), loss, -tlm)
+                ref = direct if is_direct else best
+                if ref is not None and score >= ref[0]:
+                    continue
+                t = cur[:i] + [y] + cur[i + 1:]
+                if not fast_valid(t):
+                    continue
+                if is_direct and _meets_floor(t, floor):
+                    direct = (score, t)
+                else:
+                    best = (score, t)
+        if direct is not None:
+            _remember(direct[1], floor)
+            return direct[1]
+        if best is None:
+            # no 1-leg swap raises payout: try 2-leg swaps (a paired swap can clear a cap that blocks each single swap)
+            best = _best_two_swap(cur, pool, 'repair', floor=floor)
+        if best is None:
+            return None
+        cur = best[1]
+    if _meets_floor(cur, floor):
+        _remember(cur, floor)
+        return cur
+    return None
+
+
+def max_payout_slip(pool):
+    """Best achievable conservative all-hit payout over valid 16s (caps + model side), ignoring probability."""
+    best = None
+    starts = []
+    for k in (lambda x: (-x['est_multiplier'], -x['p_est']), lambda x: (-x['p_est'], -x['est_multiplier'])):
+        s = _greedy_fill(pool, k)
+        if len(s) == N_LEGS:
+            starts.append(s)
+    for s in _lagrangian_starts(pool, 50.0):
+        starts.append(s)
+    unique = {}
+    for s in starts:
+        unique.setdefault(_key(s), s)
+    ordered = sorted(unique.values(), key=_lm, reverse=True)
+    for idx, s in enumerate(ordered):
+        if _time_up() and best is not None:
+            break
+        t = _ls_objective(s, pool, _lm, lambda z: True, use_two=(idx < 2))
+        if best is None or _lm(t) > _lm(best) + 1e-12:
+            best = t
+    return best
+
+
+def best_probability_slip(pool):
+    """Highest joint-probability valid 16 ignoring the payout floor (reference only)."""
+    best = None
+    for idx, s in enumerate(_lagrangian_starts(pool, 0.0)):
+        if _time_up():
+            if best is None:
+                best = s
+            break
+        t = _ls_score(s, pool, 0.0)
+        if idx == 0:
+            t = _ls_objective(t, pool, _lp, lambda z: True, use_two=True)
+        if best is None or _lp(t) > _lp(best) + 1e-12:
+            best = t
+    return best
+
+
+def select_payout_floor(pool, payout_floor=None, shield_cap=None, log=print, time_budget=None):
+    """v2.2 selector. Returns (legs or None, info).
+    legs is a valid 16 with conservative all-hit payout >= payout_floor maximizing joint p_est;
+    None when no such slip is found (info['status'] == 'NO_QUALIFYING_SLIP')."""
+    floor = PAYOUT_FLOOR if payout_floor is None else float(payout_floor)
+    cap = SHIELD_CLUSTER_CAP if shield_cap is None else int(shield_cap)
+    budget = OPTIMIZE_TIME_BUDGET if time_budget is None else float(time_budget)
+    global _ACTIVE_SHIELD_CAP
+    prev_cap = _ACTIVE_SHIELD_CAP
+    prev_search = dict(_SEARCH)
+    _ACTIVE_SHIELD_CAP = cap
+    start = time.monotonic()
+    _SEARCH.update(deadline=start + budget, timed_out=False, lam=0.5, incumbent=None,
+                   start=start, budget=budget, total_deadline=start + budget)
+    try:
+        legs, info = _select_payout_floor(pool, floor, cap, log)
+        info['elapsed_seconds'] = round(time.monotonic() - start, 2)
+        info['time_budget_seconds'] = budget
+        info['time_budget_reached'] = bool(_SEARCH['timed_out'])
+        info['two_swap_top_k'] = TWO_SWAP_TOP_K
+        return legs, info
+    finally:
+        _ACTIVE_SHIELD_CAP = prev_cap
+        _SEARCH.clear()
+        _SEARCH.update(prev_search)
+
+
+def _phase(fraction):
+    """Reserve time for later phases while sharing one overall wall-clock budget."""
+    if _SEARCH.get('total_deadline') is not None:
+        _SEARCH['deadline'] = min(_SEARCH['total_deadline'], _SEARCH['start'] + fraction * _SEARCH['budget'])
+
+
+def _select_payout_floor(pool, floor, cap, log):
+    pool, dropped_model = model_side_pool(pool)
+    _prep(pool)
+    players = {norm(x['player']) for x in pool}
+    info = dict(method=('v2.2 constrained knapsack: Lagrangian relaxation (score = log p_est + lambda*log mult, '
+                        'binary search on lambda) + multi-start greedy + 1-swap Lagrangian local search; '
+                        'greedy 1-/2-leg repair to the floor; 1- and 2-leg swap local search holding payout >= floor'),
+                payout_floor=floor, payout_floor_bracket='conservative estimate (slip_estimator estimate = 7000 x product of leg multipliers), not the shield high bracket',
+                shield_cluster_cap=cap, model_side_rule='model_p > 0.5 for the chosen side',
+                pool_legs=len(pool), pool_players=len(players), dropped_model_side=dropped_model)
+    if len(players) < N_LEGS:
+        info.update(status='NO_QUALIFYING_SLIP', reason=f'only {len(players)} distinct eligible players on the model side (>50%) after gates')
+        return None, info
+    feasible = {}
+    infeasible = []
+    solved = {}
+
+    def solve(lam):
+        k = round(lam, 9)
+        if k in solved:
+            return solved[k]
+        if _time_up():
+            return None
+        best = None
+        for s in _lagrangian_starts(pool, lam):
+            t = _ls_score(s, pool, lam)
+            for z in (s, t):
+                if _meets_floor(z, floor):
+                    feasible.setdefault(_key(z), z)
+                    _remember(z, floor)
+            sc = sum(math.log(max(x['p_est'], 1e-6)) + lam * math.log(max(float(x['est_multiplier']), 1e-9)) for x in t)
+            if best is None or sc > best[0] + 1e-12:
+                best = (sc, t)
+        res = None if best is None else best[1]
+        solved[k] = res
+        if res is not None:
+            if _meets_floor(res, floor):
+                feasible.setdefault(_key(res), res)
+            else:
+                infeasible.append(res)
+        return res
+
+    if not _lagrangian_starts(pool, 0.0):
+        longest = max((len(_greedy_fill(pool, lambda x: -x['p_est'])),), default=0)
+        info.update(status='NO_QUALIFYING_SLIP',
+                    reason=f'no valid 16-leg combination on this board under the slip constraints (best valid partial = {longest} legs)')
+        return None, info
+
+    trace = []
+    _phase(0.35)
+    r0 = solve(0.0)
+    if r0 is not None and not _meets_floor(r0, floor):
+        lo, hi = 0.0, 1.0
+        # grow hi until the relaxed solution clears the floor or hi is large
+        while hi <= 256:
+            r = solve(hi)
+            trace.append((hi, None if r is None else round(floor_payout(r), 3)))
+            if r is not None and _meets_floor(r, floor):
+                break
+            lo = hi
+            hi *= 2
+        for _ in range(12):
+            if _time_up():
+                break
+            mid = (lo + hi) / 2
+            r = solve(mid)
+            trace.append((round(mid, 4), None if r is None else round(floor_payout(r), 3)))
+            if r is not None and _meets_floor(r, floor):
+                hi = mid
+            else:
+                lo = mid
+    # Use the final Lagrangian weight to rank candidates for bounded 2-swaps.
+    if trace:
+        _SEARCH['lam'] = max(0.0, min(2.0, float(hi)))
+    # repair distinct infeasible Lagrangian solutions (covers duality gaps)
+    _phase(0.50 if feasible else 0.65)
+    repaired = 0
+    unique_infeasible = {}
+    for s in infeasible:
+        unique_infeasible.setdefault(_key(s), s)
+    for s in sorted(unique_infeasible.values(), key=_lp, reverse=True)[:5]:
+        if _time_up():
+            break
+        t = _repair_to_floor(s, pool, floor)
+        if t is not None:
+            repaired += 1
+            feasible.setdefault(_key(t), t)
+
+    max_cache = None
+    if not feasible:
+        _phase(0.80)
+        max_cache = max_payout_slip(pool)
+        mp = max_cache
+        if mp is not None and _meets_floor(mp, floor):
+            t = _repair_to_floor(mp, pool, floor) or mp
+            feasible.setdefault(_key(t), t)
+    if _SEARCH['incumbent'] is not None:
+        inc = _SEARCH['incumbent']
+        feasible.setdefault(_key(inc), inc)
+    info['lambda_trace'] = trace
+    info['repaired_solutions'] = repaired
+    if not feasible:
+        mp = max_cache
+        if mp is None:
+            _phase(0.85)
+            mp = max_payout_slip(pool)
+        _phase(1.0)
+        bp = best_probability_slip(pool)
+        info.update(status='NO_QUALIFYING_SLIP',
+                    reason=(f'no valid 16-leg slip reaches the {floor:g}x conservative all-hit payout floor '
+                            f'(best achievable {floor_payout(mp):.3f}x)' if mp is not None else 'no valid 16-leg slip'),
+                    best_achievable_payout=None if mp is None else round(floor_payout(mp), 3),
+                    best_achievable_payout_high_bracket=None if mp is None else payout_all16(mp).get('high'),
+                    best_achievable_legs=None if mp is None else [desc(x) for x in order_legs(mp)],
+                    best_probability_reference=None if bp is None else dict(
+                        joint_p_est=math.exp(_lp(bp)), payout=round(floor_payout(bp), 3),
+                        shield_cluster_legs=shield_count(bp), legs=[desc(x) for x in order_legs(bp)]))
+        info['_best_probability_legs'] = bp
+        info['_max_payout_legs'] = mp
+        return None, info
+    # improve the most promising feasible candidates with 1- and 2-leg swaps holding the floor and caps
+    _phase(0.90)
+    best = None
+    for s in sorted(feasible.values(), key=_lp, reverse=True)[:4]:
+        if best is None:
+            best = s
+        if _time_up():
+            break
+        t = _ls_objective(s, pool, _lp, lambda z: _meets_floor(z, floor), use_two=True, floor=floor)
+        if best is None or _lp(t) > _lp(best) + 1e-12 or (abs(_lp(t) - _lp(best)) <= 1e-12 and _lm(t) > _lm(best)):
+            best = t
+    inc = _SEARCH['incumbent']
+    if inc is not None and _lp(inc) > _lp(best) + 1e-12:
+        best = inc
+    assert len(best) == N_LEGS and _meets_floor(best, floor) and not constraint_violations(best)
+    _phase(1.0)
+    # probability-first reference: lambda=0 result is already a local optimum
+    bp = r0 if r0 is not None else best_probability_slip(pool)
+    a, m = mix_counts(best)
+    info.update(status='QUALIFYING', sum_log_p=_lp(best), joint_p_est=math.exp(_lp(best)),
+                payout=floor_payout(best), payout_high_bracket=payout_all16(best).get('high'),
+                payout_floor_met=True, anchors=a, medium=m, shield_cluster_legs=shield_count(best),
+                feasible_candidates=len(feasible),
+                probability_first_payout=None if bp is None else round(floor_payout(bp), 3),
+                probability_first_joint=None if bp is None else math.exp(_lp(bp)),
+                probability_first_avg_market=None if bp is None else sum(x['market_fair_p'] for x in bp) / len(bp),
+                probability_first_legs=None if bp is None else [desc(x) for x in bp])
+    return best, info
+
+
+def make_backups_floor(legs, pool, payout_floor=None, n_backups=N_BACKUPS):
+    """About n_backups backups, each naming the slip leg it replaces. A backup is kept only if
+    swapping it in for that leg leaves a valid 16 (all caps, shield cap) at/above the floor,
+    and the backup player is on the model's side and not already used."""
+    floor = PAYOUT_FLOOR if payout_floor is None else float(payout_floor)
+    pool, _ = model_side_pool(pool)
+    used = {norm(x['player']) for x in legs}
+    backups, covered = [], set()
+    cands = sorted([x for x in pool if norm(x['player']) not in used], key=lambda x: -x['p_est'])
+    for _ in range(n_backups):
+        best = None
+        taken = {norm(z['player']) for z in backups}
+        for b in cands:
+            if norm(b['player']) in taken:
+                continue
+            targets = []
+            for i in range(len(legs)):
+                t = legs[:i] + [b] + legs[i + 1:]
+                if constraint_violations(t):
+                    continue
+                if not _meets_floor(t, floor):
+                    continue
+                targets.append(i)
+            if not targets:
+                continue
+            new = [i for i in targets if i not in covered] or targets
+            i = max(new, key=lambda j: (legs[j]['league'] == b['league'], legs[j]['side'] == b['side'],
+                                        -abs(legs[j]['p_est'] - b['p_est'])))
+            score = (i not in covered, b['p_est'])
+            if best is None or score > best[0]:
+                best = (score, b, i, targets)
+        if not best:
+            break
+        _, b, i, targets = best
+        b = dict(b)
+        b['replaces'] = desc(legs[i])
+        b['replaces_players'] = [legs[i]['player']]
+        b['also_valid_for'] = [desc(legs[j]) for j in targets if j != i]
+        t = legs[:i] + [b] + legs[i + 1:]
+        b['swapped_slip_payout'] = round(floor_payout(t), 3)
+        b['swapped_slip_joint_p_est'] = math.exp(_lp(t))
+        covered.add(i)
+        backups.append(b)
+    return backups
+
+
+
+def optimize(pool, beam_width=None, log=print, payout_floor=None, shield_cap=None):
+    """v2.2: payout-floor-first selection (see select_payout_floor). Returns (legs or None, info)."""
+    return select_payout_floor(pool, payout_floor=payout_floor, shield_cap=shield_cap, log=log)
+
+
+
+
+def _prep(pool_all):
+    """Attach cached normalized keys used by the fast constraint checker."""
+    for x in pool_all:
+        if '_pk' not in x:
+            x['_pk'] = norm(x['player'])
+            x['_tk'] = (x['league'], team(x['team']), x['stat'])
+            x['_gk'] = x.get('espn_event') or x['short']
+            x['_shield'] = is_shield_cluster(x)
+            x['_nba_less_other'] = x['league'] == 'nba' and x['side'] == 'less' and x['stat'] not in RARE_STATS
+            x['_nba_rare_less'] = x['league'] == 'nba' and x['side'] == 'less' and x['stat'] in RARE_STATS
+            x['_t3half'] = x['league'] == 'nba' and x['stat'] == 'threes' and x['side'] == 'more' and abs(float(x['line']) - 0.5) < 1e-9
+            x['_pts'] = x['stat'] == 'points'
+            x['_teamk'] = (x['league'], team(x['team']))
+            x['_lp'] = math.log(max(x['p_est'], 1e-6))
+            x['_lmv'] = math.log(max(float(x['est_multiplier']), 1e-9))
+
+
+def fast_valid(legs, require_n=N_LEGS):
+    """Same verdict as `not constraint_violations(legs, require_n)`, with cached keys."""
+    if require_n is not None and len(legs) != require_n:
+        return False
+    pk, tk, gl, rl, gc, side_n, side_low, tps = set(), set(), {}, {}, {}, {}, {}, {}
+    shields = 0
+    t3 = 0
+    cap = _ACTIVE_SHIELD_CAP
+    for x in legs:
+        if '_pk' not in x:
+            _prep([x])
+        p = x['_pk']
+        if p in pk:
+            return False
+        pk.add(p)
+        t = x['_tk']
+        if t in tk:
+            return False
+        tk.add(t)
+        lg = x['league']
+        if lg not in DABBLE_SPORTS or lg not in CORE_SPORTS:
+            return False
+        g = x['_gk']
+        gc[g] = gc.get(g, 0) + 1
+        if gc[g] > MAX_LEGS_PER_GAME:
+            return False
+        if x['_nba_less_other']:
+            gl[g] = gl.get(g, 0) + 1
+            if gl[g] > NBA_LESS_PER_GAME:
+                return False
+        if x['_nba_rare_less']:
+            rl[g] = rl.get(g, 0) + 1
+            if rl[g] > RARE_LESS_PER_GAME:
+                return False
+        if x['_t3half']:
+            t3 += 1
+            if t3 > NBA_THREES_MORE_HALF_CAP:
+                return False
+        if x['_shield']:
+            shields += 1
+            if shields > cap:
+                return False
+        if TEAMMATE_POINTS_OPPOSITE_BAN and x['_pts']:
+            k = x['_teamk']
+            prev = tps.get(k)
+            if prev is None:
+                tps[k] = x['side']
+            elif prev != x['side']:
+                return False
+        sd = x['side']
+        side_n[sd] = side_n.get(sd, 0) + 1
+        if x['market_fair_p'] < DISAGREE_EXEMPT_MARKET - 1e-12:
+            side_low[sd] = True
+    for sd, c in side_n.items():
+        if c > SIDE_CAP:
+            if c > SIDE_CAP_HIGHP or side_low.get(sd):
+                return False
+    return True
 
 def order_legs(legs):
     return sorted(legs, key=lambda x: (0 if x['league'] == 'nhl' else 1, x['start_ts'], x['short'], x['player']))
@@ -1171,8 +1897,16 @@ def validate_slip_output(doc):
         raise ValueError('Dabble picks must use distinct players across the slip and backups')
 
 
+_INTERNAL_LEG_KEYS = ('_pk', '_tk', '_gk', '_shield', '_nba_less_other', '_nba_rare_less',
+                      '_t3half', '_pts', '_teamk', '_lp', '_lmv')
+
 def write_outputs(out_dir, slip_id, doc, md):
     validate_slip_output(doc)
+    doc = dict(doc)
+    for field in ('legs', 'backups', 'reference_legs_not_a_slip'):
+        if isinstance(doc.get(field), list):
+            doc[field] = [{k: v for k, v in x.items() if k not in _INTERNAL_LEG_KEYS}
+                          if isinstance(x, dict) else x for x in doc[field]]
     os.makedirs(out_dir, exist_ok=True)
     jp = os.path.join(out_dir, slip_id + '.json')
     mp = os.path.join(out_dir, slip_id + '.md')
@@ -1187,7 +1921,15 @@ def render_md(doc):
              f"Held for review; not delivered; not placed; exclude_from_grading. {doc['provenance_label']}. "
              f"Board fetched {doc['board_fetched_at']}. Selector {VERSION}.", '']
     if not L:
-        lines += [f"**No slip:** {doc.get('no_slip_reason')}", '']
+        lines += [f"**{doc.get('status', 'No slip')}:** {doc.get('no_slip_reason')}", '']
+        if doc.get('status') == 'NO_QUALIFYING_SLIP':
+            lines += [f"Best achievable conservative all-16 payout: {doc.get('best_achievable_payout')}x "
+                      f"(floor {doc.get('rules', {}).get('payout_floor')}x).", '']
+            ref = doc.get('best_probability_reference')
+            if ref:
+                lines += [f"Best-probability valid 16 (reference only, NOT a slip): joint p_est {ref['joint_p_est']:.3e}, "
+                          f"payout {ref['payout']}x, shield-cluster legs {ref['shield_cluster_legs']}.", '']
+                lines += [f"- {d}" for d in ref['legs']] + ['']
     else:
         s = doc['summary']
         lines += [f"Joint p_est (indep) {doc['joint_p_est_independent']:.3e}; P(15/16) {doc['p_15_of_16_independent']:.4f}; "
@@ -1214,7 +1956,8 @@ def render_md(doc):
             lines.append(row_md(x))
         lines += ['', 'Backups:', '']
         for b in doc.get('backups', []):
-            lines.append(row_md(b) + f" replaces {b['replaces']} |")
+            sw = f" (swapped slip {b['swapped_slip_payout']:.3f}x)" if b.get('swapped_slip_payout') is not None else ''
+            lines.append(row_md(b) + f" replaces {b['replaces']}{sw} |")
         lines += ['', f"Estimated payout: {doc['payout_all_16_est']:.3f}x for 16/16; {doc['payout_15_of_16_est']:.3f}x for 15/16. "
                   'Shield payouts are not strictly multiplicative; the actual app betslip payout controls.',
                   'All legs and backups are feed-only, unverified in the app.']
@@ -1243,7 +1986,19 @@ def main(argv=None):
     ap.add_argument('--no-odds-api', action='store_true', help='skip sharp books (anchor falls back to Dabble no-vig)')
     ap.add_argument('--offline-odds', action='store_true', help='use cached Odds API payloads only')
     ap.add_argument('--beam-width', type=int, default=400)
+    ap.add_argument('--payout-floor', type=float, default=PAYOUT_FLOOR,
+                    help='hard floor on the conservative estimated all-16 payout (default 25x)')
+    ap.add_argument('--shield-cap', type=int, default=SHIELD_CLUSTER_CAP,
+                    help='max NBA double-double Less + triple-double Less legs combined per slip (default 3)')
+    ap.add_argument('--time-budget', type=float, default=OPTIMIZE_TIME_BUDGET,
+                    help='wall-clock budget in seconds for the selector (default 45)')
     a = ap.parse_args(argv)
+    if not math.isfinite(a.payout_floor) or a.payout_floor <= 0:
+        ap.error('--payout-floor must be a positive finite number')
+    if a.shield_cap < 0:
+        ap.error('--shield-cap must be >= 0')
+    if not math.isfinite(a.time_budget) or a.time_budget <= 0:
+        ap.error('--time-budget must be a positive finite number')
 
     slips_dir = os.path.join(HERE, 'slips')
     out_dir = a.output_dir or ('/tmp/dab_v2_test' if a.dry_run else slips_dir)
@@ -1304,7 +2059,16 @@ def main(argv=None):
     gstats['fetch'] = fetch_status
     gstats['sharp_index_keys'] = len(sharp_idx)
 
-    legs, info = optimize(pool, beam_width=a.beam_width) if len({norm(x['player']) for x in pool}) >= N_LEGS else (None, dict(reason=f"only {len({norm(x['player']) for x in pool})} distinct eligible players"))
+    # v2.2: select over ALL eligible legs (after gates + model-side rule). The v2.1 market-probability
+    # fill tiers (>= 0.70, then >= 0.65) are not applied: the >= 25x floor may need lower-probability,
+    # higher-multiplier legs, and maximizing joint p_est under the floor already prefers likely legs.
+    sel_pool = list(cands)
+    global _ACTIVE_SHIELD_CAP
+    _ACTIVE_SHIELD_CAP = a.shield_cap   # backups and validation use the same shield cap
+    gstats['selector_pool'] = 'all_eligible_after_gates'
+    gstats['selector_pool_legs'] = len(sel_pool)
+    legs, info = select_payout_floor(sel_pool, payout_floor=a.payout_floor, shield_cap=a.shield_cap, time_budget=a.time_budget)
+    pool = sel_pool
     base_doc = dict(slip_id=slip_id, date=a.date, size=16, mode='hedge', sport='mixed', cohort='held_for_review',
                     status='held_for_review', held_for_review=True, delivered=False, placed=False, placed_status='NOT placed',
                     exclude_from_grading=True, provenance_label='provenance: blend not live', selector=VERSION,
@@ -1312,55 +2076,49 @@ def main(argv=None):
                     built_at=stamp.isoformat(timespec='seconds'), board_fetched_at=board_fetched_at,
                     injury_report_pdf=gstats.get('injury_pdf'), gate_stats=gstats,
                     rules=dict(disagree_cap=DISAGREE_CAP, market_headroom=MARKET_HEADROOM, leak_sharp_min=LEAK_SHARP_MIN,
-                               prob_floor=PROB_FLOOR, payout_floor=PAYOUT_FLOOR_V21, payout_floor_v20=PAYOUT_FLOOR, ideal_band=[IDEAL_LO, IDEAL_HI],
+                               prob_floor=PROB_FLOOR, payout_floor=a.payout_floor, payout_floor_hard=True,
+                               payout_floor_bracket='conservative estimate (7000 x product of leg multipliers), not shield high bracket',
+                               shield_cluster_cap=a.shield_cap, model_side_rule='model_p > 0.5',
+                               ideal_band=[IDEAL_LO, IDEAL_HI],
                                anchor_range=[ANCHOR_MIN, ANCHOR_MAX], medium_range=[MEDIUM_MIN, MEDIUM_MAX]))
-    # Dec 28 2026 edge case: the >= 0.65 fill tier can hold 16+ distinct players yet no valid 16
-    # under the slip constraints (1 per team per stat, per-game caps). v2.1 report: fill from
-    # >= 65% first, "and only then from lower legs". Expand to all eligible legs only when the
-    # current pool cannot form a valid 16; probability-first ranking still prefers the higher legs.
-    if legs is None and gstats.get('fill_tier') != 'fill_any' and len({norm(x['player']) for x in cands}) >= N_LEGS:
-        legs2, info2 = optimize(cands, beam_width=a.beam_width)
-        if legs2 is not None:
-            legs, info = legs2, info2
-            pool = cands
-            gstats['fill_tier_before_expansion'] = gstats.get('fill_tier')
-            gstats['fill_tier'] = 'fill_any_constraint_limited'
-            gstats['prob_floor_relaxed'] = True
-            gstats['pool_after_floor'] = len(pool)
-            gstats['pool_players'] = len({norm(x['player']) for x in pool})
-            gstats['fill_expansion_reason'] = ('pool fill tier could not form a valid 16 under the slip constraints; '
-                                              'expanded to all eligible legs (v2.1: fill from >= 65% first, then lower legs)')
-            info['fill_expansion'] = gstats['fill_expansion_reason']
     title = f"{a.date} Dabble 16 slip v2 (HELD FOR REVIEW)"
     if legs is None:
-        doc = dict(base_doc, title=title, legs=[], backups=[], no_slip_reason=info.get('reason'), optimizer=info)
+        info = dict(info)
+        ref_legs = info.pop('_best_probability_legs', None)
+        info.pop('_max_payout_legs', None)
+        info.setdefault('status', 'NO_QUALIFYING_SLIP')
+        doc = dict(base_doc, title=f"{a.date} Dabble 16 NO_QUALIFYING_SLIP (HELD, no slip)", legs=[], backups=[],
+                   status='NO_QUALIFYING_SLIP', no_slip_reason=info.get('reason'),
+                   best_achievable_payout=info.get('best_achievable_payout'),
+                   best_probability_reference=info.get('best_probability_reference'),
+                   reference_legs_not_a_slip=ref_legs or [], optimizer=info)
         jp, mp = write_outputs(out_dir, slip_id, doc, render_md(doc))
-        print(json.dumps(dict(slip_id=slip_id, no_slip=info.get('reason'), json=jp, md=mp, gate_stats={k: gstats[k] for k in ('eligible_after_gates', 'pool_after_floor', 'sharp_matched_sides', 'sides_considered')}), indent=1, default=str))
-        return 2
+        print(json.dumps(dict(slip_id=slip_id, status='NO_QUALIFYING_SLIP', reason=info.get('reason'),
+                              best_achievable_payout=info.get('best_achievable_payout'),
+                              best_probability_reference=info.get('best_probability_reference'),
+                              json=jp, md=mp), indent=1, default=str))
+        return 0
     legs = order_legs(legs)
-    backups = make_backups(legs, pool)
-    backups = ensure_pick_buffer(legs, backups, list(pool) + list(cands))
+    backups = make_backups_floor(legs, pool, payout_floor=a.payout_floor)
     est = payout_all16(legs)
     joint, p15 = joint_probs(legs)
     an, me = mix_counts(legs)
     flags = []
     if len(backups) < 4:
         flags.append(f'PICK_BUFFER_SHORT: {len(legs) + len(backups)} eligible picks available; target is about 20')
-    if est['estimate'] < PAYOUT_FLOOR_V21:
-        flags.append(f"PAYOUT_BELOW_FLOOR: all-16 est {est['estimate']:.2f}x < {PAYOUT_FLOOR_V21}x; kept higher-probability legs (never swap an 80% shield for a 55% 0.8x leg)")
-    elif est['estimate'] < PAYOUT_FLOOR:
-        flags.append(f"payout {est['estimate']:.2f}x under the old 25x marker but >= {PAYOUT_FLOOR_V21:.0f}x")
-    elif not (IDEAL_LO <= est['estimate'] <= IDEAL_HI):
+    if est['estimate'] < a.payout_floor - 1e-6:
+        raise SystemExit(f"internal error: selected slip {est['estimate']:.3f}x is under the {a.payout_floor:g}x floor")
+    if not (IDEAL_LO <= est['estimate'] <= IDEAL_HI):
         flags.append(f"payout {est['estimate']:.2f}x outside ideal {IDEAL_LO:.0f}x-{IDEAL_HI:.0f}x band")
     if not (ANCHOR_MIN <= an <= ANCHOR_MAX):
         flags.append(f'anchor count {an} outside {ANCHOR_MIN}-{ANCHOR_MAX} (board-limited or constraint-limited)')
     if not (MEDIUM_MIN <= me <= MEDIUM_MAX):
         flags.append(f'medium count {me} outside {MEDIUM_MIN}-{MEDIUM_MAX}')
-    if gstats['prob_floor_relaxed']:
-        flags.append(f"BELOW_PROB_FLOOR: only {gstats.get('players_market_ge_70')} players cleared market_fair_p >= 0.70; fill tier {gstats.get('fill_tier')}")
     nbelow = sum(1 for x in legs if x['market_fair_p'] < PROB_FLOOR - 1e-12)
     if nbelow:
         flags.append(f'{nbelow} legs below the 0.70 market floor (board-limited)')
+    if info.get('time_budget_reached'):
+        flags.append('SELECTOR_TIME_BUDGET: stopped at the time budget; kept the best qualifying slip found')
     viol = constraint_violations(legs)
     summary = dict(anchors=an, medium=me, legs_market_ge_80=sum(1 for x in legs if x['market_fair_p'] >= 0.80),
                    legs_sharp_anchored=sum(1 for x in legs if x['anchor_source'] == 'sharp_odds_api'),
@@ -1371,7 +2129,11 @@ def main(argv=None):
     diag = diagnostic_report(legs, gstats, info)
     doc = dict(base_doc, title=title, legs=legs, backups=backups, optimizer=info, flags=flags, summary=summary,
                diagnostic=diag,
-               selection_method=('v2 probability-first beam search + swap refinement over all 0.5x-1.0x offered sides; '
+               selection_method=('v2.2 payout-floor-first: only 16-leg slips with conservative all-hit est >= payout floor qualify; '
+                                 'among them maximize joint p_est (Lagrangian relaxation + 1/2-leg swap local search); '
+                                 'shield cluster (NBA DD/TD Less) cap; model_p > 0.5 per leg; '
+                                 'all 0.5x-1.0x offered sides; '
+                                 'v2.1 ranking: p_est = market anchor; '
                                  'p_est = min(cal_blend_v1, max(model_p, market_fair_p), market_fair_p + 0.03); '
                                  'market_fair_p = sharp consensus (Odds API) else Dabble no-vig; 7pp disagreement cap; '
                                  'leak markets need sharp >= 75%; market floor 0.70; payout floor 25x; anchor/medium mix 6-10'),

@@ -1,0 +1,77 @@
+{
+  "study": "FBQ-1002",
+  "title": "Cumulative travel, altitude and referee workload across NBA and NFL",
+  "created_utc": "2026-12-30T21:30:00Z",
+  "research_only": true,
+  "hypothesis": "Compounding eastward time-zone travel with short rest and prior overtime predicts lower scoring output beyond a binary back-to-back flag.",
+  "strongest_counterargument": "Public schedule information is typically priced at open, and interaction searches generate false positives.",
+  "prior_work": [
+    "FBQ-972 env_residual_decay_classifier_open_to_close",
+    "00_FBQ-GB200-015-R3_nhl_G_minute",
+    "00_FBQ-GB200-023-R3_ncaab_G_minu",
+    "00_FBQ-GB200-031-R3_nfl_G_minute",
+    "FBQ-286 fatigue_travel_altitude_favorite_underdog_environment_regimes"
+  ],
+  "primary_test_P1": {
+    "name": "P1_compound_east_short_ot_under",
+    "sports": ["NBA", "NFL"],
+    "panel": "fs_parlay_legs under side (side=NO) scoring-output player props: NBA pts/reb/ast/tpm consensus_main; NFL player_reception_yds/player_rush_yds/player_receptions book_contract. Exclude translated_main_fair. Real-vig ask, per-side ask-fair <= 0.05, exact ceil taker fee, exclude DNP/push/null, ET slate date, no Nov 28-29 2026, no holdout/date >= 2026-12-28.",
+    "signal": "east_short_ot = (cum_east3 >= 2) AND short_rest AND (prior_ot3 >= 1), built from team schedule strictly prior games. NBA short_rest = rest_days <= 1 (days off; B2B is rest_days <= 0). NFL short_rest = short_week (rest <= 4 days). cum_east3 = sum of eastward venue timezone shifts (positive = eastward) over current and prior 2 games. prior_ot3 = count of overtime games in the prior 3 games.",
+    "folds": [
+      {"fold": "2024-25", "train_seasons": ["2023-24"], "test_season": "2024-25"},
+      {"fold": "2025-26", "train_seasons": ["2023-24", "2024-25"], "test_season": "2025-26"},
+      {"fold": "2026-27", "train_seasons": ["2023-24", "2024-25", "2025-26"], "test_season": "2026-27"}
+    ],
+    "f3_2026_27": "NBA only: Dec-2026 Kalshi real asks (side=no, spread<=0.05, ET date < 2026-12-28, results.jsonl finalized join). NFL F3 INCONCLUSIVE (results.jsonl has no NFL tickers).",
+    "endpoints": [
+      "OOS fee-adjusted ROI on under-side signal bets with game- and ET-date-clustered 95% bootstrap CIs, n>=50, >=15 ET dates, consistent fold direction",
+      "Walk-forward offset-logit model p_model vs B1_market_close (de-vigged consensus fair) and Kalshi mid on Brier and log-loss",
+      "Price-matched placebo comparison"
+    ]
+  },
+  "branches": {
+    "H1_altitude_arrival": "altitude_arrival = away at DEN/UTAH (NBA) or DEN (NFL) on visitor's second or subsequent consecutive road game; under-side ROI and model test vs market, OOS walk-forward.",
+    "H2_nfl_referee_short_week": "Causal prior-only referee tendencies (game total points, total penalties, penalty yards) from games/team_stats_week strictly prior games; thresholds from strictly prior seasons. Cells ref_pen_high, ref_total_high, ref_total_low, short_ref_pen_high, short_ref_total_high, short_ref_total_low, short_week, game_short_week interacted with short-week games; under-side ROI.",
+    "H3_open_close_absorption": "Compare opening and closing real-vig prices/mids for primary interaction. F3 early=max minutes_to_tip vs late=min minutes_to_tip>0 Kalshi mid; historical prop_lines multi-book consensus (nbooks>=2, cross_spread<=0.05) open (hours>=6) vs close (hours<=2), same line. D = mean(p_close - p_open) residual decay, signal vs control."
+  },
+  "candidate_discovery": {
+    "note": "Mandatory autonomous feature discovery from verified local PBP and DuckDB-readable tables; thresholds q67/q33 fixed from 2023-24 training season only; every candidate enters the global BH/Holm ledger.",
+    "candidates": [
+      "C1_nba_prior_ot3: NBA prior_ot3 >= 1",
+      "C2_nba_cum_travel3_high: NBA cum_travel3 >= 2023-24 q67",
+      "C3_nba_cum_east3_ge2: NBA cum_east3 >= 2",
+      "C4_nba_player_minutes_prior3_high: NBA player_box prior-3 games minutes sum >= 2023-24 q67",
+      "C5_nba_team_off_prior5_high: NBA team_box prior-5 team points >= 2023-24 q67",
+      "C6_nfl_ref_prior_pen_high: NFL referee prior total penalties >= causal prior-season q67",
+      "C7_nfl_ref_prior_total_high: NFL referee prior game total points >= causal prior-season q67",
+      "C8_nfl_ref_prior_total_low: NFL referee prior game total points <= causal prior-season q33",
+      "C9_nfl_cum_travel3_high: NFL cum_travel3 >= 2023-24 q67",
+      "C10_nfl_team_pen_prior5_high: NFL team_stats_week prior-5 penalties >= 2023-24 q67",
+      "C11_nfl_team_off_epa_prior5_low: NFL team_stats_week prior-5 offensive EPA <= 2023-24 q33",
+      "C12_nfl_short_week: NFL rest <= 4",
+      "C13_nfl_prior_ot3: NFL prior_ot3 >= 1"
+    ]
+  },
+  "panel_filters": {
+    "excluded_synthetic": "translated_main_fair rows are never used.",
+    "exclude_dates": ["2026-11-28", "2026-11-29"],
+    "holdout": "is_holdout==1 excluded; ET dates >= 2026-12-28 excluded from F3 (documented holdout/reserve).",
+    "pushes_dnp": "actual==line pushes excluded; NBA did_not_play excluded; null hit/actual excluded.",
+    "spread": "Historical consensus: abs(ask-fair)<=0.05 (per-side vig gap); paired book overround median ~0.068 reported. F3 Kalshi: ask-bid<=0.05. H3 prop_lines: multi-book cross_spread<=0.05."
+  },
+  "outcome_sources": {
+    "NBA_historical": "fs_parlay_legs hit/actual joined to lake NBA player_box/schedule/team_box 2024-2027",
+    "NFL_historical": "fs_parlay_legs hit/actual joined to lake NFL games/player_box/team_stats_week",
+    "F3_NBA": "research/model_continuous/quote_time_log + research/forward_tracker/results.jsonl (ET date from game_start_utc)"
+  },
+  "multiplicity": "All ROI cells, calibration improvements, H1/H2/H3 tests, candidate tests, placebo tests and F3 cells enter one global ledger. Conservative p = max(game-cluster one-sided p, ET-date-cluster one-sided p). BH and Holm across the full ledger.",
+  "gate": {
+    "EDGE": "fee-adjusted OOS ROI at real-vig/Kalshi asks > 0; both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0; BH q<=0.05 and Holm<=0.05; n>=50 bets over >=15 ET dates; consistent direction across full-season folds; beats B1_market_close and Kalshi mid on Brier and log-loss; price-matched placebo comparison.",
+    "DEPLOYABLE_FIX": "replicated calibration or process improvement without ROI proof.",
+    "NO_EDGE": "adequately evaluated and gate fails.",
+    "INCONCLUSIVE": "required data or sample size missing."
+  },
+  "fee": "exact ceil taker fee = ceil(0.07*p*(1-p)*100)/100 dollars per contract",
+  "maker_claims": "No maker-ROI claim in this study; taker asks only.",
+  "bootstrap": {"B": 1000, "placebo_B": 300, "seed": 10022026}
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "fbq981_prereg_v1",
+  "study": "FBQ-981",
+  "created_utc": "2026-12-30",
+  "title": "Assists driven by teammates' hot shooting: fade assist props after teammate conversion luck",
+  "status": "preregistered_before_scoring",
+  "primary_test": {
+    "name": "hist_nba_wf_tm_shot_luck_ast_brier_vs_nv_over",
+    "sport": "NBA",
+    "domain": "historical_walk_forward",
+    "market": "player_assists (real-vig consensus_main)",
+    "hypothesis": "Recent assists above what teammates' season shooting rates imply regress relative to the real-vig close; primary directional prior is fade (negative coefficient on teammate-shooting assist-luck residual). Fitted sign is learned inside each training fold so continuation is also reported.",
+    "feature": "tm_shot_luck_ast_shrunk: empirical-Bayes shrunk recent-10-game mean of (ast_game - exp_ast_game), where exp_ast_game = prior_assist_share_per_teammate_fgm * prior_teammate_FG_pct * teammate_FGA_game. All priors are expanding player-history-only (strictly prior games) with league padding.",
+    "model": "logistic offset model logit(p_over)=logit(nv_over)+b0+b*X, L2=5/n, fit on train seasons only",
+    "splits": {
+      "F1": {"train_seasons": ["2023-24"], "test_seasons": ["2024-25"]},
+      "F2": {"train_seasons": ["2023-24", "2024-25"], "test_seasons": ["2025-26"]}
+    },
+    "metric": "OOS pooled Brier(model) - Brier(nv_over) on NBA real-vig consensus main assist rows (nbooks_all>=2, vig>0, DNP excluded min>=1), with game- and ET-date-clustered 95% bootstrap CIs",
+    "direction": "Delta Brier < 0 means model beats market close; two-sided test; primary directional prior fade (b<0)",
+    "gate": "EDGE requires the full FBQ-981 gate; this cell alone is a primary calibration test, not an ROI claim",
+    "expected_mechanism": "Assists depend on teammates converting shots; teammates' recent hot shooting above their own season rate inflates recent assist totals that the prop line over-anchors to.",
+    "strongest_counterargument": "The market already sees teammate box-score shooting and prices recent team shooting form; any residual edge may be fully priced and smaller than taker fees and bid-ask spread."
+  },
+  "secondary_execution_check": {
+    "name": "f3_dec2026_real_kalshi_ask_roi_nba_assists",
+    "description": "Dec-2026 F3 panel from full research/model_continuous/quote_time_log (5-240 min to tip, closest to 30, both sides, ask_valid, spread<=0.05, settled tickers) joined to research/forward_tracker/results.jsonl and NBA box scores with America/New_York ET slate dates; DNP excluded.",
+    "splits": "Canonical FBQ-911 Design B rolling-origin folds (train 12-03..06 test 12-07..13; train 12-03..13 test 12-14..19; train 12-03..19 test 12-21..27), model fit only on each fold's earlier training dates",
+    "markets": ["NBA KXNBAAST (prop_assists, all settled rungs)"],
+    "roi_rule": "real Kalshi ask only; taker fee=ceil(0.07*p*(1-p)*100)/100 per contract; spread<=0.05; model side bet when p_model_side - ask >= 0.02; ask band 0.20-0.80 primary, 0.35-0.65 sensitivity; price-matched placebo by side x ask bin",
+    "no_synthetic_asks": "translated_main_fair rows banned; no maker-ROI claim without fill simulation"
+  },
+  "mandatory_feature_discovery": {
+    "source": "research/freebuff_runs/fbq_ac1228_2_work/inputs/box_et.parquet, data/nba_factors/player_features.pkl, research/freebuff_runs/fs_nba_base.parquet, research/feature_mart/pbp/ (NBA plays/stints/player_box only 2026-12-20..26), research/feature_mart/prop_lines/; no local DuckDB tables verified, no DB opened for this study",
+    "candidates": [
+      {"id": "C1_primary_tm_shot_luck_ast", "source_columns": ["box_et.ast", "box_et.fga", "box_et.fgm", "box_et.min", "box_et.team", "box_et.gid"], "definition": "Primary EB-shrunk recent-10 assist residual vs teammates' prior FG% applied to recent teammate FGA"},
+      {"id": "C2_tm_fg_luck_shrunk", "source_columns": ["box_et.fga", "box_et.fgm"], "definition": "EB-shrunk recent-10 teammate FG% minus prior teammate FG%"},
+      {"id": "C3_ast_conv_dev_shrunk", "source_columns": ["box_et.ast", "box_et.fgm", "box_et.min"], "definition": "Parent FBQ-962-style ast conversion residual: recent ast per (team_fgm*min/48) minus prior baseline"},
+      {"id": "C4_team_ast_share_dev", "source_columns": ["box_et.ast", "box_et.fgm"], "definition": "Recent-10 team AST/FGM minus prior baseline (team passing scheme proxy)"},
+      {"id": "C5_min_dev", "source_columns": ["box_et.min"], "definition": "Recent-10 minutes minus padded prior minutes baseline (role trend)"},
+      {"id": "C6_tm_fg3_luck", "source_columns": ["box_et.tpa", "box_et.tpm"], "definition": "Recent-10 teammate 3P% minus prior teammate 3P% (deep-shooting luck channel)"},
+      {"id": "C7_team_poss_proxy_dev", "source_columns": ["box_et.fga", "box_et.fta", "box_et.tov"], "definition": "Recent team possessions proxy (FGA+0.44*FTA+TOV) minus prior baseline (pace/opportunity channel)"},
+      {"id": "C8_player_ast_share_dev", "source_columns": ["box_et.ast", "box_et.fgm"], "definition": "Recent-10 player AST/team_fgm minus prior baseline (passing role share)"},
+      {"id": "C9_fatigue_b2b_travel", "source_columns": ["fs_nba_base.b2b", "fs_nba_base.travel_miles"], "definition": "b2b * log1p(travel_miles) schedule/fatigue micro-context"},
+      {"id": "C10_line_move_steam", "source_columns": ["fs_nba_base.has_move", "fs_nba_base.move", "fs_nba_base.open_lead"], "definition": "Market line-move/open-lead microstructure feature"},
+      {"id": "C11_t_opp_ast_per_fgm", "source_columns": ["player_features.t_opp_ast_per_fgm"], "definition": "Team-level opponent AST per FGM allowed (defensive assist-allowed context, locally verified pkl table)"},
+      {"id": "C12_pbp_q4_min_share", "source_columns": ["pbp/nba_stints.start_sec", "pbp/nba_stints.duration_sec", "pbp/nba_stints.period_unknown_stint_minutes"], "definition": "PBP rotation microstructure (late-game/stint minutes share) - only 6 Dec-2026 ET dates, WF untestable; descriptive/limitation"},
+      {"id": "C13_pbp_assist_play_rate", "source_columns": ["pbp/nba_plays.type", "pbp/nba_plays.athlete_ids", "pbp/nba_plays.scoring_play"], "definition": "PBP teammate-assisted scoring rate - only 6 Dec-2026 ET dates, WF untestable; descriptive/limitation"}
+    ],
+    "multiplicity": "Every historical descriptive, WF calibration, candidate-feature calibration, F3 calibration and F3 ROI cell is included in BH and Holm correction"
+  },
+  "data_limitations_declared": {
+    "nhl_assists": "No real-vig NHL player_assists market in odds_hist prop_lines parquet (icehockey_nhl has only player_points and player_shots_on_goal) nor fs_nhl_contracts_features; NHL assists arm is INCONCLUSIVE (descriptive only, no ROI claim).",
+    "nba_pbp": "feature_mart/pbp NBA plays/stints/player_box cover only 2026-12-20..26 (6 ET dates); PBP candidates are descriptive/untestable in historical WF.",
+    "on_court_proxy": "Multi-season on-court teammate shooting splits are unavailable; box team totals are used as the on-court proxy (documented limitation).",
+    "holdout": "Never fit on 2026-11-28 or 2026-11-29; dates after 2026-12-26 are holdout and not scored.",
+    "maker_roi": "No maker-ROI claim (no fill simulation run; shadow_quotes.db not used; derived shadow panel not used)."
+  },
+  "verdict_rule": "EDGE only if fee-adjusted real-ask OOS ROI>0 with both game- and ET-date-clustered 95% bootstrap CI lo>0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss; otherwise DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE per FBQ gate."
+}

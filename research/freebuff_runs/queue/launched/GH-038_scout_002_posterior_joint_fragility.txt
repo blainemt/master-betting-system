@@ -1,0 +1,23 @@
+GH-038: Posterior credible bounds and correlation-sensitivity stress test for 3-5 leg same-game stacks
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-30.md. Source repos: https://github.com/SeasonCake/bidking-inference
+
+## Hypothesis
+Same-game tickets that look +EV under a point-estimate copula or ZINB joint model often rely on optimistic correlation assumptions; ranking tickets by a posterior lower credible bound on joint hit probability (with exact discrete enumeration and sensitivity to the correlation parameter) will remove fragile stacks and improve realized fee/RFQ-adjusted EV over point-estimate selection.
+
+## Test plan
+Use multi-season same-game legs from corr_legs.parquet, research/freebuff_runs/fs_*_dataset.parquet, dabble_hedge_legs.csv, and settled real Kalshi/Dabble tickets, plus data/odds_hist.db (read-only) for pregame fair prices. Re-fit marginals with ZINB/EB-Poisson and estimate same-player/same-game correlation from training seasons only. Implement weighted posterior inference over correlation parameters and marginal uncertainty using bidking-inference-style constraint filtering and log-space scoring; enumerate k=2..5 leg outcomes exactly and compute posterior mean plus lower credible bound of joint P(hit) and ticket EV net of empirical RFQ haircut. Walk-forward by season/date: compare point-estimate-maximizing ticket selection vs credible-lower-bound selection (and vs independence) on hit rate, realized settlement, drawdown, and calibrated coverage of credible intervals; report sensitivity curves showing how much correlation shift flips each ticket from positive to negative EV.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh038_scout_002_posterior_joint_fragility.md
+- JSON metrics: research/freebuff_runs/gh038_scout_002_posterior_joint_fragility.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

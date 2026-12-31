@@ -261,8 +261,10 @@ def build():
 
 
 def grade(line, r, ts, sd, res, closes, espn, book):
-    C = float(r['contracts'])
     order = r.get('order') or {}
+    # Dec 30 2026 fix: some placers log the aggregated position (all orders on the ticker) in 'contracts'/'stake'; grade the order itself when its fill count is logged
+    _ofc = fnum(order.get('fill_count_fp'))
+    C = _ofc if _ofc else float(r['contracts'])
     fl_raw = r.get('fills') or []
     cost = fnum(order.get('taker_fill_cost_dollars')) or fnum(r.get('cost'))
     if cost is None and fl_raw and all(fnum(f.get('count_fp')) is not None and fnum(f.get('yes_price_dollars')) is not None for f in fl_raw):

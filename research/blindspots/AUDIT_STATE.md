@@ -1,9 +1,10 @@
 # Blindspots audit state (cursor)
 
-- last_quality_pass_id: QA-2026-12-29-0750
-- last_quality_pass_started_pt: 2026-12-29 7:50 AM PT
-- last_commit_covered: 937c3e784 (2026-12-29 7:45 AM PT)
-- open: Dec 28 $149.09 staked at median fill/fair 0.38, $85.55 given up at RFQ; BP-92 requote has no reject floor (fail-open), BLOCK refusal opt-in, leg-policy default legacy; BLOCK overridden 30/30 (-> Bet Placer/Bugs); builder_model_floor null 30/30; PROT YES -4.4pp n1200 z-3.34, bias at <0.90 asks, fair at >=0.95; prot_yes_cal not started (-> MR); R&G calibration lacks PROT bucket + fill give-up row, Dec 28 LESSONS rows missing; :8787 restarted 7:50 AM.
+- last_quality_pass_id: QA-2026-12-30-1354
+- last_quality_pass_started_pt: 2026-12-30 1:54 PM PT
+- last_commit_covered: 629565fdf (2026-12-30 1:48 PM PT)
+- open: gate min(builder,gate)>=ask+fee NOT built, 186 sub-ask leg slots on 19 D30 tickets ($49.97), GB214/TRUEMAX 15-19 sub-ask (-> Bugs/Bet Placer); no fill/fair reject floor, TRUEMAX f2f 0.48, GB214 0.70 (-> Bet Placer); GB-214 multi-leg-per-game vs Dec 29 single-game wipeout (-> SL); GB-209 leak test not started (MR); exec audit lacks MAX/GB214/TRUEMAX; :8787 3rd restart ~1:20 PM; disk 96% (Backup Bot urgent run).
+- prev: QA-2026-12-30-0757 (737d25605)
 - prev: QA-2026-12-28-0759 (e701c3c25)
 - prev: QA-2026-12-27-1350 (803867e53)
 - pass_94: 2026-12-09 04:25 AM PT; last_commit_covered: f4e67a8ca (04:15 AM PT); finding: IDEA-295 duplicate Strategy Lab arms (Exp 225/226) + exp179 KeyError; open: NMAX 70, pp3/pp4 floor log-only.
@@ -157,3 +158,5 @@
 
 - pass QA-2026-12-24-1357: 2026-12-24 01:57 PM PT; last_commit_covered: 08c12b2d7 (01:51 PM PT); closed: FBQ-335/336 headers downgraded (44795ca00), /workspace disk 77%->65% (43G avail), BP-54 framing (8190db212); SL Exp 327 killed FBQ-435 (23/215 sub-1.00 cuts verified); new findings: orphaned freebuff PID 3908450 (66% CPU since 10:45 AM PT, no tmux -> Issues/Bugs), stale FBQ-435/457/416 headers in MASTER_FINDINGS.md, Bugs stalled ~11h + clv_ledger post-Dec-8 grading gap (12,582 blank); :8787 healthy (200 in 3.55s, restarted ~1:13 PM PT); open: MR CoS-068 & MR-52 (7d left), live_snipe quarantine, stall_watchdog.
 
+
+- pass QA-2026-12-30-0757: 2026-12-30 07:57 AM PT; last_commit_covered: 737d25605; findings: gate swaps in higher model_p, legs below own model_p pass (D30 8/17, 3/4, 4/5; recal inactive on raw-null legs) -> Bugs/Bet Placer; GB-209 ncaab_ml_ens_v1 LL -0.014 at equal accuracy = leak suspect -> MR/Bugs; rung collapse + Princeton-SMC 10-ticket kill -> SL/BP; 27/51 D29 fills lack fill_to_fair -> Bugs.

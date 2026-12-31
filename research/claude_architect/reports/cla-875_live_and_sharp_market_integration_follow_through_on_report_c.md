@@ -36,7 +36,7 @@ This pass adds the clock. I joined CLA-811's 544-leg standard-mid panel to CLA-7
 | T8 | Ticket replay, Dec 21–26 | 112 fully priced tickets. With any in-play leg: 27 tickets, 0 wins. With any YES leg on a 2+ against team: 54 tickets, 0 wins (0.48 expected). Neither flag: 51 tickets, 1 win (2.64 expected). Of 7 one-miss tickets, the lone miss was a `*PROT`<96 leg in 5 and an against-team leg in 2. |
 | T9 | Tail-total boosters against total steam | No penalty. NBA NO Over tails after the total had already steamed up 2+ points: 16 of 17. All 43 NO Over tails: 93.0% against 0.853. |
 
-**Verdict: 0 promotions.** This pass makes about 273 looks; the pass bar is |z| ≈ 3.74 and the family bar (CLA-757 + 784 + 811 + 875, about 804 looks) is about 4.0. The best statistic is z −2.91 (T2), which falls to z −1.97 on legs placed after the line snapshot (T3b). The within-game sign test is p = 0.004 on all legs and 6 of 9 on those. The one unseen date agrees in sign for all YES legs but not for `*PROT` legs, and not for legs placed after the snapshot. Two cells print |z| above 5 (toward-team legs); those are near-ceiling cells whose sandwich variance collapses, and their binomial z is 2.6–2.8 (§9).
+**Verdict: 0 promotions.** This pass makes about 299 looks; the pass bar is |z| ≈ 3.76 and the family bar (CLA-757 + 784 + 811 + 875, about 830 looks) is about 4.0. The best statistic is z −2.91 (T2), which falls to z −1.97 on legs placed after the line snapshot (T3b). The within-game sign test is p = 0.004 on all legs and 6 of 9 on those. The one unseen date agrees in sign for all YES legs but not for `*PROT` legs, and not for legs placed after the snapshot. Two cells print |z| above 5 (toward-team legs); those are near-ceiling cells whose sandwich variance collapses, and their binomial z is 2.6–2.8 (§9).
 
 **What changes in the shadow spec** (nothing goes live without Blaine's yes):
 
@@ -147,6 +147,8 @@ Pre-game by date: Dec 21 −4.76 (176 legs), Dec 23 −3.59 (82), Dec 25 −5.41
 | Pre-game, 2+ against | 37 | 7 | 0.757 | 0.897 | −14.00 (−1.54) | −12.12 (−1.32) | −14.47 (−1.47) |
 | **Pre-game, clean** | **366** | **34** | **0.866** | **0.902** | **−3.62 (−1.93)** | **−1.67 (−0.85)** | **−0.94 (−0.49)** |
 
+The clean row includes 15 legs from Dec 26 DET–CHI, whose line is missing, and the 91 Dec 26 legs whose line was not evaluated. "Clean" here means "not in play and no 2+ move against seen", not "verified flat".
+
 **Injury news** (`*PROT` 85–96¢, pre-game)
 
 | Teammate Out or Doubtful news at placement | Legs | Games | Hit | Ask | Hit − ask (z) | Hit − std mid (z) |
@@ -180,7 +182,17 @@ Pre-game by date: Dec 21 −4.76 (176 legs), Dec 23 −3.59 (82), Dec 25 −5.41
 
 **Paired within game.** In 16 games with YES legs on both teams, the against team's mean residual was below the toward team's in 14 (Dec 21: 8 of 8; Dec 23: 4 of 5; Dec 25: 2 of 3). Two-sided sign test p = 0.0042. The exceptions are UTA–NYK (3 legs a side) and PHI–LAL.
 
-**Reading.** The direction repeats on each slate, including one CLA-869 did not see, and inside games. On Dec 23 the effect is carried by unprotected YES legs (9 of 17 on against teams), which are banned live. For the live-eligible `*PROT` class the unseen slate is 15 of 16. That is why this stays a hold-and-audit state, not a veto.
+**T3b: was the move known at placement?** (`t3b_known_at_placement.json`; a leg is "known" when its first placement is later than the snapshot.)
+
+| Subset | Against: legs / games, hit − ask (z) | Flat | Toward |
+|---|---|---|---|
+| **Known at placement (349 legs)** | **62 / 11, −14.21 (−1.97)** | 242, +0.14 (0.09) | 45 / 12, +5.84 |
+| Placed before the snapshot (288 legs) | 105 / 10, −13.46 (−2.55) | 71 / 4 games, −14.32 | 112 / 11, +6.88 |
+| Known, `*PROT` 85–96¢ | 31 / 9, −12.68 (−1.24) | 147, −2.62 | 26 / 10, +1.65 |
+
+Known-at-placement by date: Dec 21 against −29.9 (14 legs, 3 games), toward +13.6 (12); **Dec 23 against +1.1 (14 legs, 13 hit), toward +0.5 (15)**; Dec 25 against −14.1 (34), toward +5.2 (18). Within game, known legs only: 6 of 9.
+
+**Reading.** The direction repeats on each slate and inside games when every pre-game leg is counted. Restricted to legs placed after the line snapshot, the against side keeps its size (−14.2 pp) on 62 legs and 11 games, and it rests on Dec 21 and Dec 25. On Dec 23, the slate CLA-869 never saw, the against legs placed after the snapshot went 13 of 14; the Dec 23 shortfall in the table above came from 19 legs placed the evening before. For the live-eligible `*PROT` class the unseen slate is 15 of 16. That is why this stays a hold-and-audit state, not a veto.
 
 ### 3.4 T4: band prior with and without a phase split (walk-forward, `*PROT` 85–96¢)
 
@@ -209,7 +221,7 @@ For each test date, offset(state) = Σ(mid − y)/(n + 50) over earlier dates in
 
 Two-sided offset against the mid: z −1.45 (26 games); against the ask: z −1.91. On the 122 moved-line test legs: 0.1403 → 0.1311 (z −1.70, 10 games). Test-leg calibration: against 49 of 67 (73.1%), mid 0.853, adjusted 0.776; toward 51 of 55 (92.7%), mid 0.859, adjusted 0.925.
 
-**Reading.** An offset learned on Dec 21 alone moves both states to within 5 pp of their realized rate on the next two slates and improves Brier on both. It is two dates and 10 moved games. It is the right shape for a shadow column and far short of a pricing rule.
+**Reading.** An offset learned on Dec 21 alone moves both states to within 5 pp of their realized rate on the next two slates and improves Brier on both. It is two dates and 10 moved games, and 61 of the 159 Dec 23 test legs were placed before that slate's snapshot (T3b), so the test is chronological by slate but not fully as-of by leg. It is the right shape for a shadow column and far short of a pricing rule.
 
 ### 3.6 T7: Dabble NBA slip legs by DraftKings spread move (delivered legs, Oct 21–Dec 11)
 
@@ -546,7 +558,7 @@ A port should reproduce the T2 state counts and the T5 offsets (0.073, 0.081, 0.
 
 ## 9. Red team (Maya) and multiple-testing ledger
 
-1. **The line snapshot is not uniformly as-of.** Dec 21's snapshot (2:45 PM) is later than most Dec 21 placements, so the largest slate (100 against legs of 167) carries some look-ahead relative to placement. It is still pre-tip. The strictly as-of slates are Dec 23 and Dec 25: against 49 of 67, toward 51 of 55. Those 122 legs sit in 10 moved games.
+1. **The line snapshot is not uniformly as-of.** 288 of the 637 legs were placed before their slate's snapshot, including 227 of 254 on Dec 21, the largest slate. For those the move is look-ahead relative to placement, though still pre-tip. On the 349 legs placed after the snapshot the against side is −14.2 pp at z −1.97 on 11 games, and the within-game count is 6 of 9. The headline z −2.91 and the 14-of-16 sign test should be read as "pre-tip line direction", not "information available at placement". An unexplained cell sits beside it: flat-line legs placed before the snapshot ran −14.3 pp (71 legs, 4 games).
 2. **Seen dates.** CLA-869 built S869-1 on a sample that includes Dec 21 and Dec 25. Only Dec 23 is new to the spread hypothesis: 33 against legs, −15.1 pp, z −1.42, carried by unprotected YES legs. For `*PROT` legs Dec 23 points the other way (15 of 16).
 3. **Threshold drift.** CLA-869 found 1–2 point moves null on closing lines. Here a 1-point move in an early snapshot is −7.7 (`*PROT`) to −13.6 pp (all YES). An early 1-point move may be the start of a larger one, or this may be a new cut found by looking. The 1.0 threshold is exploratory.
 4. **Near-ceiling z values.** The toward cells print sandwich z of 3.4 to 5.3 because almost every leg hit and the within-sample variance is small. Under the binomial null the toward cell is z 2.56 (157 legs) and the 1-toward cell z 2.79 (103 legs), before any allowance for clustering. I report the binomial figure and treat these like zero-miss cells.
@@ -569,10 +581,11 @@ A port should reproduce the T2 state counts and the T5 offsets (0.073, 0.081, 0.
 | T7 Dabble | 14 |
 | T8 ticket replay (descriptive) | 8 |
 | T9 boosters | 8 |
-| **Total (this pass)** | **≈ 273** |
-| Family (CLA-757 + 784 + 811 + 875) | ≈ 804 |
+| T3b known-at-placement splits | 26 |
+| **Total (this pass)** | **≈ 299** |
+| Family (CLA-757 + 784 + 811 + 875) | ≈ 830 |
 
-Two-sided 5% Bonferroni bars: |z| ≈ 3.74 for this pass, about 4.0 for the family. Largest non-degenerate statistic: z −2.91 (against, all YES). **Nothing is promoted.**
+Two-sided 5% Bonferroni bars: |z| ≈ 3.76 for this pass, about 4.0 for the family. Largest non-degenerate statistic: z −2.91 (against, all YES). **Nothing is promoted.**
 
 ### Promotion criteria (forward dates after Backtest 05 and the holdout unlock; each needs a ledger entry, a single-contract paper test and Blaine's yes)
 
@@ -611,6 +624,7 @@ Two-sided 5% Bonferroni bars: |z| ≈ 3.74 for this pass, about 4.0 for the fami
 | `t1_phase.json` | T1 |
 | `t2_steam_news.json` | T2, T2b–d, near-miss, anchors |
 | `t3_sign_by_date.json` | T3 |
+| `t3b_known_at_placement.json` | T3b: the same splits for legs placed after and before the line snapshot (run by the packaging fork) |
 | `t4_wf_phase_prior.json` | T4 |
 | `t5_wf_state_offset.json` | T5 |
 | `t7_dabble_spread.json` | T7 |

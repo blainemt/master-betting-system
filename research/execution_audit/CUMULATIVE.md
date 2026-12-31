@@ -1,6 +1,6 @@
 # Execution audit: cumulative
 
-Generated Dec 29 2026 07:52 PM PT by research/execution_audit/execution_audit.py (read-only). fill/fair = all-in multiple / posted multiple (fair (a) = product of side-specific leg asks). Target 0.85. Rule start Dec 09 01:10 AM PT. CI = 95% bootstrap of the median, clustered by wave (slate date + placer source); iid CI beside it. Not-credible legacy rows excluded (see per-date files).
+Generated Dec 30 2026 11:46 PM PT by research/execution_audit/execution_audit.py (read-only). fill/fair = all-in multiple / posted multiple (fair (a) = product of side-specific leg asks). Target 0.85. Rule start Dec 09 01:10 AM PT. CI = 95% bootstrap of the median, clustered by wave (slate date + placer source); iid CI beside it. Not-credible legacy rows excluded (see per-date files).
 
 ## pre-rule, all graded fills: n = 146
 
@@ -50,29 +50,29 @@ Expected value given up vs posted: $70.08 on $163.67 staked. Median quote age at
 
 Expected value given up vs posted: $32.76 on $88.64 staked. Median quote age at fill 12.4 s (n 67). Execution slippage vs the maker quote: [(0.0, 67)] (dollars/contract: count).
 
-## post-rule (0.85 requote target): n = 272
+## post-rule (0.85 requote target): n = 305
 
 ### by stake (all-in $)
 
 | bucket | n | waves | median fill/fair | 95% CI (wave-clustered) | 95% CI (iid) | share >= 0.85 | median % of posted size filled (n known) | staked $ | settled | won | P&L $ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| <$1.10 | 77 | 25 | 0.572 | [0.446, 0.729] | [0.489, 0.682] | 0.221 | 1.000 (23) | 72.65 | 69 | 0 | -69.33 |
-| $1.10-$2.00 | 56 | 13 | 0.604 | [0.374, 0.726] | [0.458, 0.689] | 0.196 | 1.000 (31) | 81.87 | 56 | 0 | -81.87 |
-| >=$2.00 | 139 | 24 | 0.619 | [0.443, 0.774] | [0.534, 0.7] | 0.23 | 1.000 (136) | 558.01 | 120 | 8 | 362.52 |
-| ALL | 272 | 54 | 0.604 | [0.498, 0.707] | [0.534, 0.653] | 0.221 | 1.000 (190) | 712.53 | 245 | 8 | 211.33 |
+| <$1.10 | 77 | 25 | 0.572 | [0.446, 0.729] | [0.489, 0.682] | 0.221 | 1.000 (23) | 72.65 | 77 | 0 | -72.65 |
+| $1.10-$2.00 | 61 | 14 | 0.607 | [0.379, 0.756] | [0.485, 0.728] | 0.23 | 1.000 (36) | 91.86 | 61 | 0 | -91.86 |
+| >=$2.00 | 167 | 26 | 0.699 | [0.522, 0.803] | [0.619, 0.745] | 0.246 | 1.000 (164) | 627.97 | 167 | 27 | 697.34 |
+| ALL | 305 | 57 | 0.645 | [0.532, 0.75] | [0.601, 0.703] | 0.236 | 1.000 (223) | 792.47 | 305 | 27 | 532.83 |
 
 ### by posted payout multiple
 
 | bucket | n | waves | median fill/fair | 95% CI (wave-clustered) | 95% CI (iid) | share >= 0.85 | median % of posted size filled (n known) | staked $ | settled | won | P&L $ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| <25x | 27 | 12 | 0.959 | [0.909, 0.977] | [0.934, 0.977] | 0.778 | 1.000 (22) | 68.29 | 27 | 2 | -51.18 |
-| 25-100x | 52 | 20 | 0.746 | [0.653, 0.863] | [0.679, 0.807] | 0.327 | 1.000 (36) | 150.83 | 45 | 1 | -48.51 |
-| 100-300x | 54 | 26 | 0.701 | [0.6, 0.801] | [0.62, 0.759] | 0.222 | 1.000 (39) | 160.2 | 51 | 4 | 344.18 |
-| 300-1000x | 63 | 32 | 0.511 | [0.432, 0.628] | [0.438, 0.619] | 0.111 | 1.000 (48) | 178.03 | 59 | 1 | 100.13 |
-| >=1000x | 76 | 30 | 0.271 | [0.195, 0.358] | [0.225, 0.342] | 0.039 | 1.000 (45) | 155.19 | 63 | 0 | -133.29 |
-| ALL | 272 | 54 | 0.604 | [0.498, 0.707] | [0.534, 0.653] | 0.221 | 1.000 (190) | 712.53 | 245 | 8 | 211.33 |
+| <25x | 56 | 15 | 0.884 | [0.842, 0.959] | [0.842, 0.942] | 0.589 | 1.000 (51) | 138.24 | 56 | 16 | 230.37 |
+| 25-100x | 56 | 21 | 0.733 | [0.653, 0.859] | [0.675, 0.783] | 0.304 | 1.000 (40) | 160.82 | 56 | 6 | 43.64 |
+| 100-300x | 54 | 26 | 0.701 | [0.6, 0.801] | [0.62, 0.759] | 0.222 | 1.000 (39) | 160.2 | 54 | 4 | 329.54 |
+| 300-1000x | 63 | 32 | 0.511 | [0.432, 0.628] | [0.438, 0.619] | 0.111 | 1.000 (48) | 178.03 | 63 | 1 | 84.47 |
+| >=1000x | 76 | 30 | 0.271 | [0.195, 0.358] | [0.225, 0.342] | 0.039 | 1.000 (45) | 155.19 | 76 | 0 | -155.19 |
+| ALL | 305 | 57 | 0.645 | [0.532, 0.75] | [0.601, 0.703] | 0.236 | 1.000 (223) | 792.47 | 305 | 27 | 532.83 |
 
-Expected value given up vs posted: $291.85 on $712.53 staked. Median quote age at fill 11.0 s (n 202). Execution slippage vs the maker quote: [(-0.0002, 3), (-0.0001, 1), (0.0, 163)] (dollars/contract: count).
+Expected value given up vs posted: $306.25 on $792.47 staked. Median quote age at fill 12.8 s (n 235). Execution slippage vs the maker quote: [(-0.0002, 3), (-0.0001, 1), (0.0, 196)] (dollars/contract: count).
 
 ## Fair (b): devigged NCAAB closing book
 
@@ -93,7 +93,7 @@ GAME legs are an exact two-way devig (no score model). SPREAD/TOTAL legs at alt 
 
 ## Minimum fill/fair recommendation
 
-No floor recommended. Post-rule fills: 272. A bucket qualifies only with n >= 147 post-rule fills (the n that puts a 95% CI half-width of 0.05 on the median, using the pre-rule full-receipt SD of fill/fair 0.246 and the median efficiency factor 1.2533) and at least 8 distinct waves. Pre-rule data cannot set the floor: it describes what was accepted with no floor in force, not what requoting toward 0.85 can achieve.
+No floor recommended. Post-rule fills: 305. A bucket qualifies only with n >= 147 post-rule fills (the n that puts a 95% CI half-width of 0.05 on the median, using the pre-rule full-receipt SD of fill/fair 0.246 and the median efficiency factor 1.2533) and at least 8 distinct waves. Pre-rule data cannot set the floor: it describes what was accepted with no floor in force, not what requoting toward 0.85 can achieve.
 
 Unit note: if the legs are fair at their asks, EV per $1 staked = fill/fair - 1. A 0.85 fill is -15% before any model edge.
 

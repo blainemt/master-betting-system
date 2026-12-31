@@ -11,7 +11,7 @@ Jeffreys Beta(0.5,0.5) 95% interval on the game-level hit share (k = hit*games, 
 'real' = conservative bound excludes zero AND not SMALL. Dec 2 seed rows (src import*) are a selected post-slate import, tagged SEED.
 
 Usage: python3 research/forward_tracker/grader.py [--logs log.jsonl,seed_2026-12-02.jsonl] [--no-fetch] [--tag YYYY-MM-DD]"""
-import argparse, collections, csv, json, random, sys
+import argparse, collections, csv, gc, json, random, sys
 from datetime import datetime, timezone
 from pathlib import Path
 import ft_common as C
@@ -165,20 +165,72 @@ def stats(rows, B=2000, seed=20261203):
     return s
 
 
+KEEP = ('logged_at','tip','leg','ticker','event','side','ask','fee','sport','game_id',
+        'model_p','cal_p','floor','model_floor','edge','market','src','gap8')
+
+class Counted(list):
+    def __init__(self, n):
+        super().__init__()
+        self.n = n
+    def __len__(self):
+        return self.n
+
+def compact(r):
+    return {k: (sys.intern(r[k]) if isinstance(r[k], str) else r[k]) for k in KEEP if k in r}
+
+# Stream logs and retain only each leg's first and last pre-tip snapshot to limit memory.
+def load_legs(names):
+    legs = {}
+    total = pre_count = seq = 0
+    for f in names.split(','):
+        p = Path(f) if Path(f).is_absolute() else C.HERE / f
+        if not p.exists():
+            continue
+        with open(p) as fh:
+            for ln in fh:
+                ln = ln.strip()
+                if not ln:
+                    continue
+                try:
+                    r = json.loads(ln)
+                except ValueError:
+                    continue
+                total += 1
+                if not datetime.fromisoformat(r['logged_at']) < datetime.fromisoformat(r['tip']):
+                    continue
+                pre_count += 1
+                seq += 1
+                key = sys.intern(r['leg']) if isinstance(r['leg'], str) else r['leg']
+                t = r['logged_at']
+                L = legs.get(key)
+                if L is None:
+                    c = compact(r)
+                    legs[key] = {'first': c, 'last': c, 'n_snap': 1, '_f': seq}
+                else:
+                    L['n_snap'] += 1
+                    if t < L['first']['logged_at']:
+                        L['first'] = compact(r)
+                        L['_f'] = seq
+                    if t >= L['last']['logged_at']:
+                        L['last'] = compact(r)
+    ordered = sorted(legs.items(), key=lambda kv: (kv[1]['first']['logged_at'], kv[1]['_f']))
+    del legs
+    result = {}
+    for key, L in ordered:
+        del L['_f']
+        result[key] = L
+    del ordered
+    gc.collect()
+    return Counted(total), Counted(pre_count), result
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--logs', default='log.jsonl,seed_2026-12-02.jsonl'); ap.add_argument('--no-fetch', action='store_true'); ap.add_argument('--tag')
     ap.add_argument('--out-dir', default=str(C.HERE))
     a = ap.parse_args()
     now = datetime.now(timezone.utc); tag = a.tag or now.astimezone(PT).strftime('%Y-%m-%d')
-    logs = []
-    for f in a.logs.split(','):
-        p = Path(f) if Path(f).is_absolute() else C.HERE / f
-        logs += C.read_jsonl(p)
-    pre = [r for r in logs if datetime.fromisoformat(r['logged_at']) < datetime.fromisoformat(r['tip'])]  # guard: pre-tip only
-    legs = {}
-    for r in sorted(pre, key=lambda r: r['logged_at']):
-        L = legs.setdefault(r['leg'], dict(first=r)); L['last'] = r; L['n_snap'] = L.get('n_snap', 0) + 1
+    logs, pre, legs = load_legs(a.logs)
     cache = {r['ticker']: r for r in C.read_jsonl(RES)}
     due = {L['last']['event'] for L in legs.values() if L['last']['ticker'] not in cache and datetime.fromisoformat(L['last']['tip']) < now}
     want = {L['last']['ticker'] for L in legs.values()}

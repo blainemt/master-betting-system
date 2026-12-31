@@ -1,10 +1,12 @@
 # DREAM H1: PROT-slice veto/reprice on Kalshi high-price legs (chronological walk-forward)
 
-**Study ID:** `00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice`  
+**Study ID:** `00_FBQ-DREAM-20261230-T1-prot-slice-veto-reprice`  
 **Harness study_id:** `DREAM-H1-PROT-VETO`  
 **Owners:** Devon (builder/prototype run); Maya (red-team audit checklist below)  
 **Status:** research only; no live orders, no API calls, no bet placement.  
-**Executed (PT):** 2026-12-29
+**Executed (PT):** 2026-12-30
+
+**Pre-registration lineage:** Pre-registration written 2026-12-28 (cell grid unchanged); first executed 2026-12-29 under 00_FBQ-DREAM-20261229-T1-prot-slice-veto-reprice; re-executed 2026-12-30 under the 2026-12-30 dream-pass queue with identical cells and split.
 
 ## Verdict
 
@@ -36,19 +38,19 @@ veto or probability haircut on this slice improves fee-adjusted EV vs taking all
 - **PROT slice ask coverage:** 958 PROT settled legs fall in the test window by ET date;
   779 have a valid recorded ask; 177 lack a recorded entry ask (top unpriced ET date 2026-12-20, n = 91) and
   2 have an invalid ask; those legs are excluded from evaluated cells.
-- **F3 coverage audit (Guardrail 2, quote_time_log + results.jsonl):** 3442416 quote rows,
-  79307 unique tickers over 28 ET dates (all); restricted to ET <= 2026-12-26: 136560 ticker-side legs /
+- **F3 coverage audit (Guardrail 2, quote_time_log + results.jsonl):** 3666992 quote rows,
+  81686 unique tickers over 28 ET dates (all); restricted to ET <= 2026-12-26: 136560 ticker-side legs /
   68254 tickers over 24 ET dates; joined to settled results (yes/no): 32229 settled tickers,
   64488 settled ticker-side legs over 21 ET dates (2026-12-03..2026-12-26). Gate 15+ ET dates and 23k+ legs: PASS.
-- **F3 panel cross-check:** `research/freebuff_runs/_fbq711_work/f3_panel.parquet` has 57566 rows,
-  28827 tickers, 18 ET dates (2026-12-03..2026-12-25), and **0 PROT rows**.
+- **F3 panel cross-check:** `research/freebuff_runs/fbq917_work/f3_panel.parquet` has 64441 rows (ET <= 2026-12-26),
+  32229 tickers, 21 ET dates (2026-12-03..2026-12-26), and **0 PROT rows**.
 - **PROT series are absent from quote_time_log:** 0 rows with series matching PROT;
   1120 ticker matches are all player-name PROTAS rows in KXNHLPTS (1120 rows). PROT-slice inference
   therefore uses the placed-ticket ledger with its real recorded entry asks, not a single-date
   slice; the multi-date F3 coverage gate is satisfied separately above.
 - **Context-only standard-series high-price check (not a pre-registered cell):** in f3_panel
-  test dates 2026-12-13..2026-12-25, legs with ask >= 0.80 have n = 9376, hit rate 0.8915, mean ask 0.8982,
-  mean (hit minus ask) -0.0067.
+  test dates 2026-12-13..2026-12-25, legs with ask >= 0.80 have n = 10811, hit rate 0.8923, mean ask 0.9034,
+  mean (hit minus ask) -0.0111.
 - **Maker check (Guardrail 3):** shadow_sim.parquet has 9989 rows and 0 PROT rows; no maker-priced
   claim is made. This study is taker-only with exact standard Kalshi fees.
 

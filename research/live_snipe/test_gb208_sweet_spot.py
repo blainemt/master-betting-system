@@ -22,22 +22,22 @@ def leg(n=1, ask=.90, p=.93, conviction=.05, side="yes", gate=None, line=9.5):
 
 def test_defaults_and_existing_gates():
     a = fp.build_parser().parse_args(["--pool", "x"])
-    assert [a.min_price, a.prob_floor, a.prob_floor_fallback, a.model_gate_floor] == [.87]*4
+    assert [a.min_price, a.prob_floor, a.prob_floor_fallback, a.model_gate_floor] == [.85]*4
     c = v2.load_cfg()
-    assert [c["min_ask"], c["floor"], c["fallback_floor"]] == [.87]*3
+    assert [c["min_ask"], c["floor"], c["fallback_floor"]] == [.85]*3
     assert c["max_ask"] == .95
     assert c["sweet_spot_preference"] and v2.sweet_spot_enabled({})
     assert c["main_conviction_ranking"]
     for k in ("side_first_gate", "liquidity_preference", "veto_ncaab_total_yes", "veto_nhl_ast_no"):
         assert c[k] is True
     assert v2.no_high_tiebreak_enabled(c)
-    assert mg.DEFAULT_FLOOR == pg.DEFAULT_MODEL_FLOOR == pg.DEFAULT_ASK_FLOOR == .87
+    assert mg.DEFAULT_FLOOR == pg.DEFAULT_MODEL_FLOOR == pg.DEFAULT_ASK_FLOOR == .85
 
 
 @pytest.mark.parametrize("bad", [
-    leg(1, ask=.869, p=.95),
-    leg(1, ask=.87, p=.869),
-    leg(1, ask=.88, p=.92, gate=.869),
+    leg(1, ask=.849, p=.95),
+    leg(1, ask=.85, p=.849),
+    leg(1, ask=.88, p=.92, gate=.849),
     leg(1, ask=.92, p=.93, gate=.91),
     leg(1, ask=.951, p=.98),
     dict(leg(1), model_gate={"ok": False, "model_p": .95}),
@@ -48,12 +48,13 @@ def test_ineligible_legs_never_enter_even_in_fallback(bad):
     good = [leg(2), leg(3)]
     r, info = v2.build_ladder([bad]+good, [50], c)
     assert {l["ticker"] for l in r[50]} == {l["ticker"] for l in good}
-    assert info[50]["prob_floor_used"] == .87
+    assert info[50]["prob_floor_used"] == .85
     assert info[50]["target_met"] is False
 
 
 def test_inclusive_floor_and_preferred_band():
     c = v2.load_cfg()
+    c["ordered_ladder"] = False  # retained coverage for the legacy builder
     boundary = leg(1, ask=.87, p=.87)
     upper = leg(1, ask=.94, p=.99, line=7.5)
     other = leg(2, ask=.95, p=.98)
@@ -70,6 +71,7 @@ def test_inclusive_floor_and_preferred_band():
 
 def test_picks_highest_value_rung_on_each_line():
     c = v2.load_cfg()
+    c["ordered_ladder"] = False  # retained coverage for the legacy builder
     low_model = leg(1, ask=.87, p=.86, line=12.5)
     value = leg(1, ask=.88, p=.95, line=11.5)
     weaker = leg(1, ask=.91, p=.93, line=10.5)
@@ -145,22 +147,23 @@ def test_liquidity_and_vetoes_remain():
 
 def test_capacity_fallback_uses_only_qualifying_rungs():
     c = v2.load_cfg()
+    c["ordered_ladder"] = False  # retained coverage for the legacy builder
     a = leg(1, ask=.92, p=.99, line=8.5)
     b = leg(1, ask=.87, p=.88, line=12.5)
-    bad = leg(1, ask=.85, p=.90, line=13.5)
+    bad = leg(1, ask=.84, p=.90, line=13.5)
     other = leg(2, ask=.92, p=.96)
     # Prefer a over b only if its score is higher; in either case never use bad.
     target = (1/.87)*(1/.92) - 1e-6
     r, info = v2.build_ladder([a, b, bad, other], [target], c)
     assert info[target]["target_met"]
-    assert all(l["side_ask"] >= .87 and l["model_p"] >= .87 for l in r[target])
+    assert all(l["side_ask"] >= .85 and l["model_p"] >= .85 for l in r[target])
 
 
 def test_preplacement_default_floor():
     def ticket(p, ask, **kw):
         legs = [dict(leg(1, ask=ask, p=p)), dict(leg(2, ask=ask, p=p))]
         return dict(ticket_id="GB208", venue="kalshi", stake=2.5, legs=legs, **kw)
-    low = pg.validate_pregame_ticket(ticket(.86, .86))
+    low = pg.validate_pregame_ticket(ticket(.84, .84))
     reasons = " ".join(str(x) for x in low.reasons)
     assert "model_p_below_floor" in reasons
     assert "side_ask_below_floor" in reasons

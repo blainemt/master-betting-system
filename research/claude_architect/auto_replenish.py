@@ -164,7 +164,30 @@ def make_generated(topic, lens_idx, num):
         "gen_key": f"{topic['key']}|{lens_idx % len(LENSES)}",
     }
 
+
+
+# CB-6 (Dec 30 2026): reversible pause gate for plan-billed Claude CLI work.
+# While research/claude_architect/CLAUDE_CLI_PAUSE.json exists with "paused": true and now < until_epoch,
+# this process does not claim or start any brief. Delete the file (or set paused=false) to resume.
+def cb6_cli_paused() -> bool:
+    import json as _j, time as _t
+    try:
+        p = Path("/workspace/master-betting/research/claude_architect/CLAUDE_CLI_PAUSE.json")
+        if not p.exists():
+            return False
+        d = _j.loads(p.read_text())
+        if not d.get("paused", False):
+            return False
+        until = d.get("until_epoch")
+        return until is None or _t.time() < float(until)
+    except Exception:
+        return False
+
 def replenish(dry_run=False, verbose=True):
+    if cb6_cli_paused() and not dry_run:
+        if verbose:
+            log("CB-6 pause active (CLAUDE_CLI_PAUSE.json); not refilling Claude queue")
+        return
     with open(CLAIM_LOCK, "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
         q = json.loads(QUEUE.read_text())

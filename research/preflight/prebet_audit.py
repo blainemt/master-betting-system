@@ -781,6 +781,15 @@ def _lookup_game_state(states: Mapping, sport: str, leg: Mapping[str, Any]) -> O
 
 # -------------------------------------------------------- portfolio (prior tickets)
 
+def _no_reuse_across_ladders_allowed() -> bool:
+    """GB-213: the same default-on policy flag used by the ladder builder."""
+    try:
+        cfg = json.loads((REPO_ROOT / "research" / "live_snipe" / "leg_policy_v2.json").read_text())
+        return cfg.get("allow_no_reuse_across_ladders", True) is True
+    except Exception:
+        return False
+
+
 def load_prior_slate_tickets(ticket: Mapping[str, Any], legs: Sequence[Any],
                              combos_path: Optional[Union[str, Path]] = None) -> tuple:
     try:
@@ -1332,8 +1341,15 @@ def audit_ticket(
             seen_no.append(ids)
             if labels:
                 dup_hits.append({"leg_index": i, "ticker": tk, "prior_tickets": labels})
-                ck.add(P4, "no_duplicate_no_legs_across_tickets", BLOCK,
-                       f"NO leg already used on {', '.join(labels)}", leg_index=i, ticker=tk)
+                allowed = _no_reuse_across_ladders_allowed() and "this ticket" not in labels
+                if allowed:
+                    row["checks"]["dup_no"] = FLAG
+                    ck.add(P4, "no_duplicate_no_legs_across_tickets", FLAG,
+                           f"NO leg reuse across ladders allowed (GB-213): also on {', '.join(labels)}",
+                           leg_index=i, ticker=tk)
+                else:
+                    ck.add(P4, "no_duplicate_no_legs_across_tickets", BLOCK,
+                           f"NO leg already used on {', '.join(labels)}", leg_index=i, ticker=tk)
             else:
                 row["checks"]["dup_no"] = PASS
         if ven == "kalshi" and side in ("yes", "no"):

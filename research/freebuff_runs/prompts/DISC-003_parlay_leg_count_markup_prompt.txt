@@ -1,9 +1,0 @@
-DISC-003: Leg-count markup curve for Kalshi parlay prices vs product of leg asks, frozen on pre-2026 seasons
-
-Source: research/discovery/2026-12-24_discovery.md. Source URLs: ['https://arxiv.org/abs/2607.14430']
-
-Hypothesis: Kalshi parlay price divided by the product of contemporaneous leg asks rises monotonically with leg count (Moshrefi 2607.14430). Fit this markup on 2024-25 and 2025-26 captured parlay quotes, freeze it, and check whether it predicts Dec 2026 RFQ fill/fair better than a flat or linear-in-n baseline.
-
-Test plan: 1) Build leg-level ask panel and parlay quote panel from existing read-only files (sqlite via file:<path>?mode=ro only). 2) Fit log(fill/fair) ~ monotone spline in n_legs on 2024-25 and 2025-26 only. 3) Freeze coefficients. 4) Score Dec 1-16 2026 RFQ fills out of sample: RMSE and calibration of predicted fill/fair by n_legs bucket vs flat-markup and linear baselines. 5) Report date-clustered bootstrap CIs and BH correction over the three baseline comparisons. Pass only if the spline beats both baselines with a lower CI above zero. Do not place bets; this only tests the pricing model.
-
-Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc003_parlay_leg_count_markup_curve.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

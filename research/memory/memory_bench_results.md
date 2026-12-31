@@ -45,3 +45,31 @@
 - **Letta (`@letta-ai/letta-code 0.34.130`):** Legacy Python `letta` server is retired per Letta's official `AGENTS.md`. Installed current `@letta-ai/letta-code` via `npm install --ignore-scripts` (bypassing optional native `node-pty` TUI build). Local backend (`--backend local`) only supports FTS text search (vector/hybrid requires Letta Cloud) and pays ~1.65s Node CLI cold-start per query.
 - **Graphiti (`graphiti-core` + `relate-db 1.0.1`):** Kuzu driver was removed in Graphiti 0.32.0; used official embedded `RelateDriver` + `OpenAIGenericClient` (DeepSeek) + custom `FastEmbed` `EmbedderClient`. All 30 chronological episodes (3,294 messages) ingested with 0 errors in 884.8s (~$0.10), but entity-edge compression dropped verbatim quotes and failed both recall (11% sem) and supersession (0/25).
 - **Winner Selection:** **Hybrid v5** beat every standalone system and the baseline on every primary metric (**92% curated directive recall@5**, **74%/76% raw recall@5**, **100% live supersession**, **160ms p50 latency**, **$0.00/query**), and is deployed on `http://127.0.0.1:8798` with `run_memory_service.sh`, `memory_ingest.py`, and `memory_mcp.py`.
+
+---
+
+## Recall push iterations (Dec 30, 2026, ~1:10–3:10 AM PT) — Hybrid v6
+
+Same scoring code as the v5 benchmark (`eval_recall_hit`, `eval_supersession_hit`). **Test** = the original raw 100-message recall@5 set (`data/recall_100.json`). **Held-out** = a fresh 100 (`data/recall_heldout_100.json`), built with the same `build_benchmarks.py` filters, stratification (Oct 20 / Nov 25 / Dec 55) and DeepSeek question prompt (seed 20261230), excluding every message and near-duplicate text from the original 100. Held-out was scored, never used to pick weights beyond checking that gains held.
+
+| Iteration | Test strict / sem | Held-out strict / sem | Supersession | Notes |
+| --- | --- | --- | --- | --- |
+| Hybrid v5 (deployed baseline, live HTTP) | 74 / 76 | 69 / 71 | 25/25 | p50 ~160–180 ms |
+| v5 replica offline | 74 / 76 | 69 / 71 | 25/25 | matches live |
+| + superseded visible in ranks 2–5 (×1.0), active kept at #1 | 77 / 78 | — | 25/25 | 5 of the 100 test targets are marked superseded (old Codex-era messages) and were hidden |
+| + neighbor-context embeddings (prev/next Blaine msg, same chat) | 71–73 | — | 23–24/25 | hurt |
+| + sentence/chunk max-sim (1,440 chunks over 120 long msgs) | 70–73 | — | 23/25 | hurt |
+| Channel oracle, union of top-30 per channel (bm25, raw, enr, neighbor) | 90 | 91 | — | headroom exists only in a union pool |
+| MiniLM-L6 cross-encoder rerank of union pool (per-channel 20) | 78 / 78 | — | 24/25 | p50 832 ms, over the 400 ms budget; stopped |
+| bge-large-en-v1.5 embeddings | not run | — | — | fp32 ONNX is 1.3 GB; loading it was OOM-killed with ~1.5 GB RAM available |
+| + doc2query (DeepSeek wrote the question each of 3,310 messages answers; bge-base + BM25 over those questions), superseded visible | 89 / 90 | 88 / 89 | 24/25 | S04 Codex lost #1 |
+| **Hybrid v6: doc2query channels + superseded visible in ranks 2–5 + v5 rank #1 pinned** (d2q 2.5, bm25-d2q 1.2) | **90 / 91** | **91 / 92** | **25/25** | rank #1 is exactly v5's rank #1, so supersession behavior is unchanged |
+
+### Deployed: Hybrid v6 (Dec 30, 2026, 3:16 AM PT, live on 127.0.0.1:8798)
+
+| Version | Test raw recall@5 strict / sem | Held-out raw recall@5 strict / sem | Supersession | Live latency p50 / p95 |
+| --- | --- | --- | --- | --- |
+| Hybrid v5 | 74 / 76 | 69 / 71 | 25/25 | ~160–180 ms / ~230–325 ms |
+| **Hybrid v6 (deployed)** | **90 / 91** | **91 / 92** | **25/25** | **194 ms / 299 ms** (test) · 225 ms / 317 ms (held-out) |
+
+Hybrid v6 = Hybrid v5 plus doc2query expansion: DeepSeek wrote, for each of the 3,310 indexed Blaine messages, the question a bot would ask that the message answers (`d2q.json`); those questions are indexed with bge-base (`v2_d2q.npy`) and BM25 and fused by RRF (weights 2.5 and 1.2). Superseded messages may appear in ranks 2–5 (they are still Blaine's words), but rank #1 is always exactly Hybrid v5's rank #1, so "latest version wins" is unchanged. `memory_ingest.py` keeps the doc2query index aligned when new messages arrive (falls back to embedding the raw text if DeepSeek is unavailable; the service falls back to v5 ranking if the doc2query files are missing or misaligned). `/health` reports `engine` and `doc2query_docs`. Verified on the live service after restart: `/health` engine=hybrid_v6, doc2query_docs=3310; probes for Runpod→Agent37, Codex and the per-leg floor return the current version at #1.

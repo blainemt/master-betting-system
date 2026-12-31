@@ -21,3 +21,11 @@ Only the owner of the test moves an idea past `sent`. Never delete ideas; lost i
 - No invented stats. If a number is not in a file, say so.
 - Model ideas are framed against the north-star metric: per sport x market, model-minus-ask Brier and log loss OOS.
 - Commit with `git commit --only research/ideas/...`; never push; never stage other files.
+
+## Compact research lookup (optional, zero tokens)
+Before loading large research histories, use the read-only helper below. It does not replace reading the current standing orders or the full source record needed for a claim.
+- `python3 research/ideas/context_lookup.py ideas <keywords> [--status lost] [--limit 10]`: find earlier ideas, including negative results; use `--id IDEA-423 --full` for one complete record.
+- `python3 research/ideas/context_lookup.py findings <keywords> --source playbook`: choose master (default), playbook, state, or graph to get matching lines with line numbers.
+- `python3 research/ideas/context_lookup.py briefs [files]`: advisory checks and repeated-text counts; required validation remains `python3 research/freebuff_runs/validate_queue_brief.py --strict`.
+- `python3 research/ideas/context_lookup.py spool-cost`: recorded Spool input, cached and output tokens, and estimated cost per saved forecast.
+- Optional starting point for new briefs: `research/freebuff_runs/BRIEF_TEMPLATE.md`.

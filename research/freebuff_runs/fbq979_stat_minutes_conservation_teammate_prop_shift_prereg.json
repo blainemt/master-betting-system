@@ -1,0 +1,73 @@
+{
+  "study": "FBQ-979",
+  "title": "Team minutes conservation (240 total): teammate prop shifts",
+  "created_utc": "2026-12-30T00:00:00Z",
+  "status": "preregistered_before_scoring",
+  "hypothesis": "NBA team player-minutes sum to ~240 in regulation. When one player's projected minutes rise, teammates' constrained minutes fall. If the market does not fully net out this reallocation, teammates' over props are overpriced (and over props underpriced when teammate minutes fall).",
+  "strongest_counterargument": "The market already prices team-level minute reallocations, and vig, spread and fees exceed any residual mispricing.",
+  "primary_test": {
+    "name": "hist_pooled_conservation_rule_roi",
+    "description": "Minutes-conservation model (240-min constrained allocation + prior shrunk per-minute rate, NB2 predictive distribution, fold-specific scale/dispersion calibration) evaluated on real-vig consensus_main NBA player prop lines across full-season walk-forward folds (train 2023-24 -> test 2024-25; train 2023-24+2024-25 -> test 2025-26).",
+    "pass_gate": [
+      "fee-adjusted OOS ROI at real-vig consensus asks > 0",
+      "ET-date-clustered 95% bootstrap CI lower bound > 0",
+      "game-clustered 95% bootstrap CI lower bound > 0",
+      "BH q <= 0.05 and Holm <= 0.05 on primary tests in global ledger",
+      "n >= 50 bets over >= 15 ET dates",
+      "consistent positive direction across both full-season folds",
+      "model beats B1_market_close (real-vig consensus fair nv_over) on Brier AND log-loss",
+      "F3 Dec-2026 real Kalshi check beats Kalshi mid and B1 close on Brier AND log-loss"
+    ],
+    "decision": "EDGE only if every gate passes; DEPLOYABLE FIX only for a replicated calibration/process improvement without ROI proof; otherwise NO EDGE (evaluated) or INCONCLUSIVE (required data missing)."
+  },
+  "split": {
+    "historical_seasons": ["2023-24", "2024-25", "2025-26"],
+    "folds": [
+      {"name": "F1", "train": ["2023-24"], "test": "2024-25"},
+      {"name": "F2", "train": ["2023-24", "2024-25"], "test": "2025-26"}
+    ],
+    "f3_design_B": [
+      {"fold": 1, "train_start": "2026-12-03", "train_end": "2026-12-06", "test_start": "2026-12-07", "test_end": "2026-12-13"},
+      {"fold": 2, "train_start": "2026-12-03", "train_end": "2026-12-13", "test_start": "2026-12-14", "test_end": "2026-12-19"},
+      {"fold": 3, "train_start": "2026-12-03", "train_end": "2026-12-19", "test_start": "2026-12-21", "test_end": "2026-12-27"}
+    ],
+    "f3_cutoff": "2026-12-26",
+    "nov_28_29_excluded": true,
+    "et_dates_from": "America/New_York"
+  },
+  "data_sources": {
+    "historical_prices_outcomes": "research/runpod_gpu/batch16_build/data/fs_nba_base.parquet (real-vig consensus_main, fair!=ask, spread<=0.05)",
+    "box_multi_season": "research/freebuff_runs/fbq_ac1229_1_work/inputs/nba_box.parquet (2023-24..2026-27)",
+    "f3_kalshi": "research/freebuff_runs/fbq_fs_20261229_1702_0109_longshot_work/inputs/f3_legs.parquet + research/freebuff_runs/fbq950_work/quotes_compact.parquet (from quote_time_log) + research/forward_tracker/results.jsonl",
+    "pbp": "research/feature_mart/pbp/nba_player_box.parquet, nba_stints.parquet (6 ET dates Dec 20-26 2026)",
+    "injury": "research/runpod_gpu/batch19_build/data/nba_injury_snapshots.parquet"
+  },
+  "primary_model_features": [
+    "m_cons: constrained 240-minute team allocation from strictly prior box minutes (last-5 decayed weights, 48-min cap, roster from prior 10 team games)",
+    "r_stat: strictly prior last-10-team-game per-minute rate shrunk to training-season global rate (K=100 min)",
+    "NB2 dispersion and scale fitted only on each fold's training dates"
+  ],
+  "primary_rule": "For each prop row with both-side spread <= 0.05 and DNP excluded: p_model_under=1-p_model_over; edge_over=p_model_over - po - fee(po); edge_under=p_model_under - pu - fee(pu); bet the side with larger edge if edge>0; profit=y - ask - fee; ROI=sum(profit)/sum(ask); fee=ceil(0.07*p*(1-p)*100)/100.",
+  "multiplicity": "BH and Holm across all tests in the global ledger (primary, per-stat, per-fold, comparisons, invented candidate tests, F3).",
+  "invented_candidates_planned": [
+    "box_shot_diet_3pt_share10",
+    "box_min_trend_5v10",
+    "box_peer_min_trend",
+    "sched_rest_x_min_cv",
+    "market_vig",
+    "market_line_vs_prior_mean",
+    "pbp_q1_min_share_prior",
+    "pbp_q4_min_share_prior",
+    "pbp_usage_per_min_prior",
+    "pbp_stint_rate_prior",
+    "inj_out_teammates_prior"
+  ],
+  "guardrails": [
+    "No translated_main_fair rows; real-vig consensus_main historical and real Kalshi asks F3 only",
+    "ET slate dates converted from UTC via America/New_York",
+    "F3 gate requires 15+ ET dates and 23k+ legs from multi-date quote_time_log + results.jsonl",
+    "No maker-ROI claim (shadow_quotes.db empty)",
+    "No SQLite writes; no live files, daemons, ports or models touched",
+    "All writes under research/freebuff_runs/"
+  ]
+}

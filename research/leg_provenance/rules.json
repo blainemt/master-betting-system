@@ -1,7 +1,7 @@
 {
- "version": "2026-12-09.2",
+ "version": "2026-12-30.1",
  "written_by": "Leg Provenance Checker",
- "note": "The only place leg rules live. scripts/leg_provenance_check.py reads this file on every run; edit here (new version string) when a source commit changes a rule. Never a pause on any bot: it only filters legs.",
+ "note": "The only place leg rules live. scripts/leg_provenance_check.py reads this file on every run; edit here (new version string) when a source commit changes a rule. Never a pause on any bot: it only filters legs. v2026-12-30.1: Kalshi legs are judged on the live model gate in BLAINE_STANDING_ORDERS.md CURRENT ACTIVE RULES (gate_alignment). Dabble keeps the 2026-12-09.2 calibration rules.",
  "sources": {
   "model_researcher_current19": {
    "commit": "8f4eca52f",
@@ -79,6 +79,32 @@
     "research/chief_of_staff/OPEN_ITEMS.md"
    ],
    "finding": "CoS 12:14 PM Dec 9 ledger: OVERRIDE by Grok Bot of the CoS empty-allowlist ruling. While cal_blend_v1 is off, an allowlist emptied only by the raw-p_cal reasons (RAW_P_CAL_NOT_CALIBRATED, CAL_USE_FROM_RAW_P, NO_CAL_USE) can't block placement; Bet Placer may use those legs, labeled 'provenance: empty allowlist, raw model_p, ranked by ask', but still drops UNMODELED, market_fallback, unpriced, live_ingame, NFL props, CBB totals YES and overs, and STALE. The ledger notes this conflicts with Blaine's standing rule to use the calibrated number and not raw model_p: recorded as Grok Bot's decision, not Blaine's."
+  },
+  "standing_orders_current_active_rules_dec30": {
+   "commit": null,
+   "files": [
+    "BLAINE_STANDING_ORDERS.md"
+   ],
+   "finding": "CURRENT ACTIVE RULES (header: ladder floor 85% per Blaine Dec 30 2026, 8:34 AM PT). Blaine Dec 30 8:34 AM PT: hard 85%+ floor on model_p and ask; forward recalibration (recal_p >= 85% floor and recal_p >= side ask + Kalshi fee); side-first; mandatory model gate; max ask 0.95; vetoes; *PROT for player props. GB-211 (Grok Bot, Dec 30 ~3:12 AM PT): recal_p = min(model_p, curve) fitted on Forward Tracker prospective legs; MB_FORWARD_RECAL default ON. Model gate (Dec 29): every leg runs through the model (model_p >= floor AND >= side ask; no model_p = no leg). NCAAB allowed (Dec 29). GB-214 (Dec 30 9:33 AM): walk-forward calibrated NBA 1H/1Q and NCAAB 1H period markets live under the same gates (NHL 1P shadow-only). Ordered daily ladders (Grok Bot, Dec 30): every leg requires the 85% forward-recalibrated model floor, fee check, 0.85-0.95 ask, side-first check and *PROT for player props."
+  },
+  "live_gate_code_dec30": {
+   "commit": "a00a38293",
+   "files": [
+    "research/live_snipe/mandatory_model_gate.py",
+    "research/live_snipe/forward_recal.py",
+    "research/live_snipe/forward_recal_artifact.json",
+    "research/live_snipe/leg_policy_v2.json",
+    "research/live_snipe/ncaaf_admission.py",
+    "research/live_snipe/period_model.py"
+   ],
+   "finding": "mandatory_model_gate.check_leg: recorded_model (v2 legs use raw_model_p; non-model sources rejected), model_p >= floor, model_p >= side_ask, forward_recal.gate_reasons (recal_p >= floor, recal_p >= ask + fee). leg_policy_v2.json: min_ask 0.85, max_ask 0.95, blocked_prop_sports [NFL], veto_ncaab_total_yes true, veto_nhl_ast_no true, pregame_only true. ncaaf_admission (2f4eb0f12): NCAAF spreads/totals/team totals live with the in-house team_scores cfb model; KXNCAAFGAME not live; NCAAF periods not validated. period_model (901584553 GB-214, d99f89ae4 GB-216): LIVE_PERIOD_SERIES vs SHADOW_PERIOD_SERIES (NHL 1P). GB-212 6807efb01 set the floor back to 0.85."
+  },
+  "grok_bot_lpc2_dec30": {
+   "commit": null,
+   "files": [
+    "research/leg_provenance/STATUS.md"
+   ],
+   "finding": "Grok Bot (team lead), Dec 30 2026, task LPC-2: live placers use the current model gate; align provenance UNMODELED/UNCALIBRATED with the gate's model_p and forward recalibration. Keep STALE thresholds, labels and report-only fields; keep NFL props excluded while CoS-028 is open; keep live_ingame excluded unless a live_p exists."
   }
  },
  "nfl_props": {
@@ -188,5 +214,40 @@
    "informational": true,
    "meaning": "Informational only. Records the main Grok Bot's Dec 9 placement note that such legs may stay usable, labeled UNCERTIFIED, while calibration is off. Chief of Staff's decision is that an empty allowlist means no legs qualify. Placers must not treat false as allowed unless that policy is settled. The leg stays in exclude; nothing about what is labeled calibrated changes."
   }
+ },
+ "gate_alignment": {
+  "enabled": true,
+  "venues": [
+   "kalshi"
+  ],
+  "floor": 0.85,
+  "min_ask": 0.85,
+  "max_ask": 0.95,
+  "recal_module": "research/live_snipe/forward_recal.py",
+  "recal_artifact": "research/live_snipe/forward_recal_artifact.json",
+  "modeled_rule": "UNMODELED unless the leg carries the gate's model_p (model_p; raw_model_p when cal_source starts with 'v2', as mandatory_model_gate.recorded_model does) with a model source that is not a market/sharp price (live_market_price, market_price, market, kalshi_mid, mid, sharp, market_fallback, no_model_p) and prob_source not sharp/market/NO_MODEL_P. Existing model_floor default-0.85 and unpriced_leg rules still apply.",
+  "calibrated_rule": "Calibrated when forward_recal.recalibrate(gate model_p, leg) is active (artifact readable, MB_FORWARD_RECAL not off). Raw p_cal / cal_use / cal_blend_v1 are no longer required for Kalshi legs and no longer block them; they stay recorded. If the recal is inactive the leg is UNCALIBRATED (FORWARD_RECAL_UNAVAILABLE).",
+  "uncalibrated_when": [
+   "GATE_MODEL_P_BELOW_FLOOR: gate model_p < 0.85",
+   "GATE_MODEL_P_BELOW_ASK: gate model_p < side ask",
+   "GATE_RECAL_P_BELOW_FLOOR: recal_p < 0.85",
+   "GATE_RECAL_P_BELOW_ASK_PLUS_FEE: recal_p < side ask + kalshi_taker_fee_per_contract(ask, 1)",
+   "GATE_ASK_OUTSIDE_BAND: side ask < 0.85 or > 0.95, or no side ask",
+   "GATE_VETO_NCAAB_TOTAL_YES: NCAAB total (incl. team/period totals) on YES (leg_policy_v2 veto_ncaab_total_yes)",
+   "GATE_VETO_NHL_AST_NO: NHL assists NO (leg_policy_v2 veto_nhl_ast_no)",
+   "NCAAF_NOT_ADMITTED: research/live_snipe/ncaaf_admission.ncaaf_problem(leg) is not None (e.g. KXNCAAFGAME, NCAAF periods, non-model source)",
+   "PERIOD_SHADOW_ONLY: series in period_model.SHADOW_PERIOD_SERIES (NHL 1P)"
+  ],
+  "dropped_exclusions": {
+   "EXCLUDED_SERIES_COS037": "No longer applied: standing orders CURRENT ACTIVE RULES say men's NCAAB is ALLOWED (Dec 29); leg_policy_v2 allowed_sports includes NCAAB (be0a03203, Dec 29). CoS-037 itself (Dec 16) was a planner labeling fix, closed f501a689a. NOTE: scripts/kalshi_order_validator.py still defaults to excluding KXNCAAMB (unchanged by this checker).",
+   "NCAAB_GAME_OVER_HIGH_PRICE": "Kalshi only: replaced by the live veto GATE_VETO_NCAAB_TOTAL_YES (all NCAAB total YES, any price). Dabble keeps the old block."
+  },
+  "kept": {
+   "NFL props": "Excluded (UNCALIBRATED, NFL_PROPS_OFF): CoS-028 not recorded closed in OPEN_ITEMS (last Dec 24: progress); leg_policy_v2 blocked_prop_sports = [NFL].",
+   "live_ingame": "Excluded (UNMODELED) unless live_p exists AND live_model_cleared. Pool legs with phase 'live' or prob_stale_pregame true now count as live_ingame (their model_p is a pregame estimate, stale in live).",
+   "freshness": "STALE thresholds unchanged.",
+   "labels": "UNMODELED / UNCALIBRATED / STALE and report-only blocking_after_calibration_off unchanged."
+  },
+  "not_checked_here": "Side-first (needs main-line market reads), *PROT twin-premium, spread/liquidity, injury/role/trade checks, and the gate's own model recomputation from the newest forecast (props) or game_line_model (game lines missing model_p). The placer's mandatory_model_gate still runs those."
  }
 }

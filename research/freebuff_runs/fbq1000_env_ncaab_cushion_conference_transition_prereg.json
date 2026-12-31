@@ -1,0 +1,81 @@
+{
+  "study_id": "FBQ-1000",
+  "title": "Why NCAAB big-favorite alt-spread cushions decayed after conference play",
+  "preregistered_utc": "2026-12-30T21:00:00Z",
+  "parent_studies": [
+    "FBQ-AC1230-1 (research/freebuff_runs/fbq_ac1230_1_v11_depth_cushion.md)",
+    "FBQ-973 (research/freebuff_runs/fbq973_env_season_phase_book_error_drift.md)",
+    "00_FBQ-GB200-017-R3 (research/gb200_zero_miss/lane_reports/GB200-017-R3.md)",
+    "00_FBQ-GB200-022-R3 (research/gb200_zero_miss/lane_reports/00_FBQ-GB200-022-R3.md)"
+  ],
+  "primary_hypothesis": "The NCAAB big-favorite alt-spread cushion edge (V11: favorite, cushion>0, main_line>=21, real YES ask 85-95c, tight spread<=0.05) is concentrated in nonconference games and disappears in conference games.",
+  "strongest_counterargument": "The early Dec-2026 V11 pocket may be variance from a previously selected rule; real Kalshi alt-spread quotes exist only for Nov-Dec 2026 (conference play starts mostly in January), so conference/nonconference real-ask power is limited and closing-line cover proxies cannot substitute for executable asks.",
+  "frozen_parent_rule": {
+    "name": "V11",
+    "sport": "NCAAB",
+    "market": "spread (team wins by over line)",
+    "side": "YES",
+    "favorite": true,
+    "cushion": "cushion = main_line - alt_line > 0",
+    "main_line_min": 21,
+    "ask_min": 0.85,
+    "ask_max": 0.95,
+    "quote_spread_max": 0.05,
+    "entry_band": "T-75 (minutes_to_tip in (60,90], best snapshot per game/band as in FBQ-AC1230-1)",
+    "fee": "ceil(0.07 * p * (1-p) * 100) / 100 dollars per contract (CoS-064 exact taker fee)",
+    "roi": "sum(profit)/sum(cost) with cost=ask+fee, profit=outcome_y - cost, flat $1 / one contract; DNP/void excluded"
+  },
+  "primary_tests": [
+    {
+      "id": "H1_realask_f3_conference",
+      "description": "Compare fee-adjusted ROI of frozen V11 legs in nonconference vs conference games in the Dec-2026 real-ask F3 T75 panel (2026-12-03..2026-12-26; entry_panel y + quote_time_log bands; ET slate date).",
+      "primary_metric": "fee-adjusted ROI difference (nonconference - conference) with game- and ET-date-clustered 95% bootstrap CIs and BH/Holm corrections",
+      "decision": "EDGE only if primary real-ask cell passes all gate conditions; otherwise NO EDGE when adequately evaluated and gate fails; INCONCLUSIVE where required data/sample is missing"
+    },
+    {
+      "id": "H1_proxy_fullseason_conference",
+      "description": "Full-season closing-line cover proxy (2023-24..2026-27 seasons, seasons 2024..2027; 2026-27 through 2026-12-26; exclude Nov 28-29 2026) for main_line>=21 big-favorite cushions (5/7/10/12/15 pts): compare cover rates nonconference vs conference and across chronological season folds 2024->2025, 2024+2025->2026, 2024+2025+2026->2027.",
+      "primary_metric": "cover-rate difference (nonconference - conference) and season-fold stability; NO ROI/EDGE claim from proxy (no historical alt asks)"
+    },
+    {
+      "id": "H1_kenpom_gap",
+      "description": "Interact cushion with KenPom adj_em gap using pit snapshots available before prediction (qualifies_for_target_date_ge).",
+      "status_if_missing": "INCONCLUSIVE: local kenpom_*_pit.parquet snapshots start as_of_date=2026-12-26 (only 4 dates), after all pre-holdout test games (cutoff 2026-12-26) and after historical seasons; no leak-free historical PIT snapshots exist locally."
+    }
+  ],
+  "secondary_tests": {
+    "H2_favorite_vs_underdog_cushion_low_dog_foul_rate": {
+      "favorite_cushion": "side YES, favorite, ask 85-95, spread<=0.05, cushion>0, main_line>=21 (kalshi_legs_85_95 real asks, 2026-27 Nov-Dec)",
+      "underdog_cushion": "side NO on favorite line above main (underdog gets cushion), ask 85-95, spread<=0.05, line>main_line, main_line>=21 (real asks)",
+      "condition": "underdog prior foul rate (team_box season-to-date prior games, shifted by 1 game, fouls per 100 estimated possessions) in bottom tercile of 2024-2026 prior-season team-game distribution (threshold fixed before 2027 scoring)",
+      "metrics": "fee-adjusted ROI by leg type and low/high dog foul rate; difference-in-differences with game/ET-date cluster bootstrap; closing proxy cover-rate replicate"
+    },
+    "H3_open_vs_close_entry": {
+      "same_ticker_pairs": "Dec-2026 quote_time_log: earliest pregame quote (minutes_to_tip>240) vs latest pregame quote (minutes_to_tip<=30) for the same V11 T75 tickers; fee-adjusted ROI open vs close and paired difference",
+      "timing_bins": "kalshi_legs_85_95 2026-27 V11-like real-ask legs by quote_minutes_before_start (<=30, 31-60, 61-120, >120), early vs late difference"
+    },
+    "mandatory_autonomous_feature_discovery": {
+      "candidates": [
+        "dog_prior_foul_rate (team_box fouls/100prior estimated poss, S2D prior)",
+        "diff_prior_net_eff (team_box prior net points per 100 poss, favorite minus underdog)",
+        "diff_prior_tov_rate (team_box prior turnovers per 100 poss diff)",
+        "diff_prior_three_share (team_box prior 3PA/FGA diff)",
+        "game_prior_pace (mean favorite/underdog prior possessions)",
+        "rest_days_diff (favorite minus underdog days since previous game in season)",
+        "bench_share_diff (player_box prior bench minutes share diff)",
+        "fav_prior_blowout_rate (favorite prior share of games with margin>=15)"
+      ],
+      "walk_forward": "Closing-line proxy folds: train season 2024 -> test 2025; train 2024+2025 -> test 2026; train 2024+2025+2026 -> test 2027 (through 2026-12-26); base logistic (main_line, conference, neutral) vs base+candidate fitted on identical training rows, OOS Brier/log-loss improvement with ET-date- and game-clustered bootstrap; secondary chronological Nov->Dec 2026 real-ask V11 sweep on kalshi_legs_85_95.",
+      "multiplicity": "Every candidate test is included in the global BH/Holm ledger."
+    }
+  },
+  "fixed_splits_and_exclusions": {
+    "seasons_labels": "ending-year ESPN seasons 2024=2023-24, 2025=2024-25, 2026=2025-26, 2027=2026-27",
+    "walk_forward": "Strict chronological expanding train/test: seasons before 2025 -> test 2025; through 2025 -> test 2026; through 2026 -> test 2027. Real-ask F3 panel is evaluated frozen out-of-sample (rule frozen by FBQ-AC1230-1).",
+    "holdouts": "Never fit or evaluate on Nov 28-29 2026; Dec-2026 analysis cutoff 2026-12-26 (Dec 28-29 holdout excluded); no fit on holdout dates.",
+    "price_guardrails": "Real Kalshi asks only; spread<=0.05; exact ceil fee; exclude DNP/void; no translated_main_fair synthetic rows; no maker-ROI claim (no maker fill simulation; shadow_sim absent -> no maker claim).",
+    "et_join": "All quote/box joins use America/New_York ET game dates from start_utc; no UTC [:10] slicing."
+  },
+  "multiplicity": "Global ledger includes every primary, sensitivity, H2, H3, placebo, model-comparison and feature-discovery test with a finite p-value; BH q-values and Holm-adjusted p-values computed across all ledger tests (alpha 0.05).",
+  "gate": "EDGE only if frozen rule real-ask fee-adjusted OOS ROI > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 over >=15 ET dates, direction consistent across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss, with price-matched placebo comparison. DEPLOYABLE FIX for replicated calibration/process improvement without ROI proof. NO EDGE when adequately evaluated and gate fails. INCONCLUSIVE when required data/sample missing."
+}

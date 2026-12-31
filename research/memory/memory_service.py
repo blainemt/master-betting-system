@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blaine Instruction Memory Service (Hybrid v5: Two-Tier Core Active Rules + Dual-Vector bge-base + Dual-BM25 + 2086-node ContextGraph)."""
+"""Blaine Instruction Memory Service (Hybrid v6 = Hybrid v5 + doc2query expansion channels, superseded messages visible in ranks 2-5, v5 rank #1 pinned: Two-Tier Core Active Rules + Dual-Vector bge-base + Dual-BM25 + 2086-node ContextGraph)."""
 
 import json
 import os
@@ -81,6 +81,8 @@ class HybridMemoryIndex:
         self.bm25_t2_enr: Optional[BM25Okapi] = None
         self.bm25_t2_raw: Optional[BM25Okapi] = None
         self.loaded_at: str = ""
+        self.v2_d2q = None
+        self.bm25_d2q = None
         self.reload()
 
     def reload(self) -> dict:
@@ -95,6 +97,21 @@ class HybridMemoryIndex:
         bm1 = BM25Okapi([tokenize(d["search_text"]) for d in t1])
         bm2_enr = BM25Okapi([tokenize(d["search_text"]) for d in t2])
         bm2_raw = BM25Okapi([tokenize(d["quote"]) for d in t2])
+        # Hybrid v6 doc2query expansion (optional; falls back to v5 if missing/misaligned)
+        d2q_texts, v2_d2q, bm_d2q = None, None, None
+        try:
+            p_txt = os.path.join(DATA_DIR, "d2q.json")
+            p_vec = os.path.join(DATA_DIR, "v2_d2q.npy")
+            if os.path.exists(p_txt) and os.path.exists(p_vec):
+                with open(p_txt) as f:
+                    d2q_map = json.load(f)
+                vec = np.load(p_vec)
+                if len(vec) == len(t2):
+                    d2q_texts = [d2q_map.get(d["msg_id"]) or d["quote"][:300] for d in t2]
+                    v2_d2q = vec
+                    bm_d2q = BM25Okapi([tokenize(x) for x in d2q_texts])
+        except Exception:
+            d2q_texts, v2_d2q, bm_d2q = None, None, None
         with self._lock:
             self.tier1 = t1
             self.tier2 = t2
@@ -104,6 +121,8 @@ class HybridMemoryIndex:
             self.bm25_t1 = bm1
             self.bm25_t2_enr = bm2_enr
             self.bm25_t2_raw = bm2_raw
+            self.v2_d2q = v2_d2q
+            self.bm25_d2q = bm_d2q
             self.loaded_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         return {
             "status": "reloaded",
@@ -112,11 +131,12 @@ class HybridMemoryIndex:
             "reload_sec": round(time.time() - t0, 2),
         }
 
-    def query(self, q: str, k: int = 5, include_superseded: bool = False) -> list:
+    def _rank_v5(self, q: str, k: int = 5, include_superseded: bool = False, qv=None) -> list:
         k = max(1, min(int(k), 25))
         q_exp = expand_query(q)
-        qv = next(self.embedder.embed([BGE_PREFIX + q]))
-        qv = qv / (np.linalg.norm(qv) + 1e-12)
+        if qv is None:
+            qv = next(self.embedder.embed([BGE_PREFIX + q]))
+            qv = qv / (np.linalg.norm(qv) + 1e-12)
 
         with self._lock:
             t1, t2 = self.tier1, self.tier2
@@ -201,6 +221,79 @@ class HybridMemoryIndex:
                 break
         return results
 
+    def query(self, q: str, k: int = 5, include_superseded: bool = False) -> list:
+        """Hybrid v6. Rank #1 is exactly Hybrid v5's rank #1 (supersession behavior unchanged).
+        Ranks 2..k come from v5 fused with doc2query channels, with superseded messages allowed below #1."""
+        k = max(1, min(int(k), 25))
+        qv = next(self.embedder.embed([BGE_PREFIX + q]))
+        qv = qv / (np.linalg.norm(qv) + 1e-12)
+        base = self._rank_v5(q, k=k, include_superseded=include_superseded, qv=qv)
+        with self._lock:
+            have = self.v2_d2q is not None and len(self.v2_d2q) == len(self.tier2)
+        if not have or not base:
+            return base
+        tail = self._rank_v6_tail(q, k=k + 6, qv=qv)
+        out = [base[0]]
+        seen_ids = {base[0]["doc_id"]}
+        seen_norm = {re.sub(r"\W+", " ", base[0]["quote"].lower()).strip()[:50]}
+        for r in tail:
+            if r["doc_id"] in seen_ids:
+                continue
+            n = re.sub(r"\W+", " ", r["quote"].lower()).strip()[:50]
+            if n in seen_norm:
+                continue
+            seen_ids.add(r["doc_id"])
+            seen_norm.add(n)
+            out.append(r)
+            if len(out) >= k:
+                break
+        return out
+
+    def _rank_v6_tail(self, q: str, k: int, qv=None) -> list:
+        W_D2Q, W_BM_D2Q = 2.5, 1.2
+        q_exp = expand_query(q)
+        if qv is None:
+            qv = next(self.embedder.embed([BGE_PREFIX + q]))
+            qv = qv / (np.linalg.norm(qv) + 1e-12)
+        with self._lock:
+            t2 = self.tier2
+            bm2 = 0.55 * self.bm25_t2_raw.get_scores(tokenize(q)) + 0.45 * self.bm25_t2_enr.get_scores(tokenize(q_exp))
+            cos2_raw = self.v2_raw @ qv
+            cos2 = np.maximum(cos2_raw, self.v2_enr @ qv)
+            cos_d2q = self.v2_d2q @ qv
+            bm_d2q = self.bm25_d2q.get_scores(tokenize(q))
+        acc = {}
+
+        def add(scores, w, depth, positive=False):
+            for r, idx in enumerate(np.argsort(-scores)[:depth]):
+                if positive and scores[idx] <= 0:
+                    continue
+                acc[int(idx)] = acc.get(int(idx), 0.0) + w / (25 + r)
+
+        add(bm2, 1.15, 70, True)
+        add(cos2, 1.55, 70)
+        add(cos2_raw, 0.85, 50)
+        add(cos_d2q, W_D2Q, 70)
+        add(bm_d2q, W_BM_D2Q, 70, True)
+        scored = []
+        for idx, b in acc.items():
+            d = t2[idx]
+            x = b + 0.04 * float(cos2[idx])
+            if d["status"] == "pasted_bot_quote":
+                x *= 0.35
+            if d.get("ts", "") >= "2026-12-26":
+                x *= 1.03
+            scored.append((x, idx))
+        scored.sort(key=lambda z: -z[0])
+        out = []
+        for x, idx in scored[:k]:
+            d = t2[idx]
+            out.append({
+                "doc_id": d["doc_id"], "kind": d["kind"], "status": d["status"], "quote": d["quote"],
+                "date": d["date_pt"], "source_ref": d["source_ref"], "score": round(float(x), 4),
+            })
+        return out
+
 
 app = FastAPI(title="Blaine Instruction Memory Service", version="1.0.0")
 index = HybridMemoryIndex()
@@ -217,6 +310,8 @@ def health():
     return {
         "status": "ok",
         "model": "BAAI/bge-base-en-v1.5",
+        "engine": "hybrid_v6" if index.v2_d2q is not None else "hybrid_v5",
+        "doc2query_docs": int(len(index.v2_d2q)) if index.v2_d2q is not None else 0,
         "tier1_rules": len(index.tier1),
         "tier2_messages": len(index.tier2),
         "loaded_at": index.loaded_at,

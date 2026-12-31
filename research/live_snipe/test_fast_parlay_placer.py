@@ -400,7 +400,8 @@ def test_late_slate_end_to_end_auto_detect(tmp_path):
     s = fp.run(args, req=fake)
     wc = s["wave_controls"]
     assert wc["live_games"] == 4 and wc["late_slate"] is True
-    assert [r["n_legs"] for r in s["rungs"]] == [12, 17, 21, 26]
+    # Standard tiers keep the capacity they have in the full daily ladder.
+    assert [r["n_legs"] for r in s["rungs"]] == [16, 19, 22, 26]
     assert s["non_get_calls"] == 0
     # explicit override: many live games -> no cap
     args = fp.build_parser().parse_args(["--leg-policy", "legacy", "--ladder", "100,250,500,1000", "--pool", str(p), "--dry-run", "--live-games", "9",

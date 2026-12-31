@@ -1,0 +1,52 @@
+{
+  "schema": "cla953.sealed_forecast.v1",
+  "brief": "CLA-953",
+  "written": "2026-12-30 about 7:10 AM PT",
+  "status": "sealed: no outcome for any Dec 27+ game was read to build this file",
+  "built_from": "shadow_cla953_recheck_d27_29.jsonl (pre-start quotes only) and its summary pass in README.md",
+  "population": {
+    "definition": "legs quoted tight (ask minus bid at most 5c) with ask at least 90c in the quote in force 6 hours before start; late quote is the last changed row at least 10 minutes before start",
+    "legs": 1476,
+    "by_date": [
+      {"slate_date": "2026-12-27", "legs": 364, "games": 18},
+      {"slate_date": "2026-12-28", "legs": 279, "games": 23},
+      {"slate_date": "2026-12-29", "legs": 833, "games": 74}
+    ],
+    "by_class_forecast_at_late_mid": [
+      {"cls": "CBB_ML", "legs": 25, "forecast_hit": 0.961},
+      {"cls": "CBB_SPR", "legs": 313, "forecast_hit": 0.953},
+      {"cls": "CBB_TOT", "legs": 238, "forecast_hit": 0.923},
+      {"cls": "NBA_NO", "legs": 514, "forecast_hit": 0.925},
+      {"cls": "NBA_YES", "legs": 240, "forecast_hit": 0.916},
+      {"cls": "NHL_NO", "legs": 146, "forecast_hit": 0.910}
+    ]
+  },
+  "forecasts": {
+    "all_legs": {"legs": 1476, "expected_hits_at_late_mid": 1370.1, "forecast_hit": 0.928, "expected_hits_at_selection_mid": 1370.5, "binomial_se": 0.0067},
+    "kept_by_recheck": {"legs": 1379, "forecast_hit": 0.932, "selection_mid": 0.931, "binomial_se": 0.0068},
+    "failed_recheck": {"legs": 97, "forecast_hit": 0.874, "selection_mid": 0.899, "binomial_se": 0.0337, "two_se_band": [0.807, 0.941]},
+    "fell_2c_or_more": {"legs": 75, "forecast_hit": 0.877, "selection_mid": 0.912, "binomial_se": 0.0379},
+    "fallers_1c_or_more": {"legs": 264, "forecast_hit": 0.902, "selection_mid": 0.920, "binomial_se": 0.0183},
+    "stable": {"legs": 918, "forecast_hit": 0.934, "selection_mid": 0.934, "binomial_se": 0.0082},
+    "risers_1c_or_more": {
+      "legs": 294,
+      "H0_late_mid": 0.935,
+      "H1_early_mid": 0.920,
+      "decision_threshold": 0.9275,
+      "binomial_se_under_H0": 0.0144,
+      "power_note": "the two hypotheses are 1.5 pp apart, about one binomial SE, so three dates cannot separate them with confidence"
+    }
+  },
+  "pass_fail_rules": {
+    "recheck": "confirmed if failed-re-check legs hit within 2 binomial SE of 87.4% (80.7% to 94.1%) AND below the kept legs' hit rate",
+    "riser_H1": "supported only if risers hit below 92.75% AND the same sign (risers below their late mid) holds on at least 2 of the 3 dates",
+    "late_mid_calibration": "the late mid stands as the leg probability if all 1,476 legs hit within 2 game-clustered SE of 92.8%",
+    "promotion": "nothing is promoted on 3 dates; a promotion needs forward t >= 3.0, at least 20 new slates and Blaine's sign-off"
+  },
+  "caveats": [
+    "binomial SEs ignore same-game dependence; use game-clustered SEs when scoring",
+    "Dec 29 holds 56% of the legs and is NCAAB-heavy (74 games)",
+    "the late quote is the last changed hourly row before start, not a literal T-10 min quote",
+    "score by joining tracker results on ticker and comparing the result with the row's side; legs with void or missing results are dropped, not counted as misses"
+  ]
+}

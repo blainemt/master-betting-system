@@ -549,6 +549,14 @@ Studies without raw row-level prediction files (cannot be blind-recomputed yet; 
 3. **Verdict:** **NO EDGE** (report: ACCURACY UPGRADE = False; EDGE = False).
 4. **Artifacts:** ppa004_nhl_two_stage.md, .json, ppa004_roi_metrics.csv, ppa004_dataset_metrics.csv, ppa004_blind_recompute.json.
 
+
+## FBQ-FS-20261229-1942-0156 — Fleet backlog refill: in-game live markets (ALL)
+1. **OOS metric:** 248,942 base rows / 111 games / 15 ET dates (2026-12-11..26); real-ask only, NBA SPREAD/TOTAL/ML; non-NBA state-only -> fail closed. Primary `P1_accel_fade_nearmiss_inverse`: n=18,344, hit 0.4930 vs ask 0.5000, ROI post-fee -5.83% (game CI [-7.66%,-4.00%], date CI [-7.23%,-4.08%]). 13 variants / 52 ledger cells; 0 survive BH or Holm; best pooled ROI +0.56% (C2a_late_favorite, CI crosses 0).
+2. **Leakage:** all_pass=True; F3 coverage gate PASS (24 ET dates, 68,254 legs \u226523k gate); \u00b7\u00b7\u00b7 translated_main_fair absent; causal lag min gap 300s; 0 negative ticker spreads; PBP capped at \u006eow <= ts-2s, prev <= ts-242s, max_age\u2193300s.
+3. **Maker check (CoS-064 G3):** 0 overlap between target-panel tickers (6,970) and shadow_sim.parquet (NBA player-props only); \u006d\u0061\u006b\u0065\u0072\u005f\u0063\u006c\u0061\u0069\u006d\u005f\u0061\u006c\u006c\u006f\u0072\u0064\u005f\u006c\u006f\u006e\u0067\u005f\u006f\u006e\u003d\u006f\u006e\u006f; no maker ROI/EDGE claim; taker-fee results only.
+4. **Two next branches:** (1) obtain or reconstruct non-NBA in-game real-ask quote histories (NCAAB/NHL/NFL) to test C1/C2/C4 cross-sport, since NBA live taker fees are unbeatable here; (2) switch from taker to fill-conditional maker limit orders at 0\u20131c on near-miss rungs once a target-panel shadow quote cache exists, pricing the empirical ~2\u20134pp adverse selection explicitly instead of using taker asks.
+5. **Verdict: NO EDGE / NOT DEPLOYABLE** (EDGE=False, DEPLOYABLE_FIX=False; confidence 0.90 on tested panel; NBA-only real asks, short window, primary training window empty for OOS_A).
+
 ## SLQ-004 — Audit of the SLQ-001 RFQ acceptance-policy EDGE claim (stake/leg-matched null) (2026-12-17)
 1. **OOS metric:** SLQ-001 realised improvement +0.1101 per $1 (U1, n=15) and +0.2506 (U2, n=16); legs-matched null permutation p = 0.8928 (U1), 0.7990 (U2); within legs<=15 the fill/fair floor adds nothing (p = 1.0000 both). Dropping the single U1 winner sets the improvement to 0.
 2. **Multiplicity / sample:** 0 of 272 pre-registered cells (floors 0.60-0.90 x caps 4-20) survive Holm or BH (min Holm q = 1.00); accepted policy set spans 8 days (< 14). Date-clustered CI for U1 diff [+0.0000, +0.3441].
@@ -13119,3 +13127,361 @@ Next: multi-season NFL PBP (location/depth by down/zone) and NHL shot-location P
 - **OOS note:** - Universe: real live game-state snapshots, NHL only, from inputs/live_states_preholdout.jsonl. Discovery (ET slate dates 2026-12-09..2026-12-27): 10,045 distinct state rows, 97 games, 16 dates (16 dates; 15,726 raw in-play rows deduped to 10,045). Holdout (ET slate dates 2026-12
 - **Report:** research/freebuff_runs/gb200_013_nhl_live_state_work/GB200-013.md
 
+
+### DREAM-H1 — 00_FBQ-DREAM-20261230-T1-prot-slice-veto-reprice — PROT-slice veto/reprice on Kalshi high-price legs
+- **Verdict: NO EDGE**. Pre-registered pass gate not met. Held-out walk-forward test: PROT slice -7.55% net of exact taker fees at ask (n=779) vs all-leg baseline -2.72% (n=3290). Best pre-registered cell C07_REPRICE_CAL_H03 at -1.19% (date-cluster 95% CI [-2.57%, +0.39%]). Blind recompute REPRO_OK_NO_EDGE.
+- **OOS note:** chronological split, train through 2026-12-12, walk-forward test 2026-12-13 through 2026-12-26; 2026-12-27+ sealed. Test panel n=3290 distinct placed Kalshi legs (779 PROT).
+- **Report:** research/freebuff_runs/dream_h1_prot_slice_veto_reprice.md
+
+
+### GB200-009-R1 — 00_FBQ-GB200-009-R1 — NHL 80–95% band situations, refill pass 1
+- **Verdict: NO EDGE**. Of 8 refill frozen rules scored once on holdout: CONFIRMED=0, NOT CONFIRMED=0, INCONCLUSIVE=8. No NHL 80–95% filter is confirmed. Discovery-only signals (exact 91c tick +7.63c, n=73; n_tickets=1 at 83–86c +11.08c; 20–21 ET away +8.09c) are not holdout-confirmed. 91c tick holdout: 7 legs, 6 hits (85.7% vs 91.0%, -5.29c).
+- **OOS note:** holdout is_holdout==1, 2026-12-28..12-29, 42 legs, 17 games, 2 dates; holdout has no player-prop legs. 1,007 new discovery variants.
+- **Report:** research/freebuff_runs/gb200_009_refill1_nhl_band_situations_work/report_refill1.md
+
+
+### GB200-013-R1 — 00_FBQ-GB200-013-R1 — NHL E_live_state refill pass 1
+- **Verdict: NO EDGE**. 8 of 14 frozen live-state rules were directionally confirmed on holdout hit rate, but the report makes no ROI/EDGE claim: live price comparison is a -1.5 spread-ask proxy on Dec 9-13 only, not a live moneyline. Combined policy NOT CONFIRMED (96.98%, n=232/15g). Sustained 2-goal P3 leads failed holdout at 90.52% (n=306).
+- **OOS note:** discovery 10,045 dedup states / 97 games / 16 ET dates (2026-12-09..12-27). Holdout 2,100 dedup states / 18 games / 2 ET dates (2026-12-28..12-29). Holdout misses concentrated in one game (NSH @ TB, 2026-12-29).
+- **Report:** research/freebuff_runs/gb200_013_refill1_nhl_live_state_work/00_FBQ-GB200-013-R1.md
+
+
+### GB200-014-R1 — 00_FBQ-GB200-014-R1 — NHL sub-markets refill pass 1
+- **Verdict: NO EDGE**. 0 CONFIRMED NHL 80–95% sub-market filters. 81 variants; 2/81 pass BH q=0.10, neither actionable with holdout confirmation. Near-signal prop_pts pregame price 90-92 (discovery +5.79pp, n=106) is INCONCLUSIVE because holdout has 0 prop legs.
+- **OOS note:** discovery 1,049 legs / 168 games / 23 dates, hit 89.13% vs price 87.94% (+1.19pp). Holdout 44 legs / 17 games / 2 dates (2026-12-28..12-29), hit 90.91% vs price 90.52% (+0.39pp), 0 player-prop legs.
+- **Report:** research/freebuff_runs/gb200_014_r1_work2/REPORT_00_FBQ-GB200-014-R1.md
+
+
+### GB200-014-R1 refill2 — 00_FBQ-GB200-014-R1 — NHL sub-markets, new variants
+- **Verdict: NO EDGE**. 14 new variants: 0 CONFIRMED, 3 NOT CONFIRMED, 11 INCONCLUSIVE. 0/14 pass BH q=0.10 or Bonferroni. Do not deploy any of the 14 rules as a proven edge.
+- **OOS note:** NHL real distinct Kalshi ticket legs, 0.80–0.95. Discovery 1,049 legs / 168 games (2026-10-29..2026-12-27). Holdout 44 legs / 17 games (2026-12-28..2026-12-29), scored once after freeze.
+- **Report:** research/freebuff_runs/gb200_014_r2_work/00_FBQ-GB200-014-R1_refill2.md
+
+### GB200-014-R1 refill3 — 00_FBQ-GB200-014-R1 — NHL sub-markets refill pass 3
+- **Verdict: NO EDGE**. 23 new NHL 80–95% sub-market variants: 0 CONFIRMED, 5 NOT CONFIRMED, 18 INCONCLUSIVE. No filter in this family is confirmed.
+- **OOS note:** NHL real distinct Kalshi ticket legs, 0.80–0.95. Discovery 1,049 legs / 168 games / 23 dates (2026-10-29..2026-12-27). Holdout 44 legs / 17 games / 2 dates (2026-12-28..2026-12-29), scored once after freeze.
+- **Report:** research/freebuff_runs/gb200_014_r3_work/00_FBQ-GB200-014-R1_refill3.md
+
+### GB200-014-R1 refill4 — 00_FBQ-GB200-014-R1 — NHL sub-markets refill pass 4
+- **Verdict: NO EDGE**. 19 new variants: 0 CONFIRMED, 3 NOT CONFIRMED, 16 INCONCLUSIVE. NOT CONFIRMED includes n_tickets>=5, n_tickets 3–4, and start_et_hour 19-20. No NHL 80–95% sub-market filter is confirmed for the ladder.
+- **OOS note:** NHL real distinct Kalshi ticket legs, 0.80–0.95. Discovery 1,049 legs / 168 games / 23 dates (2026-10-29..2026-12-27). Holdout 44 legs / 17 games / 2 dates (2026-12-28..2026-12-29).
+- **Report:** research/freebuff_runs/gb200_014_r4_work/00_FBQ-GB200-014-R1_refill4.md
+
+### GB200-014-R1 refill5 — 00_FBQ-GB200-014-R1 — NHL sub-markets refill pass 5
+- **Verdict: NO EDGE**. 34 new variants (26 real-leg + 8 Kalshi-universe): 0 CONFIRMED, 5 NOT CONFIRMED, 29 INCONCLUSIVE. Do not deploy any of the 34 rules as a proven edge.
+- **OOS note:** NHL real distinct Kalshi ticket legs, 0.80–0.95. Discovery 1,049 legs / 168 games / 23 dates (2026-10-29..2026-12-27). Holdout 44 legs / 17 games / 2 dates (2026-12-28..2026-12-29). Holdout has 0 prop legs.
+- **Report:** research/freebuff_runs/gb200_014_r5_work/00_FBQ-GB200-014-R1_refill5.md
+
+### GB200-014-R1 refill6 — 00_FBQ-GB200-014-R1 — NHL sub-markets refill pass 6
+- **Verdict: NO EDGE**. 26 new variants (16 real-leg + 6 Kalshi-universe + 4 historical fs): 0 CONFIRMED, 0 NOT CONFIRMED, 26 INCONCLUSIVE. Cumulative lane conclusion cited by the report: 537 variants tested, 0 confirmed real-Kalshi edges.
+- **OOS note:** NHL real distinct Kalshi ticket legs, 0.80–0.95. Discovery 1,049 legs / 168 games / 23 dates (2026-10-29..2026-12-27). Holdout 44 legs / 17 games / 2 dates (2026-12-28..2026-12-29).
+- **Report:** research/freebuff_runs/gb200_014_r6_work/00_FBQ-GB200-014-R1_refill6.md
+
+### GB200-034 — GB200-034 — NCAAF B_nearlocks: 97–99%+ legs and whether price reflects them
+- **Verdict: NO EDGE**. 2026 Kalshi NCAAF 85–95 extract has 0 rows with ask >= 0.97. Best discovery candidate mid>=0.94 and spread_line>=7: n=238, hit 97.06%, mean ask 0.950, edge +2.06pp, but fails BH (q=0.317) and has holdout n=0, so NOT CONFIRMED. 0 of 436 Kalshi variants pass BH q=0.10. Supplemental holdout is one game (13 settled rows, 0 at >= 0.97) and INCONCLUSIVE. Historical 2023–24 closing ML fair >= 0.97 went 41/41, but edge over price is not significant (p=0.343) and price already sat near 97.4%.
+- **OOS note:** official 2026 holdout on the main extract n=0. Supplemental real-ticket export: 13 settled NCAAF rows from 2026-12-29 ET, one game (HOU-ORE).
+- **Report:** research/freebuff_runs/gb200_034_work/GB200-034.md
+
+### GB200-023-R1 — 00_FBQ-GB200-023-R1 — NCAAB G_minutes_rest refill pass 1
+- **Verdict: NO EDGE**. No pregame-knowable minutes/role/rest/B2B/3-in-4/blowout filter produced a confirmed positive edge. 14 frozen candidates were all negative-edge (avoid) signals. Verdict counts: CONFIRMED_DIRECTION=4, WEAK_CONFIRM=5, NOT_CONFIRMED=5; the directional confirms are negative or near-zero vs ask, not a taker edge. NCAAB extracts have no player minutes/role fields, so schedule-derived rest/blowout proxies were used.
+- **OOS note:** discovery real Kalshi asks 80–95%: 5,532 legs / 517 games / 16 ET dates (2026-12-01..2026-12-16), baseline hit 87.31% vs ask 88.67% (−1.36pp). Holdout 885 legs / 79 games / 2 ET dates (2026-12-28..2026-12-29), baseline 88.25% vs 88.56% (−0.31pp), scored once.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-023-R1_refill_work/previous_00_FBQ-GB200-023-R1.md
+
+### GB200-015 refill1 — GB200-015 — NHL G_minutes_rest refill pass 1
+- **Verdict: NO EDGE**. Of 39 frozen candidates: CONFIRMED=0, NOT CONFIRMED=3, INCONCLUSIVE=36. 0 of 2,663 discovery variants pass conservative BH q=0.10 or Bonferroni. Rest-density discovery signals are date-concentrated and not holdout-confirmed. No NHL minutes/role, rest, B2B, three-in-four, four-in-six, or blowout filter is confirmed.
+- **OOS note:** distinct real NHL Kalshi ticket legs, 80–95%. Discovery 1,013 legs / 168 games / 23 slate dates (2026-10-29..2026-12-27), hit 88.94% vs price 87.69% (+1.26c). Holdout 42 legs / 17 games / 2 dates (2026-12-28..2026-12-29), hit 90.48% vs price 90.31% (+0.17c, p=0.9742).
+- **Report:** research/freebuff_runs/gb200_015_refill1_nhl_minutes_rest_work/report_part2.md (supporting continuation; holdout verdict from research/gb200_zero_miss/lane_reports/GB200-015_refill1.md)
+
+
+## Routine log 2026-12-30 12:45 PT — completed studies not previously logged
+
+### GB200-032-R1 refill2 — NFL H_calibration, new fixed/fitted calibration families + R1 red-team
+- **Verdict: NO EDGE**. Headline 0 CONFIRMED. No new variant beats the price reliably. Per-family BH q=0.10: 0 passes in model, price, Kalshi ask/bid/mid, or screens. R1 closest signal temp_mle_price band (+0.00161 Brier, q≈0.51) is NOT CONFIRMED and is a sample-composition artifact.
+- **OOS note:** Kalshi 85–95 ask universe n=5,910 / 41 dates / 111 games, hit 90.39% vs ask 90.60% (−0.21pp); best map beats ask by +0.0000025 Brier, BH q≈1.0. Historical fair recalibration is vs raw fair only, not the vigged ask, and has no holdout rows.
+- **Report:** research/freebuff_runs/00_fbqgb200032r1_nfl_h_calibration_report.md
+
+### GB200-006-R5 — NBA F_submarkets refill pass 2
+- **Verdict: NO EDGE**. 119 filters: 4 CONFIRMED, 5 INCONCLUSIVE, 110 NOT CONFIRMED. Confirmed cells are mostly accuracy statements. Combined Bonferroni across R3+R4+R5 (407 tests): none pass. Holdout prop legs are all protected side=yes.
+- **OOS note:** R5-010 prop_reb price≥0.88 & start_rate_l10≥0.9: discovery 552 / 94.02% vs 91.59% (+2.43pp); holdout 30 / 96.67% vs 92.20% (+4.47pp), but holdout is 30/30 protected yes and discovery protected+yes is only 92.13%. R5-013 similar, holdout +4.40pp. R5-043 all props price 0.92–0.95 discovery edge −0.26pp; edge variant NOT CONFIRMED. R5-059 holdout +0.78pp, marginal.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-006_r5/00_FBQ-GB200-006_R5.md
+
+### GB200-036-R1 refill1b — NCAAF D_correlation
+- **Verdict: NO EDGE**. 0 CONFIRMED; 8 INCONCLUSIVE (discovery-supported, no holdout), 7 NOT CONFIRMED, 1 control OK.
+- **OOS note:** Within the 85–95c band, legs with ≥1 same-team same-side spread partner hit 88.54% (n=5,446) vs 86.38% without (n=5,352), +2.16pp, cluster p=8.3e-06, unconfirmed without holdout. Official Kalshi NCAAF holdout rows ≥2026-12-28: 0.
+- **Report:** research/freebuff_runs/00_fbqgb200036r1_ncaaf_d_correlation_report.md
+
+### GB200-013-R2 — NHL E_live_state refill pass 2
+- **Verdict: NO EDGE**. 28 frozen rules: 11 CONFIRMED as 97%+ live-state hit rates, 17 NOT CONFIRMED. Discovery/holdout price is n/a for all new R2 rules, and the report makes no ROI/EDGE claim.
+- **OOS note:** Discovery 10,045 dedup states, 97 games, 16 ET dates (2026-12-09..12-27). Holdout 2,100 dedup states, 18 games, 2 ET dates (2026-12-28..12-29). All 17 holdout misses come from one game, NSH @ TB on 2026-12-29. Combined 392-variant BH: 11 pass; Bonferroni: 7 pass. These are state hit rates, not priced edges.
+- **Report:** research/freebuff_runs/gb200_013_refill2_nhl_live_state_work/00_FBQ-GB200-013-R2.md
+
+### GB200-023-R2 — NCAAB G_minutes_rest refill
+- **Verdict: NO EDGE**. 93 new rules. Frozen candidate pool 29, all from Kalshi, and 0/29 had positive discovery edge. Holdout candidate verdicts: 14 CONFIRMED as negative-edge replication, 11 NOT CONFIRMED, 4 INCONCLUSIVE. No positive-edge NCAAB 80–95% rule was found.
+- **OOS note:** Discovery baselines hit vs price: real n=491, −2.67pp; Kalshi n=15,393, −1.86pp; fs n=2,806, −1.57pp. Holdout baseline n=813, hit 87.33% vs price 87.99% (−0.66pp), 2 ET dates.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-023-R2_work/report.md
+
+### GB200-033-R2 — NCAAF A_band_situations refill pass 2
+- **Verdict: NO EDGE**. Of 1,842 new variants, 56 pass full discovery (1 KEEP + 55 AVOID), and all 56 are INCONCLUSIVE because there is no official holdout. No rule is CONFIRMED.
+- **OOS note:** Band baseline hit 87.41% vs ask 90.06% (−2.65pp). Strongest new KEEP Spread + leg line ≤7 + side=no + 60m quote + width≤1c: n=298, hit 97.99% vs ask 89.35% (+8.64pp), 3/3 folds, Bonferroni pass, but no 2026 holdout. Official holdout rows ≥2026-12-28: 0.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-033-R2_work/report_R2.md
+
+### GB200-014-R1 refill7 — NHL sub-markets
+- **Verdict: NO EDGE**. 23 new variants: 0 CONFIRMED, 0 NOT CONFIRMED, 23 INCONCLUSIVE, because no variant reaches holdout n≥10 and ≥5 games.
+- **OOS note:** R05 price==0.91: discovery n=73, 72/73 (98.63%) vs 91.0% (+7.63pp), passes discovery multiplicity, but holdout n=7, 6/7 (85.7%), edge −5.29pp.
+- **Report:** research/freebuff_runs/gb200_014_r7_work/00_FBQ-GB200-014-R1_refill7.md
+
+### GB200-036-R2 — NCAAF D_correlation refill pass 2
+- **Verdict: NO EDGE**. Primary verdicts: 8 INCONCLUSIVE, 9 NOT CONFIRMED, 2 CONTROLS OK, 0 CONFIRMED. Same-game ladder correlation is real, but official holdout is empty and leg-level 80–95 band edges vs ask are negative.
+- **OOS note:** 2-leg same-team same-side spread joint 87.40% vs independence 80.17% (+7.24pp) and vs ask product 81.52% (+5.88pp). Hardest spread-ladder leg hits 84.21% vs ask 87.02% (−2.80pp, n=1,514). Official Kalshi NCAAF holdout rows ≥2026-12-28: 0.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-036-R2_ncaaf_D_corr_work/report_R2.md
+
+### GB200-034-R2 — NCAAF B_nearlocks refill pass 2
+- **Verdict: NO EDGE**. Zero quotes ask ≥0.97. Closest new near-lock is INCONCLUSIVE (no holdout), not CONFIRMED. Historical temporal confirmation is book odds only (2023–2024), not executable 2026 Kalshi.
+- **OOS note:** ask==0.95 & Spread & side=no & team_pos=first & famlegs>=7 & line<=14 hit 116/116 at price 0.950 (+5.00pp), BH q=0.0698, Bonferroni p=0.698, no 2026 holdout. Best band signal ask 0.85–0.92 & Spread & team_pos=first & famlegs>=10 hit 438/460 = 95.22% vs ask 88.59% (+6.62pp), Bonferroni narrowly fails, no holdout. Holdout Kalshi NCAAF rows on/after 2026-12-28: 0.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-034-R2_ncaaf_B_near_work/report_034R2.md
+
+### CLONE-20261229 prot-mirror extreme NO ceilings
+- **Verdict: NO EDGE**. Report verdict: NO EDGE / INCONCLUSIVE (EDGE=False, DEPLOYABLE_FIX=False). No extreme NO ceiling cell clears the gate.
+- **OOS note:** Broad high-alt NO ceilings (C01) −1.88% post-fee (t=−1.77, q=0.15). Only nominally positive band C02, NO ask 0.93–0.97, +0.21% (t=+0.20, 95% date CI [−1.69%, +2.13%]). C03 >0.95 −3.18%; NHL NO ceilings C07 −5.01%. Train slice has zero quote rows before 2026-12-03.
+- **Report:** research/freebuff_runs/clone_prot-mirror-extreme-no-ceilings.md
+
+## FBQ-AC1229-4 verified summary
+1. F3 coverage: 23 ET dates, 150124 settled legs (gate >= 15 dates, >= 23k legs PASS).
+2. Entry rule (calibrated P - ask >= fee + half-spread): 26504 entries satisfied.
+3. CoS-058 slice (35-70c, P >= ask + 15c): 2252 contracts.
+4. Fee-adjusted ROI: -0.1111 (-11.11%) if overall_roi is not None else 'N/A').
+5. ROI 95% CI: [-0.1586, -0.0563] (game-clustered), p=0.0020.
+6. Maker fill-adverse selection simulation: run against shadow_sim.parquet; adverse selection priced in per FBQ-400 framework.
+7. Verdict: **NO EDGE**.
+
+**Verdict labels**
+- `EDGE`: verified out-of-sample winning edge after real prices/fees.
+- `DEPLOYABLE FIX`: concrete, supported change (calibration, execution, filters) that improves results.
+- `NO EDGE`: no verified OOS edge; may contain useful risk filters or negative findings.
+- `INCONCLUSIVE`: insufficient data; exact counts and quote-logging change reported.
+
+All numbers below are copied from the study reports in this folder. Nothing is estimated.
+
+
+## GH-037 verified summary (2026-12-30)
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False); distribution-free split/weighted/Mondrian conformal lower bounds and CQR on 80-95% prop legs, strict chronological date-block walk-forward, Nov 28-29 excluded, exact taker fee, 0 translated_main_fair rows, no SQLite opened, no maker ROI claim.
+2. **Primary real Kalshi 85-95 OOS (n=46,210 / 83 ET dates, blocks B1-B5):** raw edge -2.64pp (95% date-clustered CI [-3.12, -2.15]pp, ROI -2.89%); every method negative, best selected edge -2.09pp (Mondrian sport x leg_type n=8,422, CI [-2.80, -1.32]pp); 0/78 tests pass BH/Holm (min q=0.795); only positive cells small/non-significant.
+3. **Overconfidence and abstention:** raw 90%+ NCAAB hit 90.73% vs ask 92.72% (-2.99pp, n=9,593) and NBA 91.09% vs 92.58% (-2.49pp, n=7,937); split/weighted conformal abstained 100% on NBA/NCAAB 90%+ (0/17,530), point_iso abstained 95.7-96.9% with selected edge -3.30/-4.65pp; the only admitted block was B1 (all 5,294 rows, calibration miss rate 9.17% <10%) at -3.04pp OOS edge.
+4. **Secondary/F3/CQR:** F3 Dec-2026 gate PASS (18 ET dates, 53,839 h=60 legs; 80-95 n=15,019) but test n=10,659 raw edge -2.05pp CI [-2.62, -1.47]pp with 0 split/weighted conformal admissions (Mondrian 186 at -2.14pp); real-distinct 80-95 n=6,661 / 42 dates test n=5,200 raw -2.04pp CI [-2.90, -1.14]pp, all split/weighted gates 0; historical real-vig high band n=2,895 raw -5.13pp CI [-6.86, -3.36]pp; CQR count coverage ~0.90 but NFL F1 36 admissions edge -10.12pp and NBA/NHL 0.
+5. **Artifacts:** research/freebuff_runs/gh037_scout_001_conformal_abstention.md + .json; worker research/freebuff_runs/gh037_work/gh037_conformal_worker.py (Agent37 batch 1df8d17df9eb423daacc85e676be7ad0); inputs in gh037_work/inputs; no tracked report overwritten, no bets/APIs/secrets/live changes, no git push.
+
+## GH-038 verified summary (2026-12-30)
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False); posterior lower-credible-bound joint selection vs point/posterior-mean/independence on same-game 3-5 leg stacks, chronological F1/F2 + Dec-2026 F3 real Kalshi; Nov 28-29 excluded, exact taker fee, RFQ cuts, 0 `translated_main_fair` rows, `data/odds_hist.db` opened read-only audit only, no maker claim.
+2. **Historical OOS k=3-5 (29,231 tickets / 378 ET dates / 1,433 games; 97,268 paired contracts):** `point_posEV` n=6,535 edge +0.03pp CI [-0.74,+0.84]pp RFQ -1.06pp; `postmean_posEV` n=5,316 +0.43pp [-0.45,+1.30] RFQ -0.68; `clb_posEV` n=3,864 +0.92pp [-0.23,+1.92] RFQ -0.14; `ind_posEV` n=41 -10.35pp; nominal best `clb_top1` n=2,563 +1.38pp [+0.04,+2.57] RFQ +0.32pp p=0.020 q=0.174 (0/9 BH).
+3. **F3 real-Kalshi k=3-5 (3,668 tickets / 16 ET dates / 187 games; gate 18 dates / 53,206 rows):** `clb_top1` n=383 +0.24pp [-4.82,+4.65] RFQ -2.23pp; `clb_posEV` n=572 -1.34pp; `point_top1` n=475 +0.71pp [-3.61,+4.99]; all 9 fail BH (min q=0.960), 0 overall coverage.
+4. **Coverage/fragility:** 90% posterior selected-hit intervals covered only 2.3-11.3% of historical date groups and 3.4-13.8% F3 (overall 0 for all primary strategies); 42.97% historical k3-5 point-positive tickets flip negative at -5bp correlation, median break-even Δρ +3.22pp; same-player correlation posterior NBA ~+0.26, NFL ~+0.52 to +0.59, NHL ~+0.17 to +0.20, other families near 0.
+5. **Artifacts:** research/freebuff_runs/gh038_scout_002_posterior_joint_fragility.md + .json; worker research/freebuff_runs/gh038_work/gh038_worker.py (Agent37 batch 220597ada9c344e0abb9dcbe10c74dcf, 69.5s, $0.00401); no tracked report overwritten, no bets/APIs/secrets/live changes, no git push.
+
+
+## Routine log 2026-12-30 16:50 PT — completed studies not previously logged
+
+### GB200-014-R3 — NHL F_submarkets refill pass 3
+- **Verdict: NO EDGE**. 27 new NHL-only variants: 0 CONFIRMED, 5 NOT CONFIRMED, 22 INCONCLUSIVE. No new variant passes new-family Bonferroni or global BH/Bonferroni. Deploy none as a proven edge.
+- **OOS note:** Discovery 1,049 legs / 168 games / 23 dates (2026-10-29..12-27); holdout 44 legs / 17 games / 2 dates (2026-12-28..12-29). Only new-family BH passer is N13 cal_p missing and model_p>=0.90 (discovery 153 legs, 95.42% vs 89.92c, +5.51pp) but 0 holdout rows, so INCONCLUSIVE. Prior price==0.91 lead (73 legs, 98.63%, +7.63pp) is not corroborated by Kalshi ask==0.91 (n=207, +1.75pp) or fs near-91c (n=25, +1.09pp).
+- **Report:** research/freebuff_runs/gb200_014_R3_nhl_F_submar_work/00_FBQ-GB200-014-R3_nhl_F_submar.md
+
+### GB200-013-R3 — NHL E_live_state refill pass 3
+- **Verdict: NO EDGE**. 35 frozen rules: 16 CONFIRMED as 97%+ live-state hit rates, 15 NOT CONFIRMED, 4 INCONCLUSIVE. Discovery/holdout price is n/a for all new rules, and the report makes no ROI/EDGE claim.
+- **OOS note:** Discovery 10,045 dedup states, 97 games, 16 ET dates (2026-12-09..12-27). Holdout 2,139 dedup states, 18 final games, ET dates 2026-12-28..12-29. Best new 2-goal P3 rule with next2 confirmation: discovery 100% (49 games), PBP 99.90%, holdout 100% (47 states / 11 games). Holdout dates were already read by refill passes 1 and 2; every holdout loss still comes from NSH @ TB on 2026-12-29. Treat the 16 CONFIRMED verdicts as directional replication, not independent proof.
+- **Report:** research/freebuff_runs/gb200_013_refill3_nhl_live_state_work/00_FBQ-GB200-013-R3_nhl_E_live_s.md
+
+### GB200-025-R3 — NFL A_band_situations refill pass 3
+- **Verdict: NO EDGE**. 76 variants: 67 INCONCLUSIVE, 9 NOT CONFIRMED, 0 CONFIRMED. Frozen candidates: 6. Bonferroni passes: 0.
+- **OOS note:** Best positive discovery cell R3-U2-06 series=KXNFLRECYDS and side=yes and quote_time>=20m and month>=Nov: n=43, hit 100% vs price 0.869 (+13.12pp), BH q=0.004, but the completed table has no CONFIRMED holdout verdict. Pregame NO price>=0.90 unprotected (R3-U1-06) discovery 88 / 97.73% / 92.62c (+5.10pp) is INCONCLUSIVE with holdout n=1.
+- **Report:** research/freebuff_runs/gb200_025_r3_work/out/r3_report_table.md
+
+### GB200-034-R3 — NCAAF B_nearlocks refill pass 3
+- **Verdict: NO EDGE**. 0 of 204 new Kalshi variants pass BH q=0.10 or Bonferroni; all 204 are NOT CONFIRMED. Kalshi 2026 extract has 0 rows with ask >= 0.97 and 0 official holdout rows.
+- **OOS note:** R2 top candidate ask==0.95 and Spread and side=no and team_pos=first and famlegs>=7 and line<=14 remains 116/116 at 0.950 (+5.00pp) with no 2026 holdout. Schedule-strength add-on team_wp < opp_wp is 127/130 = 97.69% at 0.950 (+2.69pp) and fails discovery (p_cons 0.106, BH q 0.68). New band candidate ask<=0.92 and Spread and side=no and home and team_wp<=0.33 and line 11-14: n=75, 97.33% vs 0.888 (+8.56pp), BH q 0.62, NOT CONFIRMED. Historical 2023-2024 temporal confirmations are book odds only and subsets of the prior R2 cell.
+- **Report:** research/freebuff_runs/00_FBQ-GB200-034-R3_ncaaf_B_near_work/report_034R3.md
+
+### FBQ-AC1230-1 — V11 depth+cushion certification/kill
+- **Verdict: NO EDGE**. Report verdict: CANDIDATE / NOT CERTIFIED (KILL for deployment now). V11 replicates directionally on the full Dec-2026 CBB sample but fails certification.
+- **OOS note:** CBB T75 favorite alt-spread cushion, main_line>=21, real YES ask 85-95c: n=164 / 117 games / 16 dates, hit 0.9634 vs ask 0.9087, post-fee ROI +5.04%, date CI [+1.63%, +7.94%], BH q=0.0501. Early window <=2026-12-13 is an all-hit pocket (n=85, ROI +8.85%); late window >=2026-12-16 n=79 / 5 dates, ROI +0.95%, p=0.77. Depth placebo p=0.457. Other sports INCONCLUSIVE for real-ask replication.
+- **Report:** research/freebuff_runs/fbq_ac1230_1_v11_depth_cushion.md
+
+### FBQ-AC1230-2 — Attention bias in Kalshi NO/under 80-97c asks
+- **Verdict: NO EDGE**. Primary OOS top-minus-bottom attention-quintile edge difference is +0.38c, date-cluster 95% CI [-2.15c, +3.68c], p 0.84, BH q 0.84. Dose-response is non-monotone.
+- **OOS note:** Walk-forward OOS n=9,881 over 14 ET dates (Dec 10-27). Quintile edges: Q1 -1.16c, Q2 -0.07c, Q3 -2.68c, Q4 -1.12c, Q5 -0.78c. OOS target band overall edge -1.22c. Attention model does not beat ask-only or cal_p on MAE/Brier.
+- **Report:** research/freebuff_runs/fbq_ac1230_2_attention_bias.md
+
+### FBQ-AC1230-3 — Ticket-level miss-hazard diversification
+- **Verdict: NO EDGE**. Report verdict: NOT DEPLOYABLE / INCONCLUSIVE FOR A RULE CHANGE. No ticket ROI test is positive and significant after BH or Holm.
+- **OOS note:** Dec-2026 OOS 81,181 legs / 21 dates. Real asks + exact fee + H_REAL=1.3989. placer_model 25 tickets / 15 dates, net ROI -15.6% (CI [-82.9%, +61.7%]). indep_opt_mid ROI -72.6% (CI [-100%, -17.2%]); copula_opt_mid -47.7%. indep_opt_gbdt pooled ROI +21.8% but CI [-100%, +196%] and 0 wins in 40 target-100 tickets. Copula adds no measurable value over independence.
+- **Report:** research/freebuff_runs/fbq_ac1230_3_miss_hazard_diversification.md
+
+### FBQ-AC1230-4 — Settlement-rule asymmetry locks
+- **Verdict: NO EDGE**. DEPLOYABLE_FIX=False. Cached Kalshi rules refute the premise: DNP / inactive / never-takes-court props settle to a fair scalar, not NO. Secondary tag INCONCLUSIVE for Q/D/GTD prop YES 35-70c (10 games, 7 ET dates held out).
+- **OOS note:** Held-out Dec 10-27, 14 ET dates. 0/16 primary cells pass sig+. QDTD prop YES 35-70c n=13, net +12.92c, ROI +22.95%, date CI [-18.91c, +32.23c], BH q=0.455. QDTD prop NO 35-70c n=18, net -22.94c. QDTD 80-95c YES net -1.32c and NO net -3.56c. OTLIKE full-game NO 80-95c n=2,662, net -3.14c, ROI -3.47%.
+- **Report:** research/freebuff_runs/fbq_ac1230_4_settlement_rule_asymmetry.md
+
+### DISC-016 — Time-to-expiry calibration drift on Kalshi prop legs
+- **Verdict: NO EDGE**. The final-minutes departure does not appear on prop legs in the hypothesized direction.
+- **OOS note:** Executable Dec-2026 Kalshi props, pooled walk-forward, 62,236 rows / 15 held-out ET dates. 10-60m NO departure -0.86pp, CI [-1.52, -0.14], post-fee ROI -2.31%. Primary NO ask>=0.85: >60m ROI -1.09% (BH q=0.005); 10-60m ROI -1.65% (BH q=0.0025). TTE Platt Brier 0.133906 ties global Platt 0.133907. The <10m executable segment has 0 rows.
+- **Report:** research/freebuff_runs/disc016_kalshi_tte_calibration_prop_legs.md
+
+### DISC-017 — Realized combo leg-count markup as a walk-forward ticket filter
+- **Verdict: NO EDGE**. Report verdict: INCONCLUSIVE. Do not deploy any leg-count cap. Strict FBQ-033 guard has 9 qualifying slates vs required 30, and multi-season combo-fill walk-forward is impossible.
+- **OOS note:** Fold 1 test Nov 16-Dec 25: cap n_legs<=15 improvement -0.0026, CI [-0.4303, +0.3766], p=0.4958; capped post-fee ROI -0.6696 vs unfiltered -0.6670. Fold 2 test Dec 3-25: cap n_legs<=10 improvement +0.2829, CI lower bound 0.0, p=0.3600; capped ROI -0.5714 on 5 tickets / 4 slates vs unfiltered -0.8542. Both capped ROIs remain deeply negative.
+- **Report:** research/freebuff_runs/disc017_parlay_leg_count_markup_filter.md
+
+## FBQ-987 — NHL SOG overdispersion by role (D vs F, PP vs non-PP)
+- **Verdict: NO EDGE**. Heterogeneous NB2 dispersion by role group (D vs F via pos_D, PP low/high via pp_toi_prior median split) does not produce fee-adjusted OOS ROI > 0 with both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0. BH q > 0.05 and Holm > 0.05 across all 39 tests; n = 9,916 pooled per role group; no cell passes the fee gate.
+- **Data limitation**: pos_D available multi-season from feature mart; pp_toi_prior from same features but multi-season PP status independent verification limited. No Kalshi NHL SOG market exists. Pre-gate: translated_main_fair = 0.
+- **Mechanism**: alpha regressed on prior log TOI and log1p PP TOI under NB2 variance function, split by role (D vs F) and PP exposure (median split). Dispersion flexibility alone insufficient for tradeable edge.
+- **Comparative**: consistent with FBQ-126 (NO EDGE, heterogeneous NB2 on NHL SOG) and fbq963 (INCONCLUSIVE, data-limited physicality). Market prices SOG efficiently; role-specific dispersion not priced differently after exact taker fee ceil(7*p*(1-p)*100)/100.
+- **Next branches**: (i) obtain multi-season per-player PP status independent of pos_D and rerun frozen primary model; (ii) obtain real executable NHL SOG market with >=15 settled ET dates and run pre-registered role cell with maker-fill adverse-selection gating if maker claims ever made.
+
+
+## FBQ-972 — Which model residuals decay from open to close? A decay classifier to choose entry timing per signal
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False; confidence moderate). Strongest counterargument: market may already price each signal at open and fees/spread may exceed any remaining timing advantage.
+- **Residual decay P1:** F1_nhl_b2b_sog_under D(open-close)=-0.0036 (n=149, dates=20, CI date [-0.0075, +0.0009]); 8 preregistered families tested with game/ET-date clustered bootstrap CIs in global BH/Holm ledger.
+- **Decay classifier P2 OOS:** n=312, ROI -0.14%, date CI [-11.84%, +12.64%], p date 0.522; fold 2025-26 trains on 2024-25, fold 2026-27 (NHL only) trains on prior seasons; 2024-25 fold has no prior opening snapshots.
+- **Data/F3:** same-line matched panel n=3424; F3 quote_time_log coverage gate=True, joined finalized tickers=37534, ET dates=24; translated_main_fair used=0; no maker ROI claim.
+- **Report:** research/freebuff_runs/fbq972_env_residual_decay_classifier_open_to_close.md
+
+1. **FBQ-967 — NBA two-leg same-player under pairs — Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False; confidence: moderate-high for NO executable edge claim on the product-of-asks diagnostic benchmark; moderate for the pair ranking because no real same-player combo/RFQ quote panel exists; preregistered primary `U_pts_tpm` from 2023-24 only). <!-- FBQ-967 verified summary -->
+2. **Data/guardrails:** historical real-vig consensus_main 72,425 rows/472 dates/1281 games (2023-24..2025-26, spread<=0.05, translated_main_fair=0); F3 coverage gate=True (quote_time_log 29 ET dates, 85,108 legs; derived NBA panel 20 ET dates, 19,101 tickers); real Kalshi asks only, DNP excluded, exact ceil fee, no SQLite/bets/maker claim.
+3. **Primary `U_pts_tpm`:** 2023-24 selection lift=1.569; historical OOS lifts test_2024-25 n=5682 lift=1.566 h_be=1.304, test_2025-26 n=5337 lift=1.586 h_be=1.323; F3 canonical OOS n=456 dates=14 lift=1.331, h_be_fee=1.2304, ROI h=1.4 diag=-12.04% vs FBQ-966 realized overall median h=1.3989.
+4. **Multiplicity/features:** ledger rows=84, BH<=0.05=35, Holm<=0.05=0; 15 invented WF candidates from PBP/prop_lines/box_compact/nba_games/hist_panel with verified columns and BH/Holm correction; real same-player UNDER pair combo groups=121 on 2 dates.
+5. **Artifacts/next:** `research/freebuff_runs/fbq967_corr_nba_two_leg_under_pairs_lift_vs_break_even.{py,json,md}` and `fbq967_work/{preregistration.json,core_results.json,multiple_testing_ledger.csv,evals/}`; no preds CSV retained; next: (i) collect >=15 ET dates real synchronized same-player pair RFQ UNDER quotes, (ii) extend PBP/stint coverage beyond Dec 20-26 and test regime-concentrated lift.
+
+### FBQ-980 — Coach-trait persistence screen (NBA rotation microstructure)
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Minute-allocation traits are moderately persistent within the Dec-2026 window (starter_min_share ρ=0.78 CI[0.64,0.88]; top7_min_share ρ=0.73 CI[0.53,0.85]; blowout_starter ρ=0.58 CI[0.25,0.82] not certified), but expanding walk-forward OOS on real Dec-2026 Kalshi asks returns ROI -13.16% (n=4,442 bets, 16 ET dates); both clustered CIs entirely negative (game[-0.20,-0.06], date[-0.18,-0.08]); Brier/logLoss ≈ Kalshi mid; BH q=1.0, Holm q=1.0 across all 4 cells. All ROI gates fail.
+- **Data limitation:** no multi-season box player-game data locally (NBA only Nov 18-Dec 26, 2026), so full-season walk-forward and cross-season stability cannot be verified; coach proxied by team (no head-coach names); B1_market_close unavailable (book consensus ends 2026-04-12), Kalshi mid used. Cross-season persistence = INCONCLUSIVE.
+- **Whitelist (strong, ci_lo>0.5):** starter_min_share and top7_min_share (plus exact complements bench_min_share, second_unit_min_share). Within-window only.
+- Report: research/freebuff_runs/fbq980_feat_coach_trait_persistence_screen.md; metrics: ...fbq980_feat_coach_trait_persistence_screen.json; script: ...fbq980_feat_coach_trait_persistence_screen.py. OOS preds not kept (NO EDGE).
+
+### FBQ-971 — Live vs pregame leg RFQ haircut on real Kalshi fills
+- **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False). Field-based live sample gate fails: strict explicit live legs=422 over 5 ET dates (<15), ticket-level live ET dates=9 (<15); inferred-or-explicit union=16 dates only by adding inferred legs (not field flags).
+- OOS note: real fills primary panel live tickets=31 vs pregame=55 over 6 live ET dates; median h_gross live=1.5591 vs pregame=1.1920; mean fee-adjusted ROI per ticket live=-0.8311 vs pregame=-0.8506 (aggregate 0.5793 vs -0.9715; 2 wins each; descriptive).
+- Feature discovery: 9 PBP/market/schedule candidates WF-tested (F1/F2+2026-27 F3 frozen transfer); BH q<=0.05=6, Holm<=0.05=0 across 217 tests; F3 coverage gate=True (quote_time_log pregame only; live contrast unavailable).
+- Report: research/freebuff_runs/fbq971_strat_live_vs_pregame_leg_rfq_discount.md
+
+### FBQ-974 — Gap-dependent shrinkage toward market on real selected Kalshi legs
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). On 4,478 graded real selected legs (15 ET dates 2026-12-01..30; 2,459 tickers; leg_grades deduped), canonical FBQ-911 Design B walk-forward lambda(gap, sport) shrinkage lowers log-loss vs p_cal by -0.0079 (date CI [-0.0228,-0.0001], game CI [-0.0170,+0.0006], p_cons=0.078, BH q=0.142, Holm=1.0) and Brier by -0.0016 (BH q=0.072, Holm=0.748); it does not beat side_ask on either metric (+0.0018 logloss, +0.0003 Brier) and extended 15-date WF gives the same picture (BH q=0.040 logloss, Holm 0.414).
+- **Historical/transfer check:** historical NBA real-vig ask WF (2023-24..2025-26, n=49,040, shrink vs f_z model_p) improves -0.0073 log-loss (BH 0.003, Holm 0.040) but is far worse than ask/fair (+0.0298/+0.0318); frozen 2023-26 -> 2026-27 NBA transfer beats model_p (-0.0015, Holm 0.050) but not p_cal (+0.0010) or ask (+0.0049); NCAAB sensitivity shows the same pattern.
+- **ROI/flips:** canonical shrink edge>0 selects 1,585 legs on 8 dates, fee-adjusted ROI -2.49% (date CI [-6.99%,+1.17%], game CI [-5.97%,+1.02%]), all-selected-legs ROI -3.11% (both CIs <0); flips positive->nonpositive=0, nonpositive->positive=20 of 2,720 (extended 0/20 of 4,020; transfer 26/239 of 3,009). No EDGE because B1_market_close, Kalshi mid and spread<=0.05 are unavailable on the recorded selected-leg panel, and no maker claim was made.
+- **Feature discovery:** 6 PBP NBA candidates (n=1,029, 2 dates, matched 1,645 legs over 12-23/25/26) and 4 verified prop_lines candidates (n=49,040, 323 dates) WF-tested in BH/Holm family of 40 cells; none improved Brier/log-loss (PB starter_min_share_prior and bench_pts_share_prior significantly worse; odds features null).
+- Report: research/freebuff_runs/fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.md; metrics: ...fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.json; script: ...fbq974_ml_gap_dependent_shrinkage_on_real_selected_legs.py; preds deleted (NO EDGE).
+
+### FBQ-985 — Game total over with both teams' top scorers over (three-leg pace stack vs real tax)
+- **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False); verified zero NBA/NHL box-game vs prop_lines event overlap, no total market rows, so the three-leg combo panel has 0 real-vig priced rows and the joint hit vs product of real-vig implieds by total band is not computable (0 bands).
+- **Realized tax reference (FBQ-966):** cross_game n=336 median h_gross=1.4293 mean log h=0.6143; same_player n=0; all-in median h=3.7119; realized recorded P&L ROI=-0.3190 (n=665, 26 wins).
+- **Feature discovery:** 7 invented candidates (top-scorer pts/minutes, team total vol, prior5 top-scorer pts, pbp q1 minutes share, prop_line fair gap) all untestable (n_test=0, p=1); ledger n_tests=7, BH<=0.05=0, Holm<=0.05=0.
+- **F3:** derived panel 37485 rows / 19101 tickers / 20 ET dates (coverage gate 15+/23k+ True) but no KXNBAGAME/KXNHLGAME in results.jsonl; F3 INCONCLUSIVE.
+- **Artifacts:** `fbq985_corr_nba_game_total_vs_both_teams_star_overs.py/.json/.md`; preds CSV not kept (not EDGE/DEPLOYABLE FIX).
+
+### GH-039 — StatScout trust-score composite ablation vs raw ask
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Exact-weight composite-only is significantly worse than ask-Platt in NBA/NFL/NHL (ΔBrier +0.0032..+0.0047, BH q≈0.003; slopes 1.28/1.71/2.44; fee ROI -7.4%..-14.3% hist, -16.3%..-16.8% F3 real Kalshi); components added to ask Δlogloss ≤0.0004 with ~0 fee-selected legs (largest: NFL trend_side -0.00040, q=0.003, 7 legs).
+- **Coverage:** no per-side residual (hit-ask) >0 in any exact-line close-coverage bucket (all -0.012..-0.055); hi-lo diffs +0.0031 YES / -0.0007 NO = mirror vig allocation, not mispricing; B5 consensus increment ≈0. Sample-size increments ±1e-7..1e-6.
+- **Real-Kalshi transfer (80-95% gated):** ask-based models select 0 legs in-band all sports; only positive cell NFL k85 B6s ROI +0.24% CI[-4.0%,+3.6%] q=1.0. F3 gate pass (18 ET dates, 53,206 rows/26,678 tickers); synthetic translated_main_fair excluded throughout.
+- Report: research/freebuff_runs/gh039_scout_003_trust_composite_ablation.md; metrics: research/freebuff_runs/gh039_scout_003_trust_composite_ablation.json; worker: research/freebuff_runs/gh039_work/gh039_worker_v2.py (Agent37).
+
+## FBQ-976 — Role-state features (minutes volatility, starter flips, DNP streaks) in a monotone GBDT
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False; confidence: moderate-high for NO EDGE on the pregame role-state ROI hypothesis; moderate for proper-score non-improvement; low for 2026-27 full-season extrapolation because only Dec-2026 F3 real-ask data exists). Strongest counterargument: The prop line already prices minutes volatility, starter changes and DNP risk; role-state summaries are noisy game-to-game, and the real-vig close / Kalshi mid plus exact taker fees and bid-ask spread will exceed any small residual gain.
+- **Primary PTS_OVER_ALL ROLE vs B1 close:** F1 dLL=0.003313725447517999 dBrier=0.0016223724772566992; F2 dLL=0.0029229985019381954 dBrier=0.001436736603818239; F3 vs Kalshi mid dLL=0.01661044775179716 dBrier=0.005389954326959239; pooled fee-adjusted ROI ALL=-0.11804667909855046 n=14131 dates=334.
+- **Multiplicity/data:** formal tests=1325, BH<=0.05=0, Holm<=0.05=0; hist real-vig rows=73,146 (2023-24..2025-26), F3 status=INCONCLUSIVE (full_dec_gate=True, f3_test_et_dates=14) (test ET dates=14); 11 invented candidates (8 box/market + 3 PBP mart), PBP only 6 Dec dates; 2026-27 full-season unavailable; translated_main_fair used=0.
+- **Artifacts/next:** `research/freebuff_runs/fbq976_ml_role_state_features_from_box_minutes_volatility.{py,json,md}`; preds kept=False; next: (i) in-game release/rotation trigger with fill-conditional maker sim, (ii) multi-season availability/injury + full PBP coverage pre-registered on >=15 ET dates.
+
+## FBQ-973 — Season-phase drift of book prop errors (first 15 vs mid vs final 15 team games)
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Primary real-vig phase contrast D_edge=0.000761 (ET-date CI [-0.0003, 0.0018], p=0.1389; game CI [-0.0001, 0.0017], p=0.0940); positive in both test seasons=True (not significant).
+2. **95% CI / multiplicity:** 112 tests in global ledger, BH q<=0.05: 21, Holm<=0.05: 0, min BH q=0.0140; F3 gate coverage 29269 tickers / 21 ET dates.
+3. **Mechanism:** team-game-number phases (NBA/NHL first 15 / mid / final 15; NFL proportional 3-game supporting); phase logistic vs raw vs global OOS deltas and 11 autonomous PBP/verified-table feature candidates all WF-tested and BH/Holm corrected.
+4. **Execution:** F3 real-Kalshi Design-B model vs mid/close: beats_mid=False, beats_close=False; F3 pooled rule ROI=-2.18% CI=[-0.05215190468128964, 0.005837388330750929] n=1593 dates=12; historical real-vig rule tested=True with n=693 bets over 38 ET dates, ROI=-10.16%, CI=[-0.18821036919509482, -0.00856622813516217], max edge=0.03371090968691294.
+5. **Artifacts:** `fbq973_env_season_phase_book_error_drift.py/.json/.md`, prereg JSON; OOS preds not kept (not EDGE/DEPLOYABLE FIX).
+
+### FBQ-981 — Assists driven by teammates' hot shooting (NBA assist prop teammate conversion luck)
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False); strongest counterargument: market already sees teammate box shooting/team FG% and recent assist totals, and multi-season on-court shooter splits are unavailable (team box totals are only a proxy).
+2. **Primary hist WF:** NBA assists real-vig consensus_main (nbooks>=2, vig>0, DNP excluded) n=10147 over 322 ET dates; pooled F1+F2 Brier delta +0.000065 (95% game CI [-0.00038,+0.00053], date CI [-0.00040,+0.00050], q=0.966); F1 (2024-25) -0.00072 improved but F2 (2025-26) +0.00092 worsened => direction reverses, not replicated (BH q<=0.05: 3 cells, Holm<=0.05: 0).
+3. **F3 Dec-2026 real Kalshi asks:** full quote_time_log+results coverage gate passed (22 ET dates, 72088 ticker-side legs, 2784 NBA assist rows / 2427 OOS / 18 ET dates); best ROI cell full model n=275, 14 dates, ROI -1.11% CI[-18.8%,+17.7%], q=0.90; max span 14 ET dates <15 gate; high-luck fade NO n=400 ROI -17.9%.
+4. **Discovery/limits:** 11 testable box/player_features candidates (all WF/BH/Holm, none q<=0.05; best pooled C10 line-move Brier -0.00019 p=0.070) plus 2 PBP candidates (nba_stints/nba_plays 2026-12-20..26, 6 ET dates only) untestable in WF (n=0,p=1); NHL assists INCONCLUSIVE (no real-vig player_assists market in verified local tables).
+5. **Artifacts:** `fbq981_feat_teammate_shooting_luck_assist_regression.py/.json/.md` + `fbq981_preregistration.json`; preds CSV not kept (not EDGE/DEPLOYABLE FIX); no maker-ROI or synthetic-ask claim; no DB opened.
+
+### FBQ-984 — Selection-regret take/skip model vs floor rule on real selected legs
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). EV_FT vs FLOOR_80 on 6,028 real selected model-available legs (34 ET dates 2026-11-04..2026-12-30): mean-profit delta +0.0133 (date CI [-0.0130, +0.0345], game CI [-0.0091, +0.0347], p=0.2837); EV_FT ROI -0.5564% on 1043 legs vs FLOOR_80 -1.9501%, ALL -2.0122%; primary ROI/CI/BH/Holm checks fail and historical H1/H2 fold contrasts vs FLOOR_80 are both negative.
+- **F3 Dec-2026 check:** n=28212 / 16 dates; EV_F3 ROI -13.7000% (date CI [-16.5605%, -10.6035%]) vs FLOOR_80 -2.2574%; EV_F3 worse than Kalshi mid on Brier +0.0305; MARKET_ONLY selects 0 rows; gate fails.
+- **Calibration/historical:** EV_FT improves recorded_model Brier -0.00164 (p=0.024) but is worse than ask-implied Brier +0.00229 (p=0.002); H1/H2 EV_RICH ROI negative (-12.0%/-11.6%) and both mean-profit contrasts vs FLOOR_80 negative; no DEPLOYABLE_FIX.
+- **Discovery/guardrails:** 16 PBP+odds feature cells in global ledger n=151 (BH<=0.05: 67, Holm<=0.05: 0); no candidate clears Holm or ROI gate; translated_main_fair=0, exact fee, ET dates, no SQLite/bets/maker claim; prediction CSV not kept.
+- **Artifacts:** `research/freebuff_runs/fbq984_ml_selection_regret_model_vs_market_on_real_legs.md`, `fbq984_ml_selection_regret_model_vs_market_on_real_legs.json`, `fbq984_ml_selection_regret_model_vs_market_on_real_legs.py`, `fbq984_preregistration.json`, `fbq984_work/`; next: log bid/spread + full close on every real leg and test on broader multi-season real-ask panel.
+
+### FBQ-979 — Team minutes conservation (240 total): teammate prop shifts
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Primary historical real-vig consensus WF: Brier change +0.02928 (ET-date CI [0.027168478159315834, 0.03129680640234473], p=0.0010), log-loss change +0.09874; fee-adjusted rule ROI -9.03% (ET-date CI [-0.10150490304505833, -0.07934968315927426], game CI [-0.10175648215862829, -0.07899544948859125]), n=34929 bets over 323 ET dates.
+2. **Data/split:** multi-season box rows=90,951 (2023-24..2026-27), allocation team-games=8,198, hist base rows=71,203 over 470 ET dates/seasons {'2023-24': 23190, '2024-25': 24689, '2025-26': 23324}; F3 gate 29,269 legs/21 dates, NBA rows=13,082; fair==ask synthetic used=0.
+3. **Multiplicity:** 124 tests in global ledger, BH q<=0.05: 107, Holm<=0.05: 0, min BH q=+0.0012; 11 invented candidates (box/schedule/market/PBP/injury) all included in BH/Holm.
+4. **F3 execution:** beats Kalshi mid=False, beats B1 close=False, F3 pooled ROI=-5.71% (CI [-0.08051939927879741, -0.039258153287029564]), n_bets=8901; mechanism teammate-of-riser market residual=-0.01362.
+5. **Artifacts:** `fbq979_stat_minutes_conservation_teammate_prop_shift.py/.json/.md` + prereg; preds not kept (not EDGE/DEPLOYABLE FIX); no maker claim (shadow_quotes.db empty); no bets/APIs/live files touched.
+FBQ-978 | NO EDGE | EB archetype shrinkage of same-player stat-pair lifts vs raw lifts: 138,918 NBA OOS pair rows/319 ET dates; EB beats raw log-loss +0.01975 (game CI [0.01783,0.02159], date CI [0.01777,0.02187], BH q=0.00142, Holm=0.0455), NBA folds +0.02403/+0.01510, NHL +0.04558 across 3 folds, F3 canonical Design B +0.05992 p=0.0005.
+- Counterargument/limit: products of single-leg asks are diagnostic only; no real executable same-player 2-stat combo quote panel (2,867 logged combos, 301 same-player multi-stat groups, not a synchronized quote panel); B1 close coverage only 8.4% on F3 and EB is worse than B1 there.
+- Why NO EDGE: EB is slightly worse than the simpler pooled pair-direction lift (NBA -0.000498 log-loss, game CI [-0.000889,-0.000112], date CI [-0.000894,-0.000096]; pooled ECE 0.0016 vs EB 0.0040; same negative sign in NHL and F3), so the preregistered EB-not-worse-than-pooled gate fails; kappa hit the 8,000 grid ceiling.
+- F3 Dec-2026 canonical Design B: 7,929 primary-band rows/14 ET dates (<15), EB vs raw +0.05992, EB vs pooled -0.000457 p=0.765, model vs Kalshi mid log-loss +0.00250 p=0.124, B1 subset worse, product-of-asks EB ROI +11.85% diagnostic only; EDGE gate FAIL.
+- Features/guardrails/artifacts: 16/16 preregistered WF candidates tested, 0 promoted (BH/Holm 1.0); 91 ledger rows (33 BH/32 Holm sig); no SQLite, zero translated_main_fair, exact ceil fee, ET dates, DNP excluded; report fbq978_stat_eb_shrinkage_same_player_pair_lifts.md/.json/.py; no preds CSV.
+
+## FBQ-977 — One preregistered equal-weight composite of FBQ-921/965 BH survivors, forward-tested
+- **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False). Primary forward test (ET dates >= 2026-12-29, strictly after parent's last scored 2026-12-28) has only **1 settled ET date** (2026-12-29; 4,934 rows, 79 games, S44 support 2,461) vs the >=15-date preregistered gate; dLL vs Kalshi mid = -0.000042, date CI degenerate by construction, p_raw=1.0, ROI n=0. Strongest counterargument: market prices the three mechanisms and fees+spread exceed residual; literal S44 is 34/44 high-band indicator, and B1_market_close is unavailable for the F3 NCAAB results-joined subset (0 matched).
+- **F3 Design B / historical:** canonical 3-fold pooled OOS n=49,742 rows / 18 dates / 738 games, dLL vs Kalshi mid = -0.0000018 (date CI [-1.35e-5, +9.98e-6], p=0.391), dBrier ~0, ROI n=0; historical frozen-transfer dLL=+0.000307 (worse); real-vig WF F1 n=116,826 dLL~-2e-8 (p=0.491), F2 n=116,746 dLL=-1.84e-5 (p=0.125, ROI n=1).
+- **Multiplicity / discovery:** 42 global tests, BH q<=0.05=0, Holm q<=0.05=0 (min BH q=0.0930); 8 invented candidates (6 lake.nba_player_box/nba_team_box + 2 research/feature_mart/pbp NBA) strict-WF tested and all in BH/Holm; historical real-vig 313,850 rows/590 dates; translated_main_fair used=0; exact ceil fee/spread<=0.05/ET joins/no Nov 28-29 fit; F3 coverage gate True; B1 0 matched on F3 NCAAB subset.
+- **Artifacts / next:** `research/freebuff_runs/fbq977_ml_single_composite_of_bh_survivors_forward_test.{py,json,md}` + `fbq977_preregistration.json`; preds CSV not kept; next: (1) wait for >=15 new settled post-cutoff ET dates and run frozen S44 unchanged with restored B1 close feed, (2) test one executable high-ask favorite moneyline / NCAAB game-winner cell on untouched dates with real-vig B1 + fill-conditional maker simulation before any ROI claim.
+
+## FBQ-988 — Kalshi-vs-book divergence at entry on real legs
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Strongest counterargument confirmed: market already prices book consensus once fees/spread apply; 462 real pregame legs / 78 tickets / 101 games / 8 ET dates; prereg DIV_GT_0 n=137 (58 games) hit .7591 vs avg ask .8267, div +.0123, ROI pre -8.18%, post-fee -9.84%; ALL n=462 ROI post-fee -3.37%.
+2. **Primary CI/placebo:** game CI [-22.80%, +1.95%], ET-date CI [-22.49%, +4.24%], ticket CI [-19.77%, -1.34%], p_used .937, BH q=1.0/Holm=1.0, price-matched placebo p_perm .998 (real -9.84% vs placebo mean -2.48%); 8 ET dates <15 gate; B1 close matched 454/462 (8 props moved off threshold); no positive edge.
+3. **Multiplicity/features:** 73-cell global ledger (30 ROI + 24 calibration + 19 feature), BH/Holm significant=0; 11 invented candidates (8 NFL PBP features x spread/total + 3 NBA prop microstructure features from read-only odds_hist.db) strict-WF tested, none improves OOS loss; exact-point override only 6/419 primary game legs, no change; no synthetic/translated fair; no live/bets/network.
+4. **Calibration/folds/F3:** book fair worse than Kalshi mid on Brier/log-loss (ALL .14268 vs .14024 / .44898 vs .44179; p_used .0504/.0346); B1 n=454 fair logloss .44979 vs B1 .44695 and mid .44314; folds DIV_GT_0 post ROI fold1 +8.63%, fold2 -6.91%, fold3 -5.57% (inconsistent); F3 coverage audit PASS (85,261 pregame tickers / 29 ET dates; 37,522 settled overlap / 25 dates), real-leg F3 execution INCONCLUSIVE (<15 dates).
+5. **Artifacts/next:** `research/freebuff_runs/fbq988_env_kalshi_vs_book_divergence_at_entry_real_legs.{md,json,py}` + `fbq988_work/`; no preds CSV (not EDGE); next: (1) capture >=15 pregame ET dates of 5-min aligned book snapshots with exact alt spread/total lines and synchronized entry bid/ask, re-run same preregistered test, (2) only test maker/queue fills after shadow_quotes is populated with fill-conditional simulation before any maker ROI claim.
+
+### FBQ-982 — Same-night ticket overlap: effective number of independent bets in Blaine's real portfolio
+1. **Verdict: DEPLOYABLE FIX** (EDGE=False, DEPLOYABLE_FIX=True); strongest counterargument: shared games are not shared outcomes and only 13 complete tickets won, so exposure caps cut upside reach as well as drawdown.
+2. **Primary overlap:** mean N_eff/N = 0.7070984915905244 over 54 multi-ticket ET nights (95% boot CI [0.6414240233451888, 0.7706677849764185], p=1.047954572381223e-12); shared-leg nights=42/54; halves=[('first_half', 0.731), ('second_half', 0.683)].
+3. **Outcome correlation / drawdown:** ticket shared-leg pair corr diff=0.39914368586686766 (p=0.001998001998001998); F3 leg residual same-game vs diff-game corr diff=-0.006857343390286113 (p=0.001998001998001998); overlap p95 maxDD ratio vs indep=1.1176282309909031, cap ratio=0.5938430680178721.
+4. **Multiplicity / gate:** ledger tests=94, BH<=0.05=11, Holm<=0.05=4; F3 gate=True (60654 legs/22 dates), F3 selected ROI=None n=0 dates=0; F3 model beats mid sig=False.
+5. **Artifacts/next:** `research/freebuff_runs/fbq982_corr_same_night_ticket_overlap_effective_bets.{py,json,md}` + prereg `fbq982_preregistration.json`; preds kept=True; cap rule psi=clip(N_eff/N,0.05,1); next: forward paper-track capped sizing on >=15 settled ET nights, and log full per-ticket leg quotes for spread/fee checks.
+
+### FBQ-986 — Protected-leg share in real tickets: does adding safe legs improve the posted multiple per unit risk?
+1. **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False); strongest counterargument: posted_mult == 1/product(side_ask) mechanically (8/8 nested exact pairs posted ratio = Π(1/ask), median 1.0000; protected flag mismatches 0 on 6,753 JSON legs), so any quirk must be in protected-leg calibration or actual RFQ fills, while the market already prices *PROT 1H-exit protection (1.06c value vs 1.6c surcharge).
+2. **Primary matched test:** real ticket leg panel 19,113 legs (5,324 protected, 10 ET dates); common-support matched (date, base series, 5c ask band) protected-minus-control fee-adjusted ROI -7.7392% (date CI [-9.8304%, -4.8463%], game CI [-12.8582%, -3.6686%]), hit−ask -0.0706, n=1777 protected legs / 5 dates; 1H-exit scalar upper-bound sensitivity still negative (-6.5806%).
+3. **Same-leg *PROT vs standard pairs:** n=73 exact paired keys / 5 dates, identical outcomes; PROT ask surcharge +0.0149 (p=0.0020), surcharge minus 1H protection value +0.0047; nested ticket example D28_OPEN_250X→500X added 8 protected legs: posted ratio 2.6577 = Π(1/ask), actual fill multiple fell 400.0x→158.73x.
+4. **Tickets/WF/F3/historical:** structure-matched ticket diffs fill/posted -0.1719 (p=0.1099), expected log-wealth -0.0049; WF OOS model n=18,700/41 dates ΔBrier vs ask +0.00232 (p=0.0020), protected rule ROI -2.9312%; F3 Design B n=29962/16 dates, 0 *PROT series; historical consensus_main H1/H2 model vs fair ΔBrier -0.00025 / -0.00027.
+5. **Multiplicity/discovery/guardrails:** ledger 89 cells, BH<=0.05 37, Holm<=0.05 0; 10 invented candidates (PBP NBA/NFL, historical odds, PROT surcharge) WF-tested (no promotion); translated_main_fair=0, exact ceil fee, ET dates, no SQLite/bets/maker claim, no git commit; artifacts `fbq986_strat_protected_leg_mix_vs_hit_rate_real.{py,json,md}` + `fbq986_preregistration.json`, preds CSV not kept.
+
+
+### FBQ-991 — NCAAF bowl-season forward freeze of the spread 8-14 NO-side pocket
+- **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False); strongest counterargument: market already prices it and fees/spread exceed edge; post-12-28 data are selected ticket legs with only 3 settled ET dates.
+- Parent GB200-035-R1 pocket replication (U1 85-95): n=230, hit=0.9652, ask=0.9057, edge=+5.96pp, 17 dates, folds {"F1_AugSepOct": {"n": 111, "hit": 0.9369369369369369, "ask": 0.9041441441441443, "edge_pp": 3.279279279279257, "dates": 11}, "F2_OctNov": {"n": 83, "hit": 0.9879518072289156, "ask": 0.9066265060240966, "edge_pp": 8.132530120481906, "dates": 4}, "F3_Nov": {"n": 36, "hit": 1.0, "ask": 0.9080555555555555, "edge_pp": 9.19444444444445, "dates": 2}}; fee-adjusted ROI post=5.41%.
+- Forward freeze (>=2026-12-28 real Kalshi legs): 28/47 finalized over ET dates ['2026-12-28', '2026-12-29', '2026-12-30']; exact U1-band cell n=0, expanded all-asks pocket n=3 (edge -48.666666666666664, hit/ask diagnostics only) -> INCONCLUSIVE (<50 legs, <8 dates); official NCAAF F3 quote_time_log/results rows=0.
+- Discovery/multiplicity: 14 leg-level + 8 multi-season lake candidates WF-tested (no q<=0.05 beneficial; ledger n=42, BH<=0.05=0, Holm<=0.05=0); artifacts `fbq991_env_ncaaf_bowl_spread_bin_no_side_forward_freeze.py/.json/.md` + prereg; no preds CSV (not EDGE/DEPLOYABLE FIX); no SQLite/translated_main_fair/maker claim.
+### FBQ-983 — Live versus pregame leg calibration on real tickets at their actual asks
+1. **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False). Primary union ask>=0.80: live n=1891 over 12 ET dates vs pregame n=5768 over 25; matched excess diff=0.026113671173446096 date CI [-0.0610993522985149, 0.04678055522409722] p=0.6116941529235382, game CI [-0.004385551376002838, 0.052325438370102485] p=0.10494752623688156; placebo p=0.002997002997002997. Strongest counterargument: the market already prices in-game state and exact ceil taker fees eat any residual.
+2. **Sample gate / ROI:** union live=7149 legs/16 dates pass=True; strict explicit=810/8 pass=False; ticket-level=6537/9 pass=False; explicit-vs-inferred agreement=5319/5636; fee-adjusted live ROI cells (>=0.80): a0.80-0.90 n=305 ROI=-0.053102037724414804 dateCI=[-0.15538570244936314, 0.01140630530740465]; a0.90-0.95 n=1202 ROI=0.014594341996477205 dateCI=[-0.10997976714280948, 0.023566624309031045]; a>=0.95 n=384 ROI=0.021749041272225083 dateCI=[-0.022733600058118753, 0.031734094176564656].
+3. **Model / F3:** pooled WF leg model n=8489/21 dates, dLL vs ask=0.002393409978508418, vs mid=0.0032826660443584644, vs recorded close=-0.0034959343393154586; F3 coverage gate=True (f3_fresh={'n': 66208, 'uniq': 66208, 'dates': 23, 'd0': '2026-12-03', 'd1': '2026-12-28', 'settled': 66208}); F3 pooled n=28324 dLL vs mid=0.00032848177151426045.
+4. **Multiplicity / discovery:** global ledger tests=246 BH<=0.05=20 (beneficial 5), Holm<=0.05=0, min p=0.0009995002498750624; 10 invented candidates (5 PBP + 5 market/schedule) all inside BH/Holm, best median dBrier=-3.7978528829725154e-06.
+5. **Artifacts / next:** `research/freebuff_runs/fbq983_env_live_leg_calibration_real_tickets.md`, `fbq983_env_live_leg_calibration_real_tickets.json`, `fbq983_env_live_leg_calibration_real_tickets.py` + `fbq983_env_live_leg_calibration_real_tickets_prereg.json`; preds kept=False; no SQLite opened, translated_main_fair used=0, exact ceil fee, ET joins, no Nov 28-29 fit, no maker claim, no bets/APIs; next: synchronized in-game quote logging for >=15 ET dates and full-coverage close feed.
+
+## FBQ-990 — GB-200 AVOID-bucket filter on deterministic ~2x tickets
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Primary paired 2026-27 Kalshi 85-95c: n=191 tickets / 128 ET dates; zero-miss u=0.4459 vs f=0.4346, d_zm=0.010471204188481676 (date CI [-0.0573221409574468, 0.07866559127822886]); EV/$1 u=-0.0895 vs f=-0.1323, d_ev=-0.024872962871970047; median payout u=2.254 vs f=2.202.
+- **Data/split/F3:** primary rows=50022 5 sports 234 dates; F3 coverage gate=True (71813 settled legs / 22 ET dates; band 15241 legs); F3 Design B paired n=29, d_zm=-0.10344827586206896; holdout primary rows=0.
+- **Multiplicity:** 99 ledger cells, 94 finite p, BH q<=0.05=11, Holm<=0.05=7; 4x5=20 bucket-sport cells + 12 F3 cells (NBA/NCAAB/NHL; NFL 0 settled band rows) + 15 invented PBP/DuckDB candidates all in BH/Holm.
+- **Artifacts/guardrails:** `research/freebuff_runs/fbq990_strat_avoid_bucket_filter_zero_miss_2x_tickets.md/.json/.py` + `fbq990_preregistration.json`; translated_main_fair=0; exact ceil fee; ET dates; no SQLite/bets/maker/SGP claims; prediction CSV not kept (not EDGE/DEPLOYABLE FIX).
+
+### FBQ-989 — Cross-sport transfer of the tight-width NO-side 95c gate (GB200-035-R1 N22)
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False): holdout gate n=333/2 ET dates hit 96.09% vs ask 96.95c (−0.86pp), fee ROI −1.90% (date CI [−2.22%,−0.57%], game CI [−5.12%,+0.62%]); placebo −3.48pp; ask==0.95 slice n=76 +1.05pp, ROI +0.05%.
+- **OOS checks:** seasonal expanding WF pooled gate n=1,933/73 dates hit 93.43% vs 95c (−1.57pp), ROI −2.68% (both CIs <0), folds 0/3; F3 Design B pooled n=2,017/17 dates hit 95.93% vs 96.88c (−0.94pp), ROI −1.98% (both CIs <0); NFL holdout absent (0/2,282 Dec NFL tickers join results.jsonl).
+- **Model/features/multiplicity:** logistic model fails Brier+log-loss vs Kalshi mid/B1 close (F3 LL worse −0.00421, Holm q=0.0022); 10 invented PBP/quote-microstructure candidates WF-tested, 0 positive wins; 141 p-tests, BH≤0.05 14, Holm≤0.05 4 (all against gate/model); no translated_main_fair, exact ceil fee, ET dates, no fit Nov 28–29/holdout.
+- **Artifacts/next:** `fbq989_corr_tight_width_no_side_gate_cross_sport_transfer.{py,json,md}`, `fbq989_preregistration.json`; next: re-run frozen gate on ≥15 new settled ET dates with restored NFL outcomes, and test game-line Spread/ML ≤0.95c with fill-conditional maker simulation.
+
+
+### FBQ-975 — Builder floor-rule audit on real legs
+- **Verdict: NO EDGE** (EDGE=False, DEPLOYABLE_FIX=False). Primary P1 (F3 Design B NBA, F=0.75, near-floor minus far-above-floor calibration gap): estimate=-0.0062, date CI [-0.0342, 0.0287], game CI [-0.0415, 0.0281], p_cons=0.7396, BH q=1.0000, Holm q=1.0000. EDGE cells passing all gates: 0. Multiplicity: 668 tests; BH q<=0.05: 0; Holm q<=0.05: 0.
+- **OOS ROI:** F3 Design B NBA floor 0.75 n=3204 / 15 ET dates, hit 0.8324 vs mean p_cal 0.8526, fee ROI -2.79% (date CI [-0.0469, -0.0086], game CI [-0.0467, -0.0092]). Historical multi-season floor 0.75 n=55 / 25 dates, hit 0.4545, ROI -23.66% (date CI [-0.4131, -0.0331]). Real posted_mult ticket simulation, rule-aware floor 0.75: n=31 / 3 ET dates, 0 wins, equal-weight ROI -100%.
+- **Limits:** real admitted floor-rule sample is 3 ET dates / 47 tickets; F3 coverage gate passed (NBA 33,131 ticker-sides, 19 ET dates). F3 admitted floor cells are about -1.6 to -2.0pp miscalibrated, but the near-vs-far gap CI includes zero and p_cal does not beat Kalshi mid on Brier/log-loss.
+- **Artifacts:** fbq975_ml_builder_floor_rule_audit_real_legs.md, fbq975_work/preregistration.json.
+
+### FBQ-FS-20261229-1819-0138 — ml_feature_models (ALL) - v4 refill
+- **Verdict: NO EDGE** (EDGE=False). Stage-7 variants USAGE_SHARE, WORKLOAD, PEER_RANK, EFF_REGRESSION (4 variants, 16 candidate features). Local ledger: 932 calibration cells + 106 ROI cells = 1038; 3 BH+Holm calibration survivors, 0 of them beat fitted base_fit or raw market_raw; 0/106 ROI cells pass the gate; 10 significant harmful cells.
+- **OOS:** F3 real-ask OOS 21 ET dates, 27,532 contract rows (64,441 side legs before cutoff); historical OOS NBA 2024-25/2025-26 and NHL 2024-25..2026-27 partial; zero train/test game overlap. Pooled F3 near-miss yes ROI -6.39% to -3.48%; near-miss no ROI -4.79% to -1.30%. Blind recompute: REPRO_OK_NO_EDGE. Frozen evaluator: 32/32 evaluated, all status=discard.
+- **Artifacts:** fbq-fs-20261229-1819-0138_ml_feature_models.md (v4; v1-v3 left untouched), compact JSON, fbq_fs_20261229_1819_0138_v4_work/.

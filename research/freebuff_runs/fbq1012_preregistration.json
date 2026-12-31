@@ -1,0 +1,79 @@
+{
+  "study": "FBQ-1012",
+  "created_utc": "2026-12-31T06:25:07.224146+00:00",
+  "research_only": true,
+  "parent_studies": [
+    "FBQ-980",
+    "FBQ-976",
+    "FBQ-979",
+    "FBQ-960"
+  ],
+  "hypothesis": "Prior-game substitution trigger patterns (first-substitution timing, response to opponent scoring runs, fourth-quarter closing presence, foul-triggered subs, early-pulled starters, unexpected absences) predict player usage in the next game better than aggregate minute shares, and may leave a fee-adjusted OOS edge in NBA player prop markets.",
+  "strongest_counterargument": "PBP coverage is only 2026-12-20..2026-12-26 (51 games, 6 ET dates), so exact timing triggers cannot be priced over >=15 ET dates. Coach patterns may just proxy for known starter status / minutes, which the market already prices. Exact taker fees and the spread erode any residual.",
+  "primary_tests": {
+    "P1_PBP_direct": {
+      "hypothesis": "Exact PBP trigger features from the player's/team's prior game predict next-game usage and props beyond aggregate minute shares.",
+      "data": "research/feature_mart/pbp/nba_stints.parquet + nba_plays.parquet (ET dates 2026-12-20..26), Dec-2026 real Kalshi quotes+results (F3), NBA player_box lake.",
+      "usage_test": "Strict date-expanding OLS on next-game minutes (train dates Dec21-23 -> test Dec25 -> refit -> test Dec26); compare MAE/R2 baseline (p_min_last10, team_starter_share, p_starter_rate5) vs baseline+triggers.",
+      "pricing_test": "Real Kalshi taker ROI on ET dates with prior PBP game (max 5 ET dates 2026-12-21..26), expanding beta tilt on market mid, exact ceil fee, spread<=0.05, placebo, clustered CIs. Gate cannot certify with <15 ET dates -> marked INCONCLUSIVE."
+    },
+    "P2_box_proxy_multi_season": {
+      "hypothesis": "Players whose team's starters are pulled unusually early (starter-share deviation), foul-trouble teams (foul-induced minute loss), and pregame absences produce predictable next-game usage and fees-adjusted OOS ROI beyond aggregate minute shares.",
+      "data": "data/lake/sport=nba/table=player_box/season=*/part.parquet (regular season 2023-24..2026-27, ET dates via America/New_York) + fs_parlay_legs.parquet NBA consensus_main (real vig) + F3 Dec-2026.",
+      "usage_test": "Season walk-forward OLS next-game minutes: F1 train 2023-24 -> test 2024-25; F2 train through 2024-25 -> test 2025-26; F3 train through 2025-26 -> test 2026-27 (Dec 26 max). Baseline vs baseline+trigger proxies.",
+      "pricing_test": "Expanding-beta tilt on market probability, fee-adjusted ROI at real prices, both CIs, BH/Holm, folds, Brier/logloss, placebo."
+    }
+  },
+  "secondary_branches": {
+    "H2_foul_minute_loss": "Team-season foul-trouble (starter >=4 fouls) starter-minute share loss, cross-season persistence, and WF ROI cell.",
+    "H3_unexpected_absence": "Teammate minutes when a prior-10 regular is absent; WF ROI cells for lagged and pregame-inactive absence counts.",
+    "candidates_min_5": [
+      "box_player_min_trend",
+      "box_player_starter_rate5",
+      "box_player_min_sd10",
+      "box_player_fouls36",
+      "box_team_starter_share (FBQ-980 baseline)",
+      "box_team_early_pull_dev",
+      "box_backup_x_early_pull",
+      "box_team_foul_loss",
+      "box_team_regulars_out_prior",
+      "box_team_regulars_out_current",
+      "box_team_rest_days",
+      "box_team_b2b",
+      "box_player_last_dnp",
+      "pbp_player_q4_min_sec",
+      "pbp_player_clutch",
+      "pbp_player_early_pull",
+      "pbp_player_foul_triggered_sub",
+      "pbp_team_first_sub_sec",
+      "pbp_team_run_response_sec",
+      "pbp_team_q4_starter_share"
+    ]
+  },
+  "fixed_split": {
+    "F1": "train 2023-24 -> test 2024-25",
+    "F2": "train 2023-24..2024-25 -> test 2025-26",
+    "F3": "train 2023-24..2025-26 -> test Dec-2026 real Kalshi props (2026-12-03..26)",
+    "no_fit_dates": [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    "holdout": ">=2026-12-28 never read for scoring"
+  },
+  "pricing_rules": {
+    "real_vig_sources": [
+      "fs_parlay_legs consensus_main (ask>fair, ask-fair<=0.05)",
+      "quote_time_log Kalshi side bid/ask (0<ask-bid<=0.05, ask_valid, pregame)"
+    ],
+    "fee": "ceil(0.07*p*(1-p)*100)/100 dollars per contract, p=ask",
+    "stake": "$1 per bet; contracts=1/ask; profit=y/ask-1-fee/ask",
+    "excluded": [
+      "translated_main_fair",
+      "DNP/void",
+      "spread>0.05"
+    ],
+    "B1_market_close": "unavailable in local panels (book prop_lines ends 2026-04-12); EDGE cannot be fully certified without it"
+  },
+  "multiplicity": "BH q-values and Holm adjusted p-values across all formal ROI test cells (all candidates x folds + primary cells) with n>=5 bets, plus OOS usage prediction comparison tests.",
+  "verdict_rule": "EDGE only if all gates pass; DEPLOYABLE FIX for replicated calibration or process improvement without ROI proof; NO EDGE when adequately evaluated and gate fails; INCONCLUSIVE when required data/sample missing."
+}

@@ -19,8 +19,9 @@ from typing import Any, Mapping, Optional
 ROOT = Path(__file__).resolve().parents[2]
 ARTS = ROOT / "research/catchup_recovery_2026_11_03/game_model_artifacts_v2.json"
 CACHE = ROOT / "data/model_gate_cache"
-PATHS = {"nba": "basketball/nba", "nhl": "hockey/nhl", "cfb": "football/college-football"}
-SPORT_KEY = {"NBA": "nba", "NHL": "nhl", "NCAAF": "cfb", "CFB": "cfb"}
+PATHS = {"nba": "basketball/nba", "nhl": "hockey/nhl", "cfb": "football/college-football",
+         "nfl": "football/nfl"}
+SPORT_KEY = {"NBA": "nba", "NHL": "nhl", "NCAAF": "cfb", "CFB": "cfb", "NFL": "nfl"}
 ESPN_ALIAS = {"NO": "NOP", "NY": "NYK", "GS": "GSW", "SA": "SAS", "UTAH": "UTA", "WSH": "WAS",
               "NJ": "NJD", "SJ": "SJS", "TB": "TBL", "LA": "LAK"}
 MON = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
@@ -44,16 +45,22 @@ def parse_ticker(ticker: str) -> Optional[dict]:
     day = "20%s-%02d-%s" % (m.group(1), MON.get(m.group(2), 0), m.group(3))
     code = ev[len(m.group(0)):]
     code = re.sub(r"^G\d", "", code)
-    kind = ("TEAMTOTAL" if ser.endswith("TEAMTOTAL") else "SPREAD" if ser.endswith("SPREAD")
-            else "TOTAL" if ser.endswith("TOTAL") else "GAME" if ser.endswith("GAME") else None)
+    from research.live_snipe.period_model import is_live_period_series, parse_period, period_kind
+    period = parse_period(ser)
+    if period is not None:
+        if not is_live_period_series(ser):
+            return None  # Uncalibrated/shadow periods (e.g. NHL 1P, 2H/2Q/3Q/4Q) abstain from live
+        kind = period_kind(ser)
+    else:
+        if re.search(r"\d[HQP]", ser):
+            return None
+        kind = ("TEAMTOTAL" if ser.endswith("TEAMTOTAL") else "SPREAD" if ser.endswith("SPREAD")
+                else "TOTAL" if ser.endswith("TOTAL") else "GAME" if ser.endswith("GAME") else None)
     if kind is None:
-        return None
-    # Period markets (1H/2H/quarters/periods) are not full-game contracts: abstain.
-    if re.search(r"\d[HQ]", ser):
         return None
     mm = re.match(r"^([A-Z]+?)(\d+(?:\.\d+)?)?$", sel)
     team = mm.group(1) if mm else sel
-    return {"series": ser, "day": day, "code": code, "kind": kind, "team": team, "sel": sel}
+    return {"series": ser, "day": day, "code": code, "kind": kind, "team": team, "sel": sel, "period": period}
 
 
 def _score(v):
@@ -110,7 +117,7 @@ def build_slate(sport: str, day: str) -> dict:
                         continue
                     cs = {r["homeAway"]: r for r in c["competitors"]}
                     hist[str(e["id"])] = dict(gid=str(e["id"]), date=gday,
-                                              season=season if key == "cfb" else season - 1,
+                                              season=season if key in ("cfb", "nfl") else season - 1,  # GB-213: NFL ESPN season = calendar season
                                               home=str(cs["home"]["team"]["id"]), away=str(cs["away"]["team"]["id"]),
                                               home_score=_score(cs["home"]["score"]), away_score=_score(cs["away"]["score"]))
                 except Exception:  # noqa: BLE001
@@ -187,7 +194,8 @@ def game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
         return ncaab_game_model_lookup(leg)
     if sport not in SPORT_KEY:
         ser = p["series"]
-        sport = "NBA" if ser.startswith("KXNBA") else "NHL" if ser.startswith("KXNHL") else "NCAAF" if ser.startswith("KXNCAAF") else ""
+        sport = ("NBA" if ser.startswith("KXNBA") else "NHL" if ser.startswith("KXNHL")
+                 else "NCAAF" if ser.startswith("KXNCAAF") else "NFL" if ser.startswith("KXNFL") else "")
     if sport not in SPORT_KEY:
         return None
     slate = build_slate(sport, p["day"])
@@ -195,6 +203,12 @@ def game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
     if not game:
         return None
     samples = np.asarray(game["samples"], dtype=float)
+    period = p.get("period")
+    if period:
+        from research.live_snipe.period_model import period_samples_from_full
+        samples = period_samples_from_full(samples, sport, period, key=f"{p['day']}|{p['code']}")
+        if samples is None:
+            return None
     side = str(leg.get("side") or "yes").lower()
     line = leg.get("floor_strike", leg.get("line"))
     title = str(leg.get("title") or "")
@@ -226,9 +240,12 @@ def game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
     else:
         return None
     prob = py if side == "yes" else 1.0 - py
+    src_label = f"{slate['source']}:period_{period}" if period else slate["source"]
+    hm = float(np.mean(samples[:, 0])) if period else game["home_mean"]
+    am = float(np.mean(samples[:, 1])) if period else game["away_mean"]
     return {"model_p": round(float(min(max(prob, 0.0), 1.0)), 4), "generated": slate["generated"],
-            "source": slate["source"], "game": p["code"], "kind": kind,
-            "home_mean": game["home_mean"], "away_mean": game["away_mean"]}
+            "source": src_label, "game": p["code"], "kind": kind, "period": period,
+            "home_mean": round(hm, 2), "away_mean": round(am, 2)}
 
 # ---------------------------------------------------------------------------
 # GB-200 (Dec 29 2026): NCAAB full-game spread / total / moneyline pricing.
@@ -272,20 +289,27 @@ def _ncaab_forecasts():
 
 def _ncaab_parse(ticker: str) -> Optional[dict]:
     parts = str(ticker or "").split("-")
-    if len(parts) < 3 or not parts[0].startswith("KXNCAAMB"):
+    if len(parts) < 3 or not parts[0].startswith(("KXNCAAMB", "KXNCAAB")):
         return None
     ser, ev, sel = parts[0], parts[1], parts[2]
-    if re.search(r"\d[HQ]", ser):
-        return None  # period markets: abstain
-    kind = ("SPREAD" if ser.endswith("SPREAD") else "TOTAL" if ser.endswith("TOTAL")
-            else "GAME" if ser.endswith("GAME") else None)
+    from research.live_snipe.period_model import is_live_period_series, parse_period, period_kind
+    period = parse_period(ser)
+    if period is not None:
+        if not is_live_period_series(ser):
+            return None
+        kind = period_kind(ser)
+    else:
+        if re.search(r"\d[HQ]", ser):
+            return None
+        kind = ("SPREAD" if ser.endswith("SPREAD") else "TOTAL" if ser.endswith("TOTAL")
+                else "GAME" if ser.endswith("GAME") else None)
     if kind is None or ser.endswith("TEAMTOTAL"):
         return None
     m = re.match(r"^(\d{2})([A-Z]{3})(\d{2})", ev)
     if not m:
         return None
     return {"series": ser, "event": ev, "code": ev[len(m.group(0)):], "sel": sel, "kind": kind,
-            "day": "20%s-%02d-%s" % (m.group(1), MON.get(m.group(2), 0), m.group(3))}
+            "period": period, "day": "20%s-%02d-%s" % (m.group(1), MON.get(m.group(2), 0), m.group(3))}
 
 
 def _ncaab_team_side(code: str, sel: str, row) -> Optional[str]:
@@ -353,22 +377,30 @@ def ncaab_game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
     except Exception:  # noqa: BLE001
         line = None
     kind = p["kind"]
+    period = p.get("period")
     cal = NCAAB_CAL
+    mt_c, st_c = mt + cal["bias_total"], st * cal["sd_mult_total"]
+    mm_c, sm_c = mm + cal["bias_margin"], sm * cal["sd_mult_margin"]
+    if period in ("1H", "2H"):
+        from research.live_snipe.period_model import ncaab_period_moments
+        mt_c, st_c, mm_c, sm_c = ncaab_period_moments(period, mt_c, st_c, mm_c, sm_c)
+    elif period is not None:
+        return None
     if kind == "TOTAL":
         if line is None:
             mnum = re.match(r"^(\d+)$", p["sel"])
             if not mnum:
                 return None
             line = float(mnum.group(1)) - 0.5
-        py = 1.0 - float(norm.cdf((line - (mt + cal["bias_total"])) / (st * cal["sd_mult_total"])))
+        py = 1.0 - float(norm.cdf((line - mt_c) / st_c))
         team = None
     else:
         team = _ncaab_team_side(p["code"], p["sel"], row)
         if team is None:
             return None
         sgn = 1.0 if team == "home" else -1.0
-        mu = sgn * (mm + cal["bias_margin"])
-        sd = sm * cal["sd_mult_margin"]
+        mu = sgn * mm_c
+        sd = sm_c
         if kind == "SPREAD":
             if line is None:
                 mnum = re.match(r"^[A-Z]+(\d+)$", p["sel"])
@@ -386,11 +418,12 @@ def ncaab_game_model_lookup(leg: Mapping[str, Any]) -> Optional[dict]:
         gen = pd.Timestamp(gen).tz_convert("UTC").isoformat() if pd.Timestamp(gen).tzinfo else pd.Timestamp(gen).tz_localize("UTC").isoformat()
     except Exception:  # noqa: BLE001
         gen = str(gen)
+    src_tag = "cal_gb200_" + period if period else "cal_gb200"
     res = {"model_p": round(float(min(max(prob, 0.0), 1.0)), 4), "generated": gen,
-           "source": "ncaab_capture_forecast:%s:cal_gb200" % Path(F["path"]).name,
-           "game": p["code"], "kind": kind, "team_side": team, "line": line,
-           "home_mean": (mt + mm) / 2.0, "away_mean": (mt - mm) / 2.0, "min_games": mg}
-    if kind == "GAME":
+           "source": "ncaab_capture_forecast:%s:%s" % (Path(F["path"]).name, src_tag),
+           "game": p["code"], "kind": kind, "period": period, "team_side": team, "line": line,
+           "home_mean": round((mt_c + mm_c) / 2.0, 2), "away_mean": round((mt_c - mm_c) / 2.0, 2), "min_games": mg}
+    if kind == "GAME" and not period:
         try:
             from research.live_snipe.promoted_mainline_models import promote_ncaab_ml
             res = promote_ncaab_ml(leg, res, row)

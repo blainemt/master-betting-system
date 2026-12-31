@@ -1,0 +1,65 @@
+{
+  "id": "00_FBQ-GB200-029-R3",
+  "study": "GB200-029 E_live_state NFL refill pass 3",
+  "research_only": true,
+  "sport": "NFL only (never pooled with other sports)",
+  "prior_passes_read": [
+    "lane_reports/GB200-029.md (1084 discovery variants, 1-game holdout, no live price)",
+    "lane_reports/GB200-029_refill1.md (1516 new variants, 1-game holdout, corrected multiple testing)",
+    "work dir 00_FBQ-GB200-029-R2_work results (998 new variants on nflfastR PBP 2026 weeks 1-16, 179 discovery games, 51 confirmation games, 25 band80 CONFIRMED via confirmation fold; official holdout 1 game)"
+  ],
+  "primary_data": {
+    "panel": "research/feature_mart/pbp/nfl_plays.parquet (2026 NFL plays, 230 games, weeks 1-16, ET game_date 2026-09-09..2026-12-26, verified == lake gameday)",
+    "finals": "data/lake/sport=nfl/table=games/season=2026/part.parquet (read-only)",
+    "pregame_context": "same lake games: spread_line, total_line, div_game, home_rest, away_rest, roof, moneylines",
+    "cross_source": "inputs/live_states_preholdout.jsonl (ESPN live snapshots Dec 10-27, 32 games) via R2 panel_espn_disc.parquet (read-only) + pregame join by ET date/teams",
+    "official_holdout": "rows ET slate date >= 2026-12-28: research/live_game/capture/2026-12-28.jsonl -> R2 panel_espn_holdout.parquet (1 game, 74 non-tied states); never used for tuning"
+  },
+  "splits": {
+    "discovery_tuning": "pbp weeks 1-12 (179 games, 39 ET dates, 23,312 states) - all selection and BH happen here",
+    "confirmation_frozen": "pbp weeks 13-16 (51 games, 13 ET dates, 6,399 states) - scored ONCE after freezing",
+    "official_holdout": "ET date >= 2026-12-28 (1 NFL game) - scored ONCE at the end, reported separately"
+  },
+  "new_feature_families_not_in_prior_1084_1516_998": {
+    "pregame_context": "leader is pregame moneyline favorite/underdog, covers pregame spread as favorite, leader vig-free ML probability thresholds, divisional game, rest advantage, dome/closed roof, total line thresholds, current total over pregame line",
+    "play_state": "from raw play-by-play pre-play state: leader in opponent territory/red zone/first down/3rd+long, opponent on 4th down / 3rd+long / backed up (own <=20) / red zone / first down",
+    "score_history_v3": "seconds since LEADER last scored, last scoring play type (TD vs FG), last score by leader, opponent scoreless in Q4, leader also led at halftime",
+    "pace_cushion": "elapsed-time-per-drive pace estimate of remaining opponent possessions; margin >= 7*est_poss_left (cushion_ok) and >= 8*est_poss_left (cushion_strict)",
+    "recent_epa": "leader-perspective rolling mean of previous 8/12 offensive plays' EPA (home-perspective, strictly backward)",
+    "band_specific_v3": "margin_band [7,9]/[10,13]/[14,16] x Q4/Q4_OT/H2 x new filters (since_opp, lead_age, never_trained, leader_ball, fav, last_score_td)",
+    "intersections_v3": "hand-built new multi-condition gates (not present in prior ledgers)",
+    "negctrl_v3": "new early-quarter / trailing-side negative controls with new features"
+  },
+  "outcome": "leader at the state (larger score; tied states excluded) wins the final including OT. Game-level hit = first qualifying state per game (entry).",
+  "causality_rule": "Every feature at a pre-play state may use only plays up to and including that state (no future plays). R3 build is independently audited by truncating raw PBP at 200 sampled states and recomputing R2 panel features.",
+  "multiple_testing": {
+    "family": "all non-empty R3 variants tested on discovery; exact same-name duplicates of prior 1084+1516+998 rules are skipped and counted",
+    "bh": "BH q=0.10 and Bonferroni alpha=0.10/m applied to H0 hit<=0.97 and H0 hit<=0.80",
+    "primary_p": "p_primary = max(exact binomial on states, exact binomial on game-entry first states)",
+    "conservative_p": "p_cons = max(p_primary, one-sided date-cluster z with null variance p0(1-p0)/G over ET slate dates)",
+    "both_reported": true,
+    "ledger": "results/r3_variant_ledger.jsonl; one summary record appended to research/gb200_zero_miss/multiple_testing_ledger_gb200.jsonl"
+  },
+  "freeze_gates": {
+    "near97": "discovery hit>=0.97 AND game-entry hit>=0.97 AND n_states>=50 AND games>=10 AND dates>=5 AND BH q097_primary<=0.10 AND discovery sub-folds weeks1-6 / 7-12 each n>=10 hit>=0.95 and games>=5 game_hit>=0.90",
+    "band80": "0.80<=discovery hit<0.95 AND n_states>=50 AND games>=10 AND dates>=5 AND BH q080_primary<=0.10 AND discovery sub-folds weeks1-6 / 7-12 each n>=10 hit>=0.80 and games>=5 game_hit>=0.70",
+    "cap": "at most 15 near97 and 20 band80 representatives (family-diverse) frozen, plus all negative controls",
+    "frozen_before_confirmation": true
+  },
+  "verdict_rule": {
+    "CONFIRMED": "BH primary q<=0.10 in discovery AND confirmation-fold games>=15 AND confirmation hit>=0.97 (near97) / >=0.80 (band80) AND confirmation game-entry hit>=0.95 (near97) / >=0.75 (band80) AND official holdout does not contradict (when observable and matching states exist: holdout hit>=0.90 near97 / >=0.70 band80)",
+    "NOT CONFIRMED": "confirmation-fold hit below the bar, or official holdout clear failure (observable holdout hit<0.90 near97 / <0.70 band80), or BH fail while point-estimate gates hold and confirmation contradicts",
+    "INCONCLUSIVE": "discovery gates hold but confirmation games<15, or rule needs a feature not observable in the official holdout and single-game holdout cannot confirm; negative controls never CONFIRMED"
+  },
+  "red_team_r2_planned": [
+    "recompute R2 25 CONFIRMED band80 rules independently from raw PBP + our extended panel",
+    "causal prefix audit of R2 panel features at 200 sampled states (truncate PBP at play_id, recompute, compare)",
+    "wp orientation check (posteam-based vs home-based)",
+    "dedupe 25 rules into distinct state masks / pairwise Jaccard",
+    "leave-one-game-out, leave-one-week-out, leave-one-date-out stability on weeks 1-16 (230 games)",
+    "confirmation-fold exact binomial p-values and Bonferroni across 998 variants for H0 hit<=0.80 and <=0.90",
+    "cross-source ESPN snapshot check",
+    "power math for 97% hypothesis at 179 / 230 games"
+  ],
+  "price_coverage_planned": "read-only data/snapshots.db aggregates: KXNFL series in kalshi_ladder_snapshot (no KXNFLGAME), post-start Kalshi rows, post-start ESPN-book NFL ML rows (line_snapshot), and nearest live states for those quote events; no ROI or EDGE claim, no synthetic/fair translated_main_fair rows, no maker-fill claim"
+}

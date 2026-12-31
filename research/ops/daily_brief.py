@@ -141,8 +141,16 @@ def generate(root,now=None,out=None,refresh=False):
   s=diff.get("pool_stats") or {}
   lines.append("- Side-first check: %s aligned legs, %s legs removed for going against the model's main-line lean."%
                (s.get("aligned",0),s.get("rejected",0)))
+ # GB-221 item 8: daily shadow scoreboard (placed vs unplaced pool legs, by sport and market).
+ sb=root/"research/accel/scoreboard"/((prev).isoformat()+".md")
+ if not sb.exists():sb=root/"research/accel/scoreboard/latest.md"
+ if sb.exists():
+  try:
+   body=[x for x in sb.read_text().splitlines() if not x.startswith("# ")]
+   lines+=["","## Shadow scoreboard (%s)"%sb.stem,""]+body+["","Full scoreboard: %s."%sb.relative_to(root)]
+  except OSError:pass
  lines+=["","## Today's work","",
-  "- Place both automatic Kalshi ladders before other work at about 4:30 AM PT and 3:25 PM PT: 50x, 100x, 250x, 500x and 1000x, at $%.2f per ticket."%stake,
+  "- Place both automatic Kalshi ladders before other work at 9:30 AM PT and 3:25 PM PT: 50x, 100x, 250x, 500x and 1000x, at $%.2f per ticket."%stake,
   "- Every leg goes through the model; daily ladder legs need at least 85% model probability and ask, and must follow the model's side.",
   "- Continue separate sport-by-sport research toward 75%+ main-line accuracy, including granular matchup factors and right-tail alt lines across all six core sports.",
   "- Daily agent round table at 10:30 AM PT reviews cross-team findings and proposes the next experiments."]

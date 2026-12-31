@@ -1,0 +1,107 @@
+{
+  "study": "FBQ-971",
+  "title": "Do live in-game legs get a smaller RFQ haircut than pregame legs on real Kalshi fills?",
+  "schema": "fbq971_preregistration_v1",
+  "frozen": true,
+  "created_utc": "2026-12-31T01:38:10Z",
+  "primary_hypothesis": "Tickets containing live legs have a smaller RFQ haircut (lower h_gross = recorded fill price / product of leg side asks) than comparable pregame tickets on real Kalshi combo fills.",
+  "primary_metric": "mean difference in log(h_gross) = log(fill_price / product(leg side_ask)), live minus pregame; negative means live tickets fill closer to the product of asks (smaller haircut).",
+  "primary_panel": "Deduplicated real Kalshi combo tickets from data/real_kalshi_combos.jsonl with latest complete leg_grades, complete leg side_asks (leg_grades or fallback from same-ticket leg rows), recorded gross fill price, settled ticket result yes/no, no void, n_legs>=2, ET placement date not in 2026-11-28/29 and not reserve 2026-12-28..30, and a known ticket-level live flag.",
+  "primary_matching": "Exact strata on n_legs bin (<15, 15-24, 25-34, 35-44, 45+) x fill price band (<0.005, 0.005-0.01, 0.01-0.02, 0.02-0.05, >=0.05); stratum-weighted live minus pregame mean log(h_gross), plus OLS with log(n_legs), log(fill_price), price-band dummies and primary sport dummies.",
+  "primary_inference": "B=2000 cluster bootstrap over ticket and ET placement date clusters; two-sided percentile p-value; 95% CIs.",
+  "sample_gate": "Mandatory INCONCLUSIVE if live legs < 50 or live ET dates < 15 under the primary live classification; report counts for strict per-leg explicit live, ticket-level live, and union explicit-or-inferred live.",
+  "secondary_tests": [
+    "Ticket-level fee-adjusted ROI in dollars at recorded fills with exact ceil fee ceil(0.07*p*(1-p)*100)/100 per contract, live vs pregame, clustered bootstrap.",
+    "Ticket-level price-matched placebo: permutation of live labels within n_legs x price-band strata (1000 permutations).",
+    "Leg-level calibration: hit minus side_ask, Brier vs ask, log-loss vs ask for strict per-leg explicit live vs explicit pregame, matched on ticket n_legs bin x ask band; sensitivity with ticket-level live and explicit-or-inferred live.",
+    "NBA-only leg calibration subset (parent diagnosis focus)."
+  ],
+  "feature_discovery_candidates": [
+    {
+      "name": "pbp_rot_stint_vol_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/transitions.parquet: gid,date_et,pid,landmark,k,on_start,exit_cause"
+      ],
+      "definition": "prior-20-game mean of within-game SD of on-court stint length (2-min buckets, landmark=1 transitions)"
+    },
+    {
+      "name": "pbp_coach_hook_rate_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/transitions.parquet: on_start,exit_cause,landmark"
+      ],
+      "definition": "prior-20-game mean non-foul on-court exits (exit_cause 3,4) per 36 on-court minutes from landmark=1 transitions"
+    },
+    {
+      "name": "pbp_q4_close_usage_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/landmarks.parquet: landmark,pts_so_far,min_so_far,margin_abs"
+      ],
+      "definition": "prior-20-game mean Q4-start scoring rate (pts/min) in close games (|margin|<=6), min 3 close games"
+    },
+    {
+      "name": "pbp_q4_stint_sec_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/landmarks.parquet: landmark,stint_sec"
+      ],
+      "definition": "prior-20-game mean continuous on-court seconds at Q4 start (landmark=3)"
+    },
+    {
+      "name": "pbp_luck_resid_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/landmarks.parquet: landmark,pts_so_far,min_so_far,box_pts,box_min"
+      ],
+      "definition": "prior-20-game mean of (Q4-start pts_so_far - prior causal points-per-minute * min_so_far), min 5 prior games"
+    },
+    {
+      "name": "pbp_team_pace_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/landmarks.parquet: gid,team,date_et,landmark,pace_pts,elapsed_min"
+      ],
+      "definition": "prior-20-team-game mean Q4-start pace (pace_pts / elapsed_min)"
+    },
+    {
+      "name": "pbp_blowout_rest_prior20",
+      "source": [
+        "research/freebuff_runs/fbq959_work/landmarks.parquet: landmark,margin_abs",
+        "research/freebuff_runs/fbq959_work/transitions.parquet: landmark=3,k=0,on_start"
+      ],
+      "definition": "prior-20-game mean indicator of sitting at Q4 start when |margin|>=15 (min 3 blowout games)"
+    },
+    {
+      "name": "mkt_vig_total",
+      "source": [
+        "research/runpod_gpu/batch16_build/data/fs_nba_base.parquet: po,pu"
+      ],
+      "definition": "current-game real-vig total juice po+pu-1 (pregame market microstructure)"
+    },
+    {
+      "name": "sched_travel_stack",
+      "source": [
+        "research/runpod_gpu/batch16_build/data/fs_nba_base.parquet: b2b,three_in_four,four_in_six,travel_miles,tz_shift,games_last7"
+      ],
+      "definition": "current-game composite b2b + three_in_four + 0.5*four_in_six + travel_miles/1500 + abs(tz_shift)/3 + games_last7/5"
+    }
+  ],
+  "feature_testing": "Strict chronological WF: F1 train 2023-24 -> test 2024-25; F2 train 2023-24..2024-25 -> test 2025-26; 2026-27 Dec F3 frozen prior-season transfer on canonical Design B test dates (12-07..13,14..19,21..27). Model y_over ~ logit(market nv_over) + z(feature) vs recalibrated market baseline; metrics Delta Brier and Delta log-loss; B=2000 cluster bootstrap by game (gid/game_key) and ET date; two-sided p. All invented candidates tested in every cell and included in BH/Holm.",
+  "f3_execution_check": "Derived F3 panel research/freebuff_runs/fbq970_work/f3_fresh.parquet from full Dec-2026 quote_time_log + results.jsonl; coverage gate requires 15+ ET dates and 23k+ legs. Canonical FBQ-911 Design B rolling-origin folds; fit only on each fold's earlier training dates (train 12-03..06 -> test 12-07..13; train 12-03..13 -> test 12-14..19; train 12-03..19 -> test 12-21..27); reserve 12-28..30 excluded; Nov 28-29 never fitted. Evaluate OOS Brier/log-loss vs Kalshi mid and B1 close subset, and fee-adjusted ROI of model-selected real-ask legs.",
+  "holdouts": [
+    "2026-11-28",
+    "2026-11-29",
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30"
+  ],
+  "multiplicity": "BH and Holm across all formal p-value cells (ticket/leg live tests, feature discovery cells, F3 cells); report counts at 0.05.",
+  "guardrails": [
+    "read-only inputs; no SQLite opened",
+    "no translated_main_fair/synthetic-ask rows",
+    "real Kalshi asks and recorded fills only",
+    "exact ceil taker fee",
+    "spread<=0.05 for F3",
+    "no maker-ROI claim",
+    "no bets/APIs",
+    "ET dates via America/New_York",
+    "no independent product SGP baseline",
+    "no nth-root smear"
+  ]
+}

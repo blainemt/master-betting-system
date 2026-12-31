@@ -1,0 +1,9 @@
+DISC-016: Time-to-expiry calibration drift on Kalshi prop legs: does the final-minutes departure appear outside moneyline?
+
+Source: research/discovery/2026-12-30_discovery.md. Source URLs: ['https://arxiv.org/abs/2607.14430', 'https://arxiv.org/abs/2602.19520']
+
+Hypothesis: Calibration of Kalshi prop-leg prices (NBA/NHL points, rebounds, assists, SOG) departs from realized frequency only in the last ~10-30 minutes before settlement, and the departure is in the direction that makes ask-side NO legs systematically cheaper. A TTE-binned calibration offset estimated on earlier seasons improves out-of-sample Brier and fee-adjusted ROI on held-out seasons.
+
+Test plan: Multi-season, read-only (sqlite mode=ro): pull Kalshi prop trades/quotes with settlement timestamps for at least 3 seasons; bin legs by minutes-to-expiry (>60, 10-60, <10) and price band. Fit a Platt/beta offset per TTE bin on season N-2 and N-1; evaluate on season N with date-clustered bootstrap CIs and BH correction across bins. Compare against the FBQ-033 real-ask map as baseline. Success requires a positive post-fee CI lower bound in at least two held-out seasons. Pre-register bins and the fee model before running.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc016_kalshi_tte_calibration_prop_legs.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

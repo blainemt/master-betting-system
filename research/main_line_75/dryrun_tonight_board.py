@@ -38,7 +38,7 @@ for flag_val, label in [("0", "BASE (flag OFF)"), ("1", "PROMOTED (flag ON)")]:
     ncaab_ml_scored = 0
     nba_prop_scored = 0
     for leg in all_legs:
-        res = mmg.check_leg(leg, floor=0.87, now=now, injuries=injuries, trades=trades)
+        res = mmg.check_leg(leg, floor=mmg.DEFAULT_FLOOR, now=now, injuries=injuries, trades=trades)
         src = str(res.get("model_source") or "")
         if "gb209_ncaab_ml_ens_v1" in src:
             promoted_scored += 1

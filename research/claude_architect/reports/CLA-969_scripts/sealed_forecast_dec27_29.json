@@ -1,0 +1,39 @@
+{
+  "schema": "cla969.sealed_forecast.v1",
+  "written": "2026-12-30T07:55 PT",
+  "holdout": "Dec 27-29, 2026 period-market legs. No outcome was read. Score only after Blaine opens Dec 27+ results.",
+  "source_legs": "research/claude_architect/reports/CLA-957_scripts/shadow_fwd_dec27_29.jsonl (2,583 rows, result null on all; 2,537 tight)",
+  "selector": "Cells = sport/market/favoured side x mid band. A cell is held when its graded legs (Nov 6 - Dec 26, u_per.jsonl) number 30+ and leg-level z is >= 2 (boost) or <= -2 (veto).",
+  "tests": [
+    {
+      "id": "T969-1",
+      "claim": "The four veto cells the selector holds at the end of Dec 26 hit at their mid on unseen dates, not at the graded shortfall.",
+      "cells": ["nba/SPREAD/N|90-93", "nba/SPREAD/N|96+", "nba/TOTAL/Y|96+", "nhl/SPREAD/N|90-93"],
+      "unseen_legs": 323,
+      "expected_hits_at_mid": 296.3,
+      "expected_hits_if_graded_shortfall_carries": 291.4,
+      "graded_shortfall_pp": -1.52,
+      "sd_hits_at_mid": 5.0,
+      "pass_rule": "hits >= 292 (within one SD of the mid expectation)",
+      "power_note": "The two hypotheses differ by 4.9 hits, about one SD. Three slates cannot separate them; accumulate to 1,500+ legs before reading it as evidence."
+    },
+    {
+      "id": "T969-2",
+      "claim": "The one boost cell the selector holds (NBA period team total YES at 85-90c) hits at its mid on unseen dates.",
+      "cells": ["nba/TEAMTOTAL/Y|85-90"],
+      "unseen_legs": 50,
+      "expected_hits_at_mid": 43.8,
+      "expected_hits_if_graded_excess_carries": 45.7,
+      "graded_excess_pp": 3.85,
+      "pass_rule": "hits <= 45",
+      "power_note": "50 legs; descriptive only."
+    },
+    {
+      "id": "T969-3",
+      "claim": "2027 MLB season: no pitcher feature of this brief (suppression z, Drama share, dispersion, market-residual rating) improves Brier against the Kalshi mid on strikeout legs at 85c+ when fitted on 2026 and frozen.",
+      "frozen": "tercile cuts in README.md; slopes = final state of pass A2c",
+      "pass_rule": "date-clustered z of the Brier difference stays above -3.0 for every feature x side cell after 2,000 legs",
+      "power_note": "Opens in April 2027."
+    }
+  ]
+}

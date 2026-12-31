@@ -1,0 +1,52 @@
+{
+  "study": "FBQ-989",
+  "created_utc": "2026-12-30T23:59:00Z",
+  "research_only": true,
+  "parent": {
+    "study": "GB200-035-R1 (NCAAF C_frontier)",
+    "rule": "N22_narrow<=2c_side=no_ask>=0.95",
+    "parent_result": "n=366, hit=96.72%, ask=0.95, folds 3/3, NOT CONFIRMED (no NCAAF holdout rows)"
+  },
+  "frozen_gate": "width = ask - bid <= 0.02 AND side == 'no' AND ask >= 0.95 (no re-tuning)",
+  "primary_test": {
+    "population": "Real Kalshi pregame quotes from research/model_continuous/quote_time_log/log/*.parquet joined on ticker to research/forward_tracker/results.jsonl (settled binary result yes/no); one canonical quote per ticker+side = pregame ask_valid snapshot (complete bid and ask) closest to 60 minutes before tip; ET slate date game_date_pt >= 2026-12-28; transfer sports NBA, NCAAB, NHL, NFL (NCAAF excluded: zero holdout rows).",
+    "hypothesis": "Pooled transfer-sport hit rate is above ask (positive hit-ask gap) in the 2026-12-28+ holdout, same direction as parent NCAAF.",
+    "primary_metric": "hit rate minus mean ask (probability points), fee-adjusted taker ROI at real asks (per-contract fee = ceil(0.07*p*(1-p)*100)/100, p=ask; cost=ask+fee; ROI=sum(hit-cost)/sum(cost)), with game-clustered and ET-date-clustered 95% bootstrap CIs (B=2000) and ET-date cluster-robust p-values.",
+    "placebo": "Same dates/sports, width > 0.02, side == 'no', ask >= 0.95.",
+    "sensitivity": "ask == 0.95 only (parent 85-95 extract cap).",
+    "secondary_checks": [
+      "Canonical FBQ-911 Design B rolling-origin folds on Dec-2026 quote_time_log+results panel (train 12-03..06/13/19 -> test 12-07..13/14..19/21..27; fit only on each fold's earlier training dates).",
+      "Pre-holdout expanding seasonal walk-forward on research/gb200_zero_miss/inputs/kalshi_legs_85_95.csv.gz all sports (2025-26 -> 2026-27 early/mid/late folds; never fit on 2026-11-28/29; never fit on holdout).",
+      "Holdout selection-bias diagnostics only (not EDGE inputs): research/gb200_zero_miss/inputs/real_distinct_legs.parquet and research/claude_handoff/real_ticket_legs_export.csv joined to quote_time_log for widths.",
+      "Zero-miss P0 for K=5/10/15 one-leg-per-game same-slate tickets (one highest-ask eligible gate leg per game)."
+    ]
+  },
+  "edge_gate": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q <= 0.05 and Holm <= 0.05 across all tested cells, n >= 50 bets over >= 15 ET dates, consistent direction across full-season folds, and p_model beats both B1_market_close and Kalshi mid on Brier and log-loss.",
+  "multiplicity": {
+    "correction": "Benjamini-Hochberg q-values and Holm adjusted p-values computed globally over every formal test cell: gate and price-matched placebo cells per sport/pooled across holdout, F3 folds, seasonal folds, exact-ask sensitivity, ticket cells, model comparisons, and all discovered candidate-feature tests.",
+    "evaluable_min": "Cells with n<5 are recorded but marked not evaluable; BH/Holm include all cells with n>=5 formal tests."
+  },
+  "candidate_feature_discovery_plan": {
+    "minimum_candidates": 5,
+    "planned_candidates": [
+      "nba_player_q1_minutes_prior (research/feature_mart/pbp/nba_player_box.parquet)",
+      "nba_player_q4_min_share_prior (research/feature_mart/pbp/nba_player_box.parquet)",
+      "nba_team_3pa_rate_prior (research/feature_mart/pbp/nba_player_box.parquet)",
+      "nfl_team_proe_prior3 (research/feature_mart/pbp/nfl_team_opportunity.parquet)",
+      "nfl_team_rz_pass_share_prior3 (research/feature_mart/pbp/nfl_team_opportunity.parquet)",
+      "nfl_team_air_yards_per_play_prior3 (research/feature_mart/pbp/nfl_team_opportunity.parquet)",
+      "kalshi_ask_volatility_prequote (research/model_continuous/quote_time_log/log/*.parquet)",
+      "kalshi_quote_staleness (research/model_continuous/quote_time_log/log/*.parquet)",
+      "kalshi_spread_skew (research/model_continuous/quote_time_log/log/*.parquet)",
+      "kalshi_ask_momentum_prequote (research/model_continuous/quote_time_log/log/*.parquet)"
+    ],
+    "method": "Strict chronological walk-forward: threshold/standardization and logistic coefficients fitted only on earlier dates, scored on strictly later dates. Each candidate tested with OOF log-loss improvement and high-vs-low residual edge contrast; all tests go into the global BH/Holm ledger.",
+    "leakage_guards": [
+      "Never fit on 2026-11-28 or 2026-11-29.",
+      "Never fit on holdout dates >= 2026-12-28.",
+      "PBP features use only games strictly earlier than the prediction ET date.",
+      "Quote microstructure features use only snapshots strictly earlier than the canonical quote time.",
+      "No synthetic fair-price (translated_main_fair) rows; real Kalshi asks/bids only."
+    ]
+  }
+}

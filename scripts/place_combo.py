@@ -61,6 +61,7 @@ from research.live_snipe.preplacement_check import (
 ASK_FIELDS = ("side_ask",) + tuple(f for f in _BASE_ASK_FIELDS if f != "side_ask") + ("ask_at_place",)
 from scripts.kalshi_order_validator import (  # CoS-039 shared pre-placement validator
     MIN_FILL_FAIR,
+    NCAAB_EXCLUDED_SPORTS,
     KalshiOrderValidationError,
     check_order as _validator_check_order,
     fill_fair_ratio as _validator_fill_fair_ratio,
@@ -267,6 +268,9 @@ def append_combo_row(
                 )
                 raise ComboRowRefusal("; ".join(_override_problems))
     target = Path(path) if path is not None else COMBOS_JSONL
+    if str(fixed.get("event") or "") == "combo_fill":
+        from scripts.leg_tags import tag_logged_row
+        fixed = tag_logged_row(fixed)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(fixed, default=str) + "\n")
@@ -507,7 +511,8 @@ def build_combo_fill_row(
                 )
         else:
             row.setdefault("fill_fair_override", False)
-    return sanitize_receipt_logging(row, override_reason=override_reason, accepted_reason=accepted_reason)
+    from scripts.leg_tags import tag_logged_row
+    return tag_logged_row(sanitize_receipt_logging(row, override_reason=override_reason, accepted_reason=accepted_reason))
 
 
 def _fill_amounts_from_fills(fills: Any) -> tuple[Optional[float], Optional[float]]:
@@ -1718,8 +1723,11 @@ def default_ticket_stake() -> float:
         from research.bankroll.stake_schedule import default_stake
         return float(default_stake())
     except Exception as exc:
-        print("stake schedule unavailable (%s); using $2.50 per ticket" % type(exc).__name__, file=sys.stderr)
-        return 2.50
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _ZI
+        fb = 5.0 if _dt.now(_ZI("America/Los_Angeles")).date().isoformat() >= "2026-12-31" else 2.50
+        print("stake schedule unavailable (%s); using $%.2f per ticket" % (type(exc).__name__, fb), file=sys.stderr)
+        return fb
 
 
 def place_combo(
@@ -1815,12 +1823,16 @@ def place_combo(
     requote_sleep: Any = None,  # BP-92 (tests inject a fake clock sleep)
     ladder_lower_tier: Optional[tuple] = None,  # BP-92 (lower_tier, lower_multiple)
     ladder_rebuild_legs: Optional[Sequence[Mapping[str, Any]]] = None,  # BP-92
+    shorten_check: bool = True,  # BP-94
+    shorten_drop_legs: Optional[int] = None,  # BP-94
+    shorten_payout_tolerance: float = 0.10,  # BP-94
+    shorten_min_legs: int = 2,  # BP-94
 ) -> PlaceComboResult:
     """Create RFQ, fetch quotes, gate, and (only if live=True) accept.
 
     CoS-039: scripts.kalshi_order_validator runs first. A ticket with a leg missing
     model_p / side ask / model_floor (ticket-level model_floor or combo_row counts),
-    a leg from an excluded series (KXNCAAMB*, CoS-037), or more than 2 legs from an
+    a leg from an explicitly excluded series, or more than 2 legs from an
     uncertified/paper-only model without approval_waiver is refused before any client
     call. Quotes with fill/fair < min_fill_fair (0.85) are skipped; there is no upper
     target-multiple cap (Pass 173). model_floor: ticket-level floor when legs do not
@@ -1847,6 +1859,7 @@ def place_combo(
     accept, only through the ticker guard (ticker = mve when ticker is
     absent). A row with neither ticker nor mve is refused before any write.
     """
+    _bp94_pregame_kwargs: dict = {}
     live, dry_run = _resolve_mode(live, dry_run)
     if target_cost_centi_cents is None:
         _requested_stake = stake
@@ -1974,6 +1987,9 @@ def place_combo(
     _vkw: dict = {}
     if excluded_series_prefixes is not None:
         _vkw["excluded_series_prefixes"] = tuple(excluded_series_prefixes)
+        # Preserve explicit NCAAB exclusion, including legs identified only by sport.
+        if any(p and str(p).upper().startswith("KXNCAAMB") for p in _vkw["excluded_series_prefixes"]):
+            _vkw["excluded_sports"] = NCAAB_EXCLUDED_SPORTS
     _vrep = _validator_check_order(rows, ticket=_vticket, approval_waiver=approval_waiver, **_vkw)
     if not _vrep["ok"]:
         _verr = KalshiOrderValidationError(_vrep["violations"], ticket_id=ticket_id)
@@ -2083,7 +2099,11 @@ def place_combo(
                 _b87_seen.add(_bk)
                 _b87_extra.append(_br)
         _b87_existing = list(existing_tickets or []) + _b87_extra
-        _pp = _ppg_pregame(
+        def _bp94_pregame(ticket, **kwargs):
+            _bp94_pregame_kwargs.update(kwargs)
+            return _ppg_pregame(ticket, **kwargs)
+
+        _pp = _bp94_pregame(
             _pp_ticket,
             existing_tickets=_b87_existing or None,
             prior_tickets=prior_tickets,
@@ -2469,6 +2489,151 @@ def place_combo(
             _tm = None
             if isinstance(combo_row, Mapping):
                 _tm = _num_or_none(combo_row.get("target_multiple", combo_row.get("target_mult")))
+            _bp94_audit_original = (result.prebet_audit, result.prebet_receipt_path)
+            _bp94_short_cal = {}
+            _bp94_valid_audits = {}
+
+            def _bp94_validate(candidate, rnd):
+                from research.live_snipe import fast_parlay_placer as _fp
+                from scripts import requote_loop as _rq94
+                keys = [(market_ticker_of(l), leg_side(l)) for l in candidate]
+                if len(set(keys)) != len(keys):
+                    return "duplicate_legs"
+                short_posted = posted_multiplier(candidate, None)
+                ticket = dict(combo_row) if isinstance(combo_row, Mapping) else {}
+                ticket["legs"] = list(candidate)
+                ticket["ticket_id"] = ticket_id
+                if short_posted is not None:
+                    ticket["posted_mult"] = short_posted
+                if model_floor is not None:
+                    ticket["model_floor"] = model_floor
+
+                if rnd is not None:
+                    mt = rnd.get("market_ticker")
+                else:
+                    mt = None
+                day = ticket.get("slate_date") or ticket.get("date") or datetime.now(PT).date().isoformat()
+                day = str(day)[:10]
+                paths = []
+                for ap in (slate_combos_path, combos_path, wave_history_path):
+                    if ap is not None and Path(ap) not in paths:
+                        paths.append(Path(ap))
+                if not (os.environ.get("PYTEST_CURRENT_TEST") or "pytest" in sys.modules):
+                    if COMBOS_JSONL not in paths:
+                        paths.append(COMBOS_JSONL)
+                ls = _fp.combo_leg_set(candidate)
+                for ap in paths:
+                    ledger = _fp.load_same_day_combos(ap, day)
+                    if ls in ledger["leg_sets"]:
+                        return "duplicate_combo: same-day leg set in %s" % ledger["leg_sets"][ls]
+                    if mt and str(mt) in ledger["tickers"]:
+                        return "duplicate_combo: same-day market ticker %s" % mt
+                for prior in _audit_prior:
+                    if isinstance(prior, Mapping):
+                        prior_legs = prior.get("legs") or prior.get("combo_selected") or []
+                        prior_mt = prior.get("market_ticker")
+                        prior_id = prior.get("ticket_id") or prior.get("ticket") or prior.get("tag")
+                        if prior_legs and isinstance(prior_legs, (list, tuple)) and _fp.combo_leg_set(prior_legs) == ls:
+                            return "duplicate_combo: %s" % (prior_id or "prior ticket")
+                        if mt and prior_mt and str(prior_mt) == str(mt):
+                            return "duplicate_combo: market ticker %s" % mt
+                    elif isinstance(prior, (list, tuple)) and _fp.combo_leg_set(prior) == ls:
+                        return "duplicate_combo: prior ticket"
+
+                if rnd is None:
+                    original_rows = {(market_ticker_of(l), leg_side(l)): l for l in rows if isinstance(l, Mapping)}
+                    raw_candidate = [original_rows.get((market_ticker_of(l), leg_side(l)), l) for l in candidate]
+                    vr = _validator_check_order(raw_candidate, ticket=dict(ticket, legs=list(raw_candidate)),
+                                                approval_waiver=approval_waiver, **_vkw)
+                    if not vr["ok"]:
+                        return "validator: %s" % vr.get("violations")
+                    status_bad = check_leg_status_and_spread(candidate)
+                    if status_bad:
+                        return "leg_status: %s" % status_bad
+                    prov = _ppg_calibration(candidate, params=alt_ladder_params)
+                    if prov.reasons:
+                        return "calibration: %s" % list(prov.reasons)
+                    if preplacement_gate:
+                        pp_ticket = dict(_pp_ticket)
+                        pp_ticket["legs"] = list(raw_candidate)
+                        if short_posted is not None and "posted_mult" in pp_ticket:
+                            pp_ticket["posted_mult"] = short_posted
+                        pp = _ppg_pregame(pp_ticket, **_bp94_pregame_kwargs)
+                        if pp.reasons:
+                            return "preplacement_gate: %s" % list(pp.reasons)
+                    else:
+                        from research.live_snipe.preplacement_gate import (
+                            validate_same_side_game_line_stacking as _stacking)
+                        st = _stacking([dict(l, side=leg_side(l)) for l in candidate])
+                        if not st.allowed:
+                            return "same_side_game_line_stacking: %s" % list(st.reasons)
+                    se, sj, _ = enrich_cal_p(candidate, alt_ladder_params)
+                    if sj is None:
+                        return "missing_cal_p"
+                    _bp94_short_cal[ls] = sj
+                    if preplacement_gate:
+                        ne = _ppg_negative_edge(se)
+                        if not ne.allowed:
+                            return "negative_edge: %s" % list(ne.reasons)
+                        oo = _ppg_oos_tier(
+                            dict(_oos_ticket, legs=list(candidate)), legs=se, model_floor=model_floor,
+                            oos_calibration_path=oos_calibration_path,
+                            oos_calibration_table=oos_calibration_table,
+                            min_samples=oos_min_samples, min_dates=oos_min_dates, now=now,
+                            require_lcb=oos_require_lcb)
+                        if not oo.allowed:
+                            return "oos_tier: %s" % list(oo.reasons)
+                    g = check_placeable(se, ticket_id=ticket_id, ticket_name=ticket_name, placer=placer,
+                                        safe=safe, ledger_path=ledger_path, log_refusals=False)
+                    if not g.allowed:
+                        failing = list(g.failing_legs)
+                        only_margin = bool(failing) and all(
+                            f.reason == "p_lt_ask_plus_fee_plus_margin" for f in failing
+                        ) and not any("same game" in n for n in g.notes)
+                        if not (owner_requested and only_margin):
+                            return "per_leg_gate"
+                    lf, _ = check_leg_prechecks(
+                        se, live=live, forecast_out=forecast_out, fresh_out=fresh_out,
+                        team_starters=team_starters, forecast_fetched_at=forecast_fetched_at,
+                        ticket_id=ticket_id, placer=placer, ledger_path=ledger_path,
+                        log_refusals=False,
+                        owner_same_day_forecast_ok=bool(owner_requested) and
+                        owner_same_day_post_cutoff_forecast(forecast_fetched_at, se))
+                    if lf:
+                        return "leg_precheck: %s" % lf
+                    at = dict(_audit_ticket)
+                    at["legs"] = [dict(l, ticker=market_ticker_of(l), side=leg_side(l)) for l in candidate]
+                    if short_posted is not None and "posted_mult" in at:
+                        at["posted_mult"] = short_posted
+                    ak = dict(_audit_kwargs)
+                    ak.pop("rfq", None)
+                    import copy
+                    ar = copy.copy(result)
+                    ar.notes = []
+                    ar.reasons = []
+                    if not _run_prebet_audit(ar, at, live=live, receipt_dir=prebet_receipt_dir,
+                                             audit_kwargs=ak, input_error=_audit_input_error):
+                        return "prebet_audit: %s" % (ar.reasons or ar.prebet_audit)
+                    _bp94_valid_audits[ls] = (ar.prebet_audit, ar.prebet_receipt_path)
+                    return None
+
+                # Validate the selected shortened quote against the same live quote gates.
+                # If the shorter ticket fails, the loop retains the full ticket.
+                chosen_q = dict((rnd.get("chosen") or {}).get("quote") or {})
+                rid = rnd.get("rfq_id")
+                chosen_q["rfq_id"] = chosen_q.get("rfq_id") or rid
+                if not (chosen_q.get("id") or chosen_q.get("quote_id")):
+                    return "missing_quote_id"
+                sj = _bp94_short_cal.get(ls)
+                ev = evaluate_quote(
+                    chosen_q, cal_joint=sj, posted_mult=short_posted, our_rfq_id=rid,
+                    self_creator_prefix=self_creator_prefix, ev_min=ev_min,
+                    max_quote_age_s=max_quote_age_s, min_pct_of_posted=min_pct_of_posted,
+                    min_all_in=min_all_in, tick_buffer=tick_buffer, now=now)
+                if not ev.get("allowed"):
+                    return "quote_gate: %s" % list(ev.get("reasons") or [])
+                return None
+
             _bp92_log = _bp92.requote_before_selection(
                 sys.modules[__name__], client, result, target_multiple=_tm, enriched=enriched, our_rfq_id=our_rfq_id, quotes=quotes,
                 market_ticker=market_ticker, stake=(stake if stake else target_cost_centi_cents / 10000.0),
@@ -2477,8 +2642,13 @@ def place_combo(
                 early_accept=requote_early_accept, quote_wait_s=requote_quote_wait_s,
                 swap_candidates=swap_candidates, sleep=requote_sleep, writes=writes,
                 allow_under_target=bool(allow_under_target),
-                ladder_lower_tier=ladder_lower_tier, ladder_rebuild_legs=ladder_rebuild_legs)
+                ladder_lower_tier=ladder_lower_tier, ladder_rebuild_legs=ladder_rebuild_legs,
+                shorten_check=shorten_check, shorten_drop_legs=shorten_drop_legs,
+                shorten_payout_tolerance=shorten_payout_tolerance,
+                shorten_min_legs=shorten_min_legs, shorten_validate=_bp94_validate)
             if _bp92_log.get("best_rfq_id"):
+                _bp94_full_enriched = list(enriched)
+                _bp94_full_posted = posted
                 our_rfq_id = _bp92_log["best_rfq_id"]
                 result.rfq_id = our_rfq_id
                 quotes = _bp92_log.get("best_quotes") or quotes
@@ -2489,217 +2659,348 @@ def place_combo(
                     enriched = list(_bp92_log["best_legs"])
                     posted = posted_multiplier(enriched, None)
                     result.posted_mult = posted
+                if _bp92_log.get("_shorten_fallback"):
+                    from research.live_snipe import fast_parlay_placer as _fp94
+                    _ls94 = _fp94.combo_leg_set(enriched)
+                    _bp94_original_cal = cal_joint
+                    cal_joint = _bp94_short_cal.get(_ls94, cal_joint)
+                    result.cal_joint = cal_joint
+                    if _ls94 in _bp94_valid_audits:
+                        result.prebet_audit, result.prebet_receipt_path = _bp94_valid_audits[_ls94]
+                    _bp94_original_combo_row = combo_row
+                    if isinstance(combo_row, Mapping):
+                        from scripts import requote_loop as _rq95
+                        _kept95 = {_rq95.leg_key(l) for l in enriched}
+                        _cr95 = dict(combo_row)
+                        if isinstance(_cr95.get("legs"), (list, tuple)):
+                            _filtered95 = [l for l in _cr95["legs"] if isinstance(l, Mapping)
+                                           and _rq95.leg_key(l) in _kept95]
+                            _cr95["legs"] = ([dict(l) for l in _filtered95]
+                                             if len(_filtered95) == len(enriched)
+                                             else [dict(l) for l in enriched])
+                        if "combo_selected" in _cr95:
+                            _cr95["combo_selected"] = [dict(l) for l in enriched]
+                        _cr95["n_legs"] = len(enriched)
+                        _cr95["posted_mult"] = posted
+                        _cr95["cal_joint"] = cal_joint
+                        for _mk95 in ("ticker", "market_ticker", "mve"):
+                            if _mk95 in _cr95:
+                                _cr95[_mk95] = market_ticker
+                        combo_row = _cr95
+                    # Use the shortened quote selected by the all-in comparison.
+                    _sid94 = (_bp92_log.get("chosen_quote_summary") or {}).get("quote_id")
+                    _sq94 = [q for q in quotes if (q.get("id") or q.get("quote_id")) == _sid94]
+                    if _sq94:
+                        quotes = _sq94
         except Exception as exc:  # never let requoting block a fill
             result.notes.append(f"bp92 requote loop error (kept original RFQ): {type(exc).__name__}: {exc}")
             _bp92_log = {"requote_error": f"{type(exc).__name__}: {exc}"}
     if _bp92_log:
         result.requote = {k: v for k, v in _bp92_log.items()
-                          if k not in ("best_quotes", "best_legs")}
+                          if k not in ("best_quotes", "best_legs", "_shorten_fallback")}
 
-    candidates: list[dict]
-    if quote is not None:
-        candidates = [dict(quote)]
-    else:
-        candidates = _select_open_quotes(quotes or [], our_rfq_id, self_creator_prefix)
-    if not candidates:
-        result.reasons.append("no_open_quotes")
-        result.decision = "dry_run_refuse" if dry_run else "refuse"
-        result.writes = writes
-        return result
+    _bp94_fallback = _bp92_log.get("_shorten_fallback")
 
-    chosen = None
-    chosen_eval = None
-    last_eval = None
-    # Default 0 fills at the best available quote; an explicit caller minimum is enforced.
-    if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
-        raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
-    _ff_floor = 0.0 if min_fill_fair is None else float(min_fill_fair)
-    for cand in candidates:
-        evl = evaluate_quote(
-            cand,
-            cal_joint=cal_joint,
-            posted_mult=posted,
-            our_rfq_id=our_rfq_id,
-            self_creator_prefix=self_creator_prefix,
-            ev_min=ev_min,
-            max_quote_age_s=max_quote_age_s,
-            min_pct_of_posted=min_pct_of_posted,
-            min_all_in=min_all_in,
-            tick_buffer=tick_buffer,
-            now=now,
-        )
-        # CoS-101: owner_requested and best_effort_fill no longer relax fill/fair or quote EV.
-        if evl.get("contracts") and evl.get("all_in"):
-            # CoS-039 / QA-0757: fill/fair floor. fill/fair = (contracts / all_in) * prod(leg side asks).
-            # Lower bound only: no upper target-multiple cap (Pass 173).
-            _ff = _validator_fill_fair_ratio(evl["contracts"], evl["all_in"],
-                                            [_validator_side_ask_of(l) for l in enriched])
-            evl["fill_fair_ratio"] = _ff
-            if _ff is not None and _ff < float(_ff_floor) - 1e-12:
-                evl["reasons"] = list(evl["reasons"]) + ["fill_fair_below_min"]
-                evl["allowed"] = False
-            elif _ff is None or not math.isfinite(float(_ff)):
-                evl["reasons"] = list(evl["reasons"]) + ["fill_fair_unavailable"]
-                evl["allowed"] = False
-        if evl.get("contracts") and evl.get("all_in"):
-            _q = dict(cand)
-            _q["contracts"] = evl["contracts"]
-            _q["all_in"] = evl["all_in"]
-            if evl.get("yes_price") is not None:
-                _q["yes_price"] = evl["yes_price"]
-            _rq = _ppg_rfq(
-                _q,
-                legs=enriched,
-                **({"alt_ladder_params": alt_ladder_params} if alt_ladder_params is not None else {}),
+    def _bp94_delete(rid):
+        if rid:
+            from scripts import requote_loop as _rqd
+            def _rqdel(method, path, body=None):
+                st94, b94 = _client_req(client, method, path, body)
+                writes.append("%s %s %s" % (method, path.replace(TRADE, ""), st94))
+                return st94, b94
+            _rqd.delete_rfq(_rqdel, rid, _bp92_log.setdefault("requote_deleted_rfqs", []))
+
+    def _bp94_restore(reason):
+        nonlocal _bp94_fallback, our_rfq_id, quotes, market_ticker, enriched, posted, cal_joint, combo_row
+        if not _bp94_fallback:
+            return False
+        fb = _bp94_fallback
+        _bp94_fallback = None
+        if our_rfq_id != fb.get("best_rfq_id"):
+            _bp94_delete(our_rfq_id)
+        our_rfq_id = fb["best_rfq_id"]
+        result.rfq_id = our_rfq_id
+        quotes = fb.get("best_quotes") or []
+        market_ticker = fb.get("best_market_ticker")
+        result.market_ticker = market_ticker
+        if fb.get("best_legs"):
+            enriched = list(fb["best_legs"])
+            posted = posted_multiplier(enriched, None)
+        else:
+            enriched = list(_bp94_full_enriched)
+            posted = _bp94_full_posted
+        result.posted_mult = posted
+        cal_joint = _bp94_original_cal
+        result.cal_joint = cal_joint
+        combo_row = _bp94_original_combo_row
+        result.prebet_audit, result.prebet_receipt_path = _bp94_audit_original
+        result.reasons = []
+        result.allowed = False
+        info = dict(_bp92_log.get("shorten_check") or {})
+        info.update(chosen="full", reason="short_ticket_final_check_failed: %s" % reason)
+        _bp92_log["shorten_check"] = info
+        _bp92_log["chosen_quote_summary"] = fb.get("chosen_quote_summary")
+        _bp92_log["best_rfq_id"] = our_rfq_id
+        _bp92_log["best_market_ticker"] = market_ticker
+        result.requote["chosen_quote_summary"] = fb.get("chosen_quote_summary")
+        result.requote["best_rfq_id"] = our_rfq_id
+        result.requote["best_market_ticker"] = market_ticker
+        result.requote["shorten_check"] = info
+        result.notes.append("bp94: kept full ticket after shortened ticket failed: %s" % reason)
+        return True
+
+    for _bp94_pass in range(2):
+        candidates: list[dict]
+        if quote is not None:
+            candidates = [dict(quote)]
+        else:
+            candidates = _select_open_quotes(quotes or [], our_rfq_id, self_creator_prefix)
+        if not candidates:
+            result.reasons.append("no_open_quotes")
+            result.decision = "dry_run_refuse" if dry_run else "refuse"
+            result.writes = writes
+            if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                continue
+            return result
+
+        chosen = None
+        chosen_eval = None
+        last_eval = None
+        # Default 0 fills at the best available quote; an explicit caller minimum is enforced.
+        if min_fill_fair is not None and _num_or_none(min_fill_fair) is None:
+            raise PlaceComboError(f"min_fill_fair must be a finite number or None, got {min_fill_fair!r}")
+        _ff_floor = 0.0 if min_fill_fair is None else float(min_fill_fair)
+        for cand in candidates:
+            evl = evaluate_quote(
+                cand,
                 cal_joint=cal_joint,
                 posted_mult=posted,
-                # CoS-086: live-mix tickets (some legs live) and legs tagged "live": true
-                # were classified live=False by all(... is_live), skipping the live rules.
-                live=bool(ticket_live) or _ppg_ticket_has_live_legs(
-                    combo_row if isinstance(combo_row, Mapping) else None, enriched or rows),
-                min_fill_to_fair=float(_ff_floor) if _ff_floor is not None else 0.85,
+                our_rfq_id=our_rfq_id,
+                self_creator_prefix=self_creator_prefix,
+                ev_min=ev_min,
+                max_quote_age_s=max_quote_age_s,
+                min_pct_of_posted=min_pct_of_posted,
+                min_all_in=min_all_in,
+                tick_buffer=tick_buffer,
+                now=now,
             )
-            evl["preplacement_rfq"] = _rq.to_dict()
-            _rq_reasons = list(_rq.reasons)
-            if owner_requested:
-                # Same tier as fill_fair_below_min; every other preplacement RFQ reason still refuses.
-                _rq_ftf = (_rq.metrics or {}).get("fill_to_fair")
-                _rq_aj = (_rq.metrics or {}).get("ask_joint")
-                _rq_fm = (_rq.metrics or {}).get("filled_mult")
-                _absolute_ok = (
-                    _rq_ftf is not None and _rq_ftf >= ABSOLUTE_MIN_FILL_FAIR - 1e-9
-                    and (_rq_aj is None or _rq_fm is None
-                         or _rq_fm * _rq_aj >= ABSOLUTE_MIN_FILL_FAIR - 1e-9)
+            # CoS-101: owner_requested and best_effort_fill no longer relax fill/fair or quote EV.
+            if evl.get("contracts") and evl.get("all_in"):
+                # CoS-039 / QA-0757: fill/fair floor. fill/fair = (contracts / all_in) * prod(leg side asks).
+                # Lower bound only: no upper target-multiple cap (Pass 173).
+                _ff = _validator_fill_fair_ratio(evl["contracts"], evl["all_in"],
+                                                [_validator_side_ask_of(l) for l in enriched])
+                evl["fill_fair_ratio"] = _ff
+                if _ff is not None and _ff < float(_ff_floor) - 1e-12:
+                    evl["reasons"] = list(evl["reasons"]) + ["fill_fair_below_min"]
+                    evl["allowed"] = False
+                elif _ff is None or not math.isfinite(float(_ff)):
+                    evl["reasons"] = list(evl["reasons"]) + ["fill_fair_unavailable"]
+                    evl["allowed"] = False
+            if evl.get("contracts") and evl.get("all_in"):
+                _q = dict(cand)
+                _q["contracts"] = evl["contracts"]
+                _q["all_in"] = evl["all_in"]
+                if evl.get("yes_price") is not None:
+                    _q["yes_price"] = evl["yes_price"]
+                _rq = _ppg_rfq(
+                    _q,
+                    legs=enriched,
+                    **({"alt_ladder_params": alt_ladder_params} if alt_ladder_params is not None else {}),
+                    cal_joint=cal_joint,
+                    posted_mult=posted,
+                    # CoS-086: live-mix tickets (some legs live) and legs tagged "live": true
+                    # were classified live=False by all(... is_live), skipping the live rules.
+                    live=bool(ticket_live) or _ppg_ticket_has_live_legs(
+                        combo_row if isinstance(combo_row, Mapping) else None, enriched or rows),
+                    min_fill_to_fair=float(_ff_floor) if _ff_floor is not None else 0.85,
                 )
-                _rq_reasons = [r for r in _rq_reasons if not (
-                    r.startswith("fill_to_fair_below_floor") and _absolute_ok
-                    and evl.get("fill_fair_ratio") is not None
-                    and evl["fill_fair_ratio"] >= float(_ff_floor) - 1e-12)]
-            if _rq_reasons or (not _rq.allowed and not owner_requested):
-                evl["reasons"] = list(evl["reasons"]) + [f"preplacement_gate:{r}" for r in _rq_reasons]
-                evl["allowed"] = False
-        # BP-64: minimum-multiple abort guard (Dec 25 Wave 1 filled 2.57x-8.41x on 50x-1000x targets).
-        if _target_multiple_guard is not None and evl.get("contracts") and evl.get("all_in"):
-            try:
-                _fm = float(evl["contracts"]) / float(evl["all_in"])
-            except (TypeError, ValueError, ZeroDivisionError):
-                _fm = None
-            if _fm is not None and math.isfinite(_fm):
-                evl["filled_mult"] = _fm
-                _min_mult = float(min_target_ratio) * _target_multiple_guard
-                if _fm < _min_mult - 1e-12:
-                    if _under_target_override_ok:
-                        evl["under_target_override"] = {
-                            "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
-                            "min_multiple": round(_min_mult, 4),
-                            "reason": under_target_override_reason.strip()}
-                    else:
-                        evl["reasons"] = list(evl["reasons"]) + [QUOTE_FAR_BELOW_TARGET]
-                        evl["allowed"] = False
-                        evl["far_below_target"] = {
-                            "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
-                            "min_multiple": round(_min_mult, 4)}
-        last_eval = evl
-        if evl["allowed"]:
-            chosen, chosen_eval = cand, evl
-            break
-    evl = chosen_eval or last_eval or {}
-    _fill_note = "fill ratio %s: fill/fair=%s pct_of_posted=%s minimum=%.4f" % (
-        ticket_id, evl.get("fill_fair_ratio"), evl.get("pct_of_posted"), float(_ff_floor))
-    result.notes.append(_fill_note)
-    import logging
-    logging.getLogger(__name__).info(_fill_note)
-    result.quote = None if chosen is None else {k: v for k, v in chosen.items() if k != "creator_id"}
-    result.quote_age_s = evl.get("quote_age_s")
-    result.pct_of_posted = evl.get("pct_of_posted")
-    result.all_in = evl.get("all_in")
-    result.all_in_tick_buffer = evl.get("all_in_tick_buffer")
-    result.contracts = evl.get("contracts")
-    result.yes_price = evl.get("yes_price")
-    result.quote_ev = evl.get("quote_ev")
-    if evl.get("owner_cal_joint_relaxed"):
-        result.notes.append(
-            "owner_requested: true; preplacement_gate cal_joint_not_above_price_paid relaxed (%s)"
-            % (evl.get("owner_cal_joint_relaxed"),))
-    if evl.get("best_effort_pct_relaxed"):
-        result.notes.append(
-            "best_effort_fill: true; owner_requested: true; pct_of_posted_below_40 relaxed (pct_of_posted=%s)"
-            % (evl.get("pct_of_posted"),))
-    if evl.get("owner_quote_ev_relaxed"):
-        result.notes.append(
-            "owner_requested: true; quote_ev_below_min relaxed (cal_ev/quote_ev=%s)" % (evl.get("quote_ev"),))
-    if evl.get("far_below_target"):
-        _fb = evl["far_below_target"]
-        result.notes.append(
-            "quote_far_below_target_multiple: filled %.4gx vs target %.4gx (min %.4gx = %.2f x target); "
-            "owner_requested/best_effort_fill do not relax this; needs allow_under_target=True plus a "
-            "non-empty under_target_override_reason" % (
-                _fb["filled_mult"], _fb["target_multiple"], _fb["min_multiple"], float(min_target_ratio)))
-        if allow_under_target and not _under_target_override_ok:
-            result.notes.append("allow_under_target: true ignored; under_target_override_reason is empty")
-    if evl.get("under_target_override"):
-        _uo = evl["under_target_override"]
-        result.notes.append(
-            "under_target_override: allow_under_target=True; filled %.4gx vs target %.4gx (min %.4gx); reason: %s"
-            % (_uo["filled_mult"], _uo["target_multiple"], _uo["min_multiple"], _uo["reason"]))
-    _prm = (evl.get("preplacement_rfq") or {}).get("metrics") or {}
-    if _prm:
-        result.notes.append(
-            "preplacement_gate rfq: fill_to_fair=%s cal_ev=%s ask_ev=%s cal_joint=%s price_paid=%s" % (
-                _prm.get("fill_to_fair"), _prm.get("cal_ev"), _prm.get("ask_ev"),
-                _prm.get("cal_joint"), _prm.get("price_paid")))
-    if chosen is None:
-        result.reasons.extend(evl.get("reasons") or ["no_passing_quote"])
-        result.decision = "dry_run_refuse" if dry_run else "refuse"
-        result.writes = writes
-        return result
+                evl["preplacement_rfq"] = _rq.to_dict()
+                _rq_reasons = list(_rq.reasons)
+                if owner_requested:
+                    # Same tier as fill_fair_below_min; every other preplacement RFQ reason still refuses.
+                    _rq_ftf = (_rq.metrics or {}).get("fill_to_fair")
+                    _rq_aj = (_rq.metrics or {}).get("ask_joint")
+                    _rq_fm = (_rq.metrics or {}).get("filled_mult")
+                    _absolute_ok = (
+                        _rq_ftf is not None and _rq_ftf >= ABSOLUTE_MIN_FILL_FAIR - 1e-9
+                        and (_rq_aj is None or _rq_fm is None
+                             or _rq_fm * _rq_aj >= ABSOLUTE_MIN_FILL_FAIR - 1e-9)
+                    )
+                    _rq_reasons = [r for r in _rq_reasons if not (
+                        r.startswith("fill_to_fair_below_floor") and _absolute_ok
+                        and evl.get("fill_fair_ratio") is not None
+                        and evl["fill_fair_ratio"] >= float(_ff_floor) - 1e-12)]
+                if _rq_reasons or (not _rq.allowed and not owner_requested):
+                    evl["reasons"] = list(evl["reasons"]) + [f"preplacement_gate:{r}" for r in _rq_reasons]
+                    evl["allowed"] = False
+            # BP-64: minimum-multiple abort guard (Dec 25 Wave 1 filled 2.57x-8.41x on 50x-1000x targets).
+            if _target_multiple_guard is not None and evl.get("contracts") and evl.get("all_in"):
+                try:
+                    _fm = float(evl["contracts"]) / float(evl["all_in"])
+                except (TypeError, ValueError, ZeroDivisionError):
+                    _fm = None
+                if _fm is not None and math.isfinite(_fm):
+                    evl["filled_mult"] = _fm
+                    _min_mult = float(min_target_ratio) * _target_multiple_guard
+                    if _fm < _min_mult - 1e-12:
+                        if _under_target_override_ok:
+                            evl["under_target_override"] = {
+                                "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
+                                "min_multiple": round(_min_mult, 4),
+                                "reason": under_target_override_reason.strip()}
+                        else:
+                            evl["reasons"] = list(evl["reasons"]) + [QUOTE_FAR_BELOW_TARGET]
+                            evl["allowed"] = False
+                            evl["far_below_target"] = {
+                                "filled_mult": round(_fm, 4), "target_multiple": _target_multiple_guard,
+                                "min_multiple": round(_min_mult, 4)}
+            last_eval = evl
+            if evl["allowed"]:
+                chosen, chosen_eval = cand, evl
+                break
+        evl = chosen_eval or last_eval or {}
+        _fill_note = "fill ratio %s: fill/fair=%s pct_of_posted=%s minimum=%.4f" % (
+            ticket_id, evl.get("fill_fair_ratio"), evl.get("pct_of_posted"), float(_ff_floor))
+        result.notes.append(_fill_note)
+        import logging
+        logging.getLogger(__name__).info(_fill_note)
+        result.quote = None if chosen is None else {k: v for k, v in chosen.items() if k != "creator_id"}
+        result.quote_age_s = evl.get("quote_age_s")
+        result.pct_of_posted = evl.get("pct_of_posted")
+        result.all_in = evl.get("all_in")
+        result.all_in_tick_buffer = evl.get("all_in_tick_buffer")
+        result.contracts = evl.get("contracts")
+        result.yes_price = evl.get("yes_price")
+        result.quote_ev = evl.get("quote_ev")
+        if evl.get("owner_cal_joint_relaxed"):
+            result.notes.append(
+                "owner_requested: true; preplacement_gate cal_joint_not_above_price_paid relaxed (%s)"
+                % (evl.get("owner_cal_joint_relaxed"),))
+        if evl.get("best_effort_pct_relaxed"):
+            result.notes.append(
+                "best_effort_fill: true; owner_requested: true; pct_of_posted_below_40 relaxed (pct_of_posted=%s)"
+                % (evl.get("pct_of_posted"),))
+        if evl.get("owner_quote_ev_relaxed"):
+            result.notes.append(
+                "owner_requested: true; quote_ev_below_min relaxed (cal_ev/quote_ev=%s)" % (evl.get("quote_ev"),))
+        if evl.get("far_below_target"):
+            _fb = evl["far_below_target"]
+            result.notes.append(
+                "quote_far_below_target_multiple: filled %.4gx vs target %.4gx (min %.4gx = %.2f x target); "
+                "owner_requested/best_effort_fill do not relax this; needs allow_under_target=True plus a "
+                "non-empty under_target_override_reason" % (
+                    _fb["filled_mult"], _fb["target_multiple"], _fb["min_multiple"], float(min_target_ratio)))
+            if allow_under_target and not _under_target_override_ok:
+                result.notes.append("allow_under_target: true ignored; under_target_override_reason is empty")
+        if evl.get("under_target_override"):
+            _uo = evl["under_target_override"]
+            result.notes.append(
+                "under_target_override: allow_under_target=True; filled %.4gx vs target %.4gx (min %.4gx); reason: %s"
+                % (_uo["filled_mult"], _uo["target_multiple"], _uo["min_multiple"], _uo["reason"]))
+        _prm = (evl.get("preplacement_rfq") or {}).get("metrics") or {}
+        if _prm:
+            result.notes.append(
+                "preplacement_gate rfq: fill_to_fair=%s cal_ev=%s ask_ev=%s cal_joint=%s price_paid=%s" % (
+                    _prm.get("fill_to_fair"), _prm.get("cal_ev"), _prm.get("ask_ev"),
+                    _prm.get("cal_joint"), _prm.get("price_paid")))
+        if chosen is None:
+            result.reasons.extend(evl.get("reasons") or ["no_passing_quote"])
+            result.decision = "dry_run_refuse" if dry_run else "refuse"
+            result.writes = writes
+            if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                continue
+            return result
 
-    result.allowed = True
-    result.reasons = []
-    if dry_run:
-        result.decision = "dry_run_accept"
-        result.placed = False
-        result.writes = writes
-        result.notes.append("dry_run: would accept this quote, no Kalshi write")
-        return result
+        result.allowed = True
+        result.reasons = []
+        if dry_run:
+            result.decision = "dry_run_accept"
+            result.placed = False
+            result.writes = writes
+            result.notes.append("dry_run: would accept this quote, no Kalshi write")
+            if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                continue
+            return result
 
-    # live accept
-    if preplacement_gate and receipt_schema_gate and combo_row is not None:
-        _rs = _ppg_receipt(_receipt_preflight_copy(
-            combo_row, owner_requested=owner_requested,
-            override_reason=under_target_override_reason if _under_target_override_ok else None,
-            min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
-            evaluation=evl))
-        if not _rs.allowed:
+        # BP-95 / RT-20261230-01: a higher ladder tier whose inversion is still unresolved
+        # after the BP-92 rebuild is not accepted as that tier.
+        _bp95_inv = (result.requote or {}).get("ladder_inversion_rebuild") if isinstance(result.requote, Mapping) else None
+        if isinstance(_bp95_inv, Mapping) and _bp95_inv.get("resolved") is False:
             result.allowed = False
             result.placed = False
-            result.reasons = [f"preplacement_gate:receipt:{r}" for r in _rs.reasons]
+            result.decision = "skip_unresolved_inversion"
+            result.reasons = ["unresolved_inversion"]
+            result.writes = writes
+            result.notes.append(
+                "BP-95: unresolved ladder inversion after rebuild (best %s vs lower tier %s at %s); quote not accepted"
+                % (_bp95_inv.get("final_mult"), _bp95_inv.get("lower_tier"), _bp95_inv.get("lower_multiple")))
+            try:
+                result.skipped_reason = "unresolved_inversion"
+            except Exception:
+                pass
+            return result
+
+        # live accept
+        if preplacement_gate and receipt_schema_gate and combo_row is not None:
+            _rs = _ppg_receipt(_receipt_preflight_copy(
+                combo_row, owner_requested=owner_requested,
+                override_reason=under_target_override_reason if _under_target_override_ok else None,
+                min_target_ratio=min_target_ratio, best_effort_fill=best_effort_fill,
+                evaluation=evl))
+            if not _rs.allowed:
+                result.allowed = False
+                result.placed = False
+                result.reasons = [f"preplacement_gate:receipt:{r}" for r in _rs.reasons]
+                result.decision = "refuse"
+                result.writes = writes
+                result.notes.append("preplacement_gate: receipt schema refused; quote not accepted")
+                if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                    continue
+                return result
+            result.notes.append("preplacement_gate: receipt schema passed")
+        qid = chosen.get("id") or chosen.get("quote_id")
+        if not qid:
+            result.allowed = False
+            result.reasons.append("missing_quote_id")
             result.decision = "refuse"
             result.writes = writes
-            result.notes.append("preplacement_gate: receipt schema refused; quote not accepted")
+            if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                continue
             return result
-        result.notes.append("preplacement_gate: receipt schema passed")
-    qid = chosen.get("id") or chosen.get("quote_id")
-    if not qid:
-        result.allowed = False
-        result.reasons.append("missing_quote_id")
-        result.decision = "refuse"
+        path = f"{TRADE}/communications/rfqs/{our_rfq_id}/quotes/{qid}/accept"
+        try:
+            status, body = _client_req(client, "PUT", path, {"accepted_side": accepted_side})
+        except Exception:
+            # Acceptance outcome is unknown; do not send a second acceptance.
+            if _bp94_fallback:
+                _bp94_delete(_bp94_fallback.get("best_rfq_id"))
+                _bp94_fallback = None
+            raise
+        writes.append(f"PUT accept {status}")
         result.writes = writes
-        return result
-    path = f"{TRADE}/communications/rfqs/{our_rfq_id}/quotes/{qid}/accept"
-    status, body = _client_req(client, "PUT", path, {"accepted_side": accepted_side})
-    writes.append(f"PUT accept {status}")
-    result.writes = writes
-    result.notes.append(f"accept status={status}")
-    # BUG-19: Kalshi's RFQ quote /accept returns HTTP 204 (No Content) on success.
-    if status not in (200, 201, 204):
-        result.allowed = False
-        result.placed = False
-        result.reasons.append("accept_failed")
-        result.decision = "refuse"
-        return result
-    result.placed = True
-    result.decision = "accepted"
+        result.notes.append(f"accept status={status}")
+        # BUG-19: Kalshi's RFQ quote /accept returns HTTP 204 (No Content) on success.
+        if status not in (200, 201, 204):
+            result.allowed = False
+            result.placed = False
+            result.reasons.append("accept_failed")
+            result.decision = "refuse"
+            if _bp94_fallback and not (isinstance(status, int) and 400 <= status < 500):
+                # Ambiguous server failure: discard the unused full RFQ and do not retry.
+                _bp94_delete(_bp94_fallback.get("best_rfq_id"))
+                _bp94_fallback = None
+            if _bp94_restore( ",".join(str(x) for x in result.reasons)):
+                continue
+            return result
+        result.placed = True
+        result.decision = "accepted"
+        break
+
+    if _bp94_fallback:
+        if _bp94_fallback.get("best_rfq_id") != our_rfq_id:
+            _bp94_delete(_bp94_fallback.get("best_rfq_id"))
+        _bp94_fallback = None
     if combo_row is not None:
         # The bet is already placed; a write failure here must not mask that.
         try:
@@ -2778,7 +3079,7 @@ def place_combo(
             if result.requote:
                 for _k in ("requote_attempts", "requote_rounds", "requote_improved",
                            "requote_stop_reason", "prob_floor_used", "prob_floor_note",
-                           "ladder_inversion_rebuild", "chosen_quote_summary"):
+                           "ladder_inversion_rebuild", "chosen_quote_summary", "shorten_check"):
                     if _k in result.requote:
                         _row_to_write[_k] = result.requote[_k]
             _problems = _combo_fill_row_problems(_row_to_write)

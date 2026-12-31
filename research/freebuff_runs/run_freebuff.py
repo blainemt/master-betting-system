@@ -118,6 +118,16 @@ def main():
         kw["session"] = sess
         kw["updated"] = time.strftime("%Y-%m-%d %H:%M:%S %Z")
         json.dump(kw, open(status_path, "w"), indent=1)
+        try:
+            import sys as _tsys
+            from pathlib import Path as _TPath
+            _troot = str(_TPath(__file__).resolve().parents[2])
+            if _troot not in _tsys.path:
+                _tsys.path.append(_troot)
+            from research.telemetry.lane_hooks import emit_freebuff
+            emit_freebuff(kw)
+        except Exception:
+            pass
 
     tm("kill-session", "-t", sess, check=False)
     # GB-115 (Dec 18 2026): the daemon's environment points DBUS at /tmp/xdg-runtime-box-3, which does not

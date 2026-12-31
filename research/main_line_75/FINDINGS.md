@@ -57,3 +57,19 @@ No live placement files (`game_model.py`, `picks.py`, `:8787`) or protected DBs 
 4. **NFL Spreads & Totals:** Join `nfl_player_stats_epa` (injury-adjusted QB/WR/RB EPA) + open-to-close line movement from `oddsapi_nfl_game_snapshots` + forward PFF PIT grades.
 5. **NCAAB Totals & Spreads:** Add officials/foul-rate data, altitude/travel distance, conference-play tempo shift, and daily KenPom PIT snapshots.
 6. **NCAAF Spreads & Totals:** Add SP+/returning production/QB transfer stability and weather/wind features.
+
+## Round 2 Findings (Dec 30, 2026 PT)
+- **Promoted Live:** NCAAB ML (`ncaab_ml_ens_v1.pkl`) and NBA Player Props Batch 22 + GB-210 traits (`nba_props_b22_cal_v1.pkl`) behind `MB_PROMOTED_MAINLINE_GATE=1` (52/52 tests pass; tonight's board dry-run 118/530 pass @ 87% floor, 64 legs scored by promoted models).
+- **MLB Retrosheet Starting Pitchers + HP Umpire + Park Factor:** 98.3% match on 2022–2025 lifted MLB ML to **71.6% @5%** (`ll=-0.01230`, BH `q<0.0001`, 3/3 seasons) and MLB Total to **52.9% all / 54.5% @20%** (`ll=-0.00047`). Closing MLB h2h odds are not yet in the lake; ingesting them is the single highest-ROI next step to push MLB ML past 75%.
+- **NFL 8-Season Extension (2019–2026):** NFL ML holds **75.6% @50% / 92.7% @5%** (`ll=-0.00079`, n=2,191). NFL Spread `ens_agree` regressed from 63.3% (4-yr n=109) to 52.3% (8-yr n=1,179) — small-sample artifact ruled out.
+- **NBA Leak Catch:** Post-game `nba_player_box WHERE minutes > 0` leaked blowout bench clearing (`-0.0216` LL on spreads); caught, stripped, and re-run strictly pregame.
+
+## Round 3 Findings (Dec 30, 2026 PT)
+- **NHL Starting Goalies (99.7%) + MoneyPuck xG (100%):** `nhl_r3 ml` reached **76.2% @10% / 77.7% @5%** with MoneyPuck xG as #1 feature; `nhl_r3 spread` hit **74.6% @10%**; `nhl_r3 total` beat closing market LL by **-0.0153 to -0.0380** with `h_g_sv_l25` top-3 feature and **62.4% @10% (`xgb_res`)**.
+- **NBA & NCAAB 5-Starter Lineup Shocks (Leak-Audited):** `corr(|margin|) = -0.0105` on NBA proves zero blowout leakage. `ncaab_r3` improved ML LL to **-0.01531** and Spread LL to **-0.00067** (55.6% @5% on 13,703 games). On NBA closing spreads/totals, 5-man lineups are already priced by tip-off (51–54.6%), confirming that beating NBA spreads/totals requires early-line news-latency capture + multi-season historical referee archives.
+- **Promotions:** None added in R3 (0 new BH-FDR `q<0.05` accuracy rows); NCAAB ML and NBA Batch 22 Props remain LIVE.
+
+## Round 4 Findings (Dec 30, 2026 PT)
+- **News Latency:** Kalshi (`43.7m` median t50) lags sportsbooks (`33.7m`) by ~10 min after injury news, BUT blindly fading the injured team on spreads after lagging ESPN alerts loses (35.2% Kalshi / 42.1% SB ATS). Live trigger proposal (`news_latency_trigger.py`, dry-run verified) hard-blocks blind spread fades and routes teammate props & model-confirmed legs through `mandatory_model_gate.py` at the 87% floor + side-first gate.
+- **NHL Puck Line:** Hit 78.7% @5% and 75.0% @10% in 2026 (67.7% in 2027), but did not beat closing market on LL (`+0.00038`) or BH-FDR (`p=0.537`) -> NOT promoted.
+- **Shadow Tracking Live:** `shadow_mainline_tracker.py` active for `KXNHLTOTAL` (60 legs logged) and `KXNCAAMBSPREAD` (279 legs logged) in `shadow_log_r4.jsonl`.

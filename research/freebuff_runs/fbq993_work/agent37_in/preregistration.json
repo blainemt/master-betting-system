@@ -1,0 +1,166 @@
+{
+  "study": "FBQ-993",
+  "title": "NHL teammate scoring clusters versus shared empty-night risk",
+  "registered_before_scoring": true,
+  "registered_utc": "2026-12-31T07:17:10.337777+00:00",
+  "hypothesis": "Conditioning NHL teammate-pair dependence on lagged shared power-play co-scoring improves OOS joint predictions beyond static pooled teammate pair-direction lifts; shared gamma game-intensity frailty models pair dependence; H2 tests team xGoalsFor-goalsFor surprise on teammate under pairs; H3 tests player points NO vs opposing goalie saves YES dependence versus same-side teammate pairs.",
+  "strongest_counterargument": "The market may already price line combinations and power-play exposure, real-vig NHL quote coverage is small (389 games in the historical book-contract panel), and no executable same-game teammate-pair combo quote/fill panel exists locally; products of single-leg asks are diagnostic only and cannot certify executable combo ROI or EDGE. B1 market close is unavailable locally.",
+  "fixed_split": {
+    "historical_folds": [
+      {
+        "fold": "2024-25",
+        "train_seasons": [
+          "2023-24"
+        ],
+        "test_season": "2024-25"
+      },
+      {
+        "fold": "2025-26",
+        "train_seasons": [
+          "2023-24",
+          "2024-25"
+        ],
+        "test_season": "2025-26"
+      },
+      {
+        "fold": "2026-27",
+        "train_seasons": [
+          "2023-24",
+          "2024-25",
+          "2025-26"
+        ],
+        "test_season": "2026-27"
+      }
+    ],
+    "zero_train_test_game_overlap": true,
+    "f3_dec2026": "canonical Design B rolling_origin_expanding_3fold from fbq911_canonical_dec2026_split.json audit window 2026-12-03..2026-12-27; folds test 12-07..13, 12-14..19, 12-21..27; train historical 2023-24..2025-26 all folds + 2026-27 Oct historical book partial + F3 prior dates within fold train window",
+    "no_fit_dates": [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    "never_scored_holdout": [
+      "2026-12-28",
+      "2026-12-29"
+    ]
+  },
+  "primary_panel": {
+    "historical_source": "research/freebuff_runs/fs_nhl_contracts_features.parquet main-line dedupe per gid/pid/market (modal desc, books desc, abs(market_p-0.5) asc), market=player_points, join_ok and outcome_match true, y in {0,1}, valid prices; 2023-24..2025-26 verified 100% match to fs_parlay_legs book_contract (translated_main_fair rows=0); all seasons overround>1 (real vig, min 1.048) and ask-fair<=0.05 per chosen direction; DNP/void excluded via lake player_box ET date/team/pid match and skater position/toi>0",
+    "f3_source": "research/freebuff_runs/fbq1014_work/f3_kxnhlpts_side.parquet derived from full quote_time_log (all 656 files, 37,534 settled legs over 24 ET dates global PASS) joined to results.jsonl; KXNHLPTS latest pregame snapshot per ticker-side with minutes_to_tip 5-240, pregame, ask_valid, spread ask-bid<=0.05, ET date from game_start_utc America/New_York; audit window 2026-12-03..27 only; main line per (et_date, game_id, team, player) = ticker with mid closest to 0.5, tie lower line; map to lake player_box season 2027 and require box outcome == result; void/unmatched excluded; real Kalshi asks/mids",
+    "teammate_pair_rule": "all unordered pairs of distinct players on the same team in the same game, both with a player_points leg; both directions over-over (YES/YES) and under-under (NO/NO); DNP/void excluded; lines are half-lines (no push)",
+    "marginals": "historical real-vig fair market_p (over) / 1-market_p (under); F3 Kalshi mid side (yes mid / no mid)",
+    "independence_baseline": "b=p1*p2",
+    "static_pair_lift_baseline": "p_static=clip(b*L_dir,1e-5,1-1e-5), L_dir=(sum y_train+0.5)/(sum b_train+0.5) per direction fitted on training seasons only (FBQ-978 definition)",
+    "eligibility": "both legs in chosen direction have half-spread/ask-bid <= 0.05; historical require real vig overround>1; no translated_main_fair rows; no synthetic-ask ROI claims"
+  },
+  "primary_test": {
+    "name": "state-dependent shared-gamma game-intensity model conditioned on lagged shared power-play co-scoring vs static pooled teammate pair-direction lift OOS joint log-loss",
+    "state_feature": "z_shared_pp = standardized clip[-3,3] of pair_shared_pp_co_score_rate_prior = (prior same-team games where both teammates played and both scored >=1 point and at least one scored a power_play_goal) / max(prior same-team shared games,1); built from data/lake player_box regular-season skater games strictly before current ET game date, excluding 2026-11-28/29; standardization mean/std fitted on training rows only",
+    "gamma_model": "points counts N_i|G ~ Poisson(lambda_i*G), shared game intensity G ~ Gamma(shape=kappa,rate=kappa), conditional independent; lambda_i solved so marginal P(N_i>line_i)=p_i exactly; joint p11 separated as E_G[P(N1>l1|G)P(N2>l2|G)] exact closed-form; state dependence log kappa = a_dir + b*z_shared_pp (separate intercepts for over/under, shared slope b); fit [a_over,a_under,b] by Bernoulli MLE on training pair rows with L2 penalty lambda=1.0 on b, bounds a_dir in log[0.3,30], b in [-2,2]",
+    "secondary_models": [
+      "static shared-gamma (b=0) vs static pooled lift",
+      "state-conditioned logistic pair lift: logit(p_static)+beta*z_shared_pp fitted training-only L2=1.0",
+      "per-direction and per-fold contrasts",
+      "independence baseline b",
+      "Brier and ECE calibration",
+      "F3 primary model vs Kalshi mid and historical market fair baseline; B1 close coverage audit"
+    ],
+    "primary_metric": "delta_logloss = mean(loss_static - loss_gamma_state), positive means primary model better; Brier secondary; game- and ET-date-clustered 95% bootstrap CIs (B=1000); one-sided cluster bootstrap p-values; global BH and Holm across full tested-cell ledger",
+    "pass_rule": "delta>0, both game- and ET-date-clustered 95% bootstrap CI lower bounds >0, global BH q<=0.05 and Holm<=0.05, consistent positive direction across all 3 full-season historical folds; F3 Design B reported separately with same contrasts"
+  },
+  "h2_team_xg_surprise": {
+    "definition": "team prior 10-game mean(xGoalsFor - goalsFor) at situation='all' from data/lake/sport=nhl/table=moneypuck_games strictly before current game date, regular season only, excluding 2026-11-28/29; standardized train-only clip[-3,3]",
+    "panel": "historical teammate under-under pair rows",
+    "test": "incremental logistic model logit(p_static_under)+beta*z_surprise vs p_static_under, strict walk-forward folds, OOS delta log-loss/Brier, clustered CIs, BH/Holm",
+    "secondary": "residual contrast above vs below training median surprise"
+  },
+  "h3_goalie_saves": {
+    "pricing_audit": "odds_hist.db prop_lines (read-only URI mode=ro PRAGMA query_only=ON) has NHL player_points and player_shots_on_goal only, 0 player_saves rows; fs_parlay_legs NHL book_contract only points+sog; quote_time_log/results Dec-2026 NHL joined series only KXNHLPTS; real_kalshi_combos NHL series KXNHLPTS/KXNHLGOAL/KXNHLAST/KXNHLTOTAL/KXNHLSPREAD/KXNHLGAME/KXNHLTEAMTOTAL, no saves; saves_dabble has 60 priced goalie-saves rows over 5 ET dates 2026-11-10..14 (insufficient <15 dates and no overlapping player-points NO quotes) -> priced ROI test INCONCLUSIVE",
+    "descriptive_test": "using historical player_points NO legs from primary historical panel and opposing starting-goalie saves from lake player_box (starter=true), define goalie saves YES = saves >= 24.5 (modal line 24.5 in saves_dabble); compare observed joint hit y_points_no*y_saves_yes vs independence using market fair_no marginals and empirical goalie-saves base rate from training seasons; contrast cross-team pair lift vs same-side teammate under-under static lift; descriptive only, no ROI/EDGE claim; include in ledger",
+    "mark_inconclusive_if_no_saves_quotes": true
+  },
+  "mandatory_feature_discovery": {
+    "candidates": [
+      {
+        "name": "pair_co_pts_rate_prior",
+        "source": "player_box prior shared games both >=1 point rate"
+      },
+      {
+        "name": "pair_co_goal_rate_prior",
+        "source": "player_box prior shared games both >=1 goal rate"
+      },
+      {
+        "name": "pair_both_ppg_rate_prior",
+        "source": "player_box prior shared games both scored PPG rate"
+      },
+      {
+        "name": "player_pp_goals_rate60_sum_prior",
+        "source": "player_box prior per-60 PPG rates of both players summed"
+      },
+      {
+        "name": "player_points_rate60_sum_prior",
+        "source": "player_box prior per-60 points rates of both players summed"
+      },
+      {
+        "name": "pair_shared_games_prior_log",
+        "source": "log1p prior shared same-team games both played"
+      },
+      {
+        "name": "team_xg_minus_goals_prior10",
+        "source": "moneypuck prior 10-game team mean(xGoalsFor-goalsFor) all situations"
+      },
+      {
+        "name": "opp_team_xg_minus_goals_prior10",
+        "source": "moneypuck opponent prior 10-game team mean(xGoalsFor-goalsFor) all situations"
+      },
+      {
+        "name": "team_high_danger_shots_for_prior10",
+        "source": "moneypuck prior 10-game team mean highDangerShotsFor"
+      },
+      {
+        "name": "team_rebounds_for_prior10",
+        "source": "moneypuck prior 10-game team mean reboundsFor"
+      },
+      {
+        "name": "team_goals_for_prior10",
+        "source": "moneypuck prior 10-game team mean goalsFor"
+      },
+      {
+        "name": "team_goals_against_prior10",
+        "source": "moneypuck prior 10-game team mean goalsAgainst"
+      },
+      {
+        "name": "team_rest_days_prior",
+        "source": "player_box/moneypuck days since team previous game"
+      }
+    ],
+    "pbp_coverage_audit": "research/feature_mart/pbp/nhl_games.parquet has only 2 ET dates 2026-03-28/29 (21 games); cannot support multi-season walk-forward PBP candidates; all candidates come from verified DuckDB-readable player_box and moneypuck tables",
+    "test_rule": "each candidate standardized train-only clip[-3,3]; incremental logistic logit(p_static)+beta*z_candidate vs p_static on historical walk-forward folds and on F3 Design B folds where feature joins; OOS delta log-loss/Brier, clustered CIs, one-sided p; every candidate and every cell included in global BH/Holm ledger"
+  },
+  "multiple_testing": {
+    "ledger": "includes primary historical gamma vs static logloss, primary Brier, state logistic vs static, H2 under cell, H3 descriptive contrast, every feature-discovery candidate on historical sweep and F3 sweep, F3 primary vs static logloss, F3 primary vs Kalshi mid logloss, and ROI diagnostic selection p; BH q and Holm p computed across all cells; no candidate dropped"
+  },
+  "roi_diagnostic": {
+    "note": "product of single-leg real asks is diagnostic only, never executable same-game combo ROI; real_kalshi_combos has 168 recorded multi-leg RFQ records containing same-game same-team KXNHLPTS legs but 0 two-leg pair combos and no isolated pair fills; recorded fills audit only",
+    "fee_formula": "ceil(0.07*p*(1-p)*100)/100 with p=ask_product",
+    "selection": "p_model > ask_product + fee and both legs spread<=0.05",
+    "placebo": "within fold x ask_product decile bins permute p_model (seeded) for price-matched placebo log-loss and ROI",
+    "gate": "EDGE only if fee-adjusted OOS ROI at real prices>0, both game- and ET-date-clustered 95% bootstrap CI lower bounds>0, global BH q<=0.05 and Holm<=0.05, n>=50 bets over>=15 ET dates, consistent direction across full-season folds, model beats both B1_market_close and Kalshi mid on Brier and log-loss, and beats price-matched placebo; B1 unavailable -> EDGE cannot certify"
+  },
+  "verdict_rule": {
+    "EDGE": "all gate checks pass including executable real prices and B1 close; impossible if B1 unavailable or only product-of-asks diagnostic",
+    "DEPLOYABLE FIX": "replicated OOS calibration/process improvement (primary delta>0, both cluster CIs lower>0, BH/Holm<=0.05, fold-consistent) without executable ROI proof",
+    "NO EDGE": "adequately evaluated and gate fails",
+    "INCONCLUSIVE": "required data/sample missing"
+  },
+  "guardrails": [
+    "read-only SQLite only URI mode=ro PRAGMA query_only=ON; no writes/vacuum/checkpoint",
+    "no recursive scan of data/ or *.db",
+    "no translated_main_fair synthetic rows; tradeable panel real-vig book_contract or real Kalshi asks",
+    "ET slate dates converted from UTC timestamps; no UTC date slicing",
+    "Nov 28-29 2026 never fitted; Dec 28-29 2026 holdout never scored",
+    "exact ceil taker fee; spread<=0.05; DNP/void excluded",
+    "no bets/trading APIs/recorder/live models/git push; no credential files read",
+    "all new files only inside research/freebuff_runs/",
+    "compute offloaded to Agent37; local strictly lightweight <512MB"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "study_id": "FBQ-1010",
+  "title": "Dirichlet usage redistribution after confirmed NBA absences",
+  "preregistered_utc": "2026-12-30T00:00:00Z",
+  "status": "written_before_any_scoring",
+  "parent_studies": [
+    "FBQ-979: NO EDGE, hard 240-min conservation worsened Brier +0.02928",
+    "FBQ-980: rotation traits persistent within Dec-2026 window; claimed no multi-season box data (contradicted by lake player_box 2003-2027; verified)",
+    "FBQ-976: role-state features NO EDGE"
+  ],
+  "primary_hypothesis": "A Dirichlet allocation of team minutes and field-goal attempts (conditioned on absences known before tip), with empirical-Bayes shrinkage toward zero and conservative blending into real-vig market probabilities, improves OOS Brier and log-loss over the real-vig market close and yields fee-adjusted positive ROI with clustered CI lower bounds > 0 on historical folds and Dec-2026 real Kalshi asks.",
+  "data": {
+    "box": "data/lake/sport=nba/table=player_box/season=*/part.parquet (seasons 2024-2027 => 2023-24..2026-27; ET slate_date via America/New_York conversion of game_date_time; holdout rows is_holdout=1 excluded; Nov 28-29 excluded)",
+    "hist_prices": "research/runpod_gpu/batch16_build/data/fs_nba_base.parquet (real-vig consensus_main, nv_over fair, po/pu asks, vig po+pu-1; fair==ask synthetic dropped)",
+    "f3_prices": "research/freebuff_runs/fbq_fs_20261229_1702_0109_longshot_work/inputs/f3_legs.parquet + research/freebuff_runs/fbq950_work/quotes_compact.parquet (real Kalshi asks, mid, latest pre-tip close mid) + research/forward_tracker/results.jsonl",
+    "injury_snapshots": "research/runpod_gpu/batch19_build/data/nba_injury_snapshots.parquet (Nov 25-Dec 27 2026 only; status Out/Suspension joined strictly before tip)",
+    "pbp": "research/feature_mart/pbp/nba_player_box.parquet, nba_stints.parquet (Dec 20-26 2026 only)",
+    "absences": "Historical folds: prior team-game missed proxy (player DNP/0 min in team's immediately prior game), soft absence probability q estimated only on training seasons. F3: max(proxy q, real pre-tip injury snapshot Out/Suspension = 1)."
+  },
+  "split": {
+    "F1": {"train_seasons": ["2023-24"], "test_season": "2024-25"},
+    "F2": {"train_seasons": ["2023-24", "2024-25"], "test_season": "2025-26"},
+    "F3": {"train": "frozen params from 2023-24..2025-26 box/prices; test Dec 2026 real Kalshi Design-B folds", "folds": ["2026-12-07..2026-12-13", "2026-12-14..2026-12-19", "2026-12-21..2026-12-26"]},
+    "holdout_excluded": ["is_holdout=1", "dates after 2026-12-26", "2026-11-28", "2026-11-29 from all fits"]
+  },
+  "model": {
+    "H1_dirichlet": "Minute shares ~ Dirichlet(alpha) with alpha_i = kappa * p_i, p_i from decayed last-5 team-game minutes; FGA shares ~ Dirichlet(beta) similarly from decayed last-5 FGA. Expected share for target i conditional on target playing = w_i / (w_i + sum_{j!=i} w_j*(1-q_j)). Team minutes total 240; team FGA projected from decayed last-5 team FGA mean. pts/tpm use FGA channel with shrunk prior per-FGA rate (k0=100 FGA); reb/ast use minute channel with shrunk prior per-minute rate (k0=100 min). Predictive = NB2 with alpha_eff = alpha_cal + Dirichlet share variance term 1/(kappa+1).",
+    "H2_shrinkage": "mu_adj = mu_base * (1 + lambda*(mu_dir/mu_base - 1)); lambda tuned on training fold only from {0, 0.25, 0.5, 0.75, 1.0}.",
+    "H3_bounded_offset": "p = sigmoid(logit(p_market) + clip(lambda_h3*(logit(p_dir_raw)-logit(p_market)), -0.25, 0.25)); lambda_h3 tuned on training fold from {0.05,0.1,0.2,0.35,0.5}; compared with unmodified market.",
+    "primary_blend": "p_primary = sigmoid(w*logit(p_dir_shrunk) + (1-w)*logit(p_market)); w tuned on training fold from {0.05,0.10,0.20,0.35,0.50}; kappa tuned from {5,20,100}; lambda tuned from grid above; alpha_cal per stat fitted by method-of-moments on training fold rows only.",
+    "parameters": {"k0_min": 100.0, "k0_fga": 100.0, "decay": 0.7, "prior_window_team_games": 10, "bounded_offset_c": 0.25}
+  },
+  "bet_rule": "Both-side spread filter (hist: |po-nv_over|<=0.05 and |pu-(1-nv_over)|<=0.05; F3: spread_yes<=0.05 and spread_no<=0.05), asks in [0.05,0.97), DNP/void excluded, exact ceil taker fee = ceil(round(0.07*p*(1-p)*100,6)-1e-9)/100, bet side with larger p_side - ask - fee if >0, profit = y - ask - fee. Taker only; no maker claim.",
+  "formal_tests": [
+    "primary pooled and per-fold OOS delta Brier / delta logloss vs real-vig market close (ET-date and game clustered bootstrap, B=2000)",
+    "primary fee-adjusted ROI per fold and pooled (ET-date and game clustered bootstrap, B=2000)",
+    "H1 unshrunk and H3 bounded-offset Brier/logloss/ROI cells",
+    "at least 10 autonomous candidates (box-derived + PBP-derived) walk-forward incremental tests, all in global BH/Holm ledger",
+    "mechanism tests (market residual by Dirichlet delta direction, teammate-of-absent group)",
+    "F3 vs Kalshi mid and latest pre-tip close mid"
+  ],
+  "gate": "EDGE only if fee-adjusted OOS ROI > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across F1/F2/F3 folds, model beats B1_market_close and Kalshi mid on Brier and logloss, and beats a price-matched placebo. DEPLOYABLE FIX for replicated calibration improvement without ROI proof. NO EDGE if adequately evaluated and gate fails. INCONCLUSIVE if required data/sample missing.",
+  "coverage_gate": "F3 requires full multi-date quote_time_log-derived quotes_compact + results.jsonl Dec-2026 coverage: >=15 ET dates and >=23k settled legs; verified before scoring.",
+  "confidence_statement": "Moderate-high confidence for NO EDGE if the market is already at the information frontier for public box-score absence redistribution; strength of this study is full multi-season lake box + real-vig consensus + real Kalshi asks, weakness is no historical real injury snapshots (proxy q) and limited real-injury F3 window."
+}

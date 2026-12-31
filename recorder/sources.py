@@ -56,6 +56,55 @@ class Sources:
             team=group.get('displayName') or group.get('team',{}).get('displayName','')
             for i in group.get('injuries',[]):
                 self.add('injury_snapshot','ESPN injuries',lg,team=team,player=i.get('athlete',{}).get('displayName',''),status=i.get('status','unknown'),detail=i.get('longComment') or i.get('shortComment',''),report_time=i.get('date'))
+    def ncaab_injuries(self):
+        url='https://www.actionnetwork.com/ncaab/injury-report'
+        body=self.get('Action Network injuries','ncaab',url,False).decode('utf-8','replace')
+        m=re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>',body,re.S)
+        if not m:raise RuntimeError('Action Network __NEXT_DATA__ not found; raw saved')
+        items=json.loads(m.group(1)).get('props',{}).get('pageProps',{}).get('injuries') or []
+        smap={'out':'Out','out_for_season':'Out','out_indefinitely':'Out','doubtful':'Doubtful','questionable':'Questionable','probable':'Probable','day_to_day':'Day-To-Day','day-to-day':'Day-To-Day','suspended':'Suspended','active':'Active','available':'Available'}
+        count=0
+        for item in items:
+            team=(item.get('team',{}).get('full_name') or item.get('team',{}).get('display_name') or '').strip()
+            player=(item.get('player',{}).get('full_name') or '').strip()
+            if not team or not player:continue
+            raw_st=(item.get('status') or '').strip().lower().replace(' ','_')
+            status=smap.get(raw_st,(item.get('status') or 'unknown').strip() or 'unknown')
+            parts=[]
+            if raw_st=='out_for_season':parts.append('Out for season')
+            elif raw_st=='out_indefinitely':parts.append('Out indefinitely')
+            comment=(item.get('comment') or '').strip();desc=(item.get('description') or '').strip()
+            if comment:parts.append(comment)
+            if desc and desc.lower() not in comment.lower():parts.append(desc)
+            count+=self.add('injury_snapshot','Action Network injuries','ncaab',team=team,player=player,status=status,detail=' | '.join(parts),report_time=item.get('updated_at') or item.get('started_at') or '')
+        if not count:raise RuntimeError('raw page saved; no NCAAB injury rows parsed')
+        return count
+    def mlb_injuries(self,lookback_days=7):
+        day=self.now.astimezone(ZoneInfo('America/Los_Angeles')).date()
+        start=(day-timedelta(days=lookback_days)).isoformat();end=day.isoformat()
+        url=f'https://statsapi.mlb.com/api/v1/transactions?startDate={start}&endDate={end}&sportId=1'
+        data=self.get('MLB StatsAPI transactions','mlb',url)
+        il_re=re.compile(r'(injured list|paternity list|bereavement list|restricted list|concussion|suspended|reinstated from the)',re.I)
+        placed_re=re.compile(r'\b(placed|transferred)\b.*\b(injured list|paternity list|bereavement list|restricted list)\b',re.I)
+        act_re=re.compile(r'\b(activated|reinstated)\b.*\b(injured list|paternity list|bereavement list|restricted list)\b',re.I)
+        count=0
+        for t in data.get('transactions') or []:
+            desc=(t.get('description') or '').strip()
+            if not desc or not il_re.search(desc):continue
+            if act_re.search(desc):status='Active'
+            elif placed_re.search(desc):status='Injured Reserve' if re.search(r'injured list',desc,re.I) else 'Out'
+            elif re.search(r'\bsuspended\b',desc,re.I):status='Suspended'
+            else:continue
+            player=(t.get('person',{}).get('fullName') or '').strip()
+            team=((t.get('toTeam') or t.get('fromTeam') or {}).get('name') or '').strip()
+            tx_date=(t.get('date') or '').strip()[:10]
+            eff_date=(t.get('effectiveDate') or tx_date).strip()[:10]
+            if not player or not team or not tx_date:continue
+            # Strictly as-of: never apply a retroactive effectiveDate before announcement date.
+            as_of=max(tx_date,eff_date) if eff_date else tx_date
+            detail=f'{desc} [tx_date={tx_date}, effective_date={eff_date}]' if eff_date and eff_date!=tx_date else desc
+            count+=self.add('injury_snapshot','MLB StatsAPI transactions','mlb',team=team,player=player,status=status,detail=detail,report_time=f'{as_of}T00:00:00+00:00')
+        return count
     def nba_pdf(self):
         # Reports use Eastern timestamps and underscore-separated hour/minute filenames.
         et=self.now.astimezone(ZoneInfo('America/New_York'));errors=[]

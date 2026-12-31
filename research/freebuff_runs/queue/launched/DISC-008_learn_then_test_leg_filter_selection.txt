@@ -1,9 +1,0 @@
-DISC-008: Learn-Then-Test risk-controlled leg-filter selection with a fixed familywise error budget across seasons
-
-Source: research/discovery/2026-12-26_discovery.md. Source URLs: ['https://github.com/scikit-learn-contrib/MAPIE', 'https://arxiv.org/abs/2607.14430']
-
-Hypothesis: Calibrating filter thresholds with Learn-Then-Test (Angelopoulos et al., implemented in MAPIE) on pre-2026 seasons will give a finite-sample guarantee on the false-selection rate of leg filters, and will select fewer filters than BH on the Dec 2026 forward sample with no loss in realized post-fee ROI. This directly tests whether our current filter zoo is over-selected.
-
-Test plan: 1) Define a grid of frozen filter thresholds (stat, alt rung, prior-miss, minutes cushion) on 2024-25 and 2025-26 legs with real or proxy asks, using read-only sqlite. 2) Apply Learn-Then-Test with a fixed familywise error of 0.05 on the calibration seasons to pick a risk-controlled set; apply BH at the same level as the baseline. 3) Freeze both selected sets and score Dec 1-16 2026 real-ask legs: post-fee ROI, hit rate versus ask, and number of selected filters. 4) Use date-clustered bootstrap CIs. Pass only if the LTT set has a positive lower CI on ROI versus ask or has a lower false-selection rate with equal ROI. Report negative results as well. No bets and no edits to queue or live models.
-
-Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc008_learn_then_test_leg_filter_selection.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

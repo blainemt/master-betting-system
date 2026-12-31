@@ -80,6 +80,7 @@ def test_ladder_records_replacement_and_respects_reuse():
     y2 = leg("ORLB", game="ORLCHA", projected_minutes=34)
     n = leg("MIAC", side="no", game="MIADAL")
     c = cfg()
+    c["ordered_ladder"] = False  # legacy tie-break builder
     built, info = v.build_ladder([y1, y2], [1.1, 1.2], c, shared_cap=2)
     built2, info2 = v.build_ladder([y1, y2], [1.1, 1.2], dict(c, _tiebreak_extra=[n]), shared_cap=2)
     first, second = built2[1.1], built2[1.2]
@@ -128,7 +129,7 @@ def test_placer_integration_uses_mandatory_gate(tmp_path, monkeypatch):
                     player_rec=dict(projected_minutes=minutes[p], foul_risk=False))
 
     monkeypatch.setattr(v, "enrich", enrich)
-    monkeypatch.setattr(v, "prior_usage", lambda *a: {})
+    monkeypatch.setattr(v, "prior_usage", lambda *a, **k: {})
     monkeypatch.setattr(mg, "prop_model_lookup", lookup)
     monkeypatch.setattr(mg, "load_injuries", lambda n: {"nba": {"ok": True, "players": {}}})
     monkeypatch.setattr(mg, "load_trades", lambda *a, **k: {"ok": True, "players": {}})

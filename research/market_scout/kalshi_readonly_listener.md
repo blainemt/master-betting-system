@@ -30,7 +30,7 @@ Quote limitation: Kalshi sends QuoteCreated/Accepted/Executed only to the quote 
 
 ## Layout
 `data/lake/layer=bronze/source=kalshi_listener/stream=<name>/date=YYYY-MM-DD/hour=HH/part-<HHMMSS>-<pid>.jsonl.zst`
-Hive-style, matching `data/lake/layer=bronze/...`. Date/hour are UTC. Files are concatenated zstd frames (one per 30 s flush); read with `zstd -dc file | ...` or DuckDB `read_json('...', format='newline_delimited', compression='zstd')`. Falls back to `.jsonl.gz` if `zstd` is missing.
+Hive-style, matching `data/lake/layer=bronze/...`. Date/hour are UTC. Files are concatenated zstd frames (usually every 10 s, or sooner when the buffer reaches 4 MiB; each flush may contain several frames); read with `zstd -dc file | ...` or DuckDB `read_json('...', format='newline_delimited', compression='zstd')`. Falls back to `.jsonl.gz` if `zstd` is missing.
 
 ## Retention and disk guard
 - Keeps 7 days; total cap 3 GB (oldest hour partitions deleted first), checked every 15 min.
@@ -44,3 +44,11 @@ bash scripts/kalshi_readonly_listener_supervisor.sh restart
 bash scripts/kalshi_readonly_listener_supervisor.sh stop
 ```
 Not installed in cron; after a box reboot run `start` again.
+
+## Memory limits
+- RFQ matching index: at most 60,000 entries, expiring after 10 minutes. Updates from the websocket and the maintenance thread share a lock.
+- Output buffer: flushed every 10 seconds or when it reaches 4 MiB, compressed in chunks of about 2 MiB; at most 32 MiB buffered.
+- Orderbooks: limited to the selected markets; determined or settled markets and markets absent from the latest open-universe snapshot are removed and unsubscribed.
+- Reconnects clear orderbooks, last-top cache, pending subscriptions and sequence counters.
+- Allocator: at most 2 glibc arenas; unused memory is returned every 60 seconds and after reconnects.
+- Watchdog: at 250 MB RSS (also during startup), the listener flushes and exits with code 75; the supervisor starts it again.

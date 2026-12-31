@@ -1,0 +1,23 @@
+GH-037: Distribution-free conformal lower bounds for 80-95% prop legs under date/slate shift
+
+## Source
+GitHub Code Scout report: research/discovery/github_scout/2026-12-30.md. Source repos: https://github.com/aangelopoulos/conformal-prediction
+
+## Hypothesis
+A conformal/CQR-calibrated lower confidence bound on P(leg hits) that must exceed ask+fee before admitting a leg will reduce overconfident NCAAB and NBA 90%+ selections and yield non-negative fee-adjusted OOS edge, even though point-calibrated maps fail.
+
+## Test plan
+Build multi-season walk-forward folds from research/freebuff_runs/fs_nba_dataset.parquet, fs_nhl_dataset.parquet, fs_nfl_dataset.parquet and fs_ncaab_dataset.parquet plus data/odds_hist.db (read-only) for market-implied probabilities; use real-ticket Kalshi 80-95% extracts (as in GB200-006/014/023) as the executable-price test set. Train base models (offset-over-market-logit LightGBM and simple per-stat distribution models), then apply split conformal, weighted conformal (weights by slate date/season), and CQR on stat-count distributions to produce per-leg lower/upper probability bounds. Admission rule: bet only when conformal lower bound > ask + modeled fee. Compare coverage, abstention rate, BH-corrected edge, and date-clustered bootstrap CI against raw ask and against FBQ-029-style point calibration; freeze conformal calibration before each chronological holdout and score once. Include per-sport breakdown to test the NCAAB 90%+ overconfidence claim.
+
+## Deliverables
+- Markdown report: research/freebuff_runs/gh037_scout_001_conformal_abstention.md
+- JSON metrics: research/freebuff_runs/gh037_scout_001_conformal_abstention.json
+- Verdict: EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE.
+
+## NON-NEGOTIABLE HARD LIMITS (MUST OBEY)
+- Read-only SQLite ONLY on data/odds_hist.db via sqlite3.connect('file:/workspace/master-betting/data/odds_hist.db?mode=ro', uri=True). NEVER open, copy, touch, or query master.db, pm.db, snapshots.db, any -wal/-shm file, recorder processes, :8787, forever2.sh, kalshi_refresh_loop.sh, stall_watchdog, live daemons, live production models, or fb_* Freebuff sessions.
+- NEVER edit data/real_kalshi_combos.jsonl (read-only allowed). NEVER place bets, send RFQs, or call live Kalshi order/quote endpoints.
+- NEVER print, log, or write any environment variable secrets or API keys.
+- Strict chronological / season-by-season walk-forward out-of-sample (OOS) validation: zero future leakage, zero fitting on Nov 28-29, game- and date-clustered 95% bootstrap CIs, fee-adjusted ROI (Kalshi fee ceil(0.07 * p * (1-p)), and RFQ fill/fair haircut where relevant), Benjamini-Hochberg / Holm multiplicity correction.
+- Third-party code: you may pip-install or vendor a permissively licensed library into research/freebuff_runs/ only; review its license first. Verify every file path, schema and column before running; never invent numbers.
+- Write all code/artifacts under research/freebuff_runs/ only. Append a concise 5-line verified summary (OOS metric, 95% CI, verdict: EDGE / DEPLOYABLE FIX / NO EDGE) to research/freebuff_runs/MASTER_FINDINGS.md. Local git commits only (never git push).

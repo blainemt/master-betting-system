@@ -88,12 +88,12 @@ def scheduled_stake_cap() -> float:
         from research.bankroll.stake_schedule import default_stake
         return max(DEFAULT_MAX_STAKE, float(default_stake()))
     except Exception:
-        return 2.50
+        return 5.0 if __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/Los_Angeles")).date().isoformat() >= "2026-12-31" else 2.50
 
 HARD_CASH_FLOOR = 1.00
 WARN_CASH_FLOOR = 3.00
-DEFAULT_MODEL_FLOOR = 0.87
-DEFAULT_ASK_FLOOR = 0.87
+DEFAULT_MODEL_FLOOR = 0.85
+DEFAULT_ASK_FLOOR = 0.85
 # CoS-085B Guardrail 1: hard per-leg wave exposure cap (<=2 tickets per leg across a wave).
 # BP-67 (Memory Auditor ask-mh6xqz, Dec 25 2026): NO per-game leg cap by default
 # (Blaine Rule 7, Dec 2 2026 "There's no 2 leg per game max"; reaffirmed Dec 25 2:49 PM PT).

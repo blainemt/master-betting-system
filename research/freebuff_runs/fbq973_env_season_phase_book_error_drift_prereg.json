@@ -1,0 +1,57 @@
+{
+  "schema": "fbq973_preregistration_v1",
+  "study": "FBQ-973",
+  "created_utc": "2026-12-30T00:00:00Z",
+  "status": "frozen_before_scoring",
+  "hypothesis": "Real-vig closing prop prices are worse calibrated in the first 15 team games and the last 15 team games than mid-season (16..total-15 team games).",
+  "primary_panel": {
+    "sports": ["NBA", "NHL", "NFL"],
+    "sources": "fbq_fs_20261229_1702_0109_longshot_work/inputs/hist_legs.parquet, real-vig consensus/book_contract prop rows only (fair_eq_ask_rate==0); expired derived panel read-only.",
+    "fixed_walk_forward_folds": [
+      {"fold": 1, "train": ["2023-24"], "test": ["2024-25"]},
+      {"fold": 2, "train": ["2023-24", "2024-25"], "test": ["2025-26"]}
+    ],
+    "f3_dec2026_execution_check": {
+      "split": "research/freebuff_runs/fbq911_canonical_dec2026_split.json Design B",
+      "entry": "T-60 last snapshot with minutes_to_tip>=60",
+      "cutoff_et_date": "2026-12-26",
+      "excluded_dates": ["2026-11-28", "2026-11-29"],
+      "filters": "real Kalshi prop asks only; ask in [0.05,0.97); spread<=0.05; exact taker fee ceil(0.07*p*(1-p)*100)/100; DNP/void excluded"
+    }
+  },
+  "phase_definitions": {
+    "NBA_NHL": {"early": "team_game_no <= 15", "late": "team_game_no > total_team_games - 15", "mid": "otherwise"},
+    "NFL_proportional_equivalent": {"early": "team_game_no <= 3", "late": "team_game_no > total_team_games - 3", "mid": "otherwise", "note": "15/82 of an 82-game season applied to a 17-game season; NFL is supporting replication only because first-15 and last-15 overlap in a 17-game season."}
+  },
+  "primary_test": {
+    "statistic": "D_edge = 0.5*((Brier_early - Brier_mid) + (Brier_late - Brier_mid)) where Brier is mean((y - fair)^2) on pooled F1+F2 walk-forward OOS test rows.",
+    "direction": "two-sided; positive means edge phases (early/late) are worse calibrated than mid-season",
+    "inference": "ET-date-clustered and game-clustered percentile bootstrap, B=2000, seed=20261230, 95% CI and two-sided p",
+    "replication": "point estimate > 0 in the same direction in BOTH F1 (test 2024-25) and F2 (test 2025-26).",
+    "minimum_for_deployable_fix": "replicated phase calibration improvement over raw fair and over global logistic calibrator on OOS Brier AND log-loss with both clustered CI upper bounds < 0 and BH q <= 0.05 in pooled + every fold."
+  },
+  "fee_adjusted_rule": {
+    "trigger": "only if phase effect is replicated (D_edge > 0 in both test seasons) then test fee-adjusted value-bet rule at real-vig asks on historical and real Kalshi F3 panel.",
+    "rule": "choose side with max(p_model_side - ask_side - fee(ask_side)); bet if > 0",
+    "roi": "profit = won - ask - fee; stake = ask; exact taker fee ceil(0.07*p*(1-p)*100)/100 per contract",
+    "gate": "ROI>0, both game- and ET-date-clustered 95% bootstrap CI lower>0, BH q<=0.05, Holm<=0.05, n>=50 over >=15 ET dates, consistent direction across folds, model beats B1_market_close and Kalshi mid on Brier and log-loss, price-matched placebo"
+  },
+  "feature_discovery": {
+    "policy": "At least 5 autonomous candidate variables from local PBP and verified local DuckDB/parquet tables; strict walk-forward OOS incremental Brier over base (logit fair + phase + sport); every candidate included in global BH/Holm ledger.",
+    "candidates": [
+      "role_starter_rate_prior5 (NBA rotation microstructure; nba_box starter prior-5)",
+      "toi_cv_prior5 (NHL rotation microstructure; nhl_box cur_toi prior-5 CV)",
+      "shot_diet_3pt_share_prior5 (NBA shot-diet geometry; nba_box 3*tpm/pts prior-5)",
+      "nfl_route_participation_prior (NFL scheme/opportunity; nfl_clean route_participation_ewm5, nflverse snaps/PBP derived)",
+      "nfl_air_yards_share_prior (NFL scheme geometry; nfl_clean air_yards_share_ewm5, nflverse PBP derived)",
+      "hidden_luck_prior_resid5 (all sports opportunity quality/hidden luck; prior-5 own market residual strictly prior dates)",
+      "rest_days_team (all sports schedule/fatigue micro-context; schedule tables)",
+      "road_trip_len (all sports schedule/fatigue/physicality micro-context; schedule tables)",
+      "team_pace_prior5 (NBA game-environment/scheme; nba_hist_team_games team_pace prior-5)",
+      "book_depth (market microstructure; cand_prop book depth)",
+      "fair_dispersion (market microstructure; cand_prop fair dispersion)"
+    ]
+  },
+  "multiplicity": "BH and Holm across every test p-value in the global ledger, including primary phase contrasts, per-season/per-sport contrasts, calibrator comparisons, all feature-discovery candidates, F3 baseline comparisons and fee-adjusted ROI tests.",
+  "verdict_gate": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm<=0.05, n>=50 bets over >=15 ET dates, consistent direction across full-season folds, and model beats both B1_market_close and Kalshi mid on Brier and log-loss. DEPLOYABLE_FIX for replicated calibration improvement without ROI proof. Otherwise NO EDGE, or INCONCLUSIVE if required data/sample missing."
+}

@@ -1,0 +1,9 @@
+DISC-017: Leg-count markup on realized Kalshi combo fills as a walk-forward ticket filter
+
+Source: research/discovery/2026-12-30_discovery.md. Source URLs: ['https://arxiv.org/abs/2607.14430', 'https://arxiv.org/abs/2607.18299', 'https://arxiv.org/abs/2603.22596']
+
+Hypothesis: The fill-price markup of multi-leg Kalshi combos relative to the product of contemporaneous leg asks grows with leg count and is largest for same-game stacks. Tickets with leg count above a threshold, estimated on prior seasons, have negative fee-adjusted EV out of sample, so a leg-count cap improves realized ROI on held-out periods.
+
+Test plan: Using read-only copies of the RFQ/combo fill records and matched contemporaneous leg asks across all available seasons, compute markup = fill / product(leg asks) per ticket, grouped by leg count (2-3, 4-6, 7-10, 11+) and by same-game share. Fit the markup-by-leg-count curve on seasons N-2 to N-1 and freeze the cap. Evaluate on season N as a pure filter: ROI with vs without the cap, date-clustered bootstrap CI, and a placebo cap at random thresholds. Keep an explicit guard that the ticket must also exist in the FBQ-033 price-band set; if fewer than 30 slates qualify, report INCONCLUSIVE rather than EDGE.
+
+Requirements: strict walk-forward out-of-sample on multi-season data (no Nov 28-29 fitting), clustered 95% CIs, BH/Holm multiple-testing correction, n_days >= 14, compare against the current production baseline, fee/RFQ-haircut survival. Read-only DBs (?mode=ro). Write the report to research/freebuff_runs/disc017_parlay_leg_count_markup_filter.md with a verdict line (EDGE / DEPLOYABLE FIX / NO EDGE / INCONCLUSIVE).

@@ -61,7 +61,7 @@ def test_v2_college_lines_use_in_house_model(models, t, side):
     (None, {}, "no in-house game model_p"),
     (None, {"model_p": 0.97, "model_generated": NOW.isoformat()}, "no in-house game model_p"),
     ("missing", {"sharp_p": 0.90, "sharp_source": "odds_api_h2h"}, "no in-house game model_p"),
-    (0.84, {}, "< floor 0.87"),
+    (0.84, {}, "< floor 0.85"),
     (0.88, {}, "< side_ask"),
     (0.95, {"model_p": 0.86, "model_generated": NOW.isoformat()}, "< side_ask"),
     (0.95, {"sharp_p": 0.40, "sharp_source": "odds_api_h2h"}, "sportsbook contradicts side"),

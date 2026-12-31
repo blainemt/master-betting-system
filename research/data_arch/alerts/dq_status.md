@@ -1,4 +1,4 @@
-# Lakehouse Data Quality & Freshness Status (2026-12-29 23:02:42 PT)
+# Lakehouse Data Quality & Freshness Status (2026-12-30 23:52:28 PT)
 
 | Sport | Table | Status | Rows | Seasons | Latest Date | Dups | PIT Leaks | Holdout Leaks | Notes |
 |---|---|---|---:|---|---|---:|---:|---:|---|

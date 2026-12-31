@@ -1,4 +1,16 @@
-# Leg provenance status (Dec 9 2026, 12:20 PM PT)
+# Leg provenance status (Dec 30 2026, evening PT)
+
+## Current rules: 2026-12-30.1
+- Kalshi legs are judged on the live model gate in BLAINE_STANDING_ORDERS.md CURRENT ACTIVE RULES (Blaine Dec 30 2026, 8:34 AM PT floor change; GB-211 forward recalibration). Modeled = the gate's model_p with a model source. Calibrated = a forward-recalibrated recal_p from research/live_snipe/forward_recal.py. UNCALIBRATED when model_p < 0.85 or < ask, recal_p < 0.85 or < ask + fee, ask outside 0.85-0.95, NCAAB total YES or NHL AST NO veto, NCAAF not admitted, or shadow-only period.
+- Dropped on Kalshi: EXCLUDED_SERIES_COS037 (NCAAB allowed per standing orders, Dec 29). NCAAB high-price Over block replaced by the live NCAAB total YES veto.
+- Kept: NFL props excluded (CoS-028 not recorded closed; v2 blocked_prop_sports NFL), live_ingame excluded (pool phase=live now counted), STALE thresholds, labels, report-only blocking_after_calibration_off.
+- Dabble: unchanged 2026-12-09.2 rules.
+- Selftest: 83/83.
+- Dry run on the Dec 30 kalshi_w4 input list (as-of 6:07:41 PM PT, pools refreshed 6:12 PM PT): 2 of 1,286 allowed (both NCAAB total NO, both pass mandatory_model_gate); 43 more pass the gate rules but are STALE only. Old rules on the same inputs: 0 allowed.
+- Open: scripts/kalshi_order_validator.py still excludes KXNCAAMB by default (not changed here). Provenance does not run side-first, role/minutes, injury or the gate's model recomputation.
+
+## Earlier status (Dec 9 2026)
+
 
 ## Labels
 - Labels are unchanged from rules 2026-12-09.2 (commit 0bddd3ea1). Raw p_cal stays UNCALIBRATED with rule `RAW_P_CAL_NOT_CALIBRATED`; a cal_use built from a raw p stays UNCALIBRATED with rule `CAL_USE_FROM_RAW_P`; model_p with no calibrated number stays UNCALIBRATED with rule `NO_CAL_USE`; the Dabble blend (cal_blend_v1 live=false) stays UNCALIBRATED with rule `DABBLE_BLEND_CAL_NOT_LIVE`. Segment blocks (NFL props, NCAAB high-price game Overs) stay UNCALIBRATED.

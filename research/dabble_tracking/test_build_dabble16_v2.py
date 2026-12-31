@@ -1,4 +1,4 @@
-"""Deterministic gate tests for build_dabble16_v2 (no network). Run: python3 research/dabble_tracking/test_build_dabble16_v2.py"""
+"""Deterministic gate tests for build_dabble16_v2 (no network). v2.2 adds payout-floor, shield-cap, model-side, 2-swap repair and NO_QUALIFYING_SLIP tests. Run: python3 research/dabble_tracking/test_build_dabble16_v2.py"""
 import sys, math
 sys.path.insert(0, '/workspace/master-betting/research/dabble_tracking')
 import build_dabble16_v2 as b
@@ -119,6 +119,124 @@ check('v2.1 5 legs one game rejected', 'legs_per_game_gt_4' in b.constraint_viol
 dist = b.hit_distribution([0.5] * 2)
 check('poisson-binomial sums to 1', abs(sum(b.hit_distribution([0.8] * 16)) - 1) < 1e-9)
 check('poisson-binomial 2 coins', abs(dist[1] - 0.5) < 1e-12)
+
+
+# ---- v2.2 tests (DP-22: payout floor wins) ----
+check('v2.2 model side: model_p 0.50 dropped', b.apply_probability_gates(leg('a', mp=0.50, fair=0.55)) == 'model_side_not_above_50')
+check('v2.2 model side: model_p 0.49 dropped', b.apply_probability_gates(leg('a', mp=0.49, fair=0.55)) == 'model_side_not_above_50')
+check('v2.2 model side: model_p 0.51 kept', b.apply_probability_gates(leg('a', mp=0.51, fair=0.55)) is None)
+
+def mk(i, mult, p, league='nhl', stat='points', side=None, team=None, game=None, line=1.5):
+    side = side or ('more' if i % 2 else 'less')
+    return leg(f'v{i}', team=team or f'VT{i}', league=league, stat=stat, side=side, line=line, mult=mult,
+               mp=max(p, 0.51), fair=p, game=game or f'VG{i}', p_est=p)
+
+# floor gating: 16 legs x 0.8x ~197x qualifies; a pool that cannot reach the floor is rejected
+pool_hi = [mk(i, 0.8, 0.62) for i in range(20)]
+legs, info = b.select_payout_floor(pool_hi)
+check('v2.2 floor: qualifying 16 returned', legs is not None and len(legs) == 16 and info['status'] == 'QUALIFYING')
+check('v2.2 floor: payout >= 25x conservative estimate', legs is not None and b.floor_payout(legs) >= 25.0)
+check('v2.2 floor uses conservative estimate not high bracket',
+      legs is not None and abs(info['payout'] - b.payout_all16(legs)['estimate']) < 1e-9)
+
+# shield-heavy pool: high-probability 0.5x DD Less legs plus lower-probability 0.8x/0.9x legs
+shield_pool = []
+for i in range(12):
+    shield_pool.append(leg(f'dd{i}', team=f'DT{i}', league='nba', stat='double_double' if i % 4 else 'triple_double',
+                           side='less', line=0.5, mult=0.5, mp=0.9, fair=0.86, game=f'DG{i // 2}', p_est=0.86))
+for i in range(24):
+    shield_pool.append(mk(100 + i, 0.9 if i % 2 else 0.8, 0.60 + (i % 5) * 0.01,
+                          league='nhl' if i % 2 else 'nba', stat='shots_on_goal' if i % 2 else 'rebounds'))
+legs, info = b.select_payout_floor(shield_pool)
+check('v2.2 shield pool: qualifying slip exists', legs is not None and len(legs) == 16)
+if legs:
+    check('v2.2 shield cap: <= 3 NBA DD/TD Less legs', b.shield_count(legs) <= 3)
+    check('v2.2 shield pool: payout >= 25x', b.floor_payout(legs) >= 25.0)
+    check('v2.2 shield pool: constraints ok', b.constraint_violations(legs) == [])
+    check('v2.2 every leg on model side', all(x['model_p'] > 0.5 for x in legs))
+    bk = b.make_backups_floor(legs, shield_pool)
+    ok = True
+    for z in bk:
+        idx = [i for i, x in enumerate(legs) if b.desc(x) == z['replaces']]
+        if len(idx) != 1:
+            ok = False
+            continue
+        t = legs[:idx[0]] + [z] + legs[idx[0] + 1:]
+        if b.constraint_violations(t) or b.floor_payout(t) < 25.0 or b.shield_count(t) > 3:
+            ok = False
+    check('v2.2 backups name one replaced leg and keep floor + caps', ok and len(bk) >= 1)
+    check('v2.2 backups distinct players', len({b.norm(x['player']) for x in legs + bk}) == len(legs) + len(bk))
+four = [leg(f's{i}', team=f'ST{i}', league='nba', stat='double_double', side='less', line=0.5, mult=0.5, mp=0.9, fair=0.86, game=f'SG{i}') for i in range(4)]
+rest = [mk(200 + i, 0.8, 0.62) for i in range(12)]
+check('v2.2 4 shield legs rejected by constraints', any(v.startswith('shield_cluster') for v in b.constraint_violations(four + rest)))
+check('v2.2 3 shield legs allowed by constraints', not any(v.startswith('shield_cluster') for v in b.constraint_violations(four[:3] + rest + [mk(299, 0.8, 0.62)])))
+legs_cap1, _ = b.select_payout_floor(shield_pool, shield_cap=1)
+check('v2.2 shield cap configurable (1)', legs_cap1 is None or b.shield_count(legs_cap1) <= 1)
+b._ACTIVE_SHIELD_CAP = b.SHIELD_CLUSTER_CAP
+
+# model side inside selector: a high-probability leg with model_p <= 0.5 is never chosen
+ms_pool = [mk(300 + i, 0.8, 0.62) for i in range(16)]
+bad = dict(mk(399, 0.8, 0.95), model_p=0.45)
+legs, info = b.select_payout_floor(ms_pool + [bad])
+check('v2.2 selector excludes model_p <= 0.5 leg', legs is not None and all(x['player'] != bad['player'] for x in legs))
+
+# teammate points Less/More pair
+tp = [mk(400, 0.8, 0.62, stat='points', side='more', team='TT'), mk(401, 0.8, 0.62, stat='points', side='less', team='TT')]
+check('v2.2 teammate points Less+More pair rejected', 'teammate_points_less_more_pair' in b.constraint_violations(tp + [mk(410 + i, 0.8, 0.62) for i in range(14)], require_n=None))
+
+# NO_QUALIFYING_SLIP: all 0.5x legs cannot reach 25x
+low = [mk(500 + i, 0.5, 0.80) for i in range(20)]
+legs, info = b.select_payout_floor(low)
+check('v2.2 no qualifying slip -> None', legs is None)
+check('v2.2 NO_QUALIFYING_SLIP status', info.get('status') == 'NO_QUALIFYING_SLIP' and 'reason' in info)
+check('v2.2 NO_QUALIFYING_SLIP reports best achievable payout', info.get('best_achievable_payout') is not None and info['best_achievable_payout'] < 25.0)
+check('v2.2 NO_QUALIFYING_SLIP keeps best-probability reference', isinstance(info.get('best_probability_reference'), dict) and len(info['best_probability_reference']['legs']) == 16)
+
+# 2-swap repair: side-cap lift blocks every 1-leg payout swap; only a paired swap restores feasibility
+tw = []
+for i in range(11):
+    tw.append(leg(f'L{i}', team=f'LT{i}', league='nhl', stat='shots_on_goal', side='less', mult=0.5, mp=0.8, fair=0.80, game=f'LG{i}', p_est=0.80))
+for i in range(5):
+    tw.append(leg(f'M{i}', team=f'MT{i}', league='nhl', stat='points', side='more', mult=0.5, mp=0.6, fair=0.60, game=f'MG{i}', p_est=0.60))
+A = leg('A_lowless', team='AT', league='nhl', stat='shots_on_goal', side='less', mult=0.9, mp=0.7, fair=0.70, game='AG', p_est=0.70)
+B = leg('B_more', team='BT', league='nhl', stat='points', side='more', mult=0.5, mp=0.6, fair=0.60, game='BG', p_est=0.60)
+check('v2.2 2-swap setup: start valid and below floor', b.constraint_violations(tw) == [] and b.floor_payout(tw) < 0.18)
+ups = [t for t in b._one_swaps(tw, tw + [A, B]) if b._lm(t) > b._lm(tw) + 1e-12]
+check('v2.2 2-swap setup: no 1-leg swap raises payout', len(ups) == 0)
+rep = b._repair_to_floor(tw, tw + [A, B], 0.18)
+check('v2.2 2-swap repair reaches floor', rep is not None and b.floor_payout(rep) >= 0.18 and b.constraint_violations(rep) == [])
+check('v2.2 2-swap repair brought in both paired legs', rep is not None and {'A_lowless', 'B_more'} <= {x['player'] for x in rep})
+legs, info = b.select_payout_floor(tw + [A, B], payout_floor=0.18)
+check('v2.2 selector finds the 2-swap-only feasible slip', legs is not None and b.floor_payout(legs) >= 0.18 and len(legs) == 16)
+
+# fast checker agrees with constraint_violations
+import random
+random.seed(3)
+allc = shield_pool + tw + [A, B]
+b._prep(allc)
+mism = 0
+for _ in range(3000):
+    smp = random.sample(allc, 16)
+    if b.fast_valid(smp) != (not b.constraint_violations(smp)):
+        mism += 1
+check('v2.2 fast constraint checker matches constraint_violations', mism == 0)
+
+# ---- v2.2 bounded search and clean output ----
+import tempfile, json, time
+t0 = time.monotonic()
+tiny, tiny_info = b.select_payout_floor(shield_pool, time_budget=1e-9)
+check('v2.2 time budget stops selector and records it', tiny_info.get('time_budget_reached') and time.monotonic() - t0 < 5)
+check('v2.2 time budget never returns a sub-floor slip', tiny is None or (len(tiny) == 16 and b.floor_payout(tiny) >= 25))
+
+tl, ti = b.select_payout_floor(pool_hi, time_budget=45)
+check('v2.2 normal run reports bounded search settings', ti.get('two_swap_top_k') == b.TWO_SWAP_TOP_K and ti.get('time_budget_seconds') == 45)
+
+with tempfile.TemporaryDirectory() as td:
+    b._prep(tl)
+    jp, mp_ = b.write_outputs(td, 'clean', dict(legs=tl, backups=[]), 'clean')
+    saved = json.load(open(jp))
+    check('v2.2 output excludes internal cache fields', all(not any(k in b._INTERNAL_LEG_KEYS for k in x) for x in saved['legs']))
+
 
 fails = [n for n, ok in R if not ok]
 print(f'\n{len(R) - len(fails)}/{len(R)} passed')

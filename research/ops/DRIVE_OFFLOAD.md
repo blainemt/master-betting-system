@@ -73,3 +73,17 @@ Paths inside the archives are repo-relative (`data/raw/...`).
 Cold, closed `.db` files outside those trees (for example old research
 dumps) may be staged. Live capture data under `data/raw/gap_capture` is
 never staged.
+
+## Mandatory keep-local checks
+
+Every offload, including ad-hoc scripts and emergency fallback runs, must honor
+/workspace/backups/run/OFFLOAD_EXCLUDE.txt (append only) and
+research/backup_bot/RESTORED_KEEP_LOCAL.txt. Record every restored path in the
+restored list before restoring it; these entries do not expire automatically.
+New offload scripts should call research/ops/keep_local.py's keep_local_reason()
+during selection and packing, and immediately before deleting each local file.
+Before any manual or ad-hoc deletion, check the manifest:
+
+    python3 -B /workspace/master-betting/research/ops/keep_local.py --manifest /path/to/manifest.json
+
+A nonzero exit means do not bulk-delete: retain the listed files and recheck the rest.

@@ -5,8 +5,10 @@ One place for the checks that ad-hoc placers skipped:
 * REQUIRED_FIELDS: every leg must carry model_p and a side ask (side_ask, or the older 'ask' /
   'ask_at_place' name), and a model_floor must be recorded on the leg or on the ticket
   (receipts log model_floor at ticket level; see data/real_kalshi_combos.jsonl).
-* EXCLUDED_SERIES: legs from excluded series prefixes (default 'KXNCAAMB', i.e. every men's
-  college basketball series incl. KXNCAAMBGAME, CoS-037) or with sport cbb/ncaab.
+* EXCLUDED_SERIES: legs from excluded series prefixes or excluded sports. By default no series or
+  sports are excluded here: NCAAB (KXNCAAMB*) and NCAAF spreads, totals and team totals
+  (KXNCAAFSPREAD, KXNCAAFTOTAL, KXNCAAFTEAMTOTAL) are allowed. Callers may still pass exclusions.
+  NFL player props remain blocked separately by leg_provenance_check and leg_policy_v2.
 * PAPER_MODEL_LEG_CAP: a real ticket carries at most 2 legs from an unpromoted / uncertified /
   paper-only model (standing order, Nov 29 coaching), e.g. cbb_track_travel_v1. Waived only by an
   explicit waiver that names the paper-cap waiver.
@@ -29,8 +31,9 @@ VALIDATOR_VERSION = "kalshi_order_validator/1 (CoS-039)"
 
 REQUIRED_LEG_FIELDS = ("model_p", "side_ask", "model_floor")
 SIDE_ASK_ALIASES = ("side_ask", "ask", "ask_at_place")
-DEFAULT_EXCLUDED_SERIES_PREFIXES = ("KXNCAAMB",)
-DEFAULT_EXCLUDED_SPORTS = ("cbb", "ncaab", "ncaamb", "mens-college-basketball")
+DEFAULT_EXCLUDED_SERIES_PREFIXES: tuple[str, ...] = ()
+DEFAULT_EXCLUDED_SPORTS: tuple[str, ...] = ()
+NCAAB_EXCLUDED_SPORTS = ("cbb", "ncaab", "ncaamb", "mens-college-basketball")
 PAPER_MODEL_MAX_LEGS = 2
 MIN_FILL_FAIR = 0.0  # best available fill; callers may set a minimum
 UPPER_TARGET_MULTIPLE_CAP = None  # Pass 173: no upper cap on quote multiples, ever.

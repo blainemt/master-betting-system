@@ -1,0 +1,106 @@
+# FBQ-991: NCAAF bowl-season forward freeze of the spread 8-14 NO-side pocket
+
+**Verdict: INCONCLUSIVE**  |  **EDGE=False**  |  **DEPLOYABLE_FIX=False**  |  Research only — no bets, no live changes.
+
+**Strongest counterargument first:** the market likely already prices this signal, and fees plus the spread exceed any remaining advantage. The only post-2026-12-28 NCAAF data available are Blaine's selected ticket legs (selection bias) with 3 settled ET dates; the frozen exact cell has **0 eligible finalized legs** and the expanded pocket has **3 finalized legs over 2 ET dates** (<50 legs and <8 ET dates required).
+
+## 1. Preregistered frozen rule and primary test
+
+- Preregistration written before scoring outputs: `research/freebuff_runs/fbq991_preregistration.json`.
+- Parent GB200-035-R1 / GB200-033-R1 best KEEP cell: `game_spread_bin=8-14 | side=no` in U1 Kalshi NCAAF 85-95 pregame legs (n=230, hit=96.52%, ask=90.57%, +5.96pp, 17 dates, 3/3 folds, NOT CONFIRMED, 0 holdout rows).
+- Frozen forward rule (no re-tuning): side=`no`; game_spread = max KXNCAAFSPREAD leg_line observed for the ET-date/game in verified real Kalshi data; bins `[0,3,7,14,21,1000]` -> 8-14 pocket; primary adds parent U1 ask band 0.85-0.95, width<=0.05, pregame, outcome hit/miss. Sensitivities: drop ask band; book closing spread bin; all leg families; live rows separate.
+- Primary metric: hit minus ask, fee-adjusted taker ROI at real asks (fee=`ceil(0.07*p*(1-p)*100)/100`), game- and ET-date-clustered 95% bootstrap CIs (B=2000), BH/Holm across all tests. INCONCLUSIVE if n<50 or dates<8.
+
+## 2. Data audit and coverage
+
+- Parent U1 extract: 10816 NCAAF rows, 58 dates, 2026-08-27..2026-11-28; pocket replication n=230, dates=17, games=61, hit=0.9652, ask=0.9057, edge=+5.96pp, folds={"F1_AugSepOct": {"n": 111, "hit": 0.9369369369369369, "ask": 0.9041441441441443, "edge_pp": 3.279279279279257, "dates": 11}, "F2_OctNov": {"n": 83, "hit": 0.9879518072289156, "ask": 0.9066265060240966, "edge_pp": 8.132530120481906, "dates": 4}, "F3_Nov": {"n": 36, "hit": 1.0, "ask": 0.9080555555555555, "edge_pp": 9.19444444444445, "dates": 2}}.
+- Real Kalshi post-2026-12-28 NCAAF legs: 47 unique legs (28 finalized with hit/miss, 19 pending/unfinalized) over ET dates ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']; finalized dates ['2026-12-28', '2026-12-29', '2026-12-30'].
+- Frozen primary exact cell: n=0 (ask 0.85-0.95, width<=0.05); expanded all-asks pocket n=3 over 2 ET dates. Forward status: **INCONCLUSIVE**.
+- Official F3 audit: quote_time_log files=653 with NCAAF rows=0; results.jsonl rows=38257 with NCAAF rows=0 -> NCAAF F3 INCONCLUSIVE (no full 15+ date coverage).
+- Unavailable sources reported (no synthetic substitution): research/runpod_gpu/batch19_build/data kalshi_pregame_snapshots/book_game_snapshots_dec paths absent; local equivalents have 0 NCAAF rows in kalshi_pregame_snapshots and book_game_snapshots_dec ncaaf ends 2026-12-26; research/ncaaf_specialist/ladder_log has no ladders_*.csv.gz files; research/feature_mart/pbp has no NCAAF files; Kalshi NCAAF legs exist only for 2026-27.
+- All selections are Blaine's own selected tickets (`data/real_kalshi_combos.jsonl`, `research/claude_handoff/real_ticket_legs_export.csv`) — selection bias explicit; no maker-ROI claim; no translated_main_fair rows used.
+
+## 3. Parent pocket replication (verification)
+
+- n=230, hits=222, hit=0.9652, ask=0.9057, mid=0.8912, edge_ask=+5.96pp, edge_mid=+7.41pp.
+- Fee-adjusted ROI pre-fee=6.58%, post-fee=5.41%; game-cluster 95% CI=[0.02028122639931249, 0.07974300431509918], ET-date CI=[0.017751599253100228, 0.07527031496006384]; p_roi_game=0.0035, p_roi_date=0.0188; p_edge_cluster_game=0.002252.
+- Folds: {"F1_AugSepOct": {"n": 111, "hit": 0.9369369369369369, "ask": 0.9041441441441443, "edge_pp": 3.279279279279257, "dates": 11}, "F2_OctNov": {"n": 83, "hit": 0.9879518072289156, "ask": 0.9066265060240966, "edge_pp": 8.132530120481906, "dates": 4}, "F3_Nov": {"n": 36, "hit": 1.0, "ask": 0.9080555555555555, "edge_pp": 9.19444444444445, "dates": 2}}.
+- Pocket stat families: {'Spread': 162, 'Total': 60, 'ML': 8}; rows with quote width >5c: 18 (diagnostic of extract quality).
+
+## 4. Forward freeze scoring (ET dates >= 2026-12-28)
+
+| cell | n | dates | games | hit | ask | edge pp | ROI post fee | CI game | CI date | p_roi |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|
+| FORWARD_PRIMARY / bin8-14 / side=no / ask85-95 / width<=05 | 0 | 0 | 0 | NA | NA | NA | NA | NA | NA | NA |
+| FORWARD_SENS / bin8-14 / side=no / ask85-95 / any_width | 0 | 0 | 0 | NA | NA | NA | NA | NA | NA | NA |
+| FORWARD_SENS / bin8-14 / side=no / all_asks | 3 | 2 | 3 | 0.3333 | 0.8200 | -48.67 | -60.16% | [-1.0, 0.17647058823529416] | [-1.0, -0.40828402366863903] | 1.000 |
+| FORWARD_SENS / book_spread_8-14 / side=no | 4 | 2 | 2 | 0.5000 | 0.8650 | -36.50 | -43.02% | [-0.6282527881040892, 0.21951219512195116] | [-0.6282527881040892, 0.21951219512195116] | 1.000 |
+| FORWARD_SENS / bin8-14 / side=no / all_families | 3 | 2 | 3 | 0.3333 | 0.8200 | -48.67 | -60.16% | [-1.0, 0.17647058823529416] | [-1.0, -0.40828402366863903] | 1.000 |
+| FORWARD_DIAG / bin8-14 / side=no / live_rows | 9 | 1 | 1 | 1.0000 | 0.8789 | +12.11 | 12.22% | [0.12219451371571072, 0.12219451371571072] | [0.12219451371571072, 0.12219451371571072] | 1.000 |
+| FORWARD_PLACEBO / side=no / other_bins | 7 | 2 | 3 | 0.7143 | 0.8643 | -15.00 | -18.43% | [-0.6282527881040892, 0.2195121951219512] | [-0.24670433145009418, 0.21951219512195116] | 1.000 |
+
+Primary forward status: **INCONCLUSIVE** (fewer than 50 legs and fewer than 8 ET dates; also no exact U1-band finalized legs). No forward ROI/EDGE claim is made; the 3 expanded pocket rows are shown only to document the frozen score.
+
+Expanded pocket rows (pregame, finalized, side=no, game_spread_bin=8-14):
+| ET date | game | leg | side | ask | hit | book spread bin |
+|---|---|---|---|---:|---:|---|
+| 2026-12-28 | 2026-12-28|401874423 | KXNCAAFSPREAD-26DEC28ARMYVT-ARMY10 | no | 0.8 | 0.0 | 4-7 |
+| 2026-12-29 | 2026-12-29|401874426 | KXNCAAFSPREAD-26DEC29HOUORE-HOU8 | no | 0.84 | 1.0 | 4-7 |
+| 2026-12-29 | 2026-12-29|401874425 | KXNCAAFSPREAD-26DEC29OKSTCLEM-OKST8 | no | 0.82 | 0.0 | 4-7 |
+
+## 5. Bowl diagnostics (descriptive only)
+
+- Dec-2026 real legs finalized with ask: n=39, dates=['2026-12-26', '2026-12-28', '2026-12-29', '2026-12-30']. Descriptive tables (selection-biased selected-ticket legs; not formal inference):
+- `bowl_vs_regular`: {"True": {"n": 39, "dates": 4, "hit": 0.7692307692307693, "ask": 0.7953846153846152, "edge_pp": -2.615384615384597}}
+- `pocket_rule`: {"False": {"n": 25, "dates": 4, "hit": 0.72, "ask": 0.7608000000000001, "edge_pp": -4.080000000000017}, "True": {"n": 14, "dates": 3, "hit": 0.8571428571428571, "ask": 0.8571428571428571, "edge_pp": 0.0}}
+- `neutral_site`: {"1.0": {"n": 37, "dates": 4, "hit": 0.7567567567567568, "ask": 0.8010810810810809, "edge_pp": -4.432432432432409}, "nan": {"n": 2, "dates": 1, "hit": 1.0, "ask": 0.69, "edge_pp": 31.000000000000007}}
+- `layoff_bin`: {"15-21": {"n": 2, "dates": 1, "hit": 0.0, "ask": 0.67, "edge_pp": -67.0}, ">=22": {"n": 35, "dates": 4, "hit": 0.8, "ask": 0.8085714285714285, "edge_pp": -0.8571428571428452}, "nan": {"n": 2, "dates": 1, "hit": 1.0, "ask": 0.69, "edge_pp": 31.000000000000007}}
+- `optout_reported`: {"False": {"n": 30, "dates": 4, "hit": 0.8, "ask": 0.8046666666666664, "edge_pp": -0.4666666666666375}, "True": {"n": 7, "dates": 2, "hit": 0.5714285714285714, "ask": 0.7857142857142857, "edge_pp": -21.42857142857143}, "unknown": {"n": 2, "dates": 1, "hit": 1.0, "ask": 0.69, "edge_pp": 31.000000000000007}}
+- Design B descriptive folds on Dec-2026 real legs: {"folds": [{"fold": 1, "n_train": 0, "n_test": 0, "test_dates": [], "test_hit": null, "test_ask": null, "test_edge_pp": null}, {"fold": 2, "n_train": 0, "n_test": 0, "test_dates": [], "test_hit": null, "test_ask": null, "test_edge_pp": null}, {"fold": 3, "n_train": 0, "n_test": 11, "test_dates": ["2026-12-26"], "test_hit": 0.8181818181818182, "test_ask": 0.7509090909090909, "test_edge_pp": 6.727272727272737}], "note": "descriptive Design B date alignment on selected-ticket Dec-2026 NCAAF bowl legs; official quote_time_log+results NCAAF rows=0"}
+
+## 6. Mandatory autonomous feature discovery
+
+- Local NCAAF PBP source: `data/raw/cfb/summary/*.json` (drives/plays; 314 completed games parsed in range, 2026-10-27..2026-12-26) because `research/feature_mart/pbp/` has no NCAAF files. Lake DuckDB tables verified read-only: `ncaaf_schedule`, `ncaaf_closing_lines_espn`, `silver_ncaaf_team_games`, `gold_ncaaf_team_features`, `oddsapi_ncaaf_event_odds`, `oddsapi_ncaaf_game_snapshots`. Prior-form features use strictly earlier completed games (shifted before rolling; ET date < target date); rest/neutral/closing-line features are known pregame. Never fit on 2026-11-28/29 or holdout dates.
+- Leg-level 2026 U1 strict chronological folds: full U1 features use (train<=09-19 test 09-26..10-17; train<=10-17 test 10-24..11-07; train<=11-07 test 11-10..11-27); low-coverage PBP/box/2026 book-spread features (data start 2026-10-27) use one late-season fold LEG_LATE (train<=11-14, test 11-15..11-27; no Nov 28-29 fit/test).
+| feature | coverage | fold deltas (logloss vs mid) | pooled n | pooled delta logloss | game CI | date CI | p |
+|---|---:|---|---:|---:|---|---|---:|
+| F_REST_MIN | 1.000 | LEG_F1:0.03958291806850198; LEG_F2:0.004165451232286114; LEG_F3:0.0006476554266282589 | 10087 | 0.016012592162820284 | [0.009862415607907796, 0.022294200963525298] | [0.00469858116280456, 0.0285900338292862] | 0.03533657429452351 |
+| F_REST_DIFF_ABS | 1.000 | LEG_F1:0.002728794922081596; LEG_F2:0.00018851759185837467; LEG_F3:0.00015142749115576342 | 10087 | 0.0011013745006796052 | [-0.00035584380349167874, 0.0026056400208902017] | [0.0001880312936109996, 0.0021134761358651217] | 0.13896821285040434 |
+| F_NEUTRAL | 1.000 | LEG_F1:0.0029705002432478954; LEG_F2:0.0003949512422018942; LEG_F3:-0.00037307073942791243 | 10087 | 0.0011062169001967524 | [-0.0005730035448359644, 0.0027783056246549315] | [1.1831682646985588e-05, 0.0022531563600419386] | 0.1778083709732108 |
+| F_PBP_PACE_5 | 0.179 | LEG_LATE:0.08841384643179238 | 1095 | 0.08252614210306587 | [0.02368735604535399, 0.14921714211680714] | [0.04768096458952286, 0.16892887529742054] | 0.10035953627940886 |
+| F_PBP_PASS_RATE_5 | 0.179 | LEG_LATE:0.016598694209970063 | 1095 | 0.013711216118263774 | [0.0010506809075540276, 0.024895250903686463] | [0.001978904085005199, 0.02159061939756598] | 0.24346404259031962 |
+| F_PBP_EXPLOSIVE_5 | 0.179 | LEG_LATE:0.011648188344992361 | 1095 | 0.008658636900240624 | [-0.0007167759984988657, 0.017061486718615366] | [-0.0039207160004029375, 0.013374711218925755] | 0.34166658958053275 |
+| F_PBP_GT_SHARE_5 | 0.179 | LEG_LATE:0.012503804426588416 | 1095 | 0.009607085963700655 | [-0.00015216755434899928, 0.018328203247632263] | [-0.0037218274583601984, 0.01487761644037214] | 0.3277332226352473 |
+| F_TURNOVER_ABS_DIFF | 0.179 | LEG_LATE:0.03415345155611779 | 1095 | 0.02720489671212033 | [0.006568855850178017, 0.04528953829742691] | [0.0066778651388773504, 0.03977143038316921] | 0.2338359578609454 |
+| F_THIRD_DOWN_DIFF | 0.179 | LEG_LATE:0.02095269741520478 | 1095 | 0.021172449655831743 | [0.0056727730244055365, 0.03543826654985513] | [-0.0032992818540762527, 0.029995846747760763] | 0.3453091438137724 |
+| F_PTS_VS_YARDS_LUCK | 0.179 | LEG_LATE:0.012193587158646157 | 1095 | 0.009325479910234451 | [-0.00024824135981811574, 0.01789801256564416] | [-0.0037682883310278313, 0.014471917008586611] | 0.3302215108491042 |
+| F_BOOK_SPREAD_MAG | 0.279 | LEG_LATE:0.004956355714557756 | 1138 | 0.0037972088788852296 | [-0.0014547542857775155, 0.008445559363032576] | [-0.0030953040316736738, 0.006476958196321551] | 0.380142058277223 |
+| F_L4_MARGIN_DIFF | 1.000 | LEG_F1:0.0021441174568169207; LEG_F2:0.0002538372570018234; LEG_F3:8.726849535064243e-05 | 10087 | 0.0008923492830944115 | [-0.000416481272117195, 0.002259660637300921] | [0.00015357158306371474, 0.0017653734567275733] | 0.18606669422434313 |
+| F_CLOSE_RATE_DIFF | 1.000 | LEG_F1:0.0018957890753895095; LEG_F2:0.004869218959794609; LEG_F3:-0.0005414637432792081 | 10087 | 0.0022007594639689584 | [-0.0003048507268849654, 0.00480177195475022] | [6.851179370788099e-05, 0.004349202115605781] | 0.09463696432950824 |
+| F_WIN_PCT_DIFF | 1.000 | LEG_F1:0.0025365483026868084; LEG_F2:0.0001669736119378894; LEG_F3:9.128759385996395e-05 | 10087 | 0.0010064348033897042 | [-0.000305057463240774, 0.0023195396987879] | [0.0002807214464646936, 0.001981254818124455] | 0.14825478084562443 |
+
+- Multi-season game-level seasonal WF on lake panel (train season(s) strictly earlier; test 2024, 2025, 2026; outcome home covers closing spread, baseline de-vig fair):
+| feature | coverage | folds (train seasons->test) | pooled n | pooled delta logloss | game CI | date CI | p |
+|---|---:|---|---:|---:|---|---|---:|
+| F_REST_MIN_MS | 0.976 | MS_F1_train2023_test2024:0.04021048198342497; MS_F2_train2023_24_test2025:0.0078310860662931; MS_F3_train2023_25_test2026:-0.0013133298974157585 | 2840 | 0.023729159083275924 | [0.01562536769977041, 0.032064793933554554] | [0.01099626856323067, 0.04141283418034301] | 0.008056055761340924 |
+| F_REST_DIFF_ABS_MS | 0.969 | MS_F1_train2023_test2024:0.0005653961889275119; MS_F2_train2023_24_test2025:-0.0026166966842414117; MS_F3_train2023_25_test2026:-0.002493649210887768 | 2840 | -0.0008370149869121981 | [-0.0018556220091682247, 0.00017134441666742027] | [-0.0021602286317092003, 0.00038903311218946047] | 0.18325532810281897 |
+| F_NEUTRAL_MS | 1.000 | MS_F1_train2023_test2024:0.01101658972164012; MS_F2_train2023_24_test2025:-0.0007580600322351543; MS_F3_train2023_25_test2026:-0.0013399125317692512 | 2840 | 0.0056066892477282994 | [0.0010998716193791273, 0.010081327945809305] | [0.00015840785591045693, 0.011364174902963764] | 0.047817989520911375 |
+| F_BOOK_SPREAD_MAG_MS | 1.000 | MS_F1_train2023_test2024:-0.001196226146758013; MS_F2_train2023_24_test2025:0.0034032957731668268; MS_F3_train2023_25_test2026:0.00040587042517885573 | 2840 | 0.0002312194651150279 | [-0.0006412840280909128, 0.0011316863403045942] | [-0.000952744962384862, 0.0014816788182895194] | 0.7035294186221435 |
+| F_LINE_DISPERSION_MS | 0.973 | MS_F1_train2023_test2024:-0.012537840207632125; MS_F2_train2023_24_test2025:0.009696131464036143; MS_F3_train2023_25_test2026:0.0036759512388638287 | 2753 | -0.004006822465598907 | [-0.006679352745616527, -0.0014920049511514104] | [-0.008027250717771245, 0.0004507029872076428] | 0.0837505741290827 |
+| F_L4_MARGIN_DIFF_MS | 0.969 | MS_F1_train2023_test2024:0.00043770226853206474; MS_F2_train2023_24_test2025:-0.002811877940243932; MS_F3_train2023_25_test2026:-0.002580357583887806 | 2840 | -0.0009719373339152224 | [-0.002039467126444846, 3.791651405555356e-05] | [-0.002378780966761097, 0.0003297531362600315] | 0.14784804008165864 |
+| F_CLOSE_RATE_DIFF_MS | 0.969 | MS_F1_train2023_test2024:0.0013586294475249055; MS_F2_train2023_24_test2025:-0.0010334239227204232; MS_F3_train2023_25_test2026:-0.002289914140252136 | 2840 | 1.7506863562951973e-05 | [-0.001799413623370106, 0.001843267391185453] | [-0.0018513097183854687, 0.002084276529854564] | 0.9862329418555154 |
+| F_WIN_PCT_DIFF_MS | 0.969 | MS_F1_train2023_test2024:-0.00018186430498673357; MS_F2_train2023_24_test2025:-0.002195132818152676; MS_F3_train2023_25_test2026:-0.001088014577334629 | 2840 | -0.0008502509024629575 | [-0.002598477347621994, 0.0010445993972008007] | [-0.0028137042668901096, 0.0010721480020670709] | 0.39431053307405955 |
+
+## 7. Multiplicity ledger and gate
+
+- Global ledger tests=42; families={'parent_replication': 2, 'primary_forward': 1, 'primary_sensitivity': 7, 'diagnostic': 2, 'placebo': 2, 'feature_leg_wf': 14, 'feature_leg_wf_pocket': 6, 'feature_multiseason_game_wf': 8}; BH q<=0.05=0; Holm<=0.05=0; min BH q=0.07348; min Holm=0.09458.
+- Gate booleans: {"primary_forward_status": "INCONCLUSIVE", "primary_forward_n": 0, "primary_forward_dates": 0, "n_ge_50": false, "dates_ge_8": false, "dates_ge_15": false, "ncaaf_multi_season_kalshi_legs_available": false, "evaluated_secondary_f3_official": false, "f3_full_coverage_15dates_23klegs": false, "design_B_folds_3": true, "no_nov28_29_fit": true, "translated_main_fair_used": 0, "exact_ceil_taker_fee": true, "spread_le_005_gate_applied": true, "et_slate_date_joins": true, "b1_market_close_available_for_ncaaf_f3": false, "edge_cells": [], "EDGE": false, "DEPLOYABLE_FIX": false}
+- Positive point-estimate cells (n>=5): [{"test": "U1_POCKET_REPLICATION|hit_minus_ask", "family": "parent_replication", "metric": "edge_pp", "n": 230, "est": 5.956521739130427, "p": 0.002251978828151828, "q_bh": 0.07347868527577368, "q_holm": 0.09458311078237677}, {"test": "U1_POCKET_REPLICATION|roi_post_fee", "family": "parent_replication", "metric": "roi", "n": 230, "est": 0.05413105413105414, "p": 0.00349898501313208, "q_bh": 0.07347868527577368, "q_holm": 0.14345838553841528}, {"test": "FORWARD_DIAG|bin8-14|side=no|live_rows", "family": "diagnostic", "metric": "roi", "n": 9, "est": 0.12219451371571072, "p": 1.0, "q_bh": 1.0, "q_holm": 1.0}, {"test": "FORWARD_DIAG|bin8-14|side=no|live_rows|edge_pp", "family": "diagnostic", "metric": "edge_pp", "n": 9, "est": 12.111111111111105, "p": 1.0, "q_bh": 1.0, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_REST_MIN|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.01766686729045324, "p": 0.1666437618004947, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_REST_DIFF_ABS|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.0045710238738153105, "p": 0.17328654961948065, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_NEUTRAL|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.0031188488716572603, "p": 0.3417820937075434, "q_bh": 0.6042910016741018, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_L4_MARGIN_DIFF|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.004589132027294153, "p": 0.14170853547469106, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_CLOSE_RATE_DIFF|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.0019933072220603104, "p": 0.7543614210620038, "q_bh": 1.0, "q_holm": 1.0}, {"test": "FEAT_LEG_POCKET|F_WIN_PCT_DIFF|logloss_vs_mid", "family": "feature_leg_wf_pocket", "metric": "delta_logloss", "n": 191, "est": -0.0030604657777939357, "p": 0.44340970433810223, "q_bh": 0.6897484289703812, "q_holm": 1.0}, {"test": "FEAT_MS|F_REST_DIFF_ABS_MS|logloss_vs_fair", "family": "feature_multiseason_game_wf", "metric": "delta_logloss", "n": 2840, "est": -0.0008370149869121981, "p": 0.18325532810281897, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_MS|F_LINE_DISPERSION_MS|logloss_vs_fair", "family": "feature_multiseason_game_wf", "metric": "delta_logloss", "n": 2753, "est": -0.004006822465598907, "p": 0.0837505741290827, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_MS|F_L4_MARGIN_DIFF_MS|logloss_vs_fair", "family": "feature_multiseason_game_wf", "metric": "delta_logloss", "n": 2840, "est": -0.0009719373339152224, "p": 0.14784804008165864, "q_bh": 0.45969418573073006, "q_holm": 1.0}, {"test": "FEAT_MS|F_WIN_PCT_DIFF_MS|logloss_vs_fair", "family": "feature_multiseason_game_wf", "metric": "delta_logloss", "n": 2840, "est": -0.0008502509024629575, "p": 0.39431053307405955, "q_bh": 0.6369631688119424, "q_holm": 1.0}]
+
+## 8. Verdict, next branches, artifacts
+
+- **Verdict: INCONCLUSIVE** (EDGE=False, DEPLOYABLE_FIX=False). Confidence: high that no certifiable forward EDGE exists in the available sample; the primary forward test is INCONCLUSIVE because only 3 settled ET dates (12-28, 12-29, 12-30) and 0 exact U1-band finalized legs exist vs the required 50 legs over 8+ ET dates (EDGE also needs 15+ dates).
+- **Why:** the posterior sample is absent; the market likely already prices the pocket and exact fees plus spread exceed any residual edge; real legs are selected tickets (selection bias) and lack systematic bid/ask snapshots.
+- **Next branches (2):** (1) capture a systematic pregame NCAAF Kalshi quote panel (full ladder bid/ask with snapshot times) for bowl/CFP games through Jan 2027, then score the frozen rule unchanged once n>=50 over >=8 ET dates; (2) test the frozen rule on the full 2027-28 regular season with multi-season Kalshi legs to satisfy the seasonal walk-forward gate.
+- Guardrails: research only; no SQLite opened; translated_main_fair=0; exact ceil fee; spread<=0.05 gate; ET dates via America/New_York; no Nov 28-29 fit; no maker-ROI claim; no bets/APIs/live processes touched; prediction CSV not kept (not EDGE/DEPLOYABLE FIX).
+- Artifacts: `research/freebuff_runs/fbq991_env_ncaaf_bowl_spread_bin_no_side_forward_freeze.md`, `research/freebuff_runs/fbq991_env_ncaaf_bowl_spread_bin_no_side_forward_freeze.json`, `research/freebuff_runs/fbq991_env_ncaaf_bowl_spread_bin_no_side_forward_freeze.py`, `fbq991_preregistration.json`.

@@ -36,7 +36,8 @@ def settled(i, **kw):
     (10, 50), (12, 50), (13, 100), (20, 100),
 ])
 def test_stake_steps(count, expected):
-    assert ss.stake(count) == expected
+    from datetime import datetime
+    assert ss.stake(count, datetime(2026, 12, 30, 23, 59, tzinfo=ss.PT)) == expected
 
 
 def test_only_qualifying_real_wins_count(tmp_path):
@@ -58,7 +59,7 @@ def test_only_qualifying_real_wins_count(tmp_path):
 def test_subprocess_schedule_and_fallback(tmp_path, monkeypatch):
     rows = ledger(tmp_path, [fill(1), settled(1)])
     out = subprocess.run([ss.sys.executable, ss.__file__, str(rows)], capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == {"wins_since_dec29": 1, "stake_per_ticket": 5.0}
+    assert json.loads(out.stdout) == {"wins_since_dec29": 1, "stake_per_ticket": ss.stake(1)}
 
     monkeypatch.setattr(ss, "DEFAULT_PATH", rows)
     ss._cache.clear()
@@ -78,10 +79,10 @@ def test_subprocess_schedule_and_fallback(tmp_path, monkeypatch):
         raise subprocess.CalledProcessError(1, "stake_schedule")
 
     monkeypatch.setattr(ss.subprocess, "run", fail)
-    assert ss.default_stake() == 2.5
+    assert ss.default_stake() == ss.fallback_stake()
     ss._cache.clear()
     monkeypatch.setattr(ss, "DEFAULT_PATH", tmp_path / "missing")
-    assert ss.default_stake() == 2.5
+    assert ss.default_stake() == ss.fallback_stake()
     ss._cache.clear()
 
 
@@ -89,7 +90,7 @@ def test_defaults_and_explicit_values(monkeypatch):
     monkeypatch.setattr(ss, "default_stake", lambda: 10.0)
     a = fp.build_parser().parse_args(["--pool", "x"])
     assert a.stake == 10.0
-    assert [getattr(a, k) for k in FLOORS] == [0.87] * 4
+    assert [getattr(a, k) for k in FLOORS] == [0.85] * 4
     assert a.leg_policy == "v2"
     assert a.min_fill_ratio == 0.0
     b = fp.build_parser().parse_args(["--pool", "x", "--stake", "1", "--min-fill-ratio", "0.7"])
@@ -141,9 +142,9 @@ def test_kq_default_ticket_and_environment(monkeypatch):
         kq._gb198_gate_accept(path)
     finally:
         mg.TICKET_GATE_FLOOR.reset(token)
-    assert seen == [0.87, 0.80, 0.90]
-    assert mg.DEFAULT_FLOOR == 0.87
-    assert v2.load_cfg()["floor"] == 0.87
+    assert seen == [0.85, 0.80, 0.90]
+    assert mg.DEFAULT_FLOOR == 0.85
+    assert v2.load_cfg()["floor"] == 0.85
 
 
 from tests.test_cos101_oos_tier_and_fill_floor import positive_lower_oos  # noqa: E402,F401

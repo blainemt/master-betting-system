@@ -1,4 +1,4 @@
-# Blaine's Top 40 Active Rules (synced Dec 29, 2026, 11:50 PM PT — for Grok Bot always-on memory)
+# Blaine's Top 40 Active Rules (synced Dec 30 2026, 6:57 PM PT — for Grok Bot always-on memory)
 1. **Never ask Blaine questions** (Dec 29, ×35): "Ok so don’t ask me stuff that you know the answer too remember I trust you to make the right decision" — pick best safe default & execute (except real sign-in/OTP, bank deposits/withdrawals, or unasked external sends).
 2. **Be really smart about EVERYTHING** (Dec 29, ×3): "Be really really smart about EVERYTHING" — think critically, verify facts, solve problems end-to-end.
 3. **Never forget / keep full context** (Dec 29, ×25): "See I’ve told you that a million times you just never remember so pleaseee fix that" / "I meant to say keep context to remember everything" — check `context_graph.json` & `BLAINE_STANDING_ORDERS.md` first.
@@ -16,8 +16,9 @@
 15. **Best-effort fills** (Dec 29, ×7): "Try your best to fill make that a rule" / "thats a standard rule btw" — fill every qualifying ticket promptly at best available quote.
 16. **Bulletproof weekly Google Drive backup** (Dec 27, ×6): "i want you saving all of our progress in google drive so that i could easily copy this into a new grok session" — at least weekly (`<redacted-email>`).
 17. **Never be afraid to create new bots as needed** (Dec 26, ×6): "dont be afraid to make new bots PLEASE" — spawn specialized bots when gaps appear.
-18. **2 autonomous daily ladder sets** (Dec 28, ×5): "Just make sure the you autonomously put in the parlay sets that will win…" — morning (~4:30 AM PT) & afternoon (~3:25 PM PT) ladders at 50x–1000x.
-19. **87%+ per-leg model and ask floor** (Dec 30, 12:26 AM): "dial in the best 87%+ per leg bets because we don't need as many legs" — replaces the Dec 29 85% floor; max ask 0.95, prefer 0.87–0.92 by model edge, value and main-line conviction; every leg must pass the model gate and side-first gate first.
+18. **2 autonomous daily ladder sets** (Dec 28, ×5): "Just make sure the you autonomously put in the parlay sets that will win…" — morning (9:30 AM PT, approved Dec 30) & afternoon (~3:25 PM PT) ladders at 50x–1000x.
+19. **85%+ per-leg model and ask floor** (Dec 30, 8:34 AM PT): "Realistically it should be 85%+ per leg and that should give you absolutely plenty of room to be on the right side of the bet" — replaces the Dec 30 12:26 AM 87% floor; max ask 0.95, prefer 0.85–0.92 (Grok Bot implementation) by model edge, value and main-line conviction; every leg must pass the model gate and side-first gate first.
+    - [SUPERSEDED Dec 30 8:34 AM PT by 85% floor] Previous text (Dec 30, 12:26 AM PT): **87%+ per-leg model and ask floor** (Dec 30, 12:26 AM): "dial in the best 87%+ per leg bets because we don't need as many legs" — replaces the Dec 29 85% floor; max ask 0.95, prefer 0.87–0.92 by model edge, value and main-line conviction; every leg must pass the model gate and side-first gate first.
 20. **Live auto-cash-out stays OFF** (Dec 27, ×5): "Never auto-cash-out big-upside parlay tickets early; let 50x–1000x tickets ride" [P].
 21. **Protected picks (*PROT) ALWAYS ON** (Dec 26, ×5): "I want protected picks always" — mandatory on player props.
 22. **Dabble slips are 16-leggers ONLY** (Dec 26, ×5): "well no I only want 16 leggers for dabble thats the rule" — provide ~20 picks so Blaine has backups.
@@ -26,11 +27,12 @@
 25. **Attribution rule (ideas vs rules)** (Dec 15, ×5): "make that a rule - everything i say is an idea and you need to experiment" — never record Blaine’s questions/remarks as rules; credit team rules to the bot that adopted them.
 26. **Stop pushing back or stalling** (Dec 29, ×5): "Stop giving excuses or stalling; carry out what Blaine asked" [P].
 27. **Agent personalities & winning mindset** (Dec 29, ×4): "Remember every agent is assigned a personality" — WE hit 75%+ main lines then near-perfect alt lines; no "nobody can" talk.
-28. **Stake scaling: $2.50/ticket until first 250x+ win** (Dec 29, ×4): "Stake $2.50/ticket until first 250x+ win, then scale up per stake schedule (replaces $5 stake)" [P].
+28. **Stake scaling: $5/ticket starting Dec 31 2026 PT** (Blaine, Dec 30 2026, 8:31 PM PT; supersedes Dec 29): $10 after 3 qualifying 250x+ wins, then $25, $50, $100 every 3 wins [P].
 29. **No Codex (retired Dec 23)** (Dec 29, ×4): "Yeah so I’m not using codex right now" — never run, queue, or recommend OpenAI Codex.
 30. **Plain dollar amounts only (never units)** (Dec 1, ×3): "Express all stakes, P&L, bankroll, and limits in plain dollars, never betting units" [P].
 31. **No tighter NO ceiling on capped players** (Dec 29, ×2): "Never drop down to a tighter NO ceiling rung on a capped player; switch players instead" [P].
-32. **Grok Bot tiebreaker (team rule)** (Dec 29, ×1): "At similar prices, NO on a high number beats YES on a low number for props with minutes risk (87% model gate still applies)" [P].
+32. **Grok Bot tiebreaker (team rule)** (Dec 29, ×1): "At similar prices, NO on a high number beats YES on a low number for props with minutes risk (85% gate still applies)" [P].
+    - [SUPERSEDED Dec 30 8:34 AM PT by 85% floor] Previous text: **Grok Bot tiebreaker (team rule)** (Dec 29, ×1): "At similar prices, NO on a high number beats YES on a low number for props with minutes risk (87% model gate still applies)" [P].
 33. **Never lose queued tasks** (Dec 29, ×1): "Please never lose tasks that u queue you to do".
 34. **Daily agent round table** (Dec 29, ×2): "Run daily 10:30 AM PT agent round table to surface cross-bot research & betting improvements" [P].
 35. **Autonomous routine & Drive/Sheets edits** (Dec 16, ×3): "Update routines and Google Drive/Sheets trackers/backups autonomously without asking Blaine" [P].

@@ -501,6 +501,17 @@ def dispatch(agent, client, args, jobs, bundles, workers, fallback):
         return result
 
     output = Path(summary["output_dir"])
+    try:
+        import sys as _tsys
+        from pathlib import Path as _TPath
+        _troot = str(_TPath(__file__).resolve().parents[2])
+        if _troot not in _tsys.path:
+            _tsys.path.append(_troot)
+        from research.telemetry.lane_hooks import emit_batch_compute
+        emit_batch_compute("runpod", dict(summary, _telemetry_skip=list(pending)))
+        # Jobs handed to Agent37 are recorded by the Agent37 runner.
+    except Exception:
+        pass
     if pending:
         with tempfile.TemporaryDirectory(prefix="cos111-fallback-", dir=str(output.parent)) as tmp:
             fb = copy.copy(args)

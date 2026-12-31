@@ -1,0 +1,56 @@
+{
+  "study": "FBQ-975",
+  "title": "Builder floor-rule audit: do legs admitted by leg_floor_rule hit at their stated probability?",
+  "frozen": true,
+  "created_utc": "2026-12-30T18:05:00Z",
+  "note": "Written before any outcome-by-floor scoring. Research only; no bets, no trading APIs, no live changes, no SQLite writes.",
+  "primary_test": {
+    "id": "P1_F3_floor_gap",
+    "population": "F3 Design B NBA panel (quote_time_log derived f3_panel.parquet, 19 ET dates >=15 and 33131 ticker-sides >=23k coverage gate), one side per (et_date,ticker) by larger model-minus-mid gap, spread<=0.05.",
+    "stated_probability": "p_cal = Platt logistic calibration of raw model_p fit only on each Design B fold's earlier train dates (fold1 train 12-03..06, fold2 train 12-03..13, fold3 train 12-03..19).",
+    "rule": "builder-equivalent p_adj floor rule with F=0.75 (NBA/NHL rule family): admitted if p_cal >= 0.75.",
+    "groups": {
+      "near_floor": "0 <= p_cal - 0.75 <= 0.05",
+      "far_above_floor": "p_cal - 0.75 >= 0.10"
+    },
+    "metric": "delta_gap = mean(y - p_cal | near_floor) - mean(y - p_cal | far_above_floor)",
+    "direction": "negative delta_gap supports overconfidence near the floor; test is two-sided with both directions reported.",
+    "gate": "Pass if date-clustered and game-clustered 95% bootstrap CI upper bounds < 0 (no overconfidence rejection) and BH q <= 0.05 and Holm q <= 0.05; direction must agree across Design B folds and historical season folds."
+  },
+  "secondary_tests": [
+    "P0_real_admitted_legs: real leg_grades latest row per ticker, legs admitted by leg_floor_rule (or ticket builder_floor_rule fallback). Stated p: p_adj for p_adj_ge_floor, cal_use for cal_use_ge_floor, p_cal for cal_ge_floor (cal_use sensitivity). Tabulate hit rate, calibration gap by sport, rule, floor tier and distance from floor; ET-date-clustered bootstrap CIs.",
+    "P2_ticket_floor_sim: real graded tickets joined to real posted_mult (price from real posted_mult only). Alternative floors F' in {0.50,0.60,0.65,0.70,0.75,0.80,0.85,0.90} pass a ticket if every leg stated p >= F'. Exact ceil taker fee on buy price 1/posted_mult, realized ticket win, fee-adjusted ROI, ET-date cluster CI.",
+    "P3_historical_walkforward: fs_parlay_legs.parquet NBA consensus_main real-vig, spread<=0.05, one side per player-game-market by larger model-minus-mid gap. Folds F1 train 2023-24 -> test 2024-25; F2 train 2023-24+2024-25 -> test 2025-26. Platt calibration per fold; floor thresholds F in {0.50,0.60,0.70,0.75,0.80,0.85} evaluated for calibration gap, Brier/log-loss vs market close (fair) and ask, fee-adjusted ROI at real ask, and price-matched placebo.",
+    "P4_F3_by_sport: F3 NBA/NHL/NCAAB rows with model_p; within-sport Platt calibration on fold train dates for secondary by-sport tabulation."
+  ],
+  "floors": [0.5, 0.6, 0.7, 0.75, 0.8, 0.85],
+  "feature_discovery": {
+    "required_min_candidates": 5,
+    "candidates": [
+      "f_pbp_q1_share_prior3: player prior-3 played-game mean Q1 minute share (pbp nba_player_box)",
+      "f_pbp_stint_cv_prior3: player prior-3 played-game stint-duration CV (pbp nba_stints/nba_player_box)",
+      "f_pbp_usage_trend_prior3: last played-game usage_proxy_per_min minus prior-3 mean (pbp nba_player_box)",
+      "f_pbp_team_pace_prior3: team prior-3 plays-per-game pace (pbp nba_plays)",
+      "f_pbp_team_blowout_prior3: team prior-3 mean absolute final margin (pbp nba_games)",
+      "f_pbp_team_opp_pts_prior3: team prior-3 mean opponent points (pbp nba_games)",
+      "f_box_pts_std10: player prior-10 played-game points std (multi-season nba_box.parquet)",
+      "f_box_min_trend5: player last-3 mean minutes minus prior-5 mean minutes (nba_box.parquet)",
+      "f_box_team_opp_pts_allowed5: player team prior-5 mean opponent points allowed (nba_box.parquet)",
+      "f_box_rest_days: days since player's prior played game (nba_box.parquet)"
+    ],
+    "wf_rule": "strictly prior information only (prior ET dates / prior seasons); base logistic calibration vs base+feature logistic; dBrier/dLogLoss positive means feature better; date-clustered CI and p; all tests enter global BH/Holm ledger.",
+    "multiplicity": "every floor test (calibration gap, ROI, placebo diff) and every feature test enters one global ledger; BH and Holm q computed across all entries."
+  },
+  "edge_gate": "EDGE only if fee-adjusted OOS ROI at real prices > 0, both game- and ET-date-clustered 95% bootstrap CI lower bounds > 0, BH q<=0.05 and Holm q<=0.05, n>=50 bets over >=15 ET dates, consistent direction across full-season folds, and the model beats both B1_market_close and Kalshi mid on Brier and log-loss, compared with a price-matched placebo. Single-leg product diagnostics are not executable combo ROI.",
+  "guardrails": [
+    "translated_main_fair (fair == ask) rows banned from all ROI/EDGE claims; real-vig consensus_main or real Kalshi asks only",
+    "exact ceil taker fee = ceil(0.07*p*(1-p)*100 - 1e-12)/100 per contract",
+    "spread <= 0.05",
+    "exclude DNP/void/unfinalized outcomes",
+    "ET slate dates from America/New_York / ticker ET date; never UTC date slicing",
+    "F3 requires full 15+ date, 23k+ leg Dec-2026 quote_time_log + results.jsonl coverage",
+    "no maker-ROI claim; no SQLite writes; no Nov 28-29 fitting; no live changes",
+    "selection bias: real tickets are Blaine's own selected tickets; treat as conditional audit, not a random sample"
+  ],
+  "pricing_rule": "leg-level ROI uses real executable ask (F3 Kalshi ask or historical real-vig consensus_main ask) with exact ceil fee; real-ticket simulation uses real posted_mult only; same-game products of single-leg asks are diagnostics only."
+}

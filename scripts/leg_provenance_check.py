@@ -255,11 +255,22 @@ def normalize(raw, ctx, venue):
     L['model_floor'] = fnum(raw.get('model_floor'))
     L['model_floor_source'] = raw.get('model_floor_source')
     L['live_p'] = fnum(raw.get('live_p'))
+    # rules 2026-12-30.1: fields the live model gate reads
+    L['raw_model_p'] = fnum(raw.get('raw_model_p'))
+    L['prob_source'] = raw.get('prob_source')
+    L['phase'] = raw.get('phase')
+    L['prob_stale_pregame'] = raw.get('prob_stale_pregame')
+    L['player_present'] = bool(raw.get('player')) and str(raw.get('player')).lower() != 'nan'
+    _mg = raw.get('model_gate')
+    L['recorded_recal_p'] = fnum(_mg.get('recal_p')) if isinstance(_mg, dict) else fnum(raw.get('recal_p'))
     L['nfl_props_fixed_p'] = fnum(raw.get('nfl_props_fixed_p'))
     g = str(raw.get('game') or '')
     L['live'] = (str(src) == 'live_ingame' or g.startswith('LIVE_') or bool(raw.get('live_state_reason'))
                  or str(raw.get('p_source')) == 'live_ingame')
     L['live_state_reason'] = raw.get('live_state_reason')
+    if str(L['phase'] or '').lower() == 'live' or L['prob_stale_pregame'] is True:
+        L['live'] = True
+        L['live_state_reason'] = L['live_state_reason'] or 'pool phase=live (model_p is a pregame estimate, stale in live)'
     # kalshi 'LIVE_' games in pools: strip for text only
     # timestamps
     L['quote_ts'] = parse_ts(first(raw, 'ts_quote', 'quote_ts', 'observed_at'))
@@ -414,6 +425,104 @@ def discover(date, venue):
     return files, looked
 
 
+# ---------- live model gate alignment (rules 2026-12-30.1) ----------
+NON_MODEL_SOURCES = ("live_market_price", "market_price", "market", "kalshi_mid", "mid", "sharp",
+                     "market_fallback", "no_model_p")
+
+
+def gate_on(rules, venue):
+    g = rules.get('gate_alignment') or {}
+    return bool(g.get('enabled')) and venue in (g.get('venues') or ['kalshi'])
+
+
+def gate_model(L):
+    """The gate's model_p for a leg, mirroring mandatory_model_gate.recorded_model. Returns (p, why_missing)."""
+    if str(L.get('cal_source') or '').startswith('v2'):
+        return L.get('raw_model_p'), (None if L.get('raw_model_p') is not None else 'v2 leg without raw_model_p')
+    msrc = str(L.get('model_source') or '').strip().lower()
+    if msrc in NON_MODEL_SOURCES:
+        return None, 'non_model_source_rejected:' + msrc
+    ps = str(L.get('prob_source') or '')
+    if ps in ('sharp', 'market', 'market_fallback', 'NO_MODEL_P') and not L.get('model_source'):
+        return None, 'market_or_sharp_price_not_model (prob_source %s)' % ps
+    mp = L.get('model_p')
+    if mp is None:
+        mp = L.get('p_cal')
+    return mp, (None if mp is not None else 'no model_p on leg')
+
+
+def _gate_recal(mp, L):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from research.live_snipe import forward_recal as fr
+    leg = dict(L.get('raw') or {})
+    leg.setdefault('ticker', L.get('ticker'))
+    rc = fr.recalibrate(mp, leg)
+    fee = fr.fee_per_contract(L['ask']) if (L.get('ask') is not None and 0.0 < L['ask'] < 1.0) else None
+    return rc, fee
+
+
+def gate_reasons_for(L, rules, ex, warns):
+    """Apply the live gate's model/recalibration/band/veto rules. Returns (calibrated, recal_p, fee)."""
+    g = rules['gate_alignment']
+    floor, lo, hi = float(g['floor']), float(g['min_ask']), float(g['max_ask'])
+    raw = L.get('raw') or {}
+    ser = str(L.get('series') or '').upper()
+    side = str(L.get('side') or '').lower()
+    mp, why = gate_model(L)
+    L['gate_model_p'] = mp
+    if mp is None and not L['live'] and L.get('nfl_props_fixed_p') is None:
+        ex('UNMODELED', 'NO_MODEL_P', f'no gate model_p ({why}); market/sharp prices are not a model probability')
+    # vetoes / admissions that the live v2 policy applies
+    if L.get('sport') == 'cbb' and 'TOTAL' in ser and side == 'yes':
+        ex('UNCALIBRATED', 'GATE_VETO_NCAAB_TOTAL_YES', 'NCAAB total YES vetoed by leg_policy_v2 (veto_ncaab_total_yes)')
+    if ser.startswith('KXNHLAST') and side == 'no':
+        ex('UNCALIBRATED', 'GATE_VETO_NHL_AST_NO', 'NHL AST NO vetoed by leg_policy_v2 (veto_nhl_ast_no)')
+    if ser.startswith('KXNCAAF'):
+        try:
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from research.live_snipe.ncaaf_admission import ncaaf_problem
+            prob = ncaaf_problem(dict(raw, ticker=L.get('ticker')))
+        except Exception as e:  # fail closed
+            prob = f'ncaaf_admission unavailable ({type(e).__name__})'
+        if prob:
+            ex('UNCALIBRATED', 'NCAAF_NOT_ADMITTED', prob + ' (research/live_snipe/ncaaf_admission.py)')
+    try:
+        from research.live_snipe.period_model import SHADOW_PERIOD_SERIES
+        if ser in SHADOW_PERIOD_SERIES:
+            ex('UNCALIBRATED', 'PERIOD_SHADOW_ONLY', f'{ser} period model is shadow-only (period_model.SHADOW_PERIOD_SERIES)')
+    except Exception:
+        pass
+    ask = L.get('ask')
+    if ask is None:
+        ex('UNCALIBRATED', 'GATE_ASK_OUTSIDE_BAND', 'no side ask recorded; gate needs an ask in 0.85-0.95')
+    elif ask < lo - 1e-9 or ask > hi + 1e-9:
+        ex('UNCALIBRATED', 'GATE_ASK_OUTSIDE_BAND', f'ask {ask:.2f} outside gate band {lo:.2f}-{hi:.2f}')
+    if mp is None:
+        return False, None, None
+    if mp < floor - 1e-9:
+        ex('UNCALIBRATED', 'GATE_MODEL_P_BELOW_FLOOR', f'gate model_p {mp:.4f} < floor {floor:.2f}')
+    if ask is not None and mp < ask - 1e-9:
+        ex('UNCALIBRATED', 'GATE_MODEL_P_BELOW_ASK', f'gate model_p {mp:.4f} < side ask {ask:.4f}')
+    try:
+        rc, fee = _gate_recal(mp, L)
+    except Exception as e:
+        rc, fee = {'active': False, 'why': f'forward_recal error {type(e).__name__}: {e}'}, None
+    if not rc.get('active'):
+        ex('UNCALIBRATED', 'FORWARD_RECAL_UNAVAILABLE', f"forward recalibration inactive ({rc.get('why')}); gate model_p alone is not the forward-recalibrated number")
+        return False, None, fee
+    rp = rc['recal_p']
+    L['recal_curve'] = rc.get('curve')
+    if L.get('recorded_recal_p') is not None and abs(L['recorded_recal_p'] - rp) > 1e-4:
+        warns.append(f"RECORDED_RECAL_P_DIFFERS (leg {L['recorded_recal_p']} vs recomputed {rp})")
+    if rp < floor - 1e-9:
+        ex('UNCALIBRATED', 'GATE_RECAL_P_BELOW_FLOOR', f"recal_p {rp:.4f} < floor {floor:.2f} (curve {rc.get('curve')})")
+    if ask is not None and fee is not None and rp < ask + fee - 1e-9:
+        ex('UNCALIBRATED', 'GATE_RECAL_P_BELOW_ASK_PLUS_FEE', f'recal_p {rp:.4f} < side ask {ask:.4f} + fee {fee:.4f}')
+    return True, rp, fee
+
+
 # ---------- evaluation ----------
 def evaluate(L, rules, as_of, nfl_state):
     reasons, warns = [], []
@@ -444,7 +553,8 @@ def evaluate(L, rules, as_of, nfl_state):
                lv['reason'] + (f" State: {L['live_state_reason']}" if L['live_state_reason'] else ''))
     # model presence
     mf = R['model_floor']
-    if mp is None and L['nfl_props_fixed_p'] is None and not L['live']:
+    GATE = gate_on(R, L['venue'])
+    if mp is None and L['nfl_props_fixed_p'] is None and not L['live'] and not GATE:
         why = f"model_source={L['model_source']}" if L['model_source'] else 'no model_p on leg'
         if str(L['p_basis'] or '').lower() in ('no-vig', 'novig'):
             why += '; priced off market no-vig (p_basis no-vig)'
@@ -501,11 +611,21 @@ def evaluate(L, rules, as_of, nfl_state):
                     cal_why = None
                     break
     cal_present = cal_use is not None
-    if mp is not None and not cal_present and not L['nfl_prop']:
+    gate_info = None
+    if GATE:
+        gcal, rp, fee = gate_reasons_for(L, R, ex, warns)
+        gate_info = {'gate_model_p': L.get('gate_model_p'), 'recal_p': rp, 'fee': fee,
+                     'recal_curve': L.get('recal_curve'), 'recorded_recal_p': L.get('recorded_recal_p')}
+        cal_present = gcal
+        if gcal:
+            cal_use, derived = rp, 'forward_recal'
+    if not GATE and mp is not None and not cal_present and not L['nfl_prop']:
         rule, det = cal_why or ('NO_CAL_USE', 'model_p present but no calibrated cal_use / p_cal: raw model p is not trusted for the floor')
         ex('UNCALIBRATED', rule, det)
     # segment blocks
     for b in R['segment_blocks']:
+        if GATE and b['id'] in (R['gate_alignment'].get('dropped_exclusions') or {}):
+            continue
         if L['sport'] == b['sport'] and L['market_kind'] == b['market_kind'] and L['direction'] == b['side']:
             if price is not None and price >= b['price_min']:
                 ex(b['code'], b['id'], f"price {price:.2f} >= {b['price_min']}: " + b['detail'])
@@ -546,6 +666,7 @@ def evaluate(L, rules, as_of, nfl_state):
     ref = L['p_cal'] if (L['p_cal'] is not None and pstat == 'calibrated') else mp
     if ref is not None and ask is not None and ref < ask:
         warns.append(f'NO_EDGE_VS_ASK (p {ref:.3f} < ask {ask:.2f})')
+    L['_gate_info'] = gate_info
     return reasons, warns, cal_use, derived
 
 
@@ -625,7 +746,7 @@ def run(args):
                 if venue == 'kalshi' and ctx.get('_ticket_id') and isinstance(raw, dict) and isinstance(ctx.get('_ticket'), dict):
                     cos039_groups.setdefault((L['src_file'], str(ctx['_ticket_id'])), {'legs': [], 'ticket': ctx['_ticket']})['legs'].append(raw)
                 reasons, warns, cal_use, derived = evaluate(L, rules, as_of, nfl_state)
-                if venue == 'kalshi':
+                if venue == 'kalshi' and 'EXCLUDED_SERIES_COS037' not in ((rules.get('gate_alignment') or {}).get('dropped_exclusions') or {}):
                     # CoS-039 / CoS-037: excluded series (KXNCAAMB*, men's college basketball) never reach a ticket.
                     _xv = _cos039_validator().check_excluded_series([L.get('raw') or {}])
                     if _xv:
@@ -657,6 +778,8 @@ def run(args):
                                  'ask': L['ask'], 'model_p': L['model_p'], 'model_source': L['model_source']})
                     if nrq:
                         base['needs_requote'] = True
+                    if L.get('_gate_info') is not None:
+                        base['gate'] = L['_gate_info']
                     excl.append(base)
                 else:
                     base.update({
@@ -675,6 +798,9 @@ def run(args):
                                              'tip': iso(L['tip_ts']), 'projection': iso(L['projection_ts'])},
                         'warnings': warns,
                     })
+                    if L.get('_gate_info') is not None:
+                        base['gate'] = L['_gate_info']
+                        base['sources']['recal_p'] = 'research/live_snipe/forward_recal.py + forward_recal_artifact.json (recomputed)'
                     allow.append(base)
         except Exception as e:
             skipped[f'file_error:{os.path.basename(f)}:{type(e).__name__}'] += 1
@@ -711,7 +837,8 @@ def run(args):
             'segment_blocks': [b['id'] for b in rules['segment_blocks']],
             'model_floor_0.85_default': 'UNMODELED unless model_floor_source == env',
             'model_floor_unpriced_leg': "UNMODELED when model_floor_source == 'unpriced_leg' (model_floor None)",
-            'calibration': 'p_cal / cal_p counts only with cal_source not raw (or cal_applied true); raw p_cal, raw-derived cal_use and Dabble blend_p while cal_blend_v1 live=false are UNCALIBRATED',
+            'calibration': ('Kalshi (rules 2026-12-30.1): calibrated = forward-recalibrated recal_p from research/live_snipe/forward_recal.py; UNCALIBRATED on gate model_p < 0.85 or < ask, recal_p < 0.85 or < ask + fee, ask outside 0.85-0.95, NCAAB total YES / NHL AST NO vetoes, NCAAF not admitted, shadow periods. Dabble: p_cal / cal_p counts only with cal_source not raw (or cal_applied true); raw p_cal, raw-derived cal_use and Dabble blend_p while cal_blend_v1 live=false are UNCALIBRATED'),
+            'gate_alignment': rules.get('gate_alignment'),
             'freshness': rules['freshness'],
         },
         'nfl_inputs_state': nfl_state,
@@ -806,6 +933,10 @@ def selftest():
     ]
     bad = 0
     adv_checked = 0
+    rules_cur = rules
+    rules = json.loads(json.dumps(rules))
+    rules.setdefault('gate_alignment', {})['enabled'] = False
+    print('-- legacy 2026-12-09.2 cases (gate_alignment disabled; Dabble still uses these rules) --')
     for case in cases:
         name, venue, cal_state, raw, want = case[:5]
         extra = case[5] if len(case) > 5 else None
@@ -818,13 +949,13 @@ def selftest():
         if ok and extra:
             ok = bool(extra(L, cu))
         bad += not ok
-        print(('PASS' if ok else 'FAIL'), name, sorted(got))
+        print(('PASS' if ok else 'FAIL'), '[legacy]', name, sorted(got))
         if want_flag is not None:
             got_flag = raw_p_advisory(reasons, rules)
             ok3 = tuple(got_flag) == tuple(want_flag)
             bad += not ok3
             adv_checked += 1
-            print(('PASS' if ok3 else 'FAIL'), '  explicit flag', got_flag, 'want', tuple(want_flag))
+            print(('PASS' if ok3 else 'FAIL'), '  [legacy] explicit flag', got_flag, 'want', tuple(want_flag))
         elif reasons:
             # report-only flag: expected value derived from the reasons (labels themselves are unchanged)
             raw_rules = {'RAW_P_CAL_NOT_CALIBRATED', 'CAL_USE_FROM_RAW_P', 'NO_CAL_USE', 'DABBLE_BLEND_CAL_NOT_LIVE'}
@@ -834,7 +965,57 @@ def selftest():
             ok2 = (bco is (not want_adv)) and (nrq == (want_adv and any(c == 'STALE' for c, _ in got)))
             bad += not ok2
             adv_checked += 1
-            print(('PASS' if ok2 else 'FAIL'), '  blocking_after_calibration_off', bco, 'needs_requote', nrq)
+            print(('PASS' if ok2 else 'FAIL'), '  [legacy] blocking_after_calibration_off', bco, 'needs_requote', nrq)
+    rules = rules_cur
+    n_legacy = len(cases) + adv_checked
+    bad_legacy = bad
+    # ---- rules 2026-12-30.1: Kalshi legs judged on the live model gate (forward recalibration) ----
+    print('-- rules', rules['version'], 'gate-alignment cases --')
+    tip30 = '2026-12-31T06:00:00+00:00'
+    g_nba = {'ticker': 'KXNBASPREAD-26DEC30LALBOS-BOS12', 'side': 'no', 'ask': .90, 'model_p': .93, 'model_source': 'models/sport_priors/team_scores.py:nba:joint-team-scores-recovery-v1:p',
+             'prob_source': 'model', 'phase': 'pregame', 'ts_quote': '2026-12-09T09:20:00-08:00', 'tip': tip30}
+    g_cases = [
+        ('gate: NBA spread, model_p .93, ask .90, no cal_use/p_cal -> allowed via forward recal', 'kalshi', OFF, dict(g_nba), None),
+        ('gate: raw p_cal no longer blocks a leg that passes the gate', 'kalshi', OFF, dict(g_nba, p_cal=.93, cal_source='raw', cal_applied=False), None),
+        ('gate: NCAAB spread allowed (EXCLUDED_SERIES_COS037 dropped)', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAMBSPREAD-26DEC30DUKEUNC-DUKE6', model_p=.97, ask=.90, model_source='ncaab_capture_forecast:x:cal_gb200'), None),
+        ('gate: NCAAB total NO allowed', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAMBTOTAL-26DEC30DUKEUNC-150', side='no', model_p=.97, ask=.88, model_source='ncaab_capture_forecast:x:cal_gb200'), None),
+        ('gate: NCAAB total YES vetoed', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAMBTOTAL-26DEC30DUKEUNC-150', side='yes', model_p=.97, ask=.88), ('UNCALIBRATED', 'GATE_VETO_NCAAB_TOTAL_YES')),
+        ('gate: NCAAF spread with in-house cfb model allowed', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAFSPREAD-26DEC30OREWASH-ORE7', model_p=.95, ask=.88, model_source='models/sport_priors/team_scores.py:cfb:joint-team-scores-recovery-v1'), None),
+        ('gate: NCAAF moneyline not admitted', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAFGAME-26DEC30OREWASH-ORE', side='yes', model_p=.95, ask=.88, model_source='models/sport_priors/team_scores.py:cfb:joint-team-scores-recovery-v1'), ('UNCALIBRATED', 'NCAAF_NOT_ADMITTED')),
+        ('gate: NBA 1Q spread (live period model) allowed', 'kalshi', OFF, dict(g_nba, ticker='KXNBA1QSPREAD-26DEC30LALBOS-BOS4', model_p=.93, ask=.88), None),
+        ('gate: NHL 1P shadow-only period excluded', 'kalshi', OFF, dict(g_nba, ticker='KXNHL1PSPREAD-26DEC30BOSFLA-BOS2', model_p=.95, ask=.88), ('UNCALIBRATED', 'PERIOD_SHADOW_ONLY')),
+        ('gate: NHL AST NO vetoed', 'kalshi', OFF, dict(g_nba, ticker='KXNHLAST-26DEC30BOSFLA-BOSDPASTRNAK88-1', side='no', model_p=.95, ask=.88), ('UNCALIBRATED', 'GATE_VETO_NHL_AST_NO')),
+        ('gate: ask .97 above 0.95', 'kalshi', OFF, dict(g_nba, ask=.97, model_p=.99), ('UNCALIBRATED', 'GATE_ASK_OUTSIDE_BAND')),
+        ('gate: ask .80 below 0.85', 'kalshi', OFF, dict(g_nba, ask=.80), ('UNCALIBRATED', 'GATE_ASK_OUTSIDE_BAND')),
+        ('gate: model_p .86 below ask .90', 'kalshi', OFF, dict(g_nba, model_p=.86, ask=.90), ('UNCALIBRATED', 'GATE_MODEL_P_BELOW_ASK')),
+        ('gate: model_p .80 below floor', 'kalshi', OFF, dict(g_nba, model_p=.80, ask=.85), ('UNCALIBRATED', 'GATE_MODEL_P_BELOW_FLOOR')),
+        ('gate: NCAAB spread recal_p below floor (model_p .86 -> recal .82)', 'kalshi', OFF, dict(g_nba, ticker='KXNCAAMBSPREAD-26DEC30DUKEUNC-DUKE6', model_p=.86, ask=.85, model_source='ncaab_capture_forecast:x:cal_gb200'), ('UNCALIBRATED', 'GATE_RECAL_P_BELOW_FLOOR')),
+        ('gate: recal_p below ask + fee (NHL points model_p .90 -> recal .868, ask .87)', 'kalshi', OFF, dict(g_nba, ticker='KXNHLPTS-26DEC30BOSFLA-BOSDPASTRNAK88-2', model_p=.90, ask=.87), ('UNCALIBRATED', 'GATE_RECAL_P_BELOW_ASK_PLUS_FEE')),
+        ('gate: sharp-only leg (prob_source sharp, no model_p) UNMODELED', 'kalshi', OFF, dict(g_nba, model_p=None, model_source=None, prob_source='sharp'), ('UNMODELED', 'NO_MODEL_P')),
+        ('gate: market price stored as model_p UNMODELED', 'kalshi', OFF, dict(g_nba, model_source='kalshi_mid'), ('UNMODELED', 'NO_MODEL_P')),
+        ('gate: v2 market-anchored leg uses raw_model_p', 'kalshi', OFF, dict(g_nba, cal_source='v2:game_line_model', model_p=.99, raw_model_p=.80), ('UNCALIBRATED', 'GATE_MODEL_P_BELOW_FLOOR')),
+        ('gate: pool phase=live is live_ingame -> UNMODELED', 'kalshi', OFF, dict(g_nba, phase='live'), ('UNMODELED', 'LIVE_INGAME_NO_LIVE_P')),
+        ('gate: NFL prop still excluded (CoS-028)', 'kalshi', OFF, dict(g_nba, ticker='KXNFLRECYDS-26DEC30NYGPHI-PHIAJBROWN-60'), ('UNCALIBRATED', 'NFL_PROPS_OFF')),
+        ('gate: stale quote still STALE', 'kalshi', OFF, dict(g_nba, ts_quote='2026-12-09T08:00:00-08:00'), ('STALE', 'QUOTE_OLD')),
+        ('gate: default 0.85 model_floor still UNMODELED', 'kalshi', OFF, dict(g_nba, model_floor=.85), ('UNMODELED', 'MODEL_FLOOR_IS_DEFAULT_085')),
+        ('dabble unchanged: blend live=false still UNCALIBRATED', 'dabble', OFF, dict(dab), ('UNCALIBRATED', 'DABBLE_BLEND_CAL_NOT_LIVE')),
+    ]
+    n_gate = 0
+    for name, venue, cal_state, raw, want in g_cases:
+        CAL_STATE = dict(cal_state)
+        L = normalize(raw, dict(ctx), venue)
+        reasons, _, cu, dv = evaluate(L, rules, as_of, {'ok': True, 'detail': ''})
+        got = {(r['code'], r['rule']) for r in reasons}
+        ok = (want in got) if want else (not got)
+        if ok and want is None and venue == 'kalshi':
+            ok = dv == 'forward_recal' and cu is not None
+        bad += not ok
+        n_gate += 1
+        print(('PASS' if ok else 'FAIL'), name, sorted(got))
+    ok = rules.get('version') == '2026-12-30.1' and gate_on(rules, 'kalshi') and not gate_on(rules, 'dabble')
+    bad += not ok
+    n_gate += 1
+    print(('PASS' if ok else 'FAIL'), 'rules 2026-12-30.1 gate alignment on for Kalshi, off for Dabble')
     # calibrated_segments admission path (empty in rules.json; synthetic here)
     CAL_STATE = dict(OFF)
     r2 = json.loads(json.dumps(rules))
@@ -847,7 +1028,8 @@ def selftest():
     ok = not rules['calibration_required']['calibrated_segments']
     bad += not ok
     print(('PASS' if ok else 'FAIL'), 'rules.json admits no segment today')
-    print(f'{len(cases) + 2 + adv_checked - bad}/{len(cases) + 2 + adv_checked} passed')
+    total = len(cases) + 2 + adv_checked + n_gate
+    print(f'{total - bad}/{total} passed')
     sys.exit(1 if bad else 0)
 
 

@@ -25,7 +25,7 @@ run_loop() {
   while true; do
     start=$(date +%s)
     # fd 9 closed in child so the lock is not inherited.
-    nice -n 10 python3 scripts/kalshi_readonly_listener.py 9>&- >> "$RUN_DIR/listener.out" 2>&1 &
+    MALLOC_ARENA_MAX=2 nice -n 10 python3 scripts/kalshi_readonly_listener.py 9>&- >> "$RUN_DIR/listener.out" 2>&1 &
     child=$!
     echo "$child" > "$CHILD_PID"
     wait "$child"
@@ -35,7 +35,10 @@ run_loop() {
       echo "$(date "+%F %T PT") guard refused start; supervisor exiting" >> "$RUN_DIR/supervisor.log"
       rm -f "$SUP_PID"; exit 3
     fi
-    if (( $(date +%s) - start > 600 )); then backoff=5; else backoff=$(( backoff * 2 )); [ $backoff -gt 300 ] && backoff=300; fi
+    if [ "$rc" -eq 75 ] && (( $(date +%s) - start > 60 )); then
+      echo "$(date "+%F %T PT") listener requested RSS restart" >> "$RUN_DIR/supervisor.log"
+      backoff=5
+    elif (( $(date +%s) - start > 600 )); then backoff=5; else backoff=$(( backoff * 2 )); [ $backoff -gt 300 ] && backoff=300; fi
     sleep "$backoff" &
     wait $!
   done
@@ -50,12 +53,20 @@ case "${1:-status}" in
     echo "started supervisor pid $(cat "$SUP_PID" 2>/dev/null || echo '?')" ;;
   stop)
     if [ -f "$SUP_PID" ] && alive "$(cat "$SUP_PID")"; then kill -TERM "$(cat "$SUP_PID")"; fi
-    for i in 1 2 3 4 5 6 7 8 9 10; do
+    for i in $(seq 1 30); do
       if [ -f "$CHILD_PID" ] && alive "$(cat "$CHILD_PID")"; then sleep 1; else break; fi
     done
     if [ -f "$CHILD_PID" ] && alive "$(cat "$CHILD_PID")"; then kill -TERM "$(cat "$CHILD_PID")"; sleep 2; fi
     echo "stopped" ;;
-  restart) bash "$0" stop; sleep 2; bash "$0" start ;;
+  restart)
+    bash "$0" stop
+    for i in $(seq 1 10); do
+      if { [ -f "$SUP_PID" ] && alive "$(cat "$SUP_PID")"; } || { [ -f "$CHILD_PID" ] && alive "$(cat "$CHILD_PID")"; }; then sleep 1; else break; fi
+    done
+    if [ -f "$CHILD_PID" ] && alive "$(cat "$CHILD_PID")"; then
+      echo "listener still running; not starting a duplicate" >&2; exit 1
+    fi
+    sleep 1; bash "$0" start ;;
   status)
     if [ -f "$SUP_PID" ] && alive "$(cat "$SUP_PID")"; then echo "supervisor: running pid $(cat "$SUP_PID")"; else echo "supervisor: not running"; fi
     if [ -f "$CHILD_PID" ] && alive "$(cat "$CHILD_PID")"; then echo "listener: running pid $(cat "$CHILD_PID")"; else echo "listener: not running"; fi

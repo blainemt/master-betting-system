@@ -43,7 +43,10 @@ def prob_floor_note(legs: Sequence[Mapping[str, Any]], floor: float = 0.90, fall
 def requote_before_selection(pc, client, result, *, enriched, our_rfq_id, quotes, market_ticker, stake,
                              collection_ticker, our_user_id, max_rounds, time_cap_s, early_accept,
                              quote_wait_s, swap_candidates, sleep, writes, allow_under_target,
-                             ladder_lower_tier, ladder_rebuild_legs, target_multiple) -> dict:
+                             ladder_lower_tier, ladder_rebuild_legs, target_multiple,
+                             shorten_check=True, shorten_drop_legs=None,
+                             shorten_payout_tolerance=0.10, shorten_min_legs=2,
+                             shorten_validate=None) -> dict:
     sleep = sleep or time.sleep
     legs0 = [dict(l) for l in enriched]
 
@@ -69,6 +72,34 @@ def requote_before_selection(pc, client, result, *, enriched, our_rfq_id, quotes
         qs = rq.poll_quotes(req, rid, wait_s=float(quote_wait_s), user_id=our_user_id, sleep=sleep)
         return {"rfq_id": rid, "quotes": qs, "legs": list(new_legs), "market_ticker": mt}
 
+    bp94_start = time.monotonic()
+
+    def shorten_open_round(new_legs):
+        # Create the shortened collection and poll only for the time left in the budget.
+        deadline = bp94_start + float(time_cap_s)
+        selected = [dict(market_ticker=pc.market_ticker_of(l), event_ticker=pc.event_ticker_of(l),
+                         side=pc.leg_side(l)) for l in new_legs]
+        st, b = req("POST", "%s/multivariate_event_collections/%s" % (TRADE, collection_ticker),
+                    dict(selected_markets=selected, with_market_payload=False))
+        if st != 200 or not (b or {}).get("market_ticker"):
+            return {"rfq_id": None, "quotes": [], "legs": list(new_legs),
+                    "error": "collection_failed status=%s" % st}
+        mt = b["market_ticker"]
+        if time.monotonic() >= deadline:
+            return {"rfq_id": None, "quotes": [], "legs": list(new_legs), "market_ticker": mt,
+                    "error": "time_cap"}
+        st, rid, b = rq.create_rfq(req, mt, float(stake or 1.0))
+        if st not in (200, 201) or not rid:
+            return {"rfq_id": None, "quotes": [], "legs": list(new_legs), "market_ticker": mt,
+                    "error": "rfq_failed status=%s" % st}
+        try:
+            qs = rq.poll_quotes(req, rid, wait_s=float(quote_wait_s), user_id=our_user_id,
+                                sleep=sleep, deadline=deadline)
+        except Exception as exc:
+            return {"rfq_id": rid, "quotes": [], "legs": list(new_legs), "market_ticker": mt,
+                    "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"rfq_id": rid, "quotes": qs, "legs": list(new_legs), "market_ticker": mt}
+
     tried: set = set()
 
     def swap(cur, n):
@@ -81,10 +112,18 @@ def requote_before_selection(pc, client, result, *, enriched, our_rfq_id, quotes
     loop = rq.requote_loop(legs=legs0, first_round=first, request=req, open_round=open_round,
                            swap=swap if swap_candidates else None, max_rounds=max_rounds,
                            time_cap_s=time_cap_s, early_accept_fill_fair=early_accept,
+                           start=bp94_start, stake=stake,
+                           shorten_check=shorten_check, shorten_drop_legs=shorten_drop_legs,
+                           shorten_payout_tolerance=shorten_payout_tolerance,
+                           min_legs=shorten_min_legs, target_multiple=target_multiple,
+                           shorten_validate=shorten_validate,
+                           shorten_open_round=shorten_open_round,
+                           shorten_defer_cleanup=True,
                            context={"prebet_audit_verdict": verdict, "runs_on_block_verdict": True,
                                     "allow_under_target": bool(allow_under_target)})
     out = {k: loop.get(k) for k in ("requote_attempts", "requote_rounds", "requote_improved",
                                    "requote_stop_reason", "requote_deleted_rfqs")}
+    out["shorten_check"] = loop.get("shorten_check")
     out.update(prob_floor_note(legs0))
     best = loop.get("best")
     if best is None:
@@ -121,6 +160,40 @@ def requote_before_selection(pc, client, result, *, enriched, our_rfq_id, quotes
             inv["final_mult"] = best_mult
             inv["resolved"] = bool(best_mult is not None and best_mult >= float(ladder_lower_tier[1]) - 1e-9)
             out["ladder_inversion_rebuild"] = inv
+
+    def quote_output(best, best_rfq, best_legs, extra, round_no):
+        q = best["quote"]
+        changed = [rq.leg_key(l) for l in best_legs] != [rq.leg_key(l) for l in legs0]
+        return {
+            "best_rfq_id": best_rfq,
+            "best_quotes": [dict(x, rfq_id=x.get("rfq_id") or best_rfq)
+                            for x in (extra.get("quotes") or [q])],
+            "best_market_ticker": extra.get("market_ticker"),
+            "best_legs": best_legs if changed else None,
+            "chosen_quote_summary": {
+                "rfq_id": best_rfq, "quote_id": q.get("id") or q.get("quote_id"),
+                "round": round_no,
+                "fill_mult": round(best["fill_mult"], 4) if best.get("fill_mult") is not None else None,
+                "fair_mult": round(best["fair_mult"], 4) if best.get("fair_mult") else None,
+                "fill_over_fair": (round(best["fill_over_fair"], 4)
+                                   if best.get("fill_over_fair") is not None else None),
+            },
+        }
+
+    fb = loop.get("_shorten_fallback")
+    if fb:
+        out["_shorten_fallback"] = quote_output(
+            fb["best"], fb["best_rfq_id"], list(fb["best_legs"]),
+            fb.get("best_round_extra") or {}, fb.get("best_round"))
+        # An inversion rebuild that replaced the shortened ticket supersedes both.
+        if best_rfq != loop.get("best_rfq_id"):
+            fq = fb["best_rfq_id"]
+            if fq and fq != best_rfq:
+                rq.delete_rfq(req, fq, out["requote_deleted_rfqs"])
+            out.pop("_shorten_fallback", None)
+            info = dict(out.get("shorten_check") or {})
+            info.update(chosen="rebuild", reason="ladder_inversion_rebuild")
+            out["shorten_check"] = info
 
     q = best["quote"]
     changed = [rq.leg_key(l) for l in best_legs] != [rq.leg_key(l) for l in legs0]

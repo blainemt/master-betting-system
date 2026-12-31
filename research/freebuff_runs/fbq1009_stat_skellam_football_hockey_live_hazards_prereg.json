@@ -1,0 +1,88 @@
+{
+  "study_id": "FBQ-1009",
+  "date": "2026-12-30",
+  "title": "Skellam scores and discrete live lead-change hazards",
+  "hypothesis": "A discrete-time hazard model with score effects and time remaining predicts final margin thresholds better than a static Skellam model (NHL plain Skellam; NFL compound-Poisson Skellam with key-number 3/7 increments).",
+  "counterargument_retained": "A well-fitted Skellam model may already be close, and real live execution prices are absent so no ROI/EDGE claim can be made.",
+  "data_audit_before_scoring": {
+    "live_states": "research/gb200_zero_miss/inputs/live_states_preholdout.jsonl",
+    "leagues": {
+      "nhl": {"rows": 15823, "events": 101, "events_with_final": 97, "et_dates": 16,
+              "nonfinal_regulation_states": 15433, "states_games": 97,
+              "date_range": ["2026-12-09", "2026-12-27"]},
+      "nfl": {"rows": 6606, "events": 34, "events_with_final": 32, "et_dates": 11,
+              "nonfinal_regulation_states": 6524, "states_games": 32,
+              "date_range": ["2026-12-10", "2026-12-27"]}
+    },
+    "et_slate_date_rule": "slate date = America/New_York date of start_utc; 6 raw rows differ from supplied date field; start_utc ET date is used everywhere",
+    "outcome_crosscheck": "live-state finals vs lake: NHL schedule season=2027 matched 96/97 by date+team with 100% score agreement; NFL games season=2026 matched 32/32 via espn with 100% score agreement",
+    "historical_live_states": "unavailable: no historical PBP live-state tables for 2023-24..2025-26 (research/feature_mart/pbp nhl_plays 6777 rows / 21 games only, nfl_plays 40025 rows 2026 season only); fixed multi-season live-state walk-forward is INCONCLUSIVE. Fallback: chronological expanding ET-date folds inside Dec 2026 with pregame team ratings fit only on prior seasons.",
+    "live_prices": "unavailable: all quote_time_log NHL/NFL rows pregame=True (430522 NHL, 160434 NFL); only 4 NHL live ticket ML quotes on 2026-12-08 outside live-state window; 0 live NFL ML quotes; data/strategy_lab/shadow_quotes.db 0 bytes and fbq404_work/shadow_sim.parquet absent; no maker-ROI claim; H3 ROI/EDGE INCONCLUSIVE",
+    "pregame_kalshi_ml_coverage": "127/129 live events matched by exact ET date and normalized team codes to latest pregame quote_time_log moneyline snapshot (NHL 95/97, NFL 32/32); used only as static pregame benchmark diagnostic, not as live ask",
+    "nfl_key_number_mix": "pre-Dec-9 2026 nfl_plays excluding 2026-11-28/29: 655 good field goals, 930 touchdowns; increment mix {3: 655/1585, 7: 930/1585}",
+    "prior_season_data": {
+      "nhl_ratings": "data/lake/sport=nhl/table=schedule/season=*/part.parquet regular season; season labels 2025=2024-25, 2026=2025-26, 2027=2026-27; expanding max 5 prior seasons; is_holdout=1 and 2026-11-28/29 excluded",
+      "nhl_xg": "data/lake/sport=nhl/table=moneypuck_games season=2023/2024/2025 (2023-24..2025-26) 5on5 team xGoalsFor/xGoalsAgainst per game",
+      "nfl_ratings": "data/lake/sport=nfl/table=games/season=*/part.parquet REG; labels 2024, 2025, 2026; expanding max 5 prior seasons; is_holdout=1 and 2026-11-28/29 excluded",
+      "nfl_qb_epa": "data/lake/sport=nfl/table=player_stats_epa/season=2024/part.parquet passing_epa per attempt by team",
+      "holdouts": "never fit on 2026-11-28/29; documented holdout 2026-12-28/29 never used"
+    }
+  },
+  "split": {
+    "mode": "chronological expanding-window over ET slate dates within Dec 2026; pregame ratings fit only on prior seasons",
+    "zero_game_overlap": "each game appears in one ET date and one test fold; no game in train and test",
+    "folds_nhl": [
+      {"fold": 1, "train_max": "2026-12-14", "test_min": "2026-12-15", "test_max": "2026-12-18", "train_games": 38, "test_games": 21, "test_states": 2774},
+      {"fold": 2, "train_max": "2026-12-18", "test_min": "2026-12-19", "test_max": "2026-12-21", "train_games": 59, "test_games": 9, "test_states": 855},
+      {"fold": 3, "train_max": "2026-12-21", "test_min": "2026-12-22", "test_max": "2026-12-27", "train_games": 68, "test_games": 29, "test_states": 5014}
+    ],
+    "folds_nfl": [
+      {"fold": 1, "train_max": "2026-12-15", "test_min": "2026-12-16", "test_max": "2026-12-21", "train_games": 15, "test_games": 3, "test_states": 435},
+      {"fold": 2, "train_max": "2026-12-21", "test_min": "2026-12-22", "test_max": "2026-12-26", "train_games": 18, "test_games": 5, "test_states": 1125},
+      {"fold": 3, "train_max": "2026-12-26", "test_min": "2026-12-27", "test_max": "2026-12-27", "train_games": 23, "test_games": 9, "test_states": 1807}
+    ],
+    "historical_static_walkforward": "expanding max-5 prior seasons; test NHL seasons 2025/2026/2027 and NFL seasons 2024/2025/2026 at pregame state (m=0,t=3600) as static Skellam calibration only; hazard live-state comparison is INCONCLUSIVE on prior seasons",
+    "n_oos_test_games": {"nhl": 59, "nfl": 17},
+    "n_oos_test_states": {"nhl": 8643, "nfl": 3367},
+    "n_oos_test_dates": {"nhl": 10, "nfl": 4}
+  },
+  "models": {
+    "unit": "non-final regulation live snapshot (period<=regulation periods, sec_remaining>0) with final score; state weight = 1/n_states_in_game (game-level weighting)",
+    "targets": {
+      "nhl": ["final_margin>=1 (home win)", "final_margin>=2", "final_margin>=3"],
+      "nfl": ["final_margin>=1 (home win)", "final_margin>=3", "final_margin>=7"]
+    },
+    "hazard_base": "two side-specific Poisson rate models on consecutive-snapshot intervals (exposure = game-clock minutes, drop dt<=0 or >15 min): intercept, side margin/3, abs(side margin)/3, t_remaining/regulation, period dummies, pregame strength diff (side-signed), strength*t; L2=1.0; remaining final margin distribution by backward dynamic programming on 15-30s grid with terminal NHL tie -> +/-1 with 0.5, NFL tie -> 0",
+    "skellam_benchmark": {
+      "nhl": "plain Skellam: remaining home/away goals independent Poisson with pregame Poisson team attack/defense ratings times remaining time fraction; terminal NHL tie converted +/-1 with 0.5",
+      "nfl": "key-number compound-Poisson Skellam: remaining points from Poisson scoring events with empirical {3,7} increment mix from pre-Dec-9 local PBP; pregame Ridge team attack/defense point ratings times remaining time fraction; terminal tie stays 0"
+    },
+    "h2_branch": {
+      "nhl": "base hazard + empty-net late leader/trailer state features (period>=3, t_remaining<=180, |margin|<=3)",
+      "nfl": "base hazard + late two-minute/drive proxy state features (period=4, t_remaining<=120, |margin|<=8); live possession/field position unobservable in snapshot panel and unavailable historically -> NFL possession/field-position part INCONCLUSIVE"
+    },
+    "candidate_discovery": {
+      "rule": "at least 5 candidates per sport logged and included in BH/Holm; each added to base hazard and evaluated walk-forward on OOS home-win Brier and log-loss",
+      "nhl": ["pre_xg_diff (moneypuck prior 3 seasons 5on5 xGoals differential)", "rest_diff (schedule prior rest days home-away)", "form5_diff (schedule prior 5-game win share home-away)", "pre_market_logit (pregame Kalshi ML devig logit)", "pre_xg_total (prior xGoals pace home+away)", "late_one_goal (|margin|=1 & t_remaining<=300)"],
+      "nfl": ["rest_diff (games home_rest-away_rest)", "roof_dome (games roof)", "pre_total_line (games total_line)", "pre_spread_line (games spread_line)", "qb_epa_diff (player_stats_epa 2024 passing EPA/attempt)", "pre_market_logit (pregame Kalshi ML devig logit)"]
+    }
+  },
+  "metrics_and_tests": {
+    "primary": "game-level weighted OOS Brier and log-loss of P(home win); delta = hazard - skellam (negative = hazard better)",
+    "ci": "2000-draw paired bootstrap clustered by game and by ET date (95% percentile)",
+    "pvalue": "two-sided game-level sign-flip permutation (2000 draws) on per-game loss differences",
+    "fold_consistency": "sign of delta in each of 3 test folds",
+    "multiplicity": "BH q and Holm adjusted p across all collected p-values in one family (3 thresholds x 2 metrics x 2 sports H1, 2 market benchmarks x 2 metrics x 2 sports, H2 overall Brier/logloss x 2 sports, H2 late subgroup Brier x 2 sports, 6 candidates x 2 metrics x 2 sports = 50 p-values); alpha 0.05"
+  },
+  "execution_H3": {
+    "status": "INCONCLUSIVE",
+    "reason": "no timestamped real live game quotes/asks aligned to live states; quote_time_log pregame only; only 4 NHL Dec-8 live ticket quotes; shadow_quotes.db 0 bytes; no real-price ROI, no maker claim, no synthetic/fair translated_main_fair rows; pregame Kalshi ML/spread comparison is calibration diagnostic only"
+  },
+  "verdict_rule": {
+    "EDGE": "impossible without real live prices and executable bet proof (n_bets=0)",
+    "DEPLOYABLE_FIX": "only if primary hazard beats Skellam on both home-win Brier and log-loss with both clustered CI upper bounds <0, BH q<=0.05, Holm<=0.05, 3/3 folds same direction, AND replicated across >=15 ET dates and both sports; otherwise not claimed",
+    "NO_EDGE": "if primary hazard fails to beat Skellam on both metrics with CI/multiplicity/fold criteria in the adequately powered live-state sport (NHL >=50 games, >=10 OOS dates) and gate fails",
+    "INCONCLUSIVE": "when required live-price ROI data, multi-season live states, or NFL sample size are missing, or evidence is mixed/promising single-window diagnostic",
+    "final_rule": "EDGE -> impossible; else if NHL H1 supported strongly -> INCONCLUSIVE (single Dec-2026 window, no live prices) unless both-sport replication and >=15 OOS dates (not expected); else if NHL H1 clearly fails Brier/logloss criteria -> NO_EDGE with ROI INCONCLUSIVE caveat; else INCONCLUSIVE"
+  }
+}
